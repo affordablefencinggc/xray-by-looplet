@@ -1,0 +1,389 @@
+{
+  "schema": "xray.electrical.phase-audit-post-merge/v1",
+  "operations": [
+    [
+      "context",
+      "desktop"
+    ],
+    [
+      "viewport",
+      "desktop",
+      "1280",
+      "800"
+    ],
+    [
+      "navigate",
+      "desktop",
+      "{{ORIGIN}}/"
+    ],
+    [
+      "wait",
+      "desktop",
+      "document.querySelector('.workbench')?.dataset.hydrationStatus === 'ready'",
+      "60000"
+    ],
+    [
+      "find",
+      "desktop",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Estimate",
+      "--exact"
+    ],
+    [
+      "wait",
+      "desktop",
+      "!!document.querySelector('.industry-workbench')",
+      "30000"
+    ],
+    [
+      "eval",
+      "desktop",
+      "(()=>{const d=document.querySelector('.industry-workbench');if(!d)throw Error('industry workbench missing');if(!d.open)d.querySelector(':scope > summary')?.click();if(!d.open)throw Error('industry workbench did not open');return 'industry workbench open'})()"
+    ],
+    [
+      "select",
+      "desktop",
+      "select[aria-label='Industry worksheet']",
+      "electrical"
+    ],
+    [
+      "wait",
+      "desktop",
+      "!!document.querySelector('form[data-electrical-worksheet]')",
+      "30000"
+    ],
+    [
+      "fill",
+      "desktop",
+      "textarea[aria-label='Boards CSV (paste)']",
+      "board,total ways\nDB-1,6"
+    ],
+    [
+      "find",
+      "desktop",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Import boards",
+      "--exact"
+    ],
+    [
+      "wait",
+      "desktop",
+      "document.querySelector('[data-board-import-status]')?.getAttribute('data-board-import-status') === 'imported'",
+      "30000"
+    ],
+    [
+      "fill",
+      "desktop",
+      "textarea[aria-label='Circuit loads CSV (paste)']",
+      "circuit,board,way,load kw,diversity,circuit phase,way phase,device,rating a,rating source,revision\nC1,DB-1,1,9,,L1,L1,CB-SYN-1,37,SYNTHETIC TEST TABLE - not a standard,SYNTH-REV-A\nC2,DB-1,2,3,,L2,L2,,,,\nC3,DB-1,3,6,,3-phase,not stated,,,,"
+    ],
+    [
+      "find",
+      "desktop",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Import circuit loads",
+      "--exact"
+    ],
+    [
+      "wait",
+      "desktop",
+      "document.querySelector('[data-load-import-status]')?.getAttribute('data-load-import-status') === 'imported'",
+      "30000"
+    ],
+    [
+      "fill",
+      "desktop",
+      "textarea[aria-label='Circuit loads CSV (paste)']",
+      "circuit,board,way,load kw,diversity,circuit phase,way phase,device,rating a,rating source,revision\nC4,DB-1,4,1,,L3,L3,,,,"
+    ],
+    [
+      "find",
+      "desktop",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Import circuit loads",
+      "--exact"
+    ],
+    [
+      "wait",
+      "desktop",
+      "document.querySelector('[data-load-import-status]')?.getAttribute('data-load-import-status') === 'imported' && document.querySelectorAll('fieldset').length > 0",
+      "30000"
+    ],
+    [
+      "fill",
+      "desktop",
+      "input[aria-label='Largest connected-phase imbalance limit (%, 0 to 100)']",
+      "20"
+    ],
+    [
+      "fill",
+      "desktop",
+      "input[aria-label='Largest connected-phase imbalance limit (%, 0 to 100) source reference']",
+      "SYNTHETIC DESIGN NOTE N-02"
+    ],
+    [
+      "find",
+      "desktop",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Calculate electrical draft",
+      "--exact"
+    ],
+    [
+      "wait",
+      "desktop",
+      "!!document.querySelector('[data-electrical-phase-load]') && !!document.querySelector('[data-electrical-board-ways]') && !!document.querySelector('[data-electrical-way-equipment]') && !!document.querySelector('[data-electrical-section=\"circuit-board-join\"]')",
+      "30000"
+    ],
+    [
+      "wait",
+      "desktop",
+      "document.querySelector('[data-draft-industry=\"electrical\"]')?.getAttribute('data-draft-save') === 'saved'",
+      "30000"
+    ],
+    [
+      "assert",
+      "desktop",
+      "(()=>{const norm=s=>s.replace(/\\s+/g,' ');const p=norm(document.querySelector('[data-electrical-phase-load]')?.innerText||'');const b=norm(document.querySelector('[data-electrical-board-ways]')?.innerText||'');const e=norm(document.querySelector('[data-electrical-way-equipment]')?.innerText||'');const u=norm(document.querySelector('[data-electrical-section=\"circuit-board-join\"]')?.innerText||'');const unknown=norm(document.querySelector('[data-electrical-phase-unknown]')?.innerText||'');const need=(text,items,label)=>{const missing=items.filter(x=>!text.includes(x));if(missing.length)throw Error(label+' missing '+missing.join('|')+'; observed '+text.slice(0,500))};need(p,['Board DB-1','Circuits C1, C2, C3, C4','Connected load 19 kW','Demand Unknown','L1 connected 11 kW','L2 connected 5 kW','L3 connected 3 kW','Largest imbalance 72.7% (L1 to L3)','Your threshold 20%','Threshold source SYNTHETIC DESIGN NOTE N-02','Within threshold No','All boards total'],'phase cards');need(b,['Board DB-1','Total ways 6','Used 4','Spare 2','Spare way numbers 5, 6'],'board cards');need(e,['DB-1 way 1 - C1','Phase L1','Device CB-SYN-1','Rating (A) 37','Rating source SYNTHETIC TEST TABLE - not a standard','Revision SYNTH-REV-A','Row source Imported from pasted CSV 1, line 2','DB-1 way 3 - C3','Phase not stated','Row source Imported from pasted CSV 1, line 4'],'way equipment cards');if(!u.includes('phase agreement could not be checked'))throw Error('unknown way phase was not disclosed: '+u);need(unknown,['Phase comparison for circuit C3 at board DB-1 way 3 could not be checked: circuit phase 3-phase, way phase not stated.'], 'named unknown phase');const metrics=[...document.querySelectorAll('[data-electrical-phase-load],[data-electrical-board-ways],[data-electrical-way-equipment]')].map(x=>({clientWidth:x.clientWidth,scrollWidth:x.scrollWidth,cards:[...x.querySelectorAll('.electrical-schedule-card')].map(c=>({clientWidth:c.clientWidth,scrollWidth:c.scrollWidth}))}));if(metrics.some(x=>x.scrollWidth>x.clientWidth+1||x.cards.some(c=>c.scrollWidth>c.clientWidth+1)))throw Error('electrical cards overflow '+JSON.stringify(metrics));if(document.documentElement.scrollWidth>innerWidth)throw Error('document horizontal overflow '+document.documentElement.scrollWidth+'>'+innerWidth);return{phaseSummary:p.slice(0,350),boardSummary:b,unknownPhase:unknown,metrics,documentWidth:document.documentElement.scrollWidth,viewportWidth:innerWidth}})()",
+      "phase schedule cards, board/way cards, named unknown phase, and no horizontal overflow must pass"
+    ],
+    [
+      "eval",
+      "desktop",
+      "document.querySelector('[data-electrical-phase-load]')?.scrollIntoView({block:'center'})"
+    ],
+    [
+      "screenshot",
+      "desktop",
+      "01-phase-load-cards.png"
+    ],
+    [
+      "eval",
+      "desktop",
+      "document.querySelector('[data-electrical-board-ways]')?.scrollIntoView({block:'center'})"
+    ],
+    [
+      "screenshot",
+      "desktop",
+      "02-board-way-cards.png"
+    ],
+    [
+      "eval",
+      "desktop",
+      "document.querySelector('[data-electrical-phase-unknown]')?.scrollIntoView({block:'center'})"
+    ],
+    [
+      "screenshot",
+      "desktop",
+      "03-phase-unknown-disclosed.png"
+    ],
+    [
+      "context",
+      "tablet"
+    ],
+    [
+      "viewport",
+      "tablet",
+      "834",
+      "1112",
+      "mobile"
+    ],
+    [
+      "navigate",
+      "tablet",
+      "{{ORIGIN}}/"
+    ],
+    [
+      "wait",
+      "tablet",
+      "document.querySelector('.workbench')?.dataset.hydrationStatus === 'ready'",
+      "60000"
+    ],
+    [
+      "find",
+      "tablet",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Estimate",
+      "--exact"
+    ],
+    [
+      "wait",
+      "tablet",
+      "!!document.querySelector('.industry-workbench')",
+      "30000"
+    ],
+    [
+      "eval",
+      "tablet",
+      "(()=>{const d=document.querySelector('.industry-workbench');if(!d)throw Error('industry workbench missing');if(!d.open)d.querySelector(':scope > summary')?.click();if(!d.open)throw Error('industry workbench did not open');return 'industry workbench open'})()"
+    ],
+    [
+      "select",
+      "tablet",
+      "select[aria-label='Industry worksheet']",
+      "electrical"
+    ],
+    [
+      "wait",
+      "tablet",
+      "!!document.querySelector('form[data-electrical-worksheet]')",
+      "30000"
+    ],
+    [
+      "fill",
+      "tablet",
+      "textarea[aria-label='Boards CSV (paste)']",
+      "board,total ways\nDB-1,6"
+    ],
+    [
+      "find",
+      "tablet",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Import boards",
+      "--exact"
+    ],
+    [
+      "wait",
+      "tablet",
+      "document.querySelector('[data-board-import-status]')?.getAttribute('data-board-import-status') === 'imported'",
+      "30000"
+    ],
+    [
+      "fill",
+      "tablet",
+      "textarea[aria-label='Circuit loads CSV (paste)']",
+      "circuit,board,way,load kw,diversity,circuit phase,way phase,device,rating a,rating source,revision\nC1,DB-1,1,9,,L1,L1,CB-SYN-1,37,SYNTHETIC TEST TABLE - not a standard,SYNTH-REV-A\nC2,DB-1,2,3,,L2,L2,,,,\nC3,DB-1,3,6,,3-phase,not stated,,,"
+    ],
+    [
+      "find",
+      "tablet",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Import circuit loads",
+      "--exact"
+    ],
+    [
+      "wait",
+      "tablet",
+      "document.querySelector('[data-load-import-status]')?.getAttribute('data-load-import-status') === 'imported'",
+      "30000"
+    ],
+    [
+      "fill",
+      "tablet",
+      "textarea[aria-label='Circuit loads CSV (paste)']",
+      "circuit,board,way,load kw,diversity,circuit phase,way phase,device,rating a,rating source,revision\nC4,DB-1,4,1,,L3,L3,,,"
+    ],
+    [
+      "find",
+      "tablet",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Import circuit loads",
+      "--exact"
+    ],
+    [
+      "wait",
+      "tablet",
+      "document.querySelector('[data-load-import-status]')?.getAttribute('data-load-import-status') === 'imported' && document.querySelectorAll('fieldset').length > 0",
+      "30000"
+    ],
+    [
+      "fill",
+      "tablet",
+      "input[aria-label='Largest connected-phase imbalance limit (%, 0 to 100)']",
+      "20"
+    ],
+    [
+      "fill",
+      "tablet",
+      "input[aria-label='Largest connected-phase imbalance limit (%, 0 to 100) source reference']",
+      "SYNTHETIC DESIGN NOTE N-02"
+    ],
+    [
+      "find",
+      "tablet",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Calculate electrical draft",
+      "--exact"
+    ],
+    [
+      "wait",
+      "tablet",
+      "!!document.querySelector('[data-electrical-phase-load]') && !!document.querySelector('[data-electrical-board-ways]') && !!document.querySelector('[data-electrical-way-equipment]') && !!document.querySelector('[data-electrical-section=\"circuit-board-join\"]')",
+      "30000"
+    ],
+    [
+      "wait",
+      "tablet",
+      "document.querySelector('[data-draft-industry=\"electrical\"]')?.getAttribute('data-draft-save') === 'saved'",
+      "30000"
+    ],
+    [
+      "assert",
+      "tablet",
+      "(()=>{const norm=s=>s.replace(/\\s+/g,' ');const p=norm(document.querySelector('[data-electrical-phase-load]')?.innerText||'');const b=norm(document.querySelector('[data-electrical-board-ways]')?.innerText||'');const e=norm(document.querySelector('[data-electrical-way-equipment]')?.innerText||'');const u=norm(document.querySelector('[data-electrical-section=\"circuit-board-join\"]')?.innerText||'');const unknown=norm(document.querySelector('[data-electrical-phase-unknown]')?.innerText||'');const need=(text,items,label)=>{const missing=items.filter(x=>!text.includes(x));if(missing.length)throw Error(label+' missing '+missing.join('|')+'; observed '+text.slice(0,500))};need(p,['Board DB-1','Circuits C1, C2, C3, C4','Connected load 19 kW','Demand Unknown','L1 connected 11 kW','L2 connected 5 kW','L3 connected 3 kW','Largest imbalance 72.7% (L1 to L3)','Your threshold 20%','Threshold source SYNTHETIC DESIGN NOTE N-02','Within threshold No','All boards total'],'phase cards');need(b,['Board DB-1','Total ways 6','Used 4','Spare 2','Spare way numbers 5, 6'],'board cards');need(e,['DB-1 way 1 - C1','Phase L1','Device CB-SYN-1','Rating (A) 37','Rating source SYNTHETIC TEST TABLE - not a standard','Revision SYNTH-REV-A','Row source Imported from pasted CSV 1, line 2','DB-1 way 3 - C3','Phase not stated','Row source Imported from pasted CSV 1, line 4'],'way equipment cards');if(!u.includes('phase agreement could not be checked'))throw Error('unknown way phase was not disclosed: '+u);need(unknown,['Phase comparison for circuit C3 at board DB-1 way 3 could not be checked: circuit phase 3-phase, way phase not stated.'], 'named unknown phase');const metrics=[...document.querySelectorAll('[data-electrical-phase-load],[data-electrical-board-ways],[data-electrical-way-equipment]')].map(x=>({clientWidth:x.clientWidth,scrollWidth:x.scrollWidth,cards:[...x.querySelectorAll('.electrical-schedule-card')].map(c=>({clientWidth:c.clientWidth,scrollWidth:c.scrollWidth}))}));if(metrics.some(x=>x.scrollWidth>x.clientWidth+1||x.cards.some(c=>c.scrollWidth>c.clientWidth+1)))throw Error('electrical cards overflow '+JSON.stringify(metrics));if(document.documentElement.scrollWidth>innerWidth)throw Error('document horizontal overflow '+document.documentElement.scrollWidth+'>'+innerWidth);return{phaseSummary:p.slice(0,350),boardSummary:b,unknownPhase:unknown,metrics,documentWidth:document.documentElement.scrollWidth,viewportWidth:innerWidth}})()",
+      "phase schedule cards, board/way cards, named unknown phase, and no horizontal overflow must pass"
+    ],
+    [
+      "eval",
+      "tablet",
+      "document.querySelector('[data-electrical-phase-load]')?.scrollIntoView({block:'center'})"
+    ],
+    [
+      "screenshot",
+      "tablet",
+      "01-phase-load-cards.png"
+    ],
+    [
+      "eval",
+      "tablet",
+      "document.querySelector('[data-electrical-board-ways]')?.scrollIntoView({block:'center'})"
+    ],
+    [
+      "screenshot",
+      "tablet",
+      "02-board-way-cards.png"
+    ],
+    [
+      "eval",
+      "tablet",
+      "document.querySelector('[data-electrical-phase-unknown]')?.scrollIntoView({block:'center'})"
+    ],
+    [
+      "screenshot",
+      "tablet",
+      "03-phase-unknown-disclosed.png"
+    ],
+    [
+      "errors"
+    ]
+  ]
+}

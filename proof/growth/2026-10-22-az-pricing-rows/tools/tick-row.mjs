@@ -48,8 +48,9 @@ const oldEvidence = afterState.replace(/\s*Remaining:[\s\S]*?(?=\s*\[section|$)/
 const codeList = row.code.map(p => "`" + p + "`").join("; ");
 const proofPath = `${row.pkg}/steps/${id}.md`;
 const tick = row.state === "verified" ? "x" : " ";
-const reviewed = `(reviewed by Claude 2026-10-22, live dev browser on ${host}; Jev review pending)`;
-const assessed = "(assessed 2026-10-22; Jev review pending)";
+const date = row.date ?? "2026-10-22";
+const reviewed = `(reviewed by Claude ${date}, live dev browser on ${host}; Jev review pending)`;
+const assessed = `(assessed ${date}; Jev review pending)`;
 const earlier = oldEvidence ? ` Earlier assessment (${oldState}, 2026-09-10): ${oldEvidence}` : "";
 const remaining = row.state === "verified" ? "" : ` Remaining: ${row.limits.slice(0, 2).join(" ")}`;
 const title = (old.match(/\*\*[A-Z]{1,2}-\d{2} ([^*]+)\*\*/) ?? [])[1];
@@ -104,7 +105,7 @@ const walkPath = "walkthrough.md";
 if (existsSync(P(walkPath))) {
   let walk = readFileSync(P(walkPath), "utf8");
   const entry = [
-    "", `## 2026-10-22 - ${id} ${row.title}: ${oldState} to ${row.state}${row.state === "verified" ? `, ${states.verified - 1} to ${states.verified} verified` : ""}`, "",
+    "", `## ${date} - ${id} ${row.title}: ${oldState} to ${row.state}${row.state === "verified" ? `, ${states.verified - 1} to ${states.verified} verified` : ""}`, "",
     `- Acceptance: "${row.acceptance}" Landed as **${row.state}**${row.state === "verified" ? " and ticked" : " (not ticked)"}.`,
     `- Code commit \`${h0.slice(0, 8)}\`. ${row.summary}`,
     `- Proof: \`${row.pkg}/\` with the browser harness, passing JSON, inspected captures and logs, and \`${proofPath}\`.`,

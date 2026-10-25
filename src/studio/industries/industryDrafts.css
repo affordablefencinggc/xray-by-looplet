@@ -20,19 +20,25 @@
 .industry-error, .industry-result { border: 1px solid var(--color-line); border-radius: 6px; padding: 12px; background: var(--color-header); overflow-wrap: anywhere; }
 .industry-error { border-inline-start: 3px solid currentColor; }
 .industry-table-wrap { max-width: 100%; overflow: auto; }
+.industry-workbench [data-electrical-result="true"] { width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; }
+.industry-workbench [data-electrical-section="single-line-diagram"] { width: 100%; min-width: 0; max-width: 100%; }
+.industry-svg-scroll { width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; overflow-x: auto; overscroll-behavior-inline: contain; border: 1px solid var(--color-line); background: #f6f8fb; }
+.industry-svg-scroll svg { display: block; max-width: none; height: auto; }
 .industry-workbench table { width: 100%; border-collapse: collapse; font-size: 12px; text-align: left; font-variant-numeric: tabular-nums; }
 .industry-workbench :is(th, td) { padding: 8px; border-bottom: 1px solid var(--color-line); vertical-align: top; }
-.industry-workbench [data-electrical-way-equipment] { width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; overflow-x: auto; overscroll-behavior-inline: contain; }
+.industry-workbench [data-electrical-way-equipment] { width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; }
 .industry-workbench [data-electrical-section="board-schedule"] { min-width: 0; max-width: 100%; }
 .industry-workbench [data-electrical-section="load-schedule"] { min-width: 0; max-width: 100%; }
-.industry-workbench [data-electrical-phase-load] { width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; overflow-x: auto; overscroll-behavior-inline: contain; }
-.industry-workbench [data-electrical-phase-load] table { width: 100%; min-width: 1120px; table-layout: auto; }
-.industry-workbench [data-electrical-phase-load] :is(th, td) { overflow-wrap: normal; word-break: normal; }
-.industry-workbench [data-electrical-board-ways] { width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; overflow-x: auto; overscroll-behavior-inline: contain; }
-.industry-workbench [data-electrical-board-ways] table { width: 100%; min-width: 520px; table-layout: auto; }
-.industry-workbench [data-electrical-board-ways] :is(th, td) { overflow-wrap: normal; word-break: normal; }
-.industry-workbench [data-electrical-way-equipment] table { width: 100%; min-width: 760px; table-layout: auto; }
-.industry-workbench [data-electrical-way-equipment] :is(th, td) { overflow-wrap: normal; word-break: normal; }
+.industry-workbench [data-electrical-phase-load] { width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; }
+.industry-workbench [data-electrical-board-ways] { width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; }
+.industry-workbench .electrical-schedule-cards { display: grid; gap: 8px; min-width: 0; max-width: 100%; }
+.industry-workbench .electrical-schedule-card { min-width: 0; max-width: 100%; padding: 10px; border: 1px solid var(--color-line); border-radius: 6px; background: var(--color-bg); container-type: inline-size; }
+.industry-workbench .electrical-schedule-card h4 { margin: 0 0 8px; }
+.industry-workbench .electrical-schedule-card dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; margin: 0; }
+.industry-workbench .electrical-schedule-card dl > div { min-width: 0; padding-top: 6px; border-top: 1px solid var(--color-line); }
+.industry-workbench .electrical-schedule-card dt { color: var(--color-muted); font-size: 11px; font-weight: 600; }
+.industry-workbench .electrical-schedule-card dd { margin: 2px 0 0; overflow-wrap: anywhere; }
+@container (max-width: 360px) { .industry-workbench .electrical-schedule-card dl { grid-template-columns: 1fr; } }
 .industry-workbench caption { text-align: left; font-weight: 600; padding-block: 8px; }
 .industry-workbench ul { list-style: disc; padding-left: 20px; }
 .industry-draft-host > .industry-note { margin-top: 12px; }

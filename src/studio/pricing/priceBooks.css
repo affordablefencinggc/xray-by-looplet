@@ -56,3 +56,8 @@
 .price-facts > div { display: grid; gap: 2px; }
 .price-facts dt { font-size: 0.75rem; color: var(--color-muted, #5c5648); }
 .price-facts dd { margin: 0; font-variant-numeric: tabular-nums; }
+
+/* Estimate first screen: the Price books title and the Reload button share a line, so the tabs and the priced lines start higher. */
+.price-books > header { align-items: center; }
+.price-books > header > div:first-child { flex: 1 1 320px; min-width: 0; }
+.price-books > header h2, .price-books > header p { margin: 0; }

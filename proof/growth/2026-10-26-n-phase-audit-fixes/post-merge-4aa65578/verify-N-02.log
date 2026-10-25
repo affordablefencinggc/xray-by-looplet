@@ -1,0 +1,14 @@
+ROW N-02 H2 pins
+BASELINE 755321c43ab97066ba34bc6c67efeb4cb29aa269
+H0 cc15df4e052a8006061c33d59f23c3bde8c00006
+H1 693bdec16c50f14fa519574a029559d6a6297e43
+PASS pinned baseline, H0 and H1 commits exist in ancestry - baseline 755321c43ab97066ba34bc6c67efeb4cb29aa269 -> H0 cc15df4e052a8006061c33d59f23c3bde8c00006 -> H1 693bdec16c50f14fa519574a029559d6a6297e43
+PASS H0 contains the reviewed electrical runtime and regression changes - 10 H0 paths; unknown-phase, card and source-name implementation is present
+PASS H0 red-first and green source-test logs are committed - expected-red log, green source suite log and successful typecheck log are pinned in H0
+PASS H1 contains no unreviewed source changes after H0 - H1 records proof/register only; all H0 runtime blobs are unchanged
+PASS baseline source manifest matches baseline and H0 Git blobs - 5 baseline and H0 blobs match the recorded restore guard
+PASS expected-red browser proof reproduces all three baseline defects - desktop/tablet expected-red: 6 checks and 6 inspected captures; 0 console/page/HTTP errors
+PASS H0 green browser proof passes all electrical follow-up checks - desktop/tablet green: 8 checks each, 8 inspected captures and persisted sources; 0 browser errors
+PASS row-specific step and register keep requirement honest and traceable - N-02 partial and unticked; all code and proof paths resolve in H1; 55/375 coverage remains unchanged
+PASS H1 file inventory and row-specific screenshots stay below the checkpoint ceiling - 31 H1 paths; rows are partial-to-partial and remain unticked
+PASS 9/9 checks, 0 failures

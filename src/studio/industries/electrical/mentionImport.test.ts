@@ -40,7 +40,7 @@ test("N-01: the same file again is refused, and the list and size limits hold", 
   assert.match(problemsOf(HEAD + "\n" + "D".repeat(MAX_MENTION_IMPORT_CHARS))[0], /larger than/);
 });
 
-test("N-01: imported mentions are judged by the same circuit identity check as typed mentions, with identical issue lists", () => {
+test("N-01: imported mentions receive the same identity findings and retain their source on stale ids", () => {
   const imported = parseMentionCsv(GOOD, opts());
   assert.equal(imported.ok, true);
   if (!imported.ok) return;
@@ -60,8 +60,17 @@ test("N-01: imported mentions are judged by the same circuit identity check as t
   const typed = base();
   typed.identityReferences = imported.mentions.map(({ sourceReference: _ignored, ...row }) => ({ ...createEmptyElectricalIdentityReference(), ...row }));
   const a = calculateElectricalForm(withImport).circuitIdentity!, b = calculateElectricalForm(typed).circuitIdentity!;
-  assert.deepEqual(a.issues, b.issues, "identity issues identical");
-  assert.deepEqual(a, b, "the whole identity result is identical");
+  const identityFindings = (issues: typeof a.issues) => issues.map(issue => {
+    if (issue.kind === "unknown-circuit") {
+      const { sourceReference: _source, ...finding } = issue;
+      return finding;
+    }
+    return issue;
+  });
+  assert.deepEqual(identityFindings(a.issues), identityFindings(b.issues), "the identity check reports the same findings");
   assert.ok(a.issues.some((issue) => issue.kind === "board-mismatch"), "C2 on DB-2 against DB-1 is reported, imported or typed");
-  assert.ok(a.issues.some((issue) => issue.kind === "unknown-circuit"), "C3 is not a listed circuit, imported or typed");
+  const unknown = a.issues.find(issue => issue.kind === "unknown-circuit");
+  assert.ok(unknown?.kind === "unknown-circuit");
+  assert.equal(unknown.sourceReference, "Imported from synthetic-mentions.csv, line 5");
+  assert.ok(b.issues.some((issue) => issue.kind === "unknown-circuit"), "C3 is not a listed circuit when typed");
 });

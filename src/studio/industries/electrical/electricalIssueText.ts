@@ -24,7 +24,7 @@ export function electricalIssueSentence(issue: Issue): string {
     case "duplicate-reference":
       return `${num(issue.documentId)} mentions circuit ${num(issue.circuitId)} more than once. Only the first mention is used.`;
     case "unknown-circuit":
-      return `${num(issue.documentId)} mentions circuit ${num(issue.circuitId)}, which is not in the circuit list.`;
+      return `${num(issue.documentId)} mentions circuit ${num(issue.circuitId)}, which is not in the circuit list.${typeof issue.sourceReference === "string" && issue.sourceReference.trim() ? ` Source: ${issue.sourceReference}.` : ""}`;
     case "board-mismatch":
       return `${num(issue.documentId)} puts circuit ${num(issue.circuitId)} on board ${num(issue.documentBoardId)}, but the circuit list puts it on board ${num(issue.registryBoardId)}.`;
     case "not-on-any-drawing":

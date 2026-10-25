@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { modelViewScopeKey, publishModelView, latestModelView, recordedModelView, matchingModelView, recordModelView, invalidateModelViews, viewerSessionOptionsKey } from "./modelViewSnapshot.ts";
+import { modelViewScopeKey, publishModelView, latestModelView, recordedModelView, matchingModelView, recordModelView, invalidateModelViews, viewerSessionOptionsKey, MODEL_VIEW_RECORD_KEY, readStoredModelView, writeStoredModelView, requestViewRestore, pendingViewRestore, clearViewRestore } from "./modelViewSnapshot.ts";
 const source = "a".repeat(64);
 const project = "project-alpha";
 const input = () => ({ projectId: project, documentId: "plan-a", sourceSha256: source, sceneId: "caroline", sceneSha256: "c".repeat(64), selection: null as string | null, view: { wireframe: false, roof: true, cutaway: false, explode: false, plan: false, level: "all" as const }, camera: { projection: "perspective" as const, position: [10, 20, 30] as [number, number, number], target: [0, 1, 2] as [number, number, number], up: [0, 1, 0] as [number, number, number], zoom: 1, near: .05, far: 400, projectionMatrix: [1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1] } });
@@ -91,4 +91,97 @@ test("R-08: the designed scene publishes a view, but recording a camera for a so
   assert.equal(recordedModelView(), null, "nothing was recorded by the refused attempts");
   invalidateModelViews(project, "plan-a", source);
   assert.equal(latestModelView(), null, "once the open source drawing is the active document the designed view is dropped");
+});
+
+// R-08: a recorded view is kept with its project on this device and read back through the same bounds as a published one.
+const fakeStorage = (initial: Record<string, string> = {}, failWrites = () => false) => {
+  const data = new Map(Object.entries(initial));
+  return { getItem: (k: string) => data.get(k) ?? null, setItem: (k: string, v: string) => { if (failWrites()) throw new Error("quota"); data.set(k, v); }, removeItem: (k: string) => { data.delete(k); }, dump: () => Object.fromEntries(data), key: () => null, clear: () => data.clear(), length: 0 } as unknown as Storage & { dump(): Record<string, string> };
+};
+const recordOne = (note = "Check the north corner", selection: string | null = "wall-3") => {
+  invalidateModelViews(null, null, null);
+  publishModelView({ ...input(), selection });
+  return recordModelView(project, "plan-a", source, note);
+};
+test("R-08: a recorded view written to storage reads back with its camera, selection, source identity and note", () => {
+  const record = recordOne();
+  const storage = fakeStorage();
+  assert.equal(writeStoredModelView(storage, record), true);
+  assert.deepEqual(Object.keys(storage.dump()), [MODEL_VIEW_RECORD_KEY + project]);
+  const back = readStoredModelView(storage, project, "plan-a", source);
+  assert.ok(back);
+  assert.deepEqual(JSON.parse(JSON.stringify(back)), JSON.parse(JSON.stringify(record)));
+  assert.equal(back.selection, "wall-3"); assert.equal(back.annotation, "Check the north corner"); assert.deepEqual(back.camera.position, record.camera.position);
+  assert.ok(Object.isFrozen(back) && Object.isFrozen(back.camera) && Object.isFrozen(back.camera.position), "what is read back is as immutable as what was recorded");
+});
+test("R-08: a stored record is not adopted for another source, another project, a changed schema or a camera out of bounds", () => {
+  const record = recordOne();
+  const storage = fakeStorage(); writeStoredModelView(storage, record);
+  assert.equal(readStoredModelView(storage, project, "plan-b", source), null, "another document");
+  assert.equal(readStoredModelView(storage, project, "plan-a", "b".repeat(64)), null, "another source hash");
+  assert.equal(readStoredModelView(storage, "project-beta", "plan-a", source), null, "another project");
+  const stored = JSON.parse(storage.getItem(MODEL_VIEW_RECORD_KEY + project)!);
+  const bad = (change: (v: Record<string, any>) => void) => { const v = JSON.parse(JSON.stringify(stored)); change(v); return readStoredModelView(fakeStorage({ [MODEL_VIEW_RECORD_KEY + project]: JSON.stringify(v) }), project, "plan-a", source); };
+  assert.equal(bad(v => { v.schema = "xray.model-view/v2"; }), null);
+  assert.equal(bad(v => { v.camera.position = [1, 2, Number.NaN]; v.camera.position[2] = null; }), null);
+  assert.equal(bad(v => { v.camera.zoom = -1; }), null);
+  assert.equal(bad(v => { v.view.plan = true; }), null, "the plan flag must agree with an orthographic camera");
+  assert.equal(bad(v => { v.annotation = "x".repeat(301); }), null, "a note over the limit");
+  assert.equal(bad(v => { v.capturedAt = "not a date"; }), null);
+  assert.equal(bad(v => { v.selection = 7; }), null);
+  assert.notEqual(bad(v => { v.annotation = "  spaced   note "; }), null, "a short note is kept (whitespace collapsed)");
+  assert.equal(bad(v => { v.annotation = "  spaced   note "; })!.annotation, "spaced note");
+});
+test("R-08: unreadable stored bytes never throw and never change the store; a failed write leaves what was stored", () => {
+  for (const bytes of ["", "null", "[]", "7", "\"text\"", "{", "{\"schema\":1}", "x".repeat(30000), "{\"__proto__\":{\"polluted\":true}}"]) {
+    const storage = fakeStorage({ [MODEL_VIEW_RECORD_KEY + project]: bytes }); const before = storage.dump();
+    assert.equal(readStoredModelView(storage, project, "plan-a", source), null, bytes.slice(0, 20));
+    assert.deepEqual(storage.dump(), before);
+  }
+  assert.equal(({} as Record<string, unknown>).polluted, undefined);
+  const record = recordOne();
+  let failing = false; const storage = fakeStorage({}, () => failing); writeStoredModelView(storage, record);
+  const before = storage.dump(); failing = true;
+  assert.equal(writeStoredModelView(storage, recordOne("A different note")), false);
+  assert.deepEqual(storage.dump(), before, "a failed write leaves the earlier record as it was");
+  assert.equal(readStoredModelView(null, project, "plan-a", source), null, "no storage at all");
+  assert.equal(writeStoredModelView(null, record), false);
+});
+test("R-08: a restore request is held until the viewer takes it, and a source change cancels it", () => {
+  const record = recordOne();
+  assert.equal(pendingViewRestore(), null);
+  requestViewRestore(record);
+  assert.equal(pendingViewRestore(), record);
+  invalidateModelViews(project, "plan-a", source);
+  assert.equal(pendingViewRestore(), record, "the same source keeps the request");
+  invalidateModelViews(project, "plan-b", "b".repeat(64));
+  assert.equal(pendingViewRestore(), null, "a different source cancels it");
+  requestViewRestore(record); clearViewRestore(); assert.equal(pendingViewRestore(), null);
+});
+test("R-08: the saved record is additive: other stored records are untouched, a store without it loads nothing, and a record at its largest stays far below the read cap", () => {
+  const other = { "xray:projects": "{\"projects\":[]}", "xray:architect:project-alpha": "{\"levels\":[]}", "xray:price-books:project-alpha": "{\"books\":[]}" };
+  const storage = fakeStorage({ ...other });
+  assert.equal(readStoredModelView(storage, project, "plan-a", source), null, "an old store with no record loads nothing");
+  assert.deepEqual(storage.dump(), other, "and reading it wrote nothing");
+  invalidateModelViews(null, null, null);
+  publishModelView({ ...input(), selection: "s".repeat(300) });
+  const largest = recordModelView(project, "plan-a", source, "n".repeat(300));
+  assert.equal(writeStoredModelView(storage, largest), true);
+  assert.deepEqual(Object.fromEntries(Object.entries(storage.dump()).filter(([k]) => k !== MODEL_VIEW_RECORD_KEY + project)), other, "every other key is exactly as it was");
+  const size = storage.getItem(MODEL_VIEW_RECORD_KEY + project)!.length;
+  assert.ok(size < 4000, `the largest record is ${size} characters`);
+  assert.deepEqual(JSON.parse(JSON.stringify(readStoredModelView(storage, project, "plan-a", source))), JSON.parse(JSON.stringify(largest)));
+});
+test("R-08: a view that is oversized or outside the bounds is not written, and what was stored stays", () => {
+  const record = recordOne();
+  const storage = fakeStorage(); assert.equal(writeStoredModelView(storage, record), true);
+  const before = storage.dump();
+  assert.equal(writeStoredModelView(storage, { ...record, annotation: "x".repeat(25000) } as typeof record), false, "an oversized note");
+  assert.equal(writeStoredModelView(storage, { ...record, annotation: "x".repeat(301) } as typeof record), false, "a note over the limit");
+  assert.equal(writeStoredModelView(storage, { ...record, annotation: "  not   collapsed " } as typeof record), false, "a note that was not normalised");
+  assert.equal(writeStoredModelView(storage, { ...record, camera: { ...record.camera, zoom: -1 } } as typeof record), false, "a camera out of bounds");
+  assert.equal(writeStoredModelView(storage, { ...record, view: { ...record.view, level: "bad level" } } as typeof record), false, "a view option out of bounds");
+  assert.equal(writeStoredModelView(storage, { ...record, selection: "s".repeat(301) } as typeof record), false, "a selection over the limit");
+  assert.deepEqual(storage.dump(), before, "none of them changed the stored record");
+  assert.throws(() => publishModelView({ ...input(), camera: { ...input().camera, position: [1, 2, Number.NaN] as [number, number, number] } }), /Invalid model view camera/);
 });

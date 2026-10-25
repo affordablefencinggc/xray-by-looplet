@@ -259,6 +259,52 @@ def _scene_score(scene: dict, title_score: int) -> int:
             + int(summary.get("ruleConfirmedWindows", 0)) * 3 + title_score)
 
 
+def _fill_luminance(colour) -> float | None:
+    if not isinstance(colour, (list, tuple)) or len(colour) < 3:
+        return None
+    red, green, blue = (int(value) / 255.0 for value in colour[:3])
+    return 0.2126 * red + 0.7152 * green + 0.0722 * blue
+
+
+def describe_no_walls(extracted: dict, candidates: list[int]) -> str:
+    """Say what the checked sheet does contain when no wall shapes were read, so the person can tell why and what to do.
+
+    Walls are read from dark filled bands and from pairs of parallel lines 60 to 400 mm apart. A drawing made of single stroked lines, pale or tinted fills
+    or very thick walls has shapes but no walls in that sense; a scanned sheet has pictures and no vector shapes at all.
+    """
+    best = None
+    for page in (extracted.get("pages") or []) if isinstance(extracted, dict) else []:
+        if page.get("page") not in candidates:
+            continue
+        counts = {"stroked": 0, "dark": 0, "pale": 0}
+        for path in page.get("paths") or []:
+            if path.get("fill"):
+                luminance = _fill_luminance(path.get("fillColor"))
+                if luminance is None:
+                    continue
+                if luminance < 0.2:
+                    counts["dark"] += 1
+                elif luminance < 0.9:
+                    counts["pale"] += 1
+                # near-white fills are the background panels behind text, not drawing content
+            elif path.get("stroke"):
+                counts["stroked"] += 1
+        images = int((page.get("omissions") or {}).get("image", 0))
+        total = sum(counts.values())
+        if best is None or (total, images) > (best["total"], best["images"]):
+            best = {"page": page.get("page"), "total": total, "images": images, **counts}
+    reads = ("Walls are read when they are drawn as dark filled bands 60 to 400 mm thick, or as pairs of parallel lines 60 to 400 mm apart.")
+    todo = ("You can trace the walls by hand in Takeoff or draw them in Design; the 2D source lines stay available.")
+    if best is None or best["total"] == 0:
+        picture = best is not None and best["images"] > 0
+        what = ("The sheet checked looks like a scanned picture: it has no drawing lines to read." if picture
+                else "The sheet checked has no drawing lines or shapes to read.")
+        return f"The drawing scale was read, but no walls could be found. {what} {todo}"
+    return (f"The drawing scale was read, but no walls could be found. {reads} "
+            f"The sheet checked (page {best['page']}) has {best['stroked']} stroked-line shapes, {best['dark']} dark filled shapes and {best['pale']} pale or tinted filled shapes, "
+            f"and none of them reads as a wall. Single lines, pale fills and walls thicker than 400 mm are not read yet. {todo}")
+
+
 def trace_request(raw: object, *, engine_runner=None) -> dict:
     """Run the deterministic calibration and select or discover a plan sheet."""
     content, digest, name, requested_page, locked_scales = _decode_request(raw)
@@ -300,6 +346,7 @@ def trace_request(raw: object, *, engine_runner=None) -> dict:
             extracted = extract_pdf(str(pdf_path), candidates)
             scenes: list[tuple[int, int, dict]] = []
             failures = 0
+            reasons: list[str] = []
             for page in candidates:
                 scale = scales.get(page)
                 if not scale:
@@ -313,10 +360,15 @@ def trace_request(raw: object, *, engine_runner=None) -> dict:
                                             scale=scale, roof_spec=roof_spec)
                     scene["source"]["name"] = name
                     scenes.append((_scene_score(scene, _text_score(texts.get(page, ""))), page, scene))
-                except (PlanTraceError, KeyError, TypeError, ValueError):
+                except (PlanTraceError, KeyError, TypeError, ValueError) as error:
                     failures += 1
+                    reasons.append(str(error))
         if not scenes:
-            raise ProtocolError("No calibrated plan sheet produced traceable wall geometry. The 2D source drawing remains available.")
+            # Only the plain "no wall bands" outcome is explained as a drawing-style problem; any other refusal (a limit, a bad roof note) keeps its own reason.
+            others = [reason for reason in reasons if not reason.startswith("No wall bands found")]
+            if others:
+                raise ProtocolError(f"No calibrated plan sheet produced traceable wall geometry ({others[0].rstrip('.')}). The 2D source drawing remains available.")
+            raise ProtocolError(describe_no_walls(extracted, candidates))
         _, selected_page, scene = max(scenes, key=lambda result: (result[0], -result[1]))
         return {
             "schema": "xray.plan-trace-result/v1",

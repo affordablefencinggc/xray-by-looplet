@@ -1,0 +1,659 @@
+{
+  "schemaVersion": 1,
+  "method": "raw CDP hot-socket declarative opcode batch; fail-fast; reactive readiness",
+  "host": "Daniels",
+  "startedAt": "2026-10-25T12:00:44.279Z",
+  "completedAt": "2026-10-25T12:01:23.182Z",
+  "node": "v24.19.0",
+  "browserVersion": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/155.0.8059.82",
+    "revision": "@c56fe5daef8be123f68808a4bb705ff378cd2019",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+    "jsVersion": "15.5.35.23"
+  },
+  "sourceCommitSha": "d92039a553526a71b562073b2368e06147cfaaa2",
+  "origin": "http://127.0.0.1:8101",
+  "sourceTreeClean": true,
+  "sourceHashes": {
+    "fast-cdp.mjs": "76c28120e2b3ff8bb0c3c5fa1bb09c6303f63ee9a1878aa5d0d0875c0e6d9319",
+    "run-fast-cdp.ps1": "75532a226e07f1665fcf9e9c884193badf2f778d553086ab34bd6fdbdbde95dc",
+    "invoke-dans1-fast-cdp.ps1": "29e174494fb34fa4acde2c8b0b8da1e82fd50945a31542f02e52bd2ca21f38e5",
+    "scenario:phase-ui-postmerge-r4.scenario.json": "29217eb22c52aa0685d489772931635df08fead2bcd742799b22185f83826975"
+  },
+  "scenarioSha256": "29217eb22c52aa0685d489772931635df08fead2bcd742799b22185f83826975",
+  "plannedOperations": 60,
+  "completedOperations": 44,
+  "elapsedMs": 38902.001800000005,
+  "verdict": "FAIL",
+  "error": {
+    "name": "ProductFailure",
+    "message": "Error: wait-for-function deadline: document.querySelector('[data-load-import-status]')?.getAttribute('data-load-import-status') === 'imported'\n    at <anonymous>:19:58"
+  },
+  "browserErrors": [],
+  "expectedCancellations": [
+    {
+      "url": "http://127.0.0.1:8101/api/pricing-research",
+      "maximum": 4,
+      "reason": "Switching away from Home may abort its optional read-only pricing research GET in each isolated viewport; no request writes to this endpoint.",
+      "observed": 2
+    }
+  ],
+  "observedCancellations": [
+    {
+      "context": "desktop",
+      "url": "http://127.0.0.1:8101/api/pricing-research",
+      "reason": "Switching away from Home may abort its optional read-only pricing research GET in each isolated viewport; no request writes to this endpoint.",
+      "event": {
+        "requestId": "4492.893",
+        "timestamp": 764572.799262,
+        "type": "Fetch",
+        "errorText": "net::ERR_ABORTED",
+        "canceled": true
+      },
+      "timestamp": "2026-10-25T12:00:49.902Z"
+    },
+    {
+      "context": "tablet",
+      "url": "http://127.0.0.1:8101/api/pricing-research",
+      "reason": "Switching away from Home may abort its optional read-only pricing research GET in each isolated viewport; no request writes to this endpoint.",
+      "event": {
+        "requestId": "11244.894",
+        "timestamp": 764575.522695,
+        "type": "Fetch",
+        "errorText": "net::ERR_ABORTED",
+        "canceled": true
+      },
+      "timestamp": "2026-10-25T12:00:52.620Z"
+    }
+  ],
+  "screenshots": [
+    {
+      "eventId": "288e7cd4-aa98-4c26-a838-76671eba4777",
+      "context": "desktop",
+      "targetId": "5FA2DFCCEBE8621C8E974C7DC63789E6",
+      "file": "01-phase-load-cards.png",
+      "bytes": 120744,
+      "sha256": "92e798b4e210a6cec49678da9041e0e8c664c8fee700303760fb86a92075a365"
+    },
+    {
+      "eventId": "b617e197-8a4a-4450-bc8f-1896ce2cf531",
+      "context": "desktop",
+      "targetId": "5FA2DFCCEBE8621C8E974C7DC63789E6",
+      "file": "02-board-way-cards.png",
+      "bytes": 118473,
+      "sha256": "2b684d66ee56d3b4a269d6c659b399876764e8d46e4f1de8c53ea788a21916ce"
+    },
+    {
+      "eventId": "dead9eec-8bba-42df-bd4d-ea1a1fc745cc",
+      "context": "desktop",
+      "targetId": "5FA2DFCCEBE8621C8E974C7DC63789E6",
+      "file": "03-phase-unknown-disclosed.png",
+      "bytes": 134510,
+      "sha256": "60425805c8f6bfbe09d887e4e3a5b48989f98284bdaf2f192cf4865e4d9248ef"
+    },
+    {
+      "eventId": "c2c59612-9799-4400-8538-6427c815c992",
+      "context": "desktop",
+      "targetId": "5FA2DFCCEBE8621C8E974C7DC63789E6",
+      "file": "failure-op-44-desktop.png",
+      "bytes": 134510,
+      "sha256": "60425805c8f6bfbe09d887e4e3a5b48989f98284bdaf2f192cf4865e4d9248ef"
+    },
+    {
+      "eventId": "f2c02e05-6c93-405a-ac89-f59b956aa0a4",
+      "context": "tablet",
+      "targetId": "90D8B467B1C00B41E5E0220DF45C5103",
+      "file": "failure-op-44-tablet.png",
+      "bytes": 103585,
+      "sha256": "5531b6f34ece455ba8743cddd93b2fed4c64190c4624719dd4977f9c2402b48b"
+    }
+  ],
+  "cleanup": {
+    "attempted": true,
+    "disposed": [
+      "desktop",
+      "tablet"
+    ],
+    "errors": []
+  },
+  "receipts": [
+    {
+      "index": 0,
+      "opcode": "expect-cancelled-fetch",
+      "context": "http://127.0.0.1:8101/api/pricing-research",
+      "elapsedMs": 0.4356000000000009,
+      "value": {
+        "url": "http://127.0.0.1:8101/api/pricing-research",
+        "maximum": 4,
+        "reason": "Switching away from Home may abort its optional read-only pricing research GET in each isolated viewport; no request writes to this endpoint."
+      }
+    },
+    {
+      "index": 1,
+      "opcode": "context",
+      "context": "desktop",
+      "elapsedMs": 103.1447,
+      "value": {
+        "created": "desktop",
+        "targetId": "5FA2DFCCEBE8621C8E974C7DC63789E6"
+      }
+    },
+    {
+      "index": 2,
+      "opcode": "viewport",
+      "context": "desktop",
+      "elapsedMs": 8.798900000000003,
+      "value": {
+        "width": 1280,
+        "height": 800,
+        "deviceScaleFactor": 1,
+        "mobile": false
+      }
+    },
+    {
+      "index": 3,
+      "opcode": "navigate",
+      "context": "desktop",
+      "elapsedMs": 19.897999999999996,
+      "value": {
+        "frameId": "5FA2DFCCEBE8621C8E974C7DC63789E6",
+        "url": "http://127.0.0.1:8101/"
+      }
+    },
+    {
+      "index": 4,
+      "opcode": "wait",
+      "context": "desktop",
+      "elapsedMs": 5165.9509,
+      "value": true
+    },
+    {
+      "index": 5,
+      "opcode": "click-selector",
+      "context": "desktop",
+      "elapsedMs": 271.7415000000001,
+      "value": {
+        "selector": ".workflow-main-tabs > button:nth-child(5)",
+        "count": 1,
+        "x": 835,
+        "y": 100,
+        "label": "Estimate",
+        "tagName": "button",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 6,
+      "opcode": "wait",
+      "context": "desktop",
+      "elapsedMs": 71.23679999999968,
+      "value": true
+    },
+    {
+      "index": 7,
+      "opcode": "click-selector",
+      "context": "desktop",
+      "elapsedMs": 54.139000000000124,
+      "value": {
+        "selector": ".industry-workbench > summary",
+        "count": 1,
+        "x": 563,
+        "y": 222,
+        "label": "Industry worksheets",
+        "tagName": "summary",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 8,
+      "opcode": "select",
+      "context": "desktop",
+      "elapsedMs": 33.05339999999978,
+      "value": {
+        "selector": "select[aria-label='Industry worksheet']",
+        "value": "electrical",
+        "tagName": "select",
+        "action": "select"
+      }
+    },
+    {
+      "index": 9,
+      "opcode": "wait",
+      "context": "desktop",
+      "elapsedMs": 22.91660000000047,
+      "value": true
+    },
+    {
+      "index": 10,
+      "opcode": "fill",
+      "context": "desktop",
+      "elapsedMs": 7.319800000000214,
+      "value": {
+        "selector": "fieldset[data-board-import] textarea",
+        "value": "board,total ways\nDB-1,6",
+        "tagName": "textarea",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 11,
+      "opcode": "click-selector",
+      "context": "desktop",
+      "elapsedMs": 113.20640000000003,
+      "value": {
+        "selector": "fieldset[data-board-import] button",
+        "count": 1,
+        "x": 387,
+        "y": 468,
+        "label": "Import boards",
+        "tagName": "button",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 12,
+      "opcode": "wait",
+      "context": "desktop",
+      "elapsedMs": 23.69499999999971,
+      "value": true
+    },
+    {
+      "index": 13,
+      "opcode": "fill",
+      "context": "desktop",
+      "elapsedMs": 7.179000000000087,
+      "value": {
+        "selector": "fieldset[data-load-schedule-import] textarea",
+        "value": "circuit,board,way,load kw,diversity,circuit phase,way phase,device,rating a,rating source,revision\nC1,DB-1,1,9,,L1,L1,CB-SYN-1,37,SYNTHETIC TEST TABLE - not a standard,SYNTH-REV-A\nC2,DB-1,2,3,,L2,L2,,,,\nC3,DB-1,3,6,,3-phase,not stated,,,,",
+        "tagName": "textarea",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 14,
+      "opcode": "click-selector",
+      "context": "desktop",
+      "elapsedMs": 78.1899000000003,
+      "value": {
+        "selector": "fieldset[data-load-schedule-import] button",
+        "count": 1,
+        "x": 401,
+        "y": 467,
+        "label": "Import circuit loads",
+        "tagName": "button",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 15,
+      "opcode": "wait",
+      "context": "desktop",
+      "elapsedMs": 9.435100000000602,
+      "value": true
+    },
+    {
+      "index": 16,
+      "opcode": "fill",
+      "context": "desktop",
+      "elapsedMs": 24.945600000000013,
+      "value": {
+        "selector": "fieldset[data-load-schedule-import] textarea",
+        "value": "circuit,board,way,load kw,diversity,circuit phase,way phase,device,rating a,rating source,revision\nC4,DB-1,4,1,,L3,L3,,,,",
+        "tagName": "textarea",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 17,
+      "opcode": "click-selector",
+      "context": "desktop",
+      "elapsedMs": 93.90949999999975,
+      "value": {
+        "selector": "fieldset[data-load-schedule-import] button",
+        "count": 1,
+        "x": 401,
+        "y": 467,
+        "label": "Import circuit loads",
+        "tagName": "button",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 18,
+      "opcode": "wait",
+      "context": "desktop",
+      "elapsedMs": 6.871900000000096,
+      "value": true
+    },
+    {
+      "index": 19,
+      "opcode": "eval",
+      "context": "desktop",
+      "elapsedMs": 23.578099999999722,
+      "value": "threshold and source entered"
+    },
+    {
+      "index": 20,
+      "opcode": "click-selector",
+      "context": "desktop",
+      "elapsedMs": 103.82810000000063,
+      "value": {
+        "selector": "form[data-electrical-worksheet] button[type='submit']",
+        "count": 1,
+        "x": 388,
+        "y": 467,
+        "label": "Calculate electrical draft",
+        "tagName": "button",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 21,
+      "opcode": "wait",
+      "context": "desktop",
+      "elapsedMs": 3.905300000000352,
+      "value": true
+    },
+    {
+      "index": 22,
+      "opcode": "wait",
+      "context": "desktop",
+      "elapsedMs": 31.76209999999992,
+      "value": true
+    },
+    {
+      "index": 23,
+      "opcode": "assert",
+      "context": "desktop",
+      "elapsedMs": 15.173099999999977,
+      "value": {
+        "phaseSummary": "Board DB-1 Circuits C1, C2, C3, C4 Connected load 19 kW Demand Unknown L1 connected 11 kW L2 connected 5 kW L3 connected 3 kW Largest imbalance 72.7% (L1 to L3) Your threshold 20% Threshold source SYNTHETIC DESIGN NOTE N-02 Within threshold No All boards total Connected load 19 kW Demand Unknown L1 connected 11 kW L2 connected 5 kW L3 connected 3 k",
+        "boardSummary": "Board DB-1 Total ways 6 Used 4 Spare 2 Spare way numbers 5, 6",
+        "unknownPhase": "Phase comparison for circuit C3 at board DB-1 way 3 could not be checked: circuit phase 3-phase, way phase not stated.",
+        "metrics": [
+          {
+            "clientWidth": 481,
+            "scrollWidth": 481,
+            "cards": [
+              {
+                "clientWidth": 479,
+                "scrollWidth": 479
+              },
+              {
+                "clientWidth": 479,
+                "scrollWidth": 479
+              }
+            ]
+          },
+          {
+            "clientWidth": 481,
+            "scrollWidth": 481,
+            "cards": [
+              {
+                "clientWidth": 479,
+                "scrollWidth": 479
+              }
+            ]
+          },
+          {
+            "clientWidth": 481,
+            "scrollWidth": 481,
+            "cards": [
+              {
+                "clientWidth": 479,
+                "scrollWidth": 479
+              },
+              {
+                "clientWidth": 479,
+                "scrollWidth": 479
+              },
+              {
+                "clientWidth": 479,
+                "scrollWidth": 479
+              },
+              {
+                "clientWidth": 479,
+                "scrollWidth": 479
+              }
+            ]
+          }
+        ],
+        "documentWidth": 1280,
+        "viewportWidth": 1280
+      }
+    },
+    {
+      "index": 24,
+      "opcode": "eval",
+      "context": "desktop",
+      "elapsedMs": 2.5830000000005384,
+      "value": {
+        "interrupted": false
+      }
+    },
+    {
+      "index": 25,
+      "opcode": "screenshot",
+      "context": "desktop",
+      "elapsedMs": 128.09950000000026,
+      "value": {
+        "eventId": "288e7cd4-aa98-4c26-a838-76671eba4777",
+        "context": "desktop",
+        "targetId": "5FA2DFCCEBE8621C8E974C7DC63789E6",
+        "file": "01-phase-load-cards.png",
+        "bytes": 120744,
+        "sha256": "92e798b4e210a6cec49678da9041e0e8c664c8fee700303760fb86a92075a365"
+      }
+    },
+    {
+      "index": 26,
+      "opcode": "eval",
+      "context": "desktop",
+      "elapsedMs": 1.3716000000003987,
+      "value": {
+        "interrupted": false
+      }
+    },
+    {
+      "index": 27,
+      "opcode": "screenshot",
+      "context": "desktop",
+      "elapsedMs": 99.01310000000012,
+      "value": {
+        "eventId": "b617e197-8a4a-4450-bc8f-1896ce2cf531",
+        "context": "desktop",
+        "targetId": "5FA2DFCCEBE8621C8E974C7DC63789E6",
+        "file": "02-board-way-cards.png",
+        "bytes": 118473,
+        "sha256": "2b684d66ee56d3b4a269d6c659b399876764e8d46e4f1de8c53ea788a21916ce"
+      }
+    },
+    {
+      "index": 28,
+      "opcode": "eval",
+      "context": "desktop",
+      "elapsedMs": 1.2411999999994805,
+      "value": {
+        "interrupted": false
+      }
+    },
+    {
+      "index": 29,
+      "opcode": "screenshot",
+      "context": "desktop",
+      "elapsedMs": 103.17939999999999,
+      "value": {
+        "eventId": "dead9eec-8bba-42df-bd4d-ea1a1fc745cc",
+        "context": "desktop",
+        "targetId": "5FA2DFCCEBE8621C8E974C7DC63789E6",
+        "file": "03-phase-unknown-disclosed.png",
+        "bytes": 134510,
+        "sha256": "60425805c8f6bfbe09d887e4e3a5b48989f98284bdaf2f192cf4865e4d9248ef"
+      }
+    },
+    {
+      "index": 30,
+      "opcode": "context",
+      "context": "tablet",
+      "elapsedMs": 118.15610000000015,
+      "value": {
+        "created": "tablet",
+        "targetId": "90D8B467B1C00B41E5E0220DF45C5103"
+      }
+    },
+    {
+      "index": 31,
+      "opcode": "viewport",
+      "context": "tablet",
+      "elapsedMs": 7.104000000000269,
+      "value": {
+        "width": 834,
+        "height": 1112,
+        "deviceScaleFactor": 1,
+        "mobile": true
+      }
+    },
+    {
+      "index": 32,
+      "opcode": "navigate",
+      "context": "tablet",
+      "elapsedMs": 19.61830000000009,
+      "value": {
+        "frameId": "90D8B467B1C00B41E5E0220DF45C5103",
+        "url": "http://127.0.0.1:8101/"
+      }
+    },
+    {
+      "index": 33,
+      "opcode": "wait",
+      "context": "tablet",
+      "elapsedMs": 1265.9214000000002,
+      "value": true
+    },
+    {
+      "index": 34,
+      "opcode": "tap",
+      "context": "tablet",
+      "elapsedMs": 250.8089999999993,
+      "value": {
+        "selector": ".workflow-main-tabs > button:nth-child(5)",
+        "count": 1,
+        "x": 612,
+        "y": 100,
+        "label": "Estimate",
+        "method": "Input.dispatchTouchEvent"
+      }
+    },
+    {
+      "index": 35,
+      "opcode": "wait",
+      "context": "tablet",
+      "elapsedMs": 69.115600000001,
+      "value": true
+    },
+    {
+      "index": 36,
+      "opcode": "tap",
+      "context": "tablet",
+      "elapsedMs": 38.900799999999435,
+      "value": {
+        "selector": ".industry-workbench > summary",
+        "count": 1,
+        "x": 417,
+        "y": 225,
+        "label": "Industry worksheets",
+        "method": "Input.dispatchTouchEvent"
+      }
+    },
+    {
+      "index": 37,
+      "opcode": "select",
+      "context": "tablet",
+      "elapsedMs": 18.544700000000375,
+      "value": {
+        "selector": "select[aria-label='Industry worksheet']",
+        "value": "electrical",
+        "tagName": "select",
+        "action": "select"
+      }
+    },
+    {
+      "index": 38,
+      "opcode": "wait",
+      "context": "tablet",
+      "elapsedMs": 26.580699999998615,
+      "value": true
+    },
+    {
+      "index": 39,
+      "opcode": "fill",
+      "context": "tablet",
+      "elapsedMs": 16.36199999999917,
+      "value": {
+        "selector": "fieldset[data-board-import] textarea",
+        "value": "board,total ways\nDB-1,6",
+        "tagName": "textarea",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 40,
+      "opcode": "tap",
+      "context": "tablet",
+      "elapsedMs": 35.65639999999985,
+      "value": {
+        "selector": "fieldset[data-board-import] button",
+        "count": 1,
+        "x": 119,
+        "y": 623,
+        "label": "Import boards",
+        "method": "Input.dispatchTouchEvent"
+      }
+    },
+    {
+      "index": 41,
+      "opcode": "wait",
+      "context": "tablet",
+      "elapsedMs": 1.301899999998568,
+      "value": true
+    },
+    {
+      "index": 42,
+      "opcode": "fill",
+      "context": "tablet",
+      "elapsedMs": 2.574000000000524,
+      "value": {
+        "selector": "fieldset[data-load-schedule-import] textarea",
+        "value": "circuit,board,way,load kw,diversity,circuit phase,way phase,device,rating a,rating source,revision\nC1,DB-1,1,9,,L1,L1,CB-SYN-1,37,SYNTHETIC TEST TABLE - not a standard,SYNTH-REV-A\nC2,DB-1,2,3,,L2,L2,,,,\nC3,DB-1,3,6,,3-phase,not stated,,,",
+        "tagName": "textarea",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 43,
+      "opcode": "tap",
+      "context": "tablet",
+      "elapsedMs": 58.42519999999968,
+      "value": {
+        "selector": "fieldset[data-load-schedule-import] button",
+        "count": 1,
+        "x": 133,
+        "y": 623,
+        "label": "Import circuit loads",
+        "method": "Input.dispatchTouchEvent"
+      }
+    },
+    {
+      "index": 44,
+      "opcode": "wait",
+      "context": "tablet",
+      "elapsedMs": 30008.7037,
+      "error": "Error: wait-for-function deadline: document.querySelector('[data-load-import-status]')?.getAttribute('data-load-import-status') === 'imported'\n    at <anonymous>:19:58"
+    }
+  ],
+  "limitations": [
+    "Browser-level CDP is host authority and is never delegated to untrusted workers.",
+    "This runner proves the supplied loopback scenario only; it does not claim deployment or live-device verification."
+  ]
+}

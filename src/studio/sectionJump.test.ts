@@ -25,7 +25,8 @@ test("every assistant settings jump target exists and the list is mounted at the
   assert.equal(ASSISTANT_SETTINGS_SECTIONS.length, 4);
 });
 
-test("the priced worksheet tab opens with the jump list", () => {
+test("the priced worksheet tab has the jump list directly under the priced lines, ahead of the sections it jumps to", () => {
   const panel = read("./pricing/PriceBookPanel.tsx");
-  assert.match(panel, /\{tab === "worksheet" && <>\s*<SectionJump scope="section" targets=\{ESTIMATE_SECTIONS\} \/>/);
+  assert.match(panel, /\{tab === "worksheet" && <>\s*<section className="price-lines" aria-label="Priced lines">/);
+  assert.match(panel, /<\/section>\s*<SectionJump scope="section" targets=\{ESTIMATE_SECTIONS\} \/>/);
 });

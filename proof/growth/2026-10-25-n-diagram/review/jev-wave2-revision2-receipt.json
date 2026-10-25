@@ -1,0 +1,536 @@
+{
+  "utc": "2026-10-25T11:08:35.001966+00:00",
+  "request_sha256": "0a49dab9eb02ec7cac902cfc3107edae8eec764c9f38f905e5503236e1c15274",
+  "request": {
+    "model": "jev-latest",
+    "state": {
+      "proposed_delivery_note": "# Delivery: Topic 2 wave 2 - circuit single-line diagram\n\n## Branch and reviewed tip\n\n- Branch: feature/electrical-diagram.\n- Product code and gate source tip: bb744d4551b1b10baabaf13a80ee0c566b499f16.\n- Documentation and evidence checkpoint before this delivery note: 0522259d29c4fb4c826c8cda320df1aa38154763.\n- Latest integration included: 256911fd3d1280e88f1a4022477c0b7f8c25ce9f.\n- This note is the delivery-note commit; the final pushed branch SHA is recorded in the coordination outbox.\n\n## Rows\n\n| Row | Before | After | Result |\n| --- | --- | --- | --- |\n| N-01 | partial | partial | The worksheet now generates and exports a source-linked SVG from supplied circuit, board/way and load records. Circuit rename updates local schedule records and typed drawing mentions. Imported CSV mentions retain their original id and file/line source; an old id is reported unknown after rename. The row remains unticked because the workflow uses manually entered and CSV-imported structured records, with no source drawing or CAD extraction or reconciliation. |\n\nNo other row changed state in this wave. The A-Z countdown remains at 55 verified of 375, with 320 rows remaining.\n\n## Checkpoints and evidence\n\n- N-01 baseline review: 9fda57e0cc201e5f28a7ce071784ec5357f2f2ae.\n- H0 implementation: 98db88db6670c538ba96cccaa6c4ab780dc4bb21.\n- Tablet scroller correction after the first browser run: 53c11e22c717fa9555e4b260cadaf4a59f139cda.\n- H1 browser proof: cf7bfc6f32746228543a9ac3cc016aeb8afbe242.\n- H2 commit-pinned verifier: 49604ec975c507dc8b3d6b3639ed51746996e400.\n- Latest integration merge: bb744d4551b1b10baabaf13a80ee0c566b499f16.\n- Corrected the manual/CSV source boundary in the register, walkthrough and review/step records: d70c6923b9d4b9021957ab42c09e2643549f9e54.\n- Final post-integration proof-expiry and H2 replay evidence: 0522259d29c4fb4c826c8cda320df1aa38154763.\n\nProof package: proof/growth/2026-10-25-n-diagram/.\n- steps/N-01-review.md records the baseline review.\n- steps/N-01.md records the requirement, commits, browser proof and remaining boundary.\n- browser/N-01-green.json and browser/N-01-red.json record both runs. Green passed 8/8 checks at desktop 1280x800 and tablet 834x1112, with 0 browser or HTTP errors. Expected-red passed 4/4 observations at each viewport, with 0 browser or HTTP errors.\n- All eight final browser screenshots were inspected. Their SHA-256 values and dimensions, plus the four downloaded SVG hashes, are in the run JSON. The H2 verifier rechecks every committed artifact.\n- browser-runs.log records the commands and source restore; h1/ records the baseline and restored-source manifests and server cleanup; h0/ contains red/green test and typecheck logs.\n- h2/N-01/verify.mjs pins the review, H0, tablet correction and H1 commits and passes against the committed package.\n\nPost-integration gates: proof/growth/2026-10-25-n-diagram/post-integration/gates.log, source-tests-run.json, proof-expiry-run.json and n01-code-diff.log.\n- TypeScript check passed.\n- Source tests: 12 batches, 4132 tests, 4131 passed, 0 failed and 1 skipped (the real Python bridge case).\n- Planning and coordination tests: 34 passed, 0 failed.\n- Proof expiry: 13 verified rows current; 42 partial proofs fresh; 0 stale, expired or unpinned.\n- Full web build passed on DANIELS under a verified Windows Job Object 20 percent CPU hard cap; the process tree exited empty. Build stdout, stderr and cap receipt are beside the gate log.\n- The merge kept the latest integration state, re-applied the N-01 walkthrough entry and regenerated industry coverage.\n\n## Shared paths touched\n\n- src/studio/industries/electrical/ElectricalDraftPanel.tsx\n- src/studio/industries/electrical/ElectricalDraftResult.tsx\n- src/studio/industries/electrical/circuitRegistry.ts\n- src/studio/industries/electrical/electricalCircuitRename.ts\n- src/studio/industries/electrical/electricalForm.ts and electricalForm.test.ts\n- src/studio/industries/electrical/electricalIssueText.ts and electricalIssueText.test.ts\n- src/studio/industries/electrical/mentionImport.test.ts\n- src/studio/industries/electrical/singleLineDiagram.ts and singleLineDiagram.test.ts\n- src/studio/industries/industryDrafts.css\n- scripts/src-test-files.json (H0 added the single-line diagram test suite)\n- PROFESSIONAL-A-Z-CHECKLIST.md and walkthrough.md\n- public/industry-coverage/catalogue.json, index.html and requirements.csv\n- proof/growth/2026-10-25-n-diagram/\n- codex-work/deliveries/feature-electrical-diagram.md\n\n## Decisions taken\n\nN-01 stays partial and unticked. The implemented view uses supplied manually entered and CSV-imported structured records only; it does not infer identities from a drawing or CAD file. Renames update editable local records, while imported CSV mentions retain their original id and source line so the disagreement is visible. No licensed standard or price-list value was added.\n\n## Known limits\n\nThe proof uses synthetic DB-1 data and one circuit. Inputs are manually entered or imported from CSV; the workflow does not read or reconcile a drawing or CAD file. It demonstrates a browser workflow at desktop and tablet sizes, not a full electrical design. Circuit ids have no alias model. No independent calculation check or qualified electrical review was performed. No standard is encoded. No compliance, safety, production, native, hardware or deployment claim is made. The web build reported non-failing Node DEP0190, GLTFLoader mixed-import and large-chunk warnings.\n\nJev requests and receipts for this delivery are retained under proof/growth/2026-10-25-n-diagram/review/ with their request hashes and responses. The review does not establish engineering authority.\r\n",
+      "review_resolution": {
+        "priorRequests": [
+          {
+            "sha256": "ff63bbc712b99a4b85348b5a568e845c41408dca5f867c2eeb10dcf9dc743d1f",
+            "verdicts": {
+              "accuracy": "revise",
+              "requirement_coverage": "approve",
+              "actionability": "approve",
+              "evidence_match": "approve"
+            },
+            "reason": "The response schema returned no text explanation."
+          },
+          {
+            "sha256": "e4c9c4ace12010bc84b987a6ae3701594b0e95442729c73399c042a1c77e4f7c",
+            "verdicts": {
+              "accuracy": "revise",
+              "requirement_coverage": "approve",
+              "actionability": "approve",
+              "evidence_match": "revise"
+            },
+            "reason": "The response schema returned no text explanation."
+          }
+        ],
+        "investigation": "A line-by-line audit found that the synthetic browser fixture imports board/way and load records from CSV as well as manually entering a circuit and typed drawing mention. Earlier wording said typed records only and was inaccurate. The note, register, walkthrough, baseline review and step record now state that records are manually entered or CSV-imported and are not extracted or reconciled from a drawing/CAD file. The harness explicitly uses the board and circuit-load CSV import controls. The note now lists every changed source/test path. Added a final post-correction proof-expiry replay and H2 verification record."
+      },
+      "supporting_evidence": {
+        "branch": "feature/electrical-diagram",
+        "productCodeTip": "bb744d4551b1b10baabaf13a80ee0c566b499f16",
+        "documentationEvidenceTip": "0522259d29c4fb4c826c8cda320df1aa38154763",
+        "integrationTip": "256911fd3d1280e88f1a4022477c0b7f8c25ce9f",
+        "rowState": "N-01 partial and unticked; 55 verified, 107 partial, 320 rows remaining",
+        "commits": {
+          "review": "9fda57e0cc201e5f28a7ce071784ec5357f2f2ae",
+          "h0": "98db88db6670c538ba96cccaa6c4ab780dc4bb21",
+          "tabletCorrection": "53c11e22c717fa9555e4b260cadaf4a59f139cda",
+          "h1": "cf7bfc6f32746228543a9ac3cc016aeb8afbe242",
+          "h2": "49604ec975c507dc8b3d6b3639ed51746996e400",
+          "merge": "bb744d4551b1b10baabaf13a80ee0c566b499f16",
+          "sourceBoundaryDocs": "d70c6923b9d4b9021957ab42c09e2643549f9e54",
+          "finalEvidence": "0522259d29c4fb4c826c8cda320df1aa38154763"
+        },
+        "browser": {
+          "green": {
+            "result": "PASS",
+            "source": {
+              "branch": "feature/electrical-diagram",
+              "commit": "53c11e22c717fa9555e4b260cadaf4a59f139cda",
+              "baselineCommit": null,
+              "workingTree": ""
+            },
+            "runs": [
+              {
+                "viewport": {
+                  "width": 1280,
+                  "height": 800
+                },
+                "checks": [
+                  {
+                    "id": "typed-and-imported-mentions-entered",
+                    "pass": true,
+                    "importedSource": "Imported from synthetic-stale.csv, line 2"
+                  },
+                  {
+                    "id": "synthetic-board-way-and-load-entered",
+                    "pass": true,
+                    "board": "DB-1",
+                    "way": 3,
+                    "connectedKw": 1.25
+                  },
+                  {
+                    "id": "initial-svg-has-sourced-nodes",
+                    "pass": true,
+                    "nodeKinds": [
+                      "source",
+                      "board",
+                      "way",
+                      "circuit",
+                      "load"
+                    ],
+                    "circuitId": "C1"
+                  },
+                  {
+                    "id": "svg-download-works",
+                    "pass": true,
+                    "filename": "electrical-single-line.svg",
+                    "source": "synthetic circuit, board, way and load records"
+                  },
+                  {
+                    "id": "rename-propagates-and-stale-import-is-reported",
+                    "pass": true,
+                    "registry": "C9",
+                    "typedDrawing": "C9",
+                    "boardWay": "C9",
+                    "loadSchedule": "C9",
+                    "staleCsvSource": "Imported from synthetic-stale.csv, line 2"
+                  },
+                  {
+                    "id": "rename-and-import-source-survive-reload",
+                    "pass": true,
+                    "circuitId": "C9",
+                    "diagramScroll": {
+                      "clientWidth": 494,
+                      "scrollWidth": 1100,
+                      "documentWidth": 1280,
+                      "viewportWidth": 1280
+                    }
+                  },
+                  {
+                    "id": "load-node-reachable-by-horizontal-scroll",
+                    "pass": true,
+                    "scrollLeft": 606,
+                    "loadNodeVisible": true
+                  },
+                  {
+                    "id": "renamed-svg-download-uses-current-id",
+                    "pass": true,
+                    "filename": "electrical-single-line.svg",
+                    "circuitId": "C9"
+                  }
+                ],
+                "screenshots": [
+                  {
+                    "file": "runs-green/desktop-1280x800/renamed-diagram-left-after-reload.png",
+                    "label": "The reloaded C9 source, registry board and way nodes appear in the scrollable diagram",
+                    "bytes": 138599,
+                    "sha256": "9c795b97ec158e9f20f262bd1c5a9ea43756ce94c8feb479e2dcb9e607e33374",
+                    "width": 1280,
+                    "height": 800
+                  },
+                  {
+                    "file": "runs-green/desktop-1280x800/renamed-diagram-right-after-reload.png",
+                    "label": "Horizontal scrolling reveals the C9 circuit and connected-load nodes",
+                    "bytes": 137762,
+                    "sha256": "ac92c9fe212678a215abdf1170c2544b8c7a2407b7ad1e11170271bd42fdc1ec",
+                    "width": 1280,
+                    "height": 800
+                  },
+                  {
+                    "file": "runs-green/desktop-1280x800/stale-import-after-reload.png",
+                    "label": "The imported schedule mention retains its source line and is reported unknown after rename",
+                    "bytes": 130239,
+                    "sha256": "d8b1d8a48109f58f266e5ea1b03f066f225ef5b9297d9d5d549a7a61c2769f14",
+                    "width": 1280,
+                    "height": 800
+                  }
+                ],
+                "downloads": [
+                  {
+                    "file": "runs-green/desktop-1280x800/electrical-single-line-initial.svg",
+                    "filename": "electrical-single-line.svg",
+                    "bytes": 3587,
+                    "sha256": "193f16a50db4c061c500317e571dc4808374d8aaa6bfe150544902dc3355465d",
+                    "contentType": "image/svg+xml"
+                  },
+                  {
+                    "file": "runs-green/desktop-1280x800/electrical-single-line-renamed.svg",
+                    "filename": "electrical-single-line.svg",
+                    "bytes": 3587,
+                    "sha256": "a7e600791feb044bca9a6a2ad2e338598380377bf5ee7dfa0792be01ec1c8d47",
+                    "contentType": "image/svg+xml"
+                  }
+                ]
+              },
+              {
+                "viewport": {
+                  "width": 834,
+                  "height": 1112
+                },
+                "checks": [
+                  {
+                    "id": "typed-and-imported-mentions-entered",
+                    "pass": true,
+                    "importedSource": "Imported from synthetic-stale.csv, line 2"
+                  },
+                  {
+                    "id": "synthetic-board-way-and-load-entered",
+                    "pass": true,
+                    "board": "DB-1",
+                    "way": 3,
+                    "connectedKw": 1.25
+                  },
+                  {
+                    "id": "initial-svg-has-sourced-nodes",
+                    "pass": true,
+                    "nodeKinds": [
+                      "source",
+                      "board",
+                      "way",
+                      "circuit",
+                      "load"
+                    ],
+                    "circuitId": "C1"
+                  },
+                  {
+                    "id": "svg-download-works",
+                    "pass": true,
+                    "filename": "electrical-single-line.svg",
+                    "source": "synthetic circuit, board, way and load records"
+                  },
+                  {
+                    "id": "rename-propagates-and-stale-import-is-reported",
+                    "pass": true,
+                    "registry": "C9",
+                    "typedDrawing": "C9",
+                    "boardWay": "C9",
+                    "loadSchedule": "C9",
+                    "staleCsvSource": "Imported from synthetic-stale.csv, line 2"
+                  },
+                  {
+                    "id": "rename-and-import-source-survive-reload",
+                    "pass": true,
+                    "circuitId": "C9",
+                    "diagramScroll": {
+                      "clientWidth": 724,
+                      "scrollWidth": 1100,
+                      "documentWidth": 834,
+                      "viewportWidth": 834
+                    }
+                  },
+                  {
+                    "id": "load-node-reachable-by-horizontal-scroll",
+                    "pass": true,
+                    "scrollLeft": 376,
+                    "loadNodeVisible": true
+                  },
+                  {
+                    "id": "renamed-svg-download-uses-current-id",
+                    "pass": true,
+                    "filename": "electrical-single-line.svg",
+                    "circuitId": "C9"
+                  }
+                ],
+                "screenshots": [
+                  {
+                    "file": "runs-green/tablet-834x1112/renamed-diagram-left-after-reload.png",
+                    "label": "The reloaded C9 source, registry board and way nodes appear in the scrollable diagram",
+                    "bytes": 114126,
+                    "sha256": "5fd09083ca28fae459930ec129787b97ea49ceea0b7205874c644937af5c3b9a",
+                    "width": 834,
+                    "height": 1112
+                  },
+                  {
+                    "file": "runs-green/tablet-834x1112/renamed-diagram-right-after-reload.png",
+                    "label": "Horizontal scrolling reveals the C9 circuit and connected-load nodes",
+                    "bytes": 114149,
+                    "sha256": "b7b35ab3c770e5299a97ba8d1d812a048e8046f57f3a9a0ccc41aee396e0345d",
+                    "width": 834,
+                    "height": 1112
+                  },
+                  {
+                    "file": "runs-green/tablet-834x1112/stale-import-after-reload.png",
+                    "label": "The imported schedule mention retains its source line and is reported unknown after rename",
+                    "bytes": 111501,
+                    "sha256": "e27c25469d31ca4aaaa9b40c84899cf87e27a541b4ebda5781ca555a22eebc33",
+                    "width": 834,
+                    "height": 1112
+                  }
+                ],
+                "downloads": [
+                  {
+                    "file": "runs-green/tablet-834x1112/electrical-single-line-initial.svg",
+                    "filename": "electrical-single-line.svg",
+                    "bytes": 3587,
+                    "sha256": "193f16a50db4c061c500317e571dc4808374d8aaa6bfe150544902dc3355465d",
+                    "contentType": "image/svg+xml"
+                  },
+                  {
+                    "file": "runs-green/tablet-834x1112/electrical-single-line-renamed.svg",
+                    "filename": "electrical-single-line.svg",
+                    "bytes": 3587,
+                    "sha256": "a7e600791feb044bca9a6a2ad2e338598380377bf5ee7dfa0792be01ec1c8d47",
+                    "contentType": "image/svg+xml"
+                  }
+                ]
+              }
+            ],
+            "browserErrors": [],
+            "httpErrors": []
+          },
+          "expectedRed": {
+            "result": "EXPECTED_RED",
+            "source": {
+              "branch": "feature/electrical-diagram",
+              "commit": "9fda57e0",
+              "baselineCommit": "9fda57e0",
+              "workingTree": "M src/studio/industries/electrical/ElectricalDraftPanel.tsx\n M src/studio/industries/electrical/ElectricalDraftResult.tsx\n M src/studio/industries/electrical/circuitRegistry.ts\n D src/studio/industries/electrical/electricalCircuitRename.ts\n M src/studio/industries/electrical/electricalForm.test.ts\n M src/studio/industries/electrical/electricalForm.ts\n M src/studio/industries/electrical/electricalIssueText.test.ts\n M src/studio/industries/electrical/electricalIssueText.ts\n M src/studio/industries/electrical/mentionImport.test.ts\n D src/studio/industries/electrical/singleLineDiagram.test.ts\n D src/studio/industries/electrical/singleLineDiagram.ts\n M src/studio/industries/industryDrafts.css"
+            },
+            "runs": [
+              {
+                "viewport": {
+                  "width": 1280,
+                  "height": 800
+                },
+                "checks": [
+                  {
+                    "id": "typed-and-imported-mentions-entered",
+                    "pass": true,
+                    "importedSource": "Imported from synthetic-stale.csv, line 2"
+                  },
+                  {
+                    "id": "synthetic-board-way-and-load-entered",
+                    "pass": true,
+                    "board": "DB-1",
+                    "way": 3,
+                    "connectedKw": 1.25
+                  },
+                  {
+                    "id": "expected-red-no-diagram-or-export",
+                    "pass": true,
+                    "observed": "No diagram or SVG export in baseline"
+                  },
+                  {
+                    "id": "expected-red-rename-does-not-propagate",
+                    "pass": true,
+                    "registryId": "C9",
+                    "wayStill": "C1",
+                    "loadStill": "C1"
+                  }
+                ],
+                "screenshots": [
+                  {
+                    "file": "runs-red/desktop-1280x800/baseline-misses-diagram-and-rename.png",
+                    "label": "Pre-feature source has no single-line diagram and rename leaves board/load schedules on C1",
+                    "bytes": 141271,
+                    "sha256": "1533f3eedb58bf8fc5afad31c406086383c864a789268e29aa6c056348c266c1",
+                    "width": 1280,
+                    "height": 800
+                  }
+                ],
+                "downloads": []
+              },
+              {
+                "viewport": {
+                  "width": 834,
+                  "height": 1112
+                },
+                "checks": [
+                  {
+                    "id": "typed-and-imported-mentions-entered",
+                    "pass": true,
+                    "importedSource": "Imported from synthetic-stale.csv, line 2"
+                  },
+                  {
+                    "id": "synthetic-board-way-and-load-entered",
+                    "pass": true,
+                    "board": "DB-1",
+                    "way": 3,
+                    "connectedKw": 1.25
+                  },
+                  {
+                    "id": "expected-red-no-diagram-or-export",
+                    "pass": true,
+                    "observed": "No diagram or SVG export in baseline"
+                  },
+                  {
+                    "id": "expected-red-rename-does-not-propagate",
+                    "pass": true,
+                    "registryId": "C9",
+                    "wayStill": "C1",
+                    "loadStill": "C1"
+                  }
+                ],
+                "screenshots": [
+                  {
+                    "file": "runs-red/tablet-834x1112/baseline-misses-diagram-and-rename.png",
+                    "label": "Pre-feature source has no single-line diagram and rename leaves board/load schedules on C1",
+                    "bytes": 119956,
+                    "sha256": "79eabf3dad806e5a2f0ea092a19fbac5375821099745cd111c39a3dd1eb53483",
+                    "width": 834,
+                    "height": 1112
+                  }
+                ],
+                "downloads": []
+              }
+            ],
+            "browserErrors": [],
+            "httpErrors": []
+          },
+          "records": [
+            "proof/growth/2026-10-25-n-diagram/browser-runs.log",
+            "proof/growth/2026-10-25-n-diagram/steps/N-01.md",
+            "proof/growth/2026-10-25-n-diagram/h1/baseline-source.json",
+            "proof/growth/2026-10-25-n-diagram/h1/feature-source-restored.json",
+            "proof/growth/2026-10-25-n-diagram/browser/n01-single-line.mjs"
+          ]
+        },
+        "dataSourceEvidence": "The browser harness imports board and circuit-load CSV rows and separately enters the circuit registry and typed drawing mention. The recorded imported schedule mention retains its CSV file/line reference. This supports the corrected distinction between supplied structured records and drawing/CAD extraction.",
+        "h2Verification": "N-01 H2 commit-pinned verification\r\nCommand: node proof/growth/2026-10-25-n-diagram/h2/N-01/verify.mjs\r\nExecuted before the H2 commit against committed H1 evidence.\r\n\r\nPASS review before H0: 9fda57e0cc201e5f28a7ce071784ec5357f2f2ae -> 98db88db6670c538ba96cccaa6c4ab780dc4bb21\r\nPASS H0 before tablet correction: 98db88db6670c538ba96cccaa6c4ab780dc4bb21 -> 53c11e22c717fa9555e4b260cadaf4a59f139cda\r\nPASS tablet correction before H1 proof: 53c11e22c717fa9555e4b260cadaf4a59f139cda -> cf7bfc6f32746228543a9ac3cc016aeb8afbe242\r\nPASS proof/growth/2026-10-25-n-diagram/h1/baseline-source.json: 10 source files match 9fda57e0cc201e5f28a7ce071784ec5357f2f2ae\r\nPASS proof/growth/2026-10-25-n-diagram/h1/feature-source-restored.json: 13 source files match 53c11e22c717fa9555e4b260cadaf4a59f139cda\r\nPASS green browser run: two required viewports, all checks pass, artifacts match committed hashes\r\nPASS expected-red browser run: two required viewports, all checks pass, artifacts match committed hashes\r\nPASS N-01 remains partial and unticked in the H1 register and step record\r\nPASS H1 run record, process record, and H0 logs are present in cf7bfc6f32746228543a9ac3cc016aeb8afbe242\r\nPinned review=9fda57e0cc201e5f28a7ce071784ec5357f2f2ae\r\nPinned H0=98db88db6670c538ba96cccaa6c4ab780dc4bb21\r\nPinned tablet correction=53c11e22c717fa9555e4b260cadaf4a59f139cda\r\nPinned H1=cf7bfc6f32746228543a9ac3cc016aeb8afbe242\r\n",
+        "postIntegrationGates": "Topic 2 wave 2 post-integration gates\nHost: DANIELS\nCode and gate tip: bb744d4551b1b10baabaf13a80ee0c566b499f16\nIntegrated branch tip: 256911fd3d1280e88f1a4022477c0b7f8c25ce9f\n\nResults:\n- node scripts/build-countdown.mjs: exit 0. 55 of 375 rows verified; 320 remain; 107 partial.\n- node planning/professional-coverage/generate.mjs: exit 0. 28 categories, 375 requirements, 68 profiles, 33 sources, 77 workflow topics, 54 audit findings, 5 strengths, 59 notes and 110 audit references.\n- npx tsc --noEmit: exit 0, no diagnostics.\n- node scripts/run-src-tests.mjs: exit 0. Captured in source-tests.stdout.log and source-tests.stderr.log; 12 batches, 4132 tests, 4131 passed, 0 failed, 1 skipped. The skipped case is the real Python bridge test.\n- node --test planning/professional-coverage/assessment.test.mjs planning/professional-coverage/audit-crosswalk.test.mjs planning/professional-coverage/audit-reference-lock.test.mjs planning/professional-coverage/evidence-paths.test.mjs planning/industry-work/coordination.test.mjs: exit 0; 34 passed, 0 failed.\n- node scripts/proof-expiry.mjs: exit 0; 13 verified rows current, 42 partial proofs fresh, 0 stale, 0 expired, 0 unpinned.\n- node scripts/with-app-env.mjs vite build: exit 0 on DANIELS. A Windows Job Object hard cap of 20 percent (rate 2000) was read back before resume. The build process tree had 0 active children at exit. Full record: web-build-cap.json; stdout and stderr: web-build.stdout.log and web-build.stderr.log.\n\nNon-failing build diagnostics: Node DEP0190 deprecation warning, a GLTFLoader mixed static/dynamic import notice, and chunk-size warnings over 500 kB. No deployment or native build was run.\n\nN-01 H1 browser proof is pinned to source commit 53c11e22c717fa9555e4b260cadaf4a59f139cda. After integration, N-01 code paths were unchanged; proof-expiry reported its partial proof fresh. The committed H2 verifier and all captured artifact hashes pass.\r\n\nAdditional post-integration records: proof-expiry-run.json and proof-expiry.stdout.log capture the passing replay; n01-code-diff.log records that the N-01 source paths did not change between the H1 source commit and the merged gate tip.\n\nAfter documentation checkpoint d70c6923b9d4b9021957ab42c09e2643549f9e54, node scripts/proof-expiry.mjs and the N-01 H2 verifier were replayed. Both exited 0; proof expiry still reports 13 verified current and 42 partial proofs fresh, with no stale, expired or unpinned rows. Captured output: proof-expiry-final.stdout.log, proof-expiry-final.stderr.log and proof-expiry-final.json.\n",
+        "sourceTestRun": {
+          "schema": "xray.source-tests-run/v1",
+          "host": "DANIELS",
+          "sourceCommit": "bb744d4551b1b10baabaf13a80ee0c566b499f16",
+          "command": "node scripts/run-src-tests.mjs",
+          "startedAt": "2026-10-25T11:00:29.922Z",
+          "finishedAt": "2026-10-25T11:01:10.900Z",
+          "exitCode": 0,
+          "signal": null,
+          "stdout": "source-tests.stdout.log",
+          "stderr": "source-tests.stderr.log"
+        },
+        "proofExpiryRun": {
+          "schema": "xray.proof-expiry-run/v1",
+          "host": "DANIELS",
+          "sourceCommit": "d70c692322d2e44aa7646beb153b10d18aa39dbc",
+          "startedAt": "2026-10-25T11:07:23.170Z",
+          "exitCode": 0,
+          "stdout": "proof-expiry-final.stdout.log",
+          "stderr": "proof-expiry-final.stderr.log"
+        },
+        "cappedBuild": {
+          "schema": "xray.local-build-cpu-cap/v1",
+          "host": "DANIELS",
+          "sourceCommit": "bb744d4551b1b10baabaf13a80ee0c566b499f16",
+          "command": "node scripts/with-app-env.mjs vite build",
+          "npmBinDirectory": "C:\\repos\\xray-engine-codex-t2\\node_modules\\.bin",
+          "npmBinDirectoryOnPath": true,
+          "logicalProcessors": 32,
+          "cpuRateControl": "Windows Job Object hard cap",
+          "hardCapPercent": 20,
+          "cpuRateHundredthsOfPercent": 2000,
+          "controlFlags": 5,
+          "capReadBackBeforeResume": true,
+          "owner": "DANIELS\\danie",
+          "processId": 100784,
+          "processCreatedAt": "2026-10-25T10:59:36.2741370Z",
+          "executable": "C:\\Program Files\\nodejs\\node.exe",
+          "purpose": "Topic 2 N-01 post-integration web build gate",
+          "lastTaskActivityAt": "2026-10-25T10:59:47.5322631Z",
+          "activeJobProcessesAfterExit": 0,
+          "stdout": "proof/growth/2026-10-25-n-diagram/post-integration/web-build.stdout.log",
+          "stderr": "proof/growth/2026-10-25-n-diagram/post-integration/web-build.stderr.log",
+          "exitCode": 0
+        },
+        "n01CodeDiff": "Command: git diff --name-status 53c11e22c717fa9555e4b260cadaf4a59f139cda bb744d4551b1b10baabaf13a80ee0c566b499f16 -- src/studio/industries/electrical src/studio/industries/industryDrafts.css\nExit code: 0\nOutput:\n(none; N-01 code paths are unchanged after H1.)\n",
+        "limitations": "Synthetic fixture; one circuit; supplied manual/CSV structured records only; no drawing/CAD extraction or reconciliation, aliases, independent electrical calculation, qualified review, licensed standard, compliance, safety, production, native, hardware, or deployment claim."
+      }
+    },
+    "questions": {
+      "accuracy": {
+        "type": "choice",
+        "instructions": "With the manual-versus-CSV source correction, does the note accurately describe what the app retains from imports, the exact changed paths, commits, gates, row state and limits in the supplied evidence?",
+        "criteria": {
+          "approve": "The content and evidence support approval for this criterion.",
+          "revise": "A specific correction or omission is still needed before delivery.",
+          "insufficient_evidence": "The supplied evidence is not sufficient to assess this criterion."
+        }
+      },
+      "requirement_coverage": {
+        "type": "choice",
+        "instructions": "Does the note cover the N-01 acceptance exercised in this wave and preserve the honest partial, unticked state and remaining boundaries?",
+        "criteria": {
+          "approve": "The content and evidence support approval for this criterion.",
+          "revise": "A specific correction or omission is still needed before delivery.",
+          "insufficient_evidence": "The supplied evidence is not sufficient to assess this criterion."
+        }
+      },
+      "actionability": {
+        "type": "choice",
+        "instructions": "Can the receiving chief identify the branch and reviewed tips, proof paths, gate status, exact shared paths touched, decisions and limits from this note?",
+        "criteria": {
+          "approve": "The content and evidence support approval for this criterion.",
+          "revise": "A specific correction or omission is still needed before delivery.",
+          "insufficient_evidence": "The supplied evidence is not sufficient to assess this criterion."
+        }
+      },
+      "evidence_match": {
+        "type": "choice",
+        "instructions": "Do the supplied committed proof, run manifests, post-integration logs and source-diff evidence support every material delivery claim without overstating engineering or production acceptance?",
+        "criteria": {
+          "approve": "The content and evidence support approval for this criterion.",
+          "revise": "A specific correction or omission is still needed before delivery.",
+          "insufficient_evidence": "The supplied evidence is not sufficient to assess this criterion."
+        }
+      }
+    }
+  },
+  "status": "response_received",
+  "approved": false,
+  "response": {
+    "model": "jev-1.14.0",
+    "answers": {
+      "accuracy": {
+        "type": "choice",
+        "choice": "revise",
+        "confidence": 0.69,
+        "probabilities": {
+          "approve": 0.2,
+          "revise": 0.79,
+          "insufficient_evidence": 0.01
+        }
+      },
+      "requirement_coverage": {
+        "type": "choice",
+        "choice": "approve",
+        "confidence": 0.73,
+        "probabilities": {
+          "approve": 0.82,
+          "revise": 0.17,
+          "insufficient_evidence": 0.01
+        }
+      },
+      "actionability": {
+        "type": "choice",
+        "choice": "approve",
+        "confidence": 0.77,
+        "probabilities": {
+          "approve": 0.85,
+          "revise": 0.15,
+          "insufficient_evidence": 0.0
+        }
+      },
+      "evidence_match": {
+        "type": "choice",
+        "choice": "approve",
+        "confidence": 0.25,
+        "probabilities": {
+          "approve": 0.5,
+          "revise": 0.47,
+          "insufficient_evidence": 0.03
+        }
+      }
+    },
+    "usage": {
+      "input_tokens": 9927,
+      "output_tokens": 183
+    }
+  }
+}

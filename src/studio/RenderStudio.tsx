@@ -1,8 +1,8 @@
 import {SiteImport} from "./SiteImport";
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { Bot, Camera, Download, Image as ImageIcon, Shield, Sliders } from "lucide-react";
 import { renderMaterialsForProject, useStudio } from "./store";
-import { latestModelView, recordedModelView, matchingModelView, recordModelView, subscribeModelViews, ANNOTATION_MAX, type ModelViewSnapshot } from "./modelViewSnapshot";
+import { latestModelView, loadRecordedModelView, recordedModelView, recordedViewIsSaved, matchingModelView, recordModelView, requestViewRestore, subscribeModelViews, ANNOTATION_MAX, type ModelViewSnapshot } from "./modelViewSnapshot";
 import { McpChatDialog } from "./McpChatDialog";
 import { activePlanForCurrentProject } from "./activePlanScope";
 import { clearLatestRender, currentRenderDisplayScope, latestRenderMatchesScope, storedArchitectDesignRevision, useLatestRender } from "./assistant/renderTool";
@@ -21,6 +21,8 @@ export function RenderStudio() {
   const source = activePlanForCurrentProject(s);
   const available = matchingModelView(latest, s.job.id, source?.documentId, source?.sha256);
   const captured = matchingModelView(saved, s.job.id, source?.documentId, source?.sha256);
+  // R-08: a view recorded earlier for this project and source is read back from this device (a reload empties the session).
+  useEffect(() => { if (source) loadRecordedModelView(s.job.id, source.documentId, source.sha256); }, [s.job.id, source?.documentId, source?.sha256]);
   const latestRender = useLatestRender((state) => state.latest);
   const renderScope = currentRenderDisplayScope(s, storedArchitectDesignRevision(s.job.id));
   const renderMatches = renderScope !== null && latestRenderMatchesScope(latestRender, renderScope);
@@ -33,6 +35,12 @@ export function RenderStudio() {
     } catch (error) {
       setStatusMsg(error instanceof Error ? error.message : "The camera could not be recorded.");
     }
+  };
+
+  const handleRestoreCamera = () => {
+    if (!captured) return;
+    requestViewRestore(captured);
+    s.setPane("model");
   };
 
   const handleExportBrief = () => {
@@ -103,6 +111,9 @@ export function RenderStudio() {
         <button type="button" className="pill inline-flex items-center gap-1.5" onClick={handleCaptureCamera} disabled={!available} title={available ? "Record the last source-matched Model camera" : "Open this source in Model first"}>
           <Camera className="size-3.5 text-blue" /> Record camera
         </button>
+        <button type="button" className="pill inline-flex items-center gap-1.5" onClick={handleRestoreCamera} disabled={!captured} title={captured ? "Reopen the recorded camera, selection and display options in Model" : "Record a camera first"}>
+          <Sliders className="size-3.5 text-blue" /> Restore camera in Model
+        </button>
         <button type="button" className="pill inline-flex items-center gap-1.5" onClick={handleExportBrief} disabled={!captured}>
           <Download className="size-3.5 text-blue" /> Download local brief
         </button>
@@ -120,7 +131,7 @@ export function RenderStudio() {
             <div className="text-sm font-medium text-ink">{captured ? "Model camera recorded" : "No camera recorded"}</div>
             <p className="mt-1 max-w-xs text-xs text-muted">{captured ? cameraSummary(captured) : available ? "The last Model view matches this source. Record it to include its exact camera in the brief." : "Open this source in Model, adjust the view, then return here to record it."}</p>
             {captured && <p className="mt-2 text-xs text-muted" data-snapshot-selection={captured.selection ?? ""}>Selected part: {captured.selection ?? "none"}{captured.annotation ? ` · Note: ${captured.annotation}` : " · No note"}</p>}
-            {captured && <p className="mt-2 text-xs text-muted">Scene {captured.sceneId} · {new Date(captured.capturedAt).toLocaleTimeString()} · session snapshot</p>}
+            {captured && <p className="mt-2 text-xs text-muted">Scene {captured.sceneId} · {new Date(captured.capturedAt).toLocaleTimeString()} · {recordedViewIsSaved() ? "saved with this project on this device" : "session snapshot, not saved"}</p>}
           </div>
         </section>
 
