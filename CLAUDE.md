@@ -7,21 +7,21 @@ Read this first in every session. Detail lives in `PROFESSIONAL-A-Z-CHECKLIST.md
 Refresh with `node scripts/build-countdown.mjs --write` after every row tick (it rewrites the block below from the register and git history). Without `--write` it only prints.
 
 <!-- countdown:start -->
-Measured 25 Oct 2026, 3:44 pm Brisbane at 9beda22a.
+Measured 26 Oct 2026, 2:03 am Brisbane at 7d04c53d.
 
-**320 of 375 rows to go** (55 verified, 14.7% complete).
+**319 of 375 rows to go** (56 verified, 14.9% complete).
 
 | Pool | Rows | Countdown at the measured rate |
 |---|---|---|
-| Proof work (not-assessed + partial) | 106 | 15d 3h, about 2026-11-09 |
-| Build work (gap + planned + failed) | 195 | 27d 21h, about 2026-11-22 (lower bound: these need features, not proof) |
+| Proof work (not-assessed + partial) | 106 | 14d 13h, about 2026-11-09 |
+| Build work (gap + planned + failed) | 194 | 26d 15h, about 2026-11-21 (lower bound: these need features, not proof) |
 | In progress | 0 | counted in the total below |
 | Dependency-blocked | 19 | clock stopped until an account service or credential is chosen |
-| **Everything** | **320** | **45d 17h, about 2026-12-09** (lower bound) |
+| **Everything** | **319** | **43d 19h, about 2026-12-08** (lower bound) |
 
-Rate: 49 rows verified in the last 7 days = 7.00 rows/day, calendar time.
+Rate: 51 rows verified in the last 7 days = 7.29 rows/day, calendar time.
 
-Rows left per category: A 14/14, B 10/14, C 10/14, D 2/15, E 4/15, F 14/14, G 14/14, H 8/14, I 14/14, J 14/14, K 14/14, L 14/14, M 14/14, N 14/14, O 14/14, P 14/14, Q 11/14, R 14/14, S 14/14, T 6/15, U 14/14, V 14/14, W 14/14, X 10/14, Y 14/14, Z 13/14, SO 5/5, PH 3/3.
+Rows left per category: A 14/14, B 10/14, C 10/14, D 2/15, E 4/15, F 14/14, G 14/14, H 8/14, I 14/14, J 14/14, K 14/14, L 14/14, M 14/14, N 14/14, O 14/14, P 14/14, Q 11/14, R 13/14, S 14/14, T 6/15, U 14/14, V 14/14, W 14/14, X 10/14, Y 14/14, Z 13/14, SO 5/5, PH 3/3.
 <!-- countdown:end -->
 
 The rate is calendar time measured from verified-row ticks in git over the last 7 days. The proof pool's countdown is realistic because recent rows were proof-only work on existing features. The build pool's countdown is a lower bound: gap rows need real features, and 13 whole categories (G, H, J, K, L, M, N, O, S, W, Y, SO, PH) need engineering engines that do not exist yet.
