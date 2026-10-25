@@ -38,8 +38,8 @@ test("single-line SVG escapes user text and marks missing ways and loads as unkn
   const result = buildElectricalSingleLineDiagram(input);
   if (result.status !== "ready") throw new Error(result.message);
   assert.match(result.svg, /Kitchen &lt;lights&gt; &amp; outlets/);
-  assert.match(result.svg, /Way not assigned/);
-  assert.match(result.svg, /Load not supplied/);
+  assert.match(result.svg, /Way not\.\.\. - L-01/);
+  assert.match(result.svg, /Load not supp\.\.\. - L-01/);
   assert.doesNotMatch(result.svg, /<lights>/);
 });
 
@@ -222,10 +222,10 @@ test("diagram draws each circuit and load once, shows each board once, and names
 test("long diagram labels and details are clipped inside their node and retain the full SVG title", () => {
   const longId = "SYNTHETIC-CIRCUIT-" + "W".repeat(80);
   const result = buildElectricalSingleLineDiagram({
-    circuits: [{ circuitId: longId, boardId: "DB-1", description: "Synthetic long id", sourceReference: "Synthetic circuit register row" }],
-    boards: [{ boardId: "DB-1", totalWays: 6, sourceReference: "Synthetic board schedule row" }],
-    assignments: [{ boardId: "DB-1", circuitId: longId, wayNumber: 1, phase: "L1", sourceReference: "Synthetic way schedule row" }],
-    loads: [{ circuitId: longId, boardId: "DB-1", connectedKw: 1, phase: "L1", sourceReference: "Synthetic load schedule row" }],
+    circuits: [{ circuitId: longId, boardId: "DB-1", description: "Synthetic long id with a deliberately long description for a kitchen appliance circuit record", sourceReference: "Synthetic circuit register row with a deliberately long source reference" }],
+    boards: [{ boardId: "DB-1", totalWays: 6, sourceReference: "Synthetic board schedule row with a deliberately long source reference" }],
+    assignments: [{ boardId: "DB-1", circuitId: longId, wayNumber: 1, phase: "L1", sourceReference: "Synthetic way schedule row with a deliberately long source reference" }],
+    loads: [{ circuitId: longId, boardId: "DB-1", connectedKw: 1, phase: "L1", sourceReference: "Synthetic load schedule row with a deliberately long source reference" }],
   });
   assert.equal(result.status, "ready");
   if (result.status !== "ready") return;
@@ -247,6 +247,29 @@ test("long diagram labels and details are clipped inside their node and retain t
     assert.ok(Number(clipX) >= nodeX[kind], `${clipId} starts inside its node`);
     assert.ok(Number(clipX) + Number(clipWidth) <= nodeX[kind] + nodeWidth[kind], `${clipId} ends inside its node`);
   }
+  const visibleLabels = [...result.svg.matchAll(/<text class="node-label"[^>]*>([^<]*)<\/text>/g)].map(match => match[1]);
+  const visibleDetails = [...result.svg.matchAll(/<text class="node-detail"[^>]*>([^<]*)<\/text>/g)].map(match => match[1]);
+  assert.ok(visibleLabels.some(text => text.endsWith("...")), "long node labels show their ellipsis");
+  assert.ok(visibleDetails.some(text => text.endsWith("...")), "long node details show their ellipsis");
   const titles = [...result.svg.matchAll(/<title>(.*?)<\/title>/g)].map(match => match[1]);
   assert.ok(titles.some(title => title.includes(longId)), "the full id remains available in an SVG title");
+});
+
+test("a two-way label keeps its complete short circuit id", () => {
+  const result = buildElectricalSingleLineDiagram({
+    circuits: [{ circuitId: "LGT-2", boardId: "MB-1", description: "Kitchen lights", sourceReference: "Synthetic circuit row" }],
+    boards: [{ boardId: "MB-1", totalWays: 16, sourceReference: "Synthetic board row" }],
+    assignments: [
+      { boardId: "MB-1", circuitId: "LGT-2", wayNumber: 2, phase: "L1", sourceReference: "Synthetic way row 1" },
+      { boardId: "MB-1", circuitId: "LGT-2", wayNumber: 3, phase: "L1", sourceReference: "Synthetic way row 2" },
+    ],
+    loads: [{ circuitId: "LGT-2", boardId: "MB-1", connectedKw: 1, phase: "L1", sourceReference: "Synthetic load row" }],
+  });
+  assert.equal(result.status, "ready");
+  if (result.status !== "ready") return;
+  const wayGroup = result.svg.match(/<g data-node-kind="way"[^>]*>(.*?)<\/g>/s)?.[1] ?? "";
+  const label = wayGroup.match(/<text class="node-label"[^>]*>([^<]*)<\/text>/)?.[1] ?? "";
+  assert.match(label, /\.\.\. - LGT-2$/);
+  assert.match(label, /LGT-2$/);
+  assert.doesNotMatch(label, /LGT-\.\.\.$/);
 });

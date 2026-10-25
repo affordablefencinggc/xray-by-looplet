@@ -34,7 +34,7 @@ const voltageRun = (over: Partial<ReturnType<typeof createEmptyElectricalVoltage
 });
 const form = (over: Partial<ElectricalForm> = {}): ElectricalForm => ({ ...createEmptyElectricalForm(), voltageRuns: [], ...over });
 
-test("N-01 circuit ids collide with local records, including loaded saved JSON and new rows", () => {
+test("N-01 renames refuse local record collisions but blank rows can adopt their ids", () => {
   const registered = { ...createEmptyElectricalIdentityCircuit(), circuitId: "LGT-1", boardId: "DB-1", description: "Synthetic light", sourceReference: "Synthetic register row" };
   const collisionPatches: Partial<ElectricalForm>[] = [
     { loads: [{ ...createEmptyElectricalLoad(), circuitId: "LGT-2", boardId: "DB-1" }] },
@@ -54,12 +54,20 @@ test("N-01 circuit ids collide with local records, including loaded saved JSON a
     assert.match(refusal ?? "", /already appears|already exists/i);
     assert.match(refusal ?? "", /remove or rename one of the rows/i);
     assert.strictEqual(renameElectricalCircuit(current, 0, "LGT-1", "lgt-2"), current);
+
+    const newRow = form({ ...patch, identityCircuits: [createEmptyElectricalIdentityCircuit()] });
+    const adopted = renameElectricalCircuit(newRow, 0, "", "LGT-2");
+    assert.equal(electricalCircuitRenameError(newRow, 0, "", "LGT-2"), null);
+    assert.deepEqual(adopted, {
+      ...newRow,
+      calculated: false,
+      identityCircuits: [{ ...newRow.identityCircuits[0], circuitId: "LGT-2" }],
+    });
   }
 
-  const newRow = form({ identityCircuits: [createEmptyElectricalIdentityCircuit()], loads: [{ ...createEmptyElectricalLoad(), circuitId: "LGT-2", boardId: "DB-1" }] });
-  const newRowRefusal = electricalCircuitRenameError(newRow, 0, "", "LGT-2");
-  assert.match(newRowRefusal ?? "", /remove or rename one of the rows/i);
-  assert.strictEqual(renameElectricalCircuit(newRow, 0, "", "LGT-2"), newRow);
+  const duplicateNewRow = form({ identityCircuits: [createEmptyElectricalIdentityCircuit(), registered] });
+  assert.match(electricalCircuitRenameError(duplicateNewRow, 0, "", "lgt-1") ?? "", /exists in the circuit list/i);
+  assert.strictEqual(renameElectricalCircuit(duplicateNewRow, 0, "", "lgt-1"), duplicateNewRow);
 
   const persisted = electricalFormSchema.parse(JSON.parse(JSON.stringify(form({ identityCircuits: [registered], loads: [{ ...createEmptyElectricalLoad(), circuitId: "LGT-2", boardId: "DB-1" }] }))));
   assert.match(electricalCircuitRenameError(persisted, 0, "LGT-1", "LGT-2") ?? "", /remove or rename one of the rows/i);
@@ -78,10 +86,54 @@ test("N-01 circuit id duplicates compare without case but imported mentions rema
   assert.equal(renamed.identityReferences[0].circuitId, "PMP-3");
 });
 
-test("a voltage-drop refusal names the visible second run", () => {
-  const result = evaluateElectricalForm(form({ voltageRuns: [voltageRun(), voltageRun({ circuitId: "C2", routeLengthM: op("") })] }));
+test("N-01 case-only re-casing updates the selected circuit's linked records", () => {
+  const current = form({
+    identityCircuits: [{ ...createEmptyElectricalIdentityCircuit(), circuitId: "LGT-2", boardId: "DB-1", description: "Synthetic light", sourceReference: "Synthetic register row" }],
+    loads: [{ ...createEmptyElectricalLoad(), circuitId: "LGT-2", boardId: "DB-1" }],
+    assignments: [{ ...createEmptyElectricalAssignment(), circuitId: "LGT-2", boardId: "DB-1", wayNumber: "1" }],
+    containmentRoutes: [{ ...createEmptyElectricalContainmentRoute(), routeId: "R-1", circuitIds: "LGT-2" }],
+    identityReferences: [
+      { ...createEmptyElectricalIdentityReference(), documentId: "SYNTH-DWG-1", circuitId: "LGT-2", boardId: "DB-1", importedFromCsv: false },
+      { ...createEmptyElectricalIdentityReference(), documentId: "SYNTH-DWG-2", circuitId: "LGT-2", boardId: "DB-1", importedFromCsv: true, sourceReference: "Imported from SYNTH-DWG.csv, line 2" },
+    ],
+    calculated: true,
+  });
+  assert.equal(electricalCircuitRenameError(current, 0, "LGT-2", "lgt-2"), null);
+  const recased = renameElectricalCircuit(current, 0, "LGT-2", "lgt-2");
+  assert.equal(recased.identityCircuits[0].circuitId, "lgt-2");
+  assert.equal(recased.loads[0].circuitId, "lgt-2");
+  assert.equal(recased.assignments[0].circuitId, "lgt-2");
+  assert.equal(recased.containmentRoutes[0].circuitIds, "lgt-2");
+  assert.equal(recased.identityReferences[0].circuitId, "lgt-2");
+  assert.equal(recased.identityReferences[1].circuitId, "LGT-2", "imported mention stays as a source fact");
+  assert.equal(recased.calculated, false);
+});
+
+test("N-01 ambiguous duplicate row can adopt its same-board schedule id without changing records", () => {
+  const duplicate = { ...createEmptyElectricalIdentityCircuit(), circuitId: "pmp-3", boardId: "DB-1", description: "Synthetic pump", sourceReference: "Synthetic register row" };
+  const otherDuplicate = { ...createEmptyElectricalIdentityCircuit(), circuitId: "PMP-3", boardId: "DB-1", description: "Synthetic duplicate", sourceReference: "Synthetic register row 2" };
+  const current = form({
+    identityCircuits: [{ ...createEmptyElectricalIdentityCircuit(), circuitId: "KIT-1", boardId: "DB-1", description: "Synthetic kitchen", sourceReference: "Synthetic row 1" }, duplicate, otherDuplicate],
+    loads: [{ ...createEmptyElectricalLoad(), circuitId: "LGT-2", boardId: "DB-1" }],
+    assignments: [{ ...createEmptyElectricalAssignment(), circuitId: "LGT-2", boardId: "DB-1", wayNumber: "2" }],
+    calculated: true,
+  });
+  const loadsBefore = structuredClone(current.loads);
+  const assignmentsBefore = structuredClone(current.assignments);
+  assert.equal(electricalCircuitRenameError(current, 1, "pmp-3", "LGT-2"), null);
+  const recovered = renameElectricalCircuit(current, 1, "pmp-3", "LGT-2");
+  assert.equal(recovered.identityCircuits[1].circuitId, "LGT-2");
+  assert.equal(recovered.identityCircuits[2].circuitId, "PMP-3");
+  assert.deepEqual(recovered.loads, loadsBefore);
+  assert.deepEqual(recovered.assignments, assignmentsBefore);
+  assert.equal(recovered.calculated, false);
+});
+
+test("N-01 voltage-drop refusal names Run 2 when Run 1 is blank", () => {
+  const secondRun = { ...createEmptyElectricalVoltageRun(), circuitId: "C2" };
+  const result = evaluateElectricalForm(form({ voltageRuns: [createEmptyElectricalVoltageRun(), secondRun] }));
   assert.equal(result.result, null);
-  assert.match(result.error, /Run 2 route length: enter the value/);
+  assert.match(result.error, /Run 2 nominal voltage: enter the value/);
   assert.doesNotMatch(result.error, /Run 1/);
 });
 test("an empty worksheet reports nothing at all, not a zero", () => {

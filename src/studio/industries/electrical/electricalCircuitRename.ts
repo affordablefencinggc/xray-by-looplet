@@ -22,6 +22,50 @@ function locallyReferencedCircuitIds(form: ElectricalForm): string[] {
   ].map(normalizedCircuitId).filter(Boolean);
 }
 
+function locallyReferencedOnlyOnBoard(form: ElectricalForm, circuitKey: string, boardId: string): boolean {
+  const targetBoard = boardId.trim().toUpperCase();
+  if (!targetBoard) return false;
+  let matched = false;
+  let otherOrUnscoped = false;
+  const inspect = (circuitId: string, referencedBoard: string) => {
+    if (normalizedCircuitId(circuitId) !== circuitKey) return;
+    if (referencedBoard.trim().toUpperCase() !== targetBoard) otherOrUnscoped = true;
+    else matched = true;
+  };
+  const inspectUnscoped = (circuitId: string) => {
+    if (normalizedCircuitId(circuitId) === circuitKey) otherOrUnscoped = true;
+  };
+  for (const row of form.loads) inspect(row.circuitId, row.boardId);
+  for (const row of form.assignments) inspect(row.circuitId, row.boardId);
+  for (const row of form.identityReferences.filter(reference => !importedMention(reference))) inspect(row.circuitId, row.boardId);
+  for (const row of form.voltageRuns) inspectUnscoped(row.circuitId);
+  for (const row of form.protectionCircuits) inspectUnscoped(row.circuitId);
+  for (const row of form.protectionDevices) inspectUnscoped(row.circuitId);
+  for (const row of form.earthingCircuits) inspectUnscoped(row.circuitId);
+  for (const row of form.testRequirements) inspectUnscoped(row.circuitId);
+  for (const row of form.testResults) inspectUnscoped(row.circuitId);
+  for (const route of form.containmentRoutes) {
+    for (const circuitId of route.circuitIds.split(",")) inspectUnscoped(circuitId);
+  }
+  return matched && !otherOrUnscoped;
+}
+
+function hasAmbiguousRegistryId(form: ElectricalForm, registryIndex: number, oldKey: string): boolean {
+  return oldKey !== "" && form.identityCircuits.some((row, index) => index !== registryIndex && normalizedCircuitId(row.circuitId) === oldKey);
+}
+
+/**
+ * A duplicate saved registry row can be recovered by adopting a same-board id
+ * carried by local records and absent from the circuit list. This changes the
+ * registry row only; the duplicate old id linked records stay as entered.
+ */
+function canRecoverByAdoptingScheduleId(form: ElectricalForm, registryIndex: number, oldKey: string, nextKey: string): boolean {
+  if (!oldKey || oldKey === nextKey || !hasAmbiguousRegistryId(form, registryIndex, oldKey)) return false;
+  if (form.identityCircuits.some(row => normalizedCircuitId(row.circuitId) === nextKey)) return false;
+  const boardId = form.identityCircuits[registryIndex]?.boardId ?? "";
+  return locallyReferencedOnlyOnBoard(form, nextKey, boardId);
+}
+
 /** Returns a plain refusal reason before the registry or any linked record is changed. */
 export function electricalCircuitRenameError(form: ElectricalForm, registryIndex: number, previousId: string, nextId: string): string | null {
   if (registryIndex < 0 || registryIndex >= form.identityCircuits.length) return "Circuit rename was not saved because the selected row is no longer in the list.";
@@ -30,15 +74,15 @@ export function electricalCircuitRenameError(form: ElectricalForm, registryIndex
   const oldKey = normalizedCircuitId(oldId);
   const nextKey = normalizedCircuitId(next);
   if (nextKey === "") return oldKey === "" ? null : "Circuit id cannot be empty. The previous id and linked records were kept.";
-  if (oldKey === nextKey) return null;
-
   if (form.identityCircuits.some((row, index) => index !== registryIndex && normalizedCircuitId(row.circuitId) === nextKey)) {
     return duplicateCircuitMessage(next, "exists in the circuit list");
   }
-  if (locallyReferencedCircuitIds(form).includes(nextKey)) {
+  if (oldKey === nextKey) return null;
+  const recoveryAdoption = canRecoverByAdoptingScheduleId(form, registryIndex, oldKey, nextKey);
+  if (oldKey !== "" && locallyReferencedCircuitIds(form).includes(nextKey) && !recoveryAdoption) {
     return duplicateCircuitMessage(next, "appears in another record");
   }
-  if (oldKey !== "" && form.identityCircuits.some((row, index) => index !== registryIndex && normalizedCircuitId(row.circuitId) === oldKey)) {
+  if (hasAmbiguousRegistryId(form, registryIndex, oldKey) && !recoveryAdoption) {
     return `Circuit id ${oldId} appears more than once in the circuit list (ids ignore case), so it cannot be renamed without ambiguity. Remove or rename one of the rows first.`;
   }
   return null;
@@ -54,10 +98,11 @@ export function renameElectricalCircuit(form: ElectricalForm, registryIndex: num
   const oldId = previousId.trim();
   const oldKey = normalizedCircuitId(oldId);
   const next = nextId.trim();
-  if (oldKey === normalizedCircuitId(next)) return form;
+  if (oldId === next) return form;
+  const recoveryAdoption = canRecoverByAdoptingScheduleId(form, registryIndex, oldKey, normalizedCircuitId(next));
   const updatedRegistry = form.identityCircuits.map((row, index) => index === registryIndex ? { ...row, circuitId: next } : row);
   const base = { ...form, identityCircuits: updatedRegistry, calculated: false };
-  if (oldKey === "") return base;
+  if (oldKey === "" || recoveryAdoption) return base;
   const replaceId = <T extends { circuitId: string }>(rows: T[]): T[] => rows.map(row => normalizedCircuitId(row.circuitId) === oldKey ? { ...row, circuitId: next } : row);
   const routes = form.containmentRoutes.map(route => ({
     ...route,

@@ -67,6 +67,17 @@ function short(value: string, limit = 28): string {
   return value.length <= limit ? value : value.slice(0, limit - 3) + "...";
 }
 
+function shortNodeText(value: string, width: number, fontSize: number, id: string): string {
+  const characterBudget = Math.max(4, Math.floor((width - 18) / (fontSize * 0.72)));
+  const suffix = id && value.endsWith(` - ${id}`) ? ` - ${id}` : id && value === id ? id : "";
+  if (suffix && suffix.length <= characterBudget) {
+    if (value.length <= characterBudget) return value;
+    const prefixLength = Math.max(0, characterBudget - suffix.length - 3);
+    return `${prefixLength > 0 ? value.slice(0, prefixLength) : ""}...${suffix}`;
+  }
+  return short(value, characterBudget);
+}
+
 function kw(value: number): string {
   return Number(value.toFixed(3)).toString();
 }
@@ -79,7 +90,7 @@ function node(kind: NodeKind, id: string, y: number, label: string, detail: stri
     : `data-circuit-id="${escapeXml(id)}"`;
   const labelClip = `diagram-label-${kind}-${y}`;
   const detailClip = `diagram-detail-${kind}-${y}`;
-  return `<g data-node-kind="${kind}" ${idAttribute} aria-label="${escapeXml(title)}"><title>${escapeXml(title)}</title><defs><clipPath id="${labelClip}"><rect x="${x + 8}" y="${y + 7}" width="${width - 16}" height="20"/></clipPath><clipPath id="${detailClip}"><rect x="${x + 8}" y="${y + 30}" width="${width - 16}" height="18"/></clipPath></defs><rect class="node-shape ${kind}-shape" x="${x}" y="${y}" width="${width}" height="${NODE_HEIGHT}" rx="8"/><text class="node-label" clip-path="url(#${labelClip})" x="${x + 10}" y="${y + 24}">${escapeXml(short(label))}</text><text class="node-detail" clip-path="url(#${detailClip})" x="${x + 10}" y="${y + 44}">${escapeXml(short(detail))}</text></g>`;
+  return `<g data-node-kind="${kind}" ${idAttribute} aria-label="${escapeXml(title)}"><title>${escapeXml(title)}</title><defs><clipPath id="${labelClip}"><rect x="${x + 8}" y="${y + 7}" width="${width - 16}" height="20"/></clipPath><clipPath id="${detailClip}"><rect x="${x + 8}" y="${y + 30}" width="${width - 16}" height="18"/></clipPath></defs><rect class="node-shape ${kind}-shape" x="${x}" y="${y}" width="${width}" height="${NODE_HEIGHT}" rx="8"/><text class="node-label" clip-path="url(#${labelClip})" x="${x + 10}" y="${y + 24}">${escapeXml(shortNodeText(label, width, 12, id))}</text><text class="node-detail" clip-path="url(#${detailClip})" x="${x + 10}" y="${y + 44}">${escapeXml(shortNodeText(detail, width, 10, id))}</text></g>`;
 }
 
 function arrowLine(x1: number, y1: number, x2: number, y2: number, circuitId: string): string {
