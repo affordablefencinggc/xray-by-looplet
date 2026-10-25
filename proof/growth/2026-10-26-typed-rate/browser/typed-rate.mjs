@@ -125,7 +125,9 @@ try {
   if (red && !redFailure) throw Error("The red run passed, so it does not show the form is missing without the change.");
 } finally {
   evidence.finishedAt = new Date().toISOString();
-  writeFileSync(join(browserDir, outName), JSON.stringify(evidence, null, 2) + "\n");
+  // Public proof text stays ASCII: page text with a multiplication sign or a middle dot is written as unicode escapes.
+  const asAscii = text => text.replace(/[\u0080-￿]/g, c => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0"));
+  writeFileSync(join(browserDir, outName), asAscii(JSON.stringify(evidence, null, 2)) + "\n");
   await browser.close();
 }
 console.log(red ? `Typed rate red run failed as expected: ${redFailure.message}` : `Typed rate ${evidence.mode} run passed at ${viewports.map(v => v.name).join(" and ")}.`);
