@@ -1,0 +1,34 @@
+{
+  "schema": "xray.local-build-cap/v1",
+  "host": "DANIELS",
+  "user": "DANIELS\\danie",
+  "sourceCommit": "e071808b6d9ecbe4f471c7acf5a3bacbb4973a70",
+  "pathPrefix": "node_modules/.bin",
+  "owner": {
+    "command": "pwsh.exe running run-local-capped-build.ps1",
+    "createdAt": "2026-10-25T18:29:56.8586112Z",
+    "pid": 63992
+  },
+  "purpose": "Run the required Vite production build for the N-01 paste-name delivery while DANS1 is unavailable.",
+  "cpuCap": {
+    "rate": 2000,
+    "killOnJobClose": true,
+    "flags": 5,
+    "aggregatePercent": 20,
+    "childAssignedWhileSuspended": true,
+    "mode": "Windows Job Object hard cap"
+  },
+  "child": {
+    "priority": "BelowNormal",
+    "command": "\"C:\\Program Files\\nodejs\\node.exe\" \"scripts/with-app-env.mjs\" \"vite\" \"build\"",
+    "createdAt": "2026-10-25T18:29:59.2448819Z",
+    "pid": 66884,
+    "inCappedJob": true
+  },
+  "result": {
+    "exitCode": 0,
+    "descendantsDrained": true,
+    "ownerRetainedInJob": false,
+    "finishedAt": "2026-10-25T18:30:04.3012998Z"
+  }
+}

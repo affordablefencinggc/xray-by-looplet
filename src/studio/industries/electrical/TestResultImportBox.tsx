@@ -1,11 +1,12 @@
 import { useId, useState } from "react";
 import { IMPORT_COLUMNS, MAX_IMPORT_CHARS, OPTIONAL_IMPORT_COLUMNS, importSourceName, parseTestResultCsv, type ImportedTestResult } from "./testResultImport.ts";
+import { nextPastedCsvName } from "./csvTable.ts";
 
 /**
  * N-14: paste or upload a plain CSV of test results into the test records section. The file is checked in plain sentences; if any
  * row is wrong nothing is imported. Imported results land in the same list as typed ones and are judged by the same handover check.
  */
-export function TestResultImportBox({ existingResultIds, onImport }: { existingResultIds: readonly string[]; onImport: (rows: ImportedTestResult[]) => void }) {
+export function TestResultImportBox({ existingResultIds, existingSources, onImport }: { existingResultIds: readonly string[]; existingSources: readonly string[]; onImport: (rows: ImportedTestResult[]) => void }) {
   const id = useId();
   const [text, setText] = useState("");
   const [fileName, setFileName] = useState("");
@@ -19,7 +20,7 @@ export function TestResultImportBox({ existingResultIds, onImport }: { existingR
     setMessage(null);
   };
   const run = () => {
-    const result = parseTestResultCsv(text, { fileName: fileName || "pasted CSV", testedBy, existingResultIds });
+    const result = parseTestResultCsv(text, { fileName: fileName || nextPastedCsvName(existingSources), testedBy, existingResultIds });
     if (!result.ok) { setMessage({ ok: false, lines: result.problems }); return; }
     onImport(result.rows);
     setText(""); setFileName("");

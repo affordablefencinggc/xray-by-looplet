@@ -157,3 +157,10 @@ test("two distinct pasted load CSVs receive different source names and both impo
   if (!second.ok) return;
   assert.equal(second.loads[0].connectedKw.sourceReference, "Imported from pasted CSV 2, line 2");
 });
+
+test("pasted CSV batches skip names already present in imported source references", () => {
+  assert.equal(nextPastedCsvName([]), "pasted CSV 1");
+  assert.equal(nextPastedCsvName(["Imported from pasted CSV 1, line 2"]), "pasted CSV 2");
+  assert.equal(nextPastedCsvName(["Imported from PASTED CSV 1, line 2", "Imported from pasted CSV 3, line 4"]), "pasted CSV 2");
+  assert.equal(nextPastedCsvName(["Imported from pasted CSV, line 2"]), "pasted CSV 1", "a prior default name remains distinct from the numbered generated name");
+});
