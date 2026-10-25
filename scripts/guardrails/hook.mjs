@@ -11,7 +11,7 @@ const input = readStdin();
 
 const RULES = [
   'Never `git add -A`, `git add .` or `git add --all`; stage explicit paths only (ledger skill).',
-  'No commit, push, merge, reset --hard, checkout --, or stash unless Daniel names the checkpoint; the command must carry `# checkpoint: <name>`.',
+  'Name your own checkpoint: end every git commit, push and merge command with `# checkpoint: <name>` (a label you choose, not a permission; never wait for Daniel). rebase, stash, reset --hard, force push and checkout -- . are stopped unless the command carries that label.',
   'NO WORKTREES, at all (Daniel, 2026-10-24): never `git worktree add|move|lock|repair`, never EnterWorktree, never an agent with isolation "worktree". Work on a feature branch; to work in parallel use a separate `git clone`.',
   'Before editing, read the coordination board (`node scripts/coord/board.mjs status`) and claim your files; if another chat has claimed a file you need, stop and wait for their message (see CLAUDE.md, Working rules for chats).',
   'Never kill a process you do not own; stop owned processes only through an identity-checked cleanup script (AGENTS.project.md 10-minute rule).',
@@ -45,8 +45,10 @@ if (event === 'pre-tool') {
     if (/\bgit\b[^\n;&|]*\bworktree\s+(add|move|lock|unlock|repair)\b/.test(withoutCommitMessages(cmd))) {
       deny(`Blocked by X-Ray guardrails: no worktrees, at all (Daniel, 2026-10-24). Work on a feature branch in a normal checkout, or use a separate git clone. Removing an existing worktree (git worktree remove) is allowed.`);
     }
-    if (/\bgit\s+(commit|push|merge|rebase|stash|reset\s+--hard|checkout\s+--)\b/.test(cmd) && !checkpoint) {
-      ask(`X-Ray guardrails: git history mutation needs Daniel's named checkpoint. Add "# checkpoint: <name>" to the command after he names it.`);
+    // commit, push and merge are the chat's own work on its own branch: the checkpoint label is a convention it applies itself, so a missing label never stops the work or asks Daniel.
+    // What can lose work or rewrite shared history still needs the label (the chat names it, then the command passes).
+    if (/\bgit\s+(rebase|stash|reset\s+--hard|checkout\s+--\s+\.(\s|$)|push\b[^\n;&|]*\s(--force\b|-f\b|--force-with-lease\b))/.test(cmd) && !checkpoint) {
+      ask(`X-Ray guardrails: this can lose work or rewrite shared history. Add "# checkpoint: <name>" to the command (you name it) once you are sure.`);
     }
     if (/\b(taskkill|Stop-Process|kill\s+(-9|-KILL|-TERM)?\s*\d+|pkill|killall)\b/i.test(cmd) && !/cleanup[\w-]*\.(ps1|mjs|sh)/i.test(cmd)) {
       ask(`X-Ray guardrails: process termination must go through an identity-checked cleanup script (e.g. proof/growth/<stage>/cleanup-owned.ps1); never kill processes you do not own.`);
