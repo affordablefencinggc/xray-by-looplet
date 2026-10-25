@@ -1572,3 +1572,227 @@ Captures (opened):
 - w39-lost-next-day-opens-empty-first-screen-desktop.png
 - w39-lost-checks-blocked-on-plan-items-desktop.png
 - w39-slowed-vd-drops-not-added-desktop.png
+
+## Walk 40: "Price a line with your own rate", independent check (integration 10a302c4; headless Playwright only; own clone and dev server on port 8121, stopped afterwards; evidence only)
+
+This checks the typed-rate path merged for B1 of Walk 37 (no price without a supplier price sheet). Plan: Synthetic-Printed-Scale-Plan.pdf only; every rate and name is synthetic; a fresh profile for each run.
+
+How it was walked:
+- **Desktop 1280x800, first time.** walk-40/driver.mjs, choosing each action from the screen. Record: walk-40/journey-desktop.json, 18 actions. Action #014 failed because of my own harness, as its note says.
+- **Break attempts and downstream checks at both sizes.** walk-40/break.mjs runs three fresh projects per size:
+  - A: 35 entries, valid and invalid;
+  - B: repeats, then the line cards, subtotals, CSV export, library, Settings, the draft quote PDF, a real CSV import and a reload;
+  - C: the Enter key, a double-click, a reload with a half-filled form, and two tabs.
+
+  Records: walk-40/break-desktop.json and break-tablet.json. **The results are the same at both sizes.**
+- **The route replayed at both sizes** for controls and field sizes (walk-40/replay.mjs, replay-desktop.json, replay-tablet.json).
+- **Layout with long text** (walk-40/overflow.mjs, overflow-desktop.json, overflow-tablet.json).
+
+### (1) Pricing without a price sheet: walk 37 B1 is closed
+
+| | Walk 37 (090ca0b4) | Walk 40 (10a302c4) |
+|---|---|---|
+| Clicks from the open plan to a priced line | 13 | 3 (Estimate, Priced worksheet, Add priced line) |
+| Typed fields | 7 | 4 (what it is, quantity, unit, rate; tax left at "Not stated") |
+| A file written outside the app | a CSV | none |
+| Result | AUD 1881.05 | AUD 1881.05 (22.13 x 85 = 1881.05) |
+
+- **The route.** The Estimate tab opens on "Library (0)", whose text only mentions importing supplier sheets. One more click, on "Priced worksheet (0)", shows "Price a line with your own rate" open at the top. Screens read: 3.
+- **Form layout.** All six controls are 44 px high and fit the width at both sizes; the page never scrolls sideways with ordinary text.
+- **After adding**, the line card reads:
+  - "22.13 m x 85.00 = AUD 1881.05, tax unspecified";
+  - "Typed rate: Walls, revision 1, source line 2, Typed by you, effective 2026-10-26";
+  - "Typed in X-Ray on 2026-10-26; not from a supplier price sheet".
+
+  The message says "The rate is marked as typed by you, not from a supplier sheet." The effective date is the local day.
+
+### (2) Trying to break it (35 entries; desktop and tablet identical)
+
+**Refused: 24 entries.** Each refusal is a sentence beside the button (role alert, 8 px below it), and nothing is added:
+- **Empty form, and a description of spaces only:** "Type what the line is, for example Walls."
+- **No unit, or a unit of spaces only:** "Type the unit the rate is for, for example m, m2, each or hour."
+  - With only a description, or a description and quantity, the unit is the field named, not the quantity.
+- **No rate:** "Type your rate for one unit, for example 85.50."
+- **No quantity:** "Type the quantity, for example 22.13."
+- **Rate entries:** 1,250; 85,5; abc; 85abc; -85; 85.1234567 (7 decimals); "85 AUD"; 85$. Each gives "The rate must be a plain number such as 85.50, with no thousands separator or letters." For -85 and for 7 decimals this does not say what is wrong.
+- **Quantity entries:** 1e3; 1,000; -5; "22.13 m". Each gives "The quantity must be a plain number such as 22.13 (up to 6 decimal places)."
+- **Quantity 1000000001:** "The quantity is too large." It does not give the limit.
+- **Tax percent 101, abc or -10:** "The tax percent must be a number from 0 to 100, for example 10."
+
+The four fields sit together, so naming one field per refusal costs no hunting (unlike walk 39 B2).
+
+**Accepted: 11 entries.** Amounts checked by hand:
+- **Normalised input:**
+  - "$85" became 85 (the dollar sign is dropped, as the steps file says).
+  - "  85  " became 85.
+- **Correct arithmetic:** 3 x 85.123456 = AUD 255.37 (255.370368 rounded).
+- **Zero lines accepted without a word:**
+  - Quantity 0 gives "0 m x 85.00 = AUD 0.00".
+  - Rate 0 gives "10 m x 0.00 = AUD 0.00".
+- **A very large quantity:** 1000000000 m at 1 gives "AUD 1000000000.00". The subtotal then reads "AUD 1000005355.37"; there are no thousands separators anywhere.
+- **Silent truncation:**
+  - A 320-character description is cut to 300 characters by the field.
+  - A 41-character unit is cut to 40.
+- **Punctuation:** quotes, commas and a line break became 'Wall "A", north side, 2.7 m high'. The browser turns the line break into a space; the quotes and commas are kept.
+- **Tax choices:**
+  - "Tax not included" with 10% shows "tax excluded", and the subtotal shows "tax excluded (10%)".
+  - "Tax included" with no percent shows "tax included".
+- 12 lines made 11 books, one per description.
+
+**Repeats (one project, 8 lines):**
+- **The same line five times:** 5 lines (AUD 9405.25) and 1 book, "Typed rate: Walls", revision 1. Nothing mentions the duplicates.
+- **A changed rate** (10 m at 90): revision 2 of the same book. The five earlier lines say "Newer pricing is available. This applied line retains its original rate." This is correct.
+- **The same description in m2** (5 m2 at 40, tax not included 10%): this becomes **revision 3 of the same "Walls" book**, not a separate rate (L1).
+- **"Walls" and "walls":** two separate books; nothing suggests they may be one item.
+- **Totals:** 8 lines in 2 books. The subtotals read "AUD 10560.25, tax unspecified, 7 lines" and "AUD 200.00, tax excluded (10%), 1 lines". Both match my hand sums: 5 x 1881.05 + 900.00 + 255.00 = 10560.25, and 5 x 40 = 200.00.
+
+**Interaction:**
+- **Enter** in the rate field adds the line.
+- **A double-click on Add** adds one line, not two.
+- **A reload with a half-filled form** adds nothing and reopens on Estimate. The typed values are gone, although the page shows "Inputs will be saved on this device for this project."
+- **Two tabs:**
+  - The second tab opens on "Project is currently open in another window (Read-Only Mode). Editing tools stay closed in this window while 94274cca-a2b9-4862-884e-1cbcb2c5242d holds the session.", with "Take Over Session" and "Retry".
+  - After Take Over Session, the second tab adds a line, and the first tab switches at once to the same card; its open form is gone.
+  - Taking it back shows both lines. After a reload all 4 lines are there.
+  - **Safe: nothing was lost or doubled.**
+
+### (3) Downstream
+
+- **Export priced worksheet CSV** (walk-40/priced-worksheet-desktop.csv, 24 columns): every column the chief named is filled.
+  - Supplier "Typed by you"; Source reference "Typed in X-Ray on 2026-10-26; not from a supplier price sheet"; Source file "Typed in X-Ray - Walls"; Source SHA-256 (64 hex characters); Source line 2; Header row 1; Quantity source "entered".
+  - "Newer revision available" is yes or no as on screen, and the m2 row has tax basis "exclusive" and 10.
+  - Quotes and commas are escaped correctly ('"Wall ""A"", north side; ..."').
+  - "Added at" is UTC ("2026-10-25T18:46:49.999Z"), the day before the row's "Effective date" 2026-10-26.
+  - The file starts with a UTF-8 byte-order mark.
+- **Draft quote PDF:** it gets the total wrong (B1, walk-40/draft-quote-mixed-tax-desktop.pdf and draft-quote-all-tax-not-stated-desktop.pdf).
+  - **Who set the rate:** the "Basis of this draft" lists "Price library revision: 8", then "Typed rate: Walls revision 1, Typed by you, effective 2026-10-26, Typed in X-Ray - Walls SHA-256 cbc4cb86cf94d18f..." for each revision. A customer reads "Typed by you" and a hash.
+  - **"All quantities entered by the estimator."** This is right for typed quantities. But the next sentence still says "Quantities come from drawing takeoff and require site verification."
+  - Each row has an unexplained "entered" under it.
+  - "Prepared: 2026-10-25" (the UTC day) sits above rates "effective 2026-10-26". This is walk 37 S4, still there.
+- **The library listing:**
+  - Each description is a book, "Typed rate: <description>", with "Typed by you, AUD, <tax>, effective <date>", a revision list, Export revision CSV, Archive, Rename and "Browse 1 rates and source details".
+  - 8 lines gave 2 books; in section A, 12 lines gave 11 books.
+- **Settings > Price sheets** shows only the separate, empty "Reference price sheet" ("These reference rates are not automatically applied to takeoff quantities or quotes"). The typed rates are not there (L2).
+- **Import after typed books exist:** walk-37/my-rates.csv imports as a third book, "Real supplier sheet" (Library 3), with "Price book revision saved. Choose a rate in the library to price a line." All 8 typed lines are unchanged. After a reload everything is back, and the subtotals are the same.
+
+### Ranked findings
+
+**Blocked:**
+- **B1. The quote total is missing or wrong unless every line states its tax (behaviour and wording).**
+  - The tax choice defaults to "Not stated" and goes back to "Not stated" after every line.
+  - With every line left there, the quote has **no Total**; it ends at "Subtotal (tax basis not stated) AUD 1886.05".
+  - With one line at "Tax not included 10%" and seven at "Not stated", the quote shows "Subtotal (tax basis not stated) AUD 10560.25 / Subtotal (plus tax 10%) AUD 200.00 / Tax AUD 20.00 / **Total AUD 220.00**". The bold Total a customer reads is AUD 220.00 for lines adding up to AUD 10,760.25 before tax.
+  - The worksheet itself keeps the two subtotals apart correctly; the problem is the quote's Total.
+  - Evidence: walk-40/draft-quote-mixed-tax-desktop.pdf and draft-quote-all-tax-not-stated-desktop.pdf (both opened), screens/w40-subtotals-split-by-tax-tablet.png.
+
+**Lost:**
+- **L1. The same description in another unit becomes a "newer" revision of one rate (behaviour).**
+  - "Walls" per m and "Walls" per m2 share one book. Lines priced per m then say "Newer pricing is available", although the newer revision is a rate per m2.
+  - The book's card shows only the latest revision's tax ("tax excluded"), although 6 of its 7 lines were typed with the tax not stated.
+  - Captures: screens/w40-newer-pricing-from-another-unit-desktop.png and w40-one-book-three-revisions-m-and-m2-desktop.png.
+- **L2. Typed rates are not where "price sheet" points (wording).**
+  - The worksheet says "Your existing reference sheet remains available in Settings", and Settings > Price sheets shows an empty "Reference price sheet" that is not applied to quotes.
+  - The typed rates live only in Estimate > Library, as books named "Typed rate: ...".
+  - Capture: screens/w40-settings-price-sheets-no-typed-books-desktop.png.
+
+**Slowed:**
+- **S1. The way in still says "import a supplier price sheet" (wording).**
+  - The first-screen guide reads "Price it: Estimate > Costs & pricing: import a supplier price sheet, then add priced lines."
+  - Estimate opens on Library (0), where nothing mentions typing a rate; the form is one more click away.
+  - Capture: screens/w40-slowed-estimate-opens-on-library-desktop.png.
+- **S2. Silent acceptance (behaviour):**
+  - quantity 0 and rate 0 give AUD 0.00 lines;
+  - the same line five times gives five lines;
+  - descriptions over 300 and units over 40 characters are cut without a word;
+  - "The quantity is too large." does not give the limit.
+- **S3. A half-typed line is lost on reload,** although the page says "Inputs will be saved on this device for this project." (wording or behaviour).
+- **S4. A long unbroken description widens the worksheet (layout).**
+  - A 300-character description with no spaces (a pasted link or part string would do the same) makes the worksheet column 3121 px wide, against 596 px visible on desktop and 810 on tablet.
+  - Every section below is then cut at the right edge until the column is scrolled sideways.
+  - Captures: screens/w40-slowed-long-description-widens-worksheet-desktop.png and -tablet.png.
+- **S5. Two tabs: safe, but the words are not a builder's (wording).**
+  - The card says "Read-Only Mode", although nothing is shown to read.
+  - It names a 36-character session id and offers "Take Over Session".
+  - Captures: screens/w40-two-tabs-second-tab-lock-card-tablet.png and w40-two-tabs-first-tab-locked-desktop.png.
+
+### (4) Words a builder would not understand
+
+| Shown | Where | Kind |
+|---|---|---|
+| "Tax on that rate: Not stated", and "tax unspecified" on every card, strip and subtotal | form, worksheet | wording; B1 |
+| "Tax not included" in the form becomes "tax excluded" on the card and "(plus tax 10%)" on the quote | form, worksheet, quote | wording |
+| "Typed rate: Walls, revision 1, source line 2" | line card | wording ("source line 2" is the line in a generated CSV) |
+| "Typed by you" | quote, read by the customer | wording |
+| "SHA-256 cbc4cb86...", "Price library revision: 8" | quote | wording |
+| "entered" under every quote row | quote | wording |
+| "Quantities come from drawing takeoff" next to "All quantities entered by the estimator" | quote | wording (contradiction) |
+| "1 lines", "Browse 1 rates" | subtotals, library | wording (plural) |
+| "Saved to this device, library revision 1, 18:35:43 UTC"; "Added at 2026-10-25T18:46:49.999Z"; "Prepared: 2026-10-25" | worksheet, CSV, quote | wording (UTC, a day behind the local date) |
+| "Newer pricing is available" for a rate in another unit | line card | behaviour; L1 |
+| "Read-Only Mode", the session id, "Take Over Session" | second tab | wording; S5 |
+| "AUD 1000005355.37" | subtotals | wording (no thousands separators) |
+
+### What I could not reproduce from proof/growth/2026-10-26-typed-rate/steps/TYPED-RATE.md
+
+- **"A non-three-letter currency is refused."** The form has no currency field (the rate label says AUD), so I could not type one.
+- **"A description with a line break survives the CSV round trip."** The browser turns a line break into a space in a one-line field before the app sees it, so no line break ever reached the app. Quotes, commas and a semicolon did survive.
+- **"The form clears for the next line."** Only partly: the description, quantity and rate clear; the unit stays ("m") and the tax goes back to "Not stated".
+- **"A typed line saves through the same lock and revision check."** From two tabs the second cannot edit without taking over, so the revision check was never reached that way. The lock itself worked.
+- **The red run against 819f7955:** not repeated.
+
+Everything else in the steps file reproduced at both sizes:
+- the form on the first visit, open with no book;
+- refusals that say what to type, beside the button;
+- 22.13 x 85 = AUD 1881.05;
+- reuse of a book for an identical line;
+- a new revision for a changed rate, with older lines marked;
+- the local effective date;
+- the empty-state text naming both routes;
+- 44 px controls;
+- no overflow with ordinary text;
+- lines kept after a reload;
+- the import route still working.
+
+Top-level controls on screen, from the route replays:
+
+| Step | Desktop | Tablet |
+|---|---|---|
+| First screen | 21 | 25 |
+| Plan open | 26 | 23 |
+| Estimate (Library) | 40 | 26 |
+| Priced worksheet with the form | 41 | 27 |
+| After the first line | 42 | 33 |
+| Draft quote section | 40 | 24 |
+
+No page or console errors in any run.
+
+What I did not try:
+- Use rate on the imported book after typed books existed (I only saved the import).
+- Issuing the quote (Review quote for issue, Mark quote as issued), the handover ZIP and the email buttons, with typed rates.
+- A second currency.
+- 50 revisions.
+- A 40-character unit on its own in the overflow check (it shared the page with the long description).
+- A screen reader.
+- Jev review is pending; no approval is claimed.
+
+Evidence:
+- walk-40/journey-desktop.json
+- walk-40/break-desktop.json and break-tablet.json
+- walk-40/replay-desktop.json and replay-tablet.json
+- walk-40/overflow-desktop.json and overflow-tablet.json
+- walk-40/priced-worksheet-desktop.csv
+- walk-40/draft-quote-mixed-tax-desktop.pdf and draft-quote-all-tax-not-stated-desktop.pdf
+- the scripts: walk-40/break.mjs, replay.mjs, overflow.mjs, driver.mjs and act.mjs
+
+Captures (opened):
+- screens/w40-typed-line-priced-desktop.png
+- w40-form-on-priced-worksheet-tablet.png
+- w40-slowed-estimate-opens-on-library-desktop.png
+- w40-subtotals-split-by-tax-tablet.png
+- w40-newer-pricing-from-another-unit-desktop.png
+- w40-one-book-three-revisions-m-and-m2-desktop.png
+- w40-settings-price-sheets-no-typed-books-desktop.png
+- w40-slowed-long-description-widens-worksheet-desktop.png
+- w40-slowed-long-description-widens-worksheet-tablet.png
+- w40-two-tabs-second-tab-lock-card-tablet.png
+- w40-two-tabs-first-tab-locked-desktop.png
