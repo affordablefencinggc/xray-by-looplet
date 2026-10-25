@@ -1,69 +1,85 @@
-# Delivery: N-01 diagram edge-case follow-up
+# Delivery: N-01 duplicate-source rename regression follow-up
 
 Branch: `feature/electrical-n01-edge-cases-v2`.
 
-Source and proof tip before this delivery note: `5ba339cc615291386ef9442ff82e750d0285295a` (`proof(N-01): exercise duplicate-source rename refusal`). The final branch tip will include this note commit.
+Source and proof tip before this note commit: `ded95befdd892efcd649090b7ff6ebeebd561281`.
 
-Integration `f96b1f6abcd3dcf71a0f777247d69223ce861659` was merged into the feature branch as `571bffc530d53b9a6bf5b33935e9c8bf1299ffbd` before the final gates.
+Integration `f96b1f6abcd3dcf71a0f777247d69223ce861659` is already an ancestor through merge commit `571bffc530d53b9a6bf5b33935e9c8bf1299ffbd`; the final fetch found no newer integration changes, so no new merge was needed.
 
 ## Row state
 
 | Row | Before | After | Outcome |
 | --- | --- | --- | --- |
-| N-01 | partial | partial | Follow-up defects are fixed and demonstrated; source-linked extraction and independent electrical review remain open. The row is unchecked. |
+| N-01 | partial | partial | A permanent regression now covers refusal to rename when the existing source circuit ID is duplicated. N-01 remains unchecked because source-linked drawing/CAD extraction, alias reconciliation, independent calculation checking, and qualified electrical review are open. |
 
-The verified count remains 56 of 375. No row was ticked by this wave.
+Verified count remains 56 / 375. No row was ticked.
 
 ## Changes
 
-- Refused blank and duplicate destination renames without changing the old registry row or linked records. A separate synthetic direct check also exercised refusal when the existing source id is duplicated; that case is not covered by the browser journey or persisted source test. The panel now uses a controlled rename edit and presents a plain refusal message.
-- Built the diagram from unique supplied circuit loads and boards, avoiding duplicated loads for multi-way circuits. Added schedule-only circuit and board notes, a diagram-to-schedule load total, the supplied phase label, full SVG titles for long ids, a 300-unique-row limit, and a visible sideways-scroll instruction.
-- Expanded the existing diagram unit suite to cover these edge cases. No new test suite or manifest line was needed.
-- Added headless red and green browser evidence at desktop 1280x800 and tablet 834x1112, plus commit-pinned H2 verification.
-- Kept the register row partial and refreshed the generated industry coverage without changing the verified count.
+- The follow-up adds one persistent test to `src/studio/industries/electrical/singleLineDiagram.test.ts`. It supplies two `DUP-1` registry rows, a linked load, way and containment route, and `calculated=true`. Renaming to `UNIQUE-1` must report the ambiguity and return the exact original form object with all linked records and calculated state unchanged.
+- Red-first proof runs the same assertion against the implementation from baseline `c008d8a388f1f5184e811a1ba4db4167defe57b2`. It fails as expected: the selected row becomes `UNIQUE-1` and `calculated` becomes false. The current focused suite passes 9/9.
+- No runtime application code changed in this follow-up. The current source suite passes 203/203 and `npx tsc --noEmit` exits 0.
+- The headless browser journey was rerun against the H0 test commit at desktop 1280x800 and tablet 834x1112. It passes five checks per viewport, produces four captures per viewport, and records zero browser and HTTP errors. All eight current captures were inspected. Existing browser expected-red baselines for blank and duplicate destination IDs remain pinned to the pre-fix implementation.
+- The N-01 checklist remains partial and unchecked. The generated public coverage catalogue now links the new named step file. `planning/professional-coverage/validation.json` did not need a change because its 56 / 375 verified count is unchanged.
 
 ## Commits
 
-- Fresh review: `d7e6f80ad1071565f5b0361028a2a0c78571339f`.
-- H0 code: `4566357798ac21137b490f2b3de1964899e1a51e`.
-- H0 expected-red log whitespace correction: `540f23b0fd13a0085ef4ecc054b47c2d7065c478`.
+Previous N-01 implementation and evidence chain:
+
+- Initial review: `d7e6f80ad1071565f5b0361028a2a0c78571339f`.
+- H0 implementation: `4566357798ac21137b490f2b3de1964899e1a51e`.
+- Expected-red log whitespace correction: `540f23b0fd13a0085ef4ecc054b47c2d7065c478`.
 - H1 proof and partial row update: `472fb4d725e1195a1c8c4ef32ce6948e52f3ca44`.
 - H2 verifier: `153c74df7c03db75f07f76e497c2458f31215bb9`.
-- H2 post-merge gate and DANS1 evidence supplement: `3776da7aba29b96f5f12cf96946a5d47828c7af4`.
+- Post-merge gates and DANS1 evidence: `3776da7aba29b96f5f12cf96946a5d47828c7af4`.
 - DANS1 web-only scope correction: `7a08957eb9a38356f2bab44e365bf82854f2ea1f`.
-- Duplicate-source rename refusal check: `5ba339cc615291386ef9442ff82e750d0285295a`.
-- Latest integration merge before delivery: `571bffc530d53b9a6bf5b33935e9c8bf1299ffbd`.
+- Duplicate-source refusal direct check: `5ba339cc615291386ef9442ff82e750d0285295a`.
+- Prior delivery note: `04ccbf89f807eaddd43c2f49da1563bab83a2cc8`.
+- Integration merge: `571bffc530d53b9a6bf5b33935e9c8bf1299ffbd`.
 
-## Gates
+Current regression-test follow-up:
 
-- Red-first focused run: 8 tests, 4 expected failures on the pre-fix tree; green focused run: 8/8 pass.
-- Post-merge source tests: 202/202 pass; TypeScript check: exit 0; planning suites: 34/34 pass.
-- Coverage generator: 28 categories, 375 requirements, 68 profiles, workflow revision `99950e12748040cf`.
-- Proof expiry: 14 verified rows current; 44 partial proofs fresh; 0 stale and 0 unpinned. N-01 remains partial.
-- Commit-pinned N-01 verifier: 8/8 checks pass.
-- A focused synthetic direct check confirms that a duplicate existing id is refused without changing linked records; the case is not a persisted regression test or browser journey.
-- DANS1 web-only run `202610251342`: dependency install, typecheck, focused tests (150/150), and production web build all exited 0. The worker verified 1512 web files and 140 native-source files from SHA-256 manifests. It produced 24 hashed production assets. No deployment or installation was performed.
-- Browser red runs reproduced the rename and diagram defects at both required viewports. The green run passed 10 checks across those viewports with 0 browser or HTTP errors. All 8 green captures and all 6 red baseline captures were inspected. The proof harness used headless Chromium and real fill, click, and pointer-wheel actions.
+- Fresh review: `f03791dbdf763565fb73d32ce2f098fe34289d85`.
+- H0 test and baseline red proof: `78898551aed2469370b60b41bf5abfbaff4e344a`.
+- H1 browser proof, step, checklist and first generated coverage update: `09c47f2f7799fe9d48e43e15f6c686f9535b001b`.
+- H2 commit-pinned verifier and final step pointer: `fadbc13afbb9ec3b91249a5702ea683f36860b40`.
+- Generated public coverage pointer sync: `ded95befdd892efcd649090b7ff6ebeebd561281`.
+
+## Final gates
+
+- Focused electrical suite: 9/9 passed. Baseline regression test: expected exit code 1, with the old mutation visible.
+- Full source suite: 203/203 passed. TypeScript check: exit code 0.
+- Planning coverage suite: 40/40 passed. Generator output: 28 categories, 375 requirements, 68 profiles, workflow revision `99950e12748040cf`.
+- Proof expiry on the final branch tip: 14 verified rows current, 0 expired and 0 unpinned; 44 partial proofs fresh, 0 stale.
+- Commit-pinned N-01 verifier: 13/13 checks passed. It verifies the review/H0/H1 order, baseline snapshot, red/green test logs, both browser viewports, screenshot hashes, partial unchecked state, and proof expiry.
+- Fresh browser JSON records 5/5 checks at each viewport, four screenshots per viewport, and empty browser-error and HTTP-error arrays. The older baseline browser proof at `c008d8a388f1f5184e811a1ba4db4167defe57b2` reproduces blank and duplicate destination rename defects at both viewports.
+- Previous DANS1 web-only run `202610251342` passed dependency install, typecheck, 150/150 focused tests and production web build. That runtime source is unchanged by this test-only follow-up. No deployment, native packaging, installation or hardware testing was done.
+- `git diff --check` passed.
 
 ## Proof paths
 
-- Review, baseline findings, H0 logs, browser harness, red/green JSON, captures, and row steps: `proof/growth/2026-10-25-n01-edge-case-followup/`.
-- H2 verification: `proof/growth/2026-10-25-n01-edge-case-followup/verify.mjs` and `verification.log`.
-- Post-merge local gates: `proof/growth/2026-10-25-n01-edge-case-followup/h1/merged-gates/`.
-- DANS1 transfer manifests, run results, logs, and output hashes: `proof/growth/2026-10-25-n01-edge-case-followup/h1/dans1/`.
+- Review, H0 test, baseline source snapshot and expected-red log: `proof/growth/2026-10-26-n01-ambiguous-rename-followup/review/N-01.md` and `h0/`.
+- Browser JSON, harness, process lifecycle log and eight inspected captures: `proof/growth/2026-10-26-n01-ambiguous-rename-followup/browser/`.
+- Named row step: `proof/growth/2026-10-26-n01-ambiguous-rename-followup/steps/N-01.md`.
+- H1 generation, planning test, countdown and diff logs: `proof/growth/2026-10-26-n01-ambiguous-rename-followup/h1/`.
+- H2 verifier, verification log and proof-expiry log: `proof/growth/2026-10-26-n01-ambiguous-rename-followup/h2/`.
+- Final source, type, planning and proof-expiry logs: `proof/growth/2026-10-26-n01-ambiguous-rename-followup/final/`.
+- Earlier N-01 implementation, browser red/green baseline and DANS1 evidence: `proof/growth/2026-10-25-n01-edge-case-followup/`.
 
 ## Shared files touched
 
-- Electrical code and its existing test: `src/studio/industries/electrical/` and `src/studio/industries/industryDrafts.css`.
-- Register and walkthrough: `PROFESSIONAL-A-Z-CHECKLIST.md` and `walkthrough.md`.
-- Generated coverage: `planning/professional-coverage/validation.json` and `public/industry-coverage/`.
+- `src/studio/industries/electrical/singleLineDiagram.test.ts`.
+- `PROFESSIONAL-A-Z-CHECKLIST.md` and `walkthrough.md`.
+- Generated public coverage files: `public/industry-coverage/catalogue.json`, `index.html`, and `requirements.csv`.
+- The new N-01 proof package under `proof/growth/2026-10-26-n01-ambiguous-rename-followup/`.
+- Delivery note: this file.
 
 ## Decisions taken and remaining limits
 
-- Kept N-01 partial and the checklist unchecked. The proof covers supplied records and local draft behavior; it does not provide drawing or CAD extraction, alias reconciliation, an independent calculation check, or qualified electrical review.
-- Kept this pass web-only. Native packaging, installer acceptance, hardware checks, deployment, and production use were not demonstrated.
-- No licensed standards, code values, or price-list values were added. The proof makes no safety, compliance, or engineering sign-off claim.
-- No phone captures were taken; the proof protocol covers only desktop and tablet.
-- Local `npm ci` reported 15 dependency audit findings and that `tesseract.js` install scripts were not approved. No audit fix or install script approval was performed. DANS1 used `--ignore-scripts --no-audit --no-fund`.
-- The DANS1 build emitted an ESLint deprecation warning, Node child-process warning, GLTFLoader dynamic-import warning, and chunk-size warning. All build steps still exited 0; details are in the retained logs.
-- Jev review is pending at this draft. No external delivery will be made before review.
+- Kept N-01 partial and unchecked. The new direct test covers duplicate source IDs; the browser flow remains unchanged and does not claim a UI journey for this case.
+- The baseline and current regression fixtures are synthetic. No customer source, address, plan, or derived model was used.
+- No licensed standard or manufacturer value was added. No safety, compliance, or engineering sign-off claim is made.
+- The prior DANS1 build remains applicable because this follow-up changes only a test file and evidence/docs; it is not a new production build of the test-only commit.
+- No new phone evidence was taken. The required proof sizes are desktop and tablet.
+- Existing DANS1 warnings and the prior `npm ci` audit findings remain recorded in the earlier evidence; no audit fix or install-script approval was performed.
+- Jev review is pending at this draft. No external branch push or outbox delivery will occur before a fresh review of this note and its evidence.
