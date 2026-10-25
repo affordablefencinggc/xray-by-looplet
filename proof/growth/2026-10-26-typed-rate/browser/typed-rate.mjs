@@ -126,7 +126,8 @@ try {
 } finally {
   evidence.finishedAt = new Date().toISOString();
   // Public proof text stays ASCII: page text with a multiplication sign or a middle dot is written as unicode escapes.
-  const asAscii = text => text.replace(/[\u0080-￿]/g, c => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0"));
+  const BS = String.fromCharCode(92);
+  const asAscii = text => text.split("").map(ch => ch.charCodeAt(0) < 128 ? ch : BS + "u" + ch.charCodeAt(0).toString(16).padStart(4, "0")).join("");
   writeFileSync(join(browserDir, outName), asAscii(JSON.stringify(evidence, null, 2)) + "\n");
   await browser.close();
 }
