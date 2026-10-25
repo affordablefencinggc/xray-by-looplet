@@ -53,6 +53,18 @@ export function importSourceName(fileName: string): string {
   const clean = [...base].filter((ch) => ch.charCodeAt(0) > 31 && ch.charCodeAt(0) !== 127).join("").trim().slice(0, 80);
   return clean || "pasted CSV";
 }
+/** Give each pasted load-schedule batch a distinct source name while keeping older pasted rows readable. */
+export function nextPastedCsvName(sourceReferences: readonly string[]): string {
+  const used = new Set<string>();
+  for (const reference of sourceReferences) {
+    const match = /^Imported from (pasted CSV(?: [1-9]\d*)?), line \d+$/i.exec(reference);
+    if (match) used.add(match[1].toLowerCase());
+  }
+  let index = 1;
+  while (used.has("pasted csv " + index)) index += 1;
+  return "pasted CSV " + index;
+}
+
 export const quote = (value: string) => `"${value.length > 40 ? value.slice(0, 40) + "..." : value}"`;
 
 export type CsvSpec = {
