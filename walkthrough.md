@@ -3048,3 +3048,15 @@ At the T-09 checkpoint, before D-02 was reassessed, the regenerated A–Z record
 - Proof: proof/growth/2026-10-25-n01-edge-case-followup/steps/N-01.md and proof/growth/2026-10-25-n01-edge-case-followup/browser/.
 - Limits: manual or CSV-supplied records only; no drawing extraction, alias model, independent calculation check, or qualified review. No standard or compliance claim. Jev review pending.
 - Register after this update: 56 verified / 106 partial; N-01 remains unchecked.
+
+## 2026-10-26 - N-01 duplicate source ID regression follow-up: partial to partial
+
+- Acceptance: "Circuit identity is consistent across drawings and schedules." The row remains partial and unchecked.
+- Fresh review: `f03791db`. H0 test commit: `78898551aed2469370b60b41bf5abfbaff4e344a`.
+- The persistent test sets up two registry rows with `DUP-1`, one linked load, one linked way, a containment route, and `calculated=true`. Renaming row 1 to `UNIQUE-1` reports the ambiguity and returns the exact original form with all data unchanged.
+- Red-first baseline: `proof/growth/2026-10-26-n01-ambiguous-rename-followup/h0/red-before.log`; the implementation from `c008d8a388f1f5184e811a1ba4db4167defe57b2` changes the selected row and sets `calculated=false`, so the assertion fails with exit code 1 as expected. Current focused suite is 9/9; the source suite is 203/203; TypeScript check exits 0.
+- Coverage was regenerated: 375 requirements and 68 profiles; planning tests pass 40/40. The countdown remains 56 verified / 106 partial, with N-01 unchecked.
+- Refreshed headless browser proof: `proof/growth/2026-10-26-n01-ambiguous-rename-followup/browser/N-01-green.json`, source `78898551aed2469370b60b41bf5abfbaff4e344a`. Five checks pass at desktop 1280x800 and five at tablet 834x1112; all eight captures were inspected. The browser records no errors and no HTTP errors. It also confirms the existing rename, diagram, scroll and reload behavior is unchanged.
+- Proof: `proof/growth/2026-10-26-n01-ambiguous-rename-followup/steps/N-01.md` and the `h0/` and `browser/` evidence beside it.
+- Remaining: drawing/CAD extraction, alias reconciliation, independent calculation checking and qualified electrical review remain open. This test-only follow-up does not extend the verified scope. No production, native or hardware claim. Jev review is pending.
+- Register after regeneration: 56 verified / 106 partial; N-01 remains unchecked.
