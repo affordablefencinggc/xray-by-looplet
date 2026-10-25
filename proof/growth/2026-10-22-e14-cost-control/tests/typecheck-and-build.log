@@ -1,29 +1,29 @@
 2026-10-22-e14-cost-control H0 typecheck and build
-captured: 2026-10-25T20:03:04.230Z
-source.commit: c1cb6ef0384926b4c9ca34d694a79b2bd4b11e30
-source.subject: proof(e-06): pin the re-proof to its code and proof commits
+captured: 2026-10-25T22:01:50.967Z
+source.commit: 43012bbfdd20dcf1b205ee6a479529303ee3f10d
+source.subject: proof(b-02): pin the re-proof to its code and proof commits
 source.changes: (clean)
 $ npm run typecheck
-started: 2026-10-25T20:02:17.701Z
-finished: 2026-10-25T20:02:39.627Z
+started: 2026-10-25T21:59:54.174Z
+finished: 2026-10-25T22:00:42.775Z
 exit: 0
 
 
 
 $ vite build (no db:migrate)
-started: 2026-10-25T20:02:39.627Z
-finished: 2026-10-25T20:02:44.255Z
+started: 2026-10-25T22:00:42.775Z
+finished: 2026-10-25T22:01:13.224Z
 exit: 0
 
-[90m[[90mnitro[90m][39m [32m✔[39m You can deploy this build using [36mnpx nitro deploy --prebuilt[39m
-[build-resources] Local Windows build: below-normal priority; Rayon workers=6.
-(node:86280) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
-(Use `node --trace-deprecation ...` to show where the warning was created)
-[33m[33m[INEFFECTIVE_DYNAMIC_IMPORT] [0mnode_modules/three/examples/jsm/loaders/GLTFLoader.js is dynamically imported by src/studio/SiteImport.tsx but also statically imported by src/studio/FirstPersonArm.ts, dynamic import will not move module into another chunk.
-[39m
-[33m[plugin builtin:vite-reporter] 
-(!) Some chunks are larger than 500 kB after minification. Consider:
-- Using dynamic import() to code-split the application
-- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
 - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+[33m[33m[PLUGIN_TIMINGS] [0mPlugin hooks ran for 2.8s of this 3.2s build (89%).
+The slowest hooks, timed inside each callback (the wait before a callback starts is excluded, the time it awaits is included):
+  - tanstack-router:code-splitter:compile-reference-file transform (41%, 1.3s, 17 calls)
+Additional hook time came from the hooks below and from hooks under 1s.
+3 hooks are listed without a time. Their calls overlapped, so the time inside one call includes work from other calls. To find their cost, profile the build with `node --cpu-prof`:
+  - tanstack-start-core:import-protection resolveId (2461 calls)
+  - @tailwindcss/vite:generate:build transform (58 calls)
+  - tanstack-start-core::server-fn:ssr transform (10 calls)
+See https://rolldown.rs/reference/InputOptions.checks#plugintimings for more details.
+[39m
 
