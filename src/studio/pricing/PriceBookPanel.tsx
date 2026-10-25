@@ -19,6 +19,8 @@ import "./priceBooks.css";
 import { workbookPriceTable, type PriceWorkbook } from "./priceWorkbookTable.ts";
 import { readPriceWorkbookInWorker } from "./priceWorkbookClient.ts";
 import { PricingResearchPanel } from "./PricingResearchPanel.tsx";
+import { TypedRateForm } from "./TypedRateForm.tsx";
+import { addTypedPricedLine, type TypedRateInput } from "./typedRate.ts";
 import { clearBomMapping, setBomMapping, setBomNoRate, materialPriceCoverage, syncBomPricedLines, type BomPricingChange, type BomPricingSource } from "./bomPricing.ts";
 import { priceBookLibrarySchema } from "./priceBooks.ts";
 import { buildQuoteDraft, issueQuote, quoteDraftPdf, type QuoteDraft, type QuoteRegister } from "./quotePdf.ts";
@@ -174,6 +176,13 @@ export function PriceBookPanel({ jobId, onSessionChange, bom: materialBom = null
       setNotice("");
     } catch (error) { setNotice(priceBookError(error)); }
   }
+  // Walk 37 B1: a rate the person types is kept as a typed price book revision and priced at once; nothing is saved if it is refused.
+  async function addTypedLine(typed: TypedRateInput) {
+    if (!value) return false;
+    try { const added = await addTypedPricedLine(value, typed); return await save(added.library, added.message); }
+    catch (error) { setNotice(priceBookError(error)); return false; }
+  }
+  const typedCurrency = value?.books.at(-1)?.revisions.at(-1)?.metadata.currency ?? "AUD";
   function chooseRate(b: PriceBook, rev: number, sourceLine: number) { setSelection({ bookId: b.id, revision: rev, sourceLine }); setQuantity(""); setTab("worksheet"); setNotice(""); }
   const disabled = busy || !value || session?.blocked;
   const savedNote = <p className="price-help">Saved with this project on this device. Your existing reference sheet remains available in Settings. Map material-register items to rates once and their priced lines follow each new material build; other worksheet quantities are entered by you.</p>;
@@ -231,6 +240,8 @@ export function PriceBookPanel({ jobId, onSessionChange, bom: materialBom = null
     </>}
     {tab === "worksheet" && <>
       <section className="price-lines" aria-label="Priced lines">
+      <details className="price-typed-details" open={!value?.worksheet.length}><summary>Price a line with your own rate</summary>
+        <TypedRateForm disabled={!!disabled} currency={typedCurrency} onAdd={addTypedLine} /></details>
       {rate && revision && book && <div className="price-review"><h3>Review priced line</h3><p><strong>{rate.description}</strong> · {rate.stockCode || "No stock code"}</p><p>{quoteRate(rate.rate)} {revision.metadata.currency} / {rate.unit} · {taxLabel(revision.metadata.taxBasis)} · {book.name} revision {revision.revision}</p>
         {book.revisions.length > revision.revision && <p>A newer revision exists. This line will use the older revision you selected.</p>}
         <label>Quantity ({rate.unit})<input inputMode="decimal" value={quantity} onChange={e => setQuantity(e.target.value)} /></label>{quantityError && <p role="alert">{quantityError}</p>}
@@ -238,7 +249,7 @@ export function PriceBookPanel({ jobId, onSessionChange, bom: materialBom = null
         <div className="price-actions"><button className="pill primary" disabled={disabled || !amount} onClick={() => { if (value && selection) { try { void save(addPricedLine(value, selection.bookId, selection.revision, selection.sourceLine, quantity), "Reviewed rate applied to the priced worksheet.").then(ok => { if (ok) setSelection(null); }); } catch (error) { setNotice(priceBookError(error)); } } }}><Plus size={16} />Add reviewed priced line</button><button className="pill" onClick={() => setSelection(null)}>Cancel line</button></div>
       </div>}
       {!!value?.worksheet.length && value && <p className="price-lines-summary" role="group" aria-label="Priced lines summary" data-testid="price-lines-summary"><strong>{value.worksheet.length} priced line{value.worksheet.length === 1 ? "" : "s"}</strong>{pricedWorksheetTotals(value).map((total, i) => <span key={i}>{total.currency} {total.amount} · {taxLabel(total.taxBasis)}</span>)}<button type="button" className="pill" onClick={() => document.querySelector<HTMLElement>("nav.section-jump")?.scrollIntoView({ block: "start", behavior: "instant" as ScrollBehavior })}>Go to sections</button></p>}
-      {!value?.worksheet.length && <div className="price-empty"><h3>No priced lines yet</h3><p>Open a price book in the library and choose Use rate. You will review the quantity and amount before adding it.</p><button className="pill" onClick={() => setTab("library")}>Browse price books</button></div>}
+      {!value?.worksheet.length && <div className="price-empty"><h3>No priced lines yet</h3><p>Type a quantity and your own rate above, or open a price book in the library and choose Use rate. You will review the quantity and amount before adding it.</p><button className="pill" onClick={() => setTab("library")}>Browse price books</button></div>}
       {value?.worksheet.map(line => { const resolved = resolvePricedLine(value, line); let basis = "";
         if (line.bom?.normalization) try { basis = normalizeMaterialQuantity({ quantity: line.bom.bomQuantity, materialUnit: line.bom.unit, supplierUnit: resolved.row.unit,
           normalization: line.bom.normalization, rounding: line.bom.rounding }).basis; }
