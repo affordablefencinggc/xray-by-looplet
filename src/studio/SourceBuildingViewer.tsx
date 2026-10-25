@@ -765,7 +765,8 @@ export function SourceBuildingViewer() {
       page={sheet + 1} pageCount={job.documents.find(d => d.id === job.activeDocumentId)?.pageCount ?? 1} />
     : <CatalogBuildingViewer key={`${key}:${kind}:${showDesign ? designed?.source.sha256 : ""}`} useDesigned={showDesign} />;
   return <div className="source-building">
-    {binary && <AdjustableTopRow id="model-source-selection" label="Model source selection" minHeight={50}>
+    {/* A selector with one choice is noise: when the live trace is the only model, the row (and its page height) goes. */}
+    {binary && (!canBuildFromActiveDrawing || catalog || boundDesign) && <AdjustableTopRow id="model-source-selection" label="Model source selection" minHeight={50}>
       <div className="live-wireframe-controls p-3">
         <strong>Active job: {job.name}</strong>
         {canBuildFromActiveDrawing
