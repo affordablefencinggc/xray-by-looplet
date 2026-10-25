@@ -1227,3 +1227,119 @@ What I did not re-verify:
 - Jev review is pending; no approval is claimed.
 
 Captures (opened): screens/w36-picker-level-1-only-tablet.png, w36-refusal-outside-slab-desktop.png, w36-refusal-outside-slab-tablet.png, w36-design-png-ground-desktop.png, w36-design-png-after-walk-blank-desktop.png.
+
+## Walk 37: a fresh owner with only a PDF plan (integration 090ca0b4; headless Playwright only; own clone and dev server on port 8121, stopped afterwards; evidence only)
+
+The task: a builder who has never seen the app and has only a PDF plan must:
+- (a) get the plan in;
+- (b) see it in 3D;
+- (c) get wall quantities and a price;
+- (d) save and come back the next day;
+- (e) get something to give a client.
+
+Plan: Synthetic-Printed-Scale-Plan.pdf, with Plan-Style-A-Solid-Fill.pdf opened as a second plan at the end. Fresh browser profile, nothing fixed or defended.
+
+How it was walked:
+- **Desktop 1280x800, first time.** walk-37/driver.mjs keeps one headless page open, and each next action was chosen only from what the previous screen showed (visible controls, headings, messages and a capture), never from the source. Record: walk-37/journey-desktop.json, 32 actions.
+- **Tablet 834x1112, a replay.** The same route was replayed in a fresh profile (walk-37/replay.mjs), knowing the way, to measure layout and steps. Record: walk-37/replay-tablet.json (desktop replay for comparison: walk-37/replay-desktop.json).
+- **"How long I looked".** I am an automated walker, so this is reported as screens read before finding the control, not seconds.
+- **The next day.** A reload, then a new browser context given only the stored data of the first.
+
+| Goal | Clicks (desktop, first time) | Screens read | Expected | What happened |
+|---|---|---|---|---|
+| (a) Plan in | 1, plus choosing the file | 1 | A big "Open drawing" | Exactly that; the plan shows at once. Then the guide card is gone and nothing says what to do next. |
+| (b) 3D | 1 (Visualise) | 1 | A 3D view somewhere | Visualise opens on "Existing building visualisation" with a 3D model ("8 wall runs, 3 openings, 1:100 verified calibration"). The guide never mentions 3D; I guessed Visualise. The first line under the toolbar is a failure message (see S1). |
+| (c1) Wall quantities | 10 clicks, 2 clicks on the plan and 1 typed field, for ONE wall of eight | 6 | The 8 walls in the 3D model listed with lengths | Two dead ends (Quantities & components; Project material takeoff), then setting the scale a second time, then tracing one wall by hand (Measure a run, two clicks, Finish trace), creating an item "Walls" and assigning the run: "Walls 22.13 m". The other 7 walls would each need about 4 more actions. |
+| (c2) A price | 13 clicks and 7 typed fields, plus a price CSV I had to write outside the app | 6 | Type a rate per metre | Blocked without a supplier price sheet (B1). With my own one-line CSV: import, save, Use rate, retype 22.13 (L2), Add line gives "1 priced line, AUD 1881.05, tax excluded", matching 22.13 x 85.00. |
+| (d) Save, come back next day | 0 to save (automatic); 2 to give the job a name (Project, Rename project) | 2 | A Save button | No Save button; the only sign is "Project record saved on this device". After a reload, and in a new browser context with the same storage, "Smith job", its plan, "Walls 22.13 m" and the AUD 1881.05 line all came back. It reopened on Drawings, not where I left off. |
+| (e) Something for the client | 4 clicks and 5 typed fields for a draft PDF; 3 more clicks and 3 fields to issue it | 3 | "Make a quote" | Go to sections, then Draft quote, then open the closed "Prepare a draft quote PDF". The draft PDF (1 page A4) says "For review - not sent to the customer". After Review quote for issue, Approved by, Revision label, Exclusions and Mark quote as issued, "Download issued quote PDF" gives an issued quote (see S4). |
+
+In all, about 40 clicks and 20 typed fields, plus one CSV made outside the app, to get one traced wall of eight priced and quoted.
+
+Ranked confusions (the first-time desktop run; the tablet replay showed the same points):
+
+Blocked (could not continue):
+- **B1. No price without a supplier price sheet file.** The Priced worksheet says "No priced lines yet. Open a price book in the library and choose Use rate." Settings > Price sheets has a "Reference price sheet", but it says "These reference rates are not automatically applied to takeoff quantities or quotes". I found nowhere to type a rate for a line. The first-screen guide also says "import a supplier price sheet", which a builder holding only a PDF may not have. I continued only by writing a CSV myself (screens/w37-blocked-price-needs-supplier-sheet-desktop.png, w37-blocked-reference-rates-not-applied-desktop.png).
+
+Lost (found only by trying everything):
+- **L1. Wall quantities exist but are not offered.** The 3D model already reads "8 wall runs" and knows each length: they appear only inside the "Model part for Run 01" dropdown, from 2822 mm to 16933 mm, about 82.2 m in all. No screen offers them as quantities. Takeoff > Quantities & components opens on "Open bolt-count trial", Unresolved RFIs and Connection and Fastener filters (screens/w37-lost-quantities-components-desktop.png). Project material takeoff says "Register the active drawing in Source documents to start entering materials" and lists a public "Thornton Fire Station 8 - 1,260 pages". The only way I found was to trace each wall by hand and assign it to an item.
+- **L2. The traced quantity does not reach the price.** Use rate opens an empty "Quantity (m)" box; my "Walls 22.13 m" is not offered, so I retyped it (screens/w37-lost-quantity-not-carried-desktop.png). Beside it the page says "General runs 1 / Approved runs 0 / Assembly quantities: Require reviewed rules", with no way to approve named.
+- **L3. Setting the scale twice.** The 3D step showed "1:100 verified calibration", but Takeoff opens "UNCALIBRATED" with "Set the scale to start measuring". The notice's "Apply printed scale" only puts the cursor in an empty "Scale 1:" box; the sheet's printed "SCALE 1:100" is not read, and the card's own "Apply printed scale" stays off until the number is typed (screens/w37-lost-apply-printed-scale-empty-desktop.png). This is the same as re-walk 34 (c1).
+
+Slowed (found, but late or after doubt):
+- **S1. 3D opens on a failure.** The 3D screen leads with "Wall framing could not be generated: No wall in this trace could be framed. Wall wall-h-1 was not framed: 212 mm thick: thicker than a framed wall ... (and 8 more)." The model itself is fine (screens/w37-slowed-3d-opens-with-framing-failure-desktop.png).
+- **S2. No next step after the plan opens.** The guide disappears, and it never mentions 3D.
+- **S3. No visible save.** The job stays "New project" until renamed in Project > Rename project, and the header's "New project" button reads like an action that makes a new project.
+- **S4. The quote is hard to reach and odd for a client.**
+  - It is 3 clicks deep, and the draft is marked "For review - not sent to the customer".
+  - The issued PDF shows an Issue ID, UTC timestamps ("2026-10-25T17:37:16.926Z" on the local 26th), a 64-character content hash, and "Order applied: escalation, then conversion, then discount, then contingency, then margin, then tax".
+  - Its "Prepared" date (2026-10-25) is a day before the rate's effective date (2026-10-26) and the local date; the default reference "Q-20261025" uses the same UTC date.
+  - The draft says both "All quantities entered by the estimator" and "Quantities come from drawing takeoff".
+- **S5. A long import form and a server message.** Importing one rate asks for 7 things: book name, supplier, currency, decimal places, tax basis, effective date and source reference. The Estimate page also shows the builder a server setup message: "Firecrawl: Supplier research provider not configured. Set FIRECRAWL_API_KEY and XRAY_PRICING_RESEARCH_WEB_ENABLED=true on the server".
+- **S6. A wrong sheet description.** Takeoff says this vector plan "has no vector lines to snap to (it may be a scan)".
+- **S7. Navigation jumps.** The next day the app reopens on Drawings, not Estimate; after "Mark quote as issued" the page jumped to an unrelated "Explicit sheet coverage inputs" section.
+
+Words I had to guess: MCP, Checks, Source-linked components, Existing building visualisation, Interactive 3D versus 2D source lines, Regenerate from current PDF, Isometric, framed and framing, Drawing lineage, Unregistered source, Evidence layers, calibration candidate, declared (scale), Scope, Run, Gate, Marker, Quantity origins, Model-linked, General runs versus Approved runs, "Assembly quantities: Require reviewed rules", Price book revision, Tax basis, Source reference, Preliminaries, Escalation, Contingency, seal and content hash, handover package (".json (schema xray.quote-handover/v1)").
+
+Messages that did not tell me what to do:
+- "Wall framing could not be generated ..." (it needs nothing from the builder).
+- "This sheet has no vector lines to snap to (it may be a scan)" (wrong for this plan, and gives no action).
+- "Drawing lineage needs attention: Lock a calibration tied to the active source drawing and sheet."
+- "Approved runs 0" and "Require reviewed rules" (how?).
+- The Firecrawl server message.
+
+Top-level controls on screen (buttons, tabs, links, selects and summaries in the window and not covered), desktop first-time run:
+
+| Point in the journey | Controls |
+|---|---|
+| First screen | 21 |
+| Guide read | 25 |
+| Plan open | 22 |
+| Visualise 3D | 35 |
+| Takeoff | 34 |
+| Scale set | 46 |
+| Quantities & components | 35 |
+| Project material takeoff | 29 |
+| Measure a run | 45 |
+| Item added | 42 |
+| Estimate | 40 |
+| Priced worksheet | 43 |
+| Settings, Price sheets | 44 |
+| Import form | 40 |
+| Use rate | 38 |
+| Priced line | 40 |
+| Project dialog | 6 |
+| After reload | 25 |
+| Quote section | 36 |
+| Quote review | 34 |
+
+Tablet replay, at the same steps:
+
+| Step | Controls |
+|---|---|
+| First screen | 25 |
+| Plan open | 23 |
+| 3D | 35 |
+| Takeoff | 33 |
+| Scale | 25 |
+| Quantities & components | 30 |
+| Measure | 44 |
+| Estimate | 26 |
+| Import | 27 |
+| Priced line | 30 |
+| Quote | 24 |
+| After reload | 23 |
+| Second plan in 3D | 35 |
+
+Tablet (replay, knowing the way): the same 14 steps worked in a fresh profile, with the same messages and the same AUD 1881.05; the 3D view starts 460 px down with 652 px of it on screen; the quote form fits the width. No new blocked or lost point.
+
+What I could not verify or did not try:
+- A real person's looking time ("screens read" stands in).
+- The Live assistant as a way out (a lost builder might ask it).
+- The Checks tab ("Check and export" in the guide).
+- The handover ZIP and the email buttons.
+- DXF and SVG plans; Plan-Style-A was only opened at the end (8 walls, 3 openings).
+- A screen reader.
+- Jev review is pending; no approval is claimed.
+
+Captures (opened): screens/w37-blocked-price-needs-supplier-sheet-desktop.png, w37-blocked-reference-rates-not-applied-desktop.png, w37-lost-quantities-components-desktop.png, w37-lost-quantity-not-carried-desktop.png, w37-lost-apply-printed-scale-empty-desktop.png, w37-slowed-3d-opens-with-framing-failure-desktop.png.
