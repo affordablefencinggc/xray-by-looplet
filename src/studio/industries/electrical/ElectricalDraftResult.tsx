@@ -4,6 +4,16 @@ import type { ElectricalFormResult } from "./electricalForm.ts";
 
 type Issue = { kind: string } & Record<string, unknown>;
 
+function downloadElectricalDiagram(svg: string) {
+  if (typeof document === "undefined") return;
+  const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml;charset=utf-8" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "electrical-single-line.svg";
+  link.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 function issueList(issues: readonly Issue[]) {
   if (issues.length === 0) return <p className="industry-note">No issues reported by this check.</p>;
   return <ul>{issues.map((issue, index) => <li key={index}>{electricalIssueSentence(issue)}</li>)}</ul>;
@@ -12,6 +22,7 @@ function issueList(issues: readonly Issue[]) {
 /** The draft result. Every figure is arithmetic over the user's own inputs, and a value that could not be
  * worked out is shown as "Unknown", never as zero. */
 export function ElectricalDraftResult({ result }: { result: ElectricalFormResult }) {
+  const diagram = result.singleLineDiagram;
   const phaseTotal = (phase: "L1" | "L2" | "L3") => {
     const boards = result.loadSchedule?.boards ?? [];
     if (boards.some((board) => board.phaseConnectedKw[phase] === null)) return "Unknown";
@@ -167,6 +178,15 @@ export function ElectricalDraftResult({ result }: { result: ElectricalFormResult
       <p className="industry-note">This compares the circuits you listed with the ways you gave them. Way numbers and clashes are checked in the board section.</p>
     </div>}
 
+    {diagram && <div data-electrical-section="single-line-diagram">
+      <h3>Single-line diagram</h3>
+      <p className="industry-note">Generated from the entered circuit registry, board ways and load schedule. Source nodes show each circuit source reference. This is a draft view of supplied records; it does not read or verify a drawing.</p>
+      {diagram.status === "ready" ? <>
+        <button type="button" onClick={() => downloadElectricalDiagram(diagram.svg)}>Export diagram SVG</button>
+        <div className="industry-svg-scroll" data-electrical-single-line role="region" aria-label="Generated electrical single-line diagram" tabIndex={0} dangerouslySetInnerHTML={{ __html: diagram.svg }} />
+      </> : <p className="industry-note" role="status">{diagram.message}</p>}
+    </div>}
+
     {result.circuitIdentity && <div data-electrical-section="circuit-identity">
       <h3>Circuit identity across drawings and schedules</h3>
       <p>{result.circuitIdentity.circuitCount} circuits in the list. {result.circuitIdentity.consistent ? "Every drawing and schedule agrees with the list." : "The drawings, schedules and circuit list do not all agree."}</p>
@@ -174,6 +194,6 @@ export function ElectricalDraftResult({ result }: { result: ElectricalFormResult
       <p className="industry-note">Circuit names are matched exactly as typed, so C1 and c1 are different circuits and are reported, not merged. This finds disagreement between your records; it cannot say a circuit is correct.</p>
     </div>}
 
-    {!result.voltageDrop && !result.loadSchedule && !result.boardSchedule && !result.lighting && !result.protection && !result.earthing && !result.testHandover && !result.energySystem && !result.containment && !result.circuitBoardJoin && !result.circuitIdentity && <p className="industry-note">Nothing entered yet. Fill in a row above and press Calculate electrical draft.</p>}
+    {!result.voltageDrop && !result.loadSchedule && !result.boardSchedule && !result.lighting && !result.protection && !result.earthing && !result.testHandover && !result.energySystem && !result.containment && !result.circuitBoardJoin && !result.circuitIdentity && !result.singleLineDiagram && <p className="industry-note">Nothing entered yet. Fill in a row above and press Calculate electrical draft.</p>}
   </section>;
 }

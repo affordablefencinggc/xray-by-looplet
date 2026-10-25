@@ -4,6 +4,7 @@ import { calculateLoadScheduleDraft } from "./loadSchedule.ts";
 import { checkBoardSchedule, circuitPhaseSchema, wayPhaseSchema } from "./boardSchedule.ts";
 import { joinCircuitsToBoards } from "./circuitBoardJoin.ts";
 import { checkCircuitIdentity } from "./circuitRegistry.ts";
+import { buildElectricalSingleLineDiagram, type ElectricalSingleLineDiagramResult } from "./singleLineDiagram.ts";
 import { calculateContainmentDraft } from "./containmentRoute.ts";
 import { checkLightingDraft } from "./lightingCheck.ts";
 import { checkProtectionDraft } from "./protectionCheck.ts";
@@ -125,7 +126,7 @@ const containmentSegmentForm = z.object({ routeId: text, segmentId: text, length
 const identityCircuitForm = z.object({ circuitId: text, boardId: text, description: text, sourceReference: text }).strict();
 const identityDocumentForm = z.object({ kind: z.enum(["drawing", "schedule"]), documentId: text, revision: text }).strict();
 // sourceReference is optional: where an imported mention came from (the file and the line). Judged exactly like a typed mention; only recorded.
-const identityReferenceForm = z.object({ documentId: text, circuitId: text, boardId: text, sourceReference: text.optional() }).strict();
+const identityReferenceForm = z.object({ documentId: text, circuitId: text, boardId: text, sourceReference: text.optional(), importedFromCsv: z.boolean().optional() }).strict();
 const blankOperand = () => ({ value: "", sourceReference: "" });
 
 // The lighting, protection, earthing, test and energy arrays default to empty so a draft saved before they existed still opens.
@@ -390,6 +391,7 @@ export type ElectricalFormResult = {
   containment: ReturnType<typeof calculateContainmentDraft> | null;
   circuitBoardJoin: ReturnType<typeof joinCircuitsToBoards> | null;
   circuitIdentity: ReturnType<typeof checkCircuitIdentity> | null;
+  singleLineDiagram: ElectricalSingleLineDiagramResult | null;
 };
 
 /** Run every calculation the user has entered inputs for. A section with no entries is not calculated
@@ -453,7 +455,11 @@ export function calculateElectricalForm(form: unknown): ElectricalFormResult {
       revision: requiredText(entry.revision, `Document ${index + 1} revision`),
       references: identityReferenceRows.filter((reference) => reference.documentId.trim() === documentIds[index]).map((reference) => {
         const n = identityReferenceRows.indexOf(reference) + 1;
-        return { circuitId: requiredText(reference.circuitId, `Reference ${n} circuit`), boardId: requiredText(reference.boardId, `Reference ${n} board`) };
+        return {
+          circuitId: requiredText(reference.circuitId, `Reference ${n} circuit`),
+          boardId: requiredText(reference.boardId, `Reference ${n} board`),
+          ...(reference.sourceReference?.trim() ? { sourceReference: reference.sourceReference.trim() } : {}),
+        };
       }),
     }));
     identityReferenceRows.forEach((reference, index) => {
@@ -676,6 +682,32 @@ export function calculateElectricalForm(form: unknown): ElectricalFormResult {
     energySystem: energySystem(),
     containment: containment(),
     circuitIdentity: circuitIdentity(),
+    singleLineDiagram: identityCircuitRows.length === 0 ? null : buildElectricalSingleLineDiagram({
+      circuits: identityCircuitRows.map(entry => ({
+        circuitId: entry.circuitId.trim(),
+        boardId: entry.boardId.trim(),
+        description: entry.description.trim(),
+        sourceReference: entry.sourceReference.trim(),
+      })),
+      boards: boards.map((board, index) => ({
+        boardId: requiredText(board.boardId, `Board ${index + 1} id`),
+        totalWays: wholeNumber(board.totalWays, `Board ${index + 1} total ways`),
+        sourceReference: board.sourceReference.trim(),
+      })),
+      assignments: assignments.map((entry, index) => ({
+        boardId: requiredText(entry.boardId, `Way ${index + 1} board`),
+        circuitId: requiredText(entry.circuitId, `Way ${index + 1} circuit`),
+        wayNumber: wholeNumber(entry.wayNumber, `Way ${index + 1} number`),
+        phase: entry.phase,
+        sourceReference: entry.sourceReference.trim(),
+      })),
+      loads: loads.map((load, index) => ({
+        circuitId: requiredText(load.circuitId, `Load ${index + 1} circuit`),
+        boardId: requiredText(load.boardId, `Load ${index + 1} board`),
+        connectedKw: operandFrom(load.connectedKw, `Load ${index + 1} connected load`).value,
+        sourceReference: load.connectedKw.sourceReference.trim(),
+      })),
+    }),
     // The load schedule says which board owns each circuit; the board schedule says which ways they sit on. Both are
     // already entered above, so this compares them and asks for nothing new.
     circuitBoardJoin: loads.length === 0 || assignments.length === 0 ? null : joinCircuitsToBoards({
