@@ -6,6 +6,19 @@ const operand = (max = Number.MAX_SAFE_INTEGER) => z.object({
   value: z.number().finite().positive().max(max),
   sourceReference: text,
 }).strict();
+const nonnegativeOperand = () => z.object({
+  value: z.number().finite().min(0),
+  sourceReference: text,
+}).strict();
+
+const supplyPathSchema = z.discriminatedUnion("status", [
+  z.object({ status: z.literal("not-stated") }).strict(),
+  z.object({
+    status: z.literal("stated"),
+    boardIds: z.array(text).min(1).max(100),
+    submains: z.array(z.object({ boardId: text, dropV: nonnegativeOperand().optional() }).strict()).max(100),
+  }).strict(),
+]);
 
 const runSchema = z.object({
   circuitId: text,
@@ -16,6 +29,8 @@ const runSchema = z.object({
   cableMvPerAmpM: operand(),
   // The designer's allowed drop as a percentage of nominal voltage, from a cited basis.
   maxDropPercent: operand(100),
+  // Optional so old saved runs still open. The form supplies this explicitly, including not-stated.
+  supplyPath: supplyPathSchema.optional(),
 }).strict();
 
 export const voltageDropInputSchema = z.object({
@@ -40,13 +55,32 @@ export function calculateVoltageDropDraft(input: unknown) {
   const runs = parsed.runs.map((run) => {
     const dropV = (run.cableMvPerAmpM.value * run.loadCurrentA.value * run.routeLengthM.value) / 1000;
     const dropPercent = (dropV / run.nominalVoltageV.value) * 100;
+    const statedSupplyPath = run.supplyPath?.status === "stated" ? run.supplyPath : null;
+    const pathStated = statedSupplyPath !== null;
+    const submainsComplete = statedSupplyPath !== null && statedSupplyPath.submains.every((submain) => submain.dropV !== undefined);
+    const upstreamSubmainDropV = submainsComplete
+      ? statedSupplyPath.submains.reduce((sum, submain) => sum + (submain.dropV?.value ?? 0), 0)
+      : null;
+    const totalDropV = run.supplyPath === undefined
+      ? dropV
+      : pathStated && submainsComplete
+        ? dropV + upstreamSubmainDropV!
+        : null;
+    const totalDropPercent = totalDropV === null ? null : (totalDropV / run.nominalVoltageV.value) * 100;
+    const totalWithinSuppliedLimit = totalDropPercent === null ? null : totalDropPercent <= run.maxDropPercent.value;
     return {
       circuitId: run.circuitId,
       inputs: run,
+      supplyPath: run.supplyPath ?? { status: "not-stated" as const },
       dropV,
       dropPercent,
-      withinSuppliedLimit: dropPercent <= run.maxDropPercent.value,
+      upstreamSubmainDropV,
+      totalDropV,
+      totalDropPercent,
+      totalWithinSuppliedLimit,
+      withinSuppliedLimit: pathStated ? totalWithinSuppliedLimit : dropPercent <= run.maxDropPercent.value,
       formula: "cableMvPerAmpM × loadCurrentA × routeLengthM ÷ 1000",
+      totalFormula: "circuit-run drop + each supplied upstream submain drop",
     };
   });
   return {

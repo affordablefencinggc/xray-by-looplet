@@ -9,6 +9,7 @@ import { CsvImportBox } from "./CsvImportBox.tsx";
 import { MAX_MENTION_IMPORT_CHARS, MENTION_IMPORT_COLUMNS, parseMentionCsv } from "./mentionImport.ts";
 import { CONTAINMENT_IMPORT_COLUMNS, MAX_CONTAINMENT_IMPORT_CHARS, OPTIONAL_CONTAINMENT_IMPORT_COLUMNS, parseContainmentCsv } from "./containmentImport.ts";
 import { BOARD_IMPORT_COLUMNS, MAX_BOARD_IMPORT_CHARS, parseBoardCsv } from "./boardImport.ts";
+import { estimateElectricalLoadCurrent } from "./loadSchedule.ts";
 import {
   createEmptyElectricalAssignment,
   createEmptyElectricalContainmentRoute,
@@ -76,6 +77,7 @@ function voltageRunHasInput(run: ElectricalForm["voltageRuns"][number]): boolean
     run.routeLengthM.value, run.routeLengthM.sourceReference,
     run.cableMvPerAmpM.value, run.cableMvPerAmpM.sourceReference,
     run.maxDropPercent.value, run.maxDropPercent.sourceReference,
+    run.powerFactor?.value ?? "", run.powerFactor?.sourceReference ?? "",
   ].some((entry) => entry.trim() !== "");
 }
 
@@ -99,6 +101,38 @@ function withVoltageRunSourceReference(run: ElectricalForm["voltageRuns"][number
     cableMvPerAmpM: { ...run.cableMvPerAmpM, sourceReference },
     maxDropPercent: { ...run.maxDropPercent, sourceReference },
   };
+}
+
+function scheduleCurrentSuggestion(
+  run: ElectricalForm["voltageRuns"][number],
+  loads: ElectricalForm["loads"],
+): { estimate: ReturnType<typeof estimateElectricalLoadCurrent> | null; message: string; loadSourceReference: string } {
+  const circuitId = run.circuitId.trim();
+  if (circuitId === "") return { estimate: null, message: "Enter the circuit id to look up its scheduled load.", loadSourceReference: "" };
+  const matches = loads.filter((load) => load.circuitId.trim() === circuitId && ![
+    load.circuitId, load.boardId, load.connectedKw.value,
+  ].every((value) => value.trim() === ""));
+  if (matches.length === 0) return { estimate: null, message: `No load schedule row is listed for ${circuitId}.`, loadSourceReference: "" };
+  if (matches.length > 1) return { estimate: null, message: `More than one load schedule row is listed for ${circuitId}; one starting current cannot be calculated.`, loadSourceReference: "" };
+  const load = matches[0];
+  const numeric = (operand: OperandForm, label: string) => {
+    const raw = operand.value.trim();
+    if (!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw) || !(Number(raw) > 0) || !Number.isFinite(Number(raw))) throw Error(`Enter a positive ${label}.`);
+    const sourceReference = operand.sourceReference.trim();
+    if (sourceReference === "") throw Error(`Enter the source reference for ${label}.`);
+    return { value: Number(raw), sourceReference };
+  };
+  try {
+    const estimate = estimateElectricalLoadCurrent({
+      connectedKw: numeric(load.connectedKw, "scheduled load"),
+      nominalVoltageV: numeric(run.nominalVoltageV, "run voltage"),
+      phase: load.phase,
+      powerFactor: numeric(run.powerFactor, "power factor"),
+    });
+    return { estimate, message: "", loadSourceReference: load.connectedKw.sourceReference.trim() };
+  } catch (failure) {
+    return { estimate: null, message: failure instanceof Error ? failure.message : "The schedule current could not be calculated.", loadSourceReference: load.connectedKw.sourceReference.trim() };
+  }
 }
 
 export function ElectricalDraftPanel({ value, onChange, disabled }: IndustryDraftPanelProps<ElectricalForm>) {
@@ -180,7 +214,7 @@ export function ElectricalDraftPanel({ value, onChange, disabled }: IndustryDraf
   );
 
   const calculateVoltageDrop = () => {
-    const calculated = evaluateVoltageDropSection(value.voltageRuns);
+    const calculated = evaluateVoltageDropSection(value.voltageRuns, value.loads, value.boards);
     const current = value.calculated ? evaluateElectricalForm(value).result : null;
     const snapshot = current ?? lastCompleteResult;
     if (!calculated.result) {
@@ -219,7 +253,7 @@ export function ElectricalDraftPanel({ value, onChange, disabled }: IndustryDraf
       setOtherSectionsArePrevious(false);
       setVoltageDropNotice(null);
     } else if (next.voltageRuns.some(voltageRunHasInput)) {
-      const voltageCalculation = evaluateVoltageDropSection(next.voltageRuns);
+      const voltageCalculation = evaluateVoltageDropSection(next.voltageRuns, next.loads, next.boards);
       if (!voltageCalculation.result && voltageCalculation.error.startsWith("Enter ")) {
         setVoltageDropNotice(voltageCalculation.error);
         const snapshot = lastCompleteResult;
@@ -241,8 +275,23 @@ export function ElectricalDraftPanel({ value, onChange, disabled }: IndustryDraf
         <p className="industry-note">Use one source below to fill all five references, then edit an individual reference only when its source differs.</p>
         {textField("vd-" + index + "-shared-source", "Source for the figures on this run", voltageRunSourceReference(run), sourceReference => changeVoltage({ ...value, voltageRuns: value.voltageRuns.map((entry, i) => i === index ? withVoltageRunSourceReference(entry, sourceReference) : entry) }))}
         {textField("vd-" + index + "-circuit", "Circuit", run.circuitId, next => changeVoltage({ ...value, voltageRuns: value.voltageRuns.map((entry, i) => i === index ? { ...entry, circuitId: next } : entry) }))}
-        {operandFields("vd-" + index + "-voltage", "Nominal voltage (V)", run.nominalVoltageV, next => changeVoltage({ ...value, voltageRuns: value.voltageRuns.map((entry, i) => i === index ? { ...entry, nominalVoltageV: next } : entry) }))}
+        {operandFields("vd-" + index + "-voltage", "Supply nominal voltage (V)", run.nominalVoltageV, next => changeVoltage({ ...value, voltageRuns: value.voltageRuns.map((entry, i) => i === index ? { ...entry, nominalVoltageV: next } : entry) }))}
         {operandFields("vd-" + index + "-current", "Load current (A)", run.loadCurrentA, next => changeVoltage({ ...value, voltageRuns: value.voltageRuns.map((entry, i) => i === index ? { ...entry, loadCurrentA: next } : entry) }))}
+        {operandFields("vd-" + index + "-power-factor", "Power factor (typed, 0 to 1)", run.powerFactor, next => changeVoltage({ ...value, voltageRuns: value.voltageRuns.map((entry, i) => i === index ? { ...entry, powerFactor: next } : entry) }))}
+        {(() => {
+          const suggestion = scheduleCurrentSuggestion(run, value.loads);
+          return suggestion.estimate ? <>
+            <p className="industry-note" data-electrical-current-estimate>
+              Calculated starting value: {Number(suggestion.estimate.currentA.toFixed(3))} A. {suggestion.estimate.formula}. Uses {suggestion.estimate.inputs.connectedKw.value} kW from {suggestion.loadSourceReference}, {suggestion.estimate.phase}, {suggestion.estimate.inputs.nominalVoltageV.value} V from {suggestion.estimate.inputs.nominalVoltageV.sourceReference}, and power factor {suggestion.estimate.inputs.powerFactor.value} from {suggestion.estimate.inputs.powerFactor.sourceReference}. This is calculated, not measured; the current field remains editable.
+            </p>
+            <button type="button" disabled={disabled} onClick={() => {
+              const sourceReference = `Calculated from schedule ${suggestion.loadSourceReference}; voltage ${suggestion.estimate!.inputs.nominalVoltageV.sourceReference}; power factor ${suggestion.estimate!.inputs.powerFactor.sourceReference}`;
+              changeVoltage({ ...value, voltageRuns: value.voltageRuns.map((entry, i) => i === index
+                ? { ...entry, loadCurrentA: { value: Number(suggestion.estimate!.currentA.toFixed(3)).toString(), sourceReference } }
+                : entry) });
+            }}>Use calculated starting current</button>
+          </> : <p className="industry-note" data-electrical-current-estimate>Calculated starting value unavailable: {suggestion.message}</p>;
+        })()}
         {operandFields("vd-" + index + "-length", "Route length (m)", run.routeLengthM, next => changeVoltage({ ...value, voltageRuns: value.voltageRuns.map((entry, i) => i === index ? { ...entry, routeLengthM: next } : entry) }))}
         {operandFields("vd-" + index + "-mv", "Cable drop (mV per amp per metre)", run.cableMvPerAmpM, next => changeVoltage({ ...value, voltageRuns: value.voltageRuns.map((entry, i) => i === index ? { ...entry, cableMvPerAmpM: next } : entry) }))}
         {operandFields("vd-" + index + "-max", "Allowed drop (% of nominal)", run.maxDropPercent, next => changeVoltage({ ...value, voltageRuns: value.voltageRuns.map((entry, i) => i === index ? { ...entry, maxDropPercent: next } : entry) }))}
@@ -277,7 +326,11 @@ export function ElectricalDraftPanel({ value, onChange, disabled }: IndustryDraf
     <fieldset disabled={disabled}>
       <legend>Board ways and spares</legend>
       <p className="industry-note">List each board with its number of ways, then which circuit is on which way. The result shows the spare ways. It does not say how many spares are required.</p>
-      {value.boards.map((board, index) => <fieldset key={index}>
+      {value.boards.map((board, index) => {
+        const listedBoardIds = value.boards.map((entry, boardIndex) => boardIndex === index ? "" : entry.boardId.trim()).filter(Boolean);
+        const currentFeedIsMissing = board.feedFromBoardId !== "" && !listedBoardIds.includes(board.feedFromBoardId);
+        const feedBoardOptions = currentFeedIsMissing ? [...listedBoardIds, board.feedFromBoardId] : listedBoardIds;
+        return <fieldset key={index}>
         <legend>Board {index + 1}</legend>
         <div className="industry-fields">
           {textField(`board-${index}-id`, "Board", board.boardId, next => change({ ...value, boards: value.boards.map((entry, i) => i === index ? { ...entry, boardId: next } : entry) }))}
@@ -286,8 +339,34 @@ export function ElectricalDraftPanel({ value, onChange, disabled }: IndustryDraf
         {textField(`board-${index}-ref`, "Source reference for the number of ways", board.sourceReference, next => change({ ...value, boards: value.boards.map((entry, i) => i === index ? { ...entry, sourceReference: next } : entry) }))}
         {operandFields(`board-${index}-phase-balance`, "Largest connected-phase imbalance limit (%, 0 to 100)", board.phaseBalanceThreshold, next => change({ ...value, boards: value.boards.map((entry, i) => i === index ? { ...entry, phaseBalanceThreshold: next } : entry) }))}
         <p className="industry-note">Optional. Enter your threshold and source. The worksheet compares (heaviest connected kW minus lightest) / heaviest x 100; it applies no standard threshold.</p>
+        {selectField(`board-${index}-feed-type`, "Fed from", board.feedType, ["not stated", "supply", "board"] as const, feedType => change({
+          ...value,
+          boards: value.boards.map((entry, i) => i === index ? {
+            ...entry,
+            feedType,
+            feedFromBoardId: feedType === "board" ? entry.feedFromBoardId : "",
+            feedDiversityFactor: feedType === "board" ? entry.feedDiversityFactor : { value: "", sourceReference: "" },
+            incomingSubmainDropV: feedType === "board" ? entry.incomingSubmainDropV : { value: "", sourceReference: "" },
+          } : entry),
+        }))}
+        {board.feedType === "board" && <>
+          <label htmlFor={`${prefix}-board-${index}-feed-board`}>Fed from board
+            <select id={`${prefix}-board-${index}-feed-board`} value={board.feedFromBoardId} onChange={event => change({
+              ...value,
+              boards: value.boards.map((entry, i) => i === index ? { ...entry, feedFromBoardId: event.target.value } : entry),
+            })}>
+              <option value="">Choose a listed board</option>
+              {feedBoardOptions.map((boardId) => <option value={boardId} key={boardId}>{boardId}</option>)}
+            </select>
+          </label>
+          <p className="industry-note">This board's typed feed factor is applied to its rolled-up connected load at its parent board. The factor must come from your stated source; none is supplied by this worksheet.</p>
+          {operandFields(`board-${index}-feed-diversity`, "Feed diversity factor (0 to 1, optional)", board.feedDiversityFactor, next => change({ ...value, boards: value.boards.map((entry, i) => i === index ? { ...entry, feedDiversityFactor: next } : entry) }))}
+          {operandFields(`board-${index}-submain-drop`, "Incoming submain drop (V, optional)", board.incomingSubmainDropV, next => change({ ...value, boards: value.boards.map((entry, i) => i === index ? { ...entry, incomingSubmainDropV: next } : entry) }))}
+          <p className="industry-note">Enter a zero or positive drop and its source when known. A blank drop is not treated as zero and prevents the full downstream total from being calculated.</p>
+        </>}
         <button type="button" onClick={() => change({ ...value, boards: value.boards.filter((_, i) => i !== index) })}>Remove board {index + 1}</button>
-      </fieldset>)}
+      </fieldset>;
+      })}
       <div className="industry-actions"><button type="button" disabled={value.boards.length >= 100} onClick={() => change({ ...value, boards: [...value.boards, createEmptyElectricalBoard()] })}>Add board</button></div>
       <CsvImportBox marker="board-import" legend="Import boards and their ways from a CSV" pasteLabel="Boards CSV (paste)" uploadLabel="Or upload a boards CSV file" buttonLabel="Import boards" maxChars={MAX_BOARD_IMPORT_CHARS} existingSources={value.boards.map(row => row.sourceReference)}
         note={`Columns: ${BOARD_IMPORT_COLUMNS.join(", ")}. One row is one board and its number of ways. A blank or non-whole count is refused, not read as zero. If any row is wrong nothing is imported. Each way count keeps its file and line as its source. This reads a table you supply: it applies no standard and no column alias.`}

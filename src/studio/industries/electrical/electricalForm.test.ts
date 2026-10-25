@@ -32,6 +32,7 @@ const ref = "Synthetic cable table, revision A";
 const op = (value: string, sourceReference = ref) => ({ value, sourceReference });
 const voltageRun = (over: Partial<ReturnType<typeof createEmptyElectricalVoltageRun>> = {}) => ({
   circuitId: "C1", nominalVoltageV: op("230"), loadCurrentA: op("20"), routeLengthM: op("50"), cableMvPerAmpM: op("4"), maxDropPercent: op("5"), ...over,
+  powerFactor: over.powerFactor ?? { value: "", sourceReference: "" },
 });
 const form = (over: Partial<ElectricalForm> = {}): ElectricalForm => ({ ...createEmptyElectricalForm(), voltageRuns: [], ...over });
 
@@ -577,4 +578,80 @@ test("legacy circuit and way records open with phase and equipment marked not st
   assert.equal(parsed.assignments[0].equipmentRatingA?.value, "");
   assert.equal(parsed.assignments[0].equipmentRevision, "");
   assert.equal(calculateElectricalForm(legacy).circuitBoardJoin!.phaseReconciled, null);
+});
+
+test("legacy board and voltage-run records open with supply, submain and power factor marked not stated", () => {
+  const legacy = JSON.parse(JSON.stringify(form({
+    boards: [jboard],
+    loads: [jload("C1", "DB-1")],
+    voltageRuns: [voltageRun({ circuitId: "C1" })],
+  })));
+  delete legacy.boards[0].feedType;
+  delete legacy.boards[0].feedFromBoardId;
+  delete legacy.boards[0].feedDiversityFactor;
+  delete legacy.boards[0].incomingSubmainDropV;
+  delete legacy.voltageRuns[0].powerFactor;
+  const parsed = electricalFormSchema.parse(legacy);
+  assert.equal(parsed.boards[0].feedType, "not stated");
+  assert.equal(parsed.boards[0].feedFromBoardId, "");
+  assert.deepEqual(parsed.boards[0].feedDiversityFactor, { value: "", sourceReference: "" });
+  assert.deepEqual(parsed.boards[0].incomingSubmainDropV, { value: "", sourceReference: "" });
+  assert.deepEqual(parsed.voltageRuns[0].powerFactor, { value: "", sourceReference: "" });
+  assert.equal(calculateElectricalForm(parsed).loadSchedule?.boards[0].feedType, "not stated");
+});
+
+test("board-feed form rolls demand and phases up and adds sourced submain drop to a downstream voltage run", () => {
+  const main = { ...jboard, boardId: "MB-1", feedType: "supply" as const };
+  const sub = {
+    ...jboard, boardId: "SB-2", feedType: "board" as const, feedFromBoardId: "MB-1",
+    feedDiversityFactor: op("0.5", "Synthetic feeder diversity note, revision A"),
+    incomingSubmainDropV: op("1.25", "Synthetic submain calculation, revision A"),
+  };
+  const result = calculateElectricalForm(form({
+    boards: [main, sub],
+    loads: [
+      { ...jload("C1", "MB-1"), phase: "L1" as const, connectedKw: op("3.8"), diversityFactor: op("0.5") },
+      { ...jload("RG1", "SB-2"), phase: "3-phase" as const, connectedKw: op("13.2"), diversityFactor: op("0.8") },
+    ],
+    voltageRuns: [voltageRun({ circuitId: "RG1", nominalVoltageV: op("400"), loadCurrentA: op("10.4"), routeLengthM: op("32"), cableMvPerAmpM: op("5"), maxDropPercent: op("5") })],
+    identityCircuits: [icircuit("C1", "MB-1"), icircuit("RG1", "SB-2")],
+  }));
+  const mainResult = result.loadSchedule!.boards.find((board) => board.boardId === "MB-1")!;
+  const subResult = result.loadSchedule!.boards.find((board) => board.boardId === "SB-2")!;
+  assert.equal(mainResult.directConnectedKw, 3.8);
+  assert.equal(mainResult.connectedKw, 17);
+  assert.equal(mainResult.demandKw, 8.5);
+  assert.ok(Math.abs(mainResult.phaseConnectedKw.L1! - 8.2) < 1e-12);
+  assert.ok(Math.abs(mainResult.phaseConnectedKw.L2! - 4.4) < 1e-12);
+  assert.ok(Math.abs(mainResult.phaseConnectedKw.L3! - 4.4) < 1e-12);
+  assert.equal(subResult.connectedKw, 13.2);
+  assert.equal(result.loadSchedule!.connectedKw, 17);
+  assert.equal(result.voltageDrop!.runs[0].dropV, 1.664);
+  assert.equal(result.voltageDrop!.runs[0].upstreamSubmainDropV, 1.25);
+  assert.ok(Math.abs(result.voltageDrop!.runs[0].totalDropV! - 2.914) < 1e-12);
+  assert.ok(Math.abs(result.voltageDrop!.runs[0].totalDropPercent! - 0.7285) < 1e-12);
+  const diagram = result.singleLineDiagram;
+  assert.ok(diagram && diagram.status === "ready");
+  if (diagram?.status === "ready") assert.match(diagram.svg, /Supply.*MB-1.*SB-2/);
+});
+
+test("board-feed records refuse a missing listed parent and a cycle with a field-specific message", () => {
+  assert.throws(() => calculateElectricalForm(form({
+    boards: [{ ...jboard, boardId: "SB-2", feedType: "board" as const, feedFromBoardId: "MB-9" }],
+    loads: [jload("C1", "SB-2")],
+  })), /Board SB-2 feed from: MB-9 is not in the listed boards/);
+  assert.throws(() => calculateElectricalForm(form({
+    boards: [
+      { ...jboard, boardId: "MB-1", feedType: "board" as const, feedFromBoardId: "SB-2" },
+      { ...jboard, boardId: "SB-2", feedType: "board" as const, feedFromBoardId: "MB-1" },
+    ],
+    loads: [jload("C1", "SB-2")],
+  })), /Board feed cycle includes MB-1, SB-2/);
+  assert.throws(() => calculateElectricalForm(form({
+    boards: [
+      { ...jboard, boardId: "MB-1", feedType: "supply" as const },
+      { ...jboard, boardId: "SB-2", feedType: "board" as const, feedFromBoardId: "MB-1", incomingSubmainDropV: op("1.25", "") },
+    ],
+    loads: [jload("C1", "SB-2")],
+  })), /Board 2 incoming submain drop: enter the source reference/);
 });

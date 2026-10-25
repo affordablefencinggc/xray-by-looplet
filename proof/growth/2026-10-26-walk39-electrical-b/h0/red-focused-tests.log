@@ -1,0 +1,325 @@
+? voltage-drop section names every missing source reference and calculates independently (7.1318ms)
+? N-01 renames refuse local record collisions but blank rows can adopt their ids (6.0968ms)
+? N-01 circuit id duplicates compare without case but imported mentions remain external facts (0.4156ms)
+? N-01 case-only re-casing updates the selected circuit's linked records (0.314ms)
+? N-01 ambiguous duplicate row can adopt its same-board schedule id without changing records (0.5567ms)
+? N-01 voltage-drop refusal names Run 2 when Run 1 is blank (1.7171ms)
+? an empty worksheet reports nothing at all, not a zero (0.748ms)
+? a blank row is skipped, a half-filled row is an error naming the row and the field (0.6992ms)
+? blank load, board and way rows are skipped in every section, not reported (1.6133ms)
+? a value with no source reference is refused rather than calculated (0.5619ms)
+? the voltage drop worksheet reports the drop in volts and percent against the entered limit (0.5054ms)
+? zero, negative, signed and non-decimal values are refused in plain words (0.6913ms)
+? a blank diversity factor leaves demand unknown, never zero; a reference with no value is refused (1.8188ms)
+? N-07 form phases reconcile circuit and way and retain sourced equipment on the way (3.7732ms)
+? a diversity factor above 1 is refused by the engine and reported as one plain sentence by the screen helper (1.2335ms)
+? the board schedule reports spare ways and flags a way used twice; ways must be whole numbers (1.6366ms)
+? listing circuit ways with no board is refused, and a board needs its source reference (0.3612ms)
+? the stored form schema is strict: extra keys and numbers in place of text are refused (1.0281ms)
+? the screen helper never throws and returns the same result as the calculation (0.4313ms)
+? calculating does not change the form it is given (0.2767ms)
+? the lighting section reports the average against the target, with the target carried in the result (2.5666ms)
+? a blank factor leaves the lighting average unknown, never assumed to be 1; a reference with no value is refused (0.4723ms)
+? zero fixtures is a real answer (0 lux, below target), not an error and not blank (0.1772ms)
+? lighting inputs that are wrong are refused in plain words naming the room and the field (1.07ms)
+? rooms need fixture types and fixture types need rooms; blank lighting rows are skipped (0.3179ms)
+? a draft saved before the lighting sections existed still opens, with those sections empty (0.2079ms)
+? the protection section is consistent when the figures sit inside the limits entered, and says what it is not (1.5275ms)
+? protection figures that disagree are reported by the engine, and a blank upstream means no upstream device (0.5148ms)
+? a half-filled protection row is refused in plain words; circuits need devices and devices need circuits (0.3975ms)
+? blank protection rows are skipped, and a draft saved before the protection arrays existed still opens (0.1703ms)
+? the earthing section compares conductor size, electrode resistance and the bond lists with what was entered (1.6896ms)
+? a blank conductor size means none recorded, reported and never taken as adequate (0.5172ms)
+? half-filled earthing rows are refused in plain words, and blank rows and bond names are skipped (0.5567ms)
+? bond lists alone are enough to run the earthing section, and a draft from before the earthing arrays still opens (0.6139ms)
+? containment totals segments plus the supplied allowance and gives each circuit a cable length rounded up (2.3001ms)
+? a segment length of 1.005 is read exactly and rounds up (0.3318ms)
+? bad containment values are refused in plain words naming the row and field (0.809ms)
+? blank containment rows are skipped and an older saved draft without them still opens (0.2247ms)
+? the load schedule and the board ways are compared with no extra input (0.8703ms)
+? N-02 form calculates stated-phase connected totals against the sourced threshold and way schedule (0.9311ms)
+? N-02 threshold accepts zero with a source and refuses a value without a source (0.6635ms)
+? the join runs only when there are both loads and ways (0.2954ms)
+? circuit identity agrees when every drawing and schedule names the same circuits on the same boards (3.9837ms)
+? circuit identity reports a mismatch, an unknown circuit, a repeat and a circuit on no drawing or schedule (0.4488ms)
+? bad identity values are refused in plain words naming the row and field (0.5967ms)
+? blank identity rows are skipped and an older saved draft without them still opens (0.1825ms)
+? legacy circuit and way records open with phase and equipment marked not stated (0.8597ms)
+? legacy board and voltage-run records open with supply, submain and power factor marked not stated (2.8367ms)
+? board-feed form rolls demand and phases up and adds sourced submain drop to a downstream voltage run (0.8064ms)
+? board-feed records refuse a missing listed parent and a cycle with a field-specific message (0.5265ms)
+file:///C:/repos/xray-engine-codex-t2/src/studio/industries/electrical/loadSchedule.test.ts:3
+import { calculateLoadScheduleDraft, estimateElectricalLoadCurrent } from "./loadSchedule.ts";
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+SyntaxError: The requested module './loadSchedule.ts' does not provide an export named 'estimateElectricalLoadCurrent'
+    at #asyncInstantiate (node:internal/modules/esm/module_job:327:21)
+    at async ModuleJob.run (node:internal/modules/esm/module_job:431:5)
+    at async node:internal/modules/esm/loader:643:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.19.0
+? src\studio\industries\electrical\loadSchedule.test.ts (190.3283ms)
+? single-line SVG contains sourced source, board, way, circuit and load nodes labelled by circuit id (8.2144ms)
+? single-line SVG draws the stated supply-to-main-to-sub-board path and preserves old board records (0.6891ms)
+? single-line SVG escapes user text and marks missing ways and loads as unknown (0.2953ms)
+? renaming a registry circuit updates locally owned schedules and typed mentions but preserves imported CSV mentions (1.1483ms)
+? single-line diagram refuses more than 300 unique circuit or board rows with a plain limit (2.4624ms)
+? stale imported mention names its CSV source after registry rename and recalculation (9.4594ms)
+? blank circuit rename is refused without changing the registry or linked records (0.3678ms)
+? duplicate circuit rename is refused without overwriting linked records or totals (0.835ms)
+? ambiguous existing circuit id rename is refused without changing registry or linked records (0.3948ms)
+? diagram draws each circuit and load once, shows each board once, and names unlisted records (0.8298ms)
+? long diagram labels and details are clipped inside their node and retain the full SVG title (1.0636ms)
+? N-01 label shortening preserves labels that fit and drops a long board hint before the way identity (0.5904ms)
+? a two-way label keeps its complete short circuit id (0.2755ms)
+? N-01 priority labels preserve load, way and distinct id details while retaining complete titles (0.7866ms)
+? N-01 uses SVG textLength as the last clamp when every way number must remain visible (0.5252ms)
+? 4 mV/A?m, 20 A over 50 m drops 4 V, 1.739 percent of 230 V (5.8322ms)
+? a drop exactly at the supplied limit is within it; above is not (0.2834ms)
+? one failing run makes the overall result not within limit (0.1402ms)
+? zero or negative operands, a limit over 100, duplicates and extra keys are rejected (1.0686ms)
+? input is not mutated (0.1266ms)
+? a downstream run adds each sourced submain drop and divides the sum by the supplied voltage (0.2505ms)
+? a stated supply path with an unstated submain drop does not silently use zero (0.1317ms)
+? a run without a stated supply keeps the local drop but does not report a supply-total percentage (0.1132ms)
+? tests 74
+? suites 0
+? pass 66
+? fail 8
+? cancelled 0
+? skipped 0
+? todo 0
+? duration_ms 329.4875
+
+? failing tests:
+
+test at src\studio\industries\electrical\electricalForm.test.ts:582:1
+? legacy board and voltage-run records open with supply, submain and power factor marked not stated (2.8367ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + undefined
+  - 'not stated'
+
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-t2/src/studio/industries/electrical/electricalForm.test.ts:594:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'not stated',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\industries\electrical\electricalForm.test.ts:602:1
+? board-feed form rolls demand and phases up and adds sourced submain drop to a downstream voltage run (0.8064ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "feedType"
+      ],
+      "path": [
+        "boards",
+        0
+      ],
+      "message": "Unrecognized key: \"feedType\""
+    },
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "feedType",
+        "feedFromBoardId",
+        "feedDiversityFactor",
+        "incomingSubmainDropV"
+      ],
+      "path": [
+        "boards",
+        1
+      ],
+      "message": "Unrecognized keys: \"feedType\", \"feedFromBoardId\", \"feedDiversityFactor\", \"incomingSubmainDropV\""
+    }
+  ]
+      at calculateElectricalForm (file:///C:/repos/xray-engine-codex-t2/src/studio/industries/electrical/electricalForm.ts:460:39)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-t2/src/studio/industries/electrical/electricalForm.test.ts:609:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\electrical\electricalForm.test.ts:633:1
+? board-feed records refuse a missing listed parent and a cycle with a field-specific message (0.5265ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /Board SB-2 feed from: MB-9 is not in the listed boards/. Input:
+
+  '[\n' +
+    '  {\n' +
+    '    "code": "unrecognized_keys",\n' +
+    '    "keys": [\n' +
+    '      "feedType",\n' +
+    '      "feedFromBoardId"\n' +
+    '    ],\n' +
+    '    "path": [\n' +
+    '      "boards",\n' +
+    '      0\n' +
+    '    ],\n' +
+    '    "message": "Unrecognized keys: \\"feedType\\", \\"feedFromBoardId\\""\n' +
+    '  }\n' +
+    ']'
+
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-t2/src/studio/industries/electrical/electricalForm.test.ts:634:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: ZodError: [
+      {
+        "code": "unrecognized_keys",
+        "keys": [
+          "feedType",
+          "feedFromBoardId"
+        ],
+        "path": [
+          "boards",
+          0
+        ],
+        "message": "Unrecognized keys: \"feedType\", \"feedFromBoardId\""
+      }
+    ]
+        at calculateElectricalForm (file:///C:/repos/xray-engine-codex-t2/src/studio/industries/electrical/electricalForm.ts:460:39)
+        at file:///C:/repos/xray-engine-codex-t2/src/studio/industries/electrical/electricalForm.test.ts:634:23
+        at getActual (node:assert:611:5)
+        at strict.throws (node:assert:759:24)
+        at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-t2/src/studio/industries/electrical/electricalForm.test.ts:634:10)
+        at Test.runInAsyncScope (node:async_hooks:227:14)
+        at Test.run (node:internal/test_runner/test:1382:25)
+        at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+        at Test.postRun (node:internal/test_runner/test:1522:19)
+        at Test.run (node:internal/test_runner/test:1447:12),
+    expected: /Board SB-2 feed from: MB-9 is not in the listed boards/,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at src\studio\industries\electrical\loadSchedule.test.ts:1:1
+? src\studio\industries\electrical\loadSchedule.test.ts (190.3283ms)
+  'test failed'
+
+test at src\studio\industries\electrical\singleLineDiagram.test.ts:37:1
+? single-line SVG draws the stated supply-to-main-to-sub-board path and preserves old board records (0.6891ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "feedType",
+        "feedFromBoardId"
+      ],
+      "path": [
+        "boards",
+        0
+      ],
+      "message": "Unrecognized keys: \"feedType\", \"feedFromBoardId\""
+    },
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "feedType",
+        "feedFromBoardId"
+      ],
+      "path": [
+        "boards",
+        1
+      ],
+      "message": "Unrecognized keys: \"feedType\", \"feedFromBoardId\""
+    }
+  ]
+      at buildElectricalSingleLineDiagram (file:///C:/repos/xray-engine-codex-t2/src/studio/industries/electrical/singleLineDiagram.ts:218:50)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-t2/src/studio/industries/electrical/singleLineDiagram.test.ts:51:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+
+test at src\studio\industries\electrical\voltageDrop.test.ts:58:1
+? a downstream run adds each sourced submain drop and divides the sum by the supplied voltage (0.2505ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "supplyPath"
+      ],
+      "path": [
+        "runs",
+        0
+      ],
+      "message": "Unrecognized key: \"supplyPath\""
+    }
+  ]
+      at calculateVoltageDropDraft (file:///C:/repos/xray-engine-codex-t2/src/studio/industries/electrical/voltageDrop.ts:39:41)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-t2/src/studio/industries/electrical/voltageDrop.test.ts:59:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\electrical\voltageDrop.test.ts:76:1
+? a stated supply path with an unstated submain drop does not silently use zero (0.1317ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "supplyPath"
+      ],
+      "path": [
+        "runs",
+        0
+      ],
+      "message": "Unrecognized key: \"supplyPath\""
+    }
+  ]
+      at calculateVoltageDropDraft (file:///C:/repos/xray-engine-codex-t2/src/studio/industries/electrical/voltageDrop.ts:39:41)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-t2/src/studio/industries/electrical/voltageDrop.test.ts:77:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\electrical\voltageDrop.test.ts:89:1
+? a run without a stated supply keeps the local drop but does not report a supply-total percentage (0.1132ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "supplyPath"
+      ],
+      "path": [
+        "runs",
+        0
+      ],
+      "message": "Unrecognized key: \"supplyPath\""
+    }
+  ]
+      at calculateVoltageDropDraft (file:///C:/repos/xray-engine-codex-t2/src/studio/industries/electrical/voltageDrop.ts:39:41)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-t2/src/studio/industries/electrical/voltageDrop.test.ts:90:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
