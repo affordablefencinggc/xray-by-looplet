@@ -3800,3 +3800,13 @@ At the T-09 checkpoint, before D-02 was reassessed, the regenerated A–Z record
 - Synthetic check: the typed voltage-drop values returned 1.664 V and 0.416 percent against a user-entered 5 percent limit; this is a reproduced calculation with synthetic user inputs, not cable selection.
 - Source and limits: no source-backed takeoff or quote is claimed. N-01 has no source drawing extraction or qualified review; N-03 has no supplied cable-table selection, outside-limit run, or independent arithmetic review. No native or hardware build was run.
 - Delivery details and the self-walk boundaries are in codex-work/deliveries/feature-electrical-walk39-a.md.
+
+## 2026-10-26 - N-01, N-02 and N-03 Walk 39 item B: partial to partial
+
+- Requirements: N-01, N-02 and N-03 remain partial and unchecked. No verified row count changed.
+- Code and tests: H0 commit 48947165b5e732246270af8cbac17226db8e5b6b added optional board feeds, sourced feed diversity and submain drop, board-tree roll-up, and an editable scheduled-current starting value. H1 served the merged tip df8652de598a72e68b22e73ce6f2a74840549582; the integration merge made no changes under src/studio/industries/electrical.
+- Proof: proof/growth/2026-10-26-walk39-electrical-b/h1/ contains the expected-red baseline run and green desktop 1280x800 and tablet 834x1112 runs. Every red and green capture was visually inspected. The proof package includes the harness, run JSON, screenshot hashes, and process records.
+- Browser results: parent MB-1 reports 17 kW connected load and 8.5 kW demand; phase loads are 8.2/4.4/4.4 kW. The diagram shows supply -> MB-1 -> SB-2 and its 17 kW total matches the schedule. The synthetic voltage path is 1.664 V + 1.25 V = 2.914 V, or 0.7285% of 400 V. The scheduled current start is 21.17 A and remained editable after it was copied.
+- Diagnostics and self-walk: both viewports have no page errors and no horizontal document overflow. The JSON records the known /api/auth/get-session 404 and /api/pricing-research request abort as the page closes; the harness allows only those known responses. I tried unset and stated feeds, the parent-child path, sourced factors, roll-up totals, the SVG, current override, submain total and reload. Multiple-level trees, cycles, threshold breaches and independently checked values were not exercised.
+- Limits: synthetic typed inputs only. No source drawing reconciliation, cable table selection, wiring standard, qualified review, production, native or hardware claim. Jev review remains pending.
+- Proof notes: proof/growth/2026-10-26-walk39-electrical-b/h1/steps/N-01.md, N-02.md and N-03.md.
