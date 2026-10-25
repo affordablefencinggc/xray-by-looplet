@@ -2,12 +2,12 @@
   "schema": "xray.pricing.typed-rate-2/v1",
   "baseUrl": "http://127.0.0.1:8083/",
   "mode": "red",
-  "startedAt": "2026-10-25T19:46:33.687Z",
+  "startedAt": "2026-10-25T21:36:13.374Z",
   "host": "Daniels",
   "node": "v24.19.0",
   "localDay": "2026-10-26",
   "source": {
-    "commit": "a1b033e16790f9143b9f9664b489d8b57bc94555",
+    "commit": "85fee39c0d938982d862501360d7d794983360e5",
     "changes": ""
   },
   "runs": [
@@ -16,15 +16,151 @@
       "checks": [
         {
           "id": "opens-on-the-worksheet",
-          "pass": false,
+          "pass": true,
           "detail": {
-            "ariaPressedBeforeClick": "false"
+            "ariaPressedBeforeClick": "true"
           }
+        },
+        {
+          "id": "form-on-worksheet-first-visit",
+          "pass": true,
+          "detail": {}
+        },
+        {
+          "id": "zero-quantity-refused",
+          "pass": true,
+          "detail": {
+            "text": "The quantity is 0, which would price nothing. Type how much there is, for example 22.13."
+          }
+        },
+        {
+          "id": "zero-rate-refused",
+          "pass": true,
+          "detail": {
+            "text": "The rate is 0, which would price this line at nothing. Type your rate for one unit, for example 85.50."
+          }
+        },
+        {
+          "id": "long-description-refused-not-cut",
+          "pass": true,
+          "detail": {
+            "text": "The description is 301 characters; the most is 300. Shorten it.",
+            "keptLength": 301
+          }
+        },
+        {
+          "id": "long-unit-refused-not-cut",
+          "pass": true,
+          "detail": {
+            "text": "The unit is 41 characters; the most is 40. Shorten it."
+          }
+        },
+        {
+          "id": "comma-rate-refused",
+          "pass": true,
+          "detail": {
+            "text": "The rate must be a plain number such as 85.50, with no thousands separator or letters."
+          }
+        },
+        {
+          "id": "first-line-priced",
+          "pass": true,
+          "detail": {
+            "strip": "1 priced line AUD 1881.05 \u00b7 tax excluded Go to sections",
+            "card": "Walls 22.13 m \u00d7 85.00 = AUD 1881.05 \u00b7 tax excluded Typed rate: Walls (m) \u00b7 revision 1 \u00b7 Entered by the estimator \u00b7 effective 2026-10-26 Typed in X-Ray on 2026-10-26; not from a supplier price sheet Remove this priced line"
+          }
+        },
+        {
+          "id": "one-line-is-not-one-lines",
+          "pass": true,
+          "detail": {
+            "found": "1 line"
+          }
+        },
+        {
+          "id": "success-message-says-own-rate",
+          "pass": true,
+          "detail": {
+            "notice": "Added 22.13 m of Walls at AUD 85 = AUD 1881.05. The rate is saved as your own rate, not a supplier price."
+          }
+        },
+        {
+          "id": "unit-and-tax-stay-description-clears",
+          "pass": true,
+          "detail": {
+            "unit": "m",
+            "tax": "exclusive"
+          }
+        },
+        {
+          "id": "another-unit-is-another-book",
+          "pass": true,
+          "detail": {
+            "lib2": "Library (2)",
+            "strip": "2 priced lines AUD 2481.05 \u00b7 tax excluded Go to sections"
+          }
+        },
+        {
+          "id": "case-and-spacing-reuse-the-rate",
+          "pass": true,
+          "detail": {
+            "strip": "3 priced lines AUD 2566.05 \u00b7 tax excluded Go to sections"
+          }
+        },
+        {
+          "id": "long-description-stays-in-the-column",
+          "pass": true,
+          "detail": {
+            "docOverflow": 0,
+            "sectionRight": 868,
+            "cardRight": 848,
+            "h3Right": 848
+          }
+        },
+        {
+          "id": "half-typed-line-survives-reload",
+          "pass": true,
+          "detail": {
+            "what": "Half typed line",
+            "qty": "7",
+            "unit": "hour",
+            "tax": "inclusive",
+            "lines": 4
+          }
+        },
+        {
+          "id": "plain-words-on-the-worksheet",
+          "pass": true,
+          "detail": {
+            "hasNotStated": true,
+            "hasUnspecified": false,
+            "hasSourceLine": false
+          }
+        },
+        {
+          "id": "default-quote-reference-uses-the-local-day",
+          "pass": true,
+          "detail": {
+            "ref": "Q-20261026",
+            "expected": "Q-20261026"
+          }
+        },
+        {
+          "id": "quote-groups-not-called-total",
+          "pass": true,
+          "detail": {
+            "excerpt": "Totals by tax treatment. These groups are not added together because the lines are taxed differently. Subtotal (plus tax 10%) AUD 2567.05 Tax AUD 256.71 Total with tax (these lines) AUD 2823.76 Subtotal (tax basis not stated) AUD 200.00 Basis of this draft Price library revision: 5 - Typed rate: Walls (m) revision 1 \u00b7 rate entered by the estimator, effective 2026-10-26; not from a supplier price sheet - Typed rate: W"
+          }
+        },
+        {
+          "id": "quote-says-who-set-the-quantities",
+          "pass": false,
+          "detail": {}
         }
       ],
       "expectedRed": {
         "viewport": "desktop-1280x800",
-        "message": "desktop-1280x800 opens-on-the-worksheet: {\"ariaPressedBeforeClick\":\"false\"}"
+        "message": "desktop-1280x800 quote-says-who-set-the-quantities: {}"
       }
     },
     {
@@ -32,18 +168,191 @@
       "checks": [
         {
           "id": "opens-on-the-worksheet",
-          "pass": false,
+          "pass": true,
           "detail": {
-            "ariaPressedBeforeClick": "false"
+            "ariaPressedBeforeClick": "true"
           }
+        },
+        {
+          "id": "form-on-worksheet-first-visit",
+          "pass": true,
+          "detail": {}
+        },
+        {
+          "id": "zero-quantity-refused",
+          "pass": true,
+          "detail": {
+            "text": "The quantity is 0, which would price nothing. Type how much there is, for example 22.13."
+          }
+        },
+        {
+          "id": "zero-rate-refused",
+          "pass": true,
+          "detail": {
+            "text": "The rate is 0, which would price this line at nothing. Type your rate for one unit, for example 85.50."
+          }
+        },
+        {
+          "id": "long-description-refused-not-cut",
+          "pass": true,
+          "detail": {
+            "text": "The description is 301 characters; the most is 300. Shorten it.",
+            "keptLength": 301
+          }
+        },
+        {
+          "id": "long-unit-refused-not-cut",
+          "pass": true,
+          "detail": {
+            "text": "The unit is 41 characters; the most is 40. Shorten it."
+          }
+        },
+        {
+          "id": "comma-rate-refused",
+          "pass": true,
+          "detail": {
+            "text": "The rate must be a plain number such as 85.50, with no thousands separator or letters."
+          }
+        },
+        {
+          "id": "first-line-priced",
+          "pass": true,
+          "detail": {
+            "strip": "1 priced line AUD 1881.05 \u00b7 tax excluded Go to sections",
+            "card": "Walls 22.13 m \u00d7 85.00 = AUD 1881.05 \u00b7 tax excluded Typed rate: Walls (m) \u00b7 revision 1 \u00b7 Entered by the estimator \u00b7 effective 2026-10-26 Typed in X-Ray on 2026-10-26; not from a supplier price sheet Remove this priced line"
+          }
+        },
+        {
+          "id": "one-line-is-not-one-lines",
+          "pass": true,
+          "detail": {
+            "found": "1 line"
+          }
+        },
+        {
+          "id": "success-message-says-own-rate",
+          "pass": true,
+          "detail": {
+            "notice": "Added 22.13 m of Walls at AUD 85 = AUD 1881.05. The rate is saved as your own rate, not a supplier price."
+          }
+        },
+        {
+          "id": "unit-and-tax-stay-description-clears",
+          "pass": true,
+          "detail": {
+            "unit": "m",
+            "tax": "exclusive"
+          }
+        },
+        {
+          "id": "another-unit-is-another-book",
+          "pass": true,
+          "detail": {
+            "lib2": "Library (2)",
+            "strip": "2 priced lines AUD 2481.05 \u00b7 tax excluded Go to sections"
+          }
+        },
+        {
+          "id": "case-and-spacing-reuse-the-rate",
+          "pass": true,
+          "detail": {
+            "strip": "3 priced lines AUD 2566.05 \u00b7 tax excluded Go to sections"
+          }
+        },
+        {
+          "id": "long-description-stays-in-the-column",
+          "pass": true,
+          "detail": {
+            "docOverflow": 0,
+            "sectionRight": 822,
+            "cardRight": 802,
+            "h3Right": 802
+          }
+        },
+        {
+          "id": "half-typed-line-survives-reload",
+          "pass": true,
+          "detail": {
+            "what": "Half typed line",
+            "qty": "7",
+            "unit": "hour",
+            "tax": "inclusive",
+            "lines": 4
+          }
+        },
+        {
+          "id": "plain-words-on-the-worksheet",
+          "pass": true,
+          "detail": {
+            "hasNotStated": true,
+            "hasUnspecified": false,
+            "hasSourceLine": false
+          }
+        },
+        {
+          "id": "default-quote-reference-uses-the-local-day",
+          "pass": true,
+          "detail": {
+            "ref": "Q-20261026",
+            "expected": "Q-20261026"
+          }
+        },
+        {
+          "id": "quote-groups-not-called-total",
+          "pass": true,
+          "detail": {
+            "excerpt": "Totals by tax treatment. These groups are not added together because the lines are taxed differently. Subtotal (plus tax 10%) AUD 2567.05 Tax AUD 256.71 Total with tax (these lines) AUD 2823.76 Subtotal (tax basis not stated) AUD 200.00 Basis of this draft Price library revision: 5 - Typed rate: Walls (m) revision 1 \u00b7 rate entered by the estimator, effective 2026-10-26; not from a supplier price sheet - Typed rate: W"
+          }
+        },
+        {
+          "id": "quote-says-who-set-the-quantities",
+          "pass": false,
+          "detail": {}
         }
       ],
       "expectedRed": {
         "viewport": "tablet-834x1112",
-        "message": "tablet-834x1112 opens-on-the-worksheet: {\"ariaPressedBeforeClick\":\"false\"}"
+        "message": "tablet-834x1112 quote-says-who-set-the-quantities: {}"
       }
     }
   ],
-  "screenshots": [],
-  "finishedAt": "2026-10-25T19:46:54.267Z"
+  "screenshots": [
+    {
+      "file": "runs-red/desktop-1280x800/01-opens-on-the-worksheet.png",
+      "label": "A project with no price book opens on the Priced worksheet, with the form at the top",
+      "bytes": 118612,
+      "sha256": "52799d3d5ecf9f239b56eda693b6d70eb9c6e8112789d867f086144606cb253b"
+    },
+    {
+      "file": "runs-red/desktop-1280x800/02-refusals-in-words.png",
+      "label": "A zero, an over-long or a comma entry is refused with a sentence beside the button, nothing is cut or added",
+      "bytes": 121995,
+      "sha256": "ec9a31515d191784ad0df5a61518178096f6e01db798247bd6a171786dd6fdbb"
+    },
+    {
+      "file": "runs-red/desktop-1280x800/03-long-description-wraps.png",
+      "label": "A 300 character description with no spaces wraps inside its card",
+      "bytes": 120220,
+      "sha256": "bdb24806e146f7e036f54758ec740210df760369f152079ad610fd12d770f842"
+    },
+    {
+      "file": "runs-red/tablet-834x1112/01-opens-on-the-worksheet.png",
+      "label": "A project with no price book opens on the Priced worksheet, with the form at the top",
+      "bytes": 79235,
+      "sha256": "673561c72cec27259190a7e0b917e264ade6c2f8e7af48686fcfb6b2ef842cfd"
+    },
+    {
+      "file": "runs-red/tablet-834x1112/02-refusals-in-words.png",
+      "label": "A zero, an over-long or a comma entry is refused with a sentence beside the button, nothing is cut or added",
+      "bytes": 80088,
+      "sha256": "42fac9149479baf87de15377de7ce174efe35474a50ee8ee716614ff7c636742"
+    },
+    {
+      "file": "runs-red/tablet-834x1112/03-long-description-wraps.png",
+      "label": "A 300 character description with no spaces wraps inside its card",
+      "bytes": 80033,
+      "sha256": "adc72c4b934ae6f134fbf9917d44bb85ea66ed83e7eb3d33024a483adb5080a8"
+    }
+  ],
+  "finishedAt": "2026-10-25T21:36:58.510Z"
 }

@@ -33,6 +33,26 @@ Not reproducible from the first steps note (corrected here): the form has no cur
 - Servers: ports 8083 and 8084 were started from this session's clones and stopped by an identity-checked cleanup that matched their command lines.
 - Re-proofs: `PriceBookPanel.tsx` and `quotePdf.ts` are dependencies of 14 rows (E-01, E-02, E-04 to E-07, E-10 to E-15, B-02, Q-07); each was re-run and re-pinned in this branch (E-01 and E-02 share one package and are pinned together). `node scripts/proof-expiry.mjs` shows every verified row current.
 
+## Second round: what walk 43 (the independent re-check of this pass) found, and what was done
+
+The checker re-ran its break list on this pass (proof/growth/2026-10-24-chrome-checklist, "Walk 43", 1819f55d) and confirmed the fixes above except these, now fixed in the same package:
+
+| Finding | Done |
+|---|---|
+| The issued quote of only "tax not sure" lines ends "Total AUD AUD 1011.00" and never mentions tax | The sealed total is labelled with its tax treatment when it is not stated, as well as when there are several groups; the PDF writes the currency once, in the amount ("Subtotal", "Total", no "AUD AUD") |
+| Zero factor rows (escalation +0.00, discount 0 percent and so on) printed for the customer | A factor that is nothing is not printed in the PDF; the rows still add to the total without it |
+| The draft shows "entered" under every row, "Subtotal (tax included (10%))", and says the origin of the quantities twice | The source note appears only when it says something; a label with its own bracket is written without nesting; the closing sentence says only "Quantities require site verification." because the basis lines already say where they came from |
+| The worksheet column still scrolls sideways (3297 px) because "Tender alternates and scenarios" carries the long description | Labels, legends, summaries and fieldsets in the price book area wrap anywhere; the browser check measures the whole section (scrollWidth 596 of 596; with the rule removed it was 1875) |
+| The 51st change of one typed rate is refused, but the sentence is 12,060 px below the Add button | A refusal from adding a line is shown beside the button; the browser check makes 51 changes and requires the sentence within one screen of the button |
+| React logs "two children with the same key" six times per size after Mark quote as issued | Cost control listed one currency per tax group, so a quote with two AUD groups gave two AUD options; the list is now one entry per currency; the check requires no such console error (with the fix removed it fails) |
+| A long description's book name shows "#cce844" | The fingerprint is not shown on the worksheet (it stays in the stored name) |
+| The quote form's messages (made, refused) land in a status line far from its buttons | The quote form also says what happened right under its buttons and brings a refusal into view |
+| On screen, the review and issued breakdowns show two identical "Estimate breakdown (AUD)" tables each with a bare "Total AUD" | Not changed: the two tables are two different tax groups of one sealed quote; the page now says they are not added together, and each is headed with its currency. Giving each its tax treatment in the on-screen heading is left (see Limits) |
+
+Proof for this round: the same browser harness now makes 28 checks at each size (the first 25 plus the section width, the console key warning and the 51st refusal); mutations of the label rule and of the currency list each made exactly its check fail and were restored; unit tests for the sealed labelling, the zero rows and the closing sentence. Evidence at source commit 85fee39c (clean tree) in `browser/typed-rate-2.json`, with the red run against integration dd08d36c in `browser/typed-rate-2-red.json` failing at `quote-says-who-set-the-quantities`.
+
+Added limit: the two on-screen breakdown tables are headed by currency only.
+
 ## Limits
 
 - The worksheet CSV export still writes "Added at" in UTC (it is data, not a document for a customer).

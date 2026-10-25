@@ -39,8 +39,9 @@ try {
     const dir = join(packageDir, red ? "runs-red" : "runs", vp.name); mkdirSync(dir, { recursive: true });
     const run = { name: vp.name, checks: [] }; evidence.runs.push(run);
     const context = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, deviceScaleFactor: 1, acceptDownloads: true });
+    await context.addInitScript(() => { Element.prototype.requestPointerLock = function () { return Promise.reject(new DOMException("Pointer lock is off in automated runs", "NotSupportedError")); }; });
     const page = await context.newPage(); page.setDefaultTimeout(60_000);
-    const errors = []; page.on("pageerror", e => errors.push(e.message));
+    const errors = [], consoleErrors = []; page.on("pageerror", e => errors.push(e.message)); page.on("console", m => { if (m.type() === "error") consoleErrors.push(m.text().slice(0, 200)); });
     const shot = async (id, label) => { const bytes = await page.screenshot({ path: join(dir, `${id}.png`) }); evidence.screenshots.push({ file: `${red ? "runs-red" : "runs"}/${vp.name}/${id}.png`, label, bytes: bytes.length, sha256: sha(bytes) }); };
     const check = (id, pass, detail) => { run.checks.push({ id, pass, detail }); assert.ok(pass, `${vp.name} ${id}: ${JSON.stringify(detail)}`); };
     const overflow = () => page.evaluate(() => ({ scrollWidth: document.documentElement.scrollWidth, innerWidth: window.innerWidth }));
@@ -142,7 +143,7 @@ try {
       const pdfPath = join(dir, "draft-quote-mixed-tax.pdf"); await download.saveAs(pdfPath);
       const text = await pdfText(pdfPath);
       check("quote-groups-not-called-total", /Totals by tax treatment\. These groups are not added together because the lines are taxed differently\./.test(text) && /Total with tax \(these lines\)/.test(text) && !/ Total AUD \d/.test(text), { excerpt: text.slice(text.indexOf("Totals by tax"), text.indexOf("Totals by tax") + 420) });
-      check("quote-says-who-set-the-quantities", /Quantities were entered by the estimator and require site verification\./.test(text) && !/Quantities come from drawing takeoff/.test(text), {});
+      check("quote-says-who-set-the-quantities", /All quantities entered by the estimator\./.test(text) && /Quantities require site verification\./.test(text) && !/Quantities come from drawing takeoff/.test(text), {});
       check("quote-dated-by-the-local-day", new RegExp(`Prepared: ${today}`).test(text), { today });
       check("quote-has-nothing-meant-for-the-estimator-alone", !/Typed by you|Typed in X-Ray|SHA-256/.test(text) && /rate entered by the estimator, effective/.test(text), {});
       await shot("04-quote-section", "The draft quote section after the lines are priced");
@@ -166,11 +167,24 @@ try {
       await shot("05-after-issuing", "Right after Mark quote as issued: the issued quote is on screen");
 
       check("no-horizontal-overflow", (o => o.scrollWidth <= o.innerWidth)(await overflow()), await overflow());
+      const section = await page.locator('section[aria-label="Project price books"]').evaluate(el => ({ scrollWidth: el.scrollWidth, clientWidth: el.clientWidth }));
+      check("worksheet-section-does-not-scroll-sideways-with-a-long-description", section.scrollWidth <= section.clientWidth + 1, section);
+      check("no-react-key-warnings-after-issuing-a-mixed-tax-quote", !consoleErrors.some(m => /same key/.test(m)), { consoleErrors: consoleErrors.slice(0, 3) });
+
+      // 9. The 51st change of one typed rate is refused, in words, beside the Add button (it used to appear far below in the status line).
+      s = page.locator('section[aria-label="Project price books"]');
+      const before = Number(((await s.getByRole("button", { name: /^Priced worksheet/ }).innerText()).match(/\((\d+)\)/) ?? [])[1]);
+      for (let n = 1; n <= 51; n += 1) { await typeLine("Churn", "1", "m", String(n), "unspecified"); if (n < 51) await waitLines(before + n); }
+      await page.waitForTimeout(500);
+      const churn = (await form.locator("[data-typed-rate-problem]").innerText().catch(() => "")).replace(/\s+/g, " ");
+      const churnBox = await form.locator("[data-typed-rate-problem]").boundingBox(), addBox = await add().boundingBox();
+      check("51st-revision-refused-beside-the-button", /This typed rate has been changed 50 times\. Use a differently worded description for the new rate\./.test(churn) && !!churnBox && !!addBox && Math.abs(churnBox.y - addBox.y) < 120, { churn, distance: churnBox && addBox ? Math.round(addBox.y - churnBox.y) : null });
+      await shot("06-51st-revision-refused", "The 51st change of one typed rate is refused in words right above the Add button");
       assert.deepEqual(errors, [], "no page errors");
       run.pageErrors = errors;
     } catch (error) {
-      // A red run is meant to fail, and only at a check this change fixes.
-      if (!red || !/opens-on-the-worksheet|zero-quantity-refused|form-on-worksheet-first-visit/.test(String(error?.message))) throw error;
+      // A red run is meant to fail, and only at a check the change fixes (against the first version of the typed-rate work, the first four; against the integration tip that already has it, the walk 43 ones).
+      if (!red || !/opens-on-the-worksheet|zero-quantity-refused|form-on-worksheet-first-visit|quote-says-who-set-the-quantities|worksheet-section-does-not-scroll-sideways|no-react-key-warnings|51st-revision-refused/.test(String(error?.message))) throw error;
       redFailure = { viewport: vp.name, message: String(error.message).slice(0, 300) }; run.expectedRed = redFailure;
     } finally { await context.close(); }
   }

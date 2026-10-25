@@ -10,7 +10,7 @@ export function CostControlSection({ library, disabled, onSave }: { library: Pri
   const [costLabel, setCostLabel] = useState(""), [costAmount, setCostAmount] = useState(""), [costDate, setCostDate] = useState(""), [costSource, setCostSource] = useState("");
   const [decidedBy, setDecidedBy] = useState(""), [decisionSource, setDecisionSource] = useState("");
   const selected = sealed.find(q => q.issue.id === quoteId) ?? sealed.at(-1);
-  const currencies = selected?.seal?.composed.groups.map(g => g.currency) ?? [];
+  const currencies = [...new Set(selected?.seal?.composed.groups.map(g => g.currency) ?? [])];
   const activeCurrency = currency && currencies.includes(currency) ? currency : currencies.length === 1 ? currencies[0] : "";
   const result = useMemo(() => {
     if (!selected) return { r: null, message: "" };

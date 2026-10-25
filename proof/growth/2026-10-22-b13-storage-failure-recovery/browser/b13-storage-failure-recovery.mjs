@@ -126,7 +126,8 @@ try {
     const banner = (await page.locator("[role=alert], [role=status]").allInnerTexts()).join(" | ").replace(/\s+/g, " ");
     assert.match(banner, PLAIN, "the project save failure says storage is full in words: " + banner.slice(0, 300));
     assert.equal(await slot("xray:fencing-job:v2"), jobBefore, "the stored project record is byte-for-byte unchanged");
-    assert.equal(await page.locator(".project-identity small").innerText(), "Save needs attention");
+    // The header says "Not saved: needs attention" since the project header was reworked (owner journey 3); the meaning is the same.
+    assert.equal(await page.locator(".project-identity small").innerText(), "Not saved: needs attention");
     const onScreen = await page.evaluate(async () => (await import("/src/studio/store.ts")).useStudio.getState().job.takeoffItems?.some((i) => i.name === "Item typed while storage is full"));
     assert.equal(onScreen, true, "the edit is kept in the open project so it is not lost");
     await page.getByText("Project changes are not confirmed saved").first().scrollIntoViewIfNeeded();

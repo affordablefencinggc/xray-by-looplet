@@ -2,12 +2,12 @@
   "schema": "xray.pricing.typed-rate-2/v1",
   "baseUrl": "http://127.0.0.1:8084/",
   "mode": "green",
-  "startedAt": "2026-10-25T19:45:49.208Z",
+  "startedAt": "2026-10-25T22:27:04.092Z",
   "host": "Daniels",
   "node": "v24.19.0",
   "localDay": "2026-10-26",
   "source": {
-    "commit": "a1b033e16790f9143b9f9664b489d8b57bc94555",
+    "commit": "a0035306c04fe9855197b850d2900b54c4ca3bc8",
     "changes": ""
   },
   "runs": [
@@ -184,7 +184,7 @@
           "detail": {
             "broken": 0,
             "cells": 15,
-            "issuedLine": "26/10/2026, 05:46:09",
+            "issuedLine": "26/10/2026, 08:27:27",
             "iso": false
           }
         },
@@ -202,6 +202,29 @@
           "detail": {
             "scrollWidth": 1280,
             "innerWidth": 1280
+          }
+        },
+        {
+          "id": "worksheet-section-does-not-scroll-sideways-with-a-long-description",
+          "pass": true,
+          "detail": {
+            "scrollWidth": 596,
+            "clientWidth": 596
+          }
+        },
+        {
+          "id": "no-react-key-warnings-after-issuing-a-mixed-tax-quote",
+          "pass": true,
+          "detail": {
+            "consoleErrors": []
+          }
+        },
+        {
+          "id": "51st-revision-refused-beside-the-button",
+          "pass": true,
+          "detail": {
+            "churn": "This typed rate has been changed 50 times. Use a differently worded description for the new rate.",
+            "distance": 44
           }
         }
       ],
@@ -380,7 +403,7 @@
           "detail": {
             "broken": 0,
             "cells": 15,
-            "issuedLine": "26/10/2026, 05:46:31",
+            "issuedLine": "26/10/2026, 08:27:56",
             "iso": false
           }
         },
@@ -399,6 +422,29 @@
             "scrollWidth": 834,
             "innerWidth": 834
           }
+        },
+        {
+          "id": "worksheet-section-does-not-scroll-sideways-with-a-long-description",
+          "pass": true,
+          "detail": {
+            "scrollWidth": 810,
+            "clientWidth": 810
+          }
+        },
+        {
+          "id": "no-react-key-warnings-after-issuing-a-mixed-tax-quote",
+          "pass": true,
+          "detail": {
+            "consoleErrors": []
+          }
+        },
+        {
+          "id": "51st-revision-refused-beside-the-button",
+          "pass": true,
+          "detail": {
+            "churn": "This typed rate has been changed 50 times. Use a differently worded description for the new rate.",
+            "distance": 26
+          }
         }
       ],
       "pageErrors": []
@@ -408,32 +454,38 @@
     {
       "file": "runs/desktop-1280x800/01-opens-on-the-worksheet.png",
       "label": "A project with no price book opens on the Priced worksheet, with the form at the top",
-      "bytes": 116566,
-      "sha256": "215c83438aa0b0d22b9c0934e44ad2538a3f3e155d967c70afa9c02419e1f6f2"
+      "bytes": 118612,
+      "sha256": "52799d3d5ecf9f239b56eda693b6d70eb9c6e8112789d867f086144606cb253b"
     },
     {
       "file": "runs/desktop-1280x800/02-refusals-in-words.png",
       "label": "A zero, an over-long or a comma entry is refused with a sentence beside the button, nothing is cut or added",
-      "bytes": 119957,
-      "sha256": "1e942ac8f50c4eb8a4b5bddf2663c0927d527f1ebf402dbd0780a7c940665484"
+      "bytes": 121995,
+      "sha256": "ec9a31515d191784ad0df5a61518178096f6e01db798247bd6a171786dd6fdbb"
     },
     {
       "file": "runs/desktop-1280x800/03-long-description-wraps.png",
       "label": "A 300 character description with no spaces wraps inside its card",
-      "bytes": 118247,
-      "sha256": "9dda4f3b96ed11c7bee927412321e54c76cb0992153b973a43de6625abddeb22"
+      "bytes": 120220,
+      "sha256": "bdb24806e146f7e036f54758ec740210df760369f152079ad610fd12d770f842"
     },
     {
       "file": "runs/desktop-1280x800/04-quote-section.png",
       "label": "The draft quote section after the lines are priced",
-      "bytes": 115940,
-      "sha256": "10591fdb76dddc01df304f4c74afbe101e5a99b95d2fc5035d2abf904e2b59d5"
+      "bytes": 122856,
+      "sha256": "1535278b8b0ba3b253dd2dce29c32e89fec0a5c80c8606b49ad1a0f130179fab"
     },
     {
       "file": "runs/desktop-1280x800/05-after-issuing.png",
       "label": "Right after Mark quote as issued: the issued quote is on screen",
-      "bytes": 129750,
-      "sha256": "7b46bcaac5a0cdaa9bca0c18bdbdb70c6970777bf0c816a5ca5ef4adbebe8f15"
+      "bytes": 138102,
+      "sha256": "d590f35b2b59f04874638138f4c1776479a70c84fd2a6321a0abdfeee41387e6"
+    },
+    {
+      "file": "runs/desktop-1280x800/06-51st-revision-refused.png",
+      "label": "The 51st change of one typed rate is refused in words right above the Add button",
+      "bytes": 120953,
+      "sha256": "1671173755026903d2f35f868e4ac479d0006515dfd9135fc75f899a711679e6"
     },
     {
       "file": "runs/tablet-834x1112/01-opens-on-the-worksheet.png",
@@ -456,15 +508,21 @@
     {
       "file": "runs/tablet-834x1112/04-quote-section.png",
       "label": "The draft quote section after the lines are priced",
-      "bytes": 101428,
-      "sha256": "d8c9664c16106d0a02c7a36d8d3ccb2d70324a1ca24857bd54b84a373d38a047"
+      "bytes": 103669,
+      "sha256": "2d68f71199d6e3cd7ce94191d1bf3e6cf820cbd851c8b1ad389ce332fe77e6b7"
     },
     {
       "file": "runs/tablet-834x1112/05-after-issuing.png",
       "label": "Right after Mark quote as issued: the issued quote is on screen",
-      "bytes": 97129,
-      "sha256": "659d363b8ae012c675e91c3120fb6aa20594a651103f85d4c15dc8eec484f802"
+      "bytes": 89662,
+      "sha256": "d3866873c6fb9ac2573e9756feeff6c4282dcb52f9e12d1ca2ed087eb5e4808f"
+    },
+    {
+      "file": "runs/tablet-834x1112/06-51st-revision-refused.png",
+      "label": "The 51st change of one typed rate is refused in words right above the Add button",
+      "bytes": 86162,
+      "sha256": "2e1e664480ec854a8ebcce0446b61ddc9ae4c0bdded9f0b283b623fe2d70cd0f"
     }
   ],
-  "finishedAt": "2026-10-25T19:46:33.299Z"
+  "finishedAt": "2026-10-25T22:28:07.017Z"
 }

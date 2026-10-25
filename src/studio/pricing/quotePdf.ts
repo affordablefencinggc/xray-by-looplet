@@ -5,6 +5,7 @@ import { priceBookLibrarySchema, pricedWorksheetTotals, resolvePricedLine, type 
 import { quoteRecordSchema, quoteRate, quoteTaxLabel, type QuoteDraft } from "./quoteRecord.ts";
 import { materialPriceCoverage, type BomPricingSource } from "./bomPricing.ts";
 import { isTypedRateSupplier } from "./typedRate.ts";
+import { staleQuoteProblem, type TakeoffQuantityOffer } from "./takeoffQuantities.ts";
 export type { QuoteDraft } from "./quoteRecord.ts";
 
 export type QuoteDraftDetails = {
@@ -36,8 +37,11 @@ const addDecimal = (a: string, b: string, decimals: number) => {
  * Builds the reviewable draft from the saved worksheet only. Refuses while material-linked lines
  * are stale, so a draft can never show prices from an out-of-date register as current.
  */
-export function buildQuoteDraft(library: PriceBookLibrary, details: QuoteDraftDetails, register: QuoteRegister | null, now = new Date()): QuoteDraft {
+export function buildQuoteDraft(library: PriceBookLibrary, details: QuoteDraftDetails, register: QuoteRegister | null, now = new Date(), takeoffOffers: readonly TakeoffQuantityOffer[] | null = null): QuoteDraft {
   if (!library.worksheet.length) throw Error("Add priced lines before preparing a quote.");
+  // A line priced from a takeoff item must still match that item: a changed takeoff never reaches a customer under the old figure.
+  const staleTakeoff = staleQuoteProblem(library, takeoffOffers);
+  if (staleTakeoff) throw Error(staleTakeoff);
   const linked = library.worksheet.filter(line => line.bom);
   if ((register && !register.current) || (linked.length && (!register || linked.some(line => line.bom!.commitRevision !== register.commitRevision))))
     throw Error("The materials changed after these prices. Rebuild the materials so the linked lines update, then prepare the quote.");
@@ -71,8 +75,8 @@ export function buildQuoteDraft(library: PriceBookLibrary, details: QuoteDraftDe
 
 /** Snapshot the current worksheet; subsequent rate, quantity and detail changes affect new drafts only. */
 export function issueQuote(library: PriceBookLibrary, details: QuoteDraftDetails, register: QuoteRegister | null,
-  now = new Date(), makeId = () => crypto.randomUUID(), seal?: SealInput): PriceBookLibrary {
-  const draft = buildQuoteDraft(library, details, register, now);
+  now = new Date(), makeId = () => crypto.randomUUID(), seal?: SealInput, takeoffOffers: readonly TakeoffQuantityOffer[] | null = null): PriceBookLibrary {
+  const draft = buildQuoteDraft(library, details, register, now, takeoffOffers);
   if (draft.materialCoverage?.lines.some(line => line.status === "unreviewed"))
     throw Error("Review every material: choose a rate or record a current no-rate reason before issuing.");
   if (library.issuedQuotes?.some(q => q.reference.toLowerCase() === draft.reference.toLowerCase()))
@@ -84,6 +88,8 @@ export function issueQuote(library: PriceBookLibrary, details: QuoteDraftDetails
 
 const PAGE = { width: 595.28, height: 841.89, margin: 48 };
 const two = (n: number) => String(n).padStart(2, "0");
+/** A tax label that already has a bracket ("tax included (10%)") is written without it where it sits inside one. */
+const inBrackets = (label: string) => label.replace(" (", ", ").replace(")", "");
 /** The reader's own calendar day for a stored UTC instant; the exact UTC instant stays in the record details at the end. */
 const localDay = (iso: string) => { const d = new Date(iso); return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`; };
 function wrap(text: string, font: PDFFont, size: number, width: number): string[] {
@@ -136,7 +142,7 @@ export async function quoteDraftPdf(draft: QuoteDraft): Promise<Uint8Array> {
     if (y - desc.length * 12 < PAGE.margin + 30) { newPage(); header(); }
     text(desc[0], cols[0].x, 9); text(line.quantity, cols[1].x, 9); text(line.unit, cols[2].x, 9); text(quoteRate(line.rate), cols[3].x, 9); text(`${line.currency} ${line.amount}`, cols[4].x, 9);
     for (const extra of desc.slice(1)) { y -= 12; text(extra, cols[0].x, 9); }
-    y -= 12; text(line.source, cols[0].x, 7, regular, grey); y -= 13;
+    if (line.source === "entered") y -= 16; else { y -= 12; text(line.source, cols[0].x, 7, regular, grey); y -= 13; }
   }
   y -= 4; ensure(20); page.drawLine({ start: { x: PAGE.margin, y: y + 8 }, end: { x: PAGE.margin + width, y: y + 8 }, thickness: 0.7, color: grey });
   if (!draft.seal) {
@@ -145,8 +151,8 @@ export async function quoteDraftPdf(draft: QuoteDraft): Promise<Uint8Array> {
     for (const total of draft.totals) {
       const withTax = !!(total.taxAmount && total.totalWithTax);
       ensure(48);
-      if (withTax) { text(`Subtotal (${total.taxLabel})`, cols[3].x - 130, 10, bold); text(`${total.currency} ${total.amount}`, cols[4].x, 10, bold); y -= 14; }
-      else { text(`${several ? "Subtotal" : "Total"} (${total.taxLabel})`, cols[3].x - 130, 10, bold); text(`${total.currency} ${total.amount}`, cols[4].x, 10, bold); y -= 14; }
+      if (withTax) { text(`Subtotal (${inBrackets(total.taxLabel)})`, cols[3].x - 130, 10, bold); text(`${total.currency} ${total.amount}`, cols[4].x, 10, bold); y -= 14; }
+      else { text(`${several ? "Subtotal" : "Total"} (${inBrackets(total.taxLabel)})`, cols[3].x - 130, 10, bold); text(`${total.currency} ${total.amount}`, cols[4].x, 10, bold); y -= 14; }
       if (withTax) { text("Tax", cols[3].x - 130, 10); text(`${total.currency} ${total.taxAmount}`, cols[4].x, 10); y -= 14; text(several ? "Total with tax (these lines)" : "Total", cols[3].x - 130, 11, bold); text(`${total.currency} ${total.totalWithTax}`, cols[4].x, 11, bold); y -= 16; }
     }
   }
@@ -157,9 +163,11 @@ export async function quoteDraftPdf(draft: QuoteDraft): Promise<Uint8Array> {
     if (severalGroups) para("Totals by currency and tax treatment. These groups are not added together.", 9, bold);
     for (const group of draft.seal.composed.groups) {
       const { rows } = breakdownRows(group);
-      for (const row of rows) { ensure(14); text(row.label, PAGE.margin, 9); text(`${group.currency} ${row.amount}`, cols[4].x, 9); y -= 13; }
+      // A factor that is nothing (0 percent, +0.00) adds no line to what a customer reads; the rows still add to the total without it.
+      const shown = rows.filter((row, index) => index === 0 || !/^[+-]?0+(\.0+)?$/.test(row.amount));
+      for (const row of shown) { ensure(14); text(row.label.replace(/^(Subtotal|Total) [A-Z]{3}$/, "$1"), PAGE.margin, 9); text(`${group.currency} ${row.amount}`, cols[4].x, 9); y -= 13; }
       ensure(18); page.drawLine({ start: { x: PAGE.margin, y: y + 8 }, end: { x: PAGE.margin + width, y: y + 8 }, thickness: 0.7, color: grey });
-      text(`Total ${group.currency}${severalGroups ? ` (${quoteTaxLabel(group.taxBasis as "inclusive" | "exclusive" | "unspecified", group.taxPercent)})` : ""}`, PAGE.margin, 11, bold); text(`${group.currency} ${group.total}`, cols[4].x, 11, bold); y -= 18;
+      text(`Total${severalGroups || group.taxBasis === "unspecified" ? ` (${inBrackets(quoteTaxLabel(group.taxBasis as "inclusive" | "exclusive" | "unspecified", group.taxPercent))})` : ""}`, PAGE.margin, 11, bold); text(`${group.currency} ${group.total}`, cols[4].x, 11, bold); y -= 18;
     }
     for (const line of draft.seal.composed.unconverted) para(`${line.currency} ${line.amount} is shown separately. ${line.reason}`, 9);
     para("Exclusions", 10, bold);
@@ -177,10 +185,7 @@ export async function quoteDraftPdf(draft: QuoteDraft): Promise<Uint8Array> {
   para(issued ? "Basis of this issued quote" : "Basis of this draft", 10, bold);
   para(`Price library revision: ${draft.pricingBasis.libraryRevision}`, 8, regular, grey);
   for (const line of draft.provenance) para(`- ${line}`, 8, regular, grey);
-  const fromRegister = draft.lines.some(line => line.source !== "entered"), entered = draft.lines.some(line => line.source === "entered");
-  const quantityBasis = fromRegister && entered ? "Quantities for material-register lines come from drawing takeoff and the others were entered by the estimator; all require site verification."
-    : fromRegister ? "Quantities come from drawing takeoff and require site verification." : "Quantities were entered by the estimator and require site verification.";
-  para(`- No waste, delivery, labour, margin or site conditions are added unless listed above. ${quantityBasis} This quote is not an engineering or compliance approval.`, 8, regular, grey);
+  para("- No waste, delivery, labour, margin or site conditions are added unless listed above. Quantities require site verification. This quote is not an engineering or compliance approval.", 8, regular, grey);
   if (draft.issue || draft.seal) {
     y -= 6; para("Record details (for your files; not needed to read the quote)", 8, bold, grey);
     if (draft.issue) { para(`Issue ID: ${draft.issue.id}`, 7, regular, grey); para(`Issued at (UTC): ${draft.issue.issuedAt}`, 7, regular, grey); }
