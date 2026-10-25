@@ -1,22 +1,22 @@
-✔ CSV handles BOM, quoted commas, escaped quotes and physical multiline provenance (2.7856ms)
-✔ separator is explicit; malformed CSV and ambiguous mapping are blocked (0.8276ms)
-✔ invalid prices, missing units, duplicate SKU and irregular row lengths fail without partial save (0.5323ms)
-✔ provenance metadata and source mapping are validated, including leap dates (2.9193ms)
-✔ revisions preserve original rates and applied worksheet references (6.6361ms)
-✔ money calculation uses exact decimal arithmetic and explicit half-up rounding (0.2797ms)
-✔ storage is job-scoped, preserves legacy rates and rejects stale writes (0.8338ms)
-✔ corrupt and quota-failed storage is preserved; no phantom saved revision (0.4742ms)
-✔ export records provenance and escapes spreadsheet formulas (0.3979ms)
-✔ worksheet totals sum rounded lines and keep currencies and tax bases separate (1.8174ms)
-✔ E-02: each bad row is reported once by its physical line in plain words, with no schema jargon (0.2704ms)
-✔ real XLSX selects the requested worksheet and header row with physical row provenance (23.7567ms)
-✔ formula, shared/array formula, cached-result and spreadsheet errors never become mapped rates (9.9488ms)
-✔ formula in an unmapped note column is never used, while mapped constants can be reviewed (5.3509ms)
-✔ numeric SKU display padding is retained while price uses raw unrounded numeric value (5.4891ms)
-✔ merged mapped cells, date-formatted rates and header formulas block with cell-level explanation (16.3031ms)
-✔ truncated, non-workbook, CRC-corrupted and macro archives fail before price parsing (10.8237ms)
-✔ ZIP expansion limit rejects oversized content and worksheets exceeding supported dimensions (164.7402ms)
-✔ CSV header-row selection remains explicit and old CSV snapshots still validate unchanged (5.7603ms)
+✔ CSV handles BOM, quoted commas, escaped quotes and physical multiline provenance (4.7436ms)
+✔ separator is explicit; malformed CSV and ambiguous mapping are blocked (0.8575ms)
+✔ invalid prices, missing units, duplicate SKU and irregular row lengths fail without partial save (0.5824ms)
+✔ provenance metadata and source mapping are validated, including leap dates (3.119ms)
+✔ revisions preserve original rates and applied worksheet references (4.1326ms)
+✔ money calculation uses exact decimal arithmetic and explicit half-up rounding (0.2539ms)
+✔ storage is job-scoped, preserves legacy rates and rejects stale writes (0.7544ms)
+✔ corrupt and quota-failed storage is preserved; no phantom saved revision (0.4764ms)
+✔ export records provenance and escapes spreadsheet formulas (0.4081ms)
+✔ worksheet totals sum rounded lines and keep currencies and tax bases separate (1.8667ms)
+✔ E-02: each bad row is reported once by its physical line in plain words, with no schema jargon (0.2889ms)
+✔ real XLSX selects the requested worksheet and header row with physical row provenance (38.0493ms)
+✔ formula, shared/array formula, cached-result and spreadsheet errors never become mapped rates (13.4791ms)
+✔ formula in an unmapped note column is never used, while mapped constants can be reviewed (6.7148ms)
+✔ numeric SKU display padding is retained while price uses raw unrounded numeric value (10.341ms)
+✔ merged mapped cells, date-formatted rates and header formulas block with cell-level explanation (25.6054ms)
+✔ truncated, non-workbook, CRC-corrupted and macro archives fail before price parsing (11.3398ms)
+✔ ZIP expansion limit rejects oversized content and worksheets exceeding supported dimensions (179.5448ms)
+✔ CSV header-row selection remains explicit and old CSV snapshots still validate unchanged (6.9729ms)
 ℹ tests 19
 ℹ suites 0
 ℹ pass 19
@@ -24,4 +24,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 427.2635
+ℹ duration_ms 517.4334
