@@ -107,6 +107,6 @@ test("the three canvases share one role, every Fit button brings the canvas into
   assert.match(read("./SourceBuildingViewer.tsx"), /fit\(\) \{ navigation\?\.stop\(\); fit\(\); revealCanvas\(renderer\.domElement\); \}/);
   assert.match(read("./architect/ArchitectWorkspace.tsx"), /<button onClick=\{\(\) => \{ fit\(\); revealCanvas\(document\.querySelector\("canvas\[aria-label='Live architectural 3D model'\]"\)\); \}\}>/);
   const arch = read("./architect/Architect3D.tsx");
-  assert.match(arch, /controls\.minDistance = Math\.max\(0\.4, dist \* 0\.04\);/);
+  assert.match(arch, /controls\.minDistance = Math\.max\(0\.4, b\.getBoundingSphere\(new T\.Sphere\(\)\)\.radius\);/, "the near limit is the radius of the sphere round the model, so orbiting never takes the camera inside the building");
   assert.match(arch, /controls\.maxDistance = dist \* 6;/);
 });

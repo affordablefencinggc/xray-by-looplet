@@ -2,7 +2,7 @@ import {SiteImport} from "./SiteImport";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { Bot, Camera, Download, Image as ImageIcon, Shield, Sliders } from "lucide-react";
 import { renderMaterialsForProject, useStudio } from "./store";
-import { latestModelView, loadRecordedModelView, recordedModelView, recordedViewIsSaved, matchingModelView, recordModelView, requestViewRestore, subscribeModelViews, ANNOTATION_MAX, annotationLength, annotationProblem, pruneStoredModelViews, recordBlockedReason, type ModelViewSnapshot } from "./modelViewSnapshot";
+import { latestModelView, loadRecordedModelView, recordedModelView, recordedViewIsSaved, matchingModelView, recordModelView, requestViewRestore, subscribeModelViews, ANNOTATION_MAX, annotationLength, annotationProblem, pruneStoredModelViews, recordBlockedReason, storedViewIsUnreadable, type ModelViewSnapshot } from "./modelViewSnapshot";
 import { McpChatDialog } from "./McpChatDialog";
 import { activePlanForCurrentProject } from "./activePlanScope";
 import { clearLatestRender, currentRenderDisplayScope, latestRenderMatchesScope, storedArchitectDesignRevision, useLatestRender } from "./assistant/renderTool";
@@ -15,6 +15,7 @@ export function RenderStudio() {
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [mcpOpen, setMcpOpen] = useState(false);
   const [snapshotNote, setSnapshotNote] = useState("");
+  const [unreadable, setUnreadable] = useState(false);
   const materials = renderMaterialsForProject(s);
   const latest = useSyncExternalStore(subscribeModelViews, latestModelView, emptyView);
   const saved = useSyncExternalStore(subscribeModelViews, recordedModelView, emptyView);
@@ -23,8 +24,15 @@ export function RenderStudio() {
   const noteProblem = annotationProblem(snapshotNote);
   const available = !blockedReason && matchingModelView(latest, s.job.id, source?.documentId, source?.sha256);
   const captured = matchingModelView(saved, s.job.id, source?.documentId, source?.sha256);
+  // Why Record camera is off, in words on the page (a hover title does not exist on a tablet), whatever the cause.
+  const offReason = blockedReason ?? noteProblem ?? (!source ? "Open a drawing first. Then show its model in Model, adjust the view and come back to record it." : !available ? "The model on screen in Model is not this drawing's. Show this drawing's model in Model (Visualise > 3D viewer), adjust the view, then come back to record it." : null);
   // R-08: a view recorded earlier for this project and source is read back from this device (a reload empties the session).
-  useEffect(() => { if (source) loadRecordedModelView(s.job.id, source.documentId, source.sha256); }, [s.job.id, source?.documentId, source?.sha256]);
+  // A stored record that cannot be read is said on the page and left in storage (it is replaced only when a new view is recorded).
+  useEffect(() => {
+    if (!source) { setUnreadable(false); return; }
+    const loaded = loadRecordedModelView(s.job.id, source.documentId, source.sha256);
+    setUnreadable(!loaded && storedViewIsUnreadable(s.job.id, source.documentId, source.sha256));
+  }, [s.job.id, source?.documentId, source?.sha256]);
   // A record is dropped only when its own drawing is no longer in this project or its source bytes changed; never on a switch of drawing or project, and never before the project has loaded.
   useEffect(() => { if (s.persistenceHydrated) pruneStoredModelViews(s.job.id, s.job.documents.map((d) => ({ id: d.id, sha256: d.sha256 }))); }, [s.persistenceHydrated, s.job.id, s.job.documents]);
   const latestRender = useLatestRender((state) => state.latest);
@@ -36,6 +44,7 @@ export function RenderStudio() {
     if (noteProblem) { setStatusMsg(noteProblem); return; }
     try {
       const view = recordModelView(s.job.id, source.documentId, source.sha256, snapshotNote);
+      setUnreadable(false);
       setStatusMsg(`Model camera recorded: ${cameraSummary(view)}`);
     } catch (error) {
       setStatusMsg(error instanceof Error ? error.message : "The camera could not be recorded.");
@@ -117,7 +126,8 @@ export function RenderStudio() {
           <Camera className="size-3.5 text-blue" /> Record camera
         </button>
         <span id="snapshot-note-count" data-testid="snapshot-note-count" className={`font-mono text-[11px] ${noteProblem ? "text-red-700" : "text-muted"}`} aria-live="polite">{annotationLength(snapshotNote)} / {ANNOTATION_MAX}</span>
-        {(blockedReason || noteProblem) && <p className="basis-full text-xs text-red-700" role="status" data-testid="record-blocked-reason">{blockedReason ?? noteProblem}</p>}
+        {offReason && <p className="basis-full text-xs text-red-700" role="status" data-testid="record-blocked-reason">{offReason}</p>}
+        {unreadable && !captured && <p className="basis-full text-xs text-red-700" role="status" data-testid="record-unreadable">The saved view for this drawing could not be read and was left in place. Recording a new view replaces it.</p>}
         <button type="button" className="pill inline-flex items-center gap-1.5" onClick={handleRestoreCamera} disabled={!captured} title={captured ? "Reopen the recorded camera, selection and display options in Model" : "Record a camera first"}>
           <Sliders className="size-3.5 text-blue" /> Restore camera in Model
         </button>

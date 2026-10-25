@@ -1,0 +1,300 @@
+{
+  "schema": "xray.checker-followups-34/v1",
+  "baseUrl": "http://127.0.0.1:8081/",
+  "mode": "red",
+  "startedAt": "2026-10-25T17:30:37.778Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "Synthetic-Printed-Scale-Plan.pdf": {
+      "path": "proof/growth/2026-10-25-plan-trace-always-ask/fixture/Synthetic-Printed-Scale-Plan.pdf",
+      "sha256": "c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198"
+    },
+    "Synthetic-Unscaled-Plan.pdf": {
+      "path": "proof/growth/2026-10-25-plan-trace-locked-scale/fixture/Synthetic-Unscaled-Plan.pdf",
+      "sha256": "8a7fa6b9e7fee24150328ffa7658cfcc4b8b24ab7557bcd41ea65366c43dcb8b"
+    }
+  },
+  "source": {
+    "commit": "eb3a971ebc54522636bb07f9c73e162830145fbc",
+    "subject": "Merge integration into feature/takeoff-followups",
+    "changes": "M src/studio/LineworkStatus.tsx\n M src/studio/PrintedScaleAction.tsx\n M src/studio/RenderStudio.tsx\n M src/studio/architect/Architect3D.tsx\n M src/studio/modelViewSnapshot.ts\n?? src/studio/printedScaleText.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "Takeoff, a sheet that prints SCALE 1:100",
+          "steps": [
+            {
+              "id": "the-sheets-own-scale-text-is-found-and-named",
+              "pass": true,
+              "text": "note: Scale text found on this sheet: 1:100. It is in the field; check it against the drawing, then apply it."
+            },
+            {
+              "id": "the-ratio-is-in-the-field",
+              "pass": true,
+              "text": "field value 100"
+            },
+            {
+              "id": "the-apply-button-is-on",
+              "pass": true,
+              "text": "disabled false"
+            },
+            {
+              "id": "no-needs-ratio-line-while-there-is-a-ratio",
+              "pass": true,
+              "text": "0 line(s)"
+            },
+            {
+              "id": "the-snap-sentence-no-longer-calls-a-vector-sheet-a-scan",
+              "pass": true,
+              "text": "snap line: This sheet has no stroked vector lines to snap to (its walls may be drawn as filled shapes, or it may be a scan). Snapping uses your own points only."
+            },
+            {
+              "id": "clicking-apply-sets-the-scale",
+              "pass": true,
+              "text": "card: Scale set: 1:100 · Sheet 1 Choose Measure a run, click the start and end on the plan, then"
+            }
+          ]
+        },
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "Takeoff, a sheet with no scale text",
+          "steps": [
+            {
+              "id": "a-sheet-without-scale-text-says-so",
+              "pass": true,
+              "text": "note: No scale text was found on this sheet. Type the ratio printed on the drawing."
+            },
+            {
+              "id": "the-field-is-empty-and-the-button-is-off",
+              "pass": true,
+              "text": "field \"\", disabled true"
+            },
+            {
+              "id": "the-reason-it-is-off-is-a-line-on-the-page",
+              "pass": true,
+              "text": "line (351x35, on screen true): Enter the printed ratio (for example 100 for 1:100) and the button applies it."
+            },
+            {
+              "id": "typing-a-ratio-turns-the-button-on-and-the-line-goes",
+              "pass": true,
+              "text": "disabled false; reason lines 0"
+            },
+            {
+              "id": "and-clicking-it-applies-the-typed-scale",
+              "pass": true,
+              "text": "the calibration is locked"
+            }
+          ]
+        },
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "Render page, a damaged stored record and the note counter",
+          "steps": [
+            {
+              "id": "300-emoji-are-300-characters",
+              "pass": true,
+              "text": "counter \"300 / 300\"; Record camera disabled false"
+            },
+            {
+              "id": "301-emoji-are-1-character-over-and-it-says-1-character",
+              "pass": true,
+              "text": "counter \"301 / 300\"; line \"The note is 1 character over the 300 limit. Shorten it: nothing is cut for you.\""
+            },
+            {
+              "id": "a-view-is-recorded-and-stored",
+              "pass": true,
+              "text": "1 stored key(s)"
+            },
+            {
+              "id": "a-record-that-cannot-be-read-is-said-on-the-page",
+              "pass": false,
+              "text": "no line"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "Takeoff > Measure on a sheet that prints SCALE 1:100: the card names what it found and the ratio is in the field",
+      "file": "runs-red-unreadable-record-not-said/desktop-1280x800/01-printed-scale-found-and-in-the-field.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 124519,
+      "sha256": "ef3852c341dbff6df62e91fd8e7004b03ebd682bf1c7790b967671b9fdbfe9d1"
+    },
+    {
+      "kind": "After clicking Apply printed scale: Scale set: 1:100",
+      "file": "runs-red-unreadable-record-not-said/desktop-1280x800/02-scale-applied.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 115498,
+      "sha256": "4e2bfab1cedf4254a55485982eeda9e85471ab847be94f457e8abf61435c549b"
+    },
+    {
+      "kind": "Takeoff > Measure on a sheet with no scale text: the card says none was found, and says why Apply is off",
+      "file": "runs-red-unreadable-record-not-said/desktop-1280x800/03-no-scale-text-button-off-with-reason.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 123518,
+      "sha256": "fb2a3545512f1d19bf990dd2579a767fccfd70b1d8d0a9935806cc858daee1a2"
+    },
+    {
+      "kind": "301 emoji in the note: the counter says 301 / 300 and the line says 1 character over",
+      "file": "runs-red-unreadable-record-not-said/desktop-1280x800/04-one-character-over.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 91878,
+      "sha256": "257b3a1565cf3ee026546313b608c46938900d3f3f26cb60f8021685f3580d18"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "Takeoff, a sheet that prints SCALE 1:100",
+      "steps": [
+        {
+          "id": "the-sheets-own-scale-text-is-found-and-named",
+          "pass": true,
+          "text": "note: Scale text found on this sheet: 1:100. It is in the field; check it against the drawing, then apply it."
+        },
+        {
+          "id": "the-ratio-is-in-the-field",
+          "pass": true,
+          "text": "field value 100"
+        },
+        {
+          "id": "the-apply-button-is-on",
+          "pass": true,
+          "text": "disabled false"
+        },
+        {
+          "id": "no-needs-ratio-line-while-there-is-a-ratio",
+          "pass": true,
+          "text": "0 line(s)"
+        },
+        {
+          "id": "the-snap-sentence-no-longer-calls-a-vector-sheet-a-scan",
+          "pass": true,
+          "text": "snap line: This sheet has no stroked vector lines to snap to (its walls may be drawn as filled shapes, or it may be a scan). Snapping uses your own points only."
+        },
+        {
+          "id": "clicking-apply-sets-the-scale",
+          "pass": true,
+          "text": "card: Scale set: 1:100 · Sheet 1 Choose Measure a run, click the start and end on the plan, then"
+        }
+      ]
+    },
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "Takeoff, a sheet with no scale text",
+      "steps": [
+        {
+          "id": "a-sheet-without-scale-text-says-so",
+          "pass": true,
+          "text": "note: No scale text was found on this sheet. Type the ratio printed on the drawing."
+        },
+        {
+          "id": "the-field-is-empty-and-the-button-is-off",
+          "pass": true,
+          "text": "field \"\", disabled true"
+        },
+        {
+          "id": "the-reason-it-is-off-is-a-line-on-the-page",
+          "pass": true,
+          "text": "line (351x35, on screen true): Enter the printed ratio (for example 100 for 1:100) and the button applies it."
+        },
+        {
+          "id": "typing-a-ratio-turns-the-button-on-and-the-line-goes",
+          "pass": true,
+          "text": "disabled false; reason lines 0"
+        },
+        {
+          "id": "and-clicking-it-applies-the-typed-scale",
+          "pass": true,
+          "text": "the calibration is locked"
+        }
+      ]
+    },
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "Render page, a damaged stored record and the note counter",
+      "steps": [
+        {
+          "id": "300-emoji-are-300-characters",
+          "pass": true,
+          "text": "counter \"300 / 300\"; Record camera disabled false"
+        },
+        {
+          "id": "301-emoji-are-1-character-over-and-it-says-1-character",
+          "pass": true,
+          "text": "counter \"301 / 300\"; line \"The note is 1 character over the 300 limit. Shorten it: nothing is cut for you.\""
+        },
+        {
+          "id": "a-view-is-recorded-and-stored",
+          "pass": true,
+          "text": "1 stored key(s)"
+        },
+        {
+          "id": "a-record-that-cannot-be-read-is-said-on-the-page",
+          "pass": false,
+          "text": "no line"
+        }
+      ]
+    }
+  ],
+  "failure": "desktop-1280x800: a-record-that-cannot-be-read-is-said-on-the-page: no line",
+  "finishedAt": "2026-10-25T17:32:29.849Z"
+}

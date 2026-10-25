@@ -8,6 +8,7 @@ import type { PresentationModel, PresentationPart } from "./sourceModel.ts";
 import { FRAMING_ROLE_COLORS, FRAMING_ROLE_LEGEND, framingRoleColor } from "./framingPalette.ts";
 import { useSourceModelParts } from "./SourceModelPartsContext.tsx";
 import { attachOrbitKeyboard, revealCanvas } from "./orbitKeyboard.ts";
+import { BLANK_VIEW_MESSAGE, canvasIsBlank } from "./canvasBlank.ts";
 
 type Props = {
   model: PresentationModel | null;
@@ -542,6 +543,9 @@ export function SourceModelViewer({ model, planName, message, mode = "components
   function exportPng() {
     const canvas = hostRef.current?.querySelector("canvas");
     if (!canvas) return;
+    controlsRef.current?.render();
+    if (canvasIsBlank(canvas)) { setRendererError(BLANK_VIEW_MESSAGE); return; }
+    setRendererError(null);
     canvas.toBlob((blob) => {
       if (!blob) return;
       const url = URL.createObjectURL(blob);
