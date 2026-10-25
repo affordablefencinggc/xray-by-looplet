@@ -21,7 +21,7 @@ import { readPriceWorkbookInWorker } from "./priceWorkbookClient.ts";
 import { PricingResearchPanel } from "./PricingResearchPanel.tsx";
 import { TypedRateForm } from "./TypedRateForm.tsx";
 import { addTypedPricedLine, isTypedRateSupplier, localDate, type TypedRateInput } from "./typedRate.ts";
-import { linkFor, staleTakeoffLines, takeoffLineState, unlinkTakeoffLine, updateLineFromTakeoff, type TakeoffQuantityOffer } from "./takeoffQuantities.ts";
+import { isMeasurementLink, linkFor, staleTakeoffLines, takeoffLineState, unlinkTakeoffLine, updateLineFromTakeoff, type TakeoffQuantityOffer } from "./takeoffQuantities.ts";
 import { clearBomMapping, setBomMapping, setBomNoRate, materialPriceCoverage, syncBomPricedLines, type BomPricingChange, type BomPricingSource } from "./bomPricing.ts";
 import { priceBookLibrarySchema } from "./priceBooks.ts";
 import { buildQuoteDraft, issueQuote, quoteDraftPdf, type QuoteDraft, type QuoteRegister } from "./quotePdf.ts";
@@ -530,7 +530,7 @@ function TakeoffLineNote({ line, offers, disabled, onUpdate, onUnlink }: { line:
   if (!state || state.state === "current") return <p className="price-help" data-takeoff-link>Quantity from the takeoff item {line.takeoff.label}; it still matches.</p>;
   if (state.state === "changed") return <div role="status" className="price-warning" data-takeoff-stale><p>The takeoff now says {state.now} {state.unit} for {state.label}; this line is priced at {state.was} {line.takeoff.unit}.</p>
     <div className="price-actions"><button type="button" className="pill primary" disabled={disabled} onClick={onUpdate}>Update to {state.now} {state.unit}</button><button type="button" className="pill" disabled={disabled} onClick={onUnlink}>Keep my quantity</button></div></div>;
-  return <div role="status" className="price-warning" data-takeoff-stale><p>The takeoff has no counted quantity for {state.label} any more. This line keeps {line.quantity}.</p>
+  return <div role="status" className="price-warning" data-takeoff-stale><p>{isMeasurementLink(line.takeoff.itemId) ? <>The takeoff no longer lists {state.label} on its own (it may now be inside an item).</> : <>The takeoff has no counted quantity for {state.label} any more.</>} This line keeps {line.quantity}.</p>
     <div className="price-actions"><button type="button" className="pill" disabled={disabled} onClick={onUnlink}>Keep my quantity</button></div></div>;
 }
 

@@ -4,7 +4,7 @@ import { emptyPriceBookLibrary, parsePriceBookLibrary, persistPriceBooks, priced
 import { addTypedPricedLine } from "./typedRate.ts";
 import { buildQuoteDraft, issueQuote } from "./quotePdf.ts";
 import { formatQuantity, linkFor, staleQuoteProblem, staleTakeoffLines, takeoffLineState, takeoffQuantityOffers, unlinkTakeoffLine, updateLineFromTakeoff, type TakeoffQuantityOffer } from "./takeoffQuantities.ts";
-import type { ItemTotal, TakeoffTotals } from "../takeoffItems.ts";
+import type { ItemTotal, TakeoffMeasurement, TakeoffTotals } from "../takeoffItems.ts";
 
 const ids = () => { let n = 0; return () => `00000000-0000-4000-8000-${String(++n).padStart(12, "0")}` as ReturnType<typeof crypto.randomUUID>; };
 const opts = () => ({ today: "2026-10-26", now: "2026-10-26T01:00:00.000Z", makeId: ids() });
@@ -95,7 +95,7 @@ test("updating a line to the takeoff changes its quantity and amount at its own 
   assert.deepEqual(staleTakeoffLines(updated, moved), []);
   // 3314.15 + 2 x 590 = 1180.00 + 4 x 50 = 200.00
   assert.equal(pricedWorksheetTotals(updated)[0].amount, "4694.15");
-  assert.throws(() => updateLineFromTakeoff(library, library.worksheet[0].id, []), /no counted quantity any more/);
+  assert.throws(() => updateLineFromTakeoff(library, library.worksheet[0].id, []), /no longer has a counted quantity for Walls, so there is nothing to update to/);
   assert.throws(() => updateLineFromTakeoff(library, library.worksheet[2].id, moved), /not linked to a takeoff item/);
 });
 
@@ -131,4 +131,27 @@ test("link, update and unlink each save as exactly one library revision, through
   const reread = readPriceBooks(storage, "job").value;
   assert.equal(reread.worksheet[0].quantity, "38.99");
   assert.equal(reread.worksheet[0].takeoff, undefined);
+});
+
+const measured = (entityType: "run" | "gate", entityId: string, label: string, unit: "m" | "ea", quantity: number | null): TakeoffMeasurement => ({ entityType, entityId, label, sheet: 1, kind: unit === "m" ? "length" : "count", unit, quantity, reason: quantity === null ? "The sheet is not calibrated." : null, itemId: null });
+
+test("a traced measurement that is in no item is offered on its own, so a builder who only traced a run can price it (walk 45 L2)", () => {
+  const offers = takeoffQuantityOffers({ ...totals(item("w", "Walls", "length", 10)), unassigned: [measured("run", "run-1", "Run 01", "m", 22.35), measured("gate", "g1", "Gate 01", "ea", 1), measured("run", "run-2", "Run 02", "m", null), measured("run", "run-3", "Run 03", "m", 0)] });
+  assert.deepEqual(offers.map(o => [o.itemId, o.label, o.unit, o.quantity]), [["w", "Walls", "m", "10"], ["measurement:run:run-1", "Run 01", "m", "22.35"], ["measurement:gate:g1", "Gate 01", "each", "1"]],
+    "items first, then the counted measurements in no item; one that cannot be counted yet, or counts nothing, is not offered");
+  assert.equal(offers[1].basis, "measured, not in a takeoff item yet");
+});
+
+test("a line priced from a lone measurement follows it, and says so when the measurement has gone into an item", async () => {
+  const o = opts();
+  const added = await addTypedPricedLine(emptyPriceBookLibrary("job"), { description: "Run 01", unit: "m", rate: "85", quantity: "22.35", takeoff: { itemId: "measurement:run:run-1", label: "Run 01", unit: "m", quantity: "22.35" } }, o);
+  const offered = takeoffQuantityOffers({ ...totals(), unassigned: [measured("run", "run-1", "Run 01", "m", 22.35)] });
+  assert.deepEqual(staleTakeoffLines(added.library, offered), []);
+  assert.equal(resolvePricedLine(added.library, added.library.worksheet[0]).amount, "1899.75"); // 22.35 x 85
+  const lengthened = takeoffQuantityOffers({ ...totals(), unassigned: [measured("run", "run-1", "Run 01", "m", 25)] });
+  assert.deepEqual(staleTakeoffLines(added.library, lengthened).map(s => [s.state.state, s.state.label]), [["changed", "Run 01"]]);
+  // Put into an item, the measurement is no longer offered on its own: the line says that, not that it counts nothing.
+  const inItem = takeoffQuantityOffers(totals(item("f", "Fence", "length", 22.35)));
+  assert.deepEqual(takeoffLineState(added.library.worksheet[0].takeoff, inItem), { state: "missing", label: "Run 01" });
+  assert.throws(() => updateLineFromTakeoff(added.library, added.library.worksheet[0].id, inItem), /no longer has a counted quantity for Run 01 on its own \(it may now be inside an item\)/);
 });

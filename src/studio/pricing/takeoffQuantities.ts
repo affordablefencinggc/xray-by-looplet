@@ -1,5 +1,5 @@
 import { priceBookLibrarySchema, type PriceBookLibrary, type TakeoffLink } from "./priceBooks.ts";
-import type { ItemTotal, MeasurementUnit, TakeoffTotals } from "../takeoffItems.ts";
+import type { ItemTotal, MeasurementUnit, TakeoffMeasurement, TakeoffTotals } from "../takeoffItems.ts";
 
 /**
  * Walk 37 L2 and walk 42 L1: a priced line can start from what the takeoff measured, and remembers where its quantity came from.
@@ -32,9 +32,23 @@ function offerFor(total: ItemTotal): TakeoffQuantityOffer | null {
   if (total.uncounted > 0) notes.push(`${total.uncounted} not countable yet`);
   return { itemId: total.item.id, label: total.item.name, unit, quantity: formatQuantity(quantity, unit), basis: notes.join("; ") };
 }
-/** The takeoff items that have a counted quantity, in the order the takeoff lists them. An item with nothing counted is not offered. */
+/** A counted measurement that is not in any takeoff item yet, so a builder who has only traced a run can still price it (walk 45 L2). */
+function measurementOffer(measurement: TakeoffMeasurement): TakeoffQuantityOffer | null {
+  if (measurement.quantity === null || !(measurement.quantity > 0) || !Number.isFinite(measurement.quantity)) return null;
+  const unit = unitOf(measurement.unit);
+  return { itemId: MEASUREMENT_PREFIX + measurement.entityType + ":" + measurement.entityId, label: measurement.label, unit, quantity: formatQuantity(measurement.quantity, unit), basis: "measured, not in a takeoff item yet" };
+}
+export const MEASUREMENT_PREFIX = "measurement:";
+export const isMeasurementLink = (itemId: string) => itemId.startsWith(MEASUREMENT_PREFIX);
+/**
+ * What can be priced from the takeoff: the items that have a counted quantity (in the order the takeoff lists them; an item with nothing counted is not offered),
+ * then the counted measurements that are in no item yet. A measurement that is later put in an item stops being offered on its own and its line says so.
+ */
 export function takeoffQuantityOffers(totals: TakeoffTotals): TakeoffQuantityOffer[] {
-  return totals.items.map(offerFor).filter((offer): offer is TakeoffQuantityOffer => offer !== null);
+  return [
+    ...totals.items.map(offerFor).filter((offer): offer is TakeoffQuantityOffer => offer !== null),
+    ...totals.unassigned.map(measurementOffer).filter((offer): offer is TakeoffQuantityOffer => offer !== null),
+  ];
 }
 
 /** Whether the quantity a line was priced at still matches its takeoff item. A line with no link has no state. */
@@ -68,7 +82,7 @@ export function updateLineFromTakeoff(library: PriceBookLibrary, lineId: string,
   const line = library.worksheet.find(candidate => candidate.id === lineId);
   if (!line?.takeoff) throw Error("This line is not linked to a takeoff item.");
   const offer = offers.find(candidate => candidate.itemId === line.takeoff!.itemId);
-  if (!offer) throw Error(`The takeoff item ${line.takeoff.label} has no counted quantity any more, so there is nothing to update to. Keep the quantity, or remove the link.`);
+  if (!offer) throw Error(`The takeoff no longer has a counted quantity for ${line.takeoff.label}${isMeasurementLink(line.takeoff.itemId) ? " on its own (it may now be inside an item)" : ""}, so there is nothing to update to. Keep the quantity, or remove the link.`);
   return priceBookLibrarySchema.parse({ ...library, revision: library.revision + 1,
     worksheet: library.worksheet.map(candidate => candidate.id === lineId ? { ...candidate, quantity: offer.quantity, takeoff: { itemId: offer.itemId, label: offer.label, unit: offer.unit, quantity: offer.quantity } } : candidate) });
 }
