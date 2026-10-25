@@ -1,0 +1,63 @@
+{
+  "schema": "xray.checker-followups-34/v1",
+  "baseUrl": "http://127.0.0.1:8081/",
+  "mode": "red",
+  "startedAt": "2026-10-25T17:26:53.923Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "Synthetic-Printed-Scale-Plan.pdf": {
+      "path": "proof/growth/2026-10-25-plan-trace-always-ask/fixture/Synthetic-Printed-Scale-Plan.pdf",
+      "sha256": "c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198"
+    },
+    "Synthetic-Unscaled-Plan.pdf": {
+      "path": "proof/growth/2026-10-25-plan-trace-locked-scale/fixture/Synthetic-Unscaled-Plan.pdf",
+      "sha256": "8a7fa6b9e7fee24150328ffa7658cfcc4b8b24ab7557bcd41ea65366c43dcb8b"
+    }
+  },
+  "source": {
+    "commit": "eb3a971ebc54522636bb07f9c73e162830145fbc",
+    "subject": "Merge integration into feature/takeoff-followups",
+    "changes": "M src/studio/LineworkStatus.tsx\n M src/studio/RenderStudio.tsx\n M src/studio/architect/Architect3D.tsx\n M src/studio/modelViewSnapshot.ts\n?? src/studio/printedScaleText.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "Takeoff, a sheet that prints SCALE 1:100",
+          "steps": []
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "Takeoff, a sheet that prints SCALE 1:100",
+      "steps": []
+    }
+  ],
+  "failure": "locator.innerText: Timeout 60000ms exceeded.\nCall log:\n?[2m  - waiting for getByTestId('printed-scale-found')?[22m\n",
+  "finishedAt": "2026-10-25T17:28:05.567Z"
+}

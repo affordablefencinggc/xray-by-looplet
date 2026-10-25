@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { saveScaleRecovery } from "./scaleRecovery.ts";
 import { useStudio } from './store';
 import { activePlanForCurrentProject } from './activePlanScope';
 import { reviewedPrintedScale } from './printedScale';
+import { printedScaleFoundNote, readSheetScales, type FoundScale } from './printedScaleText';
 
 /**
  * part "ready" is the Scale set card with its Measure a run button, which belongs above the plan; part "apply" is the card that asks for the
@@ -12,8 +13,27 @@ export function PrintedScaleAction({ part = "all" }: { part?: "all" | "apply" | 
   const s = useStudio();
   const [ratio, setRatio] = useState('');
   const [error, setError] = useState('');
+  const [found, setFound] = useState<{ key: string; scales: FoundScale[]; failed: boolean } | null>(null);
   const source = activePlanForCurrentProject(s);
   const reviewed = source ? reviewedPrintedScale(source.sha256, s.sheet) : null;
+  const lookupKey = source ? `${source.sha256}:${s.sheet}` : '';
+  // The sheet's own text is read for a printed scale ("SCALE 1:100 @ A3"); what is found goes into the field and is named, and is applied only when the person clicks.
+  useEffect(() => {
+    if (!source || source.kind !== 'pdf') return;
+    let cancelled = false;
+    setRatio(''); setError('');
+    readSheetScales(source, s.sheet).then(scales => {
+      if (cancelled) return;
+      setFound({ key: lookupKey, scales, failed: false });
+      if (scales[0]) setRatio(String(scales[0].denominator));
+    }).catch(() => { if (!cancelled) setFound({ key: lookupKey, scales: [], failed: true }); });
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lookupKey, source?.kind]);
+  const foundNote = found?.key !== lookupKey ? 'Looking for a printed scale on this sheet...'
+    : found.failed ? 'The text of this sheet could not be read to look for a printed scale. Type the ratio printed on the drawing.'
+      : printedScaleFoundNote(found.scales);
+  const needsRatio = !reviewed && !(Number(ratio) >= 1);
   if (!source || source.kind !== 'pdf') return null;
   const sourceIdentity = { documentId: source.documentId, sha256: source.sha256 };
   if (s.currentCalibration.locked && s.currentCalibration.coordinateSpace === 'source-page-v1') {
@@ -45,7 +65,9 @@ export function PrintedScaleAction({ part = "all" }: { part?: "all" | "apply" | 
     <strong>{reviewed ? `Drawing scale found: 1:${reviewed.denominator}` : 'Use the scale printed on this PDF'}</strong>
     <span>{reviewed ? 'Page 12 survey scale and metres bar checked against this exact source. Apply it here, then click Manual layer or Run to draw.' : 'For an original-size PDF with one scale, enter its printed ratio. For a resized scan or mixed scales, use two points on the scale bar instead.'}</span>
     {!reviewed && <label>Scale 1:<input type="number" min="1" max="100000" value={ratio} onChange={e => setRatio(e.target.value)} aria-label="Printed scale denominator" /></label>}
-    <button className="pill" type="button" disabled={!reviewed && !(Number(ratio) >= 1)} onClick={apply}>{reviewed ? `Use drawing scale 1:${reviewed.denominator}` : 'Apply printed scale'}</button>
+    {!reviewed && <span role="status" data-testid="printed-scale-found">{foundNote}</span>}
+    <button className="pill" type="button" disabled={needsRatio} title={needsRatio ? 'Enter the printed ratio first.' : undefined} onClick={apply}>{reviewed ? `Use drawing scale 1:${reviewed.denominator}` : 'Apply printed scale'}</button>
+    {needsRatio && <span data-testid="printed-scale-needs-ratio">Enter the printed ratio (for example 100 for 1:100) and the button applies it.</span>}
     {error && <span role="alert">{error}</span>}
   </section>;
 }

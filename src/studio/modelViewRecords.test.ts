@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   MODEL_VIEW_RECORD_KEY, annotationLength, annotationProblem, invalidateModelViews, loadRecordedModelView, markModelShown, normaliseAnnotation,
-  publishModelView, pruneStoredModelViews, readStoredModelView, recordBlockedReason, recordModelView, recordedModelView, recordedViewIsSaved,
+  publishModelView, pruneStoredModelViews, readStoredModelView, recordBlockedReason, recordModelView, recordedModelView, recordedViewIsSaved, modelViewRecordKey, storedViewIsUnreadable,
 } from "./modelViewSnapshot.ts";
 
 // R-08 data loss found by the independent walk: a record is kept per drawing (project, document, source) and is never deleted by switching drawings or projects.
@@ -104,9 +104,10 @@ test("recording is refused unless the model on screen is the one that publishes 
   assert.equal(recordBlockedReason(), null);
   markModelShown(false);
   const reason = recordBlockedReason();
-  assert.match(reason ?? "", /cannot record a camera/);
-  assert.match(reason ?? "", /Prepared reconstruction/);
-  assert.throws(() => recordModelView("project-alpha", "plan-a", SHA_A), /cannot record a camera/);
+  assert.match(reason ?? "", /cannot be recorded yet/);
+  assert.match(reason ?? "", /PNG button in Model/, "the advice is something the person can do for any drawing");
+  assert.doesNotMatch(reason ?? "", /Prepared reconstruction/);
+  assert.throws(() => recordModelView("project-alpha", "plan-a", SHA_A), /cannot be recorded yet/);
   assert.equal(recordedModelView(), null, "nothing was recorded");
   publishModelView({ ...inputFor("project-alpha", "plan-a", SHA_A), selection: "wall-1" });
   assert.equal(recordBlockedReason(), null, "the reconstruction publishing a view again makes it recordable");
@@ -130,7 +131,9 @@ test("the Render page counts the note, refuses an over-long one with a reason an
   assert.match(page, /\{annotationLength\(snapshotNote\)\} \/ \{ANNOTATION_MAX\}/);
   assert.match(page, /data-testid="snapshot-note-count"/);
   assert.match(page, /disabled=\{!available \|\| !!noteProblem\} title=\{blockedReason \?\? noteProblem/);
-  assert.match(page, /data-testid="record-blocked-reason"/);
+  assert.match(page, /data-testid="record-blocked-reason">\{offReason\}/, "every cause of Record camera being off is a line on the page, not only a hover title");
+  assert.match(page, /const offReason = blockedReason \?\? noteProblem \?\? \(!source \?/);
+  assert.match(page, /data-testid="record-unreadable"/);
   assert.match(page, /pruneStoredModelViews\(s\.job\.id, s\.job\.documents\.map/);
   assert.match(page, /if \(s\.persistenceHydrated\) pruneStoredModelViews/, "nothing is pruned before the project has loaded");
 });
@@ -142,4 +145,29 @@ test("the plan trace and the source-linked components mark themselves as not rec
   assert.doesNotMatch(module, /dropStoredRecord/, "the old delete-on-switch helper is gone");
   const removals = module.match(/\.removeItem\(/g) ?? [];
   assert.equal(removals.length, 2, "exactly two removals: the legacy key after it was copied, and the prune");
+});
+
+test("a character is what the person sees: an emoji or an accented letter counts once, and one character over is singular", () => {
+  assert.equal(annotationLength("\u{1F600}"), 1);
+  assert.equal(annotationLength("e\u0301"), 1, "a letter with a combining accent");
+  assert.equal(annotationLength("\u{1F468}\u200D\u{1F469}\u200D\u{1F467}"), 1, "a family emoji made of several code points");
+  assert.equal(annotationLength("\u{1F600}".repeat(300)), 300);
+  assert.equal(annotationProblem("\u{1F600}".repeat(300)), null, "300 emoji are 300 characters, not 600");
+  assert.equal(annotationProblem("\u{1F600}".repeat(301)), "The note is 1 character over the 300 limit. Shorten it: nothing is cut for you.");
+  assert.match(annotationProblem("x".repeat(302)) ?? "", /2 characters over/);
+  assert.doesNotThrow(() => normaliseAnnotation("\u{1F600}".repeat(300)));
+  assert.throws(() => normaliseAnnotation("\u{1F600}".repeat(301)), /within 300 characters/);
+});
+
+test("a stored record that cannot be read is reported as unreadable, is left in storage, and is not reported when there is none", () => {
+  const storage = installDeviceStorage(); invalidateModelViews(null, null, null);
+  const key = modelViewRecordKey("project-alpha", "plan-a", SHA_A);
+  assert.equal(storedViewIsUnreadable("project-alpha", "plan-a", SHA_A), false, "nothing stored is not unreadable");
+  storage.setItem(key, "{not json");
+  assert.equal(storedViewIsUnreadable("project-alpha", "plan-a", SHA_A), true);
+  assert.equal(loadRecordedModelView("project-alpha", "plan-a", SHA_A), null);
+  assert.equal(storage.getItem(key), "{not json", "the damaged value is left where it is");
+  assert.equal(pruneStoredModelViews("project-alpha", [{ id: "plan-a", sha256: SHA_A }]).removed, 0, "pruning a live drawing keeps it");
+  assert.equal(storage.getItem(key), "{not json");
+  assert.equal(storedViewIsUnreadable("project-alpha", "plan-a", "not-a-sha"), false);
 });
