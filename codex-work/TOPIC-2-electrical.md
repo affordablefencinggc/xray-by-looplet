@@ -9,7 +9,7 @@ and a handover pack. The register is honest about what is missing; keep it that 
 
 | Row | Acceptance | State | Missing, in the register's words (summarised) |
 |---|---|---|---|
-| N-01 Single-line and circuit diagrams | Circuit identity is consistent across drawings and schedules | partial | circuits, drawings and schedules are typed lists; only circuit mentions import from CSV; no diagram is drawn |
+| N-01 Single-line and circuit diagrams | Circuit identity is consistent across drawings and schedules | partial | the diagram is drafted from typed and CSV-imported records; no source-drawing or CAD extraction and reconciliation, alias model, or qualified review |
 | N-02 Electrical load schedules | Diversity and connected demand reconcile checked inputs | partial | loads and diversity factors import from CSV but are not read from a checked calculation or a diagram; no diversity rule applied |
 | N-03 Cable sizing and voltage drop | Selected assumptions reproduce a checked calculation | partial | no cable is selected or sized; the cable figure is typed; no table is encoded |
 | N-04 Protection and fault coordination | Device curves and fault assumptions are version-bound | gap in the register, STALE | `protectionCheck.ts` exists (commit e028f180, 2026-10-22). Review it and re-state the row |

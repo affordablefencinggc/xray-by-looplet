@@ -1,0 +1,90 @@
+✔ single-line SVG contains sourced source, board, way, circuit and load nodes labelled by circuit id (3.2832ms)
+✔ single-line SVG escapes user text and marks missing ways and loads as unknown (0.265ms)
+✔ renaming a registry circuit updates locally owned schedules and typed mentions but preserves imported CSV mentions (2.355ms)
+✔ single-line diagram refuses more than 300 unique circuit or board rows with a plain limit (2.4071ms)
+✔ stale imported mention names its CSV source after registry rename and recalculation (7.4972ms)
+✔ blank circuit rename is refused without changing the registry or linked records (0.1718ms)
+✔ duplicate circuit rename is refused without overwriting linked records or totals (0.6144ms)
+✔ ambiguous existing circuit id rename is refused without changing registry or linked records (0.3494ms)
+✔ diagram draws each circuit and load once, shows each board once, and names unlisted records (0.4429ms)
+✔ long diagram labels and details are clipped inside their node and retain the full SVG title (0.6936ms)
+✖ N-01 label shortening preserves labels that fit and drops a long board hint before the way identity (0.9686ms)
+✔ a two-way label keeps its complete short circuit id (0.2656ms)
+✖ N-01 priority labels preserve load, way and distinct id details while retaining complete titles (0.9882ms)
+✖ N-01 uses SVG textLength as the last clamp when every way number must remain visible (0.502ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 11
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 208.6868
+
+✖ failing tests:
+
+test at src\studio\industries\electrical\singleLineDiagram.test.ts:258:1
+✖ N-01 label shortening preserves labels that fit and drops a long board hint before the way identity (0.9686ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'Way 4 on BOARD-... - LONG-1'
+  - 'Way 4 - LONG-1'
+           ^
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-t2/src/studio/industries/electrical/singleLineDiagram.test.ts:299:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Way 4 on BOARD-... - LONG-1',
+    expected: 'Way 4 - LONG-1',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\industries\electrical\singleLineDiagram.test.ts:322:1
+✖ N-01 priority labels preserve load, way and distinct id details while retaining complete titles (0.9882ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^7\.5 kW/. Input:
+  
+  '7.... - KITCHEN-RANGE-OVEN-MAIN'
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-t2/src/studio/industries/electrical/singleLineDiagram.test.ts:364:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '7.... - KITCHEN-RANGE-OVEN-MAIN',
+    expected: /^7\.5 kW/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at src\studio\industries\electrical\singleLineDiagram.test.ts:377:1
+✖ N-01 uses SVG textLength as the last clamp when every way number must remain visible (0.502ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /textLength="180" lengthAdjust="spacingAndGlyphs"/. Input:
+  
+  '<text class="node-label" clip-path="url(#diagram-label-way-28)" x="445" y="52">'
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-t2/src/studio/industries/electrical/singleLineDiagram.test.ts:392:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '<text class="node-label" clip-path="url(#diagram-label-way-28)" x="445" y="52">',
+    expected: /textLength="180" lengthAdjust="spacingAndGlyphs"/,
+    operator: 'match',
+    diff: 'simple'
+  }

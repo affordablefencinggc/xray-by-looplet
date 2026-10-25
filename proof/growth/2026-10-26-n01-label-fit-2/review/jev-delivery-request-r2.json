@@ -1,0 +1,173 @@
+{
+  "model": "jev-latest",
+  "state": {
+    "proposed_delivery_content": "# Delivery: Topic 2 N-01 label fit round 2\n\n## Branch and tip\n\n- Branch: `feature/electrical-n01-label-fit-2`.\n- Integration `7ac84f09f4dc6519b1ef9dca7b0d626530f43575` was merged without conflict by `cd3841c41b68ff6a1adf6134d4ac830d086b7146`.\n- Code and merged-tip gate base: `cd3841c41b68ff6a1adf6134d4ac830d086b7146`.\n- Branch tip before this delivery record: `1fe97614be1b2fdad8a790c38f380ec7eb6189de`. The final tip including this record will be in the coordination outbox.\n- Commits: review `604b4e92ebdd075db76a9542b5678d9f5f2b589c`; H0 `7a76800d13ca8618450fbcad2ef1acc45f698753`; Topic 2 wording correction `e04d58df5988a6dfd9f0231fb90c878d4a22bda1`; H1 `8e7f8b72bb87730a746716358a91ddc3105b30a0`; H2 `bf3665b8347fb71ea4370a1af197f215e088da37`; merged-tip gates `88a571a55536b7f90a9fc18802337a3ec0280a41`; merged-tip browser replay `dda40ebc5084ceab8069055a93969a56aca3664d`; step count correction `2ee13a7e5f196b182028a9729351f9e4fdfa458e`; and load-total self-walk assertions `1fe97614be1b2fdad8a790c38f380ec7eb6189de`.\n\n## Row state\n\n| Row | Before | After | Result |\n| --- | --- | --- | --- |\n| N-01 | partial, unchecked | partial, unchecked | Label fitting is corrected and measured. Source drawing/CAD extraction and reconciliation, an alias model, and qualified electrical review remain absent. |\n\nThis wave did not tick N-01; its current checklist entry remains unchecked and partial. The project countdown remains 57 of 375 rows verified (15.2 percent).\n\n## Change\n\nThe SVG fitter now measures each character with Helvetica AFM advances in 1/1000 em for its Arial-compatible SVG face. Unknown code points use the conservative 1000-unit width. Label priority keeps the load quantity or way number first, circuit identity next, and board context last. Long identities shorten in the middle to retain their beginning and ending characters. SVG `textLength` and `lengthAdjust=\"spacingAndGlyphs\"` clamp the remaining overrun, with clip paths retained. The SVG title continues to hold the full label.\n\nThe review also found that `codex-work/TOPIC-2-electrical.md` still said that no diagram was drawn. Commit `e04d58df` corrects it: the diagram is drafted from typed and CSV-imported records, with source drawing/CAD reconciliation, aliases, and qualified review still missing.\n\n## Browser proof and evidence\n\n- Red Walk 38 on unchanged source `819f79558d740ca03122a06b36583f60bdcfac9c`: 82 measured text lines per viewport and 22 text-area overruns across desktop 1280x800 and tablet 834x1112; 0 page, console, and HTTP errors.\n- Green H1 Walk 38 on H0: 82 lines per viewport and 0 overruns across 164 measured text lines; 0 page, console, and HTTP errors. The load quantity, way number, four required strings, and full titles passed.\n- Merged-tip Walk 38 replay on `cd3841c41b68ff6a1adf6134d4ac830d086b7146`: 82 lines at each viewport, 0 overruns, 0 page/console errors, 0 HTTP errors, and the required label checks passed. The diagram source and its tests were unchanged by the integration merge.\n- The synthetic browser fixture displays each of its 8 supplied load labels exactly once. Their hand-summed total is 22.6 kW. The missing SPR-4 load is shown as unknown; unlisted circuit X-9 and board-only DB-9 are named on the diagram.\n- All 8 original red/green captures and all 4 merged-tip captures were opened and visually inspected. The merged-tip captures are hash-pinned in `proof/growth/2026-10-26-n01-label-fit-2/post-merge/browser-green/verification.log`.\n- Detailed step record: `proof/growth/2026-10-26-n01-label-fit-2/steps/N-01.md`. Commit-pinned H2 verifier and output: `proof/growth/2026-10-26-n01-label-fit-2/h2/verify.mjs` and `h2/verification.log`.\n\n## Gates\n\nOn merged code tip `cd3841c41b68ff6a1adf6134d4ac830d086b7146`:\n\n- Focused red baseline: 11 passed, 3 failed out of 14; failures included the clipped load quantity and missing textLength clamp.\n- Focused H0 tests: 14 passed, 0 failed.\n- `npx tsc --noEmit`: pass.\n- `node scripts/run-src-tests.mjs`: 12 batches, 4,222 passed, 0 failed, 1 skipped out of 4,223.\n- Required professional-coverage and coordination suites: 34 passed, 0 failed.\n- `node scripts/with-app-env.mjs vite build`: exit 0. DANS1 was unreachable by WinRM and ICMP from this host, so the authorized local fallback ran on DANIELS with a Windows Job Object 20 percent aggregate CPU hard cap. The cap was read back before the build resumed; no job processes remained at exit. Evidence is in `proof/growth/2026-10-26-n01-label-fit-2/post-merge/web-build-cap.json` and the adjacent build logs.\n- `node scripts/proof-expiry.mjs`: 15 verified rows current, 43 partial rows fresh, 0 stale, and 0 unpinned.\n- `node scripts/build-countdown.mjs`: 57 verified of 375, 318 remaining.\n\nLogs are under `proof/growth/2026-10-26-n01-label-fit-2/post-merge/`.\n\n## Self-walk\n\n- Replayed the synthetic Walk 38 records at both required viewport sizes. Wide capital-heavy IDs, the 7.5 kW kitchen label, the Way 3 label, the wide board label, and IDs that differ at the end are included. All tested text stays within its node, and the full title remains available.\n- Checked the SVG text data after the merged-tip browser run: each supplied load occurs once and the displayed values sum to 22.6 kW. X-9 is marked unlisted, DB-9 is marked as a board record without a listed circuit, and SPR-4 keeps its absent load explicitly unknown.\n- The merged-tip source suite includes the N-01 module tests for empty, duplicate, and ambiguous rename refusal; load-once diagram accounting; long labels; and the textLength backstop. Those module regressions passed within the 4,222-test run. This typography follow-up did not change CSV parsing, persistence, or undo behavior, and does not claim a new interactive self-walk of those flows.\n- The browser screenshots show both ends of the diagram scroller. The result component supplies the guidance text `Scroll sideways inside this diagram to see every node.` No phone captures were made.\n\n## Shared files and decisions\n\n- Directly touched shared topic file: `codex-work/TOPIC-2-electrical.md`. The checklist and generated coverage files were not changed by this wave.\n- The required integration merge also brought in other branches' committed files; those changes were not authored by this wave.\n- Keep N-01 partial and unchecked: the diagram still depends on typed or CSV-imported identities and is not reconciled against source drawings or CAD. There is no alias model or qualified electrical review.\n- No standard or manufacturer values were introduced. Fixtures are synthetic. No compliance, safety, permission, construction, native, hardware, deployment, or production acceptance is claimed.\n- The local build emitted non-fatal dynamic-import, chunk-size, deprecation, and child-process warnings; it exited 0.\n- Qualified electrical review remains pending. Independent delivery-content review requests and receipts are retained under `proof/growth/2026-10-26-n01-label-fit-2/review/`; those records are not electrical engineering sign-off.\n",
+    "review_scope": "Revised N-01 label-fit round 2 delivery note and supplied evidence only; all browser fixtures are synthetic.",
+    "changes_since_first_review": [
+      "Narrowed the checklist statement to the exact N-01 state: this wave did not tick N-01; it remains unchecked and partial.",
+      "Updated review wording to describe retained content-review records without implying electrical engineering sign-off."
+    ],
+    "prior_review": {
+      "request_sha256": "9b78624ce5fc1b8315bd3afeb1175d8ea7b51c062c5767681292718a06746c94",
+      "receipt_time": "2026-10-26T06:17:38.865029+10:00",
+      "response_model": "jev-1.14.0",
+      "answers": {
+        "accuracy": "revise",
+        "requirement_coverage": "approve",
+        "actionability": "approve",
+        "evidence_match": "revise"
+      },
+      "reasonsProvided": false
+    },
+    "registerState": {
+      "path": "PROFESSIONAL-A-Z-CHECKLIST.md",
+      "line": 316,
+      "row": "N-01 Single-line and circuit diagrams",
+      "checkbox": "[ ]",
+      "state": "partial",
+      "checked": false,
+      "remaining": "manual or CSV-imported records; no source drawing/CAD extraction, reconciliation, or alias model; no qualified electrical review"
+    },
+    "commitSequence": {
+      "review": "604b4e92ebdd075db76a9542b5678d9f5f2b589c",
+      "h0": "7a76800d13ca8618450fbcad2ef1acc45f698753",
+      "h1": "8e7f8b72bb87730a746716358a91ddc3105b30a0",
+      "h2": "bf3665b8347fb71ea4370a1af197f215e088da37",
+      "integrationMerge": "cd3841c41b68ff6a1adf6134d4ac830d086b7146",
+      "postMergeEvidence": "88a571a55536b7f90a9fc18802337a3ec0280a41",
+      "mergedBrowser": "dda40ebc5084ceab8069055a93969a56aca3664d",
+      "currentTip": "1fe97614be1b2fdad8a790c38f380ec7eb6189de"
+    },
+    "baselineBrowser": {
+      "commit": "819f79558d740ca03122a06b36583f60bdcfac9c",
+      "verdict": "expected-red",
+      "runs": [
+        {
+          "viewport": "desktop",
+          "textLines": 82,
+          "overruns": 11,
+          "errors": 0,
+          "httpErrors": 0
+        },
+        {
+          "viewport": "tablet",
+          "textLines": 82,
+          "overruns": 11,
+          "errors": 0,
+          "httpErrors": 0
+        }
+      ],
+      "overruns": 22
+    },
+    "mergedGreenBrowser": {
+      "sourceCommit": "cd3841c41b68ff6a1adf6134d4ac830d086b7146",
+      "verdict": "green",
+      "runs": [
+        {
+          "viewport": "desktop",
+          "textLines": 82,
+          "overruns": 0,
+          "errors": 0,
+          "httpErrors": 0,
+          "quantity": true,
+          "wayNumber": true,
+          "fullTitles": true,
+          "fourStrings": 4
+        },
+        {
+          "viewport": "tablet",
+          "textLines": 82,
+          "overruns": 0,
+          "errors": 0,
+          "httpErrors": 0,
+          "quantity": true,
+          "wayNumber": true,
+          "fullTitles": true,
+          "fourStrings": 4
+        }
+      ],
+      "loadLabelsOnce": "8 supplied synthetic loads; hand-summed total 22.6 kW; SPR-4 unknown; X-9 unlisted; DB-9 board-only"
+    },
+    "tests": {
+      "focusedBaseline": "11 pass, 3 fail of 14",
+      "focusedH0": "14 pass, 0 fail",
+      "sourceSuite": "4,222 pass, 0 fail, 1 skip of 4,223 across 12 batches",
+      "planning": "34 pass, 0 fail",
+      "typecheck": "exit 0"
+    },
+    "build": {
+      "host": "DANIELS",
+      "sourceCommit": "cd3841c41b68ff6a1adf6134d4ac830d086b7146",
+      "command": "node scripts/with-app-env.mjs vite build",
+      "hardCapPercent": 20,
+      "capReadBackBeforeResume": true,
+      "activeJobProcessesAfterExit": 0,
+      "exitCode": 0
+    },
+    "proofExpiry": "15 verified rows current; 43 partial rows fresh; 0 stale; 0 unpinned",
+    "countdown": "57 of 375 verified; 318 remain",
+    "evidenceHashes": {
+      "codex-work/deliveries/feature-electrical-n01-label-fit-2.md": "db8aa05b6486386b2534c52ce9149b72459834bfceda89ceedd1bea5aabed78f",
+      "PROFESSIONAL-A-Z-CHECKLIST.md": "a0050037d59c11e3b3a473af24924e4a356af16ad9e9abef94868ed903ebc99e",
+      "codex-work/TOPIC-2-electrical.md": "a38eead7a2ac57e3a24128cfde6436c0a4923745634a606215407ce39f468b74",
+      "proof/growth/2026-10-26-n01-label-fit-2/review/jev-review-investigation.md": "aceaf6ed5021c8664ab8aa38204a08dbcffb9697833bab5f2a2e9c7d793351d2",
+      "proof/growth/2026-10-26-n01-label-fit-2/review/jev-delivery-request.json": "9b78624ce5fc1b8315bd3afeb1175d8ea7b51c062c5767681292718a06746c94",
+      "proof/growth/2026-10-26-n01-label-fit-2/review/jev-delivery-receipt.json": "4e01bbacce0ab6f85db2e7ed4ffe9248481d18ec4b728d7b0c1de1484a3a06bf",
+      "src/studio/industries/electrical/singleLineDiagram.ts": "64fa496cbbe0045f0acdfad6ab49fb82ae8a3100632502c87ee21b83644829f1",
+      "src/studio/industries/electrical/singleLineDiagram.test.ts": "11fdfc6a62b2f34fa5dbd960bb4f2b9134411c99c35df59c2cb95ac90bd59d6b",
+      "proof/growth/2026-10-26-n01-label-fit-2/h0/red-focused-tests-final.log": "5c62528f65c812ffade6b95223949c6af41c8b4bfdb760fb1740ddbb4eee5be2",
+      "proof/growth/2026-10-26-n01-label-fit-2/h0/green-focused-tests-final.log": "fa11a0ef53986542653363d5cee112c6fdb26d1967e54ffda5d0188a09862cd0",
+      "proof/growth/2026-10-26-n01-label-fit-2/h0/source-suite-final.log": "28709a902c923aeb026e1f9de333d9266009622984bccab597d200ede0bea28b",
+      "proof/growth/2026-10-26-n01-label-fit-2/h2/verification.log": "b56b88687d9a0d38e83265668539f8c2c8b0e4d254473ef5ca15223d276e5564",
+      "proof/growth/2026-10-26-n01-label-fit-2/post-merge/browser-green/labels.json": "1b477591d0611e63a5ca595542abc274673b7ae22ae7651269f7179879773f13",
+      "proof/growth/2026-10-26-n01-label-fit-2/post-merge/browser-green/verification.log": "0c82dd982daa40d558ff3e441c47f9b070f123d2008bfc4e9b043cd71e5a8f2e",
+      "proof/growth/2026-10-26-n01-label-fit-2/post-merge/typecheck.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "proof/growth/2026-10-26-n01-label-fit-2/post-merge/source-tests.log": "ac995f10c55d4689f2ce4bd7164cf54afbb3353f232dcded2b0c7ec9402f4318",
+      "proof/growth/2026-10-26-n01-label-fit-2/post-merge/planning-tests.log": "e522cd02774560753e4054c20958bf88d81cef7e4f62f5ff4a7a30a98c084821",
+      "proof/growth/2026-10-26-n01-label-fit-2/post-merge/web-build-cap.json": "49b9b703300bc85fa11588dd0480db9c4658cd64514cbc10a3c94e0ccb3d944d",
+      "proof/growth/2026-10-26-n01-label-fit-2/post-merge/proof-expiry.log": "a3d758dbbc7e699f85bbc2e4ded1617fde1dc0fb093ebf9bc504ffcba5a1d09b",
+      "proof/growth/2026-10-26-n01-label-fit-2/post-merge/build-countdown.log": "c5b30c42511b35da4cf7f6f97da0fadbed702d6d6e68be974654d232dddef9f4"
+    },
+    "h2ScreenshotManifest": "N-01 H2 verification: PASS\nReview: 604b4e92ebdd075db76a9542b5678d9f5f2b589c\nH0: 7a76800d13ca8618450fbcad2ef1acc45f698753\nReview correction: e04d58df5988a6dfd9f0231fb90c878d4a22bda1\nH1: 8e7f8b72bb87730a746716358a91ddc3105b30a0\nBaseline: 819f79558d740ca03122a06b36583f60bdcfac9c\nBaseline Walk 38: 82 lines per viewport, 22 text-area overruns, zero browser and HTTP errors.\nGreen Walk 38: 82 lines per viewport, 0 text-area overruns across 164 measurements, zero browser and HTTP errors.\nFocused tests: baseline 11 pass / 3 fail; H0 14 pass / 0 fail, including textLength clamp.\nRegister: N-01 remains partial and unchecked.\nScreenshots:\n- proof/growth/2026-10-26-n01-label-fit-2/h0/browser-red-verified/w38-labels-left-desktop.png 1280x800 sha256=f61c3164ca535473d97a3e20780b4ce81fe04644be85f73ca77122cd594f90a6\n- proof/growth/2026-10-26-n01-label-fit-2/h0/browser-red-verified/w38-labels-right-desktop.png 1280x800 sha256=5588e662d9269c90bd7e9eeeb75f809ae7d2c5f7bdc5680755b522015f4b9194\n- proof/growth/2026-10-26-n01-label-fit-2/h0/browser-red-verified/w38-labels-left-tablet.png 834x1112 sha256=963e22104e72e9c5b56cc165edd470ff81126c90add3e03939354d870eb13afa\n- proof/growth/2026-10-26-n01-label-fit-2/h0/browser-red-verified/w38-labels-right-tablet.png 834x1112 sha256=bd0f5f89604816e58b288885eb3ccf4284f5422401fbb464a30fbe92e034805e\n- proof/growth/2026-10-26-n01-label-fit-2/h1/browser-green-verified/w38-labels-left-desktop.png 1280x800 sha256=07681614876080af80283506f883e99d95b7a11357f3ef6846b4ef15601c9cb4\n- proof/growth/2026-10-26-n01-label-fit-2/h1/browser-green-verified/w38-labels-right-desktop.png 1280x800 sha256=3e94fec2e3ce3826d8fb38d86b98317ba00ba623a69177b2bc6381f576a85e63\n- proof/growth/2026-10-26-n01-label-fit-2/h1/browser-green-verified/w38-labels-left-tablet.png 834x1112 sha256=73f953310eac399a93c92c72a5bc8af2e9c58fb6ad939b01d293efb59c98cb47\n- proof/growth/2026-10-26-n01-label-fit-2/h1/browser-green-verified/w38-labels-right-tablet.png 834x1112 sha256=a7bef10ea721b5601b51aac3c47e0993fece239cbf128946cbd2652ef6fea5f1\nVerified at 2026-10-25T20:03:58.672Z\n",
+    "mergedScreenshotManifest": "N-01 merged-tip Walk 38 verification: PASS\nSource commit: cd3841c41b68ff6a1adf6134d4ac830d086b7146\nBrowser run started: 2026-10-25T20:10:22.744Z\nBrowser run finished: 2026-10-25T20:11:11.549Z\nDesktop: 82 text lines, 0 overruns, 0 browser errors, 0 HTTP errors; quantity, way number, all four strings, and full titles pass.\nTablet: 82 text lines, 0 overruns, 0 browser errors, 0 HTTP errors; quantity, way number, all four strings, and full titles pass.\nBoth viewports render each of 8 supplied load labels once; hand-summed fixture total is 22.6 kW. The unprovided SPR-4 load remains explicitly unknown.\nBoth viewports label unlisted X-9 and board-only DB-9 records instead of silently omitting them.\nCaptures were visually inspected.\nScreenshots:\n- proof/growth/2026-10-26-n01-label-fit-2/post-merge/browser-green/w38-labels-left-desktop.png 1280x800 sha256=07681614876080af80283506f883e99d95b7a11357f3ef6846b4ef15601c9cb4\n- proof/growth/2026-10-26-n01-label-fit-2/post-merge/browser-green/w38-labels-right-desktop.png 1280x800 sha256=3e94fec2e3ce3826d8fb38d86b98317ba00ba623a69177b2bc6381f576a85e63\n- proof/growth/2026-10-26-n01-label-fit-2/post-merge/browser-green/w38-labels-left-tablet.png 834x1112 sha256=73f953310eac399a93c92c72a5bc8af2e9c58fb6ad939b01d293efb59c98cb47\n- proof/growth/2026-10-26-n01-label-fit-2/post-merge/browser-green/w38-labels-right-tablet.png 834x1112 sha256=a7bef10ea721b5601b51aac3c47e0993fece239cbf128946cbd2652ef6fea5f1\n",
+    "knownLimit": "This is a measured SVG label-fit follow-up and a synthetic browser proof, not a qualified engineering or compliance review."
+  },
+  "questions": {
+    "accuracy": {
+      "type": "choice",
+      "instructions": "Does the revised note accurately state the N-01 label-fitting change, exact register state, commit sequence, browser observations, test and build outcomes, and remaining limits?",
+      "criteria": {
+        "approve": "The supplied content and evidence support approval for this review criterion.",
+        "revise": "A specific correction or omission is needed before this content can be delivered.",
+        "insufficient_evidence": "The supplied evidence is not sufficient to assess this criterion."
+      }
+    },
+    "requirement_coverage": {
+      "type": "choice",
+      "instructions": "Does the note cover the label-fit follow-up while keeping N-01 partial and unchecked and naming the source-drawing, CAD-reconciliation, alias, and qualified-review boundaries?",
+      "criteria": {
+        "approve": "The supplied content and evidence support approval for this review criterion.",
+        "revise": "A specific correction or omission is needed before this content can be delivered.",
+        "insufficient_evidence": "The supplied evidence is not sufficient to assess this criterion."
+      }
+    },
+    "actionability": {
+      "type": "choice",
+      "instructions": "Can the receiving chief identify the branch, reviewed code tip, proof package, gate records, touched shared file, and handoff from the note?",
+      "criteria": {
+        "approve": "The supplied content and evidence support approval for this review criterion.",
+        "revise": "A specific correction or omission is needed before this content can be delivered.",
+        "insufficient_evidence": "The supplied evidence is not sufficient to assess this criterion."
+      }
+    },
+    "evidence_match": {
+      "type": "choice",
+      "instructions": "Does each material completion claim match the supplied red/green browser summaries, unit and source-suite counts, build record, proof-expiry result, and screenshot manifest without implying engineering, production, or compliance acceptance?",
+      "criteria": {
+        "approve": "The supplied content and evidence support approval for this review criterion.",
+        "revise": "A specific correction or omission is needed before this content can be delivered.",
+        "insufficient_evidence": "The supplied evidence is not sufficient to assess this criterion."
+      }
+    }
+  }
+}
