@@ -1,5 +1,7 @@
 # Price a line with your own rate (walk 37, B1)
 
+> Superseded in part: the independent walk 40 found problems in this first version (the quote's totals over mixed tax, typed-by-you wording on the quote, the same description per another unit, silent zero and cut-off entries, a lost half-typed line, layout). They are fixed in proof/growth/2026-10-26-typed-rate-2, whose harness checks the current wording. This note and its harness describe the first version and are kept as its record.
+
 No register row is ticked by this package. It removes the one point where the fresh-owner journey (proof/growth/2026-10-24-chrome-checklist, Walk 37) could not continue: a builder holding only a PDF plan had no way to price anything, because the Priced worksheet accepted only a rate chosen from an imported supplier price sheet.
 
 ## What changed
