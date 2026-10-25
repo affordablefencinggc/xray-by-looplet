@@ -3038,3 +3038,25 @@ At the T-09 checkpoint, before D-02 was reassessed, the regenerated A–Z record
 - Proof: `proof/growth/2026-10-22-z09-resource-limits/` with the browser harness, passing JSON, inspected captures and logs, and `proof/growth/2026-10-22-z09-resource-limits/steps/Z-09.md`.
 - Limits: Partial: one oversized input (a 101 MiB PDF, 1 MiB over the limit), one malformed input (text named .pdf), and one store filled (the architectural design in localStorage). Oversized price sheets, backups, attachments, SVG or DXF files and photos were not run through the browser here. Only localStorage was exhausted. The plan binary and attachment stores (IndexedDB) were not filled, and no disk-full or out-of-memory condition was simulated. 'Without freezing' is measured as the longest main-thread task seen by the browser's long-task observer (under 210 ms here) and a timed tab click, in headless Chromium on a fast machine; a file only just under the limit, which the app does accept, was not timed here (U-04 times a 1 MB set). Other stores' failed writes are covered at unit level by the Q-12 adversarial suite (stored bytes preserved on a quota failure), not in the browser. Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending.
 - Register after this commit: 56 verified / 106 partial at 162 / 375 state coverage.
+
+## 2026-10-25 - N-01 diagram edge cases follow-up: partial to partial
+
+- Acceptance: "Circuit identity is consistent across drawings and schedules." The row remains partial and unchecked.
+- Review commit: d7e6f80ad1071565f5b0361028a2a0c78571339f. Code and tests: 4566357798ac21137b490f2b3de1964899e1a51e. Proof run source commit: 540f23b0fd13a0085ef4ecc054b47c2d7065c478.
+- Result: blank and duplicate circuit renames are refused without changing linked records. The single-line diagram draws each supplied circuit load and board once, identifies unlisted schedule records, displays a matching 21.1 kW total, shows the supplied 3-phase label, keeps full long ids in SVG titles, and discloses horizontal scrolling. A successful long-id rename propagated into containment, protection, test, load, and way records and survived reload.
+- Checks: targeted 8/8; full source suite 202/202; TypeScript exit 0; headless Playwright 5/5 checks at 1280x800 and 5/5 at 834x1112, 8 inspected captures, zero browser or HTTP errors.
+- Proof: proof/growth/2026-10-25-n01-edge-case-followup/steps/N-01.md and proof/growth/2026-10-25-n01-edge-case-followup/browser/.
+- Limits: manual or CSV-supplied records only; no drawing extraction, alias model, independent calculation check, or qualified review. No standard or compliance claim. Jev review pending.
+- Register after this update: 56 verified / 106 partial; N-01 remains unchecked.
+
+## 2026-10-26 - N-01 duplicate source ID regression follow-up: partial to partial
+
+- Acceptance: "Circuit identity is consistent across drawings and schedules." The row remains partial and unchecked.
+- Fresh review: `f03791db`. H0 test commit: `78898551aed2469370b60b41bf5abfbaff4e344a`.
+- The persistent test sets up two registry rows with `DUP-1`, one linked load, one linked way, a containment route, and `calculated=true`. Renaming row 1 to `UNIQUE-1` reports the ambiguity and returns the exact original form with all data unchanged.
+- Red-first baseline: `proof/growth/2026-10-26-n01-ambiguous-rename-followup/h0/red-before.log`; the implementation from `c008d8a388f1f5184e811a1ba4db4167defe57b2` changes the selected row and sets `calculated=false`, so the assertion fails with exit code 1 as expected. Current focused suite is 9/9; the source suite is 203/203; TypeScript check exits 0.
+- Coverage was regenerated: 375 requirements and 68 profiles; planning tests pass 40/40. The countdown remains 56 verified / 106 partial, with N-01 unchecked.
+- Refreshed headless browser proof: `proof/growth/2026-10-26-n01-ambiguous-rename-followup/browser/N-01-green.json`, source `78898551aed2469370b60b41bf5abfbaff4e344a`. Five checks pass at desktop 1280x800 and five at tablet 834x1112; all eight captures were inspected. The browser records no errors and no HTTP errors. It also confirms the existing rename, diagram, scroll and reload behavior is unchanged.
+- Proof: `proof/growth/2026-10-26-n01-ambiguous-rename-followup/steps/N-01.md` and the `h0/` and `browser/` evidence beside it.
+- Remaining: drawing/CAD extraction, alias reconciliation, independent calculation checking and qualified electrical review remain open. This test-only follow-up does not extend the verified scope. No production, native or hardware claim. Jev review is pending.
+- Register after regeneration: 56 verified / 106 partial; N-01 remains unchecked.

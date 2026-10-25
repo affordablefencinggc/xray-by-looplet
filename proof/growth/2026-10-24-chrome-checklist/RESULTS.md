@@ -932,3 +932,111 @@ What I could not verify:
 - Jev review is pending; no approval is claimed.
 
 Captures (opened): screens/r01-PT-tab-focus-desktop.png, r01-DW-as-opened-tablet.png, r01-AV-as-opened-desktop.png, r01-DW-small-canvas-desktop.png, r01-DW-resized-to-tablet-fit.png, r01-AV-touch-spread-4x-tablet.png, r01-AV-touch-spread-4x-then-fit-tablet.png, r01-DW-touch-spread-tablet.png. The other captures from these runs are not committed.
+
+## Re-walk 31: R-08 recorded view and R-07 export after Restore (both partial, merged in c008d8a3), independent check (headless Playwright only; own clone at f96b1f6a, own dev server on port 8121, stopped afterwards; evidence only)
+
+Desktop 1280x800 and tablet 834x1112, a fresh headless Chromium context per scenario, real clicks, drags, wheel, typing, uploads, downloads and reloads. Read first: proof/growth/2026-10-25-r08-record-restore/steps/R-08.md and R-07.md. The model is the bundled Ruffles sample reconstruction (Drawings > Open drawing with public/models/ruffles/source.pdf, Visualise > Prepared reconstruction), opened with the R-01 walk's openRuffles helper. Record and Restore are on Visualise > Renders.
+
+The canvas telemetry (data-camera-position, data-camera-target, data-camera-zoom, data-selected-part, data-display-mode, data-roof, data-cutaway) is read, never set. Pictures are compared sample by sample: every 4th pixel in both directions, 13,950 samples on desktop and 25,080 on tablet.
+
+Harnesses and results, all in walk-31/:
+- r08-walk.mjs, result r08-walk.json, four scenarios per size:
+  - A: record, change, export, reload, restore, export, switch drawing.
+  - B: a project with no record.
+  - C: notes.
+  - D: backup and restore.
+- project-switch.mjs, results project-switch-1280.json and project-switch-834.json.
+- switch-model.mjs, results switch-model-1280.json and switch-model-834.json.
+
+| Check | Desktop | Tablet | Measured |
+|---|---|---|---|
+| 1. Record with a selected part, display options and a note; change everything; reload; Restore | PASS | PASS | Recorded: part roof-main-east, wireframe, roof off, wall cutaway on, an orbited and zoomed camera, and the note "North corner: check flashing at gutter". After changing all of these, reloading, and pressing Restore camera in Model: camera position within 1.8e-14 (desktop) and 7.1e-15 (tablet), target and zoom exact, the same part, wireframe, roof off and cutaway on. 0.00% of picture samples differ from record time, both before and after the reload. After the reload the Render page shows "Selected part: roof-main-east - Note: North corner: check flashing at gutter". Record camera is off after a reload until the Model is visited again ("Open this source in Model first"). |
+| 2. A project that never recorded a view | PASS | PASS | No record key in storage. The Render page shows no record, Restore is off and the note field is empty; no error, no dialog. |
+| 3a. Record, then make another drawing active (Drawings > Add drawing), then go back to the first | FAIL | FAIL | With the second drawing active, nothing from the record is shown and Record and Restore are off: correct. But the record is deleted from storage, so after going back to source.pdf with Project > Current plan, the Render page says "Camera brief: Not recorded" (screens/r08-back-to-first-drawing-record-gone-desktop.png). A view recorded on a drawing that is still in the project is lost because another drawing was looked at. |
+| 3b. Record, then start a new project, then reopen the first | FAIL | FAIL | Right after "Save and start new project" no record key is left in storage. Reopening project one from Project library (same project id) shows no record, with Restore off. The Render page had said "saved with this project on this device". |
+| 3c. Record, then show the same source as "Current drawing - automatic 3D trace" | PARTIAL | PARTIAL | The trace builds (722 wall runs, 46 openings, sheet 16). The Render page still shows the reconstruction's record, which is the same source, so nothing foreign is shown. But Record camera stays on, and pressing it replaced the record with the reconstruction's last camera (position 41.19, 24.50, 47.01, scene ruffles) and the new note "Pressed while the trace was showing", not the trace view on screen. Restore then switched the viewer back to Prepared reconstruction. Nothing tells the person that the trace cannot be recorded. |
+| 4. Hostile and edge notes | PASS, with a note | PASS, with a note | Angle brackets, a script tag, quotes and an ampersand (91 characters) are stored exactly and shown as plain text: no img, b or script element appears and no script ran (screens/r08-angle-bracket-note-tablet.png). Spaces only shows "No note". Emoji, including a skin-tone modifier, come back exactly, also after a reload. The note: 400 typed characters stop at 300 in the field and 300 are stored, with no message; the code comment says an over-long note is "refused rather than cut", but in the page it is cut silently. 150 house emoji plus "x" keeps the 150 emoji (300 code units) and drops the "x". "a" plus 150 emoji keeps 299 units: the last emoji is dropped whole, not split. |
+| 5a. Backup taken with a recorded view, restored in the same profile | PASS, with a note | PASS, with a note | The backup is 7.1 MB (7,396,646 bytes) and does not contain the record, as the note says. I recorded "Before backup", saved the backup, recorded "After backup", then restored it: the review said "Integrity review complete. Workspace unchanged.", and after "Restore this snapshot and reload" the app stops on "Restore project - Restored project and original files verified. Open the workspace to continue." with Open workspace, Retry, Download requested backup and Download recovery copy. After Open workspace the Render page shows the "After backup" record, so the restored project keeps a view recorded after its backup was taken. No error. |
+| 5b. Same backup imported and restored in a clean profile | PASS | PASS | Import, review ("Integrity review complete", no conflicts), restore, Open workspace: the project opens with source.pdf. The Render page shows "Camera brief: Not recorded", the snapshot card "UNAVAILABLE", and Record, Restore and Download local brief all off. No error. Nothing says a recorded view existed and was not carried (screens/r08-clean-profile-after-restore-desktop.png). |
+| 6. PNG export after Restore | PASS | PASS | The PNG (signature 89504e47) is 620x426 on desktop for a 620x360 canvas, and 834x546 on tablet for 834x480: below the picture is a 66 px caption with the file name, "Curated approximate reconstruction ... not for construction" and the source SHA-256. Its picture area equals the recorded picture (0.00% of samples differ) and differs from the changed live view in 57.6%. The same export made before Restore equals the live canvas (0.00%) and differs from the recorded picture in 57.6%. The PNG does not carry the recorded note or the record time. |
+| Material after recording (stated limit) | confirmed | confirmed | After a Visual settings preset change, Restore puts the camera back exactly, but 100% of samples differ (the background colour changes). |
+| Browser errors | none | none | No page or console errors and no dialogs in any scenario. |
+
+Untrue or overstated in the R-08 and R-07 notes:
+1. "Saved per project on this device" (and the Render page's "saved with this project on this device") does not survive moving to another project: starting a new project deletes the first project's record (3b).
+2. "A different source drawing ... drops the stored record" is stated. The harness calls this a "stale record", but it is not stale: the drawing it belongs to is still in the project, and going back to it does not bring the view back (3a).
+3. "The plan trace ... have no Record camera": the button is there and enabled while the trace is shown. It records the reconstruction's camera instead, and replaces the existing record without warning (3c).
+4. The 300-character note limit is enforced by silently cutting the typed text, not by refusing it (4).
+5. Backups: "not carried by a project backup" is accurate. Not stated: in the same profile, restoring an older backup leaves the newer record in place, and in a clean profile nothing tells the person a view was left behind (5a, 5b).
+6. R-07's export claim holds, and holds more strictly than its own model-box check: every sample of the picture area matches.
+
+What I could not verify:
+- A project saved before this feature existed: mine are fresh projects with no record key, which is what such a project looks like in storage.
+- Fly and walk modes, and explode or level options in a record.
+- The Download local brief file contents.
+- More than one record per project (the note says one).
+- Production or native builds, and other widths.
+- Jev review is pending; no approval is claimed.
+
+Captures (opened): screens/r08-back-to-first-drawing-record-gone-desktop.png, r08-angle-bracket-note-tablet.png, r08-clean-profile-after-restore-desktop.png. I also opened the restored-model capture (it shows the bundled sample's source sheet with a title block) and the exported PNG (the sample's reconstruction). Neither is synthetic, so I did not commit them. The numbers above are from walk-31/r08-walk.json.
+
+## Re-walk 32: Codex's N-01 fixes for the re-walk 27 diagram findings (merged b6aeb821), independent check (headless Playwright only; own clone at b6aeb821, own dev server on port 8121, stopped afterwards; evidence only)
+
+Desktop 1280x800 and tablet 834x1112, a fresh headless Chromium context per scenario, real clicks, typing (character by character), pastes, a file upload and reloads. Read first: proof/growth/2026-10-26-n01-ambiguous-rename-followup/steps/N-01.md and proof/growth/2026-10-25-n01-edge-case-followup/steps/N-01.md (the folder named 2026-10-26-n01-diagram-edge-cases does not exist). Where: Estimate > Costs & pricing > Industry worksheets > electrical.
+
+My data is re-walk 27's, entered by hand, none of Codex's files:
+- Boards: MB-1 (8 ways) and SB-2 (6 ways) by a pasted boards CSV, plus a board DB-9 (4 ways) that has no listed circuit.
+- Listed circuits: KIT-1, LGT-2, PMP-3 and SPR-4, typed.
+- Loads and ways by a pasted CSV: KIT-1 6 kW way 1 L1, LGT-2 1.5 kW way 2 L2, PMP-3 3.2 kW SB-2 way 1 L3, and X-9 0.8 kW SB-2 way 5 L1. X-9 is in the schedules only.
+- A typed second way for LGT-2 (MB-1 way 3, L2).
+- Drawing DWG-1 with a typed mention of KIT-1, and dwg-mentions.csv uploaded.
+
+Scenarios:
+- S2 adds, for KIT-1, a protected circuit, a device, an earthed circuit, a required test, a test result, a voltage-drop run and a containment route "KIT-1, PMP-3, KIT-10".
+- S5 adds MTR-5, 9 kW, 3-phase, on SB-2 way 2 (way phase not stated).
+
+The harness is walk-32/n01-walk.mjs. Results are in walk-32/, one file per run: run1 (S1 to S4), run2 (S2, S4, S5), run3 (S5 load lines) and run4 (S1, S3 with the message hit test).
+
+| Check | Desktop | Tablet | Measured |
+|---|---|---|---|
+| 1. Rename LGT-2 to an existing id (PMP-3) | PARTIAL | PARTIAL | Refused. The message reads "Circuit id PMP-3 already exists. The previous id and linked records were kept.", the box goes back to LGT-2, and the registry, the 4 load rows and the 5 way rows are unchanged. After Calculate the totals are unchanged (11.5 and 11.5). Enter instead of leaving the box gives the same refusal. BUT when the rename is committed by leaving the box (Tab or a click elsewhere), the message is not seen: it sits at the top of the Circuit identity section, 340 px (desktop) and 499 px (tablet) above the field, under the sticky header. A hit test at its centre finds the header, not the message (screens/n01-refused-rename-message-hidden-desktop.png, n01-refused-rename-message-hidden-tablet.png). So the person sees the typed id snap back with no visible reason. With Enter the message was seen at both sizes. |
+| 2. Rename to an empty id, and to spaces only | PARTIAL | PARTIAL | Refused with "Circuit id cannot be empty. The previous id and linked records were kept."; nothing blanked, all linked ids unchanged. Same visibility problem as row 1. |
+| 3. A circuit on two ways: load drawn once; kW labels against the schedule | PASS | PASS | LGT-2 has one load node, "1.5 kW on MB-1 - LGT-2", and one way node, "Ways MB-1 2, MB-1 3 - LGT-2". The load labels sum to 11.5 kW (KIT-1 6, LGT-2 1.5, PMP-3 3.2, X-9 0.8; the listed circuits alone are 10.7). The diagram says "Diagram load total 11.5 kW; load schedule total 11.5 kW. Totals match." Each board is drawn once (MB-1, SB-2, DB-9: 3 board nodes, 24 nodes in all). |
+| 4. X-9 (schedules only) and DB-9 (no listed circuit) said in words | PASS | PASS | Notes: "1 schedule circuit is not in the circuit list: X-9. Each available load is drawn once; registry descriptions and source references are unavailable." and "Board DB-9 has no listed circuit; its board record is shown once without a circuit branch." X-9 is drawn as "Source not listed - X-9", "Circuit X-9 (unlisted) / Not in the circuit list" and "0.8 kW on SB-2 - X-9"; DB-9 as "Board DB-9" leading to "No listed circuit / Board record only". |
+| 5. A 37-character id (KITCHEN-RANGE-OVEN-CIRCUIT-LONG-ID-01) | PARTIAL | PARTIAL | Labels now end in "..." ("Source - KITCHEN-RANGE-OV...", "Way 1 on MB-1 - KITCHEN-R...", "Circuit KITCHEN-RANGE-OVE...", "6 kW on MB-1 - KITCHEN-RA..."), and every node's hover title has the full id. Re-walk 27's labels ran 84 to 157 px past their boxes; now the label's right edge passes its box by 12 px (way), 6 px (circuit) and 2 px (source), and the load label fits. The ordinary label "Ways MB-1 2, MB-1 3 - LGT-2" also passes its box by 5 px (screens/n01-long-id-and-scroll-note-tablet.png). After a reload the long id is still in the registry, loads and ways, and the diagram is the same 24 nodes. |
+| 6. Width | PASS | PASS | The diagram is 1100 px wide in a scroller of 494 px (desktop) and 724 px (tablet), with "Scroll sideways inside this diagram to see every node." above it at both sizes. No page-wide sideways overflow (0 px). The summary notes are SVG text inside the scroller, so at 834 px the X-9 note is cut at the scroller's edge rather than ending in "..." (its hover title has the full text). |
+| 7. Two registry rows with the same id | PARTIAL | PARTIAL | The page does not let you make one: a new row typed KIT-1 is refused ("Circuit id KIT-1 already exists...") and the row goes back to empty, but the message is 1,111 px (desktop) and 1,747 px (tablet) above the field, out of the window. To test old data I edited the saved worksheet JSON so that rows 2 and 3 are both PMP-3 (as an older build could leave it) and reloaded. It loads without error. The check says "Circuit PMP-3 is listed more than once. Only the first entry is used.", the diagram says "Duplicate circuit registry records were not drawn twice: PMP-3.", and LGT-2's records show as unlisted. Renaming either row is refused: "Circuit id PMP-3 appears more than once, so it cannot be renamed without ambiguity." That is correct, but the message does not say what to do (remove one of the rows), and it was not seen at either size (above the field or under the header). |
+| 7b. Case-only difference (rename LGT-2 to pmp-3 while PMP-3 exists) | note | note | Accepted with no message. pmp-3 takes LGT-2's load and both ways, and the diagram draws pmp-3 and PMP-3 as two separate circuits. Nothing flags two ids that differ only in letter case. |
+| 8a. Rename an id used everywhere (KIT-1 to OVEN-7) | PASS | PASS | The load, the way, the protected circuit, the device's "Protects circuit", the earthed circuit, the required test, the test result, the voltage-drop run and the typed mention all became OVEN-7. The route "KIT-1, PMP-3, KIT-10" became "OVEN-7, PMP-3, KIT-10", so KIT-10 is untouched. The mention imported from dwg-mentions.csv keeps KIT-1, as the page says it will. Calculate was then refused only because my voltage-drop run had no voltage: "Voltage drop run 1 nominal voltage: enter the value." That run is the second Run box on screen (legend "Run 2"; Run 1 is the empty default row, which S1 calculates with), so the number in the message does not match the legend. I did not check this further. |
+| 8b. A 3-phase circuit drawn | PASS, with a note | PASS, with a note | MTR-5 is drawn as one branch: way "Way 2 on SB-2 - MTR-5 / Phase not stated ...", load "9 kW on SB-2 - MTR-5 / Phase 3-phase; Imported f...". Totals 20.5 and 20.5 match (screens/n01-three-phase-load-column-tablet.png). It is not drawn across three phases, and nothing on the diagram mentions a 3-phase circuit sitting on one way with no stated phase. |
+| 9. Typing the new id character by character | PASS | PASS | LGT-2 to KIT-10, one key at a time, read after each key: K, KI, KIT, KIT- and KIT-1 (an existing id) left the 4 load rows and 5 way rows unchanged; only the box showed the draft. On leaving the box KIT-10 was taken, and KIT-1's records were untouched. Typing "PMP-" (the way to PMP-3) also changed nothing until the box was left. Nothing is renamed mid-typing. |
+| 10. Rename onto an id that exists only in the schedules (LGT-2 to X-9) | FAIL | FAIL | Accepted with no message, although X-9 already has its own load (0.8 kW on SB-2) and way (SB-2 way 5). LGT-2's load and two ways are merged into X-9: one node "2.3 kW on MB-1, SB-2 - X-9", "Circuit X-9 has 3 way records", "Circuit X-9 has 2 load schedule records; their values are summed once in its single load node", and the check says "Circuit X-9 is listed more than once" (screens/n01-renamed-onto-schedule-only-X-9-tablet.png). Totals still match (11.5), so nothing looks wrong at a glance. Renaming back to LGT-2 does not undo it: all X-9 records become LGT-2, including the original X-9 load and way ("2.3 kW on MB-1, SB-2 - LGT-2"), and X-9 is gone. The duplicate check looks only at the circuit list, not at ids already used in the load and way schedules. |
+| Browser errors | none | none | No page or console errors and no dialogs in any scenario. |
+
+Still wrong:
+1. A refused rename is effectively silent on screen when the box is left with Tab or a click: the message is above the field, under the sticky header or out of the window (7 of 7 such refusals at both sizes). Only Enter showed it.
+2. Renaming onto an id that already exists in the load or way schedule (but not in the circuit list) merges two circuits on different boards without a word, and renaming back cannot separate them (row 10).
+3. Long labels still pass their boxes by up to 12 px, and an ordinary two-way label by 5 px.
+4. The ambiguity refusal does not say how to get out of it (remove one of the duplicate rows).
+5. Ids that differ only in letter case are accepted as different circuits without a note.
+6. A 3-phase circuit on one way with no way phase is drawn without comment (the same point as re-walk 28).
+
+Fixed since re-walk 27, as claimed:
+- duplicate, empty and spaces-only renames are refused and nothing changes;
+- each load is drawn once and each board once;
+- the diagram and schedule totals are compared in words;
+- unlisted circuits and boards without a listed circuit are named;
+- long ids are cut with "..." and keep the full id in the title;
+- the sideways-scroll note is shown;
+- every linked record follows a rename;
+- the source boxes are explained ("Source nodes show each circuit source reference").
+
+What I could not verify:
+- A duplicate registry made by a real older build: mine was made by editing the saved JSON.
+- The Export diagram SVG file.
+- Renames reaching rows imported through the containment and test-result CSV boxes (mine were typed).
+- A screen reader announcing the refusal (the message has role status and aria-live polite).
+- More than 6 circuits, other widths, and qualified electrical review.
+- Jev review is pending; no approval is claimed.
+
+Captures (opened): screens/n01-refused-rename-message-hidden-desktop.png, n01-refused-rename-message-hidden-tablet.png, n01-long-id-and-scroll-note-tablet.png, n01-three-phase-load-column-tablet.png, n01-renamed-onto-schedule-only-X-9-tablet.png. The other captures from these runs are not committed.

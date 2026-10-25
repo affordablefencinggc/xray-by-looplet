@@ -2722,14 +2722,15 @@
           "state": "partial",
           "delivery": "open",
           "evidence": [
-            "proof/growth/2026-10-25-n-diagram/steps/N-01.md"
+            "proof/growth/2026-10-25-n01-edge-case-followup/steps/N-01.md",
+            "proof/growth/2026-10-26-n01-ambiguous-rename-followup/steps/N-01.md"
           ],
           "code": [
             "src/studio/industries/electrical/circuitRegistry.ts",
             "src/studio/industries/industryDrafts.css"
           ],
           "checked": false,
-          "assessmentText": "State: partial (reviewed 2026-10-25; Jev review pending). The electrical worksheet checks exact circuit id and board across typed drawing and schedule mentions, imports CSV mentions with file and line sources, and reports duplicate, unknown, mismatched and missing identities. It generates and exports an SVG single-line view from supplied circuit, board/way and load records; the source, board, way and load nodes display snippets of the supplied source references as text. Renaming a registry id updates local schedule records and typed mentions; an imported mention remains unchanged, retains its CSV source line and is reported unknown. Proof: proof/growth/2026-10-25-n-diagram/steps/N-01.md and proof/growth/2026-10-25-n-diagram/browser/. Remaining: records are manually entered or CSV-imported; no source drawing or CAD extraction or reconciliation or alias model; no independent calculation check or qualified electrical review. No standard is encoded and no compliance, production, native or hardware claim. Code commits: 98db88db, 53c11e22. Code and tests: src/studio/industries/electrical/circuitRegistry.ts, electricalCircuitRename.ts, singleLineDiagram.ts, singleLineDiagram.test.ts, electricalForm.ts, electricalForm.test.ts, mentionImport.test.ts, electricalIssueText.ts, electricalIssueText.test.ts, ElectricalDraftPanel.tsx, ElectricalDraftResult.tsx, src/studio/industries/industryDrafts.css."
+          "assessmentText": "State: partial (reviewed 2026-10-25; Jev review pending). The electrical worksheet checks exact circuit id and board across typed drawing and schedule mentions, imports CSV mentions with file and line sources, and reports duplicate, unknown, mismatched and missing identities. It generates and exports a draft SVG from supplied circuit, board/way and load records. A registry rename updates locally owned records and typed mentions; imported CSV mentions keep their source line and remain reportable as stale. The 2026-10-25 follow-up refuses blank and duplicate ids without changing linked records; the 2026-10-26 ambiguity follow-up permanently tests a duplicate source id. The baseline fails because it changes the selected registry row and invalidates calculated state, while current code returns the original form and leaves the linked load, way and containment route unchanged. Focused tests pass 9/9, the source suite passes 203/203, and the refreshed headless browser run passes 5/5 at desktop 1280x800 and tablet 834x1112. It draws each circuit load once and each board once, names schedule-only circuits and board-only records with reasons, compares diagram and schedule totals, shows supplied phase, truncates long ids with full SVG titles, and displays a sideways-scroll note. Headless browser proof at desktop 1280x800 and tablet 834x1112 covers rename propagation into containment, protection and test records, 3-phase labeling, save/reload, and zero browser or HTTP errors. Proof: proof/growth/2026-10-25-n01-edge-case-followup/steps/N-01.md and proof/growth/2026-10-25-n01-edge-case-followup/browser/. Additional step: proof/growth/2026-10-26-n01-ambiguous-rename-followup/steps/N-01.md. Browser evidence: proof/growth/2026-10-26-n01-ambiguous-rename-followup/browser/. Remaining: records are manually entered or CSV-imported; no source drawing or CAD extraction, reconciliation, or alias model; no independent calculation check or qualified electrical review. No standard is encoded and no compliance, production, native, or hardware claim. Code commits: 98db88db, 53c11e22, 45663577, 78898551aed2469370b60b41bf5abfbaff4e344a. Code and tests: src/studio/industries/electrical/circuitRegistry.ts, electricalCircuitRename.ts, singleLineDiagram.ts, singleLineDiagram.test.ts, electricalForm.ts, electricalForm.test.ts, mentionImport.test.ts, electricalIssueText.ts, electricalIssueText.test.ts, ElectricalDraftPanel.tsx, ElectricalDraftResult.tsx, src/studio/industries/industryDrafts.css"
         },
         {
           "id": "N-02",
@@ -10329,5 +10330,5 @@
       }
     ]
   },
-  "revision": "d45ae70f42c71419"
+  "revision": "59e802f9028b14ce"
 }
