@@ -1,6 +1,6 @@
 // Commit-pinned verification for R-01. Reads every artifact from the git blobs at the pinned commits.
-// H0 (code): dcdf0b79935e9a3714d6076138decf8b09a08bbe
-// H1 (proof): 141a3c4d96f0f71ee5f5c6ef1759b0f4787a9652
+// H0 (code): 43f0c6b5b6764e05b03d0b39fbca893887b75a8d
+// H1 (proof): 28eb2240bf07bfeaf1d8e968d5cb2e1e3b3f01b9
 import { verifyRows } from "../2026-10-22-az-pricing-rows/tools/verify-common.mjs";
 
-verifyRows({ ids: ["R-01"], h0: "dcdf0b79935e9a3714d6076138decf8b09a08bbe", h1: "141a3c4d96f0f71ee5f5c6ef1759b0f4787a9652" });
+verifyRows({ ids: ["R-01"], h0: "43f0c6b5b6764e05b03d0b39fbca893887b75a8d", h1: "28eb2240bf07bfeaf1d8e968d5cb2e1e3b3f01b9" });
