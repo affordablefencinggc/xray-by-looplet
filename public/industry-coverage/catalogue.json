@@ -2722,20 +2722,14 @@
           "state": "partial",
           "delivery": "open",
           "evidence": [
-            "proof/growth/2026-10-25-n-diagram/steps/N-01-review.md",
-            "proof/growth/2026-10-25-n-diagram/review/baseline-tests.log",
-            "proof/growth/2026-10-24-n-rows-electrical/steps/N-01.md",
-            "proof/growth/2026-10-22-n01-mentions-import/steps/N-01-mentions-import.md"
+            "proof/growth/2026-10-25-n-diagram/steps/N-01.md"
           ],
           "code": [
             "src/studio/industries/electrical/circuitRegistry.ts",
-            "src/studio/industries/electrical/electricalForm.ts",
-            "src/studio/industries/electrical/ElectricalDraftPanel.tsx",
-            "src/studio/industries/electrical/ElectricalDraftResult.tsx",
-            "src/studio/industries/electrical/electricalForm.test.ts"
+            "src/studio/industries/industryDrafts.css"
           ],
           "checked": false,
-          "assessmentText": "State: partial (reviewed 2026-10-25; Jev review pending). The electrical worksheet compares a typed circuit list with typed drawings and schedules by exact id and board, and reports board mismatch, unlisted circuit, repeated mention, or a circuit missing from a drawing or schedule. A plain CSV can import circuit mentions with file and line sources; imported and typed mentions use the same identity check. Baseline review and test output: `proof/growth/2026-10-25-n-diagram/steps/N-01-review.md` and `proof/growth/2026-10-25-n-diagram/review/baseline-tests.log`. Remaining: the records are still typed lists; no single-line diagram is generated; no id rename propagates to schedules; identity has no alias handling; no qualified electrical review has been done. No standard is encoded and no production, native or hardware claim. Code commit `8dc33d95`; code: `src/studio/industries/electrical/circuitRegistry.ts`, `src/studio/industries/electrical/electricalForm.ts`, `src/studio/industries/electrical/ElectricalDraftPanel.tsx`, `src/studio/industries/electrical/ElectricalDraftResult.tsx`, `src/studio/industries/electrical/electricalForm.test.ts`. Earlier proof: `proof/growth/2026-10-24-n-rows-electrical/steps/N-01.md` and `proof/growth/2026-10-22-n01-mentions-import/steps/N-01-mentions-import.md`."
+          "assessmentText": "State: partial (reviewed 2026-10-25; Jev review pending). The electrical worksheet checks exact circuit id and board across typed drawing and schedule mentions, imports CSV mentions with file and line sources, and reports duplicate, unknown, mismatched and missing identities. It generates and exports a source-linked SVG single-line diagram from the supplied source, circuit, board/way and load records. Renaming a registry id updates local schedule records and typed mentions; an imported mention remains unchanged, retains its CSV source line and is reported unknown. Proof: proof/growth/2026-10-25-n-diagram/steps/N-01.md and proof/growth/2026-10-25-n-diagram/browser/. Remaining: inputs are typed records; no source drawing or CAD reconciliation or alias model; no independent calculation check or qualified electrical review. No standard is encoded and no compliance, production, native or hardware claim. Code commits: 98db88db, 53c11e22. Code and tests: src/studio/industries/electrical/circuitRegistry.ts, electricalCircuitRename.ts, singleLineDiagram.ts, singleLineDiagram.test.ts, electricalForm.ts, electricalForm.test.ts, mentionImport.test.ts, electricalIssueText.ts, electricalIssueText.test.ts, ElectricalDraftPanel.tsx, ElectricalDraftResult.tsx, src/studio/industries/industryDrafts.css."
         },
         {
           "id": "N-02",
@@ -10301,5 +10295,5 @@
       }
     ]
   },
-  "revision": "4a3acc44eaf9bdcb"
+  "revision": "1d7feb0c31cdd816"
 }

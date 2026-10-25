@@ -1,0 +1,24 @@
+N-01 H1 browser runs
+Host: Daniels
+Node: v24.19.0
+Harness: proof/growth/2026-10-25-n-diagram/browser/n01-single-line.mjs
+Browser viewports: desktop 1280x800 and tablet 834x1112
+Synthetic data only: DB-1, one circuit, one board way, one connected load, one typed drawing mention and one imported CSV mention.
+
+The dev server was started through the npm app-env wrapper at 127.0.0.1:8101. See server-process.log for process ownership and cleanup.
+
+Green command:
+node proof/growth/2026-10-25-n-diagram/browser/n01-single-line.mjs http://127.0.0.1:8101/
+
+Green source:
+feature/electrical-diagram at 53c11e22c717fa9555e4b260cadaf4a59f139cda.
+Result: PASS. Desktop 8/8 checks, 3 screenshots and 2 SVG downloads. Tablet 8/8 checks, 3 screenshots and 2 SVG downloads. Zero browser errors and zero HTTP errors. The checks cover typed and imported mentions, source-linked SVG nodes, SVG download, registry rename C1 to C9 across typed drawing/board/load records, retained stale CSV source and unknown finding, persistence after reload, tablet page width, real mouse-wheel horizontal scrolling and the renamed SVG download.
+
+Expected-red command:
+node proof/growth/2026-10-25-n-diagram/browser/n01-single-line.mjs --expect-red --source-commit=9fda57e0 http://127.0.0.1:8101/
+
+Expected-red source: baseline review commit 9fda57e0cc201e5f28a7ce071784ec5357f2f2ae, with baseline files recorded in h1/baseline-source.json and the three feature files removed. Result: EXPECTED_RED. Desktop 4/4 observational checks and one screenshot. Tablet 4/4 observational checks and one screenshot. Both show there is no generated diagram or SVG export and a registry rename does not update the board way or load schedule. Zero browser errors and zero HTTP errors.
+
+After the red run, the feature source was restored from 53c11e22c717fa9555e4b260cadaf4a59f139cda and verified against h1/feature-source-restored.json. All eight red and green captures were opened and visually inspected. Green captures show the diagram's left and right portions after horizontal scrolling and the imported stale reference after reload; both viewport sizes were checked for clipping and page overflow. The harness uses browser clicks and real mouse wheel events; it does not use touch tap events.
+
+Machine-readable details and SHA-256 values are in browser/N-01-green.json and browser/N-01-red.json.
