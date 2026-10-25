@@ -394,6 +394,65 @@ export type ElectricalFormResult = {
   singleLineDiagram: ElectricalSingleLineDiagramResult | null;
 };
 
+export type ElectricalVoltageDropSectionEvaluation = {
+  result: ReturnType<typeof calculateVoltageDropDraft> | null;
+  error: string;
+};
+
+/** Calculate only the voltage-drop section so a missing citation does not block unrelated results. */
+export function evaluateVoltageDropSection(runs: ElectricalForm["voltageRuns"]): ElectricalVoltageDropSectionEvaluation {
+  const active = runs.flatMap((run, displayIndex) => {
+    const values = [
+      run.circuitId,
+      run.nominalVoltageV.value, run.nominalVoltageV.sourceReference,
+      run.loadCurrentA.value, run.loadCurrentA.sourceReference,
+      run.routeLengthM.value, run.routeLengthM.sourceReference,
+      run.cableMvPerAmpM.value, run.cableMvPerAmpM.sourceReference,
+      run.maxDropPercent.value, run.maxDropPercent.sourceReference,
+    ];
+    return values.every((value) => value.trim() === "") ? [] : [{ run, displayIndex }];
+  });
+  if (active.length === 0) return { result: null, error: "Add or complete a voltage-drop run first." };
+
+  const missing: string[] = [];
+  for (const { run, displayIndex } of active) {
+    const runLabel = "Run " + (displayIndex + 1);
+    if (run.circuitId.trim() === "") missing.push(runLabel + " Circuit");
+    const operands = [
+      ["Nominal voltage (V)", run.nominalVoltageV],
+      ["Load current (A)", run.loadCurrentA],
+      ["Route length (m)", run.routeLengthM],
+      ["Cable drop (mV per amp per metre)", run.cableMvPerAmpM],
+      ["Allowed drop (% of nominal)", run.maxDropPercent],
+    ] as const;
+    for (const [label, operand] of operands) {
+      if (operand.value.trim() === "") missing.push(runLabel + " " + label + " value");
+      if (operand.sourceReference.trim() === "") missing.push(runLabel + " " + label + " source reference");
+    }
+  }
+  if (missing.length > 0) return { result: null, error: "Enter " + missing.join("; ") + "." };
+
+  try {
+    const result = calculateVoltageDropDraft({
+      runs: active.map(({ run, displayIndex }) => ({
+        circuitId: requiredText(run.circuitId, "Run " + (displayIndex + 1) + " circuit"),
+        nominalVoltageV: operandFrom(run.nominalVoltageV, "Run " + (displayIndex + 1) + " nominal voltage"),
+        loadCurrentA: operandFrom(run.loadCurrentA, "Run " + (displayIndex + 1) + " load current"),
+        routeLengthM: operandFrom(run.routeLengthM, "Run " + (displayIndex + 1) + " route length"),
+        cableMvPerAmpM: operandFrom(run.cableMvPerAmpM, "Run " + (displayIndex + 1) + " cable mV/A.m"),
+        maxDropPercent: operandFrom(run.maxDropPercent, "Run " + (displayIndex + 1) + " allowed drop"),
+      })),
+    });
+    return { result, error: "" };
+  } catch (failure) {
+    if (failure instanceof ZodError) {
+      const first = failure.issues[0];
+      return { result: null, error: first ? first.path.join(" ") + ": " + first.message : "The voltage-drop section could not be calculated." };
+    }
+    return { result: null, error: failure instanceof Error ? failure.message : "The voltage-drop section could not be calculated." };
+  }
+}
+
 /** Run every calculation the user has entered inputs for. A section with no entries is not calculated
  * at all, so an empty worksheet reports nothing rather than a zero. Throws an Error with a plain message
  * for the first row that is wrong. */
