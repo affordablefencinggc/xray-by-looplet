@@ -203,6 +203,7 @@ export function ElectricalDraftResult({ result }: { result: ElectricalFormResult
       <h3>Single-line diagram</h3>
       <p className="industry-note">Generated from the entered circuit registry, board ways and load schedule. Source nodes show each circuit source reference. This is a draft view of supplied records; it does not read or verify a drawing.</p>
       {diagram.status === "ready" ? <>
+        <p className="industry-note" data-electrical-diagram-scroll-note>Scroll sideways inside this diagram to see every node.</p>
         <button type="button" onClick={() => downloadElectricalDiagram(diagram.svg)}>Export diagram SVG</button>
         <div className="industry-svg-scroll" data-electrical-single-line role="region" aria-label="Generated electrical single-line diagram" tabIndex={0} dangerouslySetInnerHTML={{ __html: diagram.svg }} />
       </> : <p className="industry-note" role="status">{diagram.message}</p>}

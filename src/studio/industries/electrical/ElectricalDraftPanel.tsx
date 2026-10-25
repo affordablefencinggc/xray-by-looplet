@@ -1,7 +1,7 @@
-import { useId, useRef } from "react";
+import { useId, useRef, useState } from "react";
 import type { IndustryDraftPanelProps } from "../draftPanel";
 import { ELECTRICAL_SCOPE_RULE } from "./electricalPolicy.ts";
-import { renameElectricalCircuit } from "./electricalCircuitRename.ts";
+import { electricalCircuitRenameError, renameElectricalCircuit } from "./electricalCircuitRename.ts";
 import { ElectricalDraftResult } from "./ElectricalDraftResult.tsx";
 import { TestResultImportBox } from "./TestResultImportBox.tsx";
 import { LoadScheduleImportBox } from "./LoadScheduleImportBox.tsx";
@@ -43,14 +43,25 @@ const WAY_PHASE_OPTIONS = ["not stated", "L1", "L2", "L3"] as const;
 
 export function ElectricalDraftPanel({ value, onChange, disabled }: IndustryDraftPanelProps<ElectricalForm>) {
   const prefix = useId();
-  const circuitRenameStart = useRef<{ index: number; circuitId: string } | null>(null);
+  const circuitRenameDraftRef = useRef<{ index: number; value: string } | null>(null);
+  const [circuitRenameDraft, setCircuitRenameDraft] = useState<{ index: number; value: string } | null>(null);
+  const [circuitRenameMessage, setCircuitRenameMessage] = useState<string | null>(null);
+  const updateCircuitRenameDraft = (draft: { index: number; value: string } | null) => {
+    circuitRenameDraftRef.current = draft;
+    setCircuitRenameDraft(draft);
+  };
   // Any edit clears the calculated flag, so a result never stays on screen after its inputs change.
   const change = (next: ElectricalForm) => { onChange({ ...next, calculated: false }); };
-  const commitCircuitRename = (form: ElectricalForm, index: number) => {
-    const started = circuitRenameStart.current;
-    if (!started || started.index !== index) return form;
-    circuitRenameStart.current = null;
-    return renameElectricalCircuit(form, index, started.circuitId, form.identityCircuits[index]?.circuitId ?? "");
+  const resolveCircuitRename = (form: ElectricalForm, index: number, nextId: string) => {
+    const previousId = form.identityCircuits[index]?.circuitId ?? "";
+    const error = electricalCircuitRenameError(form, index, previousId, nextId);
+    updateCircuitRenameDraft(null);
+    if (error) {
+      setCircuitRenameMessage(error);
+      return form;
+    }
+    setCircuitRenameMessage(null);
+    return renameElectricalCircuit(form, index, previousId, nextId);
   };
   const evaluation = value.calculated ? evaluateElectricalForm(value) : null;
 
@@ -70,8 +81,8 @@ export function ElectricalDraftPanel({ value, onChange, disabled }: IndustryDraf
   return <form className="industry-form" data-electrical-worksheet="true" onSubmit={event => {
     event.preventDefault();
     if (disabled) return;
-    const pendingRename = circuitRenameStart.current;
-    const submitted = pendingRename ? commitCircuitRename(value, pendingRename.index) : value;
+    const pendingRename = circuitRenameDraftRef.current;
+    const submitted = pendingRename ? resolveCircuitRename(value, pendingRename.index, pendingRename.value) : value;
     onChange({ ...submitted, calculated: true });
   }}>
     <p className="industry-note">Electrical draft. Enter each value with the reference it came from. Nothing here selects a cable, sizes protection or certifies a design.</p>
@@ -331,12 +342,13 @@ export function ElectricalDraftPanel({ value, onChange, disabled }: IndustryDraf
     <fieldset disabled={disabled}>
       <legend>Circuit identity</legend>
       <p className="industry-note">List your circuits once, with the board each belongs to. Then list each drawing and schedule with its revision, and the circuits it mentions with the board it shows them on. The check reports any disagreement. Renaming a listed circuit updates locally stored schedules and typed mentions. CSV-imported mentions keep their original file and line so an old id is reported for review.</p>
+      {circuitRenameMessage && <p className="industry-note" role="status" aria-live="polite" data-circuit-rename-error>{circuitRenameMessage}</p>}
       {value.identityCircuits.map((entry, index) => {
         const setCircuit = (patch: Partial<typeof entry>) => change({ ...value, identityCircuits: value.identityCircuits.map((row, i) => i === index ? { ...row, ...patch } : row) });
         return <fieldset key={index}>
           <legend>Listed circuit {index + 1}</legend>
           <div className="industry-fields">
-            <label htmlFor={`${prefix}-ic-${index}-id`}>Listed circuit<input id={`${prefix}-ic-${index}-id`} value={entry.circuitId} onFocus={() => { circuitRenameStart.current = { index, circuitId: entry.circuitId }; }} onChange={event => change({ ...value, identityCircuits: value.identityCircuits.map((row, i) => i === index ? { ...row, circuitId: event.target.value } : row) })} onBlur={() => change(commitCircuitRename(value, index))} /></label>
+            <label htmlFor={`${prefix}-ic-${index}-id`}>Listed circuit<input id={`${prefix}-ic-${index}-id`} value={circuitRenameDraft?.index === index ? circuitRenameDraft.value : entry.circuitId} onFocus={() => { setCircuitRenameMessage(null); updateCircuitRenameDraft({ index, value: entry.circuitId }); }} onChange={event => updateCircuitRenameDraft({ index, value: event.currentTarget.value })} onBlur={event => { const renamed = resolveCircuitRename(value, index, event.currentTarget.value); if (renamed !== value) change(renamed); }} /></label>
             {textField(`ic-${index}-board`, "Listed circuit board", entry.boardId, next => setCircuit({ boardId: next }))}
             {textField(`ic-${index}-desc`, "Listed circuit description", entry.description, next => setCircuit({ description: next }))}
             {textField(`ic-${index}-ref`, "Listed circuit source reference", entry.sourceReference, next => setCircuit({ sourceReference: next }))}

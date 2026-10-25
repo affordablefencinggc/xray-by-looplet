@@ -1,0 +1,214 @@
+✔ single-line SVG contains sourced source, board, way, circuit and load nodes labelled by circuit id (3.1968ms)
+✔ single-line SVG escapes user text and marks missing ways and loads as unknown (0.2507ms)
+✔ renaming a registry circuit updates locally owned schedules and typed mentions but preserves imported CSV mentions (0.9974ms)
+✖ single-line diagram refuses more than 300 unique circuit or board rows with a plain limit (4.2581ms)
+✔ stale imported mention names its CSV source after registry rename and recalculation (8.5924ms)
+✖ blank circuit rename is refused without changing the registry or linked records (0.7107ms)
+✖ duplicate circuit rename is refused without overwriting linked records or totals (0.4656ms)
+✖ diagram draws each circuit and load once, shows each board once, and names unlisted records (0.6153ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 4
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 210.8049
+
+✖ failing tests:
+
+test at src\studio\industries\electrical\singleLineDiagram.test.ts:86:1
+✖ single-line diagram refuses more than 300 unique circuit or board rows with a plain limit (4.2581ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   message: 'The single-line view is limited to 300 circuit-way rows; 301 rows are listed.',
+  -   message: 'The single-line view is limited to 300 circuit or board rows; 301 rows are listed.',
+      rowCount: 301,
+      status: 'limit-exceeded'
+    }
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-t2/src/studio/industries/electrical/singleLineDiagram.test.ts:97:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { status: 'limit-exceeded', rowCount: 301, message: 'The single-line view is limited to 300 circuit-way rows; 301 rows are listed.' },
+    expected: { status: 'limit-exceeded', rowCount: 301, message: 'The single-line view is limited to 300 circuit or board rows; 301 rows are listed.' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\industries\electrical\singleLineDiagram.test.ts:120:1
+✖ blank circuit rename is refused without changing the registry or linked records (0.7107ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+  
+    {
+      assignments: [
+        {
+          boardId: 'DB-1',
+  +       circuitId: '',
+  -       circuitId: 'LGT-2',
+          deviceId: '',
+          equipmentRatingA: {
+            sourceReference: '',
+            value: ''
+          },
+  ...
+      boards: [],
+  +   calculated: false,
+  -   calculated: true,
+      chargerSimultaneity: {
+        sourceReference: '',
+        value: ''
+      },
+      chargerSupplyKw: {
+  ...
+          boardId: 'DB-1',
+  +       circuitId: '',
+  -       circuitId: 'LGT-2',
+          description: 'Lights',
+          sourceReference: 'Synthetic registry'
+        }
+      ],
+      identityDocuments: [],
+  ...
+          boardId: 'DB-1',
+  +       circuitId: '',
+  -       circuitId: 'LGT-2',
+          connectedKw: {
+            sourceReference: 'Synthetic load',
+            value: '11.5'
+          },
+          diversityFactor: {
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-t2/src/studio/industries/electrical/singleLineDiagram.test.ts:130:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { voltageRuns: [ [Object] ], loads: [ [Object] ], boards: [], assignments: [ [Object] ], fixtureTypes: [], rooms: [], protectionCircuits: [], protectionDevices: [], earthingCircuits: [], electrodes: [], requiredBonds: [], recordedBonds: [], testRequirements: [], testResults: [], testInstruments: [], energyInverters: [], energyStrings: [], energyBatteries: [], energyChargers: [], identityCircuits: [ [Object] ], identityDocuments: [], identityReferences: [], containmentRoutes: [], containmentSegments: [], chargerSupplyKw: { value: '', sourceReference: '' }, chargerSimultaneity: { value: '', sourceReference: '' }, calculated: false },
+    expected: { voltageRuns: [ [Object] ], loads: [ [Object] ], boards: [], assignments: [ [Object] ], fixtureTypes: [], rooms: [], protectionCircuits: [], protectionDevices: [], earthingCircuits: [], electrodes: [], requiredBonds: [], recordedBonds: [], testRequirements: [], testResults: [], testInstruments: [], energyInverters: [], energyStrings: [], energyBatteries: [], energyChargers: [], identityCircuits: [ [Object] ], identityDocuments: [], identityReferences: [], containmentRoutes: [], containmentSegments: [], chargerSupplyKw: { value: '', sourceReference: '' }, chargerSimultaneity: { value: '', sourceReference: '' }, calculated: true },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\industries\electrical\singleLineDiagram.test.ts:133:1
+✖ duplicate circuit rename is refused without overwriting linked records or totals (0.4656ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+  
+    {
+      assignments: [
+        {
+          boardId: 'DB-1',
+  +       circuitId: 'PMP-3',
+  -       circuitId: 'LGT-2',
+          deviceId: '',
+          equipmentRatingA: {
+            sourceReference: '',
+            value: ''
+          },
+  ...
+          boardId: 'DB-1',
+  +       circuitId: 'PMP-3',
+  -       circuitId: 'LGT-2',
+          description: 'Lights',
+          sourceReference: 'Synthetic registry 1'
+        },
+        {
+          boardId: 'DB-1',
+  ...
+          boardId: 'DB-1',
+  +       circuitId: 'PMP-3',
+  -       circuitId: 'LGT-2',
+          connectedKw: {
+            sourceReference: 'Synthetic load 1',
+            value: '11.5'
+          },
+          diversityFactor: {
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-t2/src/studio/industries/electrical/singleLineDiagram.test.ts:151:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { voltageRuns: [ [Object] ], loads: [ [Object], [Object] ], boards: [], assignments: [ [Object], [Object] ], fixtureTypes: [], rooms: [], protectionCircuits: [], protectionDevices: [], earthingCircuits: [], electrodes: [], requiredBonds: [], recordedBonds: [], testRequirements: [], testResults: [], testInstruments: [], energyInverters: [], energyStrings: [], energyBatteries: [], energyChargers: [], identityCircuits: [ [Object], [Object] ], identityDocuments: [], identityReferences: [], containmentRoutes: [], containmentSegments: [], chargerSupplyKw: { value: '', sourceReference: '' }, chargerSimultaneity: { value: '', sourceReference: '' }, calculated: false },
+    expected: { voltageRuns: [ [Object] ], loads: [ [Object], [Object] ], boards: [], assignments: [ [Object], [Object] ], fixtureTypes: [], rooms: [], protectionCircuits: [], protectionDevices: [], earthingCircuits: [], electrodes: [], requiredBonds: [], recordedBonds: [], testRequirements: [], testResults: [], testInstruments: [], energyInverters: [], energyStrings: [], energyBatteries: [], energyChargers: [], identityCircuits: [ [Object], [Object] ], identityDocuments: [], identityReferences: [], containmentRoutes: [], containmentSegments: [], chargerSupplyKw: { value: '', sourceReference: '' }, chargerSimultaneity: { value: '', sourceReference: '' }, calculated: false },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\industries\electrical\singleLineDiagram.test.ts:157:1
+✖ diagram draws each circuit and load once, shows each board once, and names unlisted records (0.6153ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "phase"
+      ],
+      "path": [
+        "loads",
+        0
+      ],
+      "message": "Unrecognized key: \"phase\""
+    },
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "phase"
+      ],
+      "path": [
+        "loads",
+        1
+      ],
+      "message": "Unrecognized key: \"phase\""
+    },
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "phase"
+      ],
+      "path": [
+        "loads",
+        2
+      ],
+      "message": "Unrecognized key: \"phase\""
+    },
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "phase"
+      ],
+      "path": [
+        "loads",
+        3
+      ],
+      "message": "Unrecognized key: \"phase\""
+    }
+  ]
+      at buildElectricalSingleLineDiagram (file:///C:/repos/xray-engine-codex-t2/src/studio/industries/electrical/singleLineDiagram.ts:75:50)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-t2/src/studio/industries/electrical/singleLineDiagram.test.ts:184:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+EXPECTED_RED_EXIT_CODE=1

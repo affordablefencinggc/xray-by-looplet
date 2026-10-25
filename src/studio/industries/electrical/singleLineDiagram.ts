@@ -3,6 +3,7 @@ import { z } from "zod";
 const idText = z.string().trim().min(1).max(200);
 const referenceText = z.string().trim().min(1).max(500);
 const optionalReferenceText = z.string().trim().max(500);
+const phaseSchema = z.enum(["not stated", "L1", "L2", "L3", "3-phase"]);
 
 const circuitSchema = z.object({
   circuitId: idText,
@@ -26,6 +27,7 @@ const loadSchema = z.object({
   circuitId: idText,
   boardId: idText,
   connectedKw: z.number().finite().nonnegative().max(Number.MAX_SAFE_INTEGER),
+  phase: phaseSchema.optional(),
   sourceReference: referenceText,
 }).strict();
 
@@ -44,6 +46,18 @@ const NODE_X = { source: 20, board: 245, way: 435, circuit: 640, load: 860 } as 
 const NODE_WIDTH = { source: 190, board: 155, way: 170, circuit: 185, load: 220 } as const;
 
 type NodeKind = keyof typeof NODE_X;
+type Parsed = z.infer<typeof electricalSingleLineInputSchema>;
+type Branch = {
+  circuitId: string;
+  boardId: string;
+  registered: boolean;
+  description: string;
+  sourceReference: string;
+  assignments: Parsed["assignments"];
+  assignmentKeys: Set<string>;
+  loads: Parsed["loads"];
+  referencedBoardIds: Set<string>;
+};
 
 function escapeXml(value: string): string {
   return value.replace(/[&<>"']/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&apos;" })[character]!);
@@ -53,67 +67,271 @@ function short(value: string, limit = 28): string {
   return value.length <= limit ? value : value.slice(0, limit - 3) + "...";
 }
 
-function node(kind: NodeKind, circuitId: string, y: number, label: string, detail: string, title: string): string {
+function kw(value: number): string {
+  return Number(value.toFixed(3)).toString();
+}
+
+function node(kind: NodeKind, id: string, y: number, label: string, detail: string, title: string): string {
   const x = NODE_X[kind];
   const width = NODE_WIDTH[kind];
-  return `<g data-node-kind="${kind}" data-circuit-id="${escapeXml(circuitId)}" aria-label="${escapeXml(title)}"><title>${escapeXml(title)}</title><rect class="node-shape ${kind}-shape" x="${x}" y="${y}" width="${width}" height="${NODE_HEIGHT}" rx="8"/><text class="node-label" x="${x + 10}" y="${y + 24}">${escapeXml(label)}</text><text class="node-detail" x="${x + 10}" y="${y + 44}">${escapeXml(short(detail))}</text></g>`;
+  const idAttribute = kind === "board"
+    ? `data-board-id="${escapeXml(id)}"`
+    : `data-circuit-id="${escapeXml(id)}"`;
+  return `<g data-node-kind="${kind}" ${idAttribute} aria-label="${escapeXml(title)}"><title>${escapeXml(title)}</title><rect class="node-shape ${kind}-shape" x="${x}" y="${y}" width="${width}" height="${NODE_HEIGHT}" rx="8"/><text class="node-label" x="${x + 10}" y="${y + 24}">${escapeXml(short(label))}</text><text class="node-detail" x="${x + 10}" y="${y + 44}">${escapeXml(short(detail))}</text></g>`;
 }
 
-function connector(from: NodeKind, to: NodeKind, y: number, circuitId: string): string {
-  const x1 = NODE_X[from] + NODE_WIDTH[from];
-  const x2 = NODE_X[to];
-  const centerY = y + NODE_HEIGHT / 2;
-  return `<line data-circuit-id="${escapeXml(circuitId)}" x1="${x1}" y1="${centerY}" x2="${x2}" y2="${centerY}" stroke="#8293a5" stroke-width="2" marker-end="url(#arrow)"/>`;
+function arrowLine(x1: number, y1: number, x2: number, y2: number, circuitId: string): string {
+  return `<line data-circuit-id="${escapeXml(circuitId)}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#8293a5" stroke-width="2" marker-end="url(#arrow)"/>`;
 }
 
-export type ElectricalSingleLineDiagramResult =
-  | { status: "ready"; svg: string; rowCount: number; nodeCount: number }
-  | { status: "limit-exceeded"; message: string; rowCount: number };
+function path(d: string, circuitId: string, arrow = false): string {
+  return `<path data-circuit-id="${escapeXml(circuitId)}" d="${d}" fill="none" stroke="#8293a5" stroke-width="2"${arrow ? ' marker-end="url(#arrow)"' : ""}/>`;
+}
 
-/** Creates a draft-only SVG view of the circuit, board/way and connected-load records supplied by the user. */
+function displayNotice(line: string): string {
+  return `<text class="diagram-summary" x="20" y="0" font-size="11" fill="#18324b"><title>${escapeXml(line)}</title>${escapeXml(short(line, 150))}</text>`;
+}
+
+/** Creates a draft-only SVG view of the supplied circuit, board/way and load records. */
 export function buildElectricalSingleLineDiagram(input: unknown): ElectricalSingleLineDiagramResult {
   const parsed = electricalSingleLineInputSchema.parse(input);
-  const assignmentsByCircuit = new Map<string, typeof parsed.assignments>();
-  const loadsByCircuit = new Map<string, typeof parsed.loads>();
-  const boardsById = new Map(parsed.boards.map(board => [board.boardId, board]));
-  for (const assignment of parsed.assignments) assignmentsByCircuit.set(assignment.circuitId, [...(assignmentsByCircuit.get(assignment.circuitId) ?? []), assignment]);
-  for (const load of parsed.loads) loadsByCircuit.set(load.circuitId, [...(loadsByCircuit.get(load.circuitId) ?? []), load]);
+  const branchesByCircuit = new Map<string, Branch>();
+  const duplicateCircuitIds: string[] = [];
+  const duplicateAssignmentRows: string[] = [];
+  const duplicateBoardIds: string[] = [];
 
-  const rowCount = parsed.circuits.reduce((count, circuit) => count + Math.max(1, assignmentsByCircuit.get(circuit.circuitId)?.length ?? 0), 0);
-  if (rowCount > MAX_DIAGRAM_ROWS) {
-    return { status: "limit-exceeded", rowCount, message: `The single-line view is limited to ${MAX_DIAGRAM_ROWS} circuit-way rows; ${rowCount} rows are listed.` };
+  const newBranch = (circuitId: string, boardId: string, registered: boolean, description = "", sourceReference = ""): Branch => ({
+    circuitId,
+    boardId,
+    registered,
+    description,
+    sourceReference,
+    assignments: [],
+    assignmentKeys: new Set(),
+    loads: [],
+    referencedBoardIds: new Set([boardId]),
+  });
+
+  for (const circuit of parsed.circuits) {
+    const existing = branchesByCircuit.get(circuit.circuitId);
+    if (existing) {
+      duplicateCircuitIds.push(circuit.circuitId);
+      existing.referencedBoardIds.add(circuit.boardId);
+      continue;
+    }
+    branchesByCircuit.set(circuit.circuitId, newBranch(circuit.circuitId, circuit.boardId, true, circuit.description, circuit.sourceReference));
   }
 
-  const height = Math.max(96, 34 + rowCount * ROW_HEIGHT);
-  const rows: string[] = [];
+  for (const assignment of parsed.assignments) {
+    let branch = branchesByCircuit.get(assignment.circuitId);
+    if (!branch) {
+      branch = newBranch(assignment.circuitId, assignment.boardId, false);
+      branchesByCircuit.set(assignment.circuitId, branch);
+    }
+    branch.referencedBoardIds.add(assignment.boardId);
+    const key = `${assignment.boardId}\u0000${assignment.wayNumber}`;
+    if (branch.assignmentKeys.has(key)) {
+      duplicateAssignmentRows.push(`${assignment.circuitId} ${assignment.boardId} way ${assignment.wayNumber}`);
+      continue;
+    }
+    branch.assignmentKeys.add(key);
+    branch.assignments.push(assignment);
+  }
+
+  for (const load of parsed.loads) {
+    let branch = branchesByCircuit.get(load.circuitId);
+    if (!branch) {
+      branch = newBranch(load.circuitId, load.boardId, false);
+      branchesByCircuit.set(load.circuitId, branch);
+    }
+    branch.referencedBoardIds.add(load.boardId);
+    branch.loads.push(load);
+  }
+
+  const branches = [...branchesByCircuit.values()];
+  const boardRecords = new Map<string, Parsed["boards"][number]>();
+  for (const board of parsed.boards) {
+    if (boardRecords.has(board.boardId)) {
+      duplicateBoardIds.push(board.boardId);
+      continue;
+    }
+    boardRecords.set(board.boardId, board);
+  }
+
+  const boardIds = new Set(boardRecords.keys());
+  for (const branch of branches) for (const boardId of branch.referencedBoardIds) boardIds.add(boardId);
+  const boards = [...boardIds];
+  const branchesByBoard = new Map<string, Branch[]>();
+  const relatedByBoard = new Map<string, Branch[]>();
+  for (const boardId of boards) {
+    branchesByBoard.set(boardId, []);
+    relatedByBoard.set(boardId, []);
+  }
+  for (const branch of branches) {
+    branchesByBoard.get(branch.boardId)!.push(branch);
+    for (const boardId of branch.referencedBoardIds) {
+      if (boardId !== branch.boardId) relatedByBoard.get(boardId)!.push(branch);
+    }
+  }
+
+  const groups = boards.map(boardId => ({
+    boardId,
+    branches: branchesByBoard.get(boardId) ?? [],
+    relatedBranches: relatedByBoard.get(boardId) ?? [],
+    board: boardRecords.get(boardId),
+  }));
+  const rowCount = groups.reduce((count, group) => count + Math.max(1, group.branches.length), 0);
+  if (rowCount > MAX_DIAGRAM_ROWS) {
+    return { status: "limit-exceeded", rowCount, message: `The single-line view is limited to ${MAX_DIAGRAM_ROWS} circuit or board rows; ${rowCount} rows are listed.` };
+  }
+
+  const rowCenters = new Map<string, number>();
   let rowIndex = 0;
-  for (const circuit of parsed.circuits) {
-    const assignments = assignmentsByCircuit.get(circuit.circuitId) ?? [];
-    const rowAssignments = assignments.length > 0 ? assignments : [null];
-    const load = loadsByCircuit.get(circuit.circuitId)?.[0];
-    const registryBoard = boardsById.get(circuit.boardId);
-    for (const assignment of rowAssignments) {
-      const y = 28 + rowIndex * ROW_HEIGHT;
-      const wayLabel = assignment ? `Way ${assignment.wayNumber} on ${assignment.boardId} - ${circuit.circuitId}` : `Way not assigned - ${circuit.circuitId}`;
-      const wayDetail = assignment
-        ? `${assignment.phase ?? "Phase not stated"}${assignment.boardId !== circuit.boardId ? `; registry board ${circuit.boardId}` : ""}${assignment.sourceReference ? `; ${assignment.sourceReference}` : ""}`
-        : "No way record supplied";
-      const loadLabel = load ? `${load.connectedKw} kW on ${load.boardId} - ${circuit.circuitId}` : `Load not supplied - ${circuit.circuitId}`;
-      const loadDetail = load ? load.sourceReference : "Connected load is unknown";
-      const boardDetail = registryBoard ? `${registryBoard.totalWays} ways; ${registryBoard.sourceReference}` : "Board is not listed in the way schedule";
-      rows.push(connector("source", "board", y, circuit.circuitId));
-      rows.push(connector("board", "way", y, circuit.circuitId));
-      rows.push(connector("way", "circuit", y, circuit.circuitId));
-      rows.push(connector("circuit", "load", y, circuit.circuitId));
-      rows.push(node("source", circuit.circuitId, y, `Source - ${circuit.circuitId}`, circuit.sourceReference, `Source reference for circuit ${circuit.circuitId}: ${circuit.sourceReference}`));
-      rows.push(node("board", circuit.circuitId, y, `Board ${circuit.boardId} - ${circuit.circuitId}`, boardDetail, `Registry board ${circuit.boardId} for circuit ${circuit.circuitId}. ${boardDetail}`));
-      rows.push(node("way", circuit.circuitId, y, wayLabel, wayDetail, `${wayLabel}. ${wayDetail}`));
-      rows.push(node("circuit", circuit.circuitId, y, `Circuit ${circuit.circuitId}`, circuit.description || "Description not supplied", `Circuit ${circuit.circuitId}. ${circuit.description}`));
-      rows.push(node("load", circuit.circuitId, y, loadLabel, loadDetail, `${loadLabel}. ${loadDetail}`));
+  for (const group of groups) {
+    if (group.branches.length === 0) {
+      rowCenters.set(`board:${group.boardId}`, 28 + rowIndex * ROW_HEIGHT + NODE_HEIGHT / 2);
+      rowIndex += 1;
+      continue;
+    }
+    for (const branch of group.branches) {
+      rowCenters.set(branch.circuitId, 28 + rowIndex * ROW_HEIGHT + NODE_HEIGHT / 2);
       rowIndex += 1;
     }
   }
 
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${height}" viewBox="0 0 ${WIDTH} ${height}" role="img" aria-labelledby="electrical-diagram-title electrical-diagram-desc"><title id="electrical-diagram-title">Electrical single-line view from entered records</title><desc id="electrical-diagram-desc">Each branch shows the entered circuit source reference, registry board, recorded way, circuit and connected load. This is a draft view; it does not read or verify a drawing.</desc><defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#8293a5"/></marker><style>text{font-family:Arial,sans-serif}.node-shape{fill:#fff;stroke:#52677e;stroke-width:1.5}.source-shape{stroke:#227a72}.board-shape{stroke:#31577a}.way-shape{stroke:#8b6b25}.circuit-shape{stroke:#694b8a}.load-shape{stroke:#227a72}.node-label{font-size:12px;font-weight:700;fill:#18324b}.node-detail{font-size:10px;fill:#52677e}</style></defs><rect width="100%" height="100%" fill="#f6f8fb"/>${rows.join("")}</svg>`;
-  return { status: "ready", svg, rowCount, nodeCount: rowCount * 5 };
+  const noticeLines: string[] = [];
+  const unlisted = branches.filter(branch => !branch.registered).map(branch => branch.circuitId);
+  if (unlisted.length > 0) {
+    const ids = unlisted.slice(0, 8).join(", ") + (unlisted.length > 8 ? `, and ${unlisted.length - 8} more` : "");
+    noticeLines.push(`${unlisted.length} schedule circuit${unlisted.length === 1 ? " is" : "s are"} not in the circuit list: ${ids}. Each available load is drawn once; registry descriptions and source references are unavailable.`);
+  }
+
+  for (const group of groups) {
+    if (group.branches.length === 0 && group.relatedBranches.length > 0) {
+      const ids = [...new Set(group.relatedBranches.map(branch => branch.circuitId))];
+      noticeLines.push(`Board ${group.boardId} is referenced by records for ${ids.join(", ")}, but no registry circuit is assigned to it; the board is shown once without duplicating a circuit load.`);
+    } else if (group.branches.length === 0) {
+      noticeLines.push(`Board ${group.boardId} has no listed circuit; its board record is shown once without a circuit branch.`);
+    }
+    if (!group.board) noticeLines.push(`Board ${group.boardId} is referenced by a circuit or schedule but has no board record; its source and way count are unavailable.`);
+    const unlistedHere = group.branches.filter(branch => !branch.registered).map(branch => branch.circuitId);
+    if (unlistedHere.length > 0) {
+      noticeLines.push(`Board ${group.boardId} has no registered circuit for ${unlistedHere.join(", ")}; those schedule branches are shown as unlisted.`);
+    }
+    const multipleWays = group.branches.filter(branch => branch.assignments.length > 1);
+    for (const branch of multipleWays) {
+      noticeLines.push(`Circuit ${branch.circuitId} has ${branch.assignments.length} way records; they are shown together with its load drawn once.`);
+    }
+  }
+
+  for (const branch of branches) {
+    const otherBoards = [...branch.referencedBoardIds].filter(boardId => boardId !== branch.boardId);
+    if (branch.registered && otherBoards.length > 0) {
+      noticeLines.push(`Circuit ${branch.circuitId} is listed under ${branch.boardId}; its way or load records also name ${otherBoards.join(", ")}.`);
+    }
+    if (branch.loads.length > 1) {
+      noticeLines.push(`Circuit ${branch.circuitId} has ${branch.loads.length} load schedule records; their values are summed once in its single load node.`);
+    }
+  }
+
+  if (duplicateCircuitIds.length > 0) noticeLines.push(`Duplicate circuit registry records were not drawn twice: ${[...new Set(duplicateCircuitIds)].join(", ")}.`);
+  if (duplicateAssignmentRows.length > 0) noticeLines.push(`Duplicate way assignments were not drawn twice: ${[...new Set(duplicateAssignmentRows)].join(", ")}.`);
+  if (duplicateBoardIds.length > 0) noticeLines.push(`Duplicate board records were drawn once: ${[...new Set(duplicateBoardIds)].join(", ")}.`);
+
+  const scheduleLoadKw = parsed.loads.reduce((sum, load) => sum + load.connectedKw, 0);
+  const diagramLoadKw = branches.reduce((sum, branch) => sum + branch.loads.reduce((branchTotal, load) => branchTotal + load.connectedKw, 0), 0);
+  const totalLine = `Diagram load total ${kw(diagramLoadKw)} kW; load schedule total ${kw(scheduleLoadKw)} kW.${Math.abs(diagramLoadKw - scheduleLoadKw) < 1e-9 ? " Totals match." : " Totals differ; read the notes below."}`;
+  noticeLines.unshift(totalLine);
+
+  const height = Math.max(96, 34 + rowCount * ROW_HEIGHT + 26 + noticeLines.length * 20);
+  const connectors: string[] = [];
+  const nodes: string[] = [];
+  for (const group of groups) {
+    const branchCenters = group.branches.map(branch => rowCenters.get(branch.circuitId)!);
+    const boardCenter = branchCenters.length > 0
+      ? branchCenters[Math.floor((branchCenters.length - 1) / 2)]
+      : rowCenters.get(`board:${group.boardId}`)!;
+    const boardDetail = group.board
+      ? `${group.board.totalWays} ways; ${group.board.sourceReference}`
+      : "No board record is listed";
+    nodes.push(node("board", group.boardId, boardCenter - NODE_HEIGHT / 2, `Board ${group.boardId}`, boardDetail, `Board ${group.boardId}. ${boardDetail}`));
+
+    if (group.branches.length === 0) {
+      const yCenter = boardCenter;
+      connectors.push(arrowLine(NODE_X.board + NODE_WIDTH.board, yCenter, NODE_X.way, yCenter, ""));
+      const label = group.relatedBranches.length > 0 ? "Referenced by schedule records" : "No listed circuit";
+      const detail = group.relatedBranches.length > 0 ? [...new Set(group.relatedBranches.map(branch => branch.circuitId))].join(", ") : "Board record only";
+      const title = group.relatedBranches.length > 0
+        ? `Board ${group.boardId} is referenced by ${detail}; it is shown once without a duplicate circuit or load branch.`
+        : `Board ${group.boardId} has no listed circuit; this board record is shown without a circuit branch.`;
+      nodes.push(node("way", "", yCenter - NODE_HEIGHT / 2, label, detail, title));
+      continue;
+    }
+
+    const busX = NODE_X.board + NODE_WIDTH.board + 20;
+    connectors.push(path(`M${NODE_X.board + NODE_WIDTH.board},${boardCenter} H${busX}`, ""));
+    if (branchCenters.length > 1) connectors.push(path(`M${busX},${Math.min(...branchCenters)} V${Math.max(...branchCenters)}`, ""));
+    for (const branch of group.branches) {
+      const yCenter = rowCenters.get(branch.circuitId)!;
+      connectors.push(path(`M${NODE_X.source + NODE_WIDTH.source},${yCenter} H${NODE_X.board - 15} V${boardCenter} H${NODE_X.board}`, branch.circuitId, true));
+      connectors.push(arrowLine(busX, yCenter, NODE_X.way, yCenter, branch.circuitId));
+      connectors.push(arrowLine(NODE_X.way + NODE_WIDTH.way, yCenter, NODE_X.circuit, yCenter, branch.circuitId));
+      connectors.push(arrowLine(NODE_X.circuit + NODE_WIDTH.circuit, yCenter, NODE_X.load, yCenter, branch.circuitId));
+
+      const sourceLabel = branch.registered ? `Source - ${branch.circuitId}` : `Source not listed - ${branch.circuitId}`;
+      const sourceDetail = branch.registered ? branch.sourceReference : "Circuit list record unavailable";
+      const sourceTitle = branch.registered
+        ? `Source reference for circuit ${branch.circuitId}: ${branch.sourceReference}`
+        : `Unlisted circuit ${branch.circuitId} is not in the circuit list. This branch uses load and way schedule records only.`;
+      nodes.push(node("source", branch.circuitId, yCenter - NODE_HEIGHT / 2, sourceLabel, sourceDetail, sourceTitle));
+
+      const ways = branch.assignments;
+      const wayLabel = ways.length === 0
+        ? `Way not assigned - ${branch.circuitId}`
+        : ways.length === 1
+          ? `Way ${ways[0].wayNumber} on ${ways[0].boardId} - ${branch.circuitId}`
+          : `Ways ${ways.map(way => `${way.boardId} ${way.wayNumber}`).join(", ")} - ${branch.circuitId}`;
+      const phases = [...new Set(ways.map(way => way.phase ?? "not stated"))];
+      const waySources = [...new Set(ways.map(way => way.sourceReference).filter((reference): reference is string => Boolean(reference)))];
+      const wayDetail = ways.length === 0
+        ? "No way record supplied"
+        : `Phase${phases.length === 1 ? "" : "s"} ${phases.join(", ")}${waySources.length > 0 ? `; ${waySources.join(", ")}` : ""}`;
+      const wayTitle = ways.length === 0
+        ? `No way assignment is supplied for circuit ${branch.circuitId}.`
+        : `${wayLabel}. ${wayDetail}. Registry board ${branch.boardId}.`;
+      nodes.push(node("way", branch.circuitId, yCenter - NODE_HEIGHT / 2, wayLabel, wayDetail, wayTitle));
+
+      const circuitLabel = branch.registered ? `Circuit ${branch.circuitId}` : `Circuit ${branch.circuitId} (unlisted)`;
+      const circuitDetail = branch.description || (branch.registered ? "Description not supplied" : "Not in the circuit list");
+      const circuitTitle = branch.registered
+        ? `Circuit ${branch.circuitId}. ${circuitDetail}`
+        : `Unlisted circuit ${branch.circuitId} is not in the circuit list. Its schedule load and ways are shown; no circuit description or source record is supplied.`;
+      nodes.push(node("circuit", branch.circuitId, yCenter - NODE_HEIGHT / 2, circuitLabel, circuitDetail, circuitTitle));
+
+      const loads = branch.loads;
+      const loadTotal = loads.reduce((sum, load) => sum + load.connectedKw, 0);
+      const loadBoards = [...new Set(loads.map(load => load.boardId))];
+      const loadPhases = [...new Set(loads.map(load => load.phase ?? "not stated"))];
+      const loadSources = [...new Set(loads.map(load => load.sourceReference))];
+      const loadLabel = loads.length > 0 ? `${kw(loadTotal)} kW on ${loadBoards.join(", ")} - ${branch.circuitId}` : `Load not supplied - ${branch.circuitId}`;
+      const loadDetail = loads.length > 0
+        ? `Phase ${loadPhases.join(", ")}; ${loadSources.join(", ")}`
+        : "Connected load is unknown";
+      const loadTitle = loads.length > 0
+        ? `Load for circuit ${branch.circuitId}: ${loads.map(load => `${kw(load.connectedKw)} kW on ${load.boardId}; phase ${load.phase ?? "not stated"}; source ${load.sourceReference}`).join(". ")}.`
+        : `No connected load is supplied for circuit ${branch.circuitId}.`;
+      nodes.push(node("load", branch.circuitId, yCenter - NODE_HEIGHT / 2, loadLabel, loadDetail, loadTitle));
+    }
+  }
+
+  const summaryStartY = 34 + rowCount * ROW_HEIGHT + 18;
+  const summaries = noticeLines.map((line, index) => displayNotice(line).replace('y="0"', `y="${summaryStartY + index * 20}"`));
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${height}" viewBox="0 0 ${WIDTH} ${height}" role="img" aria-labelledby="electrical-diagram-title electrical-diagram-desc"><title id="electrical-diagram-title">Electrical single-line view from entered records</title><desc id="electrical-diagram-desc">Each circuit and connected load is drawn once. Boards are shown once and schedule records without a circuit-list entry are identified in the notes. This draft view does not read or verify a drawing.</desc><defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#8293a5"/></marker><style>text{font-family:Arial,sans-serif}.node-shape{fill:#fff;stroke:#52677e;stroke-width:1.5}.source-shape{stroke:#227a72}.board-shape{stroke:#31577a}.way-shape{stroke:#8b6b25}.circuit-shape{stroke:#694b8a}.load-shape{stroke:#227a72}.node-label{font-size:12px;font-weight:700;fill:#18324b}.node-detail{font-size:10px;fill:#52677e}.diagram-summary{font-size:11px;font-weight:600}</style></defs><rect width="100%" height="100%" fill="#f6f8fb"/>${connectors.join("")}${nodes.join("")}${summaries.join("")}</svg>`;
+  const boardOnlyCount = groups.filter(group => group.branches.length === 0).length;
+  const nodeCount = boards.length + branches.length * 4 + boardOnlyCount;
+  return { status: "ready", svg, rowCount, nodeCount, loadTotalKw: Number(diagramLoadKw.toFixed(3)) };
 }
+
+export type ElectricalSingleLineDiagramResult =
+  | { status: "ready"; svg: string; rowCount: number; nodeCount: number; loadTotalKw: number }
+  | { status: "limit-exceeded"; message: string; rowCount: number };

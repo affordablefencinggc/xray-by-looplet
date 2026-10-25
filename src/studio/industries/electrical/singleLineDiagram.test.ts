@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { buildElectricalSingleLineDiagram } from "./singleLineDiagram.ts";
-import { createEmptyElectricalForm, createEmptyElectricalIdentityCircuit, createEmptyElectricalLoad, createEmptyElectricalAssignment } from "./electricalForm.ts";
+import { createEmptyElectricalForm, createEmptyElectricalIdentityCircuit, createEmptyElectricalLoad, createEmptyElectricalAssignment, createEmptyElectricalBoard } from "./electricalForm.ts";
 import { renameElectricalCircuit } from "./electricalCircuitRename.ts";
 import { calculateElectricalForm } from "./electricalForm.ts";
 import { electricalIssueSentence } from "./electricalIssueText.ts";
@@ -17,9 +17,10 @@ test("single-line SVG contains sourced source, board, way, circuit and load node
   const result = buildElectricalSingleLineDiagram(diagramInput());
   if (result.status !== "ready") throw new Error(result.message);
   assert.equal(result.nodeCount, 5);
-  for (const kind of ["source", "board", "way", "circuit", "load"]) {
+  for (const kind of ["source", "way", "circuit", "load"]) {
     assert.match(result.svg, new RegExp(`data-node-kind="${kind}" data-circuit-id="L-01"`));
   }
+  assert.match(result.svg, /data-node-kind="board" data-board-id="DB-1"/);
   assert.match(result.svg, /SYNTHETIC circuit list row 2/);
   assert.match(result.svg, /SYNTHETIC board schedule row 1/);
   assert.match(result.svg, /SYNTHETIC way schedule row 4/);
@@ -83,11 +84,18 @@ test("renaming a registry circuit updates locally owned schedules and typed ment
   assert.deepEqual(form, before);
 });
 
-test("single-line diagram refuses an unbounded set of way branches with a plain limit", () => {
+test("single-line diagram refuses more than 300 unique circuit or board rows with a plain limit", () => {
   const input = diagramInput();
-  input.assignments = Array.from({ length: 301 }, (_, index) => ({ boardId: "DB-1", circuitId: "L-01", wayNumber: index + 1, sourceReference: "" }));
+  input.circuits = Array.from({ length: 301 }, (_, index) => ({
+    circuitId: `C-${index + 1}`,
+    boardId: "DB-1",
+    description: `Synthetic circuit ${index + 1}`,
+    sourceReference: `Synthetic circuit row ${index + 1}`,
+  }));
+  input.assignments = input.circuits.map((circuit, index) => ({ boardId: "DB-1", circuitId: circuit.circuitId, wayNumber: index + 1, sourceReference: "" }));
+  input.loads = [];
   const result = buildElectricalSingleLineDiagram(input);
-  assert.deepEqual(result, { status: "limit-exceeded", rowCount: 301, message: "The single-line view is limited to 300 circuit-way rows; 301 rows are listed." });
+  assert.deepEqual(result, { status: "limit-exceeded", rowCount: 301, message: "The single-line view is limited to 300 circuit or board rows; 301 rows are listed." });
 });
 
 test("stale imported mention names its CSV source after registry rename and recalculation", () => {
@@ -108,4 +116,84 @@ test("stale imported mention names its CSV source after registry rename and reca
   assert.deepEqual(result.loadSchedule!.boards[0].circuitIds, ["C9"]);
   assert.match(result.singleLineDiagram.svg, /C9/);
   assert.doesNotMatch(result.singleLineDiagram.svg, /C1/);
+});
+
+test("blank circuit rename is refused without changing the registry or linked records", () => {
+  const form = createEmptyElectricalForm();
+  form.identityCircuits = [{ ...createEmptyElectricalIdentityCircuit(), circuitId: "LGT-2", boardId: "DB-1", description: "Lights", sourceReference: "Synthetic registry" }];
+  form.loads = [{ ...createEmptyElectricalLoad(), circuitId: "LGT-2", boardId: "DB-1", connectedKw: { value: "11.5", sourceReference: "Synthetic load" } }];
+  form.assignments = [{ ...createEmptyElectricalAssignment(), circuitId: "LGT-2", boardId: "DB-1", wayNumber: "3" }];
+  form.calculated = true;
+  const before = structuredClone(form);
+
+  const renamed = renameElectricalCircuit(form, 0, "LGT-2", "");
+
+  assert.deepEqual(renamed, before);
+});
+
+test("duplicate circuit rename is refused without overwriting linked records or totals", () => {
+  const form = createEmptyElectricalForm();
+  form.identityCircuits = [
+    { ...createEmptyElectricalIdentityCircuit(), circuitId: "LGT-2", boardId: "DB-1", description: "Lights", sourceReference: "Synthetic registry 1" },
+    { ...createEmptyElectricalIdentityCircuit(), circuitId: "PMP-3", boardId: "DB-1", description: "Pump", sourceReference: "Synthetic registry 2" },
+  ];
+  form.loads = [
+    { ...createEmptyElectricalLoad(), circuitId: "LGT-2", boardId: "DB-1", connectedKw: { value: "11.5", sourceReference: "Synthetic load 1" } },
+    { ...createEmptyElectricalLoad(), circuitId: "PMP-3", boardId: "DB-1", connectedKw: { value: "3.2", sourceReference: "Synthetic load 2" } },
+  ];
+  form.boards = [{ ...createEmptyElectricalBoard(), boardId: "DB-1", totalWays: "12", sourceReference: "Synthetic board" }];
+  form.assignments = [
+    { ...createEmptyElectricalAssignment(), circuitId: "LGT-2", boardId: "DB-1", wayNumber: "1" },
+    { ...createEmptyElectricalAssignment(), circuitId: "PMP-3", boardId: "DB-1", wayNumber: "2" },
+  ];
+  const before = structuredClone(form);
+
+  const renamed = renameElectricalCircuit(form, 0, "LGT-2", "PMP-3");
+
+  assert.deepEqual(renamed, before);
+  const result = calculateElectricalForm(renamed);
+  assert.equal(result.loadSchedule?.connectedKw, 14.7);
+  assert.deepEqual(result.loadSchedule?.boards[0].circuitIds, ["LGT-2", "PMP-3"]);
+});
+
+test("diagram draws each circuit and load once, shows each board once, and names unlisted records", () => {
+  const longId = "CIRCUIT-IDENTIFIER-01234567890123456789";
+  const input = {
+    circuits: [
+      { circuitId: longId, boardId: "DB-1", description: "Synthetic lighting", sourceReference: "Synthetic circuit row 1" },
+      { circuitId: "PMP-3", boardId: "DB-1", description: "Synthetic pump", sourceReference: "Synthetic circuit row 2" },
+      { circuitId: "3PH-1", boardId: "DB-1", description: "Synthetic three phase", sourceReference: "Synthetic circuit row 3" },
+    ],
+    boards: [
+      { boardId: "DB-1", totalWays: 12, sourceReference: "Synthetic board row 1" },
+      { boardId: "DB-2", totalWays: 6, sourceReference: "Synthetic board row 2" },
+    ],
+    assignments: [
+      { boardId: "DB-1", circuitId: longId, wayNumber: 1, phase: "L1", sourceReference: "Synthetic way row 1" },
+      { boardId: "DB-1", circuitId: longId, wayNumber: 2, phase: "L2", sourceReference: "Synthetic way row 2" },
+      { boardId: "DB-1", circuitId: "PMP-3", wayNumber: 3, phase: "L2", sourceReference: "Synthetic way row 3" },
+      { boardId: "DB-1", circuitId: "3PH-1", wayNumber: 5, phase: "not stated", sourceReference: "Synthetic way row 4" },
+      { boardId: "DB-1", circuitId: "X-9", wayNumber: 4, phase: "L3", sourceReference: "Synthetic way row 5" },
+    ],
+    loads: [
+      { circuitId: longId, boardId: "DB-1", connectedKw: 11.5, sourceReference: "Synthetic load row 1", phase: "L1" },
+      { circuitId: "PMP-3", boardId: "DB-1", connectedKw: 3.2, sourceReference: "Synthetic load row 2", phase: "L2" },
+      { circuitId: "X-9", boardId: "DB-1", connectedKw: 2.4, sourceReference: "Synthetic load row 3", phase: "L3" },
+      { circuitId: "3PH-1", boardId: "DB-1", connectedKw: 4, sourceReference: "Synthetic load row 4", phase: "3-phase" },
+    ],
+  };
+
+  const result = buildElectricalSingleLineDiagram(input);
+
+  assert.equal(result.status, "ready");
+  if (result.status !== "ready") return;
+  assert.equal((result.svg.match(/data-node-kind="load"/g) ?? []).length, 4);
+  assert.equal((result.svg.match(/data-node-kind="board"/g) ?? []).length, 2);
+  assert.equal((result.svg.match(/data-node-kind="circuit"/g) ?? []).length, 4);
+  assert.equal(result.loadTotalKw, 21.1);
+  assert.match(result.svg, /Unlisted circuit X-9 is not in the circuit list/);
+  assert.match(result.svg, /Board DB-2 has no listed circuit/);
+  assert.match(result.svg, /3PH-1[^<]*phase 3-phase/);
+  assert.match(result.svg, new RegExp(`<title>[^<]*${longId}[^<]*<\\/title>`));
+  assert.match(result.svg, /CIRCUIT-IDENTIFIER-01234567890123456789/);
 });
