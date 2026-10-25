@@ -1,0 +1,1794 @@
+{
+  "schema": "xray.electrical.n01-register-adoption/v1",
+  "mode": "expect-red",
+  "startedAt": "2026-10-25T16:54:11.382Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "baseUrl": "http://127.0.0.1:8101/",
+  "headless": true,
+  "source": {
+    "branch": "feature/electrical-n01-register-edges",
+    "commit": "53f10c61"
+  },
+  "servedFrom": "C:\\repos\\xray-engine-codex-t2",
+  "sourceState": "N-01 baseline files from 53f10c61",
+  "fixture": "Synthetic DB-1, circuit register rows and load/way CSV only; no source plan or external standard.",
+  "runs": [
+    {
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "synthetic-duplicate-candidate-survives-save-and-reload",
+          "pass": true,
+          "listedId": "SYNTH-LGT-1",
+          "scheduleOnlyId": "SYNTH-LGT-2"
+        },
+        {
+          "id": "expected-red-saved-duplicate-row-cannot-adopt-schedule-id",
+          "pass": true,
+          "observed": {
+            "text": "Circuit id SYNTH-LGT-2 already appears in another record (circuit ids are compared without case). Remove or rename one of the rows before saving.",
+            "role": "alert",
+            "visible": true,
+            "box": {
+              "x": 335,
+              "y": 410.71875,
+              "width": 229,
+              "height": 112.953125
+            },
+            "inputValue": "SYNTH-PUMP-1",
+            "invalid": "true"
+          }
+        },
+        {
+          "id": "expected-red-enter-refusal-does-not-name-visible-previous-result",
+          "pass": true,
+          "observed": {
+            "message": "Circuit id SYNTH-LGT-2 already appears in another record (circuit ids are compared without case). Remove or rename one of the rows before saving.",
+            "previousResultNotice": "",
+            "resultStillShown": true
+          }
+        },
+        {
+          "id": "expected-red-second-calculate-swallows-existing-refusal",
+          "pass": true,
+          "inlineErrorAfterClick": 0,
+          "calculationStatus": 0
+        },
+        {
+          "id": "rename-onto-schedule-only-id-refused-without-changing-register",
+          "pass": true,
+          "observed": {
+            "text": "Circuit id SYNTH-LGT-2 already appears in another record (circuit ids are compared without case). Remove or rename one of the rows before saving.",
+            "role": "alert",
+            "visible": true,
+            "box": {
+              "x": 335,
+              "y": 410.515625,
+              "width": 229,
+              "height": 112.953125
+            },
+            "inputValue": "SYNTH-LGT-1",
+            "invalid": "true"
+          }
+        },
+        {
+          "id": "tab-registry-duplicate-refusal-is-inline-and-scrolled-into-view",
+          "pass": true,
+          "observed": {
+            "text": "Circuit id SYNTH-LGT-1 already exists in the circuit list (circuit ids are compared without case). Remove or rename one of the rows before saving.",
+            "role": "alert",
+            "visible": true,
+            "box": {
+              "x": 335,
+              "y": 410.71875,
+              "width": 229,
+              "height": 112.953125
+            },
+            "inputValue": "SYNTH-CIRCUIT-7",
+            "invalid": "true"
+          }
+        },
+        {
+          "id": "click-away-empty-id-refusal-is-inline",
+          "pass": true,
+          "observed": {
+            "text": "Circuit id cannot be empty. The previous id and linked records were kept.",
+            "role": "alert",
+            "visible": true,
+            "box": {
+              "x": 335,
+              "y": 428.546875,
+              "width": 229,
+              "height": 78.171875
+            },
+            "inputValue": "SYNTH-CIRCUIT-6",
+            "invalid": "true"
+          }
+        },
+        {
+          "id": "blur-case-only-collision-is-refused",
+          "pass": true,
+          "observed": {
+            "text": "Circuit id synth-pump-3 already appears in another record (circuit ids are compared without case). Remove or rename one of the rows before saving.",
+            "role": "alert",
+            "visible": true,
+            "box": {
+              "x": 335,
+              "y": 410.6875,
+              "width": 229,
+              "height": 112.953125
+            },
+            "inputValue": "SYNTH-PUMP-1",
+            "invalid": "true"
+          }
+        },
+        {
+          "id": "expected-red-case-only-recase-silently-reverts",
+          "pass": true,
+          "recasedRegistryId": "SYNTH-LGT-1",
+          "recasedLoadId": "SYNTH-LGT-1",
+          "recasedWayId": "SYNTH-LGT-1"
+        },
+        {
+          "id": "expected-red-blank-row-cannot-adopt-schedule-only-id",
+          "pass": true,
+          "observed": {
+            "accepted": false,
+            "notice": {
+              "text": "Circuit id SYNTH-LOAD-1 already appears in another record (circuit ids are compared without case). Remove or rename one of the rows before saving.",
+              "role": "alert",
+              "visible": true,
+              "box": {
+                "x": 335,
+                "y": 410.890625,
+                "width": 229,
+                "height": 112.953125
+              },
+              "inputValue": "",
+              "invalid": "true"
+            }
+          }
+        },
+        {
+          "id": "expected-red-svg-labels-exceed-measured-clip-width",
+          "pass": true,
+          "overClip": 13,
+          "sample": {
+            "text": "Way 4 on DB-1 - SYNTH-LGT-1",
+            "width": 172.90625,
+            "available": 152
+          }
+        },
+        {
+          "id": "long-label-and-detail-clipped-with-full-title",
+          "pass": true,
+          "observed": {
+            "found": true,
+            "title": "Circuit SYNTHETIC-CIRCUIT-WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW. Synthetic SYNTHETIC-CIRCUIT-WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+            "labelClip": {
+              "id": "diagram-label-circuit-220",
+              "x": 648,
+              "width": 169,
+              "shapeX": 640,
+              "shapeWidth": 185
+            },
+            "detailClip": {
+              "id": "diagram-detail-circuit-220",
+              "x": 648,
+              "width": 169,
+              "shapeX": 640,
+              "shapeWidth": 185
+            },
+            "metrics": [
+              {
+                "kind": "board",
+                "id": null,
+                "label": {
+                  "text": "Board DB-1",
+                  "width": 66.015625,
+                  "available": 137
+                },
+                "detail": {
+                  "text": "16 ways; Imported from pa...",
+                  "width": 126.71875,
+                  "available": 137
+                },
+                "title": "Board DB-1. 16 ways; Imported from pasted CSV, line 2"
+              },
+              {
+                "kind": "source",
+                "id": "SYNTH-LGT-1",
+                "label": {
+                  "text": "Source - SYNTH-LGT-1",
+                  "width": 130.015625,
+                  "available": 172
+                },
+                "detail": {
+                  "text": "Synthetic register row 1",
+                  "width": 104.5,
+                  "available": 172
+                },
+                "title": "Source reference for circuit SYNTH-LGT-1: Synthetic register row 1"
+              },
+              {
+                "kind": "way",
+                "id": "SYNTH-LGT-1",
+                "label": {
+                  "text": "Way 4 on DB-1 - SYNTH-LGT-1",
+                  "width": 172.90625,
+                  "available": 152
+                },
+                "detail": {
+                  "text": "Phase L1; Imported from p...",
+                  "width": 126.734375,
+                  "available": 152
+                },
+                "title": "Way 4 on DB-1 - SYNTH-LGT-1. Phase L1; Imported from pasted CSV 1, line 5. Registry board DB-1."
+              },
+              {
+                "kind": "circuit",
+                "id": "SYNTH-LGT-1",
+                "label": {
+                  "text": "Circuit SYNTH-LGT-1",
+                  "width": 120.015625,
+                  "available": 167
+                },
+                "detail": {
+                  "text": "Synthetic SYNTH-LGT-1",
+                  "width": 108.921875,
+                  "available": 167
+                },
+                "title": "Circuit SYNTH-LGT-1. Synthetic SYNTH-LGT-1"
+              },
+              {
+                "kind": "load",
+                "id": "SYNTH-LGT-1",
+                "label": {
+                  "text": "0.5 kW on DB-1 - SYNTH-LGT-1",
+                  "width": 176.6875,
+                  "available": 202
+                },
+                "detail": {
+                  "text": "Phase L1; Imported from p...",
+                  "width": 126.734375,
+                  "available": 202
+                },
+                "title": "Load for circuit SYNTH-LGT-1: 0.5 kW on DB-1; phase L1; source Imported from pasted CSV 1, line 5."
+              },
+              {
+                "kind": "source",
+                "id": "SYNTH-PUMP-1",
+                "label": {
+                  "text": "Source - SYNTH-PUMP-1",
+                  "width": 141.359375,
+                  "available": 172
+                },
+                "detail": {
+                  "text": "Synthetic register row 2",
+                  "width": 104.5,
+                  "available": 172
+                },
+                "title": "Source reference for circuit SYNTH-PUMP-1: Synthetic register row 2"
+              },
+              {
+                "kind": "way",
+                "id": "SYNTH-PUMP-1",
+                "label": {
+                  "text": "Way not assigned - SYNTH-...",
+                  "width": 166.90625,
+                  "available": 152
+                },
+                "detail": {
+                  "text": "No way record supplied",
+                  "width": 104.5,
+                  "available": 152
+                },
+                "title": "No way assignment is supplied for circuit SYNTH-PUMP-1."
+              },
+              {
+                "kind": "circuit",
+                "id": "SYNTH-PUMP-1",
+                "label": {
+                  "text": "Circuit SYNTH-PUMP-1",
+                  "width": 131.34375,
+                  "available": 167
+                },
+                "detail": {
+                  "text": "Synthetic SYNTH-PUMP-1",
+                  "width": 118.921875,
+                  "available": 167
+                },
+                "title": "Circuit SYNTH-PUMP-1. Synthetic SYNTH-PUMP-1"
+              },
+              {
+                "kind": "load",
+                "id": "SYNTH-PUMP-1",
+                "label": {
+                  "text": "Load not supplied - SYNTH...",
+                  "width": 164.671875,
+                  "available": 202
+                },
+                "detail": {
+                  "text": "Connected load is unknown",
+                  "width": 122.875,
+                  "available": 202
+                },
+                "title": "No connected load is supplied for circuit SYNTH-PUMP-1."
+              },
+              {
+                "kind": "source",
+                "id": "SYNTHETIC-CIRCUIT-WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+                "label": {
+                  "text": "Source - SYNTHETIC-CIRCUI...",
+                  "width": 174.6875,
+                  "available": 172
+                },
+                "detail": {
+                  "text": "Synthetic register row 3",
+                  "width": 104.5,
+                  "available": 172
+                },
+                "title": "Source reference for circuit SYNTHETIC-CIRCUIT-WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW: Synthetic register row 3"
+              },
+              {
+                "kind": "way",
+                "id": "SYNTHETIC-CIRCUIT-WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+                "label": {
+                  "text": "Way not assigned - SYNTHE...",
+                  "width": 170.921875,
+                  "available": 152
+                },
+                "detail": {
+                  "text": "No way record supplied",
+                  "width": 104.5,
+                  "available": 152
+                },
+                "title": "No way assignment is supplied for circuit SYNTHETIC-CIRCUIT-WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW."
+              },
+              {
+                "kind": "circuit",
+                "id": "SYNTHETIC-CIRCUIT-WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+                "label": {
+                  "text": "Circuit SYNTHETIC-CIRCUIT...",
+                  "width": 170.671875,
+                  "available": 167
+                },
+                "detail": {
+                  "text": "Synthetic SYNTHETIC-CIRCU...",
+                  "width": 143.921875,
+                  "available": 167
+                },
+                "title": "Circuit SYNTHETIC-CIRCUIT-WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW. Synthetic SYNTHETIC-CIRCUIT-WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW"
+              },
+              {
+                "kind": "load",
+                "id": "SYNTHETIC-CIRCUIT-WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+                "label": {
+                  "text": "Load not supplied - SYNTH...",
+                  "width": 164.671875,
+                  "available": 202
+                },
+                "detail": {
+                  "text": "Connected load is unknown",
+                  "width": 122.875,
+                  "available": 202
+                },
+                "title": "No connected load is supplied for circuit SYNTHETIC-CIRCUIT-WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW."
+              },
+              {
+                "kind": "source",
+                "id": "SYNTH-CIRCUIT-3",
+                "label": {
+                  "text": "Source - SYNTH-CIRCUIT-3",
+                  "width": 154.6875,
+                  "available": 172
+                },
+                "detail": {
+                  "text": "Synthetic register row 4",
+                  "width": 104.5,
+                  "available": 172
+                },
+                "title": "Source reference for circuit SYNTH-CIRCUIT-3: Synthetic register row 4"
+              },
+              {
+                "kind": "way",
+                "id": "SYNTH-CIRCUIT-3",
+                "label": {
+                  "text": "Way not assigned - SYNTH-...",
+                  "width": 166.90625,
+                  "available": 152
+                },
+                "detail": {
+                  "text": "No way record supplied",
+                  "width": 104.5,
+                  "available": 152
+                },
+                "title": "No way assignment is supplied for circuit SYNTH-CIRCUIT-3."
+              },
+              {
+                "kind": "circuit",
+                "id": "SYNTH-CIRCUIT-3",
+                "label": {
+                  "text": "Circuit SYNTH-CIRCUIT-3",
+                  "width": 144.6875,
+                  "available": 167
+                },
+                "detail": {
+                  "text": "Synthetic SYNTH-CIRCUIT-3",
+                  "width": 130.03125,
+                  "available": 167
+                },
+                "title": "Circuit SYNTH-CIRCUIT-3. Synthetic SYNTH-CIRCUIT-3"
+              },
+              {
+                "kind": "load",
+                "id": "SYNTH-CIRCUIT-3",
+                "label": {
+                  "text": "Load not supplied - SYNTH...",
+                  "width": 164.671875,
+                  "available": 202
+                },
+                "detail": {
+                  "text": "Connected load is unknown",
+                  "width": 122.875,
+                  "available": 202
+                },
+                "title": "No connected load is supplied for circuit SYNTH-CIRCUIT-3."
+              },
+              {
+                "kind": "source",
+                "id": "SYNTH-CIRCUIT-4",
+                "label": {
+                  "text": "Source - SYNTH-CIRCUIT-4",
+                  "width": 154.6875,
+                  "available": 172
+                },
+                "detail": {
+                  "text": "Synthetic register row 5",
+                  "width": 104.5,
+                  "available": 172
+                },
+                "title": "Source reference for circuit SYNTH-CIRCUIT-4: Synthetic register row 5"
+              },
+              {
+                "kind": "way",
+                "id": "SYNTH-CIRCUIT-4",
+                "label": {
+                  "text": "Way not assigned - SYNTH-...",
+                  "width": 166.90625,
+                  "available": 152
+                },
+                "detail": {
+                  "text": "No way record supplied",
+                  "width": 104.5,
+                  "available": 152
+                },
+                "title": "No way assignment is supplied for circuit SYNTH-CIRCUIT-4."
+              },
+              {
+                "kind": "circuit",
+                "id": "SYNTH-CIRCUIT-4",
+                "label": {
+                  "text": "Circuit SYNTH-CIRCUIT-4",
+                  "width": 144.6875,
+                  "available": 167
+                },
+                "detail": {
+                  "text": "Synthetic SYNTH-CIRCUIT-4",
+                  "width": 130.03125,
+                  "available": 167
+                },
+                "title": "Circuit SYNTH-CIRCUIT-4. Synthetic SYNTH-CIRCUIT-4"
+              },
+              {
+                "kind": "load",
+                "id": "SYNTH-CIRCUIT-4",
+                "label": {
+                  "text": "Load not supplied - SYNTH...",
+                  "width": 164.671875,
+                  "available": 202
+                },
+                "detail": {
+                  "text": "Connected load is unknown",
+                  "width": 122.875,
+                  "available": 202
+                },
+                "title": "No connected load is supplied for circuit SYNTH-CIRCUIT-4."
+              },
+              {
+                "kind": "source",
+                "id": "SYNTH-CIRCUIT-5",
+                "label": {
+                  "text": "Source - SYNTH-CIRCUIT-5",
+                  "width": 154.6875,
+                  "available": 172
+                },
+                "detail": {
+                  "text": "Synthetic register row 6",
+                  "width": 104.5,
+                  "available": 172
+                },
+                "title": "Source reference for circuit SYNTH-CIRCUIT-5: Synthetic register row 6"
+              },
+              {
+                "kind": "way",
+                "id": "SYNTH-CIRCUIT-5",
+                "label": {
+                  "text": "Way not assigned - SYNTH-...",
+                  "width": 166.90625,
+                  "available": 152
+                },
+                "detail": {
+                  "text": "No way record supplied",
+                  "width": 104.5,
+                  "available": 152
+                },
+                "title": "No way assignment is supplied for circuit SYNTH-CIRCUIT-5."
+              },
+              {
+                "kind": "circuit",
+                "id": "SYNTH-CIRCUIT-5",
+                "label": {
+                  "text": "Circuit SYNTH-CIRCUIT-5",
+                  "width": 144.6875,
+                  "available": 167
+                },
+                "detail": {
+                  "text": "Synthetic SYNTH-CIRCUIT-5",
+                  "width": 130.03125,
+                  "available": 167
+                },
+                "title": "Circuit SYNTH-CIRCUIT-5. Synthetic SYNTH-CIRCUIT-5"
+              },
+              {
+                "kind": "load",
+                "id": "SYNTH-CIRCUIT-5",
+                "label": {
+                  "text": "Load not supplied - SYNTH...",
+                  "width": 164.671875,
+                  "available": 202
+                },
+                "detail": {
+                  "text": "Connected load is unknown",
+                  "width": 122.875,
+                  "available": 202
+                },
+                "title": "No connected load is supplied for circuit SYNTH-CIRCUIT-5."
+              },
+              {
+                "kind": "source",
+                "id": "SYNTH-CIRCUIT-6",
+                "label": {
+                  "text": "Source - SYNTH-CIRCUIT-6",
+                  "width": 154.6875,
+                  "available": 172
+                },
+                "detail": {
+                  "text": "Synthetic register row 7",
+                  "width": 104.5,
+                  "available": 172
+                },
+                "title": "Source reference for circuit SYNTH-CIRCUIT-6: Synthetic register row 7"
+              },
+              {
+                "kind": "way",
+                "id": "SYNTH-CIRCUIT-6",
+                "label": {
+                  "text": "Way not assigned - SYNTH-...",
+                  "width": 166.90625,
+                  "available": 152
+                },
+                "detail": {
+                  "text": "No way record supplied",
+                  "width": 104.5,
+                  "available": 152
+                },
+                "title": "No way assignment is supplied for circuit SYNTH-CIRCUIT-6."
+              },
+              {
+                "kind": "circuit",
+                "id": "SYNTH-CIRCUIT-6",
+                "label": {
+                  "text": "Circuit SYNTH-CIRCUIT-6",
+                  "width": 144.6875,
+                  "available": 167
+                },
+                "detail": {
+                  "text": "Synthetic SYNTH-CIRCUIT-6",
+                  "width": 130.03125,
+                  "available": 167
+                },
+                "title": "Circuit SYNTH-CIRCUIT-6. Synthetic SYNTH-CIRCUIT-6"
+              },
+              {
+                "kind": "load",
+                "id": "SYNTH-CIRCUIT-6",
+                "label": {
+                  "text": "Load not supplied - SYNTH...",
+                  "width": 164.671875,
+                  "available": 202
+                },
+                "detail": {
+                  "text": "Connected load is unknown",
+                  "width": 122.875,
+                  "available": 202
+                },
+                "title": "No connected load is supplied for circuit SYNTH-CIRCUIT-6."
+              },
+              {
+                "kind": "source",
+                "id": "SYNTH-CIRCUIT-7",
+                "label": {
+                  "text": "Source - SYNTH-CIRCUIT-7",
+                  "width": 154.6875,
+                  "available": 172
+                },
+                "detail": {
+                  "text": "Synthetic register row 8",
+                  "width": 104.5,
+                  "available": 172
+                },
+                "title": "Source reference for circuit SYNTH-CIRCUIT-7: Synthetic register row 8"
+              },
+              {
+                "kind": "way",
+                "id": "SYNTH-CIRCUIT-7",
+                "label": {
+                  "text": "Way not assigned - SYNTH-...",
+                  "width": 166.90625,
+                  "available": 152
+                },
+                "detail": {
+                  "text": "No way record supplied",
+                  "width": 104.5,
+                  "available": 152
+                },
+                "title": "No way assignment is supplied for circuit SYNTH-CIRCUIT-7."
+              },
+              {
+                "kind": "circuit",
+                "id": "SYNTH-CIRCUIT-7",
+                "label": {
+                  "text": "Circuit SYNTH-CIRCUIT-7",
+                  "width": 144.6875,
+                  "available": 167
+                },
+                "detail": {
+                  "text": "Synthetic SYNTH-CIRCUIT-7",
+                  "width": 130.03125,
+                  "available": 167
+                },
+                "title": "Circuit SYNTH-CIRCUIT-7. Synthetic SYNTH-CIRCUIT-7"
+              },
+              {
+                "kind": "load",
+                "id": "SYNTH-CIRCUIT-7",
+                "label": {
+                  "text": "Load not supplied - SYNTH...",
+                  "width": 164.671875,
+                  "available": 202
+                },
+                "detail": {
+                  "text": "Connected load is unknown",
+                  "width": 122.875,
+                  "available": 202
+                },
+                "title": "No connected load is supplied for circuit SYNTH-CIRCUIT-7."
+              },
+              {
+                "kind": "source",
+                "id": "SYNTH-LGT-2",
+                "label": {
+                  "text": "Source not listed - SYNTH...",
+                  "width": 158.6875,
+                  "available": 172
+                },
+                "detail": {
+                  "text": "Circuit list record unava...",
+                  "width": 112.828125,
+                  "available": 172
+                },
+                "title": "Unlisted circuit SYNTH-LGT-2 is not in the circuit list. This branch uses load and way schedule records only."
+              },
+              {
+                "kind": "way",
+                "id": "SYNTH-LGT-2",
+                "label": {
+                  "text": "Way 1 on DB-1 - SYNTH-LGT-2",
+                  "width": 172.90625,
+                  "available": 152
+                },
+                "detail": {
+                  "text": "Phase L1; Imported from p...",
+                  "width": 126.734375,
+                  "available": 152
+                },
+                "title": "Way 1 on DB-1 - SYNTH-LGT-2. Phase L1; Imported from pasted CSV 1, line 2. Registry board DB-1."
+              },
+              {
+                "kind": "circuit",
+                "id": "SYNTH-LGT-2",
+                "label": {
+                  "text": "Circuit SYNTH-LGT-2 (unli...",
+                  "width": 158.671875,
+                  "available": 167
+                },
+                "detail": {
+                  "text": "Not in the circuit list",
+                  "width": 86.703125,
+                  "available": 167
+                },
+                "title": "Unlisted circuit SYNTH-LGT-2 is not in the circuit list. Its schedule load and ways are shown; no circuit description or source record is supplied."
+              },
+              {
+                "kind": "load",
+                "id": "SYNTH-LGT-2",
+                "label": {
+                  "text": "2 kW on DB-1 - SYNTH-LGT-2",
+                  "width": 166.671875,
+                  "available": 202
+                },
+                "detail": {
+                  "text": "Phase L1; Imported from p...",
+                  "width": 126.734375,
+                  "available": 202
+                },
+                "title": "Load for circuit SYNTH-LGT-2: 2 kW on DB-1; phase L1; source Imported from pasted CSV 1, line 2."
+              },
+              {
+                "kind": "source",
+                "id": "SYNTH-PUMP-3",
+                "label": {
+                  "text": "Source not listed - SYNTH...",
+                  "width": 158.6875,
+                  "available": 172
+                },
+                "detail": {
+                  "text": "Circuit list record unava...",
+                  "width": 112.828125,
+                  "available": 172
+                },
+                "title": "Unlisted circuit SYNTH-PUMP-3 is not in the circuit list. This branch uses load and way schedule records only."
+              },
+              {
+                "kind": "way",
+                "id": "SYNTH-PUMP-3",
+                "label": {
+                  "text": "Way 2 on DB-1 - SYNTH-PUMP-3",
+                  "width": 184.25,
+                  "available": 152
+                },
+                "detail": {
+                  "text": "Phase L2; Imported from p...",
+                  "width": 126.734375,
+                  "available": 152
+                },
+                "title": "Way 2 on DB-1 - SYNTH-PUMP-3. Phase L2; Imported from pasted CSV 1, line 3. Registry board DB-1."
+              },
+              {
+                "kind": "circuit",
+                "id": "SYNTH-PUMP-3",
+                "label": {
+                  "text": "Circuit SYNTH-PUMP-3 (unl...",
+                  "width": 166.671875,
+                  "available": 167
+                },
+                "detail": {
+                  "text": "Not in the circuit list",
+                  "width": 86.703125,
+                  "available": 167
+                },
+                "title": "Unlisted circuit SYNTH-PUMP-3 is not in the circuit list. Its schedule load and ways are shown; no circuit description or source record is supplied."
+              },
+              {
+                "kind": "load",
+                "id": "SYNTH-PUMP-3",
+                "label": {
+                  "text": "3 kW on DB-1 - SYNTH-PUMP-3",
+                  "width": 178.015625,
+                  "available": 202
+                },
+                "detail": {
+                  "text": "Phase L2; Imported from p...",
+                  "width": 126.734375,
+                  "available": 202
+                },
+                "title": "Load for circuit SYNTH-PUMP-3: 3 kW on DB-1; phase L2; source Imported from pasted CSV 1, line 3."
+              },
+              {
+                "kind": "source",
+                "id": "SYNTH-LOAD-1",
+                "label": {
+                  "text": "Source not listed - SYNTH...",
+                  "width": 158.6875,
+                  "available": 172
+                },
+                "detail": {
+                  "text": "Circuit list record unava...",
+                  "width": 112.828125,
+                  "available": 172
+                },
+                "title": "Unlisted circuit SYNTH-LOAD-1 is not in the circuit list. This branch uses load and way schedule records only."
+              },
+              {
+                "kind": "way",
+                "id": "SYNTH-LOAD-1",
+                "label": {
+                  "text": "Way 3 on DB-1 - SYNTH-LOAD-1",
+                  "width": 183.5625,
+                  "available": 152
+                },
+                "detail": {
+                  "text": "Phase L3; Imported from p...",
+                  "width": 126.734375,
+                  "available": 152
+                },
+                "title": "Way 3 on DB-1 - SYNTH-LOAD-1. Phase L3; Imported from pasted CSV 1, line 4. Registry board DB-1."
+              },
+              {
+                "kind": "circuit",
+                "id": "SYNTH-LOAD-1",
+                "label": {
+                  "text": "Circuit SYNTH-LOAD-1 (unl...",
+                  "width": 166,
+                  "available": 167
+                },
+                "detail": {
+                  "text": "Not in the circuit list",
+                  "width": 86.703125,
+                  "available": 167
+                },
+                "title": "Unlisted circuit SYNTH-LOAD-1 is not in the circuit list. Its schedule load and ways are shown; no circuit description or source record is supplied."
+              },
+              {
+                "kind": "load",
+                "id": "SYNTH-LOAD-1",
+                "label": {
+                  "text": "1 kW on DB-1 - SYNTH-LOAD-1",
+                  "width": 177.34375,
+                  "available": 202
+                },
+                "detail": {
+                  "text": "Phase L3; Imported from p...",
+                  "width": 126.734375,
+                  "available": 202
+                },
+                "title": "Load for circuit SYNTH-LOAD-1: 1 kW on DB-1; phase L3; source Imported from pasted CSV 1, line 4."
+              }
+            ],
+            "pageOverflow": false
+          }
+        },
+        {
+          "id": "expected-red-blank-first-row-mislabels-second-run-as-one",
+          "pass": true,
+          "errorText": "Run 1 route length: enter the value."
+        },
+        {
+          "id": "no-page-width-overflow",
+          "pass": true,
+          "overflow": false,
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          }
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-red/desktop-1280x800/new-row-adoption.png",
+          "label": "Baseline refusal leaves the load schedule circuit unlisted when its id is entered in a blank circuit row",
+          "width": 1280,
+          "height": 800,
+          "bytes": 111530,
+          "sha256": "64c1cbed169095da4ff36b3b3d78f5c6cc894161d3e6a92c9970ec3fe213e0c1"
+        }
+      ]
+    },
+    {
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "synthetic-duplicate-candidate-survives-save-and-reload",
+          "pass": true,
+          "listedId": "SYNTH-LGT-1",
+          "scheduleOnlyId": "SYNTH-LGT-2"
+        },
+        {
+          "id": "expected-red-saved-duplicate-row-cannot-adopt-schedule-id",
+          "pass": true,
+          "observed": {
+            "text": "Circuit id SYNTH-LGT-2 already appears in another record (circuit ids are compared without case). Remove or rename one of the rows before saving.",
+            "role": "alert",
+            "visible": true,
+            "box": {
+              "x": 67,
+              "y": 592.5625,
+              "width": 700,
+              "height": 60.78125
+            },
+            "inputValue": "SYNTH-PUMP-1",
+            "invalid": "true"
+          }
+        },
+        {
+          "id": "expected-red-enter-refusal-does-not-name-visible-previous-result",
+          "pass": true,
+          "observed": {
+            "message": "Circuit id SYNTH-LGT-2 already appears in another record (circuit ids are compared without case). Remove or rename one of the rows before saving.",
+            "previousResultNotice": "",
+            "resultStillShown": true
+          }
+        },
+        {
+          "id": "expected-red-second-calculate-swallows-existing-refusal",
+          "pass": true,
+          "inlineErrorAfterClick": 0,
+          "calculationStatus": 0
+        },
+        {
+          "id": "rename-onto-schedule-only-id-refused-without-changing-register",
+          "pass": true,
+          "observed": {
+            "text": "Circuit id SYNTH-LGT-2 already appears in another record (circuit ids are compared without case). Remove or rename one of the rows before saving.",
+            "role": "alert",
+            "visible": true,
+            "box": {
+              "x": 67,
+              "y": 592.890625,
+              "width": 700,
+              "height": 60.78125
+            },
+            "inputValue": "SYNTH-LGT-1",
+            "invalid": "true"
+          }
+        },
+        {
+          "id": "tab-registry-duplicate-refusal-is-inline-and-scrolled-into-view",
+          "pass": true,
+          "observed": {
+            "text": "Circuit id SYNTH-LGT-1 already exists in the circuit list (circuit ids are compared without case). Remove or rename one of the rows before saving.",
+            "role": "alert",
+            "visible": true,
+            "box": {
+              "x": 67,
+              "y": 592.5625,
+              "width": 700,
+              "height": 60.78125
+            },
+            "inputValue": "SYNTH-CIRCUIT-7",
+            "invalid": "true"
+          }
+        },
+        {
+          "id": "click-away-empty-id-refusal-is-inline",
+          "pass": true,
+          "observed": {
+            "text": "Circuit id cannot be empty. The previous id and linked records were kept.",
+            "role": "alert",
+            "visible": true,
+            "box": {
+              "x": 67,
+              "y": 601.609375,
+              "width": 700,
+              "height": 43.390625
+            },
+            "inputValue": "SYNTH-CIRCUIT-6",
+            "invalid": "true"
+          }
+        },
+        {
+          "id": "blur-case-only-collision-is-refused",
+          "pass": true,
+          "observed": {
+            "text": "Circuit id synth-pump-3 already appears in another record (circuit ids are compared without case). Remove or rename one of the rows before saving.",
+            "role": "alert",
+            "visible": true,
+            "box": {
+              "x": 67,
+              "y": 592.84375,
+              "width": 700,
+              "height": 60.78125
+            },
+            "inputValue": "SYNTH-PUMP-1",
+            "invalid": "true"
+          }
+        },
+        {
+          "id": "expected-red-case-only-recase-silently-reverts",
+          "pass": true,
+          "recasedRegistryId": "SYNTH-LGT-1",
+          "recasedLoadId": "SYNTH-LGT-1",
+          "recasedWayId": "SYNTH-LGT-1"
+        },
+        {
+          "id": "expected-red-blank-row-cannot-adopt-schedule-only-id",
+          "pass": true,
+          "observed": {
+            "accepted": false,
+            "notice": {
+              "text": "Circuit id SYNTH-LOAD-1 already appears in another record (circuit ids are compared without case). Remove or rename one of the rows before saving.",
+              "role": "alert",
+              "visible": true,
+              "box": {
+                "x": 67,
+                "y": 592.515625,
+                "width": 700,
+                "height": 60.78125
+              },
+              "inputValue": "",
+              "invalid": "true"
+            }
+          }
+        },
+        {
+          "id": "expected-red-svg-labels-exceed-measured-clip-width",
+          "pass": true,
+          "overClip": 13,
+          "sample": {
+            "text": "Way 4 on DB-1 - SYNTH-LGT-1",
+            "width": 172.90625,
+            "available": 152
+          }
+        },
+        {
+          "id": "long-label-and-detail-clipped-with-full-title",
+          "pass": true,
+          "observed": {
+            "found": true,
+            "title": "Circuit SYNTHETIC-CIRCUIT-WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW. Synthetic SYNTHETIC-CIRCUIT-WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+            "labelClip": {
+              "id": "diagram-label-circuit-220",
+              "x": 648,
+              "width": 169,
+              "shapeX": 640,
+              "shapeWidth": 185
+            },
+            "detailClip": {
+              "id": "diagram-detail-circuit-220",
+              "x": 648,
+              "width": 169,
+              "shapeX": 640,
+              "shapeWidth": 185
+            },
+            "metrics": [
+              {
+                "kind": "board",
+                "id": null,
+                "label": {
+                  "text": "Board DB-1",
+                  "width": 66.015625,
+                  "available": 137
+                },
+                "detail": {
+                  "text": "16 ways; Imported from pa...",
+                  "width": 126.71875,
+                  "available": 137
+                },
+                "title": "Board DB-1. 16 ways; Imported from pasted CSV, line 2"
+              },
+              {
+                "kind": "source",
+                "id": "SYNTH-LGT-1",
+                "label": {
+                  "text": "Source - SYNTH-LGT-1",
+                  "width": 130.015625,
+                  "available": 172
+                },
+                "detail": {
+                  "text": "Synthetic register row 1",
+                  "width": 104.5,
+                  "available": 172
+                },
+                "title": "Source reference for circuit SYNTH-LGT-1: Synthetic register row 1"
+              },
+              {
+                "kind": "way",
+                "id": "SYNTH-LGT-1",
+                "label": {
+                  "text": "Way 4 on DB-1 - SYNTH-LGT-1",
+                  "width": 172.90625,
+                  "available": 152
+                },
+                "detail": {
+                  "text": "Phase L1; Imported from p...",
+                  "width": 126.734375,
+                  "available": 152
+                },
+                "title": "Way 4 on DB-1 - SYNTH-LGT-1. Phase L1; Imported from pasted CSV 1, line 5. Registry board DB-1."
+              },
+              {
+                "kind": "circuit",
+                "id": "SYNTH-LGT-1",
+                "label": {
+                  "text": "Circuit SYNTH-LGT-1",
+                  "width": 120.015625,
+                  "available": 167
+                },
+                "detail": {
+                  "text": "Synthetic SYNTH-LGT-1",
+                  "width": 108.921875,
+                  "available": 167
+                },
+                "title": "Circuit SYNTH-LGT-1. Synthetic SYNTH-LGT-1"
+              },
+              {
+                "kind": "load",
+                "id": "SYNTH-LGT-1",
+                "label": {
+                  "text": "0.5 kW on DB-1 - SYNTH-LGT-1",
+                  "width": 176.6875,
+                  "available": 202
+                },
+                "detail": {
+                  "text": "Phase L1; Imported from p...",
+                  "width": 126.734375,
+                  "available": 202
+                },
+                "title": "Load for circuit SYNTH-LGT-1: 0.5 kW on DB-1; phase L1; source Imported from pasted CSV 1, line 5."
+              },
+              {
+                "kind": "source",
+                "id": "SYNTH-PUMP-1",
+                "label": {
+                  "text": "Source - SYNTH-PUMP-1",
+                  "width": 141.359375,
+                  "available": 172
+                },
+                "detail": {
+                  "text": "Synthetic register row 2",
+                  "width": 104.5,
+                  "available": 172
+                },
+                "title": "Source reference for circuit SYNTH-PUMP-1: Synthetic register row 2"
+              },
+              {
+                "kind": "way",
+                "id": "SYNTH-PUMP-1",
+                "label": {
+                  "text": "Way not assigned - SYNTH-...",
+                  "width": 166.90625,
+                  "available": 152
+                },
+                "detail": {
+                  "text": "No way record supplied",
+                  "width": 104.5,
+                  "available": 152
+                },
+                "title": "No way assignment is supplied for circuit SYNTH-PUMP-1."
+              },
+              {
+                "kind": "circuit",
+                "id": "SYNTH-PUMP-1",
+                "label": {
+                  "text": "Circuit SYNTH-PUMP-1",
+                  "width": 131.34375,
+                  "available": 167
+                },
+                "detail": {
+                  "text": "Synthetic SYNTH-PUMP-1",
+                  "width": 118.921875,
+                  "available": 167
+                },
+                "title": "Circuit SYNTH-PUMP-1. Synthetic SYNTH-PUMP-1"
+              },
+              {
+                "kind": "load",
+                "id": "SYNTH-PUMP-1",
+                "label": {
+                  "text": "Load not supplied - SYNTH...",
+                  "width": 164.671875,
+                  "available": 202
+                },
+                "detail": {
+                  "text": "Connected load is unknown",
+                  "width": 122.875,
+                  "available": 202
+                },
+                "title": "No connected load is supplied for circuit SYNTH-PUMP-1."
+              },
+              {
+                "kind": "source",
+                "id": "SYNTHETIC-CIRCUIT-WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+                "label": {
+                  "text": "Source - SYNTHETIC-CIRCUI...",
+                  "width": 174.6875,
+                  "available": 172
+                },
+                "detail": {
+                  "text": "Synthetic register row 3",
+                  "width": 104.5,
+                  "available": 172
+                },
+                "title": "Source reference for circuit SYNTHETIC-CIRCUIT-WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW: Synthetic register row 3"
+              },
+              {
+                "kind": "way",
+                "id": "SYNTHETIC-CIRCUIT-WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+                "label": {
+                  "text": "Way not assigned - SYNTHE...",
+                  "width": 170.921875,
+                  "available": 152
+                },
+                "detail": {
+                  "text": "No way record supplied",
+                  "width": 104.5,
+                  "available": 152
+                },
+                "title": "No way assignment is supplied for circuit SYNTHETIC-CIRCUIT-WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW."
+              },
+              {
+                "kind": "circuit",
+                "id": "SYNTHETIC-CIRCUIT-WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+                "label": {
+                  "text": "Circuit SYNTHETIC-CIRCUIT...",
+                  "width": 170.671875,
+                  "available": 167
+                },
+                "detail": {
+                  "text": "Synthetic SYNTHETIC-CIRCU...",
+                  "width": 143.921875,
+                  "available": 167
+                },
+                "title": "Circuit SYNTHETIC-CIRCUIT-WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW. Synthetic SYNTHETIC-CIRCUIT-WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW"
+              },
+              {
+                "kind": "load",
+                "id": "SYNTHETIC-CIRCUIT-WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+                "label": {
+                  "text": "Load not supplied - SYNTH...",
+                  "width": 164.671875,
+                  "available": 202
+                },
+                "detail": {
+                  "text": "Connected load is unknown",
+                  "width": 122.875,
+                  "available": 202
+                },
+                "title": "No connected load is supplied for circuit SYNTHETIC-CIRCUIT-WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW."
+              },
+              {
+                "kind": "source",
+                "id": "SYNTH-CIRCUIT-3",
+                "label": {
+                  "text": "Source - SYNTH-CIRCUIT-3",
+                  "width": 154.6875,
+                  "available": 172
+                },
+                "detail": {
+                  "text": "Synthetic register row 4",
+                  "width": 104.5,
+                  "available": 172
+                },
+                "title": "Source reference for circuit SYNTH-CIRCUIT-3: Synthetic register row 4"
+              },
+              {
+                "kind": "way",
+                "id": "SYNTH-CIRCUIT-3",
+                "label": {
+                  "text": "Way not assigned - SYNTH-...",
+                  "width": 166.90625,
+                  "available": 152
+                },
+                "detail": {
+                  "text": "No way record supplied",
+                  "width": 104.5,
+                  "available": 152
+                },
+                "title": "No way assignment is supplied for circuit SYNTH-CIRCUIT-3."
+              },
+              {
+                "kind": "circuit",
+                "id": "SYNTH-CIRCUIT-3",
+                "label": {
+                  "text": "Circuit SYNTH-CIRCUIT-3",
+                  "width": 144.6875,
+                  "available": 167
+                },
+                "detail": {
+                  "text": "Synthetic SYNTH-CIRCUIT-3",
+                  "width": 130.03125,
+                  "available": 167
+                },
+                "title": "Circuit SYNTH-CIRCUIT-3. Synthetic SYNTH-CIRCUIT-3"
+              },
+              {
+                "kind": "load",
+                "id": "SYNTH-CIRCUIT-3",
+                "label": {
+                  "text": "Load not supplied - SYNTH...",
+                  "width": 164.671875,
+                  "available": 202
+                },
+                "detail": {
+                  "text": "Connected load is unknown",
+                  "width": 122.875,
+                  "available": 202
+                },
+                "title": "No connected load is supplied for circuit SYNTH-CIRCUIT-3."
+              },
+              {
+                "kind": "source",
+                "id": "SYNTH-CIRCUIT-4",
+                "label": {
+                  "text": "Source - SYNTH-CIRCUIT-4",
+                  "width": 154.6875,
+                  "available": 172
+                },
+                "detail": {
+                  "text": "Synthetic register row 5",
+                  "width": 104.5,
+                  "available": 172
+                },
+                "title": "Source reference for circuit SYNTH-CIRCUIT-4: Synthetic register row 5"
+              },
+              {
+                "kind": "way",
+                "id": "SYNTH-CIRCUIT-4",
+                "label": {
+                  "text": "Way not assigned - SYNTH-...",
+                  "width": 166.90625,
+                  "available": 152
+                },
+                "detail": {
+                  "text": "No way record supplied",
+                  "width": 104.5,
+                  "available": 152
+                },
+                "title": "No way assignment is supplied for circuit SYNTH-CIRCUIT-4."
+              },
+              {
+                "kind": "circuit",
+                "id": "SYNTH-CIRCUIT-4",
+                "label": {
+                  "text": "Circuit SYNTH-CIRCUIT-4",
+                  "width": 144.6875,
+                  "available": 167
+                },
+                "detail": {
+                  "text": "Synthetic SYNTH-CIRCUIT-4",
+                  "width": 130.03125,
+                  "available": 167
+                },
+                "title": "Circuit SYNTH-CIRCUIT-4. Synthetic SYNTH-CIRCUIT-4"
+              },
+              {
+                "kind": "load",
+                "id": "SYNTH-CIRCUIT-4",
+                "label": {
+                  "text": "Load not supplied - SYNTH...",
+                  "width": 164.671875,
+                  "available": 202
+                },
+                "detail": {
+                  "text": "Connected load is unknown",
+                  "width": 122.875,
+                  "available": 202
+                },
+                "title": "No connected load is supplied for circuit SYNTH-CIRCUIT-4."
+              },
+              {
+                "kind": "source",
+                "id": "SYNTH-CIRCUIT-5",
+                "label": {
+                  "text": "Source - SYNTH-CIRCUIT-5",
+                  "width": 154.6875,
+                  "available": 172
+                },
+                "detail": {
+                  "text": "Synthetic register row 6",
+                  "width": 104.5,
+                  "available": 172
+                },
+                "title": "Source reference for circuit SYNTH-CIRCUIT-5: Synthetic register row 6"
+              },
+              {
+                "kind": "way",
+                "id": "SYNTH-CIRCUIT-5",
+                "label": {
+                  "text": "Way not assigned - SYNTH-...",
+                  "width": 166.90625,
+                  "available": 152
+                },
+                "detail": {
+                  "text": "No way record supplied",
+                  "width": 104.5,
+                  "available": 152
+                },
+                "title": "No way assignment is supplied for circuit SYNTH-CIRCUIT-5."
+              },
+              {
+                "kind": "circuit",
+                "id": "SYNTH-CIRCUIT-5",
+                "label": {
+                  "text": "Circuit SYNTH-CIRCUIT-5",
+                  "width": 144.6875,
+                  "available": 167
+                },
+                "detail": {
+                  "text": "Synthetic SYNTH-CIRCUIT-5",
+                  "width": 130.03125,
+                  "available": 167
+                },
+                "title": "Circuit SYNTH-CIRCUIT-5. Synthetic SYNTH-CIRCUIT-5"
+              },
+              {
+                "kind": "load",
+                "id": "SYNTH-CIRCUIT-5",
+                "label": {
+                  "text": "Load not supplied - SYNTH...",
+                  "width": 164.671875,
+                  "available": 202
+                },
+                "detail": {
+                  "text": "Connected load is unknown",
+                  "width": 122.875,
+                  "available": 202
+                },
+                "title": "No connected load is supplied for circuit SYNTH-CIRCUIT-5."
+              },
+              {
+                "kind": "source",
+                "id": "SYNTH-CIRCUIT-6",
+                "label": {
+                  "text": "Source - SYNTH-CIRCUIT-6",
+                  "width": 154.6875,
+                  "available": 172
+                },
+                "detail": {
+                  "text": "Synthetic register row 7",
+                  "width": 104.5,
+                  "available": 172
+                },
+                "title": "Source reference for circuit SYNTH-CIRCUIT-6: Synthetic register row 7"
+              },
+              {
+                "kind": "way",
+                "id": "SYNTH-CIRCUIT-6",
+                "label": {
+                  "text": "Way not assigned - SYNTH-...",
+                  "width": 166.90625,
+                  "available": 152
+                },
+                "detail": {
+                  "text": "No way record supplied",
+                  "width": 104.5,
+                  "available": 152
+                },
+                "title": "No way assignment is supplied for circuit SYNTH-CIRCUIT-6."
+              },
+              {
+                "kind": "circuit",
+                "id": "SYNTH-CIRCUIT-6",
+                "label": {
+                  "text": "Circuit SYNTH-CIRCUIT-6",
+                  "width": 144.6875,
+                  "available": 167
+                },
+                "detail": {
+                  "text": "Synthetic SYNTH-CIRCUIT-6",
+                  "width": 130.03125,
+                  "available": 167
+                },
+                "title": "Circuit SYNTH-CIRCUIT-6. Synthetic SYNTH-CIRCUIT-6"
+              },
+              {
+                "kind": "load",
+                "id": "SYNTH-CIRCUIT-6",
+                "label": {
+                  "text": "Load not supplied - SYNTH...",
+                  "width": 164.671875,
+                  "available": 202
+                },
+                "detail": {
+                  "text": "Connected load is unknown",
+                  "width": 122.875,
+                  "available": 202
+                },
+                "title": "No connected load is supplied for circuit SYNTH-CIRCUIT-6."
+              },
+              {
+                "kind": "source",
+                "id": "SYNTH-CIRCUIT-7",
+                "label": {
+                  "text": "Source - SYNTH-CIRCUIT-7",
+                  "width": 154.6875,
+                  "available": 172
+                },
+                "detail": {
+                  "text": "Synthetic register row 8",
+                  "width": 104.5,
+                  "available": 172
+                },
+                "title": "Source reference for circuit SYNTH-CIRCUIT-7: Synthetic register row 8"
+              },
+              {
+                "kind": "way",
+                "id": "SYNTH-CIRCUIT-7",
+                "label": {
+                  "text": "Way not assigned - SYNTH-...",
+                  "width": 166.90625,
+                  "available": 152
+                },
+                "detail": {
+                  "text": "No way record supplied",
+                  "width": 104.5,
+                  "available": 152
+                },
+                "title": "No way assignment is supplied for circuit SYNTH-CIRCUIT-7."
+              },
+              {
+                "kind": "circuit",
+                "id": "SYNTH-CIRCUIT-7",
+                "label": {
+                  "text": "Circuit SYNTH-CIRCUIT-7",
+                  "width": 144.6875,
+                  "available": 167
+                },
+                "detail": {
+                  "text": "Synthetic SYNTH-CIRCUIT-7",
+                  "width": 130.03125,
+                  "available": 167
+                },
+                "title": "Circuit SYNTH-CIRCUIT-7. Synthetic SYNTH-CIRCUIT-7"
+              },
+              {
+                "kind": "load",
+                "id": "SYNTH-CIRCUIT-7",
+                "label": {
+                  "text": "Load not supplied - SYNTH...",
+                  "width": 164.671875,
+                  "available": 202
+                },
+                "detail": {
+                  "text": "Connected load is unknown",
+                  "width": 122.875,
+                  "available": 202
+                },
+                "title": "No connected load is supplied for circuit SYNTH-CIRCUIT-7."
+              },
+              {
+                "kind": "source",
+                "id": "SYNTH-LGT-2",
+                "label": {
+                  "text": "Source not listed - SYNTH...",
+                  "width": 158.6875,
+                  "available": 172
+                },
+                "detail": {
+                  "text": "Circuit list record unava...",
+                  "width": 112.828125,
+                  "available": 172
+                },
+                "title": "Unlisted circuit SYNTH-LGT-2 is not in the circuit list. This branch uses load and way schedule records only."
+              },
+              {
+                "kind": "way",
+                "id": "SYNTH-LGT-2",
+                "label": {
+                  "text": "Way 1 on DB-1 - SYNTH-LGT-2",
+                  "width": 172.90625,
+                  "available": 152
+                },
+                "detail": {
+                  "text": "Phase L1; Imported from p...",
+                  "width": 126.734375,
+                  "available": 152
+                },
+                "title": "Way 1 on DB-1 - SYNTH-LGT-2. Phase L1; Imported from pasted CSV 1, line 2. Registry board DB-1."
+              },
+              {
+                "kind": "circuit",
+                "id": "SYNTH-LGT-2",
+                "label": {
+                  "text": "Circuit SYNTH-LGT-2 (unli...",
+                  "width": 158.671875,
+                  "available": 167
+                },
+                "detail": {
+                  "text": "Not in the circuit list",
+                  "width": 86.703125,
+                  "available": 167
+                },
+                "title": "Unlisted circuit SYNTH-LGT-2 is not in the circuit list. Its schedule load and ways are shown; no circuit description or source record is supplied."
+              },
+              {
+                "kind": "load",
+                "id": "SYNTH-LGT-2",
+                "label": {
+                  "text": "2 kW on DB-1 - SYNTH-LGT-2",
+                  "width": 166.671875,
+                  "available": 202
+                },
+                "detail": {
+                  "text": "Phase L1; Imported from p...",
+                  "width": 126.734375,
+                  "available": 202
+                },
+                "title": "Load for circuit SYNTH-LGT-2: 2 kW on DB-1; phase L1; source Imported from pasted CSV 1, line 2."
+              },
+              {
+                "kind": "source",
+                "id": "SYNTH-PUMP-3",
+                "label": {
+                  "text": "Source not listed - SYNTH...",
+                  "width": 158.6875,
+                  "available": 172
+                },
+                "detail": {
+                  "text": "Circuit list record unava...",
+                  "width": 112.828125,
+                  "available": 172
+                },
+                "title": "Unlisted circuit SYNTH-PUMP-3 is not in the circuit list. This branch uses load and way schedule records only."
+              },
+              {
+                "kind": "way",
+                "id": "SYNTH-PUMP-3",
+                "label": {
+                  "text": "Way 2 on DB-1 - SYNTH-PUMP-3",
+                  "width": 184.25,
+                  "available": 152
+                },
+                "detail": {
+                  "text": "Phase L2; Imported from p...",
+                  "width": 126.734375,
+                  "available": 152
+                },
+                "title": "Way 2 on DB-1 - SYNTH-PUMP-3. Phase L2; Imported from pasted CSV 1, line 3. Registry board DB-1."
+              },
+              {
+                "kind": "circuit",
+                "id": "SYNTH-PUMP-3",
+                "label": {
+                  "text": "Circuit SYNTH-PUMP-3 (unl...",
+                  "width": 166.671875,
+                  "available": 167
+                },
+                "detail": {
+                  "text": "Not in the circuit list",
+                  "width": 86.703125,
+                  "available": 167
+                },
+                "title": "Unlisted circuit SYNTH-PUMP-3 is not in the circuit list. Its schedule load and ways are shown; no circuit description or source record is supplied."
+              },
+              {
+                "kind": "load",
+                "id": "SYNTH-PUMP-3",
+                "label": {
+                  "text": "3 kW on DB-1 - SYNTH-PUMP-3",
+                  "width": 178.015625,
+                  "available": 202
+                },
+                "detail": {
+                  "text": "Phase L2; Imported from p...",
+                  "width": 126.734375,
+                  "available": 202
+                },
+                "title": "Load for circuit SYNTH-PUMP-3: 3 kW on DB-1; phase L2; source Imported from pasted CSV 1, line 3."
+              },
+              {
+                "kind": "source",
+                "id": "SYNTH-LOAD-1",
+                "label": {
+                  "text": "Source not listed - SYNTH...",
+                  "width": 158.6875,
+                  "available": 172
+                },
+                "detail": {
+                  "text": "Circuit list record unava...",
+                  "width": 112.828125,
+                  "available": 172
+                },
+                "title": "Unlisted circuit SYNTH-LOAD-1 is not in the circuit list. This branch uses load and way schedule records only."
+              },
+              {
+                "kind": "way",
+                "id": "SYNTH-LOAD-1",
+                "label": {
+                  "text": "Way 3 on DB-1 - SYNTH-LOAD-1",
+                  "width": 183.5625,
+                  "available": 152
+                },
+                "detail": {
+                  "text": "Phase L3; Imported from p...",
+                  "width": 126.734375,
+                  "available": 152
+                },
+                "title": "Way 3 on DB-1 - SYNTH-LOAD-1. Phase L3; Imported from pasted CSV 1, line 4. Registry board DB-1."
+              },
+              {
+                "kind": "circuit",
+                "id": "SYNTH-LOAD-1",
+                "label": {
+                  "text": "Circuit SYNTH-LOAD-1 (unl...",
+                  "width": 166,
+                  "available": 167
+                },
+                "detail": {
+                  "text": "Not in the circuit list",
+                  "width": 86.703125,
+                  "available": 167
+                },
+                "title": "Unlisted circuit SYNTH-LOAD-1 is not in the circuit list. Its schedule load and ways are shown; no circuit description or source record is supplied."
+              },
+              {
+                "kind": "load",
+                "id": "SYNTH-LOAD-1",
+                "label": {
+                  "text": "1 kW on DB-1 - SYNTH-LOAD-1",
+                  "width": 177.34375,
+                  "available": 202
+                },
+                "detail": {
+                  "text": "Phase L3; Imported from p...",
+                  "width": 126.734375,
+                  "available": 202
+                },
+                "title": "Load for circuit SYNTH-LOAD-1: 1 kW on DB-1; phase L3; source Imported from pasted CSV 1, line 4."
+              }
+            ],
+            "pageOverflow": false
+          }
+        },
+        {
+          "id": "expected-red-blank-first-row-mislabels-second-run-as-one",
+          "pass": true,
+          "errorText": "Run 1 route length: enter the value."
+        },
+        {
+          "id": "no-page-width-overflow",
+          "pass": true,
+          "overflow": false,
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          }
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-red/tablet-834x1112/new-row-adoption.png",
+          "label": "Baseline refusal leaves the load schedule circuit unlisted when its id is entered in a blank circuit row",
+          "width": 834,
+          "height": 1112,
+          "bytes": 65386,
+          "sha256": "511f394b7c68753e267d874995e9023edd0fcd15ed98f659071d0cdfbf1ed9cb"
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "httpFailures": [],
+  "finishedAt": "2026-10-25T16:56:38.996Z",
+  "result": "EXPECTED RED: baseline fails adoption, sparse Run numbering, label fit, refusal status, and case-only re-case",
+  "screenshots": [
+    {
+      "file": "runs-red/desktop-1280x800/new-row-adoption.png",
+      "label": "Baseline refusal leaves the load schedule circuit unlisted when its id is entered in a blank circuit row",
+      "width": 1280,
+      "height": 800,
+      "bytes": 111530,
+      "sha256": "64c1cbed169095da4ff36b3b3d78f5c6cc894161d3e6a92c9970ec3fe213e0c1"
+    },
+    {
+      "file": "runs-red/tablet-834x1112/new-row-adoption.png",
+      "label": "Baseline refusal leaves the load schedule circuit unlisted when its id is entered in a blank circuit row",
+      "width": 834,
+      "height": 1112,
+      "bytes": 65386,
+      "sha256": "511f394b7c68753e267d874995e9023edd0fcd15ed98f659071d0cdfbf1ed9cb"
+    }
+  ]
+}
