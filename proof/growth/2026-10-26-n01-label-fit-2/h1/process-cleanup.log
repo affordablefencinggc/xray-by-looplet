@@ -1,0 +1,22 @@
+N-01 walk-38 development-server cleanup
+Owner: codex-t2
+Last task activity and cleanup check (UTC): 2026-10-25T20:01:53.9759394Z
+Purpose: drive the synthetic desktop 1280x800 and tablet 834x1112 red/green Walk 38 browser proof.
+
+Diagnostic server on 127.0.0.1:8101, started from C:\repos\xray-engine-codex-t2:
+- PID 94884, cmd.exe, created 2026-10-26 05:46:39, command: npx.cmd vite dev --host 127.0.0.1 --port 8101.
+- PID 87836, node.exe, created 2026-10-26 05:46:40, command: npm npx-cli.js vite dev --host 127.0.0.1 --port 8101.
+- PID 77376, cmd.exe, created 2026-10-26 05:46:40, command: cmd /d /s /c vite dev --host 127.0.0.1 --port 8101.
+- PID 13368, node.exe, created 2026-10-26 05:46:40, command: repo node_modules Vite dev --host 127.0.0.1 --port 8101.
+- Purpose: initial baseline harness setup. This direct Vite launch lacked VITE_AUTH_ENABLED and produced a 404 for /api/auth/get-session; it was replaced for accepted proof runs.
+- Cleanup: SIGINT sent to Vite PID 13368; the full owned process chain exited. No listener remained on 8101.
+
+App-env server on 127.0.0.1:8102, started through npm run dev with VITE_AUTH_ENABLED=false:
+- PID 105620, cmd.exe, created 2026-10-26 05:50:16, command: npm.cmd run dev -- --host 127.0.0.1 --port 8102.
+- PID 28044, node.exe, created 2026-10-26 05:50:16, command: npm-cli.js run dev -- --host 127.0.0.1 --port 8102.
+- PID 108652, node.exe, created 2026-10-26 05:50:16, command: scripts/with-app-env.mjs vite dev --host 0.0.0.0 --port 8080 --host 127.0.0.1 --port 8102.
+- PID 85380, cmd.exe, created 2026-10-26 05:50:16, command: cmd /d /s /c vite dev with the above arguments.
+- PID 32996, node.exe, created 2026-10-26 05:50:16, command: repo node_modules Vite dev with the above arguments.
+- Cleanup: SIGINT sent to wrapper PID 108652, then to Vite PID 32996 after the port check showed it was still listening. All owned PIDs exited; no listener remained on 8102.
+
+A failed wrapper-only launch (PID 32576, node.exe) exited after it reported that bare vite was not on PATH; it left no listener. Browser harness processes exited after each run. No task-owned server or browser process was retained.
