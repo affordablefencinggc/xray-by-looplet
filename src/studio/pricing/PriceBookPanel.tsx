@@ -363,8 +363,14 @@ function BomPricingRow({ line, options, disabled, initial, reason: savedReason, 
 }
 
 const QUOTE_FROM_KEY = "xray:quote-from:v1";
-function QuoteDraftForm({ library, register, disabled, takeoffOffers = null, onSave, onNotice }: { library: PriceBookLibrary; register: QuoteRegister | null; disabled: boolean; takeoffOffers?: TakeoffQuantityOffer[] | null;
+function QuoteDraftForm({ library, register, disabled, takeoffOffers = null, onSave, onNotice: notify }: { library: PriceBookLibrary; register: QuoteRegister | null; disabled: boolean; takeoffOffers?: TakeoffQuantityOffer[] | null;
   onSave: (value: PriceBookLibrary, message: string) => Promise<boolean>; onNotice: (message: string) => void }) {
+  // What just happened is also shown right under the buttons: the status line under the priced lines can be a long way up the page.
+  const [here, setHere] = useState<{ message: string; error: boolean } | null>(null);
+  const hereRef = useRef<HTMLParagraphElement>(null);
+  const note = (message: string, error = false) => { setHere({ message, error }); notify(message); };
+  // A refusal that appears below the fold is brought just into view, so a click that did nothing visible always explains itself.
+  useEffect(() => { hereRef.current?.scrollIntoView({ block: "nearest" }); }, [here]);
   const [from, setFrom] = useState(() => { try { return localStorage.getItem(QUOTE_FROM_KEY) ?? ""; } catch { return ""; } });
   const [customer, setCustomer] = useState(""), [siteAddress, setSiteAddress] = useState(""), [validDays, setValidDays] = useState("30"), [notes, setNotes] = useState("");
   const [reference, setReference] = useState(() => `Q-${localDate().replaceAll("-", "")}`), [working, setWorking] = useState(false);
@@ -398,30 +404,30 @@ function QuoteDraftForm({ library, register, disabled, takeoffOffers = null, onS
     setWorking(true);
     try {
       const { draft, files } = await prepareFiles(snapshot);
-      if (action === "pdf") { saveFile(files[0]); setSavedTo(null); onNotice(`${draft.issue ? "Issued" : "Draft"} quote ${draft.reference} saved as a PDF. Nothing was sent to the customer.`); }
-      else if (action === "package") { saveFile(quoteHandoverZip(draft, files)); setSavedTo(null); onNotice(`Handover package for ${draft.reference} saved (PDF, spreadsheet lines and JSON in one ZIP). Nothing was sent.`); }
+      if (action === "pdf") { saveFile(files[0]); setSavedTo(null); note(`${draft.issue ? "Issued" : "Draft"} quote ${draft.reference} saved as a PDF. Nothing was sent to the customer.`); }
+      else if (action === "package") { saveFile(quoteHandoverZip(draft, files)); setSavedTo(null); note(`Handover package for ${draft.reference} saved (PDF, spreadsheet lines and JSON in one ZIP). Nothing was sent.`); }
       else if (action === "folder") {
         const { open } = await import("@tauri-apps/plugin-dialog");
         const dir = await open({ directory: true, multiple: false, title: "Choose a folder for the quote handover (for example Dropbox, OneDrive or Google Drive)" });
-        if (typeof dir !== "string") { onNotice("No folder chosen; nothing was saved."); return; }
+        if (typeof dir !== "string") { note("No folder chosen; nothing was saved."); return; }
         const { invoke } = await import("@tauri-apps/api/core");
         const toBase64 = (bytes: Uint8Array) => { let text = ""; for (let i = 0; i < bytes.length; i += 0x8000) text += String.fromCharCode(...bytes.subarray(i, i + 0x8000)); return btoa(text); };
         const written = await invoke<string[]>("xray_save_handover", { dir, files: files.map(file => ({ name: file.name, base64: toBase64(file.bytes) })) })
           .catch((error: unknown) => { throw Error(typeof error === "string" ? error : "The handover files could not be saved."); });
         setSavedTo(written[0] ?? dir);
-        onNotice(`Saved ${written.length} handover files for ${draft.reference} to ${dir}. A synced folder uploads them itself. Nothing was sent to the customer.`);
+        note(`Saved ${written.length} handover files for ${draft.reference} to ${dir}. A synced folder uploads them itself. Nothing was sent to the customer.`);
       } else {
         const shareFiles = [new File([files[0].bytes.slice().buffer], files[0].name, { type: files[0].mime })];
         if (!navigator.canShare?.({ files: shareFiles })) throw Error("Sharing files is not available here. Save the PDF or the handover package instead.");
         await navigator.share({ files: shareFiles, title: `Quote ${draft.reference}`, text: `Draft quote ${draft.reference} from ${draft.from}` });
-        onNotice(`Draft quote ${draft.reference} handed to the share sheet. X-Ray sent nothing itself.`);
+        note(`Draft quote ${draft.reference} handed to the share sheet. X-Ray sent nothing itself.`);
       }
-    } catch (error) { onNotice(priceBookError(error)); }
+    } catch (error) { note(priceBookError(error), true); }
     finally { setWorking(false); }
   }
   function reviewForIssue() {
     try { setReview({ signature, quote: buildQuoteDraft(library, details, register, new Date(), takeoffOffers) }); }
-    catch (error) { onNotice(priceBookError(error)); }
+    catch (error) { note(priceBookError(error), true); }
   }
   async function markIssued() {
     if (!currentReview || disabled || working) return;
@@ -431,7 +437,7 @@ function QuoteDraftForm({ library, register, disabled, takeoffOffers = null, onS
       if (await onSave(next, `Quote ${reference.trim()} marked as issued. Its saved quantities, rates and details are frozen. Nothing was sent.`)) {
         setSelectedIssue(next.issuedQuotes!.at(-1)!.issue.id); setReview(null); setShowIssued(true);
       }
-    } catch (error) { onNotice(priceBookError(error)); }
+    } catch (error) { note(priceBookError(error), true); }
     finally { setWorking(false); }
   }
   // The desktop web view reports file sharing but always fails it, so sharing is offered in browsers only.
@@ -445,9 +451,9 @@ function QuoteDraftForm({ library, register, disabled, takeoffOffers = null, onS
         await invoke("xray_open_mail_draft", { url: link }).catch((error: unknown) => { throw Error(typeof error === "string" ? error : "Your mail app could not be opened."); });
       } else if (via === "gmail") window.open(link, "_blank", "noopener");
       else window.location.href = link;
-      onNotice(via === "gmail" ? `Opened Gmail in your browser with quote ${lastDraft.reference}. Attach the PDF, check it and send it yourself; X-Ray sent nothing.`
+      note(via === "gmail" ? `Opened Gmail in your browser with quote ${lastDraft.reference}. Attach the PDF, check it and send it yourself; X-Ray sent nothing.`
         : `Opened your mail app with quote ${lastDraft.reference}. Attach the PDF, check it and send it yourself; X-Ray sent nothing.`);
-    } catch (error) { onNotice(priceBookError(error)); }
+    } catch (error) { note(priceBookError(error), true); }
   }
   return <><details className="price-review" aria-label="Draft quote"><summary>Prepare a draft quote PDF</summary>
     <p className="price-help">Uses the current priced worksheet. Review the quote before marking it as issued. An issued quote keeps a frozen copy of its quantities, rates and details; use a new reference for a revision.</p>
@@ -482,6 +488,7 @@ function QuoteDraftForm({ library, register, disabled, takeoffOffers = null, onS
       <button className="pill" disabled={working || !lastDraft} onClick={() => void openEmail("gmail")}>Email with Gmail</button>
       <button className="pill" disabled={working || !lastDraft} onClick={() => void openEmail("app")}>Email with my mail app</button>
     </div>
+    {here && <p ref={hereRef} role={here.error ? "alert" : "status"} className={here.error ? "price-warning" : "price-help"} data-quote-message>{here.message}</p>}
     <p className="price-help">Handover package: PDF, <code>-lines.csv</code> (one row per line: customer, reference, dates, item code, description, quantity, unit, rate, amount) and <code>.json</code> (schema xray.quote-handover/v1). Saving to a Dropbox, OneDrive or Google Drive folder lets that service sync the files. Email with Gmail opens Gmail's compose page in your browser; Email with my mail app uses your computer's default email app. Both fill in the subject and message; attach the PDF yourself.</p>
   </details>
   {!!issued.length && <details ref={issuedBox} className="price-review" aria-label="Issued quotes" open><summary>Issued quotes ({issued.length})</summary>
