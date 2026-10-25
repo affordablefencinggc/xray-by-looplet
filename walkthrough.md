@@ -2961,3 +2961,12 @@ At the T-09 checkpoint, before D-02 was reassessed, the regenerated A–Z record
 - Proof: proof/growth/2026-10-25-n-phases/steps/N-02.md; browser JSON and captures under proof/growth/2026-10-25-n-phases/browser/ and h1/. H0 red/green unit logs are under h0/.
 - Limits: connected phase load is a schedule calculation only. It uses an even split for a 3-phase load, no standard or diversity rule is encoded, no default threshold is applied, and missing phases remain Unknown. No independent check, qualified designer review, compliance, production, native or hardware claim. Jev review is pending.
 - Register after the N-02 evidence and generation: 55 verified of 375 (14.7%); 320 remain. N-02 and N-07 remain partial and unticked.\n
+
+## 2026-10-25 - N-01 Single-line and circuit diagrams: partial to partial
+
+- Acceptance: Circuit identity is consistent across drawings and schedules. N-01 remains unticked and partial because the browser proof uses manually entered and CSV-imported structured records, not data extracted or reconciled from a drawing or CAD source, and no independent electrical calculation or qualified review was performed.
+- Review commit: 9fda57e0cc201e5f28a7ce071784ec5357f2f2ae. H0 code commit: 98db88db6670c538ba96cccaa6c4ab780dc4bb21. The tablet-width correction is 53c11e22c717fa9555e4b260cadaf4a59f139cda.
+- The worksheet generates an SVG draft view from supplied circuit, board/way and load records, with source-reference snippets displayed as text on relevant nodes; the SVG does not link to source files. Renaming a circuit updates local schedule records and typed mentions; a stale imported CSV id keeps its file and line and is reported unknown. The diagram scrolls horizontally on tablet while the page stays within the viewport.
+- Browser proof: proof/growth/2026-10-25-n-diagram/steps/N-01.md, browser/N-01-green.json, browser/N-01-red.json and the inspected captures under browser/runs-green/ and browser/runs-red/. Desktop 1280x800 and tablet 834x1112 each passed 8/8 green checks and 4/4 expected-red observations, with zero browser or HTTP errors.
+- H0 test and typecheck logs: proof/growth/2026-10-25-n-diagram/h0/. Baseline tests: proof/growth/2026-10-25-n-diagram/review/baseline-tests.log. Browser run details and process cleanup: proof/growth/2026-10-25-n-diagram/browser-runs.log and h1/server-process.log.
+- Limits: records are user-entered, identity has no aliases, and no standard, independent calculation, qualified review, compliance, production, native or hardware claim is made. Jev review is pending.

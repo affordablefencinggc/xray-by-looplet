@@ -14,6 +14,7 @@ const circuitSchema = z.object({
 const referenceSchema = z.object({
   circuitId: text,
   boardId: text,
+  sourceReference: z.string().trim().max(500).optional(),
 }).strict();
 
 const documentSchema = z.object({
@@ -33,7 +34,7 @@ export type CircuitRegistryInput = z.infer<typeof circuitRegistryInputSchema>;
 export type CircuitIdentityIssue =
   | { kind: "duplicate-circuit-id"; circuitId: string }
   | { kind: "duplicate-reference"; documentId: string; circuitId: string }
-  | { kind: "unknown-circuit"; documentId: string; circuitId: string }
+  | { kind: "unknown-circuit"; documentId: string; circuitId: string; sourceReference?: string }
   | { kind: "board-mismatch"; documentId: string; circuitId: string; registryBoardId: string; documentBoardId: string }
   | { kind: "not-on-any-drawing"; circuitId: string }
   | { kind: "not-on-any-schedule"; circuitId: string };
@@ -66,7 +67,12 @@ export function checkCircuitIdentity(input: unknown) {
         mentioned.add(reference.circuitId);
         const registryBoardId = registry.get(reference.circuitId);
         if (registryBoardId === undefined) {
-          issues.push({ kind: "unknown-circuit", documentId: document.documentId, circuitId: reference.circuitId });
+          issues.push({
+            kind: "unknown-circuit",
+            documentId: document.documentId,
+            circuitId: reference.circuitId,
+            ...(reference.sourceReference ? { sourceReference: reference.sourceReference } : {}),
+          });
           continue;
         }
         seen.add(reference.circuitId);

@@ -1,0 +1,15 @@
+N-01 browser proof process record
+Host: Daniels
+Owner: codex-t2
+Purpose: run the N-01 green and expected-red browser journeys on local synthetic fixtures at 127.0.0.1:8101.
+
+Proof server command:
+npm run dev -- --host 127.0.0.1 --port 8101
+
+The process used for the green journey was the Vite child started by that npm wrapper, PID 82168, created 2026-10-25 20:44:40.7496 +10:00. It served the green run and was stopped after the run. PID, creation time and command were rechecked before stopping.
+
+The process used for the expected-red journey was the Vite child started by that npm wrapper, PID 32096, created 2026-10-25 20:47:23.402761 +10:00. It served the baseline run and was stopped after the run. PID, creation time and command were rechecked before stopping.
+
+One exploratory unwrapped npx vite process, PID 60404, created 2026-10-25 20:39:37.180209 +10:00, emitted auth session 404s because it bypassed the app-env wrapper. It was stopped and was not used for browser evidence.
+
+Final cleanup check found none of PIDs 82168, 32096 or 60404 running and no listener on port 8101. No server was left running.
