@@ -1,0 +1,26 @@
+N-01 H2 verification record
+Recorded: 2026-10-26
+Host: DANIELS (Windows local fallback; DANS1 SSH authentication was unavailable)
+Branch: feature/electrical-n01-label-fit
+Baseline: 33a8f43c5a2a2509746b9cead1abc6ac14b872ef
+Integration tip: 18572b27e770660e2fb61031e30dddfd90b86224
+Integration merge: 0fc221daa84c95a2a22c44afeea4fe6c8ae0780b
+Review: 54e84dabc51843b12611735e362e31f3410deadc
+H0 code: 460041f49fb17a0cb43e2b2c0c3c2fe30950efbc
+H0 focused test log: 0a3cdb7d044fb038be41cb11532e36cec19ad77c
+H1 browser proof: f3cbb9dc805120f1922cf305b6aaa5ac161dc44f
+Focused baseline tests: 8 passed, 4 failed as expected.
+Focused corrected tests: 12 passed, 0 failed.
+Browser red: baseline has 9/9 expected checks at desktop 1280x800 and tablet 834x1112; fitting labels are over-shortened.
+Browser green: corrected source has 9/9 checks at both sizes; all five fitting labels are whole, the long synthetic label keeps its id and full title, and 27/27 SVG labels fit measured clips.
+Browser errors and failed HTTP requests: zero in both runs. Four PNG captures were inspected and pinned by dimensions, byte counts, and SHA-256.
+TypeScript: PASS (exit 0) - npx tsc --noEmit
+Source test suite: PASS (exit 0; 229 tests in 12 batches) - node scripts/run-src-tests.mjs
+Planning suite: PASS (exit 0; 34 passed, 0 failed) - required assessment, audit-crosswalk, audit-reference-lock, evidence-paths, and industry coordination suites
+Production web build: PASS (exit 0) - node scripts/with-app-env.mjs vite build
+Build resource record: local Windows Job Object hard cap at 20 percent aggregate CPU, rate 2000, flags 5; child assigned while suspended, below-normal priority, descendants drained. Structured record: h2/build-process.json.
+Build warnings: existing INEFFECTIVE_DYNAMIC_IMPORT and large-chunk warnings; no build errors.
+Proof expiry: PASS (exit 0; 15 verified current, 0 expired, 0 unpinned; 43 partial proof records fresh) after the integration merge.
+Countdown: PASS - 57 verified rows of 375; N-01 remains partial and unchecked.
+Verifier: PASS (exit 0) - verify.mjs checks commit ancestry, baseline and green results, browser assertions, image hashes and dimensions, checklist state, gate records, and ASCII H2 evidence.
+H2 pin: this commit; verifier pins the review, baseline, H0, H1, integration tip, and integration merge.
