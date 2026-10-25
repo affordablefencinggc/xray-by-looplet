@@ -2739,7 +2739,8 @@
           "delivery": "open",
           "evidence": [
             "proof/growth/2026-10-24-n-rows-electrical/steps/N-02.md",
-            "proof/growth/2026-10-25-n-phases/steps/N-02.md"
+            "proof/growth/2026-10-25-n-phases/steps/N-02.md",
+            "proof/growth/2026-10-26-n-phase-audit-fixes/steps/N-02.md"
           ],
           "code": [
             "src/studio/industries/electrical/loadSchedule.ts",
@@ -2749,10 +2750,14 @@
             "src/studio/industries/electrical/ElectricalDraftResult.tsx",
             "src/studio/industries/electrical/electricalForm.test.ts",
             "src/studio/industries/electrical/loadSchedule.test.ts",
-            "src/studio/industries/electrical/electricalIssueText.test.ts"
+            "src/studio/industries/electrical/electricalIssueText.test.ts",
+            "src/studio/industries/electrical/LoadScheduleImportBox.tsx",
+            "src/studio/industries/electrical/loadScheduleImport.test.ts",
+            "src/studio/industries/electrical/csvTable.ts",
+            "src/studio/industries/industryDrafts.css"
           ],
           "checked": false,
-          "assessmentText": "State: partial (assessed 2026-10-25; Jev review pending). The electrical worksheet shows connected load per circuit and board, and demand only when every circuit has a sourced diversity factor; otherwise demand is Unknown, never zero. It now totals connected load per stated phase and reports largest imbalance as (heaviest - lightest) / heaviest x 100, with an optional user-entered 0-100% threshold and its source. A breach sentence names the board, percentage, heaviest and lightest phases, threshold source and exact way/circuit. Three-phase connected load is split evenly over L1/L2/L3 for this estimate; missing phase stays Unknown. CSV import remains all-or-nothing with named line errors and file/line sources; legacy files keep phase as not stated. Remaining: inputs are not read from an independently checked calculation or diagram, no diversity rule or wiring standard is applied, and no qualified electrical review has been done. No production, native or hardware claim. Code commit 45cd967c. Code: src/studio/industries/electrical/loadSchedule.ts; src/studio/industries/electrical/electricalForm.ts; src/studio/industries/electrical/electricalIssueText.ts; src/studio/industries/electrical/ElectricalDraftPanel.tsx; src/studio/industries/electrical/ElectricalDraftResult.tsx; src/studio/industries/electrical/electricalForm.test.ts; src/studio/industries/electrical/loadSchedule.test.ts; src/studio/industries/electrical/electricalIssueText.test.ts. Proof: proof/growth/2026-10-24-n-rows-electrical/steps/N-02.md; proof/growth/2026-10-25-n-phases/steps/N-02.md."
+          "assessmentText": "State: partial (assessed 2026-10-26; Jev review pending). The worksheet shows connected load per circuit and board, and demand only when every circuit has a sourced diversity factor; otherwise demand is Unknown, never zero. It totals connected load per stated phase and reports largest imbalance as (heaviest - lightest) / heaviest x 100, with an optional user-entered 0-100% threshold and its source. A breach sentence names the board, percentage, heaviest and lightest phases, threshold source and exact way/circuit. Three-phase connected load is split evenly over L1/L2/L3 for this estimate; missing phase stays Unknown. Separate pasted CSV batches receive distinct source names and source refs survive reload. At desktop 1280x800 and tablet 834x1112 the load schedule presents connected/demand totals, L1/L2/L3, imbalance, threshold, source and result in cards without horizontal overflow. CSV import remains all-or-nothing with named line errors and file/line sources; legacy files keep phase as not stated. Remaining: inputs are not read from an independently checked calculation or diagram, no diversity rule or wiring standard is applied, and no qualified electrical review has been done. No production, native or hardware claim. Code commit cc15df4e. Code: src/studio/industries/electrical/loadSchedule.ts; src/studio/industries/electrical/electricalForm.ts; src/studio/industries/electrical/electricalIssueText.ts; src/studio/industries/electrical/ElectricalDraftPanel.tsx; src/studio/industries/electrical/ElectricalDraftResult.tsx; src/studio/industries/electrical/electricalForm.test.ts; src/studio/industries/electrical/loadSchedule.test.ts; src/studio/industries/electrical/electricalIssueText.test.ts; src/studio/industries/electrical/LoadScheduleImportBox.tsx; src/studio/industries/electrical/loadScheduleImport.test.ts; src/studio/industries/electrical/csvTable.ts; src/studio/industries/industryDrafts.css. Proof: proof/growth/2026-10-24-n-rows-electrical/steps/N-02.md; proof/growth/2026-10-25-n-phases/steps/N-02.md; proof/growth/2026-10-26-n-phase-audit-fixes/steps/N-02.md."
         },
         {
           "id": "N-03",
@@ -2838,9 +2843,10 @@
           "state": "partial",
           "delivery": "open",
           "evidence": [
-            "proof/growth/2026-10-25-n-phases/steps/N-02.md",
+            "proof/growth/2026-10-26-n-phase-audit-fixes/steps/N-07.md",
             "proof/growth/2026-10-22-n07-boards-import/steps/N-07-boards-import.md",
-            "proof/growth/2026-10-25-n-phases/steps/N-07.md"
+            "proof/growth/2026-10-25-n-phases/steps/N-07.md",
+            "proof/growth/2026-10-25-n-phases/steps/N-02.md"
           ],
           "code": [
             "src/studio/industries/electrical/boardSchedule.ts",
@@ -2849,10 +2855,14 @@
             "src/studio/industries/electrical/ElectricalDraftResult.tsx",
             "src/studio/industries/electrical/loadScheduleImport.ts",
             "src/studio/industries/electrical/circuitBoardJoin.ts",
+            "src/studio/industries/electrical/circuitBoardJoin.test.ts",
+            "src/studio/industries/electrical/LoadScheduleImportBox.tsx",
+            "src/studio/industries/electrical/loadScheduleImport.test.ts",
+            "src/studio/industries/electrical/csvTable.ts",
             "src/studio/industries/industryDrafts.css"
           ],
           "checked": false,
-          "assessmentText": "State: partial (reviewed 2026-10-25; Jev review pending). The worksheet records circuit and per-way phase, device, rating, rating source and revision; old records stay not stated. Optional CSV phase/equipment columns import all-or-nothing and retain source file and line. Board totals show used and spare ways, and a circuit/way phase mismatch names the circuit, board, way and both phases. N-02 now adds per-phase connected load and user-sourced optional balance threshold; current-code N-07 checks are included in proof/growth/2026-10-25-n-phases/steps/N-02.md. H0 N-07 code e70bbc0d; H1 proof 2f74a681; H2 pin ceefa8ad. The current-code regression run covers desktop 1280x800 and tablet 834x1112, synthetic sourced rating/revision, phase mismatch, reload and table scrolling. Earlier board import proof remains at proof/growth/2026-10-22-n07-boards-import/steps/N-07-boards-import.md. Remaining: no schedule is derived from a drawing, no wiring standard is encoded, no equipment is selected, no discrimination study or qualified review has been done. Synthetic test rating only; no production, native or hardware claim. Code: src/studio/industries/electrical/boardSchedule.ts; src/studio/industries/electrical/electricalForm.ts; src/studio/industries/electrical/ElectricalDraftPanel.tsx; src/studio/industries/electrical/ElectricalDraftResult.tsx; src/studio/industries/electrical/loadScheduleImport.ts; src/studio/industries/electrical/circuitBoardJoin.ts; src/studio/industries/industryDrafts.css. Proof: proof/growth/2026-10-25-n-phases/steps/N-07.md; proof/growth/2026-10-25-n-phases/steps/N-02.md."
+          "assessmentText": "State: partial (reviewed 2026-10-26; Jev review pending). The worksheet records circuit and per-way phase, device, rating, rating source and revision; old records stay not stated. Optional CSV phase/equipment columns import all-or-nothing and retain source file and line. Board totals show used and spare ways. Mismatches name the circuit, board, way and phases; when a circuit or way phase is not stated the result says phase agreement could not be checked and lists the circuit, board, way and both phase states. Board totals and way equipment/source details display as cards at desktop 1280x800 and tablet 834x1112 without horizontal overflow. Prior phase/equipment checkpoints: H0 e70bbc0d, H1 2f74a681, H2 ceefa8ad. Current follow-up H0 code cc15df4e; the new H1 step is proof/growth/2026-10-26-n-phase-audit-fixes/steps/N-07.md. Earlier board import proof remains at proof/growth/2026-10-22-n07-boards-import/steps/N-07-boards-import.md. Remaining: no schedule is derived from a drawing, no wiring standard is encoded, no equipment is selected, no discrimination study or qualified review has been done. Synthetic test rating only; no production, native or hardware claim. Code: src/studio/industries/electrical/boardSchedule.ts; src/studio/industries/electrical/electricalForm.ts; src/studio/industries/electrical/ElectricalDraftPanel.tsx; src/studio/industries/electrical/ElectricalDraftResult.tsx; src/studio/industries/electrical/loadScheduleImport.ts; src/studio/industries/electrical/circuitBoardJoin.ts; src/studio/industries/electrical/circuitBoardJoin.test.ts; src/studio/industries/electrical/LoadScheduleImportBox.tsx; src/studio/industries/electrical/loadScheduleImport.test.ts; src/studio/industries/electrical/csvTable.ts; src/studio/industries/industryDrafts.css. Proof: proof/growth/2026-10-25-n-phases/steps/N-07.md; proof/growth/2026-10-25-n-phases/steps/N-02.md; proof/growth/2026-10-26-n-phase-audit-fixes/steps/N-07.md."
         },
         {
           "id": "N-08",
@@ -10295,5 +10305,5 @@
       }
     ]
   },
-  "revision": "a8cec3c913e6adb5"
+  "revision": "882609414072cede"
 }
