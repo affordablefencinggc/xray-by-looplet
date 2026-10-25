@@ -1,3 +1,4 @@
+import { AdjustableTopRow } from "../AdjustableTopRow";
 import { useDesignConfirmation } from "./useDesignConfirmation";
 import { historyKeyAllowed } from "./historyKeys.ts";
 import { SyncDesignMaterials } from "./SyncDesignMaterials";
@@ -708,6 +709,7 @@ export function ArchitectWorkspace() {
         }
       }}
     >
+      <AdjustableTopRow id="design-header" label="Design header" minHeight={48}>
       <header className="architect-header">
         <div>
           <span className="kicker">ARCHITECTURAL SKETCH · MILLIMETRES</span>
@@ -780,6 +782,7 @@ export function ArchitectWorkspace() {
           />
         </div>
       </header>
+      </AdjustableTopRow>
       {(error || session.error) && (
         <div className="arch-error" role="alert">
           {error || session.error}
@@ -862,6 +865,7 @@ export function ArchitectWorkspace() {
       <AlterationStagePreview project={p} onChange={commit} />
       {panel === "draw" && (
         <>
+          <AdjustableTopRow id="design-tools" label="Drawing tools" minHeight={48}>
           <div className="arch-toolbar" aria-label="Architectural drawing tools">
             {(Object.keys(toolNames) as Tool[]).map((t) => (
               <button
@@ -999,6 +1003,7 @@ export function ArchitectWorkspace() {
                     : "Pick a start point"}
             </span>
           </div>
+          </AdjustableTopRow>
           <div className="architect-body">
             <div className="arch-drawing-column">
               <div className="arch-viewbar">
