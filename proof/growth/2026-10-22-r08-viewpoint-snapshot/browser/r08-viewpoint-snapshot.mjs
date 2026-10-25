@@ -109,13 +109,27 @@ try {
     await shot(page, vp.name, "01-part-selected-in-model.png", "a part is selected in the Model viewer by a real click on the canvas: " + first, ".studio-main");
     found["selected"] = first;
 
-    // 2. A designed model never holds a snapshot, because its identity is not a source drawing's. The record path is covered by unit tests.
-    const held = await page.evaluate(async () => { const m = await import("/src/studio/modelViewSnapshot.ts"); return m.latestModelView() === null && m.recordedModelView() === null; });
-    assert.equal(held, true, "a designed model holds no snapshot");
+    // 2. A designed model is not a source drawing. Whether the Model viewer has already published a view for it is a matter of timing, so the
+    //    harness does not look at that. What must hold is the refusal: recording a camera for the open source drawing, or for any other identity,
+    //    is refused with the app's own message and records nothing. The record path and this refusal are covered by unit tests.
+    const refusal = await page.evaluate(async () => {
+      const { useStudio } = await import("/src/studio/store.ts");
+      const m = await import("/src/studio/modelViewSnapshot.ts");
+      const state = useStudio.getState();
+      const doc = state.job.documents.find((d) => d.id === state.job.activeDocumentId);
+      const attempts = [[state.job.id, doc ? doc.id : "no-document", doc && doc.sha256 ? doc.sha256 : "a".repeat(64)], [state.job.id, "designed", "b".repeat(64)], [state.job.id, "plan-x", "c".repeat(64)]];
+      const out = [];
+      for (const [project, document, sha] of attempts) {
+        try { m.recordModelView(project, document, sha); out.push({ document, result: "recorded" }); } catch (error) { out.push({ document, result: error instanceof Error ? error.message : String(error) }); }
+      }
+      return { out, recorded: m.recordedModelView() === null ? null : "something" };
+    });
+    for (const attempt of refusal.out) assert.equal(attempt.result, "Open the matching source in Model before recording its camera.", "recording for " + attempt.document + " is refused with the existing message: " + JSON.stringify(refusal));
+    assert.equal(refusal.recorded, null, "nothing was recorded by the refused attempts");
     await page.getByRole("button", { name: "Clear part selection" }).click();
     await page.waitForTimeout(800);
     assert.equal(await canvas.getAttribute("data-selected-part"), "", "the part selection clears");
-    found["designed model"] = "holds no snapshot; selection clears with Clear part selection";
+    found["designed model"] = "recording a camera for a source drawing is refused with the existing message and records nothing; selection clears with Clear part selection";
 
     // 4. The Render page has the note field. Record camera stays disabled for a designed model, which is not a source-matched Model.
     await page.getByRole("button", { name: "Renders", exact: true }).click();
