@@ -56,3 +56,55 @@ The electrical code and its tests are listed in the N-02 and N-07 step records. 
 - The local web build used the permitted hard cap because the maintained build worker is restricted to DANS1. This is a web build result, not production, native, installation, or hardware sign-off.
 - Electrical engineering review remains pending. Independent delivery-content review receipt: `proof/growth/2026-10-25-n-phases/review/jev-wave1-receipt.json`.
 - Next: start Topic 2 wave 2 (N-01) on `feature/electrical-diagram`, based on this delivered branch until the chief merges it.
+
+## Follow-up delivery: N-07 narrow voltage-drop table (2026-10-26)
+
+### Branch and reviewed tip
+
+- Branch: `feature/electrical-phases`.
+- Code and gate tip: `cd3179e0972cfdd7328b9fcf57a94112fb4ba672`, including integration merge `e1f9ec5a0c35f365501610685a0763a3a5136910`.
+- N-07 follow-up review: `ee07d9a40dc27891a6e6cbfa7747028295b636c9`.
+- H0 fix: `52999c59d99f180c2d0ab85c6c4c89355458f95d`.
+- H1 browser proof: `f4fa175d2a901f777075b80a080b0afa6fa146e8`.
+- H2 verifier pin: `382ce485eb5b79bc14c382d3ad5343b9ea924656`.
+- The final branch SHA including this follow-up delivery record is in the coordination outbox.
+
+### Row state
+
+| Row | Before | After | Result |
+| --- | --- | --- | --- |
+| N-07 | partial | partial | The narrow voltage-drop result table remains readable in a labelled horizontal scroller at the tested desktop and tablet sizes. The row is still unchecked. |
+
+The N-07 follow-up commits did not edit the checklist row or generated coverage. The no-ff integration merge includes incoming changes to the checklist, professional-coverage validation and audit crosswalk, generated coverage catalogue and CSV/HTML, the source-test manifest, and walkthrough; these came from other merged deliveries and were preserved. In the merged checklist, N-07 remains unchecked and partial and points to the phase-audit follow-up and earlier proof. This narrow-layout evidence is not added to the shared row because this follow-up does not tick it. The layout change does not expand the electrical capability claim.
+
+### Browser proof and self-walk
+
+- Proof package: `proof/growth/2026-10-26-n07-way-card-width/`.
+- The expected-red run used the pre-fix code at `ee07d9a40dc27891a6e6cbfa7747028295b636c9`. The 1280x800 table panel was 496 px wide and its columns measured 262, 46, 49, 65 and 74 px. At 834x1112, the 726 px panel columns measured 412, 60, 63, 88 and 103 px.
+- The green run used H0 at 1280x800 and 834x1112. The table has a 640 px minimum width with five 128 px columns on desktop, inside the 496 px panel scroller; at tablet width its 726 px table has five 145 px columns. The page has no horizontal overflow at either viewport.
+- The result table is in a labelled, keyboard-focusable scrolling region with visible scroll guidance. Long cell text wraps. The board-way and equipment cards remain within their panel bounds and expose the tested phase and sourced equipment fields.
+- Capture timing: the expected-red run and original green H0 screenshots were recorded before the integration merge. After the merge, the current-green harness ran on cd3179e0972cfdd7328b9fcf57a94112fb4ba672 with 3/3 checks at each viewport and zero browser errors. Its result is post-merge/N-07-width-green.json, with five new captures under post-merge/runs-green/. No post-merge expected-red run was done; the pre-fix red baseline remains pinned to ee07d9a40dc27891a6e6cbfa7747028295b636c9.
+- Self-walk: I replayed the red baseline and original green H0 browser harness at both required viewports, then reran the green harness on the merged tip. I inspected all named red and green captures, including the five new post-merge screenshots. The committed H2 verifier reports 7/7 checks passed. The separate current-tip verifier reports 8/8 checks passed for source hashes, both viewport results, all five screenshot hashes and dimensions, zero browser errors, and the partial unchecked row state.
+- The original green H0 result and the post-merge current-green result each record zero browser errors at both viewports. The harness browserErrors array collects console error messages, uncaught page errors, and HTTP responses with status 400 or higher. These are synthetic browser fixtures only.
+- Detailed record: `proof/growth/2026-10-26-n07-way-card-width/steps/N-07.md`.
+
+### Gates on the merged code tip
+
+All gates below ran on `cd3179e0972cfdd7328b9fcf57a94112fb4ba672` and passed:
+
+- `npx tsc --noEmit`: exit 0; `post-merge/typecheck.log`.
+- `node scripts/run-src-tests.mjs`: 12 batches, 4,220 passed, 0 failed, 1 skipped of 4,221; `post-merge/src-tests.log`.
+- The required professional-coverage and coordination suites: 34 passed, 0 failed; `post-merge/planning-tests.log`.
+- `node scripts/with-app-env.mjs vite build`: exit 0. DANS1 was unavailable from this host (see post-merge/dans1-availability.log), so the authorized local fallback ran on DANIELS under a Windows Job Object hard cap of 20 percent aggregate CPU. The 2000/10000 cap was read back before resume; the job had zero active processes at exit. Evidence: `post-merge/run-capped-build.ps1`, `web-build-cap.json`, `web-build-process.json`, `web-build.stdout.log`, and `web-build.stderr.log`.
+- `node scripts/proof-expiry.mjs`: 15 verified rows current, 43 partial rows fresh, 0 stale and 0 unpinned; `post-merge/proof-expiry.log`.
+- The committed N-07 H2 verifier: 7/7 checks passed; `post-merge/h2.log`. The separate merged-tip browser verifier: 8/8 checks passed; `post-merge/current-verification.log`.
+- `git diff --check`: pass.
+- Temporary Vite server cleanup: server PID 13132 was rechecked by creation time and command after the attached-session Ctrl-C did not stop it; that exact task-owned process was stopped and port 8101 is free. Records: post-merge/current-dev-server-process.json and post-merge/current-dev-server.log.
+
+The source-test and planning-test logs and the web-build stdout log escape each non-ASCII UTF-16 code unit as `\u{...}`. The escapes can be reconstructed as code units, while all ASCII output, assertions and summary counts remain unchanged. The web-build stderr log records non-fatal Node deprecation, ineffective dynamic-import, and chunk-size warnings; one trailing space on the Vite reporter line was removed from the committed log to satisfy the whitespace gate. The build exited 0. The typecheck log is empty because the command completed with no diagnostics.
+
+### Files and limits
+
+The application files changed by H0 are `src/studio/industries/electrical/ElectricalDraftResult.tsx` and `src/studio/industries/industryDrafts.css`. The N-07 code, browser proof and pinned verifier are committed in their review/H0/H1/H2 checkpoints. Integration added one scroll-guidance paragraph for the single-line diagram in `ElectricalDraftResult.tsx` and two field-feedback CSS rules in `industryDrafts.css`. Those three additions do not change the N-07 voltage-table implementation; proof-expiry still reports the N-07 proof fresh.
+
+N-07 remains partial and unchecked. Schedules are not derived from drawings, equipment is not selected, and there is no wiring standard, discrimination study or qualified electrical review. No production, native, hardware, safety or compliance acceptance is claimed. Electrical engineering review remains pending. Jev delivery-content review also remains pending: the latest response returned revise for accuracy and evidence match without a rationale. No Jev approval is claimed. Latest receipt: `proof/growth/2026-10-26-n07-way-card-width/review/jev-delivery-receipt-r5.json`.

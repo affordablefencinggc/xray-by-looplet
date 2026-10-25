@@ -1796,3 +1796,210 @@ Captures (opened):
 - w40-slowed-long-description-widens-worksheet-tablet.png
 - w40-two-tabs-second-tab-lock-card-tablet.png
 - w40-two-tabs-first-tab-locked-desktop.png
+
+## Walk 41: a designer with no plan file drawing a small extension (integration e1f9ec5a; headless Playwright only; own clone and dev server on port 8121, stopped afterwards; evidence only)
+
+The person: an architect or home designer who has never seen the app and has no plan file. They draw a 6 m x 4 m extension from scratch, with:
+- one external door and two windows;
+- a pitched roof;
+- a floor plan sheet and a 3D view to show a client, with wall lengths and areas.
+
+Every name and figure is synthetic.
+
+How it was walked:
+- **Desktop 1280x800, first time.** walk-41/driver.mjs, choosing each action from the screen. Record: walk-41/journey-desktop.json, 45 actions. Actions #025 and #029 were slowed by my own harness, as their notes say.
+- **The route replayed at both sizes** in fresh profiles (walk-41/replay.mjs; replay-desktop.json and replay-tablet.json). The replays cover walls, door, windows, roof, orbit, schedules, quantities, the sheet PDF and a reload; the thickness edits are not repeated there.
+- **The next day:** a reload, then a new browser context given only the stored data.
+
+| Goal | Clicks and typed fields (desktop, first time) | Screens read | Expected | What happened |
+|---|---|---|---|---|
+| (a) Find where to draw | 2 (Design, Architectural workspace) | 3 | "Draw a new building" on the first screen | The first screen and its guide only offer "Open a drawing". Design opens on "Source annotations" with "Calibrate this source before drawing"; the "Architectural workspace" button beside it opens the drawing tools (S1). |
+| (b) Four walls, then a thickness | Walls: 6 clicks and 4 typed lengths. Thickness: 5 clicks and 8 typed fields | 4 | Click four corners; set a thickness | Clicks don't land on round figures (my first click landed at X 66.5, Y 30.6 mm) and there is no grid or scale. Typing a length straight into the plan does nothing; the "Exact entry mm" field next to it does: aim with the pointer, type 6000, press Enter. A closed room appears: "ROOM 1, 21.47 m2, P 18.96 m". There is no thickness field: each wall is a 4-layer 260 mm assembly, changed layer by layer, wall by wall (S3). The Wall tool stays on after Esc (L1). |
+| (c) Door and two windows | 5 clicks | 1 | Click a wall | "Click a host wall". D01 is 900 x 2100; W01 and W02 are 1800 x 1200 with a 900 sill. All are editable and show at once in the plan and in 3D. |
+| (d) Pitched roof | 7 clicks (Roof, 4 corners, Finish boundary, Gable) | 1 | Pick a roof type | The roof appears as a hip roof (22.5 degrees, 450 mm eaves); Gable makes the two 4 m ends gables. The plan view does not draw the roof. |
+| (e) 3D and orbit | 0 clicks; one drag | 1 | A 3D view | Live 3D beside the plan (below it on tablet). A drag orbits it, and a hint gives keyboard pan, orbit and zoom. "PNG" saves a 3D picture with the caption "Authored design / inferred geometry / not for construction or verified quantities". **The Visualise tab cannot show the design** (L4). |
+| (f) Wall lengths, areas, quantities | 2 clicks (Materials & cost; Door & window schedule) | 2 | A list of walls with lengths and areas | **Yes, without tracing anything** (this answers the walk 37 L1 question for this path). Materials & cost lists 15 rows: net m2 per wall layer with openings taken out, and the roof covering (36.596 m2). The room schedule gives floor area 22.620 m2 and perimeter 19.440 m; the door and window schedule lists D01, W01 and W02. "Sync to project material register" sent 15 rows on to Components > Project material takeoff. **No list of wall lengths** (S4). |
+| (g) A floor plan sheet | 2 clicks (Drawing sheets, Export sheet as PDF); dimensions 4 more clicks and 2 typed offsets; title 2 typed fields | 2 | A sheet with scale, north point, title block and dimensions | A-101, A3 at 1:50, one page. It has the plan, a scale bar, a north arrow and a title block. **Dimensions only appear if drawn by hand**, and there is no date, designer or client (S5, L2). |
+| (h) Come back the next day | 1 click | 2 | Reopen the design | After a reload, and in a new browser context, everything came back: 4 walls, 3 openings, the roof, the name, room, dimensions and undo history. But Design reopens on "Source annotations", and after the material-register sync it asks to calibrate a "source" (L3). |
+| (i) Undo, redo, delete a wall by mistake | 1 key to delete, 1 key to undo | 1 | Recoverable | **Yes.** The Delete key removed Wall 1 together with its two windows, both of its dimensions and the room, without asking. Ctrl+Z restored all of it, and Ctrl+Shift+Z redid the delete. After a reload the delete was still there and Undo still restored it. |
+
+Hand checks (all match):
+- **Room with 260 mm walls:** 5.74 x 3.74 = 21.47 m2, perimeter 18.96 m.
+- **Room with 140 mm walls:** 5.86 x 3.86 = 22.62 m2, perimeter 19.44 m.
+- **Wall 1 brickwork:** 6.12 x 2.7 - 2 x 1.8 x 1.2 = 12.204 m2.
+- **Wall 3 brickwork:** 6.12 x 2.7 - 0.9 x 2.1 = 14.634 m2.
+- **Roof:** (6.9 x 4.9) / cos 22.5 = 36.596 m2.
+- **Sheet scale bar:** 5 m measured 99.4 mm on the A3 page (100 mm expected at 1:50).
+
+### Ranked confusions (desktop first time; the tablet replay showed the same points)
+
+**Blocked:** none. Every task could be finished.
+
+**Lost (found only by trying everything):**
+- **L1. Esc leaves the Wall tool on, so clicking a wall to select it draws a new wall (behaviour and wording).**
+  - After the four walls I pressed Esc and clicked each wall to set its thickness. Each click instead started or ended a new wall: three diagonal walls appeared ("7 walls", "3 closed rooms"), and my thickness edits went onto them.
+  - Getting back took 9 Undo clicks. Undo does not say what it will undo, and every undo adds a revision ("revision 17, 18, ...").
+  - The only sign of the active tool is the highlighted toolbar button and "Wall" in the status bar.
+  - Capture: screens/w41-lost-click-to-select-draws-walls-desktop.png.
+- **L2. A dimension cannot be selected again (missing feature and behaviour).**
+  - The Dimension tool makes a wall-length dimension on every click on a wall. My CAD habit of clicking start, end and offset made two "6000" dimensions.
+  - Each lands inside the room (offset 650 mm) until its offset is changed to -650 while it is still selected.
+  - Once deselected, a dimension cannot be selected again: five clicks on its line and text did nothing, and dimensions are not in "Design objects". The inspector says "Select a wall, opening, roof or room to edit its dimensions."
+  - The stray inside "6000" stays on the exported sheet (walk-41/A-101-with-dimensions.pdf).
+  - Capture: screens/w41-lost-dimension-cannot-be-selected-desktop.png.
+- **L3. The next day the design looks like an uncalibrated plan (wording and behaviour).**
+  - "Sync to project material register" ("Add 15, update 0, retire 0 rows to zero. A source PDF snapshot will be saved.") saved the design as a source drawing, "Authored design revision 42.pdf", which shows as Project sheets 3.
+  - After a reload, Design reopens on "Source annotations" with:
+    - "Use the scale printed on this PDF ... Scale text found on this sheet: 1:50";
+    - "Calibrate this source before drawing";
+    - "Sketching paused - drawing lineage needs attention: Lock a calibration tied to the active source drawing and sheet."
+  - The design itself is one click away, under Architectural workspace. In the clean replays, with no sync, Design also reopens on "Source annotations".
+  - Capture: screens/w41-lost-next-day-design-turned-into-source-plan-desktop.png.
+- **L4. Visualise cannot show the design (missing feature).**
+  - Visualise > 3D viewer opens on "New project / Authored design revision 42.pdf, Sheet 1 of 3".
+  - It says "No automatic 3D plan model is available yet ... A 1:50 scale was read, but no walls were found ... or draw the building in Design > Architectural workspace, which shows it in 3D." The browser console shows a 422 from the server.
+  - The only 3D of the design is the live view inside the Architectural workspace.
+  - Capture: screens/w41-lost-visualise-cannot-show-the-design-desktop.png.
+
+**Slowed (found, but late or after doubt):**
+- **S1. The way in is about plans (wording and navigation).**
+  - The first screen offers "Open a drawing" only; nothing mentions drawing from scratch.
+  - Design opens on "Source annotations", with "Calibrate this source before drawing" and "Plan preview unavailable. Import a PDF, DXF or SVG plan".
+  - It reopens there the next day too.
+  - Capture: screens/w41-slowed-design-opens-on-source-annotations-desktop.png.
+- **S2. Exact lengths only through the "Exact entry" field (wording).**
+  - Clicks don't snap to round figures, and there is no grid, ruler or scale on the plan.
+  - Typing a number while drawing does nothing until the field is clicked.
+  - The help sits at the far right of the tool row: "Pick the next point or type an entry, then Enter. Esc finishes". The field's tooltip explains "4500 follows the aim; 4500<30 ...; @4000,0 ...".
+- **S3. No wall thickness setting (missing feature).**
+  - Walls start as a 260 mm brick-veneer assembly (Brickwork 110, Cavity 50, Stud assembly 90, Plasterboard 10). The inspector shows "260 mm assembly" and "Wall layers & supplier rates".
+  - A thickness is set by changing layer thicknesses, one wall at a time. There is no default for new walls and no way to change all walls at once.
+- **S4. No list of wall lengths, and the quantities page leads with volume and weight (missing feature and wording).**
+  - Each wall's length shows only in the inspector when that wall is selected (6000, 4000).
+  - Materials & cost opens on "Known material volume 1.517 m3", "Known weight 0.0 kg" and "Priced subtotal 0.00". The useful table of areas is below the fold.
+  - The quantities CSV has long floating-point numbers ("0.24408000000000002", "11.799000000000001").
+  - The alteration CSV lists ids and statuses, not lengths.
+  - Capture: screens/w41-slowed-quantities-lead-with-volume-and-zero-weight-desktop.png.
+- **S5. The sheet is a start, not a client drawing (missing features).**
+  - Checked in walk-41/A-101.pdf, A-101-with-dimensions.pdf and A-101-named.pdf. It has:
+    - the plan, with hatched walls, the door swing, window tags, room area and perimeter;
+    - section marker A-A;
+    - "PLAN / Ground / 1:50", a scale bar "0 ... 5 m / 1:50" and a north arrow (a line with "N");
+    - a title block with the design name, address, "DESIGN REVIEW / not for construction", "A-101 | REV A | A3" and "Model revision N | print at 100%".
+  - It is missing:
+    - dimensions, unless drawn by hand;
+    - any note that the hand dimensions run between wall centrelines (6000), not outside faces (6140);
+    - a date, a designer or company, and a client;
+    - an elevation or section, although the A-A marker is drawn and points to nothing;
+    - the roof outline, the door and window schedule, and a 3D view.
+  - The DXF (walk-41/architect-design.dxf, mm) puts everything on one layer, "LEVEL_Ground" (216 lines, 28 polylines, 1 arc, 8 texts). It has no dimension entities and writes "m2" with a non-ASCII superscript.
+- **S6. Three names for one job (wording).**
+  - The header says "Untitled project".
+  - The design and the title block use "Design name" from Design settings ("Untitled architectural design" until changed).
+  - Visualise shows "New project".
+- **S7. Tablet: the 3D view sits under the plan and under overlays (layout).**
+  - At 834x1112 the plan (583 x 360) and the 3D view (583 x 319) are stacked. The 3D view starts 951 px down the page.
+  - The Orbit/Fly/Walk-through/PNG buttons, the keyboard hint and the "Lifecycle by element" legend cover about a third of it.
+  - Captures: screens/w41-workspace-stacked-tablet.png and w41-3d-under-overlays-tablet.png.
+
+### Wording or missing feature
+
+| Item | Kind | Point |
+|---|---|---|
+| Offer "Draw a new building" on the first screen; open Design on the Architectural workspace when there is no source plan | wording and navigation | S1, L3 |
+| Return to Select after Esc, or make the active tool unmistakable; label what Undo will undo | behaviour and wording | L1 |
+| Select, move and delete a dimension; put a new dimension outside the wall; say whether it measures centrelines or faces | missing feature and behaviour | L2, S5 |
+| Do not turn the authored design into a source plan that asks to be calibrated | behaviour | L3 |
+| Visualise and Renders show the authored design | missing feature | L4 |
+| Help for Exact entry where the pointer is; a grid or snap to round figures | wording, small feature | S2 |
+| A wall thickness (or type) setting, with a default for new walls and a change for all walls | missing feature | S3 |
+| A list of walls with lengths; areas first; rounded CSV numbers | missing feature and wording | S4 |
+| Automatic overall dimensions; date, designer and client in the title block; elevations or a section for the A-A marker; the 3D view and the schedules on a sheet; DXF layers and dimensions | missing feature | S5 |
+| One project name | wording | S6 |
+| The 3D view clear of overlays on tablet | layout | S7 |
+
+Words I had to guess:
+- **Drawing tools:** Source annotations, Manual layer, Commit trace, Architectural workspace, Exact entry, Tracking, Ortho 90 / Polar, Object snaps, Precision modify (offset / trim / extend / mirror / fillet).
+- **Model and inspector:** Alteration schedule, Lifecycle by element (Unassigned / Existing / Demolished / New / Repaired), Before / proposed preview, Parametric inspector, "stable ID", "assembly", Wall layers & supplier rates, Layer calculation (Continuous material / Assembly contents unresolved / Cavity), FFL, "CL 2.700 m".
+- **Roof:** Roof bearing above level, Eave overhang, Fascia & gutters / authored profiles, "authored" design.
+- **Quantities and sync:** Sync to project material register, "retire ... rows to zero", Order m2, Known weight.
+- **Export and sheets:** Exchange coverage, IFC, Load demonstration, AI layout, Cross-sheet references, Issue a drawing set.
+
+Messages that did not tell me what to do:
+- "Calibrate this source before drawing. Sketch points use the original page coordinates and its locked scale." (a designer has no source).
+- "Plan preview unavailable. Import a PDF, DXF or SVG plan to view its source here."
+- "Sketching paused - drawing lineage needs attention. Lock a calibration tied to the active source drawing and sheet."
+- "Use the scale printed on this PDF ... Scale text found on this sheet: 1:50" (about the app's own snapshot of the design).
+- "Select a wall, opening, roof or room to edit its dimensions." (dimension lines themselves cannot be selected).
+- "No automatic 3D plan model is available yet ... no walls were found" (in Visualise, for a design that has walls).
+- "Sync authored design quantities? Add 15, update 0, retire 0 rows to zero. A source PDF snapshot will be saved."
+- Status text inside the closed "Before / proposed preview", with internal ids: "Volume comparison unavailable job-0aebbc0f-...: Review a referenced geometry basis ... Unassigned lifecycle prevents a complete before/proposed model." I did not open that section, so I did not see it on screen.
+
+Top-level controls on screen, desktop first-time run:
+
+| Point in the journey | Controls |
+|---|---|
+| First screen | 21 |
+| Design (Source annotations) | 30 |
+| Architectural workspace | 58 |
+| Wall tool, plan in view | 33 |
+| Four walls drawn | 32 |
+| Wall layers open | 33 to 38 |
+| Door, windows | 39 |
+| Roof tool | 60 |
+| Roof finished | 35 |
+| Materials & cost | 34 |
+| Door & window schedule | 33 |
+| Drawing sheets | 39 |
+| Review design change dialog | 3 |
+| After reload (Source annotations) | 36 |
+| Architectural workspace after reload | 58 |
+| Visualise | 31 |
+
+Route replay at both sizes:
+
+| Step | Desktop | Tablet |
+|---|---|---|
+| First screen | 21 | 26 |
+| Design | 30 | 34 |
+| Architectural workspace | 58 | 57 |
+| Four walls | 59 | 50 |
+| Door | 35 | 50 |
+| Two windows | 36 | 50 |
+| Gable roof | 37 | 51 |
+| Orbit | 37 | 50 |
+| Schedules | 33 | 37 |
+| Quantities | 34 | 34 |
+| Sheet PDF | 39 | 44 |
+| Reload, then workspace | 58 | 57 |
+
+Tablet (replay, knowing the way): the same 12 steps worked in a fresh profile, with the same room (21.47 m2 with the default walls), schedules, 15 quantity rows and a one-page A3 sheet. There is no page overflow, and the 3D view orbits. No new blocked or lost point. Only the replays ran without browser errors; the desktop journey's Visualise step logged the server 422.
+
+What I could not verify or did not try:
+- Visualise before the material-register sync.
+- Slab, Room tag, Section, Grid, AI layout and Load demonstration.
+- The IFC export, and the DXF or PDF opened in other programs or printed on paper.
+- Reviewing the 15 synced rows in Takeoff or Estimate.
+- Wall thickness on tablet.
+- A screen reader.
+- Jev review is pending; no approval is claimed.
+
+Evidence:
+- walk-41/journey-desktop.json (45 actions), replay-desktop.json and replay-tablet.json
+- walk-41/A-101.pdf, A-101-with-dimensions.pdf and A-101-named.pdf
+- walk-41/architect-design.dxf
+- walk-41/design-materials.csv and alteration-schedule-job-0aebbc0f-89b9-4a52-96db-44065e23311d-r53.csv
+- walk-41/design-3d-Untitled-architectural-design-3d-view.png
+- the scripts: walk-41/driver.mjs, act.mjs and replay.mjs
+
+Captures (opened):
+- screens/w41-slowed-design-opens-on-source-annotations-desktop.png
+- w41-lost-click-to-select-draws-walls-desktop.png
+- w41-door-and-windows-desktop.png
+- w41-roof-and-3d-desktop.png
+- w41-slowed-quantities-lead-with-volume-and-zero-weight-desktop.png
+- w41-lost-dimension-cannot-be-selected-desktop.png
+- w41-lost-next-day-design-turned-into-source-plan-desktop.png
+- w41-lost-visualise-cannot-show-the-design-desktop.png
+- w41-workspace-stacked-tablet.png
+- w41-3d-under-overlays-tablet.png
