@@ -382,3 +382,10 @@ Reused existing branch `codex/automatic-live-plan-trace-20261017`; no branch, wo
 ## 2026-10-22 - plumbing worksheet proof
 
 Reused existing branch `codex/automatic-live-plan-trace-20261017`; no branch, worktree, merge, reset, rebase or force-push was created. The plumbing draft worksheet, its source binding and its browser proof are recorded at [the worksheet record](proof/growth/2026-10-22-h06-plumbing-worksheet/steps/H-06-H-11.md) and the commit-pinned verifier `proof/growth/2026-10-22-h06-plumbing-worksheet/verify.mjs`: 17 checks, 0 failures, every gate exit 0, 103 plumbing tests passing, and a browser journey at desktop 1280x800 and tablet 834x1112 with zero browser errors and every capture inspected. Code commit `8c7634d0a6fabb576f5915a435f68e2f6184c75a`; proof commit `6bfa0372089d01494db637454acb5915310bf735`. No A-Z requirement was checked or reassessed, and no register row may be ticked from this work: a qualified plumbing review and an adjudicated tick are still missing.
+
+## 2026-10-26 - Topic 2 continuation branches
+
+| Date | Branch | Baseline | Purpose | Disposition |
+|---|---|---|---|---|
+| 2026-10-26 | `feature/electrical-import-paste-names` | `b6aeb8211159627f9972b53d24fb7f0d3bea1331` | Review and repair unique names for repeated pasted CSV batches; clarify unphased 3-phase way guidance | Parked after newer inbox order placed the N-01 follow-up first. Review checkpoint `ee3679d9`; no code or proof delivery yet. |
+| 2026-10-26 | `feature/electrical-n01-register-edges` | `fe76d7cfc22e8141fd3e75c485dce94f6ec1d857` | N-01 follow-up for schedule-record id collisions, visible rename refusals, case-insensitive duplicate ids, bounded SVG labels, and accurate run labels | Active; review committed, H0/H1/H2 pending. No row tick or delivery yet. |
