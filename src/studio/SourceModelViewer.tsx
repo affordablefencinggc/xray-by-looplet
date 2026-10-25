@@ -555,7 +555,7 @@ export function SourceModelViewer({ model, planName, message, mode = "components
       <button type="button" className="pill" aria-pressed={wireframe} onClick={changeWireframe}>{wireframe ? "Solid" : "Wireframe"}</button>
       <button type="button" className="pill" onClick={() => { controlsRef.current?.fit(); controlsRef.current?.render(); }}>Fit</button>
       <button type="button" className="pill" onClick={exportPng}>PNG</button>
-      {isPlanTrace && model && <div className="flex basis-full flex-wrap items-center gap-1.5 pt-1" role="group" aria-label="Show or hide kinds of object" data-testid="trace-kinds">
+      {isPlanTrace && model && <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Show or hide kinds of object" data-testid="trace-kinds">
         <span className="kicker">Show</span>
         {traceKinds(model.objects.map((part) => part.type)).map((kind) => <button key={kind} type="button" className="pill" aria-pressed={!hiddenKinds.has(kind)} data-kind={kind} onClick={() => setHiddenKinds((current) => toggleHiddenKind(current, kind))}>{traceKindLabel(kind)}</button>)}
       </div>}
