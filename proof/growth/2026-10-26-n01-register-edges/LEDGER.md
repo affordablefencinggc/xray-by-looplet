@@ -35,11 +35,11 @@ Commit: `cb3171a027fd14260e1c43fa8c584c75ff5821b1`.
 Machine: the baseline `--expect-red` run and corrected run each pass 14 checks at desktop 1280x800 and tablet 834x1112. Both report zero browser errors and zero failed app resources. Eight screenshot captures were inspected.
 Human: red shows schedule-only adoption refused; green shows adoption, saved-duplicate recovery, visible refusal status, bounded SVG labels, and accurate sparse Run numbering.
 Files: `h3/n01-register-adoption.mjs`, `h3/N-01-red.json`, `h3/N-01-green.json`, `h3/runs-red/`, `h3/runs-green/`, and `steps/N-01.md`.
-Commit: H1 proof commit; exact commit is pinned in the H2 verifier.
+Commit: `0ceb2ed31172dbe976882236bbea19ece0d05c1f`.
 
 ## SC-04 - H2 pin and delivery [in progress]
 
-Machine: commit-pinned verifier, TypeScript, source tests, planning gates, production build, proof expiry, countdown, integration merge, and branch publication remain to be recorded.
-Human: inspect the code diff and keep the remaining limits explicit. N-01 remains partial and unchecked; verified count remains 56 of 375.
+Machine: TypeScript, all 12 source-test batches, the required planning suite (34/34), production build, proof expiry, countdown, and the commit-pinned verifier pass on the merged tip. The delivery note, branch publication, board release, and outbox receipt remain pending.
+Human: inspected the code diff and all eight final captures. N-01 remains partial and unchecked; verified count remains 56 of 375.
 Files: `verify.mjs`, `h2/verification.log`, and `codex-work/deliveries/feature-electrical-n01-register-edges.md`.
 Commit: pending.
