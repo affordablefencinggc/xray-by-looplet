@@ -103,6 +103,7 @@ export function Architect3D({
   const [captureState, setCaptureState] = useState<ProjectScoped<"locked" | "drag" | null> | null>(null);
   const [walkPickerState, setWalkPickerState] = useState<Architect3DScope | null>(null);
   const [navigationErrorState, setNavigationErrorState] = useState<ProjectScoped<string> | null>(null);
+  const [walkFloorState, setWalkFloorState] = useState<ProjectScoped<string> | null>(null);
   const [doorState, setDoorState] = useState<ProjectScoped<WalkDoorState | null> | null>(null);
   const [lifecycleColorsState, setLifecycleColorsState] = useState<ProjectScoped<boolean> | null>(null);
   const latest = useRef(project);
@@ -562,6 +563,7 @@ export function Architect3D({
   const sceneReady = Boolean(activeSceneScope && scopeIsCurrentRef.current(activeSceneScope));
   const mode = architect3DScopedStateForProject(modeState, project.id)?.value ?? "orbit";
   const capture = architect3DScopedStateForProject(captureState, project.id)?.value ?? null;
+  const walkFloor = architect3DScopedStateForProject(walkFloorState, project.id)?.value ?? null;
   const walkPicker = architect3DScopedStateForProject(walkPickerState, project.id);
   const navigationError = architect3DScopedStateForProject(navigationErrorState, project.id)?.value ?? null;
   const activeDoorState = architect3DScopedStateForProject(doorState, project.id)?.value ?? null;
@@ -647,6 +649,7 @@ export function Architect3D({
       </li>)}</ul>
     </section>
     {mode !== "orbit" && <div className="architect-walk-overlay">
+      {mode === "walk" && walkFloor && <p className="architect-3d-floor" role="status">Walking on {walkFloor}</p>}
       {mode === "walk" && <WalkDoorPrompt state={activeDoorState} onInteract={() => {
         const scope = currentInteractionScope();
         if (scope) api.current?.interactDoor(scope);
@@ -661,7 +664,9 @@ export function Architect3D({
         if (scopeIsCurrentRef.current(walkPicker)) setWalkPickerState(null);
       }}
       onStart={(point) => {
-        if (scopeIsCurrentRef.current(walkPicker)) navigate("walk", point);
+        if (!scopeIsCurrentRef.current(walkPicker)) return;
+        setWalkFloorState({ projectId: project.id, value: `${project.levels.find((level) => level.id === point.level)?.name ?? "this floor"} · floor at ${point.elevation.toFixed(3)} m` });
+        navigate("walk", point);
       }}
     />}
   </div>;
