@@ -1,0 +1,82 @@
+{
+  "schema": "xray.assistant.reflow/v1",
+  "baseUrl": "http://127.0.0.1:8080/",
+  "mode": "red",
+  "startedAt": "2026-10-25T05:59:31.570Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "8df2fe744b659b07c188af50184f02af071c4e3e",
+    "changes": "M src/studio/WorkspaceRails.tsx\n M src/studio/assistantRail.css\n M src/studio/assistantRailMode.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "checks": [
+        {
+          "id": "Drawings-recorded-controls",
+          "pass": true,
+          "note": "recorded, not asserted: what the open panel covers among the controls near the plan or canvas",
+          "panel": {
+            "left": 880,
+            "top": 168,
+            "width": 400,
+            "height": 632
+          },
+          "coveredAmongRecorded": [],
+          "recorded": [
+            {
+              "name": "/^\\s*Rotate right\\s*$/",
+              "present": true,
+              "onScreen": true,
+              "reachable": true,
+              "left": 717,
+              "right": 811,
+              "top": 253
+            }
+          ]
+        },
+        {
+          "id": "Drawings-content-makes-room",
+          "pass": false,
+          "layoutRightClosed": 1280,
+          "layoutRightOpen": 1280,
+          "panelLeft": 880,
+          "covered": [
+            "Add drawing",
+            "Sheet controls"
+          ],
+          "found": [
+            {
+              "name": "Add drawing",
+              "present": true,
+              "onScreen": true,
+              "reachable": false,
+              "left": 1010,
+              "right": 1101,
+              "top": 180
+            },
+            {
+              "name": "Sheet controls",
+              "present": true,
+              "onScreen": true,
+              "reachable": false,
+              "left": 1111,
+              "right": 1213,
+              "top": 180
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "runs-red/desktop-1280x800/drawings-assistant-open.png",
+      "label": "Drawings with the Live assistant open",
+      "bytes": 119770,
+      "sha256": "bb98c18e889d762c320c897b402f11e4fd465819f7d26eb1c590670a44c9b588"
+    }
+  ],
+  "finishedAt": "2026-10-25T05:59:49.476Z"
+}

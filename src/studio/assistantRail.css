@@ -24,6 +24,11 @@
     /* Below the settings drawer (30) and the seam controls (35/36) so both stay usable in rail mode. */
     z-index: 20;
   }
+  /* Drawings and Visualise have no inspector column. The open docked panel would run over the right 400px of their content (and the controls
+     there), so the layout makes room for it instead. Panes with an inspector of their own are docked over it and are not narrowed. */
+  .workspace-rails[data-assistant-reserve="true"] .studio-layout {
+    margin-right: var(--assistant-rail-width, var(--right-menu-width, 400px));
+  }
   :root[data-assistant-rail="true"] .live-assistant-panel {
     position: static;
     flex: 1 1 auto;

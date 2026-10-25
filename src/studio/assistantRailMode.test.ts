@@ -6,6 +6,7 @@ import {
   assistantRailBox,
   assistantRailDockReady,
   assistantRailVars,
+  assistantReservesColumn,
   needsSyntheticRightControl,
   nextRailState,
   readAssistantRail,
@@ -113,5 +114,22 @@ describe("needsSyntheticRightControl", () => {
   it("keeps the fallback for an open docked assistant or an explicitly collapsed rail", () => {
     assert.equal(needsSyntheticRightControl({ rail: true, rightCollapsed: false, assistantOpen: true }), true);
     assert.equal(needsSyntheticRightControl({ rail: false, rightCollapsed: true, assistantOpen: false }), true);
+  });
+});
+
+describe("assistantReservesColumn", () => {
+  const open = { rail: true, rightCollapsed: false, assistantOpen: true };
+  it("makes room when the open docked assistant has no inspector column to dock into", () => {
+    assert.equal(assistantReservesColumn({ ...open, nativeRight: false }), true);
+  });
+
+  it("does not shrink a pane whose own inspector column the assistant docks over", () => {
+    assert.equal(assistantReservesColumn({ ...open, nativeRight: true }), false);
+  });
+
+  it("does nothing while the assistant is closed, floating, or the right menu is collapsed", () => {
+    assert.equal(assistantReservesColumn({ ...open, assistantOpen: false, nativeRight: false }), false);
+    assert.equal(assistantReservesColumn({ ...open, rail: false, nativeRight: false }), false);
+    assert.equal(assistantReservesColumn({ ...open, rightCollapsed: true, nativeRight: false }), false);
   });
 });
