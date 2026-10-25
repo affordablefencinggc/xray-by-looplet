@@ -1,0 +1,24 @@
+N-01 H2 verification record
+Recorded: 2026-10-26 03:05:17 +10:00
+Host: Daniels (Windows local fallback; DANS1 worker not invoked)
+Branch: feature/electrical-n01-register-edges
+Integration base before this follow-up: 1f948862e5ee06b1b0e17a29e8ddfbe50b8dfe11
+Integration tip: 6aebc29bb07ab8201cb5e33fba5276db8eaa4b11
+Merge commit: 29f2899256921c24c25bb728a64b3b68b849ca7a
+Merge contents: checker walk-34 evidence only; no conflicts.
+Review: f9968a2b47230fca912dcbfe7aecd86cccc6d620
+H0: cb3171a027fd14260e1c43fa8c584c75ff5821b1
+H1: 0ceb2ed31172dbe976882236bbea19ece0d05c1f
+Baseline: 53f10c61eda7ed338c01b1c332756dc4576b0aa2
+Browser proof: red expected baseline and green H0; 14 checks per viewport at desktop 1280x800 and tablet 834x1112; eight captures inspected; zero browser errors and failed app resources.
+Focused H0 tests: PASS (57/57 corrected; 57 total with six expected baseline failures).
+TypeScript: PASS (exit 0) - npx tsc --noEmit
+Source test suite: PASS (exit 0; 12 batches) - node scripts/run-src-tests.mjs
+Planning suite: PASS (34 passed, 0 failed) - required assessment, audit-crosswalk, audit-reference-lock, evidence-paths, and industry coordination suites
+Production build: PASS (exit 0) - node scripts/with-app-env.mjs vite build with this clone's node_modules/.bin added to PATH
+Build note: existing INEFFECTIVE_DYNAMIC_IMPORT and large-chunk warnings; no build errors.
+Proof expiry: PASS (exit 0; 14 verified current, 0 expired, 0 unpinned; 44 partial proof records fresh)
+Countdown: PASS - 56 verified rows of 375; N-01 remains partial and unchecked
+Local server: owned PID 107336 was rechecked by PID, creation time, command, and listener ownership, then stopped; 127.0.0.1:8101 had no listener.
+Verifier: PASS (exit 0) - proof/growth/2026-10-26-n01-register-edges/verify.mjs
+H2 pin: this commit; verifier pins H0 and H1.
