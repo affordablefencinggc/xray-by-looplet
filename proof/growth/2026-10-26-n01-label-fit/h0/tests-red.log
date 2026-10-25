@@ -1,0 +1,46 @@
+✔ single-line SVG contains sourced source, board, way, circuit and load nodes labelled by circuit id (5.6729ms)
+✔ single-line SVG escapes user text and marks missing ways and loads as unknown (1.6831ms)
+✔ renaming a registry circuit updates locally owned schedules and typed mentions but preserves imported CSV mentions (1.7635ms)
+✔ single-line diagram refuses more than 300 unique circuit or board rows with a plain limit (3.913ms)
+✔ stale imported mention names its CSV source after registry rename and recalculation (11.1874ms)
+✔ blank circuit rename is refused without changing the registry or linked records (0.2697ms)
+✔ duplicate circuit rename is refused without overwriting linked records or totals (1.0816ms)
+✔ ambiguous existing circuit id rename is refused without changing registry or linked records (0.5351ms)
+✔ diagram draws each circuit and load once, shows each board once, and names unlisted records (0.8355ms)
+✔ long diagram labels and details are clipped inside their node and retain the full SVG title (1.1826ms)
+✖ N-01 label shortening preserves labels that fit and keeps the id on a true overrun (1.8683ms)
+✔ a two-way label keeps its complete short circuit id (0.5685ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 11
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 259.5805
+
+✖ failing tests:
+
+test at src\studio\industries\electrical\singleLineDiagram.test.ts:258:1
+✖ N-01 label shortening preserves labels that fit and keeps the id on a true overrun (1.8683ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'Way 1 ... - PMP-3'
+  - 'Way 1 on SB-2 - PMP-3'
+           ^
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-t2/src/studio/industries/electrical/singleLineDiagram.test.ts:292:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Way 1 ... - PMP-3',
+    expected: 'Way 1 on SB-2 - PMP-3',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
