@@ -32,6 +32,7 @@ import { useStudio, type Pane } from "./store";
 import { GettingStarted } from "./GettingStarted";
 import { NextSteps } from "./NextStepsCard";
 import { readLastPane, writeLastPane } from "./lastPane";
+import { requestWorksheet } from "./industries/industryChoice";
 import { projectNameLabel, saveStateOf } from "./projectIdentity";
 import { ExportLogPanel } from "./ExportLogPanel";
 import { ModelCheckPanel } from "./ModelCheckPanel";
@@ -331,7 +332,7 @@ function StudioContent() {
         </div>
       </header>
       </AdjustableTopRow>
-      {paletteOpen && <CommandPalette onClose={() => setPaletteOpen(false)} onRun={(action) => { if (action.type === "pane") s.setPane(action.pane); else if (action.type === "openPlan") void openPlan(); else if (action.type === "settings") setSettingsOpen(true); }} />}
+      {paletteOpen && <CommandPalette onClose={() => setPaletteOpen(false)} onRun={(action) => { if (action.type === "pane") s.setPane(action.pane); else if (action.type === "worksheet") { requestWorksheet(action.industry, window.localStorage, window); s.setPane("cost"); } else if (action.type === "openPlan") void openPlan(); else if (action.type === "settings") setSettingsOpen(true); }} />}
       {projectMenuOpen && <WorkspaceDialog title="Project" onClose={() => { setProjectMenuOpen(false); setRenameOnOpen(false); }}>
         <div className="project-menu-content">
           <button type="button" className="pill" onClick={() => { s.setPane("overview"); setProjectMenuOpen(false); setRenameOnOpen(false); }}>Open project overview</button>
@@ -1934,10 +1935,17 @@ function ReviewPane() {
   const selectedRun = s.selectedRunId ? s.job.runs.find((run) => run.id === s.selectedRunId) ?? null : null;
   const selectedGate = s.selectedGateId ? s.job.gates.find((gate) => gate.id === s.selectedGateId) ?? null : null;
   const canDecide = actor.trim().length > 0;
+  // A job with no drawing has nothing for the drawing checks to check: say so instead of listing blockers for steps that cannot have happened yet.
+  const reviewedDocument = s.job.documents.find((document) => document.id === s.job.activeDocumentId);
+  const noDrawing = !reviewedDocument || reviewedDocument.source === "sample";
   return (
     <div className="review-workspace">
       <ModelCheckPanel />
-      <section className="review-blockers">
+      {noDrawing ? <section className="review-blockers" data-testid="review-no-drawing">
+        <div className="pane-heading-row"><div><span className="kicker">Readiness</span><h1>No drawing yet</h1></div><span className="asset-state">not applicable</span></div>
+        <p>No drawing yet, so the drawing checks do not apply. Open a drawing and the checks start. Prices and other worksheets are checked where you enter them.</p>
+        <button type="button" className="pill" onClick={() => s.setPane("sheets")}>Go to Drawings to open one</button>
+      </section> : <section className="review-blockers">
         <div className="pane-heading-row"><div><span className="kicker">Canonical readiness</span><h1>{s.quoteReadiness.blockers.length} blockers</h1></div><span className={`asset-state ${s.quoteReadiness.ready ? "ready" : "unverified"}`}>{s.quoteReadiness.ready ? "ready" : "blocked"}</span></div>
         <p>Every issue below comes from the saved job plus runtime verification of the original document and photo bytes.</p>
         <ul>
@@ -1955,7 +1963,7 @@ function ReviewPane() {
           ))}
           {s.quoteReadiness.blockers.length === 0 ? <li className="review-clear"><Check className="size-4" aria-hidden="true" /> All current evidence checks pass.</li> : null}
         </ul>
-      </section>
+      </section>}
       <section className="review-decisions">
         <div><span className="kicker">Entity decisions</span><h2>Takeoff runs and openings</h2></div>
         <label className="field"><span>Reviewer</span><input value={actor} onChange={(event) => setActor(event.currentTarget.value)} placeholder="Required for approve or reject" /></label>

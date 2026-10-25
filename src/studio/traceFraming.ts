@@ -487,6 +487,33 @@ export class FramingTooLarge extends Error {
 }
 
 /** No wall of this sheet can be framed. The same walls are refused every time, so retrying cannot help. */
+/** Walls the framing rules cannot take because they are thicker than a framed wall (the limit is 200 mm), counted and named in builder words, never by their internal ids. */
+export function thickWallSentence(unframed: readonly { what: string; reason: string; id?: string }[]): string | null {
+  const thick = unframed.filter((item) => item.what === "wall" && /thicker than a framed wall/.test(item.reason));
+  if (!thick.length) return null;
+  const widest = Math.max(...thick.map((item) => Number(/(\d+) mm thick/.exec(item.reason)?.[1] ?? 0)));
+  const limit = Math.round(MAX_WALL_THICKNESS_M * 1000);
+  return `${thick.length} ${thick.length === 1 ? "wall is" : "walls are"} thicker than the framing rules allow (${widest > 0 ? `${widest} mm against a limit of ${limit} mm` : `the limit is ${limit} mm`}), so ${thick.length === 1 ? "it was" : "they were"} not framed.`;
+}
+
+/** Everything the trace left out before framing began, said as counts in builder words (the thick walls first), never by internal id. */
+export function unframedSummary(unframed: readonly { what: string; reason: string; id?: string }[]): string {
+  const sentences: string[] = [];
+  const thick = thickWallSentence(unframed);
+  if (thick) sentences.push(thick);
+  const groups = new Map<string, { what: string; reason: string; count: number }>();
+  for (const item of unframed) {
+    if (item.what === "wall" && /thicker than a framed wall/.test(item.reason)) continue;
+    const key = `${item.what}:${item.reason}`, group = groups.get(key) ?? { what: item.what, reason: item.reason, count: 0 };
+    group.count++; groups.set(key, group);
+  }
+  for (const group of groups.values()) {
+    const noun = group.what === "opening" ? "opening" : "wall";
+    sentences.push(`${group.count} ${noun}${group.count === 1 ? " was" : "s were"} not framed: ${group.reason}.`);
+  }
+  return sentences.join(" ");
+}
+
 export class NothingFramed extends Error {
   constructor(message: string) {
     super(message);
@@ -512,9 +539,11 @@ export async function frameTrace(scene: SourceBuilding, defaults: FramingDefault
     if (result) results.push(result);
   }
   if (!results.length) {
-    const shown = notes.slice(0, 3).map((note) => note.text).join(" ");
-    const more = notes.length > 3 ? ` (and ${notes.length - 3} more)` : "";
-    throw new NothingFramed(`No wall in this trace could be framed.${shown ? ` ${shown}${more}` : ""}`);
+    // The thick walls are said once, as a count; anything else the engine refused is kept as it says it (the first three).
+    const left = unframedSummary(traced.unframed), others = notes.slice(traced.unframed.length);
+    const shown = others.slice(0, 3).map((note) => note.text).join(" ");
+    const more = others.length > 3 ? ` (and ${others.length - 3} more)` : "";
+    throw new NothingFramed(`No wall in this trace could be framed.${left ? ` ${left}` : ""}${shown ? ` ${shown}${more}` : ""}`);
   }
   const merged = mergeFramingResults(results);
   const framed = framedScene(scene, traced.runs, merged);

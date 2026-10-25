@@ -456,16 +456,6 @@ export function LiveWireframeViewer({
           Applying saved framing rules to this drawing’s traced walls…
         </p>
       )}
-      {framingError && trace && (
-        <p role="alert" className="live-wireframe-notice" data-testid="live-trace-framing-error">
-          Wall framing could not be generated: {framingError.replace(/[.\s]+$/, "")}. The source-linked plan model remains available.
-          {framingFinal === null && (
-            <button type="button" className="pill" onClick={() => setFramingAttempt((value) => value + 1)}>
-              Retry
-            </button>
-          )}
-        </p>
-      )}
       {!modelShown && framingInfo}
       {traceError && (
         <p role="alert" className="live-wireframe-notice">
@@ -493,6 +483,16 @@ export function LiveWireframeViewer({
           />
           {statusLine}
           {framingInfo}
+          {framingError && trace && (
+            <p role="status" className="live-wireframe-notice" data-testid="live-trace-framing-error">
+              Wall framing was not drawn: {framingError.replace(/[.\s]+$/, "")}. The 3D plan model above is not affected.
+              {framingFinal === null && (
+                <button type="button" className="pill" onClick={() => setFramingAttempt((value) => value + 1)}>
+                  Retry
+                </button>
+              )}
+            </p>
+          )}
           <details className="live-wireframe-notice">
             <summary>How this model was generated</summary>
             <p>
