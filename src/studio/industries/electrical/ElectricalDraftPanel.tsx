@@ -86,7 +86,7 @@ export function ElectricalDraftPanel({ value, onChange, disabled }: IndustryDraf
 
     <fieldset disabled={disabled}>
       <legend>Load schedule</legend>
-      <p className="industry-note">Demand is worked out only where every circuit on a board has a diversity factor you entered. Leave the factor blank if you do not have one: demand then shows as Unknown, not zero. Set each circuit phase from your schedule; an old imported file without phases stays not stated.</p>
+      <p className="industry-note">Demand is worked out only where every circuit on a board has a diversity factor you entered. Leave the factor blank if you do not have one: demand then shows as Unknown, not zero. Set each circuit phase from your schedule; an old imported file without phases stays not stated. A 3-phase load is divided evenly across L1, L2 and L3 for the connected-load estimate.</p>
       {value.loads.map((load, index) => {
         const diversity = load.diversityFactor ?? { value: "", sourceReference: "" };
         return <fieldset key={index}>
@@ -115,6 +115,8 @@ export function ElectricalDraftPanel({ value, onChange, disabled }: IndustryDraf
           {textField(`board-${index}-ways`, "Total ways", board.totalWays, next => change({ ...value, boards: value.boards.map((entry, i) => i === index ? { ...entry, totalWays: next } : entry) }), "numeric")}
         </div>
         {textField(`board-${index}-ref`, "Source reference for the number of ways", board.sourceReference, next => change({ ...value, boards: value.boards.map((entry, i) => i === index ? { ...entry, sourceReference: next } : entry) }))}
+        {operandFields(`board-${index}-phase-balance`, "Largest connected-phase imbalance limit (%, 0 to 100)", board.phaseBalanceThreshold, next => change({ ...value, boards: value.boards.map((entry, i) => i === index ? { ...entry, phaseBalanceThreshold: next } : entry) }))}
+        <p className="industry-note">Optional. Enter your threshold and source. The worksheet compares (heaviest connected kW minus lightest) / heaviest x 100; it applies no standard threshold.</p>
         <button type="button" onClick={() => change({ ...value, boards: value.boards.filter((_, i) => i !== index) })}>Remove board {index + 1}</button>
       </fieldset>)}
       <div className="industry-actions"><button type="button" disabled={value.boards.length >= 100} onClick={() => change({ ...value, boards: [...value.boards, createEmptyElectricalBoard()] })}>Add board</button></div>

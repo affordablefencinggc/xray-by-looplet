@@ -36,7 +36,12 @@ const loadForm = z.object({
   diversityFactor: operandForm.optional(),
 }).strict();
 
-const boardForm = z.object({ boardId: text, totalWays: numericText, sourceReference: text }).strict();
+const boardForm = z.object({
+  boardId: text,
+  totalWays: numericText,
+  sourceReference: text,
+  phaseBalanceThreshold: operandForm.default(() => ({ value: "", sourceReference: "" })),
+}).strict();
 const assignmentForm = z.object({
   boardId: text,
   circuitId: text,
@@ -181,7 +186,7 @@ export const createEmptyElectricalVoltageRun = (): ElectricalVoltageRunForm => (
   cableMvPerAmpM: emptyOperand(), maxDropPercent: emptyOperand(),
 });
 export const createEmptyElectricalLoad = (): ElectricalLoadForm => ({ circuitId: "", boardId: "", phase: "not stated", connectedKw: emptyOperand(), diversityFactor: emptyOperand() });
-export const createEmptyElectricalBoard = (): ElectricalBoardForm => ({ boardId: "", totalWays: "", sourceReference: "" });
+export const createEmptyElectricalBoard = (): ElectricalBoardForm => ({ boardId: "", totalWays: "", sourceReference: "", phaseBalanceThreshold: emptyOperand() });
 export const createEmptyElectricalAssignment = (): ElectricalAssignmentForm => ({ boardId: "", circuitId: "", wayNumber: "", phase: "not stated", deviceId: "", equipmentRatingA: emptyOperand(), equipmentRevision: "", sourceReference: "" });
 export const createEmptyElectricalFixtureType = (): ElectricalFixtureTypeForm => ({ fixtureTypeId: "", luminousFluxLm: emptyOperand() });
 export const createEmptyElectricalRoom = (): ElectricalRoomForm => ({
@@ -258,6 +263,21 @@ function optionalOperandFrom(form: OperandForm | undefined, label: string): { va
     return undefined;
   }
   return operandFrom(form, label);
+}
+
+/** A sourced percentage from 0 to 100; unlike a load, a zero limit is meaningful. */
+function optionalPhaseThresholdFrom(form: OperandForm, label: string): { value: number; sourceReference: string } | undefined {
+  const raw = form.value.trim();
+  const sourceReference = form.sourceReference.trim();
+  if (raw === "") {
+    if (sourceReference !== "") throw Error(`${label}: enter the value for this reference, or clear the reference.`);
+    return undefined;
+  }
+  if (!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw)) throw Error(`${label}: enter an explicit decimal percentage.`);
+  const value = Number(raw);
+  if (!Number.isFinite(value) || value < 0 || value > 100) throw Error(`${label}: enter a percentage from 0 to 100.`);
+  if (sourceReference === "") throw Error(`${label}: enter the source reference for this value.`);
+  return { value, sourceReference };
 }
 
 
@@ -379,7 +399,7 @@ export function calculateElectricalForm(form: unknown): ElectricalFormResult {
   const parsed = electricalFormSchema.parse(form);
   const voltageRuns = parsed.voltageRuns.filter((run) => !rowIsBlank([run.circuitId, run.nominalVoltageV, run.loadCurrentA, run.routeLengthM, run.cableMvPerAmpM, run.maxDropPercent]));
   const loads = parsed.loads.filter((load) => !rowIsBlank([load.circuitId, load.boardId, load.phase === "not stated" ? "" : load.phase, load.connectedKw, load.diversityFactor]));
-  const boards = parsed.boards.filter((board) => !rowIsBlank([board.boardId, board.totalWays, board.sourceReference]));
+  const boards = parsed.boards.filter((board) => !rowIsBlank([board.boardId, board.totalWays, board.sourceReference, board.phaseBalanceThreshold]));
   const assignments = parsed.assignments.filter((entry) => !rowIsBlank([entry.boardId, entry.circuitId, entry.wayNumber, entry.phase === "not stated" ? "" : entry.phase, entry.deviceId, entry.equipmentRatingA, entry.equipmentRevision, entry.sourceReference]));
   const fixtureTypes = parsed.fixtureTypes.filter((type) => !rowIsBlank([type.fixtureTypeId, type.luminousFluxLm]));
   const rooms = parsed.rooms.filter((room) => !rowIsBlank([room.roomId, room.areaM2, room.targetLux, room.fixtureTypeId, room.fixtureCount, room.utilisationFactor, room.maintenanceFactor]));
@@ -609,10 +629,21 @@ export function calculateElectricalForm(form: unknown): ElectricalFormResult {
         return {
           circuitId: requiredText(load.circuitId, "Load " + (index + 1) + " circuit"),
           boardId: requiredText(load.boardId, "Load " + (index + 1) + " board"),
+          phase: load.phase,
           connectedKw: operandFrom(load.connectedKw, "Load " + (index + 1) + " connected load"),
           ...(diversity === undefined ? {} : { diversityFactor: diversity }),
         };
       }),
+      phaseBalanceThresholds: boards.flatMap((board, index) => {
+        const thresholdPercent = optionalPhaseThresholdFrom(board.phaseBalanceThreshold, `Board ${index + 1} phase-balance threshold`);
+        return thresholdPercent === undefined ? [] : [{ boardId: requiredText(board.boardId, `Board ${index + 1} id`), thresholdPercent }];
+      }),
+      wayAssignments: assignments.map((entry, index) => ({
+        boardId: requiredText(entry.boardId, `Way ${index + 1} board`),
+        circuitId: requiredText(entry.circuitId, `Way ${index + 1} circuit`),
+        wayNumber: wholeNumber(entry.wayNumber, `Way ${index + 1} number`),
+        phase: entry.phase,
+      })),
     }),
     boardSchedule: boards.length === 0 ? (assignments.length === 0 ? null : (() => { throw Error("Board schedule: enter at least one board before listing circuit ways."); })()) : checkBoardSchedule({
       boards: boards.map((board, index) => ({
