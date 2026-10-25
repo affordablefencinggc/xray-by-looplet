@@ -828,3 +828,107 @@ Still wrong or open:
 3. Not re-tested this time: the single-line diagram rename failures from re-walk 27 (duplicate and empty id) are a different change and were not part of this delivery.
 
 Captures (opened): screens/ph-2-join-phase-unknown-tablet.png, ph-3-after-typed-phases-desktop.png, ph-3-after-typed-phases-tablet.png. The other captures from these runs were not opened and are not committed.
+
+## Re-walk 29: the tracer's new no-wall refusal (merged c3e5e4f2), independent check (headless Playwright only; own clone at c008d8a3, own dev server on port 8121; evidence only)
+
+Desktop 1280x800 and tablet 834x1112. Each file got a fresh headless Chromium context, real clicks and a real file upload, plus one Regenerate and one reload. Read first: proof/growth/2026-10-26-trace-no-wall-message/steps/TRACE-NO-WALL-MESSAGE.md and `describe_no_walls` in engine/python/xray/plan_trace_protocol.py. Path: Open drawing, then Visualise > 3D viewer > Existing building visualisation. Files: the six plan-styles PDFs (proof/growth/2026-10-26-plan-styles/fixture/: one plan, 8 walls, 3 openings, printed "SCALE 1:100 @ A3"), plus four synthetic PDFs of my own that reach the message's other branches (walk-29/make-edge-cases.mjs, same plan and note):
+- X1: black filled walls, 12 pt (about 420 mm).
+- X2: 0.3 grey filled walls, 12 pt.
+- X3: no vector shapes, just one embedded picture of the plan (standing in for a scan) and the printed note.
+- X4: the printed note only.
+
+The harness is walk-29/walk.mjs and its result walk-29/walk-29.json (20 loads, 2 journeys). The Takeoff tools and the Design architectural workspace came from walk-29/probe-tools.mjs (desktop only), with its result in walk-29/tools.json. Page text below is quoted with the middle dot and the times sign written as "-" and "x".
+
+| Check | Desktop | Tablet | Measured |
+|---|---|---|---|
+| A, B and C still build | PASS | PASS | Each shows "Plan sheet 1 - 8 wall runs - 3 openings - 12 source-linked objects - 1:100 verified calibration" with the 3D canvas; /api/plan-trace returned 200 with 8 walls each time. |
+| D, E and G: new message, no model | PASS | PASS | /api/plan-trace returned 422 each time, with no canvas and exactly one alert. D and E say "The sheet checked (page 1) has 8 stroked-line shapes, 0 dark filled shapes and 0 pale or tinted filled shapes, and none of them reads as a wall". G says "0 stroked-line shapes, 0 dark filled shapes and 8 pale or tinted filled shapes". Each message also says which drawings are read ("dark filled bands 60 to 400 mm thick, or as pairs of parallel lines 60 to 400 mm apart") and what to do ("You can trace the walls by hand in Takeoff or draw them in Design"). |
+| Old wording gone | PASS | PASS | "No calibrated plan sheet produced traceable wall geometry" is nowhere in the page text in any of the 20 loads, the 2 Regenerates or the 2 reloads. |
+| Counts agree with the 2D view | PASS | PASS | D and E: 8 shapes in the message, and "8 paths - 16 source segments" under the 2D lines. G, X1 and X2: 8 shapes, and "8 paths - 40 source segments". |
+| 2D lines still show (D, E, G, X1, X2) | PASS | PASS | The page switches itself to "2D source lines" and draws 8 of 8 paths. The drawing box is 1278x240 px on desktop and 832x420 px on tablet. No sideways page overflow anywhere (scrollWidth minus clientWidth = 0 in all 20 loads). The thick walls of D show as hairlines there, as before (the outline view draws every path at one thin width). |
+| Message on the first screen | PASS | PASS | The alert sits at 371-435 px of 800 on desktop and 476-557 of 1112 on tablet, so no scrolling is needed. Above it the page still shows the success description "Automatic, source-linked 3D ... traces wall bands and openings, then builds the roof ... 5:12 (22.6 deg) hip-roof estimate". |
+| Interactive 3D after a refusal | PARTIAL | PARTIAL | Pressing Interactive 3D shows "No source-linked model to show" with the whole 108-word message in the panel, and the same message again in the alert above it: twice on one screen (screens/nw-D-3d-desktop.png). |
+| Regenerate, then reload (D) | PASS | PASS | Regenerate ran (status went to running, then error) and left one alert with identical text. After a reload the drawing was still in the project and the same message came back, once. There were 3 trace requests, all 422. |
+| "Takeoff" and "Design" exist under those names | PASS | PASS | The main navigation has buttons named exactly "Takeoff" and "Design". |
+| Following "trace the walls by hand in Takeoff" | FAIL | FAIL | Takeoff > Measure opens with "UNCALIBRATED", "No scale evidence yet" and "Set the scale to start measuring ... Run and Area will become available", although the message just said "The drawing scale was read". On desktop the printed-scale box is empty: the 1:100 the tracer read is not carried over. The tools are Run, Area, Gate and Marker. None is a wall: a traced Run gives a length, not a 3D wall, and the message does not say what tracing there produces. |
+| Following "draw them in Design" | FAIL | FAIL | Design > Sketch & redesign opens on "Source annotations", with "Calibrate this source before drawing" and "Sketching paused - drawing lineage needs attention". The Wall tool is behind the other button, "Architectural workspace", which opens a blank "Untitled architectural design - 0 walls" sketch with no PDF behind it (desktop probe). The message names neither button. |
+| X3 (scan) and X4 (text only) | FAIL | FAIL | The branch wording is right: "looks like a scanned picture: it has no drawing lines to read" and "has no drawing lines or shapes to read". But the message ("the 2D source lines stay available") and the status line above it ("the 2D source lines remain available") both promise 2D lines, directly above "0 paths - 0 source segments" and "No supported vector paths were found on this page." There are no 2D lines (screens/nw-X3-scan-desktop.png). |
+| X1 (black, 420 mm) | PARTIAL | PARTIAL | "0 stroked-line shapes, 8 dark filled shapes and 0 pale or tinted filled shapes, and none of them reads as a wall." That is true, but it does not say the walls are too thick. The person has to guess from the generic sentence at the end. |
+| X2 (0.3 grey, 420 mm) | FAIL | FAIL | Wrong cause. The message says "8 pale or tinted filled shapes" and "pale fills ... are not read yet". But the engine reads 0.3 grey walls of normal thickness: proof/growth/2026-10-26-plan-styles/fixture/engine-sweep.mjs at c008d8a3 gives "grey 0.3 fill: walls 8, openings 3, poche". The real cause here is thickness. The message counts any fill at luminance 0.2 or above as "pale", but the engine still reads 0.3 and only stops by 0.5. |
+| Browser errors | none | none | 0 page errors. Each refusal logs one console line, "Failed to load resource: the server responded with a status of 422 ()". That is the browser's own record of the refusal response, not a script error. |
+
+How it reads to a non-expert: the D, E and G message is 108 words in 7 sentences (the longest has 28 words). The 13-word status line above it already says "the 2D source lines remain available". The first sentence is plain and the closing instruction is concrete. The hard part is the middle, which names PDF drawing objects ("stroked-line shapes", "dark filled shapes", "pale or tinted filled shapes"). A person cannot check those against their own drawing in a PDF viewer.
+
+Misleading, or would confuse a non-expert:
+1. D (thick stroke) contradicts what the person sees. On the sheet, and in the Takeoff and Design captures, D's walls look exactly like dark filled bands about 212 mm thick, which is what the message says is read. The message calls them "stroked-line shapes" and says "Single lines ... are not read yet", and nothing connects the two. Someone checking their drawing against the rule will decide the tool is wrong. Plainer: "your walls are drawn as lines (even where the lines are thick), not as filled shapes".
+2. "The drawing scale was read", yet Takeoff and Design both open by asking for a scale (see the Takeoff and Design rows). The first step of the suggested way out is a calibration the message never mentions.
+3. X3 and X4: "the 2D source lines stay available" when there are none.
+4. X2: the message blames the shade when the cause is thickness.
+5. "draw them in Design" does not say "Architectural workspace". Design opens on another view, and the architectural sketch is blank, so drawing there means redrawing the plan from its dimensions.
+6. "trace the walls by hand in Takeoff" gives lengths and areas, not a 3D model. The message sits where the model would have been, so a reader expects that tracing gets them one.
+7. In the failure state, the first paragraph still describes a successful trace and roof.
+8. In Interactive 3D the message appears twice.
+9. A side observation, not part of c3e5e4f2. On A, B and C the model builds, but the first line under the toolbar is an alert: "Wall framing could not be generated: No wall in this trace could be framed. Wall wall-h-1 was not framed: 212 mm thick: thicker than a framed wall ... (and 8 more). The source-linked plan model remains available." It shows internal ids (wall-h-1), and it counts 11 walls (3 named and 8 more) against the 8 wall runs in the status line, probably because the walls are split at the 3 openings, but the page does not say so. Someone who just got a model reads a failure first (screens/nw-A-built-desktop.png).
+
+What I could not verify:
+- A refusal for another reason (a limit, a bad roof note) keeping the old wording: none of my files reached that branch.
+- A multi-sheet set (which sheet gets described).
+- A real scan with no text layer: X3 carries a text note, so its scale was read. A real scan would stop earlier, at the needs-scale message.
+- Whether tracing in Takeoff, or drawing in Architectural workspace, then gives a 3D model of this plan: I did not walk either end to end.
+- The Architectural workspace at tablet size: the probe was desktop only.
+- A screen reader reading the alert: role="alert" is present, but I did not hear it.
+- Other widths, and real customer drawings (none used).
+- Jev review is pending; no approval is claimed.
+
+Captures (opened): screens/nw-D-2d-tablet.png, nw-D-3d-desktop.png, nw-X3-scan-desktop.png, nw-A-built-desktop.png, nw-D-takeoff-tablet.png, nw-D-design-tablet.png, nw-D-design-architectural-desktop.png. The other captures from these runs are not committed.
+
+## Re-walk 30: R-01 orbit, pan, zoom and fit (ticked verified by chat 89, merged c008d8a3), independent check (headless Playwright only; own clone and dev server on port 8121; evidence only)
+
+Desktop 1280x800 and tablet 834x1112. Each model got a fresh headless Chromium context and real pointer, wheel and keyboard events; at the tablet size I also used synthetic touch. Read first: proof/growth/2026-10-25-r01-orbit-pan-zoom-fit/steps/R-01.md and its harness.
+
+The three models:
+- PT: the traced synthetic plan (Visualise > Existing building visualisation, Synthetic-Printed-Scale-Plan.pdf).
+- DW: the demonstration design (Design > Architectural workspace > Load demonstration).
+- AV: the same design as Authored design in Visualise.
+
+Navigation to each model reuses the R-01 walk's open helpers; everything after that is my own harness. The pointer and keyboard walk is walk-30/r01-walk.mjs (result walk-30/r01-walk.json) and the touch follow-up is walk-30/touch.mjs (walk-30/touch.json).
+
+My model probe differs from R-01's in three ways:
+- The background is the most common canvas colour, not the four corners.
+- I record the size of the model box against the opening view, not only its centre.
+- I record how much of the model box a person can actually see: sampled with elementFromPoint, a point counts only if it is in the window and not under a toolbar.
+
+| Check | Desktop | Tablet | Measured |
+|---|---|---|---|
+| 1. Lose the model three ways, recover with Fit and with Home | PASS | PASS | 36 recoveries (3 losses x 2 ways back x 3 models x 2 sizes). Four right-drags of 500 px take the model off every canvas (0 model pixels). Twelve wheel steps of 900 out leave PT at 0.08 x its opening width and AV at 0.3, and leave DW with nothing (no far limit). Twelve steps in overfill PT and AV (box cut by the canvas edge) and leave DW with nothing. Every Fit and every Home brought the model back inside the canvas at 1.00 to 1.01 x the opening box size. Centre offset from the opening was 0 to 1 px everywhere except PT after a pan: 6.5 px (Fit) and 6 px (Home) on desktop, 3.5 and 6 px on tablet. |
+| 2a. Pointer | PASS | PASS | A left drag of (-150, 60) changed the image on all three. A 160 px right drag moved the model 150 / 124 / 160 px (desktop PT / DW / AV) and 145 / 150 / 164 (tablet). Three wheel steps in grew the box 1.98 / 1.45 / 1.46 x (tablet 1.47 / 1.12 / 1.30); six steps out shrank it to 0.21 / 0.37 / 0.28 (tablet 0.29 / 0.38 / 0.30). PT zooms only with Ctrl and the wheel, and a visible line on the canvas says so ("Drag to orbit - Ctrl + scroll to zoom - select a traced object to inspect its source"). |
+| 2b. Keyboard | PASS | PASS | With the canvas focused, six ArrowLeft presses moved the model right by 177 / 109 / 141 px (desktop PT / DW / AV) and 161 / 140 / 146 (tablet). Six ArrowUp presses moved it down by 117 / 94 / 77 (tablet 138 / 72 / 82). Shift+Left and Shift+Up changed the image (orbit) on all three. Four presses each of "=", "+" and NumpadAdd grew the box 2.8 to 3.4 x; four of "-" and of NumpadSubtract shrank it to 0.19 to 0.23. "0" and Home each returned the exact opening view (offset 0, size 1.00). Focus stayed on the canvas throughout. |
+| 3. Tab to the canvas: focus outline and name | PARTIAL | PARTIAL | Tab from the top of the page reaches the canvas in 37 presses (PT), 61 desktop / 60 tablet (DW) and 34 (AV). Focus is shown only by the browser's default ring (outline auto, 1 px, rgb 16,16,16): a thin dark line round the canvas edge, visible in screens/r01-PT-tab-focus-desktop.png. Names: PT has no role and the label "Interactive automatic plan trace. Drag to orbit, Ctrl and scroll to zoom, and select an object to inspect its drawing source."; DW has role application and "Live architectural 3D model"; AV has role img and "Interactive source building model". The key list exists only in aria-description and no screen shows it, so a sighted keyboard user is never told the keys. AV takes focus and keys while announcing itself as an image. |
+| 4. Change the window with a model open, then Fit | PASS | PASS | After an orbit and a pan, switching to the other size left the model cut by the canvas edge in 4 of the 6 switches. Fit then framed it exactly as a fresh open at the new size: relative centre and box size equal that size's opening view at two decimals in all 6 (for example PT moving to tablet: box 0.63 of the canvas width; a fresh open at tablet: 0.63). |
+| 5a. Keys typed in a text field outside the canvas | PASS | PASS | I focused the canvas first, then clicked into the PT parts search box and the DW "Design name" field and typed "Wall 0=+-", followed by Left, Left, Shift+Left, Home, End, Up, Down. Both fields hold exactly "Wall 0=+-", the canvas image is identical (same pixel hash) and the canvas lost focus. AV has no text field on its screen, so this was not tested there. |
+| 5b. Hold a key | PASS | PASS | ArrowLeft held about 1 s (30 auto-repeats) moved PT 552 px on desktop; in every other case the model went off the canvas. Nothing moved after the key was released (same image 1.5 s later), and Home brought it back exactly. Holding "=" overfilled PT and AV and put DW's camera inside the model (0 model pixels); Home brought each one back exactly. |
+| 5c. Very small canvas | PASS (DW only) | not verified | Dragging DW's "Resize plan and 3D view" splitter as far right as it goes left a 246 x 400 px 3D canvas, and Fit and Home framed the model inside it at 0.69 of the width. AV's left-menu splitter only narrowed its canvas to 560 px. At 834x1112 neither splitter exists (DW stacks the plan above the 3D view). |
+| 5d. Two views on one screen | PASS | PASS | DW is the only screen with two views: the 2D plan is an SVG and the 3D view is the canvas. Keys on the 3D canvas moved the 3D view and left the plan unchanged. The other direction was not tested. No screen had two 3D canvases. |
+| How much of the model is on screen, not just in the canvas | PARTIAL | PARTIAL | R-01 measures the canvas after scrolling it into view. As opened, without scrolling, the share of the model box a person can see is: desktop PT 83%, DW 42%, AV 33%; tablet PT 100%, DW 8%, AV 91%. Clicking Fit scrolls the page up to the Fit button, so in DW at 834x1112 the fitted model is again only 8% on screen: the 3D view sits under the plan, starting 951 px down, about 480 px below the Fit button (screens/r01-DW-as-opened-tablet.png, r01-DW-resized-to-tablet-fit.png). In AV on desktop the canvas starts 535 px down and the view toolbars sit over it (screens/r01-AV-as-opened-desktop.png). The model can be reached by scrolling every time. |
+| Touch (not part of R-01; synthetic Chrome touch events, not a finger) | not run | PASS, with a note | At 834x1112 with touch enabled, a one-finger drag orbits all three without scrolling the page. A two-finger spread to twice the finger distance grows the box 2.89 / 2.96 / 2.55 x (PT / DW / AV); a pinch to a quarter shrinks it to 0.05 / 0.06 / 0.09; a two-finger pan moves it 161 / 140 / 145 px. A tap on Fit restored the opening view exactly after every gesture. A spread to four times the distance put DW's and AV's camera inside the model (the canvas turns one flat colour), and a tap on Fit brought it back (screens/r01-AV-touch-spread-4x-tablet.png, r01-AV-touch-spread-4x-then-fit-tablet.png, r01-DW-touch-spread-tablet.png). |
+| Browser errors | none | none | No page or console errors in any run. |
+
+Is anything in R-01.md untrue or overstated?
+1. "Verified" for "Model remains reachable at different scales and aspect ratios" holds for what the note names. Everything it claims about Fit, Home, the keys and the window change reproduced, and Fit is more exact than its 14 px check (the size returns to 1.00 to 1.01 as well as the centre). Its touch limit is honest: my synthetic touch now shows touch working on all three, but nobody has yet tried a real finger on a real tablet.
+2. "Four loaded models were walked with real pointer and keyboard events": the Authored design is put into Visualise by calling the app's own show_design_in_model tool through the dev server's modules (the helper says "there is no button for it"). R-01.md does not say that a person cannot reach this view by a button.
+3. "The designed canvas role is application instead of img" is true for the Design workspace canvas only. The Authored design canvas in Visualise, which also takes the keys, still has role img.
+4. The note names code commit 2f215381 as the one verified. That commit changes only the recorded-view writer (R-08); the R-01 code is 4564e40c, which is in its history. Not wrong, but someone looking for the R-01 diff at the named commit will not find it.
+5. Not stated in R-01.md: the keys are announced only to screen readers (aria-description), and the model is often partly below the fold (see the table). Neither makes a claim untrue, but both limit "reachable" for a sighted keyboard user and on a tablet.
+6. The arrow keys move the camera, not the model: ArrowLeft moves the model to the right on screen. The code says so; a person may expect the opposite.
+
+What I could not verify:
+- Real touch on a real tablet (mine is synthetic DevTools touch in a tablet-sized window).
+- A very small canvas at 834x1112, or one narrower than 246 px.
+- Keys pressed on the DW plan moving the 3D view (only the 3D-to-plan direction was tested).
+- Typing in a field on the AV screen (there is none).
+- A screen reader announcing the canvases.
+- The Ruffles reconstruction and the large catalogued models (not asked for; not walked).
+- Other widths, and production or native builds.
+- Jev review is pending; no approval is claimed.
+
+Captures (opened): screens/r01-PT-tab-focus-desktop.png, r01-DW-as-opened-tablet.png, r01-AV-as-opened-desktop.png, r01-DW-small-canvas-desktop.png, r01-DW-resized-to-tablet-fit.png, r01-AV-touch-spread-4x-tablet.png, r01-AV-touch-spread-4x-then-fit-tablet.png, r01-DW-touch-spread-tablet.png. The other captures from these runs are not committed.
