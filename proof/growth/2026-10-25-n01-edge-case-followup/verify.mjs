@@ -123,7 +123,7 @@ check("register and generated catalogue keep N-01 partial and unticked", () => {
   return `partial, unchecked, verified count ${validation.verifiedRequirements}`;
 });
 
-check("steps cite acceptance, all three commits, and the remaining limits", () => {
+check("steps cite acceptance, review and H0 commits, and the remaining limits", () => {
   const steps = read(h1, `${pkg}/steps/N-01.md`);
   const requirement = "Circuit identity is consistent across drawings and schedules.";
   need(steps.includes(requirement), "acceptance sentence is absent");
