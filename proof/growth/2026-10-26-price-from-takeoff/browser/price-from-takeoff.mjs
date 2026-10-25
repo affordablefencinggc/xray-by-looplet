@@ -53,6 +53,12 @@ try {
       await page.getByRole("button", { name: "Run L", exact: true }).click();
       for (const [x, y] of [[40, 172], [40, 52], [180, 52], [180, 172]]) await clickAt(await sketchPx(x, y));
       await page.getByRole("button", { name: "Finish trace", exact: true }).click(); await page.waitForTimeout(1200);
+      // The run just traced is offered for pricing before any takeoff item exists (walk 45 L2).
+      { const w0 = await worksheet(); const f0 = w0.locator("form[data-typed-rate]").getByLabel("Start from the takeoff", { exact: true }); await f0.waitFor({ timeout: 15_000 }).catch(() => {});
+        const traced = await f0.locator("option").allInnerTexts().catch(() => []);
+        check("traced-run-is-offered-before-any-item-exists", traced.some(t => /^Run 01: 38 m$/.test(t.trim())), { options: traced });
+        await shot("00-traced-run-offered", "Right after tracing a run, before any takeoff item exists, the worksheet offers Run 01: 38 m");
+        await nav("Takeoff"); await page.waitForTimeout(1500); }
       const heading = page.getByRole("heading", { name: "Takeoff items", exact: true }).first(); await heading.scrollIntoViewIfNeeded();
       const box = heading.locator('xpath=ancestor::*[.//button[normalize-space()="Add item"]][1]');
       await box.getByLabel("Item name", { exact: true }).fill("Pool fence"); await box.locator("select").first().selectOption({ label: "Length (m)" });
@@ -141,7 +147,7 @@ try {
       check("no-horizontal-overflow", overflow.scrollWidth <= overflow.innerWidth, overflow);
       assert.deepEqual(errors, [], "no page errors"); run.pageErrors = errors;
     } catch (error) {
-      if (!red || !/takeoff-item-is-offered-in-the-form/.test(String(error?.message))) throw error;
+      if (!red || !/traced-run-is-offered-before-any-item-exists|takeoff-item-is-offered-in-the-form/.test(String(error?.message))) throw error;
       redFailure = { viewport: vp.name, message: String(error.message).slice(0, 300) }; run.expectedRed = redFailure;
     } finally { await context.close(); }
   }

@@ -2,22 +2,32 @@
   "schema": "xray.pricing.price-from-takeoff/v1",
   "baseUrl": "http://127.0.0.1:8084/",
   "mode": "green",
-  "startedAt": "2026-10-25T21:36:58.857Z",
+  "startedAt": "2026-10-25T22:21:16.781Z",
   "host": "Daniels",
   "node": "v24.19.0",
   "source": {
-    "commit": "85fee39c0d938982d862501360d7d794983360e5",
-    "changes": ""
+    "commit": "16ca57deb358288872bcdd569bc1dc6895e70bb4",
+    "changes": "M src/studio/pricing/PriceBookPanel.tsx\n M src/studio/pricing/takeoffQuantities.test.ts\n M src/studio/pricing/takeoffQuantities.ts"
   },
   "runs": [
     {
       "name": "desktop-1280x800",
       "checks": [
         {
+          "id": "traced-run-is-offered-before-any-item-exists",
+          "pass": true,
+          "detail": {
+            "options": [
+              "Type it myself",
+              "Run 01: 38 m"
+            ]
+          }
+        },
+        {
           "id": "takeoff-item-is-offered-in-the-form",
           "pass": true,
           "detail": {
-            "waitedMs": 11,
+            "waitedMs": 5,
             "options": [
               "Type it myself",
               "Pool fence: 38 m"
@@ -123,10 +133,20 @@
       "name": "tablet-834x1112",
       "checks": [
         {
+          "id": "traced-run-is-offered-before-any-item-exists",
+          "pass": true,
+          "detail": {
+            "options": [
+              "Type it myself",
+              "Run 01: 38 m"
+            ]
+          }
+        },
+        {
           "id": "takeoff-item-is-offered-in-the-form",
           "pass": true,
           "detail": {
-            "waitedMs": 12,
+            "waitedMs": 8,
             "options": [
               "Type it myself",
               "Pool fence: 38 m"
@@ -231,10 +251,16 @@
   ],
   "screenshots": [
     {
+      "file": "runs/desktop-1280x800/00-traced-run-offered.png",
+      "label": "Right after tracing a run, before any takeoff item exists, the worksheet offers Run 01: 38 m",
+      "bytes": 121101,
+      "sha256": "4411d2459983fc7374fab0b3fea78df42e6da63ede81d9844c13988d59676d5f"
+    },
+    {
       "file": "runs/desktop-1280x800/01-line-from-the-takeoff.png",
       "label": "A priced line started from the takeoff item: 38 m at 165 is AUD 6270.00 and says where the quantity came from",
-      "bytes": 124654,
-      "sha256": "f344db6b0e5c32f7ae9ea266a66b2b9b9c07c6bc826c887cbf44d57d902e70c0"
+      "bytes": 124497,
+      "sha256": "962f9156f2e86bb4bded49d482b8d15ec570014d719b1e7ece4ea411cb263e98"
     },
     {
       "file": "runs/desktop-1280x800/02-takeoff-changed.png",
@@ -255,10 +281,16 @@
       "sha256": "d4df352f3246b542d6ecbf763093081f3aa95c008e987e72a205e41de912b4ab"
     },
     {
+      "file": "runs/tablet-834x1112/00-traced-run-offered.png",
+      "label": "Right after tracing a run, before any takeoff item exists, the worksheet offers Run 01: 38 m",
+      "bytes": 77942,
+      "sha256": "0ead3a169a3fe5ebcf11c4476229391573d2c7ff091b555530bd3326ccd9f74c"
+    },
+    {
       "file": "runs/tablet-834x1112/01-line-from-the-takeoff.png",
       "label": "A priced line started from the takeoff item: 38 m at 165 is AUD 6270.00 and says where the quantity came from",
-      "bytes": 94407,
-      "sha256": "146c1c0075665a9147b3a5273a44400cb3623d87107fa5d1315e76c1ecaeadea"
+      "bytes": 94383,
+      "sha256": "2ab957d90c5d8e1660eecb09407af20e088bcbe1713b8b07b39cd09c79ac1c9e"
     },
     {
       "file": "runs/tablet-834x1112/02-takeoff-changed.png",
@@ -279,5 +311,5 @@
       "sha256": "04c09c43cb6fba3fe4c4657f5a1be74c4cc0419934bfb1918473fd99fb088639"
     }
   ],
-  "finishedAt": "2026-10-25T21:38:42.953Z"
+  "finishedAt": "2026-10-25T22:23:06.658Z"
 }
