@@ -284,6 +284,41 @@ export function LiveWireframeViewer({
     </section>
   );
 
+  // Once the 3D model is on screen the plan summary and the framing notes go under it, so the model is what the first screen shows.
+  const modelShown = viewMode === "model" && Boolean(trace);
+  const statusLine = (
+    <div role="status" className="live-wireframe-status">
+      {running
+        ? phase === "tracing"
+          ? "Checking drawing scales and tracing plan sheets with the local Python engine…"
+          : "Building the 2D source outline for the selected plan sheet…"
+        : trace
+          ? `Plan sheet ${trace.selection.page} · ${trace.scene.summary.wallRuns} wall runs · ${trace.scene.summary.openings} openings · ${trace.scene.summary.objects} source-linked objects · ${trace.scene.summary.calibration?.value ?? "verified scale"} verified calibration${trace.selection.mode === "automatic" ? ` · automatically selected from ${trace.selection.checkedPages} calibrated sheets` : ""}`
+          : noModelStatusLine(traceError)}
+    </div>
+  );
+  const framingInfo = (
+    <>
+      {framingOutcome && showFraming && (
+        <p role="note" className="live-wireframe-notice" data-testid="live-trace-framing-summary">
+          {framingOutcome.counts.parts.toLocaleString()} individually tagged timber parts · two stud faces staggered by half a centre across an inferred {Math.round(Math.max(...framingOutcome.merged.walls.map((wall) => wall.frameDepthM)) * 1000)} mm plate · a separate ribbon plate above the top plate · noggings alternating above and below the row centreline, applied from saved framing defaults. Inferred presentation geometry; not an engineered design or takeoff.
+        </p>
+      )}
+      {framingOutcome && showFraming && framingOutcome.notes.length > 0 && (
+        <details className="live-wireframe-notice" data-testid="live-trace-framing-notes">
+          <summary>
+            Framing notes ({framingOutcome.notes.length}): some walls were framed differently from the drawing or not at all
+          </summary>
+          <ul>
+            {framingOutcome.notes.map((note, index) => (
+              <li key={index}>{note.text}</li>
+            ))}
+          </ul>
+        </details>
+      )}
+    </>
+  );
+
   return (
     <section
       className="live-wireframe"
@@ -415,15 +450,7 @@ export function LiveWireframeViewer({
         labelled 5:12 (22.6°) hip-roof estimate. Estimated geometry is presentation-only and never changes
         takeoff quantities.
       </p>}
-      <div role="status" className="live-wireframe-status">
-        {running
-          ? phase === "tracing"
-            ? "Checking drawing scales and tracing plan sheets with the local Python engine…"
-            : "Building the 2D source outline for the selected plan sheet…"
-          : trace
-            ? `Plan sheet ${trace.selection.page} · ${trace.scene.summary.wallRuns} wall runs · ${trace.scene.summary.openings} openings · ${trace.scene.summary.objects} source-linked objects · ${trace.scene.summary.calibration?.value ?? "verified scale"} verified calibration${trace.selection.mode === "automatic" ? ` · automatically selected from ${trace.selection.checkedPages} calibrated sheets` : ""}`
-            : noModelStatusLine(traceError)}
-      </div>
+      {!modelShown && statusLine}
       {framingRunning && trace && (
         <p role="status" className="live-wireframe-notice" data-testid="live-trace-framing-progress">
           Applying saved framing rules to this drawing’s traced walls…
@@ -439,23 +466,7 @@ export function LiveWireframeViewer({
           )}
         </p>
       )}
-      {framingOutcome && showFraming && (
-        <p role="note" className="live-wireframe-notice" data-testid="live-trace-framing-summary">
-          {framingOutcome.counts.parts.toLocaleString()} individually tagged timber parts · two stud faces staggered by half a centre across an inferred {Math.round(Math.max(...framingOutcome.merged.walls.map((wall) => wall.frameDepthM)) * 1000)} mm plate · a separate ribbon plate above the top plate · noggings alternating above and below the row centreline, applied from saved framing defaults. Inferred presentation geometry; not an engineered design or takeoff.
-        </p>
-      )}
-      {framingOutcome && showFraming && framingOutcome.notes.length > 0 && (
-        <details className="live-wireframe-notice" data-testid="live-trace-framing-notes">
-          <summary>
-            Framing notes ({framingOutcome.notes.length}): some walls were framed differently from the drawing or not at all
-          </summary>
-          <ul>
-            {framingOutcome.notes.map((note, index) => (
-              <li key={index}>{note.text}</li>
-            ))}
-          </ul>
-        </details>
-      )}
+      {!modelShown && framingInfo}
       {traceError && (
         <p role="alert" className="live-wireframe-notice">
           {traceError} The original drawing and quantity takeoff are unchanged.
@@ -480,6 +491,8 @@ export function LiveWireframeViewer({
             initialSelectedId={pickedId}
             onSelectedChange={setPickedId}
           />
+          {statusLine}
+          {framingInfo}
           <details className="live-wireframe-notice">
             <summary>How this model was generated</summary>
             <p>
