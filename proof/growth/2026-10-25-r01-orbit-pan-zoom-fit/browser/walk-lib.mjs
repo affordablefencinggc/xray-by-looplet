@@ -27,6 +27,8 @@ export function makeEvidence({ schema, baseUrl, mode, repoRoot, sourcePaths, fix
 
 export async function boot(browser, vp, baseUrl, errors) {
   const context = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, deviceScaleFactor: 1, acceptDownloads: true });
+  // Pointer lock confines the owner's real mouse (Chrome on Windows, even headless): it is refused in automated runs, and X-Ray falls back to its drag look.
+  await context.addInitScript(() => { Element.prototype.requestPointerLock = function () { return Promise.reject(new DOMException("Pointer lock is off in automated runs", "NotSupportedError")); }; });
   const page = await context.newPage(); page.setDefaultTimeout(60000);
   page.on("pageerror", (e) => errors.push("pageerror: " + e.message));
   page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource|status of 422/.test(m.text())) errors.push("console: " + m.text()); });

@@ -9,6 +9,8 @@ import { FRAMING_ROLE_COLORS, FRAMING_ROLE_LEGEND, framingRoleColor } from "./fr
 import { useSourceModelParts } from "./SourceModelPartsContext.tsx";
 import { attachOrbitKeyboard, revealCanvas } from "./orbitKeyboard.ts";
 import { BLANK_VIEW_MESSAGE, canvasIsBlank } from "./canvasBlank.ts";
+import { clearViewRestore, pendingViewRestore, publishModelView } from "./modelViewSnapshot.ts";
+import { TRACE_RESTORE_STALE, traceRestoreAction, traceSceneDigest, traceViewInput, type TraceBinding } from "./traceRecord.ts";
 import { GLOSSARY } from "./glossary.ts";
 
 type Props = {
@@ -24,6 +26,8 @@ type Props = {
   /** The picked object survives the viewer being replaced (for example by the plan view and back). */
   initialSelectedId?: string | null;
   onSelectedChange?: (id: string | null) => void;
+  /** The plan trace only: the project, drawing and source this trace belongs to. With it the viewer publishes its camera, so the Render page can record it and put it back. */
+  recordBinding?: TraceBinding;
 };
 
 type InstanceGroup = { mesh: THREE.InstancedMesh; edges: THREE.LineSegments; parts: PresentationPart[]; edgePositions: Float32Array; color: string; selectedColor: string };
@@ -33,12 +37,13 @@ type SceneControls = {
   fit: () => void;
   setWireframe: (enabled: boolean) => void;
   render: () => void;
+  restoreCamera: (camera: { position: readonly number[]; target: readonly number[]; up: readonly number[]; zoom: number; near: number; far: number }) => void;
 };
 
 const TYPE_COLOR_TOKENS = ["--color-model-part-one", "--color-model-part-two", "--color-model-part-three"];
 
 /** Interactive, source-bound CAD component view; it does not invent missing parts. */
-export function SourceModelViewer({ model, planName, message, mode = "components", modelRevision, visibleNodeIds, onShowOnPlan, initialSelectedId = null, onSelectedChange }: Props) {
+export function SourceModelViewer({ model, planName, message, mode = "components", modelRevision, visibleNodeIds, onShowOnPlan, initialSelectedId = null, onSelectedChange, recordBinding }: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
   const { publish: publishSourceModelParts, clear: clearSourceModelParts } = useSourceModelParts();
   const controlsRef = useRef<SceneControls | null>(null);
@@ -58,6 +63,13 @@ export function SourceModelViewer({ model, planName, message, mode = "components
   const isFraming = mode === "framing";
   // Plan trace view: kinds of object the person has hidden (the roof covers the openings), on top of any list the caller gave.
   const [hiddenKinds, setHiddenKinds] = useState<ReadonlySet<string>>(() => new Set());
+  // R-08: the plan trace publishes its camera. The scene effect reads these, so a draw always publishes the options on screen.
+  const hiddenKindsRef = useRef<ReadonlySet<string>>(hiddenKinds);
+  hiddenKindsRef.current = hiddenKinds;
+  const [sceneDigest, setSceneDigest] = useState<string | null>(null);
+  const recordRef = useRef<{ binding: TraceBinding | undefined; digest: string | null; mode: "plan-trace" | "framing" }>({ binding: recordBinding, digest: null, mode: "plan-trace" });
+  const [sceneVersion, setSceneVersion] = useState(0);
+  const [restoreNote, setRestoreNote] = useState<string | null>(null);
   const visibleIdSet = useMemo(
     () => visibleIdentities(model?.objects ?? [], visibleNodeIds === undefined ? null : new Set(visibleNodeIds), isPlanTrace ? hiddenKinds : new Set()),
     [visibleNodeIds, hiddenKinds, model, isPlanTrace],
@@ -169,6 +181,23 @@ export function SourceModelViewer({ model, planName, message, mode = "components
     if (model) publishSourceModelParts(model, mode, modelRevision);
     else clearSourceModelParts();
   }, [model, mode, modelRevision, publishSourceModelParts, clearSourceModelParts]);
+
+  // R-08: the same digest means the same trace; the camera is published (and a saved view restored) only against it.
+  const traceMode: "plan-trace" | "framing" = isFraming ? "framing" : "plan-trace";
+  useEffect(() => {
+    recordRef.current = { binding: recordBinding, digest: null, mode: traceMode };
+    setSceneDigest(null);
+    if (!recordBinding || !model || (!isPlanTrace && !isFraming)) return;
+    let live = true;
+    void traceSceneDigest(recordBinding.sourceSha256, modelRevision, traceMode).then((digest) => {
+      if (!live) return;
+      recordRef.current = { binding: recordBinding, digest, mode: traceMode };
+      setSceneDigest(digest);
+      controlsRef.current?.render();
+    });
+    return () => { live = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [recordBinding?.projectId, recordBinding?.documentId, recordBinding?.sourceSha256, model, modelRevision, traceMode, isPlanTrace, isFraming]);
 
   useEffect(() => {
     const host = hostRef.current;
@@ -411,6 +440,18 @@ export function SourceModelViewer({ model, planName, message, mode = "components
         for (const [index, edge] of group.edges.entries()) edge.visible = enabled && Boolean(visibleNodeIdsRef.current?.has(group.parts[index]!.nodeId) ?? true);
       }
     };
+    // The plan trace publishes the camera it is showing, so Record camera on the Render page can keep it (and Restore camera put it back).
+    const publishTraceView = () => {
+      const record = recordRef.current;
+      if (!record.binding || !record.digest) return;
+      try {
+        publishModelView(traceViewInput({
+          binding: record.binding, mode: record.mode, sceneSha256: record.digest, wireframe: wireframeRef.current, roofVisible: !hiddenKindsRef.current.has("roof"), plan: viewRef.current === "plan",
+          selection: selectedRef.current,
+          camera: { position: camera.position.toArray() as [number, number, number], target: orbit.target.toArray() as [number, number, number], up: camera.up.toArray() as [number, number, number], zoom: camera.zoom, near: camera.near, far: camera.far, projectionMatrix: camera.projectionMatrix.toArray() },
+        }));
+      } catch { /* a view that fails the bounds is simply not offered for recording */ }
+    };
     let pendingFrame = 0;
     const draw = () => {
       if (pendingFrame) return;
@@ -418,11 +459,17 @@ export function SourceModelViewer({ model, planName, message, mode = "components
         pendingFrame = 0;
         const moving = orbit.update();
         renderer.render(scene, camera);
+        publishTraceView();
         if (moving) draw();
       });
     };
     orbit.addEventListener("change", draw);
-    controlsRef.current = { setView, fit, setWireframe: setWireframeMode, render: draw };
+    const restoreCamera: SceneControls["restoreCamera"] = (c) => {
+      camera.position.fromArray([...c.position]); orbit.target.fromArray([...c.target]); camera.up.fromArray([...c.up]);
+      camera.zoom = c.zoom; camera.updateProjectionMatrix(); camera.lookAt(orbit.target); orbit.update(); draw();
+    };
+    controlsRef.current = { setView, fit, setWireframe: setWireframeMode, render: draw, restoreCamera };
+    setSceneVersion((n) => n + 1);
     // R-14: the canvas takes focus and the orbit, pan, zoom and fit controls work from the keyboard as well as the pointer.
     const detachKeyboard = attachOrbitKeyboard({ canvas: renderer.domElement, camera: () => camera, controls: () => orbit, fit: () => { fit(); orbit.update(); draw(); }, invalidate: draw });
     syncVisibleParts();
@@ -503,6 +550,23 @@ export function SourceModelViewer({ model, planName, message, mode = "components
       renderer.domElement.remove();
     };
   }, [model, mode, isFraming, isPlanTrace, syncVisibleParts]);
+
+  // R-08: a saved view of this drawing's trace is put back once this is the trace it was taken of: options, selection, then the exact camera.
+  useEffect(() => {
+    const pending = pendingViewRestore(), action = traceRestoreAction(pending, recordBinding, traceMode, sceneDigest);
+    if (action === "stale") { clearViewRestore(); setRestoreNote(TRACE_RESTORE_STALE); return; }
+    if (action !== "apply" || !pending || !controlsRef.current) return;
+    setRestoreNote(null);
+    wireframeRef.current = pending.view.wireframe;
+    setWireframe(pending.view.wireframe);
+    controlsRef.current.setWireframe(pending.view.wireframe);
+    setHiddenKinds(pending.view.roof ? new Set() : new Set(["roof"]));
+    changeView(pending.view.plan ? "plan" : "iso");
+    setSelectedId(pending.selection);
+    controlsRef.current.restoreCamera(pending.camera);
+    clearViewRestore();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sceneDigest, sceneVersion, recordBinding?.projectId, recordBinding?.documentId, recordBinding?.sourceSha256, traceMode]);
 
   useEffect(() => {
     for (const group of groupsRef.current) {
@@ -593,6 +657,7 @@ export function SourceModelViewer({ model, planName, message, mode = "components
     <div className="relative min-h-[clamp(20rem,60vh,48rem)] flex-1">
       <div ref={hostRef} className="absolute inset-0" />
       {rendererError && <p role="status" className="absolute inset-x-3 top-3 rounded-panel bg-card/95 p-3 text-sm">{rendererError}</p>}
+      {restoreNote && <p role="status" data-testid="trace-restore-stale" className="absolute inset-x-3 top-3 rounded-panel bg-card/95 p-3 text-sm">{restoreNote}</p>}
       <p className="pointer-events-none absolute bottom-2 left-2 rounded-panel bg-card/90 px-2 py-1 text-xs text-muted">Drag to orbit · {isPlanTrace || isFraming ? "Ctrl + scroll to zoom" : "scroll to zoom"} · select a {isPlanTrace ? "traced object" : isFraming ? "framing part" : "part"} to inspect its source</p>
     </div>
     <footer className="grid gap-2 border-t border-line px-3 py-2.5 text-xs sm:grid-cols-2">
