@@ -34,6 +34,8 @@ import { NextSteps } from "./NextStepsCard";
 import { readLastPane, writeLastPane } from "./lastPane";
 import { requestWorksheet } from "./industries/industryChoice";
 import { EVIDENCE_LAYERS_HINT, GLOSSARY, MODEL_VIEWS_HINT } from "./glossary";
+import { initialDesignMode, readDesignMode, writeDesignMode } from "./designMode";
+import { isAuthoredDesignExportName } from "./authoredExport";
 import { projectNameLabel, saveStateOf } from "./projectIdentity";
 import { ExportLogPanel } from "./ExportLogPanel";
 import { ModelCheckPanel } from "./ModelCheckPanel";
@@ -544,6 +546,7 @@ function SheetsPane({ onOpenPlan }: { onOpenPlan: () => void }) {
             <p>Choose a plan to view its sheets, set the scale and start measuring.</p>
             <button type="button" className="source-ingest-action" onClick={onOpenPlan} disabled={!s.persistenceHydrated}><FolderOpen size={18} aria-hidden="true" />Open drawing</button>
             <span className="source-ingest-formats">PDF, DXF or SVG <span aria-hidden="true">·</span> Up to 100 MB</span>
+            <p className="source-ingest-alt" data-testid="draw-it-yourself">No plan file? <button type="button" className="getting-started-link" onClick={() => s.setPane("sketch")}>Draw it yourself in Design</button>.</p>
           </div>
         </section>
         <GettingStarted onGo={s.setPane} />
@@ -767,7 +770,15 @@ function MeasureInspector({ selectedRun, sourceReady = false, legacyReadOnly = f
 }
 
 function SketchPane() {
-  const [architect, setArchitect] = useState(false);
+  // Design opens on the part the person was last in; with no source plan to annotate, or only X-Ray's own export of the design, it opens on the architectural workspace.
+  const s = useStudio();
+  const plan = activePlanForCurrentProject(s);
+  const startMode = () => initialDesignMode(readDesignMode(window.localStorage, s.job.id), Boolean(plan), isAuthoredDesignExportName(plan?.name));
+  const [architect, setArchitectMode] = useState(() => startMode() === "architect");
+  const modeFor = useRef(s.job.id);
+  useEffect(() => { if (modeFor.current !== s.job.id) { modeFor.current = s.job.id; setArchitectMode(startMode() === "architect"); } // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [s.job.id]);
+  const setArchitect = (next: boolean) => { setArchitectMode(next); writeDesignMode(window.localStorage, s.job.id, next ? "architect" : "source"); };
   return <><nav className="takeoff-filters" aria-label="Sketch workspaces"><button className="pill" aria-pressed={architect} onClick={()=>setArchitect(true)}>Architectural workspace</button><button className="pill" aria-pressed={!architect} onClick={()=>setArchitect(false)}>Source annotations</button></nav>{architect?<ArchitectWorkspace/>:<SourceSketchPane/>}</>;
 }
 

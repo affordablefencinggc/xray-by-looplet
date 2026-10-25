@@ -7,6 +7,8 @@ import { designMaterialSyncBlockedReason, designSyncSummary, syncDesignMaterials
 import { exportMaterialSnapshotPdf } from "./sheets";
 import type { ArchitectProject } from "./model";
 import type { AlterationBasis } from "./alterationStage";
+import { AUTHORED_EXPORT_SCALE_EVIDENCE, authoredExportScale } from "../authoredExport";
+import { saveScaleRecovery } from "../scaleRecovery";
 
 /**
  * A material sync creates an authored source PDF before writing its register rows. The generated
@@ -100,6 +102,14 @@ export function SyncDesignMaterials({
             if (!designMaterialSyncScopeMatches(useStudio.getState(), latest.current, syncScope))
               throw Error("Design changed during preparation. Retry sync.");
             await useStudio.getState().importPlan(imported);
+            // The sheet is X-Ray's own, drawn at the design's sheet scale: it is calibrated now, so the next day it does not ask for a scale or a calibration.
+            try {
+              const ratio = authoredExportScale(p.sheet.scale), now = useStudio.getState();
+              if (ratio && now.sheet === 0) {
+                const recoveryKey = saveScaleRecovery(window.localStorage, now.sheet, { projectId: now.job.id, revision: now.job.revision, sha256: imported.binary.sha256, calibration: now.currentCalibration });
+                now.applyPrintedSheetScale(ratio, AUTHORED_EXPORT_SCALE_EVIDENCE(ratio), now.job.revision, recoveryKey);
+              }
+            } catch { /* the quantities sync does not depend on the sheet scale */ }
             const sourceScope: DesignMaterialSyncScope = {
               ...syncScope,
               documentId: imported.binary.documentId,

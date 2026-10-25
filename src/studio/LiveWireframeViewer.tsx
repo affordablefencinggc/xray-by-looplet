@@ -15,6 +15,7 @@ import { frameTrace, FramingTooLarge, NothingFramed, type FramingOutcome } from 
 import { planHighlightRect, type PlanHighlight } from "./planTraceHighlight";
 import "./liveWireframe.css";
 import { GLOSSARY } from "./glossary";
+import { projectNameLabel } from "./projectIdentity";
 
 type ViewMode = "model" | "outlines";
 
@@ -335,7 +336,7 @@ export function LiveWireframeViewer({
       <AdjustableTopRow id="live-wireframe" label="Automatic plan model controls" minHeight={88}>
         <div className="live-wireframe-heading">
           <div>
-            <strong>{jobName}</strong>
+            <strong>{projectNameLabel(jobName).text}</strong>
             <div>
               {source.name} ·{" "}
               {tracedPage
