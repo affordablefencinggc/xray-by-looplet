@@ -577,3 +577,22 @@ Yes, horizontally. Drawings > Sheets & files: the plan sits in the middle of its
 - Captures: screens/assistant-<screen>-t60-<size>.png and assistant2-<screen>-open-<size>.png.
 
 Captures for the toggles: screens/kinds-1-initial to kinds-9-direct-click, both sizes.
+
+## Re-walk 22: Live assistant makes room on desktop (1288e202; commit 1288e202, existing dev server on port 8080, evidence only)
+
+Desktop 1280x800 and tablet 834x1112, fresh Chrome profile, Synthetic-Printed-Scale-Plan.pdf, real clicks and mouse drags.
+
+| Check | Result | Measured |
+|---|---|---|
+| Drawings, Design, Visualise with the assistant open (desktop) | PASS | The content now ends where the panel starts: layout right edge 880, panel x 880 to 1280, right margin 400 px, gap 0, no horizontal overflow (page width 1280). Closed, the content is 1280 wide again. |
+| Named controls clickable | PASS | Add drawing, Sheet controls, Review drawing register, Apply printed scale, 2D source lines and Regenerate from current PDF: the element at each centre is the control, not the panel. |
+| Drag the seam wider and narrower | PASS | Seam (separator "Resize right menu") dragged four times: panel 450 px (content right edge 830, margin 450), 413 (867), 376 (904), 391 (889): the margin equals the panel width every time, gap or overlap 0. The width is capped at about 450 and 376 at the ends. |
+| Undock and Dock (desktop) | PASS | Undock from the right menu: content full width again (right edge 1280, margin 0), panel floats at x 904, 360 wide. Dock into the right menu: docked again, 430 px (the width it had), content right edge 850. |
+| Collapse the right menu with the assistant open | PASS | The panel goes away with the rail and the content is 1280 wide; expanding brings the panel back docked at 430 with content at 850. |
+| Reload with it open | PASS | After a reload it is still open, docked at 430, content right edge 850. Minimise closes it and returns the content to 1280. |
+| Switch tabs while open | PASS | Drawings, Design, Visualise shrink the content (margin 400); Takeoff, Estimate, Checks do not (margin 0, they have their own inspector column). |
+| Takeoff, Estimate, Checks (inspector hidden by design) | NOTE | Controls hidden under the panel: Takeoff the unit selector (m cm mm ft in) in the Calibration card; Estimate the plan's rotate buttons and Drawing scope; Checks nothing. The unit selector is the one that bites: with the assistant open on Takeoff you cannot change the unit of the known distance without closing it. |
+| Tablet unchanged | PASS | Floating panel at x 458 to 818 as before, content width 834, no overflow; still covers Isometric / Plan / Solid / Fit / PNG on Visualise, Rotate clockwise and Drawing scope on Design and Takeoff, and the page number row on Estimate; nothing new covered. |
+| Errors | none | No page errors in either run. |
+
+Captures: screens/reflow-<screen>-open-<size>.png, reflow2-seam-1..4-desktop.png, reflow-undocked-desktop.png, reflow-redocked-desktop.png, reflow-collapsed-desktop.png, reflow-reload-desktop.png, reflow-closed-desktop.png.
