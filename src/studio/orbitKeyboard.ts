@@ -2,6 +2,27 @@ import * as THREE from "three";
 
 /** What the 3D canvases tell a keyboard user; shown to assistive technology as the canvas description. */
 export const ORBIT_KEYBOARD_HINT = "Keyboard: arrow keys pan, Shift and arrow keys orbit, plus and minus zoom, Home or 0 fits the model.";
+/** The same keys as one short line, shown over the canvas while it has keyboard focus. */
+export const ORBIT_KEY_HINT_LINE = "Arrows pan · Shift + arrows orbit · + and - zoom · Home fits";
+
+/** After Fit, make sure the person can see the result: scroll the canvas into view only if part of it is off screen (no scroll when it is already fully visible). */
+export function revealCanvas(canvas: { scrollIntoView: (options?: { block?: "nearest"; inline?: "nearest"; behavior?: "instant" | "auto" }) => void } | null | undefined) {
+  canvas?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
+}
+
+/** A hint element for a focused canvas: absolutely placed in the canvas's parent, never takes the pointer, hidden until the canvas has focus. */
+export function createKeyHint(parent: HTMLElement): { element: HTMLElement; restore: () => void } {
+  const previousPosition = parent.style.position;
+  if (getComputedStyle(parent).position === "static") parent.style.position = "relative";
+  const element = parent.ownerDocument.createElement("div");
+  element.dataset.testid = "canvas-key-hint";
+  element.setAttribute("aria-hidden", "true");
+  element.hidden = true;
+  element.textContent = ORBIT_KEY_HINT_LINE;
+  element.style.cssText = "position:absolute;left:50%;bottom:44px;transform:translateX(-50%);max-width:92%;padding:3px 10px;border-radius:999px;background:rgba(20,24,28,.86);color:#fff;font:11px/16px ui-monospace,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;z-index:5";
+  parent.appendChild(element);
+  return { element, restore: () => { element.remove(); parent.style.position = previousPosition; } };
+}
 
 export type OrbitKeyAction = "pan-left" | "pan-right" | "pan-up" | "pan-down" | "orbit-left" | "orbit-right" | "orbit-up" | "orbit-down" | "zoom-in" | "zoom-out" | "fit";
 type KeyLike = { key: string; code: string; ctrlKey: boolean; metaKey: boolean; altKey: boolean; shiftKey: boolean };
@@ -96,6 +117,11 @@ export function attachOrbitKeyboard({ canvas, camera, controls, fit, invalidate,
   if (!hadTabIndex || canvas.tabIndex < 0) canvas.tabIndex = 0;
   canvas.setAttribute("aria-description", ORBIT_KEYBOARD_HINT);
   canvas.dataset.orbitKeyboard = "on";
+  const hint = canvas.parentElement ? createKeyHint(canvas.parentElement) : null;
+  const showHint = () => { if (hint) hint.element.hidden = false; }, hideHint = () => { if (hint) hint.element.hidden = true; };
+  canvas.addEventListener("focus", showHint);
+  canvas.addEventListener("blur", hideHint);
+  if (typeof document !== "undefined" && document.activeElement === canvas) showHint();
   const onKeyDown = (event: KeyboardEvent) => {
     if (event.defaultPrevented || !active()) return;
     const action = orbitKeyAction(event);
@@ -124,6 +150,9 @@ export function attachOrbitKeyboard({ canvas, camera, controls, fit, invalidate,
   canvas.addEventListener("keydown", onKeyDown);
   return () => {
     canvas.removeEventListener("keydown", onKeyDown);
+    canvas.removeEventListener("focus", showHint);
+    canvas.removeEventListener("blur", hideHint);
+    hint?.restore();
     delete canvas.dataset.orbitKeyboard;
     canvas.removeAttribute("aria-description");
     if (hadTabIndex && previousTabIndex !== null) canvas.setAttribute("tabindex", previousTabIndex); else canvas.removeAttribute("tabindex");

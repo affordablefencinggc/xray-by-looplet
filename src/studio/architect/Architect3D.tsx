@@ -257,6 +257,9 @@ export function Architect3D({
             Math.tan(T.MathUtils.degToRad(camera.fov / 2))) *
           0.9;
       camera.position.copy(c).add(new T.Vector3(0.85, 0.85, 1.15).normalize().multiplyScalar(dist));
+      // A far limit, so a long wheel zoom out cannot lose the model: six times the fitted distance (a near limit too, so zooming in cannot pass through it).
+      controls.minDistance = Math.max(0.4, dist * 0.04);
+      controls.maxDistance = dist * 6;
       controls.target.copy(c);
       camera.lookAt(c);
       controls.update();

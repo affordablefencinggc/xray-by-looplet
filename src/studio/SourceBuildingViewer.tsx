@@ -22,7 +22,7 @@ import { createModelScope, type ModelScopeOptions } from "./ModelScope";
 import { BuildingVisualSettings } from "./BuildingVisualSettings";
 import { createBuildingEnvironment } from "./BuildingEnvironment";
 import { createFirstPersonNavigation } from "./FirstPersonNavigation";
-import { attachOrbitKeyboard } from "./orbitKeyboard";
+import { attachOrbitKeyboard, revealCanvas } from "./orbitKeyboard";
 import { WalkStartDialog, type WalkStart } from "./WalkStartDialog";
 import type { NavigationMode } from "./navigationMovement";
 import { createWalkCollisionWorld } from "./walkCollision";
@@ -117,7 +117,7 @@ function createBuildingScene(
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.localClippingEnabled = true;
   renderer.domElement.setAttribute("aria-label", "Interactive source building model");
-  renderer.domElement.setAttribute("role", "img");
+  renderer.domElement.setAttribute("role", "application");
   // [SC-21 designed model] begin: a designed scene has no source drawing, so it reports no source identity.
   const designedScene = binding.documentId === "designed";
   if (designedScene) delete renderer.domElement.dataset.sourceSha256;
@@ -568,7 +568,7 @@ function createBuildingScene(
       renderer.domElement.dataset.selectedPart = id ?? "";
       apply();
     },
-    fit() { navigation?.stop(); fit(); },
+    fit() { navigation?.stop(); fit(); revealCanvas(renderer.domElement); },
     restoreCamera(value) {
       navigation?.stop();
       viewMoved = true;

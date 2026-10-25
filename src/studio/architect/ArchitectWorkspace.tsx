@@ -79,6 +79,7 @@ import { DrawingPrimitives } from "./DrawingPrimitives";
 import { Architect3D } from "./Architect3D";
 import { PlanModelSplit } from './PlanModelSplit';
 import { ArchitectInspector, NumberField } from "./ArchitectInspector";
+import { revealCanvas } from "../orbitKeyboard";
 import "./architect.css";
 type Tool =
   | "select"
@@ -908,7 +909,7 @@ export function ArchitectWorkspace() {
             >
               <Redo2 size={15} />
             </button>
-            <button onClick={fit}>
+            <button onClick={() => { fit(); revealCanvas(document.querySelector("canvas[aria-label='Live architectural 3D model']")); }}>
               <Maximize size={14} /> Fit
             </button>
           </div>
