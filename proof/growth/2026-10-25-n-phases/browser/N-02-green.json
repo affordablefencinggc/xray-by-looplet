@@ -1,0 +1,313 @@
+{
+  "schema": "xray.electrical.n02-phase-balance/v1",
+  "mode": "green",
+  "baseUrl": "http://127.0.0.1:8101/",
+  "startedAt": "2026-10-25T10:07:09.360Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "branch": "feature/electrical-phases",
+    "commit": "45cd967cd573924199ed0781eef9bcb6e42acf29",
+    "checkedOutBaseline": false
+  },
+  "input": "Synthetic DB-1 and three circuit CSV rows only. No customer or standards data.",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "synthetic-board-imported",
+          "pass": true,
+          "boardId": "DB-1",
+          "totalWays": 6
+        },
+        {
+          "id": "synthetic-phase-load-rows-imported",
+          "pass": true,
+          "circuits": [
+            "C1",
+            "C2",
+            "C3"
+          ],
+          "phases": [
+            "L1",
+            "L2",
+            "L3"
+          ],
+          "fileLineSourcesRetained": true
+        },
+        {
+          "id": "user-supplied-threshold-and-source",
+          "pass": true,
+          "thresholdPercent": 20,
+          "source": "SYNTHETIC DESIGN NOTE N-02"
+        },
+        {
+          "id": "per-board-per-phase-connected-load-and-imbalance",
+          "pass": true,
+          "row": "DB-1 C1, C2, C3 18 Unknown 9 3 6 66.7% (L1 to L2) 20% SYNTHETIC DESIGN NOTE N-02 No"
+        },
+        {
+          "id": "unbalanced-case-names-exact-way-and-phases-in-one-sentence",
+          "pass": true,
+          "issue": "Board DB-1: the connected-load imbalance is 66.7%, with L1 heaviest and L2 lightest, above your 20% threshold from SYNTHETIC DESIGN NOTE N-02; check DB-1 way 1 (circuit C1)."
+        },
+        {
+          "id": "phase-table-has-labelled-horizontal-scroll",
+          "pass": true,
+          "clientWidth": 496,
+          "scrollWidth": 1120
+        },
+        {
+          "id": "threshold-phase-totals-and-finding-survive-reload",
+          "pass": true
+        },
+        {
+          "id": "no-page-width-horizontal-overflow",
+          "pass": true,
+          "overflow": false,
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          }
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-n02/desktop-1280x800/01-phase-balance-left.png",
+          "label": "Per-board connected load, demand status, phase totals and largest imbalance",
+          "bytes": 154258,
+          "sha256": "c3d753020a82870fcd211ade5878fd5e6fd756258a9e99440d0f58a297f63beb",
+          "width": 1280,
+          "height": 800,
+          "scroll": {
+            "clientWidth": 496,
+            "scrollWidth": 1120,
+            "scrollLeft": 0
+          }
+        },
+        {
+          "file": "runs-n02/desktop-1280x800/02-threshold-and-finding.png",
+          "label": "The user threshold and its source plus the unbalanced way finding",
+          "bytes": 140461,
+          "sha256": "bbc28915c2be75423beea1844f0d1b66451e2d7a3e8b606d6806b732ec8705af",
+          "width": 1280,
+          "height": 800,
+          "scroll": {
+            "clientWidth": 496,
+            "scrollWidth": 1120,
+            "scrollLeft": 624
+          }
+        },
+        {
+          "file": "runs-n02/desktop-1280x800/03-after-reload.png",
+          "label": "Phase balance threshold and exact way finding remain after reload",
+          "bytes": 154260,
+          "sha256": "ecbfe7858130a4f786e9d9250772453bb01372dde67ddd8da4e8ca05b8907d2c",
+          "width": 1280,
+          "height": 800,
+          "scroll": {
+            "clientWidth": 496,
+            "scrollWidth": 1120,
+            "scrollLeft": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "synthetic-board-imported",
+          "pass": true,
+          "boardId": "DB-1",
+          "totalWays": 6
+        },
+        {
+          "id": "synthetic-phase-load-rows-imported",
+          "pass": true,
+          "circuits": [
+            "C1",
+            "C2",
+            "C3"
+          ],
+          "phases": [
+            "L1",
+            "L2",
+            "L3"
+          ],
+          "fileLineSourcesRetained": true
+        },
+        {
+          "id": "user-supplied-threshold-and-source",
+          "pass": true,
+          "thresholdPercent": 20,
+          "source": "SYNTHETIC DESIGN NOTE N-02"
+        },
+        {
+          "id": "per-board-per-phase-connected-load-and-imbalance",
+          "pass": true,
+          "row": "DB-1 C1, C2, C3 18 Unknown 9 3 6 66.7% (L1 to L2) 20% SYNTHETIC DESIGN NOTE N-02 No"
+        },
+        {
+          "id": "unbalanced-case-names-exact-way-and-phases-in-one-sentence",
+          "pass": true,
+          "issue": "Board DB-1: the connected-load imbalance is 66.7%, with L1 heaviest and L2 lightest, above your 20% threshold from SYNTHETIC DESIGN NOTE N-02; check DB-1 way 1 (circuit C1)."
+        },
+        {
+          "id": "phase-table-has-labelled-horizontal-scroll",
+          "pass": true,
+          "clientWidth": 726,
+          "scrollWidth": 1120
+        },
+        {
+          "id": "threshold-phase-totals-and-finding-survive-reload",
+          "pass": true
+        },
+        {
+          "id": "no-page-width-horizontal-overflow",
+          "pass": true,
+          "overflow": false,
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          }
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-n02/tablet-834x1112/01-phase-balance-left.png",
+          "label": "Per-board connected load, demand status, phase totals and largest imbalance",
+          "bytes": 123822,
+          "sha256": "3d0c00d693dce32b2f1799545d85eaac30e2a5a5ed9c86ca9a2247c869c7a114",
+          "width": 834,
+          "height": 1112,
+          "scroll": {
+            "clientWidth": 726,
+            "scrollWidth": 1120,
+            "scrollLeft": 0
+          }
+        },
+        {
+          "file": "runs-n02/tablet-834x1112/02-threshold-and-finding.png",
+          "label": "The user threshold and its source plus the unbalanced way finding",
+          "bytes": 113552,
+          "sha256": "9504cf532e2df7eacbb24e3c3d3c20e70526c1ce0277206a6f34059d55169730",
+          "width": 834,
+          "height": 1112,
+          "scroll": {
+            "clientWidth": 726,
+            "scrollWidth": 1120,
+            "scrollLeft": 394
+          }
+        },
+        {
+          "file": "runs-n02/tablet-834x1112/03-after-reload.png",
+          "label": "Phase balance threshold and exact way finding remain after reload",
+          "bytes": 123793,
+          "sha256": "b1392b65d391dc40bc9709a8814b8f96e7de8a132bbe74215646a22fb1c89f05",
+          "width": 834,
+          "height": 1112,
+          "scroll": {
+            "clientWidth": 726,
+            "scrollWidth": 1120,
+            "scrollLeft": 0
+          }
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "result": "PASS",
+  "finishedAt": "2026-10-25T10:07:29.401Z",
+  "screenshots": [
+    {
+      "file": "runs-n02/desktop-1280x800/01-phase-balance-left.png",
+      "label": "Per-board connected load, demand status, phase totals and largest imbalance",
+      "bytes": 154258,
+      "sha256": "c3d753020a82870fcd211ade5878fd5e6fd756258a9e99440d0f58a297f63beb",
+      "width": 1280,
+      "height": 800,
+      "scroll": {
+        "clientWidth": 496,
+        "scrollWidth": 1120,
+        "scrollLeft": 0
+      }
+    },
+    {
+      "file": "runs-n02/desktop-1280x800/02-threshold-and-finding.png",
+      "label": "The user threshold and its source plus the unbalanced way finding",
+      "bytes": 140461,
+      "sha256": "bbc28915c2be75423beea1844f0d1b66451e2d7a3e8b606d6806b732ec8705af",
+      "width": 1280,
+      "height": 800,
+      "scroll": {
+        "clientWidth": 496,
+        "scrollWidth": 1120,
+        "scrollLeft": 624
+      }
+    },
+    {
+      "file": "runs-n02/desktop-1280x800/03-after-reload.png",
+      "label": "Phase balance threshold and exact way finding remain after reload",
+      "bytes": 154260,
+      "sha256": "ecbfe7858130a4f786e9d9250772453bb01372dde67ddd8da4e8ca05b8907d2c",
+      "width": 1280,
+      "height": 800,
+      "scroll": {
+        "clientWidth": 496,
+        "scrollWidth": 1120,
+        "scrollLeft": 0
+      }
+    },
+    {
+      "file": "runs-n02/tablet-834x1112/01-phase-balance-left.png",
+      "label": "Per-board connected load, demand status, phase totals and largest imbalance",
+      "bytes": 123822,
+      "sha256": "3d0c00d693dce32b2f1799545d85eaac30e2a5a5ed9c86ca9a2247c869c7a114",
+      "width": 834,
+      "height": 1112,
+      "scroll": {
+        "clientWidth": 726,
+        "scrollWidth": 1120,
+        "scrollLeft": 0
+      }
+    },
+    {
+      "file": "runs-n02/tablet-834x1112/02-threshold-and-finding.png",
+      "label": "The user threshold and its source plus the unbalanced way finding",
+      "bytes": 113552,
+      "sha256": "9504cf532e2df7eacbb24e3c3d3c20e70526c1ce0277206a6f34059d55169730",
+      "width": 834,
+      "height": 1112,
+      "scroll": {
+        "clientWidth": 726,
+        "scrollWidth": 1120,
+        "scrollLeft": 394
+      }
+    },
+    {
+      "file": "runs-n02/tablet-834x1112/03-after-reload.png",
+      "label": "Phase balance threshold and exact way finding remain after reload",
+      "bytes": 123793,
+      "sha256": "b1392b65d391dc40bc9709a8814b8f96e7de8a132bbe74215646a22fb1c89f05",
+      "width": 834,
+      "height": 1112,
+      "scroll": {
+        "clientWidth": 726,
+        "scrollWidth": 1120,
+        "scrollLeft": 0
+      }
+    }
+  ]
+}

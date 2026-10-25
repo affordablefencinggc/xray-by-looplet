@@ -4,6 +4,16 @@ import type { ElectricalFormResult } from "./electricalForm.ts";
 
 type Issue = { kind: string } & Record<string, unknown>;
 
+function downloadElectricalDiagram(svg: string) {
+  if (typeof document === "undefined") return;
+  const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml;charset=utf-8" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "electrical-single-line.svg";
+  link.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 function issueList(issues: readonly Issue[]) {
   if (issues.length === 0) return <p className="industry-note">No issues reported by this check.</p>;
   return <ul>{issues.map((issue, index) => <li key={index}>{electricalIssueSentence(issue)}</li>)}</ul>;
@@ -12,6 +22,12 @@ function issueList(issues: readonly Issue[]) {
 /** The draft result. Every figure is arithmetic over the user's own inputs, and a value that could not be
  * worked out is shown as "Unknown", never as zero. */
 export function ElectricalDraftResult({ result }: { result: ElectricalFormResult }) {
+  const diagram = result.singleLineDiagram;
+  const phaseTotal = (phase: "L1" | "L2" | "L3") => {
+    const boards = result.loadSchedule?.boards ?? [];
+    if (boards.some((board) => board.phaseConnectedKw[phase] === null)) return "Unknown";
+    return Number(boards.reduce((sum, board) => sum + (board.phaseConnectedKw[phase] ?? 0), 0).toFixed(3));
+  };
   return <section className="industry-result electrical-result" aria-live="polite" aria-label="Electrical draft result" data-electrical-result="true">
     <p><strong>{ELECTRICAL_ESTIMATE_LABEL}</strong></p>
     <p className="industry-note">Draft arithmetic over the values you supplied. Not a cable selection, a protection design, or a compliance statement.</p>
@@ -32,47 +48,66 @@ export function ElectricalDraftResult({ result }: { result: ElectricalFormResult
 
     {result.loadSchedule && <div data-electrical-section="load-schedule">
       <h3>Load schedule</h3>
-      <div className="industry-table-wrap"><table>
-        <caption>Connected load and demand for each board</caption>
-        <thead><tr><th>Board</th><th>Circuits</th><th>Connected (kW)</th><th>Demand (kW)</th></tr></thead>
-        <tbody>{result.loadSchedule.boards.map((board) => <tr key={board.boardId}>
-          <td>{board.boardId}</td><td>{board.circuitIds.join(", ")}</td><td>{Number(board.connectedKw.toFixed(3))}</td>
-          <td>{board.demandKw === null ? "Unknown" : Number(board.demandKw.toFixed(3))}</td>
-        </tr>)}</tbody>
-        <tfoot><tr><th>Total</th><th></th><th>{Number(result.loadSchedule.connectedKw.toFixed(3))}</th><th>{result.loadSchedule.demandKw === null ? "Unknown" : Number(result.loadSchedule.demandKw.toFixed(3))}</th></tr></tfoot>
-      </table></div>
-      <p className="industry-note">Demand is shown only where every circuit on the board has a diversity factor you entered. Otherwise it is Unknown, not zero.</p>
+      <p className="industry-note">The cards show connected load, demand, every stated phase total and the user-sourced balance threshold. Demand is shown only where every circuit on the board has a diversity factor you entered. Otherwise it is Unknown, not zero. A 3-phase circuit is split evenly across L1, L2 and L3 for this estimate; this does not prove actual phase loading or compliance with a wiring standard.</p>
       {issueList(result.loadSchedule.issues)}
+      <div className="electrical-schedule-cards" data-electrical-phase-load role="region" aria-label="Connected load by phase and balance threshold">
+        {result.loadSchedule.boards.map((board) => <article className="electrical-schedule-card" key={board.boardId}>
+          <h4>Board {board.boardId}</h4>
+          <dl>
+            <div><dt>Circuits</dt><dd>{board.circuitIds.join(", ") || "None listed"}</dd></div>
+            <div><dt>Connected load</dt><dd>{Number(board.connectedKw.toFixed(3))} kW</dd></div>
+            <div><dt>Demand</dt><dd>{board.demandKw === null ? "Unknown" : Number(board.demandKw.toFixed(3)) + " kW"}</dd></div>
+            <div><dt>L1 connected</dt><dd>{board.phaseConnectedKw.L1 === null ? "Unknown" : Number(board.phaseConnectedKw.L1.toFixed(3)) + " kW"}</dd></div>
+            <div><dt>L2 connected</dt><dd>{board.phaseConnectedKw.L2 === null ? "Unknown" : Number(board.phaseConnectedKw.L2.toFixed(3)) + " kW"}</dd></div>
+            <div><dt>L3 connected</dt><dd>{board.phaseConnectedKw.L3 === null ? "Unknown" : Number(board.phaseConnectedKw.L3.toFixed(3)) + " kW"}</dd></div>
+            <div><dt>Largest imbalance</dt><dd>{board.phaseBalance.largestImbalancePercent === null ? "Unknown" : Number(board.phaseBalance.largestImbalancePercent.toFixed(1)) + "%" + (board.phaseBalance.heaviestPhase && board.phaseBalance.lightestPhase ? " (" + board.phaseBalance.heaviestPhase + " to " + board.phaseBalance.lightestPhase + ")" : " (balanced)")}</dd></div>
+            <div><dt>Your threshold</dt><dd>{board.phaseBalance.thresholdPercent === null ? "Not supplied" : board.phaseBalance.thresholdPercent + "%"}</dd></div>
+            <div><dt>Threshold source</dt><dd>{board.phaseBalance.thresholdSourceReference ?? "Not supplied"}</dd></div>
+            <div><dt>Within threshold</dt><dd>{board.phaseBalance.withinThreshold === null ? "Not judged" : board.phaseBalance.withinThreshold ? "Yes" : "No"}</dd></div>
+          </dl>
+        </article>)}
+        <article className="electrical-schedule-card electrical-schedule-total">
+          <h4>All boards total</h4>
+          <dl>
+            <div><dt>Connected load</dt><dd>{Number(result.loadSchedule.connectedKw.toFixed(3))} kW</dd></div>
+            <div><dt>Demand</dt><dd>{result.loadSchedule.demandKw === null ? "Unknown" : Number(result.loadSchedule.demandKw.toFixed(3)) + " kW"}</dd></div>
+            <div><dt>L1 connected</dt><dd>{phaseTotal("L1")} kW</dd></div>
+            <div><dt>L2 connected</dt><dd>{phaseTotal("L2")} kW</dd></div>
+            <div><dt>L3 connected</dt><dd>{phaseTotal("L3")} kW</dd></div>
+          </dl>
+        </article>
+      </div>
     </div>}
-
     {result.boardSchedule && <div data-electrical-section="board-schedule">
       <h3>Board ways and spares</h3>
-      <div className="industry-table-wrap" data-electrical-board-ways role="region" aria-label="Board ways and spare ways" tabIndex={0}>
-        <p className="industry-note">Scroll sideways to read each board's way count and spare numbers.</p>
-        <table>
-        <caption>Ways used and spare for each board</caption>
-        <thead><tr><th>Board</th><th>Total ways</th><th>Used</th><th>Spare</th><th>Spare way numbers</th></tr></thead>
-        <tbody>{result.boardSchedule.boards.map((board) => <tr key={board.boardId}>
-          <td>{board.boardId}</td><td>{board.totalWays}</td><td>{board.usedWays}</td><td>{board.spareWays}</td>
-          <td>{board.spareWayNumbers.length === 0 ? "None" : board.spareWayNumbers.join(", ")}</td>
-        </tr>)}</tbody>
-        </table>
+      <div className="electrical-schedule-cards" data-electrical-board-ways role="region" aria-label="Board ways and spare ways">
+        {result.boardSchedule.boards.map((board) => <article className="electrical-schedule-card" key={board.boardId}>
+          <h4>Board {board.boardId}</h4>
+          <dl>
+            <div><dt>Total ways</dt><dd>{board.totalWays}</dd></div>
+            <div><dt>Used</dt><dd>{board.usedWays}</dd></div>
+            <div><dt>Spare</dt><dd>{board.spareWays}</dd></div>
+            <div><dt>Spare way numbers</dt><dd>{board.spareWayNumbers.length === 0 ? "None" : board.spareWayNumbers.join(", ")}</dd></div>
+          </dl>
+        </article>)}
       </div>
-      <div className="industry-table-wrap" data-electrical-way-equipment role="region" aria-label="Electrical way phase and equipment schedule" tabIndex={0}>
-        <p className="industry-note">Scroll sideways to read every column in this schedule.</p>
-        <table>
-        <caption>Recorded phase and equipment by way; details appear as entered</caption>
-        <thead><tr><th>Board</th><th>Way</th><th>Circuit</th><th>Phase</th><th>Device</th><th>Rating (A)</th><th>Rating source</th><th>Revision</th><th>Row source</th></tr></thead>
-        <tbody>{result.boardSchedule.assignments.map((assignment, index) => <tr key={assignment.boardId + "-" + assignment.wayNumber + "-" + assignment.circuitId + "-" + index}>
-          <td>{assignment.boardId}</td><td>{assignment.wayNumber}</td><td>{assignment.circuitId}</td><td>{assignment.phase}</td>
-          <td>{assignment.deviceId || "Not supplied"}</td><td>{assignment.equipmentRatingA?.value ?? "Not supplied"}</td>
-          <td>{assignment.equipmentRatingA?.sourceReference ?? "Not supplied"}</td><td>{assignment.equipmentRevision || "Not supplied"}</td><td>{assignment.sourceReference || "Typed entry"}</td>
-        </tr>)}</tbody>
-        </table>
+      <h4>Recorded phase and equipment by way</h4>
+      <p className="industry-note">Each card shows its recorded way, phase, equipment details and row source as entered.</p>
+      <div className="electrical-schedule-cards" data-electrical-way-equipment role="region" aria-label="Electrical way phase and equipment schedule">
+        {result.boardSchedule.assignments.map((assignment, index) => <article className="electrical-schedule-card" key={assignment.boardId + "-" + assignment.wayNumber + "-" + assignment.circuitId + "-" + index}>
+          <h4>{assignment.boardId} way {assignment.wayNumber} - {assignment.circuitId}</h4>
+          <dl>
+            <div><dt>Phase</dt><dd>{assignment.phase}</dd></div>
+            <div><dt>Device</dt><dd>{assignment.deviceId || "Not supplied"}</dd></div>
+            <div><dt>Rating (A)</dt><dd>{assignment.equipmentRatingA?.value ?? "Not supplied"}</dd></div>
+            <div><dt>Rating source</dt><dd>{assignment.equipmentRatingA?.sourceReference ?? "Not supplied"}</dd></div>
+            <div><dt>Revision</dt><dd>{assignment.equipmentRevision || "Not supplied"}</dd></div>
+            <div><dt>Row source</dt><dd>{assignment.sourceReference || "Typed entry"}</dd></div>
+          </dl>
+        </article>)}
       </div>
       {issueList(result.boardSchedule.issues)}
     </div>}
-
     {result.lighting && <div data-electrical-section="lighting">
       <h3>Lighting</h3>
       <div className="industry-table-wrap"><table>
@@ -148,9 +183,29 @@ export function ElectricalDraftResult({ result }: { result: ElectricalFormResult
 
     {result.circuitBoardJoin && <div data-electrical-section="circuit-board-join">
       <h3>Circuits against board ways</h3>
-      <p>{result.circuitBoardJoin.consistent ? "The load schedule and the board schedule name the same circuits on the same boards." : "The load schedule and the board schedule do not agree."}</p>
-      {issueList(result.circuitBoardJoin.issues)}
+      <p>{result.circuitBoardJoin.consistent
+        ? result.circuitBoardJoin.phaseReconciled === null
+          ? "The load schedule and the board schedule name the same circuits on the same boards, but phase agreement could not be checked because one or more circuit or way phases are not stated."
+          : "The load schedule and the board schedule name the same circuits on the same boards, and the stated circuit and way phases agree."
+        : result.circuitBoardJoin.phaseReconciled === null
+          ? "The load schedule and board schedule have differences. Phase agreement could not be checked for every assignment because phase details are not stated."
+          : "The load schedule and the board schedule do not agree."}</p>
+      {result.circuitBoardJoin.issues.length > 0 || result.circuitBoardJoin.phaseUnknowns.length === 0 ? issueList(result.circuitBoardJoin.issues) : null}
+      {result.circuitBoardJoin.phaseUnknowns.length > 0 && <ul data-electrical-phase-unknown>
+        {result.circuitBoardJoin.phaseUnknowns.map((unknown, index) => <li key={unknown.circuitId + "-" + unknown.boardId + "-" + unknown.wayNumber + "-" + index}>
+          Phase comparison for circuit {unknown.circuitId} at board {unknown.boardId} way {unknown.wayNumber} could not be checked: circuit phase {unknown.circuitPhase}, way phase {unknown.wayPhase}.
+        </li>)}
+      </ul>}
       <p className="industry-note">This compares the circuits you listed with the ways you gave them. Way numbers and clashes are checked in the board section.</p>
+    </div>}
+
+    {diagram && <div data-electrical-section="single-line-diagram">
+      <h3>Single-line diagram</h3>
+      <p className="industry-note">Generated from the entered circuit registry, board ways and load schedule. Source nodes show each circuit source reference. This is a draft view of supplied records; it does not read or verify a drawing.</p>
+      {diagram.status === "ready" ? <>
+        <button type="button" onClick={() => downloadElectricalDiagram(diagram.svg)}>Export diagram SVG</button>
+        <div className="industry-svg-scroll" data-electrical-single-line role="region" aria-label="Generated electrical single-line diagram" tabIndex={0} dangerouslySetInnerHTML={{ __html: diagram.svg }} />
+      </> : <p className="industry-note" role="status">{diagram.message}</p>}
     </div>}
 
     {result.circuitIdentity && <div data-electrical-section="circuit-identity">
@@ -160,6 +215,6 @@ export function ElectricalDraftResult({ result }: { result: ElectricalFormResult
       <p className="industry-note">Circuit names are matched exactly as typed, so C1 and c1 are different circuits and are reported, not merged. This finds disagreement between your records; it cannot say a circuit is correct.</p>
     </div>}
 
-    {!result.voltageDrop && !result.loadSchedule && !result.boardSchedule && !result.lighting && !result.protection && !result.earthing && !result.testHandover && !result.energySystem && !result.containment && !result.circuitBoardJoin && !result.circuitIdentity && <p className="industry-note">Nothing entered yet. Fill in a row above and press Calculate electrical draft.</p>}
+    {!result.voltageDrop && !result.loadSchedule && !result.boardSchedule && !result.lighting && !result.protection && !result.earthing && !result.testHandover && !result.energySystem && !result.containment && !result.circuitBoardJoin && !result.circuitIdentity && !result.singleLineDiagram && <p className="industry-note">Nothing entered yet. Fill in a row above and press Calculate electrical draft.</p>}
   </section>;
 }

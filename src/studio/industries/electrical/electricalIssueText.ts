@@ -24,7 +24,7 @@ export function electricalIssueSentence(issue: Issue): string {
     case "duplicate-reference":
       return `${num(issue.documentId)} mentions circuit ${num(issue.circuitId)} more than once. Only the first mention is used.`;
     case "unknown-circuit":
-      return `${num(issue.documentId)} mentions circuit ${num(issue.circuitId)}, which is not in the circuit list.`;
+      return `${num(issue.documentId)} mentions circuit ${num(issue.circuitId)}, which is not in the circuit list.${typeof issue.sourceReference === "string" && issue.sourceReference.trim() ? ` Source: ${issue.sourceReference}.` : ""}`;
     case "board-mismatch":
       return `${num(issue.documentId)} puts circuit ${num(issue.circuitId)} on board ${num(issue.documentBoardId)}, but the circuit list puts it on board ${num(issue.registryBoardId)}.`;
     case "not-on-any-drawing":
@@ -39,6 +39,21 @@ export function electricalIssueSentence(issue: Issue): string {
       return `A declared total names board ${num(issue.boardId)}, which has no circuits.`;
     case "duplicate-declared-total":
       return `Board ${num(issue.boardId)} has more than one declared total.`;
+    case "duplicate-phase-balance-threshold":
+      return `Board ${num(issue.boardId)} has more than one phase-balance threshold. Keep one sourced limit.`;
+    case "phase-balance-threshold-unknown-board":
+      return `The phase-balance threshold names board ${num(issue.boardId)}, which has no connected loads.`;
+    case "phase-imbalance-exceeds-threshold": {
+      const percentage = (value: unknown) => String(Number(Number(value).toFixed(1)));
+      const refs = Array.isArray(issue.wayReferences)
+        ? issue.wayReferences.map((item) => item as { circuitId?: unknown; wayNumber?: unknown })
+        : [];
+      const locations = refs.map((item) => `${num(issue.boardId)} way ${num(item.wayNumber)} (circuit ${num(item.circuitId)})`);
+      const checkedWays = locations.length === 0
+        ? "no matching way is recorded for the heaviest phase " + num(issue.heaviestPhase)
+        : "check " + (locations.length === 1 ? locations[0] : locations.slice(0, -1).join(", ") + " and " + locations.at(-1));
+      return "Board " + num(issue.boardId) + ": the connected-load imbalance is " + percentage(issue.imbalancePercent) + "%, with " + num(issue.heaviestPhase) + " heaviest and " + num(issue.lightestPhase) + " lightest, above your " + percentage(issue.thresholdPercent) + "% threshold from " + num(issue.thresholdSourceReference) + "; " + checkedWays + ".";
+    }
     case "duplicate-board":
       return `Board ${num(issue.boardId)} is listed more than once. Only the first entry is used.`;
     case "unknown-board":

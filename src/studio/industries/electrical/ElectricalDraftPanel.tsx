@@ -1,6 +1,7 @@
-import { useId } from "react";
+import { useId, useRef } from "react";
 import type { IndustryDraftPanelProps } from "../draftPanel";
 import { ELECTRICAL_SCOPE_RULE } from "./electricalPolicy.ts";
+import { renameElectricalCircuit } from "./electricalCircuitRename.ts";
 import { ElectricalDraftResult } from "./ElectricalDraftResult.tsx";
 import { TestResultImportBox } from "./TestResultImportBox.tsx";
 import { LoadScheduleImportBox } from "./LoadScheduleImportBox.tsx";
@@ -42,8 +43,15 @@ const WAY_PHASE_OPTIONS = ["not stated", "L1", "L2", "L3"] as const;
 
 export function ElectricalDraftPanel({ value, onChange, disabled }: IndustryDraftPanelProps<ElectricalForm>) {
   const prefix = useId();
+  const circuitRenameStart = useRef<{ index: number; circuitId: string } | null>(null);
   // Any edit clears the calculated flag, so a result never stays on screen after its inputs change.
   const change = (next: ElectricalForm) => { onChange({ ...next, calculated: false }); };
+  const commitCircuitRename = (form: ElectricalForm, index: number) => {
+    const started = circuitRenameStart.current;
+    if (!started || started.index !== index) return form;
+    circuitRenameStart.current = null;
+    return renameElectricalCircuit(form, index, started.circuitId, form.identityCircuits[index]?.circuitId ?? "");
+  };
   const evaluation = value.calculated ? evaluateElectricalForm(value) : null;
 
   const operandFields = (id: string, label: string, operand: OperandForm, set: (next: OperandForm) => void) => (
@@ -62,7 +70,9 @@ export function ElectricalDraftPanel({ value, onChange, disabled }: IndustryDraf
   return <form className="industry-form" data-electrical-worksheet="true" onSubmit={event => {
     event.preventDefault();
     if (disabled) return;
-    onChange({ ...value, calculated: true });
+    const pendingRename = circuitRenameStart.current;
+    const submitted = pendingRename ? commitCircuitRename(value, pendingRename.index) : value;
+    onChange({ ...submitted, calculated: true });
   }}>
     <p className="industry-note">Electrical draft. Enter each value with the reference it came from. Nothing here selects a cable, sizes protection or certifies a design.</p>
     <p className="industry-note">{ELECTRICAL_SCOPE_RULE}</p>
@@ -86,7 +96,7 @@ export function ElectricalDraftPanel({ value, onChange, disabled }: IndustryDraf
 
     <fieldset disabled={disabled}>
       <legend>Load schedule</legend>
-      <p className="industry-note">Demand is worked out only where every circuit on a board has a diversity factor you entered. Leave the factor blank if you do not have one: demand then shows as Unknown, not zero. Set each circuit phase from your schedule; an old imported file without phases stays not stated.</p>
+      <p className="industry-note">Demand is worked out only where every circuit on a board has a diversity factor you entered. Leave the factor blank if you do not have one: demand then shows as Unknown, not zero. Set each circuit phase from your schedule; an old imported file without phases stays not stated. A 3-phase load is divided evenly across L1, L2 and L3 for the connected-load estimate.</p>
       {value.loads.map((load, index) => {
         const diversity = load.diversityFactor ?? { value: "", sourceReference: "" };
         return <fieldset key={index}>
@@ -115,6 +125,8 @@ export function ElectricalDraftPanel({ value, onChange, disabled }: IndustryDraf
           {textField(`board-${index}-ways`, "Total ways", board.totalWays, next => change({ ...value, boards: value.boards.map((entry, i) => i === index ? { ...entry, totalWays: next } : entry) }), "numeric")}
         </div>
         {textField(`board-${index}-ref`, "Source reference for the number of ways", board.sourceReference, next => change({ ...value, boards: value.boards.map((entry, i) => i === index ? { ...entry, sourceReference: next } : entry) }))}
+        {operandFields(`board-${index}-phase-balance`, "Largest connected-phase imbalance limit (%, 0 to 100)", board.phaseBalanceThreshold, next => change({ ...value, boards: value.boards.map((entry, i) => i === index ? { ...entry, phaseBalanceThreshold: next } : entry) }))}
+        <p className="industry-note">Optional. Enter your threshold and source. The worksheet compares (heaviest connected kW minus lightest) / heaviest x 100; it applies no standard threshold.</p>
         <button type="button" onClick={() => change({ ...value, boards: value.boards.filter((_, i) => i !== index) })}>Remove board {index + 1}</button>
       </fieldset>)}
       <div className="industry-actions"><button type="button" disabled={value.boards.length >= 100} onClick={() => change({ ...value, boards: [...value.boards, createEmptyElectricalBoard()] })}>Add board</button></div>
@@ -318,13 +330,13 @@ export function ElectricalDraftPanel({ value, onChange, disabled }: IndustryDraf
 
     <fieldset disabled={disabled}>
       <legend>Circuit identity</legend>
-      <p className="industry-note">List your circuits once, with the board each belongs to. Then list each drawing and schedule with its revision, and the circuits it mentions with the board it shows them on. The check reports any disagreement.</p>
+      <p className="industry-note">List your circuits once, with the board each belongs to. Then list each drawing and schedule with its revision, and the circuits it mentions with the board it shows them on. The check reports any disagreement. Renaming a listed circuit updates locally stored schedules and typed mentions. CSV-imported mentions keep their original file and line so an old id is reported for review.</p>
       {value.identityCircuits.map((entry, index) => {
         const setCircuit = (patch: Partial<typeof entry>) => change({ ...value, identityCircuits: value.identityCircuits.map((row, i) => i === index ? { ...row, ...patch } : row) });
         return <fieldset key={index}>
           <legend>Listed circuit {index + 1}</legend>
           <div className="industry-fields">
-            {textField(`ic-${index}-id`, "Listed circuit", entry.circuitId, next => setCircuit({ circuitId: next }))}
+            <label htmlFor={`${prefix}-ic-${index}-id`}>Listed circuit<input id={`${prefix}-ic-${index}-id`} value={entry.circuitId} onFocus={() => { circuitRenameStart.current = { index, circuitId: entry.circuitId }; }} onChange={event => change({ ...value, identityCircuits: value.identityCircuits.map((row, i) => i === index ? { ...row, circuitId: event.target.value } : row) })} onBlur={() => change(commitCircuitRename(value, index))} /></label>
             {textField(`ic-${index}-board`, "Listed circuit board", entry.boardId, next => setCircuit({ boardId: next }))}
             {textField(`ic-${index}-desc`, "Listed circuit description", entry.description, next => setCircuit({ description: next }))}
             {textField(`ic-${index}-ref`, "Listed circuit source reference", entry.sourceReference, next => setCircuit({ sourceReference: next }))}
@@ -365,7 +377,7 @@ export function ElectricalDraftPanel({ value, onChange, disabled }: IndustryDraf
         run={(text, fileName) => {
           const result = parseMentionCsv(text, { fileName, existingSources: value.identityReferences.map(row => row.sourceReference ?? "") });
           if (!result.ok) return { ok: false, lines: result.problems };
-          change({ ...value, identityReferences: [...value.identityReferences, ...result.mentions.map(row => ({ ...createEmptyElectricalIdentityReference(), ...row }))] });
+          change({ ...value, identityReferences: [...value.identityReferences, ...result.mentions.map(row => ({ ...createEmptyElectricalIdentityReference(), ...row, importedFromCsv: true }))] });
           return { ok: true, lines: [result.sentence] };
         }} />
     </fieldset>

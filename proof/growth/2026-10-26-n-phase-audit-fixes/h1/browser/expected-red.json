@@ -1,0 +1,295 @@
+{
+  "schema": "xray.electrical.phase-audit-followups/v1",
+  "mode": "expected-red",
+  "baseUrl": "http://127.0.0.1:8101/",
+  "startedAt": "2026-10-25T11:36:31.262Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "branch": "feature/electrical-phase-audit-fixes",
+    "checkoutCommit": "cc15df4e052a8006061c33d59f23c3bde8c00006",
+    "runtimeSourceCommit": "755321c43ab97066ba34bc6c67efeb4cb29aa269",
+    "runtimeFileSha256": {
+      "src/studio/industries/electrical/ElectricalDraftResult.tsx": "21a07a0b1fa5a03130600505850e778796f42eba1a6e4efbc172f11d446e27bc",
+      "src/studio/industries/electrical/LoadScheduleImportBox.tsx": "becbbe0824c99990f589583908e96bb0046750658cf10eb13b69610c08273433",
+      "src/studio/industries/electrical/circuitBoardJoin.ts": "5b4fc74a3e68926a3b80fa7de82e193bca1979c82a364916b0fefdb523766396",
+      "src/studio/industries/electrical/csvTable.ts": "35c58f00ae8c0286d2fc25d944f408f13b42ff82bc631a4bad9f1677ed3b7de4",
+      "src/studio/industries/industryDrafts.css": "78458f323a80f517d09738d21fdb58b3b19a7484bb5a51f1c99cf4cd235ed458"
+    },
+    "note": "Only the five H0 runtime files were temporarily restored from the named integration baseline; branch HEAD stayed at H0."
+  },
+  "input": "Synthetic board DB-1 and pasted CSV rows only. Equipment rating cites SYNTHETIC TEST TABLE - not a standard.",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "synthetic-board-imported",
+          "pass": true,
+          "boardId": "DB-1",
+          "totalWays": 6
+        },
+        {
+          "id": "first-pasted-batch-imported",
+          "pass": true,
+          "source": "Imported from pasted CSV, line 2",
+          "rows": [
+            3,
+            3,
+            1
+          ]
+        },
+        {
+          "id": "second-pasted-batch-refused-on-baseline",
+          "pass": true,
+          "status": "refused",
+          "refusal": "Import circuit loads and board ways from a CSV Columns: circuit, board, way, load kw; optionally diversity, circuit phase, way phase, device, rating a, rating source, revision. One row is one circuit: its board, way and connected load in kW. Missing phase columns on older files become not stated, never guessed. A blank"
+        },
+        {
+          "id": "baseline-phase-table-columns-overflow",
+          "pass": true,
+          "clientWidth": 496,
+          "scrollWidth": 1120,
+          "tableWidth": 1120,
+          "thresholdSourcePresent": true
+        },
+        {
+          "id": "baseline-join-omits-unknown-phase-disclosure",
+          "pass": true,
+          "headline": "Circuits against board ways The load schedule and the board schedule name the same circuits on the same boards. No issues reported by this check. This compares the circuits you listed with the ways you gave them. Way numbers and c",
+          "phaseUnknownCount": 0
+        },
+        {
+          "id": "no-page-width-horizontal-overflow",
+          "pass": true,
+          "viewportWidth": 1280,
+          "documentWidth": 1280
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-red/desktop-1280x800/01-second-paste-refused.png",
+          "label": "The baseline refuses a second distinct pasted CSV batch because both use the same source name",
+          "bytes": 137668,
+          "sha256": "ea4420d723fa4fdc482e7f9b4803b165311fc577696d62807d7972da75b99dde",
+          "width": 1280,
+          "height": 800,
+          "scroll": {
+            "clientWidth": 494,
+            "scrollWidth": 494,
+            "scrollLeft": 0
+          }
+        },
+        {
+          "file": "runs-red/desktop-1280x800/02-phase-table-overflow-left.png",
+          "label": "The baseline phase table starts at the left while threshold and result columns extend beyond the worksheet width",
+          "bytes": 154214,
+          "sha256": "900815307133f8604d56517321bf2dcbffc94bf94a3b977a150b195254c8cc4b",
+          "width": 1280,
+          "height": 800,
+          "scroll": {
+            "clientWidth": 496,
+            "scrollWidth": 1120,
+            "scrollLeft": 0
+          }
+        },
+        {
+          "file": "runs-red/desktop-1280x800/03-phase-unknown-not-disclosed.png",
+          "label": "The baseline says the schedules agree while C3 way phase is not stated",
+          "bytes": 125898,
+          "sha256": "6d8649dbc100247a0ecd56dcfdab3131b81db5f19c95d2c802c28d17e33560d5",
+          "width": 1280,
+          "height": 800,
+          "scroll": {
+            "clientWidth": 496,
+            "scrollWidth": 496,
+            "scrollLeft": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "synthetic-board-imported",
+          "pass": true,
+          "boardId": "DB-1",
+          "totalWays": 6
+        },
+        {
+          "id": "first-pasted-batch-imported",
+          "pass": true,
+          "source": "Imported from pasted CSV, line 2",
+          "rows": [
+            3,
+            3,
+            1
+          ]
+        },
+        {
+          "id": "second-pasted-batch-refused-on-baseline",
+          "pass": true,
+          "status": "refused",
+          "refusal": "Import circuit loads and board ways from a CSV Columns: circuit, board, way, load kw; optionally diversity, circuit phase, way phase, device, rating a, rating source, revision. One row is one circuit: its board, way and connected load in kW. Missing phase columns on older files become not stated, never guessed. A blank"
+        },
+        {
+          "id": "baseline-phase-table-columns-overflow",
+          "pass": true,
+          "clientWidth": 726,
+          "scrollWidth": 1120,
+          "tableWidth": 1120,
+          "thresholdSourcePresent": true
+        },
+        {
+          "id": "baseline-join-omits-unknown-phase-disclosure",
+          "pass": true,
+          "headline": "Circuits against board ways The load schedule and the board schedule name the same circuits on the same boards. No issues reported by this check. This compares the circuits you listed with the ways you gave them. Way numbers and c",
+          "phaseUnknownCount": 0
+        },
+        {
+          "id": "no-page-width-horizontal-overflow",
+          "pass": true,
+          "viewportWidth": 834,
+          "documentWidth": 834
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-red/tablet-834x1112/01-second-paste-refused.png",
+          "label": "The baseline refuses a second distinct pasted CSV batch because both use the same source name",
+          "bytes": 94688,
+          "sha256": "fa72d031c71f9aea76a2dc07a77ce86d95759c338a62d8e7309b8cb670d4e70b",
+          "width": 834,
+          "height": 1112,
+          "scroll": {
+            "clientWidth": 724,
+            "scrollWidth": 724,
+            "scrollLeft": 0
+          }
+        },
+        {
+          "file": "runs-red/tablet-834x1112/02-phase-table-overflow-left.png",
+          "label": "The baseline phase table starts at the left while threshold and result columns extend beyond the worksheet width",
+          "bytes": 123497,
+          "sha256": "ff5c3b60f4aeb769560aa7d871c5c321d9dbc491eebdfb44430ded5d406c10f3",
+          "width": 834,
+          "height": 1112,
+          "scroll": {
+            "clientWidth": 726,
+            "scrollWidth": 1120,
+            "scrollLeft": 0
+          }
+        },
+        {
+          "file": "runs-red/tablet-834x1112/03-phase-unknown-not-disclosed.png",
+          "label": "The baseline says the schedules agree while C3 way phase is not stated",
+          "bytes": 108546,
+          "sha256": "0050b211390d8426552b81c41bee14bc44d25f3e03e8ed2e7044985b297f25fb",
+          "width": 834,
+          "height": 1112,
+          "scroll": {
+            "clientWidth": 726,
+            "scrollWidth": 726,
+            "scrollLeft": 0
+          }
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "networkDiagnostics": [
+    "requestfailed[desktop-1280x800]: http://127.0.0.1:8101/api/pricing-research net::ERR_ABORTED",
+    "requestfailed[tablet-834x1112]: http://127.0.0.1:8101/api/pricing-research net::ERR_ABORTED"
+  ],
+  "finishedAt": "2026-10-25T11:36:49.766Z",
+  "result": "EXPECTED RED: baseline exhibits three independently observed follow-up defects",
+  "screenshots": [
+    {
+      "file": "runs-red/desktop-1280x800/01-second-paste-refused.png",
+      "label": "The baseline refuses a second distinct pasted CSV batch because both use the same source name",
+      "bytes": 137668,
+      "sha256": "ea4420d723fa4fdc482e7f9b4803b165311fc577696d62807d7972da75b99dde",
+      "width": 1280,
+      "height": 800,
+      "scroll": {
+        "clientWidth": 494,
+        "scrollWidth": 494,
+        "scrollLeft": 0
+      }
+    },
+    {
+      "file": "runs-red/desktop-1280x800/02-phase-table-overflow-left.png",
+      "label": "The baseline phase table starts at the left while threshold and result columns extend beyond the worksheet width",
+      "bytes": 154214,
+      "sha256": "900815307133f8604d56517321bf2dcbffc94bf94a3b977a150b195254c8cc4b",
+      "width": 1280,
+      "height": 800,
+      "scroll": {
+        "clientWidth": 496,
+        "scrollWidth": 1120,
+        "scrollLeft": 0
+      }
+    },
+    {
+      "file": "runs-red/desktop-1280x800/03-phase-unknown-not-disclosed.png",
+      "label": "The baseline says the schedules agree while C3 way phase is not stated",
+      "bytes": 125898,
+      "sha256": "6d8649dbc100247a0ecd56dcfdab3131b81db5f19c95d2c802c28d17e33560d5",
+      "width": 1280,
+      "height": 800,
+      "scroll": {
+        "clientWidth": 496,
+        "scrollWidth": 496,
+        "scrollLeft": 0
+      }
+    },
+    {
+      "file": "runs-red/tablet-834x1112/01-second-paste-refused.png",
+      "label": "The baseline refuses a second distinct pasted CSV batch because both use the same source name",
+      "bytes": 94688,
+      "sha256": "fa72d031c71f9aea76a2dc07a77ce86d95759c338a62d8e7309b8cb670d4e70b",
+      "width": 834,
+      "height": 1112,
+      "scroll": {
+        "clientWidth": 724,
+        "scrollWidth": 724,
+        "scrollLeft": 0
+      }
+    },
+    {
+      "file": "runs-red/tablet-834x1112/02-phase-table-overflow-left.png",
+      "label": "The baseline phase table starts at the left while threshold and result columns extend beyond the worksheet width",
+      "bytes": 123497,
+      "sha256": "ff5c3b60f4aeb769560aa7d871c5c321d9dbc491eebdfb44430ded5d406c10f3",
+      "width": 834,
+      "height": 1112,
+      "scroll": {
+        "clientWidth": 726,
+        "scrollWidth": 1120,
+        "scrollLeft": 0
+      }
+    },
+    {
+      "file": "runs-red/tablet-834x1112/03-phase-unknown-not-disclosed.png",
+      "label": "The baseline says the schedules agree while C3 way phase is not stated",
+      "bytes": 108546,
+      "sha256": "0050b211390d8426552b81c41bee14bc44d25f3e03e8ed2e7044985b297f25fb",
+      "width": 834,
+      "height": 1112,
+      "scroll": {
+        "clientWidth": 726,
+        "scrollWidth": 726,
+        "scrollLeft": 0
+      }
+    }
+  ]
+}

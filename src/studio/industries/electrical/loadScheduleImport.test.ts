@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { calculateElectricalForm, createEmptyElectricalAssignment, createEmptyElectricalBoard, createEmptyElectricalForm, createEmptyElectricalLoad, type ElectricalForm } from "./electricalForm.ts";
 import { MAX_LOAD_IMPORT_CHARS, parseLoadScheduleCsv } from "./loadScheduleImport.ts";
+import { nextPastedCsvName } from "./csvTable.ts";
 
 const HEAD = "circuit,board,way,load kw,diversity";
 const GOOD = [HEAD, "C1,DB-1,1,2.5,0.8", "C2,DB-1,2,4,", "C3,DB-2,1,1.2,0.5"].join("\n");
@@ -136,4 +137,23 @@ test("invalid phase and incomplete equipment rows are refused all or nothing wit
   const incomplete = parseLoadScheduleCsv([head, "C1,DB-1,1,2,L1,L1,CB-1,,,"].join("\n"), opts());
   assert.equal(incomplete.ok, false);
   if (!incomplete.ok) assert.match(incomplete.problems[0], /^Line 2: the device, rating, rating source and revision must either all be filled or all be blank/);
+});
+
+test("two distinct pasted load CSVs receive different source names and both import", () => {
+  const firstName = nextPastedCsvName([]);
+  assert.equal(firstName, "pasted CSV 1");
+  const first = parseLoadScheduleCsv(GOOD, opts({ fileName: firstName }));
+  assert.equal(first.ok, true);
+  if (!first.ok) return;
+  const firstSources = first.loads.map((load) => load.connectedKw.sourceReference);
+  const secondName = nextPastedCsvName(firstSources);
+  assert.equal(secondName, "pasted CSV 2");
+  const second = parseLoadScheduleCsv([HEAD, "C9,DB-1,7,3.5,0.7"].join("\n"), opts({
+    fileName: secondName,
+    existingLoadSources: firstSources,
+    existingAssignmentCount: first.ways.length,
+  }));
+  assert.equal(second.ok, true);
+  if (!second.ok) return;
+  assert.equal(second.loads[0].connectedKw.sourceReference, "Imported from pasted CSV 2, line 2");
 });

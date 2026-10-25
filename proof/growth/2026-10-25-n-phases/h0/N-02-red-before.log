@@ -1,0 +1,468 @@
+TAP version 13
+# Subtest: an empty worksheet reports nothing at all, not a zero
+ok 1 - an empty worksheet reports nothing at all, not a zero
+  ---
+  duration_ms: 4.8429
+  type: 'test'
+  ...
+# Subtest: a blank row is skipped, a half-filled row is an error naming the row and the field
+ok 2 - a blank row is skipped, a half-filled row is an error naming the row and the field
+  ---
+  duration_ms: 1.6353
+  type: 'test'
+  ...
+# Subtest: blank load, board and way rows are skipped in every section, not reported
+ok 3 - blank load, board and way rows are skipped in every section, not reported
+  ---
+  duration_ms: 2.0263
+  type: 'test'
+  ...
+# Subtest: a value with no source reference is refused rather than calculated
+ok 4 - a value with no source reference is refused rather than calculated
+  ---
+  duration_ms: 0.2143
+  type: 'test'
+  ...
+# Subtest: the voltage drop worksheet reports the drop in volts and percent against the entered limit
+ok 5 - the voltage drop worksheet reports the drop in volts and percent against the entered limit
+  ---
+  duration_ms: 1.1923
+  type: 'test'
+  ...
+# Subtest: zero, negative, signed and non-decimal values are refused in plain words
+ok 6 - zero, negative, signed and non-decimal values are refused in plain words
+  ---
+  duration_ms: 0.5672
+  type: 'test'
+  ...
+# Subtest: a blank diversity factor leaves demand unknown, never zero; a reference with no value is refused
+ok 7 - a blank diversity factor leaves demand unknown, never zero; a reference with no value is refused
+  ---
+  duration_ms: 3.2926
+  type: 'test'
+  ...
+# Subtest: N-07 form phases reconcile circuit and way and retain sourced equipment on the way
+ok 8 - N-07 form phases reconcile circuit and way and retain sourced equipment on the way
+  ---
+  duration_ms: 2.4624
+  type: 'test'
+  ...
+# Subtest: a diversity factor above 1 is refused by the engine and reported as one plain sentence by the screen helper
+ok 9 - a diversity factor above 1 is refused by the engine and reported as one plain sentence by the screen helper
+  ---
+  duration_ms: 0.8379
+  type: 'test'
+  ...
+# Subtest: the board schedule reports spare ways and flags a way used twice; ways must be whole numbers
+ok 10 - the board schedule reports spare ways and flags a way used twice; ways must be whole numbers
+  ---
+  duration_ms: 0.7677
+  type: 'test'
+  ...
+# Subtest: listing circuit ways with no board is refused, and a board needs its source reference
+ok 11 - listing circuit ways with no board is refused, and a board needs its source reference
+  ---
+  duration_ms: 0.3853
+  type: 'test'
+  ...
+# Subtest: the stored form schema is strict: extra keys and numbers in place of text are refused
+ok 12 - the stored form schema is strict: extra keys and numbers in place of text are refused
+  ---
+  duration_ms: 0.4637
+  type: 'test'
+  ...
+# Subtest: the screen helper never throws and returns the same result as the calculation
+ok 13 - the screen helper never throws and returns the same result as the calculation
+  ---
+  duration_ms: 0.277
+  type: 'test'
+  ...
+# Subtest: calculating does not change the form it is given
+ok 14 - calculating does not change the form it is given
+  ---
+  duration_ms: 0.1662
+  type: 'test'
+  ...
+# Subtest: the lighting section reports the average against the target, with the target carried in the result
+ok 15 - the lighting section reports the average against the target, with the target carried in the result
+  ---
+  duration_ms: 1.6762
+  type: 'test'
+  ...
+# Subtest: a blank factor leaves the lighting average unknown, never assumed to be 1; a reference with no value is refused
+ok 16 - a blank factor leaves the lighting average unknown, never assumed to be 1; a reference with no value is refused
+  ---
+  duration_ms: 0.3194
+  type: 'test'
+  ...
+# Subtest: zero fixtures is a real answer (0 lux, below target), not an error and not blank
+ok 17 - zero fixtures is a real answer (0 lux, below target), not an error and not blank
+  ---
+  duration_ms: 0.1331
+  type: 'test'
+  ...
+# Subtest: lighting inputs that are wrong are refused in plain words naming the room and the field
+ok 18 - lighting inputs that are wrong are refused in plain words naming the room and the field
+  ---
+  duration_ms: 0.5955
+  type: 'test'
+  ...
+# Subtest: rooms need fixture types and fixture types need rooms; blank lighting rows are skipped
+ok 19 - rooms need fixture types and fixture types need rooms; blank lighting rows are skipped
+  ---
+  duration_ms: 0.224
+  type: 'test'
+  ...
+# Subtest: a draft saved before the lighting sections existed still opens, with those sections empty
+ok 20 - a draft saved before the lighting sections existed still opens, with those sections empty
+  ---
+  duration_ms: 0.1714
+  type: 'test'
+  ...
+# Subtest: the protection section is consistent when the figures sit inside the limits entered, and says what it is not
+ok 21 - the protection section is consistent when the figures sit inside the limits entered, and says what it is not
+  ---
+  duration_ms: 1.0531
+  type: 'test'
+  ...
+# Subtest: protection figures that disagree are reported by the engine, and a blank upstream means no upstream device
+ok 22 - protection figures that disagree are reported by the engine, and a blank upstream means no upstream device
+  ---
+  duration_ms: 0.3642
+  type: 'test'
+  ...
+# Subtest: a half-filled protection row is refused in plain words; circuits need devices and devices need circuits
+ok 23 - a half-filled protection row is refused in plain words; circuits need devices and devices need circuits
+  ---
+  duration_ms: 0.323
+  type: 'test'
+  ...
+# Subtest: blank protection rows are skipped, and a draft saved before the protection arrays existed still opens
+ok 24 - blank protection rows are skipped, and a draft saved before the protection arrays existed still opens
+  ---
+  duration_ms: 0.1466
+  type: 'test'
+  ...
+# Subtest: the earthing section compares conductor size, electrode resistance and the bond lists with what was entered
+ok 25 - the earthing section compares conductor size, electrode resistance and the bond lists with what was entered
+  ---
+  duration_ms: 1.1055
+  type: 'test'
+  ...
+# Subtest: a blank conductor size means none recorded, reported and never taken as adequate
+ok 26 - a blank conductor size means none recorded, reported and never taken as adequate
+  ---
+  duration_ms: 0.18
+  type: 'test'
+  ...
+# Subtest: half-filled earthing rows are refused in plain words, and blank rows and bond names are skipped
+ok 27 - half-filled earthing rows are refused in plain words, and blank rows and bond names are skipped
+  ---
+  duration_ms: 0.2088
+  type: 'test'
+  ...
+# Subtest: bond lists alone are enough to run the earthing section, and a draft from before the earthing arrays still opens
+ok 28 - bond lists alone are enough to run the earthing section, and a draft from before the earthing arrays still opens
+  ---
+  duration_ms: 0.2095
+  type: 'test'
+  ...
+# Subtest: containment totals segments plus the supplied allowance and gives each circuit a cable length rounded up
+ok 29 - containment totals segments plus the supplied allowance and gives each circuit a cable length rounded up
+  ---
+  duration_ms: 1.3864
+  type: 'test'
+  ...
+# Subtest: a segment length of 1.005 is read exactly and rounds up
+ok 30 - a segment length of 1.005 is read exactly and rounds up
+  ---
+  duration_ms: 0.1627
+  type: 'test'
+  ...
+# Subtest: bad containment values are refused in plain words naming the row and field
+ok 31 - bad containment values are refused in plain words naming the row and field
+  ---
+  duration_ms: 1.2984
+  type: 'test'
+  ...
+# Subtest: blank containment rows are skipped and an older saved draft without them still opens
+ok 32 - blank containment rows are skipped and an older saved draft without them still opens
+  ---
+  duration_ms: 0.4293
+  type: 'test'
+  ...
+# Subtest: the load schedule and the board ways are compared with no extra input
+ok 33 - the load schedule and the board ways are compared with no extra input
+  ---
+  duration_ms: 1.2294
+  type: 'test'
+  ...
+# Subtest: N-02 form calculates stated-phase connected totals against the sourced threshold and way schedule
+not ok 34 - N-02 form calculates stated-phase connected totals against the sourced threshold and way schedule
+  ---
+  duration_ms: 0.5176
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-codex-t2\\src\\studio\\industries\\electrical\\electricalForm.test.ts:343:1'
+  failureType: 'testCodeFailure'
+  error: ''
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    calculateElectricalForm (file:///C:/repos/xray-engine-codex-t2/src/studio/industries/electrical/electricalForm.ts:379:39)
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-t2/src/studio/industries/electrical/electricalForm.test.ts:355:18)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: N-02 threshold accepts zero with a source and refuses a value without a source
+not ok 35 - N-02 threshold accepts zero with a source and refuses a value without a source
+  ---
+  duration_ms: 0.2454
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-codex-t2\\src\\studio\\industries\\electrical\\electricalForm.test.ts:366:1'
+  failureType: 'testCodeFailure'
+  error: ''
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    calculateElectricalForm (file:///C:/repos/xray-engine-codex-t2/src/studio/industries/electrical/electricalForm.ts:379:39)
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-t2/src/studio/industries/electrical/electricalForm.test.ts:372:20)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: the join runs only when there are both loads and ways
+ok 36 - the join runs only when there are both loads and ways
+  ---
+  duration_ms: 0.2914
+  type: 'test'
+  ...
+# Subtest: circuit identity agrees when every drawing and schedule names the same circuits on the same boards
+ok 37 - circuit identity agrees when every drawing and schedule names the same circuits on the same boards
+  ---
+  duration_ms: 1.5202
+  type: 'test'
+  ...
+# Subtest: circuit identity reports a mismatch, an unknown circuit, a repeat and a circuit on no drawing or schedule
+ok 38 - circuit identity reports a mismatch, an unknown circuit, a repeat and a circuit on no drawing or schedule
+  ---
+  duration_ms: 0.3361
+  type: 'test'
+  ...
+# Subtest: bad identity values are refused in plain words naming the row and field
+ok 39 - bad identity values are refused in plain words naming the row and field
+  ---
+  duration_ms: 0.6255
+  type: 'test'
+  ...
+# Subtest: blank identity rows are skipped and an older saved draft without them still opens
+ok 40 - blank identity rows are skipped and an older saved draft without them still opens
+  ---
+  duration_ms: 0.1455
+  type: 'test'
+  ...
+# Subtest: legacy circuit and way records open with phase and equipment marked not stated
+ok 41 - legacy circuit and way records open with phase and equipment marked not stated
+  ---
+  duration_ms: 0.3985
+  type: 'test'
+  ...
+# Subtest: each known electrical issue reads as one plain sentence naming what to look at
+ok 42 - each known electrical issue reads as one plain sentence naming what to look at
+  ---
+  duration_ms: 0.9598
+  type: 'test'
+  ...
+# Subtest: phase imbalance issue names the board, phases, user threshold, source and exact way
+not ok 43 - phase imbalance issue names the board, phases, user threshold, source and exact way
+  ---
+  duration_ms: 0.8446
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-codex-t2\\src\\studio\\industries\\electrical\\electricalIssueText.test.ts:17:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+
+    + 'phase-imbalance-exceeds-threshold (boardId: DB-1, heaviestPhase: L1, lightestPhase: L2, imbalancePercent: 66.666, thresholdPercent: 20, thresholdSourceReference: Synthetic balance schedule, revision A, wayReferences: [object Object])'
+    - 'Board DB-1: the connected-load imbalance is 66.7%, with L1 heaviest and L2 lightest, above your 20% threshold from Synthetic balance schedule, revision A. Check DB-1 way 1 (circuit C1).'
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'Board DB-1: the connected-load imbalance is 66.7%, with L1 heaviest and L2 lightest, above your 20% threshold from Synthetic balance schedule, revision A. Check DB-1 way 1 (circuit C1).'
+  actual: 'phase-imbalance-exceeds-threshold (boardId: DB-1, heaviestPhase: L1, lightestPhase: L2, imbalancePercent: 66.666, thresholdPercent: 20, thresholdSourceReference: Synthetic balance schedule, revision A, wayReferences: [object Object])'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-t2/src/studio/industries/electrical/electricalIssueText.test.ts:18:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: the lighting issues read as plain sentences too
+ok 44 - the lighting issues read as plain sentences too
+  ---
+  duration_ms: 0.1015
+  type: 'test'
+  ...
+# Subtest: the protection issues read as plain sentences too
+ok 45 - the protection issues read as plain sentences too
+  ---
+  duration_ms: 0.2026
+  type: 'test'
+  ...
+# Subtest: the earthing issues read as plain sentences too
+ok 46 - the earthing issues read as plain sentences too
+  ---
+  duration_ms: 0.1136
+  type: 'test'
+  ...
+# Subtest: the test record issues read as plain sentences too
+ok 47 - the test record issues read as plain sentences too
+  ---
+  duration_ms: 0.614
+  type: 'test'
+  ...
+# Subtest: the solar, battery and charging issues read as plain sentences too
+ok 48 - the solar, battery and charging issues read as plain sentences too
+  ---
+  duration_ms: 0.1361
+  type: 'test'
+  ...
+# Subtest: a way used twice still reads sensibly when the circuit list is missing
+ok 49 - a way used twice still reads sensibly when the circuit list is missing
+  ---
+  duration_ms: 0.0614
+  type: 'test'
+  ...
+# Subtest: an issue this does not know is still shown by its kind and fields, never hidden or blank
+ok 50 - an issue this does not know is still shown by its kind and fields, never hidden or blank
+  ---
+  duration_ms: 0.0979
+  type: 'test'
+  ...
+# Subtest: no known sentence contains raw JSON or the issue kind
+ok 51 - no known sentence contains raw JSON or the issue kind
+  ---
+  duration_ms: 0.2191
+  type: 'test'
+  ...
+# Subtest: each circuit-to-board join issue reads as one plain sentence
+ok 52 - each circuit-to-board join issue reads as one plain sentence
+  ---
+  duration_ms: 0.0862
+  type: 'test'
+  ...
+# Subtest: each circuit identity issue reads as one plain sentence
+ok 53 - each circuit identity issue reads as one plain sentence
+  ---
+  duration_ms: 0.0569
+  type: 'test'
+  ...
+# Subtest: phase reconciliation issues name the circuit, board, way and phase in one sentence
+ok 54 - phase reconciliation issues name the circuit, board, way and phase in one sentence
+  ---
+  duration_ms: 0.0452
+  type: 'test'
+  ...
+# Subtest: connected load sums per board and across boards
+ok 55 - connected load sums per board and across boards
+  ---
+  duration_ms: 2.285
+  type: 'test'
+  ...
+# Subtest: demand applies each supplied diversity factor
+ok 56 - demand applies each supplied diversity factor
+  ---
+  duration_ms: 0.3273
+  type: 'test'
+  ...
+# Subtest: a missing factor leaves demand unknown, never zero
+ok 57 - a missing factor leaves demand unknown, never zero
+  ---
+  duration_ms: 0.1417
+  type: 'test'
+  ...
+# Subtest: a missing factor stays unknown even when later loads have factors
+ok 58 - a missing factor stays unknown even when later loads have factors
+  ---
+  duration_ms: 0.1359
+  type: 'test'
+  ...
+# Subtest: an unknown factor on one board does not hide another board's demand
+ok 59 - an unknown factor on one board does not hide another board's demand
+  ---
+  duration_ms: 0.1374
+  type: 'test'
+  ...
+# Subtest: declared board totals reconcile or are reported
+ok 60 - declared board totals reconcile or are reported
+  ---
+  duration_ms: 0.7635
+  type: 'test'
+  ...
+# Subtest: a duplicated circuit is counted once and reported
+ok 61 - a duplicated circuit is counted once and reported
+  ---
+  duration_ms: 0.1239
+  type: 'test'
+  ...
+# Subtest: zero, negative, over-1 factors and extra keys are rejected
+ok 62 - zero, negative, over-1 factors and extra keys are rejected
+  ---
+  duration_ms: 0.8264
+  type: 'test'
+  ...
+# Subtest: N-02 reports connected load by stated phase and the largest imbalance against the sourced threshold
+ok 63 - N-02 reports connected load by stated phase and the largest imbalance against the sourced threshold
+  ---
+  duration_ms: 1.593
+  type: 'test'
+  ...
+# Subtest: N-02 accepts a zero threshold, and an unstated phase makes per-phase totals and balance unknown
+not ok 64 - N-02 accepts a zero threshold, and an unstated phase makes per-phase totals and balance unknown
+  ---
+  duration_ms: 1.3548
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-codex-t2\\src\\studio\\industries\\electrical\\loadSchedule.test.ts:96:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+
+    'L1' !== null
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: ~
+  actual: 'L1'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-t2/src/studio/industries/electrical/loadSchedule.test.ts:106:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: N-02 divides a three-phase connected kW total evenly for the displayed balance estimate
+ok 65 - N-02 divides a three-phase connected kW total evenly for the displayed balance estimate
+  ---
+  duration_ms: 0.2675
+  type: 'test'
+  ...
+1..65
+# tests 65
+# suites 0
+# pass 61
+# fail 4
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 219.6095

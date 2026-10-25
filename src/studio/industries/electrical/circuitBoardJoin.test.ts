@@ -77,3 +77,14 @@ test("legacy phase records remain explicitly unknown instead of being guessed", 
   assert.deepEqual(result.issues, []);
   assert.equal(result.phaseReconciled, null);
 });
+
+test("a three-phase way with no stated way phase is explicitly uncheckable", () => {
+  const result = joinCircuitsToBoards({
+    circuits: [{ ...circuit("C3"), phase: "3-phase" }],
+    assignments: [{ ...way("C3", 1), phase: "not stated" }],
+  });
+  assert.equal(result.phaseReconciled, null);
+  assert.deepEqual(result.phaseUnknowns, [{
+    circuitId: "C3", boardId: "DB-1", wayNumber: 1, circuitPhase: "3-phase", wayPhase: "not stated",
+  }]);
+});

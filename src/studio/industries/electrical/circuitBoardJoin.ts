@@ -24,6 +24,14 @@ export type CircuitBoardJoinIssue =
   | { kind: "way-phase-mismatch"; circuitId: string; boardId: string; wayNumber: number; circuitPhase: "L1" | "L2" | "L3"; wayPhase: "L1" | "L2" | "L3" }
   | { kind: "three-phase-way-missing"; circuitId: string; boardId: string; missingPhase: "L1" | "L2" | "L3" };
 
+export type CircuitBoardJoinPhaseUnknown = {
+  circuitId: string;
+  boardId: string;
+  wayNumber: number;
+  circuitPhase: CircuitPhase;
+  wayPhase: WayPhase;
+};
+
 /**
  * Joins circuit ownership and declared circuit phases to board way assignments. Way ranges and
  * clashes are checked by checkBoardSchedule. A missing phase remains unknown; it is never guessed.
@@ -40,6 +48,7 @@ export function joinCircuitsToBoards(input: unknown) {
 
   const assigned = new Set<string>();
   const phasesByCircuit = new Map<string, WayPhase[]>();
+  const phaseUnknowns: CircuitBoardJoinPhaseUnknown[] = [];
   let phaseReconciled: boolean | null = true;
   let phaseMismatchFound = false;
   const noteUnknown = () => { if (!phaseMismatchFound) phaseReconciled = null; };
@@ -56,6 +65,13 @@ export function joinCircuitsToBoards(input: unknown) {
     }
     phasesByCircuit.set(assignment.circuitId, [...(phasesByCircuit.get(assignment.circuitId) ?? []), assignment.phase]);
     if (circuit.phase === "not stated" || assignment.phase === "not stated") {
+      phaseUnknowns.push({
+        circuitId: assignment.circuitId,
+        boardId: assignment.boardId,
+        wayNumber: assignment.wayNumber,
+        circuitPhase: circuit.phase,
+        wayPhase: assignment.phase,
+      });
       noteUnknown();
       continue;
     }
@@ -107,6 +123,7 @@ export function joinCircuitsToBoards(input: unknown) {
     ruleset: "electrical-circuit-board-join-v1" as const,
     consistent: issues.length === 0,
     phaseReconciled,
+    phaseUnknowns,
     issues,
   };
 }

@@ -4,6 +4,7 @@ import { calculateLoadScheduleDraft } from "./loadSchedule.ts";
 import { checkBoardSchedule, circuitPhaseSchema, wayPhaseSchema } from "./boardSchedule.ts";
 import { joinCircuitsToBoards } from "./circuitBoardJoin.ts";
 import { checkCircuitIdentity } from "./circuitRegistry.ts";
+import { buildElectricalSingleLineDiagram, type ElectricalSingleLineDiagramResult } from "./singleLineDiagram.ts";
 import { calculateContainmentDraft } from "./containmentRoute.ts";
 import { checkLightingDraft } from "./lightingCheck.ts";
 import { checkProtectionDraft } from "./protectionCheck.ts";
@@ -36,7 +37,12 @@ const loadForm = z.object({
   diversityFactor: operandForm.optional(),
 }).strict();
 
-const boardForm = z.object({ boardId: text, totalWays: numericText, sourceReference: text }).strict();
+const boardForm = z.object({
+  boardId: text,
+  totalWays: numericText,
+  sourceReference: text,
+  phaseBalanceThreshold: operandForm.default(() => ({ value: "", sourceReference: "" })),
+}).strict();
 const assignmentForm = z.object({
   boardId: text,
   circuitId: text,
@@ -120,7 +126,7 @@ const containmentSegmentForm = z.object({ routeId: text, segmentId: text, length
 const identityCircuitForm = z.object({ circuitId: text, boardId: text, description: text, sourceReference: text }).strict();
 const identityDocumentForm = z.object({ kind: z.enum(["drawing", "schedule"]), documentId: text, revision: text }).strict();
 // sourceReference is optional: where an imported mention came from (the file and the line). Judged exactly like a typed mention; only recorded.
-const identityReferenceForm = z.object({ documentId: text, circuitId: text, boardId: text, sourceReference: text.optional() }).strict();
+const identityReferenceForm = z.object({ documentId: text, circuitId: text, boardId: text, sourceReference: text.optional(), importedFromCsv: z.boolean().optional() }).strict();
 const blankOperand = () => ({ value: "", sourceReference: "" });
 
 // The lighting, protection, earthing, test and energy arrays default to empty so a draft saved before they existed still opens.
@@ -181,7 +187,7 @@ export const createEmptyElectricalVoltageRun = (): ElectricalVoltageRunForm => (
   cableMvPerAmpM: emptyOperand(), maxDropPercent: emptyOperand(),
 });
 export const createEmptyElectricalLoad = (): ElectricalLoadForm => ({ circuitId: "", boardId: "", phase: "not stated", connectedKw: emptyOperand(), diversityFactor: emptyOperand() });
-export const createEmptyElectricalBoard = (): ElectricalBoardForm => ({ boardId: "", totalWays: "", sourceReference: "" });
+export const createEmptyElectricalBoard = (): ElectricalBoardForm => ({ boardId: "", totalWays: "", sourceReference: "", phaseBalanceThreshold: emptyOperand() });
 export const createEmptyElectricalAssignment = (): ElectricalAssignmentForm => ({ boardId: "", circuitId: "", wayNumber: "", phase: "not stated", deviceId: "", equipmentRatingA: emptyOperand(), equipmentRevision: "", sourceReference: "" });
 export const createEmptyElectricalFixtureType = (): ElectricalFixtureTypeForm => ({ fixtureTypeId: "", luminousFluxLm: emptyOperand() });
 export const createEmptyElectricalRoom = (): ElectricalRoomForm => ({
@@ -258,6 +264,21 @@ function optionalOperandFrom(form: OperandForm | undefined, label: string): { va
     return undefined;
   }
   return operandFrom(form, label);
+}
+
+/** A sourced percentage from 0 to 100; unlike a load, a zero limit is meaningful. */
+function optionalPhaseThresholdFrom(form: OperandForm, label: string): { value: number; sourceReference: string } | undefined {
+  const raw = form.value.trim();
+  const sourceReference = form.sourceReference.trim();
+  if (raw === "") {
+    if (sourceReference !== "") throw Error(`${label}: enter the value for this reference, or clear the reference.`);
+    return undefined;
+  }
+  if (!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw)) throw Error(`${label}: enter an explicit decimal percentage.`);
+  const value = Number(raw);
+  if (!Number.isFinite(value) || value < 0 || value > 100) throw Error(`${label}: enter a percentage from 0 to 100.`);
+  if (sourceReference === "") throw Error(`${label}: enter the source reference for this value.`);
+  return { value, sourceReference };
 }
 
 
@@ -370,6 +391,7 @@ export type ElectricalFormResult = {
   containment: ReturnType<typeof calculateContainmentDraft> | null;
   circuitBoardJoin: ReturnType<typeof joinCircuitsToBoards> | null;
   circuitIdentity: ReturnType<typeof checkCircuitIdentity> | null;
+  singleLineDiagram: ElectricalSingleLineDiagramResult | null;
 };
 
 /** Run every calculation the user has entered inputs for. A section with no entries is not calculated
@@ -379,7 +401,7 @@ export function calculateElectricalForm(form: unknown): ElectricalFormResult {
   const parsed = electricalFormSchema.parse(form);
   const voltageRuns = parsed.voltageRuns.filter((run) => !rowIsBlank([run.circuitId, run.nominalVoltageV, run.loadCurrentA, run.routeLengthM, run.cableMvPerAmpM, run.maxDropPercent]));
   const loads = parsed.loads.filter((load) => !rowIsBlank([load.circuitId, load.boardId, load.phase === "not stated" ? "" : load.phase, load.connectedKw, load.diversityFactor]));
-  const boards = parsed.boards.filter((board) => !rowIsBlank([board.boardId, board.totalWays, board.sourceReference]));
+  const boards = parsed.boards.filter((board) => !rowIsBlank([board.boardId, board.totalWays, board.sourceReference, board.phaseBalanceThreshold]));
   const assignments = parsed.assignments.filter((entry) => !rowIsBlank([entry.boardId, entry.circuitId, entry.wayNumber, entry.phase === "not stated" ? "" : entry.phase, entry.deviceId, entry.equipmentRatingA, entry.equipmentRevision, entry.sourceReference]));
   const fixtureTypes = parsed.fixtureTypes.filter((type) => !rowIsBlank([type.fixtureTypeId, type.luminousFluxLm]));
   const rooms = parsed.rooms.filter((room) => !rowIsBlank([room.roomId, room.areaM2, room.targetLux, room.fixtureTypeId, room.fixtureCount, room.utilisationFactor, room.maintenanceFactor]));
@@ -433,7 +455,11 @@ export function calculateElectricalForm(form: unknown): ElectricalFormResult {
       revision: requiredText(entry.revision, `Document ${index + 1} revision`),
       references: identityReferenceRows.filter((reference) => reference.documentId.trim() === documentIds[index]).map((reference) => {
         const n = identityReferenceRows.indexOf(reference) + 1;
-        return { circuitId: requiredText(reference.circuitId, `Reference ${n} circuit`), boardId: requiredText(reference.boardId, `Reference ${n} board`) };
+        return {
+          circuitId: requiredText(reference.circuitId, `Reference ${n} circuit`),
+          boardId: requiredText(reference.boardId, `Reference ${n} board`),
+          ...(reference.sourceReference?.trim() ? { sourceReference: reference.sourceReference.trim() } : {}),
+        };
       }),
     }));
     identityReferenceRows.forEach((reference, index) => {
@@ -609,10 +635,21 @@ export function calculateElectricalForm(form: unknown): ElectricalFormResult {
         return {
           circuitId: requiredText(load.circuitId, "Load " + (index + 1) + " circuit"),
           boardId: requiredText(load.boardId, "Load " + (index + 1) + " board"),
+          phase: load.phase,
           connectedKw: operandFrom(load.connectedKw, "Load " + (index + 1) + " connected load"),
           ...(diversity === undefined ? {} : { diversityFactor: diversity }),
         };
       }),
+      phaseBalanceThresholds: boards.flatMap((board, index) => {
+        const thresholdPercent = optionalPhaseThresholdFrom(board.phaseBalanceThreshold, `Board ${index + 1} phase-balance threshold`);
+        return thresholdPercent === undefined ? [] : [{ boardId: requiredText(board.boardId, `Board ${index + 1} id`), thresholdPercent }];
+      }),
+      wayAssignments: assignments.map((entry, index) => ({
+        boardId: requiredText(entry.boardId, `Way ${index + 1} board`),
+        circuitId: requiredText(entry.circuitId, `Way ${index + 1} circuit`),
+        wayNumber: wholeNumber(entry.wayNumber, `Way ${index + 1} number`),
+        phase: entry.phase,
+      })),
     }),
     boardSchedule: boards.length === 0 ? (assignments.length === 0 ? null : (() => { throw Error("Board schedule: enter at least one board before listing circuit ways."); })()) : checkBoardSchedule({
       boards: boards.map((board, index) => ({
@@ -645,6 +682,32 @@ export function calculateElectricalForm(form: unknown): ElectricalFormResult {
     energySystem: energySystem(),
     containment: containment(),
     circuitIdentity: circuitIdentity(),
+    singleLineDiagram: identityCircuitRows.length === 0 ? null : buildElectricalSingleLineDiagram({
+      circuits: identityCircuitRows.map(entry => ({
+        circuitId: entry.circuitId.trim(),
+        boardId: entry.boardId.trim(),
+        description: entry.description.trim(),
+        sourceReference: entry.sourceReference.trim(),
+      })),
+      boards: boards.map((board, index) => ({
+        boardId: requiredText(board.boardId, `Board ${index + 1} id`),
+        totalWays: wholeNumber(board.totalWays, `Board ${index + 1} total ways`),
+        sourceReference: board.sourceReference.trim(),
+      })),
+      assignments: assignments.map((entry, index) => ({
+        boardId: requiredText(entry.boardId, `Way ${index + 1} board`),
+        circuitId: requiredText(entry.circuitId, `Way ${index + 1} circuit`),
+        wayNumber: wholeNumber(entry.wayNumber, `Way ${index + 1} number`),
+        phase: entry.phase,
+        sourceReference: entry.sourceReference.trim(),
+      })),
+      loads: loads.map((load, index) => ({
+        circuitId: requiredText(load.circuitId, `Load ${index + 1} circuit`),
+        boardId: requiredText(load.boardId, `Load ${index + 1} board`),
+        connectedKw: operandFrom(load.connectedKw, `Load ${index + 1} connected load`).value,
+        sourceReference: load.connectedKw.sourceReference.trim(),
+      })),
+    }),
     // The load schedule says which board owns each circuit; the board schedule says which ways they sit on. Both are
     // already entered above, so this compares them and asks for nothing new.
     circuitBoardJoin: loads.length === 0 || assignments.length === 0 ? null : joinCircuitsToBoards({

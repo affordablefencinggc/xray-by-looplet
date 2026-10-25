@@ -642,3 +642,189 @@ How measured: a click only counts as a pick if the selection changes from a know
 Captures: screens/pick3-1-openings-only-desktop.png and -tablet.png, pick3-2-everything-desktop.png and -tablet.png, pick4-2-roof-hidden-grid-desktop.png and -tablet.png.
 
 Not covered: a grid scan with the roof shown; a click exactly on a wall line that is next to an opening, aimed at one named wall; the two-sheet and authored-design first screens on tablet; opening the "How this model was generated" disclosure.
+
+## Re-walk 24: orbit drag guard (81ffb58c), "How this model was generated", roof-shown grid (existing dev server on port 8080, evidence only)
+
+Desktop 1280x800 and tablet 834x1112, fresh Chrome profile, Synthetic-Printed-Scale-Plan.pdf, everything shown (Walls, Openings, Roof all on), real pointer events. The press travels 90 px by 30 px in 10 steps. "Camera orbited" means more than 1500 canvas pixels changed between a screenshot before and after the drag. Start points were found by diffing screenshots of each object selected through search, then trying highlight pixels with plain clicks.
+
+| Check | Desktop | Tablet | What I saw |
+|---|---|---|---|
+| Drag that starts on a wall | PASS | PASS | Selection stayed opening-1 (the reset object); camera orbited (13,909 and 55,778 pixels changed). The start point was proven to pick wall-h-1 with a plain click, but only with the roof hidden (the roof sits in front of the walls in this view); the drag itself was done with everything shown. |
+| Drag that starts on an opening | PASS | PASS | Selection stayed wall-h-1; camera orbited (15,860 and 56,356). The start point picks opening-1 with a plain click with everything shown. |
+| Drag that starts on the roof | PASS | PASS | Selection stayed opening-1; camera orbited (17,068 and 55,080). The start is a roof highlight pixel and a plain click there picks roof-estimated-main. |
+| Drag that starts on empty background | PASS | PASS | Selection stayed opening-1; camera orbited (14,751 and 58,104). |
+| Slow small click (press, wobble of 2 px then 3 px over about a second, release 3.6 px from the press) still picks | NOT SHOWN | PASS | Tablet: wall-h-1 picked from opening-1 (roof hidden for this check). Desktop: the point that picked the wall in the search step did not pick it in the wobble run or in the plain click run, so I have no valid desktop result for this. |
+| Press that travels 7.8 px does not pick | PASS | PASS | Selection stayed at the reset object on both sizes (done at a point that picks a wall). |
+| Plain click on a wall still picks a wall | PASS | PASS | Desktop and tablet: the start-point search found a point whose plain click picks wall-h-1 (20 and 7 candidates tried). The tablet re-run click at the same point picked wall-v-5, a neighbouring wall. |
+| "How this model was generated" | PASS | PASS | The disclosure opens under the summary line. It says: automatic vector linework trace of one sheet; closed axis-aligned wall bands (filled dark poche) plus collinear gap detection and short window gaps; the source PDF's SHA-256 hash; scale 1:100 (35.2778 mm per PDF point) reported by the X-Ray engine and recorded as verified; this is NOT a coordinated CAD/BIM model and NOT a quantity schedule; a wall band is a closed rectangle with measured thickness 60 to 400 mm; curved walls and diagonal geometry are not recovered. I read the first 1,400 characters. |
+| Roof shown, 24 x 24 grid (576 clicks, row by row from the top left) | NOT RUN | 32 walls (5.6 percent), 73 roof (12.7 percent), first wall at click 199 | Tablet only. 471 clicks left the reset opening selected (a miss, or the opening itself). No view changes. Desktop: no point proved to pick any object with everything shown at the start camera, so no valid reset object and no grid. |
+
+Captures (all opened for the drag set): screens/drag-1-from-wall-desktop.png and -tablet.png, drag-2-from-roof-*, drag-3-from-opening-*, drag-4-from-empty-*, how-generated-desktop.png and -tablet.png, grid-roof-shown2-tablet.png. Opened by eye: drag-1 tablet (model rotated, opening-1 still selected), drag-2 roof desktop, how-generated desktop; the rest are covered by the measured numbers.
+
+Not covered: the desktop wobble click; the desktop roof-shown grid; a wall start proven with the roof shown (the roof is in front of the walls in this view).
+
+## Re-walk 25: electrical worksheet, phases and boards (N-07, N-02), independent check of 0c85c878 (existing dev server on port 8080, evidence only)
+
+Desktop 1280x800 and tablet 834x1112, fresh Chrome profile, real clicks, typing, file uploads and a reload. My own synthetic data, none of Codex's fixture files: boards MSB-A (12 ways) and SUB-B (6 ways), circuits A1 to A4 and B1 to B3. Read first: proof/growth/2026-10-25-n-phases/steps/N-07.md and N-02.md. The worksheet is not under Design: it is Estimate (Costs and pricing) > Industry worksheets > Industry worksheet = electrical.
+
+| Check | Desktop | Tablet | Measured |
+|---|---|---|---|
+| Per-phase sums by hand | PASS | PASS | MSB-A: A1 7.5 kW L1, A2 4.5 kW L1, A3 5.0 kW L2, A4 2.0 kW L3. Page shows L1 12, L2 5, L3 2, connected 19. By hand 7.5+4.5 = 12 and 5 and 2, total 19. SUB-B (B1 3 kW L2, B2 9 kW 3-phase, B3 1.5 kW L3): page shows L1 3, L2 6, L3 4.5, connected 13.5. By hand B2 splits 3 per phase, so L1 3, L2 3+3 = 6, L3 3+1.5 = 4.5. Totals row L1 15, L2 11, L3 6.5, connected 32.5; by hand 12+3, 5+6, 2+4.5 and 19+13.5. |
+| Imbalance and finding | PASS | PASS | MSB-A shows 83.3 percent (L1 to L3); by hand (12 - 2) / 12 = 83.3. SUB-B shows 50 percent (L2 to L1); by hand (6 - 3) / 6 = 50. I set a 25 percent limit with my own source text on MSB-A only; the sentence is "Board MSB-A: the connected-load imbalance is 83.3%, with L1 heaviest and L3 lightest, above your 25% threshold from my own synthetic limit, not a standard; check MSB-A way 1 (circuit A1) and MSB-A way 4 (circuit A2)." It names the board, both ways on the heaviest phase with their circuits, and both phases. SUB-B has no limit and shows Not supplied and Not judged. |
+| Missing diversity stays Unknown | PASS | PASS | A4 had a blank diversity: MSB-A demand shows Unknown, and so does the grand total demand. SUB-B (all three factors given, 0.5, 1, 0.9) shows 11.85; by hand 1.5 + 9 + 1.35. |
+| CSV with the new phase and equipment columns | PASS | PASS | 4 rows imported (pasted); the way table shows phase L1, L1, L2, L3, device DEV-X1, rating 32 with the source text I typed, revision R1, and "Imported from pasted CSV, line N" on every row. |
+| OLD CSV without the new columns | PASS | PASS | 3 rows (circuit, board, way, load kw, diversity only) imported from an uploaded file. The way table shows phase "not stated" for all three; the phase table shows SUB-B L1, L2, L3 and imbalance as Unknown, the grand-total phase columns also Unknown, demand 11.85 still worked out. Setting each circuit phase by hand afterwards gave the numbers above. |
+| Bad rows refused, nothing imported | PASS | PASS | A 4-row file with a bad way "x", phase "L4", load 0 and a device with no rating gave: "Line 3: the way x is not a whole number of 1 or more. Line 3: the circuit phase L4 is not one of L1, L2, L3, 3-phase, not stated. Line 4: the load 0 is not a plain number greater than zero ... Line 5: the device, rating, rating source and revision must either all be filled or all be blank. Nothing was imported". The good first row (C9) was not imported either: circuit loads stayed 7 and ways 7 before and after. An unknown column ("phase") is refused by name, line 1. Re-importing a file with the same name is refused line by line. |
+| Reload | PASS | PASS | Draft saved flag true before reload. After reload: 7 circuit loads, 7 ways, 2 boards, threshold 25 and its source text, circuit 5 phase L2. The old result was still shown, and pressing Calculate gave identical tables and the same finding. |
+| Cut-off, collapsing or badly scrolling tables | PARTIAL | PARTIAL | No page-wide overflow (document width 1280 and 834). Each result table sits in a keyboard-focusable scroller with a "Scroll sideways" note. Desktop: the worksheet column is only 496 px wide (the pricing and measured-geometry panels take the sides), so the 1120 px phase table shows about six columns at a time: Largest imbalance, Your threshold and Within threshold are off screen until you scroll sideways (elec-3 left and right). The way table is 760 px, the board table 520 px, both scroll. Tablet: scroller 726 px, phase table needs 1120 so Your threshold is cut at the edge, the board table fits, the way table scrolls. When scrolled right the table caption scrolls away with the table (elec-5-waytable-right-tablet.png). No clipped buttons or labels found by a script on either size. |
+| Wording that claims compliance, safety or sign-off | PASS | PASS | Every hit is a denial: "Draft - not electrical engineering sign-off", "Not a cable selection, a protection design, or a compliance statement", "do not ... establish compliance with a wiring standard; a licensed electrical designer must review before issue", "not a certificate", "does not prove actual phase loading or compliance". No sentence says compliant, safe, passed or approved. Test-results text uses "pass limit" for the limit the user enters. |
+| Browser errors | none | none | No page errors and no console errors on either size. |
+
+Things that would confuse an electrician or look like gaps:
+1. Two pasted CSVs collide. Both are called "pasted CSV", so the second paste (different circuits) is refused as "already imported": "Line 2: a load from Imported from pasted CSV, line 2 is already in the list, so this file looks already imported. Remove those loads first, or rename the file." A pasted table has no file name to change. Uploading the second one as a file with a different name works. Seen on both sizes (screens/elec-10-second-paste-refused-desktop.png).
+2. Unknown way phases are not said in the circuit-against-ways result. With circuits B1 and B2 on ways whose phase is "not stated" (and, in a second case, B2 typed as 3-phase), the section reads "The load schedule and the board schedule name the same circuits on the same boards" with no issues, and nothing says the phases could not be checked. The code computes phaseReconciled as null for this case (circuitBoardJoin.ts) but the result panel (ElectricalDraftResult.tsx) only prints "consistent". The way table does show "not stated" explicitly (screens/elec-11-three-phase-way-not-stated-tablet.png), so the gap is the headline, not the data.
+3. A 3-phase circuit on a single way with the way phase not stated raises no finding; the 3-phase "missing phase way" check only fires when the way phases are stated.
+4. The phase table's important columns (imbalance, threshold, within threshold) are the last ones, off screen on desktop. The sentence under the table repeats the finding, which softens this.
+5. "Within threshold: No" and "Your threshold" columns read clearly; the grand total demand is Unknown whenever any one board is Unknown, which is stated in the note.
+
+What I could not verify: that the 3-phase even split is right for a real load (it is stated as an estimate); any unseen layout at widths other than the two; the Design tab path Chief named (the worksheet is under Estimate); behaviour with more than a handful of rows (limits of 500 loads, 2000 ways were not tried).
+
+Captures (opened): screens/elec-3-loadtable-left-desktop.png, elec-3-loadtable-right-desktop.png, elec-3-loadtable-left-tablet.png, elec-5-waytable-right-tablet.png, elec-8-bad-rows-refused-tablet.png, elec-9-after-reload-desktop.png, elec-10-second-paste-refused-desktop.png, elec-11-three-phase-way-not-stated-tablet.png. The other captures from these runs were not opened by me and are not committed; the numbers above come from reading the page tables.
+
+## Re-walk 26: chat 89's three first-screen changes, checked independently (Takeoff, Design, Estimate; existing dev server on port 8080, evidence only)
+
+Desktop 1280x800 and tablet 834x1112, fresh Chrome profile per run, real clicks, wheel, key presses, file uploads and reloads. Read first: the three steps notes (takeoff-first-screen/steps/TAKEOFF-FIRST-SCREEN.md, design-first-screen/steps/DESIGN-FIRST-SCREEN.md, estimate-first-screen/steps/ESTIMATE-FIRST-SCREEN.md). My fixtures: the synthetic printed-scale plan for Takeoff (89 used a different synthetic plan, so tablet numbers differ by a few px), the labelled demonstration design for Design, and my own three-rate CSV for Estimate. "Visible" means pixels of the box inside the window above the 45 px footer bar, measured as 89 measured them.
+
+### 1. Takeoff > Measure
+
+| Claim by 89 | My number, desktop | My number, tablet | Verdict |
+|---|---|---|---|
+| Scale unset: plan top y 467, 288 px visible, 299 px above (desktop); y 442, all visible (tablet) | y 467, 288 px of 454, 299 px above | y 450, all 566 px visible, 282 above | SAME on desktop; tablet 8 px lower with my plan (566 px tall, not 573) |
+| One merged notice, role alert, steps first, lineage text kept, Review drawing register kept | one notice, 90 px, role alert, text "Set the scale to start measuring ... Drawing lineage needs attention: Lock a calibration tied to the active source drawing and sheet.", 1 Review drawing register button | one notice, 72 px, same text, same button | SAME |
+| Printed-ratio card moved to the Calibration column | card at y 783 to 907 on the right, not on the first screen (window 800 px) | card at y 2122 to 2194, about two screens below the plan | SAME, but see note 1 |
+| Tool row collapsed (28 px bar) while the scale is unset | collapsed, 28 px | collapsed, 28 px | SAME |
+| Expand by click, state survives reload; collapse survives reload | expanded survives, collapsed survives | same | SAME |
+| Apply printed scale (typed 100) locks the scale and the tool row opens by itself; Scale set card; Measure a run selects Run | locked (store flag true), row opened by itself, "Scale set: 1:100 - Sheet 1 ... Measure a run", Run pressed | same | SAME |
+| Locked state: plan y 496, 259 px visible | y 495, 260 px visible | y 471, all visible | SAME (1 px) |
+| A shortcut with the row collapsed | A selects Area, L selects Run, with the row collapsed | same | SAME |
+| Run works (89: Run selected) | two real clicks on the plan and Finish trace made a run: Measurements 0 to 1, "Run 01" in Trace details, orange line drawn | not repeated on tablet | PASS desktop |
+
+Extra checks: the scale stayed locked after a reload and the tool row stayed expanded. Browser errors: none.
+
+Differences and things to know:
+1. The only way to apply the printed scale is now a card under the Calibration panel. The notice above the plan says "(or apply the scale printed on the PDF)", but on desktop the card is below the fold of the right column and on tablet it is more than 2000 px down the page, under the plan. Someone following the notice has to scroll to find it (tk-1 desktop and tablet captures). 89 states this in its limits.
+2. "Tools disabled until the scale is locked" is only a look. With the scale unset the tool buttons are greyed (opacity 0.45) but are not disabled and have no aria-disabled. Pressing L while the row is collapsed selects Run (pressed true), and clicking the greyed Run button also selects it. I did not draw a run with no scale. Probably the same as before this change; I could not tell from the tree.
+3. Review drawing register is still there and works, but it does not open a register: it navigates to Project > Project overview (sheet count, measured runs cards, the plan), where no register is visible on the first screen (tk-8 capture). The alert role and the button are intact, so the lineage warning was not lost.
+4. The expanded row is 86 px (desktop) and 74 px (tablet) tall and pushes the plan 58 px down on desktop (y 467 to 525, visible 288 to 230).
+
+Captures (opened): screens/tk-1-first-screen-scale-unset-desktop.png, tk-1-first-screen-scale-unset-tablet.png, tk-2-tools-expanded-scale-unset-desktop.png, tk-5-run-drawn-desktop.png, tk-8-review-register-desktop.png.
+
+### 2. Design > Architectural workspace
+
+| Claim by 89 | My number, desktop | My number, tablet | Verdict |
+|---|---|---|---|
+| As it opens: plan and 3D at y 542, 213 px visible, 362 above (desktop) | y 542, 213 px of 400, 362 above (plan and 3D side by side, same top) | plan y 590 (360 px, all visible); 3D y 951, 116 px visible | SAME as 89 on both |
+| Header collapsed: desktop y 510, 246 px; tablet 3D visible 162 px | y 510, 246 px | 3D 162 px | SAME |
+| Both collapsed: desktop y 440, 316 px visible; tablet plan y 440, 3D visible 267 px | y 440, 316 px | plan y 440, 3D 267 px | SAME |
+| Both rows are collapsible by click | yes (Design header, Drawing tools bars) | yes | PASS |
+| Collapsed state remembered after a reload | header alone collapsed survives; both collapsed survive | same | PASS |
+| Shortcuts still work collapsed | after focusing the plan, W selects Wall with both rows collapsed | same | PASS |
+| Expanding both again returns the layout | plan top 531 (default was 542) | 590 (default 590) | SAME within 11 px (89 allows 14 px; the header status line reads "Saved design workspace" after a reload) |
+
+What hides when collapsed (desktop, buttons visible from 34 to 15): Load demonstration, Backup, Restore, Select, Wall, Door, Window, Slab, Roof, Line and the rest of the drawing tool buttons. The tabs (Drawing studio, Door and window schedule, Materials and cost, Drawing sheets, AI layout), the level selector, Orbit, Fly, Walk-through, Colors, Export DXF and Export DWG stay visible. Nothing disappeared for good: each hidden control returns when its bar is expanded.
+
+Not verified: "remembered per project". The Project dialog's New button opened its own dialog and did not create a second project in my run (title stayed on the renamed project), so I could not compare two projects. I did not try Project library. The tablet capture shows the header and tool rows expanded with the 3D model only partly visible under the plan (dg-1-first-screen-tablet.png).
+
+Captures (opened): screens/dg-1-first-screen-tablet.png, dg-3-both-collapsed-desktop.png, dg-5-project-menu-desktop.png (the Project dialog).
+
+### 3. Estimate > Priced worksheet
+
+Own CSV: WX-1 bracket 4.25, WX-2 cover plate 2.10, WX-3 cable clip 0.35 (ea), tax exclusive 10 percent, quantities 2, 5, 10.
+
+| Claim by 89 | My number, desktop | My number, tablet | Verdict |
+|---|---|---|---|
+| No lines: card at y 434, 161 px visible (desktop); y 422, 143 px (tablet) | y 434, 161 of 161 | y 422, 143 of 143 | SAME |
+| Review form after Use rate: y 468, all 276 px visible (desktop); y 456, 276 px (tablet) | y 468, 276 of 276 | y 456, 276 of 276 | SAME |
+| Three lines: first line y 536, 202 px visible (desktop); y 524, 202 px (tablet) | y 536, 202 of 202 | y 524, 202 of 202 | SAME |
+| Priced lines first in the tab, then Go to row | lines region y 536; Go to row y 1344; Draft quote, Preliminaries and the rest below | Go to row y 1314 | PASS for order; the Go to row is not on the first screen with three lines |
+| Subtotals are with the lines | by hand 8.50 + 10.50 + 3.50 = 22.50: page "AUD 22.50 - tax excluded (10%) - 3 lines"; after removing the last line 8.50 + 10.50 = 19.00: page "AUD 19.00 ... 2 lines" | same figures | PASS arithmetic |
+| Line amounts | 2 x 4.25 = 8.50, 5 x 2.10 = 10.50, 10 x 0.35 = 3.50 | same | PASS |
+| Go to row reaches every section | all six buttons (Draft quote, Preliminaries, Scenarios, Supplier comparison, Escalation, Discount and margin) bring their section to the top of the scroll area, each time | same | PASS |
+| Export CSV | file project-priced-worksheet.csv, 3 data rows with description, code, quantity, unit, rate, line amount (8.50, 10.50), currency AUD, tax basis exclusive, supplier, source file wx-rates.csv, source line and hash | same | PASS |
+| Remove a line, reload | 3 lines to 2 lines, subtotal to 19.00; after reload 2 lines, first at y 434 (no lower than before) | 2 lines, y 422 | PASS |
+
+Differences: with three lines the subtotals sit at y 1186 (desktop) and y 1174 (tablet), so they are first in the tab in order but 0 px visible on the first screen; the "Reviewed rate applied" notice and the save line stay above the first line after each save (the first line is 100 px lower than after a reload, 536 against 434 on desktop). The tablet capture shows the third line cut at the bottom edge of the window (es-3-three-lines-tablet.png), which is just scrolling. Browser errors: none on any of the three walks.
+
+Captures (opened): screens/es-3-three-lines-desktop.png, es-3-three-lines-tablet.png.
+
+### 4. Anything cut off, lost or confusing
+
+- Nothing cut off or overlapping on either size in the screens I opened; no page-wide horizontal overflow was seen.
+- Lost or moved: the printed-ratio card (now deep under Calibration; see Takeoff note 1); the Design header buttons (Load demonstration, Backup, Restore) and tool buttons while their bars are collapsed; the Estimate Go to row and subtotals are no longer near the top once there are lines. All can be reached.
+- The lineage warning is not lost: it is the same alert with Review drawing register, but that button opens Project overview, not a register (Takeoff note 3).
+- Not verified: second-project behaviour of the collapse state, the Run tool when the scale is unset, the tablet Run draw, and any width other than the two.
+
+## Re-walk 27: electrical single-line diagram and circuit rename (N-01), independent check of 3941be4c (existing dev server on port 8080, evidence only)
+
+Desktop 1280x800 and tablet 834x1112, fresh Chrome profile, real clicks, typing, uploads, a download and a reload. My own data, none of Codex's fixtures. Read first: proof/growth/2026-10-25-n-diagram/steps/N-01.md and the diagram and rename source. Where it lives: Estimate > Costs & pricing > Industry worksheets > electrical. The diagram appears under the result after Calculate electrical draft. Important: it is built from the "Circuit identity" list (Listed circuit rows), not from the load schedule. Nothing appears until at least one circuit is listed there.
+
+My data: boards MB-1 (8 ways) and SB-2 (6 ways); listed circuits KIT-1 (MB-1, "Kitchen power"), LGT-2 (MB-1), PMP-3 (SB-2) and SPR-4 (SB-2, no way, no load); loads and ways by CSV (KIT-1 6 kW way 1 L1, LGT-2 1.5 kW way 2 L2, PMP-3 3.2 kW SB-2 way 1 L3, X-9 0.8 kW SB-2 way 5 L1); a typed second way for LGT-2 (MB-1 way 3, L2); one drawing DWG-1 with a typed mention of KIT-1.
+
+| Check | Desktop | Tablet | Measured |
+|---|---|---|---|
+| 1. Diagram matches what I entered | PARTIAL | PARTIAL | 5 rows (KIT-1 1, LGT-2 2 because it has two ways, PMP-3 1, SPR-4 1), 25 nodes (5 each of source, board, way, circuit, load), 20 arrows, svg 1100 x 514 (34 + 5 x 96 = 514). Each listed circuit id is there; each row labelled with its id: "Way 1 on MB-1 - KIT-1", "6 kW on MB-1 - KIT-1", "Way 2 on MB-1 - LGT-2", "Way 3 on MB-1 - LGT-2", "3.2 kW on SB-2 - PMP-3". SPR-4 reads "Way not assigned" and "Load not supplied", nothing invented. Load kW on the diagram match the load schedule for the listed circuits (6, 1.5, 3.2). BUT: (a) X-9 (0.8 kW, SB-2 way 5, in my load schedule and way list) is not on the diagram and nothing says so, because it is not in the Listed circuit list; (b) each board is repeated once per circuit row, not shown once (MB-1 three times, SB-2 twice), and a board with no listed circuit would not appear at all; (c) LGT-2 with two ways shows its 1.5 kW load on both rows, so adding the kW labels gives 12.2 kW where the load schedule says 10.7 kW for those circuits (6 + 1.5 + 3.2) - a reader summing the diagram double counts; (d) only the first load of a circuit is shown. |
+| Own numbers against the load schedule | PASS | PASS | Load schedule: MB-1 KIT-1 and LGT-2 7.5 kW (6 + 1.5), SB-2 PMP-3 and X-9 4.0 kW (3.2 + 0.8), total 11.5. The board count on the diagram, 8 ways and 6 ways, matches the boards I imported. |
+| 2a. Rename KIT-1 to OVEN-7 (typed in the Listed circuit box, leave the box) | PASS | PASS | Diagram: all five KIT-1 nodes now read OVEN-7, no KIT-1 label left, 25 nodes. Board way table: way MB-1/1 now OVEN-7. Load schedule: board MB-1 circuits "OVEN-7, LGT-2". The typed mention of KIT-1 on DWG-1 became OVEN-7. Total still 11.5. |
+| 2b. Rename to an id that already exists (LGT-2 to PMP-3) | FAIL | FAIL | Not refused: no message and the form changed. LGT-2's load and both of its ways were rewritten to PMP-3. Result: "Circuit PMP-3 is listed more than once. Only the first entry is used." and the load schedule total fell from 11.5 to 8.3 kW (PMP-3 on SB-2, 3.2 kW, is dropped as the duplicate; SB-2 now shows only X-9). The diagram grew to 8 rows / 40 nodes with a "Way 3 on MB-1 - PMP-3; registry board SB-2" row. Nothing says that 3.2 kW left the schedule. |
+| 2c. Rename to an empty id | FAIL | FAIL | Not refused: the registry row, the load LGT-2 and both LGT-2 ways all became blank. Calculate then shows one error and no results or diagram at all: "Circuit 2 id: enter the identifier." in one run and "Load 2 circuit: enter the identifier." in another with the same steps. Typing LGT-2 back into the registry row does not restore the load and way ids; they stay blank and must be retyped by hand. |
+| 3. Stale mention in an imported CSV | PASS | PASS | Imported mention DWG-1, KIT-1, MB-1 from dwg-mentions.csv. After the rename to OVEN-7 the check says: "DWG-1 mentions circuit KIT-1, which is not in the circuit list. Source: Imported from dwg-mentions.csv, line 2." The old id also stays in the imported mention row, as the page says it will. |
+| 4. SVG export | PASS | PASS | Button "Export diagram SVG" downloads electrical-single-line.svg (13,841 bytes, 25 node groups, title "Electrical single-line view from entered records", description "This is a draft view..."). Opened as a file in a new tab it is the same diagram at 1100 x 514, legible, nothing cut at the default ids. Source reference text is shortened with "..." in the file itself ("8 ways; Imported from pas...", "L1; Imported from my-load..."); the full text is only in a hover title. |
+| 5. Reload | PASS | PASS | After the rename and reload: every form value identical (checked as one string), 4 listed circuits, same ids, 25 nodes, same SVG size. |
+| 6. Layout | PARTIAL | PARTIAL | No page-wide overflow (1280 and 834). The diagram sits in a keyboard-focusable scroller (role region, tabindex 0): 494 px wide on desktop, 724 px on tablet, content 1100 px. Shift + mouse wheel scrolls it sideways (500 px desktop, 376 px tablet). At tablet width the Circuit column is cut at the edge and the Load column is out of view until you scroll; unlike the tables nearby, the diagram has no "Scroll sideways" note. The Export button is not cut off. |
+| Text cut inside the diagram | FAIL for long ids | FAIL for long ids | With ids up to 5 characters, no text exceeds its box. A 37-character circuit id (KITCHEN-RANGE-OVEN-CIRCUIT-LONG-ID-01) makes all five of its labels run past their boxes (label widths 304 to 377 px in boxes of 155 to 220 px) and over the next box; the screen capture shows "Source - KITCHEN-RANGE-OVEN-CIR" running into the board node. |
+| 7. Wording | PASS | PASS | Banner "Draft - not electrical engineering sign-off"; the section says "This is a draft view of supplied records; it does not read or verify a drawing." No compliance, safety, passed or approved claim anywhere in the worksheet text. |
+
+What would confuse an electrician:
+1. The "Source - KIT-1" box is the text you typed as the source reference of the listed circuit ("my register line 1"), not a supply or incomer. Read as a single-line diagram it looks like the supply.
+2. "Board MB-1 - KIT-1" repeats the board once per circuit, so the picture shows MB-1 three times with no link between them.
+3. The way box shows phase and source text ("L1; Imported from my-load...") but not the device, rating or revision that the way table next to it holds.
+4. The identity checks next to the diagram list "does not appear on any drawing / any schedule" for most circuits when only a few mentions were entered; that is correct for my data but long.
+
+What the diagram cannot do that an electrician would expect (plainly):
+- It is a list of circuit chains, not a single-line diagram in the usual sense: there is no incoming supply, no main switchboard feeding sub-boards, no busbar, no board hierarchy; boards are not connected to each other.
+- No protective device, rating, cable type or size, phase colours or symbols on the picture; the device, rating and revision are only in the way table.
+- It draws only circuits that are in the Listed circuit list. A circuit that is only in the load schedule or way list (my X-9, 0.8 kW) is missing from the diagram with no warning, and so is a board with no listed circuit.
+- A circuit with two ways is drawn as two full rows and its load shows twice.
+- A 3-phase circuit is not drawn across three phases (I did not test this case).
+- Only the first load of a circuit is shown; no diversity or demand.
+- It cannot be edited or laid out by hand, only regenerated; SVG export only (no PDF, PNG or print layout); 300 circuit-way rows at most.
+- It does not read a drawing; every box comes from typed or CSV rows.
+- Rename is safe only for a fresh id: a duplicate or empty id is accepted and changes other schedules (see 2b and 2c).
+
+What I could not verify: a 3-phase circuit on the diagram; a very large board set (the 300-row limit); the rename when the old id is also used in containment routes, protection or test records (the code changes those; I did not enter any); how it looks at widths other than the two; any qualified electrical review.
+
+Captures (opened): screens/dia-1-diagram-tablet.png, dia-2-exported-svg-desktop.png, dia-4-rename-to-existing-tablet.png, dia-6-long-id-desktop.png.
+
+## Re-walk 28: Codex's fixes for the four findings of re-walk 25 (merged dc01f05b; headless Playwright only; existing dev server on port 8080; evidence only)
+
+Desktop 1280x800 and tablet 834x1112, fresh profile, real clicks, typing and uploads, a reload. My own boards MSB-A (12 ways) and SUB-B (6 ways) and circuits A1 to A4 and B1 to B3, as in re-walk 25. Read first: proof/growth/2026-10-26-n-phase-audit-fixes/steps/N-02.md and N-07.md. The result tables are now cards (one card per board, one per way, one for all boards).
+
+| Check | Desktop | Tablet | Measured |
+|---|---|---|---|
+| Hand checks, no regression | PASS | PASS | MSB-A card: connected 19 kW, L1 12, L2 5, L3 2, largest imbalance 83.3% (L1 to L3) (by hand (12 - 2) / 12), threshold 25% with my source text, within threshold No, demand Unknown (A4 has a blank diversity). The finding sentence still names board MSB-A, way 1 (A1), way 4 (A2). After typing B1 L2, B2 3-phase, B3 L3: SUB-B card connected 13.5, demand 11.85, L1 3, L2 6, L3 4.5, imbalance 50% (L2 to L1); all-boards card 32.5 kW, L1 15, L2 11, L3 6.5, demand Unknown. All identical to re-walk 25. |
+| 1. Way phases not stated: text no longer calls it consistent | PASS | PASS | With the old-format file (no phase columns): "The load schedule and the board schedule name the same circuits on the same boards, but phase agreement could not be checked because one or more circuit or way phases are not stated." followed by one line per row, "Phase comparison for circuit B1 at board SUB-B way 1 could not be checked: circuit phase not stated, way phase not stated." (also B2, B3). With all four MSB-A phases stated the line reads "... and the stated circuit and way phases agree." (read from the page text; the ph-2 tablet capture shows the could-not-be-checked case). |
+| 2. 3-phase circuit on one way with way phase not stated | PASS | PASS | Now reported: "Phase comparison for circuit B2 at board SUB-B way 2 could not be checked: circuit phase 3-phase, way phase not stated." It says could not be checked, not that it is wrong, and gives no suggestion of three ways or a 3-pole device. |
+| 3. Two different pasted load CSVs, one after the other | PASS | PASS | The second paste imports ("Imported 3 circuit loads and ways from pasted CSV 2", the first was "pasted CSV 1"). Way cards show "Imported from pasted CSV 1, line 2 to 5" for A1 to A4 and "Imported from pasted CSV 2, line 2 to 4" for B1 to B3, and they are the same after a reload and after renaming A1 and B1. |
+| 3b. The same for the other import boxes | FAIL | FAIL | Still refused: a second different pasted boards CSV ("Line 2: a board from Imported from pasted CSV, line 2 is already in the list, so this file looks already imported ... rename the file", nothing imported) and a second different pasted mentions CSV (same wording). Only the circuit-loads box got the numbered names. Uploading the second file with its own name works (boards: second-boards.csv imported; mentions: sch-mentions.csv imported). I did not test the containment and test-result import boxes. |
+| 3c. Identity check reads each mention's source | PASS | PASS | One pasted and one uploaded mentions batch, then renaming A1 to A1X and B1 to B1X: "DWG-1 mentions circuit A1, which is not in the circuit list. Source: Imported from pasted CSV, line 2." and "SCH-1 mentions circuit B1, which is not in the circuit list. Source: Imported from sch-mentions.csv, line 2." Each source is correct. |
+| 4. Phase cards readable | PASS | PASS | Desktop: each board card is 496 px wide, two columns of label and value; Largest imbalance, Your threshold, Threshold source and Within threshold are all on the card with no sideways scrolling (card regions scroll width equals client width, 496 and 726 px). Tablet: cards 726 px wide, same two columns; no value cut off; no page overflow (1280 and 834). The previous 1120 px table and its scroller are gone, and so is the caption that scrolled away: each card carries its board name as a heading. Each board card is 291 px tall. |
+| Reload | PASS | PASS | After a reload the cards, the way sources and the phase-unknown lines are unchanged. |
+| Wording | PASS | PASS | Same denials as before ("Draft - not electrical engineering sign-off", "compliance statement" denied); no claim of compliance, safety or sign-off. |
+| Browser errors | none | none | No page or console errors. |
+
+Still wrong or open:
+1. The second-different-paste fix covers circuit loads only; the boards and mentions boxes still show the "already imported ... rename the file" refusal for a different second paste (3b).
+2. A 3-phase circuit on a single way is only "could not be checked"; nothing says a 3-phase circuit normally needs a way for each phase or a 3-pole device. I am not claiming that is wrong, only that an electrician reading it gets no guidance.
+3. Not re-tested this time: the single-line diagram rename failures from re-walk 27 (duplicate and empty id) are a different change and were not part of this delivery.
+
+Captures (opened): screens/ph-2-join-phase-unknown-tablet.png, ph-3-after-typed-phases-desktop.png, ph-3-after-typed-phases-tablet.png. The other captures from these runs were not opened and are not committed.

@@ -1,0 +1,127 @@
+{
+  "schema": "xray.electrical.n01-single-line/v1",
+  "mode": "expect-red",
+  "baseUrl": "http://127.0.0.1:8101/",
+  "startedAt": "2026-10-25T10:48:10.641Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "branch": "feature/electrical-diagram",
+    "commit": "9fda57e0",
+    "baselineCommit": "9fda57e0",
+    "workingTree": "M src/studio/industries/electrical/ElectricalDraftPanel.tsx\n M src/studio/industries/electrical/ElectricalDraftResult.tsx\n M src/studio/industries/electrical/circuitRegistry.ts\n D src/studio/industries/electrical/electricalCircuitRename.ts\n M src/studio/industries/electrical/electricalForm.test.ts\n M src/studio/industries/electrical/electricalForm.ts\n M src/studio/industries/electrical/electricalIssueText.test.ts\n M src/studio/industries/electrical/electricalIssueText.ts\n M src/studio/industries/electrical/mentionImport.test.ts\n D src/studio/industries/electrical/singleLineDiagram.test.ts\n D src/studio/industries/electrical/singleLineDiagram.ts\n M src/studio/industries/industryDrafts.css"
+  },
+  "input": "Synthetic DB-1, one circuit, one typed drawing mention, one imported schedule mention, one load and one way. No customer or standards data.",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "typed-and-imported-mentions-entered",
+          "pass": true,
+          "importedSource": "Imported from synthetic-stale.csv, line 2"
+        },
+        {
+          "id": "synthetic-board-way-and-load-entered",
+          "pass": true,
+          "board": "DB-1",
+          "way": 3,
+          "connectedKw": 1.25
+        },
+        {
+          "id": "expected-red-no-diagram-or-export",
+          "pass": true,
+          "observed": "No diagram or SVG export in baseline"
+        },
+        {
+          "id": "expected-red-rename-does-not-propagate",
+          "pass": true,
+          "registryId": "C9",
+          "wayStill": "C1",
+          "loadStill": "C1"
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-red/desktop-1280x800/baseline-misses-diagram-and-rename.png",
+          "label": "Pre-feature source has no single-line diagram and rename leaves board/load schedules on C1",
+          "bytes": 141271,
+          "sha256": "1533f3eedb58bf8fc5afad31c406086383c864a789268e29aa6c056348c266c1",
+          "width": 1280,
+          "height": 800
+        }
+      ],
+      "downloads": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "typed-and-imported-mentions-entered",
+          "pass": true,
+          "importedSource": "Imported from synthetic-stale.csv, line 2"
+        },
+        {
+          "id": "synthetic-board-way-and-load-entered",
+          "pass": true,
+          "board": "DB-1",
+          "way": 3,
+          "connectedKw": 1.25
+        },
+        {
+          "id": "expected-red-no-diagram-or-export",
+          "pass": true,
+          "observed": "No diagram or SVG export in baseline"
+        },
+        {
+          "id": "expected-red-rename-does-not-propagate",
+          "pass": true,
+          "registryId": "C9",
+          "wayStill": "C1",
+          "loadStill": "C1"
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-red/tablet-834x1112/baseline-misses-diagram-and-rename.png",
+          "label": "Pre-feature source has no single-line diagram and rename leaves board/load schedules on C1",
+          "bytes": 119956,
+          "sha256": "79eabf3dad806e5a2f0ea092a19fbac5375821099745cd111c39a3dd1eb53483",
+          "width": 834,
+          "height": 1112
+        }
+      ],
+      "downloads": []
+    }
+  ],
+  "browserErrors": [],
+  "httpErrors": [],
+  "finishedAt": "2026-10-25T10:48:18.973Z",
+  "result": "EXPECTED_RED",
+  "screenshots": [
+    {
+      "file": "runs-red/desktop-1280x800/baseline-misses-diagram-and-rename.png",
+      "label": "Pre-feature source has no single-line diagram and rename leaves board/load schedules on C1",
+      "bytes": 141271,
+      "sha256": "1533f3eedb58bf8fc5afad31c406086383c864a789268e29aa6c056348c266c1",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "file": "runs-red/tablet-834x1112/baseline-misses-diagram-and-rename.png",
+      "label": "Pre-feature source has no single-line diagram and rename leaves board/load schedules on C1",
+      "bytes": 119956,
+      "sha256": "79eabf3dad806e5a2f0ea092a19fbac5375821099745cd111c39a3dd1eb53483",
+      "width": 834,
+      "height": 1112
+    }
+  ]
+}
