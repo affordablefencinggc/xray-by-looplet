@@ -932,3 +932,50 @@ What I could not verify:
 - Jev review is pending; no approval is claimed.
 
 Captures (opened): screens/r01-PT-tab-focus-desktop.png, r01-DW-as-opened-tablet.png, r01-AV-as-opened-desktop.png, r01-DW-small-canvas-desktop.png, r01-DW-resized-to-tablet-fit.png, r01-AV-touch-spread-4x-tablet.png, r01-AV-touch-spread-4x-then-fit-tablet.png, r01-DW-touch-spread-tablet.png. The other captures from these runs are not committed.
+
+## Re-walk 31: R-08 recorded view and R-07 export after Restore (both partial, merged in c008d8a3), independent check (headless Playwright only; own clone at f96b1f6a, own dev server on port 8121, stopped afterwards; evidence only)
+
+Desktop 1280x800 and tablet 834x1112, a fresh headless Chromium context per scenario, real clicks, drags, wheel, typing, uploads, downloads and reloads. Read first: proof/growth/2026-10-25-r08-record-restore/steps/R-08.md and R-07.md. The model is the bundled Ruffles sample reconstruction (Drawings > Open drawing with public/models/ruffles/source.pdf, Visualise > Prepared reconstruction), opened with the R-01 walk's openRuffles helper. Record and Restore are on Visualise > Renders.
+
+The canvas telemetry (data-camera-position, data-camera-target, data-camera-zoom, data-selected-part, data-display-mode, data-roof, data-cutaway) is read, never set. Pictures are compared sample by sample: every 4th pixel in both directions, 13,950 samples on desktop and 25,080 on tablet.
+
+Harnesses and results, all in walk-31/:
+- r08-walk.mjs, result r08-walk.json, four scenarios per size:
+  - A: record, change, export, reload, restore, export, switch drawing.
+  - B: a project with no record.
+  - C: notes.
+  - D: backup and restore.
+- project-switch.mjs, results project-switch-1280.json and project-switch-834.json.
+- switch-model.mjs, results switch-model-1280.json and switch-model-834.json.
+
+| Check | Desktop | Tablet | Measured |
+|---|---|---|---|
+| 1. Record with a selected part, display options and a note; change everything; reload; Restore | PASS | PASS | Recorded: part roof-main-east, wireframe, roof off, wall cutaway on, an orbited and zoomed camera, and the note "North corner: check flashing at gutter". After changing all of these, reloading, and pressing Restore camera in Model: camera position within 1.8e-14 (desktop) and 7.1e-15 (tablet), target and zoom exact, the same part, wireframe, roof off and cutaway on. 0.00% of picture samples differ from record time, both before and after the reload. After the reload the Render page shows "Selected part: roof-main-east - Note: North corner: check flashing at gutter". Record camera is off after a reload until the Model is visited again ("Open this source in Model first"). |
+| 2. A project that never recorded a view | PASS | PASS | No record key in storage. The Render page shows no record, Restore is off and the note field is empty; no error, no dialog. |
+| 3a. Record, then make another drawing active (Drawings > Add drawing), then go back to the first | FAIL | FAIL | With the second drawing active, nothing from the record is shown and Record and Restore are off: correct. But the record is deleted from storage, so after going back to source.pdf with Project > Current plan, the Render page says "Camera brief: Not recorded" (screens/r08-back-to-first-drawing-record-gone-desktop.png). A view recorded on a drawing that is still in the project is lost because another drawing was looked at. |
+| 3b. Record, then start a new project, then reopen the first | FAIL | FAIL | Right after "Save and start new project" no record key is left in storage. Reopening project one from Project library (same project id) shows no record, with Restore off. The Render page had said "saved with this project on this device". |
+| 3c. Record, then show the same source as "Current drawing - automatic 3D trace" | PARTIAL | PARTIAL | The trace builds (722 wall runs, 46 openings, sheet 16). The Render page still shows the reconstruction's record, which is the same source, so nothing foreign is shown. But Record camera stays on, and pressing it replaced the record with the reconstruction's last camera (position 41.19, 24.50, 47.01, scene ruffles) and the new note "Pressed while the trace was showing", not the trace view on screen. Restore then switched the viewer back to Prepared reconstruction. Nothing tells the person that the trace cannot be recorded. |
+| 4. Hostile and edge notes | PASS, with a note | PASS, with a note | Angle brackets, a script tag, quotes and an ampersand (91 characters) are stored exactly and shown as plain text: no img, b or script element appears and no script ran (screens/r08-angle-bracket-note-tablet.png). Spaces only shows "No note". Emoji, including a skin-tone modifier, come back exactly, also after a reload. The note: 400 typed characters stop at 300 in the field and 300 are stored, with no message; the code comment says an over-long note is "refused rather than cut", but in the page it is cut silently. 150 house emoji plus "x" keeps the 150 emoji (300 code units) and drops the "x". "a" plus 150 emoji keeps 299 units: the last emoji is dropped whole, not split. |
+| 5a. Backup taken with a recorded view, restored in the same profile | PASS, with a note | PASS, with a note | The backup is 7.1 MB (7,396,646 bytes) and does not contain the record, as the note says. I recorded "Before backup", saved the backup, recorded "After backup", then restored it: the review said "Integrity review complete. Workspace unchanged.", and after "Restore this snapshot and reload" the app stops on "Restore project - Restored project and original files verified. Open the workspace to continue." with Open workspace, Retry, Download requested backup and Download recovery copy. After Open workspace the Render page shows the "After backup" record, so the restored project keeps a view recorded after its backup was taken. No error. |
+| 5b. Same backup imported and restored in a clean profile | PASS | PASS | Import, review ("Integrity review complete", no conflicts), restore, Open workspace: the project opens with source.pdf. The Render page shows "Camera brief: Not recorded", the snapshot card "UNAVAILABLE", and Record, Restore and Download local brief all off. No error. Nothing says a recorded view existed and was not carried (screens/r08-clean-profile-after-restore-desktop.png). |
+| 6. PNG export after Restore | PASS | PASS | The PNG (signature 89504e47) is 620x426 on desktop for a 620x360 canvas, and 834x546 on tablet for 834x480: below the picture is a 66 px caption with the file name, "Curated approximate reconstruction ... not for construction" and the source SHA-256. Its picture area equals the recorded picture (0.00% of samples differ) and differs from the changed live view in 57.6%. The same export made before Restore equals the live canvas (0.00%) and differs from the recorded picture in 57.6%. The PNG does not carry the recorded note or the record time. |
+| Material after recording (stated limit) | confirmed | confirmed | After a Visual settings preset change, Restore puts the camera back exactly, but 100% of samples differ (the background colour changes). |
+| Browser errors | none | none | No page or console errors and no dialogs in any scenario. |
+
+Untrue or overstated in the R-08 and R-07 notes:
+1. "Saved per project on this device" (and the Render page's "saved with this project on this device") does not survive moving to another project: starting a new project deletes the first project's record (3b).
+2. "A different source drawing ... drops the stored record" is stated. The harness calls this a "stale record", but it is not stale: the drawing it belongs to is still in the project, and going back to it does not bring the view back (3a).
+3. "The plan trace ... have no Record camera": the button is there and enabled while the trace is shown. It records the reconstruction's camera instead, and replaces the existing record without warning (3c).
+4. The 300-character note limit is enforced by silently cutting the typed text, not by refusing it (4).
+5. Backups: "not carried by a project backup" is accurate. Not stated: in the same profile, restoring an older backup leaves the newer record in place, and in a clean profile nothing tells the person a view was left behind (5a, 5b).
+6. R-07's export claim holds, and holds more strictly than its own model-box check: every sample of the picture area matches.
+
+What I could not verify:
+- A project saved before this feature existed: mine are fresh projects with no record key, which is what such a project looks like in storage.
+- Fly and walk modes, and explode or level options in a record.
+- The Download local brief file contents.
+- More than one record per project (the note says one).
+- Production or native builds, and other widths.
+- Jev review is pending; no approval is claimed.
+
+Captures (opened): screens/r08-back-to-first-drawing-record-gone-desktop.png, r08-angle-bracket-note-tablet.png, r08-clean-profile-after-restore-desktop.png. I also opened the restored-model capture (it shows the bundled sample's source sheet with a title block) and the exported PNG (the sample's reconstruction). Neither is synthetic, so I did not commit them. The numbers above are from walk-31/r08-walk.json.
