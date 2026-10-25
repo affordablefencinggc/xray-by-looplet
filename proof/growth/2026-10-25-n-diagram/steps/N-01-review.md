@@ -21,6 +21,6 @@ Earlier browser evidence for the baseline is in `proof/growth/2026-10-22-n01-men
 
 ## Limits and next slice
 
-The records are user-entered lists, not read from a drawing or CAD file. Identity has no aliases or renumbering model. Existing schedules have not been independently checked, no standard is encoded, and no qualified electrical review is claimed. Generate a view only from supplied registry, board/way, and load records; preserve imported CSV mentions and report an old id as unknown after a registry rename. N-01 remains partial and unticked until the diagram and propagation journey is proved.
+The records are manually entered or CSV-imported structured data, not extracted from a drawing or CAD file. Identity has no aliases or renumbering model. Existing schedules have not been independently checked, no standard is encoded, and no qualified electrical review is claimed. Generate a view only from supplied registry, board/way, and load records; preserve imported CSV mentions and report an old id as unknown after a registry rename. N-01 remains partial and unticked until the diagram and propagation journey is proved.
 
 No compliance, safety, permission, production, native, or hardware claim is made. Jev review remains pending for this feature row.
