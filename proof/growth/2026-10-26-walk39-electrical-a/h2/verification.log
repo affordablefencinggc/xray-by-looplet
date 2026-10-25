@@ -1,0 +1,34 @@
+Walk 39 item A H2 verification record
+Branch: feature/electrical-walk39-a
+Integration merge: e4cb08a85bafa03f3fe720f184d1fee0d8cffb37
+H0 review commit: 02d445bc98612aa684ddd8d071068dedaffc8fe3
+H0 code and focused-test commit: f03251d7e7393440f9d4185ebf40950b383b2c2d
+H1 proof and partial-row evidence commit: 768978c370b591ec97378b55dfe17b375cf801d9
+Tip tested before H2: 768978c370b591ec97378b55dfe17b375cf801d9
+N-01 and N-03 remain unchecked and partial. No verified-row count changed.
+Electrical source paths changed after H0: 0
+
+Post-merge local gates on DANIELS:
+npx tsc --noEmit: exit 0
+node scripts/run-src-tests.mjs: 4251 tests, 4250 pass, 0 fail, 1 skipped
+planning suites: 34 tests, 34 pass, 0 fail, 0 skipped
+node scripts/proof-expiry.mjs: 15 verified rows current, 0 expired, 0 unpinned; 43 pinned partial rows fresh, 0 stale
+
+Production browser evidence in H1 was built from the exact H0 review and code commits on DANIELS. Baseline red and fixed green runs passed at desktop 1280x800 and tablet 834x1112 (4 viewport runs, 8 screenshots). The recorded browser arrays contain no page exceptions, console errors, HTTP failures, or failed requests.
+
+Post-merge DANS1 web build used the maintained worker with -WebOnly. Source tar SHA-256: da619bfc3a849806578004bff8f50c4e3aadd5639b5030fca52f682fab5ca211
+Run ID: da619bfc3a84; source files: 1543; worker SHA-256: f7b1a9144baf0e0c950ea02caa5c3ce29149aaad12722b898fe84ff97770aabb
+DANS1 steps:
+dependencies: exit 0, High, Rayon workers 16
+typecheck: exit 0, High, Rayon workers 16
+focused-tests: exit 0, High, Rayon workers 16
+web-build: exit 0, High, Rayon workers 16
+DANS1 completion JSON copy SHA-256: b84225cae07e11f15c19a5a5b0538566d78ddbb8fa6683636f8e140e561b1bc6
+DANS1 results JSON copy SHA-256: b85fb31468942a2a498173c150d099f390a4dde2d45b5285eeb2464c03184466
+DANS1 production assets hashed: 24
+The native build was not run because this item changes web source only; no native or hardware claim is made.
+
+Remaining limits: N-01 remains a draft from typed records and has no source drawing extraction or qualified review. N-03 used one synthetic within-limit voltage-drop run; a second outside-limit run and independent arithmetic review were not checked. Cable selection, standards, safety, and compliance are not claimed.
+Raw DANS1 completion response SHA-256 (UTF-8 BOM included): 4c3b67134c380407e1039bbb9b2e3be9d21ef9b59269909a92637441f16ada6e
+Raw DANS1 results response SHA-256 (UTF-8 BOM included): cfdb65837941081cb2480cb6c61a398acb139a691cf24bf0099088948921b1e0
+Committed JSON copies have the same parsed data with the UTF-8 BOM removed for ASCII proof text.

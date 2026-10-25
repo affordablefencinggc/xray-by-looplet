@@ -3,6 +3,7 @@ import test from "node:test";
 import { electricalCircuitRenameError, renameElectricalCircuit } from "./electricalCircuitRename.ts";
 import {
   calculateElectricalForm,
+  evaluateVoltageDropSection,
   createEmptyElectricalTestRequirement,
   createEmptyElectricalTestResult,
   createEmptyElectricalAssignment,
@@ -33,6 +34,32 @@ const voltageRun = (over: Partial<ReturnType<typeof createEmptyElectricalVoltage
   circuitId: "C1", nominalVoltageV: op("230"), loadCurrentA: op("20"), routeLengthM: op("50"), cableMvPerAmpM: op("4"), maxDropPercent: op("5"), ...over,
 });
 const form = (over: Partial<ElectricalForm> = {}): ElectricalForm => ({ ...createEmptyElectricalForm(), voltageRuns: [], ...over });
+
+test("voltage-drop section names every missing source reference and calculates independently", () => {
+  const incomplete = voltageRun({
+    circuitId: "RG1",
+    nominalVoltageV: op("400", ""),
+    loadCurrentA: op("10.4", ""),
+    routeLengthM: op("32", ""),
+    cableMvPerAmpM: op("5.0", ""),
+    maxDropPercent: op("5", ""),
+  });
+  const refused = evaluateVoltageDropSection([incomplete]);
+  assert.equal(refused.result, null);
+  for (const label of ["Nominal voltage (V)", "Load current (A)", "Route length (m)", "Cable drop (mV per amp per metre)", "Allowed drop (% of nominal)"]) {
+    assert.ok(refused.error.includes(label));
+  }
+  assert.equal((refused.error.match(/source reference/g) ?? []).length, 5);
+
+  const supplied = { ...incomplete };
+  for (const key of ["nominalVoltageV", "loadCurrentA", "routeLengthM", "cableMvPerAmpM", "maxDropPercent"] as const) {
+    supplied[key] = { ...supplied[key], sourceReference: "Typed by me from the cable data sheet" };
+  }
+  const calculated = evaluateVoltageDropSection([supplied]);
+  assert.equal(calculated.error, "");
+  assert.equal(calculated.result?.runs[0].dropV, 1.664);
+  assert.equal(calculated.result?.runs[0].dropPercent, 0.416);
+});
 
 test("N-01 renames refuse local record collisions but blank rows can adopt their ids", () => {
   const registered = { ...createEmptyElectricalIdentityCircuit(), circuitId: "LGT-1", boardId: "DB-1", description: "Synthetic light", sourceReference: "Synthetic register row" };

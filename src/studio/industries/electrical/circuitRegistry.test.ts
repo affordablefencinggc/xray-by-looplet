@@ -12,6 +12,16 @@ const clean = () => ({
   schedules: [doc("SCH-1", [ref("C1"), ref("C2")])],
 });
 
+test("no drawings or schedules means circuit identity cannot be compared", () => {
+  const input = clean();
+  input.drawings = [];
+  input.schedules = [];
+  const result = checkCircuitIdentity(input);
+  assert.equal(result.comparisonAvailable, false);
+  assert.equal(result.consistent, false);
+  assert.deepEqual(result.issues, []);
+});
+
 test("matching registry, drawing and schedule is consistent but stays draft", () => {
   const result = checkCircuitIdentity(clean());
   assert.equal(result.consistent, true);

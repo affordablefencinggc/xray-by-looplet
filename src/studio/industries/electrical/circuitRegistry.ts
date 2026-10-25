@@ -91,9 +91,12 @@ export function checkCircuitIdentity(input: unknown) {
   scan(parsed.drawings, onDrawing);
   scan(parsed.schedules, onSchedule);
 
-  for (const circuitId of registry.keys()) {
-    if (!onDrawing.has(circuitId)) issues.push({ kind: "not-on-any-drawing", circuitId });
-    if (!onSchedule.has(circuitId)) issues.push({ kind: "not-on-any-schedule", circuitId });
+  const comparisonAvailable = parsed.drawings.length > 0 || parsed.schedules.length > 0;
+  if (comparisonAvailable) {
+    for (const circuitId of registry.keys()) {
+      if (!onDrawing.has(circuitId)) issues.push({ kind: "not-on-any-drawing", circuitId });
+      if (!onSchedule.has(circuitId)) issues.push({ kind: "not-on-any-schedule", circuitId });
+    }
   }
 
   return {
@@ -103,7 +106,8 @@ export function checkCircuitIdentity(input: unknown) {
     verifiedQuoteEligible: false as const,
     ruleset: "electrical-circuit-identity-v1" as const,
     circuitCount: registry.size,
-    consistent: issues.length === 0,
+    comparisonAvailable,
+    consistent: comparisonAvailable && issues.length === 0,
     issues,
   };
 }
