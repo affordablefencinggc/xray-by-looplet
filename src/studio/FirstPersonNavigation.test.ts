@@ -135,6 +135,35 @@ test("fresh capture upgrades drag controls; browser unlock and rapid reentry rem
   assert.equal(f.api.mode, "orbit");
 });
 
+test("an automated browser never requests pointer lock and walks and flies with drag look", async (t) => {
+  const f = fixture(t);
+  const original = Object.getOwnPropertyDescriptor(globalThis, "navigator");
+  Object.defineProperty(globalThis, "navigator", { configurable: true, value: { webdriver: true } });
+  t.after(() => {
+    if (original) Object.defineProperty(globalThis, "navigator", original);
+    else Reflect.deleteProperty(globalThis, "navigator");
+  });
+  let requests = 0;
+  f.canvas.requestPointerLock = async () => {
+    requests++;
+    f.lock();
+  };
+  await f.api.start("walk", start);
+  assert.equal(f.api.mode, "walk");
+  assert.equal(f.canvas.dataset.navigationCapture, "drag");
+  assert.equal(await f.api.capture(), false);
+  f.api.stop();
+  await f.api.start("fly");
+  assert.equal(f.api.mode, "fly");
+  assert.equal(f.canvas.dataset.navigationCapture, "drag");
+  assert.equal(requests, 0);
+  assert.equal(f.doc.pointerLockElement, null);
+  const rotation = f.camera.quaternion.clone();
+  f.event(f.canvas, "pointerdown", { pointerId: 1, button: 0, clientX: 10, clientY: 20 });
+  f.event(f.doc, "pointermove", { pointerId: 1, clientX: 40, clientY: 10 });
+  assert.ok(!rotation.equals(f.camera.quaternion));
+});
+
 test("stale start rejection does not overwrite a newer walk or its camera", async (t) => {
   const f = fixture(t);
   let reject!: (reason: Error) => void;
