@@ -2209,3 +2209,49 @@ Captures (opened):
 - w42-next-day-reopens-on-estimate-desktop.png
 - w42-run-specification-tablet.png
 - w42-run-and-gates-tablet.png
+
+## Walk 44: N-01 label fit round 2, independent check (integration 42509239; headless Playwright only; own clone and dev server on port 8121, stopped afterwards; evidence only)
+
+Three harnesses ran at desktop 1280x800 and tablet 834x1112 against the same server:
+- **My walk-38 harness, unchanged** (walk-38/labels.mjs; result walk-44/walk38-harness-run.json).
+- **Codex's copy of it** (proof/growth/2026-10-26-n01-label-fit-2/walk-38/labels.mjs; result walk-44/codex-harness-run.json). It differs from mine in three ways:
+  - it measures against a text area 20 px narrower than the node instead of the node's right edge;
+  - it reads the node rectangle by class;
+  - it adds checks for the 7.5 kW number, the way number, and 82 lines.
+- **An extended copy** (walk-44/labels2.mjs; result walk-44/labels2.json). It reports:
+  - both measures;
+  - each line's natural width, measured on a clone without textLength, and so how much any line is squeezed, since the round-2 change can clamp text with textLength and lengthAdjust="spacingAndGlyphs";
+  - a second data set that adds MMMMMMMM-2 (way 2, 0.7 kW, a 28-character description ending in 2) beside MMMMMMMM-1 on board WWWWWWWWWW.
+
+| Check | Desktop | Tablet | Measured |
+|---|---|---|---|
+| Every text line inside its node | PASS | PASS | 82 lines (90 with the M pair). **0 past the node edge and 0 outside Codex's text area**; walk 38 had 11 of 82 overrunning. No page, console or HTTP errors. |
+| Squeezed to fit | none | none | No line carries textLength in either data set. Middle shortening alone made everything fit, so nothing is compressed. |
+| The four walk-35 strings whole | PASS | PASS | "Way 1 on SB-2 - PMP-3", "Way not assigned - SPR-4", "Way 5 on SB-2 - X-9" and "Ways MB-1 2, MB-1 3 - LGT-2". |
+| WWWWWWWW-MMMM | PASS | PASS | Shortened in the middle, keeping head and tail: "Source - WWWWW...W-MMMM", "Way 3 - WWWWW...W-MMMM", "Circuit WWWWW...W-MMMM"; the load is whole: "2 kW - WWWWWWWW-MMMM". |
+| MMMMMMMM-1 and MMMMMMMM-2 stay different | PASS | PASS | Whole in every node: "Circuit MMMMMMMM-1" and "Circuit MMMMMMMM-2", "0.6 kW - MMMMMMMM-1" and "0.7 kW - MMMMMMMM-2", "Way 1 - ..." and "Way 2 - ...", "Source - ..." and "Source - ...". Their 28-character descriptions are both drawn as "MMMMMMMMMMMMMMMMMM...", so the description line alone cannot tell them apart; the label line above it can. |
+| KITCHEN-RANGE-OVEN-MAIN; the load keeps its number | PASS | PASS | The load is "7.5 kW - KITCHEN-R...OVEN-MAIN"; walk 38 drew "7.... - KITCHEN-RANGE-OVEN-MAIN". |
+| The wide way keeps its way number | PASS | PASS | "Way 3 - WWWWW...W-MMMM"; walk 38 drew "Way 3 on... - WWWWWWWW-MMMM". No label starts "7...." or "Way no...". |
+| Titles hold the full text | PASS | PASS | For example: "Load for circuit KITCHEN-RANGE-OVEN-MAIN: 7.5 kW on MB-1; phase L3; source Imported from pasted CSV 1, line 6." and "Way 3 on SB-2 - WWWWWWWW-MMMM. Phase L2; ...". Every node's title holds its full id. |
+
+**Codex's numbers against mine: they agree.**
+- All three harnesses read the same 82 lines, with identical text, at both sizes.
+- Drawn widths from my extended copy and Codex's copy differ by 0.00 px on every line.
+- Overruns: 0 by my walk-38 measure, 0 by Codex's text-area measure (its verdict "green"), and 0 by the extended copy.
+- The only difference is the reported tightest gap: 4.6 px in my walk-38 harness, which measures against the first rect in the node, and 12.6 px in Codex's, which uses rect.node-shape. That is a difference in what is measured, not a fault.
+- Codex's steps note says 82 lines and 0 overruns at both sizes, plus no squeezing needed on this data; I reproduced all of it.
+
+Notes on how the labels read now (wording, not overruns):
+- **The board name is dropped when a long id needs the room.** Eight labels lose it: "7.5 kW - KITCHEN-R...OVEN-MAIN" (was "on MB-1"), "Way 3 - WWWWW...W-MMMM" (was "on SB-2"), "Way 1 - MMMMMMMM-1", "Way 2 - MMMMMMMM-2", "0.6 kW - MMMMMMMM-1", "0.7 kW - MMMMMMMM-2", "2 kW - WWWWWWWW-MMMM" and "Way 4 - KITCHEN-...VEN-MAIN". Short ids keep it ("Way 4 on SB-2 - 0000000000"). The board is still shown by the branch the node hangs from, and the title has it.
+- **One id is shortened four different ways in its four nodes:** "Source - KITCHEN-...EN-MAIN", "Way 4 - KITCHEN-...VEN-MAIN", "Circuit KITCHEN-...EN-MAIN" and "7.5 kW - KITCHEN-R...OVEN-MAIN". Each is right for its node width, but the same circuit looks slightly different along its row.
+- **The board name is shortened to "Board WWW...WWW".**
+
+What I could not verify:
+- Fonts other than the headless Chromium default.
+- Ids in other scripts.
+- A data set long enough to trigger the textLength clamp; none of these lines needed it, so the squeeze was not exercised in the browser.
+- The exported SVG in another viewer.
+- A screen reader.
+- Jev review is pending; no approval is claimed.
+
+Captures (opened): screens/w44-labels-pair-left-desktop.png and w44-labels-pair-right-tablet.png.
