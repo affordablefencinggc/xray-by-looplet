@@ -1,6 +1,6 @@
 // Commit-pinned verification for Q-12. Reads every artifact from the git blobs at the pinned commits.
-// H0 (code): 2f21538106d634d1e50a60ca26288f080eb078ac
-// H1 (proof): 7f884769bbf0f41e1b5015fe130d343439165c74
+// H0 (code): 9a85603b6c3427ba949d49ab3b5c292751059763
+// H1 (proof): a4b77cf5704e52fa0dc6feafc66593e9e4f7b97c
 import { verifyRows } from "../2026-10-22-az-pricing-rows/tools/verify-common.mjs";
 
-verifyRows({ ids: ["Q-12"], h0: "2f21538106d634d1e50a60ca26288f080eb078ac", h1: "7f884769bbf0f41e1b5015fe130d343439165c74" });
+verifyRows({ ids: ["Q-12"], h0: "9a85603b6c3427ba949d49ab3b5c292751059763", h1: "a4b77cf5704e52fa0dc6feafc66593e9e4f7b97c" });
