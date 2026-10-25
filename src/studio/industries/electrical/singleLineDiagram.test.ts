@@ -38,8 +38,8 @@ test("single-line SVG escapes user text and marks missing ways and loads as unkn
   const result = buildElectricalSingleLineDiagram(input);
   if (result.status !== "ready") throw new Error(result.message);
   assert.match(result.svg, /Kitchen &lt;lights&gt; &amp; outlets/);
-  assert.match(result.svg, /Way not\.\.\. - L-01/);
-  assert.match(result.svg, /Load not supp\.\.\. - L-01/);
+  assert.match(result.svg, /Way not assigned - L-01/);
+  assert.match(result.svg, /Load not supplied - L-01/);
   assert.doesNotMatch(result.svg, /<lights>/);
 });
 
@@ -233,8 +233,8 @@ test("long diagram labels and details are clipped inside their node and retain t
   const details = [...result.svg.matchAll(/<text class="node-detail"[^>]*>/g)].map(match => match[0]);
   assert.equal(labels.length, 5);
   assert.equal(details.length, 5);
-  const nodeX: Record<string, number> = { source: 20, board: 245, way: 435, circuit: 640, load: 860 };
-  const nodeWidth: Record<string, number> = { source: 190, board: 155, way: 170, circuit: 185, load: 220 };
+  const nodeX: Record<string, number> = { source: 20, board: 245, way: 435, circuit: 652, load: 872 };
+  const nodeWidth: Record<string, number> = { source: 198, board: 155, way: 200, circuit: 185, load: 220 };
   for (const textTag of [...labels, ...details]) {
     const clipId = textTag.match(/clip-path="url\(#([^)]+)\)"/)?.[1];
     assert.ok(clipId, "node label and detail text has a clip path");
@@ -255,6 +255,51 @@ test("long diagram labels and details are clipped inside their node and retain t
   assert.ok(titles.some(title => title.includes(longId)), "the full id remains available in an SVG title");
 });
 
+test("N-01 label shortening preserves labels that fit and keeps the id on a true overrun", () => {
+  const longBoardId = "BOARD-WITH-AN-OVERLONG-SYNTHETIC-NAME";
+  const result = buildElectricalSingleLineDiagram({
+    circuits: [
+      { circuitId: "PMP-3", boardId: "SB-2", description: "Synthetic pump", sourceReference: "Synthetic registry row 1" },
+      { circuitId: "SPR-4", boardId: "SB-2", description: "Synthetic spare", sourceReference: "Synthetic registry row 2" },
+      { circuitId: "X-9", boardId: "SB-2", description: "Synthetic exhaust", sourceReference: "Synthetic registry row 3" },
+      { circuitId: "LGT-2", boardId: "MB-1", description: "Synthetic lights", sourceReference: "Synthetic registry row 4" },
+      { circuitId: "LONG-1", boardId: longBoardId, description: "Synthetic long way", sourceReference: "Synthetic registry row 5" },
+    ],
+    boards: [
+      { boardId: "SB-2", totalWays: 16, sourceReference: "Synthetic board row 1" },
+      { boardId: "MB-1", totalWays: 16, sourceReference: "Synthetic board row 2" },
+      { boardId: longBoardId, totalWays: 16, sourceReference: "Synthetic board row 3" },
+    ],
+    assignments: [
+      { boardId: "SB-2", circuitId: "PMP-3", wayNumber: 1, phase: "L1" },
+      { boardId: "SB-2", circuitId: "X-9", wayNumber: 5, phase: "L1" },
+      { boardId: "MB-1", circuitId: "LGT-2", wayNumber: 2, phase: "L1" },
+      { boardId: "MB-1", circuitId: "LGT-2", wayNumber: 3, phase: "L2" },
+      { boardId: longBoardId, circuitId: "LONG-1", wayNumber: 4, phase: "L1", sourceReference: "Synthetic long way row" },
+    ],
+    loads: [],
+  });
+  assert.equal(result.status, "ready");
+  if (result.status !== "ready") return;
+
+  const wayGroups = new Map(
+    [...result.svg.matchAll(/<g data-node-kind="way" data-circuit-id="([^"]+)"[^>]*>([\s\S]*?)<\/g>/g)]
+      .map(([, circuitId, content]) => [circuitId, content]),
+  );
+  const labelFor = (circuitId: string) =>
+    wayGroups.get(circuitId)?.match(/<text class="node-label"[^>]*>([^<]*)<\/text>/)?.[1] ?? "";
+
+  assert.equal(labelFor("PMP-3"), "Way 1 on SB-2 - PMP-3");
+  assert.equal(labelFor("SPR-4"), "Way not assigned - SPR-4");
+  assert.equal(labelFor("X-9"), "Way 5 on SB-2 - X-9");
+  assert.equal(labelFor("LGT-2"), "Ways MB-1 2, MB-1 3 - LGT-2");
+
+  const longLabel = "Way 4 on " + longBoardId + " - LONG-1";
+  const shortened = labelFor("LONG-1");
+  assert.match(shortened, /\.\.\. - LONG-1$/);
+  assert.notEqual(shortened, longLabel);
+  assert.ok(wayGroups.get("LONG-1")?.includes("<title>" + longLabel + "."), "the complete label remains in the SVG title");
+});
 test("a two-way label keeps its complete short circuit id", () => {
   const result = buildElectricalSingleLineDiagram({
     circuits: [{ circuitId: "LGT-2", boardId: "MB-1", description: "Kitchen lights", sourceReference: "Synthetic circuit row" }],
@@ -269,7 +314,7 @@ test("a two-way label keeps its complete short circuit id", () => {
   if (result.status !== "ready") return;
   const wayGroup = result.svg.match(/<g data-node-kind="way"[^>]*>(.*?)<\/g>/s)?.[1] ?? "";
   const label = wayGroup.match(/<text class="node-label"[^>]*>([^<]*)<\/text>/)?.[1] ?? "";
-  assert.match(label, /\.\.\. - LGT-2$/);
+  assert.equal(label, "Ways MB-1 2, MB-1 3 - LGT-2");
   assert.match(label, /LGT-2$/);
-  assert.doesNotMatch(label, /LGT-\.\.\.$/);
+
 });

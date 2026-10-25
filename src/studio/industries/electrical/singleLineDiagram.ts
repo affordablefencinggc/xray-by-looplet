@@ -42,8 +42,11 @@ const MAX_DIAGRAM_ROWS = 300;
 const WIDTH = 1100;
 const ROW_HEIGHT = 96;
 const NODE_HEIGHT = 62;
-const NODE_X = { source: 20, board: 245, way: 435, circuit: 640, load: 860 } as const;
-const NODE_WIDTH = { source: 190, board: 155, way: 170, circuit: 185, load: 220 } as const;
+const NODE_X = { source: 20, board: 245, way: 435, circuit: 652, load: 872 } as const;
+const NODE_WIDTH = { source: 198, board: 155, way: 200, circuit: 185, load: 220 } as const;
+// The checker labels average about 0.51 em in SVG Arial; 0.53 em leaves room for wider glyph mixes.
+const SVG_AVERAGE_GLYPH_WIDTH_EM = 0.53;
+const SVG_TEXT_MARGIN_PX = 4;
 
 type NodeKind = keyof typeof NODE_X;
 type Parsed = z.infer<typeof electricalSingleLineInputSchema>;
@@ -67,15 +70,30 @@ function short(value: string, limit = 28): string {
   return value.length <= limit ? value : value.slice(0, limit - 3) + "...";
 }
 
+function estimatedSvgTextWidth(value: string, fontSize: number): number {
+  return Array.from(value).length * fontSize * SVG_AVERAGE_GLYPH_WIDTH_EM;
+}
+
+function prefixWithinSvgWidth(value: string, maximumWidth: number, fontSize: number): string {
+  const averageGlyphWidth = fontSize * SVG_AVERAGE_GLYPH_WIDTH_EM;
+  const maxGlyphs = Math.max(0, Math.floor(maximumWidth / averageGlyphWidth));
+  return Array.from(value).slice(0, maxGlyphs).join("").trimEnd();
+}
+
 function shortNodeText(value: string, width: number, fontSize: number, id: string): string {
-  const characterBudget = Math.max(4, Math.floor((width - 18) / (fontSize * 0.72)));
-  const suffix = id && value.endsWith(` - ${id}`) ? ` - ${id}` : id && value === id ? id : "";
-  if (suffix && suffix.length <= characterBudget) {
-    if (value.length <= characterBudget) return value;
-    const prefixLength = Math.max(0, characterBudget - suffix.length - 3);
-    return `${prefixLength > 0 ? value.slice(0, prefixLength) : ""}...${suffix}`;
+  const maximumTextWidth = width - 18 - SVG_TEXT_MARGIN_PX;
+  if (estimatedSvgTextWidth(value, fontSize) <= maximumTextWidth) return value;
+
+  const suffix = id && value.endsWith(" - " + id) ? " - " + id : id && value === id ? id : "";
+  const ellipsisWidth = fontSize * SVG_AVERAGE_GLYPH_WIDTH_EM * 3;
+  if (suffix && estimatedSvgTextWidth(suffix, fontSize) + ellipsisWidth <= maximumTextWidth) {
+    const description = value.slice(0, value.length - suffix.length);
+    const prefixWidth = maximumTextWidth - estimatedSvgTextWidth(suffix, fontSize) - ellipsisWidth;
+    return prefixWithinSvgWidth(description, prefixWidth, fontSize) + "..." + suffix;
   }
-  return short(value, characterBudget);
+
+  const prefixWidth = maximumTextWidth - ellipsisWidth;
+  return prefixWithinSvgWidth(value, prefixWidth, fontSize) + "...";
 }
 
 function kw(value: number): string {
