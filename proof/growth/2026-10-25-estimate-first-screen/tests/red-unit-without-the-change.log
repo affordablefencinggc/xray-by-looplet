@@ -1,0 +1,236 @@
+✖ the priced lines are one labelled region at the top of the worksheet tab, ahead of every section the Go to row jumps to (2.3397ms)
+✖ the saved-on-this-device note stays on every tab but moves below the lines on the worksheet tab (1.8321ms)
+✖ the Price books title and the Reload button share a line (0.4429ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 0
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 143.7242
+
+✖ failing tests:
+
+test at src\studio\estimateFirstScreen.test.ts:9:1
+✖ the priced lines are one labelled region at the top of the worksheet tab, ahead of every section the Go to row jumps to (2.3397ms)
+  AssertionError [ERR_ASSERTION]: the lines region opens the worksheet tab
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-fc/src/studio/estimateFirstScreen.test.ts:18:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src\studio\estimateFirstScreen.test.ts:27:1
+✖ the saved-on-this-device note stays on every tab but moves below the lines on the worksheet tab (1.8321ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /const savedNote = <p className="price-help">Saved with this project on this device\./. Input:
+  
+  'import { logExport } from "../exportLogBrowser.ts";\n' +
+    'import { useEffect, useMemo, useRef, useState } from "react";\n' +
+    'import { ApplyRevisionSection } from "./ApplyRevisionSection.tsx";\n' +
+    'import { ConversionSection } from "./ConversionSection.tsx";\n' +
+    'import { AdjustmentsSection } from "./AdjustmentsSection.tsx";\n' +
+    'import { EscalationSection } from "./EscalationSection.tsx";\n' +
+    'import { SupplierComparisonSection } from "./SupplierComparisonSection.tsx";\n' +
+    'import { CostControlSection } from "./CostControlSection.tsx";\n' +
+    'import { PreliminariesSection } from "./PreliminariesSection.tsx";\n' +
+    'import { ScenariosSection } from "./ScenariosSection.tsx";\n' +
+    'import { ESTIMATE_SECTIONS, SectionJump } from "../SectionJump.tsx";\n' +
+    'import { describeSaveState, nextSaveState, type PriceBookSaveState } from "./priceBookSaveState.ts";\n' +
+    'import { Archive, Download, FileUp, Plus, RefreshCw } from "lucide-react";\n' +
+    'import { addPricedLine, appendPriceBookRevision, editPriceBook, parsePriceCsv, previewPriceRows, priceBookError,\n' +
+    '  priceCsvTemplate, priceImportSchema, priceLineAmount, priceRevisionCsv, pricedWorksheetCsv, pricedWorksheetTotals, readBrowserPriceBooks, removePricedLine,\n' +
+    '  resolvePricedLine, savePriceBooks, suggestPriceMapping, priceBookKey, PRICE_CSV_LIMIT,\n' +
+    '  type CsvTable, type PriceBook, type PriceBookLibrary, type PriceBookSession, type PriceImport, type PriceMapping } from "./priceBooks.ts";\n' +
+    'import "./priceBooks.css";\n' +
+    'import { workbookPriceTable, type PriceWorkbook } from "./priceWorkbookTable.ts";\n' +
+    'import { readPriceWorkbookInWorker } from "./priceWorkbookClient.ts";\n' +
+    'import { PricingResearchPanel } from "./PricingResearchPanel.tsx";\n' +
+    'import { clearBomMapping, setBomMapping, setBomNoRate, materialPriceCoverage, syncBomPricedLines, type BomPricingChange, type BomPricingSource } from "./bomPricing.ts";\n' +
+    'import { priceBookLibrarySchema } from "./priceBooks.ts";\n' +
+    'import { buildQuoteDraft, issueQuote, quoteDraftPdf, type QuoteDraft, type QuoteRegister } from "./quotePdf.ts";\n' +
+    'import { quoteRate } from "./quoteRecord.ts";\n' +
+    'import { breakdownRows, composeEstimate, type ComposedGroup } from "./estimateComposition.ts";\n' +
+    'import { verifyIssuedQuote } from "./quoteSeal.ts";\n' +
+    'import type { IssuedQuote } from "./quoteRecord.ts";\n' +
+    'import { quoteEmailLink, quoteGmailLink, quoteHandoverFiles, quoteHandoverZip, type HandoverFile } from "./quoteHandover.ts";\n' +
+    'import type { BomBuildRequest } from "../bomContract.ts";\n' +
+    'import { buildFencingStockPlan, type FencingStockPlan } from "../fencingStock.ts";\n' +
+    'import type { FencingStockRule } from "../fencingStockContract.ts";\n' +
+    'import { FencingStockPanel } from "../FencingStockPanel.tsx";\n' +
+    'import { isPackUnit, normalizeMaterialQuantity, type UnitNormalization } from "./unitNormalization.ts";\n' +
+    '\n' +
+    '/** Committed material-register lines offered to the worksheet; `current` is false once the takeoff changed after the build. */\n' +
+    'export type PriceBookBomSource = BomPricingSource & { current: boolean };\n' +
+    'const describeChanges = (changes: BomPricingChange[]) => changes.map(change => change.kind === "updated" ? `${change.key} ${change.from} → ${change.to}`\n' +
+    '  : change.kind === "added" ? `${change.key} added (${change.quantity})` : `${change.key} removed`).join("; ");\n' +
+    '\n' +
+    'type SourceFile = { fileName: string; sizeBytes: number; sha256: string } & ({ kind: "csv"; text: string } | { kind: "xlsx"; workbook: PriceWorkbook });\n' +
+    'type RateSelection = { bookId: string; revision: number; sourceLine: number };\n' +
+    'function download(text: string, name: string) {\n' +
+    '  const url = URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8" }));\n' +
+    '  const link = document.createElement("a"); link.href = url; link.download = name; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);\n' +
+    '}\n' +
+    'const taxLabel = (basis: string) => basis === "inclusive" ? "tax included" : basis === "exclusive" ? "tax excluded" : "tax unspecified";\n' +
+    '\n' +
+    '/** Project-local supplier imports and explicitly priced worksheet. Existing takeoff and quote rates are untouched. */\n' +
+    'export function PriceBookPanel({ jobId, onSessionChange, bom: materialBom = null, stockRequest = null }: { jobId: string; onSessionChange?: (session: PriceBookSession | null) => void; bom?: PriceBookBomSource | null; stockRequest?: BomBuildRequest | null }) {\n' +
+    '  const [session, setSession] = useState<PriceBookSession | null>(null), [busy, setBusy] = useState(false), [notice, setNotice] = useState("");\n' +
+    '  const [saveState, setSaveState] = useState<PriceBookSaveState | null>(null), lastAttempt = useRef<{ next: PriceBookLibrary; message: string } | null>(null);\n' +
+    '  const [tab, setTab] = useState<"library" | "import" | "worksheet">("library"), [archived, setArchived] = useState(false), [search, setSearch] = useState("");\n' +
+    '  const [file, setFile] = useState<SourceFile | null>(null), [delimiter, setDelimiter] = useState<"," | ";" | "\\t">(","), [mapping, setMapping] = useState<PriceMapping | null>(null);\n' +
+    '  const [worksheet, setWorksheet] = useState(""), [headerRow, setHeaderRow] = useState(1), [readingWorkbook, setReadingWorkbook] = useState(false);\n' +
+    '  const [name, setName] = useState(""), [targetId, setTargetId] = useState(""), [supplier, setSupplier] = useState(""), [currency, setCurrency] = useState("AUD"), [decimals, setDecimals] = useState(2);\n' +
+    '  const [tax, setTax] = useState<"inclusive" | "exclusive" | "unspecified">("unspecified"), [taxPercent, setTaxPercent] = useState(""), [effectiveDate, setEffectiveDate] = useState(""), [sourceReference, setSourceReference] = useState("");\n' +
+    '  const [review, setReview] = useState<PriceImport | null>(null), [selection, setSelection] = useState<RateSelection | null>(null), [quantity, setQuantity] = useState("");\n' +
+    '  const input = useRef<HTMLInputElement>(null), generation = useRef(0), currentJob = useRef(jobId); currentJob.current = jobId;\n' +
+    '  const workbookRead = useRef<AbortController | null>(null);\n' +
+    '  useEffect(() => {\n' +
+    '    generation.current++; workbookRead.current?.abort(); setSaveState(null); lastAttempt.current = null; setBusy(false); setReadingWorkbook(false); setSession(readBrowserPriceBooks(jobId)); setFile(null); setMapping(null); setReview(null); setSelection(null); setNotice(""); setTargetId(""); setTab("library");\n' +
+    '    return () => { generation.current++; workbookRead.current?.abort(); };\n' +
+    '  }, [jobId]);\n' +
+    '  useEffect(() => {\n' +
+    '    onSessionChange?.(session?.value.jobId === jobId ? session : null);\n' +
+    '  }, [session, jobId, onSessionChange]);\n' +
+    '  useEffect(() => {\n' +
+    '    const changed = (event: StorageEvent) => {\n' +
+    '      if (event.key !== null && event.key !== priceBookKey(jobId)) return;\n' +
+    '      if (event.storageArea !== null && event.storageArea !== localStorage) return;\n' +
+    '      setSession(readBrowserPriceBooks(jobId));\n' +
+    '      setReview(null);\n' +
+    '      setNotice("Supplier library changed in another window. Saved rates were reloaded; review any pending import again.");\n' +
+    '    };\n' +
+    '    window.addEventListener("storage", changed);\n' +
+    '    return () => window.removeEventListener("storage", changed);\n' +
+    '  }, [jobId]);\n' +
+    '  const value = session?.value.jobId === jobId ? session.value : null;\n' +
+    '  const stock = useMemo((): { plan: FencingStockPlan | null; error: string } => {\n' +
+    '    if (!value?.fencingStockRules?.length) return { plan: null, error: "" };\n' +
+    '    if (!materialBom?.current || !stockRequest) return { plan: null, error: "Rebuild or restore the source-matched register before using its stock purchase quantities." };\n' +
+    '    try { return { plan: buildFencingStockPlan(stockRequest, materialBom, value.fencingStockRules), error: "" }; }\n' +
+    '    catch (error) { return { plan: null, error: priceBookError(error) }; }\n' +
+    '  }, [materialBom, stockRequest, value?.fencingStockRules]);\n' +
+    '  const bom = useMemo(() => materialBom ? { ...materialBom, current: materialBom.current && !stock.error, lines: stock.plan?.lines ?? materialBom.lines } : null, [materialBom, stock]);\n' +
+    '  const selectedSheet = file?.kind === "xlsx" ? file.workbook.sheets.find(sheet => sheet.name === worksheet) : null;\n' +
+    '  const { table, parseError } = useMemo((): { table: CsvTable | null; parseError: string } => {\n' +
+    '    try { return { table: file?.kind === "csv" ? parsePriceCsv(file.text, delimiter, headerRow) : selectedSheet ? workbookPriceTable(selectedSheet, headerRow) : null, parseError: "" }; }\n' +
+    '    catch (error) { return { table: null, parseError: priceBookError(error) }; }\n' +
+    '  }, [file, delimiter, headerRow, selectedSheet]);\n' +
+    '  function changeSource(next: { worksheet?: string; headerRow?: number; delimiter?: typeof delimiter }) {\n' +
+    '    const selectedWorksheet = next.worksheet ?? worksheet, selectedHeader = next.headerRow ?? headerRow, separator = next.delimiter ?? delimiter;\n' +
+    '    setWorksheet(selectedWorksheet); setHeaderRow(selectedHeader); setDelimiter(separator); setReview(null);\n' +
+    '    try {\n' +
+    '      const sheet = file?.kind === "xlsx" ? file.workbook.sheets.find(item => item.name === selectedWorksheet) : null;\n' +
+    '      const updated = file?.kind === "csv" ? parsePriceCsv(file.text, separator, selectedHeader) : sheet ? workbookPriceTable(sheet, selectedHeader) : null;\n' +
+    '      setMapping(updated ? suggestPriceMapping(updated.headers) : null);\n' +
+    '    } catch { setMapping(null); }\n' +
+    '  }\n' +
+    '  const rows = table && mapping ? previewPriceRows(table, mapping) : null;\n' +
+    '  const book = value?.books.find(b => b.id === selection?.bookId), revision = book?.revisions.find(r => r.revision === selection?.revision), rate = revision?.rows.find(r => r.sourceLine === selection?.sourceLine);\n' +
+    '  let amount = "", quantityError = "";\n' +
+    '  if (rate && revision && quantity) try { amount = priceLineAmount(rate.rate, quantity, revision.metadata.amountDecimals); } catch (error) { quantityError = priceBookError(error); }\n' +
+    '  async function save(next: PriceBookLibrary, message: string) {\n' +
+    '    if (!session || busy) return false;\n' +
+    '    const savingJob = jobId;\n' +
+    '    setBusy(true); setNotice(""); setSaveState({ kind: "saving" }); lastAttempt.current = { next, message };\n' +
+    '    try { const saved = await savePriceBooks(session, next); if (currentJob.current === savingJob) { setSession(saved); setNotice(message); lastAttempt.current = null; setSaveState(nextSaveState(n'... 53067 more characters
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-fc/src/studio/estimateFirstScreen.test.ts:29:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'import { logExport } from "../exportLogBrowser.ts";\nimport { useEffect, useMemo, useRef, useState } from "react";\nimport { ApplyRevisionSection } from "./ApplyRevisionSection.tsx";\nimport { ConversionSection } from "./ConversionSection.tsx";\nimport { AdjustmentsSection } from "./AdjustmentsSection.tsx";\nimport { EscalationSection } from "./EscalationSection.tsx";\nimport { SupplierComparisonSection } from "./SupplierComparisonSection.tsx";\nimport { CostControlSection } from "./CostControlSection.tsx";\nimport { PreliminariesSection } from "./PreliminariesSection.tsx";\nimport { ScenariosSection } from "./ScenariosSection.tsx";\nimport { ESTIMATE_SECTIONS, SectionJump } from "../SectionJump.tsx";\nimport { describeSaveState, nextSaveState, type PriceBookSaveState } from "./priceBookSaveState.ts";\nimport { Archive, Download, FileUp, Plus, RefreshCw } from "lucide-react";\nimport { addPricedLine, appendPriceBookRevision, editPriceBook, parsePriceCsv, previewPriceRows, priceBookError,\n  priceCsvTemplate, priceImportSchema, priceLineAmount, priceRevisionCsv, pricedWorksheetCsv, pricedWorksheetTotals, readBrowserPriceBooks, removePricedLine,\n  resolvePricedLine, savePriceBooks, suggestPriceMapping, priceBookKey, PRICE_CSV_LIMIT,\n  type CsvTable, type PriceBook, type PriceBookLibrary, type PriceBookSession, type PriceImport, type PriceMapping } from "./priceBooks.ts";\nimport "./priceBooks.css";\nimport { workbookPriceTable, type PriceWorkbook } from "./priceWorkbookTable.ts";\nimport { readPriceWorkbookInWorker } from "./priceWorkbookClient.ts";\nimport { PricingResearchPanel } from "./PricingResearchPanel.tsx";\nimport { clearBomMapping, setBomMapping, setBomNoRate, materialPriceCoverage, syncBomPricedLines, type BomPricingChange, type BomPricingSource } from "./bomPricing.ts";\nimport { priceBookLibrarySchema } from "./priceBooks.ts";\nimport { buildQuoteDraft, issueQuote, quoteDraftPdf, type QuoteDraft, type QuoteRegister } from "./quotePdf.ts";\nimport { quoteRate } from "./quoteRecord.ts";\nimport { breakdownRows, composeEstimate, type ComposedGroup } from "./estimateComposition.ts";\nimport { verifyIssuedQuote } from "./quoteSeal.ts";\nimport type { IssuedQuote } from "./quoteRecord.ts";\nimport { quoteEmailLink, quoteGmailLink, quoteHandoverFiles, quoteHandoverZip, type HandoverFile } from "./quoteHandover.ts";\nimport type { BomBuildRequest } from "../bomContract.ts";\nimport { buildFencingStockPlan, type FencingStockPlan } from "../fencingStock.ts";\nimport type { FencingStockRule } from "../fencingStockContract.ts";\nimport { FencingStockPanel } from "../FencingStockPanel.tsx";\nimport { isPackUnit, normalizeMaterialQuantity, type UnitNormalization } from "./unitNormalization.ts";\n\n/** Committed material-register lines offered to the worksheet; `current` is false once the takeoff changed after the build. */\nexport type PriceBookBomSource = BomPricingSource & { current: boolean };\nconst describeChanges = (changes: BomPricingChange[]) => changes.map(change => change.kind === "updated" ? `${change.key} ${change.from} → ${change.to}`\n  : change.kind === "added" ? `${change.key} added (${change.quantity})` : `${change.key} removed`).join("; ");\n\ntype SourceFile = { fileName: string; sizeBytes: number; sha256: string } & ({ kind: "csv"; text: string } | { kind: "xlsx"; workbook: PriceWorkbook });\ntype RateSelection = { bookId: string; revision: number; sourceLine: number };\nfunction download(text: string, name: string) {\n  const url = URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8" }));\n  const link = document.createElement("a"); link.href = url; link.download = name; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);\n}\nconst taxLabel = (basis: string) => basis === "inclusive" ? "tax included" : basis === "exclusive" ? "tax excluded" : "tax unspecified";\n\n/** Project-local supplier imports and explicitly priced worksheet. Existing takeoff and quote rates are untouched. */\nexport function PriceBookPanel({ jobId, onSessionChange, bom: materialBom = null, stockRequest = null }: { jobId: string; onSessionChange?: (session: PriceBookSession | null) => void; bom?: PriceBookBomSource | null; stockRequest?: BomBuildRequest | null }) {\n  const [session, setSession] = useState<PriceBookSession | null>(null), [busy, setBusy] = useState(false), [notice, setNotice] = useState("");\n  const [saveState, setSaveState] = useState<PriceBookSaveState | null>(null), lastAttempt = useRef<{ next: PriceBookLibrary; message: string } | null>(null);\n  const [tab, setTab] = useState<"library" | "import" | "worksheet">("library"), [archived, setArchived] = useState(false), [search, setSearch] = useState("");\n  const [file, setFile] = useState<SourceFile | null>(null), [delimiter, setDelimiter] = useState<"," | ";" | "\\t">(","), [mapping, setMapping] = useState<PriceMapping | null>(null);\n  const [worksheet, setWorksheet] = useState(""), [headerRow, setHeaderRow] = useState(1), [readingWorkbook, setReadingWorkbook] = useState(false);\n  const [name, setName] = useState(""), [targetId, setTargetId] = useState(""), [supplier, setSupplier] = useState(""), [currency, setCurrency] = useState("AUD"), [decimals, setDecimals] = useState(2);\n  const [tax, setTax] = useState<"inclusive" | "exclusive" | "unspecified">("unspecified"), [taxPercent, setTaxPercent] = useState(""), [effectiveDate, setEffectiveDate] = useState(""), [sourceReference, setSourceReference] = useState("");\n  const [review, setReview] = useState<PriceImport | null>(null), [selection, setSelection] = useState<RateSelection | null>(null), [quantity, setQuantity] = useState("");\n  const input = useRef<HTMLInputElement>(null), generation = useRef(0), currentJob = useRef(jobId); currentJob.current = jobId;\n  const workbookRead = useRef<AbortController | null>(null);\n  useEffect(() => {\n    generation.current++; workbookRead.current?.abort(); setSaveState(null); lastAttempt.current = null; setBusy(false); setReadingWorkbook(false); setSession(readBrowserPriceBooks(jobId)); setFile(null); setMapping(null); setReview(null); setSelection(null); setNotice(""); setTargetId(""); setTab("library");\n    return () => { generation.current++; workbookRead.current?.abort(); };\n  }, [jobId]);\n  useEffect(() => {\n    onSessionChange?.(session?.value.jobId === jobId ? session : null);\n  }, [session, jobId, onSessionChange]);\n  useEffect(() => {\n    const changed = (event: StorageEvent) => {\n      if (event.key !== null && event.key !== priceBookKey(jobId)) return;\n      if (event.storageArea !== null && event.storageArea !== localStorage) return;\n      setSession(readBrowserPriceBooks(jobId));\n      setReview(null);\n      setNotice("Supplier library changed in another window. Saved rates were reloaded; review any pending import again.");\n    };\n    window.addEventListener("storage", changed);\n    return () => window.removeEventListener("storage", changed);\n  }, [jobId]);\n  const value = session?.value.jobId === jobId ? session.value : null;\n  const stock = useMemo((): { plan: FencingStockPlan | null; error: string } => {\n    if (!value?.fencingStockRules?.length) return { plan: null, error: "" };\n    if (!materialBom?.current || !stockRequest) return { plan: null, error: "Rebuild or restore the source-matched register before using its stock purchase quantities." };\n    try { return { plan: buildFencingStockPlan(stockRequest, materialBom, value.fencingStockRules), error: "" }; }\n    catch (error) { return { plan: null, error: priceBookError(error) }; }\n  }, [materialBom, stockRequest, value?.fencingStockRules]);\n  const bom = useMemo(() => materialBom ? { ...materialBom, current: materialBom.current && !stock.error, lines: stock.plan?.lines ?? materialBom.lines } : null, [materialBom, stock]);\n  const selectedSheet = file?.kind === "xlsx" ? file.workbook.sheets.find(sheet => sheet.name === worksheet) : null;\n  const { table, parseError } = useMemo((): { table: CsvTable | null; parseError: string } => {\n    try { return { table: file?.kind === "csv" ? parsePriceCsv(file.text, delimiter, headerRow) : selectedSheet ? workbookPriceTable(selectedSheet, headerRow) : null, parseError: "" }; }\n    catch (error) { return { table: null, parseError: priceBookError(error) }; }\n  }, [file, delimiter, headerRow, selectedSheet]);\n  function changeSource(next: { worksheet?: string; headerRow?: number; delimiter?: typeof delimiter }) {\n    const selectedWorksheet = next.worksheet ?? worksheet, selectedHeader = next.headerRow ?? headerRow, separator = next.delimiter ?? delimiter;\n    setWorksheet(selectedWorksheet); setHeaderRow(selectedHeader); setDelimiter(separator); setReview(null);\n    try {\n      const sheet = file?.kind === "xlsx" ? file.workbook.sheets.find(item => item.name === selectedWorksheet) : null;\n      const updated = file?.kind === "csv" ? parsePriceCsv(file.text, separator, selectedHeader) : sheet ? workbookPriceTable(sheet, selectedHeader) : null;\n      setMapping(updated ? suggestPriceMapping(updated.headers) : null);\n    } catch { setMapping(null); }\n  }\n  const rows = table && mapping ? previewPriceRows(table, mapping) : null;\n  const book = value?.books.find(b => b.id === selection?.bookId), revision = book?.revisions.find(r => r.revision === selection?.revision), rate = revision?.rows.find(r => r.sourceLine === selection?.sourceLine);\n  let amount = "", quantityError = "";\n  if (rate && revision && quantity) try { amount = priceLineAmount(rate.rate, quantity, revision.metadata.amountDecimals); } catch (error) { quantityError = priceBookError(error); }\n  async function save(next: PriceBookLibrary, message: string) {\n    if (!session || busy) return false;\n    const savingJob = jobId;\n    setBusy(true); setNotice(""); setSaveState({ kind: "saving" }); lastAttempt.current = { next, message };\n    try { const saved = await savePriceBooks(session, next); if (currentJob.current === savingJob) { setSession(saved); setNotice(message); lastAttempt.current = null; setSaveState(nextSaveState(n'... 53067 more characters,
+    expected: /const savedNote = <p className="price-help">Saved with this project on this device\./,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at src\studio\estimateFirstScreen.test.ts:35:1
+✖ the Price books title and the Reload button share a line (0.4429ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /\.price-books > header > div:first-child \{ flex: 1 1 320px; min-width: 0; \}/. Input:
+  
+  '.price-books { --price-gap: 16px; --price-small-gap: 8px; display: grid; gap: var(--price-gap); padding: 20px; color: var(--color-ink); }\n' +
+    '.price-books header { display: flex; flex-wrap: wrap; gap: var(--price-gap); align-items: start; justify-content: space-between; }\n' +
+    '.price-books h2 { font-size: 20px; font-weight: 600; }\n' +
+    '.price-books h3 { font-size: 15px; font-weight: 600; }\n' +
+    '.price-books p { line-height: 1.5; overflow-wrap: anywhere; }\n' +
+    '.price-help { font-size: 12px; color: var(--color-muted); }\n' +
+    '.price-books label { display: grid; gap: 6px; font-size: 12px; min-width: 0; }\n' +
+    '.price-books input:not([type=file]), .price-books select { min-height: 44px; width: 100%; min-width: 0; padding: 8px 12px; border: 1px solid var(--color-line); border-radius: 6px; background: var(--color-bg); color: var(--color-ink); }\n' +
+    '.price-books input:focus-visible, .price-books select:focus-visible, .price-books button:focus-visible, .price-books summary:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }\n' +
+    '.price-books .pill { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: normal; }\n' +
+    '.price-books button:disabled { opacity: .5; cursor: not-allowed; }\n' +
+    '.price-books [aria-pressed=true], .price-books .primary { background: var(--color-navy); color: var(--color-on-navy); }\n' +
+    '.price-tabs, .price-actions, .price-toolbar { display: flex; flex-wrap: wrap; gap: var(--price-small-gap); align-items: end; }\n' +
+    '.price-toolbar label { flex: 1 1 220px; }\n' +
+    '.price-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--price-gap); }\n' +
+    '.price-wide { grid-column: 1 / -1; }\n' +
+    '.price-books fieldset { border: 1px solid var(--color-line); padding: var(--price-gap); border-radius: 8px; }\n' +
+    '.price-books legend { padding: 0 8px; font-weight: 600; font-size: 12px; }\n' +
+    '.price-notice, .price-review, .price-empty { padding: var(--price-gap); display: grid; gap: var(--price-small-gap); border: 1px solid var(--color-line); border-radius: 8px; background: var(--color-header); color: var(--color-ink); }\n' +
+    '.price-notice ul { padding-left: 20px; list-style: disc; font-size: 12px; }\n' +
+    '.price-table-wrap { max-width: 100%; overflow: auto; border: 1px solid var(--color-line); }\n' +
+    '.price-books table { width: 100%; border-collapse: collapse; font-size: 12px; text-align: left; }\n' +
+    '.price-books th, .price-books td { padding: 8px 12px; border-bottom: 1px solid var(--color-line); vertical-align: top; overflow-wrap: anywhere; }\n' +
+    '.price-books th { background: var(--color-header); color: var(--color-ink); font-weight: 600; }\n' +
+    '.price-books .price-scalar { white-space: nowrap; overflow-wrap: normal; font-variant-numeric: tabular-nums; }\n' +
+    '.price-book-card { display: grid; gap: var(--price-small-gap); padding-block: var(--price-gap); border-top: 1px solid var(--color-line); min-width: 0; }\n' +
+    '.price-books details { display: grid; gap: var(--price-small-gap); }\n' +
+    '.price-books summary { cursor: pointer; min-height: 44px; align-content: center; font-size: 12px; font-weight: 600; }\n' +
+    '.price-books details > :not(summary) { margin-top: var(--price-small-gap); }\n' +
+    '.price-amount { font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }\n' +
+    '@media (max-width: 600px) { .price-books { padding: 12px; } .price-fields { grid-template-columns: minmax(0, 1fr); } .price-books td, .price-books th { padding: 8px; } .price-tabs > button { flex: 1 1 100px; } }\n' +
+    '/* Allow the last worksheet action to scroll fully above the floating assistant. */\n' +
+    '.price-books { padding-bottom: calc(var(--price-gap) * 5); }\n' +
+    '\n' +
+    '.bom-pricing-table { width: 100%; table-layout: fixed; }\n' +
+    '.bom-pricing-table th:nth-child(1) { width: 21%; } .bom-pricing-table th:nth-child(2) { width: 11%; }\n' +
+    '.bom-pricing-table th:nth-child(3) { width: 24%; } .bom-pricing-table th:nth-child(4) { width: 32%; } .bom-pricing-table th:nth-child(5) { width: 5.5rem; }\n' +
+    '.bom-pricing-table th, .bom-pricing-table .pill { white-space: nowrap; }\n' +
+    '.bom-pricing-table td { vertical-align: top; overflow-wrap: anywhere; }\n' +
+    '.bom-pricing-table select, .bom-pricing-table input[inputmode="decimal"] { width: 100%; min-width: 0; }\n' +
+    '.bom-pricing-table .pill { padding-inline: 0.6rem; }\n' +
+    '.price-books .bom-round-up { display: flex; align-items: center; gap: 0.35rem; margin-top: 0.35rem; font-size: 0.8rem; white-space: normal; }\n' +
+    '.bom-round-up input[type="checkbox"] { width: 1rem; height: 1rem; min-height: 0; margin: 0; flex: none; }\n' +
+    '.bom-conversion-basis { font-size: 0.78rem; line-height: 1.45; }\n' +
+    '.bom-conversion-basis > small { display: block; margin-top: 0.35rem; white-space: normal; }\n' +
+    '.bom-pack-contents { display: block; margin-bottom: 0.45rem; }\n' +
+    '.bom-pack-contents > span { display: grid; grid-template-columns: minmax(4.5rem, 1fr) minmax(5rem, 1fr); gap: 0.35rem; margin-top: 0.2rem; }\n' +
+    '.bom-pack-contents input, .bom-pack-contents select { min-height: 2.25rem; }\n' +
+    '\n' +
+    '/* E-06 apply-revision keep-rate choice */\n' +
+    '.price-book-card label.price-keep, .price-review label.price-keep { display: flex; flex-direction: row; align-items: center; gap: 10px; min-height: 44px; }\n' +
+    '.price-book-card label.price-keep input[type="checkbox"] { width: 22px; height: 22px; min-height: 0; flex: 0 0 auto; padding: 0; }\n' +
+    '\n' +
+    '/* E-07 supplier comparison facts */\n' +
+    '.price-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); gap: 0.5rem 1rem; margin: 0.4rem 0; }\n' +
+    '.price-facts > div { display: grid; gap: 2px; }\n' +
+    '.price-facts dt { font-size: 0.75rem; color: var(--color-muted, #5c5648); }\n' +
+    '.price-facts dd { margin: 0; font-variant-numeric: tabular-nums; }\n'
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-fc/src/studio/estimateFirstScreen.test.ts:37:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '.price-books { --price-gap: 16px; --price-small-gap: 8px; display: grid; gap: var(--price-gap); padding: 20px; color: var(--color-ink); }\n.price-books header { display: flex; flex-wrap: wrap; gap: var(--price-gap); align-items: start; justify-content: space-between; }\n.price-books h2 { font-size: 20px; font-weight: 600; }\n.price-books h3 { font-size: 15px; font-weight: 600; }\n.price-books p { line-height: 1.5; overflow-wrap: anywhere; }\n.price-help { font-size: 12px; color: var(--color-muted); }\n.price-books label { display: grid; gap: 6px; font-size: 12px; min-width: 0; }\n.price-books input:not([type=file]), .price-books select { min-height: 44px; width: 100%; min-width: 0; padding: 8px 12px; border: 1px solid var(--color-line); border-radius: 6px; background: var(--color-bg); color: var(--color-ink); }\n.price-books input:focus-visible, .price-books select:focus-visible, .price-books button:focus-visible, .price-books summary:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }\n.price-books .pill { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: normal; }\n.price-books button:disabled { opacity: .5; cursor: not-allowed; }\n.price-books [aria-pressed=true], .price-books .primary { background: var(--color-navy); color: var(--color-on-navy); }\n.price-tabs, .price-actions, .price-toolbar { display: flex; flex-wrap: wrap; gap: var(--price-small-gap); align-items: end; }\n.price-toolbar label { flex: 1 1 220px; }\n.price-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--price-gap); }\n.price-wide { grid-column: 1 / -1; }\n.price-books fieldset { border: 1px solid var(--color-line); padding: var(--price-gap); border-radius: 8px; }\n.price-books legend { padding: 0 8px; font-weight: 600; font-size: 12px; }\n.price-notice, .price-review, .price-empty { padding: var(--price-gap); display: grid; gap: var(--price-small-gap); border: 1px solid var(--color-line); border-radius: 8px; background: var(--color-header); color: var(--color-ink); }\n.price-notice ul { padding-left: 20px; list-style: disc; font-size: 12px; }\n.price-table-wrap { max-width: 100%; overflow: auto; border: 1px solid var(--color-line); }\n.price-books table { width: 100%; border-collapse: collapse; font-size: 12px; text-align: left; }\n.price-books th, .price-books td { padding: 8px 12px; border-bottom: 1px solid var(--color-line); vertical-align: top; overflow-wrap: anywhere; }\n.price-books th { background: var(--color-header); color: var(--color-ink); font-weight: 600; }\n.price-books .price-scalar { white-space: nowrap; overflow-wrap: normal; font-variant-numeric: tabular-nums; }\n.price-book-card { display: grid; gap: var(--price-small-gap); padding-block: var(--price-gap); border-top: 1px solid var(--color-line); min-width: 0; }\n.price-books details { display: grid; gap: var(--price-small-gap); }\n.price-books summary { cursor: pointer; min-height: 44px; align-content: center; font-size: 12px; font-weight: 600; }\n.price-books details > :not(summary) { margin-top: var(--price-small-gap); }\n.price-amount { font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }\n@media (max-width: 600px) { .price-books { padding: 12px; } .price-fields { grid-template-columns: minmax(0, 1fr); } .price-books td, .price-books th { padding: 8px; } .price-tabs > button { flex: 1 1 100px; } }\n/* Allow the last worksheet action to scroll fully above the floating assistant. */\n.price-books { padding-bottom: calc(var(--price-gap) * 5); }\n\n.bom-pricing-table { width: 100%; table-layout: fixed; }\n.bom-pricing-table th:nth-child(1) { width: 21%; } .bom-pricing-table th:nth-child(2) { width: 11%; }\n.bom-pricing-table th:nth-child(3) { width: 24%; } .bom-pricing-table th:nth-child(4) { width: 32%; } .bom-pricing-table th:nth-child(5) { width: 5.5rem; }\n.bom-pricing-table th, .bom-pricing-table .pill { white-space: nowrap; }\n.bom-pricing-table td { vertical-align: top; overflow-wrap: anywhere; }\n.bom-pricing-table select, .bom-pricing-table input[inputmode="decimal"] { width: 100%; min-width: 0; }\n.bom-pricing-table .pill { padding-inline: 0.6rem; }\n.price-books .bom-round-up { display: flex; align-items: center; gap: 0.35rem; margin-top: 0.35rem; font-size: 0.8rem; white-space: normal; }\n.bom-round-up input[type="checkbox"] { width: 1rem; height: 1rem; min-height: 0; margin: 0; flex: none; }\n.bom-conversion-basis { font-size: 0.78rem; line-height: 1.45; }\n.bom-conversion-basis > small { display: block; margin-top: 0.35rem; white-space: normal; }\n.bom-pack-contents { display: block; margin-bottom: 0.45rem; }\n.bom-pack-contents > span { display: grid; grid-template-columns: minmax(4.5rem, 1fr) minmax(5rem, 1fr); gap: 0.35rem; margin-top: 0.2rem; }\n.bom-pack-contents input, .bom-pack-contents select { min-height: 2.25rem; }\n\n/* E-06 apply-revision keep-rate choice */\n.price-book-card label.price-keep, .price-review label.price-keep { display: flex; flex-direction: row; align-items: center; gap: 10px; min-height: 44px; }\n.price-book-card label.price-keep input[type="checkbox"] { width: 22px; height: 22px; min-height: 0; flex: 0 0 auto; padding: 0; }\n\n/* E-07 supplier comparison facts */\n.price-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); gap: 0.5rem 1rem; margin: 0.4rem 0; }\n.price-facts > div { display: grid; gap: 2px; }\n.price-facts dt { font-size: 0.75rem; color: var(--color-muted, #5c5648); }\n.price-facts dd { margin: 0; font-variant-numeric: tabular-nums; }\n',
+    expected: /\.price-books > header > div:first-child \{ flex: 1 1 320px; min-width: 0; \}/,
+    operator: 'match',
+    diff: 'simple'
+  }
