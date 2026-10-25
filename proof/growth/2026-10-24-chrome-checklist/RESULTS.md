@@ -828,3 +828,56 @@ Still wrong or open:
 3. Not re-tested this time: the single-line diagram rename failures from re-walk 27 (duplicate and empty id) are a different change and were not part of this delivery.
 
 Captures (opened): screens/ph-2-join-phase-unknown-tablet.png, ph-3-after-typed-phases-desktop.png, ph-3-after-typed-phases-tablet.png. The other captures from these runs were not opened and are not committed.
+
+## Re-walk 29: the tracer's new no-wall refusal (merged c3e5e4f2), independent check (headless Playwright only; own clone at c008d8a3, own dev server on port 8121; evidence only)
+
+Desktop 1280x800 and tablet 834x1112. Each file got a fresh headless Chromium context, real clicks and a real file upload, plus one Regenerate and one reload. Read first: proof/growth/2026-10-26-trace-no-wall-message/steps/TRACE-NO-WALL-MESSAGE.md and `describe_no_walls` in engine/python/xray/plan_trace_protocol.py. Path: Open drawing, then Visualise > 3D viewer > Existing building visualisation. Files: the six plan-styles PDFs (proof/growth/2026-10-26-plan-styles/fixture/: one plan, 8 walls, 3 openings, printed "SCALE 1:100 @ A3"), plus four synthetic PDFs of my own that reach the message's other branches (walk-29/make-edge-cases.mjs, same plan and note):
+- X1: black filled walls, 12 pt (about 420 mm).
+- X2: 0.3 grey filled walls, 12 pt.
+- X3: no vector shapes, just one embedded picture of the plan (standing in for a scan) and the printed note.
+- X4: the printed note only.
+
+The harness is walk-29/walk.mjs and its result walk-29/walk-29.json (20 loads, 2 journeys). The Takeoff tools and the Design architectural workspace came from walk-29/probe-tools.mjs (desktop only), with its result in walk-29/tools.json. Page text below is quoted with the middle dot and the times sign written as "-" and "x".
+
+| Check | Desktop | Tablet | Measured |
+|---|---|---|---|
+| A, B and C still build | PASS | PASS | Each shows "Plan sheet 1 - 8 wall runs - 3 openings - 12 source-linked objects - 1:100 verified calibration" with the 3D canvas; /api/plan-trace returned 200 with 8 walls each time. |
+| D, E and G: new message, no model | PASS | PASS | /api/plan-trace returned 422 each time, with no canvas and exactly one alert. D and E say "The sheet checked (page 1) has 8 stroked-line shapes, 0 dark filled shapes and 0 pale or tinted filled shapes, and none of them reads as a wall". G says "0 stroked-line shapes, 0 dark filled shapes and 8 pale or tinted filled shapes". Each message also says which drawings are read ("dark filled bands 60 to 400 mm thick, or as pairs of parallel lines 60 to 400 mm apart") and what to do ("You can trace the walls by hand in Takeoff or draw them in Design"). |
+| Old wording gone | PASS | PASS | "No calibrated plan sheet produced traceable wall geometry" is nowhere in the page text in any of the 20 loads, the 2 Regenerates or the 2 reloads. |
+| Counts agree with the 2D view | PASS | PASS | D and E: 8 shapes in the message, and "8 paths - 16 source segments" under the 2D lines. G, X1 and X2: 8 shapes, and "8 paths - 40 source segments". |
+| 2D lines still show (D, E, G, X1, X2) | PASS | PASS | The page switches itself to "2D source lines" and draws 8 of 8 paths. The drawing box is 1278x240 px on desktop and 832x420 px on tablet. No sideways page overflow anywhere (scrollWidth minus clientWidth = 0 in all 20 loads). The thick walls of D show as hairlines there, as before (the outline view draws every path at one thin width). |
+| Message on the first screen | PASS | PASS | The alert sits at 371-435 px of 800 on desktop and 476-557 of 1112 on tablet, so no scrolling is needed. Above it the page still shows the success description "Automatic, source-linked 3D ... traces wall bands and openings, then builds the roof ... 5:12 (22.6 deg) hip-roof estimate". |
+| Interactive 3D after a refusal | PARTIAL | PARTIAL | Pressing Interactive 3D shows "No source-linked model to show" with the whole 108-word message in the panel, and the same message again in the alert above it: twice on one screen (screens/nw-D-3d-desktop.png). |
+| Regenerate, then reload (D) | PASS | PASS | Regenerate ran (status went to running, then error) and left one alert with identical text. After a reload the drawing was still in the project and the same message came back, once. There were 3 trace requests, all 422. |
+| "Takeoff" and "Design" exist under those names | PASS | PASS | The main navigation has buttons named exactly "Takeoff" and "Design". |
+| Following "trace the walls by hand in Takeoff" | FAIL | FAIL | Takeoff > Measure opens with "UNCALIBRATED", "No scale evidence yet" and "Set the scale to start measuring ... Run and Area will become available", although the message just said "The drawing scale was read". On desktop the printed-scale box is empty: the 1:100 the tracer read is not carried over. The tools are Run, Area, Gate and Marker. None is a wall: a traced Run gives a length, not a 3D wall, and the message does not say what tracing there produces. |
+| Following "draw them in Design" | FAIL | FAIL | Design > Sketch & redesign opens on "Source annotations", with "Calibrate this source before drawing" and "Sketching paused - drawing lineage needs attention". The Wall tool is behind the other button, "Architectural workspace", which opens a blank "Untitled architectural design - 0 walls" sketch with no PDF behind it (desktop probe). The message names neither button. |
+| X3 (scan) and X4 (text only) | FAIL | FAIL | The branch wording is right: "looks like a scanned picture: it has no drawing lines to read" and "has no drawing lines or shapes to read". But the message ("the 2D source lines stay available") and the status line above it ("the 2D source lines remain available") both promise 2D lines, directly above "0 paths - 0 source segments" and "No supported vector paths were found on this page." There are no 2D lines (screens/nw-X3-scan-desktop.png). |
+| X1 (black, 420 mm) | PARTIAL | PARTIAL | "0 stroked-line shapes, 8 dark filled shapes and 0 pale or tinted filled shapes, and none of them reads as a wall." That is true, but it does not say the walls are too thick. The person has to guess from the generic sentence at the end. |
+| X2 (0.3 grey, 420 mm) | FAIL | FAIL | Wrong cause. The message says "8 pale or tinted filled shapes" and "pale fills ... are not read yet". But the engine reads 0.3 grey walls of normal thickness: proof/growth/2026-10-26-plan-styles/fixture/engine-sweep.mjs at c008d8a3 gives "grey 0.3 fill: walls 8, openings 3, poche". The real cause here is thickness. The message counts any fill at luminance 0.2 or above as "pale", but the engine still reads 0.3 and only stops by 0.5. |
+| Browser errors | none | none | 0 page errors. Each refusal logs one console line, "Failed to load resource: the server responded with a status of 422 ()". That is the browser's own record of the refusal response, not a script error. |
+
+How it reads to a non-expert: the D, E and G message is 108 words in 7 sentences (the longest has 28 words). The 13-word status line above it already says "the 2D source lines remain available". The first sentence is plain and the closing instruction is concrete. The hard part is the middle, which names PDF drawing objects ("stroked-line shapes", "dark filled shapes", "pale or tinted filled shapes"). A person cannot check those against their own drawing in a PDF viewer.
+
+Misleading, or would confuse a non-expert:
+1. D (thick stroke) contradicts what the person sees. On the sheet, and in the Takeoff and Design captures, D's walls look exactly like dark filled bands about 212 mm thick, which is what the message says is read. The message calls them "stroked-line shapes" and says "Single lines ... are not read yet", and nothing connects the two. Someone checking their drawing against the rule will decide the tool is wrong. Plainer: "your walls are drawn as lines (even where the lines are thick), not as filled shapes".
+2. "The drawing scale was read", yet Takeoff and Design both open by asking for a scale (see the Takeoff and Design rows). The first step of the suggested way out is a calibration the message never mentions.
+3. X3 and X4: "the 2D source lines stay available" when there are none.
+4. X2: the message blames the shade when the cause is thickness.
+5. "draw them in Design" does not say "Architectural workspace". Design opens on another view, and the architectural sketch is blank, so drawing there means redrawing the plan from its dimensions.
+6. "trace the walls by hand in Takeoff" gives lengths and areas, not a 3D model. The message sits where the model would have been, so a reader expects that tracing gets them one.
+7. In the failure state, the first paragraph still describes a successful trace and roof.
+8. In Interactive 3D the message appears twice.
+9. A side observation, not part of c3e5e4f2. On A, B and C the model builds, but the first line under the toolbar is an alert: "Wall framing could not be generated: No wall in this trace could be framed. Wall wall-h-1 was not framed: 212 mm thick: thicker than a framed wall ... (and 8 more). The source-linked plan model remains available." It shows internal ids (wall-h-1), and it counts 11 walls (3 named and 8 more) against the 8 wall runs in the status line, probably because the walls are split at the 3 openings, but the page does not say so. Someone who just got a model reads a failure first (screens/nw-A-built-desktop.png).
+
+What I could not verify:
+- A refusal for another reason (a limit, a bad roof note) keeping the old wording: none of my files reached that branch.
+- A multi-sheet set (which sheet gets described).
+- A real scan with no text layer: X3 carries a text note, so its scale was read. A real scan would stop earlier, at the needs-scale message.
+- Whether tracing in Takeoff, or drawing in Architectural workspace, then gives a 3D model of this plan: I did not walk either end to end.
+- The Architectural workspace at tablet size: the probe was desktop only.
+- A screen reader reading the alert: role="alert" is present, but I did not hear it.
+- Other widths, and real customer drawings (none used).
+- Jev review is pending; no approval is claimed.
+
+Captures (opened): screens/nw-D-2d-tablet.png, nw-D-3d-desktop.png, nw-X3-scan-desktop.png, nw-A-built-desktop.png, nw-D-takeoff-tablet.png, nw-D-design-tablet.png, nw-D-design-architectural-desktop.png. The other captures from these runs are not committed.
