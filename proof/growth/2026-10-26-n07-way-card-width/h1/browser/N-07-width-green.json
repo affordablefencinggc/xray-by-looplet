@@ -1,0 +1,378 @@
+{
+  "schema": "xray.electrical.n07-way-card-width/v1",
+  "mode": "green",
+  "baseUrl": "http://127.0.0.1:8101/",
+  "startedAt": "2026-10-25T19:14:12.408Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "branch": "feature/electrical-phases",
+    "checkoutCommit": "52999c59d99f180c2d0ab85c6c4c89355458f95d",
+    "runtimeFileSha256": {
+      "src/studio/industries/electrical/ElectricalDraftResult.tsx": "5ee9c1869fbda0b9c0945a4e37ee16fe463927cd9675f2396368ae05ed4f17a4",
+      "src/studio/industries/industryDrafts.css": "18ea92dcb6b5f048a1a2f2bac4aa0b63f91767013c44ab1c3c58cad361d01492"
+    }
+  },
+  "input": "Synthetic electrical inputs only. Long circuit identifier is a layout stress value; the equipment rating source says SYNTHETIC TEST TABLE - not a standard.",
+  "runs": [
+    {
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "board-way-and-equipment-details-readable-in-cards",
+          "pass": true,
+          "cardCount": 3,
+          "boardSummary": "Board DB-1 Total ways 6 Used 3 Spare 3 Spare way numbers 4, 5, 6",
+          "equipmentSummary": "DB-1 way 1 - SYNTH-CIRCUIT-IDENTIFIER-THAT-EXCEEDS-NORMAL-WIDTH-0123456789 Phase L1 Device CB-SYN-1 Rating (A) 37 Rating source SYNTHETIC TEST TABLE - not a standard; Imported from pasted CSV 1, line 2 Revision SYNTH-REV-A Row source Imported from pasted CSV 1, line 2 DB-1 way 2 - C2 Phase L2 Device Not supplied Rating (A) Not supplied Ra",
+          "cardMetrics": [
+            {
+              "width": 494,
+              "scrollWidth": 494,
+              "title": "DB-1 way 1 - SYNTH-CIRCUIT-IDENTIFIER-THAT-EXCEEDS-NORMAL-WIDTH-0123456789"
+            },
+            {
+              "width": 494,
+              "scrollWidth": 494,
+              "title": "DB-1 way 2 - C2"
+            },
+            {
+              "width": 494,
+              "scrollWidth": 494,
+              "title": "DB-1 way 3 - C3"
+            }
+          ]
+        },
+        {
+          "id": "no-page-width-horizontal-overflow",
+          "pass": true,
+          "viewportWidth": 1280,
+          "documentWidth": 1280
+        },
+        {
+          "id": "voltage-table-columns-stay-readable-with-labelled-scroller",
+          "pass": true,
+          "tableWidth": 640,
+          "columns": [
+            {
+              "label": "Circuit",
+              "width": 128
+            },
+            {
+              "label": "Drop (V)",
+              "width": 128
+            },
+            {
+              "label": "Drop (%)",
+              "width": 128
+            },
+            {
+              "label": "Your limit (%)",
+              "width": 128
+            },
+            {
+              "label": "Within your limit",
+              "width": 128
+            }
+          ],
+          "wrapperClientWidth": 496,
+          "wrapperScrollWidth": 640
+        }
+      ],
+      "captures": [
+        {
+          "file": "h1/runs-green/desktop-1280x800/01-voltage-table-left.png",
+          "label": "Table headings and the long synthetic circuit identifier at the left edge",
+          "bytes": 148422,
+          "sha256": "04333a0239fe1683934d35e10eabeebb68382dcd827108fa1dc5131368e8fc39",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "h1/runs-green/desktop-1280x800/02-voltage-table-right.png",
+          "label": "The scroller reaches the final voltage-drop columns",
+          "bytes": 139184,
+          "sha256": "2c8ddadfcc92a8bd80d10199d3a5b537d9c903b9b03c00e2d14a65967d15c51f",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "h1/runs-green/desktop-1280x800/03-way-equipment-card.png",
+          "label": "The way equipment card retains its phase, equipment, rating source, revision and row source",
+          "bytes": 115874,
+          "sha256": "eac695d8c2afeccd1bde47661653bc2656389c3569d5d167b5ceb40905e47567",
+          "width": 1280,
+          "height": 800
+        }
+      ],
+      "layout": {
+        "viewportWidth": 1280,
+        "documentWidth": 1280,
+        "wrapperClientWidth": 496,
+        "wrapperScrollWidth": 640,
+        "wrapperTabIndex": "0",
+        "wrapperRole": "region",
+        "wrapperLabel": "Voltage drop results by circuit",
+        "guidance": "Scroll sideways to read every voltage-drop column.",
+        "tableWidth": 640,
+        "tableMinWidth": "640px",
+        "tableLayout": "fixed",
+        "columns": [
+          {
+            "label": "Circuit",
+            "width": 128
+          },
+          {
+            "label": "Drop (V)",
+            "width": 128
+          },
+          {
+            "label": "Drop (%)",
+            "width": 128
+          },
+          {
+            "label": "Your limit (%)",
+            "width": 128
+          },
+          {
+            "label": "Within your limit",
+            "width": 128
+          }
+        ],
+        "firstRow": [
+          {
+            "text": "SYNTH-CIRCUIT-IDENTIFIER-THAT-EXCEEDS-NORMAL-WIDTH-0123456789",
+            "width": 128,
+            "scrollWidth": 128,
+            "clientWidth": 128
+          },
+          {
+            "text": "5.5",
+            "width": 128,
+            "scrollWidth": 128,
+            "clientWidth": 128
+          },
+          {
+            "text": "2.391",
+            "width": 128,
+            "scrollWidth": 128,
+            "clientWidth": 128
+          },
+          {
+            "text": "5",
+            "width": 128,
+            "scrollWidth": 128,
+            "clientWidth": 128
+          },
+          {
+            "text": "Yes",
+            "width": 128,
+            "scrollWidth": 128,
+            "clientWidth": 128
+          }
+        ]
+      }
+    },
+    {
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "board-way-and-equipment-details-readable-in-cards",
+          "pass": true,
+          "cardCount": 3,
+          "boardSummary": "Board DB-1 Total ways 6 Used 3 Spare 3 Spare way numbers 4, 5, 6",
+          "equipmentSummary": "DB-1 way 1 - SYNTH-CIRCUIT-IDENTIFIER-THAT-EXCEEDS-NORMAL-WIDTH-0123456789 Phase L1 Device CB-SYN-1 Rating (A) 37 Rating source SYNTHETIC TEST TABLE - not a standard; Imported from pasted CSV 1, line 2 Revision SYNTH-REV-A Row source Imported from pasted CSV 1, line 2 DB-1 way 2 - C2 Phase L2 Device Not supplied Rating (A) Not supplied Ra",
+          "cardMetrics": [
+            {
+              "width": 724,
+              "scrollWidth": 724,
+              "title": "DB-1 way 1 - SYNTH-CIRCUIT-IDENTIFIER-THAT-EXCEEDS-NORMAL-WIDTH-0123456789"
+            },
+            {
+              "width": 724,
+              "scrollWidth": 724,
+              "title": "DB-1 way 2 - C2"
+            },
+            {
+              "width": 724,
+              "scrollWidth": 724,
+              "title": "DB-1 way 3 - C3"
+            }
+          ]
+        },
+        {
+          "id": "no-page-width-horizontal-overflow",
+          "pass": true,
+          "viewportWidth": 834,
+          "documentWidth": 834
+        },
+        {
+          "id": "voltage-table-columns-stay-readable-with-labelled-scroller",
+          "pass": true,
+          "tableWidth": 726,
+          "columns": [
+            {
+              "label": "Circuit",
+              "width": 145
+            },
+            {
+              "label": "Drop (V)",
+              "width": 145
+            },
+            {
+              "label": "Drop (%)",
+              "width": 145
+            },
+            {
+              "label": "Your limit (%)",
+              "width": 145
+            },
+            {
+              "label": "Within your limit",
+              "width": 145
+            }
+          ],
+          "wrapperClientWidth": 726,
+          "wrapperScrollWidth": 726
+        }
+      ],
+      "captures": [
+        {
+          "file": "h1/runs-green/tablet-834x1112/01-voltage-table-left.png",
+          "label": "Table headings and the long synthetic circuit identifier at the left edge",
+          "bytes": 112375,
+          "sha256": "5bf6e93f6bfc6bbd566ba6dd0ec61672626439f555e0684a42f979b05eb6daa1",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "h1/runs-green/tablet-834x1112/03-way-equipment-card.png",
+          "label": "The way equipment card retains its phase, equipment, rating source, revision and row source",
+          "bytes": 78173,
+          "sha256": "e40ee7c12097078cdd225986a38ee8ac509ea63c18c3e4e34affb03b83225959",
+          "width": 834,
+          "height": 1112
+        }
+      ],
+      "layout": {
+        "viewportWidth": 834,
+        "documentWidth": 834,
+        "wrapperClientWidth": 726,
+        "wrapperScrollWidth": 726,
+        "wrapperTabIndex": "0",
+        "wrapperRole": "region",
+        "wrapperLabel": "Voltage drop results by circuit",
+        "guidance": "Scroll sideways to read every voltage-drop column.",
+        "tableWidth": 726,
+        "tableMinWidth": "640px",
+        "tableLayout": "fixed",
+        "columns": [
+          {
+            "label": "Circuit",
+            "width": 145
+          },
+          {
+            "label": "Drop (V)",
+            "width": 145
+          },
+          {
+            "label": "Drop (%)",
+            "width": 145
+          },
+          {
+            "label": "Your limit (%)",
+            "width": 145
+          },
+          {
+            "label": "Within your limit",
+            "width": 145
+          }
+        ],
+        "firstRow": [
+          {
+            "text": "SYNTH-CIRCUIT-IDENTIFIER-THAT-EXCEEDS-NORMAL-WIDTH-0123456789",
+            "width": 145,
+            "scrollWidth": 145,
+            "clientWidth": 145
+          },
+          {
+            "text": "5.5",
+            "width": 145,
+            "scrollWidth": 145,
+            "clientWidth": 145
+          },
+          {
+            "text": "2.391",
+            "width": 145,
+            "scrollWidth": 145,
+            "clientWidth": 145
+          },
+          {
+            "text": "5",
+            "width": 145,
+            "scrollWidth": 145,
+            "clientWidth": 145
+          },
+          {
+            "text": "Yes",
+            "width": 145,
+            "scrollWidth": 145,
+            "clientWidth": 145
+          }
+        ]
+      }
+    }
+  ],
+  "browserErrors": [],
+  "finishedAt": "2026-10-25T19:14:17.535Z",
+  "captures": [
+    {
+      "file": "h1/runs-green/desktop-1280x800/01-voltage-table-left.png",
+      "label": "Table headings and the long synthetic circuit identifier at the left edge",
+      "bytes": 148422,
+      "sha256": "04333a0239fe1683934d35e10eabeebb68382dcd827108fa1dc5131368e8fc39",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "file": "h1/runs-green/desktop-1280x800/02-voltage-table-right.png",
+      "label": "The scroller reaches the final voltage-drop columns",
+      "bytes": 139184,
+      "sha256": "2c8ddadfcc92a8bd80d10199d3a5b537d9c903b9b03c00e2d14a65967d15c51f",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "file": "h1/runs-green/desktop-1280x800/03-way-equipment-card.png",
+      "label": "The way equipment card retains its phase, equipment, rating source, revision and row source",
+      "bytes": 115874,
+      "sha256": "eac695d8c2afeccd1bde47661653bc2656389c3569d5d167b5ceb40905e47567",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "file": "h1/runs-green/tablet-834x1112/01-voltage-table-left.png",
+      "label": "Table headings and the long synthetic circuit identifier at the left edge",
+      "bytes": 112375,
+      "sha256": "5bf6e93f6bfc6bbd566ba6dd0ec61672626439f555e0684a42f979b05eb6daa1",
+      "width": 834,
+      "height": 1112
+    },
+    {
+      "file": "h1/runs-green/tablet-834x1112/03-way-equipment-card.png",
+      "label": "The way equipment card retains its phase, equipment, rating source, revision and row source",
+      "bytes": 78173,
+      "sha256": "e40ee7c12097078cdd225986a38ee8ac509ea63c18c3e4e34affb03b83225959",
+      "width": 834,
+      "height": 1112
+    }
+  ],
+  "result": "PASS"
+}
