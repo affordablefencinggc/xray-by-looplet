@@ -233,8 +233,8 @@ test("long diagram labels and details are clipped inside their node and retain t
   const details = [...result.svg.matchAll(/<text class="node-detail"[^>]*>/g)].map(match => match[0]);
   assert.equal(labels.length, 5);
   assert.equal(details.length, 5);
-  const nodeX: Record<string, number> = { source: 20, board: 245, way: 435, circuit: 640, load: 860 };
-  const nodeWidth: Record<string, number> = { source: 198, board: 155, way: 194, circuit: 185, load: 220 };
+  const nodeX: Record<string, number> = { source: 20, board: 245, way: 435, circuit: 652, load: 872 };
+  const nodeWidth: Record<string, number> = { source: 198, board: 155, way: 200, circuit: 185, load: 220 };
   for (const textTag of [...labels, ...details]) {
     const clipId = textTag.match(/clip-path="url\(#([^)]+)\)"/)?.[1];
     assert.ok(clipId, "node label and detail text has a clip path");

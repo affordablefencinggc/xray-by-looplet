@@ -42,8 +42,8 @@ const MAX_DIAGRAM_ROWS = 300;
 const WIDTH = 1100;
 const ROW_HEIGHT = 96;
 const NODE_HEIGHT = 62;
-const NODE_X = { source: 20, board: 245, way: 435, circuit: 640, load: 860 } as const;
-const NODE_WIDTH = { source: 198, board: 155, way: 194, circuit: 185, load: 220 } as const;
+const NODE_X = { source: 20, board: 245, way: 435, circuit: 652, load: 872 } as const;
+const NODE_WIDTH = { source: 198, board: 155, way: 200, circuit: 185, load: 220 } as const;
 // The checker labels average about 0.51 em in SVG Arial; 0.53 em leaves room for wider glyph mixes.
 const SVG_AVERAGE_GLYPH_WIDTH_EM = 0.53;
 const SVG_TEXT_MARGIN_PX = 4;
