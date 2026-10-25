@@ -1,0 +1,71 @@
+{
+  "model": "jev-latest",
+  "state": {
+    "proposed_delivery_content": "# Delivery: Walk 39 item A - N-01 and N-03\n\n## Branch and tip\n\n- Branch: feature/electrical-walk39-a.\n- Integration source tip dd08d36c was merged with merge commit e4cb08a85bafa03f3fe720f184d1fee0d8cffb37.\n- H2 tip before this delivery note: 7380d9fa89406bff5f6d275cdf7bbef8db313e71. This note commit will be the final branch tip; the outbox records that SHA.\n- Commits: review 02d445bc98612aa684ddd8d071068dedaffc8fe3; H0 code and focused tests f03251d7e7393440f9d4185ebf40950b383b2c2d; H1 evidence 768978c370b591ec97378b55dfe17b375cf801d9; H2 verifier 7380d9fa89406bff5f6d275cdf7bbef8db313e71.\n\n## Rows\n\n| Row | Before | After | Result |\n| --- | --- | --- | --- |\n| N-01 | partial, unchecked | partial, unchecked | No drawing or schedule means there is nothing to compare. The draft diagram now fits its visible panel width. Source drawing/CAD extraction and reconciliation, an alias model, independent calculation review, and qualified electrical review remain absent. |\n| N-03 | partial, unchecked | partial, unchecked | Missing source references are named together beside the voltage-drop section; one source box fills the five references and a refusal preserves other results. Cable selection from a supplied table and an outside-limit run remain unverified. |\n\nNo row was ticked. The verified count remains 57 of 375.\n\n## Change\n\nN-01 now suppresses missing-document findings when neither drawings nor schedules are listed. The diagram scales to the available panel width and identifies the node as a source reference. The baseline and fixed runs both show the source arrow already ending at the board, so its direction was not changed.\n\nN-03 now keeps its missing-reference refusal within the voltage-drop section, lists all five missing references together, and provides one source field that fills all five source-reference values. A refusal keeps the prior load schedule and diagram visible. The calculation still uses figures entered by the user; it does not select or size a cable.\n\n## Evidence and gates\n\n- H1 red and green production-output runs are in proof/growth/2026-10-26-walk39-electrical-a/h1/. The red run used review commit 02d445bc98612aa684ddd8d071068dedaffc8fe3; green used code commit f03251d7e7393440f9d4185ebf40950b383b2c2d.\n- The Playwright harness passed two viewports per run: desktop 1280x800 and tablet 834x1112. All eight captures were visually inspected. The recorded page-error, console-error, HTTP-failure, and failed-request arrays are empty.\n- H1 step records: proof/growth/2026-10-26-walk39-electrical-a/h1/steps/N-01.md and proof/growth/2026-10-26-walk39-electrical-a/h1/steps/N-03.md.\n- H2 verifier and output: proof/growth/2026-10-26-walk39-electrical-a/h2/verify.mjs and proof/growth/2026-10-26-walk39-electrical-a/h2/verification.log. The verifier passed after its commit and pins the H0 and H1 commits.\n- Post-merge npx tsc --noEmit passed.\n- node scripts/run-src-tests.mjs: 4,251 tests, 4,250 passed, 0 failed, 1 skipped.\n- Planning and coordination suites: 34 passed, 0 failed.\n- node scripts/proof-expiry.mjs: 15 verified rows current, 0 expired, 0 unpinned; 43 pinned partial rows fresh, 0 stale.\n- The maintained DANS1 worker built the merged-tip Vercel web output with -WebOnly: dependency install, typecheck, focused tests, and web build all exited 0 at High priority with 16 workers. Source and output records are in proof/growth/2026-10-26-walk39-electrical-a/h2/. No native build was run because this item changed web source only.\n- Countdown at H2: 57 verified of 375, unchanged by this delivery.\n\n## Shared files\n\nThe H1 tick commit made small unchecked-row evidence edits in PROFESSIONAL-A-Z-CHECKLIST.md, then regenerated public/industry-coverage/catalogue.json, public/industry-coverage/index.html, and public/industry-coverage/requirements.csv. planning/professional-coverage/validation.json was not changed because no row was verified. The delivery ledger entry for this item was appended to walkthrough.md after H2; it records the same proof and leaves both rows partial and unchecked.\n\n## Self-walk\n\n- With no drawings or schedules, the baseline showed two false identity findings at both sizes. The fixed run showed the no-document explanation and zero identity findings.\n- At both sizes, the diagram width matched the visible panel: 494 of 494 pixels on desktop and 724 of 724 pixels on tablet. The source label was clear. Baseline evidence showed the arrow already ran from source to board.\n- With five missing voltage-drop source references, the fixed run showed one local refusal listing all five. Typing SYNTHETIC voltage note once filled the five references. After the refusal, the 7.2 kW load schedule and diagram remained visible.\n- A synthetic run returned 1.664 V and 0.416% against the user-entered 5% limit. The tablet result capture shows all five result columns and the visible sideways-scroll note.\n- This item-A walk did not recheck empty or duplicate rename, repeated import, reload, undo, or an outside-limit voltage-drop run. The full N-01 and N-03 rows therefore remain partial and unchecked.\n\n## Decisions taken and limits\n\n- Keep N-01 and N-03 partial because this proof covers only the stated edge cases. No source drawing or CAD reconciliation, cable table selection, outside-limit run, or independent electrical review was demonstrated.\n- Leave the diagram arrow unchanged because the baseline already pointed from the source to the board.\n- Run the post-merge web build on DANS1 because the changes are web-only. No native, hardware, safety, suitability, production deployment, or compliance claim is made.\n- The voltage-drop figures in this browser proof are synthetic user inputs, not values from a standard or cable catalogue.\n\n## Review record\n\nRegister-row review remains pending; the delivery-note review does not change either row from partial and unchecked. The initial and second request/receipt pairs are retained as superseded because they predate the walkthrough entry and this note revision.\n\nFinal request: proof/growth/2026-10-26-walk39-electrical-a/h2/review/jev-delivery-request-final2.json.\nFinal receipt: proof/growth/2026-10-26-walk39-electrical-a/h2/review/jev-delivery-receipt-final2.json.",
+    "review_scope": "Review the exact final Walk 39 item A delivery note and cited evidence. N-01 and N-03 remain partial and unchecked; register-row review remains pending.",
+    "relevant_evidence": [
+      {
+        "path": "proof/growth/2026-10-26-walk39-electrical-a/h2/verification.log",
+        "facts": "Pins the review, code, and proof commits; both rows remain partial and unchecked; post-merge DANIELS gates and DANS1 web-only build are recorded; native build not run."
+      },
+      {
+        "path": "proof/growth/2026-10-26-walk39-electrical-a/h2/gates.json",
+        "facts": "Typecheck exit 0; source suite 4251 tests, 4250 pass, 0 fail, 1 skipped; planning 34 pass; proof expiry 15 current verified, 43 fresh partial, 0 stale; all DANS1 web-only steps exit 0."
+      },
+      {
+        "path": "proof/growth/2026-10-26-walk39-electrical-a/h1/verification.json",
+        "facts": "Red baseline and green production-output browser runs at desktop 1280x800 and tablet 834x1112; four viewport runs, eight inspected screenshots, no recorded browser errors or failed requests."
+      },
+      {
+        "path": "proof/growth/2026-10-26-walk39-electrical-a/h1/steps/N-01.md",
+        "facts": "N-01 requirement, exact proof commits, captures, executed checks, and remaining limits."
+      },
+      {
+        "path": "proof/growth/2026-10-26-walk39-electrical-a/h1/steps/N-03.md",
+        "facts": "N-03 requirement, exact proof commits, synthetic calculation, preserved results, and remaining limits."
+      },
+      {
+        "path": "walkthrough.md",
+        "facts": "Appended item A ledger entry lists requirements, user-visible change, exact code/test and generated-register paths, executed gates, desktop and tablet capture paths, synthetic-input boundary, and remaining limits."
+      }
+    ]
+  },
+  "questions": {
+    "accuracy": {
+      "type": "choice",
+      "instructions": "Does the exact note state only claims supported by the cited evidence and preserve partial row status and calculation/build limits?",
+      "criteria": {
+        "approve": "Claims are supported and limits are clear.",
+        "revise": "An inaccurate or overstated claim should be revised.",
+        "insufficient_evidence": "Evidence is insufficient to assess accuracy."
+      }
+    },
+    "requirement_coverage": {
+      "type": "choice",
+      "instructions": "Does the note cover branch/tip, row outcomes, gates, proof paths, shared files, decisions, limitations, and the required self-walk?",
+      "criteria": {
+        "approve": "The delivery details and self-walk are present.",
+        "revise": "A required detail or boundary is missing or unclear.",
+        "insufficient_evidence": "Content is insufficient to assess coverage."
+      }
+    },
+    "actionability": {
+      "type": "choice",
+      "instructions": "Can a maintainer identify the branch, commits, proof, shared files, and remaining work from this note?",
+      "criteria": {
+        "approve": "References and remaining boundaries are concrete.",
+        "revise": "A reference or remaining boundary needs clarification.",
+        "insufficient_evidence": "Content is insufficient to assess actionability."
+      }
+    },
+    "evidence_match": {
+      "type": "choice",
+      "instructions": "Do the cited records support the outcomes without implying row verification, source-backed takeoff, or native/hardware validation?",
+      "criteria": {
+        "approve": "Evidence supports the claims and no unsupported validation is implied.",
+        "revise": "A mismatch or unsupported implication should be corrected.",
+        "insufficient_evidence": "Evidence is insufficient for comparison."
+      }
+    }
+  }
+}
