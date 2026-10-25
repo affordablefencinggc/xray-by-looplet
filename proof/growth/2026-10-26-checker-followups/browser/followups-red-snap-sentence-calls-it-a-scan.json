@@ -1,0 +1,115 @@
+{
+  "schema": "xray.checker-followups-34/v1",
+  "baseUrl": "http://127.0.0.1:8081/",
+  "mode": "red",
+  "startedAt": "2026-10-25T17:28:40.999Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "Synthetic-Printed-Scale-Plan.pdf": {
+      "path": "proof/growth/2026-10-25-plan-trace-always-ask/fixture/Synthetic-Printed-Scale-Plan.pdf",
+      "sha256": "c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198"
+    },
+    "Synthetic-Unscaled-Plan.pdf": {
+      "path": "proof/growth/2026-10-25-plan-trace-locked-scale/fixture/Synthetic-Unscaled-Plan.pdf",
+      "sha256": "8a7fa6b9e7fee24150328ffa7658cfcc4b8b24ab7557bcd41ea65366c43dcb8b"
+    }
+  },
+  "source": {
+    "commit": "eb3a971ebc54522636bb07f9c73e162830145fbc",
+    "subject": "Merge integration into feature/takeoff-followups",
+    "changes": "M src/studio/PrintedScaleAction.tsx\n M src/studio/RenderStudio.tsx\n M src/studio/architect/Architect3D.tsx\n M src/studio/modelViewSnapshot.ts\n?? src/studio/printedScaleText.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "Takeoff, a sheet that prints SCALE 1:100",
+          "steps": [
+            {
+              "id": "the-sheets-own-scale-text-is-found-and-named",
+              "pass": true,
+              "text": "note: Scale text found on this sheet: 1:100. It is in the field; check it against the drawing, then apply it."
+            },
+            {
+              "id": "the-ratio-is-in-the-field",
+              "pass": true,
+              "text": "field value 100"
+            },
+            {
+              "id": "the-apply-button-is-on",
+              "pass": true,
+              "text": "disabled false"
+            },
+            {
+              "id": "no-needs-ratio-line-while-there-is-a-ratio",
+              "pass": true,
+              "text": "0 line(s)"
+            },
+            {
+              "id": "the-snap-sentence-no-longer-calls-a-vector-sheet-a-scan",
+              "pass": false,
+              "text": "snap line: This sheet has no vector lines to snap to (it may be a scan). Snapping uses your own points only."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "Takeoff, a sheet that prints SCALE 1:100",
+      "steps": [
+        {
+          "id": "the-sheets-own-scale-text-is-found-and-named",
+          "pass": true,
+          "text": "note: Scale text found on this sheet: 1:100. It is in the field; check it against the drawing, then apply it."
+        },
+        {
+          "id": "the-ratio-is-in-the-field",
+          "pass": true,
+          "text": "field value 100"
+        },
+        {
+          "id": "the-apply-button-is-on",
+          "pass": true,
+          "text": "disabled false"
+        },
+        {
+          "id": "no-needs-ratio-line-while-there-is-a-ratio",
+          "pass": true,
+          "text": "0 line(s)"
+        },
+        {
+          "id": "the-snap-sentence-no-longer-calls-a-vector-sheet-a-scan",
+          "pass": false,
+          "text": "snap line: This sheet has no vector lines to snap to (it may be a scan). Snapping uses your own points only."
+        }
+      ]
+    }
+  ],
+  "failure": "desktop-1280x800: the-snap-sentence-no-longer-calls-a-vector-sheet-a-scan: snap line: This sheet has no vector lines to snap to (it may be a scan). Snapping uses your own points only.",
+  "finishedAt": "2026-10-25T17:28:53.339Z"
+}

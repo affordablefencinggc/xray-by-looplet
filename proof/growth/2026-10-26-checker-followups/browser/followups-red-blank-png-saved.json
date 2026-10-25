@@ -1,0 +1,526 @@
+{
+  "schema": "xray.checker-followups-34/v1",
+  "baseUrl": "http://127.0.0.1:8081/",
+  "mode": "red",
+  "startedAt": "2026-10-25T17:50:53.404Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "Synthetic-Printed-Scale-Plan.pdf": {
+      "path": "proof/growth/2026-10-25-plan-trace-always-ask/fixture/Synthetic-Printed-Scale-Plan.pdf",
+      "sha256": "c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198"
+    },
+    "Synthetic-Unscaled-Plan.pdf": {
+      "path": "proof/growth/2026-10-25-plan-trace-locked-scale/fixture/Synthetic-Unscaled-Plan.pdf",
+      "sha256": "8a7fa6b9e7fee24150328ffa7658cfcc4b8b24ab7557bcd41ea65366c43dcb8b"
+    }
+  },
+  "source": {
+    "commit": "eb3a971ebc54522636bb07f9c73e162830145fbc",
+    "subject": "Merge integration into feature/takeoff-followups",
+    "changes": "M src/studio/LineworkStatus.tsx\n M src/studio/PrintedScaleAction.tsx\n M src/studio/RenderStudio.tsx\n M src/studio/architect/Architect3D.tsx\n M src/studio/modelViewSnapshot.ts\n?? src/studio/printedScaleText.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "Takeoff, a sheet that prints SCALE 1:100",
+          "steps": [
+            {
+              "id": "the-sheets-own-scale-text-is-found-and-named",
+              "pass": true,
+              "text": "note: Scale text found on this sheet: 1:100. It is in the field; check it against the drawing, then apply it."
+            },
+            {
+              "id": "the-ratio-is-in-the-field",
+              "pass": true,
+              "text": "field value 100"
+            },
+            {
+              "id": "the-apply-button-is-on",
+              "pass": true,
+              "text": "disabled false"
+            },
+            {
+              "id": "no-needs-ratio-line-while-there-is-a-ratio",
+              "pass": true,
+              "text": "0 line(s)"
+            },
+            {
+              "id": "the-snap-sentence-no-longer-calls-a-vector-sheet-a-scan",
+              "pass": true,
+              "text": "snap line: This sheet has no stroked vector lines to snap to (its walls may be drawn as filled shapes, or it may be a scan). Snapping uses your own points only."
+            },
+            {
+              "id": "clicking-apply-sets-the-scale",
+              "pass": true,
+              "text": "card: Scale set: 1:100 · Sheet 1 Choose Measure a run, click the start and end on the plan, then"
+            }
+          ]
+        },
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "Takeoff, a sheet with no scale text",
+          "steps": [
+            {
+              "id": "a-sheet-without-scale-text-says-so",
+              "pass": true,
+              "text": "note: No scale text was found on this sheet. Type the ratio printed on the drawing."
+            },
+            {
+              "id": "the-field-is-empty-and-the-button-is-off",
+              "pass": true,
+              "text": "field \"\", disabled true"
+            },
+            {
+              "id": "the-reason-it-is-off-is-a-line-on-the-page",
+              "pass": true,
+              "text": "line (351x35, on screen true): Enter the printed ratio (for example 100 for 1:100) and the button applies it."
+            },
+            {
+              "id": "typing-a-ratio-turns-the-button-on-and-the-line-goes",
+              "pass": true,
+              "text": "disabled false; reason lines 0"
+            },
+            {
+              "id": "and-clicking-it-applies-the-typed-scale",
+              "pass": true,
+              "text": "the calibration is locked"
+            }
+          ]
+        },
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "Render page, a damaged stored record and the note counter",
+          "steps": [
+            {
+              "id": "300-emoji-are-300-characters",
+              "pass": true,
+              "text": "counter \"300 / 300\"; Record camera disabled false"
+            },
+            {
+              "id": "301-emoji-are-1-character-over-and-it-says-1-character",
+              "pass": true,
+              "text": "counter \"301 / 300\"; line \"The note is 1 character over the 300 limit. Shorten it: nothing is cut for you.\""
+            },
+            {
+              "id": "a-view-is-recorded-and-stored",
+              "pass": true,
+              "text": "1 stored key(s)"
+            },
+            {
+              "id": "a-record-that-cannot-be-read-is-said-on-the-page",
+              "pass": true,
+              "text": "line (on screen true): The saved view for this drawing could not be read and was left in place. Recording a new view replaces it."
+            },
+            {
+              "id": "the-card-still-says-not-recorded",
+              "pass": true,
+              "text": "Looplet site Import 3D site Open property in map Reopen saved site No saved sites in this project Saved on this device f"
+            },
+            {
+              "id": "the-damaged-value-is-still-in-storage",
+              "pass": true,
+              "text": "stored: {damaged"
+            },
+            {
+              "id": "recording-a-new-view-replaces-it",
+              "pass": true,
+              "text": "unreadable lines 0; stored valid xray.model-view/v3"
+            }
+          ]
+        },
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "Render page, a new project and the plan trace",
+          "steps": [
+            {
+              "id": "record-camera-is-off-in-the-new-project",
+              "pass": true,
+              "text": "disabled true"
+            },
+            {
+              "id": "the-reason-is-a-line-on-the-page-not-only-a-hover-title",
+              "pass": true,
+              "text": "line (1252x16, on screen true): Open a drawing first. Then show its model in Model, adjust the view and come back to record it."
+            },
+            {
+              "id": "the-advice-names-something-the-person-can-do",
+              "pass": true,
+              "text": "line: The camera of the automatic plan trace and of the source-linked components cannot be recorded yet, and no other model is open in Model. To keep what you see, use the PNG button in Model."
+            },
+            {
+              "id": "it-no-longer-sends-the-person-to-a-reconstruction-they-do-not-have",
+              "pass": true,
+              "text": "mentions Prepared reconstruction: false"
+            }
+          ]
+        },
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "Design 3D view, zooming in",
+          "steps": [
+            {
+              "id": "the-camera-starts-outside-the-building",
+              "pass": true,
+              "text": "camera 15.99, 13.39, 18.55"
+            },
+            {
+              "id": "a-long-wheel-zoom-in-keeps-the-camera-outside-the-building",
+              "pass": true,
+              "text": "camera 7.85, 5.24, 7.53 (building x 0 to 9, z 0 to 6, up to 3.5 m)"
+            },
+            {
+              "id": "and-the-model-is-still-on-the-canvas",
+              "pass": true,
+              "text": "model pixels 185499"
+            }
+          ]
+        },
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "Design 3D view, the PNG after a walk",
+          "steps": [
+            {
+              "id": "after-a-walk-the-orbit-view-has-no-structure",
+              "pass": true,
+              "text": "the app's own blank check says true"
+            },
+            {
+              "id": "a-blank-view-is-refused-with-a-sentence",
+              "pass": false,
+              "text": "downloads 1; alert: "
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "Takeoff > Measure on a sheet that prints SCALE 1:100: the card names what it found and the ratio is in the field",
+      "file": "runs-red-blank-png-saved/desktop-1280x800/01-printed-scale-found-and-in-the-field.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 124519,
+      "sha256": "ef3852c341dbff6df62e91fd8e7004b03ebd682bf1c7790b967671b9fdbfe9d1"
+    },
+    {
+      "kind": "After clicking Apply printed scale: Scale set: 1:100",
+      "file": "runs-red-blank-png-saved/desktop-1280x800/02-scale-applied.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 115498,
+      "sha256": "4e2bfab1cedf4254a55485982eeda9e85471ab847be94f457e8abf61435c549b"
+    },
+    {
+      "kind": "Takeoff > Measure on a sheet with no scale text: the card says none was found, and says why Apply is off",
+      "file": "runs-red-blank-png-saved/desktop-1280x800/03-no-scale-text-button-off-with-reason.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 123518,
+      "sha256": "fb2a3545512f1d19bf990dd2579a767fccfd70b1d8d0a9935806cc858daee1a2"
+    },
+    {
+      "kind": "301 emoji in the note: the counter says 301 / 300 and the line says 1 character over",
+      "file": "runs-red-blank-png-saved/desktop-1280x800/04-one-character-over.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 91878,
+      "sha256": "257b3a1565cf3ee026546313b608c46938900d3f3f26cb60f8021685f3580d18"
+    },
+    {
+      "kind": "After a reload with a damaged stored record: the Render page says the saved view could not be read and was left in place",
+      "file": "runs-red-blank-png-saved/desktop-1280x800/05-unreadable-record-said.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 97462,
+      "sha256": "e4805dae7048b34a6ba797aac13d52ff3714b71876ec397f2b0e98fc81df0cf2"
+    },
+    {
+      "kind": "A new project, Render page: Record camera is off and the reason is a line on the page",
+      "file": "runs-red-blank-png-saved/desktop-1280x800/06-new-project-record-off-with-reason.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 92948,
+      "sha256": "3819c5a45b196a9546972c76126f3d7563a582b82c10172717e314f777adff52"
+    },
+    {
+      "kind": "The plan trace of a drawing is on screen: Record camera is off and the advice is the PNG button",
+      "file": "runs-red-blank-png-saved/desktop-1280x800/07-trace-open-record-off-advice.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 94569,
+      "sha256": "d7df9c3cbadf29bd18ef1b2bacccae58ce1b44d4b016f08300f0237a8ff270d3"
+    },
+    {
+      "kind": "Design 3D view after 60 wheel notches in: the camera stops outside the building",
+      "file": "runs-red-blank-png-saved/desktop-1280x800/08-design-zoomed-in-as-far-as-it-goes.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 125638,
+      "sha256": "c3e414d8889e9b6e52e02da8fb94fea02a3e1e968c2bd78d50e41c3879e08ace"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "Takeoff, a sheet that prints SCALE 1:100",
+      "steps": [
+        {
+          "id": "the-sheets-own-scale-text-is-found-and-named",
+          "pass": true,
+          "text": "note: Scale text found on this sheet: 1:100. It is in the field; check it against the drawing, then apply it."
+        },
+        {
+          "id": "the-ratio-is-in-the-field",
+          "pass": true,
+          "text": "field value 100"
+        },
+        {
+          "id": "the-apply-button-is-on",
+          "pass": true,
+          "text": "disabled false"
+        },
+        {
+          "id": "no-needs-ratio-line-while-there-is-a-ratio",
+          "pass": true,
+          "text": "0 line(s)"
+        },
+        {
+          "id": "the-snap-sentence-no-longer-calls-a-vector-sheet-a-scan",
+          "pass": true,
+          "text": "snap line: This sheet has no stroked vector lines to snap to (its walls may be drawn as filled shapes, or it may be a scan). Snapping uses your own points only."
+        },
+        {
+          "id": "clicking-apply-sets-the-scale",
+          "pass": true,
+          "text": "card: Scale set: 1:100 · Sheet 1 Choose Measure a run, click the start and end on the plan, then"
+        }
+      ]
+    },
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "Takeoff, a sheet with no scale text",
+      "steps": [
+        {
+          "id": "a-sheet-without-scale-text-says-so",
+          "pass": true,
+          "text": "note: No scale text was found on this sheet. Type the ratio printed on the drawing."
+        },
+        {
+          "id": "the-field-is-empty-and-the-button-is-off",
+          "pass": true,
+          "text": "field \"\", disabled true"
+        },
+        {
+          "id": "the-reason-it-is-off-is-a-line-on-the-page",
+          "pass": true,
+          "text": "line (351x35, on screen true): Enter the printed ratio (for example 100 for 1:100) and the button applies it."
+        },
+        {
+          "id": "typing-a-ratio-turns-the-button-on-and-the-line-goes",
+          "pass": true,
+          "text": "disabled false; reason lines 0"
+        },
+        {
+          "id": "and-clicking-it-applies-the-typed-scale",
+          "pass": true,
+          "text": "the calibration is locked"
+        }
+      ]
+    },
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "Render page, a damaged stored record and the note counter",
+      "steps": [
+        {
+          "id": "300-emoji-are-300-characters",
+          "pass": true,
+          "text": "counter \"300 / 300\"; Record camera disabled false"
+        },
+        {
+          "id": "301-emoji-are-1-character-over-and-it-says-1-character",
+          "pass": true,
+          "text": "counter \"301 / 300\"; line \"The note is 1 character over the 300 limit. Shorten it: nothing is cut for you.\""
+        },
+        {
+          "id": "a-view-is-recorded-and-stored",
+          "pass": true,
+          "text": "1 stored key(s)"
+        },
+        {
+          "id": "a-record-that-cannot-be-read-is-said-on-the-page",
+          "pass": true,
+          "text": "line (on screen true): The saved view for this drawing could not be read and was left in place. Recording a new view replaces it."
+        },
+        {
+          "id": "the-card-still-says-not-recorded",
+          "pass": true,
+          "text": "Looplet site Import 3D site Open property in map Reopen saved site No saved sites in this project Saved on this device f"
+        },
+        {
+          "id": "the-damaged-value-is-still-in-storage",
+          "pass": true,
+          "text": "stored: {damaged"
+        },
+        {
+          "id": "recording-a-new-view-replaces-it",
+          "pass": true,
+          "text": "unreadable lines 0; stored valid xray.model-view/v3"
+        }
+      ]
+    },
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "Render page, a new project and the plan trace",
+      "steps": [
+        {
+          "id": "record-camera-is-off-in-the-new-project",
+          "pass": true,
+          "text": "disabled true"
+        },
+        {
+          "id": "the-reason-is-a-line-on-the-page-not-only-a-hover-title",
+          "pass": true,
+          "text": "line (1252x16, on screen true): Open a drawing first. Then show its model in Model, adjust the view and come back to record it."
+        },
+        {
+          "id": "the-advice-names-something-the-person-can-do",
+          "pass": true,
+          "text": "line: The camera of the automatic plan trace and of the source-linked components cannot be recorded yet, and no other model is open in Model. To keep what you see, use the PNG button in Model."
+        },
+        {
+          "id": "it-no-longer-sends-the-person-to-a-reconstruction-they-do-not-have",
+          "pass": true,
+          "text": "mentions Prepared reconstruction: false"
+        }
+      ]
+    },
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "Design 3D view, zooming in",
+      "steps": [
+        {
+          "id": "the-camera-starts-outside-the-building",
+          "pass": true,
+          "text": "camera 15.99, 13.39, 18.55"
+        },
+        {
+          "id": "a-long-wheel-zoom-in-keeps-the-camera-outside-the-building",
+          "pass": true,
+          "text": "camera 7.85, 5.24, 7.53 (building x 0 to 9, z 0 to 6, up to 3.5 m)"
+        },
+        {
+          "id": "and-the-model-is-still-on-the-canvas",
+          "pass": true,
+          "text": "model pixels 185499"
+        }
+      ]
+    },
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "Design 3D view, the PNG after a walk",
+      "steps": [
+        {
+          "id": "after-a-walk-the-orbit-view-has-no-structure",
+          "pass": true,
+          "text": "the app's own blank check says true"
+        },
+        {
+          "id": "a-blank-view-is-refused-with-a-sentence",
+          "pass": false,
+          "text": "downloads 1; alert: "
+        }
+      ]
+    }
+  ],
+  "failure": "desktop-1280x800: a-blank-view-is-refused-with-a-sentence: downloads 1; alert: ",
+  "finishedAt": "2026-10-25T17:53:07.742Z"
+}
