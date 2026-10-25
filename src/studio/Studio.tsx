@@ -1,6 +1,7 @@
 import {ArchitectWorkspace} from './architect/ArchitectWorkspace';
 import { McpConnectionButton } from './McpConnectionButton';
 import { PrintedScaleAction } from './PrintedScaleAction';
+import { measureNotice } from "./measureNotice";
 import { CadViewScaleAction } from './CadViewScaleAction';
 import { CadEngineQuantities } from './CadEngineQuantities';
 import { TakeoffItemsPanel } from './TakeoffItemsPanel';
@@ -541,43 +542,52 @@ function MeasurePane() {
   const selectedRunMeasurement = selectedRunRecord
     ? takeoffMeasurements.find((measurement) => measurement.entityType === "run" && measurement.entityId === selectedRunRecord.id)
     : null;
+  const notice = measureNotice(calibrationLineage.measurementIssue, !calibration.locked);
+  // Locking the scale on this sheet opens the tool row (it starts collapsed while the tools are disabled). Moving between sheets does not.
+  const lockWatch = useRef({ locked: calibration.locked, sheet: s.sheet });
+  useEffect(() => {
+    const before = lockWatch.current;
+    if (calibration.locked && !before.locked && s.sheet === before.sheet) window.dispatchEvent(new CustomEvent("xray:expand-top-row", { detail: "measure-tools" }));
+    lockWatch.current = { locked: calibration.locked, sheet: s.sheet };
+  }, [calibration.locked, s.sheet]);
   return (
     <div className="measure-workspace">
       <div className="measure-main-column">
-        <PrintedScaleAction />
+        <PrintedScaleAction part="ready" />
         <CadViewScaleAction />
         <EvidenceHighlightNotice />
         <LineworkStatus />
         {s.historyNote ? <p className="linework-status text-muted" role="status" data-state="history">{s.historyNote}</p> : null}
-        <fieldset className="measure-tools" aria-label="Measurement tools" disabled={!sourceReady || !sourceIdentityReady || legacyReadOnly || !calibration.locked || Boolean(calibrationLineage.measurementIssue)}>
-          <button type="button" className="pill" aria-pressed={s.tool === "length"} onClick={() => s.setTool("length")}>Run <kbd>L</kbd></button>
-          <button type="button" className="pill" aria-pressed={s.tool === "area"} onClick={() => s.setTool("area")}>Area <kbd>A</kbd></button>
-          <button type="button" className="pill" aria-pressed={s.tool === "count"} onClick={() => s.setTool("count")}>Gate <kbd>C</kbd></button>
-          <button type="button" className="pill" aria-pressed={s.tool === "marker"} onClick={() => s.setTool("marker")}>Marker <kbd>K</kbd></button>
-          <button type="button" className="pill" aria-pressed={s.tool === "rect"} onClick={() => s.setTool("rect")} title="Click two opposite corners">Rectangle <kbd>R</kbd></button>
-          <button type="button" className="pill" aria-pressed={s.tool === "circle"} onClick={() => s.setTool("circle")} title="Click the centre, then a point on the edge">Circle <kbd>E</kbd></button>
-          <button type="button" className="pill" aria-pressed={s.tool === "arc"} onClick={() => s.setTool("arc")} title="Click the start, a point on the curve, then the end">Arc <kbd>B</kbd></button>
-          <button type="button" className="pill" aria-pressed={s.tool === "angle"} onClick={() => s.setTool("angle")} title="Click the end of one arm, the corner, then the end of the other arm">Angle <kbd>N</kbd></button>
-          <button type="button" className="pill" aria-pressed={s.snappingEnabled} onClick={() => s.toggleSnapping(s.job.id)}>Snap <kbd>S</kbd></button>
-          <button type="button" className="pill" aria-pressed={s.angleLock !== "off"} onClick={s.cycleAngleLock}
-            title="Hold a trace on an axis (Ortho) or on set angles (Polar). Press O to change.">
-            {s.angleLock === "off" ? "Angle free" : s.angleLock === "ortho" ? "Ortho" : "Polar"} <kbd>O</kbd>
-          </button>
-          {s.angleLock === "polar" && (
-            <label className="measure-polar-step">
-              <span className="sr-only">Polar angle step</span>
-              <select aria-label="Polar angle step" value={s.polarStepDeg} onChange={(e) => s.setPolarStepDeg(Number(e.target.value))}>
-                {POLAR_STEPS.map((step) => <option key={step} value={step}>{step}°</option>)}
-              </select>
-            </label>
-          )}
-          <span className="measure-tools-spacer" />
-          <button type="button" className="pill" onClick={() => s.commitPending()} disabled={s.pending.length < (isShapeTool(s.tool) ? SHAPE_CLICKS[s.tool] : s.tool === "area" ? 3 : 2)}>Finish trace</button>
-          <button type="button" className="pill" onClick={() => { s.clearPending(); s.setTool("none"); }}>Cancel</button>
-        </fieldset>
+        <AdjustableTopRow id="measure-tools" label="Measurement tools" minHeight={34} defaultCollapsed={!calibration.locked}>
+          <fieldset className="measure-tools" aria-label="Measurement tools" disabled={!sourceReady || !sourceIdentityReady || legacyReadOnly || !calibration.locked || Boolean(calibrationLineage.measurementIssue)}>
+            <button type="button" className="pill" aria-pressed={s.tool === "length"} onClick={() => s.setTool("length")}>Run <kbd>L</kbd></button>
+            <button type="button" className="pill" aria-pressed={s.tool === "area"} onClick={() => s.setTool("area")}>Area <kbd>A</kbd></button>
+            <button type="button" className="pill" aria-pressed={s.tool === "count"} onClick={() => s.setTool("count")}>Gate <kbd>C</kbd></button>
+            <button type="button" className="pill" aria-pressed={s.tool === "marker"} onClick={() => s.setTool("marker")}>Marker <kbd>K</kbd></button>
+            <button type="button" className="pill" aria-pressed={s.tool === "rect"} onClick={() => s.setTool("rect")} title="Click two opposite corners">Rectangle <kbd>R</kbd></button>
+            <button type="button" className="pill" aria-pressed={s.tool === "circle"} onClick={() => s.setTool("circle")} title="Click the centre, then a point on the edge">Circle <kbd>E</kbd></button>
+            <button type="button" className="pill" aria-pressed={s.tool === "arc"} onClick={() => s.setTool("arc")} title="Click the start, a point on the curve, then the end">Arc <kbd>B</kbd></button>
+            <button type="button" className="pill" aria-pressed={s.tool === "angle"} onClick={() => s.setTool("angle")} title="Click the end of one arm, the corner, then the end of the other arm">Angle <kbd>N</kbd></button>
+            <button type="button" className="pill" aria-pressed={s.snappingEnabled} onClick={() => s.toggleSnapping(s.job.id)}>Snap <kbd>S</kbd></button>
+            <button type="button" className="pill" aria-pressed={s.angleLock !== "off"} onClick={s.cycleAngleLock}
+              title="Hold a trace on an axis (Ortho) or on set angles (Polar). Press O to change.">
+              {s.angleLock === "off" ? "Angle free" : s.angleLock === "ortho" ? "Ortho" : "Polar"} <kbd>O</kbd>
+            </button>
+            {s.angleLock === "polar" && (
+              <label className="measure-polar-step">
+                <span className="sr-only">Polar angle step</span>
+                <select aria-label="Polar angle step" value={s.polarStepDeg} onChange={(e) => s.setPolarStepDeg(Number(e.target.value))}>
+                  {POLAR_STEPS.map((step) => <option key={step} value={step}>{step}°</option>)}
+                </select>
+              </label>
+            )}
+            <span className="measure-tools-spacer" />
+            <button type="button" className="pill" onClick={() => s.commitPending()} disabled={s.pending.length < (isShapeTool(s.tool) ? SHAPE_CLICKS[s.tool] : s.tool === "area" ? 3 : 2)}>Finish trace</button>
+            <button type="button" className="pill" onClick={() => { s.clearPending(); s.setTool("none"); }}>Cancel</button>
+          </fieldset>
+        </AdjustableTopRow>
         {legacyReadOnly ? <div className="integrity-notice" role="status"><strong>Saved measurements need source-coordinate recovery</strong><span>These older coordinates are preserved read-only. They cannot prove alignment to this source or authorize quantities. Export the current manifest in Proof before a reviewed retrace; automatic conversion is unavailable.</span><button type="button" className="pill" onClick={()=>s.setPane("proof")}>Open Proof for export</button></div> : null}
-        {calibrationLineage.measurementIssue && !legacyReadOnly ? <div className="integrity-notice" role="alert"><strong>Measurement paused · drawing lineage needs attention</strong><span>{calibrationLineage.measurementIssue}</span><button type="button" className="pill" onClick={() => s.setPane("overview")}>Review drawing register</button></div> : null}
-        {!legacyReadOnly && !calibration.locked && <div className="integrity-notice" role="status"><strong>Set the scale to start measuring</strong><span>In Calibration, enter a known distance, pick its two endpoints on the plan, then lock the scale. Run and Area will become available.</span></div>}
+        {!legacyReadOnly && notice ? <div className="integrity-notice" role={notice.alert ? "alert" : "status"}><strong>{notice.title}</strong><span>{notice.body}</span>{notice.review ? <button type="button" className="pill" onClick={() => s.setPane("overview")}>Review drawing register</button> : null}</div> : null}
         {s.calibrationError ? <IntegrityNotice title="Calibration needs attention" message={s.calibrationError} /> : null}
         {s.traceError ? <IntegrityNotice title="Trace needs attention" message={s.traceError} /> : null}
         {s.documentError ? <IntegrityNotice title="Plan source needs attention" message={s.documentError} /> : null}
@@ -674,6 +684,7 @@ function MeasureInspector({ selectedRun, sourceReady = false, legacyReadOnly = f
         onLock={() => s.lockCurrentCalibration()}
         onUnlock={s.unlockCurrentCalibration}
       />
+      <PrintedScaleAction part="apply" />
       {s.tool !== "none" ? <p className="text-xs text-muted" role="status">Drawing tool active; choose an edit mode to leave drawing.</p> : null}
       <TraceEditorPanel
         selectedRun={selectedRun}
