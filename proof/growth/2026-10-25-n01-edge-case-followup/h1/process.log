@@ -1,0 +1,28 @@
+# N-01 headless browser process record
+
+Host: Daniels
+Browser: Playwright Chromium headless; the harness asserts a HeadlessChrome user agent.
+
+Inherited dev server used for the baseline red runs:
+- Owner: DANIELS\danie
+- PID: 79384
+- Created: 2026-10-25 23:07:45 Brisbane time
+- Command: node C:\repos\xray-engine-codex-t2\node_modules\.bin\..\vite\bin\vite.js dev --host 0.0.0.0 --port 8080 --host 127.0.0.1 --port 8102
+- Purpose: baseline N-01 red browser runs only.
+- Last baseline browser activity ended at about 23:09:30. After more than 10 minutes idle, the attached wrapper received Ctrl+C; the remaining listener was re-identified by PID, creation time, owner, command, and port, then stopped. Port 8102 was verified free.
+
+Green proof server:
+- Start command: npm run dev -- --host 127.0.0.1 --port 8102
+- Owner: DANIELS\danie
+- Vite listener PID: 107396
+- Created: 2026-10-25 23:22:32 Brisbane time
+- Command: node C:\repos\xray-engine-codex-t2\node_modules\.bin\..\vite\bin\vite.js dev --host 0.0.0.0 --port 8080 --host 127.0.0.1 --port 8102
+- Purpose: green headless N-01 Playwright proof at 1280x800 and 834x1112.
+- After the green run, the attached wrapper received Ctrl+C. The remaining listener was re-identified by PID, creation time, owner, command, and port, then stopped. Port 8102 was verified free.
+
+Dependency recovery:
+- `npx vite dev --host 127.0.0.1 --port 8102` could not load the local project config after the earlier baseline snapshot relocation, because local dependencies were absent. No server remained from that attempt.
+- `npm ci` then exited 0 in 26 seconds and installed 540 packages. npm reported 15 dependency audit findings and that tesseract.js install scripts were not approved; no audit fix or script approval was performed.
+- The project wrapper server above started and served the green run successfully. Playwright recorded zero browser and HTTP errors. Vite emitted existing Three.js PCFSoftShadowMap deprecation warnings in its server log; these were not browser errors.
+
+All started servers were stopped after their task; no server remains running.
