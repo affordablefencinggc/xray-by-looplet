@@ -2,7 +2,7 @@
 // material settings."  The bundled Ruffles sample reconstruction (the only source-matched model the app ships), walked at desktop 1280x800 and tablet 834x1112:
 // a part is selected with a real click, the display options and camera are changed with real input, the view is recorded with a note on the Render page,
 // everything is then changed, the recorded view is restored from the Render page, the page is reloaded and the view restored again, a PNG is exported
-// and compared with the picture the canvas showed when the view was recorded, and a different source drawing drops the record.
+// and compared with the picture the canvas showed when the view was recorded, and a different source drawing shows no record (the first drawing's record stays stored: data-loss follow-up in 2026-10-26-r08-data-loss).
 // The canvas's own telemetry (data-camera-position, data-camera-target, data-camera-zoom, data-selected-part, data-display-mode) is read, never set.
 //   node r08-record-restore.mjs <base url> [--expect-red]
 import assert from "node:assert/strict";
@@ -132,7 +132,7 @@ try {
       note("after-a-reload-the-restored-pixels-are-still-the-recorded-pixels", `image hash ${pixAfterReload.hash} vs recorded ${pixAtRecord.hash}`, pixAfterReload.hash === pixAtRecord.hash);
       await shot(page, vp.name, "06-restored-after-reload.png", "Model after a reload and Restore camera in Model");
 
-      // 6. A different source drawing: the record is not offered for it and is dropped.
+      // 6. A different source drawing: the record is not offered for it, and the first drawing's record stays in storage.
       await page.getByRole("button", { name: "Drawings", exact: true }).first().click(); await page.waitForTimeout(1200);
       const [chooser] = await Promise.all([page.waitForEvent("filechooser"), page.getByRole("button", { name: "Add drawing", exact: true }).click()]);
       await chooser.setFiles({ name: "Synthetic-Printed-Scale-Plan.pdf", mimeType: "application/pdf", buffer: readFileSync(join(repoRoot, SYNTHETIC_PDF)) }); await page.waitForTimeout(4000);
@@ -143,7 +143,7 @@ try {
       const restoreDisabled = await page.getByRole("button", { name: "Restore camera in Model" }).isDisabled();
       note("restore-is-off-for-a-different-source", `disabled: ${restoreDisabled}`, restoreDisabled);
       const keysAfter = await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("xray:model-view-record")));
-      note("the-stale-record-is-removed-from-storage", `keys now: ${keysAfter.length ? keysAfter.join(", ") : "none"}`, keysAfter.length === 0);
+      note("the-first-drawings-record-stays-in-storage", `keys now: ${keysAfter.length}`, keysAfter.length === 1);
       await shot(page, vp.name, "07-different-source-no-record.png", "Render page for a different source drawing: no recorded view");
       if (errors.length) throw Error(`${vp.name}: browser errors: ${errors.slice(0, 3).join(" | ")}`);
     } finally {
