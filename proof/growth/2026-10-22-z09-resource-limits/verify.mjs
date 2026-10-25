@@ -1,6 +1,6 @@
 // Commit-pinned verification for Z-09. Reads every artifact from the git blobs at the pinned commits.
-// H0 (code): dab9ae23adf4a82ef15124747990caa4f8827369
-// H1 (proof): 38dfac87f137f8fe0a73d755d51f59b6ea8c964f
+// H0 (code): f0fca75bbd281642cd6a653c5bbb7f1d5ce0da8e
+// H1 (proof): ae40215fedba4a4b6838bb859b6887506f1f9390
 import { verifyRows } from "../2026-10-22-az-pricing-rows/tools/verify-common.mjs";
 
-verifyRows({ ids: ["Z-09"], h0: "dab9ae23adf4a82ef15124747990caa4f8827369", h1: "38dfac87f137f8fe0a73d755d51f59b6ea8c964f" });
+verifyRows({ ids: ["Z-09"], h0: "f0fca75bbd281642cd6a653c5bbb7f1d5ce0da8e", h1: "ae40215fedba4a4b6838bb859b6887506f1f9390" });
