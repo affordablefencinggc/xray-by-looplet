@@ -2397,3 +2397,135 @@ What I could not verify:
 - Jev review is pending; no approval is claimed.
 
 Captures (opened): screens/w44-labels-pair-left-desktop.png and w44-labels-pair-right-tablet.png.
+
+## Walk 45: the walk 37 benchmark re-run (a fresh owner with only a PDF; integration dff2675b; headless Playwright only; own clone and dev server on port 8121, stopped afterwards; evidence only)
+
+This repeats Walk 37 exactly:
+- the same plan, Synthetic-Printed-Scale-Plan.pdf;
+- the same five tasks: (a) plan in, (b) 3D, (c) wall quantities and a price, (d) save and come back, (e) something for a client;
+- a fresh profile, choosing each action on desktop only from the screen;
+- then a tablet replay.
+
+**The pointer-lock guard was on for every browser context**, including the next-day context: requestPointerLock refused before any page script ran (owner's rule of 2026-10-26). Every step checked it (pointerLockGuard true in walk-45/replay-*.json). The walk never entered Fly or Walk.
+
+Records:
+- walk-45/journey-desktop.json (17 actions);
+- walk-45/replay-desktop.json and replay-tablet.json (11 steps each, fresh profiles);
+- the quote PDFs: walk-45/draft-quote.pdf, issued-quote.pdf and issued-quote-tablet.pdf.
+
+### The number: walk 37 against walk 45 (desktop, first time)
+
+| Goal | Walk 37 (090ca0b4) | Walk 45 (dff2675b) |
+|---|---|---|
+| (a) Plan in | 1 click and the file | 1 click and the file; then "Your drawing is in. What next?" with See it in 3D / Measure it / Price it |
+| (b) 3D | 1 click (Visualise, guessed) | 1 click ("See it in 3D" on the card) |
+| (c1) One wall's quantity | 10 clicks, 2 clicks on the plan, 1 typed field (scale typed by hand) | **5 clicks and 2 clicks on the plan, 0 typed** (Takeoff, Apply printed scale twice, Run, Finish trace). The scale is filled from the sheet's 1:100. I also re-checked walk 37's two dead ends for L1 (+3 clicks); they are still dead ends. |
+| (c2) A price | 13 clicks, 7 typed fields and **a CSV written outside the app** | **2 clicks** (Estimate, Add priced line), **5 typed fields** and 1 tax choice, **no file**. 22.35 m x 85.00 = AUD 1899.75. |
+| (d) Save, come back | 0 to save; 2 clicks to name the job | 0 to save ("Saved on this device" in the header); 2 clicks and 1 field to name it from the header. **Reopens where I left it** (Estimate), with the name, plan, run and priced line. |
+| (e) For the client | Draft: 4 clicks and 5 fields; issue: 3 clicks and 3 fields | Draft: **3 clicks and 3 fields** (the reference defaults to Q-20261026, the local day). Issue: 3 clicks and 3 fields. The issued quote is in view after issuing. |
+| **In all** | Its table sums to **34 clicks, 2 clicks on the plan, 16 typed fields and a CSV** (the text rounded this to "about 40 clicks and 20 fields") | **17 clicks, 2 clicks on the plan, 12 typed fields and 1 choice; no file** |
+| Screens read | 19 | 9 on the shortest route (11 with my re-check of the L1 dead ends) |
+
+The totals check by hand: 22.35 x 85 = 1899.75; tax 189.975 rounds to 189.98; total AUD 2089.73. The tablet traced 22.36 m by hand: 22.36 x 85 = AUD 1900.60.
+
+**Top-level controls on screen** (desktop, same points as walk 37):
+
+| Point | Walk 37 | Walk 45 |
+|---|---|---|
+| First screen | 21 | 22 |
+| Plan open | 22 | 30 (the "What next?" card) |
+| 3D | 35 | 35 |
+| Takeoff | 34 | 34 |
+| Scale set | 46 | 46 to 50 |
+| Measuring, run traced | 45 | 57 |
+| Estimate | 40 | 40 |
+| Priced line | 40 | 43 |
+| Project dialog | 6 | 6 |
+| After reload | 25 (Drawings) | 43 (Estimate, where I left it) |
+| Quote section | 36 | 40 |
+| Issued | 34 | 36 |
+
+**Tablet:**
+
+| Point | Walk 37 | Walk 45 |
+|---|---|---|
+| First screen | 25 | 27 |
+| Plan open | 23 | 26 |
+| 3D | 35 | 35 |
+| Takeoff | 33 | 33 |
+| Scale | 25 | 25 |
+| Measure | 44 | 44 |
+| Priced line | 30 | 32 |
+| Quote | 24 | 24 |
+| After reload | 23 | 36 |
+
+The tablet 3D view starts 421 px down with 667 px of it on screen (walk 37: 460 and 652). There is no page overflow at either size, and no page or console errors in either replay.
+
+### Each walk 37 finding
+
+| Walk 37 | Now | What I saw |
+|---|---|---|
+| **B1** No price without a supplier price sheet | **FIXED** | "Price a line with your own rate" is the first thing on Estimate: 2 clicks, 5 fields, no file. |
+| **L1** The 3D model knows the 8 walls, but no screen offers them as quantities | **STILL THERE** | The 3D view still reads "8 wall runs" with no lengths. Takeoff > Quantities & components still opens on "Components & source trials" (the bolt-count trial). Project material takeoff shows "Material lines 0" and still lists the public "Thornton Fire Station 8". The only way to a wall length is still to trace it by hand. Capture: screens/w45-still-no-wall-quantities-desktop.png. |
+| **L2** The traced quantity does not reach the price | **STILL THERE** | Estimate does not offer Run 01's 22.35 m anywhere; the Quantity field shows "For example: 22.13", and I retyped 22.35. Beside it, "Quantity scope: General runs 1, Approved runs 0, Assembly quantities: Require reviewed rules" is unchanged. (The board shows a price-from-takeoff branch in progress; it is not on dff2675b.) Capture: screens/w45-still-traced-length-not-offered-desktop.png. |
+| **L3** The scale is set twice | **PARTLY** | Takeoff still says "Set the scale to start measuring" right after the 3D view said "1:100 verified calibration". But "Apply printed scale" now fills the field from the sheet ("Scale text found on this sheet: 1:100. It is in the field"), so it is 2 clicks and no typing. Capture: screens/w45-still-scale-asked-again-desktop.png. |
+| **S1** 3D opens on a failure message | **PARTLY** | The banner is gone; the model is what you see first. A greyed chip "No wall could be framed" remains in the toolbar. A plain note below the model explains it: "8 walls are thicker than the framing rules allow (212 mm against a limit of 200 mm) ... The 3D plan model above is not affected." Captures: screens/w45-3d-opens-with-model-desktop.png and w45-3d-tablet.png. |
+| **S2** No next step after the plan opens | **FIXED** | "Your drawing is in. What next?" (See it in 3D / Measure it / Price it); the guide now names 3D and the typed rate. |
+| **S3** No visible save; the job stays "New project" | **FIXED** | The header shows the name with a pencil and "Saved on this device"; one click renames it. One leftover: the rename box opened with "New project" while the header said "Untitled project" (two default names). |
+| **S4** The quote is hard to reach and odd for a client | **MOSTLY FIXED** | 3 clicks to the draft. "Prepared" and "Issued" are the local day. The Issue ID, the UTC instant, the factor order and the hash are under "Record details (for your files; not needed to read the quote)" at the end. The contradictory quantity sentence is gone. Still on the issued PDF: zero rows ("Escalation AUD +0.00", "Discount 0%", "Contingency 0%", "Margin 0%"), "Subtotal AUD AUD 1899.75" and "Total AUD AUD 2089.73" (the chief reports the fix is on a branch not yet merged), plus "entered" under each row. Evidence: walk-45/issued-quote.pdf. |
+| **S5** A long import form and a server message | **PARTLY** | No import form is needed now. The server message is still on Estimate: "Firecrawl: Supplier research provider not configured. Set FIRECRAWL_API_KEY and XRAY_PRICING_RESEARCH_WEB_ENABLED=true on the server ...". Capture: screens/w45-still-server-message-on-estimate-desktop.png. |
+| **S6** A wrong sheet description | **FIXED** (wording) | It now reads "This sheet has no stroked vector lines to snap to (its walls may be drawn as filled shapes, or it may be a scan). Snapping uses your own points only.", which fits this plan's filled walls. |
+| **S7** Navigation jumps | **FIXED** | The next day reopens where I left it. After "Mark quote as issued", "Issued Q-20261026" is in view (y 331 of 800 on desktop, 331 of 1112 on tablet). |
+
+In short: of walk 37's 11 findings, **5 are fixed** (B1, S2, S3, S6, S7), **1 mostly fixed** (S4), **3 partly** (L3, S1, S5) and **2 still there** (L1, L2). Both of those are about quantities: the model's walls are not offered as quantities, and a traced quantity does not reach the price.
+
+### Ranked confusions now
+
+**Blocked:** none. Every task was finished without a file from outside the app.
+
+**Lost:**
+- **L1** (still there): wall quantities from the 3D model are not offered.
+- **L2** (still there): the traced length must be retyped into the price.
+
+**Slowed:**
+- **L3** (partly): the scale is asked for again, though now in two clicks.
+- **S1** (partly): the "No wall could be framed" chip.
+- **S4** (mostly fixed): issued-PDF leftovers.
+- **S5** (partly): the Firecrawl server message on Estimate.
+
+New:
+- **The rename box shows "New project" while the header shows "Untitled project".** Wording.
+- **The price status line still gives UTC.** "Saved to this device | library revision 1 | 21:45:39 UTC" (local 07:45). Wording.
+
+Nothing new blocks or loses.
+
+Words I had to guess on this route (about 20; walk 37 had about 25):
+- **3D view:** Existing building visualisation, Source-linked components, framed ("No wall could be framed"), Interactive 3D versus 2D source lines, Regenerate from current PDF, Isometric.
+- **Takeoff:** Drawing lineage, Review drawing register, Unregistered source, Evidence layers, Calibration and "declared", Snap / Vectors / Manual, "Run L" / "Gate C" (shortcut letters), Gate deduction and Net run, Quantity scope with General runs / Approved runs / "Require reviewed rules".
+- **Quote:** "Typed rate: Walls (m) revision 1", "entered" on the quote, Frozen issue record, Approved estimate, Escalation / Contingency / Margin, Content hash and seal, Handover package, MCP.
+
+No longer needed: Tax basis, Source reference, Price book revision, Preliminaries, and the import form's words.
+
+Messages that did not tell me what to do:
+- "No wall could be framed" (a greyed chip; nothing to do).
+- "Drawing lineage needs attention: Lock a calibration tied to the active source drawing and sheet." (shown before the scale is set).
+- "Approved runs 0" / "Require reviewed rules".
+- The Firecrawl server message.
+
+What I could not verify or did not try:
+- A real person's looking time ("screens read" stands in).
+- The Live assistant.
+- Checks and the handover ZIP.
+- The other plan styles.
+- Fly and Walk (deliberately not entered).
+- A screen reader.
+- Jev review is pending; no approval is claimed.
+
+Captures (opened):
+- screens/w45-3d-opens-with-model-desktop.png
+- w45-3d-tablet.png
+- w45-still-scale-asked-again-desktop.png
+- w45-still-no-wall-quantities-desktop.png
+- w45-still-traced-length-not-offered-desktop.png
+- w45-still-server-message-on-estimate-desktop.png
+- w45-issued-quote-section-desktop.png (after the issued PDF download)
