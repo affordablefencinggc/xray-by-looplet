@@ -1,4 +1,5 @@
 import type { Pane, Tool } from "./store";
+import { MEASURING_TOOL_KEYS } from "./measureGate.ts";
 
 export interface KeyboardShortcutActions {
   setPane: (pane: Pane) => void;
@@ -18,6 +19,8 @@ export interface KeyboardShortcutActions {
   hasSelection?: boolean;
   /** True where the letters R, E, B and N mean something else (the Draftsman view). */
   suppressShapeKeys?: boolean;
+  /** Why measuring is blocked right now (no locked scale, or a drawing lineage problem); a measuring letter then opens Measure and picks no tool. */
+  measuringBlocked?: string | null;
 }
 
 export function shouldIgnoreShortcuts(activeElement: Element | null): boolean {
@@ -69,6 +72,14 @@ export function handleStudioKeyDown(
       e.preventDefault();
       actions.deleteSelection();
     }
+    return;
+  }
+
+  if (actions.measuringBlocked && MEASURING_TOOL_KEYS.test(key)) {
+    // The tools are disabled in the toolbar for this reason; the shortcut must not get around it. Opening Measure shows the notice that says why.
+    e.preventDefault();
+    actions.setPane("measure");
+    actions.setTool("none");
     return;
   }
 

@@ -18,7 +18,7 @@ test("one notice says both things while the scale is unset and the drawing linea
 });
 
 test("each single situation keeps its own wording", () => {
-  assert.deepEqual(measureNotice(null, true), { title: "Set the scale to start measuring", body: SET_SCALE_STEPS, alert: false, review: false });
+  assert.deepEqual(measureNotice(null, true), { title: "Set the scale to start measuring", body: SET_SCALE_STEPS, alert: false, review: false, needsScale: true });
   const paused = measureNotice(ISSUE, false);
   assert.ok(paused);
   assert.equal(paused.body, ISSUE);
