@@ -1,57 +1,45 @@
-# Ledger: Topic 2 N-01 register and diagram edge follow-up
+# Ledger: Topic 2 N-01 register-edge follow-up
 
-Approved: yes, user requested continued Topic 2 work and instructed the agent to follow the live queue without stopping for questions.
-Baseline commit: fe76d7cfc22e8141fd3e75c485dce94f6ec1d857
-Baseline branch: feature/electrical-n01-register-edges
-Graph / Boundary: Electrical circuit registry edits, supplied local record references, SVG node rendering, and error copy. No source drawing extraction, standard lookup, circuit design, or compliance claim.
+Approved: yes, the user requested continued Topic 2 work and instructed the agent to follow the live queue without stopping for questions.
+Baseline code commit: 53f10c61eda7ed338c01b1c332756dc4576b0aa2.
+Current branch: feature/electrical-n01-register-edges.
+Graph / boundary: Electrical circuit registry edits, supplied local record references, SVG node rendering, and refusal status. No source drawing extraction, standard lookup, circuit design, or compliance claim.
 
-## Epic Goal
+## Epic goal
 
-Close the current N-01 follow-up findings while keeping N-01 partial and unchecked. Preserve all linked values when a duplicate or invalid circuit rename is refused, make the refusal visible at the edited field, keep SVG label text within each node, and point validation at the displayed Run number.
+Address the current N-01 register-edge findings while keeping N-01 partial and unchecked. Preserve linked values when a rename is refused; let a blank registry row adopt a schedule-only id; permit only same-board recovery for a saved duplicate; make refusals visible; keep SVG labels inside their nodes; and name the visible voltage-run index.
 
-## Scope Guardrails
+## Scope guardrails
 
-- Work only on the feature branch in the codex clone; do not alter the shared working tree.
-- Stage explicit paths and preserve all pre-existing untracked proof artifacts.
-- Keep imported CSV mentions as supplied source facts; exclude them from local rename propagation and collision refusal.
-- Do not tick N-01 or increase the verified count. Keep non-claims about source drawings, standards, qualified review, and construction suitability.
+- Work only in the Codex clone on a feature branch; do not alter the shared working tree.
+- Stage explicit paths and preserve pre-existing untracked artifacts.
+- Keep imported CSV mentions as supplied source facts; exclude them from local rename propagation.
+- Do not tick N-01 or increase the verified count. Keep the limits about source drawings, standards, qualified review, and construction suitability explicit.
 
-## SC-01 - Review current N-01 gaps [done]
-DONE (machine): Baseline source test suite passes; current branch and row scope recorded.
-DONE (human): Read the register row and reviewed current rename, result-message, validation, and SVG rendering behavior.
-Files: review/REVIEW.md, review/baseline-src-tests.log
-Depends on: none
-Notes: `node scripts/run-src-tests.mjs` - 203 passed, 0 failed. N-01 remains partial and unchecked.
-Commit: pending
+## SC-01 - Fresh review [done]
 
-## SC-02 - Guard record ids and expose refusals [done]
-DONE (machine): Red-first tests fail on baseline and pass after changes; typecheck and source suite pass.
-DONE (human): At desktop 1280x800 and tablet 834x1112, duplicate, empty, new-row, case-only, Tab, click, blur, and Enter paths retain original records and show the inline alert in view.
-Files: electricalCircuitRename.ts, ElectricalDraftPanel.tsx, electricalForm.test.ts
-Depends on: SC-01
-Notes: Baseline red focused tests: 54 total, 4 expected failures. Green focused tests: 54/54. Full source suite: 4156 passed, 1 skipped, 0 failed of 4157; TypeScript check clean. H1 browser checks: 10/10 at desktop 1280x800 and 10/10 at tablet 834x1112 in both the red baseline and green H0 run. Zero browser errors and HTTP failures. See h1/N-01-red.json and h1/N-01-green.json.
-Commit: -
+Machine: source and register inspected at baseline `53f10c61eda7ed338c01b1c332756dc4576b0aa2`.
+Human: reviewed the walk-33 findings and compared the actual rename, result-message, voltage-run, and SVG behavior.
+Files: `review/REVIEW-adoption.md`.
+Commit: `f9968a2b47230fca912dcbfe7aecd86cccc6d620`.
 
-## SC-03 - Bound SVG text and align run labels [done]
-DONE (machine): Tests prove label and detail clip bounds do not exceed node bounds; second-run validation names `Run 2`.
-DONE (human): Browser captures show long labels contained and the complete label available by SVG title.
-Files: singleLineDiagram.ts, singleLineDiagram.test.ts, electricalForm.ts, electricalForm.test.ts
-Depends on: SC-01
-Notes: Baseline red focused tests: 54 total, 4 expected failures. Green focused tests: 54/54. Full source suite: 4156 passed, 1 skipped, 0 failed of 4157; TypeScript check clean. H1 browser checks: 10/10 at desktop 1280x800 and 10/10 at tablet 834x1112 in both the red baseline and green H0 run. Zero browser errors and HTTP failures. See h1/N-01-red.json and h1/N-01-green.json.
-Commit: -
+## SC-02 - H0 implementation and tests [done]
 
-## SC-04 - H1 proof and honest N-01 row update [in-progress]
-DONE (machine): Playwright green run and baseline `--expect-red` run, source test suite, typecheck, required planning gates, and proof-expiry check pass.
-DONE (human): Inspect every desktop 1280x800 and tablet 834x1112 screenshot; no browser errors or horizontal overflow.
-Files: proof/growth/2026-10-26-n01-register-edges, PROFESSIONAL-A-Z-CHECKLIST.md, public/industry-coverage/*, planning/professional-coverage/validation.json, planning/professional-coverage/audit-crosswalk.test.mjs, walkthrough.md
-Depends on: SC-02, SC-03
-Notes: Keep N-01 partial and unchecked.
-Commit: -
+Machine: the red-first focused suite records 57 tests, 51 passing and six expected failures on the baseline; the corrected focused suite passes 57/57. TypeScript passes.
+Human: blank-row adoption preserves existing references; same-board recovery edits only the selected registry row; case-only recasing updates owned ids; refusal feedback remains visible; sparse Run labels and SVG label measurements are covered.
+Files: the four electrical implementation files, their focused test files, and `h0/red-focused-tests-attempt1.log`.
+Commit: `cb3171a027fd14260e1c43fa8c584c75ff5821b1`.
 
-## SC-05 - H2 pin and delivery [pending]
-DONE (machine): Commit-pinned verifier passes against H0/H1, all required gates pass, delivery note is recorded, branch is pushed, board claim is released, and outbox has a DELIVERED line.
-DONE (human): Review the code diff and inspected proof captures; state remaining limitations explicitly.
-Files: proof/growth/2026-10-26-n01-register-edges/verify.mjs, proof/growth/2026-10-26-n01-register-edges/verification.log, codex-work/deliveries/feature-electrical-n01-register-edges.md
-Depends on: SC-04
-Notes: No merge to the shared working tree unless the inbox says MERGE-ALLOWED.
-Commit: -
+## SC-03 - H1 proof [done]
+
+Machine: the baseline `--expect-red` run and corrected run each pass 14 checks at desktop 1280x800 and tablet 834x1112. Both report zero browser errors and zero failed app resources. Eight screenshot captures were inspected.
+Human: red shows schedule-only adoption refused; green shows adoption, saved-duplicate recovery, visible refusal status, bounded SVG labels, and accurate sparse Run numbering.
+Files: `h3/n01-register-adoption.mjs`, `h3/N-01-red.json`, `h3/N-01-green.json`, `h3/runs-red/`, `h3/runs-green/`, and `steps/N-01.md`.
+Commit: H1 proof commit; exact commit is pinned in the H2 verifier.
+
+## SC-04 - H2 pin and delivery [in progress]
+
+Machine: commit-pinned verifier, TypeScript, source tests, planning gates, production build, proof expiry, countdown, integration merge, and branch publication remain to be recorded.
+Human: inspect the code diff and keep the remaining limits explicit. N-01 remains partial and unchecked; verified count remains 56 of 375.
+Files: `verify.mjs`, `h2/verification.log`, and `codex-work/deliveries/feature-electrical-n01-register-edges.md`.
+Commit: pending.
