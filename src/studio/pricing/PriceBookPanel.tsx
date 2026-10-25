@@ -507,12 +507,13 @@ function SealSummary({ quote }: { quote: IssuedQuote }) {
 function QuoteSummary({ quote, hideTotals = false }: { quote: QuoteDraft; hideTotals?: boolean }) {
   return <div aria-label={quote.issue ? "Frozen issued quote" : "Quote to issue"}>
     <h3>{quote.issue ? "Issued" : "Review"} {quote.reference}</h3><p>{quote.customer} · {quote.siteAddress}</p>
-    {quote.issue && <p>Issued <time dateTime={quote.issue.issuedAt}>{quote.issue.issuedAt}</time></p>}
+    {quote.issue && <p>Issued <time dateTime={quote.issue.issuedAt}>{new Date(quote.issue.issuedAt).toLocaleString()}</time></p>}
     {quote.issue && quote.seal && <SealSummary quote={quote as IssuedQuote} />}
     <p className="price-help">Price library revision {quote.pricingBasis.libraryRevision}. {quote.pricingBasis.books.map(b => `${b.name} revision ${b.revision}`).join("; ")}</p>
     <div className="price-table-wrap"><table><thead><tr><th>Description</th><th>Quantity</th><th>Rate</th><th>Amount</th></tr></thead><tbody>
-      {quote.lines.map((line, i) => <tr key={i}><td>{line.description}</td><td>{line.quantity} {line.unit}</td><td>{line.rate}</td><td>{line.currency} {line.amount}</td></tr>)}
+      {quote.lines.map((line, i) => <tr key={i}><td>{line.description}</td><td className="price-scalar">{line.quantity} {line.unit}</td><td className="price-scalar">{line.rate}</td><td className="price-scalar">{line.currency} {line.amount}</td></tr>)}
     </tbody></table></div>
+    {!hideTotals && !quote.seal && quote.totals.length > 1 && <p className="price-help">Totals by tax treatment. These groups are not added together because the lines are taxed differently.</p>}
     {!hideTotals && !quote.seal && quote.totals.map((total, i) => <p key={i}><strong>{total.currency} {total.totalWithTax ?? total.amount}</strong> · {total.totalWithTax !== null ? `including ${total.currency} ${total.taxAmount} tax (subtotal ${total.amount})` : total.taxLabel}</p>)}
     {!!quote.materialCoverage?.lines.some(line => line.status !== "priced") && <details open><summary>Materials without a separate price</summary>
       {quote.materialCoverage.lines.filter(line => line.status !== "priced").map(line => <p key={line.key}><strong>{line.key}</strong> · {line.quantity} {line.unit} · {line.status === "unreviewed" ? "Review required" : "No rate"}: {line.reason}</p>)}
