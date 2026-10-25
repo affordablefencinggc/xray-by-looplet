@@ -33,6 +33,7 @@ try {
     const dir = join(packageDir, red ? "runs-red" : "runs", vp.name); mkdirSync(dir, { recursive: true });
     const run = { name: vp.name, checks: [] }; evidence.runs.push(run);
     const context = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, deviceScaleFactor: 1, acceptDownloads: true });
+    await context.addInitScript(() => { Element.prototype.requestPointerLock = function () { return Promise.reject(new DOMException("Pointer lock is off in automated runs", "NotSupportedError")); }; });
     const page = await context.newPage(); page.setDefaultTimeout(60_000);
     const errors = []; page.on("pageerror", e => errors.push(e.message));
     const shot = async (id, label) => { const bytes = await page.screenshot({ path: join(dir, `${id}.png`) }); evidence.screenshots.push({ file: `${red ? "runs-red" : "runs"}/${vp.name}/${id}.png`, label, bytes: bytes.length, sha256: sha(bytes) }); };
