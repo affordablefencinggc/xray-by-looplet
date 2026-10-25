@@ -1343,3 +1343,36 @@ What I could not verify or did not try:
 - Jev review is pending; no approval is claimed.
 
 Captures (opened): screens/w37-blocked-price-needs-supplier-sheet-desktop.png, w37-blocked-reference-rates-not-applied-desktop.png, w37-lost-quantities-components-desktop.png, w37-lost-quantity-not-carried-desktop.png, w37-lost-apply-printed-scale-empty-desktop.png, w37-slowed-3d-opens-with-framing-failure-desktop.png.
+
+## Walk 38: N-01 diagram labels fitted by estimated glyph width (Codex label fix, integration 819f7955), independent check (headless Playwright only; own clone and dev server on port 8121, stopped afterwards; evidence only)
+
+Desktop 1280x800 and tablet 834x1112. Two runs:
+- Walk-35's scenario R3 re-run unchanged (walk-35/n01-round3-fixtip.mjs; result walk-38/walk35-R3-rerun.json).
+- A new stress set (walk-38/labels.mjs; result walk-38/labels-run.json): the re-walk 27/32 data plus capital-heavy and wide ids and descriptions:
+  - KITCHEN-RANGE-OVEN-MAIN, described "MAIN KITCHEN RANGE AND WALL OVEN SUPPLY";
+  - WWWWWWWW-MMMM, described "WWWWWWWWWWWW MMMMMMMMMMMM WWWWWW";
+  - 0000000000, described with 26 zeros;
+  - MMMMMMMM-1, described with 28 Ms, on a board named WWWWWWWWWW.
+
+For every text line in every node I measured the drawn text's getBBox against the node rect (overrun in px past the rect's right edge, before the clip), whether a clip path applies, the "..." and the id suffix, and whether the node title holds the full id. The results are identical at both sizes: the SVG is the same width.
+
+| Check | Desktop | Tablet | Measured |
+|---|---|---|---|
+| Walk-35 R3 (my KITCHEN-RANGE-OVEN-CIRCUIT-LONG-ID-01 and SUB-MAIN-FEED-TO-WORKSHOP-OUTBUILDING-07 set) | PASS | PASS | 56 text lines; none passes its node even before the clip; page overflow 0. "Ways MB-1 2, MB-1 3 - LGT-2" is now whole, and shortened labels keep more of their text ("Way not assigned - SUB-M...", "6 kW on MB-1 - KITCHEN-RANGE..."). |
+| (a) The four strings from walk 35 | PASS | PASS | "Way 1 on SB-2 - PMP-3", "Way not assigned - SPR-4", "Way 5 on SB-2 - X-9" and "Ways MB-1 2, MB-1 3 - LGT-2" are all drawn whole. |
+| (b) Capital-heavy and wide strings stay inside the node | FAIL | FAIL | 11 of 82 text lines are wider than their node; all 11 are clipped at the node edge, so the end is cut off mid-letter and, where there was one, the "..." is cut too. The 11 lines and their overruns in px: circuit detail "WWWWWWWWWWWW MMMMMMMMMMMM W..." +69.2; circuit detail "MMMMMMMMMMMMMMMMMMMMMMMMMMMM" +66.3 (not shortened at all: the estimate thought it fitted); way "Way 3 on... - WWWWWWWW-MMMM" +25.3; load "0.6 kW on WWWWW... - MMMMMMMM-1" +24.6; load "2 kW on SB-2 - WWWWWWWW-MMMM" +19.7; board "Board WWWWWWWWWW" +14.9; circuit "Circuit WWWWWWWW-MMMM" +8.7; way "Way 1 on WW... - MMMMMMMM-1" +6.9; source "Source - WWWWWWWW-MMMM" +5.7; circuit detail "MAIN KITCHEN RANGE AND WALL..." +4.5; load "7.... - KITCHEN-RANGE-OVEN-MAIN" +2.0. Digits fit: every 0000000000 line has 21 to 62 px to spare. On screen the clipped ids read "WWWWWWWW-MMMI", "...WWWWWWWW-MM" and "MMMMMMMM-", so the final "1" of MMMMMMMM-1 is cut and that circuit could not be told from a MMMMMMMM-2 (screens/w38-wide-labels-cut-tablet.png, w38-wide-labels-cut-desktop.png). |
+| (b) Ends in "..." when shortened | PASS, with a note | PASS, with a note | Every label the code shortened has "..." in it. But in the 11 lines above the clip removes the end, including a trailing "...", and the uncut over-wide lines (for example "Board WWWWWWWWWW") show no sign that anything is missing. |
+| (b) The id after the last " - " is kept whole when it fits | PASS, with a note | PASS, with a note | Kept whole in 25 of 27 labels with an id suffix (every short id, 0000000000, WWWWWWWW-MMMM and MMMMMMMM-1 in the text). In the two 190 and 170 px nodes the 23-character KITCHEN-RANGE-OVEN-MAIN does not fit, so it is cut ("Source - KITCHEN-RANGE-O...", "Way 4 on MB-1 - KITCHEN-..."). Where the id is kept, the part before it is cut instead, and on the load node that cuts the number: "7.5 kW on MB-1 - KITCHEN-RANGE-OVEN-MAIN" is drawn as "7.... - KITCHEN-RANGE-OVEN-MAIN", which reads like 7 kW. "Way 3 on... - WWWWWWWW-MMMM" loses the board name the same way. |
+| (c) The full text is in the node title | PASS | PASS | Every node's title holds its full id and description. |
+| Browser errors | none | none | No page or console errors. |
+
+What overruns: wide capitals (W and M), because the estimate assumes 0.53 em per glyph; W and M are close to twice that in this font. Up to 69.2 px on detail lines and up to 25.3 px on labels. Ordinary ids, digits and the R3 set fit. Separately, keeping the id whole can cut the kW figure on a load label down to "7....".
+
+What I could not verify:
+- Fonts other than the headless Chromium default.
+- Ids in other scripts (accents, CJK).
+- The Export diagram SVG opened in another viewer.
+- A screen reader.
+- Jev review is pending; no approval is claimed.
+
+Captures (opened): screens/w38-wide-labels-cut-tablet.png, w38-wide-labels-cut-desktop.png.
