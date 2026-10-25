@@ -1,0 +1,261 @@
+✔ used and spare ways are counted exactly and spare numbers listed (2.8299ms)
+✔ a way beyond the board's total is reported and not counted as used (0.2139ms)
+✔ two circuits on one way are reported with both ids (0.2188ms)
+✔ the same way number on different boards is not a clash (0.1592ms)
+✔ a circuit on two ways or two boards is reported (0.1746ms)
+✔ unknown and duplicate boards are reported (0.1902ms)
+✔ zero or fractional ways, empty boards and extra keys are rejected, input unchanged (0.9358ms)
+✖ N-07 keeps phase and equipment recorded on each assigned way and leaves old values unstated (0.5712ms)
+✖ an equipment record with missing details is reported and an invalid phase is refused (0.37ms)
+✔ registry and board schedule that agree are consistent but stay draft (3.4018ms)
+✔ an assigned circuit that the registry does not have is reported (1.0983ms)
+✔ a circuit on a different board than the registry says is reported (0.2972ms)
+✔ a registry circuit with no way is reported, and case differences are not merged (0.2862ms)
+✔ a multi-pole device entered one way each passes the join, and the board check flags it separately (1.6541ms)
+✔ empty registry, malformed ways and extra keys are rejected, input unchanged (1.5265ms)
+✖ a circuit phase mismatch names the exact board way and both phases (0.3073ms)
+✖ a three-phase circuit needs one assigned way on each stated phase (0.1471ms)
+✖ legacy phase records remain explicitly unknown instead of being guessed (0.8524ms)
+file:///C:/repos/xray-engine-codex-t2/src/studio/industries/electrical/loadSchedule.ts:3
+import { circuitPhaseSchema, ELECTRICAL_PHASES, wayPhaseSchema,                                  } from "./boardSchedule.ts";
+                             ^^^^^^^^^^^^^^^^^
+SyntaxError: The requested module './boardSchedule.ts' does not provide an export named 'ELECTRICAL_PHASES'
+    at #asyncInstantiate (node:internal/modules/esm/module_job:327:21)
+    at async ModuleJob.run (node:internal/modules/esm/module_job:431:5)
+    at async node:internal/modules/esm/loader:643:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.19.0
+✖ src\studio\industries\electrical\electricalForm.test.ts (205.8322ms)
+✔ each known electrical issue reads as one plain sentence naming what to look at (1.0088ms)
+✔ the lighting issues read as plain sentences too (0.1217ms)
+✔ the protection issues read as plain sentences too (0.1614ms)
+✔ the earthing issues read as plain sentences too (0.0877ms)
+✔ the test record issues read as plain sentences too (0.8853ms)
+✔ the solar, battery and charging issues read as plain sentences too (0.216ms)
+✔ a way used twice still reads sensibly when the circuit list is missing (0.1214ms)
+✔ an issue this does not know is still shown by its kind and fields, never hidden or blank (0.1834ms)
+✔ no known sentence contains raw JSON or the issue kind (0.2106ms)
+✔ each circuit-to-board join issue reads as one plain sentence (0.1435ms)
+✔ each circuit identity issue reads as one plain sentence (0.0778ms)
+✖ phase reconciliation issues name the circuit, board, way and phase in one sentence (0.7177ms)
+file:///C:/repos/xray-engine-codex-t2/src/studio/industries/electrical/loadSchedule.ts:3
+import { circuitPhaseSchema, ELECTRICAL_PHASES, wayPhaseSchema,                                  } from "./boardSchedule.ts";
+                             ^^^^^^^^^^^^^^^^^
+SyntaxError: The requested module './boardSchedule.ts' does not provide an export named 'ELECTRICAL_PHASES'
+    at #asyncInstantiate (node:internal/modules/esm/module_job:327:21)
+    at async ModuleJob.run (node:internal/modules/esm/module_job:431:5)
+    at async node:internal/modules/esm/loader:643:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.19.0
+✖ src\studio\industries\electrical\loadScheduleImport.test.ts (201.4115ms)
+ℹ tests 32
+ℹ suites 0
+ℹ pass 24
+ℹ fail 8
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 240.9148
+
+✖ failing tests:
+
+test at src\studio\industries\electrical\boardSchedule.test.ts:57:1
+✖ N-07 keeps phase and equipment recorded on each assigned way and leaves old values unstated (0.5712ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "phase",
+        "deviceId",
+        "equipmentRatingA",
+        "equipmentRevision",
+        "sourceReference"
+      ],
+      "path": [
+        "assignments",
+        0
+      ],
+      "message": "Unrecognized keys: \"phase\", \"deviceId\", \"equipmentRatingA\", \"equipmentRevision\", \"sourceReference\""
+    }
+  ]
+      at checkBoardSchedule (file:///C:/repos/xray-engine-codex-t2/src/studio/industries/electrical/boardSchedule.ts:37:43)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-t2/src/studio/industries/electrical/boardSchedule.test.ts:58:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\electrical\boardSchedule.test.ts:84:1
+✖ an equipment record with missing details is reported and an invalid phase is refused (0.37ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "phase",
+        "deviceId"
+      ],
+      "path": [
+        "assignments",
+        0
+      ],
+      "message": "Unrecognized keys: \"phase\", \"deviceId\""
+    }
+  ]
+      at checkBoardSchedule (file:///C:/repos/xray-engine-codex-t2/src/studio/industries/electrical/boardSchedule.ts:37:43)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-t2/src/studio/industries/electrical/boardSchedule.test.ts:85:22)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\electrical\circuitBoardJoin.test.ts:49:1
+✖ a circuit phase mismatch names the exact board way and both phases (0.3073ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "phase"
+      ],
+      "path": [
+        "circuits",
+        0
+      ],
+      "message": "Unrecognized key: \"phase\""
+    },
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "phase"
+      ],
+      "path": [
+        "assignments",
+        0
+      ],
+      "message": "Unrecognized key: \"phase\""
+    }
+  ]
+      at joinCircuitsToBoards (file:///C:/repos/xray-engine-codex-t2/src/studio/industries/electrical/circuitBoardJoin.ts:23:46)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-t2/src/studio/industries/electrical/circuitBoardJoin.test.ts:50:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\electrical\circuitBoardJoin.test.ts:60:1
+✖ a three-phase circuit needs one assigned way on each stated phase (0.1471ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "phase"
+      ],
+      "path": [
+        "circuits",
+        0
+      ],
+      "message": "Unrecognized key: \"phase\""
+    },
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "phase"
+      ],
+      "path": [
+        "assignments",
+        0
+      ],
+      "message": "Unrecognized key: \"phase\""
+    },
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "phase"
+      ],
+      "path": [
+        "assignments",
+        1
+      ],
+      "message": "Unrecognized key: \"phase\""
+    },
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "phase"
+      ],
+      "path": [
+        "assignments",
+        2
+      ],
+      "message": "Unrecognized key: \"phase\""
+    }
+  ]
+      at joinCircuitsToBoards (file:///C:/repos/xray-engine-codex-t2/src/studio/industries/electrical/circuitBoardJoin.ts:23:46)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-t2/src/studio/industries/electrical/circuitBoardJoin.test.ts:61:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\electrical\circuitBoardJoin.test.ts:75:1
+✖ legacy phase records remain explicitly unknown instead of being guessed (0.8524ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + undefined
+  - null
+
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-t2/src/studio/industries/electrical/circuitBoardJoin.test.ts:78:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\industries\electrical\electricalForm.test.ts:1:1
+✖ src\studio\industries\electrical\electricalForm.test.ts (205.8322ms)
+  'test failed'
+
+test at src\studio\industries\electrical\electricalIssueText.test.ts:107:1
+✖ phase reconciliation issues name the circuit, board, way and phase in one sentence (0.7177ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'way-phase-mismatch (circuitId: C1, boardId: DB-1, wayNumber: 4, circuitPhase: L1, wayPhase: L2)'
+  - 'Circuit C1 is marked L1, but DB-1 way 4 is marked L2.'
+
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-t2/src/studio/industries/electrical/electricalIssueText.test.ts:108:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'way-phase-mismatch (circuitId: C1, boardId: DB-1, wayNumber: 4, circuitPhase: L1, wayPhase: L2)',
+    expected: 'Circuit C1 is marked L1, but DB-1 way 4 is marked L2.',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\industries\electrical\loadScheduleImport.test.ts:1:1
+✖ src\studio\industries\electrical\loadScheduleImport.test.ts (201.4115ms)
+  'test failed'
