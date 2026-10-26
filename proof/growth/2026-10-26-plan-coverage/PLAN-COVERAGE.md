@@ -33,6 +33,14 @@ The matrix now has 62 plans and 37 read as drawn. Grey fills from 0.5 to 0.8 and
 
 The matrix now has 66 plans and 41 read as drawn. Four plans were added: the house with door swings drawn on none, one, two and all three of its openings; the model now reports each opening as a door (a swing arc sits on it), a window (paired tracks confirm it) or not classified, and the counts are shown in the view. See `../2026-10-26-plan-openings/steps/PLAN-OPENINGS.md`.
 
+## After wave 5 (window and door tags)
+
+The matrix now has 69 plans and 44 read as drawn. Three plans were added: the house with no tags, with a window, a door and a window tag written beside its three openings, and with tags beside two openings plus one tag away from every opening; the model gives a tagged opening its kind and size, and says how many tags found no opening. Every other row is unchanged. See `../2026-10-26-plan-opening-tags/steps/PLAN-OPENING-TAGS.md`.
+
+## After wave 5b (a short wall piece beside a tagged gap)
+
+The matrix now has 71 plans and 45 read as drawn. Two plans were added: the house with its top wall's left piece cut to a 353 mm return, with no tag (7 walls and 2 openings, one opening missed) and with a window tag beside the gap (8 walls and 3 openings, the tag brought the opening back). Every other row is unchanged. See `../2026-10-26-plan-opening-recovery/steps/PLAN-OPENING-RECOVERY.md`.
+
 ## Guard and limits
 
 - **Real-plan guard (counts only, nothing from the drawing kept):** the owner's plan, unchanged engine, gives sheet 6 picked automatically from 10 checked sheets, 25 wall runs, 13 openings, 39 objects, 4 roof faces (hip), 1:50 verified, thickness 62 to 90 mm, about 4.5 seconds. This is the baseline every later wave must keep.

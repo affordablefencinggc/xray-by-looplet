@@ -130,6 +130,38 @@ test("the traced run keeps the source page and builds requests with the fixed fr
   );
 });
 
+/** Two wall pieces with a 1.5 m gap between them (x 1.0 to 2.5) and one opening object in it whose header sits from `headM` to the top of the wall. */
+function sceneWithOpening(opening: Record<string, unknown> | undefined, headM = 2.1): SourceBuilding {
+  const piece = (id: string, x0: number, x1: number) => ({ id, category: "wall" as const, label: id, ...boxMesh(x0, 0, 0, x1, 2.7, 0.09), material: "wall", sourceRefs: [sourceRef], evidenceState: "traced" as const });
+  const objects = [piece("wall-a", 0, 1), piece("wall-b", 2.5, 4),
+    { id: "opening-1", category: "opening" as const, label: "1500 mm opening", ...boxMesh(1, headM, 0, 2.5, 2.7, 0.09), material: "wall", sourceRefs: [sourceRef], evidenceState: "inferred" as const, ...(opening ? { opening } : {}) }];
+  return parseSourceBuilding({
+    schema: "xray.source-building/v1", source: { name: "synthetic-plan.pdf", sha256: PLAN_SHA, pageCount: 1 }, units: "m", coordinateSystem: "Synthetic plan coordinates; metres, Y up.",
+    bounds: { min: [0, 0, 0], max: [4, 2.7, 0.09] }, materials: { wall: { color: "#d5d0c5", roughness: 0.8 } }, objects, assumptions: ["Synthetic regression geometry; no customer drawing."],
+    sourceSheets: [{ page: 1, title: "Synthetic page 1", width: 100, height: 100, role: "plan" }],
+    summary: { wallRuns: 2, openings: 1, roofFaces: 0, objects: objects.length, visibleNamedRooms: 0, method: "synthetic test", status: "synthetic" },
+  });
+}
+const tagged = (kind: "door" | "window", headMm: number, sillMm: number) => ({ kind, source: "tag", widthMm: 1500, headMm, sillMm });
+const framedOpening = (scene: SourceBuilding) => {
+  const traced = runsFromTrace(scene);
+  return { run: traced.runs[0]!.openings[0]!, request: framingBatches(traced.runs, traced.wallHeightM, researchedFramingDefaults())[0]!.request.walls[0]!.openings![0]! };
+};
+
+test("an opening the trace sized from its tag is framed with that head and sill", () => {
+  const window = framedOpening(sceneWithOpening(tagged("window", 2040, 840), 2.04));
+  assert.deepEqual([window.run.headM, window.run.sillM], [2.04, 0.84]);
+  assert.deepEqual([window.request.headM, window.request.sillM], [2.04, 0.84]);
+  const door = framedOpening(sceneWithOpening(tagged("door", 2040, 0), 2.04));
+  assert.deepEqual([door.request.headM, door.request.sillM], [2.04, 0]);
+});
+
+test("a window sill the framing rules cannot take is raised to 300 mm, and an opening with no tag keeps the head the trace assumed and no sill", () => {
+  assert.equal(framedOpening(sceneWithOpening(tagged("window", 2040, 240), 2.04)).request.sillM, 0.3);
+  const bare = framedOpening(sceneWithOpening(undefined, 2.1));
+  assert.deepEqual([bare.request.headM, bare.request.sillM], [2.1, 0]);
+});
+
 test("a framed scene visibly contains both top members and alternating noggings linked to the original plan", async () => {
   const scene = syntheticScene();
   const defaults = researchedFramingDefaults();

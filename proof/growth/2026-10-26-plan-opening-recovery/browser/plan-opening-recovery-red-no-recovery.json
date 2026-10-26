@@ -1,0 +1,97 @@
+{
+  "schema": "xray.plan-trace.opening-recovery/v1",
+  "baseUrl": "http://127.0.0.1:8084/",
+  "mode": "red",
+  "startedAt": "2026-10-26T09:38:22.376Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "20925f5fdb11a37306927fa6208e8d5493cab5b5",
+    "subject": "feat(plan-trace): a window or door tag brings back an opening beside a wall piece too short for the wall reader # checkpoint: plan-opening-recovery-h0",
+    "changes": "M engine/python/xray/plan_trace.py"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "synthetic house, short wall return",
+          "steps": [
+            {
+              "id": "none-the-view-says-how-many-openings-and-why",
+              "pass": true,
+              "text": "openings line: Openings: 2 (0 doors, 0 windows, 2 not classified). A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+            },
+            {
+              "id": "none-the-status-line-counts-the-same-openings",
+              "pass": true,
+              "text": "status: Plan sheet 1 | 7 wall runs | 2 openings (0 doors, 0 windows, 2 not classified) | 10 source-linked objects | 1:100 verified calibration | automatically selected "
+            },
+            {
+              "id": "tag-the-view-says-how-many-openings-and-why",
+              "pass": false,
+              "text": "openings line: Openings: 2 (0 doors, 0 windows, 2 not classified). 0 of the 1 window and door tags on the sheet sit at an opening and give it its size. 1 tag sits away from every opening found, so 1 window is missing from this model. Without a tag, a door has a swing arc drawn on it, a window has paired interior lines confirming it, and a bare gap is not guessed."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "A 353 mm wall return beside the top gap and no tag: the wall reader sees two openings, not three (the plain 3D model, zoomed in)",
+      "file": "runs-red-no-recovery/desktop-1280x800/01-none-model.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 112520,
+      "sha256": "3b145d0a17a71d431111e77da8fc181952f9fd1033333b78878e2eadf3b75045"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "synthetic house, short wall return",
+      "steps": [
+        {
+          "id": "none-the-view-says-how-many-openings-and-why",
+          "pass": true,
+          "text": "openings line: Openings: 2 (0 doors, 0 windows, 2 not classified). A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+        },
+        {
+          "id": "none-the-status-line-counts-the-same-openings",
+          "pass": true,
+          "text": "status: Plan sheet 1 | 7 wall runs | 2 openings (0 doors, 0 windows, 2 not classified) | 10 source-linked objects | 1:100 verified calibration | automatically selected "
+        },
+        {
+          "id": "tag-the-view-says-how-many-openings-and-why",
+          "pass": false,
+          "text": "openings line: Openings: 2 (0 doors, 0 windows, 2 not classified). 0 of the 1 window and door tags on the sheet sit at an opening and give it its size. 1 tag sits away from every opening found, so 1 window is missing from this model. Without a tag, a door has a swing arc drawn on it, a window has paired interior lines confirming it, and a bare gap is not guessed."
+        }
+      ]
+    }
+  ],
+  "failure": "desktop-1280x800: tag-the-view-says-how-many-openings-and-why: openings line: Openings: 2 (0 doors, 0 windows, 2 not classified). 0 of the 1 window and door tags on the sheet sit at an opening and give it its size. 1 tag sits away from every opening found, so 1 window is missing from this model. Without a tag, a door has a swing arc drawn on it, a window has paired interior lines confirming it, and a bare gap is not guessed.",
+  "finishedAt": "2026-10-26T09:38:47.452Z"
+}

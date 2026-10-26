@@ -2703,3 +2703,71 @@ Captures (opened):
 - `screens/w47-tablet-subboard-feed-and-source.png`
 
 Jev review receipt: `walk-47/review/jev-walk47-final-receipt.json`. This reviews report content and evidence fit; it is not product acceptance.
+
+## Walk 48: electrical summary exports and evidence register, independent walk (application code under test 1c2fc94b937917986c6330e1692d22c5b52abe2e; evidence only; headless Playwright at desktop 1280x800 and tablet 834x1112)
+
+The final browser replays served the merged branch tip `1c2fc94b937917986c6330e1692d22c5b52abe2e`. The integration merge added a supplied cable-sizing section, which was visible on the tablet but was not entered or assessed here. The earlier first-time desktop exploration was at `0887f1c9c79c9f7b84411dd6ec04edfec384508b`; it is kept separate from the current-tip results below. This was an evidence-only walk: no application source, dependency manifest, checklist row or acceptance status changed.
+
+### Person and task
+
+I started from a blank project with no source drawing or customer data. From Estimate, I opened the Electrical worksheet and entered a synthetic C1 load of 2.4 kW on MB-1, a 0.5 diversity factor, and synthetic source text. I used a 230 V nominal voltage, power factor 1, the worksheet's calculated 10.435 A starting current, a 21 m route, a 10 mV/A/m cable figure and a 5% limit, all attributed to synthetic schedules. I calculated the draft, opened its summary, downloaded JSON, CSV and HTML, and exported the evidence manifest.
+
+The browser intercepted the Print button (`window.print` was called once) so that no native print dialog opened. I also reloaded the project and restored the saved browser storage in a fresh context at each viewport. The pointer-lock guard was active before navigation. No Fly or Walk view was entered.
+
+### How I walked
+
+Each current-tip replay recorded 29 named steps and 30 screenshots, including a fresh-context capture. The tablet and desktop runs each used 17 clicks, 19 typed fields, 3 choices, 8 vertical scrolls and 1 horizontal scroll. The horizontal scroll reached the circuit table's way and phase fields. The worksheet explicitly says the table scrolls sideways. The page and body widths matched each viewport (834 px and 1280 px), with no horizontal page overflow.
+
+The four summary controls fit in one row on tablet and wrapped into two rows on desktop. The draft result showed all seven voltage-drop columns at tablet width. Eight selected captures were opened and checked; their viewport, description and SHA-256 are in `walk-48/captures.json`. The reload and fresh-context captures show the restored summary and export register.
+
+### Results
+
+| Goal | Result | Evidence |
+|---|---|---|
+| Enter a synthetic load and calculate its draft | PASS. C1 retained 2.4 kW and the entered 0.5 diversity factor. Connected load was 2.4 kW and demand was 1.2 kW. The worksheet labels the result draft and says it does not select cable, size protection or certify a design. | `screens/w48-tablet-draft-result.png`; `screens/w48-tablet-summary.png` |
+| Calculate the entered voltage-drop figures | PASS for the supplied arithmetic only. The summary JSON reports 10.435 A, 2.1913500000000004 V, 0.9527608695652174%, and `withinSuppliedLimit: true` against the typed 5% limit. It retains synthetic source references and says it records worksheet figures, not a design or compliance check. | `screens/w48-tablet-draft-result.png`; `screens/w48-desktop-summary.png` |
+| Export the summary and manifest | PASS. JSON was `draft-unverified`, at worksheet revision 19. The CSV had 11 lines and retained the full-precision drop and limits statement. The 4,130-byte HTML used A4 landscape CSS and showed the rounded 2.1914 V result and limits statement. The manifest check found revision 19, the limits statement and SHA-256 fields. | `walk-48/replay-tablet.json`; `walk-48/replay-desktop-1280x800.json` |
+| Confirm current export status and persistence | PASS. The UI listed five current records: the electrical summary embedded in the manifest, the generic manifest, and the HTML, CSV and JSON summaries. The worksheet exports all referenced revision 19; the generic manifest referenced project revision 1. Reload and a fresh context restored the summary and export register. | `screens/w48-tablet-manifest-current.png`; `screens/w48-tablet-reload.png`; `screens/w48-tablet-new-context.png`; `screens/w48-desktop-manifest-current.png` |
+| Reach the summary controls at both sizes | PASS. All four controls were visible at both viewports without page overflow. Tablet placed them on one row; desktop used two rows. Print activation was intercepted and does not prove physical printing. | `screens/w48-tablet-summary.png`; `screens/w48-desktop-summary.png` |
+
+Hand checks:
+
+- 2.4 kW x 0.5 = 1.2 kW demand.
+- 2.4 kW x 1000 / (230 V x power factor 1) = 10.43478 A, displayed as 10.435 A.
+- 10 mV/A/m x 10.435 A x 21 m / 1000 = 2.19135 V.
+- 2.19135 V / 230 V x 100 = 0.95276087%, below the entered 5% limit. This is not a standards or compliance check.
+
+### Ranked findings
+
+**Blocked:** none for the summary and export task.
+
+**Lost:** none. The entered worksheet values and export register remained available after reload and fresh-context restore.
+
+**Slowed:** the circuit entry table needs one horizontal scroll to reach its way and phase fields. The desktop summary controls occupy two rows; tablet fits them on one. Neither prevented completion.
+
+**Words guessed:** none in the tested summary route. The worksheet and export controls named the fields and outputs.
+
+**Message without a next step:** the manifest said, "No electrical diagram was generated from the entered records." It did not show what action or inputs would create a diagram. Diagram generation was not part of this walk. The manifest also showed project readiness blockers because there was no verified source plan; I do not treat these as a failure of the summary export.
+
+### Harness notes and limits
+
+The earlier exploratory desktop pass at `0887f1c9` recorded 112 screens and seven recoverable harness locator/helper errors. It briefly created linked Run 2 while the default Run 1 remained, then removed Run 1 before calculation. That exploration is not the current-tip replay. The final current-tip runs recorded no page errors, console errors or HTTP failures. Each logged one canceled request to `/api/pricing-research` with `net::ERR_ABORTED` and no HTTP error response.
+
+The manifest artifact check's generic first-match lookup for a `status` key returned `draft`; that lookup is not used here to infer the status of the embedded electrical summary. The standalone summary JSON status is `draft-unverified`.
+
+Not verified: native or hardware printing; sending the files to another person or receiving an external handoff receipt; cable-table import or cable selection; electrical diagram generation; multi-level boards, feed cycles, a limit breach or missing diversity; source plans, customer data, real tablet hardware or engineering acceptance. N-14 remains partial/unchecked; no register row was changed. No product tests or build were run because this was an evidence-only walk.
+
+Detailed records: `walk-48/desktop-journey.json`, `walk-48/replay-tablet.json`, `walk-48/replay-desktop-1280x800.json`, `walk-48/replay-tablet.mjs`, `walk-48/server-process.json` and `walk-48/captures.json`. The unselected exploratory captures were not opened or committed. All eight selected captures are listed under `Captures (opened)`.
+
+Captures (opened):
+
+- `screens/w48-desktop-summary.png`
+- `screens/w48-desktop-manifest-current.png`
+- `screens/w48-tablet-cable-table-section.png`
+- `screens/w48-tablet-draft-result.png`
+- `screens/w48-tablet-summary.png`
+- `screens/w48-tablet-manifest-current.png`
+- `screens/w48-tablet-reload.png`
+- `screens/w48-tablet-new-context.png`
+
+Jev review receipt: `walk-48/review/jev-walk48-final-receipt.json`. This reviews report content and evidence fit; it is not product acceptance.

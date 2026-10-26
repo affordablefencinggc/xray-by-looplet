@@ -2,9 +2,9 @@
  * Plan trace 3D view: which kinds of object are drawn. The roof covers the whole footprint from the usual viewpoint, so most clicks land on it and the
  * openings in the walls below cannot be picked; hiding a kind lets the person get at what is behind it.
  */
-export const TRACE_KIND_LABELS: Record<string, string> = { wall: "Walls", opening: "Openings", roof: "Roof" };
+export const TRACE_KIND_LABELS: Record<string, string> = { wall: "Walls", opening: "Openings", window: "Windows", trim: "Under windows", roof: "Roof" };
 
-/** The kinds present in the model, in a stable order (walls, openings, roof first, any other kind after them). */
+/** The kinds present in the model, in a stable order (walls, openings, windows, the wall under each window, roof first, any other kind after them). */
 export function traceKinds(types: readonly string[]): string[] {
   const present = [...new Set(types)];
   const order = Object.keys(TRACE_KIND_LABELS);

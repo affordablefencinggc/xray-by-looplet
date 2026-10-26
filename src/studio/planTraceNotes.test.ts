@@ -37,6 +37,21 @@ test("the line about the openings is shown with the model, and not for an older 
   assert.equal(openingsNote(summary({ openings: 5 })), null);
 });
 
+test("a sheet with window and door tags says how many openings the tags sized and which tags found no opening", () => {
+  const tagged = { openings: 13, doors: 3, windows: 8, unclassifiedOpenings: 2 };
+  assert.equal(openingsText(summary(tagged)), "13 openings (3 doors, 8 windows, 2 not classified)", "windows count the tagged ones, not only the rule-confirmed");
+  assert.equal(openingsNote(summary({ ...tagged, openingTags: { found: 13, matched: 11, unmatchedWindows: 0, unmatchedDoors: 2, doorHeadMm: 2040 } })),
+    "Openings: 13 (3 doors, 8 windows, 2 not classified). 11 of the 13 window and door tags on the sheet sit at an opening and give it its size. 2 tags sit away from every opening found, so 2 doors are missing from this model. Without a tag, a door has a swing arc drawn on it, a window has paired interior lines confirming it, and a bare gap is not guessed.");
+  assert.match(openingsNote(summary({ ...tagged, openingTags: { found: 4, matched: 3, unmatchedWindows: 1, unmatchedDoors: 0, doorHeadMm: null } }))!, /1 tag sits away from every opening found, so 1 window is missing from this model\./);
+  assert.match(openingsNote(summary({ ...tagged, openingTags: { found: 5, matched: 3, unmatchedWindows: 1, unmatchedDoors: 1, doorHeadMm: 2040 } }))!, /2 tags sit away from every opening found, so 1 window and 1 door are missing from this model\./);
+  assert.doesNotMatch(openingsNote(summary({ ...tagged, openingTags: { found: 3, matched: 3, unmatchedWindows: 0, unmatchedDoors: 0, doorHeadMm: 2040 } }))!, /away from every opening/);
+  assert.match(openingsNote(summary({ ...tagged, openingTags: { found: 13, matched: 12, recovered: 1, unmatchedWindows: 0, unmatchedDoors: 1, doorHeadMm: 2040 } }))!,
+    /12 of the 13 window and door tags on the sheet sit at an opening and give it its size\. 1 of those openings was found only because a tag pointed to it: a wall piece beside it was too short for the usual reading\. 1 tag sits away/);
+  assert.match(openingsNote(summary({ ...tagged, openingTags: { found: 13, matched: 12, recovered: 2, unmatchedWindows: 0, unmatchedDoors: 1, doorHeadMm: 2040 } }))!, /2 of those openings were found only because a tag pointed to them: a wall piece beside them was too short/);
+  assert.doesNotMatch(openingsNote(summary({ ...tagged, openingTags: { found: 3, matched: 3, recovered: 0, unmatchedWindows: 0, unmatchedDoors: 0, doorHeadMm: 2040 } }))!, /found only because/);
+  assert.match(openingsNote(summary({ ...tagged, openingTags: { found: 0, matched: 0, unmatchedWindows: 0, unmatchedDoors: 0, doorHeadMm: null } }))!, /^Openings: 13 \(3 doors, 8 windows, 2 not classified\)\. A door has a swing arc drawn on it; a window has paired/, "no tags on the sheet: the usual line");
+});
+
 test("the viewer shows these notes and the classified opening count in the view itself", () => {
   const source = readFileSync(new URL("./LiveWireframeViewer.tsx", import.meta.url), "utf8");
   assert.match(source, /planTraceReadNotes\(trace\.scene\.summary\)/);
