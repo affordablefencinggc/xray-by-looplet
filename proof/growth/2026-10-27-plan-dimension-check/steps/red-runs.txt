@@ -1,0 +1,21 @@
+Each rule undone alone (xray.test_dimension_strings and DimensionCheckSceneTests for the Python rules; planTraceNotes.test.ts and planTrace.test.ts for the TypeScript ones; the count is the failing tests):
+a number under a metre is a dimension: 1 fail (0 fail before the leading-zero cases were added)
+the tolerance is ten times as wide: 2 fail
+the tolerance has no hundred millimetre floor: 1 fail
+a string inside the walls counts: 2 fail
+a string off the end of the walls counts: 1 fail
+width strings are looked for beside the walls (the axes swapped): 9 fail
+the first string wins instead of the closest: 1 fail
+a sheet with no strings gets an empty check instead of none: 2 fail
+the check is never put on the scene: 5 fail
+a tilted sheet loses its strings: 1 fail
+the extractor reads no strings: 1 fail
+the note is said for a check that agrees on nothing: 1 fail
+the note says depth for width: 2 fail
+one direction is said to confirm the scale in both: 1 fail
+the view does not show the line: 1 fail
+the schema lets a third dimension in: 1 fail
+Browser (browser/dimension-check.mjs), against the broken build:
+the view line hidden (browser/dimension-check-red-line-hidden.json): fails at desktop-1280x800 on a-sheet-printing-the-houses-dimensions-says-they-agree (lines shown: 0)
+the tolerance made 0.5 (browser/dimension-check-red-tolerance-too-wide.json): fails at desktop-1280x800 on a-sheet-printing-other-numbers-confirms-nothing-and-is-still-read (dimension lines: 1)
+the check never put on the scene (browser/dimension-check-red-never-checked.json): fails at desktop-1280x800 on a-sheet-printing-the-houses-dimensions-says-they-agree (lines shown: 0)
