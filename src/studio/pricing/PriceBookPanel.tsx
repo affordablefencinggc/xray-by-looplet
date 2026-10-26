@@ -21,7 +21,8 @@ import { readPriceWorkbookInWorker } from "./priceWorkbookClient.ts";
 import { PricingResearchPanel } from "./PricingResearchPanel.tsx";
 import { TypedRateForm } from "./TypedRateForm.tsx";
 import { addTypedPricedLine, isTypedRateSupplier, localDate, type TypedRateInput } from "./typedRate.ts";
-import { isMeasurementLink, linkFor, staleTakeoffLines, takeoffLineState, unlinkTakeoffLine, updateLineFromTakeoff, type TakeoffQuantityOffer } from "./takeoffQuantities.ts";
+import { isMeasurementLink, isModelLink, linkFor, modelWallOffers, staleTakeoffLines, takeoffLineState, unlinkTakeoffLine, updateLineFromTakeoff, type TakeoffQuantityOffer } from "./takeoffQuantities.ts";
+import { useSourceModelParts } from "../SourceModelPartsContext.tsx";
 import { clearBomMapping, setBomMapping, setBomNoRate, materialPriceCoverage, syncBomPricedLines, type BomPricingChange, type BomPricingSource } from "./bomPricing.ts";
 import { priceBookLibrarySchema } from "./priceBooks.ts";
 import { buildQuoteDraft, issueQuote, quoteDraftPdf, type QuoteDraft, type QuoteRegister } from "./quotePdf.ts";
@@ -52,7 +53,10 @@ const displayBookName = (name: string) => name.replace(/ #[0-9a-f]{6} \(/, " (")
 const taxLabel = (basis: string) => basis === "inclusive" ? "tax included" : basis === "exclusive" ? "tax excluded" : "tax not stated";
 
 /** Project-local supplier imports and explicitly priced worksheet. Existing takeoff and quote rates are untouched. */
-export function PriceBookPanel({ jobId, onSessionChange, bom: materialBom = null, stockRequest = null, takeoffOffers = null }: { jobId: string; onSessionChange?: (session: PriceBookSession | null) => void; bom?: PriceBookBomSource | null; stockRequest?: BomBuildRequest | null; takeoffOffers?: TakeoffQuantityOffer[] | null }) {
+export function PriceBookPanel({ jobId, onSessionChange, bom: materialBom = null, stockRequest = null, takeoffOffers: takeoffOffersFromTakeoff = null }: { jobId: string; onSessionChange?: (session: PriceBookSession | null) => void; bom?: PriceBookBomSource | null; stockRequest?: BomBuildRequest | null; takeoffOffers?: TakeoffQuantityOffer[] | null }) {
+  // What can be priced from the drawing: the takeoff's items and traced runs, and the wall runs of the automatic-trace 3D model once it is open (walk 37 L1).
+  const sourceModel = useSourceModelParts().current;
+  const takeoffOffers = useMemo(() => takeoffOffersFromTakeoff ? [...takeoffOffersFromTakeoff, ...modelWallOffers(sourceModel)] : null, [takeoffOffersFromTakeoff, sourceModel]);
   const [session, setSession] = useState<PriceBookSession | null>(null), [busy, setBusy] = useState(false), [notice, setNotice] = useState("");
   const [saveState, setSaveState] = useState<PriceBookSaveState | null>(null), lastAttempt = useRef<{ next: PriceBookLibrary; message: string } | null>(null);
   const [tab, setTab] = useState<"library" | "import" | "worksheet">("library"), [archived, setArchived] = useState(false), [search, setSearch] = useState("");
@@ -525,10 +529,12 @@ function SealSummary({ quote }: { quote: IssuedQuote }) {
 
 /** What a priced line says about the takeoff item its quantity came from: still the same, changed (one click to update, or keep the typed figure) or gone. */
 function TakeoffLineNote({ line, offers, disabled, onUpdate, onUnlink }: { line: PriceBookLibrary["worksheet"][number]; offers: TakeoffQuantityOffer[] | null; disabled: boolean; onUpdate: () => void; onUnlink: () => void }) {
-  if (!line.takeoff || !offers) return line.takeoff ? <p className="price-help" data-takeoff-link>Quantity from the takeoff item {line.takeoff.label}.</p> : null;
+  const fromModel = !!line.takeoff && isModelLink(line.takeoff.itemId), source = fromModel ? "the 3D model" : "the takeoff item";
+  if (!line.takeoff || !offers) return line.takeoff ? <p className="price-help" data-takeoff-link>Quantity from {source} {line.takeoff.label}.</p> : null;
   const state = takeoffLineState(line.takeoff, offers);
-  if (!state || state.state === "current") return <p className="price-help" data-takeoff-link>Quantity from the takeoff item {line.takeoff.label}; it still matches.</p>;
-  if (state.state === "changed") return <div role="status" className="price-warning" data-takeoff-stale><p>The takeoff now says {state.now} {state.unit} for {state.label}; this line is priced at {state.was} {line.takeoff.unit}.</p>
+  if (state?.state === "unchecked") return <p className="price-help" data-takeoff-link>Quantity from the 3D model ({line.takeoff.label}). The model is not open, so it cannot be checked now: open Visualise to check it.</p>;
+  if (!state || state.state === "current") return <p className="price-help" data-takeoff-link>Quantity from {source} {line.takeoff.label}; it still matches.</p>;
+  if (state.state === "changed") return <div role="status" className="price-warning" data-takeoff-stale><p>{fromModel ? "The 3D model" : "The takeoff"} now says {state.now} {state.unit} for {state.label}; this line is priced at {state.was} {line.takeoff.unit}.</p>
     <div className="price-actions"><button type="button" className="pill primary" disabled={disabled} onClick={onUpdate}>Update to {state.now} {state.unit}</button><button type="button" className="pill" disabled={disabled} onClick={onUnlink}>Keep my quantity</button></div></div>;
   return <div role="status" className="price-warning" data-takeoff-stale><p>{isMeasurementLink(line.takeoff.itemId) ? <>The takeoff no longer lists {state.label} on its own (it may now be inside an item).</> : <>The takeoff has no counted quantity for {state.label} any more.</>} This line keeps {line.quantity}.</p>
     <div className="price-actions"><button type="button" className="pill" disabled={disabled} onClick={onUnlink}>Keep my quantity</button></div></div>;

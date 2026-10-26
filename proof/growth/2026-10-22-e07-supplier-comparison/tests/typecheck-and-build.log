@@ -1,29 +1,29 @@
 2026-10-22-e07-supplier-comparison H0 typecheck and build
-captured: 2026-10-25T22:36:38.762Z
-source.commit: 9f430b4af450a3e1c89e4135ffb9eabb187f5e29
+captured: 2026-10-26T03:50:24.538Z
+source.commit: 8fa469d56f69fef5f4b7d4032e3c4babd2e37541
 source.subject: proof(e-06): pin the re-proof to its code and proof commits
 source.changes: (clean)
 $ npm run typecheck
-started: 2026-10-25T22:35:38.497Z
-finished: 2026-10-25T22:36:03.379Z
+started: 2026-10-26T03:49:19.691Z
+finished: 2026-10-26T03:49:51.275Z
 exit: 0
 
 
 
 $ vite build (no db:migrate)
-started: 2026-10-25T22:36:03.379Z
-finished: 2026-10-25T22:36:15.861Z
+started: 2026-10-26T03:49:51.275Z
+finished: 2026-10-26T03:49:57.008Z
 exit: 0
 
+[90m[[90mnitro[90m][39m [32m✔[39m You can deploy this build using [36mnpx nitro deploy --prebuilt[39m
+[build-resources] Local Windows build: below-normal priority; Rayon workers=6.
+(node:97984) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+[33m[33m[INEFFECTIVE_DYNAMIC_IMPORT] [0mnode_modules/three/examples/jsm/loaders/GLTFLoader.js is dynamically imported by src/studio/SiteImport.tsx but also statically imported by src/studio/FirstPersonArm.ts, dynamic import will not move module into another chunk.
+[39m
 [33m[plugin builtin:vite-reporter] 
 (!) Some chunks are larger than 500 kB after minification. Consider:
 - Using dynamic import() to code-split the application
 - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
 - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
-[33m[33m[PLUGIN_TIMINGS] [0mPlugin hooks ran for 5.0s of this 5.6s build (90%).
-2 hooks are listed without a time. Their calls overlapped, so the time inside one call includes work from other calls. To find their cost, profile the build with `node --cpu-prof`:
-  - tanstack-start-core:import-protection resolveId (8793 calls)
-  - @tailwindcss/vite:generate:build transform (58 calls)
-See https://rolldown.rs/reference/InputOptions.checks#plugintimings for more details.
-[39m
 

@@ -1,0 +1,76 @@
+{
+  "schema": "xray.pricing.price-from-model-walls/v1",
+  "baseUrl": "http://127.0.0.1:8084/",
+  "mode": "red",
+  "startedAt": "2026-10-26T03:42:46.095Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "1aad94a81db68b6d283daa230128ee6fa67d6739",
+    "subject": "feat(pricing): the 3D model's wall runs are offered as a priced quantity and a line from them follows the model (walk 37 L1) # checkpoint: price-from-model-walls-h0",
+    "changes": "M src/studio/pricing/takeoffQuantities.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "synthetic printed-scale plan, automatic trace",
+          "steps": [
+            {
+              "id": "the-3d-model-is-open-with-wall-runs",
+              "pass": true,
+              "text": "model text: Sheet 1 | 8 wall runs | 3 openings | hip roof | 5:12 (22.6?) estimated | 1:100 verified"
+            },
+            {
+              "id": "the-form-offers-the-3d-models-walls",
+              "pass": false,
+              "text": "offers: "
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "synthetic printed-scale plan, automatic trace",
+      "steps": [
+        {
+          "id": "the-3d-model-is-open-with-wall-runs",
+          "pass": true,
+          "text": "model text: Sheet 1 | 8 wall runs | 3 openings | hip roof | 5:12 (22.6?) estimated | 1:100 verified"
+        },
+        {
+          "id": "the-form-offers-the-3d-models-walls",
+          "pass": false,
+          "text": "offers: "
+        }
+      ]
+    }
+  ],
+  "failure": "desktop-1280x800: the-form-offers-the-3d-models-walls: offers: ",
+  "finishedAt": "2026-10-26T03:43:00.223Z"
+}
