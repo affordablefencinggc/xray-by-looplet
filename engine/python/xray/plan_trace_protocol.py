@@ -117,6 +117,9 @@ def _wall_thickness(raw: object) -> float | None:
 
 
 MAX_STOREYS = 4
+# A sheet is offered as a possible floor only if its own text reads like a plan (a floor plan, a proposed plan): sheets of a drawing set that merely contain walls, such as
+# elevations, sections, schedules or site and roof plans, are not.
+MIN_FLOOR_TEXT_SCORE = 45
 
 
 def _storey_pages(raw: object) -> list[int] | None:
@@ -527,7 +530,8 @@ def trace_request(raw: object, *, engine_runner=None) -> dict:
                 "withoutScale": max(0, sheet_count - len(scales)),
                 # The sheets that read as plans (and can be stacked as floors if the person says which are which), in page order.
                 "planSheets": [{"page": page, "wallRuns": int(found["summary"]["wallRuns"])} for _, page, found in sorted(scenes, key=lambda item: item[1])
-                               if int(found["summary"]["wallRuns"]) >= MIN_TILTED_WALL_RUNS and "tiltDeg" not in found["summary"]][:8],
+                               if int(found["summary"]["wallRuns"]) >= MIN_TILTED_WALL_RUNS and "tiltDeg" not in found["summary"]
+                               and _text_score(texts.get(page, "")) >= MIN_FLOOR_TEXT_SCORE][:8],
             },
             "scene": scene,
         }

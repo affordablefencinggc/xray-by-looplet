@@ -193,7 +193,7 @@ class DiscoveryTests(unittest.TestCase):
              }[page]):
             result = trace_request(request(), engine_runner=lambda path: self.engine)
         self.assertEqual(result["selection"], {"mode": "automatic", "page": 2, "checkedPages": 3, "traceablePages": 3, "failedPages": 0, "sheets": 3, "withoutScale": 0,
-                                               "planSheets": [{"page": 2, "wallRuns": 20}, {"page": 3, "wallRuns": 25}]})
+                                               "planSheets": [{"page": 2, "wallRuns": 20}]})
         self.assertEqual(result["scene"]["source"]["name"], "test-plan.pdf")
 
     def test_the_sheets_that_were_not_read_for_want_of_a_scale_are_counted(self):
@@ -221,7 +221,12 @@ class DiscoveryTests(unittest.TestCase):
             return made
         with patch("xray.plan_trace_protocol.extract_pdf", return_value={"pages": []}),              patch("xray.plan_trace_protocol._page_text", return_value={1: "ground floor plan", 2: "first floor plan", 3: "elevation"}),              patch("xray.plan_trace_protocol.build_scene", side_effect=scene):
             result = trace_request(request(), engine_runner=lambda path: self.engine)
-        self.assertEqual([sheet["page"] for sheet in result["selection"]["planSheets"]], [1, 3])
+        self.assertEqual([sheet["page"] for sheet in result["selection"]["planSheets"]], [1])      # sheet 3 reads walls but is an elevation, sheet 2 is tilted
+
+    def test_only_sheets_whose_text_reads_like_a_plan_are_offered_as_floors(self):
+        with patch("xray.plan_trace_protocol.extract_pdf", return_value={"pages": []}),              patch("xray.plan_trace_protocol._page_text", return_value={1: "ground floor plan", 2: "first floor plan", 3: "front elevation", }),              patch("xray.plan_trace_protocol.build_scene", side_effect=lambda extracted, page, mm, scale: fake_scene(page, 20, 8)):
+            result = trace_request(request(), engine_runner=lambda path: self.engine)
+        self.assertEqual([sheet["page"] for sheet in result["selection"]["planSheets"]], [1, 2])
 
     def test_explicit_page_is_kept_and_requires_verified_calibration(self):
         with patch("xray.plan_trace_protocol.extract_pdf", return_value={"pages": []}), \
