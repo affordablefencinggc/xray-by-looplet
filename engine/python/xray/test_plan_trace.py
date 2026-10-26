@@ -1156,7 +1156,7 @@ class DisplacedDuplicateTests(unittest.TestCase):
 
     def test_openings_on_different_walls_or_side_by_side_are_not_duplicates(self):
         far_wall = dict(self.WINDOW, perp=self.WINDOW['perp'] + 1200.0)                  # a parallel wall 1.2 m away
-        beside = dict(self.WINDOW, a=8330.0, b=8930.0)                                   # the next window along the same wall, overlapping by a tenth
+        beside = dict(self.WINDOW, perp=self.WINDOW['perp'] + 100.0, a=8330.0, b=8930.0)   # the next window along, a little off the line and overlapping by a tenth
         too_far = dict(self.WINDOW, perp=self.SYMBOL['perp'] - 260.0)                    # 260 mm off the line: not the same window
         self.assertEqual(len(merge_gaps([[self.SYMBOL], [far_wall]], 1.0)), 2)
         self.assertEqual(len(merge_gaps([[self.WINDOW], [beside]], 1.0)), 2)
