@@ -27,9 +27,11 @@ const roomSchema = z.object({
 }).strict();
 
 const fixtureTypeSchema = z.object({ fixtureTypeId: text, luminousFluxLm: wholeNumber(10_000_000) }).strict();
+const fixtureTableSchema = z.object({ tableId: text, revision: text, sourceReference: source }).strict();
 
 export const lightingInputSchema = z.object({
   fixtureTypes: z.array(fixtureTypeSchema).min(1),
+  fixtureTable: fixtureTableSchema.optional(),
   rooms: z.array(roomSchema).min(1),
 }).strict();
 
@@ -93,6 +95,7 @@ export function checkLightingDraft(input: unknown) {
     verifiedQuoteEligible: false as const,
     ruleset: "electrical-lighting-lumen-method-v1" as const,
     formula: "average lux = fixture count x lumens x utilisation factor x maintenance factor / room area (m2)",
+    fixtureTable: parsed.fixtureTable ? { ...parsed.fixtureTable, fixtureTypeCount: parsed.fixtureTypes.length } : null,
     rooms,
     consistent: issues.length === 0,
     issues,

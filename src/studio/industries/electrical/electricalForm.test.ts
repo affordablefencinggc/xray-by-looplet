@@ -14,6 +14,7 @@ import {
   createEmptyElectricalIdentityReference,
   createEmptyElectricalContainmentSegment,
   createEmptyElectricalFixtureType,
+  createEmptyElectricalLightingFixtureTable,
   createEmptyElectricalRoom,
   createEmptyElectricalBond,
   createEmptyElectricalEarthingCircuit,
@@ -341,6 +342,18 @@ test("the lighting section reports the average against the target, with the targ
   assert.equal(result.lighting!.status, "draft-unverified");
 });
 
+test("the lighting result names the supplied fixture table and keeps the synthetic source label", () => {
+  const fixtureTable = { ...createEmptyElectricalLightingFixtureTable(), tableId: "SYNTHETIC-LIGHTING", revision: "A", sourceReference: "Synthetic fixture reference case - not approved photometry" };
+  const result = calculateElectricalForm(form({ fixtureTypes: [fixtureType()], fixtureTable, rooms: [room()] }));
+  assert.deepEqual(result.lighting!.fixtureTable, { tableId: "SYNTHETIC-LIGHTING", revision: "A", sourceReference: "Synthetic fixture reference case - not approved photometry", fixtureTypeCount: 1 });
+  assert.equal(result.lighting!.rooms[0].averageLux, 384);
+});
+
+test("a supplied fixture table requires its identity, revision and source", () => {
+  const fixtureTable = createEmptyElectricalLightingFixtureTable();
+  assert.throws(() => calculateElectricalForm(form({ fixtureTypes: [fixtureType()], fixtureTable, rooms: [room()] })), /Lighting fixture table id: enter the identifier\./);
+});
+
 test("a blank factor leaves the lighting average unknown, never assumed to be 1; a reference with no value is refused", () => {
   const blank = calculateElectricalForm(form({ fixtureTypes: [fixtureType()], rooms: [room({ utilisationFactor: op("", "") })] }));
   assert.equal(blank.lighting!.rooms[0].averageLux, null);
@@ -378,10 +391,11 @@ test("rooms need fixture types and fixture types need rooms; blank lighting rows
 });
 
 test("a draft saved before the lighting sections existed still opens, with those sections empty", () => {
-  const { fixtureTypes, rooms, ...old } = createEmptyElectricalForm();
-  void fixtureTypes; void rooms;
+  const { fixtureTypes, fixtureTable, rooms, ...old } = createEmptyElectricalForm();
+  void fixtureTypes; void fixtureTable; void rooms;
   const parsed = electricalFormSchema.parse(old);
   assert.deepEqual(parsed.fixtureTypes, []);
+  assert.equal(parsed.fixtureTable, null);
   assert.deepEqual(parsed.rooms, []);
   assert.deepEqual(calculateElectricalForm(old), { voltageDrop: null, loadSchedule: null, boardSchedule: null, lighting: null, protection: null, earthing: null, testHandover: null, energySystem: null, containment: null, circuitBoardJoin: null, circuitIdentity: null, singleLineDiagram: null });
 });

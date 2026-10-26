@@ -132,6 +132,7 @@ export function ElectricalDraftResult({ result, otherSectionsArePrevious = false
     </div>}
     {result.lighting && <div data-electrical-section="lighting">
       <h3>Lighting</h3>
+      {result.lighting.fixtureTable ? <p className="industry-note" data-electrical-lighting-fixture-table>Supplied fixture table {result.lighting.fixtureTable.tableId}, revision {result.lighting.fixtureTable.revision} ({result.lighting.fixtureTable.fixtureTypeCount} fixture types; source: {result.lighting.fixtureTable.sourceReference}). The averages use the entered fixture values; no measured illuminance or reference case was checked.</p> : <p className="industry-note" data-electrical-lighting-fixture-table>No supplied fixture table revision is attached to this result; fixture data were entered manually.</p>}
       <div className="industry-table-wrap"><table>
         <caption>Average lux for each room against the target you entered</caption>
         <thead><tr><th>Room</th><th>Average (lux)</th><th>Your target (lux)</th><th>Meets your target</th></tr></thead>

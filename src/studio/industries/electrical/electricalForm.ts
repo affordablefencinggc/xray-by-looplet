@@ -61,6 +61,7 @@ const assignmentForm = z.object({
 }).strict();
 
 const fixtureTypeForm = z.object({ fixtureTypeId: text, luminousFluxLm: operandForm }).strict();
+const lightingFixtureTableForm = z.object({ tableId: text, revision: text, sourceReference: text }).strict();
 const roomForm = z.object({
   roomId: text,
   areaM2: operandForm,
@@ -169,6 +170,7 @@ export const electricalFormSchema = z.object({
   boards: z.array(boardForm).max(100),
   assignments: z.array(assignmentForm).max(2000),
   fixtureTypes: z.array(fixtureTypeForm).max(100).default([]),
+  fixtureTable: lightingFixtureTableForm.nullable().default(null),
   rooms: z.array(roomForm).max(500).default([]),
   protectionCircuits: z.array(protectionCircuitForm).max(500).default([]),
   protectionDevices: z.array(protectionDeviceForm).max(500).default([]),
@@ -203,6 +205,7 @@ export type ElectricalLoadForm = ElectricalForm["loads"][number];
 export type ElectricalBoardForm = ElectricalForm["boards"][number];
 export type ElectricalAssignmentForm = ElectricalForm["assignments"][number];
 export type ElectricalFixtureTypeForm = ElectricalForm["fixtureTypes"][number];
+export type ElectricalLightingFixtureTableForm = z.infer<typeof lightingFixtureTableForm>;
 export type ElectricalRoomForm = ElectricalForm["rooms"][number];
 export type ElectricalProtectionCircuitForm = ElectricalForm["protectionCircuits"][number];
 export type ElectricalProtectionDeviceForm = ElectricalForm["protectionDevices"][number];
@@ -232,6 +235,7 @@ export const createEmptyElectricalBoard = (): ElectricalBoardForm => ({
 });
 export const createEmptyElectricalAssignment = (): ElectricalAssignmentForm => ({ boardId: "", circuitId: "", wayNumber: "", phase: "not stated", deviceId: "", equipmentRatingA: emptyOperand(), equipmentRevision: "", sourceReference: "" });
 export const createEmptyElectricalFixtureType = (): ElectricalFixtureTypeForm => ({ fixtureTypeId: "", luminousFluxLm: emptyOperand() });
+export const createEmptyElectricalLightingFixtureTable = (): ElectricalLightingFixtureTableForm => ({ tableId: "", revision: "", sourceReference: "" });
 export const createEmptyElectricalRoom = (): ElectricalRoomForm => ({
   roomId: "", areaM2: emptyOperand(), targetLux: emptyOperand(), fixtureTypeId: "", fixtureCount: "",
   utilisationFactor: emptyOperand(), maintenanceFactor: emptyOperand(),
@@ -271,6 +275,7 @@ export const createEmptyElectricalForm = (): ElectricalForm => ({
   boards: [],
   assignments: [],
   fixtureTypes: [],
+  fixtureTable: null,
   rooms: [],
   protectionCircuits: [],
   protectionDevices: [],
@@ -826,6 +831,11 @@ export function calculateElectricalForm(form: unknown): ElectricalFormResult {
     if (fixtureTypes.length === 0) throw Error("Lighting: enter at least one fixture type before listing rooms.");
     if (rooms.length === 0) throw Error("Lighting: enter at least one room.");
     return checkLightingDraft({
+      ...(parsed.fixtureTable === null ? {} : { fixtureTable: {
+        tableId: requiredText(parsed.fixtureTable.tableId, "Lighting fixture table id"),
+        revision: requiredText(parsed.fixtureTable.revision, "Lighting fixture table revision"),
+        sourceReference: requiredText(parsed.fixtureTable.sourceReference, "Lighting fixture table source"),
+      } }),
       fixtureTypes: fixtureTypes.map((type, index) => ({
         fixtureTypeId: requiredText(type.fixtureTypeId, `Fixture type ${index + 1} id`),
         luminousFluxLm: wholeOperandFrom(type.luminousFluxLm, `Fixture type ${index + 1} light output (lumens)`),

@@ -31,6 +31,7 @@ import {
   createEmptyElectricalContainmentSegment,
   createEmptyElectricalBoard,
   createEmptyElectricalFixtureType,
+  createEmptyElectricalLightingFixtureTable,
   createEmptyElectricalBond,
   createEmptyElectricalEarthingCircuit,
   createEmptyElectricalEarthingTestPoint,
@@ -583,7 +584,15 @@ export function ElectricalDraftPanel({ value, onChange, disabled, projectId = ""
 
     <fieldset disabled={disabled}>
       <legend>Lighting</legend>
-      <p className="industry-note">Average light level by the lumen method: fixtures x light output x utilisation factor x maintenance factor, divided by the room area. Enter the light output from the fixture data sheet and the factors from your own calculation. Leave a factor blank if you do not have it: the result then shows Unknown, not a guess. This is an average over the room, not a layout.</p>
+      <p className="industry-note">Average light level by the lumen method: fixtures x light output x utilisation factor x maintenance factor, divided by the room area. Enter each fixture and its light output from the supplied data. Leave a factor blank if you do not have it: the result then shows Unknown, not a guess. This is an average over the room, not a layout or a check against measured illuminance.</p>
+      {value.fixtureTable ? <fieldset>
+        <legend>Supplied fixture table</legend>
+        <p className="industry-note">Attach the table identity to keep the room calculation linked to the source you entered from. Fixture rows are typed manually; this does not check measured illuminance or approve the table.</p>
+        {textField("lighting-fixture-table-id", "Table id", value.fixtureTable.tableId, tableId => change({ ...value, fixtureTable: { ...value.fixtureTable!, tableId } }))}
+        {textField("lighting-fixture-table-revision", "Table revision", value.fixtureTable.revision, revision => change({ ...value, fixtureTable: { ...value.fixtureTable!, revision } }))}
+        {textField("lighting-fixture-table-source", "Table source", value.fixtureTable.sourceReference, sourceReference => change({ ...value, fixtureTable: { ...value.fixtureTable!, sourceReference } }))}
+        <button type="button" onClick={() => change({ ...value, fixtureTable: null })}>Remove supplied fixture table</button>
+      </fieldset> : <div className="industry-actions"><button type="button" onClick={() => change({ ...value, fixtureTable: createEmptyElectricalLightingFixtureTable() })}>Add supplied fixture table</button></div>}
       {value.fixtureTypes.map((type, index) => <fieldset key={index}>
         <legend>Fixture type {index + 1}</legend>
         {textField(`ft-${index}-id`, "Fixture type", type.fixtureTypeId, next => change({ ...value, fixtureTypes: value.fixtureTypes.map((entry, i) => i === index ? { ...entry, fixtureTypeId: next } : entry) }))}
