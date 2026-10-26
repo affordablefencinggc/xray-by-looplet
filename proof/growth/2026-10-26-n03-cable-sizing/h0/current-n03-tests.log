@@ -1,0 +1,29 @@
+? N-02/N-07: a well-formed file becomes one load and one way per row, each value sourced to its file and line (3.4907ms)
+? N-02/N-07: a blank, Unknown, zero or non-numeric load or way is refused by line and never read as zero (0.4595ms)
+? N-02/N-07: a diversity is blank (not supplied) or a plain number above zero, never guessed (0.2083ms)
+? N-02/N-07: blank names, field counts and header problems are named by line, and there is no alias for a column (0.2116ms)
+? N-02/N-07: the same file again is refused, and the list and size limits hold (10.4139ms)
+? N-02/N-07: imported rows are judged by the same schedules and join as typed rows, with identical issue lists (7.7096ms)
+? an old load CSV imports phases as not stated and never guesses them (0.1825ms)
+? new load CSV columns retain the circuit phase, way phase, equipment revision and both source references (0.1902ms)
+? invalid phase and incomplete equipment rows are refused all or nothing with their line (0.2194ms)
+? two distinct pasted load CSVs receive different source names and both import (0.3151ms)
+? pasted CSV batches skip names already present in imported source references (0.0818ms)
+? 4 mV/A.m, 20 A over 50 m drops 4 V, 1.739 percent of 230 V (2.8074ms)
+? a drop exactly at the supplied limit is within it; above is not (0.2747ms)
+? one failing run makes the overall result not within limit (0.1477ms)
+? zero or negative operands, a limit over 100, duplicates and extra keys are rejected (1.7817ms)
+? input is not mutated (0.1218ms)
+? a downstream run adds each sourced submain drop and divides the sum by the supplied voltage (0.1761ms)
+? a sourced zero submain drop is a real value and is included in the stated path total (0.1334ms)
+? a stated supply path with an unstated submain drop does not silently use zero (0.127ms)
+? a run without a stated supply keeps the local drop but does not report a supply-total percentage (0.662ms)
+? tests 20
+? suites 0
+? pass 20
+? fail 0
+? cancelled 0
+? skipped 0
+? todo 0
+? duration_ms 207.4113
+EXIT_CODE: 0
