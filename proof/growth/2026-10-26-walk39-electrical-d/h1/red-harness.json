@@ -1,0 +1,64 @@
+{
+  "schema": "xray.walk39.electrical-circuit-entry/v1",
+  "mode": "expect-red",
+  "baseUrl": "http://127.0.0.1:8107/",
+  "executionHost": "Daniels",
+  "node": "v24.19.0",
+  "startedAt": "2026-10-26T04:57:31.096Z",
+  "source": {
+    "branch": "feature/electrical-walk39-d",
+    "commit": "719fb88806a06ddebdf84a63994890712472512e"
+  },
+  "fixture": "Synthetic DB-1/DB-2 with LIGHT-1 and PUMP-1. No customer project or drawing data.",
+  "runs": [
+    {
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "baseline-lacks-single-entry-table",
+          "pass": true,
+          "preservedLegacyLoads": 2,
+          "preservedLegacyWays": 2,
+          "preservedLegacyVoltageRuns": 1
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "desktop-1280x800/baseline-no-entry-table.png",
+          "bytes": 144400,
+          "sha256": "94640182f17f8360b6fbc815a1daf1981d05488701b55fd270e112cacb435bb2"
+        }
+      ]
+    },
+    {
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "baseline-lacks-single-entry-table",
+          "pass": true,
+          "preservedLegacyLoads": 2,
+          "preservedLegacyWays": 2,
+          "preservedLegacyVoltageRuns": 1
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "tablet-834x1112/baseline-no-entry-table.png",
+          "bytes": 94217,
+          "sha256": "0af62ec1a480eb060896165be4201e785e8062f75e4fdc4d4bbc0e5a9243818b"
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "finishedAt": "2026-10-26T04:57:48.133Z",
+  "result": "EXPECTED_RED: baseline has no one-row-per-circuit table"
+}

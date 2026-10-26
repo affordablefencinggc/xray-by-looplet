@@ -28,6 +28,21 @@
 .industry-svg-scroll svg { display: block; width: 100%; max-width: 100%; height: auto; }
 .industry-workbench table { width: 100%; border-collapse: collapse; font-size: 12px; text-align: left; font-variant-numeric: tabular-nums; }
 .industry-workbench :is(th, td) { padding: 8px; border-bottom: 1px solid var(--color-line); vertical-align: top; }
+.electrical-circuit-entry-wrap { width: 100%; min-width: 0; max-width: 100%; overflow-x: auto; overscroll-behavior-inline: contain; }
+.industry-workbench table.electrical-circuit-entry-table { width: 1120px; min-width: 1120px; table-layout: fixed; }
+.electrical-circuit-entry-table :is(th, td) { min-width: 0; overflow-wrap: anywhere; }
+.electrical-circuit-entry-table th:nth-child(1) { width: 190px; }
+.electrical-circuit-entry-table th:nth-child(2) { width: 150px; }
+.electrical-circuit-entry-table th:nth-child(3) { width: 290px; }
+.electrical-circuit-entry-table th:nth-child(4) { width: 120px; }
+.electrical-circuit-entry-table th:nth-child(5) { width: 150px; }
+.electrical-circuit-entry-table th:nth-child(6) { width: 220px; }
+.electrical-circuit-entry-table label { min-width: 0; overflow-wrap: anywhere; }
+.electrical-circuit-entry-table input:not([type=checkbox]), .electrical-circuit-entry-table select { min-width: 100px; }
+.electrical-circuit-entry-table [data-circuit-entry-field="id"] { text-overflow: ellipsis; }
+.electrical-circuit-entry-load-fields { display: grid; gap: 8px; min-width: 0; }
+.electrical-circuit-entry-optional-run { align-items: flex-start !important; }
+.electrical-circuit-entry [data-circuit-entry-locked-reason] { display: block; margin-top: 6px; color: var(--color-muted); line-height: 1.4; }
 .industry-workbench [data-electrical-way-equipment] { width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; }
 .industry-workbench [data-electrical-section="board-schedule"] { min-width: 0; max-width: 100%; }
 .industry-workbench [data-electrical-section="load-schedule"] { min-width: 0; max-width: 100%; }
