@@ -21,6 +21,10 @@ Topic 4 of `codex-work/` (any PDF plan makes a 3D model) starts with this matrix
 4. **Tinted fills stop at 40 percent grey (luminance 0.4).** Light walls (0.5 and paler) are refused with the message that says no walls were found, not that the fill is too light; wave 2 and wave 6.
 5. **What works is read well.** Where a plan is read, thickness comes back within 0.1 mm of what was drawn (212 mm to 212, 300 to 299.9), the scale is read from the printed note and verified (1:100), and the counts are exact.
 
+## After wave 1 (single-line walls)
+
+The matrix now has 60 plans (7 added) and 30 read as drawn. Single strokes, which were all refused above, now ask the person for a wall thickness and, once it is typed (60 to 400 mm), are read as drawn: 8 walls and 3 openings at every width from 0.5 pt to 12 pt and at every thickness from 60 to 400 mm. The engine suggests the drawn line weight only when it is a usable thickness (2 pt gives 71 mm, 4 pt 141 mm, 6 pt 212 mm; hairlines and 12 pt give nothing). A single-stroke plan turned exactly 90 degrees now asks as well; 15 and 45 degrees are still refused (wave 3). See `../2026-10-26-plan-stroked-walls/steps/PLAN-STROKED-WALLS.md`.
+
 ## Guard and limits
 
 - **Real-plan guard (counts only, nothing from the drawing kept):** the owner's plan, unchanged engine, gives sheet 6 picked automatically from 10 checked sheets, 25 wall runs, 13 openings, 39 objects, 4 roof faces (hip), 1:50 verified, thickness 62 to 90 mm, about 4.5 seconds. This is the baseline every later wave must keep.
