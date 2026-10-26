@@ -219,6 +219,54 @@ class TooDetailedRefusalTests(unittest.TestCase):
         self.assertNotIn("too detailed", text)
 
 
+class SheetChoiceTests(unittest.TestCase):
+    """Which sheet of a set is the plan: a sheet that reads as hundreds of 'walls' in paired lines (roof sheeting, hatching) must not beat a floor plan, and sheets the set is too big to check are counted."""
+
+    def scene(self, page, walls, openings, mode="poche"):
+        scene = fake_scene(page, walls, openings)
+        scene["summary"]["readMode"] = mode
+        return scene
+
+    def trace(self, texts, scenes, scales=(1, 2, 3), **patches):
+        engine = {"document": {"sha256": DIGEST, "pages": [{"n": n, "scale": {"verified": True, "mmPerPt": 1, "value": "1:100"}} for n in scales]}}
+        with patch("xray.plan_trace_protocol.extract_pdf", return_value={"pages": []}), patch("xray.plan_trace_protocol._page_text", return_value=texts), \
+             patch("xray.plan_trace_protocol.build_scene", side_effect=lambda extracted, page, mm, scale: scenes[page]):
+            return trace_request(request(), engine_runner=lambda path: engine)
+
+    def test_a_roof_sheet_read_as_hundreds_of_paired_line_walls_loses_to_the_floor_plan(self):
+        result = self.trace({1: "demolition ground floor plan", 2: "proposed roof plan elevations", 3: "notes"},
+                            {1: self.scene(1, 54, 11), 2: self.scene(2, 722, 43, "outline"), 3: self.scene(3, 2, 0)})
+        self.assertEqual(result["selection"]["page"], 1)
+
+    def test_a_plan_like_title_ranks_a_sheet_above_any_count_of_walls_on_a_sheet_without_one(self):
+        result = self.trace({1: "ground floor plan", 2: "details", 3: "notes"}, {1: self.scene(1, 12, 2), 2: self.scene(2, 5000, 400), 3: self.scene(3, 40, 3)})
+        self.assertEqual(result["selection"]["page"], 1)
+
+    def test_without_a_plan_like_title_the_counts_still_decide_and_filled_walls_outweigh_paired_lines(self):
+        texts = {1: "notes", 2: "notes", 3: "notes"}                # none of them reads like a plan, and none like anything else
+        self.assertEqual(self.trace(texts, {1: self.scene(1, 30, 4), 2: self.scene(2, 20, 2), 3: self.scene(3, 5, 0)})["selection"]["page"], 1)
+        self.assertEqual(self.trace(texts, {1: self.scene(1, 30, 0, "outline"), 2: self.scene(2, 20, 0), 3: self.scene(3, 5, 0)})["selection"]["page"], 2)
+
+    def test_the_counts_a_sheet_scores_for_are_capped_at_what_a_floor_plan_can_hold(self):
+        from xray.plan_trace_protocol import _scene_score
+        self.assertEqual(_scene_score(self.scene(1, 150, 40), 0), _scene_score(self.scene(1, 9000, 9000), 0))
+        self.assertGreater(_scene_score(self.scene(1, 40, 3), 252), _scene_score(self.scene(1, 9000, 9000, "outline"), -103))
+        self.assertEqual(_scene_score(self.scene(1, 40, 3, "outline"), 0) * 2, _scene_score(self.scene(1, 40, 3), 0) - _scene_score(self.scene(1, 40, 3), 0) % 2)
+
+    def test_every_sheet_with_a_scale_that_was_not_checked_is_counted_including_those_beyond_the_candidate_cap(self):
+        scales = (1, 2, 3, 4, 5)
+        with patch("xray.plan_trace_protocol.MAX_AUTO_CANDIDATES", 2):
+            result = self.trace({n: "ground floor plan" for n in scales}, {n: self.scene(n, 10 + n, 2) for n in scales}, scales=scales)
+        self.assertEqual((result["selection"]["checkedPages"], result["selection"]["notChecked"]), (2, 3))
+
+    def test_a_page_the_person_chose_never_reports_sheets_not_checked(self):
+        engine = {"document": {"sha256": DIGEST, "pages": [{"n": n, "scale": {"verified": True, "mmPerPt": 1, "value": "1:100"}} for n in (1, 2, 3)]}}
+        with patch("xray.plan_trace_protocol.extract_pdf", return_value={"pages": []}), patch("xray.plan_trace_protocol._page_text", return_value={1: "plan", 2: "plan", 3: "plan"}), \
+             patch("xray.plan_trace_protocol.build_scene", side_effect=lambda extracted, page, mm, scale: self.scene(page, 9, 1)):
+            result = trace_request(request(page=2), engine_runner=lambda path: engine)
+        self.assertNotIn("notChecked", result["selection"])
+
+
 class LargeSetTests(unittest.TestCase):
     """A drawing set too big to read at once is read as far as it can be: the most plan-like sheets first, the rest counted, and the person told which were not checked and why."""
 

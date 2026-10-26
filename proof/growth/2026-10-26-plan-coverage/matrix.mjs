@@ -152,6 +152,27 @@ export function pdfFor(variant) {
     kids.push(pageNumber);
     objs.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Contents ${pageNumber + 1} 0 R /Resources << /Font << /F1 5 0 R >> >> >>`, `<< /Length ${body.length} >>\nstream\n${body}endstream`);
   }
+  // roofSheet: one more plan-sized page titled PROPOSED ROOF PLAN and scaled like the others, whose roof sheeting is `roofSheet` long parallel strokes 120 mm apart in blocks of 60: the paired-line
+  // reader pairs them into hundreds of 'walls', the way a real roof plan reads.
+  if (variant.roofSheet) {
+    const strokes = [];
+    for (let i = 0; i < variant.roofSheet; i++) {
+      const block = Math.floor(i / 60), within = i % 60, x = 8 + (block % 5) * 215 + within * 3.4, y = 8 + Math.floor(block / 5) * 45;
+      strokes.push(`${f(x)} ${f(fy(y))} m ${f(x)} ${f(fy(y + 40))} l S`);
+    }
+    const body = `q 0 G 0.3 w
+${strokes.join(" ")}
+Q
+0 g
+${text(900, 780, 14, "PROPOSED ROOF PLAN")}
+${text(900, 800, 12, "SCALE 1:100 @ A3")}
+`;
+    const pageNumber = objs.length + 1;
+    kids.push(pageNumber);
+    objs.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Contents ${pageNumber + 1} 0 R /Resources << /Font << /F1 5 0 R >> >> >>`, `<< /Length ${body.length} >>
+stream
+${body}endstream`);
+  }
   if (kids.length > 1) objs[1] = `<< /Type /Pages /Kids [${kids.map((n) => `${n} 0 R`).join(" ")}] /Count ${kids.length} >>`;
   let pdf = "%PDF-1.4\n"; const offsets = [];
   objs.forEach((o, i) => { offsets.push(pdf.length); pdf += `${i + 1} 0 obj\n${o}\nendobj\n`; });
