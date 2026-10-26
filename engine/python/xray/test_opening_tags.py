@@ -1,7 +1,10 @@
 """The window and door tags printed on a sheet: reading them, matching them to the traced openings, and the heights they give."""
+from pathlib import Path
+import tempfile
 import unittest
 
 from xray.opening_tags import door_head_mm, match_tags, opening_levels, read_page_tags, tags_from_lines
+from xray.source_wireframe import extract_pdf
 
 
 def line(text, x, y, width=60.0, height=8.0):
@@ -52,6 +55,46 @@ class ReadingTagTests(unittest.TestCase):
 
         tags = read_page_tags(Textpage(), (1, 0, 0, 1, 0, 0), lambda matrix, x, y: (x, y))
         self.assertEqual([(tag['kind'], tag['widthMm'], tag['heightMm']) for tag in tags], [('window', 600.0, 900.0), ('door', 870.0, 2040.0)])
+
+
+NL = chr(10)
+
+
+def raw_pdf(content):
+    """A one-page 842 x 595 PDF whose content stream is `content`, Helvetica as /F1."""
+    objects = ['<< /Type /Catalog /Pages 2 0 R >>', '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+               '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 842 595] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>',
+               f'<< /Length {len(content)} >>{NL}stream{NL}{content}{NL}endstream', '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>']
+    body, offsets = f'%PDF-1.4{NL}', []
+    for number, text in enumerate(objects, 1):
+        offsets.append(len(body))
+        body += f'{number} 0 obj{NL}{text}{NL}endobj{NL}'
+    xref = len(body)
+    body += f'xref{NL}0 {len(objects) + 1}{NL}0000000000 65535 f {NL}' + ''.join(f'{offset:010d} 00000 n {NL}' for offset in offsets)
+    return (body + f'trailer{NL}<< /Size {len(objects) + 1} /Root 1 0 R >>{NL}startxref{NL}{xref}{NL}%%EOF{NL}').encode('latin-1')
+
+
+class ExtractionTests(unittest.TestCase):
+    def test_the_tags_in_a_real_pdf_are_read_with_their_position_in_page_points_from_the_top_left(self):
+        content = ('0 g 100 100 300 10 re f BT /F1 10 Tf 200 400 Td (900H -600W ASW) Tj ET BT /F1 10 Tf 300 300 Td (870) Tj ET '
+                   'BT /F1 10 Tf 300 288 Td (@ 2040) Tj ET BT /F1 10 Tf 50 50 Td (ROOM 1) Tj ET')
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'tags.pdf'
+            path.write_bytes(raw_pdf(content))
+            page = extract_pdf(path)['pages'][0]
+        window, door = sorted(page['openingTags'], key=lambda tag: tag['kind'] != 'window')
+        self.assertEqual((window['kind'], window['widthMm'], window['heightMm'], window['text']), ('window', 600.0, 900.0, '900H -600W ASW'))
+        self.assertEqual((door['kind'], door['widthMm'], door['heightMm']), ('door', 870.0, 2040.0))
+        self.assertAlmostEqual(window['x'], 200 + 35, delta=15)        # the text starts at x 200 and is about 70 points long
+        self.assertAlmostEqual(window['y'], 595 - 400 - 4, delta=8)    # PDF y 400 is 195 points from the top; the glyphs sit just above the baseline
+        self.assertAlmostEqual(door['y'], 595 - 294, delta=14)         # the two lines (baselines at 300 and 288) are one tag around y 294
+        self.assertEqual(len(page['openingTags']), 2)
+
+    def test_a_page_with_no_tags_has_none(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'plain.pdf'
+            path.write_bytes(raw_pdf('0 g 100 100 300 10 re f BT /F1 10 Tf 50 50 Td (ROOM 1) Tj ET'))
+            self.assertEqual(extract_pdf(path)['pages'][0]['openingTags'], [])
 
 
 class MatchingTagTests(unittest.TestCase):
