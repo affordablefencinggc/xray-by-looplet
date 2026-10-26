@@ -1,0 +1,71 @@
+{
+  "schema": "xray.plan-dashed-lines/v1",
+  "baseUrl": "http://127.0.0.1:8084/",
+  "mode": "red",
+  "startedAt": "2026-10-26T17:27:36.035Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "shed": {
+      "path": "engine/fixtures/shed-manners-aline.pdf",
+      "sha256": "9a98fdd29bbb36486082b6f1aaf7fc08bdb04c5fbe724acd6b6acae69a6f2cd9"
+    }
+  },
+  "source": {
+    "commit": "9c500e974502ccc0448267b1df7f8e3500d93f58",
+    "subject": "test(plan-trace): a piece sticking out sideways and two equal overlapping pieces are kept (red runs: tolerance half a metre and no length guard fail them) # checkpoint: plan-dashed-lines-h0b",
+    "changes": "M engine/python/xray/plan_trace.py"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "public shed plan (engine/fixtures/shed-manners-aline.pdf)",
+          "steps": [
+            {
+              "id": "the-shed-reads-as-its-few-real-walls-not-dozens-of-dashes",
+              "pass": false,
+              "text": "29 wall runs (59 before the filters)"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "public shed plan (engine/fixtures/shed-manners-aline.pdf)",
+      "steps": [
+        {
+          "id": "the-shed-reads-as-its-few-real-walls-not-dozens-of-dashes",
+          "pass": false,
+          "text": "29 wall runs (59 before the filters)"
+        }
+      ]
+    }
+  ],
+  "failure": "desktop-1280x800: the-shed-reads-as-its-few-real-walls-not-dozens-of-dashes: 29 wall runs (59 before the filters)",
+  "finishedAt": "2026-10-26T17:27:51.218Z"
+}
