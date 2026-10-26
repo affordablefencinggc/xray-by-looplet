@@ -37,7 +37,7 @@ export function phaseUnknownSentence(unknown: CircuitBoardJoinPhaseUnknown): str
     " way " + unknown.wayNumber + " could not be checked: circuit phase " + unknown.circuitPhase +
     ", way phase " + unknown.wayPhase + ".";
   if (unknown.circuitPhase !== "3-phase" || unknown.wayPhase !== "not stated") return sentence;
-  return sentence + " For a 3-phase circuit, record one way on each of phases L1, L2 and L3, or identify the 3-pole device in the way equipment fields. The supplied records do not show which arrangement applies, so this tool cannot tell.";
+  return sentence + " For a 3-phase circuit, record three ways, one each for L1, L2 and L3, or identify the 3-pole device in the way equipment fields. The supplied records do not show which arrangement applies, so this tool cannot tell.";
 }
 
 /**
