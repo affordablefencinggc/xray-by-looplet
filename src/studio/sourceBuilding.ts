@@ -202,6 +202,17 @@ const sceneSchema = z
           unmatchedDoors: z.number().int().nonnegative(),
           doorHeadMm: z.number().positive().nullable(),
         }).strict().optional(),
+        /** The sheet's own overall dimension strings checked against the walls' overall size: how many strings were read and which agree. Only agreement confirms the scale; none agreeing says nothing. */
+        dimensionCheck: z.object({
+          page: z.number().int().min(1).max(100),
+          checked: z.number().int().positive().max(200),
+          agree: z.array(z.object({
+            axis: z.enum(["width", "depth"]),
+            modelMm: z.number().int().positive(),
+            sheetMm: z.number().int().positive(),
+            text: z.string().min(1).max(40),
+          }).strict()).max(2),
+        }).strict().optional(),
         excludedRegularArray: z.number().int().nonnegative().optional(),
         wallHeightM: z.number().positive().optional(),
         thicknessMm: z.object({

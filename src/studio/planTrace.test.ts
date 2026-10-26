@@ -323,3 +323,25 @@ test("windOutward turns a triangle that faces the inside round, leaves one that 
   assert.deepEqual(windOutward([0, 0, 0, 1, 0, 0, 2, 0, 0], [0, 1, 2], [0, 0, 5]), [0, 1, 2], "three points in a line have no facing");
   assert.deepEqual(windOutward(triangle, [], [0, 0, 0]), []);
 });
+
+
+test("a scene carries the sheet's dimension check only in its exact shape, and a scene without one parses as before", () => {
+  const scene = JSON.parse(JSON.stringify(sourceBuilding()));
+  assert.equal(parseSourceBuilding(scene).summary.dimensionCheck, undefined);
+  const agree = { axis: "width", modelMm: 22579, sheetMm: 22580, text: "22580" };
+  scene.summary.dimensionCheck = { page: 2, checked: 5, agree: [agree] };
+  assert.deepEqual(parseSourceBuilding(scene).summary.dimensionCheck, { page: 2, checked: 5, agree: [agree] });
+  scene.summary.dimensionCheck = { page: 2, checked: 5, agree: [] };
+  assert.deepEqual(parseSourceBuilding(scene).summary.dimensionCheck?.agree, []);
+  for (const bad of [
+    { page: 2, checked: 0, agree: [] },
+    { page: 2, checked: 5, agree: [agree, agree, agree] },
+    { page: 2, checked: 5, agree: [{ ...agree, axis: "height" }] },
+    { page: 2, checked: 5, agree: [{ ...agree, modelMm: 0 }] },
+    { page: 2, checked: 5, agree: [], extra: true },
+    { page: 2, checked: 5 },
+  ]) {
+    scene.summary.dimensionCheck = bad;
+    assert.throws(() => parseSourceBuilding(scene), /./, JSON.stringify(bad));
+  }
+});
