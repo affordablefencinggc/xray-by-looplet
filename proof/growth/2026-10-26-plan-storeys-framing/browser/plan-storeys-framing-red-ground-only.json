@@ -1,0 +1,96 @@
+{
+  "schema": "xray.plan-trace.storeys-framing/v1",
+  "baseUrl": "http://127.0.0.1:8084/",
+  "mode": "red",
+  "startedAt": "2026-10-26T11:33:31.370Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "1f770f35da657430e08f4e6e36331a64c9d48502",
+    "subject": "feat(plan-trace): each stacked floor is framed on its own floor; heads are measured from that floor # checkpoint: plan-storeys-framing-h0",
+    "changes": "M src/studio/traceFraming.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "synthetic ground floor and first-floor sheets",
+          "steps": [
+            {
+              "id": "one-sheet-is-framed-as-before",
+              "pass": true,
+              "text": "framing button reads 705 parts"
+            },
+            {
+              "id": "the-view-says-which-floors-and-no-longer-says-only-the-ground-floor",
+              "pass": true,
+              "text": "floors: Floors, ground first: page 1 (ground floor), page 2 (first floor). The floors are placed 3 m apart and assumed to share one origin and scale; one roof is on the top floor. Framing puts each floor's walls on that floor. Back to one sheet"
+            },
+            {
+              "id": "the-stacked-model-has-both-floors-walls",
+              "pass": true,
+              "text": "status: Plan sheet 1 | 12 wall runs | 3 openings (0 doors, 0 windows, 3 not classified) | 16 source-linked objects | 1:100 verified calibration"
+            },
+            {
+              "id": "framing-the-stacked-floors-makes-more-parts-than-the-ground-floor-alone",
+              "pass": false,
+              "text": "ground floor sheet 705 parts, both floors 705 parts"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "synthetic ground floor and first-floor sheets",
+      "steps": [
+        {
+          "id": "one-sheet-is-framed-as-before",
+          "pass": true,
+          "text": "framing button reads 705 parts"
+        },
+        {
+          "id": "the-view-says-which-floors-and-no-longer-says-only-the-ground-floor",
+          "pass": true,
+          "text": "floors: Floors, ground first: page 1 (ground floor), page 2 (first floor). The floors are placed 3 m apart and assumed to share one origin and scale; one roof is on the top floor. Framing puts each floor's walls on that floor. Back to one sheet"
+        },
+        {
+          "id": "the-stacked-model-has-both-floors-walls",
+          "pass": true,
+          "text": "status: Plan sheet 1 | 12 wall runs | 3 openings (0 doors, 0 windows, 3 not classified) | 16 source-linked objects | 1:100 verified calibration"
+        },
+        {
+          "id": "framing-the-stacked-floors-makes-more-parts-than-the-ground-floor-alone",
+          "pass": false,
+          "text": "ground floor sheet 705 parts, both floors 705 parts"
+        }
+      ]
+    }
+  ],
+  "failure": "desktop-1280x800: framing-the-stacked-floors-makes-more-parts-than-the-ground-floor-alone: ground floor sheet 705 parts, both floors 705 parts",
+  "finishedAt": "2026-10-26T11:35:44.403Z"
+}
