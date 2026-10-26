@@ -44,6 +44,16 @@ Outcome: Workflow implemented. No A-Z register row was ticked; N-07 and the othe
 - `h1/runs/tablet-834x1112/entry-table-after-reload.png`
 - Baseline captures: `h1/runs-red/desktop-1280x800/baseline-no-entry-table.png` and `h1/runs-red/tablet-834x1112/baseline-no-entry-table.png`.
 
+## H2 gates
+
+- Source suite: 4298 tests total, 4297 passed, 0 failed, 1 skipped; `h2/gates/src-tests.log`.
+- Planning suites: 34 passed, 0 failed; `h2/gates/planning-tests.log`.
+- Typecheck: `npm run typecheck` exited 0; `h2/gates/typecheck.log`.
+- Web build: exit 0 on Daniels at merged source commit `a036106706e29c8103ab2e476344b480c15d18c4`; the Windows Job Object hard cap was read back at 20 percent before resume and had 0 active processes after exit. Existing Node deprecation, ineffective dynamic import, and large-chunk warnings are in `h2/gates/web-build.stderr.log`.
+- Proof expiry: 15 verified current, 43 partial fresh, 0 expired, 0 stale, 0 unpinned; `h2/gates/proof-expiry.log`.
+- Coverage generation reported 375 requirements and produced no diff. Countdown stayed at 57 verified of 375; 318 to go. `git diff --check` found no whitespace errors.
+- Pinned verifier: `h2/verify.mjs`; result: `h2/verification.log`.
+
 ## Limits
 
 The table is a workflow over the current draft arrays. It does not produce a board design or verify wiring, cable choice, protection, actual phase loading, or compliance. Existing duplicate/conflicting data is preserved and remains editable only in its detail section. Full source, planning, build, and proof-expiry gates are recorded with H2 and delivery evidence.

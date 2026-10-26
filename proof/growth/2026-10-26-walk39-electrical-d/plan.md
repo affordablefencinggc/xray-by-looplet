@@ -21,7 +21,7 @@ Requirement: enter circuit id, board, connected load and source, way, phase, and
 - [x] Headless browser proof at 1280x800 and 834x1112 uses synthetic data and the pointer-lock guard before navigation.
 - [x] Screenshots are inspected; no browser errors, page overflow, or hidden table columns without a visible sideways-scroll note.
 - [x] Self-walk tries empty/duplicate/long ids, total-changing edits, repeated paste/import, reload, and undo once.
-- [ ] Typecheck, source suite, planning suite, web build, and proof-expiry gates are recorded.
+- [x] Typecheck, source suite, planning suite, web build, and proof-expiry gates are recorded.
 
 ## Scope
 
