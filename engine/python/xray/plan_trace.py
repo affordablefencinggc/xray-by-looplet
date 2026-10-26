@@ -1106,7 +1106,29 @@ def merge_gaps(groups, mm_per_pt):
                for other in kept):
             continue
         kept.append(gap)
-    return kept
+    return _drop_displaced_duplicates(kept, mm_per_pt)
+
+
+# One window can be reported twice: as a symbol drawn beside the wall and as the paired-line window in it, a little off the wall line (148 mm on the owner's plan).
+DUPLICATE_PERP_MM = 200.0
+DUPLICATE_OVERLAP = 0.8
+
+
+def _drop_displaced_duplicates(gaps, mm_per_pt):
+    """Of two reports of the same opening a little off each other's line (along a shared stretch of at least 80 percent of the narrower), keep the one with window evidence, else the wider."""
+    dropped = set()
+    for index, gap in enumerate(gaps):
+        for other_index in range(index + 1, len(gaps)):
+            other = gaps[other_index]
+            if index in dropped or other_index in dropped or gap['axis'] != other['axis'] or abs(gap['perp'] - other['perp']) * mm_per_pt > DUPLICATE_PERP_MM:
+                continue
+            overlap = min(gap['b'], other['b']) - max(gap['a'], other['a'])
+            if overlap < DUPLICATE_OVERLAP * min(gap['b'] - gap['a'], other['b'] - other['a']):
+                continue
+            first_evidence, second_evidence = bool(gap.get('windowRules')), bool(other.get('windowRules'))
+            lose = other_index if (first_evidence, gap['widthMm']) >= (second_evidence, other['widthMm']) else index
+            dropped.add(lose)
+    return [gap for index, gap in enumerate(gaps) if index not in dropped]
 
 
 def _quarter_arc(p0, c1, c2, p3):

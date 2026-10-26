@@ -18,7 +18,7 @@ import pikepdf
 
 from xray.plan_trace import (
     COLLINEAR_TOL_MM, OPENING_MIN_MM, PlanTraceError, WALL_MAX_MM, WALL_MIN_MM,
-    band_region, build_scene, build_scene_with_stroked_walls, classify_openings, door_arcs, drop_regular_arrays, second_chance_wall_bands, export_wireframe, main, merge_bands,
+    band_region, build_scene, build_scene_with_stroked_walls, classify_openings, door_arcs, drop_regular_arrays, second_chance_wall_bands, export_wireframe, main, merge_bands, merge_gaps,
     open_wall_bands, plan_region, rectangles, rectangles_with_paint,
     rule_confirmed_window_openings, stroked_wall_runs, subpaths,
     symbol_rectangles, trace_plan, traced_openings, validate_trace_scene, wall_bands,
@@ -1135,6 +1135,37 @@ class OpeningTagSceneTests(unittest.TestCase):
                      tagged_page(arcs=[quarter_arc((1000, 100), (1900, 100), (1000, 1000))])):
             summary = build_scene(extracted_for(page), 1, 1.0)['summary']
             self.assertEqual(summary['openings'], summary['doors'] + summary['windows'] + summary['unclassifiedOpenings'])
+
+
+class DisplacedDuplicateTests(unittest.TestCase):
+    """One window can be reported twice: as a symbol beside the wall and as the paired-line window in it, a little off the wall line. It is one opening."""
+
+    SYMBOL = {'axis': 'v', 'perp': 3265.0, 'a': 7679.0, 'b': 8509.0, 'thicknessMm': 71.0, 'widthMm': 830.0, 'rules': None}
+    WINDOW = {'axis': 'v', 'perp': 3117.0, 'a': 7794.0, 'b': 8394.0, 'thicknessMm': 90.0, 'widthMm': 600.0, 'windowRules': 3}
+
+    def test_a_symbol_beside_the_wall_and_the_window_in_it_are_one_opening_and_the_window_is_kept(self):
+        kept = merge_gaps([[self.SYMBOL], [self.WINDOW]], 1.0)
+        self.assertEqual(len(kept), 1)
+        self.assertEqual(kept[0]['windowRules'], 3)
+        self.assertEqual(len(merge_gaps([[self.WINDOW], [self.SYMBOL]], 1.0)), 1)         # whichever order they are reported in
+
+    def test_without_evidence_to_prefer_the_wider_report_is_kept(self):
+        plain = dict(self.WINDOW, windowRules=0, widthMm=600.0)
+        kept = merge_gaps([[self.SYMBOL], [plain]], 1.0)
+        self.assertEqual([gap['widthMm'] for gap in kept], [830.0])
+
+    def test_openings_on_different_walls_or_side_by_side_are_not_duplicates(self):
+        far_wall = dict(self.WINDOW, perp=self.WINDOW['perp'] + 1200.0)                  # a parallel wall 1.2 m away
+        beside = dict(self.WINDOW, a=8450.0, b=9050.0)                                   # the next window along the same wall, barely touching
+        too_far = dict(self.WINDOW, perp=self.SYMBOL['perp'] - 260.0)                    # 260 mm off the line: not the same window
+        self.assertEqual(len(merge_gaps([[self.SYMBOL], [far_wall]], 1.0)), 2)
+        self.assertEqual(len(merge_gaps([[self.WINDOW], [beside]], 1.0)), 2)
+        self.assertEqual(len(merge_gaps([[self.SYMBOL], [too_far]], 1.0)), 2)
+
+    def test_gaps_on_the_same_line_still_merge_as_before(self):
+        wide = {'axis': 'h', 'perp': 50.0, 'a': 1000.0, 'b': 2000.0, 'thicknessMm': 100.0, 'widthMm': 1000.0}
+        narrow = dict(wide, a=1100.0, b=1900.0, widthMm=800.0)
+        self.assertEqual([gap['widthMm'] for gap in merge_gaps([[narrow], [wide]], 1.0)], [1000.0])
 
 
 def stub_page(*tags, stub=(1870.0, 0.0), second_stub=None):
