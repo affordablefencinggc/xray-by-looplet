@@ -370,6 +370,39 @@ class StrokedWallRequestTests(unittest.TestCase):
         self.assertEqual((payload["code"], payload["strokedLines"], payload["suggestedThicknessMm"]), ("needs-wall-thickness", 8, 212))
 
 
+def angled_page(angles_deg, per_angle=6):
+    """A page of long straight lines at the given angles (degrees), `per_angle` of each, plus a few curves."""
+    import math
+    paths = []
+    for angle in angles_deg:
+        for index in range(per_angle):
+            x, y = 100 + 90 * index, 100 + 40 * index
+            paths.append({"fill": False, "stroke": True, "fillColor": None,
+                          "commands": [["M", x, y], ["L", x + 200 * math.cos(math.radians(angle)), y + 200 * math.sin(math.radians(angle))]]})
+    paths.append({"fill": False, "stroke": True, "fillColor": None, "commands": [["M", 10, 10], ["C", 20, 10, 30, 20, 30, 30]]})
+    return {"page": 1, "widthPt": 1191.0, "heightPt": 842.0, "paths": paths, "omissions": {"image": 0}}
+
+
+class SiteSheetRefusalTests(unittest.TestCase):
+    """A sheet whose long lines run at several different angles (a site plan, a building with wings) is refused in words that say so, and what to do."""
+
+    def test_lines_at_several_angles_are_called_a_site_or_survey_plan_with_next_steps(self):
+        message = describe_no_walls({"pages": [angled_page([0, 37, 52, 128, 90])]}, [1], "1:250")
+        self.assertIn("run at angles that are neither square to the page nor all tilted the same way", message)
+        self.assertIn("and it has 1 curved segment:", message)
+        self.assertIn("site or survey plan", message)
+        self.assertIn("The 2D source lines show everything on the sheet", message)
+        self.assertIn("measured on it in Takeoff", message)
+        self.assertIn("A 1:250 scale was read, but no walls were found.", message)          # the usual explanation is still there
+
+    def test_a_square_sheet_and_a_sheet_with_one_tilt_do_not_get_the_sentence(self):
+        for angles in ([0, 90], [30, 120]):                                                  # square lines; every line at one tilt
+            self.assertNotIn("neither square to the page", describe_no_walls({"pages": [angled_page(angles)]}, [1], "1:100"))
+
+    def test_a_few_long_lines_are_not_enough_to_say_anything_about_angles(self):
+        self.assertNotIn("neither square to the page", describe_no_walls({"pages": [angled_page([37, 52], per_angle=2)]}, [1], "1:100"))
+
+
 class TiltedSheetTests(unittest.TestCase):
     """A sheet drawn tilted on the page reads no walls as drawn; the protocol turns it back to square, and only then, and still asks for a thickness for single lines."""
 

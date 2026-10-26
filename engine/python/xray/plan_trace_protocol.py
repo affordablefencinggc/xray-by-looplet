@@ -19,7 +19,7 @@ import tempfile
 from contextlib import contextmanager
 from pathlib import Path
 
-from xray.plan_trace import (FILL_LUMINANCE_MAX, WALL_MAX_MM, WALL_MIN_MM, PlanTraceError, accept_straightened, build_scene, build_scene_with_stroked_walls, tilt_evidence,
+from xray.plan_trace import (FILL_LUMINANCE_MAX, WALL_MAX_MM, WALL_MIN_MM, PlanTraceError, accept_straightened, build_scene, angle_profile, build_scene_with_stroked_walls, tilt_evidence,
                              straighten_page, straightened_extraction, stroked_wall_runs)
 from xray.source_wireframe import MAX_BYTES, MAX_PAGES, extract_pdf
 
@@ -28,6 +28,9 @@ MAX_AUTO_CANDIDATES = 20
 # A plan has at least four walls; fewer long straight lines than this are not offered as single-line walls.
 MIN_STROKED_WALL_LINES = 4
 MAX_TILTED_SINGLE_LINES = 150
+# A sheet whose long lines are mostly off square, with no one tilt, is explained as a site plan or a building with wings at several angles.
+MIN_SEVERAL_ANGLE_LINES = 10
+SEVERAL_ANGLE_SHARE = 0.4
 _PLAN_TERMS = (
     ("ground floor plan", 100), ("first floor plan", 100),
     ("upper floor plan", 95), ("floor plan", 90),
@@ -316,7 +319,8 @@ def describe_no_walls(extracted: dict, candidates: list[int], scale_value: str |
         images = int((page.get("omissions") or {}).get("image", 0))
         total = sum(counts.values())
         if best is None or (total, images) > (best["total"], best["images"]):
-            best = {"page": page.get("page"), "total": total, "images": images, **counts}
+            share, long_lines, curves = angle_profile(page)
+            best = {"page": page.get("page"), "total": total, "images": images, "offSquare": share if tilt_evidence(page)[0] is None else 0.0, "longLines": long_lines, "curves": curves, **counts}
     reads = "Walls are read as filled bands 60 to 600 mm thick (dark, or tinted when a few share one tint), or as pairs of parallel lines 60 to 400 mm apart."
     if best is None or best["total"] == 0:
         what = ("This sheet looks like a scanned picture, with no drawing lines to read." if best is not None and best["images"] > 0
@@ -331,8 +335,15 @@ def describe_no_walls(extracted: dict, candidates: list[int], scale_value: str |
     else:
         why = "None of these shapes reads as a wall; single lines, light fills and walls outside 60 to 600 mm are not read yet."
     head = f"A {scale_value} scale was read, but no walls were found." if scale_value else "A scale was read, but no walls were found."
+    angles = ""
+    if best["longLines"] >= MIN_SEVERAL_ANGLE_LINES and best["offSquare"] >= SEVERAL_ANGLE_SHARE:
+        curves = best["curves"]
+        with_curves = f", and it has {curves} curved segment{'s' if curves != 1 else ''}" if curves else ""
+        angles = (f" Most of the long lines on it ({round(best['offSquare'] * 100)} percent of their length) run at angles that are neither square to the page nor all tilted the same way{with_curves}: "
+                  "it looks like a site or survey plan, or a building with wings at several angles, and those are not read as a building yet. "
+                  "The 2D source lines show everything on the sheet, and a boundary or a fence line can be measured on it in Takeoff.")
     ratio = f" (enter {scale_value})" if scale_value and re.fullmatch(r"1\s*:\s*\d{1,5}", scale_value.strip()) else ""
-    return (f"{head} {reads} Page {best['page']} has {best['stroked']} stroked-line shapes, {best['dark']} dark filled shapes and {best['pale']} pale or tinted filled shapes. {why} "
+    return (f"{head} {reads} Page {best['page']} has {best['stroked']} stroked-line shapes, {best['dark']} dark filled shapes and {best['pale']} pale or tinted filled shapes. {why}{angles} "
             f"To go on, in Takeoff set the scale{ratio} and measure with Run (that prices the work but makes no 3D model), or draw the building in Design > Architectural workspace, which shows it in 3D.")
 
 
