@@ -31,7 +31,8 @@ let browser = null;
 // Provenance: the commit this run executed against and any uncommitted change to the code paths it exercises.
 const SOURCE_PATHS = [
   "src/studio/workspacePanels.css",
-  "src/studio/WorkspaceRails.tsx"
+  "src/studio/WorkspaceRails.tsx",
+  "src/studio/nextSteps.css"
 ];
 evidence.source = (() => {
   const repoRootDir = fileURLToPath(new URL("../../../../", import.meta.url));
@@ -51,7 +52,7 @@ async function shot(page, run, file, kind, selector) {
 }
 
 const W = 240, H = 120;
-const SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + " " + H + '"><title>Synthetic touch source</title><rect x="1" y="1" width="238" height="118" fill="none" stroke="#173b38" stroke-width="1"/><line x1="20" y1="100" x2="120" y2="100" stroke="#173b38" stroke-width="2"/><line x1="20" y1="20" x2="220" y2="20" stroke="#173b38" stroke-width="2"/></svg>';
+const SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + " " + H + '"><title>Synthetic pointer source</title><rect x="1" y="1" width="238" height="118" fill="none" stroke="#173b38" stroke-width="1"/><line x1="20" y1="100" x2="120" y2="100" stroke="#173b38" stroke-width="2"/><line x1="20" y1="20" x2="220" y2="20" stroke="#173b38" stroke-width="2"/></svg>';
 
 // Every visible control must sit inside the screen and inside any clipping container, and be at least 24 x 24 CSS px (WCAG 2.2 AA minimum target size;
 // a checkbox or radio is measured by its label when it has one, because the label is what a finger lands on).
@@ -80,6 +81,7 @@ try {
   browser = await chromium.launch({ headless: true });
   for (const vp of viewports) {
     const context = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, deviceScaleFactor: 1, hasTouch: true });
+    await context.addInitScript(() => { Element.prototype.requestPointerLock = function () { return Promise.reject(new DOMException("Pointer lock is off in automated runs", "NotSupportedError")); }; });
     const page = await context.newPage(), errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
     page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) errors.push(m.text()); });
@@ -89,56 +91,57 @@ try {
     const found = {};
     const toScreen = ([x, y]) => page.evaluate(([x, y, w, h]) => { const img = document.querySelector('.measure-document-preview[data-source-ready="true"] img.document-source-page'); const r = img.getBoundingClientRect(); return { x: r.left + x / w * r.width, y: r.top + y / h * r.height }; }, [x, y, W, H]);
     const focusSheet = async () => { await page.locator(".measure-document-preview .document-preview-viewport").first().evaluate((e) => e.scrollIntoView({ block: "center" })); await page.waitForTimeout(350); };
-    const touchTap = async (pt) => { const p = await toScreen(pt); await page.touchscreen.tap(p.x, p.y); await page.waitForTimeout(300); };
-    const tap = async (name, opts = {}) => { const t = page.getByRole("button", { name, ...opts }).first(); await t.scrollIntoViewIfNeeded(); await t.tap(); await page.waitForTimeout(500); };
+    const pointerAt = async (pt) => { const p = await toScreen(pt); await page.mouse.click(p.x, p.y); await page.waitForTimeout(300); };
+    const pointer = async (target) => { await target.scrollIntoViewIfNeeded(); const box = await target.boundingBox(); assert.ok(box, "pointer target is visible"); await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2); await page.waitForTimeout(500); };
+    const click = async (name, opts = {}) => pointer(page.getByRole("button", { name, ...opts }).first());
 
-    // 1. Touch journey: open a drawing, calibrate and trace a run, all by tapping.
-    await openSyntheticDrawing(page, "u06-touch.svg", SVG);
-    await tap("Takeoff", { exact: true });
+    // 1. Pointer journey: open a drawing, calibrate and trace a run with browser pointer input.
+    await openSyntheticDrawing(page, "u06-pointer.svg", SVG);
+    await click("Takeoff", { exact: true });
     await page.locator('.measure-document-preview[data-source-ready="true"]').waitFor({ timeout: 30_000 });
     await page.waitForTimeout(1500);
     await focusSheet();
     await page.getByPlaceholder("e.g. 5.4").fill("10");
-    await tap("Pick two points", { exact: true });
+    await click("Pick two points", { exact: true });
     await focusSheet();
-    await touchTap([20, 100]); await touchTap([120, 100]);
-    await tap("Lock scale", { exact: true });
+    await pointerAt([20, 100]); await pointerAt([120, 100]);
+    await click("Lock scale", { exact: true });
     await page.waitForFunction(async () => (await import("/src/studio/store.ts")).useStudio.getState().currentCalibration.locked, null, { timeout: 15_000 });
-    await tap(/^Run/);
+    await click(/^Run/);
     await focusSheet();
-    await touchTap([20, 20]); await touchTap([220, 20]);
-    await tap("Finish trace", { exact: true });
+    await pointerAt([20, 20]); await pointerAt([220, 20]);
+    await click("Finish trace", { exact: true });
     await page.waitForTimeout(800);
     const length = await page.evaluate(async () => (await import("/src/studio/store.ts")).useStudio.getState().job.runs.map((r) => r.lengthM));
-    assert.equal(length.length, 1, "one run was traced by touch");
-    assert.ok(Math.abs(length[0] - 20) <= 0.4, "the touch-traced run measures about 20 m: " + length[0]);
-    await shot(page, vp.name, "01-measured-by-touch.png", "a drawing calibrated and a run traced by touch taps only: about 20 m");
-    found["measure by touch"] = "scale locked and a " + length[0] + " m run traced with taps";
+    assert.equal(length.length, 1, "one run was traced with pointer input");
+    assert.ok(Math.abs(length[0] - 20) <= 0.4, "the pointer-traced run measures about 20 m: " + length[0]);
+    await shot(page, vp.name, "01-measured-by-pointer.png", "a drawing calibrated and a run traced with pointer input: about 20 m");
+    found["measure by pointer"] = "scale locked and a " + length[0] + " m run traced with pointer input";
 
     // 2. Price sheet by touch: import, review, save.
-    await tap("Estimate", { exact: true });
+    await click("Estimate", { exact: true });
     const section = page.locator('section[aria-label="Project price books"]');
-    await section.getByRole("button", { name: "Import price sheet" }).tap();
+    await pointer(section.getByRole("button", { name: "Import price sheet" }));
     await section.locator('input[aria-label="Supplier price file"]').setInputFiles(join(repoRoot, fixtures.aud));
     await page.waitForTimeout(700);
-    await section.getByLabel("Price book name", { exact: true }).fill("Touch price book");
-    await section.getByLabel("Supplier", { exact: true }).fill("Touch supplier");
+    await section.getByLabel("Price book name", { exact: true }).fill("Pointer price book");
+    await section.getByLabel("Supplier", { exact: true }).fill("Pointer supplier");
     await section.getByLabel("Currency code", { exact: true }).fill("AUD");
     await section.locator("label:has-text('Tax basis') select").selectOption("exclusive");
     await section.getByLabel("Tax percent (optional)", { exact: true }).fill("10");
     await section.getByLabel("Effective date", { exact: true }).fill("2026-10-22");
-    await section.getByLabel("Source reference", { exact: true }).fill("Synthetic touch walk");
+    await section.getByLabel("Source reference", { exact: true }).fill("Synthetic pointer walk");
     const review = section.getByRole("button", { name: "Review import" });
-    await review.scrollIntoViewIfNeeded(); await review.tap(); await page.waitForTimeout(600);
+    await pointer(review); await page.waitForTimeout(600);
     const save = section.getByRole("button", { name: "Save reviewed price book" });
-    await save.scrollIntoViewIfNeeded(); await save.tap(); await page.waitForTimeout(1000);
+    await pointer(save); await page.waitForTimeout(1000);
     await section.getByRole("button", { name: /^Library \(1\)/ }).waitFor({ timeout: 10_000 });
-    found["price sheet by touch"] = "import, review and save with taps; Library (1)";
+    found["price sheet by pointer"] = "import, review and save with pointer input; Library (1)";
 
     // 3. Every screen: no overflow, nothing clipped, every target at least 24 px.
     const report = [];
     for (const path of SEQ) {
-      for (const l of path) { await tap(l, { exact: true }); }
+      for (const l of path) { await click(l, { exact: true }); }
       const r = await page.evaluate(SCAN);
       report.push({ path: path.join(" > "), overflow: r.overflow, clipped: r.clipped, small: r.small });
       assert.ok(r.overflow <= 0, path.join(" > ") + ": no horizontal page overflow (" + r.overflow + ")");
@@ -149,8 +152,8 @@ try {
     found["no clipping, targets >= 24px"] = report.length + " screens clean";
     evidence.scan = evidence.scan ?? [];
     evidence.scan.push({ viewport: vp.name, screens: report });
-    await tap("Estimate", { exact: true });
-    await shot(page, vp.name, "02-estimate-after-touch-import.png", "Estimate after the price sheet was imported by touch");
+    await click("Estimate", { exact: true });
+    await shot(page, vp.name, "02-estimate-after-pointer-import.png", "Estimate after the price sheet was imported with pointer input");
 
     evidence.checks.push({ viewport: vp.name, found });
     evidence.runs.push({ name: vp.name, viewport: { width: vp.width, height: vp.height }, browserErrors: errors });

@@ -180,7 +180,7 @@ try {
 
       // A second level: add it with the Level button, draw its slab with the Slab tool, and walk it at its own floor.
       { await page.getByRole("button", { name: /Level/ }).filter({ hasText: /^\s*Level\s*$/ }).first().click(); await page.waitForTimeout(800);
-        const levelSelect = page.locator('select[aria-label="Design level"]'), chosen = () => levelSelect.evaluate((s) => clean(s.options[s.selectedIndex].text).replace(/\s+/g, " "));
+        const levelSelect = page.locator('select[aria-label="Design level"]'), chosen = async () => clean(await levelSelect.evaluate((s) => s.options[s.selectedIndex].text)).replace(/\s+/g, " ");
         note("the-visible-level-control-reads-level-1-ffl-3-000", `level control: ${await chosen()}`, /Level 1/.test(await chosen()) && /3\.000/.test(await chosen()));
         await page.getByRole("button", { name: "Slab", exact: true }).click(); await page.waitForTimeout(300);
         const svg = page.locator("svg.architect-plan"); await svg.evaluate((el) => el.scrollIntoView({ block: "center" })); await page.waitForTimeout(400);
@@ -218,7 +218,7 @@ try {
         const l1 = await tele();
         note("walking-on-level-1-puts-the-feet-at-its-floor", `feet y ${round(l1.feet[1], 3)} m; the level control reads ${await chosen()}`, Math.abs(l1.feet[1] - 3) < 0.01 && /3\.000/.test(await chosen()));
         const l1Label = (await page.locator(".architect-3d-floor").allInnerTexts()).join(" | ");
-        note("the-walk-strip-names-the-floor-the-feet-are-on", `strip: ${l1Label}`, /Walking on Level 1 \| floor at 3\.000 m/.test(clean(l1Label)));
+        note("the-walk-strip-names-the-floor-the-feet-are-on", `strip: ${clean(l1Label)}`, /Walking on Level 1 \| floor at 3\.000 m/.test(clean(l1Label)));
         const edge = await walkUntilBlocked(); await shot(page, vp.name, "13-level-1-slab-edge.png", "Walking to the edge of the Level 1 slab: the feet stop on the slab, still at 3.000 m"); await edge.release();
         note("the-slab-edge-stops-the-feet-on-level-1", `blocked at z ${edge.at ? round(edge.at.feet[2], 3) : "never"}; feet y ${edge.at ? round(edge.at.feet[1], 3) : "-"} (the slab edge is on z 0.500)`, !!edge.at && edge.at.feet[2] > 0.5 && edge.at.feet[2] < 1.2 && Math.abs(edge.at.feet[1] - 3) < 0.01);
         await leaveWalk();
