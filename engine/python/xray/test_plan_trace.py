@@ -1841,5 +1841,94 @@ class DimensionCheckSceneTests(unittest.TestCase):
         self.assertEqual([item['axis'] for item in scene['summary']['dimensionCheck']['agree']], ['width', 'depth'])
 
 
+def house_with_dashes(count, length_pt=17.0, pitch_pt=22.7, thickness_pt=2.0, x=420.0, top=210.0, lengths=None, pitches=None):
+    """The filled 212 mm house with a dashed line inside it: `count` filled bands drawn end to end down the page at x (a centre line or a portal drawn as dashes)."""
+    page = filled_house(212)
+    y = top
+    for i in range(count):
+        length = lengths[i] if lengths else length_pt
+        page['paths'].append({'commands': rect_path(x, y, x + thickness_pt, y + length), 'fill': True, 'fillColor': [0, 0, 0, 255]})
+        y += length + ((pitches[i] if pitches else pitch_pt - length_pt))
+    return page
+
+
+class DashedLineTests(unittest.TestCase):
+    """A dashed line (a centre line, a portal or a hidden line) is a row of equal short thin bands on one line; it is not a run of walls."""
+
+    HOUSE_WALLS = 8
+
+    def read(self, page):
+        scene = build_scene(extracted_for(page), 1, MM_PER_PT)
+        return scene['summary']
+
+    def test_a_dashed_line_of_equal_thin_pieces_is_not_read_as_walls(self):
+        summary = self.read(house_with_dashes(8))
+        self.assertEqual(summary['wallRuns'], self.HOUSE_WALLS)
+        self.assertEqual(summary['excludedRegularArray'], 8)
+
+    def test_the_house_alone_reads_as_it_did(self):
+        summary = self.read(filled_house(212))
+        self.assertEqual((summary['wallRuns'], summary['excludedRegularArray']), (self.HOUSE_WALLS, 0))
+
+    def test_pieces_as_thick_as_the_walls_are_wall_piers_and_are_kept(self):
+        summary = self.read(house_with_dashes(8, thickness_pt=212 / MM_PER_PT))
+        self.assertEqual(summary['wallRuns'], self.HOUSE_WALLS + 8)
+
+    def test_three_dashes_are_too_few_to_be_a_dashed_line(self):
+        self.assertEqual(self.read(house_with_dashes(3))['wallRuns'], self.HOUSE_WALLS + 3)
+
+    def test_pieces_at_an_uneven_pitch_are_kept(self):
+        pitches = [5.7, 20.0, 5.7, 31.0, 5.7, 12.0, 5.7, 25.0]
+        summary = self.read(house_with_dashes(8, pitches=pitches))
+        self.assertEqual(summary['wallRuns'], self.HOUSE_WALLS + 8)
+
+    def test_pieces_of_uneven_length_are_kept(self):
+        summary = self.read(house_with_dashes(8, lengths=[17, 30, 17, 44, 17, 25, 17, 36], pitch_pt=0, pitches=[5.7] * 8))
+        self.assertEqual(summary['wallRuns'], self.HOUSE_WALLS + 8)
+
+    def test_long_pieces_are_walls_not_dashes(self):
+        # 2.4 m pieces (68 pt) with 200 mm between: a row of wall panels, not dashes.
+        summary = self.read(house_with_dashes(4, length_pt=68.0, pitch_pt=73.7, top=160.0))
+        self.assertEqual(summary['wallRuns'], self.HOUSE_WALLS + 4)
+
+
+class ContainedBandTests(unittest.TestCase):
+    """A band lying wholly inside a longer wall band is the same wall drawn twice (a centre line, a second outline, a run of dashes as thick as the wall), not another wall."""
+
+    def read(self, extra):
+        page = filled_house(212)
+        for x, y, w, h in extra:
+            page['paths'].append({'commands': rect_path(x, y, x + w, y + h), 'fill': True, 'fillColor': [0, 0, 0, 255]})
+        return build_scene(extracted_for(page), 1, MM_PER_PT)['summary']
+
+    def test_a_piece_inside_a_wall_is_dropped_and_counted(self):
+        # The left wall is 200..206 wide and 150..590 down the page; a piece of the same thickness, 1 pt off its line (not merged with it), lies inside it.
+        t = 212 / MM_PER_PT
+        summary = self.read([(201.0, 300, t, 40)])
+        self.assertEqual((summary['wallRuns'], summary['excludedRegularArray']), (8, 1))
+
+    def test_a_row_of_pieces_as_thick_as_the_wall_inside_it_is_dropped_too(self):
+        t = 212 / MM_PER_PT
+        summary = self.read([(201.0, 200 + 30 * i, t, 20) for i in range(8)])
+        self.assertEqual((summary['wallRuns'], summary['excludedRegularArray']), (8, 8))
+
+    def test_a_piece_beside_the_far_end_of_a_wall_made_of_several_pieces_is_inside_it(self):
+        # Three abutting pieces are one wall (a merged band keeps its first piece's rectangle, so the whole wall, not that rectangle, is what the piece is judged against); the piece is 1 pt off the wall's line, so it is not merged.
+        t = 212 / MM_PER_PT
+        summary = self.read([(230, 300, 100, t), (330, 300, 100, t), (430, 300, 100, t), (460, 301.0, 40, t)])
+        self.assertEqual((summary['wallRuns'], summary['excludedRegularArray']), (9, 1))
+
+    def test_a_wall_that_only_touches_another_is_kept(self):
+        # A partition from the middle of the top wall down to the middle of the bottom wall touches both and is inside neither.
+        summary = self.read([(500, 150 + 212 / MM_PER_PT, 212 / MM_PER_PT, 200)])
+        self.assertEqual(summary['wallRuns'], 9)
+
+    def test_a_wall_that_sticks_out_past_the_end_of_another_is_kept(self):
+        t = 212 / MM_PER_PT
+        summary = self.read([(204, 500, t, 200)])     # beside the left wall's line, from inside it (it ends at 590) down past its end
+        self.assertEqual(summary['wallRuns'], 9)
+
+
+
 if __name__ == '__main__':
     unittest.main()
