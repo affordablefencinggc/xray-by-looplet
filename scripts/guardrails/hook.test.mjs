@@ -70,3 +70,23 @@ test("a commit message that mentions the rule is not mistaken for the command, b
   assert.equal(bash('bash -c "git worktree add ../x"'), "deny");
   assert.equal(bash('git commit -m "ok" && git worktree add ../x # checkpoint: demo'), "deny");
 });
+
+test("installing or adding a package or tool asks the owner first; restoring the locked dependencies does not", () => {
+  for (const command of [
+    "npm install left-pad", "npm i -D vitest", "npm add zod", "npm install", "npm install --save-dev x", "pnpm add x", "yarn add x", "bun add x",
+    "pip install requests", "pip3 install -r other.txt", "python -m pip install x", "python3.12 -m pip install --user x", "uv pip install x",
+    "winget install Git.Git", "choco install nodejs", "scoop install jq", "brew install x", "apt-get install x",
+    "npx playwright install chromium", "playwright install", "npx -y some-package", "npx --yes some-package",
+    "cargo install ripgrep", "go install example.com/x@latest", "dotnet tool install -g x", "Install-Module Pester", "cd foo && npm install zod && npm test",
+  ]) assert.equal(bash(command), "ask", command);
+  assert.equal(decision({ tool_name: "PowerShell", tool_input: { command: "winget install Git.Git" } }), "ask");
+  for (const command of [
+    "npm ci", "npm run build", "npm test", "npm run proof:expiry", "npx tsc --noEmit", "npx vite dev --host 127.0.0.1", "node scripts/run-src-tests.mjs",
+    "pip list", "python -m unittest xray.test_plan_trace", "git commit -m 'npm install is asked about first' # checkpoint: demo",
+    "git commit -m \"pip install needs a yes\" # checkpoint: demo", "npm ls zod", "npm view zod version",
+  ]) assert.equal(bash(command), "allow", command);
+});
+
+test("the session-start reminder states the ask-before-installing rule", () => {
+  assert.match(hook("session-start", {}).hookSpecificOutput.additionalContext, /ask Daniel before installing/i);
+});
