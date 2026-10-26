@@ -1,0 +1,10 @@
+Each rule undone alone (the new tests fail; the count is the failing tests in src/studio/planTrace.test.ts):
+the mesh, box and bounds keep the old mirror (page z copied into y): 2 fail
+the bounds keep the old mirror: 2 fail
+no part is wound outward (the tracer's own indices are kept): 1 fail
+a roof is judged from its own centre instead of from below: 1 fail (0 fail before the one-plane roof test was added)
+a triangle is turned the wrong way round: 2 fail
+a triangle with no area is turned round: 1 fail
+Browser, against the broken build:
+the old mirror (browser/orientation-red-mirror.json): fails at desktop-1280x800 on the-opening-in-the-top-wall-is-at-the-top-and-left (top opening centre x 646, bottom opening centre x 569)
+no winding (browser/orientation-red-no-winding.json): fails at desktop-1280x800 on no-roof-slope-draws-black (7117 near-black pixels in a 1278x480 canvas)

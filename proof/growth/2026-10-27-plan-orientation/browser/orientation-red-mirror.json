@@ -1,0 +1,97 @@
+{
+  "schema": "xray.plan-orientation/v1",
+  "baseUrl": "http://127.0.0.1:8084/",
+  "mode": "red",
+  "startedAt": "2026-10-26T15:01:43.408Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "fecff7d872f0c4930d4a94c7d92f7b116d87c9fd",
+    "subject": "test(plan-trace): a roof of one plane is judged from below too (red run: judged from its own centre fails it) # checkpoint: plan-orientation-h0b",
+    "changes": "M src/studio/planTrace.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "synthetic house (door gaps at known places) and a three-storey set",
+          "steps": [
+            {
+              "id": "the-sheet-is-read-as-8-walls-and-3-openings",
+              "pass": true,
+              "text": "section says: Untitled project House.pdf | Plan sheet 1 of 1 Source page 1 No wall could be framed Interactive 3D 2D source lines Regenerate from current PDF Openin"
+            },
+            {
+              "id": "three-openings-are-drawn-in-the-plan-view",
+              "pass": true,
+              "text": "3 teal clusters: (646,165 28x4) (653,246 3x34) (569,315 29x4)"
+            },
+            {
+              "id": "the-opening-in-the-top-wall-is-at-the-top-and-left",
+              "pass": false,
+              "text": "top opening centre x 646, bottom opening centre x 569, 150 px apart"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "The 2D source lines of the house: the door in the top wall is at the left, the gap in the bottom wall is right of centre",
+      "file": "runs-red-mirror/desktop-1280x800/01-2d-source-lines-the-drawing-as-drawn.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 77293,
+      "sha256": "b5d84ca067f5c092f7710428fded3b3a2c3f0075596a02d2e6ec92c1ebb407eb"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "synthetic house (door gaps at known places) and a three-storey set",
+      "steps": [
+        {
+          "id": "the-sheet-is-read-as-8-walls-and-3-openings",
+          "pass": true,
+          "text": "section says: Untitled project House.pdf | Plan sheet 1 of 1 Source page 1 No wall could be framed Interactive 3D 2D source lines Regenerate from current PDF Openin"
+        },
+        {
+          "id": "three-openings-are-drawn-in-the-plan-view",
+          "pass": true,
+          "text": "3 teal clusters: (646,165 28x4) (653,246 3x34) (569,315 29x4)"
+        },
+        {
+          "id": "the-opening-in-the-top-wall-is-at-the-top-and-left",
+          "pass": false,
+          "text": "top opening centre x 646, bottom opening centre x 569, 150 px apart"
+        }
+      ]
+    }
+  ],
+  "failure": "desktop-1280x800: the-opening-in-the-top-wall-is-at-the-top-and-left: top opening centre x 646, bottom opening centre x 569, 150 px apart",
+  "finishedAt": "2026-10-26T15:02:04.162Z"
+}

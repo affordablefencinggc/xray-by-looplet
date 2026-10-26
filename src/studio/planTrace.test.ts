@@ -3,7 +3,7 @@ import test from "node:test";
 import type { PlanBinary } from "./documentContract.ts";
 import { parseSourceBuilding } from "./sourceBuilding.ts";
 import { pdfTooBigForTracingText } from "./liveWireframe.ts";
-import { generatePlanTrace, PlanTraceNeedsScale, PlanTraceNeedsWallThickness, sourceBuildingToPresentationModel } from "./planTrace.ts";
+import { generatePlanTrace, PlanTraceNeedsScale, PlanTraceNeedsWallThickness, sourceBuildingToPresentationModel, windOutward } from "./planTrace.ts";
 import { SCALE_NEEDED_MESSAGE } from "./planTraceGate.ts";
 import { createHash } from "node:crypto";
 
@@ -95,12 +95,14 @@ function response() {
 
 test("maps the tracer's Y-up source-building meshes to the interactive viewer's Z-up boxes", () => {
   const model = sourceBuildingToPresentationModel(sourceBuilding()!);
-  assert.deepEqual(model.objects[0].box, [0, 0, 0, 2, 4, 3]);
-  assert.deepEqual(model.bounds.max, [2, 4, 3]);
+  // Page down (the tracer's z) is plan south, so a part that reaches z 4 on the page reaches y -4 in the viewer.
+  assert.deepEqual(model.objects[0].box, [0, -4, 0, 2, 0, 3]);
+  assert.deepEqual(model.bounds.min, [0, -4, 0]);
+  assert.deepEqual(model.bounds.max, [2, 0, 3]);
   assert.equal(model.heightBasis, "assumed");
   assert.match(model.heightNote, /No geometry changes takeoff quantities/);
-  assert.deepEqual(model.objects[1].mesh?.indices.slice(0, 3), [0, 2, 1]);
   assert.deepEqual(model.objects[1].mesh?.positions.slice(0, 3), [0, 0, 2]);
+  assert.deepEqual(model.objects[1].mesh?.positions.slice(12, 15), [2, -4, 2]);
   assert.equal(model.objects[1].source.attributes.sourceLabel, "Estimated hip roof · 5:12 (22.6°)");
   assert.match(String(model.objects[1].source.attributes.note), /5:12 pitch assumed/);
 });
@@ -229,4 +231,95 @@ test("a PDF over 30 MB is refused before anything is sent, with its size and wha
   await assert.rejects(generatePlanTrace(big, null, undefined, async () => { calls++; return Response.json({}); }), (error: unknown) => error instanceof Error && error.message === pdfTooBigForTracingText(big.sizeBytes));
   await assert.rejects(generatePlanTrace({ ...source, kind: "svg" }, null, undefined, async () => { calls++; return Response.json({}); }), /^Error: Automatic 3D plan tracing reads PDF drawings only\.$/);
   assert.equal(calls, 0);
+});
+
+const ENGINE_BOX_INDICES = [0, 2, 1, 0, 3, 2, 4, 5, 6, 4, 6, 7, 0, 1, 5, 0, 5, 4, 1, 2, 6, 1, 6, 5, 2, 3, 7, 2, 7, 6, 3, 0, 4, 3, 4, 7];
+
+/** The tracer's box: four corners at the bottom, then four at the top, as [x, height, z] (z runs down the page). */
+function engineBox(x0: number, x1: number, z0: number, z1: number, bottom: number, top: number): number[] {
+  const corners: number[] = [];
+  for (const height of [bottom, top]) for (const [x, z] of [[x0, z0], [x1, z0], [x1, z1], [x0, z1]]) corners.push(x, height, z);
+  return corners;
+}
+
+/** The normal of every triangle, with the vector from `inside` to the triangle's centre. */
+function facings(positions: readonly number[], indices: readonly number[], inside: readonly number[]) {
+  const result: { normal: number[]; away: number }[] = [];
+  for (let at = 0; at < indices.length; at += 3) {
+    const [a, b, c] = [indices[at]! * 3, indices[at + 1]! * 3, indices[at + 2]! * 3];
+    const u = [0, 1, 2].map((axis) => positions[b + axis]! - positions[a + axis]!), v = [0, 1, 2].map((axis) => positions[c + axis]! - positions[a + axis]!);
+    const normal = [u[1]! * v[2]! - u[2]! * v[1]!, u[2]! * v[0]! - u[0]! * v[2]!, u[0]! * v[1]! - u[1]! * v[0]!];
+    const centre = [0, 1, 2].map((axis) => (positions[a + axis]! + positions[b + axis]! + positions[c + axis]!) / 3);
+    result.push({ normal, away: [0, 1, 2].reduce((sum, axis) => sum + normal[axis]! * (centre[axis]! - inside[axis]!), 0) });
+  }
+  return result;
+}
+
+const HIP_ROOF_FACES = [[[0, 0, 3], [10, 0, 3], [8, 4, 5], [2, 4, 5]], [[0, 8, 3], [10, 8, 3], [8, 4, 5], [2, 4, 5]], [[0, 0, 3], [0, 8, 3], [2, 4, 5]], [[10, 0, 3], [10, 8, 3], [8, 4, 5]]];
+
+function twoWallScene(roofFaces: number[][][] = HIP_ROOF_FACES) {
+  const base = JSON.parse(JSON.stringify(sourceBuilding()));
+  const wall = (id: string, z0: number, z1: number) => ({
+    ...base.objects[0], id, label: id, positions: engineBox(0, 10, z0, z1, 0, 3), indices: ENGINE_BOX_INDICES,
+    sourceRefs: [{ page: 2, region: [10, z0 * 10, 100, z1 * 10], evidenceState: "traced", note: "Source wall band." }],
+  });
+  // A hip roof as the tracer writes it: the two long slopes are wound opposite ways, as are the two ends.
+  const roofPositions: number[] = [], roofIndices: number[] = [];
+  for (const face of roofFaces) {
+    const start = roofPositions.length / 3;
+    for (const [x, z, height] of face) roofPositions.push(x!, height!, z!);
+    for (let corner = 1; corner < face.length - 1; corner++) roofIndices.push(start, start + corner, start + corner + 1);
+  }
+  base.objects = [wall("wall-top-of-page", 0, 0.2), wall("wall-foot-of-page", 7.8, 8), { ...base.objects[1], positions: roofPositions, indices: roofIndices }];
+  base.bounds = { min: [0, 0, 0], max: [10, 5, 8] };
+  base.summary.wallRuns = 2;
+  base.summary.objects = 3;
+  return parseSourceBuilding(base)!;
+}
+
+test("page down is plan south: the wall at the top of the page is the northern one in the viewer, and the plan view is not a mirror of the drawing", () => {
+  const model = sourceBuildingToPresentationModel(twoWallScene());
+  const [top, foot] = [model.objects[0]!, model.objects[1]!];
+  assert.ok(top.box[1] > foot.box[4], "the wall drawn at the top of the page lies further north (larger y) than the one at the foot");
+  assert.deepEqual(top.box, [0, -0.2, 0, 10, 0, 3]);
+  assert.deepEqual(foot.box, [0, -8, 0, 10, -7.8, 3]);
+  assert.deepEqual(model.bounds.min, [0, -8, 0]);
+  assert.deepEqual(model.bounds.max, [10, 0, 5]);
+  // The x axis is not turned: left on the page stays left.
+  assert.deepEqual(top.mesh?.positions.slice(0, 3), [0, 0, 0]);
+  assert.deepEqual(top.mesh?.positions.slice(3, 6), [10, 0, 0]);
+});
+
+test("every part is wound outward in the viewer's axes: a box away from its own centre, each roof slope up, whichever way the tracer wrote it", () => {
+  const model = sourceBuildingToPresentationModel(twoWallScene());
+  for (const wall of model.objects.slice(0, 2)) {
+    const centre = [(wall.box[0] + wall.box[3]) / 2, (wall.box[1] + wall.box[4]) / 2, (wall.box[2] + wall.box[5]) / 2];
+    const faces = facings(wall.mesh!.positions, wall.mesh!.indices, centre);
+    assert.equal(faces.length, 12);
+    assert.ok(faces.every((face) => face.away > 0), `${wall.nodeId}: every triangle of a wall box faces away from its centre`);
+  }
+  const roof = model.objects[2]!;
+  const slopes = facings(roof.mesh!.positions, roof.mesh!.indices, [5, -4, -10]);
+  assert.equal(slopes.length, 6);
+  assert.ok(slopes.every((face) => face.away > 0), "every roof triangle faces away from below the roof");
+  assert.ok(slopes.slice(0, 4).every((face) => face.normal[2]! > 0), "the four triangles of the two long slopes face up");
+  assert.deepEqual(model.objects[0]!.mesh?.indices.length, 36);
+});
+
+test("a roof of one plane is judged from below as well: its own centre lies in its plane, so a slope wound downward must still come out facing up", () => {
+  // One slope, falling to the south, wound so that its normal points down (the tracer writes some slopes that way).
+  const shed = [[[0, 0, 5], [0, 8, 3], [10, 8, 3], [10, 0, 5]]];
+  const model = sourceBuildingToPresentationModel(twoWallScene(shed));
+  const roof = model.objects[2]!;
+  const slope = facings(roof.mesh!.positions, roof.mesh!.indices, [5, -4, -10]);
+  assert.equal(slope.length, 2);
+  assert.ok(slope.every((face) => face.normal[2]! > 0), "both triangles of the single slope face up");
+});
+
+test("windOutward turns a triangle that faces the inside round, leaves one that faces out, and keeps a triangle with no area as it was", () => {
+  const triangle = [0, 0, 0, 1, 0, 0, 0, 1, 0];
+  assert.deepEqual(windOutward(triangle, [0, 1, 2], [0, 0, -5]), [0, 1, 2], "its normal is +z and the inside is below it");
+  assert.deepEqual(windOutward(triangle, [0, 1, 2], [0, 0, 5]), [0, 2, 1], "the inside is above it, so it is turned round");
+  assert.deepEqual(windOutward([0, 0, 0, 1, 0, 0, 2, 0, 0], [0, 1, 2], [0, 0, 5]), [0, 1, 2], "three points in a line have no facing");
+  assert.deepEqual(windOutward(triangle, [], [0, 0, 0]), []);
 });
