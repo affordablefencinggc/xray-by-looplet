@@ -23,6 +23,7 @@ from xray.plan_trace import (
     rule_confirmed_window_openings, stroked_wall_runs, subpaths,
     symbol_rectangles, trace_plan, traced_openings, validate_trace_scene, wall_bands,
     within_region)
+from xray.dimension_strings import check_dimensions
 from xray.opening_tags import tags_from_lines
 from xray.source_building import BuildingError
 
@@ -1798,6 +1799,33 @@ class DimensionCheckSceneTests(unittest.TestCase):
         stacked = stack_scenes([build_scene(extracted, 1, MM_PER_PT), build_scene(extracted, 2, MM_PER_PT)])
         self.assertEqual(stacked['summary']['dimensionCheck']['page'], 1)
         self.assertEqual([item['axis'] for item in stacked['summary']['dimensionCheck']['agree']], ['width', 'depth'])
+
+    @staticmethod
+    def many_walls(count):
+        """`count` irregular horizontal wall bands, read as that many wall runs, and the two strings that match their overall size."""
+        rects = []
+        for i in range(count):
+            x0, length, y = 100 + (i * 37) % 200, 300 + (i * 53) % 400, 80 + i * 13 + (i % 5)
+            rects.append((x0, y, x0 + length, y + 6))
+        page = page_with([rect_path(*r) for r in rects], height=3000.0, paint=[{'fill': True, 'fillColor': [0, 0, 0, 255]}] * len(rects))
+        left, right = min(r[0] for r in rects), max(r[2] for r in rects)
+        top, bottom = min(r[1] for r in rects), max(r[3] for r in rects)
+        width_mm, depth_mm = round((right - left) * MM_PER_PT), round((bottom - top) * MM_PER_PT)
+        strings = [dimension_string(str(width_mm), (left + right) / 2.0, top - 40), dimension_string(str(depth_mm), left - 40, (top + bottom) / 2.0)]
+        page['dimensionStrings'] = strings
+        return build_scene(extracted_for(page), 1, MM_PER_PT), strings, (float(left), float(top), float(right), float(bottom))
+
+    def test_a_sheet_read_as_more_walls_than_a_plan_has_is_not_checked(self):
+        # Roof sheeting read as 170 "walls": two strings that happen to match its extent would be a coincidence, and a plan is never confirmed by one. The strings do agree on their own.
+        scene, strings, rect = self.many_walls(170)
+        self.assertGreater(scene['summary']['wallRuns'], 150)
+        self.assertEqual(len(check_dimensions(strings, rect, MM_PER_PT)['agree']), 2)
+        self.assertNotIn('dimensionCheck', scene['summary'])
+
+    def test_a_sheet_read_as_exactly_the_most_a_plan_has_is_still_checked(self):
+        scene, _, _ = self.many_walls(150)
+        self.assertEqual(scene['summary']['wallRuns'], 150)
+        self.assertEqual([item['axis'] for item in scene['summary']['dimensionCheck']['agree']], ['width', 'depth'])
 
     def test_strings_on_a_tilted_sheet_turn_with_it_and_still_agree(self):
         degrees = 20.0

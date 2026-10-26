@@ -10,6 +10,9 @@ import re
 DIMENSION_MIN_MM = 1000
 DIMENSION_MAX_MM = 100000
 MAX_STRINGS = 200
+# A sheet read as more wall runs than this is not read as a plan (the sheet choice treats it the same way: PLAUSIBLE_WALLS): roof sheeting or hatching read as walls. Two numbers that happen to match the
+# extent of such a reading are a coincidence, and a plan is never confirmed by one, so the check is not made.
+DIMENSION_CHECK_MAX_WALLS = 150
 # A string agrees with an overall size when it is within this fraction of it (at least DIMENSION_TOLERANCE_MIN_MM): overall dimensions are rounded, and run to the wall's face or its centre.
 DIMENSION_TOLERANCE = 0.02
 DIMENSION_TOLERANCE_MIN_MM = 100.0
