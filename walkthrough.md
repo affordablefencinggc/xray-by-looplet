@@ -3810,3 +3810,7 @@ At the T-09 checkpoint, before D-02 was reassessed, the regenerated A–Z record
 - Diagnostics and self-walk: both viewports have no page errors and no horizontal document overflow. The JSON records the known /api/auth/get-session 404 and /api/pricing-research request abort as the page closes; the harness allows only those known responses. I tried unset and stated feeds, the parent-child path, sourced factors, roll-up totals, the SVG, current override, submain total and reload. Multiple-level trees, cycles, threshold breaches and independently checked values were not exercised.
 - Limits: synthetic typed inputs only. No source drawing reconciliation, cable table selection, wiring standard, qualified review, production, native or hardware claim. Jev review remains pending.
 - Proof notes: proof/growth/2026-10-26-walk39-electrical-b/h1/steps/N-01.md, N-02.md and N-03.md.
+
+## 2026-10-26 - Q-07 Drawing/model/quantity consistency: partial to partial (post-merge reproof)
+
+At H0 `082ae616560e418736b69020a49043e694139682`, the CAD export journey passed 98/98 browser operations across desktop 1280x800 and tablet 834x1112, with zero browser errors and six inspected captures. The row stays partial because other export packages remain outside the log. Focused suite 80/80; source suite 4,290 tests across 13 batches, 4,289 passed, one skipped, zero failed; typecheck and capped web build passed. Proof: `proof/growth/2026-10-22-q07-cad-exports/steps/Q-07.md` and `proof/growth/2026-10-22-q07-cad-exports/browser/reproof-postmerge-082ae616`.

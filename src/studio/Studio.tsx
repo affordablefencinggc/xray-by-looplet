@@ -60,6 +60,9 @@ import { bomLineKey } from "./pricing/bomPricing";
 import { sheetDisplayName } from "./sourceSheetTitles";
 import type { PriceBookSession } from "./pricing/priceBooks";
 import { IndustryDraftWorkbench } from "./industries/IndustryDraftWorkbench";
+import { readIndustryDraftLibrary } from "./industries/draftStorage.ts";
+import { electricalFormSchema, evaluateElectricalForm } from "./industries/electrical/electricalForm.ts";
+import { buildElectricalSummary, localElectricalSummaryDate } from "./industries/electrical/electricalSummary.ts";
 import { QS_HIGHLIGHT_EVENT, qsHighlightRequestSchema } from "./industries/quantity-surveying/qsEntityHighlight";
 import { QsMeasuredGeometryPreview } from "./industries/quantity-surveying/QsMeasuredGeometryPreview";
 import { QsMeasuredGeometryScope } from "./industries/quantity-surveying/QsMeasuredGeometryScope";
@@ -2251,7 +2254,7 @@ function CostPane() {
   return (
     <div className="cost-workspace">
       {s.persistenceHydrated && !s.persistenceError && <QsMeasuredGeometryScope job={s.job} activeSheet={s.sheet} priceBookSession={priceBookSession} sourceReady={hasVerifiedActivePlanIdentity(s)}>
-        <IndustryDraftWorkbench key={s.job.id} projectId={s.job.id} documents={s.job.documents} activeDocumentId={s.job.activeDocumentId ?? null} activeSheet={s.sheet} calibrations={s.job.calibrations} />
+        <IndustryDraftWorkbench key={s.job.id} projectId={s.job.id} projectName={s.job.name} documents={s.job.documents} activeDocumentId={s.job.activeDocumentId ?? null} activeSheet={s.sheet} calibrations={s.job.calibrations} />
       </QsMeasuredGeometryScope>}
       {s.persistenceHydrated && !s.persistenceError ? <PriceBookPanel key={s.job.id} jobId={s.job.id} onSessionChange={setPriceBookSession} bom={pricingBom} stockRequest={stockRequest} takeoffOffers={takeoffOffers} />
         : <IntegrityNotice title="Project storage needs attention" message={s.persistenceError ?? "Restoring the project before opening its price books."} />}
@@ -2338,14 +2341,39 @@ function ProofPane() {
   function download() {
     const current = useStudio.getState();
     const readiness = getQuoteReadiness(current.job, current.assetReadiness, current.persistenceHydrated);
+    const exportedAt = new Date().toISOString();
+    let electricalHandover: { status: string; draftRevision: number | null; summary: ReturnType<typeof buildElectricalSummary> | null; note: string } = {
+      status: "not-saved", draftRevision: null, summary: null, note: "No electrical worksheet has been saved for this project.",
+    };
+    try {
+      const draft = readIndustryDraftLibrary(current.job.id)?.drafts.electrical;
+      if (draft) {
+        electricalHandover = { status: "not-calculated", draftRevision: draft.revision, summary: null, note: "The saved electrical worksheet has not been calculated." };
+        const parsed = electricalFormSchema.safeParse(draft.form);
+        if (!parsed.success) {
+          electricalHandover = { status: "unavailable", draftRevision: draft.revision, summary: null, note: "The saved electrical worksheet could not be read as a current worksheet." };
+        } else if (parsed.data.calculated) {
+          const evaluation = evaluateElectricalForm(parsed.data);
+          if (evaluation.result) {
+            const summary = buildElectricalSummary({ jobName: current.job.name, date: localElectricalSummaryDate(), generatedAt: exportedAt, draftRevision: draft.revision, form: parsed.data, result: evaluation.result });
+            electricalHandover = { status: "draft-unverified", draftRevision: draft.revision, summary, note: summary.limitsStatement };
+          } else {
+            electricalHandover = { status: "unavailable", draftRevision: draft.revision, summary: null, note: "The saved electrical worksheet could not be calculated for this manifest." };
+          }
+        }
+      }
+    } catch {
+      electricalHandover = { status: "unavailable", draftRevision: null, summary: null, note: "The saved electrical worksheet could not be read for this manifest." };
+    }
     const manifestText = JSON.stringify(
           {
             schema: "xray-evidence-manifest/v1",
             product: "xray-by-looplet",
-            exportedAt: new Date().toISOString(),
+            exportedAt,
             job: current.job,
             assetReadiness: current.assetReadiness,
             readiness,
+            handover: { electrical: electricalHandover },
             note: "This manifest records canonical evidence and current blockers. It is not a priced quote.",
           },
           null,
@@ -2357,6 +2385,9 @@ function ProofPane() {
     a.download = "xray-evidence.json";
     a.click();
     logExport("evidence-manifest", current.job.id, "xray-evidence.json", current.job.revision, manifestText);
+    if (electricalHandover.summary && electricalHandover.draftRevision !== null) {
+      logExport("electrical-summary-manifest", current.job.id, "xray-evidence.json", electricalHandover.draftRevision, JSON.stringify(electricalHandover));
+    }
   }
   return (
     <div className="proof-workspace">

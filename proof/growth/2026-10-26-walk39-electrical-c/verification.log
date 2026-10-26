@@ -1,0 +1,16 @@
+Commit-pinned verification of N-14 at 2026-10-26T02:32:31.345Z
+Review 26b8dbfc88196b463cce81ee26c2c6589577c8c1
+H0 1d2f3f206c19804a03dfc793bb7f88b2cff4be60
+H1 52e48793c52b6cf36bd5076ab35a34e382b02c61
+
+PASS review, H0 and H1 exist in order - review 26b8dbfc -> H0 1d2f3f20 -> H1 52e48793
+PASS H1 adds only this row's proof package - 31 proof files; no source or row-register edits
+PASS H0 focused red and green tests and standing source suite are recorded - focused tests 10/10; source tests 34/34; typecheck exit 0; expected red observed
+PASS green browser journey passed on H0 with no unexpected browser errors - 79/79 operations, 6 captures, 0 browser errors
+PASS green viewport facts and export payload assertions pass - no overflow at either viewport; payload checks pass; four electrical exports become stale
+PASS green expected cancellation is exact, bounded and separate from browser errors - 3 exact status GET cancellations; 0 other browser errors
+PASS green screenshots and runner manifest match H1 blobs - 9 files match the recorded hashes
+PASS expected-red runs fail only on the missing export at the pre-H0 commit - desktop and tablet fail only at the absent electrical summary export; 0 browser errors
+PASS Topic 2 keeps N-14 partial and the step names both commits and its limit - acceptance quoted; N-14 remains partial/unchecked; H0 and H1 SHAs pinned
+
+PASS 9/9 checks, 0 failures

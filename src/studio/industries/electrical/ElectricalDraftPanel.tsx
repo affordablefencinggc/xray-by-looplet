@@ -3,6 +3,8 @@ import type { IndustryDraftPanelProps } from "../draftPanel";
 import { ELECTRICAL_SCOPE_RULE } from "./electricalPolicy.ts";
 import { electricalCircuitRenameError, renameElectricalCircuit } from "./electricalCircuitRename.ts";
 import { ElectricalDraftResult } from "./ElectricalDraftResult.tsx";
+import { ElectricalSummaryExport } from "./ElectricalSummaryExport.tsx";
+import { buildElectricalSummary, localElectricalSummaryDate } from "./electricalSummary.ts";
 import { TestResultImportBox } from "./TestResultImportBox.tsx";
 import { LoadScheduleImportBox } from "./LoadScheduleImportBox.tsx";
 import { CsvImportBox } from "./CsvImportBox.tsx";
@@ -135,7 +137,7 @@ function scheduleCurrentSuggestion(
   }
 }
 
-export function ElectricalDraftPanel({ value, onChange, disabled }: IndustryDraftPanelProps<ElectricalForm>) {
+export function ElectricalDraftPanel({ value, onChange, disabled, projectId = "", projectName = "Untitled project", draftRevision = 0, draftPending = false }: IndustryDraftPanelProps<ElectricalForm>) {
   const prefix = useId();
   const circuitRenameDraftRef = useRef<{ index: number; value: string } | null>(null);
   const [circuitRenameDraft, setCircuitRenameDraft] = useState<{ index: number; value: string } | null>(null);
@@ -149,6 +151,11 @@ export function ElectricalDraftPanel({ value, onChange, disabled }: IndustryDraf
   const [otherSectionsArePrevious, setOtherSectionsArePrevious] = useState(false);
   const evaluation = useMemo(() => value.calculated ? evaluateElectricalForm(value) : null, [value]);
   const resultToShow = evaluation?.result ?? lastCompleteResult;
+  const summary = useMemo(() => {
+    if (!value.calculated || !evaluation?.result || otherSectionsArePrevious) return null;
+    const generatedAt = new Date().toISOString();
+    return buildElectricalSummary({ jobName: projectName, date: localElectricalSummaryDate(), generatedAt, draftRevision, form: value, result: evaluation.result });
+  }, [value, evaluation?.result, otherSectionsArePrevious, projectName, draftRevision]);
   useEffect(() => { if (circuitRenameMessage) circuitRenameErrorRef.current?.scrollIntoView({ block: "center", behavior: "auto" }); }, [circuitRenameMessage]);
   useEffect(() => {
     if (!calculationNotice) return;
@@ -660,5 +667,6 @@ export function ElectricalDraftPanel({ value, onChange, disabled }: IndustryDraf
     {calculationNotice && <p ref={calculationNoticeRef} tabIndex={-1} className="industry-error" role="status" data-electrical-calculation-status>{calculationNotice}</p>}
     {evaluation && evaluation.error && !voltageDropNotice && <p className="industry-error" role="alert" data-electrical-error="true">{evaluation.error}</p>}
     {resultToShow && <ElectricalDraftResult result={resultToShow} otherSectionsArePrevious={otherSectionsArePrevious} />}
+    {summary && <ElectricalSummaryExport summary={summary} projectId={projectId} disabled={disabled || draftPending || !projectId} />}
   </form>;
 }

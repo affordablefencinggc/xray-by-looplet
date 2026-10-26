@@ -1,6 +1,6 @@
 // Commit-pinned verification for U-02. Reads every artifact from the git blobs at the pinned commits.
-// H0 (code): 81dee6a4742191529ecd3593cf6e7e96a9330573
-// H1 (proof): a3bb8b1e0045f66a187063578e5b049767d37f87
+// H0 (code): 1d2f3f206c19804a03dfc793bb7f88b2cff4be60
+// H1 (proof): 2b77e7a42c102a544fd2c18952eb93a2ad72e675
 import { verifyRows } from "../2026-10-22-az-pricing-rows/tools/verify-common.mjs";
 
-verifyRows({ ids: ["U-02"], h0: "81dee6a4742191529ecd3593cf6e7e96a9330573", h1: "a3bb8b1e0045f66a187063578e5b049767d37f87" });
+verifyRows({ ids: ["U-02"], h0: "1d2f3f206c19804a03dfc793bb7f88b2cff4be60", h1: "2b77e7a42c102a544fd2c18952eb93a2ad72e675" });

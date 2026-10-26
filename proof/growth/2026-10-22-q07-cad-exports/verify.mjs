@@ -1,6 +1,6 @@
 // Commit-pinned verification for Q-07. Reads every artifact from the git blobs at the pinned commits.
-// H0 (code): 6a46ea7e188a62906e2add82d1256d3a16c840d4
-// H1 (proof): 201b90cd0599772bbf49a707b28e9c7b09ba9bae
+// H0 (code): 082ae616560e418736b69020a49043e694139682
+// H1 (proof): b5c87c1e7fe7d87526f9e7d3f44d14494e4dd1e1
 import { verifyRows } from "../2026-10-22-az-pricing-rows/tools/verify-common.mjs";
 
-verifyRows({ ids: ["Q-07"], h0: "6a46ea7e188a62906e2add82d1256d3a16c840d4", h1: "201b90cd0599772bbf49a707b28e9c7b09ba9bae" });
+verifyRows({ ids: ["Q-07"], h0: "082ae616560e418736b69020a49043e694139682", h1: "b5c87c1e7fe7d87526f9e7d3f44d14494e4dd1e1" });

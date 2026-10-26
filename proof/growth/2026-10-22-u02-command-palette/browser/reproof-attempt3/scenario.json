@@ -1,0 +1,506 @@
+{
+  "operations": [
+    [
+      "context",
+      "default"
+    ],
+    [
+      "viewport",
+      "default",
+      "1280",
+      "800"
+    ],
+    [
+      "navigate",
+      "default",
+      "{{ORIGIN}}/"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('[data-hydration-status=ready]')?.getAttribute('data-hydration-status') === 'ready'",
+      "120000"
+    ],
+    [
+      "key",
+      "default",
+      "k",
+      2
+    ],
+    [
+      "wait",
+      "default",
+      "!!document.querySelector('dialog[aria-label=\"Commands\"]')",
+      "90000"
+    ],
+    [
+      "assert",
+      "default",
+      "document.activeElement?.getAttribute('aria-label')==='Search commands' && document.querySelectorAll('dialog[aria-label=\"Commands\"] [role=option]').length>=10",
+      "Ctrl+K opens command list and focuses search with full list"
+    ],
+    [
+      "screenshot",
+      "default",
+      "captures/desktop-1280x800/01-command-list-open.png"
+    ],
+    [
+      "fill",
+      "default",
+      "input[aria-label=\"Search commands\"]",
+      "price"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('dialog[aria-label=\"Commands\"] [role=option]')?.innerText.split('\\n')[0]==='Estimate: Costs & pricing'",
+      "90000"
+    ],
+    [
+      "assert",
+      "default",
+      "document.querySelector('dialog[aria-label=\"Commands\"] [role=option][aria-selected=\"true\"]')!==null",
+      "price highlights the Estimate command"
+    ],
+    [
+      "screenshot",
+      "default",
+      "captures/desktop-1280x800/02-typed-price.png"
+    ],
+    [
+      "expect-cancelled-fetch",
+      "{{ORIGIN}}/api/pricing-research",
+      1,
+      "the pane-scoped pricing research GET is canceled when navigation changes the active pane"
+    ],
+    [
+      "key",
+      "default",
+      "Enter",
+      0
+    ],
+    [
+      "wait",
+      "default",
+      "!document.querySelector('dialog[aria-label=\"Commands\"]') && document.querySelector('nav[aria-label=\"Main workflow\"] button[aria-current=\"page\"]')?.innerText.trim() === \"Estimate\" && document.querySelector('nav[aria-label=\"Workspace tools\"] button[aria-current=\"page\"]')?.innerText.trim() === \"Costs & pricing\"",
+      "90000"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Takeoff",
+      "--exact"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('nav[aria-label=\"Main workflow\"] button[aria-current=\"page\"]')?.innerText.trim() === \"Takeoff\"",
+      "90000"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Quantities & components"
+    ],
+    [
+      "key",
+      "default",
+      "k",
+      2
+    ],
+    [
+      "wait",
+      "default",
+      "!!document.querySelector('dialog[aria-label=\"Commands\"]')",
+      "90000"
+    ],
+    [
+      "key",
+      "default",
+      "ArrowDown",
+      0
+    ],
+    [
+      "key",
+      "default",
+      "ArrowDown",
+      0
+    ],
+    [
+      "assert",
+      "default",
+      "document.querySelectorAll('dialog[aria-label=\"Commands\"] [role=option]')[2]?.getAttribute('aria-selected')==='true'",
+      "ArrowDown moves highlighted command"
+    ],
+    [
+      "key",
+      "default",
+      "Escape",
+      0
+    ],
+    [
+      "wait",
+      "default",
+      "!document.querySelector('dialog[aria-label=\"Commands\"]')",
+      "90000"
+    ],
+    [
+      "key",
+      "default",
+      "k",
+      2
+    ],
+    [
+      "wait",
+      "default",
+      "!!document.querySelector('dialog[aria-label=\"Commands\"]')",
+      "90000"
+    ],
+    [
+      "fill",
+      "default",
+      "input[aria-label=\"Search commands\"]",
+      "zzzz"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('dialog[aria-label=\"Commands\"]')?.innerText.includes('No command matches')",
+      "90000"
+    ],
+    [
+      "assert",
+      "default",
+      "document.querySelector('dialog[aria-label=\"Commands\"]')?.innerText.includes('Try a tab name such as Takeoff, Estimate or Checks.')",
+      "no match gives a useful suggestion"
+    ],
+    [
+      "screenshot",
+      "default",
+      "captures/desktop-1280x800/03-no-match.png"
+    ],
+    [
+      "fill",
+      "default",
+      "input[aria-label=\"Search commands\"]",
+      "keyboard"
+    ],
+    [
+      "key",
+      "default",
+      "Enter",
+      0
+    ],
+    [
+      "wait",
+      "default",
+      "!!document.querySelector('dialog[aria-label=\"Keyboard shortcuts\"]')",
+      "90000"
+    ],
+    [
+      "assert",
+      "default",
+      "(() => { const t=document.querySelector('dialog[aria-label=\"Keyboard shortcuts\"]')?.innerText||''; return ['Ctrl+K','1 to 9','Measure a run','Turn snapping on or off','Finish the trace you are drawing'].every(x=>t.includes(x)); })()",
+      "shortcut list names navigation and drawing shortcuts"
+    ],
+    [
+      "screenshot",
+      "default",
+      "captures/desktop-1280x800/04-keyboard-shortcuts.png"
+    ],
+    [
+      "key",
+      "default",
+      "Escape",
+      0
+    ],
+    [
+      "wait",
+      "default",
+      "!document.querySelector('dialog[aria-label=\"Keyboard shortcuts\"]')",
+      "90000"
+    ],
+    [
+      "key",
+      "default",
+      "3",
+      0
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('nav[aria-label=\"Workspace tools\"] button[aria-current=\"page\"]')?.innerText.trim() === \"Measure\"",
+      "90000"
+    ],
+    [
+      "assert",
+      "default",
+      "document.querySelector('nav[aria-label=\"Main workflow\"] button[aria-current=\"page\"]')?.innerText.trim() === \"Takeoff\"",
+      "3 selects Measure in Takeoff"
+    ],
+    [
+      "errors"
+    ],
+    [
+      "dispose",
+      "default"
+    ],
+    [
+      "context",
+      "default"
+    ],
+    [
+      "viewport",
+      "default",
+      "834",
+      "1112"
+    ],
+    [
+      "navigate",
+      "default",
+      "{{ORIGIN}}/"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('[data-hydration-status=ready]')?.getAttribute('data-hydration-status') === 'ready'",
+      "120000"
+    ],
+    [
+      "key",
+      "default",
+      "k",
+      2
+    ],
+    [
+      "wait",
+      "default",
+      "!!document.querySelector('dialog[aria-label=\"Commands\"]')",
+      "90000"
+    ],
+    [
+      "assert",
+      "default",
+      "document.activeElement?.getAttribute('aria-label')==='Search commands' && document.querySelectorAll('dialog[aria-label=\"Commands\"] [role=option]').length>=10",
+      "Ctrl+K opens command list and focuses search with full list"
+    ],
+    [
+      "screenshot",
+      "default",
+      "captures/tablet-834x1112/01-command-list-open.png"
+    ],
+    [
+      "fill",
+      "default",
+      "input[aria-label=\"Search commands\"]",
+      "price"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('dialog[aria-label=\"Commands\"] [role=option]')?.innerText.split('\\n')[0]==='Estimate: Costs & pricing'",
+      "90000"
+    ],
+    [
+      "assert",
+      "default",
+      "document.querySelector('dialog[aria-label=\"Commands\"] [role=option][aria-selected=\"true\"]')!==null",
+      "price highlights the Estimate command"
+    ],
+    [
+      "screenshot",
+      "default",
+      "captures/tablet-834x1112/02-typed-price.png"
+    ],
+    [
+      "expect-cancelled-fetch",
+      "{{ORIGIN}}/api/pricing-research",
+      1,
+      "the pane-scoped pricing research GET is canceled when navigation changes the active pane"
+    ],
+    [
+      "key",
+      "default",
+      "Enter",
+      0
+    ],
+    [
+      "wait",
+      "default",
+      "!document.querySelector('dialog[aria-label=\"Commands\"]') && document.querySelector('nav[aria-label=\"Main workflow\"] button[aria-current=\"page\"]')?.innerText.trim() === \"Estimate\" && document.querySelector('nav[aria-label=\"Workspace tools\"] button[aria-current=\"page\"]')?.innerText.trim() === \"Costs & pricing\"",
+      "90000"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Takeoff",
+      "--exact"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('nav[aria-label=\"Main workflow\"] button[aria-current=\"page\"]')?.innerText.trim() === \"Takeoff\"",
+      "90000"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Quantities & components"
+    ],
+    [
+      "key",
+      "default",
+      "k",
+      2
+    ],
+    [
+      "wait",
+      "default",
+      "!!document.querySelector('dialog[aria-label=\"Commands\"]')",
+      "90000"
+    ],
+    [
+      "key",
+      "default",
+      "ArrowDown",
+      0
+    ],
+    [
+      "key",
+      "default",
+      "ArrowDown",
+      0
+    ],
+    [
+      "assert",
+      "default",
+      "document.querySelectorAll('dialog[aria-label=\"Commands\"] [role=option]')[2]?.getAttribute('aria-selected')==='true'",
+      "ArrowDown moves highlighted command"
+    ],
+    [
+      "key",
+      "default",
+      "Escape",
+      0
+    ],
+    [
+      "wait",
+      "default",
+      "!document.querySelector('dialog[aria-label=\"Commands\"]')",
+      "90000"
+    ],
+    [
+      "key",
+      "default",
+      "k",
+      2
+    ],
+    [
+      "wait",
+      "default",
+      "!!document.querySelector('dialog[aria-label=\"Commands\"]')",
+      "90000"
+    ],
+    [
+      "fill",
+      "default",
+      "input[aria-label=\"Search commands\"]",
+      "zzzz"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('dialog[aria-label=\"Commands\"]')?.innerText.includes('No command matches')",
+      "90000"
+    ],
+    [
+      "assert",
+      "default",
+      "document.querySelector('dialog[aria-label=\"Commands\"]')?.innerText.includes('Try a tab name such as Takeoff, Estimate or Checks.')",
+      "no match gives a useful suggestion"
+    ],
+    [
+      "screenshot",
+      "default",
+      "captures/tablet-834x1112/03-no-match.png"
+    ],
+    [
+      "fill",
+      "default",
+      "input[aria-label=\"Search commands\"]",
+      "keyboard"
+    ],
+    [
+      "key",
+      "default",
+      "Enter",
+      0
+    ],
+    [
+      "wait",
+      "default",
+      "!!document.querySelector('dialog[aria-label=\"Keyboard shortcuts\"]')",
+      "90000"
+    ],
+    [
+      "assert",
+      "default",
+      "(() => { const t=document.querySelector('dialog[aria-label=\"Keyboard shortcuts\"]')?.innerText||''; return ['Ctrl+K','1 to 9','Measure a run','Turn snapping on or off','Finish the trace you are drawing'].every(x=>t.includes(x)); })()",
+      "shortcut list names navigation and drawing shortcuts"
+    ],
+    [
+      "screenshot",
+      "default",
+      "captures/tablet-834x1112/04-keyboard-shortcuts.png"
+    ],
+    [
+      "key",
+      "default",
+      "Escape",
+      0
+    ],
+    [
+      "wait",
+      "default",
+      "!document.querySelector('dialog[aria-label=\"Keyboard shortcuts\"]')",
+      "90000"
+    ],
+    [
+      "key",
+      "default",
+      "3",
+      0
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('nav[aria-label=\"Workspace tools\"] button[aria-current=\"page\"]')?.innerText.trim() === \"Measure\"",
+      "90000"
+    ],
+    [
+      "assert",
+      "default",
+      "document.querySelector('nav[aria-label=\"Main workflow\"] button[aria-current=\"page\"]')?.innerText.trim() === \"Takeoff\"",
+      "3 selects Measure in Takeoff"
+    ],
+    [
+      "errors"
+    ],
+    [
+      "dispose",
+      "default"
+    ]
+  ]
+}

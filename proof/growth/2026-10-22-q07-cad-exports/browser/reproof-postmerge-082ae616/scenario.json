@@ -1,0 +1,688 @@
+{
+  "operations": [
+    [
+      "context",
+      "default"
+    ],
+    [
+      "viewport",
+      "default",
+      "1280",
+      "800"
+    ],
+    [
+      "navigate",
+      "default",
+      "{{ORIGIN}}/"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('[data-hydration-status=ready]')?.getAttribute('data-hydration-status') === 'ready'",
+      "120000"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Checks",
+      "--exact"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Evidence & exports",
+      "--exact"
+    ],
+    [
+      "wait",
+      "default",
+      "!!document.querySelector('section[aria-label=\"Exports from this project\"]')",
+      "90000"
+    ],
+    [
+      "assert",
+      "default",
+      "(() => {const t=document.querySelector('section[aria-label=\"Exports from this project\"]')?.innerText||'';return t.includes('Nothing exported yet.')&&t.includes('Files you export')&&t.includes('architectural design files')&&t.includes('revision they were made from')})()",
+      "empty export list explains revision tracking"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Design",
+      "--exact"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Architectural workspace",
+      "--exact"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Load demonstration",
+      "--exact"
+    ],
+    [
+      "wait",
+      "default",
+      "!!document.querySelector('button') && (()=>{const b=[...document.querySelectorAll('button')].find(x=>(x.innerText||'').includes('Export DXF'));return !!b})()",
+      "120000"
+    ],
+    [
+      "assert",
+      "default",
+      "(() => {const b=[...document.querySelectorAll('button')].find(x=>(x.innerText||x.getAttribute('aria-label')||'').trim()==='Export DWG');return !!b&&b.disabled&&/Windows desktop app/.test(b.title)})()",
+      "DWG is unavailable in web build with the Windows desktop reason"
+    ],
+    [
+      "eval",
+      "default",
+      "window.__xrayProofBlobs=[];window.__xrayProofCreate=URL.createObjectURL.bind(URL);URL.createObjectURL=(blob)=>{if(blob instanceof Blob)window.__xrayProofBlobs.push(blob);return window.__xrayProofCreate(blob)}"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Export DXF",
+      "--exact"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Export IFC",
+      "--exact"
+    ],
+    [
+      "screenshot",
+      "default",
+      "captures/desktop-1280x800/01-cad-exchange-footer.png"
+    ],
+    [
+      "eval",
+      "default",
+      "(async()=>{window.__xrayProofBlobHashes=await Promise.all(window.__xrayProofBlobs.map(async b=>{const d=new Uint8Array(await crypto.subtle.digest('SHA-256',await b.arrayBuffer()));return [...d].map(x=>x.toString(16).padStart(2,'0')).join('')}));return window.__xrayProofBlobHashes})()"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Checks",
+      "--exact"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Evidence & exports",
+      "--exact"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelectorAll('section[aria-label=\"Exports from this project\"] li').length===2",
+      "90000"
+    ],
+    [
+      "assert",
+      "default",
+      "(() => {const rows=[...document.querySelectorAll('section[aria-label=\"Exports from this project\"] li')];const t=rows.map(x=>x.innerText.replace(/\\s+/g,' '));const h=window.__xrayProofBlobHashes||[];const rev=t.map(x=>Number(/made from architectural design revision (\\d+)/.exec(x)?.[1]));return rows.length===2&&rows.every(x=>x.getAttribute('data-export-state')==='current')&&t[0].includes('architect-design.ifc')&&t[1].includes('architect-design.dxf')&&h.length===2&&t[0].includes(h[1].slice(0,12))&&t[1].includes(h[0].slice(0,12))&&rev[0]>0&&rev[0]===rev[1]&&/2 recorded\\. All current\\./.test(document.querySelector('section[aria-label=\"Exports from this project\"]')?.innerText||'')})()",
+      "DXF and IFC are current at one design revision and the displayed SHA prefixes match captured Blob bytes"
+    ],
+    [
+      "screenshot",
+      "default",
+      "captures/desktop-1280x800/02-cad-exports-current.png"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Design",
+      "--exact"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Architectural workspace",
+      "--exact"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Drawing studio",
+      "--exact"
+    ],
+    [
+      "eval",
+      "default",
+      "(()=>{const label=[...document.querySelectorAll('label')].find(x=>x.innerText.trim().startsWith('Design name'));const input=label?.control||label?.querySelector('input');if(!input)throw Error('Design name control missing');const set=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;input.focus();set.call(input,'Renamed after the CAD exports');input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));return {value:input.value}})()"
+    ],
+    [
+      "key",
+      "default",
+      "Tab",
+      0
+    ],
+    [
+      "wait",
+      "default",
+      "(()=>{const k=Object.keys(localStorage).find(x=>/^xray:architect:v1:[^:]+$/.test(x));const d=k?JSON.parse(localStorage.getItem(k)):null;return !!d&&d.revision>1})()",
+      "120000"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Checks",
+      "--exact"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Evidence & exports",
+      "--exact"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelectorAll('section[aria-label=\"Exports from this project\"] li[data-export-state=\"out-of-date\"]').length===2",
+      "90000"
+    ],
+    [
+      "assert",
+      "default",
+      "(() => {const rows=[...document.querySelectorAll('section[aria-label=\"Exports from this project\"] li')];const text=rows.map(x=>x.innerText.replace(/\\s+/g,' '));return rows.length===2&&rows.every(x=>x.getAttribute('data-export-state')==='out-of-date')&&text.every(x=>/Out of date: made from architectural design revision \\d+; it is now revision \\d+\\. Export again to get a current copy\\./.test(x))&&/2 recorded. 2 out of date: the source changed after they were made./.test(document.querySelector('section[aria-label=\"Exports from this project\"]')?.innerText||'')})()",
+      "one design edit marks both earlier exports out of date with revisions"
+    ],
+    [
+      "screenshot",
+      "default",
+      "captures/desktop-1280x800/03-cad-exports-out-of-date.png"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Design",
+      "--exact"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Architectural workspace",
+      "--exact"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Export DXF",
+      "--exact"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Checks",
+      "--exact"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Evidence & exports",
+      "--exact"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelectorAll('section[aria-label=\"Exports from this project\"] li').length===3",
+      "90000"
+    ],
+    [
+      "assert",
+      "default",
+      "(() => {const s=[...document.querySelectorAll('section[aria-label=\"Exports from this project\"] li')].map(x=>x.getAttribute('data-export-state'));return s.length===3&&s[0]==='current'&&s[1]==='out-of-date'&&s[2]==='out-of-date'})()",
+      "new DXF is current while the earlier IFC and DXF remain out of date"
+    ],
+    [
+      "navigate",
+      "default",
+      "{{ORIGIN}}/"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('[data-hydration-status=ready]')?.getAttribute('data-hydration-status')==='ready'",
+      "120000"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Checks",
+      "--exact"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Evidence & exports",
+      "--exact"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelectorAll('section[aria-label=\"Exports from this project\"] li').length===3",
+      "90000"
+    ],
+    [
+      "assert",
+      "default",
+      "(() => {const s=[...document.querySelectorAll('section[aria-label=\"Exports from this project\"] li')].map(x=>x.getAttribute('data-export-state'));return s.length===3&&s[0]==='current'&&s[1]==='out-of-date'&&s[2]==='out-of-date'})()",
+      "export log and states persist after reload"
+    ],
+    [
+      "errors"
+    ],
+    [
+      "dispose",
+      "default"
+    ],
+    [
+      "context",
+      "default"
+    ],
+    [
+      "viewport",
+      "default",
+      "834",
+      "1112"
+    ],
+    [
+      "navigate",
+      "default",
+      "{{ORIGIN}}/"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('[data-hydration-status=ready]')?.getAttribute('data-hydration-status') === 'ready'",
+      "120000"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Checks",
+      "--exact"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Evidence & exports",
+      "--exact"
+    ],
+    [
+      "wait",
+      "default",
+      "!!document.querySelector('section[aria-label=\"Exports from this project\"]')",
+      "90000"
+    ],
+    [
+      "assert",
+      "default",
+      "(() => {const t=document.querySelector('section[aria-label=\"Exports from this project\"]')?.innerText||'';return t.includes('Nothing exported yet.')&&t.includes('Files you export')&&t.includes('architectural design files')&&t.includes('revision they were made from')})()",
+      "empty export list explains revision tracking"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Design",
+      "--exact"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Architectural workspace",
+      "--exact"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Load demonstration",
+      "--exact"
+    ],
+    [
+      "wait",
+      "default",
+      "!!document.querySelector('button') && (()=>{const b=[...document.querySelectorAll('button')].find(x=>(x.innerText||'').includes('Export DXF'));return !!b})()",
+      "120000"
+    ],
+    [
+      "assert",
+      "default",
+      "(() => {const b=[...document.querySelectorAll('button')].find(x=>(x.innerText||x.getAttribute('aria-label')||'').trim()==='Export DWG');return !!b&&b.disabled&&/Windows desktop app/.test(b.title)})()",
+      "DWG is unavailable in web build with the Windows desktop reason"
+    ],
+    [
+      "eval",
+      "default",
+      "window.__xrayProofBlobs=[];window.__xrayProofCreate=URL.createObjectURL.bind(URL);URL.createObjectURL=(blob)=>{if(blob instanceof Blob)window.__xrayProofBlobs.push(blob);return window.__xrayProofCreate(blob)}"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Export DXF",
+      "--exact"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Export IFC",
+      "--exact"
+    ],
+    [
+      "screenshot",
+      "default",
+      "captures/tablet-834x1112/01-cad-exchange-footer.png"
+    ],
+    [
+      "eval",
+      "default",
+      "(async()=>{window.__xrayProofBlobHashes=await Promise.all(window.__xrayProofBlobs.map(async b=>{const d=new Uint8Array(await crypto.subtle.digest('SHA-256',await b.arrayBuffer()));return [...d].map(x=>x.toString(16).padStart(2,'0')).join('')}));return window.__xrayProofBlobHashes})()"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Checks",
+      "--exact"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Evidence & exports",
+      "--exact"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelectorAll('section[aria-label=\"Exports from this project\"] li').length===2",
+      "90000"
+    ],
+    [
+      "assert",
+      "default",
+      "(() => {const rows=[...document.querySelectorAll('section[aria-label=\"Exports from this project\"] li')];const t=rows.map(x=>x.innerText.replace(/\\s+/g,' '));const h=window.__xrayProofBlobHashes||[];const rev=t.map(x=>Number(/made from architectural design revision (\\d+)/.exec(x)?.[1]));return rows.length===2&&rows.every(x=>x.getAttribute('data-export-state')==='current')&&t[0].includes('architect-design.ifc')&&t[1].includes('architect-design.dxf')&&h.length===2&&t[0].includes(h[1].slice(0,12))&&t[1].includes(h[0].slice(0,12))&&rev[0]>0&&rev[0]===rev[1]&&/2 recorded\\. All current\\./.test(document.querySelector('section[aria-label=\"Exports from this project\"]')?.innerText||'')})()",
+      "DXF and IFC are current at one design revision and the displayed SHA prefixes match captured Blob bytes"
+    ],
+    [
+      "screenshot",
+      "default",
+      "captures/tablet-834x1112/02-cad-exports-current.png"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Design",
+      "--exact"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Architectural workspace",
+      "--exact"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Drawing studio",
+      "--exact"
+    ],
+    [
+      "eval",
+      "default",
+      "(()=>{const label=[...document.querySelectorAll('label')].find(x=>x.innerText.trim().startsWith('Design name'));const input=label?.control||label?.querySelector('input');if(!input)throw Error('Design name control missing');const set=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;input.focus();set.call(input,'Renamed after the CAD exports');input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));return {value:input.value}})()"
+    ],
+    [
+      "key",
+      "default",
+      "Tab",
+      0
+    ],
+    [
+      "wait",
+      "default",
+      "(()=>{const k=Object.keys(localStorage).find(x=>/^xray:architect:v1:[^:]+$/.test(x));const d=k?JSON.parse(localStorage.getItem(k)):null;return !!d&&d.revision>1})()",
+      "120000"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Checks",
+      "--exact"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Evidence & exports",
+      "--exact"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelectorAll('section[aria-label=\"Exports from this project\"] li[data-export-state=\"out-of-date\"]').length===2",
+      "90000"
+    ],
+    [
+      "assert",
+      "default",
+      "(() => {const rows=[...document.querySelectorAll('section[aria-label=\"Exports from this project\"] li')];const text=rows.map(x=>x.innerText.replace(/\\s+/g,' '));return rows.length===2&&rows.every(x=>x.getAttribute('data-export-state')==='out-of-date')&&text.every(x=>/Out of date: made from architectural design revision \\d+; it is now revision \\d+\\. Export again to get a current copy\\./.test(x))&&/2 recorded. 2 out of date: the source changed after they were made./.test(document.querySelector('section[aria-label=\"Exports from this project\"]')?.innerText||'')})()",
+      "one design edit marks both earlier exports out of date with revisions"
+    ],
+    [
+      "screenshot",
+      "default",
+      "captures/tablet-834x1112/03-cad-exports-out-of-date.png"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Design",
+      "--exact"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Architectural workspace",
+      "--exact"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Export DXF",
+      "--exact"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Checks",
+      "--exact"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Evidence & exports",
+      "--exact"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelectorAll('section[aria-label=\"Exports from this project\"] li').length===3",
+      "90000"
+    ],
+    [
+      "assert",
+      "default",
+      "(() => {const s=[...document.querySelectorAll('section[aria-label=\"Exports from this project\"] li')].map(x=>x.getAttribute('data-export-state'));return s.length===3&&s[0]==='current'&&s[1]==='out-of-date'&&s[2]==='out-of-date'})()",
+      "new DXF is current while the earlier IFC and DXF remain out of date"
+    ],
+    [
+      "navigate",
+      "default",
+      "{{ORIGIN}}/"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('[data-hydration-status=ready]')?.getAttribute('data-hydration-status')==='ready'",
+      "120000"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Checks",
+      "--exact"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Evidence & exports",
+      "--exact"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelectorAll('section[aria-label=\"Exports from this project\"] li').length===3",
+      "90000"
+    ],
+    [
+      "assert",
+      "default",
+      "(() => {const s=[...document.querySelectorAll('section[aria-label=\"Exports from this project\"] li')].map(x=>x.getAttribute('data-export-state'));return s.length===3&&s[0]==='current'&&s[1]==='out-of-date'&&s[2]==='out-of-date'})()",
+      "export log and states persist after reload"
+    ],
+    [
+      "errors"
+    ],
+    [
+      "dispose",
+      "default"
+    ]
+  ]
+}

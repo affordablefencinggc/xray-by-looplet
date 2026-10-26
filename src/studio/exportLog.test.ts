@@ -26,10 +26,12 @@ test("status: current while the revision is unchanged, out of date once it moves
   assert.equal(exportStatus(entry(3, "design"), { project: 5 }).state, "unknown", "a different basis is not judged by the project revision");
   assert.equal(exportStatus(entry(3), { project: null }).state, "unknown");
   assert.equal(exportStatus(entry(9), { project: 4 }).state, "unknown", "a restored older project is not called current");
+  assert.equal(exportStatus(entry(4, "electrical-drafts"), { "electrical-drafts": 4 }).state, "current");
+  assert.equal(exportStatus(entry(4, "electrical-drafts"), { "electrical-drafts": 6 }).state, "out-of-date");
 });
 
 test("every export kind has a basis, and the log is capped", async () => {
-  assert.deepEqual(Object.values(EXPORT_BASIS).sort(), ["design", "design", "design", "design", "price-books", "project", "project", "project"]);
+  assert.deepEqual(Object.values(EXPORT_BASIS).sort(), ["design", "design", "design", "design", "electrical-drafts", "electrical-drafts", "electrical-drafts", "electrical-drafts", "price-books", "project", "project", "project"]);
   const s = store();
   for (let i = 0; i < EXPORT_LOG_LIMIT + 5; i++) await recordExport(s, "job-1", { kind: "evidence-manifest", filename: "e.json", revision: i, data: "x" + i });
   const log = readExportLog(s, "job-1");
@@ -55,6 +57,21 @@ test("DXF, DWG and IFC exports are logged against the design revision and go out
   }
 });
 
+test("electrical summary formats and its handover manifest entry are revision-bound to saved electrical drafts", async () => {
+  const s = store();
+  const formats = [
+    ["electrical-summary-html", "electrical-summary.html", "<html>print page</html>"],
+    ["electrical-summary-csv", "electrical-summary.csv", "record_type\r\nload-total\r\n"],
+    ["electrical-summary-json", "electrical-summary.json", "{\"schema\":\"xray-electrical-summary/v1\"}"],
+    ["electrical-summary-manifest", "xray-evidence.json", "{\"status\":\"draft-unverified\"}"],
+  ] as const;
+  for (const [kind, filename, data] of formats) assert.equal(await recordExport(s, "job-1", { kind, filename, revision: 7, data }), true);
+  const log = readExportLog(s, "job-1");
+  assert.deepEqual(log.map(item => [item.kind, item.basis, item.revision]), formats.map(([kind]) => [kind, "electrical-drafts", 7]).reverse());
+  assert.ok(log.every(item => exportStatus(item, { "electrical-drafts": 7 }).state === "current"));
+  assert.ok(log.every(item => exportStatus(item, { "electrical-drafts": 8 }).state === "out-of-date"));
+});
+
 test("hostile or foreign log bytes read as empty without writing, and are kept aside before a new entry replaces them; a failing store never throws", async () => {
   for (const bytes of ["not json", "[]", "null", JSON.stringify({ projectId: "other", entries: [entry(1)] }), JSON.stringify({ projectId: "job-1", entries: [{ kind: "nope" }] })]) {
     const s = store({ [exportLogKey("job-1")]: bytes });
@@ -75,7 +92,11 @@ test("the export sites log through the shared helper, and Evidence & exports lis
   assert.match(read("./TakeoffItemsPanel.tsx"), /logExport\("takeoff-evidence-csv"/);
   assert.match(read("./Studio.tsx"), /logExport\("evidence-manifest"/);
   assert.match(read("./Studio.tsx"), /<ExportLogPanel \/>/);
+  assert.match(read("./Studio.tsx"), /handover: \{ electrical: electricalHandover \}/);
   assert.match(read("./architect/ArchitectSheets.tsx"), /logExport\("sheet-pdf"/);
   for (const kind of ["architect-dxf", "architect-dwg", "architect-ifc"]) assert.match(read("./architect/ArchitectCadExchange.tsx"), new RegExp(`logExport\\("${kind}"`));
   assert.match(read("./pricing/PriceBookPanel.tsx"), /logExport\("priced-worksheet-csv"/);
+  for (const kind of ["electrical-summary-html", "electrical-summary-csv", "electrical-summary-json"]) assert.match(read("./industries/electrical/ElectricalSummaryExport.tsx"), new RegExp(`download\\("${kind}"`));
+  assert.match(read("./Studio.tsx"), /logExport\("electrical-summary-manifest"/);
+  assert.match(read("./industries/electrical/ElectricalSummaryExport.tsx"), /Print electrical summary/);
 });

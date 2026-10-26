@@ -1,0 +1,884 @@
+{
+  "operations": [
+    [
+      "context",
+      "default"
+    ],
+    [
+      "viewport",
+      "default",
+      "1280",
+      "800"
+    ],
+    [
+      "navigate",
+      "default",
+      "{{ORIGIN}}/"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('[data-hydration-status=ready]')?.getAttribute('data-hydration-status') === 'ready'",
+      "120000"
+    ],
+    [
+      "assert",
+      "default",
+      "(() => { const c=document.querySelector('[aria-label=\"Getting started\"]'); const t=c?.innerText||''; const li=[...(c?.querySelectorAll('li')||[])].map(x=>x.innerText); return !!c && /This project starts empty\\. Nothing you see is an example/.test(t) && li.length===6 && ['Open a drawing','See it in 3D','Set the scale','Measure','Price it','Check and export'].every((s,i)=>li[i]?.includes(s)); })()",
+      "getting started card and six ordered steps"
+    ],
+    [
+      "screenshot",
+      "default",
+      "captures/desktop-1280x800/01-new-project-getting-started.png"
+    ],
+    [
+      "eval",
+      "default",
+      "document.querySelector('[aria-label=\"Getting started\"]')?.scrollIntoView({block:'center'})"
+    ],
+    [
+      "screenshot",
+      "default",
+      "captures/desktop-1280x800/02-getting-started-steps.png"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Drawings",
+      "--exact"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('nav[aria-label=\"Main workflow\"] button[aria-current=\"page\"]')?.innerText.trim() === \"Drawings\"",
+      "90000"
+    ],
+    [
+      "assert",
+      "default",
+      "(() => { const body=document.body.innerText.replace('No example building is shown as your job.',''); return !['Crown Wharf','Caroline','Ruffles'].some(x=>body.includes(x)) && !/sample building|example building is shown as your job/i.test(body); })()",
+      "Drawings empty project has no bundled sample shown as the user's job"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Takeoff",
+      "--exact"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('nav[aria-label=\"Main workflow\"] button[aria-current=\"page\"]')?.innerText.trim() === \"Takeoff\"",
+      "90000"
+    ],
+    [
+      "assert",
+      "default",
+      "(() => { const body=document.body.innerText.replace('No example building is shown as your job.',''); return !['Crown Wharf','Caroline','Ruffles'].some(x=>body.includes(x)) && !/sample building|example building is shown as your job/i.test(body); })()",
+      "Takeoff empty project has no bundled sample shown as the user's job"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Design",
+      "--exact"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('nav[aria-label=\"Main workflow\"] button[aria-current=\"page\"]')?.innerText.trim() === \"Design\"",
+      "90000"
+    ],
+    [
+      "assert",
+      "default",
+      "(() => { const body=document.body.innerText.replace('No example building is shown as your job.',''); return !['Crown Wharf','Caroline','Ruffles'].some(x=>body.includes(x)) && !/sample building|example building is shown as your job/i.test(body); })()",
+      "Design empty project has no bundled sample shown as the user's job"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Visualise",
+      "--exact"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('nav[aria-label=\"Main workflow\"] button[aria-current=\"page\"]')?.innerText.trim() === \"Visualise\"",
+      "90000"
+    ],
+    [
+      "assert",
+      "default",
+      "(() => { const body=document.body.innerText.replace('No example building is shown as your job.',''); return !['Crown Wharf','Caroline','Ruffles'].some(x=>body.includes(x)) && !/sample building|example building is shown as your job/i.test(body); })()",
+      "Visualise empty project has no bundled sample shown as the user's job"
+    ],
+    [
+      "expect-cancelled-fetch",
+      "{{ORIGIN}}/api/pricing-research",
+      1,
+      "the pane-scoped pricing research GET is canceled during the first Estimate pane activation"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Estimate",
+      "--exact"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('nav[aria-label=\"Main workflow\"] button[aria-current=\"page\"]')?.innerText.trim() === \"Estimate\"",
+      "90000"
+    ],
+    [
+      "assert",
+      "default",
+      "(() => { const body=document.body.innerText.replace('No example building is shown as your job.',''); return !['Crown Wharf','Caroline','Ruffles'].some(x=>body.includes(x)) && !/sample building|example building is shown as your job/i.test(body); })()",
+      "Estimate empty project has no bundled sample shown as the user's job"
+    ],
+    [
+      "expect-cancelled-fetch",
+      "{{ORIGIN}}/api/pricing-research",
+      1,
+      "the pane-scoped pricing research GET is canceled when leaving the first Estimate pane activation"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Checks",
+      "--exact"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('nav[aria-label=\"Main workflow\"] button[aria-current=\"page\"]')?.innerText.trim() === \"Checks\"",
+      "90000"
+    ],
+    [
+      "assert",
+      "default",
+      "(() => { const body=document.body.innerText.replace('No example building is shown as your job.',''); return !['Crown Wharf','Caroline','Ruffles'].some(x=>body.includes(x)) && !/sample building|example building is shown as your job/i.test(body); })()",
+      "Checks empty project has no bundled sample shown as the user's job"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Takeoff",
+      "--exact"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('nav[aria-label=\"Main workflow\"] button[aria-current=\"page\"]')?.innerText.trim() === \"Takeoff\"",
+      "90000"
+    ],
+    [
+      "assert",
+      "default",
+      "(() => { const b=[...document.querySelectorAll('button')]; const by=n=>b.find(x=>(x.getAttribute('aria-label')||x.innerText||'').trim()===n); return by('Download summary CSV')?.disabled===true && by('Download evidence CSV')?.disabled===true; })()",
+      "empty takeoff exports disabled"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Checks",
+      "--exact"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('nav[aria-label=\"Main workflow\"] button[aria-current=\"page\"]')?.innerText.trim() === \"Checks\"",
+      "90000"
+    ],
+    [
+      "assert",
+      "default",
+      "document.body.innerText.includes('No drawing yet, so the drawing checks do not apply')",
+      "empty checks state explains no drawing"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Drawings",
+      "--exact"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('nav[aria-label=\"Main workflow\"] button[aria-current=\"page\"]')?.innerText.trim() === \"Drawings\"",
+      "90000"
+    ],
+    [
+      "click-selector",
+      "default",
+      "[aria-label=\"Getting started\"] li:nth-of-type(2) button"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('nav[aria-label=\"Workspace tools\"] button[aria-current=\"page\"]')?.innerText.trim() === \"3D viewer\"",
+      "90000"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Drawings",
+      "--exact"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('nav[aria-label=\"Main workflow\"] button[aria-current=\"page\"]')?.innerText.trim() === \"Drawings\"",
+      "90000"
+    ],
+    [
+      "click-selector",
+      "default",
+      "[aria-label=\"Getting started\"] li:nth-of-type(3) button"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('nav[aria-label=\"Workspace tools\"] button[aria-current=\"page\"]')?.innerText.trim() === \"Measure\"",
+      "90000"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Drawings",
+      "--exact"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('nav[aria-label=\"Main workflow\"] button[aria-current=\"page\"]')?.innerText.trim() === \"Drawings\"",
+      "90000"
+    ],
+    [
+      "expect-cancelled-fetch",
+      "{{ORIGIN}}/api/pricing-research",
+      1,
+      "the pane-scoped pricing research GET is canceled when the Getting started Price it shortcut opens Costs & pricing"
+    ],
+    [
+      "click-selector",
+      "default",
+      "[aria-label=\"Getting started\"] li:nth-of-type(5) button"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('nav[aria-label=\"Workspace tools\"] button[aria-current=\"page\"]')?.innerText.trim() === \"Costs & pricing\"",
+      "90000"
+    ],
+    [
+      "screenshot",
+      "default",
+      "captures/desktop-1280x800/03-go-there-lands-on-estimate.png"
+    ],
+    [
+      "expect-cancelled-fetch",
+      "{{ORIGIN}}/api/pricing-research",
+      1,
+      "the pane-scoped pricing research GET is canceled when leaving Costs & pricing after the onboarding shortcut"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Drawings",
+      "--exact"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('nav[aria-label=\"Main workflow\"] button[aria-current=\"page\"]')?.innerText.trim() === \"Drawings\"",
+      "90000"
+    ],
+    [
+      "intercept-file-chooser",
+      "default",
+      true
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Open drawing",
+      "--exact"
+    ],
+    [
+      "set-files",
+      "default",
+      "input[type=file][accept^=\"application/pdf\"]",
+      "proof/growth/2026-10-22-u13-onboarding-sample-isolation/fixtures/u13-onboarding.svg"
+    ],
+    [
+      "intercept-file-chooser",
+      "default",
+      false
+    ],
+    [
+      "wait",
+      "default",
+      "(async()=>{const {useStudio}=await import('/src/studio/store.ts');const s=useStudio.getState();return s.activePlanBinary!==null&&s.lastSavedJobRevision===s.job.revision&&s.persistenceError===null})()",
+      "120000"
+    ],
+    [
+      "assert",
+      "default",
+      "document.querySelector('[aria-label=\"Getting started\"]')===null",
+      "card hidden while synthetic drawing is open"
+    ],
+    [
+      "screenshot",
+      "default",
+      "captures/desktop-1280x800/04-drawing-open-card-gone.png"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Project",
+      "--exact"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "New",
+      "--exact"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Save and start new project",
+      "--exact"
+    ],
+    [
+      "wait",
+      "default",
+      "!!document.querySelector('[aria-label=\"Getting started\"]')",
+      "120000"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Drawings",
+      "--exact"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('nav[aria-label=\"Main workflow\"] button[aria-current=\"page\"]')?.innerText.trim() === \"Drawings\"",
+      "90000"
+    ],
+    [
+      "assert",
+      "default",
+      "document.querySelector('[aria-label=\"Getting started\"]')!==null && !document.body.innerText.includes('u13-onboarding.svg')",
+      "new project has onboarding and no prior synthetic drawing"
+    ],
+    [
+      "screenshot",
+      "default",
+      "captures/desktop-1280x800/05-new-project-card-back.png"
+    ],
+    [
+      "errors"
+    ],
+    [
+      "dispose",
+      "default"
+    ],
+    [
+      "context",
+      "default"
+    ],
+    [
+      "viewport",
+      "default",
+      "834",
+      "1112"
+    ],
+    [
+      "navigate",
+      "default",
+      "{{ORIGIN}}/"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('[data-hydration-status=ready]')?.getAttribute('data-hydration-status') === 'ready'",
+      "120000"
+    ],
+    [
+      "assert",
+      "default",
+      "(() => { const c=document.querySelector('[aria-label=\"Getting started\"]'); const t=c?.innerText||''; const li=[...(c?.querySelectorAll('li')||[])].map(x=>x.innerText); return !!c && /This project starts empty\\. Nothing you see is an example/.test(t) && li.length===6 && ['Open a drawing','See it in 3D','Set the scale','Measure','Price it','Check and export'].every((s,i)=>li[i]?.includes(s)); })()",
+      "getting started card and six ordered steps"
+    ],
+    [
+      "screenshot",
+      "default",
+      "captures/tablet-834x1112/01-new-project-getting-started.png"
+    ],
+    [
+      "eval",
+      "default",
+      "document.querySelector('[aria-label=\"Getting started\"]')?.scrollIntoView({block:'center'})"
+    ],
+    [
+      "screenshot",
+      "default",
+      "captures/tablet-834x1112/02-getting-started-steps.png"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Drawings",
+      "--exact"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('nav[aria-label=\"Main workflow\"] button[aria-current=\"page\"]')?.innerText.trim() === \"Drawings\"",
+      "90000"
+    ],
+    [
+      "assert",
+      "default",
+      "(() => { const body=document.body.innerText.replace('No example building is shown as your job.',''); return !['Crown Wharf','Caroline','Ruffles'].some(x=>body.includes(x)) && !/sample building|example building is shown as your job/i.test(body); })()",
+      "Drawings empty project has no bundled sample shown as the user's job"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Takeoff",
+      "--exact"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('nav[aria-label=\"Main workflow\"] button[aria-current=\"page\"]')?.innerText.trim() === \"Takeoff\"",
+      "90000"
+    ],
+    [
+      "assert",
+      "default",
+      "(() => { const body=document.body.innerText.replace('No example building is shown as your job.',''); return !['Crown Wharf','Caroline','Ruffles'].some(x=>body.includes(x)) && !/sample building|example building is shown as your job/i.test(body); })()",
+      "Takeoff empty project has no bundled sample shown as the user's job"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Design",
+      "--exact"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('nav[aria-label=\"Main workflow\"] button[aria-current=\"page\"]')?.innerText.trim() === \"Design\"",
+      "90000"
+    ],
+    [
+      "assert",
+      "default",
+      "(() => { const body=document.body.innerText.replace('No example building is shown as your job.',''); return !['Crown Wharf','Caroline','Ruffles'].some(x=>body.includes(x)) && !/sample building|example building is shown as your job/i.test(body); })()",
+      "Design empty project has no bundled sample shown as the user's job"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Visualise",
+      "--exact"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('nav[aria-label=\"Main workflow\"] button[aria-current=\"page\"]')?.innerText.trim() === \"Visualise\"",
+      "90000"
+    ],
+    [
+      "assert",
+      "default",
+      "(() => { const body=document.body.innerText.replace('No example building is shown as your job.',''); return !['Crown Wharf','Caroline','Ruffles'].some(x=>body.includes(x)) && !/sample building|example building is shown as your job/i.test(body); })()",
+      "Visualise empty project has no bundled sample shown as the user's job"
+    ],
+    [
+      "expect-cancelled-fetch",
+      "{{ORIGIN}}/api/pricing-research",
+      1,
+      "the pane-scoped pricing research GET is canceled during the first Estimate pane activation"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Estimate",
+      "--exact"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('nav[aria-label=\"Main workflow\"] button[aria-current=\"page\"]')?.innerText.trim() === \"Estimate\"",
+      "90000"
+    ],
+    [
+      "assert",
+      "default",
+      "(() => { const body=document.body.innerText.replace('No example building is shown as your job.',''); return !['Crown Wharf','Caroline','Ruffles'].some(x=>body.includes(x)) && !/sample building|example building is shown as your job/i.test(body); })()",
+      "Estimate empty project has no bundled sample shown as the user's job"
+    ],
+    [
+      "expect-cancelled-fetch",
+      "{{ORIGIN}}/api/pricing-research",
+      1,
+      "the pane-scoped pricing research GET is canceled when leaving the first Estimate pane activation"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Checks",
+      "--exact"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('nav[aria-label=\"Main workflow\"] button[aria-current=\"page\"]')?.innerText.trim() === \"Checks\"",
+      "90000"
+    ],
+    [
+      "assert",
+      "default",
+      "(() => { const body=document.body.innerText.replace('No example building is shown as your job.',''); return !['Crown Wharf','Caroline','Ruffles'].some(x=>body.includes(x)) && !/sample building|example building is shown as your job/i.test(body); })()",
+      "Checks empty project has no bundled sample shown as the user's job"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Takeoff",
+      "--exact"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('nav[aria-label=\"Main workflow\"] button[aria-current=\"page\"]')?.innerText.trim() === \"Takeoff\"",
+      "90000"
+    ],
+    [
+      "assert",
+      "default",
+      "(() => { const b=[...document.querySelectorAll('button')]; const by=n=>b.find(x=>(x.getAttribute('aria-label')||x.innerText||'').trim()===n); return by('Download summary CSV')?.disabled===true && by('Download evidence CSV')?.disabled===true; })()",
+      "empty takeoff exports disabled"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Checks",
+      "--exact"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('nav[aria-label=\"Main workflow\"] button[aria-current=\"page\"]')?.innerText.trim() === \"Checks\"",
+      "90000"
+    ],
+    [
+      "assert",
+      "default",
+      "document.body.innerText.includes('No drawing yet, so the drawing checks do not apply')",
+      "empty checks state explains no drawing"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Drawings",
+      "--exact"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('nav[aria-label=\"Main workflow\"] button[aria-current=\"page\"]')?.innerText.trim() === \"Drawings\"",
+      "90000"
+    ],
+    [
+      "click-selector",
+      "default",
+      "[aria-label=\"Getting started\"] li:nth-of-type(2) button"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('nav[aria-label=\"Workspace tools\"] button[aria-current=\"page\"]')?.innerText.trim() === \"3D viewer\"",
+      "90000"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Drawings",
+      "--exact"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('nav[aria-label=\"Main workflow\"] button[aria-current=\"page\"]')?.innerText.trim() === \"Drawings\"",
+      "90000"
+    ],
+    [
+      "click-selector",
+      "default",
+      "[aria-label=\"Getting started\"] li:nth-of-type(3) button"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('nav[aria-label=\"Workspace tools\"] button[aria-current=\"page\"]')?.innerText.trim() === \"Measure\"",
+      "90000"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Drawings",
+      "--exact"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('nav[aria-label=\"Main workflow\"] button[aria-current=\"page\"]')?.innerText.trim() === \"Drawings\"",
+      "90000"
+    ],
+    [
+      "expect-cancelled-fetch",
+      "{{ORIGIN}}/api/pricing-research",
+      1,
+      "the pane-scoped pricing research GET is canceled when the Getting started Price it shortcut opens Costs & pricing"
+    ],
+    [
+      "click-selector",
+      "default",
+      "[aria-label=\"Getting started\"] li:nth-of-type(5) button"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('nav[aria-label=\"Workspace tools\"] button[aria-current=\"page\"]')?.innerText.trim() === \"Costs & pricing\"",
+      "90000"
+    ],
+    [
+      "screenshot",
+      "default",
+      "captures/tablet-834x1112/03-go-there-lands-on-estimate.png"
+    ],
+    [
+      "expect-cancelled-fetch",
+      "{{ORIGIN}}/api/pricing-research",
+      1,
+      "the pane-scoped pricing research GET is canceled when leaving Costs & pricing after the onboarding shortcut"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Drawings",
+      "--exact"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('nav[aria-label=\"Main workflow\"] button[aria-current=\"page\"]')?.innerText.trim() === \"Drawings\"",
+      "90000"
+    ],
+    [
+      "intercept-file-chooser",
+      "default",
+      true
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Open drawing",
+      "--exact"
+    ],
+    [
+      "set-files",
+      "default",
+      "input[type=file][accept^=\"application/pdf\"]",
+      "proof/growth/2026-10-22-u13-onboarding-sample-isolation/fixtures/u13-onboarding.svg"
+    ],
+    [
+      "intercept-file-chooser",
+      "default",
+      false
+    ],
+    [
+      "wait",
+      "default",
+      "(async()=>{const {useStudio}=await import('/src/studio/store.ts');const s=useStudio.getState();return s.activePlanBinary!==null&&s.lastSavedJobRevision===s.job.revision&&s.persistenceError===null})()",
+      "120000"
+    ],
+    [
+      "assert",
+      "default",
+      "document.querySelector('[aria-label=\"Getting started\"]')===null",
+      "card hidden while synthetic drawing is open"
+    ],
+    [
+      "screenshot",
+      "default",
+      "captures/tablet-834x1112/04-drawing-open-card-gone.png"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Project",
+      "--exact"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "New",
+      "--exact"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Save and start new project",
+      "--exact"
+    ],
+    [
+      "wait",
+      "default",
+      "!!document.querySelector('[aria-label=\"Getting started\"]')",
+      "120000"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Drawings",
+      "--exact"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('nav[aria-label=\"Main workflow\"] button[aria-current=\"page\"]')?.innerText.trim() === \"Drawings\"",
+      "90000"
+    ],
+    [
+      "assert",
+      "default",
+      "document.querySelector('[aria-label=\"Getting started\"]')!==null && !document.body.innerText.includes('u13-onboarding.svg')",
+      "new project has onboarding and no prior synthetic drawing"
+    ],
+    [
+      "screenshot",
+      "default",
+      "captures/tablet-834x1112/05-new-project-card-back.png"
+    ],
+    [
+      "errors"
+    ],
+    [
+      "dispose",
+      "default"
+    ]
+  ]
+}

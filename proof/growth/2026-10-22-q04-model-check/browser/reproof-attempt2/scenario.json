@@ -1,0 +1,450 @@
+{
+  "operations": [
+    [
+      "context",
+      "default"
+    ],
+    [
+      "viewport",
+      "default",
+      "1280",
+      "800"
+    ],
+    [
+      "navigate",
+      "default",
+      "{{ORIGIN}}/"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('[data-hydration-status=ready]')?.getAttribute('data-hydration-status') === 'ready'",
+      "120000"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Checks",
+      "--exact"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Review issues",
+      "--exact"
+    ],
+    [
+      "wait",
+      "default",
+      "!!document.querySelector('section[aria-label=\"Design model check\"]')",
+      "90000"
+    ],
+    [
+      "assert",
+      "default",
+      "document.querySelector('section[aria-label=\"Design model check\"]')?.innerText.includes('No architectural design is saved for this project yet')",
+      "empty model check explains that no design is saved"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Design",
+      "--exact"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Architectural workspace",
+      "--exact"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Load demonstration",
+      "--exact"
+    ],
+    [
+      "wait",
+      "default",
+      "(()=>{const k=Object.keys(localStorage).find(x=>/^xray:architect:v1:[^:]+$/.test(x));return !!k&&!!localStorage.getItem(k)})()",
+      "120000"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Checks",
+      "--exact"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Review issues",
+      "--exact"
+    ],
+    [
+      "wait",
+      "default",
+      "/No problems found in \\d+ walls and \\d+ rooms\\./.test(document.querySelector('section[aria-label=\"Design model check\"]')?.innerText||'')",
+      "120000"
+    ],
+    [
+      "assert",
+      "default",
+      "/No problems found in \\d+ walls and \\d+ rooms\\./.test(document.querySelector('section[aria-label=\"Design model check\"]')?.innerText||'')",
+      "demonstration design is sound"
+    ],
+    [
+      "screenshot",
+      "default",
+      "captures/desktop-1280x800/01-sound-design-no-problems.png"
+    ],
+    [
+      "eval",
+      "default",
+      "(()=>{const key=Object.keys(localStorage).find(k=>/^xray:architect:v1:[^:]+$/.test(k));if(!key)throw Error('saved design missing');const d=JSON.parse(localStorage.getItem(key));const first=d.walls[0];const clone=(w,id,name,patch)=>({...JSON.parse(JSON.stringify(w)),id,name,...patch,layers:w.layers.map((l,i)=>({...l,id:id+'-l'+i}))});d.walls.push(clone(first,'00000000-0000-4000-8000-00000000d001','Wall copy',{}));const second=d.walls[1];const mid=[(second.a[0]+second.b[0])/2,(second.a[1]+second.b[1])/2];d.walls.push(clone(second,'00000000-0000-4000-8000-00000000d002','Wall overlapping',{a:mid,b:[second.b[0]+(second.b[0]-second.a[0])/2,second.b[1]+(second.b[1]-second.a[1])/2]}));const ids=d.walls.map(w=>w.id);const dropIndex=d.walls.findIndex((w,i)=>i>1&&!ids.slice(0,0).includes(w.id)&&!w.id.includes('d00'));if(dropIndex<0)throw Error('no wall available to remove');const droppedId=d.walls[dropIndex].id;d.walls.splice(dropIndex,1);d.openings=d.openings.filter(o=>o.wallId!==droppedId);d.dimensions=d.dimensions.filter(x=>x.wallId!==droppedId);d.revision+=1;localStorage.setItem(key,JSON.stringify(d));return {walls:d.walls.length,revision:d.revision}})()"
+    ],
+    [
+      "navigate",
+      "default",
+      "{{ORIGIN}}/"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('[data-hydration-status=ready]')?.getAttribute('data-hydration-status')==='ready'",
+      "120000"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Checks",
+      "--exact"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Review issues",
+      "--exact"
+    ],
+    [
+      "wait",
+      "default",
+      "(()=>{const p=document.querySelector('section[aria-label=\"Design model check\"]');return !!p&&['duplicate-wall','overlapping-walls'].every(c=>[...p.querySelectorAll('li')].some(x=>x.getAttribute('data-model-issue')===c))})()",
+      "120000"
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const p=document.querySelector('section[aria-label=\"Design model check\"]');const t=(p?.innerText||'').replace(/\\s+/g,' ');const c=[...p.querySelectorAll('li')].map(x=>x.getAttribute('data-model-issue'));return c.includes('duplicate-wall')&&c.includes('overlapping-walls')&&/hidden duplicate surface and its wall area and cost count twice/.test(t)&&/overlap for \\d+ mm/.test(t)&&/\\d+ problems? found in/.test(t)})()",
+      "damaged design explains duplicate and overlapping walls"
+    ],
+    [
+      "screenshot",
+      "default",
+      "captures/desktop-1280x800/02-problems-explained.png"
+    ],
+    [
+      "eval",
+      "default",
+      "(()=>{const key=Object.keys(localStorage).find(k=>/^xray:architect:v1:[^:]+$/.test(k));const d=JSON.parse(localStorage.getItem(key));d.walls=d.walls.filter(w=>!w.id.includes('d00'));d.revision+=1;localStorage.setItem(key,JSON.stringify(d));return d.revision})()"
+    ],
+    [
+      "navigate",
+      "default",
+      "{{ORIGIN}}/"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('[data-hydration-status=ready]')?.getAttribute('data-hydration-status')==='ready'",
+      "120000"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Checks",
+      "--exact"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Review issues",
+      "--exact"
+    ],
+    [
+      "wait",
+      "default",
+      "!!document.querySelector('section[aria-label=\"Design model check\"]')",
+      "90000"
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const t=document.querySelector('section[aria-label=\"Design model check\"]')?.innerText||'';return !/duplicate surface|overlap for/.test(t)})()",
+      "repair clears duplicate and overlap findings"
+    ],
+    [
+      "errors"
+    ],
+    [
+      "dispose",
+      "default"
+    ],
+    [
+      "context",
+      "default"
+    ],
+    [
+      "viewport",
+      "default",
+      "834",
+      "1112"
+    ],
+    [
+      "navigate",
+      "default",
+      "{{ORIGIN}}/"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('[data-hydration-status=ready]')?.getAttribute('data-hydration-status') === 'ready'",
+      "120000"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Checks",
+      "--exact"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Review issues",
+      "--exact"
+    ],
+    [
+      "wait",
+      "default",
+      "!!document.querySelector('section[aria-label=\"Design model check\"]')",
+      "90000"
+    ],
+    [
+      "assert",
+      "default",
+      "document.querySelector('section[aria-label=\"Design model check\"]')?.innerText.includes('No architectural design is saved for this project yet')",
+      "empty model check explains that no design is saved"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Design",
+      "--exact"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Architectural workspace",
+      "--exact"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Load demonstration",
+      "--exact"
+    ],
+    [
+      "wait",
+      "default",
+      "(()=>{const k=Object.keys(localStorage).find(x=>/^xray:architect:v1:[^:]+$/.test(x));return !!k&&!!localStorage.getItem(k)})()",
+      "120000"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Checks",
+      "--exact"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Review issues",
+      "--exact"
+    ],
+    [
+      "wait",
+      "default",
+      "/No problems found in \\d+ walls and \\d+ rooms\\./.test(document.querySelector('section[aria-label=\"Design model check\"]')?.innerText||'')",
+      "120000"
+    ],
+    [
+      "assert",
+      "default",
+      "/No problems found in \\d+ walls and \\d+ rooms\\./.test(document.querySelector('section[aria-label=\"Design model check\"]')?.innerText||'')",
+      "demonstration design is sound"
+    ],
+    [
+      "screenshot",
+      "default",
+      "captures/tablet-834x1112/01-sound-design-no-problems.png"
+    ],
+    [
+      "eval",
+      "default",
+      "(()=>{const key=Object.keys(localStorage).find(k=>/^xray:architect:v1:[^:]+$/.test(k));if(!key)throw Error('saved design missing');const d=JSON.parse(localStorage.getItem(key));const first=d.walls[0];const clone=(w,id,name,patch)=>({...JSON.parse(JSON.stringify(w)),id,name,...patch,layers:w.layers.map((l,i)=>({...l,id:id+'-l'+i}))});d.walls.push(clone(first,'00000000-0000-4000-8000-00000000d001','Wall copy',{}));const second=d.walls[1];const mid=[(second.a[0]+second.b[0])/2,(second.a[1]+second.b[1])/2];d.walls.push(clone(second,'00000000-0000-4000-8000-00000000d002','Wall overlapping',{a:mid,b:[second.b[0]+(second.b[0]-second.a[0])/2,second.b[1]+(second.b[1]-second.a[1])/2]}));const ids=d.walls.map(w=>w.id);const dropIndex=d.walls.findIndex((w,i)=>i>1&&!ids.slice(0,0).includes(w.id)&&!w.id.includes('d00'));if(dropIndex<0)throw Error('no wall available to remove');const droppedId=d.walls[dropIndex].id;d.walls.splice(dropIndex,1);d.openings=d.openings.filter(o=>o.wallId!==droppedId);d.dimensions=d.dimensions.filter(x=>x.wallId!==droppedId);d.revision+=1;localStorage.setItem(key,JSON.stringify(d));return {walls:d.walls.length,revision:d.revision}})()"
+    ],
+    [
+      "navigate",
+      "default",
+      "{{ORIGIN}}/"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('[data-hydration-status=ready]')?.getAttribute('data-hydration-status')==='ready'",
+      "120000"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Checks",
+      "--exact"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Review issues",
+      "--exact"
+    ],
+    [
+      "wait",
+      "default",
+      "(()=>{const p=document.querySelector('section[aria-label=\"Design model check\"]');return !!p&&['duplicate-wall','overlapping-walls'].every(c=>[...p.querySelectorAll('li')].some(x=>x.getAttribute('data-model-issue')===c))})()",
+      "120000"
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const p=document.querySelector('section[aria-label=\"Design model check\"]');const t=(p?.innerText||'').replace(/\\s+/g,' ');const c=[...p.querySelectorAll('li')].map(x=>x.getAttribute('data-model-issue'));return c.includes('duplicate-wall')&&c.includes('overlapping-walls')&&/hidden duplicate surface and its wall area and cost count twice/.test(t)&&/overlap for \\d+ mm/.test(t)&&/\\d+ problems? found in/.test(t)})()",
+      "damaged design explains duplicate and overlapping walls"
+    ],
+    [
+      "screenshot",
+      "default",
+      "captures/tablet-834x1112/02-problems-explained.png"
+    ],
+    [
+      "eval",
+      "default",
+      "(()=>{const key=Object.keys(localStorage).find(k=>/^xray:architect:v1:[^:]+$/.test(k));const d=JSON.parse(localStorage.getItem(key));d.walls=d.walls.filter(w=>!w.id.includes('d00'));d.revision+=1;localStorage.setItem(key,JSON.stringify(d));return d.revision})()"
+    ],
+    [
+      "navigate",
+      "default",
+      "{{ORIGIN}}/"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('[data-hydration-status=ready]')?.getAttribute('data-hydration-status')==='ready'",
+      "120000"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Checks",
+      "--exact"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Review issues",
+      "--exact"
+    ],
+    [
+      "wait",
+      "default",
+      "!!document.querySelector('section[aria-label=\"Design model check\"]')",
+      "90000"
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const t=document.querySelector('section[aria-label=\"Design model check\"]')?.innerText||'';return !/duplicate surface|overlap for/.test(t)})()",
+      "repair clears duplicate and overlap findings"
+    ],
+    [
+      "errors"
+    ],
+    [
+      "dispose",
+      "default"
+    ]
+  ]
+}

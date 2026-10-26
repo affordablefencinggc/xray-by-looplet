@@ -1,0 +1,1125 @@
+{
+  "schemaVersion": 1,
+  "method": "raw CDP hot-socket declarative opcode batch; fail-fast; reactive readiness",
+  "host": "Daniels",
+  "startedAt": "2026-10-25T23:23:51.494Z",
+  "completedAt": "2026-10-25T23:23:55.876Z",
+  "node": "v24.19.0",
+  "browserVersion": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/151.0.7922.34",
+    "revision": "@782af9cb30a53f54487e5d2e44738645a8ec457c",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/151.0.0.0 Safari/537.36",
+    "jsVersion": "15.1.206.8"
+  },
+  "sourceCommitSha": "1d2f3f206c19804a03dfc793bb7f88b2cff4be60",
+  "origin": "http://127.0.0.1:8109",
+  "sourceTreeClean": false,
+  "sourceHashes": {
+    "fast-cdp.mjs": "c6c64cbfd63799af6e21792ad391d1a73124eff76df5e1e07e8f09ced867e0ee",
+    "run-fast-cdp.ps1": "75532a226e07f1665fcf9e9c884193badf2f778d553086ab34bd6fdbdbde95dc",
+    "invoke-dans1-fast-cdp.ps1": "29e174494fb34fa4acde2c8b0b8da1e82fd50945a31542f02e52bd2ca21f38e5",
+    "scenario:green.scenario.json": "390d2c6cf138083c262941a89b1a9d0e6800ab3d25c7a6c97e7ea53c055e34af"
+  },
+  "scenarioSha256": "390d2c6cf138083c262941a89b1a9d0e6800ab3d25c7a6c97e7ea53c055e34af",
+  "plannedOperations": 79,
+  "completedOperations": 79,
+  "elapsedMs": 4381.5287,
+  "verdict": "PASS",
+  "error": null,
+  "browserErrors": [],
+  "expectedCancellations": [
+    {
+      "url": "http://127.0.0.1:8109/api/pricing-research",
+      "maximum": 2,
+      "reason": "Supplier availability is a read-only GET; component cleanup aborts its status probe. Allow at most two exact GET cancellations in this viewport. No search POST is invoked and no price or project data changes.",
+      "observed": 2
+    },
+    {
+      "url": "http://127.0.0.1:8109/api/pricing-research",
+      "maximum": 2,
+      "reason": "Supplier availability is a read-only GET; component cleanup aborts its status probe. Allow at most two exact GET cancellations in this viewport. No search POST is invoked and no price or project data changes.",
+      "observed": 1
+    }
+  ],
+  "observedCancellations": [
+    {
+      "context": "desktop-1280x800",
+      "url": "http://127.0.0.1:8109/api/pricing-research",
+      "reason": "Supplier availability is a read-only GET; component cleanup aborts its status probe. Allow at most two exact GET cancellations in this viewport. No search POST is invoked and no price or project data changes.",
+      "event": {
+        "requestId": "30280.917",
+        "timestamp": 805555.641163,
+        "type": "Fetch",
+        "errorText": "net::ERR_ABORTED",
+        "canceled": true
+      },
+      "timestamp": "2026-10-25T23:23:52.738Z"
+    },
+    {
+      "context": "tablet-834x1112",
+      "url": "http://127.0.0.1:8109/api/pricing-research",
+      "reason": "Supplier availability is a read-only GET; component cleanup aborts its status probe. Allow at most two exact GET cancellations in this viewport. No search POST is invoked and no price or project data changes.",
+      "event": {
+        "requestId": "56696.917",
+        "timestamp": 805557.337183,
+        "type": "Fetch",
+        "errorText": "net::ERR_ABORTED",
+        "canceled": true
+      },
+      "timestamp": "2026-10-25T23:23:54.433Z"
+    },
+    {
+      "context": "desktop-1280x800",
+      "url": "http://127.0.0.1:8109/api/pricing-research",
+      "reason": "Supplier availability is a read-only GET; component cleanup aborts its status probe. Allow at most two exact GET cancellations in this viewport. No search POST is invoked and no price or project data changes.",
+      "event": {
+        "requestId": "30280.921",
+        "timestamp": 805558.378426,
+        "type": "Fetch",
+        "errorText": "net::ERR_ABORTED",
+        "canceled": true
+      },
+      "timestamp": "2026-10-25T23:23:55.475Z"
+    }
+  ],
+  "screenshots": [
+    {
+      "eventId": "ed545128-315d-4b72-be5c-3e5d03c7152e",
+      "context": "desktop-1280x800",
+      "targetId": "040B8FFEB1A6778FA1905A7DBD88B0A9",
+      "file": "desktop-1280x800/summary-overview.png",
+      "bytes": 134716,
+      "sha256": "daa34d35007150783679c908e4f59346363717e2ceab9f606d1f8e2183ec06cd"
+    },
+    {
+      "eventId": "d3f8a292-7df1-4ba0-a233-0e74c5c4a14f",
+      "context": "desktop-1280x800",
+      "targetId": "040B8FFEB1A6778FA1905A7DBD88B0A9",
+      "file": "desktop-1280x800/summary-voltage-sources.png",
+      "bytes": 135010,
+      "sha256": "16d53e18c6fd426023be2d304cd69411a62f5b05a8b584e40b5e458fe213ebc6"
+    },
+    {
+      "eventId": "993fc38b-6003-4b3e-8f3b-f4eef3781b54",
+      "context": "tablet-834x1112",
+      "targetId": "812066940D57677968C2C41E8C7CD515",
+      "file": "tablet-834x1112/summary-overview.png",
+      "bytes": 116453,
+      "sha256": "1336346526840ba9b239b43d9b63004601bb9307ccf77a93fb8a60218ae76e33"
+    },
+    {
+      "eventId": "eabac131-b939-4fa2-908c-26e5a2213c13",
+      "context": "tablet-834x1112",
+      "targetId": "812066940D57677968C2C41E8C7CD515",
+      "file": "tablet-834x1112/summary-voltage-sources.png",
+      "bytes": 101909,
+      "sha256": "df14d97687df39aa9c189ed32fcec256e29f06f5b2d26eda41168e5ca6596888"
+    },
+    {
+      "eventId": "6010dbd2-c08c-4dde-813f-e74be5d977e9",
+      "context": "desktop-1280x800",
+      "targetId": "040B8FFEB1A6778FA1905A7DBD88B0A9",
+      "file": "desktop-1280x800/export-log-current.png",
+      "bytes": 102038,
+      "sha256": "12bde669c58b6c828eac2d111666affe2d1917d3ffb1049c4c8eeb63b9f42152"
+    },
+    {
+      "eventId": "0ff1a2e2-c7ef-462c-bbb8-eef6d172c766",
+      "context": "desktop-1280x800",
+      "targetId": "040B8FFEB1A6778FA1905A7DBD88B0A9",
+      "file": "desktop-1280x800/export-log-out-of-date.png",
+      "bytes": 123732,
+      "sha256": "d07177a3113514bd4adbc8fe657de960797e7c24aebcaf0c04d8722168355d2a"
+    }
+  ],
+  "cleanup": {
+    "attempted": true,
+    "disposed": [
+      "desktop-1280x800",
+      "tablet-834x1112"
+    ],
+    "errors": []
+  },
+  "receipts": [
+    {
+      "index": 0,
+      "opcode": "expect-cancelled-fetch",
+      "context": "http://127.0.0.1:8109/api/pricing-research",
+      "elapsedMs": 0.3983999999999952,
+      "value": {
+        "url": "http://127.0.0.1:8109/api/pricing-research",
+        "maximum": 2,
+        "reason": "Supplier availability is a read-only GET; component cleanup aborts its status probe. Allow at most two exact GET cancellations in this viewport. No search POST is invoked and no price or project data changes."
+      }
+    },
+    {
+      "index": 1,
+      "opcode": "context",
+      "context": "desktop-1280x800",
+      "elapsedMs": 80.7482,
+      "value": {
+        "created": "desktop-1280x800",
+        "targetId": "040B8FFEB1A6778FA1905A7DBD88B0A9"
+      }
+    },
+    {
+      "index": 2,
+      "opcode": "viewport",
+      "context": "desktop-1280x800",
+      "elapsedMs": 5.256699999999995,
+      "value": {
+        "width": 1280,
+        "height": 800,
+        "deviceScaleFactor": 1,
+        "mobile": false
+      }
+    },
+    {
+      "index": 3,
+      "opcode": "init-script",
+      "context": "desktop-1280x800",
+      "elapsedMs": 0.6514999999999986,
+      "value": {
+        "identifier": "1"
+      }
+    },
+    {
+      "index": 4,
+      "opcode": "navigate",
+      "context": "desktop-1280x800",
+      "elapsedMs": 11.58019999999999,
+      "value": {
+        "frameId": "040B8FFEB1A6778FA1905A7DBD88B0A9",
+        "url": "http://127.0.0.1:8109/"
+      }
+    },
+    {
+      "index": 5,
+      "opcode": "wait",
+      "context": "desktop-1280x800",
+      "elapsedMs": 782.2995000000001,
+      "value": true
+    },
+    {
+      "index": 6,
+      "opcode": "click-selector",
+      "context": "desktop-1280x800",
+      "elapsedMs": 70.15680000000009,
+      "value": {
+        "selector": "[aria-label=\"Project name: Untitled project. Click to rename.\"]",
+        "count": 1,
+        "x": 337,
+        "y": 30,
+        "label": "Project name: Untitled project. Click to rename.",
+        "tagName": "button",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 7,
+      "opcode": "wait",
+      "context": "desktop-1280x800",
+      "elapsedMs": 10.178300000000036,
+      "value": true
+    },
+    {
+      "index": 8,
+      "opcode": "fill",
+      "context": "desktop-1280x800",
+      "elapsedMs": 2.586300000000051,
+      "value": {
+        "selector": "section.project-details input",
+        "value": "Synthetic Electrical Demo",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 9,
+      "opcode": "click-selector",
+      "context": "desktop-1280x800",
+      "elapsedMs": 20.40160000000003,
+      "value": {
+        "selector": "section.project-details form button:first-of-type",
+        "count": 1,
+        "x": 982,
+        "y": 363,
+        "label": "Save project name",
+        "tagName": "button",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 10,
+      "opcode": "wait",
+      "context": "desktop-1280x800",
+      "elapsedMs": 3.1328000000000884,
+      "value": true
+    },
+    {
+      "index": 11,
+      "opcode": "click-selector",
+      "context": "desktop-1280x800",
+      "elapsedMs": 20.735099999999875,
+      "value": {
+        "selector": "dialog[aria-label=\"Project\"] button[aria-label=\"Close Project\"]",
+        "count": 1,
+        "x": 1159,
+        "y": 83,
+        "label": "Close Project",
+        "tagName": "button",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 12,
+      "opcode": "wait",
+      "context": "desktop-1280x800",
+      "elapsedMs": 0.7101000000000113,
+      "value": true
+    },
+    {
+      "index": 13,
+      "opcode": "eval",
+      "context": "desktop-1280x800",
+      "elapsedMs": 0.7602999999999156,
+      "value": {
+        "projectId": "job-6f0826ae-f216-4d02-8155-8e56d8e1bb93",
+        "projectName": "Synthetic Electrical Demo",
+        "draftRevision": 1,
+        "boardCount": 2,
+        "circuitCount": 6,
+        "calculated": false
+      }
+    },
+    {
+      "index": 14,
+      "opcode": "click-selector",
+      "context": "desktop-1280x800",
+      "elapsedMs": 183.30819999999994,
+      "value": {
+        "selector": "nav[aria-label=\"Main workflow\"] .workflow-main-tabs button:nth-of-type(5)",
+        "count": 1,
+        "x": 835,
+        "y": 99,
+        "label": "Estimate",
+        "tagName": "button",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 15,
+      "opcode": "wait",
+      "context": "desktop-1280x800",
+      "elapsedMs": 35.59529999999995,
+      "value": true
+    },
+    {
+      "index": 16,
+      "opcode": "click-selector",
+      "context": "desktop-1280x800",
+      "elapsedMs": 144.78319999999985,
+      "value": {
+        "selector": "form[data-electrical-worksheet] button[type=\"submit\"]",
+        "count": 1,
+        "x": 388,
+        "y": 467,
+        "label": "Calculate electrical draft",
+        "tagName": "button",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 17,
+      "opcode": "wait",
+      "context": "desktop-1280x800",
+      "elapsedMs": 51.307599999999866,
+      "value": true
+    },
+    {
+      "index": 18,
+      "opcode": "assert",
+      "context": "desktop-1280x800",
+      "elapsedMs": 25.31970000000001,
+      "value": true
+    },
+    {
+      "index": 19,
+      "opcode": "eval",
+      "context": "desktop-1280x800",
+      "elapsedMs": 1.641399999999976,
+      "value": {
+        "viewport": {
+          "width": 1280,
+          "height": 800
+        },
+        "summary": {
+          "top": 179,
+          "left": 309,
+          "width": 507
+        },
+        "horizontalOverflow": false,
+        "jobText": "HAND OVER THE WORKSHEET FIGURES\n\nElectrical summary\n\nSynthetic Electrical Demo | 2026-10-26 | saved worksheet revision 2\n\nDraft, not verified\n\nThe print page is formatted for one A4 landscape sheet. The CSV and JSON use the same boards, circuits, loads, phases, voltage-drop values, sources, diagram and limits statement.\n\nPrint electrical summary\nDownload print page (HTML)\nDownload summary CSV\nDownload summary JSON\n\nELECTRICAL SUMMARY | DRAFT, NOT VERIFIED\n\nElectrical summary\n\nSynthetic Electrical Demo\n\nExport date: 2026-10-26\nWorksheet revision: 2\n\nBoards and phase totals\n\nAll boards: 14.5 kW connected; 11.6 kW demand.\n\nAll boards L1 / L2 / L3: 5.3 / 4.4 / 4.8 kW.\n\nMB-1\nFeed\nStated supply\nWays\n0 used / 12; 12 spare\nDirect connected load\n0 kW\nConnected load including feeds\n14.5 kW\nDemand\n11.6 kW\nDirect L1 / L2 / L3\n0 / 0 / 0 kW\nL1 / L2 / L3 including feeds\n5.3 / 4.4 / 4.8 kW\nCircuits, including feeds\nRANGE, LIGHTS-1, LIGHTS-2, OUTLETS-1, PUMP-1, SIGN-1\nSB-2\nFeed\nFrom MB-1\nWays\n6 used / 6; 0 spare\nDirect connected load\n14.5 kW\nConnected load including feeds\n14.5 kW\nDemand\n12.32 kW\nDirect L1 / L2 / L3\n5.3 / 4.4 / 4.8 kW\nL1 / L2 / L3 including feeds\n5.3 / 4.4 / 4.8 kW\nCircuits, including feeds\nRANGE, LIGHTS-1, LIGHTS-2, OUTLETS-1, PUMP-1, SIGN-1\nCircuits and loads\nRANGE\n\nElectric range\n\nBoard\nSB-2\nPhase\n3-phase, L1\nLoad\n7.2 kW on SB-2 (3-phase)\nWays\nSB-2 way 1\nSource records\nsynthetic single-line record, row 1\nLIGHTS-1\n\nLighting north\n\nBoard\nSB-2\nPhase\nL1\nLoad\n1.8 kW on SB-2 (L1)\nWays\nSB-2 way 2\nSource records\nsynthetic single-line record, row 2\nLIGHTS-2\n\nLighting south\n\nBoard\nSB-2\nPhase\nL2\nLoad\n1.2 kW on SB-2 (L2)\nWays\nSB-2 way 3\nSource records\nsynthetic single-line record, row 3\nOUTLETS-1\n\nGeneral outlets\n\nBoard\nSB-2\nPhase\nL3\nLoad\n2.4 kW on SB-2 (L3)\nWays\nSB-2 way 4\nSource records\nsynthetic single-line record, row 4\nPUMP-1\n\nWater pump\n\nBoard\nSB-2\nPhase\nL1\nLoad\n1.1 kW on SB-2 (L1)\nWays\nSB-2 way 5\nSource records\nsynthetic single-line record, row 5\nSIGN-1\n\nEntry sign\n\nBoard\nSB-2\nPhase\nL2\nLoad\n0.8 kW on SB-2 (L2)\nWays\nSB-2 way 6\nSource records\nsynthetic single-line record, row 6\n\nEach load row and its source: RANGE: 7.2 kW (synthetic load schedule, row 1); LIGHTS-1: 1.8 kW (synthetic load schedule, row 2); LIGHTS-2: 1.2 kW (synthetic load schedule, row 3); OUTLETS-1: 2.4 kW (synthetic load schedule, row 4); PUMP-1: 1.1 kW (synthetic load schedule, row 5); SIGN-1: 0.8 kW (synthetic load schedule, row 6)\n\nVoltage-drop runs and sources\nRANGE\nInputs\n400 V; 10 A; 20 m; 1.2 mV/A.m\nDrop\n0.24 V (0.06%); total 1.49 V (0.3725%)\nLimit typed\n4% | Within supplied limit: Ye"
+      }
+    },
+    {
+      "index": 20,
+      "opcode": "screenshot",
+      "context": "desktop-1280x800",
+      "elapsedMs": 103.77930000000015,
+      "value": {
+        "eventId": "ed545128-315d-4b72-be5c-3e5d03c7152e",
+        "context": "desktop-1280x800",
+        "targetId": "040B8FFEB1A6778FA1905A7DBD88B0A9",
+        "file": "desktop-1280x800/summary-overview.png",
+        "bytes": 134716,
+        "sha256": "daa34d35007150783679c908e4f59346363717e2ceab9f606d1f8e2183ec06cd"
+      }
+    },
+    {
+      "index": 21,
+      "opcode": "eval",
+      "context": "desktop-1280x800",
+      "elapsedMs": 0.8364999999998872,
+      "value": true
+    },
+    {
+      "index": 22,
+      "opcode": "screenshot",
+      "context": "desktop-1280x800",
+      "elapsedMs": 102.39300000000003,
+      "value": {
+        "eventId": "d3f8a292-7df1-4ba0-a233-0e74c5c4a14f",
+        "context": "desktop-1280x800",
+        "targetId": "040B8FFEB1A6778FA1905A7DBD88B0A9",
+        "file": "desktop-1280x800/summary-voltage-sources.png",
+        "bytes": 135010,
+        "sha256": "16d53e18c6fd426023be2d304cd69411a62f5b05a8b584e40b5e458fe213ebc6"
+      }
+    },
+    {
+      "index": 23,
+      "opcode": "expect-cancelled-fetch",
+      "context": "http://127.0.0.1:8109/api/pricing-research",
+      "elapsedMs": 0.059799999999995634,
+      "value": {
+        "url": "http://127.0.0.1:8109/api/pricing-research",
+        "maximum": 2,
+        "reason": "Supplier availability is a read-only GET; component cleanup aborts its status probe. Allow at most two exact GET cancellations in this viewport. No search POST is invoked and no price or project data changes."
+      }
+    },
+    {
+      "index": 24,
+      "opcode": "context",
+      "context": "tablet-834x1112",
+      "elapsedMs": 81.17759999999998,
+      "value": {
+        "created": "tablet-834x1112",
+        "targetId": "812066940D57677968C2C41E8C7CD515"
+      }
+    },
+    {
+      "index": 25,
+      "opcode": "viewport",
+      "context": "tablet-834x1112",
+      "elapsedMs": 1.7687000000000808,
+      "value": {
+        "width": 834,
+        "height": 1112,
+        "deviceScaleFactor": 1,
+        "mobile": false
+      }
+    },
+    {
+      "index": 26,
+      "opcode": "init-script",
+      "context": "tablet-834x1112",
+      "elapsedMs": 0.3508999999999105,
+      "value": {
+        "identifier": "1"
+      }
+    },
+    {
+      "index": 27,
+      "opcode": "navigate",
+      "context": "tablet-834x1112",
+      "elapsedMs": 11.707300000000032,
+      "value": {
+        "frameId": "812066940D57677968C2C41E8C7CD515",
+        "url": "http://127.0.0.1:8109/"
+      }
+    },
+    {
+      "index": 28,
+      "opcode": "wait",
+      "context": "tablet-834x1112",
+      "elapsedMs": 813.4565000000002,
+      "value": true
+    },
+    {
+      "index": 29,
+      "opcode": "click-selector",
+      "context": "tablet-834x1112",
+      "elapsedMs": 54.8467999999998,
+      "value": {
+        "selector": "[aria-label=\"Project name: Untitled project. Click to rename.\"]",
+        "count": 1,
+        "x": 203,
+        "y": 30,
+        "label": "Project name: Untitled project. Click to rename.",
+        "tagName": "button",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 30,
+      "opcode": "wait",
+      "context": "tablet-834x1112",
+      "elapsedMs": 16.90689999999995,
+      "value": true
+    },
+    {
+      "index": 31,
+      "opcode": "fill",
+      "context": "tablet-834x1112",
+      "elapsedMs": 20.43769999999995,
+      "value": {
+        "selector": "section.project-details input",
+        "value": "Synthetic Electrical Demo",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 32,
+      "opcode": "click-selector",
+      "context": "tablet-834x1112",
+      "elapsedMs": 25.471599999999853,
+      "value": {
+        "selector": "section.project-details form button:first-of-type",
+        "count": 1,
+        "x": 562,
+        "y": 352,
+        "label": "Save project name",
+        "tagName": "button",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 33,
+      "opcode": "wait",
+      "context": "tablet-834x1112",
+      "elapsedMs": 3.747400000000198,
+      "value": true
+    },
+    {
+      "index": 34,
+      "opcode": "click-selector",
+      "context": "tablet-834x1112",
+      "elapsedMs": 35.21270000000004,
+      "value": {
+        "selector": "dialog[aria-label=\"Project\"] button[aria-label=\"Close Project\"]",
+        "count": 1,
+        "x": 751,
+        "y": 74,
+        "label": "Close Project",
+        "tagName": "button",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 35,
+      "opcode": "wait",
+      "context": "tablet-834x1112",
+      "elapsedMs": 0.5904999999997926,
+      "value": true
+    },
+    {
+      "index": 36,
+      "opcode": "eval",
+      "context": "tablet-834x1112",
+      "elapsedMs": 0.6244000000001506,
+      "value": {
+        "projectId": "job-133ec266-78b4-42e4-88a1-546da1d476e9",
+        "projectName": "Synthetic Electrical Demo",
+        "draftRevision": 1,
+        "boardCount": 2,
+        "circuitCount": 6,
+        "calculated": false
+      }
+    },
+    {
+      "index": 37,
+      "opcode": "click-selector",
+      "context": "tablet-834x1112",
+      "elapsedMs": 184.3402000000001,
+      "value": {
+        "selector": "nav[aria-label=\"Main workflow\"] .workflow-main-tabs button:nth-of-type(5)",
+        "count": 1,
+        "x": 612,
+        "y": 99,
+        "label": "Estimate",
+        "tagName": "button",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 38,
+      "opcode": "wait",
+      "context": "tablet-834x1112",
+      "elapsedMs": 19.23770000000013,
+      "value": true
+    },
+    {
+      "index": 39,
+      "opcode": "click-selector",
+      "context": "tablet-834x1112",
+      "elapsedMs": 128.5372000000002,
+      "value": {
+        "selector": "form[data-electrical-worksheet] button[type=\"submit\"]",
+        "count": 1,
+        "x": 120,
+        "y": 623,
+        "label": "Calculate electrical draft",
+        "tagName": "button",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 40,
+      "opcode": "wait",
+      "context": "tablet-834x1112",
+      "elapsedMs": 25.427500000000236,
+      "value": true
+    },
+    {
+      "index": 41,
+      "opcode": "assert",
+      "context": "tablet-834x1112",
+      "elapsedMs": 27.3746000000001,
+      "value": true
+    },
+    {
+      "index": 42,
+      "opcode": "eval",
+      "context": "tablet-834x1112",
+      "elapsedMs": 0.955199999999877,
+      "value": {
+        "viewport": {
+          "width": 834,
+          "height": 1112
+        },
+        "summary": {
+          "top": 179,
+          "left": 41,
+          "width": 737
+        },
+        "horizontalOverflow": false,
+        "jobText": "HAND OVER THE WORKSHEET FIGURES\n\nElectrical summary\n\nSynthetic Electrical Demo | 2026-10-26 | saved worksheet revision 2\n\nDraft, not verified\n\nThe print page is formatted for one A4 landscape sheet. The CSV and JSON use the same boards, circuits, loads, phases, voltage-drop values, sources, diagram and limits statement.\n\nPrint electrical summary\nDownload print page (HTML)\nDownload summary CSV\nDownload summary JSON\n\nELECTRICAL SUMMARY | DRAFT, NOT VERIFIED\n\nElectrical summary\n\nSynthetic Electrical Demo\n\nExport date: 2026-10-26\nWorksheet revision: 2\n\nBoards and phase totals\n\nAll boards: 14.5 kW connected; 11.6 kW demand.\n\nAll boards L1 / L2 / L3: 5.3 / 4.4 / 4.8 kW.\n\nMB-1\nFeed\nStated supply\nWays\n0 used / 12; 12 spare\nDirect connected load\n0 kW\nConnected load including feeds\n14.5 kW\nDemand\n11.6 kW\nDirect L1 / L2 / L3\n0 / 0 / 0 kW\nL1 / L2 / L3 including feeds\n5.3 / 4.4 / 4.8 kW\nCircuits, including feeds\nRANGE, LIGHTS-1, LIGHTS-2, OUTLETS-1, PUMP-1, SIGN-1\nSB-2\nFeed\nFrom MB-1\nWays\n6 used / 6; 0 spare\nDirect connected load\n14.5 kW\nConnected load including feeds\n14.5 kW\nDemand\n12.32 kW\nDirect L1 / L2 / L3\n5.3 / 4.4 / 4.8 kW\nL1 / L2 / L3 including feeds\n5.3 / 4.4 / 4.8 kW\nCircuits, including feeds\nRANGE, LIGHTS-1, LIGHTS-2, OUTLETS-1, PUMP-1, SIGN-1\nCircuits and loads\nRANGE\n\nElectric range\n\nBoard\nSB-2\nPhase\n3-phase, L1\nLoad\n7.2 kW on SB-2 (3-phase)\nWays\nSB-2 way 1\nSource records\nsynthetic single-line record, row 1\nLIGHTS-1\n\nLighting north\n\nBoard\nSB-2\nPhase\nL1\nLoad\n1.8 kW on SB-2 (L1)\nWays\nSB-2 way 2\nSource records\nsynthetic single-line record, row 2\nLIGHTS-2\n\nLighting south\n\nBoard\nSB-2\nPhase\nL2\nLoad\n1.2 kW on SB-2 (L2)\nWays\nSB-2 way 3\nSource records\nsynthetic single-line record, row 3\nOUTLETS-1\n\nGeneral outlets\n\nBoard\nSB-2\nPhase\nL3\nLoad\n2.4 kW on SB-2 (L3)\nWays\nSB-2 way 4\nSource records\nsynthetic single-line record, row 4\nPUMP-1\n\nWater pump\n\nBoard\nSB-2\nPhase\nL1\nLoad\n1.1 kW on SB-2 (L1)\nWays\nSB-2 way 5\nSource records\nsynthetic single-line record, row 5\nSIGN-1\n\nEntry sign\n\nBoard\nSB-2\nPhase\nL2\nLoad\n0.8 kW on SB-2 (L2)\nWays\nSB-2 way 6\nSource records\nsynthetic single-line record, row 6\n\nEach load row and its source: RANGE: 7.2 kW (synthetic load schedule, row 1); LIGHTS-1: 1.8 kW (synthetic load schedule, row 2); LIGHTS-2: 1.2 kW (synthetic load schedule, row 3); OUTLETS-1: 2.4 kW (synthetic load schedule, row 4); PUMP-1: 1.1 kW (synthetic load schedule, row 5); SIGN-1: 0.8 kW (synthetic load schedule, row 6)\n\nVoltage-drop runs and sources\nRANGE\nInputs\n400 V; 10 A; 20 m; 1.2 mV/A.m\nDrop\n0.24 V (0.06%); total 1.49 V (0.3725%)\nLimit typed\n4% | Within supplied limit: Ye"
+      }
+    },
+    {
+      "index": 43,
+      "opcode": "screenshot",
+      "context": "tablet-834x1112",
+      "elapsedMs": 70.83140000000003,
+      "value": {
+        "eventId": "993fc38b-6003-4b3e-8f3b-f4eef3781b54",
+        "context": "tablet-834x1112",
+        "targetId": "812066940D57677968C2C41E8C7CD515",
+        "file": "tablet-834x1112/summary-overview.png",
+        "bytes": 116453,
+        "sha256": "1336346526840ba9b239b43d9b63004601bb9307ccf77a93fb8a60218ae76e33"
+      }
+    },
+    {
+      "index": 44,
+      "opcode": "eval",
+      "context": "tablet-834x1112",
+      "elapsedMs": 0.7854999999999563,
+      "value": true
+    },
+    {
+      "index": 45,
+      "opcode": "screenshot",
+      "context": "tablet-834x1112",
+      "elapsedMs": 100.30010000000038,
+      "value": {
+        "eventId": "eabac131-b939-4fa2-908c-26e5a2213c13",
+        "context": "tablet-834x1112",
+        "targetId": "812066940D57677968C2C41E8C7CD515",
+        "file": "tablet-834x1112/summary-voltage-sources.png",
+        "bytes": 101909,
+        "sha256": "df14d97687df39aa9c189ed32fcec256e29f06f5b2d26eda41168e5ca6596888"
+      }
+    },
+    {
+      "index": 46,
+      "opcode": "eval",
+      "context": "desktop-1280x800",
+      "elapsedMs": 0.7238999999999578,
+      "value": true
+    },
+    {
+      "index": 47,
+      "opcode": "click-selector",
+      "context": "desktop-1280x800",
+      "elapsedMs": 48.30069999999978,
+      "value": {
+        "selector": "[data-electrical-summary-export] .electrical-summary-actions button:nth-of-type(1)",
+        "count": 1,
+        "x": 440,
+        "y": 467,
+        "label": "Print electrical summary",
+        "tagName": "button",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 48,
+      "opcode": "assert",
+      "context": "desktop-1280x800",
+      "elapsedMs": 0.4909000000002379,
+      "value": true
+    },
+    {
+      "index": 49,
+      "opcode": "click-selector",
+      "context": "desktop-1280x800",
+      "elapsedMs": 22.046600000000126,
+      "value": {
+        "selector": "[data-electrical-summary-export] .electrical-summary-actions button:nth-of-type(2)",
+        "count": 1,
+        "x": 685,
+        "y": 467,
+        "label": "Download print page (HTML)",
+        "tagName": "button",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 50,
+      "opcode": "wait",
+      "context": "desktop-1280x800",
+      "elapsedMs": 29.203500000000076,
+      "value": true
+    },
+    {
+      "index": 51,
+      "opcode": "click-selector",
+      "context": "desktop-1280x800",
+      "elapsedMs": 61.42729999999983,
+      "value": {
+        "selector": "[data-electrical-summary-export] .electrical-summary-actions button:nth-of-type(3)",
+        "count": 1,
+        "x": 440,
+        "y": 467,
+        "label": "Download summary CSV",
+        "tagName": "button",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 52,
+      "opcode": "wait",
+      "context": "desktop-1280x800",
+      "elapsedMs": 4.811999999999898,
+      "value": true
+    },
+    {
+      "index": 53,
+      "opcode": "click-selector",
+      "context": "desktop-1280x800",
+      "elapsedMs": 20.271799999999985,
+      "value": {
+        "selector": "[data-electrical-summary-export] .electrical-summary-actions button:nth-of-type(4)",
+        "count": 1,
+        "x": 685,
+        "y": 467,
+        "label": "Download summary JSON",
+        "tagName": "button",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 54,
+      "opcode": "wait",
+      "context": "desktop-1280x800",
+      "elapsedMs": 30.12639999999965,
+      "value": true
+    },
+    {
+      "index": 55,
+      "opcode": "wait",
+      "context": "desktop-1280x800",
+      "elapsedMs": 1.0060999999996056,
+      "value": true
+    },
+    {
+      "index": 56,
+      "opcode": "eval",
+      "context": "desktop-1280x800",
+      "elapsedMs": 1.4816000000000713,
+      "value": {
+        "files": [
+          {
+            "filename": "electrical-summary.html",
+            "mime": "text/html;charset=utf-8",
+            "bytes": 31603,
+            "intercepted": true
+          },
+          {
+            "filename": "electrical-summary.csv",
+            "mime": "text/csv;charset=utf-8",
+            "bytes": 35275,
+            "intercepted": true
+          },
+          {
+            "filename": "electrical-summary.json",
+            "mime": "application/json;charset=utf-8",
+            "bytes": 77780,
+            "intercepted": true
+          }
+        ],
+        "checks": {
+          "htmlType": true,
+          "csvType": true,
+          "jsonType": true,
+          "htmlA4Landscape": true,
+          "htmlHasLimits": true,
+          "csvAndJsonRowsMatch": true,
+          "csvHasDiagram": true,
+          "summaryHasSixCircuits": true,
+          "summaryHasTwoBoards": true,
+          "summaryIncludesSource": true,
+          "summaryIncludesSubmain": true,
+          "summaryHasThreePhase": true,
+          "limitsExact": true,
+          "logHashesMatch": true,
+          "logRevisionMatches": true
+        },
+        "summary": {
+          "jobName": "Synthetic Electrical Demo",
+          "draftRevision": 2,
+          "circuitCount": 6,
+          "boardCount": 2,
+          "phaseTotals": {
+            "L1": 5.300000000000001,
+            "L2": 4.3999999999999995,
+            "L3": 4.8
+          },
+          "voltageDropRun": {
+            "circuitId": "RANGE",
+            "nominalVoltageV": 400,
+            "loadCurrentA": 10,
+            "routeLengthM": 20,
+            "cableMvPerAmpM": 1.2,
+            "dropV": 0.24,
+            "dropPercent": 0.06,
+            "upstreamSubmains": [
+              {
+                "boardId": "SB-2",
+                "dropV": 1.25,
+                "sourceReference": "synthetic submain calc"
+              }
+            ],
+            "totalDropV": 1.49,
+            "totalDropPercent": 0.3725,
+            "maxDropPercent": 4,
+            "withinSuppliedLimit": true,
+            "sourceReferences": {
+              "nominalVoltage": "synthetic supply note",
+              "loadCurrent": "synthetic current calc",
+              "routeLength": "synthetic route measurement",
+              "cableCoefficient": "synthetic cable data",
+              "allowedDrop": "synthetic project limit"
+            }
+          },
+          "diagram": "ready",
+          "limitsStatement": "a record of the figures typed on this worksheet, not a design or a compliance check"
+        },
+        "exportLog": [
+          {
+            "id": "e957a132-f069-4c33-a953-cabab963ffaf",
+            "kind": "electrical-summary-json",
+            "filename": "electrical-summary.json",
+            "at": "2026-10-25T23:23:54.993Z",
+            "basis": "electrical-drafts",
+            "revision": 2,
+            "sha256": "985e9a0020949b90b042f9d64bcbdb93359eadb8471ccf7eb49e79cc09e66513",
+            "bytes": 77780
+          },
+          {
+            "id": "971840d7-3304-42de-9d00-b4d7ed7d3429",
+            "kind": "electrical-summary-csv",
+            "filename": "electrical-summary.csv",
+            "at": "2026-10-25T23:23:54.968Z",
+            "basis": "electrical-drafts",
+            "revision": 2,
+            "sha256": "8f39f162df037420d29822a2905047e844f83437058db0c5a6771cdd40863284",
+            "bytes": 35275
+          },
+          {
+            "id": "953d8dc3-9bb9-4505-a05a-fbad3c11e530",
+            "kind": "electrical-summary-html",
+            "filename": "electrical-summary.html",
+            "at": "2026-10-25T23:23:54.878Z",
+            "basis": "electrical-drafts",
+            "revision": 2,
+            "sha256": "bdac2c9970d8ccb2cfc2e44e4a7286373ccc8d3b2d556c3a55b68072c375bc67",
+            "bytes": 31603
+          }
+        ]
+      }
+    },
+    {
+      "index": 57,
+      "opcode": "assert",
+      "context": "desktop-1280x800",
+      "elapsedMs": 0.5963000000001557,
+      "value": true
+    },
+    {
+      "index": 58,
+      "opcode": "click-selector",
+      "context": "desktop-1280x800",
+      "elapsedMs": 38.80540000000019,
+      "value": {
+        "selector": "nav[aria-label=\"Main workflow\"] button.workflow-checks",
+        "count": 1,
+        "x": 1182,
+        "y": 99,
+        "label": "Checks",
+        "tagName": "button",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 59,
+      "opcode": "wait",
+      "context": "desktop-1280x800",
+      "elapsedMs": 2.7338999999997213,
+      "value": true
+    },
+    {
+      "index": 60,
+      "opcode": "click-selector",
+      "context": "desktop-1280x800",
+      "elapsedMs": 33.38670000000002,
+      "value": {
+        "selector": "nav[aria-label=\"Workspace tools\"] button:nth-of-type(2)",
+        "count": 1,
+        "x": 248,
+        "y": 144,
+        "label": "Evidence & exports",
+        "tagName": "button",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 61,
+      "opcode": "wait",
+      "context": "desktop-1280x800",
+      "elapsedMs": 4.542699999999968,
+      "value": true
+    },
+    {
+      "index": 62,
+      "opcode": "eval",
+      "context": "desktop-1280x800",
+      "elapsedMs": 6.955900000000383,
+      "value": true
+    },
+    {
+      "index": 63,
+      "opcode": "screenshot",
+      "context": "desktop-1280x800",
+      "elapsedMs": 72.33649999999989,
+      "value": {
+        "eventId": "6010dbd2-c08c-4dde-813f-e74be5d977e9",
+        "context": "desktop-1280x800",
+        "targetId": "040B8FFEB1A6778FA1905A7DBD88B0A9",
+        "file": "desktop-1280x800/export-log-current.png",
+        "bytes": 102038,
+        "sha256": "12bde669c58b6c828eac2d111666affe2d1917d3ffb1049c4c8eeb63b9f42152"
+      }
+    },
+    {
+      "index": 64,
+      "opcode": "click-selector",
+      "context": "desktop-1280x800",
+      "elapsedMs": 15.783500000000004,
+      "value": {
+        "selector": ".proof-heading button",
+        "count": 1,
+        "x": 361,
+        "y": 296,
+        "label": "Export current manifest",
+        "tagName": "button",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 65,
+      "opcode": "wait",
+      "context": "desktop-1280x800",
+      "elapsedMs": 24.800700000000234,
+      "value": true
+    },
+    {
+      "index": 66,
+      "opcode": "assert",
+      "context": "desktop-1280x800",
+      "elapsedMs": 1.2432999999996355,
+      "value": true
+    },
+    {
+      "index": 67,
+      "opcode": "wait",
+      "context": "desktop-1280x800",
+      "elapsedMs": 0.5772999999999229,
+      "value": true
+    },
+    {
+      "index": 68,
+      "opcode": "click-selector",
+      "context": "desktop-1280x800",
+      "elapsedMs": 207.6552999999999,
+      "value": {
+        "selector": "nav[aria-label=\"Main workflow\"] .workflow-main-tabs button:nth-of-type(5)",
+        "count": 1,
+        "x": 835,
+        "y": 99,
+        "label": "Estimate",
+        "tagName": "button",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 69,
+      "opcode": "wait",
+      "context": "desktop-1280x800",
+      "elapsedMs": 57.259199999999964,
+      "value": true
+    },
+    {
+      "index": 70,
+      "opcode": "fill",
+      "context": "desktop-1280x800",
+      "elapsedMs": 38.429299999999785,
+      "value": {
+        "selector": "[data-electrical-worksheet] input[id$=\"-vd-0-length-value\"]",
+        "value": "25",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 71,
+      "opcode": "wait",
+      "context": "desktop-1280x800",
+      "elapsedMs": 84.72420000000011,
+      "value": true
+    },
+    {
+      "index": 72,
+      "opcode": "click-selector",
+      "context": "desktop-1280x800",
+      "elapsedMs": 40.85739999999987,
+      "value": {
+        "selector": "nav[aria-label=\"Main workflow\"] button.workflow-checks",
+        "count": 1,
+        "x": 1182,
+        "y": 99,
+        "label": "Checks",
+        "tagName": "button",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 73,
+      "opcode": "click-selector",
+      "context": "desktop-1280x800",
+      "elapsedMs": 47.07009999999991,
+      "value": {
+        "selector": "nav[aria-label=\"Workspace tools\"] button:nth-of-type(2)",
+        "count": 1,
+        "x": 248,
+        "y": 144,
+        "label": "Evidence & exports",
+        "tagName": "button",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 74,
+      "opcode": "wait",
+      "context": "desktop-1280x800",
+      "elapsedMs": 1.9713999999994485,
+      "value": true
+    },
+    {
+      "index": 75,
+      "opcode": "eval",
+      "context": "desktop-1280x800",
+      "elapsedMs": 2.481900000000678,
+      "value": [
+        {
+          "text": "Electrical summary in evidence manifest (JSON) xray-evidence.json | 2026-10-25 23:23 UTC | SHA-256 3215bc937ca1\nOut of date: made from electrical worksheet revision 2; it is now revision 3. Export again to get a current copy.",
+          "state": "out-of-date"
+        },
+        {
+          "text": "Evidence manifest (JSON) xray-evidence.json | 2026-10-25 23:23 UTC | SHA-256 0afefdc7ca12\nCurrent: made from project record revision 2, which is still the latest.",
+          "state": "current"
+        },
+        {
+          "text": "Electrical summary (JSON) electrical-summary.json | 2026-10-25 23:23 UTC | SHA-256 985e9a002094\nOut of date: made from electrical worksheet revision 2; it is now revision 3. Export again to get a current copy.",
+          "state": "out-of-date"
+        },
+        {
+          "text": "Electrical summary (CSV) electrical-summary.csv | 2026-10-25 23:23 UTC | SHA-256 8f39f162df03\nOut of date: made from electrical worksheet revision 2; it is now revision 3. Export again to get a current copy.",
+          "state": "out-of-date"
+        },
+        {
+          "text": "Electrical summary (print page, HTML) electrical-summary.html | 2026-10-25 23:23 UTC | SHA-256 bdac2c9970d8\nOut of date: made from electrical worksheet revision 2; it is now revision 3. Export again to get a current copy.",
+          "state": "out-of-date"
+        }
+      ]
+    },
+    {
+      "index": 76,
+      "opcode": "screenshot",
+      "context": "desktop-1280x800",
+      "elapsedMs": 84.76140000000032,
+      "value": {
+        "eventId": "0ff1a2e2-c7ef-462c-bbb8-eef6d172c766",
+        "context": "desktop-1280x800",
+        "targetId": "040B8FFEB1A6778FA1905A7DBD88B0A9",
+        "file": "desktop-1280x800/export-log-out-of-date.png",
+        "bytes": 123732,
+        "sha256": "d07177a3113514bd4adbc8fe657de960797e7c24aebcaf0c04d8722168355d2a"
+      }
+    },
+    {
+      "index": 77,
+      "opcode": "assert",
+      "context": "desktop-1280x800",
+      "elapsedMs": 0.7863999999999578,
+      "value": true
+    },
+    {
+      "index": 78,
+      "opcode": "errors",
+      "context": null,
+      "elapsedMs": 0.013500000000021828,
+      "value": {
+        "count": 0
+      }
+    }
+  ],
+  "limitations": [
+    "Browser-level CDP is host authority and is never delegated to untrusted workers.",
+    "This runner proves the supplied loopback scenario only; it does not claim deployment or live-device verification."
+  ]
+}

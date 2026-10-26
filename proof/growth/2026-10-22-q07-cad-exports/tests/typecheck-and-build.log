@@ -1,29 +1,18 @@
 2026-10-22-q07-cad-exports H0 typecheck and build
-captured: 2026-10-26T04:03:18.051Z
-source.commit: 6a46ea7e188a62906e2add82d1256d3a16c840d4
-source.subject: proof(b-02): pin the re-proof to its code and proof commits
+captured: 2026-10-26T04:16:23.9238228Z
+source.commit: 082ae616560e418736b69020a49043e694139682
+source.subject: Merge latest integration before Walk 39 C delivery # checkpoint: walk39-c-latest-integration-merge
 source.changes: (clean)
+
 $ npm run typecheck
-started: 2026-10-26T04:02:15.850Z
-finished: 2026-10-26T04:02:47.928Z
+started: 2026-10-26T04:16:23.9593899Z
+finished: 2026-10-26T04:16:57.9399140Z
 exit: 0
 
-
-
-$ vite build (no db:migrate)
-started: 2026-10-26T04:02:47.928Z
-finished: 2026-10-26T04:02:53.574Z
+$ node scripts/with-app-env.mjs vite build (no db:migrate)
+captured: 2026-10-26T04:18:15.2533229Z
+CPU cap: Windows Job Object hard cap 20%; cap read back before resume; active job processes after exit: 0
+receipt: tests/web-build-cap.json
 exit: 0
 
-[90m[[90mnitro[90m][39m [32m✔[39m You can deploy this build using [36mnpx nitro deploy --prebuilt[39m
-[build-resources] Local Windows build: below-normal priority; Rayon workers=6.
-(node:46916) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
-(Use `node --trace-deprecation ...` to show where the warning was created)
-[33m[33m[INEFFECTIVE_DYNAMIC_IMPORT] [0mnode_modules/three/examples/jsm/loaders/GLTFLoader.js is dynamically imported by src/studio/SiteImport.tsx but also statically imported by src/studio/FirstPersonArm.ts, dynamic import will not move module into another chunk.
-[39m
-[33m[plugin builtin:vite-reporter] 
-(!) Some chunks are larger than 500 kB after minification. Consider:
-- Using dynamic import() to code-split the application
-- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
-
+stderr capture note: one trailing space from Vite reporter output was trimmed in the committed copy; exact stderr remains at .temp/w39c-gates/build/web-build.stderr.log.

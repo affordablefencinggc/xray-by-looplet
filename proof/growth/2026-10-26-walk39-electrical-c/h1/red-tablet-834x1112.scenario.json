@@ -1,0 +1,114 @@
+{
+  "operations": [
+    [
+      "expect-cancelled-fetch",
+      "http://127.0.0.1:8110/api/pricing-research",
+      2,
+      "Supplier availability is a read-only GET; component cleanup aborts its status probe. Allow at most two exact GET cancellations in this viewport. No search POST is invoked and no price or project data changes."
+    ],
+    [
+      "context",
+      "red-tablet-834x1112"
+    ],
+    [
+      "viewport",
+      "red-tablet-834x1112",
+      "834",
+      "1112"
+    ],
+    [
+      "init-script",
+      "red-tablet-834x1112",
+      "Element.prototype.requestPointerLock=function(){return Promise.reject(new DOMException('Pointer lock disabled for automated proof','NotSupportedError'));};"
+    ],
+    [
+      "navigate",
+      "red-tablet-834x1112",
+      "http://127.0.0.1:8110/"
+    ],
+    [
+      "wait",
+      "red-tablet-834x1112",
+      "!!document.querySelector('[data-hydration-status=\"ready\"]')",
+      120000
+    ],
+    [
+      "click-selector",
+      "red-tablet-834x1112",
+      "[aria-label=\"Project name: Untitled project. Click to rename.\"]"
+    ],
+    [
+      "wait",
+      "red-tablet-834x1112",
+      "!!document.querySelector('section.project-details input')",
+      30000
+    ],
+    [
+      "fill",
+      "red-tablet-834x1112",
+      "section.project-details input",
+      "Synthetic Electrical Demo"
+    ],
+    [
+      "click-selector",
+      "red-tablet-834x1112",
+      "section.project-details form button:first-of-type"
+    ],
+    [
+      "wait",
+      "red-tablet-834x1112",
+      "[...document.querySelectorAll('.project-details [role=\"status\"]')].some(node=>node.textContent.includes('Project name saved on this device'))",
+      30000
+    ],
+    [
+      "click-selector",
+      "red-tablet-834x1112",
+      "dialog[aria-label=\"Project\"] button[aria-label=\"Close Project\"]"
+    ],
+    [
+      "wait",
+      "red-tablet-834x1112",
+      "!document.querySelector('dialog[open]')",
+      30000
+    ],
+    [
+      "eval",
+      "red-tablet-834x1112",
+      "(()=>{\n  const job=JSON.parse(localStorage.getItem('xray:fencing-job:v2')||'null');\n  if(!job?.id) throw Error('Synthetic project is not saved yet');\n  if(job.name!=='Synthetic Electrical Demo') throw Error('Synthetic project rename was not saved');\n  const op=(value,sourceReference)=>({value:String(value),sourceReference});\n  const blank=()=>op('','');\n  const circuits=[{\"id\":\"RANGE\",\"phase\":\"3-phase\",\"kw\":\"7.2\",\"description\":\"Electric range\"},{\"id\":\"LIGHTS-1\",\"phase\":\"L1\",\"kw\":\"1.8\",\"description\":\"Lighting north\"},{\"id\":\"LIGHTS-2\",\"phase\":\"L2\",\"kw\":\"1.2\",\"description\":\"Lighting south\"},{\"id\":\"OUTLETS-1\",\"phase\":\"L3\",\"kw\":\"2.4\",\"description\":\"General outlets\"},{\"id\":\"PUMP-1\",\"phase\":\"L1\",\"kw\":\"1.1\",\"description\":\"Water pump\"},{\"id\":\"SIGN-1\",\"phase\":\"L2\",\"kw\":\"0.8\",\"description\":\"Entry sign\"}];\n  const form={\n    voltageRuns:[{circuitId:'RANGE',nominalVoltageV:op('400','synthetic supply note'),loadCurrentA:op('10','synthetic current calc'),routeLengthM:op('20','synthetic route measurement'),cableMvPerAmpM:op('1.2','synthetic cable data'),maxDropPercent:op('4','synthetic project limit'),powerFactor:blank()}],\n    loads:circuits.map((c,i)=>({circuitId:c.id,boardId:'SB-2',phase:c.phase,connectedKw:op(c.kw,'synthetic load schedule, row '+(i+1)),diversityFactor:op(i===0?'0.9':'0.8','synthetic demand note, row '+(i+1))})),\n    boards:[\n      {boardId:'MB-1',totalWays:'12',sourceReference:'synthetic board schedule',phaseBalanceThreshold:blank(),feedType:'supply',feedFromBoardId:'',feedDiversityFactor:blank(),incomingSubmainDropV:blank()},\n      {boardId:'SB-2',totalWays:'6',sourceReference:'synthetic sub-board schedule',phaseBalanceThreshold:blank(),feedType:'board',feedFromBoardId:'MB-1',feedDiversityFactor:op('0.8','synthetic demand note'),incomingSubmainDropV:op('1.25','synthetic submain calc')}\n    ],\n    assignments:circuits.map((c,i)=>({boardId:'SB-2',circuitId:c.id,wayNumber:String(i+1),phase:i===0?'L1':c.phase,deviceId:'CB-'+(i+1),equipmentRatingA:op(i===0?'32':'20','synthetic equipment list'),equipmentRevision:'A',sourceReference:'synthetic board schedule, way '+(i+1)})),\n    fixtureTypes:[],rooms:[],protectionCircuits:[],protectionDevices:[],earthingCircuits:[],electrodes:[],requiredBonds:[],recordedBonds:[],testRequirements:[],testResults:[],testInstruments:[],energyInverters:[],energyStrings:[],energyBatteries:[],energyChargers:[],\n    identityCircuits:circuits.map((c,i)=>({circuitId:c.id,boardId:'SB-2',description:c.description,sourceReference:'synthetic single-line record, row '+(i+1)})),\n    identityDocuments:[],identityReferences:[],containmentRoutes:[],containmentSegments:[],chargerSupplyKw:blank(),chargerSimultaneity:blank(),calculated:false\n  };\n  const key='xray.industry-drafts.v1:'+job.id;\n  localStorage.setItem(key,JSON.stringify({format:'xray.industry-drafts/1',projectId:job.id,revision:1,drafts:{electrical:{revision:1,form}}}));\n  localStorage.setItem('xray:industry-worksheet:v1',JSON.stringify({industry:'electrical',open:true}));\n  window.__walk39ElectricalProjectId=job.id;\n  return {projectId:job.id,projectName:job.name,draftRevision:1,boardCount:form.boards.length,circuitCount:form.loads.length,calculated:form.calculated};\n})()"
+    ],
+    [
+      "click-selector",
+      "red-tablet-834x1112",
+      "nav[aria-label=\"Main workflow\"] .workflow-main-tabs button:nth-of-type(5)"
+    ],
+    [
+      "wait",
+      "red-tablet-834x1112",
+      "document.querySelector('[data-draft-industry=\"electrical\"]')?.dataset.draftSave==='saved' && document.querySelector('select[aria-label=\"Industry worksheet\"]')?.value==='electrical'",
+      60000
+    ],
+    [
+      "click-selector",
+      "red-tablet-834x1112",
+      "form[data-electrical-worksheet] button[type=\"submit\"]"
+    ],
+    [
+      "wait",
+      "red-tablet-834x1112",
+      "document.querySelector('[data-draft-industry=\"electrical\"]')?.dataset.draftSave==='saved' && !!document.querySelector('[data-electrical-result=\"true\"]')",
+      60000
+    ],
+    [
+      "assert",
+      "red-tablet-834x1112",
+      "document.querySelector('[data-electrical-result=\"true\"]')!==null",
+      "Baseline fixture calculates the electrical worksheet before the export check"
+    ],
+    [
+      "assert",
+      "red-tablet-834x1112",
+      "document.querySelector('[data-electrical-summary-export]')!==null",
+      "Electrical summary export exists in the baseline"
+    ]
+  ]
+}
