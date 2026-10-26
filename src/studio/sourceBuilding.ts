@@ -196,6 +196,8 @@ const sceneSchema = z
           matched: z.number().int().nonnegative(),
           /** Of the matched ones, openings found only because the tag pointed to them (a wall piece beside them was too short for the wall reader). */
           recovered: z.number().int().nonnegative().optional(),
+          /** Of the recovered ones, openings against the side of a wall that crosses their line (wall on one side only along it). */
+          atWall: z.number().int().positive().optional(),
           unmatchedWindows: z.number().int().nonnegative(),
           unmatchedDoors: z.number().int().nonnegative(),
           doorHeadMm: z.number().positive().nullable(),

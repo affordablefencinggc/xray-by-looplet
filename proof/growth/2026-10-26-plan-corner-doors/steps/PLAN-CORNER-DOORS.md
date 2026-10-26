@@ -1,0 +1,32 @@
+# Topic 4: a door or window against a corner is found when its tag points to it
+
+No register row is ticked by this package (the PDF-to-3D chain has no row of its own). A door or window drawn against a corner has wall on one side only along its own line: the other side is the face of the wall that crosses it. The wall reader needs two collinear wall pieces to see a gap, so it saw no opening there, and the owner's plan said "1 door tag sits at no opening, so 1 door is missing from this model".
+
+## What changed
+
+- **A tag-guided recovery** (`recover_corner_openings` in `engine/python/xray/plan_trace.py`): for a window or door tag that no opening was found for (after the earlier recovery beside short wall pieces), the space between the face of a wall that crosses a line and the start or end of a wall piece on that line is an opening when: the crossing wall reaches the line; its width fits the tag's stated width (the same rule as every tag match); it lies within the tag's reach (1,500 mm); nothing stands in it (a wall piece or a short piece the reader drops); it overlaps no opening already found. The nearest is settled first, one opening per tag and one tag per opening. Nothing is recovered without a tag, so a sheet with no tags, or with every tag matched, reads exactly as before.
+- **The model says so:** the opening's source note says it stands between the end of a wall piece and the side of a wall that crosses its line and was found only because the tag printed on the sheet points to it; the scene's assumptions and the view say "1 of those openings stands against the side of a wall that crosses its line, with wall on one side only along it: found only because a tag pointed to it." (`openingTags.atWall`, counted in `recovered` too; the short-piece sentence counts only the short-piece ones.)
+- **Framing is unchanged and honest:** an opening with wall on one side only cannot be framed (the framing rules need the jack and king studs inside the wall run), so the framing notes still say it was not framed and why. It is in the model, in the opening count and in the door count.
+- Code: `plan_trace.py`, `src/studio/sourceBuilding.ts` (`atWall`), `src/studio/planTraceNotes.ts`, and the coverage generator (`../2026-10-26-plan-coverage/matrix.mjs`, a `cornerDoor` option).
+
+## Proof
+
+- **Matrix** (`../2026-10-26-plan-coverage/MATRIX.md`, regenerated): 79 plans, 57 read as drawn (it was 77 and 56); no earlier row changed. "corner door with its tag" reads as drawn (7 walls, 3 openings, 1 door). "corner door with no tag" reads 7 walls and 2 openings and is listed as read with different counts: without a tag the gap is not guessed.
+- **Python:** 238 tests in the four plan-trace suites pass (228 before). New: `CornerOpeningRecoveryTests` (10: no tag no opening; the opening at the crossing wall's face with its width, kind, source, note and the assumption sentence; the other end of a wall; a window with its sill; a tag of another width, far away, with no crossing wall, with a crossing wall that does not reach the line; something standing in the gap; a gap already found; a crossing wall standing in a found gap; one tag for two gaps; a sheet with no tags unchanged).
+- **TypeScript:** `planTraceNotes.test.ts` (the two sentences, together and apart), `planTrace.server.test.ts` (`atWall` accepted, refused at zero). `node scripts/run-src-tests.mjs` 4,359 tests, 4,358 pass, 0 fail, 1 skipped; `npx tsc --noEmit` clean.
+- **Red runs** (`red-runs.txt`): 12 rules undone alone, each fails 1 to 4 tests; one first passed with no failure (the far tag was outside the search range anyway) and a nearer-but-too-far tag was added to the test.
+- **Real-plan guard** (the owner's plan, counts only, nothing from the drawing kept; looked at locally with the recovered opening drawn on the sheet): sheet 6 still 27 wall runs, 4 roof faces, 1:50 verified; openings 13 to 14 (doors 4 to 5, windows 8, 1 not classified); all 13 of 13 tags now sit at an opening (12 of 13 before), 2 of them found only because a tag pointed to them (one beside a short wall piece, one against the side of a crossing wall); objects 57 to 58. The recovered door is the 820 mm door of the bathroom, found between the bathroom's wall and the start of the next wall: the opening box lies between them with the door's jamb marks inside it. Sheet 12 (no tags) unchanged at 26 walls and 12 openings. In the browser the framing is still 611 parts; the framing notes now name 5 openings it could not place (they were 4): the recovered door is one of them, as designed.
+- **Browser:** `browser/plan-corner-doors.mjs`, desktop 1280x800 and tablet 834x1112, headless, fresh profile per size, the pointer-lock guard in boot(); 5 checks at each size pass on the synthetic house with a door against a corner: with its tag the model has 3 openings (1 door) and the line above says how the door was found; the framing says it was not framed and why; the same house without the tag has 2 openings and says nothing about tags. Evidence `browser/plan-corner-doors.json` (source commit a1567ddd, clean tree). Red run (`browser/plan-corner-doors-red-no-corner.json`): 2 openings, the first check fails.
+- All 4 captures were opened and read (`runs/`): the notes line above the framed model, and the plan view from above, at both sizes (the plan view shows the roof, so the door itself is not visible in it; the line and the counts carry the proof).
+
+## Self-walk (edge cases tried)
+
+- A door at the left corner and at the right end of a wall; a window tag; a tag too wide, too far, with no crossing wall or one that does not reach the line; something in the gap; a gap already found; one tag and two fitting gaps; the owner's plan.
+- Not tried: a door against a corner in a plan drawn with double lines or outlines (the recovery uses the wall bands whichever way they were read, but no matrix row draws one); a tagged door whose gap is wider than the tag (it is not matched, as before).
+
+## Limits
+
+- It needs a tag: a corner door with none is not guessed, and the sheet says nothing about it (there is nothing on the sheet to say it from).
+- The opening is measured from the crossing wall's face to the start of the wall piece, so it can be a little wider than the door the tag states (906 mm for an 820 mm door on the owner's plan, jamb marks included); the note says both figures.
+- An opening against a corner cannot be framed; the framing says so.
+- No Jev review, and no production, native or hardware claim.

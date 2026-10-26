@@ -47,6 +47,8 @@ The matrix is still 71 plans, and 50 now read as drawn (it was 45). The house tu
 
 The matrix is now 77 plans, and 56 read as drawn (it was 50). Six plans were added: the house with a separate four-wall block beside it, the block turned 0, 15, 30, 45, 60 and -20 degrees (the `wing` option of the generator). Before the angled-wall reader the 15, 30 and 45 degree rows read as 8 walls where 12 were drawn, with nothing said about the block; now all six read as 12 walls and 3 openings, and the view says four walls were read at their angle, are not framed and have no roof over them. See `../2026-10-26-plan-angled-wings/steps/PLAN-ANGLED-WINGS.md`.
 
+The matrix is now 79 plans, and 57 read as drawn (it was 77 and 56). Two plans were added: the house whose top wall starts 917 mm from the left wall, so the door there has wall on one side only along its own line (the `cornerDoor` option of the generator), with and without the tag "870 @ 2040". With the tag it reads as drawn (7 walls, 3 openings, 1 door); without it the opening is not guessed (2 openings). See `../2026-10-26-plan-corner-doors/steps/PLAN-CORNER-DOORS.md`.
+
 ## Guard and limits
 
 - **Real-plan guard (counts only, nothing from the drawing kept):** the owner's plan, unchanged engine, gives sheet 6 picked automatically from 10 checked sheets, 25 wall runs, 13 openings, 39 objects, 4 roof faces (hip), 1:50 verified, thickness 62 to 90 mm, about 4.5 seconds. This is the baseline every later wave must keep.

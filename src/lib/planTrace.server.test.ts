@@ -125,6 +125,16 @@ test("the timeout says what to do, and the tracer stops checking sheets well bef
   assert.ok(budget > 0 && limit > 0 && budget * 1000 <= limit / 1.5, `the sheet budget (${budget} s) leaves time to finish the sheet in hand before the server limit (${limit} ms)`);
 });
 
+test("openings found against the side of a crossing wall are counted in the tag summary, never as zero", () => {
+  const withTags = (atWall: number) => {
+    const result = output();
+    result.scene.summary = { ...result.scene.summary, openingTags: { found: 3, matched: 3, recovered: 1, atWall, unmatchedWindows: 0, unmatchedDoors: 0, doorHeadMm: 2040 } } as typeof result.scene.summary;
+    return result;
+  };
+  assert.equal(validatePlanTraceResult(withTags(1), input).scene.summary.openingTags?.atWall, 1);
+  assert.throws(() => validatePlanTraceResult(withTags(0), input), "none is left out, not written as zero");
+});
+
 test("the floors in a request are two to four different pages", () => {
   const base = { pdfBase64: "JVBERi0=", sha256: sha, name: "plan.pdf" };
   assert.equal(planTraceRequestSchema.safeParse({ ...base, storeyPages: [2, 3] }).success, true);

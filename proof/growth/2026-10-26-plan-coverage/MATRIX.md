@@ -151,4 +151,11 @@ Regenerate: `node proof/growth/2026-10-26-plan-coverage/matrix.mjs` from the rep
 | house and block turned 60 deg | read | 12 | 3 (0 / 0 / 3) | poche | 212 | 1:100 (verified) |  |
 | house and block turned -20 deg | read | 12 | 3 (0 / 0 / 3) | poche | 212 | 1:100 (verified) |  |
 
-**Total:** 77 plans; 56 read as drawn, 21 not.
+## a door against a corner (90 mm walls)
+
+| Case | Verdict | Walls | Openings (door / window / not classified) | Mode | Thickness read (mm) | Scale | Engine said |
+|---|---|---|---|---|---|---|---|
+| corner door with its tag | read | 7 | 3 (1 / 0 / 2) | poche | 90 | 1:100 (verified) |  |
+| corner door with no tag | read with different counts | 7 | 2 (0 / 0 / 2) | poche | 90 | 1:100 (verified) |  |
+
+**Total:** 79 plans; 57 read as drawn, 22 not.
