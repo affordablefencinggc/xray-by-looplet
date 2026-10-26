@@ -1,0 +1,110 @@
+? a nested Project Library switch hides Project A's architectural session before Project B restores (0.4792ms)
+? ArchitectWorkspace gates rendering, resets outgoing gestures, and rejects stale saves (0.3006ms)
+? the current drawing tool is named on screen (3.2478ms)
+? Escape returns to Select before text-field filtering (0.4388ms)
+? Undo names the action it will reverse (0.2322ms)
+? Redo names the action it will repeat (0.2104ms)
+? dependent wall deletion asks before it is saved (0.3014ms)
+? history labels identify one added wall (0.3213ms)
+? history labels include dependent objects removed with a wall (0.1756ms)
+? wall deletion feedback counts the hosted openings and dimensions (0.5361ms)
+? tests 10
+? suites 0
+? pass 5
+? fail 5
+? cancelled 0
+? skipped 0
+? todo 0
+? duration_ms 322.5629
+
+? failing tests:
+
+test at src\studio\architect\ArchitectWorkspace.scope.test.ts:112:1
+? the current drawing tool is named on screen (3.2478ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+    assert.ok(/Active tool: \{toolNames\[tool\]\}/.test(source))
+
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b/src/studio/architect/ArchitectWorkspace.scope.test.ts:113:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src\studio\architect\ArchitectWorkspace.scope.test.ts:116:1
+? Escape returns to Select before text-field filtering (0.4388ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+    assert.ok(escape >= 0 && ignoredKeys >= 0 && escape < ignoredKeys)
+
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b/src/studio/architect/ArchitectWorkspace.scope.test.ts:119:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src\studio\architect\ArchitectWorkspace.scope.test.ts:122:1
+? Undo names the action it will reverse (0.2322ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+    assert.ok(/Undo: \{undoLabel\}/.test(source))
+
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b/src/studio/architect/ArchitectWorkspace.scope.test.ts:123:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src\studio\architect\ArchitectWorkspace.scope.test.ts:126:1
+? Redo names the action it will repeat (0.2104ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+    assert.ok(/Redo: \{redoLabel\}/.test(source))
+
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b/src/studio/architect/ArchitectWorkspace.scope.test.ts:127:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src\studio\architect\ArchitectWorkspace.scope.test.ts:130:1
+? dependent wall deletion asks before it is saved (0.3014ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+    assert.ok(/async function deleteSelected[\s\S]*?await confirmDesign\(/.test(source))
+
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b/src/studio/architect/ArchitectWorkspace.scope.test.ts:131:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
