@@ -128,7 +128,7 @@ def clean_tags(raw):
     return tags[:MAX_TAGS]
 
 
-def _distance_to_gap_mm(tag, gap, mm_per_pt):
+def distance_to_gap_mm(tag, gap, mm_per_pt):
     """Distance in mm from the tag's text (the nearest point of its box, so a long label is not far for being long) to the stretch of wall line the gap covers."""
     x0, y0, x1, y1 = tag['box']
     (along_low, along_high), (across_low, across_high) = ((x0, x1), (y0, y1)) if gap['axis'] == 'h' else ((y0, y1), (x0, x1))
@@ -150,7 +150,7 @@ def match_tags(tags, gaps, mm_per_pt, max_distance_mm=MAX_DISTANCE_MM):
     pairs = []
     for gap_index, gap in enumerate(gaps):
         for tag_index, tag in enumerate(tags):
-            distance = _distance_to_gap_mm(tag, gap, mm_per_pt)
+            distance = distance_to_gap_mm(tag, gap, mm_per_pt)
             if distance <= max_distance_mm and width_fits(tag, gap):
                 pairs.append((distance, gap_index, tag_index))
     assigned, used = {}, set()

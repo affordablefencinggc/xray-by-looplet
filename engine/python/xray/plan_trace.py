@@ -40,7 +40,8 @@ import math
 import sys
 from pathlib import Path
 
-from xray.opening_tags import MIN_SILL_MM, clean_tags, door_head_mm, match_tags, opening_levels
+from xray.opening_tags import MAX_DISTANCE_MM as MAX_TAG_DISTANCE_MM
+from xray.opening_tags import MIN_SILL_MM, clean_tags, distance_to_gap_mm, door_head_mm, match_tags, opening_levels, width_fits
 from xray.source_building import SCHEMA
 from xray.source_wireframe import WireframeError, extract_pdf
 
@@ -1223,6 +1224,87 @@ def classify_openings(gaps, arcs, mm_per_pt):
     return kinds
 
 
+# A wall piece beside a door is often its short return, under the wall reader's minimum length, so the door is no gap between two wall bands and goes unseen.
+# A window or door tag that no opening was found for can bring such a gap back, within the same reach a tag has to an ordinary opening.
+STUB_SQUARE_RATIO = 1.2
+STUB_COLLINEAR_TOL_MM = 45.0
+
+
+def short_wall_pieces(page, mm_per_pt, read_mode):
+    """Wall-painted pieces of a wall's thickness that are under the wall reader's minimum length, as bands (flagged `stub`) along their long side, or along both sides when square.
+
+    The wall reader drops them (they are nearly always dimension ticks and hatch remnants); they are not walls here either, and only recover_tagged_openings can use one.
+    """
+    pieces = []
+    for (x0, y0, x1, y1), evidence in rectangles_with_paint(page)[0]:
+        width_pt, height_pt = x1 - x0, y1 - y0
+        thickness_mm, length_mm = min(width_pt, height_pt) * mm_per_pt, max(width_pt, height_pt) * mm_per_pt
+        if not WALL_MIN_MM <= thickness_mm <= WALL_MAX_MM or length_mm >= MIN_WALL_LENGTH_MM:
+            continue
+        painted = (evidence['filled'] is False) if read_mode == 'outline' else (evidence['filled'] is not False and _dark_fill(evidence['fillColor']) is not False)
+        if not painted:
+            continue
+        square = max(width_pt, height_pt) <= STUB_SQUARE_RATIO * min(width_pt, height_pt)
+        for axis in ('h', 'v'):
+            if (axis == 'h') != (width_pt >= height_pt) and not square:
+                continue
+            a, b, perp = (x0, x1, (y0 + y1) / 2.0) if axis == 'h' else (y0, y1, (x0 + x1) / 2.0)
+            pieces.append({'axis': axis, 'perp': perp, 'a': a, 'b': b, 'thicknessMm': thickness_mm, 'lengthMm': length_mm, 'rect': (x0, y0, x1, y1), 'stub': True})
+        if len(pieces) > MAX_WALLS:
+            raise PlanTraceError('Wall band limit exceeded.')
+    return pieces
+
+
+def _rect_gap_mm(first, second, mm_per_pt):
+    dx = max(first[0] - second[2], second[0] - first[2], 0.0)
+    dy = max(first[1] - second[3], second[1] - first[3], 0.0)
+    return math.hypot(dx, dy) * mm_per_pt
+
+
+def recover_tagged_openings(tags, bands, stubs, gaps, mm_per_pt):
+    """Openings that a tag points to but the ordinary reader missed, as [(index into tags, gap, the stubs that bound it)].
+
+    For a tag nothing was found for: the gap between two collinear wall pieces (the wall bands and the short pieces the wall reader drops, at least one of them short) whose width
+    fits the tag's stated width and which lies within the tag's reach. The gap must be empty (no other piece stands in it) and must not overlap an opening already found. The nearest
+    pair is settled first, one gap per tag and one tag per gap. Nothing is recovered without a tag, so a sheet with none reads exactly as before.
+    """
+    tolerance_pt = STUB_COLLINEAR_TOL_MM / mm_per_pt
+    reach_mm = MAX_TAG_DISTANCE_MM + OPENING_MAX_MM
+    candidates = []
+    for tag_index, tag in enumerate(tags):
+        near = [piece for piece in bands + stubs if _rect_gap_mm(tag['box'], piece['rect'], mm_per_pt) <= reach_mm]
+        for axis in ('h', 'v'):
+            line = sorted((piece for piece in near if piece['axis'] == axis), key=lambda piece: piece['a'])
+            for index, left in enumerate(line):
+                for right in line[index + 1:]:
+                    if not (left.get('stub') or right.get('stub')) or abs(left['perp'] - right['perp']) > tolerance_pt:
+                        continue
+                    width_mm = (right['a'] - left['b']) * mm_per_pt
+                    if not WINDOW_RULE_MIN_MM <= width_mm <= OPENING_MAX_MM:
+                        continue
+                    gap = {'axis': axis, 'perp': (left['perp'] + right['perp']) / 2.0, 'a': left['b'], 'b': right['a'],
+                           'thicknessMm': max(left['thicknessMm'], right['thicknessMm']), 'widthMm': width_mm}
+                    distance = distance_to_gap_mm(tag, gap, mm_per_pt)
+                    if distance > MAX_TAG_DISTANCE_MM or not width_fits(tag, gap):
+                        continue
+                    if any(other is not left and other is not right and other['axis'] == axis and abs(other['perp'] - gap['perp']) <= tolerance_pt
+                           and other['b'] > gap['a'] + 1e-6 and other['a'] < gap['b'] - 1e-6 for other in near):
+                        continue
+                    candidates.append((distance, abs(width_mm - tag['widthMm']), tag_index, len(candidates), gap, [piece for piece in (left, right) if piece.get('stub')]))
+    taken, used, found = [], set(), []
+
+    def overlaps(gap, others):
+        return any(gap['axis'] == other['axis'] and abs(gap['perp'] - other['perp']) <= tolerance_pt and not (gap['b'] <= other['a'] or gap['a'] >= other['b']) for other in others)
+
+    for _, _, tag_index, _, gap, used_stubs in sorted(candidates, key=lambda item: item[:4]):
+        if tag_index in used or overlaps(gap, gaps) or overlaps(gap, taken):
+            continue
+        used.add(tag_index)
+        taken.append(gap)
+        found.append((tag_index, gap, used_stubs))
+    return found
+
+
 MATERIALS = {
     'wall': {'color': '#e4ddcc', 'roughness': 0.88},
     'opening': {'color': '#65a5b0', 'opacity': 0.45, 'roughness': 0.25},
@@ -1411,6 +1493,16 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
     # (for a window's head and for an opening nobody tagged) the door height the sheet's door tags give.
     tags = clean_tags(page.get('openingTags'))
     tagged, unmatched_tags = match_tags(tags, gaps, mm_per_pt)
+    # A tag nothing was found for may stand beside a door whose wall piece is too short for the wall reader: only then are the short pieces looked at.
+    recovered = 0
+    if unmatched_tags and stroked_thickness_mm is None:
+        found = recover_tagged_openings(unmatched_tags, bands, short_wall_pieces(page, mm_per_pt, read_mode), gaps, mm_per_pt)
+        for tag_index, gap, stubs in found:
+            gaps.append(dict(gap, kind=unmatched_tags[tag_index]['kind'], recovered=True))
+            tagged[len(gaps) - 1] = unmatched_tags[tag_index]
+            bands = bands + [dict(stub) for stub in stubs if not any(stub['rect'] == band['rect'] for band in bands)]
+        unmatched_tags = [tag for index, tag in enumerate(unmatched_tags) if index not in {item[0] for item in found}]
+        recovered = len(found)
     sheet_door_head = door_head_mm(tags)
     default_head_mm = (float(wall_height_m) - min(float(head_depth_m), float(wall_height_m))) * 1000.0
     for index, gap in enumerate(gaps):
@@ -1450,6 +1542,9 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
              'filled poche, so it is weaker evidence.')
             + ' Wall height is a presentation assumption, not a dimension read from '
             'this sheet.', 'traced', page_w, page_h)]
+        if band.get('stub'):
+            references[0]['note'] += (f' This piece is {band["lengthMm"]:.0f} mm long, shorter than the {MIN_WALL_LENGTH_MM:.0f} mm the wall reader needs, so it was dropped at first; it is '
+                                      'kept because it bounds an opening that a window or door tag on the sheet points to.')
 
         objects.append({
             'id': f'wall-{band["axis"]}-{index}', 'category': 'wall',
@@ -1472,6 +1567,9 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
                 'fragments; the assembly and head/sill heights remain inferred. '
                 if gap.get('windowRules') else
                 f'Traced {gap["widthMm"]:.0f} mm gap between collinear wall bands. ')
+        if gap.get('recovered'):
+            note = (f'Traced {gap["widthMm"]:.0f} mm gap beside a wall piece shorter than the wall reader\'s minimum: found only because the sheet\'s tag points to it '
+                    '(the wall reader had dropped that piece, so it saw no gap). ')
         if tag:
             note += (f'The sheet tags it "{tag["text"]}" ({tag["kind"]}, {tag["widthMm"]:.0f} mm wide and {tag["heightMm"]:.0f} mm high as stated; the gap measures '
                      f'{gap["widthMm"]:.0f} mm). ')
@@ -1702,6 +1800,8 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
                'about its stated width that it sits nearest. A door is as tall as its tag says; a window\'s head is level with the doors\' '
                + (f'({sheet_door_head:g} mm, the sheet\'s door tags)' if sheet_door_head is not None else '(the default head)')
                + ' and its sill is the head less its stated height. Openings are measured from the walls, not from the tags.'
+               + (f' {recovered} of those openings {"was" if recovered == 1 else "were"} found only because a tag pointed to {"it" if recovered == 1 else "them"} '
+                  '(a wall piece beside it is shorter than the wall reader\'s minimum, so the wall reader saw no gap); that short piece is kept as wall.' if recovered else '')
                + (f' {len(unmatched_tags)} tag{"s sit" if len(unmatched_tags) != 1 else " sits"} away from every opening the engine found: '
                   f'{"those windows and doors are" if len(unmatched_tags) != 1 else "that window or door is"} missing from this model.' if unmatched_tags else '')]
               if tags else []),
@@ -1725,7 +1825,7 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
             'doors': sum(1 for gap in gaps if gap['kind'] == 'door'),
             'windows': sum(1 for gap in gaps if gap['kind'] == 'window'),
             'unclassifiedOpenings': sum(1 for gap in gaps if gap['kind'] == 'unclassified'),
-            'openingTags': {'found': len(tags), 'matched': len(tagged),
+            'openingTags': {'found': len(tags), 'matched': len(tagged), 'recovered': recovered,
                             'unmatchedWindows': sum(1 for tag in unmatched_tags if tag['kind'] == 'window'),
                             'unmatchedDoors': sum(1 for tag in unmatched_tags if tag['kind'] == 'door'),
                             'doorHeadMm': sheet_door_head},

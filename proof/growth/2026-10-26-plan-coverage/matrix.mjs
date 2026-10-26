@@ -16,9 +16,10 @@ const fy = (y) => H - y;
 const f = (n) => String(Math.round(n * 100) / 100);
 
 /** The 8 wall segments for a wall of thickness t (points), as [x, y, w, h] with the top-left outer corner fixed, so a thicker wall grows inward. */
-function wallRects(t) {
+function wallRects(t, shortReturn = false) {
   return [
-    [X0, Y0, 80, t], [X0 + 160, Y0, WW - 160, t],
+    // shortReturn: the top wall's left piece is a 10 pt (353 mm) return, under the wall reader's 500 mm minimum, and the 80 pt gap sits between it and the rest of the wall.
+    ...(shortReturn ? [[X0, Y0, 10, t], [X0 + 90, Y0, WW - 90, t]] : [[X0, Y0, 80, t], [X0 + 160, Y0, WW - 160, t]]),
     [X0, Y0 + HH - t, 300, t], [X0 + 380, Y0 + HH - t, WW - 380, t],
     [X0, Y0, t, HH], [X0 + WW - t, Y0, t, HH],
     [X0 + 360, Y0 + t, t, 150], [X0 + 360, Y0 + 250, t, HH - 250 - t],
@@ -55,10 +56,10 @@ function tagText(tags, stray, t, text) {
   return lines.join("\n");
 }
 
-function drawing({ style, grey = 0, thicknessMm = 212, strokePt = 6, doors = null }) {
+function drawing({ style, grey = 0, thicknessMm = 212, strokePt = 6, doors = null, shortReturn = false }) {
   const t = thicknessMm / MM_PER_PT, ops = [];
   let head;
-  for (const [x, y, w, h] of wallRects(t)) {
+  for (const [x, y, w, h] of wallRects(t, shortReturn)) {
     const horizontal = w > h;
     if (style === "fill") ops.push(`${f(x)} ${f(fy(y + h))} ${f(w)} ${f(h)} re f`);
     else if (style === "double") {
@@ -129,6 +130,9 @@ export function cases() {
   add("openings (window and door tags beside the gaps)", "no tags", { style: "fill", tags: [null, null, null] });
   add("openings (window and door tags beside the gaps)", "tags on all 3 gaps", { style: "fill", tags: ["1200H -2800W ASW", "2800 @ 2040", "900H -3300W ASW"] });
   add("openings (window and door tags beside the gaps)", "tags on 2 gaps and a tag away from every gap", { style: "fill", tags: ["1200H -2800W ASW", null, "900H -3300W ASW"], stray: "1200H -1510W ASW" });
+  // Wave 5b: a door beside a wall piece too short for the wall reader is no gap it can see; a tag that points to it brings it back (the tag text is written near the gap in the top wall).
+  add("openings (a short wall piece beside the gap)", "short return, no tags", { style: "fill", thicknessMm: 90, shortReturn: true, tags: [null, null, null] });
+  add("openings (a short wall piece beside the gap)", "short return, a tag beside the gap", { style: "fill", thicknessMm: 90, shortReturn: true, tags: ["1200H -2800W ASW", null, null] });
   for (const angle of [0, 15, 30, 45, 90]) add("orientation (black fill, 212 mm)", `fill rotated ${angle} deg`, { style: "fill", angle });
   for (const angle of [15, 45, 90]) add("orientation (double line, 212 mm)", `double rotated ${angle} deg`, { style: "double", angle });
   for (const angle of [15, 45, 90]) add("orientation (single stroke, 6 pt)", `stroke rotated ${angle} deg`, { style: "stroke", angle });
