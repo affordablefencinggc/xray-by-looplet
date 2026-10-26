@@ -132,6 +132,7 @@ export function ElectricalDraftResult({ result, otherSectionsArePrevious = false
     </div>}
     {result.lighting && <div data-electrical-section="lighting">
       <h3>Lighting</h3>
+      {result.lighting.fixtureTable ? <p className="industry-note" data-electrical-lighting-fixture-table>Supplied fixture table {result.lighting.fixtureTable.tableId}, revision {result.lighting.fixtureTable.revision} ({result.lighting.fixtureTable.fixtureTypeCount} fixture types; source: {result.lighting.fixtureTable.sourceReference}). The averages use the entered fixture values; no measured illuminance or reference case was checked.</p> : <p className="industry-note" data-electrical-lighting-fixture-table>No supplied fixture table revision is attached to this result; fixture data were entered manually.</p>}
       <div className="industry-table-wrap"><table>
         <caption>Average lux for each room against the target you entered</caption>
         <thead><tr><th>Room</th><th>Average (lux)</th><th>Your target (lux)</th><th>Meets your target</th></tr></thead>
@@ -147,6 +148,7 @@ export function ElectricalDraftResult({ result, otherSectionsArePrevious = false
     {result.protection && <div data-electrical-section="protection">
       <h3>Protection</h3>
       <p className="industry-note">{result.protection.consistent ? "Every device you listed sits between its circuit design current and cable capacity, has a breaking capacity at least equal to the fault level you entered, and is rated below its upstream device." : "These figures do not agree with the limits you entered:"}</p>
+      {result.protection.curveTable ? <p className="industry-note" data-electrical-protection-curve-revision>Recorded curve table {result.protection.curveTable.tableId}, revision {result.protection.curveTable.revision} ({result.protection.curveTable.deviceCount} devices, {result.protection.curveTable.pointCount} sourced points; {result.protection.curveTable.sourceReference}). The curves are recorded only; their coordination is not calculated.</p> : <p className="industry-note" data-electrical-protection-curve-revision>No supplied curve table revision is attached to this result.</p>}
       {issueList(result.protection.issues)}
       <p className="industry-note">This compares your figures with each other. It is not a coordination study and does not show that the devices discriminate or protect the cable. Not included: {result.protection.exclusions.join(", ")}.</p>
     </div>}
@@ -155,7 +157,13 @@ export function ElectricalDraftResult({ result, otherSectionsArePrevious = false
       <h3>Earthing and bonding</h3>
       <p className="industry-note">{result.earthing.consistent ? "Every conductor size, electrode resistance and bond you listed agrees with the limits and lists you entered." : "These figures do not agree with the limits and lists you entered:"}</p>
       {issueList(result.earthing.issues)}
-      <p className="industry-note">This compares your figures with the limits you entered. It selects no conductor and designs no earthing or lightning protection. Not included: {result.earthing.exclusions.join(", ")}.</p>
+      {result.earthing.testPoints.length > 0 && <div data-electrical-earthing-test-points>
+        <h4>Recorded test-point criteria ({result.earthing.testPointCount})</h4>
+        <ul>{result.earthing.testPoints.map((point, index) => <li key={`${point.testPointId}-${index}`}>
+          {point.testPointId} at {point.location}: linked conductor {point.conductorId}; expected {point.expectedValue.value} {point.unit} (source: {point.expectedValue.sourceReference}).
+        </li>)}</ul>
+      </div>}
+      <p className="industry-note">This compares your figures with the limits you entered. Test-point entries are supplied criteria only; no measured result is recorded or judged. It selects no conductor and designs no earthing or lightning protection. Not included: {result.earthing.exclusions.join(", ")}.</p>
     </div>}
 
     {result.testHandover && <div data-electrical-section="test-handover">

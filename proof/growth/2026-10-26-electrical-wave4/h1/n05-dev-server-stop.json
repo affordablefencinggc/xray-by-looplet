@@ -1,0 +1,66 @@
+{
+  "owner": "Codex t2",
+  "purpose": "Stop task-owned N-05 H1 Vite server after browser proof",
+  "rootPid": 89176,
+  "startedAt": "2026-10-26T09:48:54.8325730Z",
+  "stoppedAt": "2026-10-26T10:02:48.4609887+00:00",
+  "command": "node scripts/with-app-env.mjs npx vite dev --host 127.0.0.1 --port 8101 --strictPort",
+  "recordedProcessTree": [
+    {
+      "pid": 89176,
+      "parentPid": 88748,
+      "creationUtc": "2026-10-26T09:48:54.832573Z",
+      "commandLine": "\"C:\\Program Files\\nodejs\\node.exe\" scripts/with-app-env.mjs npx vite dev --host 127.0.0.1 --port 8101 --strictPort"
+    },
+    {
+      "pid": 30908,
+      "parentPid": 89176,
+      "creationUtc": "2026-10-26T09:48:54.839432Z",
+      "commandLine": "\\??\\C:\\WINDOWS\\system32\\conhost.exe 0x4"
+    },
+    {
+      "pid": 34448,
+      "parentPid": 89176,
+      "creationUtc": "2026-10-26T09:48:54.89346Z",
+      "commandLine": "C:\\WINDOWS\\system32\\cmd.exe /d /s /c \"npx vite dev --host 127.0.0.1 --port 8101 --strictPort\""
+    },
+    {
+      "pid": 91796,
+      "parentPid": 34448,
+      "creationUtc": "2026-10-26T09:48:55.004026Z",
+      "commandLine": "\"C:\\Program Files\\nodejs\\\\node.exe\"  \"C:\\Program Files\\nodejs\\\\node_modules\\npm\\bin\\npx-cli.js\" vite dev --host 127.0.0.1 --port 8101 --strictPort"
+    },
+    {
+      "pid": 36272,
+      "parentPid": 91796,
+      "creationUtc": "2026-10-26T09:48:55.321357Z",
+      "commandLine": "C:\\WINDOWS\\system32\\cmd.exe /d /s /c vite dev --host 127.0.0.1 --port 8101 --strictPort"
+    },
+    {
+      "pid": 90332,
+      "parentPid": 36272,
+      "creationUtc": "2026-10-26T09:48:55.344845Z",
+      "commandLine": "\"node\"   \"C:\\repos\\xray-engine-codex-t2\\node_modules\\.bin\\\\..\\vite\\bin\\vite.js\" dev --host 127.0.0.1 --port 8101 --strictPort"
+    }
+  ],
+  "listenerBefore": [
+    {
+      "address": "127.0.0.1",
+      "port": 8101,
+      "pid": 90332
+    }
+  ],
+  "gracefulCloseAttempted": true,
+  "forcedTerminationUsed": true,
+  "stoppedPids": [
+    89176,
+    30908,
+    34448,
+    91796,
+    36272,
+    90332
+  ],
+  "remainingTree": [],
+  "remainingListeners": [],
+  "verification": "passed"
+}

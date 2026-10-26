@@ -14,17 +14,21 @@ import {
   createEmptyElectricalIdentityReference,
   createEmptyElectricalContainmentSegment,
   createEmptyElectricalFixtureType,
+  createEmptyElectricalLightingFixtureTable,
   createEmptyElectricalRoom,
   createEmptyElectricalBond,
   createEmptyElectricalEarthingCircuit,
   createEmptyElectricalElectrode,
   createEmptyElectricalProtectionCircuit,
   createEmptyElectricalProtectionDevice,
+  createEmptyElectricalProtectionCurveTable,
   createEmptyElectricalForm,
   createEmptyElectricalLoad,
   createEmptyElectricalVoltageRun,
   electricalFormSchema,
   evaluateElectricalForm,
+  protectionCurveTableIsStale,
+  snapshotProtectionCurveTable,
   type ElectricalForm,
 } from "./electricalForm.ts";
 
@@ -256,6 +260,58 @@ test("the stored form schema is strict: extra keys and numbers in place of text 
   assert.doesNotThrow(() => electricalFormSchema.parse(createEmptyElectricalForm()));
 });
 
+test("legacy electrical forms default the optional protection curve table and used revision", () => {
+  const legacy = { ...createEmptyElectricalForm() } as Record<string, unknown>;
+  delete legacy.protectionCurveTable;
+  delete legacy.protectionCurveLastUsed;
+  const parsed = electricalFormSchema.parse(legacy);
+  assert.equal(parsed.protectionCurveTable, null);
+  assert.equal(parsed.protectionCurveLastUsed, null);
+});
+
+test("protection output names the supplied curve table revision and records when its values change", () => {
+  const curveTable = {
+    ...createEmptyElectricalProtectionCurveTable(),
+    tableId: "SYNTHETIC-CURVES",
+    revision: "REV-A",
+    sourceReference: "SYNTHETIC TEST CURVE TABLE - not a standard",
+    deviceCurves: [{ deviceId: "D1", points: [{
+      faultCurrentKa: op("2", "SYNTHETIC curve point"),
+      tripTimeMs: op("100", "SYNTHETIC curve point"),
+    }] }],
+  };
+  const protectionCircuits = [{
+    ...createEmptyElectricalProtectionCircuit(),
+    circuitId: "C1",
+    designCurrentA: op("16"),
+    cableCapacityA: op("25"),
+    prospectiveFaultKa: op("6"),
+  }];
+  const protectionDevices = [{
+    ...createEmptyElectricalProtectionDevice(),
+    deviceId: "D1",
+    circuitId: "C1",
+    ratingA: op("20"),
+    breakingCapacityKa: op("10"),
+  }];
+  const result = calculateElectricalForm(form({ protectionCircuits, protectionDevices, protectionCurveTable: curveTable }));
+  assert.deepEqual(result.protection?.curveTable, {
+    tableId: "SYNTHETIC-CURVES",
+    revision: "REV-A",
+    sourceReference: "SYNTHETIC TEST CURVE TABLE - not a standard",
+    deviceCount: 1,
+    pointCount: 1,
+  });
+  const used = snapshotProtectionCurveTable(curveTable);
+  assert.ok(used);
+  assert.equal(protectionCurveTableIsStale(curveTable, used), false);
+  assert.equal(protectionCurveTableIsStale({ ...curveTable, revision: "REV-B" }, used), true);
+  assert.equal(protectionCurveTableIsStale({ ...curveTable, deviceCurves: [{ deviceId: "D1", points: [{
+    faultCurrentKa: op("3", "SYNTHETIC curve point"), tripTimeMs: op("100", "SYNTHETIC curve point"),
+  }] }] }, used), true);
+  assert.equal(protectionCurveTableIsStale(null, used), true);
+});
+
 test("the screen helper never throws and returns the same result as the calculation", () => {
   const good = evaluateElectricalForm(form({ voltageRuns: [voltageRun()] }));
   assert.equal(good.error, "");
@@ -284,6 +340,18 @@ test("the lighting section reports the average against the target, with the targ
   assert.equal(result.lighting!.rooms[0].targetLux, 300);
   assert.equal(result.lighting!.rooms[0].meetsTarget, true);
   assert.equal(result.lighting!.status, "draft-unverified");
+});
+
+test("the lighting result names the supplied fixture table and keeps the synthetic source label", () => {
+  const fixtureTable = { ...createEmptyElectricalLightingFixtureTable(), tableId: "SYNTHETIC-LIGHTING", revision: "A", sourceReference: "Synthetic fixture reference case - not approved photometry" };
+  const result = calculateElectricalForm(form({ fixtureTypes: [fixtureType()], fixtureTable, rooms: [room()] }));
+  assert.deepEqual(result.lighting!.fixtureTable, { tableId: "SYNTHETIC-LIGHTING", revision: "A", sourceReference: "Synthetic fixture reference case - not approved photometry", fixtureTypeCount: 1 });
+  assert.equal(result.lighting!.rooms[0].averageLux, 384);
+});
+
+test("a supplied fixture table requires its identity, revision and source", () => {
+  const fixtureTable = createEmptyElectricalLightingFixtureTable();
+  assert.throws(() => calculateElectricalForm(form({ fixtureTypes: [fixtureType()], fixtureTable, rooms: [room()] })), /Lighting fixture table id: enter the identifier\./);
 });
 
 test("a blank factor leaves the lighting average unknown, never assumed to be 1; a reference with no value is refused", () => {
@@ -323,10 +391,11 @@ test("rooms need fixture types and fixture types need rooms; blank lighting rows
 });
 
 test("a draft saved before the lighting sections existed still opens, with those sections empty", () => {
-  const { fixtureTypes, rooms, ...old } = createEmptyElectricalForm();
-  void fixtureTypes; void rooms;
+  const { fixtureTypes, fixtureTable, rooms, ...old } = createEmptyElectricalForm();
+  void fixtureTypes; void fixtureTable; void rooms;
   const parsed = electricalFormSchema.parse(old);
   assert.deepEqual(parsed.fixtureTypes, []);
+  assert.equal(parsed.fixtureTable, null);
   assert.deepEqual(parsed.rooms, []);
   assert.deepEqual(calculateElectricalForm(old), { voltageDrop: null, loadSchedule: null, boardSchedule: null, lighting: null, protection: null, earthing: null, testHandover: null, energySystem: null, containment: null, circuitBoardJoin: null, circuitIdentity: null, singleLineDiagram: null });
 });
@@ -395,6 +464,26 @@ test("the earthing section compares conductor size, electrode resistance and the
   assert.deepEqual(bad.earthing!.issues.map((issue) => issue.kind), ["protective-conductor-below-minimum", "electrode-resistance-above-limit", "required-bond-not-recorded", "recorded-bond-not-required"]);
 });
 
+test("the electrical form returns a sourced test point linked to a named conductor", () => {
+  const testPoint = {
+    testPointId: "TP-1",
+    location: "Synthetic main earth bar",
+    conductorId: "CPC-1",
+    expectedValue: op("0.4", "Synthetic design criterion, revision A"),
+    unit: "ohm",
+  };
+  const result = calculateElectricalForm(form({
+    earthingCircuits: [earthCircuit({ conductorId: "CPC-1" })],
+    earthingTestPoints: [testPoint],
+  }));
+  assert.deepEqual(result.earthing!.testPoints, [{
+    ...testPoint,
+    expectedValue: { value: 0.4, sourceReference: "Synthetic design criterion, revision A" },
+  }]);
+  assert.equal(result.earthing!.testPointCount, 1);
+  assert.deepEqual(result.earthing!.issues, []);
+});
+
 test("a blank conductor size means none recorded, reported and never taken as adequate", () => {
   const result = calculateElectricalForm(form({ earthingCircuits: [earthCircuit({ protectiveConductorMm2: op("", "") })] }));
   assert.deepEqual(result.earthing!.issues, [{ kind: "no-protective-conductor-recorded", circuitId: "C1" }]);
@@ -412,10 +501,23 @@ test("half-filled earthing rows are refused in plain words, and blank rows and b
 test("bond lists alone are enough to run the earthing section, and a draft from before the earthing arrays still opens", () => {
   const listsOnly = calculateElectricalForm(form({ requiredBonds: [bond("steel frame")] }));
   assert.deepEqual(listsOnly.earthing!.issues, [{ kind: "required-bond-not-recorded", item: "steel frame" }]);
-  const { earthingCircuits, electrodes, requiredBonds, recordedBonds, ...old } = createEmptyElectricalForm();
-  void earthingCircuits; void electrodes; void requiredBonds; void recordedBonds;
+  const { earthingCircuits, electrodes, requiredBonds, recordedBonds, earthingTestPoints, ...old } = createEmptyElectricalForm();
+  void earthingCircuits; void electrodes; void requiredBonds; void recordedBonds; void earthingTestPoints;
   const parsed = electricalFormSchema.parse(old);
-  assert.deepEqual([parsed.earthingCircuits, parsed.electrodes, parsed.requiredBonds, parsed.recordedBonds], [[], [], [], []]);
+  assert.deepEqual([parsed.earthingCircuits, parsed.electrodes, parsed.requiredBonds, parsed.recordedBonds, parsed.earthingTestPoints], [[], [], [], [], []]);
+});
+
+test("earthing circuit records from before conductor ids and test points still open", () => {
+  const { earthingTestPoints, ...oldForm } = createEmptyElectricalForm();
+  void earthingTestPoints;
+  const { conductorId, ...oldCircuit } = createEmptyElectricalEarthingCircuit();
+  void conductorId;
+  const parsed = electricalFormSchema.parse({
+    ...oldForm,
+    earthingCircuits: [{ ...oldCircuit, circuitId: "C1", requiredMinimumMm2: op("2.5", "Synthetic legacy basis") }],
+  });
+  assert.equal(parsed.earthingCircuits[0].conductorId, "");
+  assert.deepEqual(parsed.earthingTestPoints, []);
 });
 
 const croute = (over = {}) => ({ ...createEmptyElectricalContainmentRoute(), routeId: "R1", circuitIds: "C1, C2", allowanceM: op("2", "Synthetic allowance note"), ...over });

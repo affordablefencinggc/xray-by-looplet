@@ -5,6 +5,9 @@ import { checkEarthingDraft } from "./earthingCheck.ts";
 const op = (value: number) => ({ value, sourceReference: "Synthetic design basis, revision A" });
 const circuit = (circuitId: string, mm2: number | undefined, required = 2.5) => ({ circuitId, requiredMinimumMm2: op(required), ...(mm2 === undefined ? {} : { protectiveConductorMm2: op(mm2) }) });
 const electrode = (electrodeId: string, resistance: number, limit = 10) => ({ electrodeId, resistanceOhm: op(resistance), limitOhm: op(limit) });
+const testPoint = (over: Record<string, unknown> = {}) => ({
+  testPointId: "TP-1", location: "Synthetic earth bar EB-1", conductorId: "CPC-1", expectedValue: op(0.4), unit: "ohm", ...over,
+});
 const input = (over: Record<string, unknown> = {}) => ({ circuits: [circuit("C1", 2.5)], electrodes: [electrode("E1", 8)], requiredBonds: ["water", "gas"], recordedBonds: ["water", "gas"], ...over });
 
 test("figures inside the supplied limits and matching bond lists raise nothing and stay draft", () => {
@@ -47,6 +50,45 @@ test("duplicate circuit, electrode and bond entries are reported and counted onc
     recordedBonds: ["water", "water"],
   }));
   assert.deepEqual(result.issues.map((issue) => issue.kind), ["duplicate-circuit-id", "duplicate-electrode-id", "duplicate-required-bond", "duplicate-recorded-bond"]);
+});
+
+test("test points keep their id, location, linked conductor and sourced expected value", () => {
+  const point = testPoint();
+  const result = checkEarthingDraft(input({
+    circuits: [{ ...circuit("C1", 2.5), conductorId: "CPC-1" }],
+    testPoints: [point],
+  }));
+  assert.deepEqual(result.testPoints, [point]);
+  assert.equal(result.testPointCount, 1);
+  assert.deepEqual(result.issues, []);
+  assert.ok(result.exclusions.includes("test-point measurements"));
+});
+
+test("duplicate conductor and test-point ids and a test point for an unknown conductor are reported", () => {
+  const result = checkEarthingDraft(input({
+    circuits: [
+      { ...circuit("C1", 2.5), conductorId: "CPC-1" },
+      { ...circuit("C2", 2.5), conductorId: "CPC-1" },
+    ],
+    testPoints: [testPoint(), testPoint(), testPoint({ testPointId: "TP-2", conductorId: "CPC-X" })],
+  }));
+  assert.deepEqual(result.issues, [
+    { kind: "duplicate-conductor-id", conductorId: "CPC-1" },
+    { kind: "duplicate-test-point-id", testPointId: "TP-1" },
+    { kind: "test-point-conductor-not-found", testPointId: "TP-2", conductorId: "CPC-X" },
+  ]);
+});
+
+test("test-point criteria require a sourced nonnegative value, unit and complete identifiers", () => {
+  assert.throws(() => checkEarthingDraft(input({ testPoints: [testPoint({ expectedValue: { value: 0.4 } })] })));
+  assert.throws(() => checkEarthingDraft(input({ testPoints: [testPoint({ expectedValue: op(-0.1) })] })));
+  assert.throws(() => checkEarthingDraft(input({ testPoints: [testPoint({ unit: " " })] })));
+  assert.throws(() => checkEarthingDraft(input({ testPoints: [testPoint({ location: " " })] })));
+  const zero = checkEarthingDraft(input({
+    circuits: [{ ...circuit("C1", 2.5), conductorId: "CPC-1" }],
+    testPoints: [testPoint({ expectedValue: op(0) })],
+  }));
+  assert.equal(zero.testPoints[0].expectedValue.value, 0);
 });
 
 test("empty lists are valid, so a design with nothing yet entered is not reported as wrong", () => {

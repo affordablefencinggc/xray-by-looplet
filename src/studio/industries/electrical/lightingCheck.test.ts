@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { ZodError } from "zod";
 import { checkLightingDraft } from "./lightingCheck.ts";
 
 const w = (value: number) => ({ value, sourceReference: "Synthetic fixture data sheet, revision A" });
@@ -7,7 +8,7 @@ const type = (fixtureTypeId = "LED-A", lm = 4000) => ({ fixtureTypeId, luminousF
 const room = (over: Record<string, unknown> = {}) => ({
   roomId: "R1", areaM2: w(20), targetLux: w(300), fixtureTypeId: "LED-A", fixtureCount: 4, utilisationFactor: w(0.6), maintenanceFactor: w(0.8), ...over,
 });
-const input = (rooms: unknown[] = [room()], fixtureTypes: unknown[] = [type()]) => ({ fixtureTypes, rooms });
+const input = (rooms: unknown[] = [room()], fixtureTypes: unknown[] = [type()], fixtureTable?: unknown) => ({ fixtureTypes, rooms, ...(fixtureTable === undefined ? {} : { fixtureTable }) });
 
 test("4 x 4000 lm x 0.6 x 0.8 over 20 m2 is 384 lux and meets a 300 lux target", () => {
   const result = checkLightingDraft(input());
@@ -19,6 +20,23 @@ test("4 x 4000 lm x 0.6 x 0.8 over 20 m2 is 384 lux and meets a 300 lux target",
   assert.ok(result.exclusions.includes("uniformity"));
 });
 
+test("a supplied fixture table identity is carried with the room calculation", () => {
+  const fixtureTable = {
+    tableId: "SYNTHETIC-LIGHTING",
+    revision: "A",
+    sourceReference: "Synthetic fixture reference case - not approved photometry",
+  };
+  const result = checkLightingDraft(input([room()], [type()], fixtureTable));
+  assert.deepEqual(result.fixtureTable, { ...fixtureTable, fixtureTypeCount: 1 });
+  assert.equal(result.rooms[0].averageLux, 384);
+  assert.equal(result.rooms[0].meetsTarget, true);
+});
+
+test("a fixture table must identify its source and revision", () => {
+  assert.throws(() => checkLightingDraft(input([room()], [type()], {
+    tableId: "SYNTHETIC-LIGHTING", revision: "", sourceReference: "Synthetic source",
+  })), (error) => error instanceof ZodError && error.issues.some((issue) => issue.path.join(".") === "fixtureTable.revision"));
+});
 test("every room result carries the target it was judged against, including when the result is unknown", () => {
   assert.equal(checkLightingDraft(input()).rooms[0].targetLux, 300);
   assert.equal(checkLightingDraft(input([room({ utilisationFactor: undefined, targetLux: w(500) })])).rooms[0].targetLux, 500);

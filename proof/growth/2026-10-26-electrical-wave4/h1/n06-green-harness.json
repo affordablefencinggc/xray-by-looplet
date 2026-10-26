@@ -1,0 +1,318 @@
+{
+  "schema": "xray.electrical.n06-earthing-test-points/v1",
+  "mode": "green",
+  "baseUrl": "http://127.0.0.1:8101/",
+  "executionHost": "Daniels",
+  "node": "v24.19.0",
+  "startedAt": "2026-10-26T09:28:33.529Z",
+  "source": {
+    "branch": "feature/electrical-protection",
+    "testedTipCommit": "d35bd627c83d29570d5874053b70de43ad33959f",
+    "h0Commit": "d35bd627",
+    "redBaselineCommit": "198abcdcdaa09f7985a1f502aa8c700ee03e15df",
+    "fileStatus": ""
+  },
+  "syntheticFixture": {
+    "projectName": "Synthetic Earthing Criteria",
+    "circuitId": "C-SYN-1",
+    "conductorId": "CPC-SYN-1",
+    "testPointId": "TP-SYN-1",
+    "location": "Synthetic main earth bar",
+    "expectedValue": 0,
+    "unit": "ohm",
+    "sourceReference": "Synthetic criteria note, revision A - not an approved design",
+    "noCustomerData": true,
+    "noMeasurementRecorded": true
+  },
+  "runs": [
+    {
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "calculation-records-test-point-and-sourced-expected-value",
+          "pass": true,
+          "testPointId": "TP-SYN-1",
+          "conductorId": "CPC-SYN-1",
+          "expectedValue": "0 ohm"
+        },
+        {
+          "id": "conductor-link-and-sourced-point-survive-page-reload",
+          "pass": true,
+          "conductorId": "CPC-SYN-1",
+          "testPointId": "TP-SYN-1"
+        },
+        {
+          "id": "test-point-with-missing-conductor-link-is-reported",
+          "pass": true
+        },
+        {
+          "id": "no-document-horizontal-overflow",
+          "pass": true,
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "overflow": false
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "n06-runs/desktop-1280x800/test-point-editor.png",
+          "label": "Editor records the test-point id, location, linked conductor and sourced expected value.",
+          "bytes": 115734,
+          "sha256": "b428c3fc9cc43464052e016132b6642ff01d9d19dd94431e077a7815510614e8",
+          "width": 1280,
+          "height": 800,
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          }
+        },
+        {
+          "file": "n06-runs/desktop-1280x800/linked-test-point-criteria.png",
+          "label": "Result records the synthetic test-point id, location, linked conductor and sourced expected value; no measurement is judged.",
+          "bytes": 162486,
+          "sha256": "9293ba9fbcbe016ba85b501c936a0167a8740fbd7bac8a93695d09549b9764c3",
+          "width": 1280,
+          "height": 800,
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          }
+        },
+        {
+          "file": "n06-runs/desktop-1280x800/test-point-after-reload.png",
+          "label": "Reload keeps the conductor id, linked test point and supplied criteria.",
+          "bytes": 164943,
+          "sha256": "1db4a451c103fe22fac7554c55855083485e6e52169e40d10fa698008bc3a431",
+          "width": 1280,
+          "height": 800,
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          }
+        },
+        {
+          "file": "n06-runs/desktop-1280x800/unresolved-conductor-link.png",
+          "label": "Changing the conductor id leaves the test point visibly unresolved.",
+          "bytes": 165804,
+          "sha256": "b85c995a8e2dcef034fbbb2bd1ad2efac1111f5e6f3e43f96561dd0b5ab05216",
+          "width": 1280,
+          "height": 800,
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          }
+        }
+      ]
+    },
+    {
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "calculation-records-test-point-and-sourced-expected-value",
+          "pass": true,
+          "testPointId": "TP-SYN-1",
+          "conductorId": "CPC-SYN-1",
+          "expectedValue": "0 ohm"
+        },
+        {
+          "id": "conductor-link-and-sourced-point-survive-page-reload",
+          "pass": true,
+          "conductorId": "CPC-SYN-1",
+          "testPointId": "TP-SYN-1"
+        },
+        {
+          "id": "test-point-with-missing-conductor-link-is-reported",
+          "pass": true
+        },
+        {
+          "id": "no-document-horizontal-overflow",
+          "pass": true,
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "overflow": false
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "n06-runs/tablet-834x1112/test-point-editor.png",
+          "label": "Editor records the test-point id, location, linked conductor and sourced expected value.",
+          "bytes": 63599,
+          "sha256": "d43a0a0baae4c3bead260dc98531ca5af88add20c7b04e61d48ae1893c7e92f0",
+          "width": 834,
+          "height": 1112,
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          }
+        },
+        {
+          "file": "n06-runs/tablet-834x1112/linked-test-point-criteria.png",
+          "label": "Result records the synthetic test-point id, location, linked conductor and sourced expected value; no measurement is judged.",
+          "bytes": 123044,
+          "sha256": "7b9688d51a17a00697f1f21fe0992209e0dfacb1b7e92e89d6650f8cba81849d",
+          "width": 834,
+          "height": 1112,
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          }
+        },
+        {
+          "file": "n06-runs/tablet-834x1112/test-point-after-reload.png",
+          "label": "Reload keeps the conductor id, linked test point and supplied criteria.",
+          "bytes": 123142,
+          "sha256": "e7f5bb47ffdb619bdd88442b2bcf3778f6f6956eadcbc5d1101170cb61aabdd8",
+          "width": 834,
+          "height": 1112,
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          }
+        },
+        {
+          "file": "n06-runs/tablet-834x1112/unresolved-conductor-link.png",
+          "label": "Changing the conductor id leaves the test point visibly unresolved.",
+          "bytes": 124990,
+          "sha256": "a89de967cdc00a925e0cc8b2e2650ca229bbaa18187414065f3ce70bbb902dd1",
+          "width": 834,
+          "height": 1112,
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          }
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "result": "PASS",
+  "finishedAt": "2026-10-26T09:28:40.547Z",
+  "screenshots": [
+    {
+      "file": "n06-runs/desktop-1280x800/test-point-editor.png",
+      "label": "Editor records the test-point id, location, linked conductor and sourced expected value.",
+      "bytes": 115734,
+      "sha256": "b428c3fc9cc43464052e016132b6642ff01d9d19dd94431e077a7815510614e8",
+      "width": 1280,
+      "height": 800,
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      }
+    },
+    {
+      "file": "n06-runs/desktop-1280x800/linked-test-point-criteria.png",
+      "label": "Result records the synthetic test-point id, location, linked conductor and sourced expected value; no measurement is judged.",
+      "bytes": 162486,
+      "sha256": "9293ba9fbcbe016ba85b501c936a0167a8740fbd7bac8a93695d09549b9764c3",
+      "width": 1280,
+      "height": 800,
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      }
+    },
+    {
+      "file": "n06-runs/desktop-1280x800/test-point-after-reload.png",
+      "label": "Reload keeps the conductor id, linked test point and supplied criteria.",
+      "bytes": 164943,
+      "sha256": "1db4a451c103fe22fac7554c55855083485e6e52169e40d10fa698008bc3a431",
+      "width": 1280,
+      "height": 800,
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      }
+    },
+    {
+      "file": "n06-runs/desktop-1280x800/unresolved-conductor-link.png",
+      "label": "Changing the conductor id leaves the test point visibly unresolved.",
+      "bytes": 165804,
+      "sha256": "b85c995a8e2dcef034fbbb2bd1ad2efac1111f5e6f3e43f96561dd0b5ab05216",
+      "width": 1280,
+      "height": 800,
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      }
+    },
+    {
+      "file": "n06-runs/tablet-834x1112/test-point-editor.png",
+      "label": "Editor records the test-point id, location, linked conductor and sourced expected value.",
+      "bytes": 63599,
+      "sha256": "d43a0a0baae4c3bead260dc98531ca5af88add20c7b04e61d48ae1893c7e92f0",
+      "width": 834,
+      "height": 1112,
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      }
+    },
+    {
+      "file": "n06-runs/tablet-834x1112/linked-test-point-criteria.png",
+      "label": "Result records the synthetic test-point id, location, linked conductor and sourced expected value; no measurement is judged.",
+      "bytes": 123044,
+      "sha256": "7b9688d51a17a00697f1f21fe0992209e0dfacb1b7e92e89d6650f8cba81849d",
+      "width": 834,
+      "height": 1112,
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      }
+    },
+    {
+      "file": "n06-runs/tablet-834x1112/test-point-after-reload.png",
+      "label": "Reload keeps the conductor id, linked test point and supplied criteria.",
+      "bytes": 123142,
+      "sha256": "e7f5bb47ffdb619bdd88442b2bcf3778f6f6956eadcbc5d1101170cb61aabdd8",
+      "width": 834,
+      "height": 1112,
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      }
+    },
+    {
+      "file": "n06-runs/tablet-834x1112/unresolved-conductor-link.png",
+      "label": "Changing the conductor id leaves the test point visibly unresolved.",
+      "bytes": 124990,
+      "sha256": "a89de967cdc00a925e0cc8b2e2650ca229bbaa18187414065f3ce70bbb902dd1",
+      "width": 834,
+      "height": 1112,
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      }
+    }
+  ]
+}

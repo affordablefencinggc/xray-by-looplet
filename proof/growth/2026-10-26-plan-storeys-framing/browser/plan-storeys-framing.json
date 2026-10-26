@@ -1,0 +1,307 @@
+{
+  "schema": "xray.plan-trace.storeys-framing/v1",
+  "baseUrl": "http://127.0.0.1:8084/",
+  "mode": "green",
+  "startedAt": "2026-10-26T11:35:53.412Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "1f770f35da657430e08f4e6e36331a64c9d48502",
+    "subject": "feat(plan-trace): each stacked floor is framed on its own floor; heads are measured from that floor # checkpoint: plan-storeys-framing-h0",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "synthetic ground floor and first-floor sheets",
+          "steps": [
+            {
+              "id": "one-sheet-is-framed-as-before",
+              "pass": true,
+              "text": "framing button reads 705 parts"
+            },
+            {
+              "id": "the-view-says-which-floors-and-no-longer-says-only-the-ground-floor",
+              "pass": true,
+              "text": "floors: Floors, ground first: page 1 (ground floor), page 2 (first floor). The floors are placed 3 m apart and assumed to share one origin and scale; one roof is on the top floor. Framing puts each floor's walls on that floor. Back to one sheet"
+            },
+            {
+              "id": "the-stacked-model-has-both-floors-walls",
+              "pass": true,
+              "text": "status: Plan sheet 1 | 12 wall runs | 3 openings (0 doors, 0 windows, 3 not classified) | 16 source-linked objects | 1:100 verified calibration"
+            },
+            {
+              "id": "framing-the-stacked-floors-makes-more-parts-than-the-ground-floor-alone",
+              "pass": true,
+              "text": "ground floor sheet 705 parts, both floors 1289 parts"
+            },
+            {
+              "id": "nothing-says-the-upper-floors-were-left-unframed",
+              "pass": true,
+              "text": "no 'Only the ground floor is framed' and no 'upper floors ... not framed' anywhere on the screen"
+            },
+            {
+              "id": "the-framing-notes-name-no-wall-of-the-first-floor",
+              "pass": true,
+              "text": "framing notes: Framing notes (1): some walls were framed differently from the drawing or not at all Ground floor | Wall run 2 | 22.578 m | floor1-wall-h-3 + 1 more: the framing rules refused it as drawn, so it was f"
+            },
+            {
+              "id": "back-to-one-sheet-frames-exactly-as-it-did-before-stacking",
+              "pass": true,
+              "text": "parts 705 (before stacking 705)"
+            },
+            {
+              "id": "a-single-plan-sheet-is-framed-and-offers-no-floors",
+              "pass": true,
+              "text": "705 parts, floors block count 0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "model": "synthetic ground floor and first-floor sheets",
+          "steps": [
+            {
+              "id": "one-sheet-is-framed-as-before",
+              "pass": true,
+              "text": "framing button reads 705 parts"
+            },
+            {
+              "id": "the-view-says-which-floors-and-no-longer-says-only-the-ground-floor",
+              "pass": true,
+              "text": "floors: Floors, ground first: page 1 (ground floor), page 2 (first floor). The floors are placed 3 m apart and assumed to share one origin and scale; one roof is on the top floor. Framing puts each floor's walls on that floor. Back to one sheet"
+            },
+            {
+              "id": "the-stacked-model-has-both-floors-walls",
+              "pass": true,
+              "text": "status: Plan sheet 1 | 12 wall runs | 3 openings (0 doors, 0 windows, 3 not classified) | 16 source-linked objects | 1:100 verified calibration"
+            },
+            {
+              "id": "framing-the-stacked-floors-makes-more-parts-than-the-ground-floor-alone",
+              "pass": true,
+              "text": "ground floor sheet 705 parts, both floors 1289 parts"
+            },
+            {
+              "id": "nothing-says-the-upper-floors-were-left-unframed",
+              "pass": true,
+              "text": "no 'Only the ground floor is framed' and no 'upper floors ... not framed' anywhere on the screen"
+            },
+            {
+              "id": "the-framing-notes-name-no-wall-of-the-first-floor",
+              "pass": true,
+              "text": "framing notes: Framing notes (1): some walls were framed differently from the drawing or not at all Ground floor | Wall run 2 | 22.578 m | floor1-wall-h-3 + 1 more: the framing rules refused it as drawn, so it was f"
+            },
+            {
+              "id": "back-to-one-sheet-frames-exactly-as-it-did-before-stacking",
+              "pass": true,
+              "text": "parts 705 (before stacking 705)"
+            },
+            {
+              "id": "a-single-plan-sheet-is-framed-and-offers-no-floors",
+              "pass": true,
+              "text": "705 parts, floors block count 0"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "The two sheets stacked and framed: the view names the floors, and the framing button counts the parts of both floors",
+      "file": "runs/desktop-1280x800/01-stacked-top.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 84622,
+      "sha256": "113c5585c5e277d75138c1576aaeb8e9af76ed2c2a95f065e355f109a7b69f11"
+    },
+    {
+      "kind": "Both floors framed, seen from above: the first floor's framing stands over the ground floor's, one roof on top",
+      "file": "runs/desktop-1280x800/02-framed-from-above.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 166486,
+      "sha256": "335eae3107e87b82f8172f6018ab1120c07f43fdfa899af07147df8e996a60e7"
+    },
+    {
+      "kind": "After dragging the model to a lower viewpoint: the first floor's framing stands one level height above the ground floor's",
+      "file": "runs/desktop-1280x800/03-framed-from-the-side.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 181432,
+      "sha256": "c1ffe329ce27216731adf11f78354eb9d3e6f919cf996c228a2fe492993a0e21"
+    },
+    {
+      "kind": "The two sheets stacked and framed: the view names the floors, and the framing button counts the parts of both floors",
+      "file": "runs/tablet-834x1112/01-stacked-top.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 149972,
+      "sha256": "c44a9b9721c0b8273956aa6601359ec9c92f2fd74bf50087a8b4ef7b93719dd5"
+    },
+    {
+      "kind": "Both floors framed, seen from above: the first floor's framing stands over the ground floor's, one roof on top",
+      "file": "runs/tablet-834x1112/02-framed-from-above.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 178065,
+      "sha256": "25fb492589440b94a596ca0adcd40ee876445c333a1bbbc1b7536549454d9b2f"
+    },
+    {
+      "kind": "After dragging the model to a lower viewpoint: the first floor's framing stands one level height above the ground floor's",
+      "file": "runs/tablet-834x1112/03-framed-from-the-side.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 141046,
+      "sha256": "e8990bc44fe45880e0a1cf9f03f3f5e2fd897d3684051e7c67872a8ee39c7ae7"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "synthetic ground floor and first-floor sheets",
+      "steps": [
+        {
+          "id": "one-sheet-is-framed-as-before",
+          "pass": true,
+          "text": "framing button reads 705 parts"
+        },
+        {
+          "id": "the-view-says-which-floors-and-no-longer-says-only-the-ground-floor",
+          "pass": true,
+          "text": "floors: Floors, ground first: page 1 (ground floor), page 2 (first floor). The floors are placed 3 m apart and assumed to share one origin and scale; one roof is on the top floor. Framing puts each floor's walls on that floor. Back to one sheet"
+        },
+        {
+          "id": "the-stacked-model-has-both-floors-walls",
+          "pass": true,
+          "text": "status: Plan sheet 1 | 12 wall runs | 3 openings (0 doors, 0 windows, 3 not classified) | 16 source-linked objects | 1:100 verified calibration"
+        },
+        {
+          "id": "framing-the-stacked-floors-makes-more-parts-than-the-ground-floor-alone",
+          "pass": true,
+          "text": "ground floor sheet 705 parts, both floors 1289 parts"
+        },
+        {
+          "id": "nothing-says-the-upper-floors-were-left-unframed",
+          "pass": true,
+          "text": "no 'Only the ground floor is framed' and no 'upper floors ... not framed' anywhere on the screen"
+        },
+        {
+          "id": "the-framing-notes-name-no-wall-of-the-first-floor",
+          "pass": true,
+          "text": "framing notes: Framing notes (1): some walls were framed differently from the drawing or not at all Ground floor | Wall run 2 | 22.578 m | floor1-wall-h-3 + 1 more: the framing rules refused it as drawn, so it was f"
+        },
+        {
+          "id": "back-to-one-sheet-frames-exactly-as-it-did-before-stacking",
+          "pass": true,
+          "text": "parts 705 (before stacking 705)"
+        },
+        {
+          "id": "a-single-plan-sheet-is-framed-and-offers-no-floors",
+          "pass": true,
+          "text": "705 parts, floors block count 0"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "model": "synthetic ground floor and first-floor sheets",
+      "steps": [
+        {
+          "id": "one-sheet-is-framed-as-before",
+          "pass": true,
+          "text": "framing button reads 705 parts"
+        },
+        {
+          "id": "the-view-says-which-floors-and-no-longer-says-only-the-ground-floor",
+          "pass": true,
+          "text": "floors: Floors, ground first: page 1 (ground floor), page 2 (first floor). The floors are placed 3 m apart and assumed to share one origin and scale; one roof is on the top floor. Framing puts each floor's walls on that floor. Back to one sheet"
+        },
+        {
+          "id": "the-stacked-model-has-both-floors-walls",
+          "pass": true,
+          "text": "status: Plan sheet 1 | 12 wall runs | 3 openings (0 doors, 0 windows, 3 not classified) | 16 source-linked objects | 1:100 verified calibration"
+        },
+        {
+          "id": "framing-the-stacked-floors-makes-more-parts-than-the-ground-floor-alone",
+          "pass": true,
+          "text": "ground floor sheet 705 parts, both floors 1289 parts"
+        },
+        {
+          "id": "nothing-says-the-upper-floors-were-left-unframed",
+          "pass": true,
+          "text": "no 'Only the ground floor is framed' and no 'upper floors ... not framed' anywhere on the screen"
+        },
+        {
+          "id": "the-framing-notes-name-no-wall-of-the-first-floor",
+          "pass": true,
+          "text": "framing notes: Framing notes (1): some walls were framed differently from the drawing or not at all Ground floor | Wall run 2 | 22.578 m | floor1-wall-h-3 + 1 more: the framing rules refused it as drawn, so it was f"
+        },
+        {
+          "id": "back-to-one-sheet-frames-exactly-as-it-did-before-stacking",
+          "pass": true,
+          "text": "parts 705 (before stacking 705)"
+        },
+        {
+          "id": "a-single-plan-sheet-is-framed-and-offers-no-floors",
+          "pass": true,
+          "text": "705 parts, floors block count 0"
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-10-26T11:36:55.938Z"
+}

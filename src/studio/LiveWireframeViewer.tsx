@@ -11,7 +11,8 @@ import { lockedTraceScales, noModelStatusLine } from "./planTraceGate";
 import { generatePlanTrace, PlanTraceNeedsWallThickness, sourceBuildingToPresentationModel, type LivePlanTrace } from "./planTrace";
 import { WallThicknessForm } from "./WallThicknessForm";
 import { strokedWallsNote } from "./wallThickness";
-import { openingsNote, openingsText, planTraceReadNotes } from "./planTraceNotes";
+import { nextFloorName, offerText, sheetsToStack, stackedText, type PlanSheet } from "./planTraceFloors";
+import { openingsNote, openingsText, planTraceReadNotes, sheetsNotReadText } from "./planTraceNotes";
 import { generateLiveWireframe, pathData, type LiveWireframe } from "./liveWireframe";
 import { useFramingDefaults } from "./framingDefaultsStore";
 import { frameTrace, FramingTooLarge, NothingFramed, type FramingOutcome } from "./traceFraming";
@@ -52,6 +53,13 @@ export function LiveWireframeViewer({
   // A string, so the trace runs again exactly when a scale is locked, changed or unlocked in Takeoff.
   const lockedScaleKey = useStudio((state) => JSON.stringify(lockedTraceScales(state.job.calibrations)));
   const [trace, setTrace] = useState<LivePlanTrace | null>(null);
+  // The pages the person said are floors, ground first (undefined: one sheet). The sheets the engine found to read as plans are kept from the discovery run, because a stacked
+  // result does not repeat them.
+  const [floors, setFloors] = useState<number[] | undefined>(undefined);
+  const [planSheets, setPlanSheets] = useState<PlanSheet[]>([]);
+  const floorsKey = floors ? floors.join(",") : "";
+  // Why the last stacking was refused (a sheet with no scale, too few walls, floors drawn tilted): said beside the one-sheet model it fell back to.
+  const [stackError, setStackError] = useState<string | null>(null);
   const [traceError, setTraceError] = useState<string | null>(null);
   // A sheet that draws its walls as single lines carries no thickness. The tracer asks, the person answers once per drawing, and the answer is
   // sent with every later trace of that drawing; it is never defaulted and the drawn line weight is only offered as something to check.
@@ -85,6 +93,7 @@ export function LiveWireframeViewer({
   const cachedTrace = useRef<LivePlanTrace | null>(null);
   // The thickness the cached trace was built with: a trace built with one wall thickness must not stand in for a trace with another.
   const cachedThickness = useRef<number | undefined>(undefined);
+  const cachedFloors = useRef<string>("");
   const engineAvailable = import.meta.env.DEV;
 
   useEffect(() => {
@@ -119,8 +128,9 @@ export function LiveWireframeViewer({
     const cached =
       attempt === 0 &&
       cachedTrace.current?.scene.source.sha256 === source.sha256 &&
-      cachedTrace.current.selection.page === page &&
-      cachedThickness.current === wallThicknessMm
+      cachedTrace.current.selection.page === (floors ? floors[0] : page) &&
+      cachedThickness.current === wallThicknessMm &&
+      cachedFloors.current === floorsKey
         ? cachedTrace.current
         : null;
     setTrace(cached);
@@ -139,11 +149,12 @@ export function LiveWireframeViewer({
             cached ??
             (await generatePlanTrace(
               source,
-              discover ? null : page,
+              discover || floors ? null : page,
               controller.signal,
               fetch,
               lockedTraceScales(useStudio.getState().job.calibrations),
               wallThicknessMm,
+              floors,
             ));
           markDiscovered();
           const current = useStudio.getState();
@@ -151,6 +162,9 @@ export function LiveWireframeViewer({
             return;
           cachedTrace.current = currentTrace;
           cachedThickness.current = wallThicknessMm;
+          cachedFloors.current = floorsKey;
+          setStackError(null);
+          if (currentTrace.selection.planSheets) setPlanSheets(currentTrace.selection.planSheets);
           setTrace(currentTrace);
           setTracedWithThickness(currentTrace.scene.summary.readMode === "stroke" ? wallThicknessMm : undefined);
           setTraceError(null);
@@ -174,6 +188,12 @@ export function LiveWireframeViewer({
               setOutlineError(cause instanceof Error ? cause.message : String(cause));
           }
         } catch (cause) {
+          if (floors && !controller.signal.aborted && liveWireframeSourceIsCurrent(useStudio.getState(), source, jobId)) {
+            // A refused stacking leaves the one-sheet model as it was, with the reason beside it.
+            setStackError(cause instanceof Error ? cause.message : String(cause));
+            setFloors(undefined);
+            return;
+          }
           // Asking for a wall thickness is not an answer about the sheet: the next trace must still look for the plan sheet itself.
           if (!(cause instanceof PlanTraceNeedsWallThickness)) markDiscovered();
           if (!controller.signal.aborted && liveWireframeSourceIsCurrent(useStudio.getState(), source, jobId)) {
@@ -203,7 +223,7 @@ export function LiveWireframeViewer({
       clearTimeout(timer);
       controller.abort();
     };
-  }, [source, jobId, page, attempt, engineAvailable, sourceIsCurrent, lockedScaleKey, wallThicknessMm]);
+  }, [source, jobId, page, attempt, engineAvailable, sourceIsCurrent, lockedScaleKey, wallThicknessMm, floorsKey]);
 
   // Framing is a deterministic, presentation-only second pass over the active
   // trace. Rebuild it whenever that trace or its saved rules change so a stale
@@ -314,7 +334,7 @@ export function LiveWireframeViewer({
           ? "Checking drawing scales and tracing plan sheets with the local Python engine…"
           : "Building the 2D source outline for the selected plan sheet…"
         : trace
-          ? `Plan sheet ${trace.selection.page} · ${trace.scene.summary.wallRuns} wall runs · ${openingsText(trace.scene.summary)} · ${trace.scene.summary.objects} source-linked objects · ${trace.scene.summary.calibration?.value ?? "verified scale"} verified calibration${trace.selection.mode === "automatic" ? ` · automatically selected from ${trace.selection.checkedPages} calibrated sheets` : ""}`
+          ? `Plan sheet ${trace.selection.page} · ${trace.scene.summary.wallRuns} wall runs · ${openingsText(trace.scene.summary)} · ${trace.scene.summary.objects} source-linked objects · ${trace.scene.summary.calibration?.value ?? "verified scale"} verified calibration${trace.selection.mode === "automatic" ? ` · automatically selected from ${trace.selection.checkedPages} calibrated sheets` : ""}${sheetsNotReadText(trace.selection) ? ` · ${sheetsNotReadText(trace.selection)}` : ""}`
           : noModelStatusLine(traceError, !(drawingPage && drawingPage.pathCount === 0))}
     </div>
   );
@@ -369,7 +389,10 @@ export function LiveWireframeViewer({
               <select
                 aria-label="Plan source page"
                 value={page}
-                onChange={(event) => useStudio.getState().setSheet(Number(event.target.value) - 1)}
+                onChange={(event) => {
+                  setFloors(undefined);
+                  useStudio.getState().setSheet(Number(event.target.value) - 1);
+                }}
               >
                 {Array.from({ length: Math.min(pageCount, 100) }, (_, i) => (
                   <option key={i} value={i + 1}>
@@ -490,6 +513,42 @@ export function LiveWireframeViewer({
       )}
       {trace && openingsNote(trace.scene.summary) && (
         <p role="note" className="live-wireframe-notice" data-testid="live-trace-openings">{openingsNote(trace.scene.summary)}</p>
+      )}
+      {trace && sheetsNotReadText(trace.selection) && (
+        <p role="note" className="live-wireframe-notice" data-testid="live-trace-sheets-not-read">
+          This model is of one sheet: {sheetsNotReadText(trace.selection)}. If one of them is another floor, set its scale in Takeoff and regenerate.
+        </p>
+      )}
+      {trace && stackError && (
+        <p role="note" className="live-wireframe-notice" data-testid="live-trace-stack-refused">The floors were not stacked: {stackError}</p>
+      )}
+      {trace && (floors || sheetsToStack(planSheets, trace.selection.page, floors).length > 0) && (
+        <div className="live-wireframe-notice" data-testid="live-trace-floors">
+          {floors ? (
+            <p>
+              {stackedText(floors)} The floors are placed 3 m apart and assumed to share one origin and scale; one roof is on the top floor. Framing puts each floor's walls on that floor.{" "}
+              <button type="button" className="pill" data-testid="live-trace-unstack" onClick={() => setFloors(undefined)}>Back to one sheet</button>
+            </p>
+          ) : (
+            <p>If another sheet of this drawing is another floor, stack it above this one:</p>
+          )}
+          {sheetsToStack(planSheets, trace.selection.page, floors).map((sheet) => (
+            <p key={sheet.page}>
+              {offerText(sheet)}{" "}
+              <button
+                type="button"
+                className="pill"
+                data-testid={`live-trace-stack-${sheet.page}`}
+                onClick={() => {
+                  setStackError(null);
+                  setFloors([...(floors ?? [trace.selection.page]), sheet.page]);
+                }}
+              >
+                Stack page {sheet.page} as the {nextFloorName(floors)}
+              </button>
+            </p>
+          ))}
+        </div>
       )}
       {trace && planTraceReadNotes(trace.scene.summary).length > 0 && (
         <div data-testid="live-trace-read-notes">

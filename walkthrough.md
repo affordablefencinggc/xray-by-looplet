@@ -4,8 +4,8 @@ Append-only proof ledger required by `.agents/skills/xray-engine/SKILL.md`. Each
 
 ## [AZ-WAVE3] Ownership record and slice registration
 
-**Date:** 2026-09-08  
-**Branch:** `feat/architect-cad-engine`  
+**Date:** 2026-09-08
+**Branch:** `feat/architect-cad-engine`
 **Commit / working state:** `39a50dc7358ae4058d73296ab0c9f338d0df57dd` plus a shared uncommitted tree owned by another chat (see AZ-WAVE3-LEDGER.md)
 
 ### Scope
@@ -59,8 +59,8 @@ The three entries below were written by the slice agents from their own diffs an
 
 ## [B-12 / B-13 / B-02] Protected main project record writes (SC-02)
 
-**Date:** 2026-09-08  
-**Branch:** `feat/architect-cad-engine`  
+**Date:** 2026-09-08
+**Branch:** `feat/architect-cad-engine`
 **Commit / working state:** `uncommitted on 39a50dc7358ae4058d73296ab0c9f338d0df57dd`  
 
 ### Scope
@@ -145,8 +145,8 @@ Unit and store tests prove that a stale write is refused with the stored newer b
 
 ## [D-02 / D-04 / D-05] Source-sheet lifecycle acceptance: rename, archive review with saved views, recover
 
-**Date:** 2026-09-08  
-**Branch:** `feat/architect-cad-engine`  
+**Date:** 2026-09-08
+**Branch:** `feat/architect-cad-engine`
 **Commit / working state:** uncommitted (shared dirty tree; slice SC-03, files below only)  
 
 ### Scope
@@ -215,8 +215,8 @@ Rename changed only the page's name/discipline: the lifecycle order, its saved v
 
 ## [P-01, P-02, P-09, P-10] Bounded, credential-gated Firecrawl v2 supplier search contract (SC-04)
 
-**Date:** 2026-09-08  
-**Branch:** `feat/architect-cad-engine`  
+**Date:** 2026-09-08
+**Branch:** `feat/architect-cad-engine`
 **Commit / working state:** `39a50dc` + uncommitted working tree (shared with other agents)  
 
 ### Scope
@@ -348,8 +348,8 @@ The earlier statement that three remaining agent-browser Chrome profiles were th
 
 ## [MP-DOCK-01] Magic Pencil control dock: compact two-row layout, draggable left/right
 
-**Date:** 2026-09-09  
-**Branch:** `feat/architect-cad-engine`  
+**Date:** 2026-09-09
+**Branch:** `feat/architect-cad-engine`
 **Commit / working state:** uncommitted (shared dirty tree; files below only, nothing staged)  
 
 ### Scope
@@ -3837,3 +3837,65 @@ At H0 `082ae616560e418736b69020a49043e694139682`, the CAD export journey passed 
 
 - Production build: Vite production output passed from the H1 row commit under a Windows Job Object 20 percent CPU hard cap, read back before resume; no child processes remained. DANS1 keyless SSH access was denied, so the authorized local fallback ran. No native build or production-browser, native, or hardware acceptance is claimed.
 - H2 commit-pinned verification passed; see proof/growth/2026-10-26-n03-cable-sizing/h2/verification.log.
+
+## [N-04] Supplied protection curve revision record
+
+**Date:** 2026-10-26
+**Branch:** feature/electrical-protection
+**Commit / working state:** H0 code bffa7f84ee5eeb68477e02c00a4d41885030e1a6; H1 browser source tip 12e63c997b361bcf4a2a7cf182756f978a300bd7; H1 package is recorded in the following checkpoint and pinned by H2.
+
+### Requirement and result
+
+The protection worksheet can record a supplied curve table id, revision, source reference, device ids and sourced current/time points. The calculation result names the recorded table revision. If the table identity, source, revision or point values change, or it is removed, the form flags the last result stale until recalculation. The result states that curve coordination is not calculated.
+
+### Files and executed checks
+
+Code files: src/studio/industries/electrical/protectionCheck.ts, protectionCheck.test.ts, electricalForm.ts, electricalForm.test.ts, ElectricalDraftPanel.tsx and ElectricalDraftResult.tsx.
+
+- Focused N-04 and electrical-form suites: 63/63 passed before integration refresh and 63/63 after integration refresh.
+- npx tsc --noEmit: exit 0 before and after integration refresh.
+- Expected-red browser run: 3 checks at each viewport; two captures; zero browser errors. The pre-H0 baseline has no curve-table editor or result revision.
+- Green browser run: 5 checks at each viewport; six captures; zero browser errors. The synthetic project reloaded at both viewports, retained revision A, showed a stale notice after changing to B, and cleared it after recalculation.
+- No page-width horizontal overflow at desktop 1280x800 or tablet 834x1112. Pointer-lock guard was installed before page.goto. The local proof server was stopped after capture.
+
+### Screenshots
+
+- Desktop green: proof/growth/2026-10-26-electrical-wave4/h1/runs/desktop-1280x800/revision-a-calculated.png, revision-b-stale.png and revision-b-recalculated.png.
+- Tablet green: proof/growth/2026-10-26-electrical-wave4/h1/runs/tablet-834x1112/revision-a-calculated.png, revision-b-stale.png and revision-b-recalculated.png.
+- Expected-red captures: proof/growth/2026-10-26-electrical-wave4/h1/runs-red/desktop-1280x800/baseline-protection-no-revision.png and proof/growth/2026-10-26-electrical-wave4/h1/runs-red/tablet-834x1112/baseline-protection-no-revision.png.
+
+### Evidence and remaining limits
+
+Only a clearly synthetic project and curve table were used. No standard or manufacturer values were entered. Curve values are recorded only; no time-current or coordination analysis, discrimination, back-up proof, earth fault loop impedance, device selection, revisioned fault-assumption set, user-checked calculation or qualified review is demonstrated. N-04 remains partial and unchecked. No safety, permission, compliance, production, native or hardware claim is made.
+
+## [N-06] Sourced earthing test-point criteria
+
+**Date:** 2026-10-26
+**Branch:** feature/electrical-protection
+**Commit / working state:** H0 code d35bd627c83d29570d5874053b70de43ad33959f; H1 browser source tip d35bd627c83d29570d5874053b70de43ad33959f; H1 package commit is pinned by H2.
+
+### Requirement and result
+
+The earthing form records a conductor id and a test point id, location, linked conductor, expected value, unit and source reference. Duplicate ids and missing conductor links are shown as findings. The calculation result repeats the supplied criteria without treating them as a measured test result.
+
+### Files and executed checks
+
+Code files: src/studio/industries/electrical/earthingCheck.ts, electricalForm.ts, ElectricalDraftPanel.tsx, ElectricalDraftResult.tsx, electricalIssueText.ts and their earthing/form/issue-text tests; singleLineDiagram.test.ts has a fixture update for the new conductor id field.
+
+- H0 red-first test output captured the expected missing test-point schema and result behaviour; final focused earthing, electrical-form, issue-text and diagram suites passed 94/94.
+- npx tsc --noEmit exited 0 after adding a blank conductor id to one existing typed diagram fixture.
+- Expected-red browser run used the pre-H0 source baseline and passed three checks per viewport with one capture each and zero browser errors.
+- Green browser run passed four checks per viewport with four captures each and zero browser errors. The editor, result, reload persistence and unresolved-conductor finding were checked at desktop 1280x800 and tablet 834x1112. No horizontal page overflow was measured.
+- All ten red and green captures were inspected. The pointer-lock guard ran before page.goto and the owned local proof server was stopped after capture.
+
+### Self-walk and limits
+
+The first typecheck exposed one old diagram fixture that needed an empty conductor id. The fixture was updated and typecheck rerun. The example uses a synthetic source reference and 0 ohm expected value. No reviewed design document, actual measured test result, lightning design or qualified review was supplied. N-06 remains partial and unchecked; no safety or compliance claim is made.
+
+Proof: proof/growth/2026-10-26-electrical-wave4/h1/steps/N-06.md and the adjacent n06 harness JSON, run logs and captures.
+
+## [N-05] Supplied lighting table identity and average lux
+
+H0 3ca2f0fb adds a user-entered fixture table id, revision and source to the lighting worksheet and result. The synthetic 384 lux average remains linked to that identity. H1 expected-red and green Playwright runs and raw CDP runs passed at desktop 1280x800 and tablet 834x1112. The table values are still typed manually; no measured illuminance or approved reference case was checked, so N-05 remains partial and unchecked.
+
+Proof: proof/growth/2026-10-26-electrical-wave4/h1/steps/N-05.md; proof/growth/2026-10-26-electrical-wave4/h1/n05-green-harness.json; proof/growth/2026-10-26-electrical-wave4/h1/n05-red-harness.json.

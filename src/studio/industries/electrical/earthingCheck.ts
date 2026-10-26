@@ -6,9 +6,14 @@ const operand = z.object({
   value: z.number().finite().positive().max(Number.MAX_SAFE_INTEGER),
   sourceReference: text,
 }).strict();
+const nonnegativeOperand = z.object({
+  value: z.number().finite().nonnegative().max(Number.MAX_SAFE_INTEGER),
+  sourceReference: text,
+}).strict();
 
 const circuitSchema = z.object({
   circuitId: text,
+  conductorId: text.optional(),
   // Cross-section of the circuit's protective conductor in mm2, as installed or designed. Absent means none recorded.
   protectiveConductorMm2: operand.optional(),
   // The minimum the designer requires for this circuit, from the designer's own cited basis.
@@ -22,9 +27,18 @@ const electrodeSchema = z.object({
   limitOhm: operand,
 }).strict();
 
+const testPointSchema = z.object({
+  testPointId: text,
+  location: text,
+  conductorId: text,
+  expectedValue: nonnegativeOperand,
+  unit: text,
+}).strict();
+
 export const earthingInputSchema = z.object({
   circuits: z.array(circuitSchema),
   electrodes: z.array(electrodeSchema),
+  testPoints: z.array(testPointSchema).default([]),
   // Items the designer says must be bonded, and the items recorded as bonded.
   requiredBonds: z.array(text),
   recordedBonds: z.array(text),
@@ -32,7 +46,10 @@ export const earthingInputSchema = z.object({
 
 export type EarthingIssue =
   | { kind: "duplicate-circuit-id"; circuitId: string }
+  | { kind: "duplicate-conductor-id"; conductorId: string }
   | { kind: "duplicate-electrode-id"; electrodeId: string }
+  | { kind: "duplicate-test-point-id"; testPointId: string }
+  | { kind: "test-point-conductor-not-found"; testPointId: string; conductorId: string }
   | { kind: "no-protective-conductor-recorded"; circuitId: string }
   | { kind: "protective-conductor-below-minimum"; circuitId: string; mm2: number; requiredMinimumMm2: number }
   | { kind: "electrode-resistance-above-limit"; electrodeId: string; resistanceOhm: number; limitOhm: number }
@@ -45,8 +62,9 @@ export type EarthingIssue =
  * Compares supplied earthing figures with the limits the designer supplies: protective conductor
  * cross-section against the stated minimum (equal is adequate; none recorded is reported, never taken as
  * zero or as adequate), electrode resistance against the stated limit (equal is within it), and the list of
- * bonded items against the list the designer says must be bonded. Bond names match as exact text. It
- * selects no conductor, calculates no fault current or soil resistivity, and designs no lightning
+ * bonded items against the list the designer says must be bonded. It records sourced test-point criteria
+ * against named conductors without recording or judging a measured result. Bond names match as exact text.
+ * It selects no conductor, calculates no fault current or soil resistivity, and designs no lightning
  * protection; passing is not compliance with any standard.
  */
 export function checkEarthingDraft(input: unknown) {
@@ -54,12 +72,17 @@ export function checkEarthingDraft(input: unknown) {
   const issues: EarthingIssue[] = [];
 
   const circuitIds = new Set<string>();
+  const conductorIds = new Set<string>();
   for (const circuit of parsed.circuits) {
     if (circuitIds.has(circuit.circuitId)) {
       issues.push({ kind: "duplicate-circuit-id", circuitId: circuit.circuitId });
       continue;
     }
     circuitIds.add(circuit.circuitId);
+    if (circuit.conductorId) {
+      if (conductorIds.has(circuit.conductorId)) issues.push({ kind: "duplicate-conductor-id", conductorId: circuit.conductorId });
+      else conductorIds.add(circuit.conductorId);
+    }
     if (!circuit.protectiveConductorMm2) {
       issues.push({ kind: "no-protective-conductor-recorded", circuitId: circuit.circuitId });
     } else if (circuit.protectiveConductorMm2.value < circuit.requiredMinimumMm2.value) {
@@ -76,6 +99,15 @@ export function checkEarthingDraft(input: unknown) {
     electrodeIds.add(electrode.electrodeId);
     if (electrode.resistanceOhm.value > electrode.limitOhm.value) {
       issues.push({ kind: "electrode-resistance-above-limit", electrodeId: electrode.electrodeId, resistanceOhm: electrode.resistanceOhm.value, limitOhm: electrode.limitOhm.value });
+    }
+  }
+
+  const testPointIds = new Set<string>();
+  for (const point of parsed.testPoints) {
+    if (testPointIds.has(point.testPointId)) issues.push({ kind: "duplicate-test-point-id", testPointId: point.testPointId });
+    else testPointIds.add(point.testPointId);
+    if (!conductorIds.has(point.conductorId)) {
+      issues.push({ kind: "test-point-conductor-not-found", testPointId: point.testPointId, conductorId: point.conductorId });
     }
   }
 
@@ -100,6 +132,8 @@ export function checkEarthingDraft(input: unknown) {
     ruleset: "electrical-earthing-comparison-v1" as const,
     consistent: issues.length === 0,
     issues,
-    exclusions: ["conductor selection", "fault current and touch voltage", "soil resistivity", "lightning protection design", "earth fault loop impedance"] as const,
+    testPoints: parsed.testPoints,
+    testPointCount: parsed.testPoints.length,
+    exclusions: ["test-point measurements", "conductor selection", "fault current and touch voltage", "soil resistivity", "lightning protection design", "earth fault loop impedance"] as const,
   };
 }

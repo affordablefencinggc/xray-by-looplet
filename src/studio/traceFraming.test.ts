@@ -162,6 +162,62 @@ test("a window sill the framing rules cannot take is raised to 300 mm, and an op
   assert.deepEqual([bare.request.headM, bare.request.sillM], [2.1, 0]);
 });
 
+/** The synthetic wall twice, one floor above the other (3 m apart), as a scene of stacked floors: the same line on both. */
+function stackedScene(): SourceBuilding {
+  const wall = (id: string, storey: string, y: number, page: number) => ({
+    id, category: "wall" as const, label: id, ...boxMesh(0, y, 0, 3.6, y + 2.7, 0.09), material: "wall", sourceRefs: [{ ...sourceRef, page }], evidenceState: "traced" as const, storey,
+  });
+  const objects = [wall("floor1-wall-h-1", "floor1", 0, 1), wall("floor2-wall-h-1", "floor2", 3, 2)];
+  return parseSourceBuilding({
+    schema: "xray.source-building/v1", source: { name: "synthetic-plan.pdf", sha256: PLAN_SHA, pageCount: 2 }, units: "m", coordinateSystem: "Synthetic plan coordinates; metres, Y up.",
+    bounds: { min: [0, 0, 0], max: [3.6, 5.7, 0.09] }, materials: { wall: { color: "#d5d0c5", roughness: 0.8 } }, objects, assumptions: ["Synthetic regression geometry; no customer drawing."],
+    storeys: [{ id: "floor1", label: "Ground floor", elevation: 0 }, { id: "floor2", label: "First floor", elevation: 3 }],
+    sourceSheets: [{ page: 1, title: "Synthetic page 1", width: 100, height: 100, role: "plan" }, { page: 2, title: "Synthetic page 2", width: 100, height: 100, role: "plan" }],
+    summary: { wallRuns: 2, openings: 0, roofFaces: 0, objects: 2, visibleNamedRooms: 0, method: "synthetic test", status: "synthetic", floors: 2 },
+  });
+}
+
+/** The synthetic framer, one wall at a time, with the member tags kept apart between walls (the real engine numbers the members of a request as one running series). */
+function resultForAll(request: WallFramingRequest): WallFramingResult {
+  const results = request.walls.map((wall, index) => {
+    const one = resultFor({ ...request, walls: [wall] });
+    one.walls[0]!.components = one.walls[0]!.components.map((part) => ({ ...part, id: `${part.id}-${index}` }));
+    return one;
+  });
+  return { ...results[0]!, walls: results.flatMap((result) => result.walls) };
+}
+
+test("a scene of stacked floors is framed one floor at a time: each floor's walls stand on that floor, belong to its storey and never join the floor below", async () => {
+  const scene = stackedScene();
+  const traced = runsFromTrace(scene);
+  assert.equal(traced.runs.length, 2, "the two floors' walls share a line but are not one wall run");
+  assert.deepEqual(traced.runs.map((run) => [run.pieceIds, run.storey, run.baseM, run.level]), [[["floor1-wall-h-1"], "floor1", 0, "ground"], [["floor2-wall-h-1"], "floor2", 3, "upper"]]);
+  assert.match(traced.runs[0]!.label, /^Ground floor · Wall run 1 /);
+  assert.match(traced.runs[1]!.label, /^First floor · Wall run 2 /);
+  const outcome = await frameTrace(scene, researchedFramingDefaults(), async (request) => resultForAll(request));
+  assert.ok(!outcome.notes.some((note) => /ground floor is framed/.test(note.text)), "nothing is left unframed on an upper floor");
+  const frames = outcome.framed.scene.objects.filter((part) => part.category.startsWith("frame-"));
+  const onFloor = (storey: string) => frames.filter((part) => part.storey === storey);
+  assert.ok(onFloor("floor1").length > 0 && onFloor("floor1").length === onFloor("floor2").length, "each floor has the same members: the walls are the same");
+  assert.ok(onFloor("floor1").every((part) => part.level === "ground") && onFloor("floor2").every((part) => part.level === "upper"));
+  const lowest = (storey: string) => Math.min(...onFloor(storey).flatMap((part) => part.positions.filter((_v, i) => i % 3 === 1)));
+  const highest = (storey: string) => Math.max(...onFloor(storey).flatMap((part) => part.positions.filter((_v, i) => i % 3 === 1)));
+  assert.ok(lowest("floor1") >= 0 && highest("floor1") < 3, "the ground floor's members stay below the first floor");
+  assert.ok(lowest("floor2") >= 3 && highest("floor2") < 6, "the first floor's members stand on the first floor, one level height up");
+});
+
+test("a window or door head on an upper floor is measured from that floor, not from the ground", () => {
+  const upperWithOpening = (headAboveFloor: number) => {
+    const base = stackedScene();
+    const wall = (id: string, x0: number, x1: number) => ({ id, category: "wall" as const, label: id, ...boxMesh(x0, 3, 0, x1, 5.7, 0.09), material: "wall", sourceRefs: [{ ...sourceRef, page: 2 }], evidenceState: "traced" as const, storey: "floor2" });
+    const gap = { id: "floor2-opening-1", category: "opening" as const, label: "opening", ...boxMesh(1, 3 + headAboveFloor, 0, 2.5, 5.7, 0.09), material: "wall", sourceRefs: [{ ...sourceRef, page: 2 }], evidenceState: "inferred" as const, storey: "floor2" };
+    return parseSourceBuilding({ ...base, objects: [base.objects[0]!, wall("floor2-wall-a", 0, 1), wall("floor2-wall-b", 2.5, 3.6), gap], summary: { ...base.summary, objects: 4 } });
+  };
+  const run = runsFromTrace(upperWithOpening(2.1)).runs.find((entry) => entry.storey === "floor2")!;
+  assert.equal(run.openings.length, 1);
+  assert.ok(Math.abs(run.openings[0]!.headM - 2.1) < 1e-6, `2.1 m above the first floor, not 5.1 m above the ground (got ${run.openings[0]!.headM})`);
+});
+
 test("a framed scene visibly contains both top members and alternating noggings linked to the original plan", async () => {
   const scene = syntheticScene();
   const defaults = researchedFramingDefaults();

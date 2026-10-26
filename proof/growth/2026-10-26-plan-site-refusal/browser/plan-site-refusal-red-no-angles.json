@@ -1,0 +1,76 @@
+{
+  "schema": "xray.plan-trace.site-refusal/v1",
+  "baseUrl": "http://127.0.0.1:8084/",
+  "mode": "red",
+  "startedAt": "2026-10-26T10:25:35.064Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "c09d99fd13909e99603331ceaa70025a52cc2c02",
+    "subject": "feat(plan-trace): a sheet whose lines run at several angles is refused as a site or survey plan, with what to do # checkpoint: plan-site-refusal-h0",
+    "changes": "M engine/python/xray/plan_trace_protocol.py"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "synthetic site plan",
+          "steps": [
+            {
+              "id": "no-3d-model-is-built",
+              "pass": true,
+              "text": "section says: Untitled project Site-Plan.pdf | Sheet 1 of 1 Source page 1 Interactive 3D 2D source lines Regenerate from current PDF Z"
+            },
+            {
+              "id": "the-refusal-says-what-the-sheet-is",
+              "pass": false,
+              "text": "the reason names the angles and a site or survey plan"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "synthetic site plan",
+      "steps": [
+        {
+          "id": "no-3d-model-is-built",
+          "pass": true,
+          "text": "section says: Untitled project Site-Plan.pdf | Sheet 1 of 1 Source page 1 Interactive 3D 2D source lines Regenerate from current PDF Z"
+        },
+        {
+          "id": "the-refusal-says-what-the-sheet-is",
+          "pass": false,
+          "text": "the reason names the angles and a site or survey plan"
+        }
+      ]
+    }
+  ],
+  "failure": "desktop-1280x800: the-refusal-says-what-the-sheet-is: the reason names the angles and a site or survey plan",
+  "finishedAt": "2026-10-26T10:25:44.611Z"
+}

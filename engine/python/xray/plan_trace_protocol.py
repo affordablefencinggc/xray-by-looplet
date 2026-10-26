@@ -19,8 +19,8 @@ import tempfile
 from contextlib import contextmanager
 from pathlib import Path
 
-from xray.plan_trace import (FILL_LUMINANCE_MAX, WALL_MAX_MM, WALL_MIN_MM, PlanTraceError, accept_straightened, build_scene, build_scene_with_stroked_walls, tilt_evidence,
-                             straighten_page, straightened_extraction, stroked_wall_runs)
+from xray.plan_trace import (FILL_LUMINANCE_MAX, WALL_MAX_MM, WALL_MIN_MM, MIN_TILTED_WALL_RUNS, PlanTraceError, accept_straightened, angle_profile, build_scene,
+                             build_scene_with_stroked_walls, stack_scenes, straighten_page, straightened_extraction, stroked_wall_runs, tilt_evidence)
 from xray.source_wireframe import MAX_BYTES, MAX_PAGES, extract_pdf
 
 MAX_REQUEST_BYTES = 42 * 1024 * 1024
@@ -28,6 +28,9 @@ MAX_AUTO_CANDIDATES = 20
 # A plan has at least four walls; fewer long straight lines than this are not offered as single-line walls.
 MIN_STROKED_WALL_LINES = 4
 MAX_TILTED_SINGLE_LINES = 150
+# A sheet whose long lines are mostly off square, with no one tilt, is explained as a site plan or a building with wings at several angles.
+MIN_SEVERAL_ANGLE_LINES = 10
+SEVERAL_ANGLE_SHARE = 0.4
 _PLAN_TERMS = (
     ("ground floor plan", 100), ("first floor plan", 100),
     ("upper floor plan", 95), ("floor plan", 90),
@@ -113,8 +116,24 @@ def _wall_thickness(raw: object) -> float | None:
     return float(raw)
 
 
+MAX_STOREYS = 4
+# A sheet is offered as a possible floor only if its own text reads like a plan (a floor plan, a proposed plan): sheets of a drawing set that merely contain walls, such as
+# elevations, sections, schedules or site and roof plans, are not.
+MIN_FLOOR_TEXT_SCORE = 45
+
+
+def _storey_pages(raw: object) -> list[int] | None:
+    """The pages the person said are floors, ground first: two to four different pages. Nothing is stacked without this field."""
+    if raw is None:
+        return None
+    if (not isinstance(raw, list) or not 2 <= len(raw) <= MAX_STOREYS or len(set(map(str, raw))) != len(raw)
+            or any(type(page) is not int or not 1 <= page <= MAX_PAGES for page in raw)):
+        raise ProtocolError(f"Choose two to {MAX_STOREYS} different pages (1-{MAX_PAGES}) for the floors, ground floor first.")
+    return list(raw)
+
+
 def _decode_request(raw: object) -> tuple[bytes, str, str, int | None, dict[int, dict[str, object]], float | None]:
-    if not isinstance(raw, dict) or set(raw) - {"pdfBase64", "sha256", "name", "page", "scales", "wallThicknessMm"}:
+    if not isinstance(raw, dict) or set(raw) - {"pdfBase64", "sha256", "name", "page", "scales", "wallThicknessMm", "storeyPages"}:
         raise ProtocolError("Invalid plan trace request.")
     encoded, digest, name, page = raw.get("pdfBase64"), raw.get("sha256"), raw.get("name"), raw.get("page")
     if not isinstance(encoded, str) or not 4 <= len(encoded) <= ((MAX_BYTES + 2) // 3) * 4:
@@ -316,7 +335,8 @@ def describe_no_walls(extracted: dict, candidates: list[int], scale_value: str |
         images = int((page.get("omissions") or {}).get("image", 0))
         total = sum(counts.values())
         if best is None or (total, images) > (best["total"], best["images"]):
-            best = {"page": page.get("page"), "total": total, "images": images, **counts}
+            share, long_lines, curves = angle_profile(page)
+            best = {"page": page.get("page"), "total": total, "images": images, "offSquare": share if tilt_evidence(page)[0] is None else 0.0, "longLines": long_lines, "curves": curves, **counts}
     reads = "Walls are read as filled bands 60 to 600 mm thick (dark, or tinted when a few share one tint), or as pairs of parallel lines 60 to 400 mm apart."
     if best is None or best["total"] == 0:
         what = ("This sheet looks like a scanned picture, with no drawing lines to read." if best is not None and best["images"] > 0
@@ -331,8 +351,15 @@ def describe_no_walls(extracted: dict, candidates: list[int], scale_value: str |
     else:
         why = "None of these shapes reads as a wall; single lines, light fills and walls outside 60 to 600 mm are not read yet."
     head = f"A {scale_value} scale was read, but no walls were found." if scale_value else "A scale was read, but no walls were found."
+    angles = ""
+    if best["longLines"] >= MIN_SEVERAL_ANGLE_LINES and best["offSquare"] >= SEVERAL_ANGLE_SHARE:
+        curves = best["curves"]
+        with_curves = f", and it has {curves} curved segment{'s' if curves != 1 else ''}" if curves else ""
+        angles = (f" Most of the long lines on it ({round(best['offSquare'] * 100)} percent of their length) run at angles that are neither square to the page nor all tilted the same way{with_curves}: "
+                  "it looks like a site or survey plan, or a building with wings at several angles, and those are not read as a building yet. "
+                  "The 2D source lines show everything on the sheet, and a boundary or a fence line can be measured on it in Takeoff.")
     ratio = f" (enter {scale_value})" if scale_value and re.fullmatch(r"1\s*:\s*\d{1,5}", scale_value.strip()) else ""
-    return (f"{head} {reads} Page {best['page']} has {best['stroked']} stroked-line shapes, {best['dark']} dark filled shapes and {best['pale']} pale or tinted filled shapes. {why} "
+    return (f"{head} {reads} Page {best['page']} has {best['stroked']} stroked-line shapes, {best['dark']} dark filled shapes and {best['pale']} pale or tinted filled shapes. {why}{angles} "
             f"To go on, in Takeoff set the scale{ratio} and measure with Run (that prices the work but makes no 3D model), or draw the building in Design > Architectural workspace, which shows it in 3D.")
 
 
@@ -411,10 +438,19 @@ def trace_request(raw: object, *, engine_runner=None) -> dict:
         if document.get("sha256") != digest:
             raise ProtocolError("Calibration result does not match this source PDF.")
         scales = _calibration_pages(engine_result)
+        sheet_count = len(document["pages"]) if isinstance(document.get("pages"), list) else len(scales)
         # A scale the person locked in Takeoff fills any page the engine could not verify itself. The engine's own verified scale wins where it has one.
         for locked_page, locked in locked_scales.items():
             scales.setdefault(locked_page, locked)
-        if requested_page is not None:
+        storey_pages = _storey_pages(raw.get("storeyPages")) if isinstance(raw, dict) else None
+        if storey_pages is not None:
+            for floor_page in storey_pages:
+                if floor_page not in scales:
+                    raise NeedsScaleError(f"Page {floor_page} has no verified drawing scale; it cannot be stacked as a floor, and the 3D model was not guessed.")
+            texts = _page_text(pdf_path)
+            candidates = list(storey_pages)
+            mode = "stacked"
+        elif requested_page is not None:
             if requested_page not in scales:
                 raise NeedsScaleError(f"Page {requested_page} has no verified drawing scale; the 3D model was not guessed.")
             texts = _page_text(pdf_path)
@@ -437,6 +473,7 @@ def trace_request(raw: object, *, engine_runner=None) -> dict:
             scenes: list[tuple[int, int, dict]] = []
             failures = 0
             reasons: list[str] = []
+            page_reasons: dict[int, str] = {}
             for page in candidates:
                 scale = scales.get(page)
                 if not scale:
@@ -450,6 +487,23 @@ def trace_request(raw: object, *, engine_runner=None) -> dict:
                 except (PlanTraceError, KeyError, TypeError, ValueError) as error:
                     failures += 1
                     reasons.append(str(error))
+                    page_reasons[page] = str(error)
+        if storey_pages is not None:
+            by_page = {page: scene for _, page, scene in scenes}
+            for floor_page in storey_pages:
+                if floor_page not in by_page:
+                    raise ProtocolError(f"Page {floor_page} reads no walls ({page_reasons.get(floor_page, 'no scene').rstrip('.')}), so it cannot be stacked as a floor. Nothing was stacked.")
+                walls = int(by_page[floor_page]["summary"]["wallRuns"])
+                if walls < MIN_TILTED_WALL_RUNS:
+                    raise ProtocolError(f"Page {floor_page} reads only {walls} wall{'s' if walls != 1 else ''}, too few for a floor plan, so it cannot be stacked as a floor. Nothing was stacked.")
+            try:
+                stacked = stack_scenes([by_page[floor_page] for floor_page in storey_pages])
+            except PlanTraceError as error:
+                raise ProtocolError(str(error)) from error
+            return {"schema": "xray.plan-trace-result/v1",
+                    "selection": {"mode": "stacked", "page": storey_pages[0], "checkedPages": len(storey_pages), "traceablePages": len(storey_pages), "failedPages": 0,
+                                  "sheets": sheet_count, "withoutScale": max(0, sheet_count - len(scales)), "storeyPages": storey_pages},
+                    "scene": stacked}
         if not scenes:
             # Only the plain "no wall bands" outcome is explained as a drawing-style problem; any other refusal (a limit, a bad roof note) keeps its own reason.
             others = [reason for reason in reasons if not reason.startswith("No wall bands found")]
@@ -471,6 +525,13 @@ def trace_request(raw: object, *, engine_runner=None) -> dict:
                 "checkedPages": len(candidates),
                 "traceablePages": len(scenes),
                 "failedPages": failures,
+                # How much of the drawing this model is of: every sheet the scale check saw, and those it could not read for want of a verified or locked scale.
+                "sheets": sheet_count,
+                "withoutScale": max(0, sheet_count - len(scales)),
+                # The sheets that read as plans (and can be stacked as floors if the person says which are which), in page order.
+                "planSheets": [{"page": page, "wallRuns": int(found["summary"]["wallRuns"])} for _, page, found in sorted(scenes, key=lambda item: item[1])
+                               if int(found["summary"]["wallRuns"]) >= MIN_TILTED_WALL_RUNS and "tiltDeg" not in found["summary"]
+                               and _text_score(texts.get(page, "")) >= MIN_FLOOR_TEXT_SCORE][:8],
             },
             "scene": scene,
         }

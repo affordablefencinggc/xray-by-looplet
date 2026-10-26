@@ -479,6 +479,26 @@ def _straight_segments(page):
                 current = start
 
 
+def angle_profile(page):
+    """(share of the long straight line length that is off square, number of long lines, number of curves) for a page.
+
+    Off square means more than the readers' tolerance from the horizontal or vertical of the page. A sheet whose long lines are mostly off square and share no one tilt (a site plan, a
+    survey, a building with wings at several angles) cannot be read by readers that need square shapes; the refusal says so.
+    """
+    off, total, count = 0.0, 0.0, 0
+    for x0, y0, x1, y1 in _straight_segments(page):
+        length = math.hypot(x1 - x0, y1 - y0)
+        if length < TILT_MIN_SEGMENT_PT:
+            continue
+        angle = math.degrees(math.atan2(y1 - y0, x1 - x0)) % 90.0
+        total += length
+        count += 1
+        if AXIS_TOL_DEG < angle < 90.0 - AXIS_TOL_DEG:
+            off += length
+    curves = sum(1 for path in page.get('paths') or [] for command in path.get('commands') or [] if command and command[0] == 'C')
+    return (off / total if total else 0.0), count, curves
+
+
 def tilt_evidence(page):
     """(tilt, number of long straight lines sharing it): the tilt in degrees, in (-45, 45], that most of a page's long straight lines share when it is more than the reader's tolerance off square, else (None, 0).
 
@@ -2097,6 +2117,72 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
         raise PlanTraceError('No wall bands found on this page; no scene written.')
     validate_trace_scene(scene)
     return scene
+
+
+# Floors stacked from several plan sheets: the level height is a presentation assumption (wall height 2.7 m and 0.3 m of floor), shown to the person.
+LEVEL_HEIGHT_M = 3.0
+STOREY_LABELS = ('Ground floor', 'First floor', 'Second floor', 'Third floor')
+
+
+def stack_scenes(scenes, level_height_m=LEVEL_HEIGHT_M):
+    """One scene of several floors, from the scene each plan sheet gave on its own, ordered from the ground up.
+
+    The person said which sheet is which floor; the sheets are placed one level height apart on the sheets' own origin and scale (a set of sheets from one drawing share
+    them, and nothing here checks it). Each object keeps its own id (prefixed with its floor), links and evidence; the roof of the top floor is the only roof. A sheet read after
+    being turned back to square has a frame of its own that no other sheet shares, so floors drawn tilted are refused.
+    """
+    if not 1 <= len(scenes) <= len(STOREY_LABELS):
+        raise PlanTraceError(f'Between one and {len(STOREY_LABELS)} floors can be stacked.')
+    if any('tiltDeg' in scene['summary'] for scene in scenes):
+        raise PlanTraceError('Floors drawn tilted on their sheets are not stacked: each is turned back to square on its own, so they would not line up.')
+    ground = scenes[0]
+    objects, storeys = [], []
+    for index, scene in enumerate(scenes):
+        top = index == len(scenes) - 1
+        elevation = round(index * level_height_m, 3)
+        storey = f'floor{index + 1}'
+        storeys.append({'id': storey, 'label': STOREY_LABELS[index], 'elevation': elevation})
+        for obj in scene['objects']:
+            if obj['category'] == 'roof' and not top:
+                continue
+            positions = list(obj['positions'])
+            for at in range(1, len(positions), 3):
+                positions[at] = round(positions[at] + elevation, 5)
+            objects.append(dict(obj, id=f'{storey}-{obj["id"]}', positions=positions, storey=storey,
+                                level='roof' if obj['category'] == 'roof' else 'ground' if index == 0 else 'upper'))
+    mins = [min(o['positions'][axis] for o in objects for axis in range(d, len(o['positions']), 3)) for d in range(3)]
+    maxs = [max(o['positions'][axis] for o in objects for axis in range(d, len(o['positions']), 3)) for d in range(3)]
+    add = lambda key: sum(int(scene['summary'].get(key, 0)) for scene in scenes)
+    thicknesses = [scene['summary']['thicknessMm'] for scene in scenes if scene['summary'].get('thicknessMm')]
+    top_summary = scenes[-1]['summary']
+    tags = [scene['summary'].get('openingTags') for scene in scenes if scene['summary'].get('openingTags')]
+    summary = dict(ground['summary'],
+                   floors=len(scenes), wallRuns=add('wallRuns'), openings=add('openings'), doors=add('doors'), windows=add('windows'),
+                   unclassifiedOpenings=add('unclassifiedOpenings'), ruleConfirmedWindows=add('ruleConfirmedWindows'), objects=len(objects),
+                   fromClosedBands=add('fromClosedBands'), fromOpenPairs=add('fromOpenPairs'), excludedOutsideRegion=add('excludedOutsideRegion'),
+                   excludedThickBands=add('excludedThickBands'), excludedRegularArray=add('excludedRegularArray'),
+                   roofFaces=top_summary['roofFaces'], roofForm=top_summary['roofForm'], roofFormEvidence=top_summary['roofFormEvidence'],
+                   roofPitchDeg=top_summary['roofPitchDeg'], roofPitchRatio=top_summary['roofPitchRatio'], roofPitchEvidence=top_summary['roofPitchEvidence'],
+                   thicknessMm={'min': min(s['min'] for s in thicknesses if s['min'] is not None), 'median': sorted(s['median'] for s in thicknesses if s['median'] is not None)[len(thicknesses) // 2],
+                                'max': max(s['max'] for s in thicknesses if s['max'] is not None)} if thicknesses else ground['summary'].get('thicknessMm'))
+    if tags:
+        summary['openingTags'] = {'found': sum(t['found'] for t in tags), 'matched': sum(t['matched'] for t in tags), 'recovered': sum(t.get('recovered', 0) for t in tags),
+                                  'unmatchedWindows': sum(t['unmatchedWindows'] for t in tags), 'unmatchedDoors': sum(t['unmatchedDoors'] for t in tags), 'doorHeadMm': tags[0]['doorHeadMm']}
+    sheets = []
+    for scene in scenes:
+        for sheet in scene['sourceSheets']:
+            if not any(known['page'] == sheet['page'] for known in sheets):
+                sheets.append(sheet)
+    stacked = dict(ground, objects=objects, storeys=storeys, summary=summary, sourceSheets=sheets, bounds={'min': mins, 'max': maxs},
+                   coordinateSystem=ground['coordinateSystem'] + f' The floors are stacked every {level_height_m:g} m along +Y.',
+                   assumptions=list(ground['assumptions']) + ([
+                       f'{len(scenes)} plan sheets were stacked as floors, ground floor first (pages {", ".join(str(scene["sourceSheets"][0]["page"]) for scene in scenes)}), each read on its own. '
+                       f'The floors are placed {level_height_m:g} m apart (wall height and floor thickness are assumptions) and line up only if the sheets share one origin and scale, which '
+                       'nothing here checks. One roof is placed over the top floor.'] if len(scenes) > 1 else []),
+                   diagnostics=dict(ground.get('diagnostics') or {}, storeys=[{'id': s['id'], 'page': scene['sourceSheets'][0]['page'], 'wallRuns': scene['summary']['wallRuns'], 'openings': scene['summary']['openings']}
+                                                                              for s, scene in zip(storeys, scenes)]))
+    validate_trace_scene(stacked)
+    return stacked
 
 
 def validate_trace_scene(scene):

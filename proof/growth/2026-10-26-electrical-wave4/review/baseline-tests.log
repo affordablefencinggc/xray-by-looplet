@@ -1,0 +1,161 @@
+TAP version 13
+# Subtest: figures inside the supplied limits and matching bond lists raise nothing and stay draft
+ok 1 - figures inside the supplied limits and matching bond lists raise nothing and stay draft
+  ---
+  duration_ms: 2.3661
+  type: 'test'
+  ...
+# Subtest: a protective conductor below the minimum is reported; equal is adequate
+ok 2 - a protective conductor below the minimum is reported; equal is adequate
+  ---
+  duration_ms: 0.3024
+  type: 'test'
+  ...
+# Subtest: no protective conductor recorded is reported, never taken as adequate or as zero
+ok 3 - no protective conductor recorded is reported, never taken as adequate or as zero
+  ---
+  duration_ms: 0.1102
+  type: 'test'
+  ...
+# Subtest: electrode resistance above the limit is reported; equal is within it
+ok 4 - electrode resistance above the limit is reported; equal is within it
+  ---
+  duration_ms: 0.1556
+  type: 'test'
+  ...
+# Subtest: a required bond not recorded, and a recorded bond nobody required, are reported; names match as exact text
+ok 5 - a required bond not recorded, and a recorded bond nobody required, are reported; names match as exact text
+  ---
+  duration_ms: 0.1355
+  type: 'test'
+  ...
+# Subtest: duplicate circuit, electrode and bond entries are reported and counted once
+ok 6 - duplicate circuit, electrode and bond entries are reported and counted once
+  ---
+  duration_ms: 0.165
+  type: 'test'
+  ...
+# Subtest: empty lists are valid, so a design with nothing yet entered is not reported as wrong
+ok 7 - empty lists are valid, so a design with nothing yet entered is not reported as wrong
+  ---
+  duration_ms: 0.0797
+  type: 'test'
+  ...
+# Subtest: zero or negative figures, a missing source, an empty bond name and extra keys are rejected, input unchanged
+ok 8 - zero or negative figures, a missing source, an empty bond name and extra keys are rejected, input unchanged
+  ---
+  duration_ms: 0.8323
+  type: 'test'
+  ...
+# Subtest: 4 x 4000 lm x 0.6 x 0.8 over 20 m2 is 384 lux and meets a 300 lux target
+ok 9 - 4 x 4000 lm x 0.6 x 0.8 over 20 m2 is 384 lux and meets a 300 lux target
+  ---
+  duration_ms: 3.0266
+  type: 'test'
+  ...
+# Subtest: every room result carries the target it was judged against, including when the result is unknown
+ok 10 - every room result carries the target it was judged against, including when the result is unknown
+  ---
+  duration_ms: 0.5048
+  type: 'test'
+  ...
+# Subtest: exactly on target meets it; one fixture fewer than needed does not
+ok 11 - exactly on target meets it; one fixture fewer than needed does not
+  ---
+  duration_ms: 0.4415
+  type: 'test'
+  ...
+# Subtest: the comparison is exact where floating point is not (0.1 x 0.3 style factors)
+ok 12 - the comparison is exact where floating point is not (0.1 x 0.3 style factors)
+  ---
+  duration_ms: 0.2797
+  type: 'test'
+  ...
+# Subtest: an area that is inexact in floating point (0.29 m2) is read as exactly 29 hundredths
+ok 13 - an area that is inexact in floating point (0.29 m2) is read as exactly 29 hundredths
+  ---
+  duration_ms: 0.2537
+  type: 'test'
+  ...
+# Subtest: a missing factor leaves the average unknown, never zero and never assumed to be 1
+ok 14 - a missing factor leaves the average unknown, never zero and never assumed to be 1
+  ---
+  duration_ms: 0.1419
+  type: 'test'
+  ...
+# Subtest: zero fixtures is a real answer: 0 lux and below target, not unknown
+ok 15 - zero fixtures is a real answer: 0 lux and below target, not unknown
+  ---
+  duration_ms: 0.1184
+  type: 'test'
+  ...
+# Subtest: an unknown fixture type gives no result, and duplicate fixture types and rooms are reported once
+ok 16 - an unknown fixture type gives no result, and duplicate fixture types and rooms are reported once
+  ---
+  duration_ms: 0.1748
+  type: 'test'
+  ...
+# Subtest: three-decimal areas, factors over 1, three-decimal factors, zero targets, missing sources and extra keys are rejected, input unchanged
+ok 17 - three-decimal areas, factors over 1, three-decimal factors, zero targets, missing sources and extra keys are rejected, input unchanged
+  ---
+  duration_ms: 1.1674
+  type: 'test'
+  ...
+# Subtest: a device between design current and cable capacity with enough breaking capacity raises nothing
+ok 18 - a device between design current and cable capacity with enough breaking capacity raises nothing
+  ---
+  duration_ms: 2.4183
+  type: 'test'
+  ...
+# Subtest: rating below design current and above cable capacity are each reported; equal to either is fine
+ok 19 - rating below design current and above cable capacity are each reported; equal to either is fine
+  ---
+  duration_ms: 0.4171
+  type: 'test'
+  ...
+# Subtest: breaking capacity below the stated fault level is reported; equal is adequate
+ok 20 - breaking capacity below the stated fault level is reported; equal is adequate
+  ---
+  duration_ms: 0.2038
+  type: 'test'
+  ...
+# Subtest: a downstream device must be rated strictly below its upstream device
+ok 21 - a downstream device must be rated strictly below its upstream device
+  ---
+  duration_ms: 0.3323
+  type: 'test'
+  ...
+# Subtest: unknown upstream, self upstream and an upstream loop are reported
+ok 22 - unknown upstream, self upstream and an upstream loop are reported
+  ---
+  duration_ms: 0.255
+  type: 'test'
+  ...
+# Subtest: a device for an unknown circuit and a circuit with no device are reported
+ok 23 - a device for an unknown circuit and a circuit with no device are reported
+  ---
+  duration_ms: 0.1097
+  type: 'test'
+  ...
+# Subtest: duplicate circuit and device ids are reported, ids match as exact text
+ok 24 - duplicate circuit and device ids are reported, ids match as exact text
+  ---
+  duration_ms: 0.1362
+  type: 'test'
+  ...
+# Subtest: zero or negative figures, a missing source, empty lists and extra keys are rejected, input unchanged
+ok 25 - zero or negative figures, a missing source, empty lists and extra keys are rejected, input unchanged
+  ---
+  duration_ms: 1.0077
+  type: 'test'
+  ...
+1..25
+# tests 25
+# suites 0
+# pass 25
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 305.974
+EXIT_CODE=0
