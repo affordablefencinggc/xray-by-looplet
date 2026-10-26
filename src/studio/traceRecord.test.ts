@@ -70,6 +70,7 @@ test("a view recorded before the model was turned to match the drawing is stale,
   const now = await traceSceneDigest(SHA, "6:0:trace", "plan-trace");
   assert.equal(now, await sha256(`${TRACE_AXES_REVISION}:${SHA}:6:0:trace:plan-trace`));
   assert.notEqual(now, before);
+  assert.match(TRACE_AXES_REVISION, /^north-up-\d+$/, "a named revision, so a later change of the mapping bumps a number");
   const recorded = { sceneId: "plan-trace", projectId: binding.projectId, documentId: binding.documentId, sourceSha256: SHA, sceneSha256: before } as Parameters<typeof traceRestoreAction>[0];
   assert.equal(traceRestoreAction(recorded, binding, "plan-trace", now), "stale");
   assert.equal(traceRestoreAction({ ...recorded!, sceneSha256: now } as Parameters<typeof traceRestoreAction>[0], binding, "plan-trace", now), "apply");
