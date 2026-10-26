@@ -450,6 +450,26 @@ test("the earthing section compares conductor size, electrode resistance and the
   assert.deepEqual(bad.earthing!.issues.map((issue) => issue.kind), ["protective-conductor-below-minimum", "electrode-resistance-above-limit", "required-bond-not-recorded", "recorded-bond-not-required"]);
 });
 
+test("the electrical form returns a sourced test point linked to a named conductor", () => {
+  const testPoint = {
+    testPointId: "TP-1",
+    location: "Synthetic main earth bar",
+    conductorId: "CPC-1",
+    expectedValue: op("0.4", "Synthetic design criterion, revision A"),
+    unit: "ohm",
+  };
+  const result = calculateElectricalForm(form({
+    earthingCircuits: [earthCircuit({ conductorId: "CPC-1" })],
+    earthingTestPoints: [testPoint],
+  }));
+  assert.deepEqual(result.earthing!.testPoints, [{
+    ...testPoint,
+    expectedValue: { value: 0.4, sourceReference: "Synthetic design criterion, revision A" },
+  }]);
+  assert.equal(result.earthing!.testPointCount, 1);
+  assert.deepEqual(result.earthing!.issues, []);
+});
+
 test("a blank conductor size means none recorded, reported and never taken as adequate", () => {
   const result = calculateElectricalForm(form({ earthingCircuits: [earthCircuit({ protectiveConductorMm2: op("", "") })] }));
   assert.deepEqual(result.earthing!.issues, [{ kind: "no-protective-conductor-recorded", circuitId: "C1" }]);
@@ -467,10 +487,23 @@ test("half-filled earthing rows are refused in plain words, and blank rows and b
 test("bond lists alone are enough to run the earthing section, and a draft from before the earthing arrays still opens", () => {
   const listsOnly = calculateElectricalForm(form({ requiredBonds: [bond("steel frame")] }));
   assert.deepEqual(listsOnly.earthing!.issues, [{ kind: "required-bond-not-recorded", item: "steel frame" }]);
-  const { earthingCircuits, electrodes, requiredBonds, recordedBonds, ...old } = createEmptyElectricalForm();
-  void earthingCircuits; void electrodes; void requiredBonds; void recordedBonds;
+  const { earthingCircuits, electrodes, requiredBonds, recordedBonds, earthingTestPoints, ...old } = createEmptyElectricalForm();
+  void earthingCircuits; void electrodes; void requiredBonds; void recordedBonds; void earthingTestPoints;
   const parsed = electricalFormSchema.parse(old);
-  assert.deepEqual([parsed.earthingCircuits, parsed.electrodes, parsed.requiredBonds, parsed.recordedBonds], [[], [], [], []]);
+  assert.deepEqual([parsed.earthingCircuits, parsed.electrodes, parsed.requiredBonds, parsed.recordedBonds, parsed.earthingTestPoints], [[], [], [], [], []]);
+});
+
+test("earthing circuit records from before conductor ids and test points still open", () => {
+  const { earthingTestPoints, ...oldForm } = createEmptyElectricalForm();
+  void earthingTestPoints;
+  const { conductorId, ...oldCircuit } = createEmptyElectricalEarthingCircuit();
+  void conductorId;
+  const parsed = electricalFormSchema.parse({
+    ...oldForm,
+    earthingCircuits: [{ ...oldCircuit, circuitId: "C1", requiredMinimumMm2: op("2.5", "Synthetic legacy basis") }],
+  });
+  assert.equal(parsed.earthingCircuits[0].conductorId, "");
+  assert.deepEqual(parsed.earthingTestPoints, []);
 });
 
 const croute = (over = {}) => ({ ...createEmptyElectricalContainmentRoute(), routeId: "R1", circuitIds: "C1, C2", allowanceM: op("2", "Synthetic allowance note"), ...over });

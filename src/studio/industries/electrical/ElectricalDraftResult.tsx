@@ -156,7 +156,13 @@ export function ElectricalDraftResult({ result, otherSectionsArePrevious = false
       <h3>Earthing and bonding</h3>
       <p className="industry-note">{result.earthing.consistent ? "Every conductor size, electrode resistance and bond you listed agrees with the limits and lists you entered." : "These figures do not agree with the limits and lists you entered:"}</p>
       {issueList(result.earthing.issues)}
-      <p className="industry-note">This compares your figures with the limits you entered. It selects no conductor and designs no earthing or lightning protection. Not included: {result.earthing.exclusions.join(", ")}.</p>
+      {result.earthing.testPoints.length > 0 && <div data-electrical-earthing-test-points>
+        <h4>Recorded test-point criteria ({result.earthing.testPointCount})</h4>
+        <ul>{result.earthing.testPoints.map((point, index) => <li key={`${point.testPointId}-${index}`}>
+          {point.testPointId} at {point.location}: linked conductor {point.conductorId}; expected {point.expectedValue.value} {point.unit} (source: {point.expectedValue.sourceReference}).
+        </li>)}</ul>
+      </div>}
+      <p className="industry-note">This compares your figures with the limits you entered. Test-point entries are supplied criteria only; no measured result is recorded or judged. It selects no conductor and designs no earthing or lightning protection. Not included: {result.earthing.exclusions.join(", ")}.</p>
     </div>}
 
     {result.testHandover && <div data-electrical-section="test-handover">

@@ -1,0 +1,248 @@
+✔ figures inside the supplied limits and matching bond lists raise nothing and stay draft (4.0521ms)
+✔ a protective conductor below the minimum is reported; equal is adequate (0.3214ms)
+✔ no protective conductor recorded is reported, never taken as adequate or as zero (0.1157ms)
+✔ electrode resistance above the limit is reported; equal is within it (0.1549ms)
+✔ a required bond not recorded, and a recorded bond nobody required, are reported; names match as exact text (0.1214ms)
+✔ duplicate circuit, electrode and bond entries are reported and counted once (0.1264ms)
+✖ test points keep their id, location, linked conductor and sourced expected value (0.6885ms)
+✖ duplicate conductor and test-point ids and a test point for an unknown conductor are reported (0.1673ms)
+✔ test-point criteria require a sourced positive value, unit and complete identifiers (0.2902ms)
+✔ empty lists are valid, so a design with nothing yet entered is not reported as wrong (0.1468ms)
+✔ zero or negative figures, a missing source, an empty bond name and extra keys are rejected, input unchanged (0.5445ms)
+✔ voltage-drop section names every missing source reference and calculates independently (4.0321ms)
+✔ N-01 renames refuse local record collisions but blank rows can adopt their ids (3.3862ms)
+✔ N-01 circuit id duplicates compare without case but imported mentions remain external facts (0.186ms)
+✔ N-01 case-only re-casing updates the selected circuit's linked records (0.1615ms)
+✔ N-01 ambiguous duplicate row can adopt its same-board schedule id without changing records (0.2731ms)
+✔ N-01 voltage-drop refusal names Run 2 when Run 1 is blank (0.9609ms)
+✔ an empty worksheet reports nothing at all, not a zero (0.4629ms)
+✔ a blank row is skipped, a half-filled row is an error naming the row and the field (0.8676ms)
+✔ blank load, board and way rows are skipped in every section, not reported (1.6868ms)
+✔ a value with no source reference is refused rather than calculated (0.31ms)
+✔ the voltage drop worksheet reports the drop in volts and percent against the entered limit (0.3424ms)
+✔ zero, negative, signed and non-decimal values are refused in plain words (0.4213ms)
+✔ a blank diversity factor leaves demand unknown, never zero; a reference with no value is refused (1.3319ms)
+✔ N-07 form phases reconcile circuit and way and retain sourced equipment on the way (1.9555ms)
+✔ a diversity factor above 1 is refused by the engine and reported as one plain sentence by the screen helper (0.6378ms)
+✔ the board schedule reports spare ways and flags a way used twice; ways must be whole numbers (1.0808ms)
+✔ listing circuit ways with no board is refused, and a board needs its source reference (0.4015ms)
+✔ the stored form schema is strict: extra keys and numbers in place of text are refused (1.1974ms)
+✔ legacy electrical forms default the optional protection curve table and used revision (0.191ms)
+✔ protection output names the supplied curve table revision and records when its values change (4.1844ms)
+✔ the screen helper never throws and returns the same result as the calculation (0.2956ms)
+✔ calculating does not change the form it is given (0.1673ms)
+✔ the lighting section reports the average against the target, with the target carried in the result (1.4211ms)
+✔ a blank factor leaves the lighting average unknown, never assumed to be 1; a reference with no value is refused (0.4843ms)
+✔ zero fixtures is a real answer (0 lux, below target), not an error and not blank (0.1682ms)
+✔ lighting inputs that are wrong are refused in plain words naming the room and the field (0.8671ms)
+✔ rooms need fixture types and fixture types need rooms; blank lighting rows are skipped (0.4428ms)
+✔ a draft saved before the lighting sections existed still opens, with those sections empty (0.1827ms)
+✔ the protection section is consistent when the figures sit inside the limits entered, and says what it is not (0.1837ms)
+✔ protection figures that disagree are reported by the engine, and a blank upstream means no upstream device (0.419ms)
+✔ a half-filled protection row is refused in plain words; circuits need devices and devices need circuits (0.3495ms)
+✔ blank protection rows are skipped, and a draft saved before the protection arrays existed still opens (0.163ms)
+✔ the earthing section compares conductor size, electrode resistance and the bond lists with what was entered (1.356ms)
+✖ the electrical form returns a sourced test point linked to a named conductor (0.3542ms)
+✔ a blank conductor size means none recorded, reported and never taken as adequate (0.249ms)
+✔ half-filled earthing rows are refused in plain words, and blank rows and bond names are skipped (0.308ms)
+✖ bond lists alone are enough to run the earthing section, and a draft from before the earthing arrays still opens (0.9204ms)
+✔ containment totals segments plus the supplied allowance and gives each circuit a cable length rounded up (2.4096ms)
+✔ a segment length of 1.005 is read exactly and rounds up (0.4525ms)
+✔ bad containment values are refused in plain words naming the row and field (0.9267ms)
+✔ blank containment rows are skipped and an older saved draft without them still opens (0.1919ms)
+✔ the load schedule and the board ways are compared with no extra input (0.9071ms)
+✔ N-02 form calculates stated-phase connected totals against the sourced threshold and way schedule (0.8341ms)
+✔ N-02 threshold accepts zero with a source and refuses a value without a source (0.5699ms)
+✔ the join runs only when there are both loads and ways (0.4668ms)
+✔ circuit identity agrees when every drawing and schedule names the same circuits on the same boards (4.1747ms)
+✔ circuit identity reports a mismatch, an unknown circuit, a repeat and a circuit on no drawing or schedule (0.8018ms)
+✔ bad identity values are refused in plain words naming the row and field (1.1924ms)
+✔ blank identity rows are skipped and an older saved draft without them still opens (0.3355ms)
+✔ legacy circuit and way records open with phase and equipment marked not stated (0.5272ms)
+✔ legacy board and voltage-run records open with supply, submain and power factor marked not stated (0.4661ms)
+✔ board-feed form rolls demand and phases up and adds sourced submain drop to a downstream voltage run (1.7676ms)
+✔ board-feed records refuse a missing listed parent and a cycle with a field-specific message (0.4602ms)
+✔ an older saved electrical draft opens with empty cable sizing state (0.0871ms)
+✔ each known electrical issue reads as one plain sentence naming what to look at (0.916ms)
+✔ phase imbalance issue names the board, phases, user threshold, source and exact way (0.1823ms)
+✔ the lighting issues read as plain sentences too (0.0927ms)
+✔ the protection issues read as plain sentences too (0.1099ms)
+✖ the earthing issues read as plain sentences too (1.2038ms)
+✔ the test record issues read as plain sentences too (0.1264ms)
+✔ the solar, battery and charging issues read as plain sentences too (0.1152ms)
+✔ a way used twice still reads sensibly when the circuit list is missing (0.0564ms)
+✔ an issue this does not know is still shown by its kind and fields, never hidden or blank (0.103ms)
+✔ no known sentence contains raw JSON or the issue kind (0.1984ms)
+✔ each circuit-to-board join issue reads as one plain sentence (0.0867ms)
+✔ each circuit identity issue reads as one plain sentence (0.0618ms)
+✔ phase reconciliation issues name the circuit, board, way and phase in one sentence (0.0452ms)
+ℹ tests 78
+ℹ suites 0
+ℹ pass 73
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 294.5708
+
+✖ failing tests:
+
+test at src\studio\industries\electrical\earthingCheck.test.ts:55:1
+✖ test points keep their id, location, linked conductor and sourced expected value (0.6885ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "conductorId"
+      ],
+      "path": [
+        "circuits",
+        0
+      ],
+      "message": "Unrecognized key: \"conductorId\""
+    },
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "testPoints"
+      ],
+      "path": [],
+      "message": "Unrecognized key: \"testPoints\""
+    }
+  ]
+      at checkEarthingDraft (file:///C:/repos/xray-engine-codex-t2/src/studio/industries/electrical/earthingCheck.ts:53:38)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-t2/src/studio/industries/electrical/earthingCheck.test.ts:57:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\electrical\earthingCheck.test.ts:67:1
+✖ duplicate conductor and test-point ids and a test point for an unknown conductor are reported (0.1673ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "conductorId"
+      ],
+      "path": [
+        "circuits",
+        0
+      ],
+      "message": "Unrecognized key: \"conductorId\""
+    },
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "conductorId"
+      ],
+      "path": [
+        "circuits",
+        1
+      ],
+      "message": "Unrecognized key: \"conductorId\""
+    },
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "testPoints"
+      ],
+      "path": [],
+      "message": "Unrecognized key: \"testPoints\""
+    }
+  ]
+      at checkEarthingDraft (file:///C:/repos/xray-engine-codex-t2/src/studio/industries/electrical/earthingCheck.ts:53:38)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-t2/src/studio/industries/electrical/earthingCheck.test.ts:68:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\electrical\electricalForm.test.ts:453:1
+✖ the electrical form returns a sourced test point linked to a named conductor (0.3542ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "conductorId"
+      ],
+      "path": [
+        "earthingCircuits",
+        0
+      ],
+      "message": "Unrecognized key: \"conductorId\""
+    },
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "earthingTestPoints"
+      ],
+      "path": [],
+      "message": "Unrecognized key: \"earthingTestPoints\""
+    }
+  ]
+      at calculateElectricalForm (file:///C:/repos/xray-engine-codex-t2/src/studio/industries/electrical/electricalForm.ts:583:39)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-t2/src/studio/industries/electrical/electricalForm.test.ts:461:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\electrical\electricalForm.test.ts:487:1
+✖ bond lists alone are enough to run the earthing section, and a draft from before the earthing arrays still opens (0.9204ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    [
+      [],
+      [],
+      [],
+      [],
+  +   undefined
+  -   []
+    ]
+
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-t2/src/studio/industries/electrical/electricalForm.test.ts:493:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ [], [], [], [], undefined ],
+    expected: [ [], [], [], [], [] ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\industries\electrical\electricalIssueText.test.ts:52:1
+✖ the earthing issues read as plain sentences too (1.2038ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'duplicate-conductor-id (conductorId: CPC-1)'
+  - 'Conductor CPC-1 is listed more than once. Only the first entry is linked.'
+
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-t2/src/studio/industries/electrical/electricalIssueText.test.ts:61:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'duplicate-conductor-id (conductorId: CPC-1)',
+    expected: 'Conductor CPC-1 is listed more than once. Only the first entry is linked.',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+exit: 1

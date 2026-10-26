@@ -58,6 +58,9 @@ test("the earthing issues read as plain sentences too", () => {
   assert.equal(electricalIssueSentence({ kind: "recorded-bond-not-required", item: "Gas" }), "Gas is recorded as bonded but is not on your list of required bonds.");
   assert.equal(electricalIssueSentence({ kind: "duplicate-required-bond", item: "water" }), "water is listed more than once among the required bonds.");
   assert.equal(electricalIssueSentence({ kind: "duplicate-recorded-bond", item: "water" }), "water is listed more than once among the recorded bonds.");
+  assert.equal(electricalIssueSentence({ kind: "duplicate-conductor-id", conductorId: "CPC-1" }), "Conductor CPC-1 is listed more than once. Only the first entry is linked.");
+  assert.equal(electricalIssueSentence({ kind: "duplicate-test-point-id", testPointId: "TP-1" }), "Test point TP-1 is listed more than once. Only the first entry is linked.");
+  assert.equal(electricalIssueSentence({ kind: "test-point-conductor-not-found", testPointId: "TP-2", conductorId: "CPC-X" }), "Test point TP-2 links conductor CPC-X, which is not in the conductor list.");
 });
 
 test("the test record issues read as plain sentences too", () => {
