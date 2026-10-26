@@ -13,6 +13,15 @@ import { CONTAINMENT_IMPORT_COLUMNS, MAX_CONTAINMENT_IMPORT_CHARS, OPTIONAL_CONT
 import { BOARD_IMPORT_COLUMNS, MAX_BOARD_IMPORT_CHARS, parseBoardCsv } from "./boardImport.ts";
 import { estimateElectricalLoadCurrent } from "./loadSchedule.ts";
 import {
+  addElectricalCircuitEntry,
+  addElectricalCircuitVoltageRun,
+  buildElectricalCircuitEntryRows,
+  countUnlabelledElectricalCircuitEntries,
+  renameElectricalCircuitEntry,
+  updateElectricalCircuitEntry,
+  type ElectricalCircuitEntryDraft,
+} from "./electricalCircuitEntry.ts";
+import {
   createEmptyElectricalAssignment,
   createEmptyElectricalContainmentRoute,
   createEmptyElectricalIdentityCircuit,
@@ -142,6 +151,9 @@ export function ElectricalDraftPanel({ value, onChange, disabled, projectId = ""
   const circuitRenameDraftRef = useRef<{ index: number; value: string } | null>(null);
   const [circuitRenameDraft, setCircuitRenameDraft] = useState<{ index: number; value: string } | null>(null);
   const [circuitRenameMessage, setCircuitRenameMessage] = useState<{ index: number; message: string } | null>(null);
+  const [circuitEntryDraft, setCircuitEntryDraft] = useState<ElectricalCircuitEntryDraft | null>(null);
+  const [circuitEntryError, setCircuitEntryError] = useState<string | null>(null);
+  const [circuitEntryIdDraft, setCircuitEntryIdDraft] = useState<{ key: string; value: string } | null>(null);
   const circuitRenameErrorRef = useRef<HTMLParagraphElement | null>(null);
   const calculationNoticeRef = useRef<HTMLParagraphElement | null>(null);
   const voltageDropNoticeRef = useRef<HTMLParagraphElement | null>(null);
@@ -150,6 +162,8 @@ export function ElectricalDraftPanel({ value, onChange, disabled, projectId = ""
   const [lastCompleteResult, setLastCompleteResult] = useState<ElectricalFormResult | null>(() => value.calculated ? evaluateElectricalForm(value).result : null);
   const [otherSectionsArePrevious, setOtherSectionsArePrevious] = useState(false);
   const evaluation = useMemo(() => value.calculated ? evaluateElectricalForm(value) : null, [value]);
+  const circuitEntryRows = useMemo(() => buildElectricalCircuitEntryRows(value), [value]);
+  const unlabelledCircuitEntryCount = useMemo(() => countUnlabelledElectricalCircuitEntries(value), [value]);
   const resultToShow = evaluation?.result ?? lastCompleteResult;
   const summary = useMemo(() => {
     if (!value.calculated || !evaluation?.result || otherSectionsArePrevious) return null;
@@ -179,6 +193,7 @@ export function ElectricalDraftPanel({ value, onChange, disabled, projectId = ""
   const change = (next: ElectricalForm) => {
     setCalculationNotice(null);
     setVoltageDropNotice(null);
+    setCircuitEntryError(null);
     setLastCompleteResult(null);
     setOtherSectionsArePrevious(false);
     onChange({ ...next, calculated: false });
@@ -188,6 +203,7 @@ export function ElectricalDraftPanel({ value, onChange, disabled, projectId = ""
     const snapshot = current ?? lastCompleteResult;
     setCalculationNotice(null);
     setVoltageDropNotice(null);
+    setCircuitEntryError(null);
     setLastCompleteResult(snapshot && hasOtherElectricalResults(snapshot) ? { ...snapshot, voltageDrop: null } : null);
     setOtherSectionsArePrevious(hasOtherElectricalResults(snapshot));
     onChange({ ...next, calculated: false });
@@ -205,6 +221,41 @@ export function ElectricalDraftPanel({ value, onChange, disabled, projectId = ""
     setLastCompleteResult(null);
     setOtherSectionsArePrevious(false);
     return renameElectricalCircuit(form, index, previousId, nextId);
+  };
+  const updateCircuitEntry = (circuitId: string, patch: Parameters<typeof updateElectricalCircuitEntry>[2]) => {
+    const result = updateElectricalCircuitEntry(value, circuitId, patch);
+    if (result.error) {
+      setCircuitEntryError(result.error);
+      return;
+    }
+    change(result.value);
+  };
+  const resolveCircuitEntryRename = (circuitId: string, nextId: string) => {
+    setCircuitEntryIdDraft(null);
+    const result = renameElectricalCircuitEntry(value, circuitId, nextId);
+    if (result.error) {
+      setCircuitEntryError(result.error);
+      return;
+    }
+    change(result.value);
+  };
+  const saveCircuitEntryDraft = () => {
+    if (!circuitEntryDraft) return;
+    const result = addElectricalCircuitEntry(value, circuitEntryDraft);
+    if (result.error) {
+      setCircuitEntryError(result.error);
+      return;
+    }
+    setCircuitEntryDraft(null);
+    change(result.value);
+  };
+  const addCircuitEntryVoltageRun = (circuitId: string) => {
+    const result = addElectricalCircuitVoltageRun(value, circuitId);
+    if (result.error) {
+      setCircuitEntryError(result.error);
+      return;
+    }
+    change(result.value);
   };
 
   const operandFields = (id: string, label: string, operand: OperandForm, set: (next: OperandForm) => void) => (
@@ -274,10 +325,124 @@ export function ElectricalDraftPanel({ value, onChange, disabled, projectId = ""
     <p className="industry-note">{ELECTRICAL_SCOPE_RULE}</p>
     <p className="industry-note">This worksheet is not tied to a drawing yet: the values are the ones you type.</p>
 
+    <fieldset className="electrical-circuit-entry" disabled={disabled}>
+      <legend>One row per circuit</legend>
+      <p className="industry-note">Enter the circuit id, board, connected load and its source, way, and circuit phase once. This table updates the existing load and way records below. Add a voltage-drop run here when needed, then enter its figures and sources in the Voltage drop section.</p>
+      <p className="industry-note" data-electrical-circuit-entry-scroll-note>Scroll sideways in this table to see every circuit column.</p>
+      <p className="industry-note">If a saved draft has repeated or conflicting rows for one circuit, this table keeps them read-only and leaves every detailed record below unchanged.</p>
+      {unlabelledCircuitEntryCount > 0 && <p className="industry-note" data-electrical-unlabelled-circuit-entry>
+        {unlabelledCircuitEntryCount} saved circuit record{unlabelledCircuitEntryCount === 1 ? "" : "s"} without a circuit id remain in the detailed sections below.
+      </p>}
+      <div className="industry-table-wrap electrical-circuit-entry-wrap" data-electrical-circuit-entry-wrap tabIndex={0} role="region" aria-label="One row per circuit entry table">
+        <table className="electrical-circuit-entry-table" data-electrical-circuit-entry-table aria-label="One row per circuit">
+          <caption>One row per circuit</caption>
+          <thead><tr>
+            <th scope="col">Circuit id</th>
+            <th scope="col">Board</th>
+            <th scope="col">Connected load</th>
+            <th scope="col">Way</th>
+            <th scope="col">Circuit phase</th>
+            <th scope="col">Voltage-drop run (optional)</th>
+          </tr></thead>
+          <tbody>
+            {circuitEntryRows.length === 0 && !circuitEntryDraft && <tr><td colSpan={6}>No circuit rows yet. Add one here, or continue in the detailed sections below.</td></tr>}
+            {circuitEntryRows.map((entry) => {
+              const locked = Boolean(entry.editBlockReason);
+              const idValue = circuitEntryIdDraft?.key === entry.key ? circuitEntryIdDraft.value : entry.circuitId;
+              const firstRun = value.voltageRuns.findIndex((run) => run.circuitId.trim().toUpperCase() === entry.key);
+              const dataField = (name: string) => ({ "data-circuit-entry-field": name });
+              return <tr key={entry.key} data-electrical-circuit-entry-row data-circuit-key={entry.key}>
+                <td>
+                  {locked ? <span title={entry.circuitId}>{entry.circuitId}</span> : <label>Circuit id
+                    <input {...dataField("id")} aria-label={"Circuit id " + entry.circuitId} title={entry.circuitId} value={idValue}
+                      onFocus={() => setCircuitEntryIdDraft({ key: entry.key, value: entry.circuitId })}
+                      onChange={(event) => setCircuitEntryIdDraft({ key: entry.key, value: event.target.value })}
+                      onBlur={(event) => resolveCircuitEntryRename(entry.circuitId, event.currentTarget.value)}
+                      onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); event.currentTarget.blur(); } }} />
+                  </label>}
+                  {locked && <small data-circuit-entry-locked-reason>{entry.editBlockReason}</small>}
+                </td>
+                <td>{locked ? <span>{entry.boardValues.length ? entry.boardValues.join(", ") : "Not entered"}</span> : <label>Board
+                  <input {...dataField("board")} aria-label={"Board " + entry.circuitId} maxLength={1000} value={entry.boardId}
+                    onChange={(event) => updateCircuitEntry(entry.circuitId, { boardId: event.target.value })} />
+                </label>}</td>
+                <td>{locked ? <span>{entry.loadCount > 1 ? entry.loadCount + " load rows below" : entry.connectedKw.value || "Not entered"}</span> : <div className="electrical-circuit-entry-load-fields">
+                  <label>Load kW
+                    <input {...dataField("kw")} aria-label={"Load kW " + entry.circuitId} inputMode="decimal" maxLength={80} value={entry.connectedKw.value}
+                      onChange={(event) => updateCircuitEntry(entry.circuitId, { connectedKw: { ...entry.connectedKw, value: event.target.value } })} />
+                  </label>
+                  <label>Load source reference
+                    <input {...dataField("load-source")} aria-label={"Load source " + entry.circuitId} maxLength={1000} value={entry.loadSourceReference}
+                      onChange={(event) => updateCircuitEntry(entry.circuitId, { connectedKw: { ...entry.connectedKw, sourceReference: event.target.value } })} />
+                  </label>
+                </div>}</td>
+                <td>{locked ? <span>{entry.wayCount > 1 ? entry.wayCount + " way rows below" : entry.wayNumber || "Not entered"}</span> : <label>Way number
+                  <input {...dataField("way")} aria-label={"Way number " + entry.circuitId} inputMode="numeric" maxLength={80} value={entry.wayNumber}
+                    onChange={(event) => updateCircuitEntry(entry.circuitId, { wayNumber: event.target.value })} />
+                </label>}</td>
+                <td>{locked ? <span>{entry.loadCount > 1 ? "Multiple load phases below" : entry.phase}</span> : <label>Phase
+                  <select {...dataField("phase")} aria-label={"Circuit phase " + entry.circuitId} value={entry.phase}
+                    onChange={(event) => updateCircuitEntry(entry.circuitId, { phase: event.target.value as ElectricalForm["loads"][number]["phase"] })}>
+                    {CIRCUIT_PHASE_OPTIONS.map((phase) => <option key={phase} value={phase}>{phase}</option>)}
+                  </select>
+                </label>}</td>
+                <td>{entry.voltageRunCount > 0
+                  ? <a href={"#" + prefix + "-vd-run-" + firstRun}>Run listed below{entry.voltageRunCount > 1 ? " (" + entry.voltageRunCount + ")" : ""}</a>
+                  : <button type="button" data-circuit-entry-field="add-voltage-run" onClick={() => addCircuitEntryVoltageRun(entry.circuitId)}>Add voltage-drop run</button>}
+                </td>
+              </tr>;
+            })}
+            {circuitEntryDraft && <tr data-circuit-entry-draft>
+              <td><label>Circuit id
+                <input data-circuit-entry-draft-field="circuitId" aria-label="Circuit id new row" title={circuitEntryDraft.circuitId} value={circuitEntryDraft.circuitId}
+                  onChange={(event) => setCircuitEntryDraft({ ...circuitEntryDraft, circuitId: event.target.value })} />
+              </label></td>
+              <td><label>Board
+                <input data-circuit-entry-draft-field="boardId" aria-label="Board new row" maxLength={1000} value={circuitEntryDraft.boardId}
+                  onChange={(event) => setCircuitEntryDraft({ ...circuitEntryDraft, boardId: event.target.value })} />
+              </label></td>
+              <td><div className="electrical-circuit-entry-load-fields">
+                <label>Load kW
+                  <input data-circuit-entry-draft-field="connectedKw" aria-label="Load kW new row" inputMode="decimal" maxLength={80} value={circuitEntryDraft.connectedKw}
+                    onChange={(event) => setCircuitEntryDraft({ ...circuitEntryDraft, connectedKw: event.target.value })} />
+                </label>
+                <label>Load source reference
+                  <input data-circuit-entry-draft-field="loadSourceReference" aria-label="Load source new row" maxLength={1000} value={circuitEntryDraft.loadSourceReference}
+                    onChange={(event) => setCircuitEntryDraft({ ...circuitEntryDraft, loadSourceReference: event.target.value })} />
+                </label>
+              </div></td>
+              <td><label>Way number
+                <input data-circuit-entry-draft-field="wayNumber" aria-label="Way number new row" inputMode="numeric" maxLength={80} value={circuitEntryDraft.wayNumber}
+                  onChange={(event) => setCircuitEntryDraft({ ...circuitEntryDraft, wayNumber: event.target.value })} />
+              </label></td>
+              <td><label>Phase
+                <select data-circuit-entry-draft-field="phase" aria-label="Circuit phase new row" value={circuitEntryDraft.phase}
+                  onChange={(event) => setCircuitEntryDraft({ ...circuitEntryDraft, phase: event.target.value as ElectricalCircuitEntryDraft["phase"] })}>
+                  {CIRCUIT_PHASE_OPTIONS.map((phase) => <option key={phase} value={phase}>{phase}</option>)}
+                </select>
+              </label></td>
+              <td><label className="electrical-circuit-entry-optional-run"><input type="checkbox" data-circuit-entry-draft-field="includeVoltageDrop" checked={circuitEntryDraft.includeVoltageDrop}
+                onChange={(event) => setCircuitEntryDraft({ ...circuitEntryDraft, includeVoltageDrop: event.target.checked })} />Add a voltage-drop run</label>
+                <div className="industry-actions">
+                  <button type="button" onClick={saveCircuitEntryDraft}>Save circuit row</button>
+                  <button type="button" onClick={() => { setCircuitEntryDraft(null); setCircuitEntryError(null); }}>Cancel</button>
+                </div>
+              </td>
+            </tr>}
+          </tbody>
+        </table>
+      </div>
+      <div className="industry-actions"><button type="button" disabled={!!circuitEntryDraft || value.loads.length >= 500 || value.assignments.length >= 2000}
+        onClick={() => { setCircuitEntryError(null); setCircuitEntryDraft({ circuitId: "", boardId: "", connectedKw: "", loadSourceReference: "", wayNumber: "", phase: "not stated", includeVoltageDrop: false }); }}>
+        Add circuit row
+      </button></div>
+      {circuitEntryError && <p className="industry-error" role="alert" data-electrical-circuit-entry-error>{circuitEntryError}</p>}
+    </fieldset>
+
     <fieldset disabled={disabled}>
       <legend>Voltage drop</legend>
       <p className="industry-note">Give the cable figure from its data sheet and the drop you allow. The result says whether the drop is inside the limit you entered. It does not say the cable is suitable.</p>
-      {value.voltageRuns.map((run, index) => <fieldset key={index}>
+      {value.voltageRuns.map((run, index) => <fieldset key={index} id={prefix + "-vd-run-" + index}>
         <legend>Run {index + 1}</legend>
         <p className="industry-note">Use one source below to fill all five references, then edit an individual reference only when its source differs.</p>
         {textField("vd-" + index + "-shared-source", "Source for the figures on this run", voltageRunSourceReference(run), sourceReference => changeVoltage({ ...value, voltageRuns: value.voltageRuns.map((entry, i) => i === index ? withVoltageRunSourceReference(entry, sourceReference) : entry) }))}
