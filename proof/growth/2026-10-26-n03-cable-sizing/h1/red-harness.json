@@ -1,0 +1,86 @@
+{
+  "schema": "xray.electrical.n03-cable-sizing/v1",
+  "mode": "expect-red",
+  "baseUrl": "http://127.0.0.1:8107/",
+  "executionHost": "Daniels",
+  "node": "v24.19.0",
+  "startedAt": "2026-10-26T07:17:17.327Z",
+  "source": {
+    "branch": "feature/electrical-n03-cable-sizing",
+    "h0Commit": "cdd461b931d7d165180d313a08c98ac1aaaadb42",
+    "h0CodeCommits": [
+      "20276449866fc12eb78fd88dfe368eae5e3f78e7",
+      "725c4aa44f649f7417331d5fc9504675f0202589",
+      "cdd461b931d7d165180d313a08c98ac1aaaadb42"
+    ],
+    "redBaselineCommit": "c65a5bcfd8963b149d6ae6c01cefc981be0dd226",
+    "testedTipCommit": "af50fc457b0e9d9c084756f162ad7fc52de9c2f5",
+    "redBaselinePaths": [
+      "src/studio/industries/electrical/ElectricalDraftPanel.tsx",
+      "src/studio/industries/electrical/electricalForm.ts",
+      "src/studio/industries/industryDrafts.css"
+    ]
+  },
+  "fixture": "Synthetic electrical project and SYNTHETIC TEST TABLE - not a standard; no customer drawing or project data.",
+  "runs": [
+    {
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "baseline-n03-section-missing",
+          "pass": true,
+          "tableOverflow": 624,
+          "tableWidth": 1120
+        },
+        {
+          "id": "baseline-d-circuit-table-needs-horizontal-scroll",
+          "pass": true,
+          "wrapperWidth": 496,
+          "tableScrollWidth": 1120
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "desktop-1280x800/baseline-cable-missing-wide-table.png",
+          "bytes": 119122,
+          "sha256": "08638dc7643f2d9870f9c54c6245fc758bb69fd8485944012fe73ab8009dadb8"
+        }
+      ]
+    },
+    {
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "baseline-n03-section-missing",
+          "pass": true,
+          "tableOverflow": 394,
+          "tableWidth": 1120
+        },
+        {
+          "id": "baseline-d-circuit-table-needs-horizontal-scroll",
+          "pass": true,
+          "wrapperWidth": 726,
+          "tableScrollWidth": 1120
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "tablet-834x1112/baseline-cable-missing-wide-table.png",
+          "bytes": 105484,
+          "sha256": "5886503026464a178d7ff744ad5376c5070f10cc9541edfa771e41860c086ba2"
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "result": "PASS",
+  "finishedAt": "2026-10-26T07:17:31.007Z"
+}
