@@ -28,6 +28,8 @@ const pageSchema = z.object({
   status: z.enum(["partial", "unsupported"]), pathCount: count,
   counts: z.object({ objects: count, paths: count, segments: count }),
   omissions: z.record(z.string().max(100), count),
+  /** Set only when the sheet held more shapes than one answer can carry: the shortest-reaching shapes were left out; `pathCount` and `counts` describe what is sent. */
+  thinned: z.object({ pathsKept: count, pathsDropped: count, largestDroppedPt: coordinate.refine(v => v >= 0) }).strict().optional(),
   paths: z.array(z.object({ id: z.string().min(1).max(300), commands: z.array(command).min(1).max(600000) })).max(200000),
 }).superRefine((page, ctx) => {
   if (page.pathCount !== page.paths.length || (page.status === "unsupported") !== (page.paths.length === 0))

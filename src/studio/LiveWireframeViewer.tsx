@@ -12,7 +12,7 @@ import { generatePlanTrace, PlanTraceNeedsWallThickness, sourceBuildingToPresent
 import { WallThicknessForm } from "./WallThicknessForm";
 import { strokedWallsNote } from "./wallThickness";
 import { nextFloorName, offerText, sheetsToStack, stackedText, type PlanSheet } from "./planTraceFloors";
-import { openingsNote, openingsText, planTraceReadNotes, sheetsNotReadAdvice, sheetsNotReadText } from "./planTraceNotes";
+import { openingsNote, openingsText, planTraceReadNotes, sheetsNotReadAdvice, sheetsNotReadText, thinnedOutlineNote } from "./planTraceNotes";
 import { generateLiveWireframe, pathData, type LiveWireframe } from "./liveWireframe";
 import { useFramingDefaults } from "./framingDefaultsStore";
 import { frameTrace, FramingTooLarge, NothingFramed, type FramingOutcome } from "./traceFraming";
@@ -652,6 +652,9 @@ export function LiveWireframeViewer({
               No supported vector paths were found on this page. Scanned images need tracing; no
               substitute building has been generated.
             </p>
+          )}
+          {drawingPage?.thinned && (
+            <p role="note" className="live-wireframe-notice" data-testid="live-outline-thinned">{thinnedOutlineNote(drawingPage.thinned)}</p>
           )}
           {drawingPage && (
             <p className="live-wireframe-notice">

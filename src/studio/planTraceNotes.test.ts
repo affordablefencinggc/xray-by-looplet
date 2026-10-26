@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { angledWallsNote, openingsNote, openingsText, planTraceReadNotes, sheetsNotReadAdvice, sheetsNotReadText } from "./planTraceNotes.ts";
+import { angledWallsNote, openingsNote, openingsText, planTraceReadNotes, sheetsNotReadAdvice, sheetsNotReadText, thinnedOutlineNote } from "./planTraceNotes.ts";
 
 const summary = (extra: Record<string, unknown>) => ({ wallRuns: 8, openings: 3, roofFaces: 4, objects: 12, visibleNamedRooms: 0, method: "m", status: "automatic-approximate", ...extra }) as Parameters<typeof planTraceReadNotes>[0];
 
@@ -45,6 +45,15 @@ test("walls read at another angle are counted with their angles in words, singul
   assert.deepEqual(planTraceReadNotes(summary({ readMode: "poche", angledWalls: 4, angles: [30] })), [angledWallsNote(4, [30])]);
   assert.equal(planTraceReadNotes(summary({ readMode: "poche", tiltDeg: 20, angledWalls: 2, angles: [10] })).length, 2);
   assert.deepEqual(planTraceReadNotes(summary({ readMode: "poche" })), [], "a plan with none says nothing");
+});
+
+test("an outline that was thinned to fit says how many shapes were left out, how far the longest of them reaches, and what is drawn", () => {
+  assert.equal(thinnedOutlineNote({ pathsKept: 38248, pathsDropped: 22760, largestDroppedPt: 0.6 }),
+    "This sheet has 61,008 drawing shapes, more than one answer can carry, so the 22,760 shortest are left out: none of them reaches further than 0.6 points on the page (text outlines, hatching and small symbols go first). The 38,248 longest are drawn.");
+  assert.match(thinnedOutlineNote({ pathsKept: 5000, pathsDropped: 1, largestDroppedPt: 12.34567 }), /^This sheet has 5,001 drawing shapes, more than one answer can carry, so the 1 shortest is left out: it does not reach further than 12\.3 points on the page/);
+  const source = readFileSync(new URL("./LiveWireframeViewer.tsx", import.meta.url), "utf8");
+  assert.match(source, /data-testid="live-outline-thinned"/, "the view says it above the outline");
+  assert.match(source, /thinnedOutlineNote\(drawingPage\.thinned\)/);
 });
 
 test("shapes that were left out are counted in words, singular and plural", () => {

@@ -12,6 +12,8 @@ from pathlib import Path
 from .source_wireframe import extract_pdf, page_matrix, transform, WireframeError
 
 MAX_REQUEST = 42 * 1024 * 1024
+# The outline of a page is sent to the browser whole when it fits; the server refuses an answer over 12 MB, so a heavier page is thinned to this much (room is left for the rest of the answer).
+WIREFRAME_BUDGET = 10 * 1024 * 1024
 
 
 def region_box(region, width, height):
@@ -49,6 +51,44 @@ def lines(paths, box):
     return result
 
 
+def _extent(path):
+    """How far a path reaches, in page points: the larger side of the box its coordinates fill."""
+    xs, ys = [], []
+    for command in path['commands']:
+        xs.extend(command[1::2])
+        ys.extend(command[2::2])
+    return max(max(xs) - min(xs), max(ys) - min(ys)) if xs else 0.0
+
+
+def thin_wireframe(extracted, budget=None):
+    """The extraction as it is when it fits `budget` bytes; otherwise the same with the shortest-reaching paths left out until it does, and the page saying how many.
+
+    A site plan or a CAD export can hold far more shapes than fit one answer: most of them are text outlines, hatching and symbols. The longest are the building, the boundaries and the roads,
+    so those are kept (in their drawing order), `pathCount` and `counts` describe what is sent, and `thinned` says how many were left out and how long the longest of them was.
+    """
+    budget = WIREFRAME_BUDGET if budget is None else budget
+    page = extracted['pages'][0]
+    sizes = [len(json.dumps(path, separators=(',', ':'), allow_nan=False).encode()) + 1 for path in page['paths']]
+    rest = len(json.dumps({**extracted, 'pages': [{**page, 'paths': []}]}, separators=(',', ':'), allow_nan=False).encode()) + 400
+    if rest + sum(sizes) <= budget:
+        return extracted
+    reach = [_extent(path) for path in page['paths']]
+    kept, used = set(), rest
+    for index in sorted(range(len(sizes)), key=lambda i: (-reach[i], i)):
+        if used + sizes[index] > budget:
+            continue                                      # one that does not fit leaves room for shorter ones that do
+        kept.add(index)
+        used += sizes[index]
+    if not kept:
+        raise WireframeError('Result too large; choose a smaller region.')
+    shown = [path for index, path in enumerate(page['paths']) if index in kept]
+    dropped = [reach[index] for index in range(len(sizes)) if index not in kept]
+    thinned_page = {**page, 'paths': shown, 'pathCount': len(shown),
+                    'counts': {**page['counts'], 'paths': len(shown), 'segments': sum(len(path['commands']) for path in shown)},
+                    'thinned': {'pathsKept': len(shown), 'pathsDropped': len(dropped), 'largestDroppedPt': round(max(dropped), 3)}}
+    return {**extracted, 'pages': [thinned_page]}
+
+
 def inspect(request):
     import pypdfium2 as pdfium
     output = request.get('output', 'inspection')
@@ -72,8 +112,8 @@ def inspect(request):
         extracted = extract_pdf(source, [page_number])
     if output == 'wireframe':
         # Reuse the real extractor, including cubic paths and omission counts.
-        # No symbol/wall inference, scale conversion, or saved model fallback.
-        return extracted
+        # No symbol/wall inference, scale conversion, or saved model fallback. A page too heavy for one answer comes back thinned, and says so.
+        return thin_wireframe(extracted, WIREFRAME_BUDGET)
     page_data = extracted['pages'][0]
     width, height = page_data['widthPt'], page_data['heightPt']
     box = region_box(request.get('region'), width, height)
