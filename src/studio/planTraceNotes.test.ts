@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { openingsNote, openingsText, planTraceReadNotes } from "./planTraceNotes.ts";
+import { openingsNote, openingsText, planTraceReadNotes, sheetsNotReadText } from "./planTraceNotes.ts";
 
 const summary = (extra: Record<string, unknown>) => ({ wallRuns: 8, openings: 3, roofFaces: 4, objects: 12, visibleNamedRooms: 0, method: "m", status: "automatic-approximate", ...extra }) as Parameters<typeof planTraceReadNotes>[0];
 
@@ -14,6 +14,13 @@ test("a model read the ordinary way has nothing to add", () => {
 test("tinted and thick walls are said in the view, with the figures the scene carries", () => {
   assert.match(planTraceReadNotes(summary({ readMode: "tinted" }))[0], /painted in a pale tint.*Check the model against the plan/);
   assert.match(planTraceReadNotes(summary({ readMode: "thick", thicknessMm: { min: 450, median: 450.1, max: 600.2 } }))[0], /thicker than 400 mm \(up to 600 mm\).*masonry or retaining/);
+});
+
+test("the sheets left out for want of a scale are counted in words, and an older result or a fully read set says nothing", () => {
+  assert.equal(sheetsNotReadText({ sheets: 14, withoutScale: 4 }), "4 of the 14 sheets have no verified scale and were not read");
+  assert.equal(sheetsNotReadText({ sheets: 3, withoutScale: 1 }), "1 of the 3 sheets has no verified scale and was not read");
+  assert.equal(sheetsNotReadText({ sheets: 5, withoutScale: 0 }), null);
+  assert.equal(sheetsNotReadText({}), null);
 });
 
 test("a plan drawn tilted on the sheet says so, with the angle rounded, and a square one says nothing", () => {
@@ -64,4 +71,5 @@ test("the viewer shows these notes and the classified opening count in the view 
   assert.match(source, /data-testid="live-trace-read-notes"/);
   assert.match(source, /data-testid="live-trace-openings"/);
   assert.equal((source.match(/openingsText\(trace\.scene\.summary\)/g) ?? []).length, 2, "both status lines use the classified count");
+  assert.match(source, /sheetsNotReadText\(trace\.selection\)/, "the status line says how many sheets were not read");
 });

@@ -11,7 +11,7 @@ import { lockedTraceScales, noModelStatusLine } from "./planTraceGate";
 import { generatePlanTrace, PlanTraceNeedsWallThickness, sourceBuildingToPresentationModel, type LivePlanTrace } from "./planTrace";
 import { WallThicknessForm } from "./WallThicknessForm";
 import { strokedWallsNote } from "./wallThickness";
-import { openingsNote, openingsText, planTraceReadNotes } from "./planTraceNotes";
+import { openingsNote, openingsText, planTraceReadNotes, sheetsNotReadText } from "./planTraceNotes";
 import { generateLiveWireframe, pathData, type LiveWireframe } from "./liveWireframe";
 import { useFramingDefaults } from "./framingDefaultsStore";
 import { frameTrace, FramingTooLarge, NothingFramed, type FramingOutcome } from "./traceFraming";
@@ -314,7 +314,7 @@ export function LiveWireframeViewer({
           ? "Checking drawing scales and tracing plan sheets with the local Python engine…"
           : "Building the 2D source outline for the selected plan sheet…"
         : trace
-          ? `Plan sheet ${trace.selection.page} · ${trace.scene.summary.wallRuns} wall runs · ${openingsText(trace.scene.summary)} · ${trace.scene.summary.objects} source-linked objects · ${trace.scene.summary.calibration?.value ?? "verified scale"} verified calibration${trace.selection.mode === "automatic" ? ` · automatically selected from ${trace.selection.checkedPages} calibrated sheets` : ""}`
+          ? `Plan sheet ${trace.selection.page} · ${trace.scene.summary.wallRuns} wall runs · ${openingsText(trace.scene.summary)} · ${trace.scene.summary.objects} source-linked objects · ${trace.scene.summary.calibration?.value ?? "verified scale"} verified calibration${trace.selection.mode === "automatic" ? ` · automatically selected from ${trace.selection.checkedPages} calibrated sheets` : ""}${sheetsNotReadText(trace.selection) ? ` · ${sheetsNotReadText(trace.selection)}` : ""}`
           : noModelStatusLine(traceError, !(drawingPage && drawingPage.pathCount === 0))}
     </div>
   );
