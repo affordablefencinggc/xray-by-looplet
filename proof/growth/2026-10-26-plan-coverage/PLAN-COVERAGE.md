@@ -45,6 +45,8 @@ The matrix now has 71 plans and 45 read as drawn. Two plans were added: the hous
 
 The matrix is still 71 plans, and 50 now read as drawn (it was 45). The house turned 15, 30 and 45 degrees (black fill) and 15 and 45 degrees (double line) was refused and now reads as drawn: 8 walls and 3 openings, with a note in the view that the sheet was turned back to square. The single-stroke house turned 15 and 45 degrees now asks for a wall thickness, as the square one does. Hatching that shares one tilt is not turned (the hatch 420 mm row is still refused). See `../2026-10-26-plan-tilted/steps/PLAN-TILTED.md`.
 
+The matrix is now 77 plans, and 56 read as drawn (it was 50). Six plans were added: the house with a separate four-wall block beside it, the block turned 0, 15, 30, 45, 60 and -20 degrees (the `wing` option of the generator). Before the angled-wall reader the 15, 30 and 45 degree rows read as 8 walls where 12 were drawn, with nothing said about the block; now all six read as 12 walls and 3 openings, and the view says four walls were read at their angle, are not framed and have no roof over them. See `../2026-10-26-plan-angled-wings/steps/PLAN-ANGLED-WINGS.md`.
+
 ## Guard and limits
 
 - **Real-plan guard (counts only, nothing from the drawing kept):** the owner's plan, unchanged engine, gives sheet 6 picked automatically from 10 checked sheets, 25 wall runs, 13 openings, 39 objects, 4 roof faces (hip), 1:50 verified, thickness 62 to 90 mm, about 4.5 seconds. This is the baseline every later wave must keep.

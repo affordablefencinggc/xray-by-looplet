@@ -94,6 +94,8 @@ const object = z
     sourceRefs: z.array(sourceRef).min(1).max(30),
     evidenceState: evidence,
     note: z.string().max(3000).optional(),
+    /** Set only on a wall the automatic trace read at another angle than the rest of the plan: that angle in degrees. The wall is drawn at its angle; its box is not square to the plan's axes. */
+    angleDeg: z.number().finite().min(-45).max(45).optional(),
     /** What the automatic trace made of an opening: its kind, where that came from, and the head and sill heights above the floor (mm). A tagged opening also carries the tag's stated size. */
     opening: z
       .object({
@@ -208,6 +210,9 @@ const sceneSchema = z
         readMode: z.enum(["poche", "outline", "shape", "stroke", "tinted", "thick"]).optional(),
         /** Set only when the plan is drawn tilted on the sheet: how many degrees off square it is. The sheet was turned back to square to be read, so the model is square. */
         tiltDeg: z.number().finite().min(-45).max(45).optional(),
+        /** Walls drawn at another angle than the plan's own, read by turning the sheet back by that angle (counted in `wallRuns` too), and the angles in degrees. */
+        angledWalls: z.number().int().positive().optional(),
+        angles: z.array(z.number().finite().min(-45).max(45)).min(1).max(3).optional(),
         calibration: z.object({
           mmPerPt: z.number().positive(),
           value: z.string().min(1).max(100).nullable(),

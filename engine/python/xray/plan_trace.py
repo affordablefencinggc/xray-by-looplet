@@ -605,6 +605,128 @@ def build_scene_straightened(extracted, number, mm_per_pt, thickness_mm=None, **
     return accept_straightened(build(swapped))
 
 
+# --- walls drawn at another angle than the rest of the plan ---------------------
+# A plan that reads as drawn may have a wing, a bay or a separate block drawn at another angle. The wall readers see only square shapes, so those walls are not in
+# the model, and nothing said so. Where the sheet reads as a plan with filled walls, the angles that other long straight lines share are found; for each, the sheet
+# is turned back by that angle, read the same way, and the walls it finds are added at their angle. Everything the ordinary reader found is left as it was.
+ANGLED_MAX_ANGLES = 3
+ANGLED_BIN_DEG = 0.5
+ANGLED_WINDOW_DEG = 3.0
+ANGLED_MIN_SEGMENTS = 2
+ANGLED_MIN_LENGTH_MM = 1500.0
+# The added walls must be about as thick as the plan's own: from this share of the plan's median wall thickness to this many times it.
+ANGLED_THICKNESS_RANGE = (0.4, 2.5)
+ANGLED_FILLED_MODES = ('poche', 'tinted', 'thick')
+
+
+def other_angles(page, mm_per_pt):
+    """The angles, in degrees in [-45, 45), that long straight lines off square share on a page, strongest first and at most ANGLED_MAX_ANGLES.
+
+    A line is off square when it is more than the readers' tolerance from the page's horizontal or vertical; its angle is taken modulo 90. An angle needs at least
+    ANGLED_MIN_SEGMENTS long lines within ANGLED_WINDOW_DEG of each other and ANGLED_MIN_LENGTH_MM of them in all, so one diagonal stroke or a few unrelated ones have none.
+    """
+    bins = int(round(90.0 / ANGLED_BIN_DEG))
+    weight, count, moment = [0.0] * bins, [0] * bins, [0.0] * bins
+    seen = 0
+    for x0, y0, x1, y1 in _straight_segments(page):
+        length = math.hypot(x1 - x0, y1 - y0)
+        if length < TILT_MIN_SEGMENT_PT:
+            continue
+        angle = math.degrees(math.atan2(y1 - y0, x1 - x0)) % 90.0
+        if not AXIS_TOL_DEG < angle < 90.0 - AXIS_TOL_DEG:
+            continue
+        seen += 1
+        if seen > MAX_SHAPES:
+            raise PlanTraceError('Line limit exceeded.')
+        at = min(bins - 1, int(angle / ANGLED_BIN_DEG))
+        weight[at] += length
+        count[at] += 1
+        moment[at] += angle * length
+    reach = int(round(ANGLED_WINDOW_DEG / 2.0 / ANGLED_BIN_DEG))
+    found = []
+    for _ in range(ANGLED_MAX_ANGLES):
+        best, best_at = 0.0, None
+        for at in range(bins):
+            inside = sum(weight[k] for k in range(max(0, at - reach), min(bins, at + reach + 1)))
+            if inside > best:
+                best, best_at = inside, at
+        if best_at is None:
+            break
+        members = range(max(0, best_at - reach), min(bins, best_at + reach + 1))
+        segments = sum(count[k] for k in members)
+        if segments < ANGLED_MIN_SEGMENTS or best * mm_per_pt < ANGLED_MIN_LENGTH_MM:
+            break
+        angle = sum(moment[k] for k in members) / best
+        found.append(round(((angle + 45.0) % 90.0) - 45.0, 3))
+        for k in members:
+            weight[k], count[k], moment[k] = 0.0, 0, 0.0
+    return found
+
+
+def _wall_thickness_mm(positions):
+    """The thickness of a wall box drawn square to its own sheet (the shorter side of its bottom face), in millimetres."""
+    xs, zs = positions[0:12:3], positions[2:12:3]
+    return min(max(xs) - min(xs), max(zs) - min(zs)) * 1000.0
+
+
+def with_angled_walls(extracted, number, mm_per_pt, scene, options):
+    """`scene` with the walls drawn at other angles than the plan's own added, or `scene` itself when there are none.
+
+    Only a page that was read as drawn, with walls painted as filled bands, is looked at: a page turned back to square already has a frame of its own, and the single-line,
+    outline and paired-line readers find too many things that are not walls once the page is turned. The walls are found by turning the page back by each angle and reading
+    it the same way; a wall is kept when the plan's filled walls were read there too and its thickness is about the plan's. Each is shown at its angle, links to its drawing on
+    the sheet, is counted as a wall run, has no roof over it, and is not framed.
+    """
+    summary = scene['summary']
+    if 'tiltDeg' in summary or summary.get('readMode') not in ANGLED_FILLED_MODES:
+        return scene
+    page = next((candidate for candidate in extracted['pages'] if candidate.get('page') == number), None)
+    if page is None or page.get('frame'):
+        return scene
+    median = (summary.get('thicknessMm') or {}).get('median')
+    metres = mm_per_pt / 1000.0
+    added, angles = [], []
+    for angle in other_angles(page, mm_per_pt):
+        turned = straighten_page(page, angle)
+        try:
+            wing = build_scene({**extracted, 'pages': [turned if candidate is page else candidate for candidate in extracted['pages']]}, number, mm_per_pt, **options)
+        except PlanTraceError:
+            continue
+        if wing['summary'].get('readMode') != summary['readMode']:
+            continue
+        walls = [obj for obj in wing['objects'] if obj['category'] == 'wall']
+        low, high = ANGLED_THICKNESS_RANGE
+        if median:
+            walls = [obj for obj in walls if low * median <= _wall_thickness_mm(obj['positions']) <= high * median]
+        if not walls:
+            continue
+        index = len(angles) + 1
+        frame = turned['frame']
+        for obj in walls:
+            positions = []
+            for at in range(0, len(obj['positions']), 3):
+                x, y, z = obj['positions'][at:at + 3]
+                px, py = _turn(frame, x / metres, z / metres, True)
+                positions.extend([round(px * metres, 5), y, round(py * metres, 5)])
+            note = (f'Drawn about {abs(round(angle)):g} degrees off the rest of the plan: the sheet was turned back by that angle to read this wall, and the model shows it at its angle. '
+                    'Wall height is a presentation assumption, not a dimension read from this sheet.')
+            added.append(dict(obj, id=f'angled{index}-{obj["id"]}', positions=positions, angleDeg=angle,
+                              sourceRefs=[dict(ref, note=note + ' ' + ref['note']) for ref in obj['sourceRefs']]))
+        angles.append(angle)
+    if not added:
+        return scene
+    objects = scene['objects'] + added
+    mins = [min(o['positions'][axis] for o in objects for axis in range(d, len(o['positions']), 3)) for d in range(3)]
+    maxs = [max(o['positions'][axis] for o in objects for axis in range(d, len(o['positions']), 3)) for d in range(3)]
+    sentence = (f'{len(added)} wall{"s" if len(added) != 1 else ""} drawn about {" and ".join(f"{abs(round(angle)):g}" for angle in angles)} degrees off the rest of the plan '
+                f'{"were" if len(added) != 1 else "was"} read by turning the sheet back by {"that angle" if len(angles) == 1 else "each angle"}. '
+                'They are shown at their angle, with no roof over them, are not framed, and the openings in them are not read.')
+    result = dict(scene, objects=objects, bounds={'min': mins, 'max': maxs}, assumptions=list(scene['assumptions']) + [sentence],
+                  summary=dict(summary, wallRuns=summary['wallRuns'] + len(added), objects=len(objects), angledWalls=len(added), angles=angles))
+    validate_trace_scene(result)
+    return result
+
+
 def wall_bands(page, mm_per_pt):
     """Thin axis-aligned rectangles measured as wall bands.
 
@@ -2165,6 +2287,11 @@ def stack_scenes(scenes, level_height_m=LEVEL_HEIGHT_M):
                    roofPitchDeg=top_summary['roofPitchDeg'], roofPitchRatio=top_summary['roofPitchRatio'], roofPitchEvidence=top_summary['roofPitchEvidence'],
                    thicknessMm={'min': min(s['min'] for s in thicknesses if s['min'] is not None), 'median': sorted(s['median'] for s in thicknesses if s['median'] is not None)[len(thicknesses) // 2],
                                 'max': max(s['max'] for s in thicknesses if s['max'] is not None)} if thicknesses else ground['summary'].get('thicknessMm'))
+    summary.pop('angledWalls', None)
+    summary.pop('angles', None)
+    if add('angledWalls'):
+        summary['angledWalls'] = add('angledWalls')
+        summary['angles'] = sorted({angle for scene in scenes for angle in scene['summary'].get('angles', [])})[:3]
     if tags:
         summary['openingTags'] = {'found': sum(t['found'] for t in tags), 'matched': sum(t['matched'] for t in tags), 'recovered': sum(t.get('recovered', 0) for t in tags),
                                   'unmatchedWindows': sum(t['unmatchedWindows'] for t in tags), 'unmatchedDoors': sum(t['unmatchedDoors'] for t in tags), 'doorHeadMm': tags[0]['doorHeadMm']}

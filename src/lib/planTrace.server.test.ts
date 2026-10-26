@@ -85,6 +85,22 @@ test("a stacked result is accepted only for the floors that were asked for, each
   assert.throws(() => validatePlanTraceResult(stackedOutput(), { pdfBase64: "JVBERi0=", sha256: sha, name: "plan.pdf" }), /does not match/, "a stacked answer to a request that asked for none is refused");
 });
 
+test("a wall read at another angle is accepted with its angle and the count, and absurd ones are refused", () => {
+  const withAngled = (angleDeg: number, angledWalls: number, angles: number[]) => {
+    const result = output();
+    result.scene.objects[0] = { ...result.scene.objects[0]!, angleDeg } as (typeof result.scene.objects)[number];
+    result.scene.summary = { ...result.scene.summary, angledWalls, angles } as typeof result.scene.summary;
+    return result;
+  };
+  const accepted = validatePlanTraceResult(withAngled(30, 1, [30]), input).scene;
+  assert.equal(accepted.objects[0]!.angleDeg, 30);
+  assert.deepEqual([accepted.summary.angledWalls, accepted.summary.angles], [1, [30]]);
+  assert.throws(() => validatePlanTraceResult(withAngled(50, 1, [30]), input), "an angle past 45 degrees is not an angle this reader reports");
+  assert.throws(() => validatePlanTraceResult(withAngled(30, 0, [30]), input), "a count of none is left out, not written as zero");
+  assert.throws(() => validatePlanTraceResult(withAngled(30, 1, [30, 20, 10, 5]), input), "at most three angles are read");
+  assert.equal(validatePlanTraceResult(output(), input).scene.summary.angledWalls, undefined, "an older result without them is still accepted");
+});
+
 test("the floors in a request are two to four different pages", () => {
   const base = { pdfBase64: "JVBERi0=", sha256: sha, name: "plan.pdf" };
   assert.equal(planTraceRequestSchema.safeParse({ ...base, storeyPages: [2, 3] }).success, true);

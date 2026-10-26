@@ -454,6 +454,57 @@ class StackedFloorsTests(unittest.TestCase):
                 self.trace(storeyPages=bad)
 
 
+class AngledWallsRequestTests(unittest.TestCase):
+    """A block drawn at another angle than the plan's own is added to the page that was chosen, and to each floor that is stacked; pages that were only candidates are not changed."""
+
+    def setUp(self):
+        from xray.test_plan_trace import house_with_wing, page_with, rect_path, wing_paths
+        ground = house_with_wing(30)
+        first = page_with([rect_path(x, y, x + w, y + h) for x, y, w, h in [(260, 200, 300, 6), (260, 500, 300, 6), (260, 200, 6, 300), (554, 200, 6, 306)]] + wing_paths(30), number=2,
+                          paint=[{"fill": True, "fillColor": [0, 0, 0, 255]}] * 8)
+        self.extracted = {"source": {"name": "set.pdf", "sha256": "a" * 64, "pageCount": 2}, "pages": [ground, first]}
+        self.engine = {"document": {"sha256": DIGEST, "pages": [{"n": n, "scale": {"verified": True, "mmPerPt": MM_PER_PT, "value": "1:100"}} for n in (1, 2)]}}
+
+    def trace(self, **changes):
+        with patch("xray.plan_trace_protocol.extract_pdf", return_value=self.extracted), patch("xray.plan_trace_protocol._page_text", return_value={1: "ground floor plan", 2: "first floor plan"}):
+            return trace_request(request(**changes), engine_runner=lambda path: self.engine)
+
+    def test_the_chosen_page_gets_the_walls_of_the_block_and_says_so(self):
+        result = self.trace(page=1)
+        summary = result["scene"]["summary"]
+        self.assertEqual((summary["wallRuns"], summary["angledWalls"], len(summary["angles"])), (12, 4, 1))
+        self.assertEqual(sum(1 for obj in result["scene"]["objects"] if "angleDeg" in obj), 4)
+        self.assertEqual(result["selection"]["page"], 1)
+
+    def test_each_stacked_floor_keeps_its_angled_walls_under_its_own_ids(self):
+        result = self.trace(storeyPages=[1, 2])
+        summary = result["scene"]["summary"]
+        self.assertEqual((summary["floors"], summary["angledWalls"]), (2, 8))
+        ids = [obj["id"] for obj in result["scene"]["objects"] if "angleDeg" in obj]
+        self.assertEqual(sorted({id.split("-")[0] + "-" + id.split("-")[1] for id in ids}), ["floor1-angled1", "floor2-angled1"])
+        self.assertTrue(all(obj["storey"] == ("floor1" if obj["id"].startswith("floor1") else "floor2") for obj in result["scene"]["objects"] if "angleDeg" in obj))
+
+    def test_a_page_that_was_only_a_candidate_is_left_as_it_was(self):
+        from xray.plan_trace import with_angled_walls as real
+        pages = []
+
+        def recording(extracted, page, mm_per_pt, scene, options):
+            pages.append(page)
+            return real(extracted, page, mm_per_pt, scene, options)
+
+        with patch("xray.plan_trace_protocol.with_angled_walls", side_effect=recording), \
+             patch("xray.plan_trace_protocol.extract_pdf", return_value=self.extracted), patch("xray.plan_trace_protocol._page_text", return_value={1: "ground floor plan", 2: "notes"}):
+            result = trace_request(request(), engine_runner=lambda path: self.engine)
+        self.assertEqual(result["selection"]["checkedPages"], 2)           # both pages were read as candidates
+        self.assertEqual(pages, [result["selection"]["page"]])            # only the one that was chosen was looked at for angled walls
+
+    def test_a_block_that_cannot_be_read_never_stops_the_model(self):
+        with patch("xray.plan_trace_protocol.with_angled_walls", side_effect=PlanTraceError("Line limit exceeded.")):
+            result = self.trace(page=1)
+        self.assertEqual(result["scene"]["summary"]["wallRuns"], 8)
+        self.assertNotIn("angledWalls", result["scene"]["summary"])
+
+
 class SiteSheetRefusalTests(unittest.TestCase):
     """A sheet whose long lines run at several different angles (a site plan, a building with wings) is refused in words that say so, and what to do."""
 
