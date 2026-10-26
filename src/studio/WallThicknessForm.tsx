@@ -25,7 +25,7 @@ export function WallThicknessForm({ mode, suggestedMm, initialMm, onSubmit }: {
     <form className="live-wireframe-notice live-wireframe-thickness" data-testid={mode === "ask" ? "live-trace-thickness-ask" : "live-trace-thickness-change"} onSubmit={submit} noValidate>
       {mode === "ask"
         ? <p id={hintId}><strong>How thick are the walls?</strong> This sheet draws its walls as single lines, which do not say. {wallThicknessHint(suggestedMm)}</p>
-        : <p id={hintId}>These walls were built from single lines with the thickness you typed. The drawing does not say how thick they are.</p>}
+        : <p id={hintId}>Not right? Type another thickness and the model is rebuilt from the same lines.</p>}
       <label htmlFor={inputId}>Wall thickness (mm), {WALL_THICKNESS_MIN_MM} to {WALL_THICKNESS_MAX_MM}</label>{" "}
       <input id={inputId} type="text" inputMode="decimal" autoComplete="off" value={text} aria-describedby={hintId} aria-invalid={invalid}
         onChange={(event) => { setText(event.target.value); setInvalid(false); }} />{" "}

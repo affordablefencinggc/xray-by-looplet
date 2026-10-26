@@ -57,6 +57,8 @@ export function LiveWireframeViewer({
   const [thicknessAsk, setThicknessAsk] = useState<PlanTraceNeedsWallThickness | null>(null);
   const [typedThickness, setTypedThickness] = useState<{ sha256: string; mm: number } | null>(null);
   const wallThicknessMm = typedThickness && typedThickness.sha256 === source.sha256 ? typedThickness.mm : undefined;
+  // The thickness the model on screen was built with: the note must describe that model, not a figure typed a moment ago for the next trace.
+  const [tracedWithThickness, setTracedWithThickness] = useState<number | undefined>(undefined);
   const [drawing, setDrawing] = useState<LiveWireframe | null>(null);
   const [outlineError, setOutlineError] = useState<string | null>(null);
   const [running, setRunning] = useState(true);
@@ -80,6 +82,8 @@ export function LiveWireframeViewer({
   const pendingFraming = useRef(new Map<string, Promise<FramingOutcome>>());
   const autoDiscoveryForSource = useRef<string | null>(null);
   const cachedTrace = useRef<LivePlanTrace | null>(null);
+  // The thickness the cached trace was built with: a trace built with one wall thickness must not stand in for a trace with another.
+  const cachedThickness = useRef<number | undefined>(undefined);
   const engineAvailable = import.meta.env.DEV;
 
   useEffect(() => {
@@ -114,7 +118,8 @@ export function LiveWireframeViewer({
     const cached =
       attempt === 0 &&
       cachedTrace.current?.scene.source.sha256 === source.sha256 &&
-      cachedTrace.current.selection.page === page
+      cachedTrace.current.selection.page === page &&
+      cachedThickness.current === wallThicknessMm
         ? cachedTrace.current
         : null;
     setTrace(cached);
@@ -144,7 +149,9 @@ export function LiveWireframeViewer({
           if (controller.signal.aborted || !liveWireframeSourceIsCurrent(current, source, jobId))
             return;
           cachedTrace.current = currentTrace;
+          cachedThickness.current = wallThicknessMm;
           setTrace(currentTrace);
+          setTracedWithThickness(currentTrace.scene.summary.readMode === "stroke" ? wallThicknessMm : undefined);
           setTraceError(null);
           if (
             currentTrace.selection.mode === "automatic" &&
@@ -478,13 +485,13 @@ export function LiveWireframeViewer({
       )}
       {thicknessAsk && (
         <WallThicknessForm mode="ask" suggestedMm={thicknessAsk.suggestedThicknessMm} initialMm={null}
-          onSubmit={(mm) => setTypedThickness({ sha256: source.sha256, mm })} />
+          onSubmit={(mm) => { setViewMode("model"); setTypedThickness({ sha256: source.sha256, mm }); }} />
       )}
-      {trace?.scene.summary.readMode === "stroke" && wallThicknessMm !== undefined && (
+      {trace?.scene.summary.readMode === "stroke" && tracedWithThickness !== undefined && (
         <>
-          <p role="note" className="live-wireframe-notice" data-testid="live-trace-stroked-note">{strokedWallsNote(wallThicknessMm)}</p>
-          <WallThicknessForm mode="change" suggestedMm={null} initialMm={wallThicknessMm}
-            onSubmit={(mm) => setTypedThickness({ sha256: source.sha256, mm })} />
+          <p role="note" className="live-wireframe-notice" data-testid="live-trace-stroked-note">{strokedWallsNote(tracedWithThickness)}</p>
+          <WallThicknessForm mode="change" suggestedMm={null} initialMm={tracedWithThickness}
+            onSubmit={(mm) => { setViewMode("model"); setTypedThickness({ sha256: source.sha256, mm }); }} />
         </>
       )}
       {outlineError && (
