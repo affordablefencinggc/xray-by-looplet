@@ -25,7 +25,7 @@ class ParsingTests(unittest.TestCase):
             self.assertEqual(parse_dimension(text), 22580, text)
 
     def test_other_text_is_not_a_dimension(self):
-        for text in ('1:100', 'A3', '1200H -1510W ASW', '870 @ 2040', '999', '100001', '12.50', '', 'BED 1', '22580 AHD', '2 580 1'):
+        for text in ('1:100', 'A3', '1200H -1510W ASW', '870 @ 2040', '999', '100001', '12.50', '', 'BED 1', '22580 AHD', '2 580 1', '0999', '0,500'):
             self.assertIsNone(parse_dimension(text), text)
 
     def test_a_dimension_is_placed_at_the_centre_of_its_text_and_other_lines_are_left_out(self):
