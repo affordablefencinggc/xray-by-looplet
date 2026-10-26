@@ -188,9 +188,11 @@ export function ElectricalDraftResult({ result, otherSectionsArePrevious = false
       <h3>Containment routes and cable lengths</h3>
       <div className="industry-table-wrap"><table>
         <caption>Length of each containment route</caption>
-        <thead><tr><th>Route</th><th>Segments (m)</th><th>Allowance (m)</th><th>Route length (m)</th><th>Circuits</th></tr></thead>
+        <thead><tr><th>Route</th><th>Source</th><th>Segments (m)</th><th>Allowance (m)</th><th>Route length (m)</th><th>Circuits</th></tr></thead>
         <tbody>{result.containment.routes.map((route) => <tr key={route.routeId}>
-          <td>{route.routeId}</td><td>{Number(route.segmentsM.toFixed(3))}</td><td>{Number(route.allowanceM.toFixed(3))}</td><td>{Number(route.lengthM.toFixed(3))}</td><td>{route.circuitIds.join(", ")}</td>
+          <td>{route.routeId}</td>
+          <td>{route.planSource ? `${route.planSource.sourceName} · sheet ${route.planSource.sheet + 1} · ${route.planSource.label}` : "Manual typed or imported segments"}</td>
+          <td>{Number(route.segmentsM.toFixed(3))}</td><td>{Number(route.allowanceM.toFixed(3))}</td><td>{Number(route.lengthM.toFixed(3))}</td><td>{route.circuitIds.join(", ")}</td>
         </tr>)}</tbody>
       </table></div>
       <div className="industry-table-wrap"><table>
@@ -200,7 +202,21 @@ export function ElectricalDraftResult({ result, otherSectionsArePrevious = false
           <td>{circuit.circuitId}</td><td>{circuit.routeIds.join(", ")}</td><td>{Number(circuit.routeLengthM.toFixed(3))}</td><td>{circuit.orderLengthM}</td>
         </tr>)}</tbody>
       </table></div>
-      <p className="industry-note">A circuit on several routes travels them in series, so its length is the sum. Order length rounds up to a whole metre. An allowance is only what you entered: a route with none has zero allowance. Not included: {result.containment.exclusions.join(", ")}.</p>
+      {result.containment.routes.some((route) => route.fill) && <div className="industry-table-wrap" data-electrical-containment-fill><table>
+        <caption>Fill against your supplied cable table and route figures</caption>
+        <thead><tr><th>Route</th><th>Cable area (mm²)</th><th>Usable area (mm²)</th><th>Fill (%)</th><th>Your maximum (%)</th><th>Within your maximum</th><th>Table source</th></tr></thead>
+        <tbody>{result.containment.routes.filter((route) => route.fill).map((route) => <tr key={route.routeId}>
+          <td>{route.routeId}</td><td>{Number(route.fill!.cableAreaMm2.toFixed(3))}</td><td>{route.fill!.usableAreaMm2}</td><td>{Number(route.fill!.fillPercent.toFixed(2))}</td><td>{route.fill!.maximumFillPercent}</td><td>{route.fill!.withinMaximum ? "Yes" : "No"}</td><td>{route.fill!.tableId} · {route.fill!.tableRevision} · {route.fill!.tableSourceReference}</td>
+        </tr>)}</tbody>
+      </table></div>}
+      {result.containment.routes.some((route) => route.clearanceFindings.length > 0) ? <div className="industry-table-wrap" data-electrical-containment-clearances><table>
+        <caption>Clearances against the values you entered</caption>
+        <thead><tr><th>Route</th><th>Item</th><th>Measured (mm)</th><th>Required (mm)</th><th>Finding</th><th>Sources</th></tr></thead>
+        <tbody>{result.containment.routes.flatMap((route) => route.clearanceFindings.map((finding) => <tr key={`${route.routeId}-${finding.clearanceId}`}>
+          <td>{route.routeId}</td><td>{finding.label}</td><td>{finding.measuredMm}</td><td>{finding.requiredMm}</td><td>{finding.status === "below-required" ? "Below your stated requirement" : "Meets your stated requirement"}</td><td>{finding.measuredSourceReference}; {finding.requiredSourceReference}</td>
+        </tr>))}</tbody>
+      </table></div> : <p className="industry-note" data-electrical-no-clearances>No clearance observations were supplied, so none were compared.</p>}
+      <p className="industry-note">A circuit on several routes travels them in series, so its length is the sum. Order length rounds up to a whole metre. Fill and clearances compare only the source figures you entered. This does not determine a cable type or apply a standard limit. Not included: {result.containment.exclusions.join(", ")}.</p>
     </div>}
 
     {result.circuitBoardJoin && <div data-electrical-section="circuit-board-join">

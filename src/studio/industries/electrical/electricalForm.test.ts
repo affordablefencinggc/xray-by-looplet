@@ -437,6 +437,39 @@ test("a segment length of 1.005 is read exactly and rounds up", () => {
   assert.equal(result.containment!.circuits[0].orderLengthM, 2);
 });
 
+test("electrical form derives a plan-linked route from live geometry and reports supplied fill and clearance checks", () => {
+  const binding = { entityId: "RUN-1", revision: 3, sheet: 0, documentId: "DOC-1", sourceSha256: "a".repeat(64), calibrationId: "cal:0:manual:1:CAL-1", calibrationFingerprint: "b".repeat(64), points: [{ x: 0, y: 0 }, { x: 3, y: 4 }, { x: 6, y: 4 }] };
+  const planRoutes = { sheet: 0, unavailableReason: null, routes: [{ ...binding, label: "Feeder route", sourceName: "Synthetic plan", available: true, unavailableReason: null, segmentLengthsM: [5, 3] }] };
+  const route = { ...createEmptyElectricalContainmentRoute(), routeId: "R-PLAN", circuitIds: "C1", planBinding: binding,
+    usableAreaMm2: op("100", "Synthetic tray schedule row 4"), maximumFillPercent: op("20", "Synthetic project note 6"),
+    clearances: [{ clearanceId: "CL1", label: "Lighting tray", measuredMm: op("12", "Synthetic plan dimension A"), requiredMm: op("15", "Synthetic project note B") }],
+  };
+  const input = form({ voltageRuns: [voltageRun()], containmentRoutes: [route], containmentCableTable: {
+    tableId: "T-1", revision: "rev C", sourceReference: "Synthetic cable table page 8", cables: [{ cableId: "TYPE-A", circuitId: "C1", count: "2", diameterMm: op("4", "Synthetic cable table row 2") }],
+  } });
+  const result = calculateElectricalForm(input, planRoutes).containment!;
+  assert.deepEqual(result.routes[0].segmentLengthsM, [5, 3]);
+  assert.equal(result.routes[0].lengthM, 8);
+  assert.ok(Math.abs(result.routes[0].fill!.fillPercent - (2 * Math.PI * 4)) < 1e-10);
+  assert.equal(result.routes[0].fill!.withinMaximum, false);
+  assert.equal(result.routes[0].clearanceFindings[0].status, "below-required");
+
+  const changed = { ...planRoutes, routes: [{ ...planRoutes.routes[0], revision: 4, segmentLengthsM: [50, 30] }] };
+  assert.match(evaluateElectricalForm(input, changed).error, /no longer matches current plan geometry/i);
+});
+
+test("containment references without their measured values are refused", () => {
+  const binding = { entityId: "RUN-1", revision: 3, sheet: 0, documentId: "DOC-1", sourceSha256: "a".repeat(64), calibrationId: "cal:0:manual:1:CAL-1", calibrationFingerprint: "b".repeat(64), points: [{ x: 0, y: 0 }, { x: 3, y: 4 }] };
+  const route = { ...createEmptyElectricalContainmentRoute(), routeId: "R-PLAN", circuitIds: "C1", planBinding: binding,
+    clearances: [{ clearanceId: "CL1", label: "Tray", measuredMm: op("", "A reference with no value"), requiredMm: op("15", "Synthetic note") }],
+  };
+  const planRoutes = { sheet: 0, unavailableReason: null, routes: [{ ...binding, label: "Feeder", sourceName: "Synthetic plan", available: true, unavailableReason: null, segmentLengthsM: [5] }] };
+  const input = form({ voltageRuns: [voltageRun()], containmentRoutes: [route], containmentCableTable: {
+    tableId: "T-1", revision: "A", sourceReference: "Synthetic cable schedule", cables: [{ cableId: "TYPE-A", circuitId: "C1", count: "1", diameterMm: op("4") }],
+  } });
+  assert.match(evaluateElectricalForm(input, planRoutes).error, /enter the value for this reference, or clear the reference/i);
+});
+
 test("bad containment values are refused in plain words naming the row and field", () => {
   const cases: Array<[Partial<ElectricalForm>, RegExp]> = [
     [{ containmentRoutes: [], containmentSegments: [csegment()] }, /Containment: enter at least one route before listing segments/],

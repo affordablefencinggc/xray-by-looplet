@@ -1,0 +1,268 @@
+✔ a route totals its segments plus the supplied allowance (2.1514ms)
+✔ no allowance means none is added (0.1621ms)
+✔ order length rounds up to a whole metre, never down (0.1527ms)
+✔ a circuit on two routes sums them in series, one route listing two circuits gives each the full length (0.5534ms)
+✔ the route length feeds the voltage-drop check unchanged (1.251ms)
+✔ duplicate ids, empty routes, non-positive lengths and extra keys are rejected, input unchanged (1.6169ms)
+✖ a live calibrated plan route supplies its current segment lengths, fill and typed clearance findings (0.3978ms)
+✖ a changed or uncalibrated plan route is refused instead of reusing its saved length (0.8288ms)
+✖ a plan route rejects circuit ids that are absent from the electrical schedule (0.335ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 6
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 194.7804
+
+✖ failing tests:
+
+test at src\studio\industries\electrical\containmentRoute.test.ts:79:1
+✖ a live calibrated plan route supplies its current segment lengths, fill and typed clearance findings (0.3978ms)
+  ZodError: [
+    {
+      "origin": "array",
+      "code": "too_small",
+      "minimum": 1,
+      "inclusive": true,
+      "path": [
+        "routes",
+        0,
+        "segments"
+      ],
+      "message": "Too small: expected array to have >=1 items"
+    },
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "planBinding",
+        "usableAreaMm2",
+        "maximumFillPercent",
+        "clearances"
+      ],
+      "path": [
+        "routes",
+        0
+      ],
+      "message": "Unrecognized keys: \"planBinding\", \"usableAreaMm2\", \"maximumFillPercent\", \"clearances\""
+    },
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "cableTable"
+      ],
+      "path": [],
+      "message": "Unrecognized key: \"cableTable\""
+    }
+  ]
+      at calculateContainmentDraft (file:///C:/repos/xray-engine-codex-t2/src/studio/industries/electrical/containmentRoute.ts:47:41)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-t2/src/studio/industries/electrical/containmentRoute.test.ts:87:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\electrical\containmentRoute.test.ts:96:1
+✖ a changed or uncalibrated plan route is refused instead of reusing its saved length (0.8288ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /no longer matches current plan geometry/i. Input:
+
+  '[\n' +
+    '  {\n' +
+    '    "origin": "array",\n' +
+    '    "code": "too_small",\n' +
+    '    "minimum": 1,\n' +
+    '    "inclusive": true,\n' +
+    '    "path": [\n' +
+    '      "routes",\n' +
+    '      0,\n' +
+    '      "segments"\n' +
+    '    ],\n' +
+    '    "message": "Too small: expected array to have >=1 items"\n' +
+    '  },\n' +
+    '  {\n' +
+    '    "code": "unrecognized_keys",\n' +
+    '    "keys": [\n' +
+    '      "planBinding",\n' +
+    '      "usableAreaMm2",\n' +
+    '      "maximumFillPercent",\n' +
+    '      "clearances"\n' +
+    '    ],\n' +
+    '    "path": [\n' +
+    '      "routes",\n' +
+    '      0\n' +
+    '    ],\n' +
+    '    "message": "Unrecognized keys: \\"planBinding\\", \\"usableAreaMm2\\", \\"maximumFillPercent\\", \\"clearances\\""\n' +
+    '  },\n' +
+    '  {\n' +
+    '    "code": "unrecognized_keys",\n' +
+    '    "keys": [\n' +
+    '      "cableTable"\n' +
+    '    ],\n' +
+    '    "path": [],\n' +
+    '    "message": "Unrecognized key: \\"cableTable\\""\n' +
+    '  }\n' +
+    ']'
+
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-t2/src/studio/industries/electrical/containmentRoute.test.ts:102:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: ZodError: [
+      {
+        "origin": "array",
+        "code": "too_small",
+        "minimum": 1,
+        "inclusive": true,
+        "path": [
+          "routes",
+          0,
+          "segments"
+        ],
+        "message": "Too small: expected array to have >=1 items"
+      },
+      {
+        "code": "unrecognized_keys",
+        "keys": [
+          "planBinding",
+          "usableAreaMm2",
+          "maximumFillPercent",
+          "clearances"
+        ],
+        "path": [
+          "routes",
+          0
+        ],
+        "message": "Unrecognized keys: \"planBinding\", \"usableAreaMm2\", \"maximumFillPercent\", \"clearances\""
+      },
+      {
+        "code": "unrecognized_keys",
+        "keys": [
+          "cableTable"
+        ],
+        "path": [],
+        "message": "Unrecognized key: \"cableTable\""
+      }
+    ]
+        at calculateContainmentDraft (file:///C:/repos/xray-engine-codex-t2/src/studio/industries/electrical/containmentRoute.ts:47:41)
+        at file:///C:/repos/xray-engine-codex-t2/src/studio/industries/electrical/containmentRoute.test.ts:102:23
+        at getActual (node:assert:611:5)
+        at strict.throws (node:assert:759:24)
+        at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-t2/src/studio/industries/electrical/containmentRoute.test.ts:102:10)
+        at Test.runInAsyncScope (node:async_hooks:227:14)
+        at Test.run (node:internal/test_runner/test:1382:25)
+        at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+        at Test.postRun (node:internal/test_runner/test:1522:19)
+        at Test.run (node:internal/test_runner/test:1447:12),
+    expected: /no longer matches current plan geometry/i,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at src\studio\industries\electrical\containmentRoute.test.ts:107:1
+✖ a plan route rejects circuit ids that are absent from the electrical schedule (0.335ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /C9 is not listed in the electrical circuit records/. Input:
+
+  '[\n' +
+    '  {\n' +
+    '    "origin": "array",\n' +
+    '    "code": "too_small",\n' +
+    '    "minimum": 1,\n' +
+    '    "inclusive": true,\n' +
+    '    "path": [\n' +
+    '      "routes",\n' +
+    '      0,\n' +
+    '      "segments"\n' +
+    '    ],\n' +
+    '    "message": "Too small: expected array to have >=1 items"\n' +
+    '  },\n' +
+    '  {\n' +
+    '    "code": "unrecognized_keys",\n' +
+    '    "keys": [\n' +
+    '      "planBinding",\n' +
+    '      "usableAreaMm2",\n' +
+    '      "maximumFillPercent",\n' +
+    '      "clearances"\n' +
+    '    ],\n' +
+    '    "path": [\n' +
+    '      "routes",\n' +
+    '      0\n' +
+    '    ],\n' +
+    '    "message": "Unrecognized keys: \\"planBinding\\", \\"usableAreaMm2\\", \\"maximumFillPercent\\", \\"clearances\\""\n' +
+    '  },\n' +
+    '  {\n' +
+    '    "code": "unrecognized_keys",\n' +
+    '    "keys": [\n' +
+    '      "cableTable"\n' +
+    '    ],\n' +
+    '    "path": [],\n' +
+    '    "message": "Unrecognized key: \\"cableTable\\""\n' +
+    '  }\n' +
+    ']'
+
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-t2/src/studio/industries/electrical/containmentRoute.test.ts:112:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: ZodError: [
+      {
+        "origin": "array",
+        "code": "too_small",
+        "minimum": 1,
+        "inclusive": true,
+        "path": [
+          "routes",
+          0,
+          "segments"
+        ],
+        "message": "Too small: expected array to have >=1 items"
+      },
+      {
+        "code": "unrecognized_keys",
+        "keys": [
+          "planBinding",
+          "usableAreaMm2",
+          "maximumFillPercent",
+          "clearances"
+        ],
+        "path": [
+          "routes",
+          0
+        ],
+        "message": "Unrecognized keys: \"planBinding\", \"usableAreaMm2\", \"maximumFillPercent\", \"clearances\""
+      },
+      {
+        "code": "unrecognized_keys",
+        "keys": [
+          "cableTable"
+        ],
+        "path": [],
+        "message": "Unrecognized key: \"cableTable\""
+      }
+    ]
+        at calculateContainmentDraft (file:///C:/repos/xray-engine-codex-t2/src/studio/industries/electrical/containmentRoute.ts:47:41)
+        at file:///C:/repos/xray-engine-codex-t2/src/studio/industries/electrical/containmentRoute.test.ts:112:23
+        at getActual (node:assert:611:5)
+        at strict.throws (node:assert:759:24)
+        at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-t2/src/studio/industries/electrical/containmentRoute.test.ts:112:10)
+        at Test.runInAsyncScope (node:async_hooks:227:14)
+        at Test.run (node:internal/test_runner/test:1382:25)
+        at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+        at Test.postRun (node:internal/test_runner/test:1522:19)
+        at Test.run (node:internal/test_runner/test:1447:12),
+    expected: /C9 is not listed in the electrical circuit records/,
+    operator: 'throws',
+    diff: 'simple'
+  }
