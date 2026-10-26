@@ -1,0 +1,228 @@
+[
+  [
+    "context",
+    "default"
+  ],
+  [
+    "init-script",
+    "default",
+    "Element.prototype.requestPointerLock = function () { return Promise.reject(new DOMException('Pointer lock is disabled in automated proof', 'NotSupportedError')); };"
+  ],
+  [
+    "viewport",
+    "default",
+    "1280",
+    "800"
+  ],
+  [
+    "navigate",
+    "default",
+    "http://127.0.0.1:8101/"
+  ],
+  [
+    "wait",
+    "--fn",
+    "!!document.querySelector('[data-hydration-status=\"ready\"]')",
+    "60000"
+  ],
+  [
+    "find",
+    "role",
+    "button",
+    "click",
+    "--name",
+    "Project name: Untitled project. Click to rename.",
+    "--exact"
+  ],
+  [
+    "fill",
+    "default",
+    "section.project-details input",
+    "Synthetic Lighting Reference"
+  ],
+  [
+    "click-selector",
+    "default",
+    "section.project-details form button:first-of-type"
+  ],
+  [
+    "wait",
+    "--fn",
+    "([...document.querySelectorAll('.project-details [role=status]')].some(node=>node.textContent.includes('Project name saved on this device')))",
+    "60000"
+  ],
+  [
+    "click-selector",
+    "default",
+    "dialog[aria-label='Project'] button[aria-label='Close Project']"
+  ],
+  [
+    "wait",
+    "--fn",
+    "!document.querySelector('dialog[open]')",
+    "30000"
+  ],
+  [
+    "eval",
+    "(()=>{const job=JSON.parse(localStorage.getItem('xray:fencing-job:v2')||'null');if(!job?.id||job.name!=='Synthetic Lighting Reference')throw Error('Synthetic project was not saved.');const form={\"voltageRuns\":[],\"loads\":[],\"boards\":[],\"assignments\":[],\"fixtureTypes\":[{\"fixtureTypeId\":\"LED-SYN-1\",\"luminousFluxLm\":{\"value\":\"4000\",\"sourceReference\":\"Synthetic fixture reference case, revision A\"}}],\"rooms\":[{\"roomId\":\"Room-SYN-1\",\"areaM2\":{\"value\":\"20\",\"sourceReference\":\"Synthetic room schedule\"},\"targetLux\":{\"value\":\"300\",\"sourceReference\":\"Synthetic design brief\"},\"fixtureTypeId\":\"LED-SYN-1\",\"fixtureCount\":\"4\",\"utilisationFactor\":{\"value\":\"0.6\",\"sourceReference\":\"Synthetic calculation basis\"},\"maintenanceFactor\":{\"value\":\"0.8\",\"sourceReference\":\"Synthetic calculation basis\"}}],\"protectionCircuits\":[],\"protectionDevices\":[],\"protectionCurveTable\":null,\"protectionCurveLastUsed\":null,\"earthingCircuits\":[],\"electrodes\":[],\"earthingTestPoints\":[],\"requiredBonds\":[],\"recordedBonds\":[],\"testRequirements\":[],\"testResults\":[],\"testInstruments\":[],\"energyInverters\":[],\"energyStrings\":[],\"energyBatteries\":[],\"energyChargers\":[],\"identityCircuits\":[],\"identityDocuments\":[],\"identityReferences\":[],\"containmentRoutes\":[],\"containmentSegments\":[],\"chargerSupplyKw\":{\"value\":\"\",\"sourceReference\":\"\"},\"chargerSimultaneity\":{\"value\":\"\",\"sourceReference\":\"\"},\"calculated\":false};const formKey='xray.industry-drafts.v1:'+job.id;const library={format:'xray.industry-drafts/1',projectId:job.id,revision:1,drafts:{electrical:{revision:1,form}}};localStorage.setItem(formKey,JSON.stringify(library));localStorage.setItem('xray:industry-worksheet:v1',JSON.stringify({industry:'electrical',open:true}));return {projectId:job.id,formKey}})()"
+  ],
+  [
+    "expect-cancelled-fetch",
+    "http://127.0.0.1:8101/api/pricing-research",
+    3,
+    "Switching to electrical Estimate may cancel this optional pricing research GET."
+  ],
+  [
+    "click-selector",
+    "default",
+    "nav[aria-label='Main workflow'] .workflow-main-tabs button:nth-child(5)"
+  ],
+  [
+    "wait",
+    "--fn",
+    "!!document.querySelector('.industry-workbench')",
+    "30000"
+  ],
+  [
+    "wait",
+    "--fn",
+    "document.querySelector('.industry-workbench')?.open===true",
+    "10000"
+  ],
+  [
+    "select",
+    "default",
+    ".industry-workbench select[aria-label='Industry worksheet']",
+    "electrical"
+  ],
+  [
+    "wait",
+    "--fn",
+    "!!document.querySelector('form[data-electrical-worksheet=\"true\"]')",
+    "30000"
+  ],
+  [
+    "wait",
+    "--fn",
+    "document.querySelector('[data-draft-industry=\"electrical\"]')?.getAttribute('data-draft-save')==='saved'",
+    "60000"
+  ],
+  [
+    "find",
+    "role",
+    "button",
+    "click",
+    "--name",
+    "Calculate electrical draft",
+    "--exact"
+  ],
+  [
+    "wait",
+    "--fn",
+    "!!document.querySelector('[data-electrical-section=\"lighting\"]')",
+    "30000"
+  ],
+  [
+    "assert",
+    "default",
+    "(()=>{const row=document.querySelector('[data-electrical-section=\"lighting\"] tbody tr');const text=row?.innerText||'';return text.includes('Room-SYN-1')&&text.includes('384')&&text.includes('300')&&text.includes('Yes')})()",
+    "Baseline retains the synthetic 384 lux average against 300 lux"
+  ],
+  [
+    "assert",
+    "default",
+    "document.querySelector('[data-electrical-lighting-fixture-table]')===null&&!([...document.querySelectorAll('button')].some(button=>button.textContent.trim()==='Add supplied fixture table'))",
+    "Baseline has no fixture table editor or result identity"
+  ],
+  [
+    "eval",
+    "document.querySelector('[data-electrical-section=\"lighting\"]').scrollIntoView({block:'center',inline:'nearest'})"
+  ],
+  [
+    "screenshot",
+    "desktop-1280x800/baseline-average-without-table-reference.png"
+  ],
+  [
+    "assert",
+    "default",
+    "(()=>{const key=[...Object.keys(localStorage)].find(k=>k.startsWith('xray.industry-drafts.v1:'));const form=key&&JSON.parse(localStorage.getItem(key)).drafts.electrical.form;return !!form&&form.fixtureTypes?.[0]?.fixtureTypeId==='LED-SYN-1'&&form.rooms?.[0]?.roomId==='Room-SYN-1'&&!Object.hasOwn(form,'fixtureTable')})()",
+    "Baseline fixture and room inputs survive calculation"
+  ],
+  [
+    "navigate",
+    "default",
+    "http://127.0.0.1:8101/"
+  ],
+  [
+    "wait",
+    "--fn",
+    "!!document.querySelector('[data-hydration-status=\"ready\"]')",
+    "60000"
+  ],
+  [
+    "wait",
+    "--fn",
+    "!!document.querySelector('form[data-electrical-worksheet=\"true\"]')",
+    "30000"
+  ],
+  [
+    "wait",
+    "--fn",
+    "document.querySelector('[data-draft-industry=\"electrical\"]')?.getAttribute('data-draft-save')==='saved'",
+    "60000"
+  ],
+  [
+    "find",
+    "role",
+    "button",
+    "click",
+    "--name",
+    "Calculate electrical draft",
+    "--exact"
+  ],
+  [
+    "wait",
+    "--fn",
+    "!!document.querySelector('[data-electrical-section=\"lighting\"]')",
+    "30000"
+  ],
+  [
+    "assert",
+    "default",
+    "(()=>{const row=document.querySelector('[data-electrical-section=\"lighting\"] tbody tr');const text=row?.innerText||'';return text.includes('Room-SYN-1')&&text.includes('384')&&text.includes('300')&&text.includes('Yes')})()",
+    "Baseline average survives reload"
+  ],
+  [
+    "assert",
+    "default",
+    "document.querySelector('[data-electrical-lighting-fixture-table]')===null&&!([...document.querySelectorAll('button')].some(button=>button.textContent.trim()==='Add supplied fixture table'))",
+    "Baseline still has no fixture table identity after reload"
+  ],
+  [
+    "set",
+    "viewport",
+    "834",
+    "1112"
+  ],
+  [
+    "assert",
+    "default",
+    "document.documentElement.scrollWidth<=innerWidth",
+    "No document overflow at tablet viewport"
+  ],
+  [
+    "eval",
+    "document.querySelector('[data-electrical-section=\"lighting\"]').scrollIntoView({block:'center',inline:'nearest'})"
+  ],
+  [
+    "screenshot",
+    "tablet-834x1112/baseline-average-without-table-reference.png"
+  ],
+  [
+    "errors"
+  ],
+  [
+    "dispose",
+    "default"
+  ]
+]

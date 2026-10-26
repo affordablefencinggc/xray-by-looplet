@@ -3893,3 +3893,9 @@ Code files: src/studio/industries/electrical/earthingCheck.ts, electricalForm.ts
 The first typecheck exposed one old diagram fixture that needed an empty conductor id. The fixture was updated and typecheck rerun. The example uses a synthetic source reference and 0 ohm expected value. No reviewed design document, actual measured test result, lightning design or qualified review was supplied. N-06 remains partial and unchecked; no safety or compliance claim is made.
 
 Proof: proof/growth/2026-10-26-electrical-wave4/h1/steps/N-06.md and the adjacent n06 harness JSON, run logs and captures.
+
+## [N-05] Supplied lighting table identity and average lux
+
+H0 3ca2f0fb adds a user-entered fixture table id, revision and source to the lighting worksheet and result. The synthetic 384 lux average remains linked to that identity. H1 expected-red and green Playwright runs and raw CDP runs passed at desktop 1280x800 and tablet 834x1112. The table values are still typed manually; no measured illuminance or approved reference case was checked, so N-05 remains partial and unchecked.
+
+Proof: proof/growth/2026-10-26-electrical-wave4/h1/steps/N-05.md; proof/growth/2026-10-26-electrical-wave4/h1/n05-green-harness.json; proof/growth/2026-10-26-electrical-wave4/h1/n05-red-harness.json.

@@ -1,0 +1,487 @@
+{
+  "schemaVersion": 1,
+  "method": "raw CDP hot-socket declarative opcode batch; fail-fast; reactive readiness",
+  "host": "Daniels",
+  "startedAt": "2026-10-26T09:58:20.129Z",
+  "completedAt": "2026-10-26T09:58:22.990Z",
+  "node": "v24.19.0",
+  "browserVersion": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/155.0.8059.82",
+    "revision": "@c56fe5daef8be123f68808a4bb705ff378cd2019",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+    "jsVersion": "15.5.35.23"
+  },
+  "sourceCommitSha": "3ca2f0fb2a4a098cd772455b2f6fc1d09d76c8fb",
+  "origin": "http://127.0.0.1:8101",
+  "sourceTreeClean": false,
+  "sourceHashes": {
+    "fast-cdp.mjs": "3c4c1b00f32d589fa2fe2808315edf5c45977d3091ec37b240fb2aa5cc201930",
+    "run-fast-cdp.ps1": "75532a226e07f1665fcf9e9c884193badf2f778d553086ab34bd6fdbdbde95dc",
+    "invoke-dans1-fast-cdp.ps1": "29e174494fb34fa4acde2c8b0b8da1e82fd50945a31542f02e52bd2ca21f38e5",
+    "scenario:n05-red.scenario.json": "6ee91e18d5431fc496bd0ff80a2075fcea5edb81e72411e021221f9b5bbaa64c"
+  },
+  "scenarioSha256": "6ee91e18d5431fc496bd0ff80a2075fcea5edb81e72411e021221f9b5bbaa64c",
+  "plannedOperations": 40,
+  "completedOperations": 40,
+  "elapsedMs": 2860.0121,
+  "verdict": "PASS",
+  "error": null,
+  "browserErrors": [],
+  "expectedCancellations": [
+    {
+      "url": "http://127.0.0.1:8101/api/pricing-research",
+      "maximum": 3,
+      "reason": "Switching to electrical Estimate may cancel this optional pricing research GET.",
+      "observed": 2
+    }
+  ],
+  "observedCancellations": [
+    {
+      "context": "default",
+      "url": "http://127.0.0.1:8101/api/pricing-research",
+      "reason": "Switching to electrical Estimate may cancel this optional pricing research GET.",
+      "event": {
+        "requestId": "57452.923",
+        "timestamp": 843624.567979,
+        "type": "Fetch",
+        "errorText": "net::ERR_ABORTED",
+        "canceled": true
+      },
+      "timestamp": "2026-10-26T09:58:21.665Z"
+    },
+    {
+      "context": "default",
+      "url": "http://127.0.0.1:8101/api/pricing-research",
+      "reason": "Switching to electrical Estimate may cancel this optional pricing research GET.",
+      "event": {
+        "requestId": "57452.1852",
+        "timestamp": 843625.574756,
+        "type": "Fetch",
+        "errorText": "net::ERR_ABORTED",
+        "canceled": true
+      },
+      "timestamp": "2026-10-26T09:58:22.672Z"
+    }
+  ],
+  "screenshots": [
+    {
+      "eventId": "b9318bd6-02c0-4851-8f03-70c10fa90226",
+      "context": "default",
+      "targetId": "6E5E24CAA6C7D0187173329E375E8267",
+      "file": "desktop-1280x800/baseline-average-without-table-reference.png",
+      "bytes": 163313,
+      "sha256": "84df853878cb2655eb769b3c68caffd1705d64fd433ef2719ec506634efe9a03"
+    },
+    {
+      "eventId": "50194f88-a869-45dd-afc1-89366784d573",
+      "context": "default",
+      "targetId": "6E5E24CAA6C7D0187173329E375E8267",
+      "file": "tablet-834x1112/baseline-average-without-table-reference.png",
+      "bytes": 121013,
+      "sha256": "c6e48e3d3ebbcbfd1bc9ae9d4f86e95523032c8910ac2188eb162c12ec6c6e14"
+    }
+  ],
+  "cleanup": {
+    "attempted": true,
+    "disposed": [],
+    "errors": []
+  },
+  "receipts": [
+    {
+      "index": 0,
+      "opcode": "context",
+      "context": "default",
+      "elapsedMs": 229.52110000000002,
+      "value": {
+        "created": "default",
+        "targetId": "6E5E24CAA6C7D0187173329E375E8267"
+      }
+    },
+    {
+      "index": 1,
+      "opcode": "init-script",
+      "context": "default",
+      "elapsedMs": 1.7531999999999925,
+      "value": {
+        "identifier": "1"
+      }
+    },
+    {
+      "index": 2,
+      "opcode": "viewport",
+      "context": "default",
+      "elapsedMs": 3.3111000000000104,
+      "value": {
+        "width": 1280,
+        "height": 800,
+        "deviceScaleFactor": 1,
+        "mobile": false
+      }
+    },
+    {
+      "index": 3,
+      "opcode": "navigate",
+      "context": "default",
+      "elapsedMs": 12.261799999999994,
+      "value": {
+        "frameId": "6E5E24CAA6C7D0187173329E375E8267",
+        "url": "http://127.0.0.1:8101/"
+      }
+    },
+    {
+      "index": 4,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 885.1933999999999,
+      "value": true
+    },
+    {
+      "index": 5,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 89.23810000000003,
+      "value": {
+        "role": "button",
+        "name": "Project name: Untitled project. Click to rename.",
+        "exact": true,
+        "backendDOMNodeId": 99,
+        "point": {
+          "x": 337.390625,
+          "y": 30
+        }
+      }
+    },
+    {
+      "index": 6,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 11.152599999999893,
+      "value": {
+        "selector": "section.project-details input",
+        "value": "Synthetic Lighting Reference",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 7,
+      "opcode": "click-selector",
+      "context": "default",
+      "elapsedMs": 29.436699999999973,
+      "value": {
+        "selector": "section.project-details form button:first-of-type",
+        "count": 1,
+        "x": 982,
+        "y": 363,
+        "label": "Save project name",
+        "tagName": "button",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 8,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 5.61629999999991,
+      "value": true
+    },
+    {
+      "index": 9,
+      "opcode": "click-selector",
+      "context": "default",
+      "elapsedMs": 19.684799999999996,
+      "value": {
+        "selector": "dialog[aria-label='Project'] button[aria-label='Close Project']",
+        "count": 1,
+        "x": 1159,
+        "y": 83,
+        "label": "Close Project",
+        "tagName": "button",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 10,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 0.7572000000000116,
+      "value": true
+    },
+    {
+      "index": 11,
+      "opcode": "eval",
+      "context": "(()=>{const job=JSON.parse(localStorage.getItem('xray:fencing-job:v2')||'null');if(!job?.id||job.name!=='Synthetic Lighting Reference')throw Error('Synthetic project was not saved.');const form={\"voltageRuns\":[],\"loads\":[],\"boards\":[],\"assignments\":[],\"fixtureTypes\":[{\"fixtureTypeId\":\"LED-SYN-1\",\"luminousFluxLm\":{\"value\":\"4000\",\"sourceReference\":\"Synthetic fixture reference case, revision A\"}}],\"rooms\":[{\"roomId\":\"Room-SYN-1\",\"areaM2\":{\"value\":\"20\",\"sourceReference\":\"Synthetic room schedule\"},\"targetLux\":{\"value\":\"300\",\"sourceReference\":\"Synthetic design brief\"},\"fixtureTypeId\":\"LED-SYN-1\",\"fixtureCount\":\"4\",\"utilisationFactor\":{\"value\":\"0.6\",\"sourceReference\":\"Synthetic calculation basis\"},\"maintenanceFactor\":{\"value\":\"0.8\",\"sourceReference\":\"Synthetic calculation basis\"}}],\"protectionCircuits\":[],\"protectionDevices\":[],\"protectionCurveTable\":null,\"protectionCurveLastUsed\":null,\"earthingCircuits\":[],\"electrodes\":[],\"earthingTestPoints\":[],\"requiredBonds\":[],\"recordedBonds\":[],\"testRequirements\":[],\"testResults\":[],\"testInstruments\":[],\"energyInverters\":[],\"energyStrings\":[],\"energyBatteries\":[],\"energyChargers\":[],\"identityCircuits\":[],\"identityDocuments\":[],\"identityReferences\":[],\"containmentRoutes\":[],\"containmentSegments\":[],\"chargerSupplyKw\":{\"value\":\"\",\"sourceReference\":\"\"},\"chargerSimultaneity\":{\"value\":\"\",\"sourceReference\":\"\"},\"calculated\":false};const formKey='xray.industry-drafts.v1:'+job.id;const library={format:'xray.industry-drafts/1',projectId:job.id,revision:1,drafts:{electrical:{revision:1,form}}};localStorage.setItem(formKey,JSON.stringify(library));localStorage.setItem('xray:industry-worksheet:v1',JSON.stringify({industry:'electrical',open:true}));return {projectId:job.id,formKey}})()",
+      "elapsedMs": 0.5979999999999563,
+      "value": {
+        "projectId": "job-172dc815-b2e7-4f7e-960e-5618e9ccbd81",
+        "formKey": "xray.industry-drafts.v1:job-172dc815-b2e7-4f7e-960e-5618e9ccbd81"
+      }
+    },
+    {
+      "index": 12,
+      "opcode": "expect-cancelled-fetch",
+      "context": "http://127.0.0.1:8101/api/pricing-research",
+      "elapsedMs": 0.05889999999999418,
+      "value": {
+        "url": "http://127.0.0.1:8101/api/pricing-research",
+        "maximum": 3,
+        "reason": "Switching to electrical Estimate may cancel this optional pricing research GET."
+      }
+    },
+    {
+      "index": 13,
+      "opcode": "click-selector",
+      "context": "default",
+      "elapsedMs": 202.62940000000003,
+      "value": {
+        "selector": "nav[aria-label='Main workflow'] .workflow-main-tabs button:nth-child(5)",
+        "count": 1,
+        "x": 835,
+        "y": 99,
+        "label": "Estimate",
+        "tagName": "button",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 14,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 22.65930000000003,
+      "value": true
+    },
+    {
+      "index": 15,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 23.722600000000057,
+      "value": true
+    },
+    {
+      "index": 16,
+      "opcode": "select",
+      "context": "default",
+      "elapsedMs": 16.545200000000023,
+      "value": {
+        "selector": ".industry-workbench select[aria-label='Industry worksheet']",
+        "value": "electrical",
+        "tagName": "select",
+        "action": "select"
+      }
+    },
+    {
+      "index": 17,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 3.3922000000000025,
+      "value": true
+    },
+    {
+      "index": 18,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 0.944300000000112,
+      "value": true
+    },
+    {
+      "index": 19,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 85.5172,
+      "value": {
+        "role": "button",
+        "name": "Calculate electrical draft",
+        "exact": true,
+        "backendDOMNodeId": 1230,
+        "point": {
+          "x": 387.8515625,
+          "y": 467.28125
+        }
+      }
+    },
+    {
+      "index": 20,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 4.2806000000000495,
+      "value": true
+    },
+    {
+      "index": 21,
+      "opcode": "assert",
+      "context": "default",
+      "elapsedMs": 13.36220000000003,
+      "value": true
+    },
+    {
+      "index": 22,
+      "opcode": "assert",
+      "context": "default",
+      "elapsedMs": 2.1059999999999945,
+      "value": true
+    },
+    {
+      "index": 23,
+      "opcode": "eval",
+      "context": "document.querySelector('[data-electrical-section=\"lighting\"]').scrollIntoView({block:'center',inline:'nearest'})",
+      "elapsedMs": 0.597400000000107,
+      "value": {
+        "interrupted": false
+      }
+    },
+    {
+      "index": 24,
+      "opcode": "screenshot",
+      "context": "desktop-1280x800/baseline-average-without-table-reference.png",
+      "elapsedMs": 147.49379999999996,
+      "value": {
+        "eventId": "b9318bd6-02c0-4851-8f03-70c10fa90226",
+        "context": "default",
+        "targetId": "6E5E24CAA6C7D0187173329E375E8267",
+        "file": "desktop-1280x800/baseline-average-without-table-reference.png",
+        "bytes": 163313,
+        "sha256": "84df853878cb2655eb769b3c68caffd1705d64fd433ef2719ec506634efe9a03"
+      }
+    },
+    {
+      "index": 25,
+      "opcode": "assert",
+      "context": "default",
+      "elapsedMs": 1.2917999999999665,
+      "value": true
+    },
+    {
+      "index": 26,
+      "opcode": "navigate",
+      "context": "default",
+      "elapsedMs": 13.468600000000151,
+      "value": {
+        "frameId": "6E5E24CAA6C7D0187173329E375E8267",
+        "url": "http://127.0.0.1:8101/"
+      }
+    },
+    {
+      "index": 27,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 525.2309,
+      "value": true
+    },
+    {
+      "index": 28,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 161.3184000000001,
+      "value": true
+    },
+    {
+      "index": 29,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 23.576900000000023,
+      "value": true
+    },
+    {
+      "index": 30,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 111.83199999999988,
+      "value": {
+        "role": "button",
+        "name": "Calculate electrical draft",
+        "exact": true,
+        "backendDOMNodeId": 3041,
+        "point": {
+          "x": 387.8515625,
+          "y": 467.28125
+        }
+      }
+    },
+    {
+      "index": 31,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 2.2384000000001834,
+      "value": true
+    },
+    {
+      "index": 32,
+      "opcode": "assert",
+      "context": "default",
+      "elapsedMs": 17.774900000000343,
+      "value": true
+    },
+    {
+      "index": 33,
+      "opcode": "assert",
+      "context": "default",
+      "elapsedMs": 0.658100000000104,
+      "value": true
+    },
+    {
+      "index": 34,
+      "opcode": "set",
+      "context": "viewport",
+      "elapsedMs": 49.639000000000124,
+      "value": {
+        "width": 834,
+        "height": 1112,
+        "deviceScaleFactor": 1,
+        "mobile": false
+      }
+    },
+    {
+      "index": 35,
+      "opcode": "assert",
+      "context": "default",
+      "elapsedMs": 0.5298999999999978,
+      "value": true
+    },
+    {
+      "index": 36,
+      "opcode": "eval",
+      "context": "document.querySelector('[data-electrical-section=\"lighting\"]').scrollIntoView({block:'center',inline:'nearest'})",
+      "elapsedMs": 0.4171000000001186,
+      "value": {
+        "interrupted": false
+      }
+    },
+    {
+      "index": 37,
+      "opcode": "screenshot",
+      "context": "tablet-834x1112/baseline-average-without-table-reference.png",
+      "elapsedMs": 78.36059999999998,
+      "value": {
+        "eventId": "50194f88-a869-45dd-afc1-89366784d573",
+        "context": "default",
+        "targetId": "6E5E24CAA6C7D0187173329E375E8267",
+        "file": "tablet-834x1112/baseline-average-without-table-reference.png",
+        "bytes": 121013,
+        "sha256": "c6e48e3d3ebbcbfd1bc9ae9d4f86e95523032c8910ac2188eb162c12ec6c6e14"
+      }
+    },
+    {
+      "index": 38,
+      "opcode": "errors",
+      "context": null,
+      "elapsedMs": 0.014099999999871216,
+      "value": {
+        "count": 0
+      }
+    },
+    {
+      "index": 39,
+      "opcode": "dispose",
+      "context": "default",
+      "elapsedMs": 8.154300000000148,
+      "value": {
+        "disposed": "default"
+      }
+    }
+  ],
+  "limitations": [
+    "Browser-level CDP is host authority and is never delegated to untrusted workers.",
+    "This runner proves the supplied loopback scenario only; it does not claim deployment or live-device verification."
+  ]
+}

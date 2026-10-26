@@ -1,0 +1,265 @@
+{
+  "schema": "xray.electrical.n05-fixture-table/v1",
+  "mode": "green",
+  "baseUrl": "http://127.0.0.1:8101/",
+  "executionHost": "Daniels",
+  "node": "v24.19.0",
+  "startedAt": "2026-10-26T09:53:26.801Z",
+  "source": {
+    "branch": "feature/electrical-protection",
+    "testedTipCommit": "3ca2f0fb2a4a098cd772455b2f6fc1d09d76c8fb",
+    "h0Commit": "3ca2f0fb2a4a098cd772455b2f6fc1d09d76c8fb",
+    "redBaselineCommit": "0494c560cca7dcff9f3f2480dd2a5228873955c1",
+    "fileStatus": ""
+  },
+  "syntheticFixture": {
+    "projectName": "Synthetic Lighting Reference",
+    "tableId": "SYNTHETIC-LIGHTING",
+    "revision": "A",
+    "tableSource": "Synthetic fixture reference case - not approved photometry",
+    "fixtureTypeId": "LED-SYN-1",
+    "luminousFluxLm": 4000,
+    "roomId": "Room-SYN-1",
+    "roomAreaM2": 20,
+    "fixtureCount": 4,
+    "utilisationFactor": 0.6,
+    "maintenanceFactor": 0.8,
+    "targetLux": 300,
+    "expectedAverageLux": 384,
+    "noCustomerData": true,
+    "noMeasurementRecorded": true,
+    "noApprovedPhotometry": true
+  },
+  "runs": [
+    {
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "calculation-names-source-table-and-preserves-synthetic-average",
+          "pass": true,
+          "tableId": "SYNTHETIC-LIGHTING",
+          "revision": "A",
+          "averageLux": 384
+        },
+        {
+          "id": "fixture-table-identity-and-average-survive-page-reload",
+          "pass": true,
+          "tableId": "SYNTHETIC-LIGHTING",
+          "revision": "A"
+        },
+        {
+          "id": "no-document-horizontal-overflow",
+          "pass": true,
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "overflow": false
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "n05-runs/desktop-1280x800/fixture-table-identity-editor.png",
+          "label": "The supplied table editor records its id, revision and source.",
+          "bytes": 123083,
+          "sha256": "4121cd215f04b52b5fbf9005dc2f3d7be9353a9824e7c93cfe92367696669bde",
+          "width": 1280,
+          "height": 800,
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          }
+        },
+        {
+          "file": "n05-runs/desktop-1280x800/linked-average-lux-result.png",
+          "label": "The result names the supplied table revision and source, shows 384 lux, and states the measurement and reference limits.",
+          "bytes": 152622,
+          "sha256": "f4ec5a80d18baff5c60f02065e5f5a69c3a38a3fe5cb0db62280451a153326df",
+          "width": 1280,
+          "height": 800,
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          }
+        },
+        {
+          "file": "n05-runs/desktop-1280x800/linked-table-after-reload.png",
+          "label": "Reload preserves the supplied fixture table identity and the same average result.",
+          "bytes": 152590,
+          "sha256": "6749254e54825c6d56b915a9dc1e2077d64c1797a549b33b10d5711e8f26d744",
+          "width": 1280,
+          "height": 800,
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          }
+        }
+      ]
+    },
+    {
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "calculation-names-source-table-and-preserves-synthetic-average",
+          "pass": true,
+          "tableId": "SYNTHETIC-LIGHTING",
+          "revision": "A",
+          "averageLux": 384
+        },
+        {
+          "id": "fixture-table-identity-and-average-survive-page-reload",
+          "pass": true,
+          "tableId": "SYNTHETIC-LIGHTING",
+          "revision": "A"
+        },
+        {
+          "id": "no-document-horizontal-overflow",
+          "pass": true,
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "overflow": false
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "n05-runs/tablet-834x1112/fixture-table-identity-editor.png",
+          "label": "The supplied table editor records its id, revision and source.",
+          "bytes": 77081,
+          "sha256": "337a285a0ba8edcbc7f3033a5587af00c666e2a0a84f71fe060f70e8ab719f0c",
+          "width": 834,
+          "height": 1112,
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          }
+        },
+        {
+          "file": "n05-runs/tablet-834x1112/linked-average-lux-result.png",
+          "label": "The result names the supplied table revision and source, shows 384 lux, and states the measurement and reference limits.",
+          "bytes": 127138,
+          "sha256": "c84aec812918ff42df810415b12f050e570ee65e39130321494255506f320027",
+          "width": 834,
+          "height": 1112,
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          }
+        },
+        {
+          "file": "n05-runs/tablet-834x1112/linked-table-after-reload.png",
+          "label": "Reload preserves the supplied fixture table identity and the same average result.",
+          "bytes": 127038,
+          "sha256": "7412eefe04259cfeb00b3d0ccb21823d6ea639470f7266a49bd92bdd47eb695c",
+          "width": 834,
+          "height": 1112,
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          }
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "failedResponses": [],
+  "result": "PASS",
+  "finishedAt": "2026-10-26T09:53:32.953Z",
+  "screenshots": [
+    {
+      "file": "n05-runs/desktop-1280x800/fixture-table-identity-editor.png",
+      "label": "The supplied table editor records its id, revision and source.",
+      "bytes": 123083,
+      "sha256": "4121cd215f04b52b5fbf9005dc2f3d7be9353a9824e7c93cfe92367696669bde",
+      "width": 1280,
+      "height": 800,
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      }
+    },
+    {
+      "file": "n05-runs/desktop-1280x800/linked-average-lux-result.png",
+      "label": "The result names the supplied table revision and source, shows 384 lux, and states the measurement and reference limits.",
+      "bytes": 152622,
+      "sha256": "f4ec5a80d18baff5c60f02065e5f5a69c3a38a3fe5cb0db62280451a153326df",
+      "width": 1280,
+      "height": 800,
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      }
+    },
+    {
+      "file": "n05-runs/desktop-1280x800/linked-table-after-reload.png",
+      "label": "Reload preserves the supplied fixture table identity and the same average result.",
+      "bytes": 152590,
+      "sha256": "6749254e54825c6d56b915a9dc1e2077d64c1797a549b33b10d5711e8f26d744",
+      "width": 1280,
+      "height": 800,
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      }
+    },
+    {
+      "file": "n05-runs/tablet-834x1112/fixture-table-identity-editor.png",
+      "label": "The supplied table editor records its id, revision and source.",
+      "bytes": 77081,
+      "sha256": "337a285a0ba8edcbc7f3033a5587af00c666e2a0a84f71fe060f70e8ab719f0c",
+      "width": 834,
+      "height": 1112,
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      }
+    },
+    {
+      "file": "n05-runs/tablet-834x1112/linked-average-lux-result.png",
+      "label": "The result names the supplied table revision and source, shows 384 lux, and states the measurement and reference limits.",
+      "bytes": 127138,
+      "sha256": "c84aec812918ff42df810415b12f050e570ee65e39130321494255506f320027",
+      "width": 834,
+      "height": 1112,
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      }
+    },
+    {
+      "file": "n05-runs/tablet-834x1112/linked-table-after-reload.png",
+      "label": "Reload preserves the supplied fixture table identity and the same average result.",
+      "bytes": 127038,
+      "sha256": "7412eefe04259cfeb00b3d0ccb21823d6ea639470f7266a49bd92bdd47eb695c",
+      "width": 834,
+      "height": 1112,
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      }
+    }
+  ]
+}
