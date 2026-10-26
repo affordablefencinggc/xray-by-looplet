@@ -192,9 +192,10 @@ class TooDetailedRefusalTests(unittest.TestCase):
         self.assertIn("61,234 drawing shapes", text)
         self.assertIn("at most 60,000", text)
         self.assertIn("No 3D model was made and nothing was guessed", text)
-        for what_to_do in ("on its own from the CAD program", "measure it in Takeoff", "Design > Architectural workspace", "The 2D source lines show everything on the sheet"):
+        for what_to_do in ("on its own from the CAD program", "measure it in Takeoff", "Design > Architectural workspace", "The drawing itself still opens in Drawings"):
             self.assertIn(what_to_do, text)
         self.assertTrue(text.rstrip().endswith("(Shape limit exceeded.)"), "the engine's own reason is kept at the end")
+        self.assertNotIn("2D source lines", text, "a sheet this heavy may not show as source lines either, so they are not promised")
         self.assertLessEqual(len(text), 1000)
         self.assertNotIn("scale", text.lower().replace("set the scale", ""), "the scale is not what is wrong")
 
@@ -268,6 +269,7 @@ class LargeSetTests(unittest.TestCase):
         self.assertIn("more than 200,000 drawing shapes", text)
         self.assertIn("measure it in Takeoff", text)
         self.assertNotIn("WireframeError", text)
+        self.assertNotIn("2D source lines", text)
 
     def test_the_floors_asked_for_are_all_needed_so_a_heavy_set_of_floors_is_refused_naming_them(self):
         with self.assertRaises(ProtocolError) as caught:

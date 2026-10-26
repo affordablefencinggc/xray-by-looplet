@@ -90,6 +90,8 @@ test("the viewer shows these notes and the classified opening count in the view 
   assert.match(source, /data-testid="live-trace-openings"/);
   assert.equal((source.match(/openingsText\(trace\.scene\.summary\)/g) ?? []).length, 2, "both status lines use the classified count");
   assert.match(source, /sheetsNotReadText\(trace\.selection\)/, "the status line says how many sheets were not read");
+  assert.match(source, /noModelStatusLine\(traceError, !\(drawingPage && drawingPage\.pathCount === 0\) && outlineError === null\)/, "the 2D source lines are promised only while they have not failed to generate");
+  assert.match(source, /The 2D source lines could not be generated either:/, "a refusal with no model is not told the interactive model is ready");
   assert.match(source, /sheetsNotReadAdvice\(trace\.selection\)/, "and what to do about them, which depends on why they were not read");
   assert.match(source, /data-testid="live-trace-sheets-not-read"/, "the same is said at the top of the model, not only in the status line under it");
 });

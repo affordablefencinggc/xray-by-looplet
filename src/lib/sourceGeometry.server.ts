@@ -115,6 +115,14 @@ export const geometryRequestSchema = z.object({
   knownLengthMm: z.number().positive().max(100000).optional(),
 }).strict();
 
+/** The words for a source extraction that failed: a sheet with more shapes than can be shown in one piece says so, anything else stays the general message. */
+export function sourceExtractionFailure(error: unknown): string {
+  const text = typeof error === 'string' ? error : '';
+  if (/too large|limit exceeded|exceeds/i.test(text))
+    return `This sheet has more drawing shapes than the source lines can show in one piece (${text.replace(/[.\s]+$/, '')}). The drawing itself still opens in Drawings.`;
+  return 'Unsupported or invalid source; Python extraction failed.';
+}
+
 let busy = false;
 let waiting = false;
 export async function sourceGeometry(raw: unknown, signal?: AbortSignal) {
@@ -171,7 +179,7 @@ export async function sourceGeometry(raw: unknown, signal?: AbortSignal) {
         if (finished) return;
         try {
           const value = JSON.parse(Buffer.concat(chunks).toString('utf8'));
-          if (code !== 0 || value.error) throw new Error('Unsupported or invalid source; Python extraction failed.');
+          if (code !== 0 || value.error) throw new Error(sourceExtractionFailure(value.error));
           const matches = input.output === 'wireframe'
             ? value.schema === 'xray.source-wireframe/v1' && value.source?.sha256 === input.sha256 && value.pages?.length === 1 && value.pages[0].page === input.page
             : value.schema === 'xray.assistant-source-geometry/v1' && value.sourceSha256 === input.sha256 && value.page === input.page;

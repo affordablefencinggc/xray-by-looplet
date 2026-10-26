@@ -443,7 +443,7 @@ def _extract_within_limits(pdf_path: Path, candidates: list[int], mode: str) -> 
             raise ProtocolError(f"{subject}: {'they hold' if len(attempt) > 1 else 'it holds'} more than {MAX_PATHS:,} drawing shapes{together} (or more than {MAX_SEGMENTS:,} line segments), which is more than the 3D trace reads. "
                                 "No 3D model was made and nothing was guessed. To go on: open or print that plan sheet on its own from the CAD program with only the walls, openings and a few notes "
                                 "(no hatching, furniture or terrain layers), or measure it in Takeoff (set the scale, then Run), or draw the building in Design > Architectural workspace, which shows it in 3D. "
-                                "The 2D source lines show everything on the sheet.") from error
+                                "The drawing itself still opens in Drawings.") from error
 
 
 def describe_too_detailed(extracted: dict, page_reasons: dict[int, str]) -> str | None:
@@ -466,7 +466,7 @@ def describe_too_detailed(extracted: dict, page_reasons: dict[int, str]) -> str 
     others = f" {more} other sheet{'s' if more != 1 else ''} that {'was' if more == 1 else 'were'} checked {'was' if more == 1 else 'were'} too detailed too." if more else ""
     return (f"{what}{others} No 3D model was made and nothing was guessed. To go on: open or print that plan sheet on its own from the CAD program with only the walls, openings and a few notes "
             "(no hatching, furniture or terrain layers), or measure it in Takeoff (set the scale, then Run), or draw the building in Design > Architectural workspace, which shows it in 3D. "
-            f"The 2D source lines show everything on the sheet. ({reason})")
+            f"The drawing itself still opens in Drawings. ({reason})")
 
 
 def _with_angled_walls(extracted: dict, page: int, scale: dict, roof_spec: dict | None, scene: dict) -> dict:
