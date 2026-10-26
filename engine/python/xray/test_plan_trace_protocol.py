@@ -212,6 +212,17 @@ class DiscoveryTests(unittest.TestCase):
             locked = trace_request(request(scales=[{"page": 3, "mmPerPt": 1.0, "value": "1:50"}]), engine_runner=lambda path: engine)["selection"]
         self.assertEqual((locked["sheets"], locked["checkedPages"], locked["withoutScale"]), (5, 3, 2))
 
+    def test_a_sheet_read_after_being_turned_is_not_offered_as_a_floor(self):
+        # sheet 2 reads, but only after being turned back to square: its frame is its own, so it cannot be lined up with another floor
+        def scene(extracted, page, mm, scale):
+            made = fake_scene(page, 20, 8)
+            if page == 2:
+                made["summary"]["tiltDeg"] = 30.0
+            return made
+        with patch("xray.plan_trace_protocol.extract_pdf", return_value={"pages": []}),              patch("xray.plan_trace_protocol._page_text", return_value={1: "ground floor plan", 2: "first floor plan", 3: "elevation"}),              patch("xray.plan_trace_protocol.build_scene", side_effect=scene):
+            result = trace_request(request(), engine_runner=lambda path: self.engine)
+        self.assertEqual([sheet["page"] for sheet in result["selection"]["planSheets"]], [1, 3])
+
     def test_explicit_page_is_kept_and_requires_verified_calibration(self):
         with patch("xray.plan_trace_protocol.extract_pdf", return_value={"pages": []}), \
              patch("xray.plan_trace_protocol._page_text", return_value={1: "title", 2: "ground floor plan", 3: "elevation"}), \

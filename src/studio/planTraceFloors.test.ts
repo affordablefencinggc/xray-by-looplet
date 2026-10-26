@@ -8,7 +8,7 @@ const sheets = [{ page: 2, wallRuns: 9 }, { page: 6, wallRuns: 25 }, { page: 8, 
 test("the sheets offered are the other plan sheets, none already a floor, and none once the building is full", () => {
   assert.deepEqual(sheetsToStack(sheets, 6, undefined).map((s) => s.page), [2, 8, 9]);
   assert.deepEqual(sheetsToStack(sheets, 6, [6, 9]).map((s) => s.page), [2, 8]);
-  assert.deepEqual(sheetsToStack(sheets, 6, [6, 9, 2, 8]), [], `${MAX_FLOORS} floors is the most`);
+  assert.deepEqual(sheetsToStack([...sheets, { page: 10, wallRuns: 7 }], 6, [6, 9, 2, 8]), [], `${MAX_FLOORS} floors is the most, however many other plan sheets there are`);
   assert.deepEqual(sheetsToStack(undefined, 6, undefined), []);
   assert.deepEqual(sheetsToStack([{ page: 6, wallRuns: 25 }], 6, undefined), [], "a drawing with one plan sheet offers nothing");
 });
