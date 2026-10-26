@@ -1,0 +1,106 @@
+{
+  "schema": "xray.walk36.roof-door/v1",
+  "baseUrl": "http://127.0.0.1:8084/",
+  "mode": "red",
+  "startedAt": "2026-10-26T03:01:46.954Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "30dbfe6158b79f0781a64ee57c0e519572e64f08",
+    "subject": "feat(walk): a Level 1 start the roof alone refuses says to hide the roof; an open door can be closed from beside its leaf (walk 36 items 2 and 3) # checkpoint: walk36-roof-door-h0",
+    "changes": "M src/studio/WalkDoors.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "demonstration design (Design workspace)",
+          "steps": [
+            {
+              "id": "the-walk-starts-in-the-workshop-facing-the-doorway",
+              "pass": true,
+              "text": "feet 7.39, 0, 2.99; 1.39 m from the doorway wall"
+            },
+            {
+              "id": "the-closed-door-offers-open-door-1-4-m-away",
+              "pass": true,
+              "text": "prompt: Door Open door E Approach and press E, or use the button; door 40e7967f-8cc8-4713-96d8-c8be0a373dad"
+            },
+            {
+              "id": "e-opens-the-door",
+              "pass": true,
+              "text": "data-walk-door-open true"
+            },
+            {
+              "id": "the-feet-are-1-8-m-from-the-doorway-wall",
+              "pass": true,
+              "text": "feet x 7.87: 1.87 m from the wall"
+            },
+            {
+              "id": "the-open-door-still-offers-close-door-from-beside-its-leaf",
+              "pass": false,
+              "text": "prompt at 1.87 m: ; door "
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "demonstration design (Design workspace)",
+      "steps": [
+        {
+          "id": "the-walk-starts-in-the-workshop-facing-the-doorway",
+          "pass": true,
+          "text": "feet 7.39, 0, 2.99; 1.39 m from the doorway wall"
+        },
+        {
+          "id": "the-closed-door-offers-open-door-1-4-m-away",
+          "pass": true,
+          "text": "prompt: Door Open door E Approach and press E, or use the button; door 40e7967f-8cc8-4713-96d8-c8be0a373dad"
+        },
+        {
+          "id": "e-opens-the-door",
+          "pass": true,
+          "text": "data-walk-door-open true"
+        },
+        {
+          "id": "the-feet-are-1-8-m-from-the-doorway-wall",
+          "pass": true,
+          "text": "feet x 7.87: 1.87 m from the wall"
+        },
+        {
+          "id": "the-open-door-still-offers-close-door-from-beside-its-leaf",
+          "pass": false,
+          "text": "prompt at 1.87 m: ; door "
+        }
+      ]
+    }
+  ],
+  "failure": "desktop-1280x800: the-open-door-still-offers-close-door-from-beside-its-leaf: prompt at 1.87 m: ; door ",
+  "finishedAt": "2026-10-26T03:03:06.659Z"
+}

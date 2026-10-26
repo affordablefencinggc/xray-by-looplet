@@ -1,0 +1,177 @@
+{
+  "schema": "xray.walk36.roof-door/v1",
+  "baseUrl": "http://127.0.0.1:8084/",
+  "mode": "red",
+  "startedAt": "2026-10-26T03:03:11.452Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "30dbfe6158b79f0781a64ee57c0e519572e64f08",
+    "subject": "feat(walk): a Level 1 start the roof alone refuses says to hide the roof; an open door can be closed from beside its leaf (walk 36 items 2 and 3) # checkpoint: walk36-roof-door-h0",
+    "changes": "M src/studio/architect/Architect3D.tsx"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "demonstration design (Design workspace)",
+          "steps": [
+            {
+              "id": "the-walk-starts-in-the-workshop-facing-the-doorway",
+              "pass": true,
+              "text": "feet 7.39, 0, 2.99; 1.39 m from the doorway wall"
+            },
+            {
+              "id": "the-closed-door-offers-open-door-1-4-m-away",
+              "pass": true,
+              "text": "prompt: Door Open door E Approach and press E, or use the button; door db4f59f3-36bb-4374-9fa1-5c3fbe6a451b"
+            },
+            {
+              "id": "e-opens-the-door",
+              "pass": true,
+              "text": "data-walk-door-open true"
+            },
+            {
+              "id": "the-feet-are-1-8-m-from-the-doorway-wall",
+              "pass": true,
+              "text": "feet x 7.86: 1.86 m from the wall"
+            },
+            {
+              "id": "the-open-door-still-offers-close-door-from-beside-its-leaf",
+              "pass": true,
+              "text": "prompt at 1.86 m: Door Close door E Approach and press E, or use the button; door db4f59f3-36bb-4374-9fa1-5c3fbe6a451b"
+            },
+            {
+              "id": "the-door-prompt-does-not-cover-the-3d-view-buttons",
+              "pass": true,
+              "text": "prompt box 616,346,936,468; buttons covered: none of 5"
+            },
+            {
+              "id": "2-5-m-from-the-doorway-wall-the-prompt-is-gone-again",
+              "pass": true,
+              "text": "feet x 8.68 (2.68 m from the wall); prompt: none"
+            },
+            {
+              "id": "the-roof-is-on",
+              "pass": true,
+              "text": "Roof box checked: true"
+            },
+            {
+              "id": "a-level-1-start-under-the-ground-roof-is-refused",
+              "pass": true,
+              "text": "data-navigation orbit; alert: This walking start has no clear, supported landing. Choose another start."
+            },
+            {
+              "id": "the-refusal-names-the-roof-and-says-what-to-do",
+              "pass": false,
+              "text": "alert: This walking start has no clear, supported landing. Choose another start."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "The door D02 is open and the feet are 1.8 m from the doorway wall: the prompt still offers Close door",
+      "file": "runs-red-roof-name/desktop-1280x800/01-close-door-prompt-beside-the-open-leaf.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 121344,
+      "sha256": "ec3766cf902dd5a148e39a96e8759a8f381d12bc826c8e192a6bbde0aa27da66"
+    },
+    {
+      "kind": "Further back, 2.5 m from the doorway wall and more than 1.5 m from the leaf: no door prompt",
+      "file": "runs-red-roof-name/desktop-1280x800/02-prompt-gone-beyond-the-reach.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 113872,
+      "sha256": "5f543939c1456ab2f90c7a9d46db5d5cea8c6e28adae6a29c69d46e52665b7b1"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "demonstration design (Design workspace)",
+      "steps": [
+        {
+          "id": "the-walk-starts-in-the-workshop-facing-the-doorway",
+          "pass": true,
+          "text": "feet 7.39, 0, 2.99; 1.39 m from the doorway wall"
+        },
+        {
+          "id": "the-closed-door-offers-open-door-1-4-m-away",
+          "pass": true,
+          "text": "prompt: Door Open door E Approach and press E, or use the button; door db4f59f3-36bb-4374-9fa1-5c3fbe6a451b"
+        },
+        {
+          "id": "e-opens-the-door",
+          "pass": true,
+          "text": "data-walk-door-open true"
+        },
+        {
+          "id": "the-feet-are-1-8-m-from-the-doorway-wall",
+          "pass": true,
+          "text": "feet x 7.86: 1.86 m from the wall"
+        },
+        {
+          "id": "the-open-door-still-offers-close-door-from-beside-its-leaf",
+          "pass": true,
+          "text": "prompt at 1.86 m: Door Close door E Approach and press E, or use the button; door db4f59f3-36bb-4374-9fa1-5c3fbe6a451b"
+        },
+        {
+          "id": "the-door-prompt-does-not-cover-the-3d-view-buttons",
+          "pass": true,
+          "text": "prompt box 616,346,936,468; buttons covered: none of 5"
+        },
+        {
+          "id": "2-5-m-from-the-doorway-wall-the-prompt-is-gone-again",
+          "pass": true,
+          "text": "feet x 8.68 (2.68 m from the wall); prompt: none"
+        },
+        {
+          "id": "the-roof-is-on",
+          "pass": true,
+          "text": "Roof box checked: true"
+        },
+        {
+          "id": "a-level-1-start-under-the-ground-roof-is-refused",
+          "pass": true,
+          "text": "data-navigation orbit; alert: This walking start has no clear, supported landing. Choose another start."
+        },
+        {
+          "id": "the-refusal-names-the-roof-and-says-what-to-do",
+          "pass": false,
+          "text": "alert: This walking start has no clear, supported landing. Choose another start."
+        }
+      ]
+    }
+  ],
+  "failure": "desktop-1280x800: the-refusal-names-the-roof-and-says-what-to-do: alert: This walking start has no clear, supported landing. Choose another start.",
+  "finishedAt": "2026-10-26T03:04:42.220Z"
+}
