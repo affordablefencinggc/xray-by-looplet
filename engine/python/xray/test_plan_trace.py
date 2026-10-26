@@ -8,6 +8,7 @@ import contextlib
 import hashlib
 import io
 import json
+import math
 from pathlib import Path
 import tempfile
 import unittest
@@ -17,7 +18,7 @@ import pikepdf
 
 from xray.plan_trace import (
     COLLINEAR_TOL_MM, OPENING_MIN_MM, PlanTraceError, WALL_MAX_MM, WALL_MIN_MM,
-    band_region, build_scene, build_scene_with_stroked_walls, drop_regular_arrays, second_chance_wall_bands, export_wireframe, main, merge_bands,
+    band_region, build_scene, build_scene_with_stroked_walls, classify_openings, door_arcs, drop_regular_arrays, second_chance_wall_bands, export_wireframe, main, merge_bands,
     open_wall_bands, plan_region, rectangles, rectangles_with_paint,
     rule_confirmed_window_openings, stroked_wall_runs, subpaths,
     symbol_rectangles, trace_plan, traced_openings, validate_trace_scene, wall_bands,
@@ -961,6 +962,96 @@ class TintedAndThickWallTests(unittest.TestCase):
         self.assertEqual(info['kind'], 'tinted')
         self.assertAlmostEqual(info['luminance'], 0.7, delta=0.02)
         self.assertEqual(second_chance_wall_bands(filled_house(212, 0.95), MM_PER_PT), ([], None))
+
+
+KAPPA = 0.5522847498
+
+
+def quarter_arc(hinge, start, end):
+    """A cubic Bezier quarter circle about `hinge` from `start` to `end` (both one radius from it, at right angles), as a path's [M, C] commands."""
+    (hx, hy), (sx, sy), (ex, ey) = hinge, start, end
+    c1 = (sx + (ex - hx) * KAPPA, sy + (ey - hy) * KAPPA)
+    c2 = (ex + (sx - hx) * KAPPA, ey + (sy - hy) * KAPPA)
+    return [['M', sx, sy], ['C', c1[0], c1[1], c2[0], c2[1], ex, ey]]
+
+
+def door_page(arcs):
+    """A wall along y 0 to 100 with a 1000 mm gap (x 1000 to 2000) at 1 mm per point, and the given swing arcs drawn on it."""
+    paths = [rect_path(0, 0, 1000, 100), rect_path(2000, 0, 3000, 100)] + arcs
+    paint = [{'fill': True, 'fillColor': [0, 0, 0, 255]}] * 2 + [{'fill': False, 'stroke': True}] * len(arcs)
+    return page_with(paths, width=3200, height=1400, paint=paint)
+
+
+GAP = {'axis': 'h', 'perp': 50.0, 'a': 1000.0, 'b': 2000.0, 'thicknessMm': 100.0, 'widthMm': 1000.0}
+
+
+class OpeningClassificationTests(unittest.TestCase):
+    """An opening is a door when a swing arc of about its width sits on it, a window when paired interior tracks confirm it, and otherwise not classified."""
+
+    def test_a_quarter_circle_of_the_door_s_width_is_found_as_a_swing_arc(self):
+        arcs = door_arcs(door_page([quarter_arc((1000, 100), (1900, 100), (1000, 1000))]), 1.0)
+        self.assertEqual(len(arcs), 1)
+        self.assertAlmostEqual(arcs[0]['r'], 900, delta=5)
+        self.assertAlmostEqual(arcs[0]['cx'], 1000, delta=5)
+        self.assertAlmostEqual(arcs[0]['cy'], 100, delta=5)
+
+    def test_a_flattened_quarter_circle_is_a_swing_arc_too(self):
+        # Many CAD exports write the swing as a run of short straight segments, not a curve.
+        def flattened(hinge, radius, start_deg, end_deg, segments):
+            return [['M' if i == 0 else 'L', hinge[0] + radius * math.cos(math.radians(start_deg + (end_deg - start_deg) * i / segments)),
+                     hinge[1] + radius * math.sin(math.radians(start_deg + (end_deg - start_deg) * i / segments))] for i in range(segments + 1)]
+        arcs = door_arcs(door_page([flattened((1000, 100), 900, 0, 90, 12)]), 1.0)
+        self.assertEqual(len(arcs), 1)
+        self.assertAlmostEqual(arcs[0]['r'], 900, delta=20)
+        self.assertAlmostEqual(arcs[0]['cx'], 1000, delta=20)
+        self.assertEqual(classify_openings([GAP], arcs, 1.0), ['door'])
+        for refused in (flattened((1000, 100), 900, 0, 180, 24),              # a half circle
+                        flattened((1000, 100), 900, 0, 360, 48)[:-1],         # nearly a full circle
+                        flattened((1000, 100), 900, 0, 45, 6),                # an eighth of one
+                        [['M', 100, 700], ['L', 400, 700], ['L', 700, 700], ['L', 1000, 700], ['L', 1300, 700]],   # a straight run
+                        [['M', 100, 700], ['L', 200, 760], ['L', 300, 700], ['L', 400, 760], ['L', 500, 700], ['L', 600, 760]]):  # a zigzag
+            self.assertEqual(door_arcs(door_page([refused]), 1.0), [])
+
+    def test_other_curves_are_not_swing_arcs(self):
+        flat = [['M', 100, 700], ['C', 400, 700, 700, 700, 1000, 700]]                    # a straight stroke written as a curve
+        half = [['M', 100, 900], ['C', 100, 400, 1100, 400, 1100, 900]]                   # a half circle, not a quarter
+        self.assertEqual(door_arcs(door_page([flat, half]), 1.0), [])
+
+    def test_a_door_arc_on_the_gap_makes_it_a_door_and_every_other_gap_stays_unclassified(self):
+        arcs = door_arcs(door_page([quarter_arc((1000, 100), (1900, 100), (1000, 1000))]), 1.0)
+        window = dict(GAP, windowRules=2)
+        elsewhere = dict(GAP, a=5000.0, b=6000.0)
+        self.assertEqual(classify_openings([GAP, window, elsewhere], arcs, 1.0), ['door', 'window', 'unclassified'])
+
+    def test_a_pair_of_leaves_is_a_door_and_a_wrong_size_arc_is_not(self):
+        pair = door_page([quarter_arc((1000, 100), (1500, 100), (1000, 600)), quarter_arc((2000, 100), (1500, 100), (2000, 600))])
+        self.assertEqual(classify_openings([GAP], door_arcs(pair, 1.0), 1.0), ['door'])
+        # a single leaf of half the opening's width (the other half is a fixed panel) is a door too
+        half = door_page([quarter_arc((1000, 100), (1500, 100), (1000, 600))])
+        self.assertEqual(classify_openings([GAP], door_arcs(half, 1.0), 1.0), ['door'])
+        small = door_page([quarter_arc((1000, 100), (1300, 100), (1000, 400))])
+        self.assertEqual(classify_openings([GAP], door_arcs(small, 1.0), 1.0), ['unclassified'])
+        big = door_page([quarter_arc((1000, 100), (2900, 100), (1000, 2000))])
+        self.assertEqual(classify_openings([GAP], door_arcs(big, 1.0), 1.0), ['unclassified'])
+
+    def test_an_arc_that_is_not_on_the_wall_line_is_not_that_gap_s_door(self):
+        away = door_page([quarter_arc((1000, 900), (1900, 900), (1000, 1800))])
+        self.assertEqual(classify_openings([GAP], door_arcs(away, 1.0), 1.0), ['unclassified'])
+
+    def test_a_scene_counts_doors_windows_and_the_openings_it_could_not_classify(self):
+        scene = build_scene(extracted_for(door_page([quarter_arc((1000, 100), (1900, 100), (1000, 1000))])), 1, 1.0)
+        summary = scene['summary']
+        self.assertEqual(summary['openings'], 1)
+        self.assertEqual((summary['doors'], summary['unclassifiedOpenings']), (1, 0))
+        note = next(o for o in scene['objects'] if o['category'] == 'opening')['sourceRefs'][0]['note']
+        self.assertIn('door', note)
+        self.assertIn('swing arc', note)
+        plain = build_scene(extracted_for(door_page([])), 1, 1.0)
+        self.assertEqual((plain['summary']['doors'], plain['summary']['unclassifiedOpenings']), (0, 1))
+        plain_note = next(o for o in plain['objects'] if o['category'] == 'opening')['sourceRefs'][0]['note']
+        self.assertIn('Not classified', plain_note)
+        self.assertEqual(plain['summary']['openings'], plain['summary']['doors'] + plain['summary']['ruleConfirmedWindows'] + plain['summary']['unclassifiedOpenings'])
+        validate_trace_scene(scene)
 
 
 if __name__ == '__main__':

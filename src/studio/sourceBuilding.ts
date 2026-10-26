@@ -169,6 +169,9 @@ const sceneSchema = z
         fromOpenPairs: z.number().int().nonnegative().optional(),
         excludedOutsideRegion: z.number().int().nonnegative().optional(),
         excludedThickBands: z.number().int().nonnegative().optional(),
+        /** Openings a door swing arc sits on, and openings nothing in the drawing classifies; windows are `ruleConfirmedWindows`. */
+        doors: z.number().int().nonnegative().optional(),
+        unclassifiedOpenings: z.number().int().nonnegative().optional(),
         excludedRegularArray: z.number().int().nonnegative().optional(),
         wallHeightM: z.number().positive().optional(),
         thicknessMm: z.object({

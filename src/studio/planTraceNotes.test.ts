@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { planTraceReadNotes } from "./planTraceNotes.ts";
+import { openingsText, planTraceReadNotes } from "./planTraceNotes.ts";
 
 const summary = (extra: Record<string, unknown>) => ({ wallRuns: 8, openings: 3, roofFaces: 4, objects: 12, visibleNamedRooms: 0, method: "m", status: "automatic-approximate", ...extra }) as Parameters<typeof planTraceReadNotes>[0];
 
@@ -24,8 +24,16 @@ test("shapes that were left out are counted in words, singular and plural", () =
   assert.equal(planTraceReadNotes(summary({ readMode: "tinted", excludedThickBands: 2, excludedOutsideRegion: 1 })).length, 3);
 });
 
-test("the viewer shows these notes in the view itself", () => {
+test("the opening count says how many are doors, windows and not classified", () => {
+  assert.equal(openingsText(summary({ openings: 13, doors: 4, ruleConfirmedWindows: 3, unclassifiedOpenings: 6 })), "13 openings (4 doors, 3 windows, 6 not classified)");
+  assert.equal(openingsText(summary({ openings: 3, doors: 1, ruleConfirmedWindows: 1, unclassifiedOpenings: 1 })), "3 openings (1 door, 1 window, 1 not classified)");
+  assert.equal(openingsText(summary({ openings: 2, doors: 0, unclassifiedOpenings: 2 })), "2 openings (0 doors, 0 windows, 2 not classified)");
+  assert.equal(openingsText(summary({ openings: 5 })), "5 openings", "an older scene has no classification: the plain count");
+});
+
+test("the viewer shows these notes and the classified opening count in the view itself", () => {
   const source = readFileSync(new URL("./LiveWireframeViewer.tsx", import.meta.url), "utf8");
   assert.match(source, /planTraceReadNotes\(trace\.scene\.summary\)/);
   assert.match(source, /data-testid="live-trace-read-notes"/);
+  assert.equal((source.match(/openingsText\(trace\.scene\.summary\)/g) ?? []).length, 2, "both status lines use the classified count");
 });

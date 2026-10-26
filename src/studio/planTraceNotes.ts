@@ -19,3 +19,16 @@ export function planTraceReadNotes(summary: SourceBuilding["summary"]): string[]
     notes.push(`${outside} wall-like band${outside === 1 ? "" : "s"} outside the area the drawing occupies ${outside === 1 ? "was" : "were"} not used (a title block or a frame is the usual reason). If part of the building is missing from the model, this is why.`);
   return notes;
 }
+
+/**
+ * The opening count with what is known about the openings: "13 openings (4 doors, 3 windows, 6 not classified)". A door is an opening a swing arc sits on,
+ * a window one that paired interior tracks confirm; the rest are not classified, because a gap says nothing on its own. An older scene without the
+ * classification gets the plain count.
+ */
+export function openingsText(summary: SourceBuilding["summary"]): string {
+  const { openings, doors, unclassifiedOpenings } = summary;
+  if (doors === undefined || unclassifiedOpenings === undefined) return `${openings} openings`;
+  const windows = summary.ruleConfirmedWindows ?? 0;
+  const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? "" : "s"}`;
+  return `${openings} openings (${plural(doors, "door")}, ${plural(windows, "window")}, ${unclassifiedOpenings} not classified)`;
+}
