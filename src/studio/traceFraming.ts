@@ -55,6 +55,10 @@ export interface TraceRun {
   refs: { id: string; ref: SourceRef }[];
   /** First contributing reference, retained for run-level controls and summaries. */
   ref: SourceRef;
+  /** The floor this wall is on (a stacked scene only): its storey id, the height its floor stands at above the ground, and whether it is the ground floor. */
+  storey?: string;
+  baseM: number;
+  level: "ground" | "upper";
 }
 
 export interface UnframedItem {
@@ -89,6 +93,7 @@ const minimumPlateDepthM = (stud: StudSizeId) => STUD_SIZES.find((entry) => entr
 
 interface Piece { id: string; axis: Axis; centre: number; a: number; b: number; t: number; h: number; refs: SourceRef[] }
 interface Gap { id: string; axis: Axis; centre: number; a: number; b: number; headM: number; sillM: number }
+interface Floor { id?: string; label?: string; baseM: number; level: "ground" | "upper" }
 
 function pieceOf(part: BuildingPart): Piece {
   const box = boxOf(part), dx = box.x1 - box.x0, dz = box.z1 - box.z0;
@@ -98,32 +103,48 @@ function pieceOf(part: BuildingPart): Piece {
     : { id: part.id, axis: "z", centre: (box.x0 + box.x1) / 2, a: box.z0, b: box.z1, t: dx, h: box.y1 - box.y0, refs: part.sourceRefs };
 }
 /** The opening's head and sill: the heights the trace read from its window or door tag, else the bottom of the opening's box (the head the trace assumes) and no sill. */
-function gapOf(part: BuildingPart): Gap {
+function gapOf(part: BuildingPart, baseM = 0): Gap {
   const box = boxOf(part), dx = box.x1 - box.x0, dz = box.z1 - box.z0;
-  const headM = part.opening ? part.opening.headMm / 1000 : box.y0, sillM = part.opening ? part.opening.sillMm / 1000 : 0;
+  const headM = part.opening ? part.opening.headMm / 1000 : box.y0 - baseM, sillM = part.opening ? part.opening.sillMm / 1000 : 0;
   return dx >= dz
     ? { id: part.id, axis: "x", centre: (box.z0 + box.z1) / 2, a: box.x0, b: box.x1, headM, sillM }
     : { id: part.id, axis: "z", centre: (box.x0 + box.x1) / 2, a: box.z0, b: box.z1, headM, sillM };
 }
 
-/** Group the traced wall pieces into continuous wall runs, attach the openings that sit in them, and find where runs meet. */
+/**
+ * Group the traced wall pieces into continuous wall runs, attach the openings that sit in them, and find where runs meet.
+ * A scene of stacked floors is taken one floor at a time: walls of different floors can share a line, and each floor stands at its own height, so they never join into one run.
+ */
 export function runsFromTrace(scene: SourceBuilding): TraceRuns {
+  const floors: Floor[] = scene.storeys?.length
+    ? scene.storeys.map((storey, index) => ({ id: storey.id, label: storey.label, baseM: storey.elevation, level: index === 0 ? "ground" as const : "upper" as const }))
+    : [{ baseM: 0, level: "ground" }];
+  const runs: TraceRun[] = [], unframed: UnframedItem[] = [];
+  let wallHeightM = 0;
+  for (const floor of floors) {
+    const found = floorRuns(scene, floor, runs.length, floors.length > 1);
+    runs.push(...found.runs);
+    unframed.push(...found.unframed);
+    wallHeightM = Math.max(wallHeightM, found.wallHeightM);
+    findMeetings(found.runs);
+  }
+  return { runs, unframed, wallHeightM: round3(wallHeightM || scene.summary.wallHeightM || 2.4) };
+}
+
+function floorRuns(scene: SourceBuilding, floor: Floor, numbered: number, named: boolean): { runs: TraceRun[]; unframed: UnframedItem[]; wallHeightM: number } {
   const unframed: UnframedItem[] = [];
   const pieces: Piece[] = [];
-  // A scene of stacked floors is framed on its ground floor only: walls of different floors can share a line, and the framing stands on the ground. The upper floors stay as traced.
-  const ground = scene.storeys?.[0]?.id;
-  const onGround = (part: BuildingPart) => ground === undefined || part.storey === ground;
+  const onFloor = (part: BuildingPart) => floor.id === undefined || part.storey === floor.id;
   for (const part of scene.objects) {
-    if (part.category !== "wall" || !onGround(part)) continue;
+    if (part.category !== "wall" || !onFloor(part)) continue;
     const piece = pieceOf(part);
     if (piece.t > MAX_WALL_THICKNESS_M) unframed.push({ id: part.id, what: "wall", reason: `${Math.round(piece.t * 1000)} mm thick: thicker than a framed wall` });
     else if (piece.b - piece.a < MIN_RUN_M) unframed.push({ id: part.id, what: "wall", reason: "shorter than 100 mm" });
     else pieces.push(piece);
   }
-  const gaps = scene.objects.filter((part) => part.category === "opening" && onGround(part)).map(gapOf);
+  const gaps = scene.objects.filter((part) => part.category === "opening" && onFloor(part)).map((part) => gapOf(part, floor.baseM));
   const usedGaps = new Set<string>();
-  const wallHeightM = pieces.length ? Math.max(...pieces.map((piece) => piece.h)) : scene.summary.wallHeightM ?? 2.4;
-
+  const wallHeightM = pieces.length ? Math.max(...pieces.map((piece) => piece.h)) : 0;
   // pieces on one line (same direction, same thickness class, same centre line), in order along it
   const lines: Piece[][] = [];
   const sorted = [...pieces].sort((p, q) => (p.axis === q.axis ? 0 : p.axis === "x" ? -1 : 1) || studClass(p.t).localeCompare(studClass(q.t)) || p.centre - q.centre);
@@ -137,7 +158,7 @@ export function runsFromTrace(scene: SourceBuilding): TraceRuns {
     const a = Math.min(...members.map((m) => m.a)), b = Math.max(...members.map((m) => m.b));
     const thicknessM = Math.max(...members.map((m) => m.t));
     const centre = members.reduce((sum, m) => sum + m.centre * (m.b - m.a), 0) / members.reduce((sum, m) => sum + (m.b - m.a), 0);
-    const n = runs.length + 1;
+    const n = numbered + runs.length + 1;
     const seenRefs = new Set<string>();
     const refs = members.flatMap((member) => member.refs.flatMap((ref) => {
       const key = `${scene.source.sha256}:${ref.page}:${member.id}`;
@@ -147,10 +168,11 @@ export function runsFromTrace(scene: SourceBuilding): TraceRuns {
     }));
     runs.push({
       id: `run-${n}`,
-      label: `Wall run ${n} · ${round3(b - a)} m · ${members.length === 1 ? members[0].id : `${members[0].id} + ${members.length - 1} more`}`,
+      label: `${named && floor.label ? `${floor.label} · ` : ""}Wall run ${n} · ${round3(b - a)} m · ${members.length === 1 ? members[0].id : `${members[0].id} + ${members.length - 1} more`}`,
       axis: members[0].axis, centre, a, b, thicknessM, stud: studClass(thicknessM), pieceIds: members.map((m) => m.id),
       openings: inside.map((g) => ({ id: g.id, atM: round3(g.a - a), widthM: round3(g.b - g.a), headM: g.headM, sillM: g.sillM })),
       corners: [], junctions: [], refs, ref: refs[0]?.ref ?? members[0].refs[0]!,
+      ...(floor.id ? { storey: floor.id } : {}), baseM: floor.baseM, level: floor.level,
     });
   };
   for (const line of lines) {
@@ -178,8 +200,7 @@ export function runsFromTrace(scene: SourceBuilding): TraceRuns {
     } else unframed.push({ id: gap.id, what: "opening", reason: run ? "it overlaps another opening in the same wall" : "it does not sit in or between wall pieces on one line, so there is no wall to put it in" });
   }
 
-  findMeetings(runs);
-  return { runs, unframed, wallHeightM: round3(wallHeightM) };
+  return { runs, unframed, wallHeightM };
 }
 
 const lengthOf = (run: TraceRun) => run.b - run.a;
@@ -360,7 +381,7 @@ export function framedScene(scene: SourceBuilding, runs: readonly TraceRun[], me
       throw new Error(`${wall.label}: ${run.refs.length} source references cannot be preserved on each generated member. Frame fewer source pieces so every framing part stays linked to its drawing evidence.`);
     }
     const recipe = merged.recipes.find((entry) => entry.studSize === run.stud) ?? merged.recipes[0];
-    const baseY = recipe.studThicknessM;                           // the studs stand on the bottom plate
+    const baseY = run.baseM + recipe.studThicknessM;               // the studs stand on the bottom plate, on the floor the wall is on
     const frameDepthM = wall.frameDepthM;
     const faceOffset = (frameDepthM - recipe.studThicknessM) / 2;
     for (const part of wall.components) {
@@ -391,7 +412,7 @@ export function framedScene(scene: SourceBuilding, runs: readonly TraceRun[], me
       parts.push({
         id: part.id,
         category,
-        ...(scene.storeys ? { storey: scene.storeys[0]!.id, level: "ground" as const } : {}),
+        ...(run.storey ? { storey: run.storey, level: run.level } : {}),
         label: `${plateLabel} ${part.id}`,
         positions: mesh.positions,
         indices: mesh.indices,
@@ -540,9 +561,6 @@ export async function frameTrace(scene: SourceBuilding, defaults: FramingDefault
   const traced = runsFromTrace(scene);
   const notes: FramingNote[] = [];
   for (const item of traced.unframed) notes.push({ level: "warning", text: `${item.what === "opening" ? "Opening" : "Wall"} ${item.id} was not framed: ${item.reason}.` });
-  // (after the unframed notes: the refusal message below reads the notes that follow them)
-  const upperWalls = scene.storeys && scene.storeys.length > 1 ? scene.objects.filter((part) => part.category === "wall" && part.storey !== scene.storeys![0]!.id).length : 0;
-  if (upperWalls > 0) notes.push({ level: "warning", text: `Only the ground floor is framed: the ${upperWalls} wall${upperWalls === 1 ? "" : "s"} on the upper floors ${upperWalls === 1 ? "is" : "are"} shown as traced, not framed.` });
   const results: WallFramingResult[] = [];
   const batches = framingBatches(traced.runs, traced.wallHeightM, defaults);
   assertWithinFramingLimit(batches, scene.summary.wallRuns);
