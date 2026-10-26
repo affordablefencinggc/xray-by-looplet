@@ -6,8 +6,9 @@ from pathlib import Path
 from unittest.mock import patch
 
 from xray.plan_trace import PlanTraceError
-from xray.plan_trace_protocol import NeedsScaleError, NeedsWallThicknessError, ProtocolError, _decode_request, _roof_spec, describe_no_walls, main, trace_request
-from xray.test_plan_trace import MM_PER_PT, centrelines, extracted_for, stroked_page
+from xray.plan_trace_protocol import (NeedsScaleError, NeedsWallThicknessError, ProtocolError, _decode_request, _roof_spec, _scene_for_page, _single_line_walls,
+                                      _with_tilted_pages_straightened, describe_no_walls, main, trace_request)
+from xray.test_plan_trace import MM_PER_PT, centrelines, extracted_for, filled_house, stroked_page, tilted
 
 
 PDF = b"%PDF-protocol-test"
@@ -368,6 +369,36 @@ class StrokedWallRequestTests(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertEqual((payload["code"], payload["strokedLines"], payload["suggestedThicknessMm"]), ("needs-wall-thickness", 8, 212))
 
+
+class TiltedSheetTests(unittest.TestCase):
+    """A sheet drawn tilted on the page reads no walls as drawn; the protocol turns it back to square, and only then, and still asks for a thickness for single lines."""
+
+    def test_a_tilted_sheet_is_turned_back_and_read_and_a_square_one_is_left_alone(self):
+        scene = _scene_for_page(extracted_for(tilted(filled_house(212), 30.0)), 1, MM_PER_PT, None, {})
+        self.assertAlmostEqual(scene["summary"]["tiltDeg"], 30.0, delta=0.3)
+        self.assertEqual(scene["summary"]["wallRuns"], 8)
+        square = _scene_for_page(extracted_for(filled_house(212)), 1, MM_PER_PT, None, {})
+        self.assertNotIn("tiltDeg", square["summary"])
+
+    def test_a_sheet_with_no_walls_and_no_tilt_keeps_its_refusal(self):
+        aimless = {"page": 1, "widthPt": 1191.0, "heightPt": 842.0, "paths": [{"commands": [["M", 100 + 37 * i % 900, 90 + 53 * i % 600], ["L", 130 + 71 * i % 900, 200 + 29 * i % 600]]} for i in range(60)]}
+        with self.assertRaisesRegex(PlanTraceError, "No wall bands found"):
+            _scene_for_page(extracted_for(aimless), 1, MM_PER_PT, None, {})
+
+    def test_tilted_single_lines_are_counted_for_the_thickness_question_and_read_with_the_answer(self):
+        extracted = extracted_for(tilted(stroked_page(centrelines()), 20.0))
+        self.assertIsNone(_single_line_walls(extracted, [1], {1: {"mmPerPt": MM_PER_PT}}))
+        ask = _single_line_walls(_with_tilted_pages_straightened(extracted, [1]), [1], {1: {"mmPerPt": MM_PER_PT}})
+        self.assertEqual(ask["lines"], 8)
+        scene = _scene_for_page(extracted, 1, MM_PER_PT, 212.0, {})
+        self.assertEqual((scene["summary"]["readMode"], scene["summary"]["wallRuns"]), ("stroke", 8))
+
+
+    def test_hatching_that_shares_one_tilt_is_not_offered_as_walls(self):
+        hatch = {"page": 1, "widthPt": 1191.0, "heightPt": 842.0, "paths": [{"fill": False, "stroke": True, "strokeWidth": 0.5, "commands": [["M", 100 + 4 * i, 100], ["L", 400 + 4 * i, 400]]} for i in range(200)]}
+        extracted = extracted_for(hatch)
+        self.assertIs(_with_tilted_pages_straightened(extracted, [1])["pages"][0], hatch)
+        self.assertIsNone(_single_line_walls(_with_tilted_pages_straightened(extracted, [1]), [1], {1: {"mmPerPt": MM_PER_PT}}))
 
 if __name__ == "__main__":
     unittest.main()

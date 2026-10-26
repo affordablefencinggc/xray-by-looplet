@@ -1,0 +1,66 @@
+{
+  "schema": "xray.plan-trace.tilted/v1",
+  "baseUrl": "http://127.0.0.1:8084/",
+  "mode": "red",
+  "startedAt": "2026-10-26T10:12:06.883Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "ba7451dd901305750ea6edffa63be311d52ae327",
+    "subject": "fix(plan-trace): a turned page keeps the sheet's size so the plan region reads as before; hatching is not turned or offered as walls; matrix 50 of 71 # checkpoint: plan-tilted-h0c",
+    "changes": "M engine/python/xray/plan_trace.py"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "synthetic house turned on the sheet",
+          "steps": [
+            {
+              "id": "t15-the-turned-plan-is-read",
+              "pass": false,
+              "text": "status: No automatic 3D plan model is available yet. The reason is shown below; the 2D source lines remain available."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "synthetic house turned on the sheet",
+      "steps": [
+        {
+          "id": "t15-the-turned-plan-is-read",
+          "pass": false,
+          "text": "status: No automatic 3D plan model is available yet. The reason is shown below; the 2D source lines remain available."
+        }
+      ]
+    }
+  ],
+  "failure": "desktop-1280x800: t15-the-turned-plan-is-read: status: No automatic 3D plan model is available yet. The reason is shown below; the 2D source lines remain available.",
+  "finishedAt": "2026-10-26T10:12:16.466Z"
+}
