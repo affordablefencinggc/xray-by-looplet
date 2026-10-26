@@ -66,6 +66,18 @@ test("result rejects other source/page, count mismatches, invalid commands and n
   const badNumber = fixture(); badNumber.pages[0].widthPt = Infinity;
   assert.throws(() => parseLiveWireframe(badNumber, source, 2));
 });
+test("a thinned outline keeps its page honest: the count is of what is sent and the page says how many were left out", () => {
+  const thinned = fixture();
+  (thinned.pages[0] as Record<string, unknown>).thinned = { pathsKept: 1, pathsDropped: 22760, largestDroppedPt: 0.6 };
+  const parsed = parseLiveWireframe(thinned, source, 2);
+  assert.deepEqual(parsed.pages[0].thinned, { pathsKept: 1, pathsDropped: 22760, largestDroppedPt: 0.6 });
+  assert.equal(parseLiveWireframe(fixture(), source, 2).pages[0].thinned, undefined, "an outline that fitted says nothing");
+  for (const bad of [{ pathsKept: 1, pathsDropped: -1, largestDroppedPt: 0.6 }, { pathsKept: 1, pathsDropped: 5, largestDroppedPt: Infinity }, { pathsKept: 1, pathsDropped: 5, largestDroppedPt: 1, extra: true }]) {
+    const broken = fixture();
+    (broken.pages[0] as Record<string, unknown>).thinned = bad;
+    assert.throws(() => parseLiveWireframe(broken, source, 2), JSON.stringify(bad));
+  }
+});
 test("cancellation prevents a late previous-document result, even if the transport ignores abort", async () => {
   const controller = new AbortController();
   await assert.rejects(generateLiveWireframe(source, 2, controller.signal, async () => {

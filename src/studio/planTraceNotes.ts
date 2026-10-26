@@ -24,6 +24,13 @@ export function planTraceReadNotes(summary: SourceBuilding["summary"]): string[]
   return notes;
 }
 
+/** What the person should know about an outline that was thinned to fit: how many shapes the sheet has, how many were left out and how far the longest of those reaches on the page. */
+export function thinnedOutlineNote(thinned: { pathsKept: number; pathsDropped: number; largestDroppedPt: number }): string {
+  const { pathsKept, pathsDropped } = thinned, one = pathsDropped === 1;
+  const reach = Math.round(thinned.largestDroppedPt * 10) / 10;
+  return `This sheet has ${(pathsKept + pathsDropped).toLocaleString("en-US")} drawing shapes, more than one answer can carry, so the ${pathsDropped.toLocaleString("en-US")} shortest ${one ? "is" : "are"} left out: ${one ? "it does not" : "none of them"} reach${one ? "" : "es"} further than ${reach} points on the page (text outlines, hatching and small symbols go first). The ${pathsKept.toLocaleString("en-US")} longest ${pathsKept === 1 ? "is" : "are"} drawn.`;
+}
+
 /** "4 walls drawn about 30 degrees off the rest of the plan were read by turning the sheet back ...": what the person should know about walls at another angle than the plan's own. */
 export function angledWallsNote(walls: number, angles: readonly number[]): string {
   const where = angles.length ? ` about ${angles.map((angle) => Math.abs(Math.round(angle))).join(" and ")}` : "";
