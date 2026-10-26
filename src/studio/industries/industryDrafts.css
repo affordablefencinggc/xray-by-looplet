@@ -175,3 +175,16 @@
 .electrical-cable-candidate { display: grid; gap: 8px; min-width: 0; border-top: 1px solid var(--color-line); padding-top: 10px; }
 .electrical-cable-candidate h4 { margin: 0; }
 @media (max-width: 900px) { .electrical-cable-sizing-fields, .electrical-cable-figures { grid-template-columns: minmax(0, 1fr); } }
+
+@media (min-width: 1200px) {
+  .industry-workbench table.electrical-circuit-entry-table { display: block; table-layout: auto; }
+  .electrical-circuit-entry-table :is(thead, tbody) { display: block; }
+  .electrical-circuit-entry-table :is(thead, tbody) tr { display: grid; grid-template-columns: minmax(90px, 1.3fr) minmax(72px, 1fr) minmax(150px, 2.2fr) minmax(76px, 1fr) minmax(80px, 1fr); gap: 6px; }
+  .electrical-circuit-entry-table :is(th, td) { width: auto !important; min-width: 0; box-sizing: border-box; }
+  .electrical-circuit-entry-table :is(th, td):nth-child(6) { grid-column: 1 / -1; }
+  .electrical-circuit-entry-table tbody tr { border-bottom: 1px solid var(--color-line); }
+}
+
+@media (min-width: 1200px) {
+  .electrical-circuit-entry-table caption { display: block; width: 100%; box-sizing: border-box; white-space: nowrap; text-align: left; }
+}
