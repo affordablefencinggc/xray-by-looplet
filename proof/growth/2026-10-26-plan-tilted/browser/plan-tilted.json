@@ -1,0 +1,207 @@
+{
+  "schema": "xray.plan-trace.tilted/v1",
+  "baseUrl": "http://127.0.0.1:8084/",
+  "mode": "green",
+  "startedAt": "2026-10-26T10:11:14.026Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "ba7451dd901305750ea6edffa63be311d52ae327",
+    "subject": "fix(plan-trace): a turned page keeps the sheet's size so the plan region reads as before; hatching is not turned or offered as walls; matrix 50 of 71 # checkpoint: plan-tilted-h0c",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "synthetic house turned on the sheet",
+          "steps": [
+            {
+              "id": "t15-the-turned-plan-is-read",
+              "pass": true,
+              "text": "status: Plan sheet 1 | 8 wall runs | 3 openings (0 doors, 0 windows, 3 not classified) | 12 source-linked objects | 1:100 verified calibration | automatically selected from 1 cal"
+            },
+            {
+              "id": "t15-the-view-says-it-was-turned-back",
+              "pass": true,
+              "text": "read note: This plan is drawn about 15 degrees off square on the sheet. It was turned back to square to be read, so the model is shown square; the source links still point at the tilted drawing on the sheet."
+            },
+            {
+              "id": "t45-the-turned-plan-is-read",
+              "pass": true,
+              "text": "status: Plan sheet 1 | 8 wall runs | 3 openings (0 doors, 0 windows, 3 not classified) | 12 source-linked objects | 1:100 verified calibration | automatically selected from 1 cal"
+            },
+            {
+              "id": "t45-the-view-says-it-was-turned-back",
+              "pass": true,
+              "text": "read note: This plan is drawn about 45 degrees off square on the sheet. It was turned back to square to be read, so the model is shown square; the source links still point at the tilted drawing on the sheet."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "model": "synthetic house turned on the sheet",
+          "steps": [
+            {
+              "id": "t15-the-turned-plan-is-read",
+              "pass": true,
+              "text": "status: Plan sheet 1 | 8 wall runs | 3 openings (0 doors, 0 windows, 3 not classified) | 12 source-linked objects | 1:100 verified calibration | automatically selected from 1 cal"
+            },
+            {
+              "id": "t15-the-view-says-it-was-turned-back",
+              "pass": true,
+              "text": "read note: This plan is drawn about 15 degrees off square on the sheet. It was turned back to square to be read, so the model is shown square; the source links still point at the tilted drawing on the sheet."
+            },
+            {
+              "id": "t45-the-turned-plan-is-read",
+              "pass": true,
+              "text": "status: Plan sheet 1 | 8 wall runs | 3 openings (0 doors, 0 windows, 3 not classified) | 12 source-linked objects | 1:100 verified calibration | automatically selected from 1 cal"
+            },
+            {
+              "id": "t45-the-view-says-it-was-turned-back",
+              "pass": true,
+              "text": "read note: This plan is drawn about 45 degrees off square on the sheet. It was turned back to square to be read, so the model is shown square; the source links still point at the tilted drawing on the sheet."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "The house turned 15 degrees on the sheet: read, and the view says it was turned back to square",
+      "file": "runs/desktop-1280x800/01-t15.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 94500,
+      "sha256": "f80a042b0548fa811913d2ddad7a2d9c8579d781cbe8c6ca311858174a441d88"
+    },
+    {
+      "kind": "The house turned 45 degrees on the sheet: read the same way",
+      "file": "runs/desktop-1280x800/02-t45.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 94399,
+      "sha256": "48f4eadc12efd2354949d3b294bacf2bc44ab1cf1b8dae06aa9d23f40b8228d4"
+    },
+    {
+      "kind": "The house turned 15 degrees on the sheet: read, and the view says it was turned back to square",
+      "file": "runs/tablet-834x1112/01-t15.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 123890,
+      "sha256": "f8592fef49181d0c73ea3c148ca53d0e94fa224de5fd3a8521f0cb388fc493d2"
+    },
+    {
+      "kind": "The house turned 45 degrees on the sheet: read the same way",
+      "file": "runs/tablet-834x1112/02-t45.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 124159,
+      "sha256": "b18e974022375573855b92b711635e78a95178a0501e9818bafa1bb5098df3e0"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "synthetic house turned on the sheet",
+      "steps": [
+        {
+          "id": "t15-the-turned-plan-is-read",
+          "pass": true,
+          "text": "status: Plan sheet 1 | 8 wall runs | 3 openings (0 doors, 0 windows, 3 not classified) | 12 source-linked objects | 1:100 verified calibration | automatically selected from 1 cal"
+        },
+        {
+          "id": "t15-the-view-says-it-was-turned-back",
+          "pass": true,
+          "text": "read note: This plan is drawn about 15 degrees off square on the sheet. It was turned back to square to be read, so the model is shown square; the source links still point at the tilted drawing on the sheet."
+        },
+        {
+          "id": "t45-the-turned-plan-is-read",
+          "pass": true,
+          "text": "status: Plan sheet 1 | 8 wall runs | 3 openings (0 doors, 0 windows, 3 not classified) | 12 source-linked objects | 1:100 verified calibration | automatically selected from 1 cal"
+        },
+        {
+          "id": "t45-the-view-says-it-was-turned-back",
+          "pass": true,
+          "text": "read note: This plan is drawn about 45 degrees off square on the sheet. It was turned back to square to be read, so the model is shown square; the source links still point at the tilted drawing on the sheet."
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "model": "synthetic house turned on the sheet",
+      "steps": [
+        {
+          "id": "t15-the-turned-plan-is-read",
+          "pass": true,
+          "text": "status: Plan sheet 1 | 8 wall runs | 3 openings (0 doors, 0 windows, 3 not classified) | 12 source-linked objects | 1:100 verified calibration | automatically selected from 1 cal"
+        },
+        {
+          "id": "t15-the-view-says-it-was-turned-back",
+          "pass": true,
+          "text": "read note: This plan is drawn about 15 degrees off square on the sheet. It was turned back to square to be read, so the model is shown square; the source links still point at the tilted drawing on the sheet."
+        },
+        {
+          "id": "t45-the-turned-plan-is-read",
+          "pass": true,
+          "text": "status: Plan sheet 1 | 8 wall runs | 3 openings (0 doors, 0 windows, 3 not classified) | 12 source-linked objects | 1:100 verified calibration | automatically selected from 1 cal"
+        },
+        {
+          "id": "t45-the-view-says-it-was-turned-back",
+          "pass": true,
+          "text": "read note: This plan is drawn about 45 degrees off square on the sheet. It was turned back to square to be read, so the model is shown square; the source links still point at the tilted drawing on the sheet."
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-10-26T10:11:59.614Z"
+}
