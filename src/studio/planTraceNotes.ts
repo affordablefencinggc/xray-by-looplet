@@ -21,9 +21,9 @@ export function planTraceReadNotes(summary: SourceBuilding["summary"]): string[]
 }
 
 /**
- * The opening count with what is known about the openings: "13 openings (4 doors, 3 windows, 6 not classified)". A door is an opening a swing arc sits on,
- * a window one that paired interior tracks confirm; the rest are not classified, because a gap says nothing on its own. An older scene without the
- * classification gets the plain count.
+ * The opening count with what is known about the openings: "13 openings (4 doors, 3 windows, 6 not classified)". A door is an opening a tag on the sheet
+ * calls a door or a swing arc sits on, a window one a tag calls a window or paired interior tracks confirm; the rest are not classified, because a gap says
+ * nothing on its own. An older scene without the classification gets the plain count.
  */
 export function openingsText(summary: SourceBuilding["summary"]): string {
   const breakdown = openingsBreakdown(summary);
@@ -35,12 +35,24 @@ function openingsBreakdown(summary: SourceBuilding["summary"]): string | null {
   const { doors, unclassifiedOpenings } = summary;
   if (doors === undefined || unclassifiedOpenings === undefined) return null;
   const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? "" : "s"}`;
-  return `${plural(doors, "door")}, ${plural(summary.ruleConfirmedWindows ?? 0, "window")}, ${unclassifiedOpenings} not classified`;
+  return `${plural(doors, "door")}, ${plural(summary.windows ?? summary.ruleConfirmedWindows ?? 0, "window")}, ${unclassifiedOpenings} not classified`;
 }
 
-/** The line shown with the model about its openings, or null for an older scene that was never classified. A bare gap is never guessed to be a door or a window. */
+/**
+ * The line shown with the model about its openings, or null for an older scene that was never classified. A bare gap is never guessed to be a door or a
+ * window. When the sheet carries window and door tags, it says how many openings they sized and how many tags found no opening (those windows and doors are
+ * missing from the model).
+ */
 export function openingsNote(summary: SourceBuilding["summary"]): string | null {
   const breakdown = openingsBreakdown(summary);
   if (breakdown === null) return null;
-  return `Openings: ${summary.openings} (${breakdown}). A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed.`;
+  const head = `Openings: ${summary.openings} (${breakdown}).`;
+  const rules = "a door has a swing arc drawn on it, a window has paired interior lines confirming it, and a bare gap is not guessed.";
+  const tags = summary.openingTags;
+  if (!tags || tags.found === 0) return `${head} A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed.`;
+  const lost = tags.unmatchedWindows + tags.unmatchedDoors;
+  const what = [tags.unmatchedWindows ? `${tags.unmatchedWindows} window${tags.unmatchedWindows === 1 ? "" : "s"}` : "", tags.unmatchedDoors ? `${tags.unmatchedDoors} door${tags.unmatchedDoors === 1 ? "" : "s"}` : ""].filter(Boolean).join(" and ");
+  return `${head} ${tags.matched} of the ${tags.found} window and door tags on the sheet sit at an opening and give it its size.` +
+    (lost > 0 ? ` ${lost} tag${lost === 1 ? " sits" : "s sit"} away from every opening found, so ${what} ${lost === 1 ? "is" : "are"} missing from this model.` : "") +
+    ` Without a tag, ${rules}`;
 }

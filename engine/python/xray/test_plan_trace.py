@@ -23,6 +23,7 @@ from xray.plan_trace import (
     rule_confirmed_window_openings, stroked_wall_runs, subpaths,
     symbol_rectangles, trace_plan, traced_openings, validate_trace_scene, wall_bands,
     within_region)
+from xray.opening_tags import tags_from_lines
 from xray.source_building import BuildingError
 
 
@@ -1052,6 +1053,88 @@ class OpeningClassificationTests(unittest.TestCase):
         self.assertIn('Not classified', plain_note)
         self.assertEqual(plain['summary']['openings'], plain['summary']['doors'] + plain['summary']['ruleConfirmedWindows'] + plain['summary']['unclassifiedOpenings'])
         validate_trace_scene(scene)
+
+
+def tagged_page(*tags, arcs=()):
+    """door_page's 1000 mm gap, with the opening tags read from the given (text, x, y) lines placed on the sheet."""
+    page = door_page(list(arcs))
+    page['openingTags'] = tags_from_lines([{'text': text, 'box': (x, y, x + 60.0, y + 8.0)} for text, x, y in tags])
+    return page
+
+
+def opening_of(scene, suffix=''):
+    return next(o for o in scene['objects'] if o['id'] == f'opening-1{suffix}')
+
+
+def levels(scene, object_id):
+    heights = next(o for o in scene['objects'] if o['id'] == object_id)['positions'][1::3]
+    return min(heights), max(heights)
+
+
+class OpeningTagSceneTests(unittest.TestCase):
+    """The window and door tags printed on the sheet give the openings they sit beside their kind and size."""
+
+    def test_a_window_tag_makes_the_opening_a_window_with_a_sill_and_a_wall_under_it(self):
+        scene = build_scene(extracted_for(tagged_page(('900H -1000W ASW', 1400, 400))), 1, 1.0)
+        summary = scene['summary']
+        self.assertEqual((summary['openings'], summary['windows'], summary['doors'], summary['unclassifiedOpenings']), (1, 1, 0, 0))
+        info = opening_of(scene)['opening']
+        self.assertEqual((info['kind'], info['source'], info['headMm'], info['sillMm'], info['statedWidthMm'], info['statedHeightMm']), ('window', 'tag', 2100.0, 1200.0, 1000.0, 900.0))
+        self.assertEqual(levels(scene, 'opening-1'), (2.1, 2.7))        # the wall above the window, up to the top of the wall
+        self.assertEqual(levels(scene, 'window-1'), (1.2, 2.1))         # the glass, from the sill to the head
+        self.assertEqual(levels(scene, 'sill-1'), (0.0, 1.2))           # the wall under the window
+        self.assertEqual(next(o for o in scene['objects'] if o['id'] == 'window-1')['category'], 'window')
+        validate_trace_scene(scene)
+
+    def test_a_door_tag_gives_the_door_its_stated_height_and_no_wall_under_it(self):
+        scene = build_scene(extracted_for(tagged_page(('1000 @ 2040', 1400, 400))), 1, 1.0)
+        self.assertEqual((scene['summary']['doors'], scene['summary']['windows'], scene['summary']['unclassifiedOpenings']), (1, 0, 0))
+        info = opening_of(scene)['opening']
+        self.assertEqual((info['kind'], info['source'], info['headMm'], info['sillMm']), ('door', 'tag', 2040.0, 0.0))
+        self.assertEqual(levels(scene, 'opening-1'), (2.04, 2.7))
+        self.assertEqual([o['id'] for o in scene['objects'] if o['id'].startswith(('window-', 'sill-'))], [])
+
+    def test_windows_hang_from_the_door_head_the_sheet_gives(self):
+        # one gap, a window tag beside it and a door tag nearby that fits no other opening: the window's head follows the door tag's height
+        scene = build_scene(extracted_for(tagged_page(('900H -1000W ASW', 1400, 400), ('1000 @ 2040', 1400, 900))), 1, 1.0)
+        info = opening_of(scene)['opening']
+        self.assertEqual((info['kind'], info['headMm'], info['sillMm']), ('window', 2040.0, 1140.0))
+        self.assertEqual(scene['summary']['openingTags'], {'found': 2, 'matched': 1, 'unmatchedWindows': 0, 'unmatchedDoors': 1, 'doorHeadMm': 2040.0})
+
+    def test_a_tag_beats_a_swing_arc_and_a_tag_far_from_every_opening_changes_nothing(self):
+        arc = quarter_arc((1000, 100), (1900, 100), (1000, 1000))
+        window = build_scene(extracted_for(tagged_page(('900H -1000W ASW', 1400, 400), arcs=[arc])), 1, 1.0)
+        self.assertEqual((window['summary']['windows'], window['summary']['doors']), (1, 0))
+        far = build_scene(extracted_for(tagged_page(('900H -1000W ASW', 1400, 9000), arcs=[arc])), 1, 1.0)
+        self.assertEqual((far['summary']['windows'], far['summary']['doors'], far['summary']['openingTags']['unmatchedWindows']), (0, 1, 1))
+        self.assertNotIn('window-1', [o['id'] for o in far['objects']])
+
+    def test_a_sheet_without_tags_reads_exactly_as_before(self):
+        tagged = build_scene(extracted_for(tagged_page()), 1, 1.0)
+        plain = build_scene(extracted_for(door_page([])), 1, 1.0)
+        self.assertEqual(tagged['objects'], plain['objects'])
+        self.assertEqual(plain['summary']['windows'], 0)
+        self.assertEqual(plain['summary']['openingTags'], {'found': 0, 'matched': 0, 'unmatchedWindows': 0, 'unmatchedDoors': 0, 'doorHeadMm': None})
+        self.assertEqual(opening_of(plain)['opening'], {'kind': 'unclassified', 'source': 'none', 'widthMm': 1000.0, 'headMm': 2100.0, 'sillMm': 0.0})
+        self.assertEqual(levels(plain, 'opening-1'), (2.1, 2.7))
+
+    def test_the_notes_say_where_the_size_came_from_and_which_tags_found_no_opening(self):
+        scene = build_scene(extracted_for(tagged_page(('900H -1000W ASW', 1400, 400), ('820 @ 2040', 100, 100))), 1, 1.0)
+        note = ' '.join(ref['note'] for ref in opening_of(scene)['sourceRefs'])
+        self.assertIn('900H -1000W ASW', note)
+        self.assertIn('sill 1140 mm', note)       # the head is the 2040 mm of the sheet's door tag, which fits no opening itself
+        self.assertIn('level with the door heights tagged on this sheet', note)
+        self.assertEqual(opening_of(scene)['sourceRefs'][1]['evidenceState'], 'dimensioned')
+        self.assertEqual(opening_of(scene)['sourceRefs'][1]['dimension'], {'value': 1000.0, 'unit': 'mm', 'text': '900H -1000W ASW'})
+        text = ' '.join(scene['assumptions'])
+        self.assertIn('1 of the 1 openings take their kind and size from the window and door tags', text)
+        self.assertIn('1 tag sits away from every opening the engine found', text)
+
+    def test_the_three_counts_always_add_up_to_the_openings(self):
+        for page in (tagged_page(('900H -1000W ASW', 1400, 400)), tagged_page(('1000 @ 2040', 1400, 400)), tagged_page(),
+                     tagged_page(arcs=[quarter_arc((1000, 100), (1900, 100), (1000, 1000))])):
+            summary = build_scene(extracted_for(page), 1, 1.0)['summary']
+            self.assertEqual(summary['openings'], summary['doors'] + summary['windows'] + summary['unclassifiedOpenings'])
 
 
 if __name__ == '__main__':

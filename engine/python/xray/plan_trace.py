@@ -40,6 +40,7 @@ import math
 import sys
 from pathlib import Path
 
+from xray.opening_tags import MIN_SILL_MM, clean_tags, door_head_mm, match_tags, opening_levels
 from xray.source_building import SCHEMA
 from xray.source_wireframe import WireframeError, extract_pdf
 
@@ -1406,6 +1407,19 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
                        symbol_gaps, window_gaps], mm_per_pt)
     arcs = door_arcs(page, mm_per_pt)
     gaps = [dict(gap, kind=kind) for gap, kind in zip(gaps, classify_openings(gaps, arcs, mm_per_pt))]
+    # The window and door tags printed on the sheet: a tag beside an opening of about its stated width says what it is and how big. Heights are the tag's, or
+    # (for a window's head and for an opening nobody tagged) the door height the sheet's door tags give.
+    tags = clean_tags(page.get('openingTags'))
+    tagged, unmatched_tags = match_tags(tags, gaps, mm_per_pt)
+    sheet_door_head = door_head_mm(tags)
+    default_head_mm = (float(wall_height_m) - min(float(head_depth_m), float(wall_height_m))) * 1000.0
+    for index, gap in enumerate(gaps):
+        gap['tag'] = tagged.get(index)
+        if gap['tag']:
+            gap['kind'] = gap['tag']['kind']
+        gap['headMm'], gap['sillMm'] = opening_levels(gap['tag'], sheet_door_head, default_head_mm)
+        gap['headMm'] = min(gap['headMm'], float(wall_height_m) * 1000.0 - 100.0)
+        gap['sillMm'] = min(gap['sillMm'], gap['headMm'] - MIN_SILL_MM) if gap['sillMm'] else 0.0
     stats = dict(stats)
     stats.update({'closedBands': len(candidates), 'openWallBands': len(paired_used),
                   'pairedRuns': pair_stats['paired'], 'outsideRegion': outside,
@@ -1446,10 +1460,11 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
             'level': 'ground',
         })
 
-    head = min(float(head_depth_m), float(wall_height_m))
     for index, gap in enumerate(sorted(gaps, key=lambda g: (g['axis'], g['perp'], g['a'])), 1):
         gap = dict(gap)
-        gap['bottom'], gap['top'] = float(wall_height_m) - head, float(wall_height_m)
+        tag = gap['tag']
+        head_m, sill_m = gap['headMm'] / 1000.0, gap['sillMm'] / 1000.0
+        gap['bottom'], gap['top'] = head_m, float(wall_height_m)
         rect = _extents_rect(gap, mm_per_pt)
         note = (f'Traced {gap["widthMm"]:.0f} mm gap between short wall fragments; '
                 f'{gap["windowRules"]} paired interior line tracks confirm a '
@@ -1457,7 +1472,15 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
                 'fragments; the assembly and head/sill heights remain inferred. '
                 if gap.get('windowRules') else
                 f'Traced {gap["widthMm"]:.0f} mm gap between collinear wall bands. ')
-        if gap['kind'] == 'door':
+        if tag:
+            note += (f'The sheet tags it "{tag["text"]}" ({tag["kind"]}, {tag["widthMm"]:.0f} mm wide and {tag["heightMm"]:.0f} mm high as stated; the gap measures '
+                     f'{gap["widthMm"]:.0f} mm). ')
+            if tag['kind'] == 'door':
+                note += f'Head {gap["headMm"]:.0f} mm, the stated door height.'
+            else:
+                note += (f'Head {gap["headMm"]:.0f} mm, level with the ' + (f'door heights tagged on this sheet; ' if sheet_door_head is not None else 'default head; ')
+                         + (f'sill {gap["sillMm"]:.0f} mm, the head less the stated height.' if gap['sillMm'] else 'as tall as the head, so it starts at the floor.'))
+        elif gap['kind'] == 'door':
             note += ('Classified as a door: a swing arc of about its width sits on this gap. The head height '
                      'shown is inferred, not measured.')
         elif gap['kind'] == 'window':
@@ -1465,16 +1488,40 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
         else:
             note += ('Not classified: nothing in the drawing says whether this is a door or a window '
                      '(or two separate walls), and the head height shown is inferred, not measured.')
+        if not tag and sheet_door_head is not None:
+            note += f' Its head follows the {sheet_door_head:.0f} mm door height the sheet tags.'
         references = [_reference(
             number, rect, note, 'inferred', page_w, page_h)]
+        if tag:
+            tag_reference = _reference(number, tag['box'], f'Tag printed on the sheet: {tag["text"]}.', 'dimensioned', page_w, page_h)
+            tag_reference['dimension'] = {'value': tag['widthMm'], 'unit': 'mm', 'text': tag['text']}
+            references.append(tag_reference)
+        info = {'kind': gap['kind'], 'source': 'tag' if tag else 'arc' if gap['kind'] == 'door' else 'rule' if gap['kind'] == 'window' else 'none',
+                'widthMm': round(gap['widthMm'], 1), 'headMm': round(gap['headMm'], 1), 'sillMm': round(gap['sillMm'], 1)}
+        if tag:
+            info.update({'statedWidthMm': tag['widthMm'], 'statedHeightMm': tag['heightMm'], 'tag': tag['text']})
         objects.append({
             'id': f'opening-{index}', 'category': 'opening',
             'label': f'{gap["widthMm"]:.0f} mm opening',
             'positions': _box(gap, mm_per_pt, page_w, page_h),
             'indices': list(BOX_INDICES), 'material': 'opening',
             'sourceRefs': references, 'evidenceState': 'inferred',
-            'level': 'ground',
+            'level': 'ground', 'opening': info,
         })
+        if gap['sillMm']:
+            # A window with a sill: the glass from the sill to the head, and the wall under it (a trim piece, so it is neither counted as a wall run nor framed twice).
+            for kind_id, category, label, material, bottom, top, what in (
+                    ('window', 'window', f'{tag["widthMm"]:.0f} x {tag["heightMm"]:.0f} window', 'opening', sill_m, head_m,
+                     f'Window glass from the sill ({gap["sillMm"]:.0f} mm) to the head ({gap["headMm"]:.0f} mm), sized by the tag "{tag["text"]}".'),
+                    ('sill', 'trim', 'Wall under window', 'wall', 0.0, sill_m,
+                     f'Wall under the window, from the floor to its sill ({gap["sillMm"]:.0f} mm); the window is sized by the tag "{tag["text"]}".')):
+                objects.append({
+                    'id': f'{kind_id}-{index}', 'category': category, 'label': label,
+                    'positions': _box(dict(gap, bottom=bottom, top=top), mm_per_pt, page_w, page_h),
+                    'indices': list(BOX_INDICES), 'material': material,
+                    'sourceRefs': [_reference(number, rect, what, 'inferred', page_w, page_h)], 'evidenceState': 'inferred',
+                    'level': 'ground',
+                })
 
     roof_rect, roof_mesh = None, None
     roof_pitch, roof_form = DEFAULT_ROOF_PITCH_DEG, 'hip'
@@ -1647,8 +1694,17 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
               if left_thick else []),
             *([f'{outside} wall-like band{"s" if outside != 1 else ""} {"were" if outside != 1 else "was"} left out as lying outside the region the drawing '
                'occupies (found by drawing density). If part of the building is missing from the model, this is why.'] if outside else []),
-            'Wall height is a presentation assumption and opening head/sill heights '
-            'are inferred; neither is read from the drawing.',
+            ('Wall height is a presentation assumption, and so are the head and sill of every opening no tag was matched to; the tagged ones take their heights from the tags.'
+             if tagged else
+             'Wall height is a presentation assumption and opening head/sill heights '
+             'are inferred; neither is read from the drawing.'),
+            *([f'{len(tagged)} of the {len(gaps)} openings take their kind and size from the window and door tags printed on the sheet: a tag belongs to the opening of '
+               'about its stated width that it sits nearest. A door is as tall as its tag says; a window\'s head is level with the doors\' '
+               + (f'({sheet_door_head:g} mm, the sheet\'s door tags)' if sheet_door_head is not None else '(the default head)')
+               + ' and its sill is the head less its stated height. Openings are measured from the walls, not from the tags.'
+               + (f' {len(unmatched_tags)} tag{"s sit" if len(unmatched_tags) != 1 else " sits"} away from every opening the engine found: '
+                  f'{"those windows and doors are" if len(unmatched_tags) != 1 else "that window or door is"} missing from this model.' if unmatched_tags else '')]
+              if tags else []),
             'A traced opening is a gap between collinear wall bands inside the '
             f'{OPENING_MIN_MM:g}-{OPENING_MAX_MM:g} mm band. Short window-like gaps '
             'also require short wall fragments plus multiple paired interior rules. '
@@ -1667,7 +1723,12 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
             'openings': len(gaps),
             'ruleConfirmedWindows': sum(1 for gap in gaps if gap.get('windowRules')),
             'doors': sum(1 for gap in gaps if gap['kind'] == 'door'),
+            'windows': sum(1 for gap in gaps if gap['kind'] == 'window'),
             'unclassifiedOpenings': sum(1 for gap in gaps if gap['kind'] == 'unclassified'),
+            'openingTags': {'found': len(tags), 'matched': len(tagged),
+                            'unmatchedWindows': sum(1 for tag in unmatched_tags if tag['kind'] == 'window'),
+                            'unmatchedDoors': sum(1 for tag in unmatched_tags if tag['kind'] == 'door'),
+                            'doorHeadMm': sheet_door_head},
             'roofFaces': roof_mesh['faces'] if roof_mesh else 0,
             'roofForm': roof_form if roof_mesh else None,
             'roofFormEvidence': roof_form_state if roof_mesh else None,
