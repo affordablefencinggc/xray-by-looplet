@@ -1,0 +1,185 @@
+{
+  "schema": "xray.electrical.n03-cable-sizing/v1",
+  "mode": "green",
+  "baseUrl": "http://127.0.0.1:8107/",
+  "executionHost": "Daniels",
+  "node": "v24.19.0",
+  "startedAt": "2026-10-26T07:17:37.458Z",
+  "source": {
+    "branch": "feature/electrical-n03-cable-sizing",
+    "h0Commit": "cdd461b931d7d165180d313a08c98ac1aaaadb42",
+    "h0CodeCommits": [
+      "20276449866fc12eb78fd88dfe368eae5e3f78e7",
+      "725c4aa44f649f7417331d5fc9504675f0202589",
+      "cdd461b931d7d165180d313a08c98ac1aaaadb42"
+    ],
+    "redBaselineCommit": "c65a5bcfd8963b149d6ae6c01cefc981be0dd226",
+    "testedTipCommit": "af50fc457b0e9d9c084756f162ad7fc52de9c2f5",
+    "redBaselinePaths": [
+      "src/studio/industries/electrical/ElectricalDraftPanel.tsx",
+      "src/studio/industries/electrical/electricalForm.ts",
+      "src/studio/industries/industryDrafts.css"
+    ]
+  },
+  "fixture": "Synthetic electrical project and SYNTHETIC TEST TABLE - not a standard; no customer drawing or project data.",
+  "runs": [
+    {
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "desktop-circuit-controls-have-readable-widths",
+          "pass": true,
+          "minimumControlWidth": 56
+        },
+        {
+          "id": "desktop-table-fits-or-tablet-can-scroll",
+          "pass": true,
+          "wrapperWidth": 496,
+          "tableScrollWidth": 496,
+          "tableWidth": 496,
+          "scrollNoteDisplay": "none"
+        },
+        {
+          "id": "old-saved-file-opens-with-empty-cable-table",
+          "pass": true,
+          "legacyStateAbsent": true,
+          "newInputEmpty": true
+        },
+        {
+          "id": "selects-smallest-row-passing-capacity-and-drop-with-sources",
+          "pass": true,
+          "sizeMm2": 4,
+          "deratedCapacityA": 33.75,
+          "currentMarginA": 14.75,
+          "dropV": 0.57,
+          "dropPercent": 0.24782608695652175,
+          "phaseCount": "3",
+          "sourceAndEditionVisible": true
+        },
+        {
+          "id": "invalid-import-is-refused-without-replacing-current-table",
+          "pass": true,
+          "previousRowsPreserved": 3
+        },
+        {
+          "id": "valid-reimport-replaces-table-without-duplicating-rows",
+          "pass": true,
+          "rowsAfterFirstImport": 3,
+          "rowsAfterSecondImport": 3
+        },
+        {
+          "id": "import-and-selection-survive-page-reload",
+          "pass": true,
+          "rows": 3,
+          "selectedSizeMm2": 4,
+          "savedFileName": "pasted CSV 1"
+        },
+        {
+          "id": "no-match-shows-independent-nearest-current-and-drop-rows",
+          "pass": true,
+          "nearestCurrentSizeMm2": 2,
+          "nearestDropSizeMm2": 4
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "desktop-1280x800/circuit-entry-layout.png",
+          "bytes": 111881,
+          "sha256": "b4f2647b4d6eb27d1d2735ab7f086d970adf3cae099d768b59f3dd7dbcd0a99b"
+        },
+        {
+          "file": "desktop-1280x800/selected-cable-result.png",
+          "bytes": 41247,
+          "sha256": "62d0a57d27c6ca112dd593862298558d74e3b6544457628e0c201b4e9ee9630e"
+        },
+        {
+          "file": "desktop-1280x800/nearest-rows-no-match.png",
+          "bytes": 37799,
+          "sha256": "48e0b32fe4971432e929800481f22840ec299c826145177f54dc7b9a91d7c9c6"
+        }
+      ]
+    },
+    {
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "desktop-table-fits-or-tablet-can-scroll",
+          "pass": true,
+          "wrapperWidth": 726,
+          "tableScrollWidth": 1120,
+          "tableWidth": 1120,
+          "scrollNoteDisplay": "block"
+        },
+        {
+          "id": "old-saved-file-opens-with-empty-cable-table",
+          "pass": true,
+          "legacyStateAbsent": true,
+          "newInputEmpty": true
+        },
+        {
+          "id": "selects-smallest-row-passing-capacity-and-drop-with-sources",
+          "pass": true,
+          "sizeMm2": 4,
+          "deratedCapacityA": 33.75,
+          "currentMarginA": 14.75,
+          "dropV": 0.57,
+          "dropPercent": 0.24782608695652175,
+          "phaseCount": "3",
+          "sourceAndEditionVisible": true
+        },
+        {
+          "id": "invalid-import-is-refused-without-replacing-current-table",
+          "pass": true,
+          "previousRowsPreserved": 3
+        },
+        {
+          "id": "valid-reimport-replaces-table-without-duplicating-rows",
+          "pass": true,
+          "rowsAfterFirstImport": 3,
+          "rowsAfterSecondImport": 3
+        },
+        {
+          "id": "import-and-selection-survive-page-reload",
+          "pass": true,
+          "rows": 3,
+          "selectedSizeMm2": 4,
+          "savedFileName": "pasted CSV 1"
+        },
+        {
+          "id": "no-match-shows-independent-nearest-current-and-drop-rows",
+          "pass": true,
+          "nearestCurrentSizeMm2": 2,
+          "nearestDropSizeMm2": 4
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "tablet-834x1112/circuit-entry-layout.png",
+          "bytes": 105484,
+          "sha256": "5886503026464a178d7ff744ad5376c5070f10cc9541edfa771e41860c086ba2"
+        },
+        {
+          "file": "tablet-834x1112/selected-cable-result.png",
+          "bytes": 49850,
+          "sha256": "aac49e046ff362e60db3b76c34c0c185d52c60668ff29d2f3f4452b931d1fd72"
+        },
+        {
+          "file": "tablet-834x1112/nearest-rows-no-match.png",
+          "bytes": 48226,
+          "sha256": "409fafe7ac581321ea2890de81982d584d9d8038a4fab1020dbc5ed240f092e5"
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "result": "PASS",
+  "finishedAt": "2026-10-26T07:17:46.182Z"
+}

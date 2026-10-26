@@ -1,5 +1,6 @@
 import { z, ZodError } from "zod";
 import { calculateVoltageDropDraft } from "./voltageDrop.ts";
+import { cableSizingFormSchema, createEmptyCableSizingForm } from "./cableSizing.ts";
 import { calculateLoadScheduleDraft, electricalBoardFeedsSchema, type ElectricalBoardFeed } from "./loadSchedule.ts";
 import { checkBoardSchedule, circuitPhaseSchema, wayPhaseSchema } from "./boardSchedule.ts";
 import { joinCircuitsToBoards } from "./circuitBoardJoin.ts";
@@ -162,6 +163,7 @@ export const electricalFormSchema = z.object({
   containmentSegments: z.array(containmentSegmentForm).max(5000).default([]),
   chargerSupplyKw: operandForm.default(blankOperand),
   chargerSimultaneity: operandForm.default(blankOperand),
+  cableSizing: cableSizingFormSchema.default(createEmptyCableSizingForm),
   calculated: z.boolean(),
 }).strict();
 
@@ -246,6 +248,7 @@ export const createEmptyElectricalForm = (): ElectricalForm => ({
   containmentSegments: [],
   chargerSupplyKw: emptyOperand(),
   chargerSimultaneity: emptyOperand(),
+  cableSizing: createEmptyCableSizingForm(),
   calculated: false,
 });
 

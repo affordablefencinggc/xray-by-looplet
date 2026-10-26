@@ -1,0 +1,6 @@
+Merge status count observation - 2026-10-26
+
+Before merging integration, git status --short --untracked-files=all had 99 entries, including 82 untracked N-01 proof files from another chat.
+The incoming integration diff from merge base 7882ec778500d905bd820e213433ab23e5fd480a to tip 0887f1c9c79c9f7b84411dd6ec04edfec384508b had 65 paths.
+After resolving the scripts/src-test-files.json conflict and before the merge commit, status had 164 entries. This temporarily exceeded the 150-entry ceiling because the mandatory integration merge was applied while the 82 unrelated N-01 files remained untracked.
+No N-01 files were staged. The integration merge was committed as 03940830b5e65e139ddf2e52a9216c0537bd4864; immediately afterward, before gate logs were added, status returned to 99 entries.

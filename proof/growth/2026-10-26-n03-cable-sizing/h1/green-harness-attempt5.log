@@ -1,0 +1,31 @@
+method-selects [
+  {
+    id: '_r_2_-method',
+    value: '',
+    disabled: false,
+    label: 'Installation method from your table\nChoose a method\nSIM-ROUTE'
+  },
+  {
+    id: '_r_2_-phases',
+    value: '',
+    disabled: false,
+    label: 'Number of phases\nChoose a phase count\n1 phase\n3 phases'
+  }
+]
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.waitFor: Timeout 20000ms exceeded.
+Call log:
+  - waiting for locator('.industry-workbench').locator('form[data-electrical-worksheet="true"]').locator('[data-electrical-cable-sizing]').locator('[data-electrical-cable-sizing-result]') to be visible
+
+    at runViewport (C:\repos\xray-engine-codex-t2\proof\growth\2026-10-26-n03-cable-sizing\h1\n03-cable-sizing-proof.mjs:210:18)
+    at async file:///C:/repos/xray-engine-codex-t2/proof/growth/2026-10-26-n03-cable-sizing/h1/n03-cable-sizing-proof.mjs:296:31 {
+  log: [
+    `  - waiting for locator('.industry-workbench').locator('form[data-electrical-worksheet="true"]').locator('[data-electrical-cable-sizing]').locator('[data-electrical-cable-sizing-result]') to be visible`
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v24.19.0
