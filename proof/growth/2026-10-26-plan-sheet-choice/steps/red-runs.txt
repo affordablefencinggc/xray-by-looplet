@@ -1,0 +1,9 @@
+Each rule undone alone (the new tests fail; the count is the failing tests):
+a plan-like title does not rank a sheet above the others: 1 fail
+walls are counted without a cap: 2 fail
+openings are counted without a cap: 2 fail
+paired-line walls count as much as filled ones: 2 fail
+sheets beyond the candidate cap are not counted as not checked: 3 fail
+a page the person chose reports sheets not checked: 1 fail
+The three scoring rules undone together (the old score): test_a_roof_sheet_read_as_hundreds_of_paired_line_walls_loses_to_the_floor_plan fails (the roof sheet alone is out-ranked by any one of the rules, so it only fails when all three are undone).
+Browser, the old score (browser/plan-sheet-choice-red-old-score.json): fails at desktop-1280x800 on the-model-is-of-the-floor-plan-not-the-roof-plan (the model is of Plan sheet 2, 240 wall runs).

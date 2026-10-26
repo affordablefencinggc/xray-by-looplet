@@ -152,6 +152,27 @@ export function pdfFor(variant) {
     kids.push(pageNumber);
     objs.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Contents ${pageNumber + 1} 0 R /Resources << /Font << /F1 5 0 R >> >> >>`, `<< /Length ${body.length} >>\nstream\n${body}endstream`);
   }
+  // roofSheet: one more plan-sized page titled PROPOSED ROOF PLAN and scaled like the others, whose roof sheeting is `roofSheet` long parallel strokes 120 mm apart in blocks of 60: the paired-line
+  // reader pairs them into hundreds of 'walls', the way a real roof plan reads.
+  if (variant.roofSheet) {
+    const strokes = [];
+    for (let i = 0; i < variant.roofSheet; i++) {
+      const block = Math.floor(i / 60), within = i % 60, x = 8 + (block % 5) * 215 + within * 3.4, y = 8 + Math.floor(block / 5) * 45;
+      strokes.push(`${f(x)} ${f(fy(y))} m ${f(x)} ${f(fy(y + 40))} l S`);
+    }
+    const body = `q 0 G 0.3 w
+${strokes.join(" ")}
+Q
+0 g
+${text(900, 780, 14, "PROPOSED ROOF PLAN")}
+${text(900, 800, 12, "SCALE 1:100 @ A3")}
+`;
+    const pageNumber = objs.length + 1;
+    kids.push(pageNumber);
+    objs.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Contents ${pageNumber + 1} 0 R /Resources << /Font << /F1 5 0 R >> >> >>`, `<< /Length ${body.length} >>
+stream
+${body}endstream`);
+  }
   if (kids.length > 1) objs[1] = `<< /Type /Pages /Kids [${kids.map((n) => `${n} 0 R`).join(" ")}] /Count ${kids.length} >>`;
   let pdf = "%PDF-1.4\n"; const offsets = [];
   objs.forEach((o, i) => { offsets.push(pdf.length); pdf += `${i + 1} 0 obj\n${o}\nendobj\n`; });
@@ -191,6 +212,8 @@ export function cases() {
   // Wave 3: a separate block beside the house, turned about its own corner (4 more walls, 12 in all); read by turning the sheet back by the block's angle.
   for (const wing of [0, 15, 30, 45, 60, -20]) add("a block at another angle beside the house (black fill, 212 mm)", `house and block turned ${wing} deg`, { style: "fill", wing });
   // A door against a corner: no wall piece on the corner side along its own line. Found only when a tag of its width points to it (7 walls and 3 openings are drawn).
+  // Which sheet is the plan: a second page titled PROPOSED ROOF PLAN whose roof sheeting is hundreds of parallel strokes reads, as paired lines, as 240 or 600 "walls"; the model must be of the plan (page 1).
+  for (const strokes of [1200, 2400]) add("a roof plan of parallel strokes after the plan (90 mm walls)", `floor plan and a roof plan of ${strokes} strokes`, { style: "fill", thicknessMm: 90, roofSheet: strokes });
   add("a door against a corner (90 mm walls)", "corner door with its tag", { style: "fill", thicknessMm: 90, cornerDoor: "tag" });
   add("a door against a corner (90 mm walls)", "corner door with no tag", { style: "fill", thicknessMm: 90, cornerDoor: "none" });
   return out;

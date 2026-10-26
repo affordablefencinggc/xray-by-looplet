@@ -299,10 +299,22 @@ def _calibration_pages(engine_result: object) -> dict[int, dict[str, object]]:
     return scales
 
 
+# Which sheet of a set is the plan. A sheet whose text reads like a plan ranks above any sheet that does not: the counts only decide among sheets of the same kind. The counts are capped at what
+# a floor plan can hold, because a roof plan or a sheet of hatching read as paired lines can come out as hundreds of 'walls' and must not win by number; walls read from paired lines, outlines or
+# single lines count for half of walls read as filled bands, which a sheet of hatching does not produce.
+PLAUSIBLE_WALLS = 150
+PLAUSIBLE_OPENINGS = 40
+PLAN_TITLE_BONUS = 1000
+WEAK_READ_MODES = ("outline", "shape", "stroke")
+
+
 def _scene_score(scene: dict, title_score: int) -> int:
     summary = scene["summary"]
-    return (int(summary["wallRuns"]) * 3 + int(summary["openings"]) * 5
-            + int(summary.get("ruleConfirmedWindows", 0)) * 3 + title_score)
+    counts = (min(int(summary["wallRuns"]), PLAUSIBLE_WALLS) * 3 + min(int(summary["openings"]), PLAUSIBLE_OPENINGS) * 5
+              + min(int(summary.get("ruleConfirmedWindows", 0)), PLAUSIBLE_OPENINGS) * 3)
+    if summary.get("readMode") in WEAK_READ_MODES:
+        counts //= 2
+    return counts + title_score + (PLAN_TITLE_BONUS if title_score >= MIN_FLOOR_TEXT_SCORE else 0)
 
 
 def _fill_luminance(colour) -> float | None:
@@ -535,7 +547,6 @@ def trace_request(raw: object, *, engine_runner=None) -> dict:
         roof_spec = _roof_spec(texts, pdf_path)
 
         started = time.monotonic()
-        asked_for = len(candidates)
         with redirect_stdout(sys.stderr):
             extracted, candidates = _extract_within_limits(pdf_path, candidates, mode)
             scenes: list[tuple[int, int, dict]] = []
@@ -607,7 +618,7 @@ def trace_request(raw: object, *, engine_runner=None) -> dict:
                 "sheets": sheet_count,
                 "withoutScale": max(0, sheet_count - len(scales)),
                 # Sheets with a scale that were not checked: the set was too big to read at once, or the time ran out. The most plan-like sheets are checked first.
-                **({"notChecked": asked_for - checked} if asked_for - checked > 0 else {}),
+                **({"notChecked": len(scales) - checked} if mode == "automatic" and len(scales) - checked > 0 else {}),
                 # The sheets that read as plans (and can be stacked as floors if the person says which are which), in page order.
                 "planSheets": [{"page": page, "wallRuns": int(found["summary"]["wallRuns"])} for _, page, found in sorted(scenes, key=lambda item: item[1])
                                if int(found["summary"]["wallRuns"]) >= MIN_TILTED_WALL_RUNS and "tiltDeg" not in found["summary"]
