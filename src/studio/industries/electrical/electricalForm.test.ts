@@ -655,3 +655,10 @@ test("board-feed records refuse a missing listed parent and a cycle with a field
     loads: [jload("C1", "SB-2")],
   })), /Board 2 incoming submain drop: enter the source reference/);
 });
+
+test("an older saved electrical draft opens with empty cable sizing state", () => {
+  const { cableSizing, ...old } = createEmptyElectricalForm();
+  void cableSizing;
+  const parsed = electricalFormSchema.parse(old);
+  assert.deepEqual(parsed.cableSizing, createEmptyElectricalForm().cableSizing);
+});
