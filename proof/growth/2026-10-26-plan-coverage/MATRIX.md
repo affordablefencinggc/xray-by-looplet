@@ -13,26 +13,28 @@ Regenerate: `node proof/growth/2026-10-26-plan-coverage/matrix.mjs` from the rep
 | fill grey 0.2 | read | 8 | 3 | poche | 212 | 1:100 (verified) |  |
 | fill grey 0.3 | read | 8 | 3 | poche | 212 | 1:100 (verified) |  |
 | fill grey 0.4 | read | 8 | 3 | poche | 212 | 1:100 (verified) |  |
-| fill grey 0.5 | refused | - | - | - | - | - | A 1:100 scale was read, but no walls were found. Walls are read as dark filled bands 60 to 400 mm thick, or as pairs of parallel lines 60 to 400 mm apart. Page 1 has 0 stroked-line shapes, 0 dark filled shapes and 8 pale |
-| fill grey 0.6 | refused | - | - | - | - | - | A 1:100 scale was read, but no walls were found. Walls are read as dark filled bands 60 to 400 mm thick, or as pairs of parallel lines 60 to 400 mm apart. Page 1 has 0 stroked-line shapes, 0 dark filled shapes and 8 pale |
-| fill grey 0.7 | refused | - | - | - | - | - | A 1:100 scale was read, but no walls were found. Walls are read as dark filled bands 60 to 400 mm thick, or as pairs of parallel lines 60 to 400 mm apart. Page 1 has 0 stroked-line shapes, 0 dark filled shapes and 8 pale |
-| fill grey 0.8 | refused | - | - | - | - | - | A 1:100 scale was read, but no walls were found. Walls are read as dark filled bands 60 to 400 mm thick, or as pairs of parallel lines 60 to 400 mm apart. Page 1 has 0 stroked-line shapes, 0 dark filled shapes and 8 pale |
-| fill grey 0.9 | refused | - | - | - | - | - | No walls were found. This sheet has no drawing lines or shapes to read. Walls are read as dark filled bands 60 to 400 mm thick, or as pairs of parallel lines 60 to 400 mm apart. To go on, measure the plan in Takeoff, or  |
+| fill grey 0.5 | read | 8 | 3 | tinted | 212 | 1:100 (verified) |  |
+| fill grey 0.6 | read | 8 | 3 | tinted | 212 | 1:100 (verified) |  |
+| fill grey 0.7 | read | 8 | 3 | tinted | 212 | 1:100 (verified) |  |
+| fill grey 0.8 | read | 8 | 3 | tinted | 212 | 1:100 (verified) |  |
+| fill grey 0.9 | refused | - | - | - | - | - | No walls were found. This sheet has no drawing lines or shapes to read. Walls are read as filled bands 60 to 600 mm thick (dark, or tinted when a few share one tint), or as pairs of parallel lines 60 to 400 mm apart. To  |
 
 ## wall thickness (black fill)
 
 | Case | Verdict | Walls | Openings | Mode | Thickness read (mm) | Scale | Engine said |
 |---|---|---|---|---|---|---|---|
-| fill 40 mm | refused | - | - | - | - | - | A 1:100 scale was read, but no walls were found. Walls are read as dark filled bands 60 to 400 mm thick, or as pairs of parallel lines 60 to 400 mm apart. Page 1 has 0 stroked-line shapes, 8 dark filled shapes and 0 pale |
-| fill 60 mm | refused | - | - | - | - | - | A 1:100 scale was read, but no walls were found. Walls are read as dark filled bands 60 to 400 mm thick, or as pairs of parallel lines 60 to 400 mm apart. Page 1 has 0 stroked-line shapes, 8 dark filled shapes and 0 pale |
+| fill 40 mm | refused | - | - | - | - | - | A 1:100 scale was read, but no walls were found. Walls are read as filled bands 60 to 600 mm thick (dark, or tinted when a few share one tint), or as pairs of parallel lines 60 to 400 mm apart. Page 1 has 0 stroked-line  |
+| fill 60 mm | refused | - | - | - | - | - | A 1:100 scale was read, but no walls were found. Walls are read as filled bands 60 to 600 mm thick (dark, or tinted when a few share one tint), or as pairs of parallel lines 60 to 400 mm apart. Page 1 has 0 stroked-line  |
 | fill 70 mm | read | 8 | 3 | poche | 69.8 | 1:100 (verified) |  |
 | fill 90 mm | read | 8 | 3 | poche | 90 | 1:100 (verified) |  |
 | fill 140 mm | read | 8 | 3 | poche | 140.1 | 1:100 (verified) |  |
 | fill 212 mm | read | 8 | 3 | poche | 212 | 1:100 (verified) |  |
 | fill 300 mm | read | 8 | 3 | poche | 299.9 | 1:100 (verified) |  |
 | fill 380 mm | read | 8 | 3 | poche | 379.9 | 1:100 (verified) |  |
-| fill 400 mm | refused | - | - | - | - | - | A 1:100 scale was read, but no walls were found. Walls are read as dark filled bands 60 to 400 mm thick, or as pairs of parallel lines 60 to 400 mm apart. Page 1 has 0 stroked-line shapes, 8 dark filled shapes and 0 pale |
-| fill 600 mm | refused | - | - | - | - | - | A 1:100 scale was read, but no walls were found. Walls are read as dark filled bands 60 to 400 mm thick, or as pairs of parallel lines 60 to 400 mm apart. Page 1 has 0 stroked-line shapes, 8 dark filled shapes and 0 pale |
+| fill 400 mm | read | 8 | 3 | thick | 400.1 | 1:100 (verified) |  |
+| fill 450 mm | read | 8 | 3 | thick | 450.1 | 1:100 (verified) |  |
+| fill 600 mm | read | 8 | 3 | thick | 600.1 | 1:100 (verified) |  |
+| fill 700 mm | refused | - | - | - | - | - | A 1:100 scale was read, but no walls were found. Walls are read as filled bands 60 to 600 mm thick (dark, or tinted when a few share one tint), or as pairs of parallel lines 60 to 400 mm apart. Page 1 has 0 stroked-line  |
 
 ## double line (gap = thickness)
 
@@ -54,10 +56,10 @@ Regenerate: `node proof/growth/2026-10-26-plan-coverage/matrix.mjs` from the rep
 |---|---|---|---|---|---|---|---|
 | outline 90 mm | read | 8 | 3 | outline | 90 | 1:100 (verified) |  |
 | outline 212 mm | read | 8 | 3 | outline | 212 | 1:100 (verified) |  |
-| outline 420 mm | refused | - | - | - | - | - | A 1:100 scale was read, but no walls were found. Walls are read as dark filled bands 60 to 400 mm thick, or as pairs of parallel lines 60 to 400 mm apart. Page 1 has 8 stroked-line shapes, 0 dark filled shapes and 0 pale |
+| outline 420 mm | refused | - | - | - | - | - | A 1:100 scale was read, but no walls were found. Walls are read as filled bands 60 to 600 mm thick (dark, or tinted when a few share one tint), or as pairs of parallel lines 60 to 400 mm apart. Page 1 has 8 stroked-line  |
 | hatch 90 mm | read | 8 | 3 | outline | 90 | 1:100 (verified) |  |
 | hatch 212 mm | read | 8 | 3 | outline | 212 | 1:100 (verified) |  |
-| hatch 420 mm | refused | - | - | - | - | - | A 1:100 scale was read, but no walls were found. Walls are read as dark filled bands 60 to 400 mm thick, or as pairs of parallel lines 60 to 400 mm apart. Page 1 has 573 stroked-line shapes, 0 dark filled shapes and 0 pa |
+| hatch 420 mm | refused | - | - | - | - | - | A 1:100 scale was read, but no walls were found. Walls are read as filled bands 60 to 600 mm thick (dark, or tinted when a few share one tint), or as pairs of parallel lines 60 to 400 mm apart. Page 1 has 573 stroked-lin |
 
 ## single stroke (centre line, width in points)
 
@@ -93,25 +95,25 @@ Regenerate: `node proof/growth/2026-10-26-plan-coverage/matrix.mjs` from the rep
 | Case | Verdict | Walls | Openings | Mode | Thickness read (mm) | Scale | Engine said |
 |---|---|---|---|---|---|---|---|
 | fill rotated 0 deg | read | 8 | 3 | poche | 212 | 1:100 (verified) |  |
-| fill rotated 15 deg | refused | - | - | - | - | - | A 1:100 scale was read, but no walls were found. Walls are read as dark filled bands 60 to 400 mm thick, or as pairs of parallel lines 60 to 400 mm apart. Page 1 has 0 stroked-line shapes, 8 dark filled shapes and 0 pale |
-| fill rotated 30 deg | refused | - | - | - | - | - | A 1:100 scale was read, but no walls were found. Walls are read as dark filled bands 60 to 400 mm thick, or as pairs of parallel lines 60 to 400 mm apart. Page 1 has 0 stroked-line shapes, 8 dark filled shapes and 0 pale |
-| fill rotated 45 deg | refused | - | - | - | - | - | A 1:100 scale was read, but no walls were found. Walls are read as dark filled bands 60 to 400 mm thick, or as pairs of parallel lines 60 to 400 mm apart. Page 1 has 0 stroked-line shapes, 8 dark filled shapes and 0 pale |
+| fill rotated 15 deg | refused | - | - | - | - | - | A 1:100 scale was read, but no walls were found. Walls are read as filled bands 60 to 600 mm thick (dark, or tinted when a few share one tint), or as pairs of parallel lines 60 to 400 mm apart. Page 1 has 0 stroked-line  |
+| fill rotated 30 deg | refused | - | - | - | - | - | A 1:100 scale was read, but no walls were found. Walls are read as filled bands 60 to 600 mm thick (dark, or tinted when a few share one tint), or as pairs of parallel lines 60 to 400 mm apart. Page 1 has 0 stroked-line  |
+| fill rotated 45 deg | refused | - | - | - | - | - | A 1:100 scale was read, but no walls were found. Walls are read as filled bands 60 to 600 mm thick (dark, or tinted when a few share one tint), or as pairs of parallel lines 60 to 400 mm apart. Page 1 has 0 stroked-line  |
 | fill rotated 90 deg | read | 8 | 3 | poche | 212 | 1:100 (verified) |  |
 
 ## orientation (double line, 212 mm)
 
 | Case | Verdict | Walls | Openings | Mode | Thickness read (mm) | Scale | Engine said |
 |---|---|---|---|---|---|---|---|
-| double rotated 15 deg | refused | - | - | - | - | - | A 1:100 scale was read, but no walls were found. Walls are read as dark filled bands 60 to 400 mm thick, or as pairs of parallel lines 60 to 400 mm apart. Page 1 has 16 stroked-line shapes, 0 dark filled shapes and 0 pal |
-| double rotated 45 deg | refused | - | - | - | - | - | A 1:100 scale was read, but no walls were found. Walls are read as dark filled bands 60 to 400 mm thick, or as pairs of parallel lines 60 to 400 mm apart. Page 1 has 16 stroked-line shapes, 0 dark filled shapes and 0 pal |
+| double rotated 15 deg | refused | - | - | - | - | - | A 1:100 scale was read, but no walls were found. Walls are read as filled bands 60 to 600 mm thick (dark, or tinted when a few share one tint), or as pairs of parallel lines 60 to 400 mm apart. Page 1 has 16 stroked-line |
+| double rotated 45 deg | refused | - | - | - | - | - | A 1:100 scale was read, but no walls were found. Walls are read as filled bands 60 to 600 mm thick (dark, or tinted when a few share one tint), or as pairs of parallel lines 60 to 400 mm apart. Page 1 has 16 stroked-line |
 | double rotated 90 deg | read | 8 | 3 | outline | 212 | 1:100 (verified) |  |
 
 ## orientation (single stroke, 6 pt)
 
 | Case | Verdict | Walls | Openings | Mode | Thickness read (mm) | Scale | Engine said |
 |---|---|---|---|---|---|---|---|
-| stroke rotated 15 deg | refused | - | - | - | - | - | A 1:100 scale was read, but no walls were found. Walls are read as dark filled bands 60 to 400 mm thick, or as pairs of parallel lines 60 to 400 mm apart. Page 1 has 8 stroked-line shapes, 0 dark filled shapes and 0 pale |
-| stroke rotated 45 deg | refused | - | - | - | - | - | A 1:100 scale was read, but no walls were found. Walls are read as dark filled bands 60 to 400 mm thick, or as pairs of parallel lines 60 to 400 mm apart. Page 1 has 8 stroked-line shapes, 0 dark filled shapes and 0 pale |
+| stroke rotated 15 deg | refused | - | - | - | - | - | A 1:100 scale was read, but no walls were found. Walls are read as filled bands 60 to 600 mm thick (dark, or tinted when a few share one tint), or as pairs of parallel lines 60 to 400 mm apart. Page 1 has 8 stroked-line  |
+| stroke rotated 45 deg | refused | - | - | - | - | - | A 1:100 scale was read, but no walls were found. Walls are read as filled bands 60 to 600 mm thick (dark, or tinted when a few share one tint), or as pairs of parallel lines 60 to 400 mm apart. Page 1 has 8 stroked-line  |
 | stroke rotated 90 deg | asks for a wall thickness | - | - | - | - | - | 8 single lines; suggests 212 mm |
 
-**Total:** 60 plans; 30 read as drawn, 30 not.
+**Total:** 62 plans; 37 read as drawn, 25 not.
