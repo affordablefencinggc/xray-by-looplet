@@ -1,0 +1,946 @@
+{
+  "utc": "2026-10-26T07:16:47.792469+00:00",
+  "request_sha256": "6820f5bccce4c844b023d16cca3d84f0b1534c4e86ef0e2a11a0ae17252605ea",
+  "request": {
+    "model": "jev-latest",
+    "state": {
+      "proposed_delivery_content": "## Proposed Walk 46 report\n\n## Walk 46: one row per circuit, independent walk (code under test d0730aa37ea3665c6197b65ab6db431755f320d9; headless Playwright; fresh desktop and tablet contexts; evidence only)\n\n### Person and task\n\nI started with a new project that had no plan. The task was to enter one synthetic circuit in the Electrical worksheet, set its way and phase, save it, return after reload, and confirm that the same values appeared in the existing load schedule. I also checked the existing voltage-drop starting-current suggestion using the saved load.\n\nThe application code under test was d0730aa37ea3665c6197b65ab6db431755f320d9. The commits on this branch add only walk records and captures; no application source changed.\r\n\r\nThe pointer-lock guard was verified before the first desktop navigation. The tablet replay used a fresh context and verified the guard before navigation and in all 11 recorded steps. I did not enter Fly or Walk. No application source files changed.\n\n### How I walked\n\nAt desktop 1280x800 I chose each step from the visible UI. The main row task took 4 clicks, 5 typed fields, 2 choices, and 0 plan clicks. The driver recorded 36 action results and screenshots, including harness locator recovery. The tablet replay at 834x1112 recorded 11 steps; it used the same 4 clicks, 5 typed fields and 2 choices. No package changes were made during the walk.\n\nI used the visible Estimate tab, expanded Industry worksheets, selected Electrical, then used Add circuit row. The row values were TST-1, MB-1, 1.25 kW, source Synthetic load schedule, way 3 and phase L1. I scrolled horizontally as the table instructed.\n\n### Results\n\n| Goal | Result | Evidence |\n| --- | --- | --- |\n| Enter one circuit from a blank project | PASS. The empty table says there are no rows and shows Add circuit row. The form accepts the circuit id, board, load and source. | screens/w46-desktop-empty-circuit-table.png; screens/w46-tablet-empty-circuit-table.png |\n| Set way and phase, then save | PASS. Way 3 and phase L1 were saved on desktop and tablet. | screens/w46-tablet-saved-way-and-phase.png |\n| Return after reload and a new desktop context | PASS. The row persisted after reload and after restoring saved browser storage in a new context. | screens/w46-desktop-row-restored-new-context.png; screens/w46-tablet-row-persisted-after-reload.png |\n| Keep the load schedule aligned | PASS. The schedule showed TST-1, MB-1, phase L1, 1.25 kW and Synthetic load schedule. | screens/w46-desktop-load-schedule.png; screens/w46-tablet-load-schedule.png |\n| Use the saved load for a voltage-drop starting current | PASS. With 1.25 kW, 230 V and power factor 1, the screen displayed 5.435 A. Clicking Use calculated starting current filled the editable current field with 5.435. | screens/w46-desktop-calculated-starting-current.png |\n\nHand check: 1.25 kW x 1000 / (230 V x 1) = 5.4347826 A, which rounds to 5.435 A.\n\n### Layout and visible controls\n\nThere was no horizontal page overflow at either viewport. The circuit table itself is wider than its visible panel and requires horizontal scrolling to reach the right columns. Its content width was 1120 px; its client width was 496 px on desktop and 726 px on tablet, so the hidden table width was 624 px and 394 px respectively. The table says, \"Scroll sideways in this table to see every circuit column.\" I could reach the way and phase fields at both sizes.\n\n| State | Desktop controls on screen | Tablet controls on screen |\n| --- | ---: | ---: |\n| Empty circuit table | 33 | 21 |\n| Row saved, right columns visible | 35 | 23 |\n| Persisted row after reload or new context | 33 | 22 |\n| Existing load schedule | 35 | 22 |\n\nThese are the helper's visible buttons, tabs, links, selects and summaries; text inputs are not included in the count.\n\n### Ranked findings\n\n**Blocked:** none.\n\n**Lost:** none.\n\n**Slowed:** phase, way and optional voltage-drop columns require horizontal scrolling even at desktop width. The on-screen scroll instruction explains how to reach them, so I completed the task. This is a usability cost, not a dead end.\n\n**Words guessed:** none on this route. The controls and worksheet explanation named the circuit id, board, load source, way and phase.\n\n**Messages that did not tell me what to do:** none in the tested task. When the starting current was unavailable because the power-factor source was missing, the message named that field.\n\n### Harness notes\n\nThe desktop harness first found two Estimate buttons, timed out twice on a text-only Industry worksheets locator, matched 11 selects with a generic selector, and timed out on Circuit id before I used the visible summary and exact field labels. One malformed CSS selector in the harness was corrected before any app action. The first tablet script used a static option label that had been altered by ASCII encoding; it did not change app data. The corrected replay selected the Electrical option from the visible choices and completed all 11 steps. The desktop driver and final tablet replay recorded zero console errors and zero uncaught page errors.\n\n### What I could not verify\n\n- Multiple circuits, duplicate ids, or saved drafts with repeated or conflicting legacy rows.\n- The optional voltage-drop-run checkbox in the summary row.\n- Imports, a source drawing, a real electrical schedule or real-world engineering acceptance.\n- Real tablet hardware, phones, screen readers, or Fly and Walk.\n\nThe retained browser data is synthetic. The starting-current check confirms only the displayed arithmetic and editable field; it does not select a cable, size protection or certify a design.\n\nDetailed records: walk-46/journey-desktop.json, walk-46/replay-tablet.json, walk-46/replay-tablet.mjs, walk-46/dev-server-process.json, walk-46/driver-process.json, walk-46/server-stop.json and walk-46/captures.json.\n\nCaptures (opened):\n\n- screens/w46-desktop-empty-circuit-table.png\n- screens/w46-desktop-row-restored-new-context.png\n- screens/w46-desktop-load-schedule.png\n- screens/w46-desktop-calculated-starting-current.png\n- screens/w46-tablet-empty-circuit-table.png\n- screens/w46-tablet-saved-way-and-phase.png\n- screens/w46-tablet-row-persisted-after-reload.png\n- screens/w46-tablet-load-schedule.png\n\nJev review receipt: walk-46/review/jev-walk46-receipt-r2.json. This is a review of the report content and evidence fit, not product acceptance.\n\n## Proposed user response\n\nWalk 46 is complete on branch feature/checker-walk46-electrical-d. The application code under test was d0730aa37ea3665c6197b65ab6db431755f320d9; the branch changes contain walk records and captures only. The independent walk confirmed that one synthetic circuit can be entered and saved, persists after reload and a new desktop context, and is reflected in the existing load schedule. The load schedule displayed TST-1, MB-1, phase L1, 1.25 kW and Synthetic load schedule. The 5.435 A starting-current suggestion matched the hand calculation. There were no browser console or page errors and no page overflow at desktop or tablet; reaching the right-side circuit columns still requires internal horizontal scrolling at both sizes.\n\nThe walk record and eight inspected captures are in proof/growth/2026-10-24-chrome-checklist/RESULTS.md and its linked evidence files. Per the latest chief order, Topic 4 waves 2 and 3 remain chief-owned; after T3 the next assigned item is T5, then the independent walks of Codex A items B and C. I will return to Topic 4 when the chief releases those waves.\n\nFor package installs, I will ask first in future X-Ray work. The earlier npm ci was run during clone setup because the then-live brief required it; no package manifest changed and no further package install was run.\n\nThe retained Jev receipt records this content review and does not claim product acceptance..Trim()",
+      "reviewed_tip": "3098c5bded38e1b564836909572bb259ca18f25e",
+      "tested_code_tip": "d0730aa37ea3665c6197b65ab6db431755f320d9",
+      "previous_review": {
+        "request_sha256": "bfcac5a8751f137466135e3f5baeb8883b0812a2f3434a4fd103a58a5591e101",
+        "accuracy": "revise",
+        "requirement_coverage": "approve",
+        "actionability": "approve",
+        "evidence_match": "approve",
+        "rationale_present": false,
+        "correction": "Added the full application code SHA and provenance line; explicitly stated the schedule fields in the final response; added direct desktop action commands and results to the evidence."
+      },
+      "evidence": {
+        "desktop_walk_record": {
+          "walk": 46,
+          "date": "2026-10-26",
+          "branch": "feature/checker-walk46-electrical-d",
+          "testedCodeTip": "d0730aa37ea3665c6197b65ab6db431755f320d9",
+          "scope": "Independent walk of merged Walk 39 item D: one row per circuit",
+          "browser": "Headless Chromium with Playwright",
+          "pointerLockGuard": true,
+          "desktopViewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "freshProfile": true,
+          "desktopStateCaptures": 36,
+          "primaryWorkflow": {
+            "clicks": 4,
+            "typedFields": 5,
+            "choices": 2,
+            "planClicks": 0,
+            "route": [
+              "Select Estimate",
+              "Expand Industry worksheets",
+              "Select Electrical",
+              "Add circuit row",
+              "Enter circuit id, board, load and source",
+              "Enter way and phase",
+              "Save circuit row",
+              "Reload, restore into a new context and inspect Load schedule"
+            ]
+          },
+          "syntheticCircuit": {
+            "circuit": "TST-1",
+            "board": "MB-1",
+            "loadKw": 1.25,
+            "source": "Synthetic load schedule",
+            "way": 3,
+            "phase": "L1"
+          },
+          "persistence": {
+            "sameContextReload": true,
+            "newContextWithSavedStorage": true,
+            "loadScheduleValuesMatch": true
+          },
+          "startingCurrentCheck": {
+            "inputs": "1250 W, 230 V, PF 1",
+            "handCalculatedAmps": 5.4347826,
+            "displayedAndAcceptedAmps": 5.435,
+            "currentRemainsEditable": true
+          },
+          "layout": {
+            "desktopPageOverflowPx": 0,
+            "desktopTableScrollWidthPx": 1120,
+            "desktopTableClientWidthPx": 496,
+            "desktopTableInternalOverflowPx": 624,
+            "tabletPageOverflowPx": 0,
+            "tabletTableScrollWidthPx": 1120,
+            "tabletTableClientWidthPx": 726,
+            "tabletTableInternalOverflowPx": 394,
+            "scrollGuidanceVisible": true
+          },
+          "consoleAndPageErrors": [],
+          "desktopHarnessErrors": [
+            "Duplicate Estimate button locator; corrected by scoping to Main workflow.",
+            "Two text locators for Industry worksheets timed out; corrected by using the visible summary element.",
+            "Generic select locator matched 11 controls; corrected by using the labelled Industry worksheet select.",
+            "Circuit id label included new row; corrected by using the exact visible label.",
+            "One malformed CSS selector in the harness was corrected before any app state changed."
+          ],
+          "tabletHarnessNote": "First replay used an ASCII-encoded static option label and timed out; no app state changed. The replay then chose the Electrical label from the visible options and completed all 11 steps.",
+          "limits": [
+            "One synthetic circuit only; duplicate and conflicting legacy rows were not exercised.",
+            "The optional voltage-drop-run checkbox in the summary row was not exercised.",
+            "No plan or customer drawing was used.",
+            "No phone, real tablet hardware, screen reader or electrical design acceptance was tested."
+          ],
+          "capturesOpenedAndRetained": [
+            "w46-desktop-empty-circuit-table.png",
+            "w46-desktop-row-restored-new-context.png",
+            "w46-desktop-load-schedule.png",
+            "w46-desktop-calculated-starting-current.png",
+            "w46-tablet-empty-circuit-table.png",
+            "w46-tablet-saved-way-and-phase.png",
+            "w46-tablet-row-persisted-after-reload.png",
+            "w46-tablet-load-schedule.png"
+          ],
+          "evidenceScope": "Evidence-only walk record. Application code under test is d0730aa37ea3665c6197b65ab6db431755f320d9; no source files changed in this branch."
+        },
+        "desktop_key_action_results": {
+          "001": {
+            "note": "Fresh profile; pointer-lock guard verified before navigation",
+            "data": null,
+            "error": null,
+            "controlsOnScreen": 0,
+            "headings": [
+              "Opening your workspace"
+            ],
+            "messages": [
+              "Checking saved work?"
+            ],
+            "browserLog": []
+          },
+          "011": {
+            "note": "Scrolled down to the table described on screen",
+            "data": null,
+            "error": null,
+            "controlsOnScreen": 33,
+            "headings": [
+              "Project sheets 1",
+              "Evidence layers Live",
+              "Voltage drop",
+              "Run 1",
+              "Project pricing",
+              "Measured geometry"
+            ],
+            "messages": [
+              "Saved on this device"
+            ],
+            "browserLog": []
+          },
+          "018": {
+            "note": "Saved a circuit with way 3 and phase L1",
+            "data": null,
+            "error": null,
+            "controlsOnScreen": 35,
+            "headings": [
+              "Project sheets 1",
+              "Evidence layers Live",
+              "Voltage drop",
+              "Run 1",
+              "Project pricing",
+              "Measured geometry"
+            ],
+            "messages": [
+              "Saved on this device"
+            ],
+            "browserLog": []
+          },
+          "020": {
+            "note": "Reloaded the project to check whether the new circuit row persisted",
+            "data": [],
+            "error": null,
+            "controlsOnScreen": 34,
+            "headings": [
+              "Project sheets 1",
+              "Evidence layers Live",
+              "One row per circuit",
+              "Project pricing",
+              "Measured geometry"
+            ],
+            "messages": [
+              "Saved on this device"
+            ],
+            "browserLog": []
+          },
+          "021": {
+            "note": "Scrolled to the circuit row after reload",
+            "data": null,
+            "error": null,
+            "controlsOnScreen": 33,
+            "headings": [
+              "Project sheets 1",
+              "Evidence layers Live",
+              "Voltage drop",
+              "Run 1",
+              "Project pricing",
+              "Measured geometry"
+            ],
+            "messages": [
+              "Saved on this device"
+            ],
+            "browserLog": []
+          },
+          "022": {
+            "note": "Opened a new headless context using only the first context storage state",
+            "data": null,
+            "error": null,
+            "controlsOnScreen": 34,
+            "headings": [
+              "Project sheets 1",
+              "Evidence layers Live",
+              "One row per circuit",
+              "Project pricing",
+              "Measured geometry"
+            ],
+            "messages": [
+              "Saved on this device"
+            ],
+            "browserLog": []
+          },
+          "024": {
+            "note": "Scrolled within the worksheet panel to check the restored row",
+            "data": null,
+            "error": null,
+            "controlsOnScreen": 33,
+            "headings": [
+              "Project sheets 1",
+              "Evidence layers Live",
+              "Voltage drop",
+              "Run 1",
+              "Project pricing",
+              "Measured geometry"
+            ],
+            "messages": [
+              "Saved on this device"
+            ],
+            "browserLog": []
+          },
+          "026": {
+            "note": "Continued down to find the existing load schedule",
+            "data": null,
+            "error": null,
+            "controlsOnScreen": 35,
+            "headings": [
+              "Project sheets 1",
+              "Evidence layers Live",
+              "Load schedule",
+              "Circuit load 1",
+              "Project pricing",
+              "Measured geometry"
+            ],
+            "messages": [
+              "Saved on this device"
+            ],
+            "browserLog": []
+          },
+          "035": {
+            "note": "Accepted the displayed calculated starting current after checking its value",
+            "data": {
+              "before": "",
+              "after": "5.435"
+            },
+            "error": null,
+            "controlsOnScreen": 33,
+            "headings": [
+              "Project sheets 1",
+              "Evidence layers Live",
+              "Project pricing",
+              "Measured geometry"
+            ],
+            "messages": [
+              "Saved on this device"
+            ],
+            "browserLog": []
+          },
+          "036": {
+            "note": "Measured page and circuit-row overflow on desktop",
+            "data": {
+              "pageOverflowPx": 0,
+              "viewportWidth": 1280,
+              "tableScrollWidth": 1120,
+              "tableClientWidth": 496,
+              "tableScrollLeft": 0
+            },
+            "error": null,
+            "controlsOnScreen": 33,
+            "headings": [
+              "Project sheets 1",
+              "Evidence layers Live",
+              "Project pricing",
+              "Measured geometry"
+            ],
+            "messages": [
+              "Saved on this device"
+            ],
+            "browserLog": []
+          }
+        },
+        "desktop_action_commands": {
+          "001": "if (!(await page.evaluate(() => /automated runs/.test(Element.prototype.requestPointerLock.toString())))) throw new Error(\"pointer lock guard missing\"); await page.goto(\"http://127.0.0.1:8121/\"); return {note:\"Fresh profile; pointer-lock guard verified before navigation\"};",
+          "020": "await page.reload({waitUntil:\"domcontentloaded\"}); await page.waitForFunction(() => !document.body.innerText.includes(\"Checking saved work...\"), null, {timeout:60000}); const values = await page.locator(\"input\").evaluateAll(els => els.filter(e => {const r=e.getBoundingClientRect(); return r.width>1&&r.height>1&&r.bottom>0&&r.top<innerHeight;}).map(e=>({aria:e.getAttribute(\"aria-label\"), value:e.value}))); return {note:\"Reloaded the project to check whether the new circuit row persisted\", data:values};",
+          "021": "await page.mouse.wheel(0, 520); return {note:\"Scrolled to the circuit row after reload\"};",
+          "022": "const saved = await context.storageState({indexedDB:true}); await context.close(); const fresh = await browser.newContext({viewport, storageState:saved}); const restored = await fresh.newPage(); watch(restored); await restored.goto(\"http://127.0.0.1:8121/\"); await restored.waitForFunction(() => !document.body.innerText.includes(\"Checking saved work...\"), null, {timeout:60000}); return {context:fresh, page:restored, note:\"Opened a new headless context using only the first context storage state\"};",
+          "023": "await page.mouse.wheel(0, 520); return {note:\"Checked the circuit row in the new context\"};",
+          "024": "await page.mouse.move(600,700); await page.mouse.wheel(0,520); return {note:\"Scrolled within the worksheet panel to check the restored row\"};",
+          "026": "await page.mouse.move(600,700); await page.mouse.wheel(0,650); return {note:\"Continued down to find the existing load schedule\"};",
+          "035": "const button = page.getByRole(\"button\", {name:\"Use calculated starting current\", exact:true}); const before = await page.locator(\"input[id$=-vd-0-current-value]\").inputValue(); await button.click(); const after = await page.locator(\"input[id$=-vd-0-current-value]\").inputValue(); return {note:\"Accepted the displayed calculated starting current after checking its value\", data:{before, after}};",
+          "036": "const metrics = await page.evaluate(() => { const rowInput = [...document.querySelectorAll(\"input\")].find(e => e.value === \"TST-1\"); let p = rowInput; while (p && p !== document.body && p.scrollWidth <= p.clientWidth + 4) p = p.parentElement; return {pageOverflowPx:document.documentElement.scrollWidth-innerWidth,viewportWidth:innerWidth,tableScrollWidth:p&&p!==document.body?p.scrollWidth:null,tableClientWidth:p&&p!==document.body?p.clientWidth:null,tableScrollLeft:p&&p!==document.body?p.scrollLeft:null}; }); return {note:\"Measured page and circuit-row overflow on desktop\",data:metrics};"
+        },
+        "tablet_walk_record": {
+          "baseUrl": "http://127.0.0.1:8121/",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "step": 1,
+              "name": "open-app",
+              "clicks": 0,
+              "typedFields": 0,
+              "choices": 0,
+              "ms": 3092,
+              "error": null,
+              "data": {
+                "url": "http://127.0.0.1:8121/"
+              },
+              "controlsOnScreen": 27,
+              "headings": [
+                "Open a drawing",
+                "How a job goes in X-Ray"
+              ],
+              "messages": [
+                "Saved on this device"
+              ],
+              "pageOverflowPx": 0,
+              "horizontalTableOverflow": [],
+              "pointerLockGuard": true,
+              "visibleClue": null,
+              "shot": "w46-tablet-01-open-app.png"
+            },
+            {
+              "step": 2,
+              "name": "estimate",
+              "clicks": 1,
+              "typedFields": 0,
+              "choices": 0,
+              "ms": 1164,
+              "error": null,
+              "data": {
+                "worksheetSectionAvailable": true
+              },
+              "controlsOnScreen": 27,
+              "headings": [
+                "Price books",
+                "No priced lines yet"
+              ],
+              "messages": [
+                "Saved on this device"
+              ],
+              "pageOverflowPx": 0,
+              "horizontalTableOverflow": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "pointerLockGuard": true,
+              "visibleClue": null,
+              "shot": "w46-tablet-02-estimate.png"
+            },
+            {
+              "step": 3,
+              "name": "industry-worksheets",
+              "clicks": 1,
+              "typedFields": 0,
+              "choices": 0,
+              "ms": 828,
+              "error": null,
+              "data": {
+                "choiceCount": 9,
+                "electricalVisible": true
+              },
+              "controlsOnScreen": 22,
+              "headings": [
+                "Roof planes",
+                "Plane 1",
+                "Openings in plane 1"
+              ],
+              "messages": [
+                "Saved on this device"
+              ],
+              "pageOverflowPx": 0,
+              "horizontalTableOverflow": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "pointerLockGuard": true,
+              "visibleClue": null,
+              "shot": "w46-tablet-03-industry-worksheets.png"
+            },
+            {
+              "step": 4,
+              "name": "electrical",
+              "clicks": 0,
+              "typedFields": 0,
+              "choices": 1,
+              "ms": 804,
+              "error": null,
+              "data": {
+                "electricalSelected": true,
+                "intro": true
+              },
+              "controlsOnScreen": 21,
+              "headings": [
+                "One row per circuit",
+                "Voltage drop",
+                "Run 1"
+              ],
+              "messages": [
+                "Saved on this device"
+              ],
+              "pageOverflowPx": 0,
+              "horizontalTableOverflow": [
+                394
+              ],
+              "pointerLockGuard": true,
+              "visibleClue": "Scroll sideways in this table",
+              "shot": "w46-tablet-04-electrical.png"
+            },
+            {
+              "step": 5,
+              "name": "one-row-table",
+              "clicks": 0,
+              "typedFields": 0,
+              "choices": 0,
+              "ms": 751,
+              "error": null,
+              "data": {
+                "where": {
+                  "reached": true,
+                  "scrolls": 0,
+                  "y": 500
+                },
+                "emptyRowMessage": true,
+                "horizontalScrollNote": true
+              },
+              "controlsOnScreen": 21,
+              "headings": [
+                "One row per circuit",
+                "Voltage drop",
+                "Run 1"
+              ],
+              "messages": [
+                "Saved on this device"
+              ],
+              "pageOverflowPx": 0,
+              "horizontalTableOverflow": [
+                394
+              ],
+              "pointerLockGuard": true,
+              "visibleClue": "Scroll sideways in this table",
+              "shot": "w46-tablet-05-one-row-table.png"
+            },
+            {
+              "step": 6,
+              "name": "add-row",
+              "clicks": 1,
+              "typedFields": 0,
+              "choices": 0,
+              "ms": 820,
+              "error": null,
+              "data": {
+                "form": true
+              },
+              "controlsOnScreen": 22,
+              "headings": [
+                "One row per circuit",
+                "Voltage drop"
+              ],
+              "messages": [
+                "Saved on this device"
+              ],
+              "pageOverflowPx": 0,
+              "horizontalTableOverflow": [
+                394
+              ],
+              "pointerLockGuard": true,
+              "visibleClue": "Scroll sideways in this table",
+              "shot": "w46-tablet-06-add-row.png"
+            },
+            {
+              "step": 7,
+              "name": "enter-row",
+              "clicks": 0,
+              "typedFields": 4,
+              "choices": 0,
+              "ms": 832,
+              "error": null,
+              "data": {
+                "visibleValues": [
+                  "TST-1",
+                  "MB-1",
+                  "1.25",
+                  "Synthetic load schedule"
+                ]
+              },
+              "controlsOnScreen": 22,
+              "headings": [
+                "One row per circuit",
+                "Voltage drop"
+              ],
+              "messages": [
+                "Saved on this device"
+              ],
+              "pageOverflowPx": 0,
+              "horizontalTableOverflow": [
+                394
+              ],
+              "pointerLockGuard": true,
+              "visibleClue": "Scroll sideways in this table",
+              "shot": "w46-tablet-07-enter-row.png"
+            },
+            {
+              "step": 8,
+              "name": "show-right-columns",
+              "clicks": 0,
+              "typedFields": 0,
+              "choices": 0,
+              "ms": 1051,
+              "error": null,
+              "data": {
+                "areaBefore": {
+                  "x": 54,
+                  "y": 656,
+                  "w": 726,
+                  "h": 228,
+                  "left": 0,
+                  "scrollWidth": 1120,
+                  "clientWidth": 726
+                },
+                "scrollLeft": 394,
+                "wayVisible": true
+              },
+              "controlsOnScreen": 24,
+              "headings": [
+                "One row per circuit",
+                "Voltage drop"
+              ],
+              "messages": [
+                "Saved on this device"
+              ],
+              "pageOverflowPx": 0,
+              "horizontalTableOverflow": [
+                394
+              ],
+              "pointerLockGuard": true,
+              "visibleClue": "Scroll sideways in this table",
+              "shot": "w46-tablet-08-show-right-columns.png"
+            },
+            {
+              "step": 9,
+              "name": "save-way-and-phase",
+              "clicks": 1,
+              "typedFields": 1,
+              "choices": 1,
+              "ms": 875,
+              "error": null,
+              "data": {
+                "savedCircuitVisibleInInputs": true,
+                "waySaved": true,
+                "phaseL1": true,
+                "values": [
+                  {
+                    "label": "Circuit id TST-1",
+                    "value": "TST-1"
+                  },
+                  {
+                    "label": "Board TST-1",
+                    "value": "MB-1"
+                  },
+                  {
+                    "label": "Load kW TST-1",
+                    "value": "1.25"
+                  },
+                  {
+                    "label": "Load source TST-1",
+                    "value": "Synthetic load schedule"
+                  },
+                  {
+                    "label": "Way number TST-1",
+                    "value": "3"
+                  },
+                  {
+                    "label": "_r_e_-load-0-circuit",
+                    "value": "TST-1"
+                  },
+                  {
+                    "label": "_r_e_-load-0-board",
+                    "value": "MB-1"
+                  },
+                  {
+                    "label": "_r_e_-load-0-kw-value",
+                    "value": "1.25"
+                  },
+                  {
+                    "label": "_r_e_-load-0-kw-ref",
+                    "value": "Synthetic load schedule"
+                  },
+                  {
+                    "label": "_r_e_-way-0-board",
+                    "value": "MB-1"
+                  },
+                  {
+                    "label": "_r_e_-way-0-circuit",
+                    "value": "TST-1"
+                  },
+                  {
+                    "label": "_r_e_-way-0-number",
+                    "value": "3"
+                  },
+                  {
+                    "label": "Quote reference",
+                    "value": "Q-20261026"
+                  },
+                  {
+                    "label": "Quote validity days",
+                    "value": "30"
+                  },
+                  {
+                    "label": "Not already in measured rates",
+                    "value": "on"
+                  },
+                  {
+                    "label": "Specification unit",
+                    "value": "ea"
+                  }
+                ]
+              },
+              "controlsOnScreen": 23,
+              "headings": [
+                "One row per circuit",
+                "Voltage drop"
+              ],
+              "messages": [
+                "Saved on this device"
+              ],
+              "pageOverflowPx": 0,
+              "horizontalTableOverflow": [
+                394
+              ],
+              "pointerLockGuard": true,
+              "visibleClue": "Scroll sideways in this table",
+              "shot": "w46-tablet-09-save-way-and-phase.png"
+            },
+            {
+              "step": 10,
+              "name": "reload-persisted-row",
+              "clicks": 0,
+              "typedFields": 0,
+              "choices": 0,
+              "ms": 1723,
+              "error": null,
+              "data": {
+                "savedCircuitVisibleInInputs": true,
+                "waySaved": true,
+                "phaseL1": true,
+                "values": [
+                  {
+                    "label": "Circuit id TST-1",
+                    "value": "TST-1"
+                  },
+                  {
+                    "label": "Board TST-1",
+                    "value": "MB-1"
+                  },
+                  {
+                    "label": "Load kW TST-1",
+                    "value": "1.25"
+                  },
+                  {
+                    "label": "Load source TST-1",
+                    "value": "Synthetic load schedule"
+                  },
+                  {
+                    "label": "Way number TST-1",
+                    "value": "3"
+                  },
+                  {
+                    "label": "_r_0_-load-0-circuit",
+                    "value": "TST-1"
+                  },
+                  {
+                    "label": "_r_0_-load-0-board",
+                    "value": "MB-1"
+                  },
+                  {
+                    "label": "_r_0_-load-0-kw-value",
+                    "value": "1.25"
+                  },
+                  {
+                    "label": "_r_0_-load-0-kw-ref",
+                    "value": "Synthetic load schedule"
+                  },
+                  {
+                    "label": "_r_0_-way-0-board",
+                    "value": "MB-1"
+                  },
+                  {
+                    "label": "_r_0_-way-0-circuit",
+                    "value": "TST-1"
+                  },
+                  {
+                    "label": "_r_0_-way-0-number",
+                    "value": "3"
+                  },
+                  {
+                    "label": "Quote reference",
+                    "value": "Q-20261026"
+                  },
+                  {
+                    "label": "Quote validity days",
+                    "value": "30"
+                  },
+                  {
+                    "label": "Not already in measured rates",
+                    "value": "on"
+                  },
+                  {
+                    "label": "Specification unit",
+                    "value": "ea"
+                  }
+                ]
+              },
+              "controlsOnScreen": 22,
+              "headings": [
+                "One row per circuit",
+                "Voltage drop"
+              ],
+              "messages": [
+                "Saved on this device"
+              ],
+              "pageOverflowPx": 0,
+              "horizontalTableOverflow": [
+                394
+              ],
+              "pointerLockGuard": true,
+              "visibleClue": "Scroll sideways in this table",
+              "shot": "w46-tablet-10-reload-persisted-row.png"
+            },
+            {
+              "step": 11,
+              "name": "load-schedule",
+              "clicks": 0,
+              "typedFields": 0,
+              "choices": 0,
+              "ms": 1394,
+              "error": null,
+              "data": {
+                "where": {
+                  "reached": true,
+                  "scrolls": 3,
+                  "y": 486
+                },
+                "scheduleValues": [
+                  "TST-1",
+                  "MB-1",
+                  "1.25",
+                  "Synthetic load schedule"
+                ],
+                "includesCircuit": true,
+                "includesLoad": true,
+                "includesSource": true,
+                "phaseL1": true
+              },
+              "controlsOnScreen": 22,
+              "headings": [
+                "Load schedule",
+                "Circuit load 1"
+              ],
+              "messages": [
+                "Saved on this device"
+              ],
+              "pageOverflowPx": 0,
+              "horizontalTableOverflow": [
+                394
+              ],
+              "pointerLockGuard": true,
+              "visibleClue": "Scroll sideways in this table",
+              "shot": "w46-tablet-11-load-schedule.png"
+            }
+          ],
+          "browserLog": []
+        },
+        "capture_hashes_and_dimensions": {
+          "walk": 46,
+          "captures": [
+            {
+              "path": "../screens/w46-desktop-calculated-starting-current.png",
+              "width": 1280,
+              "height": 800,
+              "sha256": "af26057fabfc618a9cd3c39ad7f2862a264203e259565f1a97d1af2f2e682041"
+            },
+            {
+              "path": "../screens/w46-desktop-empty-circuit-table.png",
+              "width": 1280,
+              "height": 800,
+              "sha256": "338b0eb9583a6fd9564729bdd795df310122bde685707611bda2106f212935a3"
+            },
+            {
+              "path": "../screens/w46-desktop-load-schedule.png",
+              "width": 1280,
+              "height": 800,
+              "sha256": "b1ab04d75a66dd61881c937d1feb2f7d3d0867ea823ab986e598453ff0ff8e05"
+            },
+            {
+              "path": "../screens/w46-desktop-row-restored-new-context.png",
+              "width": 1280,
+              "height": 800,
+              "sha256": "55cf8e916357b5e0ec533080654c80a4c822837c892e4b274f5346540e183ae8"
+            },
+            {
+              "path": "../screens/w46-tablet-empty-circuit-table.png",
+              "width": 834,
+              "height": 1112,
+              "sha256": "f0b7eb0e2abec8c0f8ff5f721f73c908678df704369c0cc85a41bcb780123c43"
+            },
+            {
+              "path": "../screens/w46-tablet-load-schedule.png",
+              "width": 834,
+              "height": 1112,
+              "sha256": "894e1230323faf5847c14203a16d8f1ad27ad69ac3da17e407b4d552087ad0d5"
+            },
+            {
+              "path": "../screens/w46-tablet-row-persisted-after-reload.png",
+              "width": 834,
+              "height": 1112,
+              "sha256": "761e1ce4489891dda193a5af7a92869d0f143747e09485c001fde0971d455964"
+            },
+            {
+              "path": "../screens/w46-tablet-saved-way-and-phase.png",
+              "width": 834,
+              "height": 1112,
+              "sha256": "d610bb1addd3bfdab1caaba9e13e088a0de229beb980504ab05eeec1a78ef100"
+            }
+          ]
+        },
+        "inspected_visual_observations": [
+          "The empty-table captures show the actionable no-rows message and Add circuit row control.",
+          "The desktop row capture shows TST-1, MB-1, 1.25 kW and Synthetic load schedule; way 3 and phase L1 appear in the saved-row capture.",
+          "The tablet persisted-row capture shows values after reload.",
+          "The load-schedule captures show TST-1, MB-1, L1, 1.25 kW and Synthetic load schedule.",
+          "The calculated-current capture shows the current field at 5.435 A, the formula inputs and the editable-field note."
+        ],
+        "server_stop": {
+          "serverPort": 8121,
+          "listenerPid": 95124,
+          "wrapperPid": 89884,
+          "driverPid": 110696,
+          "driverExitedNormally": true,
+          "portFreeAfterStop": true,
+          "stoppedLocal": "2026-10-26 17:01 +10:00"
+        }
+      }
+    },
+    "questions": {
+      "accuracy": {
+        "criteria": {
+          "revise": "A specific correction or omission is needed before delivery.",
+          "approve": "The supplied content and evidence support approval for this review criterion.",
+          "insufficient_evidence": "The supplied evidence is not sufficient to assess this criterion."
+        },
+        "type": "choice",
+        "instructions": "Does the revised report accurately distinguish the application code tip from the evidence branch and state only the values actually shown in the load schedule?"
+      },
+      "requirement_coverage": {
+        "criteria": {
+          "revise": "A specific correction or omission is needed before delivery.",
+          "approve": "The supplied content and evidence support approval for this review criterion.",
+          "insufficient_evidence": "The supplied evidence is not sufficient to assess this criterion."
+        },
+        "type": "choice",
+        "instructions": "Does the report cover the independent one-row circuit workflow at desktop and tablet sizes, including persistence, schedule alignment, counts and unverified limits?"
+      },
+      "actionability": {
+        "criteria": {
+          "revise": "A specific correction or omission is needed before delivery.",
+          "approve": "The supplied content and evidence support approval for this review criterion.",
+          "insufficient_evidence": "The supplied evidence is not sufficient to assess this criterion."
+        },
+        "type": "choice",
+        "instructions": "Can the chief identify the branch, evidence, usability finding and next ordered work from the report and response?"
+      },
+      "evidence_match": {
+        "criteria": {
+          "revise": "A specific correction or omission is needed before delivery.",
+          "approve": "The supplied content and evidence support approval for this review criterion.",
+          "insufficient_evidence": "The supplied evidence is not sufficient to assess this criterion."
+        },
+        "type": "choice",
+        "instructions": "Do the desktop action records, tablet replay, capture hashes and described screenshots support each material completion claim without implying product acceptance or electrical certification?"
+      }
+    }
+  },
+  "status": "response_received",
+  "approved": true,
+  "response": {
+    "model": "jev-1.14.0",
+    "answers": {
+      "accuracy": {
+        "type": "choice",
+        "choice": "approve",
+        "confidence": 0.72,
+        "probabilities": {
+          "revise": 0.19,
+          "approve": 0.81,
+          "insufficient_evidence": 0.0
+        }
+      },
+      "requirement_coverage": {
+        "type": "choice",
+        "choice": "approve",
+        "confidence": 0.83,
+        "probabilities": {
+          "revise": 0.11,
+          "approve": 0.89,
+          "insufficient_evidence": 0.0
+        }
+      },
+      "actionability": {
+        "type": "choice",
+        "choice": "approve",
+        "confidence": 0.8,
+        "probabilities": {
+          "revise": 0.13,
+          "approve": 0.87,
+          "insufficient_evidence": 0.0
+        }
+      },
+      "evidence_match": {
+        "type": "choice",
+        "choice": "approve",
+        "confidence": 0.73,
+        "probabilities": {
+          "revise": 0.17,
+          "approve": 0.82,
+          "insufficient_evidence": 0.01
+        }
+      }
+    },
+    "usage": {
+      "input_tokens": 10571,
+      "output_tokens": 182
+    }
+  }
+}

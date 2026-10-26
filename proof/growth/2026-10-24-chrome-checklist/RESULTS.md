@@ -2529,3 +2529,84 @@ Captures (opened):
 - w45-still-traced-length-not-offered-desktop.png
 - w45-still-server-message-on-estimate-desktop.png
 - w45-issued-quote-section-desktop.png (after the issued PDF download)
+
+## Walk 46: one row per circuit, independent walk (code under test d0730aa37ea3665c6197b65ab6db431755f320d9; headless Playwright; fresh desktop and tablet contexts; evidence only)
+
+### Person and task
+
+I started with a new project that had no plan. The task was to enter one synthetic circuit in the Electrical worksheet, set its way and phase, save it, return after reload, and confirm that the same values appeared in the existing load schedule. I also checked the existing voltage-drop starting-current suggestion using the saved load.
+
+The application code under test was d0730aa37ea3665c6197b65ab6db431755f320d9. The commits on this branch add only walk records and captures; no application source changed.
+
+The pointer-lock guard was verified before the first desktop navigation. The tablet replay used a fresh context and verified the guard before navigation and in all 11 recorded steps. I did not enter Fly or Walk. No application source files changed.
+
+### How I walked
+
+At desktop 1280x800 I chose each step from the visible UI. The main row task took 4 clicks, 5 typed fields, 2 choices, and 0 plan clicks. The driver recorded 36 action results and screenshots, including harness locator recovery. The tablet replay at 834x1112 recorded 11 steps; it used the same 4 clicks, 5 typed fields and 2 choices. No package changes were made during the walk.
+
+I used the visible Estimate tab, expanded Industry worksheets, selected Electrical, then used Add circuit row. The row values were TST-1, MB-1, 1.25 kW, source Synthetic load schedule, way 3 and phase L1. I scrolled horizontally as the table instructed.
+
+### Results
+
+| Goal | Result | Evidence |
+| --- | --- | --- |
+| Enter one circuit from a blank project | PASS. The empty table says there are no rows and shows Add circuit row. The form accepts the circuit id, board, load and source. | screens/w46-desktop-empty-circuit-table.png; screens/w46-tablet-empty-circuit-table.png |
+| Set way and phase, then save | PASS. Way 3 and phase L1 were saved on desktop and tablet. | screens/w46-tablet-saved-way-and-phase.png |
+| Return after reload and a new desktop context | PASS. The row persisted after reload and after restoring saved browser storage in a new context. | screens/w46-desktop-row-restored-new-context.png; screens/w46-tablet-row-persisted-after-reload.png |
+| Keep the load schedule aligned | PASS. The schedule showed TST-1, MB-1, phase L1, 1.25 kW and Synthetic load schedule. | screens/w46-desktop-load-schedule.png; screens/w46-tablet-load-schedule.png |
+| Use the saved load for a voltage-drop starting current | PASS. With 1.25 kW, 230 V and power factor 1, the screen displayed 5.435 A. Clicking Use calculated starting current filled the editable current field with 5.435. | screens/w46-desktop-calculated-starting-current.png |
+
+Hand check: 1.25 kW x 1000 / (230 V x 1) = 5.4347826 A, which rounds to 5.435 A.
+
+### Layout and visible controls
+
+There was no horizontal page overflow at either viewport. The circuit table itself is wider than its visible panel and requires horizontal scrolling to reach the right columns. Its content width was 1120 px; its client width was 496 px on desktop and 726 px on tablet, so the hidden table width was 624 px and 394 px respectively. The table says, "Scroll sideways in this table to see every circuit column." I could reach the way and phase fields at both sizes.
+
+| State | Desktop controls on screen | Tablet controls on screen |
+| --- | ---: | ---: |
+| Empty circuit table | 33 | 21 |
+| Row saved, right columns visible | 35 | 23 |
+| Persisted row after reload or new context | 33 | 22 |
+| Existing load schedule | 35 | 22 |
+
+These are the helper's visible buttons, tabs, links, selects and summaries; text inputs are not included in the count.
+
+### Ranked findings
+
+**Blocked:** none.
+
+**Lost:** none.
+
+**Slowed:** phase, way and optional voltage-drop columns require horizontal scrolling even at desktop width. The on-screen scroll instruction explains how to reach them, so I completed the task. This is a usability cost, not a dead end.
+
+**Words guessed:** none on this route. The controls and worksheet explanation named the circuit id, board, load source, way and phase.
+
+**Messages that did not tell me what to do:** none in the tested task. When the starting current was unavailable because the power-factor source was missing, the message named that field.
+
+### Harness notes
+
+The desktop harness first found two Estimate buttons, timed out twice on a text-only Industry worksheets locator, matched 11 selects with a generic selector, and timed out on Circuit id before I used the visible summary and exact field labels. One malformed CSS selector in the harness was corrected before any app action. The first tablet script used a static option label that had been altered by ASCII encoding; it did not change app data. The corrected replay selected the Electrical option from the visible choices and completed all 11 steps. The desktop driver and final tablet replay recorded zero console errors and zero uncaught page errors.
+
+### What I could not verify
+
+- Multiple circuits, duplicate ids, or saved drafts with repeated or conflicting legacy rows.
+- The optional voltage-drop-run checkbox in the summary row.
+- Imports, a source drawing, a real electrical schedule or real-world engineering acceptance.
+- Real tablet hardware, phones, screen readers, or Fly and Walk.
+
+The retained browser data is synthetic. The starting-current check confirms only the displayed arithmetic and editable field; it does not select a cable, size protection or certify a design.
+
+Detailed records: walk-46/journey-desktop.json, walk-46/replay-tablet.json, walk-46/replay-tablet.mjs, walk-46/dev-server-process.json, walk-46/driver-process.json, walk-46/server-stop.json and walk-46/captures.json.
+
+Captures (opened):
+
+- screens/w46-desktop-empty-circuit-table.png
+- screens/w46-desktop-row-restored-new-context.png
+- screens/w46-desktop-load-schedule.png
+- screens/w46-desktop-calculated-starting-current.png
+- screens/w46-tablet-empty-circuit-table.png
+- screens/w46-tablet-saved-way-and-phase.png
+- screens/w46-tablet-row-persisted-after-reload.png
+- screens/w46-tablet-load-schedule.png
+
+Jev review receipt: walk-46/review/jev-walk46-receipt-r2.json. This is a review of the report content and evidence fit, not product acceptance.
