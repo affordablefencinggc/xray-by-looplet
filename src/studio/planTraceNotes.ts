@@ -53,6 +53,7 @@ export function openingsNote(summary: SourceBuilding["summary"]): string | null 
   const lost = tags.unmatchedWindows + tags.unmatchedDoors;
   const what = [tags.unmatchedWindows ? `${tags.unmatchedWindows} window${tags.unmatchedWindows === 1 ? "" : "s"}` : "", tags.unmatchedDoors ? `${tags.unmatchedDoors} door${tags.unmatchedDoors === 1 ? "" : "s"}` : ""].filter(Boolean).join(" and ");
   return `${head} ${tags.matched} of the ${tags.found} window and door tags on the sheet sit at an opening and give it its size.` +
+    ((tags.recovered ?? 0) > 0 ? ` ${tags.recovered} of those ${tags.recovered === 1 ? "openings was" : "openings were"} found only because a tag pointed to ${tags.recovered === 1 ? "it" : "them"}: a wall piece beside ${tags.recovered === 1 ? "it was" : "them was"} too short for the usual reading.` : "") +
     (lost > 0 ? ` ${lost} tag${lost === 1 ? " sits" : "s sit"} away from every opening found, so ${what} ${lost === 1 ? "is" : "are"} missing from this model.` : "") +
     ` Without a tag, ${rules}`;
 }

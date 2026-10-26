@@ -107,6 +107,13 @@ Regenerate: `node proof/growth/2026-10-26-plan-coverage/matrix.mjs` from the rep
 | tags on all 3 gaps | read | 8 | 3 (1 / 2 / 0) | poche | 212 | 1:100 (verified) |  |
 | tags on 2 gaps and a tag away from every gap | read | 8 | 3 (0 / 2 / 1) | poche | 212 | 1:100 (verified) |  |
 
+## openings (a short wall piece beside the gap)
+
+| Case | Verdict | Walls | Openings (door / window / not classified) | Mode | Thickness read (mm) | Scale | Engine said |
+|---|---|---|---|---|---|---|---|
+| short return, no tags | read with different counts | 7 | 2 (0 / 0 / 2) | poche | 90 | 1:100 (verified) |  |
+| short return, a tag beside the gap | read | 8 | 3 (0 / 1 / 2) | poche | 90 | 1:100 (verified) |  |
+
 ## orientation (black fill, 212 mm)
 
 | Case | Verdict | Walls | Openings (door / window / not classified) | Mode | Thickness read (mm) | Scale | Engine said |
@@ -133,4 +140,4 @@ Regenerate: `node proof/growth/2026-10-26-plan-coverage/matrix.mjs` from the rep
 | stroke rotated 45 deg | refused | - | - | - | - | - | A 1:100 scale was read, but no walls were found. Walls are read as filled bands 60 to 600 mm thick (dark, or tinted when a few share one tint), or as pairs of parallel lines 60 to 400 mm apart. Page 1 has 8 stroked-line  |
 | stroke rotated 90 deg | asks for a wall thickness | - | - | - | - | - | 8 single lines; suggests 212 mm |
 
-**Total:** 69 plans; 44 read as drawn, 25 not.
+**Total:** 71 plans; 45 read as drawn, 26 not.
