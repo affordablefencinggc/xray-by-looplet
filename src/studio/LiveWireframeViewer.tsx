@@ -12,7 +12,7 @@ import { generatePlanTrace, PlanTraceNeedsWallThickness, sourceBuildingToPresent
 import { WallThicknessForm } from "./WallThicknessForm";
 import { strokedWallsNote } from "./wallThickness";
 import { nextFloorName, offerText, sheetsToStack, stackedText, type PlanSheet } from "./planTraceFloors";
-import { openingsNote, openingsText, planTraceReadNotes, sheetsNotReadText } from "./planTraceNotes";
+import { openingsNote, openingsText, planTraceReadNotes, sheetsNotReadAdvice, sheetsNotReadText } from "./planTraceNotes";
 import { generateLiveWireframe, pathData, type LiveWireframe } from "./liveWireframe";
 import { useFramingDefaults } from "./framingDefaultsStore";
 import { frameTrace, FramingTooLarge, NothingFramed, type FramingOutcome } from "./traceFraming";
@@ -335,7 +335,7 @@ export function LiveWireframeViewer({
           : "Building the 2D source outline for the selected plan sheet…"
         : trace
           ? `Plan sheet ${trace.selection.page} · ${trace.scene.summary.wallRuns} wall runs · ${openingsText(trace.scene.summary)} · ${trace.scene.summary.objects} source-linked objects · ${trace.scene.summary.calibration?.value ?? "verified scale"} verified calibration${trace.selection.mode === "automatic" ? ` · automatically selected from ${trace.selection.checkedPages} calibrated sheets` : ""}${sheetsNotReadText(trace.selection) ? ` · ${sheetsNotReadText(trace.selection)}` : ""}`
-          : noModelStatusLine(traceError, !(drawingPage && drawingPage.pathCount === 0))}
+          : noModelStatusLine(traceError, !(drawingPage && drawingPage.pathCount === 0) && outlineError === null)}
     </div>
   );
   const framingInfo = (
@@ -516,7 +516,7 @@ export function LiveWireframeViewer({
       )}
       {trace && sheetsNotReadText(trace.selection) && (
         <p role="note" className="live-wireframe-notice" data-testid="live-trace-sheets-not-read">
-          This model is of one sheet: {sheetsNotReadText(trace.selection)}. If one of them is another floor, set its scale in Takeoff and regenerate.
+          This model is of one sheet: {sheetsNotReadText(trace.selection)}. {sheetsNotReadAdvice(trace.selection)}
         </p>
       )}
       {trace && stackError && (
@@ -564,7 +564,7 @@ export function LiveWireframeViewer({
       )}
       {outlineError && (
         <p role="status" className="live-wireframe-notice">
-          The interactive model is ready; the optional 2D outline could not be generated:{" "}
+          {trace ? "The interactive model is ready; the optional 2D outline could not be generated:" : "The 2D source lines could not be generated either:"}{" "}
           {outlineError}
         </p>
       )}

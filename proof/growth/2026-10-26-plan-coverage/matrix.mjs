@@ -93,6 +93,23 @@ function wingBody({ angle, thicknessMm = 212 }) {
   return `q ${f(c * 1000) / 1000} ${f(s * 1000) / 1000} ${f(-s * 1000) / 1000} ${f(c * 1000) / 1000} 950 ${f(fy(300))} cm\n0 g\n${rects.map(([x, y, w, h]) => `${f(x)} ${f(y)} ${f(w)} ${f(h)} re f`).join("\n")}\nQ`;
 }
 
+/**
+ * A busy sheet: `count` tiny hollow squares (0.6 pt, 21 mm at 1:100, no wall) on a 2 pt grid around the house and the title, the way hatching, terrain symbols, furniture and
+ * dimension ticks fill a real CAD export. Written once per sheet; they are drawing shapes the trace has to sort through and none of them is a wall.
+ */
+function noiseBody(count) {
+  const ops = [];
+  for (let row = 0; ops.length < count && row < 420; row++) {
+    for (let column = 0; ops.length < count && column < 595; column++) {
+      const x = 4 + column * 2, y = 4 + row * 2;
+      if (x > 190 && x < 850 && y > 140 && y < 600) continue;       // the house
+      if (x > 880 && y > 760 && y < 815) continue;                  // the title and the printed scale
+      ops.push(`${f(x)} ${f(fy(y))} 0.6 0.6 re S`);
+    }
+  }
+  return `q 0 G 0.1 w\n${ops.join("\n")}\nQ\n`;
+}
+
 /** The whole page as a raw PDF: the drawing (optionally rotated about the house centre), then the title and the printed scale, never rotated. */
 export function pdfFor(variant) {
   const angle = variant.angle ?? 0, cx = X0 + WW / 2, cy = fy(Y0 + HH / 2);
@@ -104,7 +121,8 @@ export function pdfFor(variant) {
   const text = (x, y, size, label) => `BT /F1 ${size} Tf ${x} ${fy(y)} Td (${label}) Tj ET`;
   const tags = tagText(variant.tags, variant.stray, (variant.thicknessMm ?? 212) / MM_PER_PT, text);
   const wing = variant.wing === undefined ? "" : `${wingBody({ angle: variant.wing, thicknessMm: variant.thicknessMm })}\n`;
-  const content = `${placed}\n${wing}0 g\n${text(900, 780, 14, "GROUND FLOOR PLAN")}\n${text(900, 800, 12, "SCALE 1:100 @ A3")}\n${tags ? tags + "\n" : ""}`;
+  const busy = variant.noiseShapes ? noiseBody(variant.noiseShapes) : "";
+  const content = `${placed}\n${wing}${busy}0 g\n${text(900, 780, 14, "GROUND FLOOR PLAN")}\n${text(900, 800, 12, "SCALE 1:100 @ A3")}\n${tags ? tags + "\n" : ""}`;
   const objs = [
     "<< /Type /Catalog /Pages 2 0 R >>",
     "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
@@ -126,7 +144,7 @@ export function pdfFor(variant) {
   for (let k = 0; k < (variant.upperFloors ?? 0); k++) {
     const tt = (variant.thicknessMm ?? 212) / MM_PER_PT;
     const outer = [[X0, Y0, WW, tt], [X0, Y0 + HH - tt, WW, tt], [X0, Y0, tt, HH], [X0 + WW - tt, Y0, tt, HH]];
-    const body = `0 g\n${outer.map(([x, y, w, h]) => `${f(x)} ${f(fy(y + h))} ${f(w)} ${f(h)} re f`).join("\n")}\n${text(900, 780, 14, floorNames[k % floorNames.length])}\n${text(900, 800, 12, "SCALE 1:100 @ A3")}\n`;
+    const body = `${busy}0 g\n${outer.map(([x, y, w, h]) => `${f(x)} ${f(fy(y + h))} ${f(w)} ${f(h)} re f`).join("\n")}\n${text(900, 780, 14, floorNames[k % floorNames.length])}\n${text(900, 800, 12, "SCALE 1:100 @ A3")}\n`;
     const pageNumber = objs.length + 1;
     kids.push(pageNumber);
     objs.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Contents ${pageNumber + 1} 0 R /Resources << /Font << /F1 5 0 R >> >> >>`, `<< /Length ${body.length} >>\nstream\n${body}endstream`);

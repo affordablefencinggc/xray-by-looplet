@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
-import { planTraceRequestSchema, validatePlanTraceResult } from "./planTrace.server.ts";
+import { PLAN_TRACE_TIMEOUT_MESSAGE, planTraceRequestSchema, validatePlanTraceResult } from "./planTrace.server.ts";
 
 const sha = "a".repeat(64);
 function scene() {
@@ -99,6 +100,29 @@ test("a wall read at another angle is accepted with its angle and the count, and
   assert.throws(() => validatePlanTraceResult(withAngled(30, 0, [30]), input), "a count of none is left out, not written as zero");
   assert.throws(() => validatePlanTraceResult(withAngled(30, 1, [30, 20, 10, 5]), input), "at most three angles are read");
   assert.equal(validatePlanTraceResult(output(), input).scene.summary.angledWalls, undefined, "an older result without them is still accepted");
+});
+
+test("sheets that were not checked are optional, kept when present, and refused when they make no sense", () => {
+  const withCount = (notChecked: number) => {
+    const result = output();
+    result.selection = { ...result.selection, sheets: 20, withoutScale: 2, notChecked } as typeof result.selection;
+    return result;
+  };
+  assert.equal(validatePlanTraceResult(withCount(5), input).selection.notChecked, 5);
+  assert.throws(() => validatePlanTraceResult(withCount(0), input), "none is left out, not written as zero");
+  assert.throws(() => validatePlanTraceResult(withCount(-1), input));
+  assert.equal(validatePlanTraceResult(output(), input).selection.notChecked, undefined, "an older result without it is still accepted");
+});
+
+test("the timeout says what to do, and the tracer stops checking sheets well before the server gives up", () => {
+  assert.match(PLAN_TRACE_TIMEOUT_MESSAGE, /drawing and takeoff were not changed/);
+  assert.match(PLAN_TRACE_TIMEOUT_MESSAGE, /choose one plan sheet in Source page/);
+  assert.match(PLAN_TRACE_TIMEOUT_MESSAGE, /measure it in Takeoff/);
+  const python = readFileSync(new URL("../../engine/python/xray/plan_trace_protocol.py", import.meta.url), "utf8");
+  const budget = Number(/^TRACE_BUDGET_SECONDS = ([\d.]+)/m.exec(python)?.[1]);
+  const server = readFileSync(new URL("./planTrace.server.ts", import.meta.url), "utf8");
+  const limit = Number(/PLAN_TRACE_TIMEOUT_MESSAGE,\s*504,\s*\),\s*\),\s*([\d_]+),/.exec(server)?.[1]?.replace(/_/g, ""));
+  assert.ok(budget > 0 && limit > 0 && budget * 1000 <= limit / 1.5, `the sheet budget (${budget} s) leaves time to finish the sheet in hand before the server limit (${limit} ms)`);
 });
 
 test("the floors in a request are two to four different pages", () => {

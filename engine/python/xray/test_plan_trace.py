@@ -545,6 +545,108 @@ class OpenWallPairTests(unittest.TestCase):
         self.assertEqual(scene['summary']['wallHeightM'], 2.70)
 
 
+def reference_open_wall_bands(page, mm_per_pt):
+    """open_wall_bands as it was written before the pairing was indexed: every stroke is compared with every other. Kept here so the indexed version can be held to its exact answers."""
+    from xray import plan_trace as engine
+    runs = [engine._normalised_run(*run) for run in engine.open_runs(page, collinear_pt=engine.COLLINEAR_TOL_MM / mm_per_pt)]
+    viable = [run for run in runs if (run[3] - run[2]) * mm_per_pt >= engine.MIN_WALL_LENGTH_MM]
+    stats = {'runs': len(runs), 'viableRuns': len(viable), 'paired': 0, 'faces': 0}
+    bands, gaps, used_face, used_partner = [], [], set(), set()
+    for index in sorted(range(len(viable)), key=lambda i: -(viable[i][3] - viable[i][2])):
+        if index in used_face or index in used_partner:
+            continue
+        run = viable[index]
+        for side in (-1, 1):
+            candidates = []
+            for other_index, other in enumerate(viable):
+                if other_index == index or other_index in used_partner or other_index in used_face or other[0] != run[0]:
+                    continue
+                delta = other[1] - run[1]
+                if delta == 0 or (delta > 0) != (side > 0):
+                    continue
+                gap_mm = abs(delta) * mm_per_pt
+                if gap_mm < engine.WALL_MIN_MM or gap_mm > engine.WALL_MAX_MM:
+                    continue
+                low, high = max(run[2], other[2]), min(run[3], other[3])
+                overlap_mm = (high - low) * mm_per_pt
+                shorter_mm = min(run[3] - run[2], other[3] - other[2]) * mm_per_pt
+                if overlap_mm < engine.MIN_WALL_LENGTH_MM or overlap_mm < shorter_mm * engine.PAIR_OVERLAP_RATIO:
+                    continue
+                candidates.append((overlap_mm, other_index, other, low, high, gap_mm))
+            candidates.sort(key=lambda item: -item[0])
+            accepted = []
+            for candidate in candidates:
+                if any(not (candidate[4] <= taken[3] or candidate[3] >= taken[4]) for taken in accepted):
+                    continue
+                accepted.append(candidate)
+            if not accepted:
+                continue
+            by_position = sorted(accepted, key=lambda item: item[3])
+            for previous, following in zip(by_position, by_position[1:]):
+                width_mm = (following[3] - previous[4]) * mm_per_pt
+                if not engine.OPENING_MIN_MM <= width_mm <= engine.OPENING_MAX_MM:
+                    continue
+                mean_gap = (previous[5] + following[5]) / 2.0
+                gaps.append({'axis': run[0], 'perp': run[1] + side * (mean_gap / mm_per_pt) / 2.0, 'a': previous[4], 'b': following[3],
+                             'thicknessMm': max(previous[5], following[5]), 'widthMm': width_mm})
+            used_face.add(index)
+            stats['faces'] += 1
+            for overlap_mm, other_index, other, low, high, gap_mm in accepted:
+                used_partner.add(other_index)
+                perp = (run[1] + other[1]) / 2.0
+                half = gap_mm / mm_per_pt / 2.0
+                rect = ((low, perp - half, high, perp + half) if run[0] == 'h' else (perp - half, low, perp + half, high))
+                bands.append({'axis': run[0], 'perp': perp, 'a': low, 'b': high, 'thicknessMm': gap_mm, 'lengthMm': overlap_mm, 'rect': rect, 'paired': True})
+                stats['paired'] += 1
+    return bands, gaps, stats
+
+
+class IndexedPairingTests(unittest.TestCase):
+    """Pairing the open strokes of a page looks only at the strokes a wall's width away, and gives exactly the answers comparing every stroke with every other gave."""
+
+    @staticmethod
+    def random_page(seed, strokes):
+        import random
+        rng = random.Random(seed)
+        paths = []
+        for _ in range(strokes):
+            horizontal = rng.random() < 0.6
+            start, length, across = rng.uniform(0, 1500), rng.uniform(100, 1400), rng.choice([rng.uniform(0, 1200), rng.randrange(0, 12) * 100.0, rng.randrange(0, 12) * 100.0 + 90.0 + rng.choice([0.0, 0.01, 0.2])])
+            paths.append([['M', start, across], ['L', start + length, across]] if horizontal else [['M', across, start], ['L', across, start + length]])
+        return page_with(paths, width=2000, height=2000)
+
+    def test_the_indexed_pairing_gives_the_exact_answers_of_the_plain_one(self):
+        for seed in range(40):
+            page = self.random_page(seed, 60 + 7 * seed)
+            for mm_per_pt in (1.0, 2.5, 0.4):
+                self.assertEqual(open_wall_bands(page, mm_per_pt), reference_open_wall_bands(page, mm_per_pt), (seed, mm_per_pt))
+
+    def test_two_partners_that_overlap_equally_are_taken_in_the_order_the_strokes_came(self):
+        page = page_with([[['M', x0, y0], ['L', x1, y1]] for x0, y0, x1, y1 in [(100, 200, 1100, 200), (100, 300, 1100, 300), (100, 320, 1100, 320)]])
+        bands, _, _ = open_wall_bands(page, 1.0)
+        self.assertEqual([round(band['thicknessMm']) for band in bands], [100])         # the 300 line, not the 320 one that overlaps the same stretch just as much
+        self.assertEqual(open_wall_bands(page, 1.0), reference_open_wall_bands(page, 1.0))
+
+    def test_pages_with_pairs_in_them_are_among_those_compared(self):
+        paired = sum(len(open_wall_bands(self.random_page(seed, 60 + 7 * seed), 1.0)[0]) for seed in range(40))
+        self.assertGreater(paired, 200)            # the comparison above is of pages that pair a lot, not of empty answers
+
+    def test_a_page_of_many_strokes_far_apart_is_paired_in_a_blink_not_minutes(self):
+        import random
+        import time
+        rng = random.Random(3)
+        paths = []
+        for _ in range(8000):
+            start, length, across = rng.uniform(0, 1500), rng.uniform(600, 1400), rng.uniform(0, 4_000_000)
+            paths.append([['M', start, across], ['L', start + length, across]] if rng.random() < 0.5 else [['M', across, start], ['L', across, start + length]])
+        page = page_with(paths, width=2000, height=2000)
+        started = time.time()
+        bands, _, stats = open_wall_bands(page, 1.0)
+        self.assertLess(time.time() - started, 3.0)        # comparing every stroke with every other took 21 seconds for this page
+        self.assertGreater(stats['viableRuns'], 7000)      # the strokes are long enough to be walls; they are simply far from one another
+        self.assertLess(len(bands), stats['viableRuns'] // 2)
+
+
 class RegularArrayTests(unittest.TestCase):
     """Stair treads, hatching and dimension ticks must not read as walls."""
 

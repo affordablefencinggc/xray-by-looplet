@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { angledWallsNote, openingsNote, openingsText, planTraceReadNotes, sheetsNotReadText } from "./planTraceNotes.ts";
+import { angledWallsNote, openingsNote, openingsText, planTraceReadNotes, sheetsNotReadAdvice, sheetsNotReadText } from "./planTraceNotes.ts";
 
 const summary = (extra: Record<string, unknown>) => ({ wallRuns: 8, openings: 3, roofFaces: 4, objects: 12, visibleNamedRooms: 0, method: "m", status: "automatic-approximate", ...extra }) as Parameters<typeof planTraceReadNotes>[0];
 
@@ -21,6 +21,15 @@ test("the sheets left out for want of a scale are counted in words, and an older
   assert.equal(sheetsNotReadText({ sheets: 3, withoutScale: 1 }), "1 of the 3 sheets has no verified scale and was not read");
   assert.equal(sheetsNotReadText({ sheets: 5, withoutScale: 0 }), null);
   assert.equal(sheetsNotReadText({}), null);
+});
+
+test("sheets that have a scale but were not checked, because the set was too big to read in one go, are counted with the others", () => {
+  assert.equal(sheetsNotReadText({ sheets: 14, withoutScale: 4, notChecked: 3 }), "4 of the 14 sheets have no verified scale and were not read, and 3 more sheets that have a scale were not checked because the set was too big to read in one go");
+  assert.equal(sheetsNotReadText({ sheets: 14, withoutScale: 0, notChecked: 1 }), "1 more sheet that has a scale was not checked because the set was too big to read in one go");
+  assert.equal(sheetsNotReadText({ sheets: 14, withoutScale: 0, notChecked: 0 }), null);
+  assert.equal(sheetsNotReadAdvice({ withoutScale: 4 }), "If one of them is another floor, set its scale in Takeoff and regenerate.");
+  assert.equal(sheetsNotReadAdvice({ withoutScale: 0, notChecked: 3 }), "If one of them is the plan you want, choose its page in Source page.");
+  assert.equal(sheetsNotReadAdvice({ withoutScale: 2, notChecked: 3 }), "If one of them is another floor or the plan you want, set its scale in Takeoff or choose its page in Source page, and regenerate.");
 });
 
 test("a plan drawn tilted on the sheet says so, with the angle rounded, and a square one says nothing", () => {
@@ -81,5 +90,8 @@ test("the viewer shows these notes and the classified opening count in the view 
   assert.match(source, /data-testid="live-trace-openings"/);
   assert.equal((source.match(/openingsText\(trace\.scene\.summary\)/g) ?? []).length, 2, "both status lines use the classified count");
   assert.match(source, /sheetsNotReadText\(trace\.selection\)/, "the status line says how many sheets were not read");
+  assert.match(source, /noModelStatusLine\(traceError, !\(drawingPage && drawingPage\.pathCount === 0\) && outlineError === null\)/, "the 2D source lines are promised only while they have not failed to generate");
+  assert.match(source, /The 2D source lines could not be generated either:/, "a refusal with no model is not told the interactive model is ready");
+  assert.match(source, /sheetsNotReadAdvice\(trace\.selection\)/, "and what to do about them, which depends on why they were not read");
   assert.match(source, /data-testid="live-trace-sheets-not-read"/, "the same is said at the top of the model, not only in the status line under it");
 });

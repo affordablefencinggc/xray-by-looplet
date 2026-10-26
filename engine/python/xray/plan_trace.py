@@ -38,6 +38,7 @@ import hashlib
 import json
 import math
 import sys
+from bisect import bisect_left, bisect_right
 from pathlib import Path
 
 from xray.opening_tags import MAX_DISTANCE_MM as MAX_TAG_DISTANCE_MM
@@ -1094,6 +1095,15 @@ def open_wall_bands(page, mm_per_pt):
     gaps = []
     used_face = set()
     used_partner = set()
+    # A partner lies a wall's width away: only the strokes of the same direction whose centre line is between WALL_MIN_MM and WALL_MAX_MM from this one are looked at (found by
+    # position, not by comparing with every stroke on the page), and in the order they came, so the answers are exactly those of comparing every stroke with every other.
+    by_direction = {}
+    for position, run in enumerate(viable):
+        by_direction.setdefault(run[0], []).append((run[1], position))
+    for items in by_direction.values():
+        items.sort()
+    centre_lines = {direction: [centre for centre, _ in items] for direction, items in by_direction.items()}
+    nearest_pt, farthest_pt = WALL_MIN_MM / mm_per_pt - 1.0, WALL_MAX_MM / mm_per_pt + 1.0
     # Longest stroke first, so a wall's outer face claims its own facing pieces
     # before a shorter stroke can claim them as part of something else.
     for index in sorted(range(len(viable)), key=lambda i: -(viable[i][3] - viable[i][2])):
@@ -1102,7 +1112,11 @@ def open_wall_bands(page, mm_per_pt):
         run = viable[index]
         for side in (-1, 1):
             candidates = []
-            for other_index, other in enumerate(viable):
+            centres, items = centre_lines[run[0]], by_direction[run[0]]
+            first = bisect_left(centres, run[1] + nearest_pt) if side > 0 else bisect_left(centres, run[1] - farthest_pt)
+            last = bisect_right(centres, run[1] + farthest_pt) if side > 0 else bisect_right(centres, run[1] - nearest_pt)
+            for other_index in sorted(position for _, position in items[first:last]):
+                other = viable[other_index]
                 if other_index == index or other_index in used_partner \
                         or other_index in used_face or other[0] != run[0]:
                     continue

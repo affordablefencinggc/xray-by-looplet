@@ -1,0 +1,127 @@
+{
+  "schema": "xray.plan-trace.limits/v1",
+  "baseUrl": "http://127.0.0.1:8084/",
+  "mode": "red",
+  "startedAt": "2026-10-26T12:40:52.763Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "53d30fd249de6cbaf60c0963c66ecab5fe277c6d",
+    "subject": "fix(plan-trace): a sheet too heavy to read or to show as source lines says so and promises neither; the busy-sheet option for the coverage generator # checkpoint: plan-limits-h0b",
+    "changes": "M engine/python/xray/plan_trace_protocol.py"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "synthetic house with busy sheets",
+          "steps": [
+            {
+              "id": "no-3d-model-is-built",
+              "pass": true,
+              "text": "section says: Untitled project Too-Detailed.pdf | Sheet 1 of 1 Source page 1 Interactive 3D 2D source lines Regenerate from current PD"
+            },
+            {
+              "id": "the-refusal-says-which-sheet-how-many-shapes-and-the-limit",
+              "pass": true,
+              "text": "reason: Page 1 is too detailed to read as a plan: it has 61,008 drawing shapes and the 3D trace reads at most 60,000 on one sheet. No 3D model was made and nothing was "
+            },
+            {
+              "id": "the-refusal-says-what-to-do",
+              "pass": true,
+              "text": "the reason names printing the plan alone, Takeoff, Design and the drawing in Drawings"
+            },
+            {
+              "id": "the-refusal-does-not-blame-the-scale",
+              "pass": true,
+              "text": "no 'scale' in the reason apart from setting it for Takeoff"
+            },
+            {
+              "id": "the-view-does-not-promise-source-lines-it-cannot-show",
+              "pass": true,
+              "text": "after the outline was tried: The 2D source lines could not be generated either: This sheet has more drawing shapes than the source lines can show in one piece (Result too large; choose a smaller region). The drawing itself still "
+            },
+            {
+              "id": "the-model-is-read-from-the-first-sheets",
+              "pass": false,
+              "text": "status: Untitled project Big-Set.pdf | Sheet 1 of 4 Source page 1 2 3 4 Interactive 3D 2D source lines Regenerate from current P"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "A sheet of 61,008 shapes is refused in words: which sheet, how many shapes, the limit, and what to do",
+      "file": "runs-red-no-retry/desktop-1280x800/01-too-detailed.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 98425,
+      "sha256": "0f429f977a5cc1ff3e6d41b32652e72eb46027540d97d012ba5a2e3433d83416"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "synthetic house with busy sheets",
+      "steps": [
+        {
+          "id": "no-3d-model-is-built",
+          "pass": true,
+          "text": "section says: Untitled project Too-Detailed.pdf | Sheet 1 of 1 Source page 1 Interactive 3D 2D source lines Regenerate from current PD"
+        },
+        {
+          "id": "the-refusal-says-which-sheet-how-many-shapes-and-the-limit",
+          "pass": true,
+          "text": "reason: Page 1 is too detailed to read as a plan: it has 61,008 drawing shapes and the 3D trace reads at most 60,000 on one sheet. No 3D model was made and nothing was "
+        },
+        {
+          "id": "the-refusal-says-what-to-do",
+          "pass": true,
+          "text": "the reason names printing the plan alone, Takeoff, Design and the drawing in Drawings"
+        },
+        {
+          "id": "the-refusal-does-not-blame-the-scale",
+          "pass": true,
+          "text": "no 'scale' in the reason apart from setting it for Takeoff"
+        },
+        {
+          "id": "the-view-does-not-promise-source-lines-it-cannot-show",
+          "pass": true,
+          "text": "after the outline was tried: The 2D source lines could not be generated either: This sheet has more drawing shapes than the source lines can show in one piece (Result too large; choose a smaller region). The drawing itself still "
+        },
+        {
+          "id": "the-model-is-read-from-the-first-sheets",
+          "pass": false,
+          "text": "status: Untitled project Big-Set.pdf | Sheet 1 of 4 Source page 1 2 3 4 Interactive 3D 2D source lines Regenerate from current P"
+        }
+      ]
+    }
+  ],
+  "failure": "desktop-1280x800: the-model-is-read-from-the-first-sheets: status: Untitled project Big-Set.pdf | Sheet 1 of 4 Source page 1 2 3 4 Interactive 3D 2D source lines Regenerate from current P",
+  "finishedAt": "2026-10-26T12:42:26.787Z"
+}
