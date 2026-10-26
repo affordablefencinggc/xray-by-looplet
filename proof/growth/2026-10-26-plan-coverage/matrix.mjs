@@ -101,6 +101,16 @@ export function pdfFor(variant) {
     `<< /Length ${content.length} >>\nstream\n${content}endstream`,
     "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
   ];
+  // extraSheets: more pages after the plan, each only a title and a line of notes (no printed scale), the way a cover sheet or a schedule is: sheets the scale check cannot read.
+  const titles = ["COVER SHEET AND DRAWING LIST", "WINDOW SCHEDULE NOTES", "GENERAL NOTES"];
+  const kids = [3];
+  for (let k = 0; k < (variant.extraSheets ?? 0); k++) {
+    const body = `${text(100, 100, 24, titles[k % titles.length])}\n${text(100, 140, 12, "SHEET " + (k + 2))}\n`;
+    const pageNumber = objs.length + 1;
+    kids.push(pageNumber);
+    objs.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Contents ${pageNumber + 1} 0 R /Resources << /Font << /F1 5 0 R >> >> >>`, `<< /Length ${body.length} >>\nstream\n${body}endstream`);
+  }
+  if (kids.length > 1) objs[1] = `<< /Type /Pages /Kids [${kids.map((n) => `${n} 0 R`).join(" ")}] /Count ${kids.length} >>`;
   let pdf = "%PDF-1.4\n"; const offsets = [];
   objs.forEach((o, i) => { offsets.push(pdf.length); pdf += `${i + 1} 0 obj\n${o}\nendobj\n`; });
   const xref = pdf.length;

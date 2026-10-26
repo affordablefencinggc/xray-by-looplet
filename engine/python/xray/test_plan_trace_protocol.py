@@ -192,8 +192,24 @@ class DiscoveryTests(unittest.TestCase):
                  1: fake_scene(1, 0, 0), 2: fake_scene(2, 20, 8), 3: fake_scene(3, 25, 12),
              }[page]):
             result = trace_request(request(), engine_runner=lambda path: self.engine)
-        self.assertEqual(result["selection"], {"mode": "automatic", "page": 2, "checkedPages": 3, "traceablePages": 3, "failedPages": 0})
+        self.assertEqual(result["selection"], {"mode": "automatic", "page": 2, "checkedPages": 3, "traceablePages": 3, "failedPages": 0, "sheets": 3, "withoutScale": 0})
         self.assertEqual(result["scene"]["source"]["name"], "test-plan.pdf")
+
+    def test_the_sheets_that_were_not_read_for_want_of_a_scale_are_counted(self):
+        engine = {"document": {"sha256": DIGEST, "pages": [
+            {"n": 1, "scale": {"verified": False, "mmPerPt": 1}},
+            {"n": 2, "scale": {"verified": True, "mmPerPt": 1, "value": "1:50"}},
+            {"n": 3, "scale": {"verified": False, "mmPerPt": 1}},
+            {"n": 4, "scale": {"verified": True, "mmPerPt": 1, "value": "1:50"}},
+            {"n": 5},
+        ]}}
+        with patch("xray.plan_trace_protocol.extract_pdf", return_value={"pages": []}),              patch("xray.plan_trace_protocol._page_text", return_value={2: "ground floor plan", 4: "elevation"}),              patch("xray.plan_trace_protocol.build_scene", side_effect=lambda extracted, page, mm, scale: fake_scene(page, 20, 8)):
+            selection = trace_request(request(), engine_runner=lambda path: engine)["selection"]
+        self.assertEqual((selection["sheets"], selection["checkedPages"], selection["withoutScale"]), (5, 2, 3))
+        # a scale the person locked in Takeoff makes a sheet readable, so it is no longer counted as unread
+        with patch("xray.plan_trace_protocol.extract_pdf", return_value={"pages": []}),              patch("xray.plan_trace_protocol._page_text", return_value={2: "ground floor plan", 3: "plan", 4: "elevation"}),              patch("xray.plan_trace_protocol.build_scene", side_effect=lambda extracted, page, mm, scale: fake_scene(page, 20, 8)):
+            locked = trace_request(request(scales=[{"page": 3, "mmPerPt": 1.0, "value": "1:50"}]), engine_runner=lambda path: engine)["selection"]
+        self.assertEqual((locked["sheets"], locked["checkedPages"], locked["withoutScale"]), (5, 3, 2))
 
     def test_explicit_page_is_kept_and_requires_verified_calibration(self):
         with patch("xray.plan_trace_protocol.extract_pdf", return_value={"pages": []}), \

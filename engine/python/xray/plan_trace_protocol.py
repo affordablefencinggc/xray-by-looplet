@@ -422,6 +422,7 @@ def trace_request(raw: object, *, engine_runner=None) -> dict:
         if document.get("sha256") != digest:
             raise ProtocolError("Calibration result does not match this source PDF.")
         scales = _calibration_pages(engine_result)
+        sheet_count = len(document["pages"]) if isinstance(document.get("pages"), list) else len(scales)
         # A scale the person locked in Takeoff fills any page the engine could not verify itself. The engine's own verified scale wins where it has one.
         for locked_page, locked in locked_scales.items():
             scales.setdefault(locked_page, locked)
@@ -482,6 +483,9 @@ def trace_request(raw: object, *, engine_runner=None) -> dict:
                 "checkedPages": len(candidates),
                 "traceablePages": len(scenes),
                 "failedPages": failures,
+                # How much of the drawing this model is of: every sheet the scale check saw, and those it could not read for want of a verified or locked scale.
+                "sheets": sheet_count,
+                "withoutScale": max(0, sheet_count - len(scales)),
             },
             "scene": scene,
         }

@@ -54,6 +54,16 @@ function output() {
 }
 const input = { pdfBase64: "JVBERi0=", sha256: sha, name: "plan.pdf" };
 
+test("the sheet counts are optional, kept when present, and refused when they make no sense", () => {
+  const withCounts = output();
+  withCounts.selection = { ...withCounts.selection, sheets: 14, withoutScale: 4 } as typeof withCounts.selection;
+  assert.deepEqual(validatePlanTraceResult(withCounts, input).selection, { mode: "automatic", page: 2, checkedPages: 2, traceablePages: 1, failedPages: 1, sheets: 14, withoutScale: 4 });
+  assert.equal(validatePlanTraceResult(output(), input).selection.sheets, undefined, "an older result without them is still accepted");
+  const absurd = output();
+  absurd.selection = { ...absurd.selection, sheets: 3, withoutScale: -1 } as typeof absurd.selection;
+  assert.throws(() => validatePlanTraceResult(absurd, input));
+});
+
 test("server accepts only source-matched automatic plan scenes", () => {
   assert.equal(validatePlanTraceResult(output(), input).selection.page, 2);
   const mismatch = output();

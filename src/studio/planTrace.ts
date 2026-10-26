@@ -14,6 +14,9 @@ const resultSchema = z
         checkedPages: z.number().int().positive().max(20),
         traceablePages: z.number().int().positive().max(20),
         failedPages: z.number().int().nonnegative().max(20),
+        /** How many sheets the drawing has and how many of them were not read for want of a verified or locked scale (absent in an older result). */
+        sheets: z.number().int().positive().max(100).optional(),
+        withoutScale: z.number().int().nonnegative().max(100).optional(),
       })
       .strict(),
     scene: z.unknown(),

@@ -23,6 +23,16 @@ export function planTraceReadNotes(summary: SourceBuilding["summary"]): string[]
 }
 
 /**
+ * What the model is NOT of: "3 of the 14 sheets have no verified scale and were not read", or null when every sheet was read (or an older result does not say).
+ * A person who sees one plan sheet should know that other sheets were left out, because one of them may be another storey.
+ */
+export function sheetsNotReadText(selection: { sheets?: number; withoutScale?: number }): string | null {
+  const { sheets, withoutScale } = selection;
+  if (sheets === undefined || withoutScale === undefined || withoutScale <= 0) return null;
+  return `${withoutScale} of the ${sheets} sheets ${withoutScale === 1 ? "has" : "have"} no verified scale and ${withoutScale === 1 ? "was" : "were"} not read`;
+}
+
+/**
  * The opening count with what is known about the openings: "13 openings (4 doors, 3 windows, 6 not classified)". A door is an opening a tag on the sheet
  * calls a door or a swing arc sits on, a window one a tag calls a window or paired interior tracks confirm; the rest are not classified, because a gap says
  * nothing on its own. An older scene without the classification gets the plain count.
