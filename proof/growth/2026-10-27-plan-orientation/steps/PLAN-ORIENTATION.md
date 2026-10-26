@@ -25,7 +25,7 @@ No register row is ticked by this package. Found while chasing a black roof in a
 ## Self-walk (edge cases tried)
 
 - A house with door gaps on all three openings (the pixel check), a three-storey set on its third sheet, a roof of one plane, a face with no area, an empty index list.
-- Not tried: a hip roof with its ridge at the other orientation (the engine draws the depth-wise and width-wise forms with the same code), a CAD "Source-linked components" model (its mapping was not touched and its orientation was not looked at), a model after Record camera on the Render page (see Limits).
+- Not tried: a hip roof with its ridge at the other orientation (the engine draws the depth-wise and width-wise forms with the same code), a model after Record camera on the Render page (see Limits). Looked at afterwards, by eye and with no harness: the CAD "Source-linked components" Plan view of the repository's `engine/fixtures/cad/demo-house.dxf` (13 doors and windows) matches its drawing, with three windows along the top, the kitchen door at the foot and two windows on the left in the same order, so that path is not mirrored and its mapping was left alone.
 
 ## Limits
 
