@@ -6,7 +6,8 @@ from pathlib import Path
 from unittest.mock import patch
 
 from xray.plan_trace import PlanTraceError
-from xray.plan_trace_protocol import NeedsScaleError, ProtocolError, _decode_request, _roof_spec, describe_no_walls, main, trace_request
+from xray.plan_trace_protocol import NeedsScaleError, NeedsWallThicknessError, ProtocolError, _decode_request, _roof_spec, describe_no_walls, main, trace_request
+from xray.test_plan_trace import MM_PER_PT, centrelines, extracted_for, stroked_page
 
 
 PDF = b"%PDF-protocol-test"
@@ -291,6 +292,81 @@ class NeedsScaleAnswerTests(unittest.TestCase):
         code, payload = run(ProtocolError("Unsupported PDF data; no model was generated."))
         self.assertEqual(code, 1)
         self.assertNotIn("code", payload)
+
+
+class StrokedWallRequestTests(unittest.TestCase):
+    """Single-line walls: the engine asks for a thickness, offers the drawn line weight as a suggestion only, and uses nothing the person did not supply."""
+
+    ENGINE = {"document": {"sha256": DIGEST, "pages": [{"n": 1, "scale": {"verified": True, "mmPerPt": MM_PER_PT, "value": "1:100"}}]}}
+
+    def trace(self, extracted, **changes):
+        with patch("xray.plan_trace_protocol.extract_pdf", return_value=extracted), \
+             patch("xray.plan_trace_protocol._page_text", return_value={1: "ground floor plan"}), \
+             patch("xray.plan_trace_protocol._roof_spec", return_value=None):
+            return trace_request(request(**changes), engine_runner=lambda path: self.ENGINE)
+
+    def test_the_thickness_is_a_number_the_reader_can_use(self):
+        self.assertEqual(_decode_request(request(wallThicknessMm=212))[5], 212.0)
+        self.assertEqual(_decode_request(request(wallThicknessMm=60.0))[5], 60.0)
+        self.assertEqual(_decode_request(request(wallThicknessMm=400))[5], 400.0)
+        self.assertIsNone(_decode_request(request())[5])
+        for bad in (0, 59.9, 400.1, -1, True, "212", [212], float("nan")):
+            with self.assertRaisesRegex(ProtocolError, "wall thickness"):
+                _decode_request(request(wallThicknessMm=bad))
+
+    def test_single_lines_without_a_thickness_ask_for_one_and_never_guess(self):
+        extracted = extracted_for(stroked_page(centrelines(), 6.0))
+        with self.assertRaises(NeedsWallThicknessError) as caught:
+            self.trace(extracted)
+        error = caught.exception
+        self.assertEqual(error.code, "needs-wall-thickness")
+        self.assertEqual(error.stroked_lines, 8)
+        self.assertEqual(error.suggested_mm, 212, "6 pt at 1:100 is 211.7 mm: offered as a suggestion for the person to confirm")
+        self.assertIn("single lines", str(error))
+        self.assertIn("none was guessed", str(error))
+
+    def test_a_hairline_or_a_very_thick_line_is_not_offered_as_a_wall_thickness(self):
+        for width in (0.25, 0.5, 12.0):
+            with self.assertRaises(NeedsWallThicknessError) as caught:
+                self.trace(extracted_for(stroked_page(centrelines(), width)))
+            self.assertIsNone(caught.exception.suggested_mm, width)
+            self.assertEqual(caught.exception.stroked_lines, 8)
+
+    def test_with_a_thickness_the_single_lines_become_a_model_that_says_so(self):
+        for width in (0.5, 6.0):
+            result = self.trace(extracted_for(stroked_page(centrelines(), width)), wallThicknessMm=212)
+            summary = result["scene"]["summary"]
+            self.assertEqual((summary["wallRuns"], summary["openings"], summary["readMode"]), (8, 3, "stroke"))
+            self.assertEqual(result["selection"]["page"], 1)
+
+    def test_a_thickness_the_reader_cannot_use_is_refused_before_any_tracing(self):
+        with self.assertRaisesRegex(ProtocolError, "wall thickness"):
+            self.trace(extracted_for(stroked_page(centrelines(), 6.0)), wallThicknessMm=30)
+
+    def test_too_few_lines_are_not_a_plan_and_keep_the_ordinary_refusal(self):
+        extracted = extracted_for(stroked_page(centrelines()[:3], 6.0))
+        with self.assertRaises(ProtocolError) as caught:
+            self.trace(extracted)
+        self.assertNotIsInstance(caught.exception, NeedsWallThicknessError)
+        self.assertIn("no walls were found", str(caught.exception))
+
+    def test_a_sheet_that_has_no_long_lines_stays_refused_even_with_a_thickness(self):
+        with self.assertRaises(ProtocolError) as caught:
+            self.trace(extracted_for(stroked_page([[["M", 10, 10], ["L", 20, 10]]] * 6, 6.0)), wallThicknessMm=212)
+        self.assertNotIsInstance(caught.exception, NeedsWallThicknessError)
+
+    def test_the_command_line_marks_the_thickness_request_with_a_code_and_its_figures(self):
+        import io, json, sys
+        from unittest.mock import MagicMock
+        stdin = MagicMock()
+        stdin.buffer.read.return_value = b"{}"
+        out = io.StringIO()
+        error = NeedsWallThicknessError("This sheet draws its walls as single lines.", stroked_lines=8, suggested_mm=212)
+        with patch.object(sys, "stdin", stdin), patch.object(sys, "stdout", out), patch("xray.plan_trace_protocol.trace_request", side_effect=error):
+            code = main()
+        payload = json.loads(out.getvalue())
+        self.assertEqual(code, 1)
+        self.assertEqual((payload["code"], payload["strokedLines"], payload["suggestedThicknessMm"]), ("needs-wall-thickness", 8, 212))
 
 
 if __name__ == "__main__":

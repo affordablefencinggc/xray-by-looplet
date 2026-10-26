@@ -110,3 +110,13 @@ test("the request accepts locked scales and refuses anything else in them", () =
   assert.equal(withScale({ page: 9, mmPerPt: 8, verified: true }), false);
   assert.equal(planTraceRequestSchema.safeParse({ ...base, scales: Array(101).fill({ page: 1, mmPerPt: 8 }) }).success, false);
 });
+
+test("the request accepts a wall thickness the reader can use and nothing else", () => {
+  const base = { pdfBase64: "JVBERi0=", sha256: "a".repeat(64), name: "plan.pdf" };
+  const withThickness = (value: unknown) => planTraceRequestSchema.safeParse({ ...base, wallThicknessMm: value }).success;
+  assert.equal(withThickness(60), true);
+  assert.equal(withThickness(212.5), true);
+  assert.equal(withThickness(400), true);
+  for (const bad of [59.9, 400.1, 0, -1, "212", null, Number.NaN]) assert.equal(withThickness(bad), false, String(bad));
+  assert.equal(planTraceRequestSchema.safeParse(base).success, true);
+});

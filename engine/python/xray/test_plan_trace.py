@@ -17,9 +17,9 @@ import pikepdf
 
 from xray.plan_trace import (
     COLLINEAR_TOL_MM, OPENING_MIN_MM, PlanTraceError, WALL_MAX_MM, WALL_MIN_MM,
-    band_region, build_scene, drop_regular_arrays, export_wireframe, main, merge_bands,
+    band_region, build_scene, build_scene_with_stroked_walls, drop_regular_arrays, export_wireframe, main, merge_bands,
     open_wall_bands, plan_region, rectangles, rectangles_with_paint,
-    rule_confirmed_window_openings, subpaths,
+    rule_confirmed_window_openings, stroked_wall_runs, subpaths,
     symbol_rectangles, trace_plan, traced_openings, validate_trace_scene, wall_bands,
     within_region)
 from xray.source_building import BuildingError
@@ -796,6 +796,84 @@ class EndToEndTests(unittest.TestCase):
             other.write_bytes(other.read_bytes() + b'\n%changed')
             with self.assertRaisesRegex(BuildingError, 'SHA-256'):
                 export_wireframe(scene_path, other, Path(directory) / 'wireframe')
+
+
+# One storey drawn the way many plans are: each wall a single stroked line, no thickness in the drawing. 1 pt is 35.2778 mm at 1:100.
+MM_PER_PT = 35.2778
+HOUSE = [  # [x, y, w, h] top-left outer rectangles of 8 wall segments, wall thickness 6 pt (212 mm): the plan-styles house
+    (200, 150, 80, 6), (360, 150, 480, 6), (200, 584, 300, 6), (580, 584, 260, 6),
+    (200, 150, 6, 440), (834, 150, 6, 440), (560, 156, 6, 150), (560, 400, 6, 184)]
+
+
+def centrelines(walls=HOUSE):
+    paths = []
+    for x, y, w, h in walls:
+        paths.append([['M', x, y + h / 2], ['L', x + w, y + h / 2]] if w > h else [['M', x + w / 2, y], ['L', x + w / 2, y + h]])
+    return paths
+
+
+def stroked_page(paths, width_pt=6.0):
+    return page_with(paths, paint=[{'fill': False, 'stroke': True, 'strokeWidth': width_pt} for _ in paths])
+
+
+class StrokedWallTests(unittest.TestCase):
+    """Walls drawn as single lines carry no thickness, so none is ever guessed: they become walls only with a thickness the person supplies."""
+
+    def test_single_lines_are_not_walls_without_a_thickness(self):
+        with self.assertRaisesRegex(PlanTraceError, 'No wall bands found'):
+            build_scene(extracted_for(stroked_page(centrelines())), 1, MM_PER_PT)
+
+    def test_a_typed_thickness_makes_single_lines_walls_and_their_gaps_openings(self):
+        scene = build_scene_with_stroked_walls(extracted_for(stroked_page(centrelines())), 1, MM_PER_PT, 212.0)
+        summary = scene['summary']
+        self.assertEqual((summary['wallRuns'], summary['openings']), (8, 3))
+        self.assertEqual(summary['readMode'], 'stroke')
+        self.assertAlmostEqual(summary['thicknessMm']['median'], 212.0, delta=1.0)
+        widths = sorted(round(float(o['label'].split(' ')[0])) for o in scene['objects'] if o['category'] == 'opening')
+        self.assertEqual(widths, [2822, 2822, 3316], 'free ends are not lengthened, so the gaps keep the width drawn: 80, 80 and 94 pt')
+        self.assertTrue(any('single stroked line' in a and '212 mm' in a for a in scene['assumptions']), scene['assumptions'])
+        wall = next(o for o in scene['objects'] if o['category'] == 'wall')
+        self.assertIn('single stroked line', wall['sourceRefs'][0]['note'])
+        self.assertIn('212 mm', wall['sourceRefs'][0]['note'])
+        validate_trace_scene(scene)
+
+    def test_the_thickness_must_be_one_the_reader_can_use(self):
+        extracted = extracted_for(stroked_page(centrelines()))
+        for bad in (0, 59.9, 400.1, -50, float('nan'), True, '212'):
+            with self.assertRaisesRegex(PlanTraceError, '60 and 400'):
+                build_scene_with_stroked_walls(extracted, 1, MM_PER_PT, bad)
+
+    def test_corners_drawn_centre_to_centre_are_closed_to_the_outer_faces(self):
+        outline = [[['M', 100, 100], ['L', 500, 100]], [['M', 100, 400], ['L', 500, 400]], [['M', 100, 100], ['L', 100, 400]], [['M', 500, 100], ['L', 500, 400]]]
+        scene = build_scene_with_stroked_walls(extracted_for(stroked_page(outline)), 1, MM_PER_PT, 212.0)
+        thickness_pt = 212.0 / MM_PER_PT
+        lengths = sorted(round(float(o['label'].split(' ')[0])) for o in scene['objects'] if o['category'] == 'wall')
+        # Each wall runs from outer face to outer face: the 300 pt sides and the 400 pt sides are each one thickness longer than the centre lines drawn.
+        self.assertEqual(lengths, [round((300 + thickness_pt) * MM_PER_PT)] * 2 + [round((400 + thickness_pt) * MM_PER_PT)] * 2)
+        self.assertEqual(scene['summary']['wallRuns'], 4)
+
+    def test_short_lines_diagonals_curves_and_filled_shapes_are_not_walls(self):
+        paths = centrelines() + [
+            [['M', 300, 700], ['L', 310, 700]],                     # a 353 mm tick: shorter than any wall
+            [['M', 300, 720], ['L', 400, 780]],                     # a diagonal is never snapped to a wall
+            [['M', 300, 740], ['C', 320, 700, 360, 700, 380, 740]],  # a curve is never approximated into a wall
+            [['M', 300, 800], ['L', 500, 800], ['L', 500, 810], ['L', 300, 810], ['Z']]]  # a closed shape is not a single line
+        paint = [{'fill': False, 'stroke': True}] * 11 + [{'fill': True, 'fillColor': [0, 0, 0, 255], 'stroke': False}]
+        page = page_with(paths, paint=paint)
+        self.assertEqual(len(stroked_wall_runs(page, MM_PER_PT)), 8)
+
+    def test_a_sheet_that_already_reads_is_left_alone_by_a_typed_thickness(self):
+        black = page_with([rect_path(x, y, x + w, y + h) for x, y, w, h in HOUSE], paint=[{'fill': True, 'fillColor': [0, 0, 0, 255]} for _ in HOUSE])
+        plain = build_scene(extracted_for(black), 1, MM_PER_PT)
+        with_thickness = build_scene_with_stroked_walls(extracted_for(black), 1, MM_PER_PT, 300.0)
+        self.assertEqual(with_thickness['summary']['readMode'], 'poche')
+        self.assertEqual(with_thickness['summary']['wallRuns'], plain['summary']['wallRuns'])
+        self.assertFalse(any('single stroked line' in a for a in with_thickness['assumptions']))
+
+    def test_hairlines_and_thick_lines_alike_wait_for_the_person(self):
+        for width in (0.25, 0.5, 6.0, 12.0):
+            with self.assertRaisesRegex(PlanTraceError, 'No wall bands found'):
+                build_scene(extracted_for(stroked_page(centrelines(), width)), 1, MM_PER_PT)
 
 
 if __name__ == '__main__':

@@ -23,6 +23,8 @@ export const planTraceRequestSchema = z
     name: z.string().min(1).max(300),
     page: z.number().int().min(1).max(100).optional(),
     scales: z.array(lockedScaleSchema).max(100).optional(),
+    /** How thick the walls are, for a sheet that draws them as single lines. Supplied by the person; never defaulted or read from a line weight. */
+    wallThicknessMm: z.number().min(60).max(400).optional(),
   })
   .strict();
 const requestSchema = planTraceRequestSchema;
@@ -45,6 +47,15 @@ const outputSchema = z
 
 /** The drawing has no scale the engine verified and none was locked in Takeoff. Expected, not a fault, so it is an ordinary answer. */
 export type PlanTraceNeedsScale = { schema: "xray.plan-trace-needs-scale/v1"; message: string };
+
+/** The sheet draws its walls as single lines, which carry no thickness. Also an ordinary answer: the person is asked how thick the walls are. */
+export type PlanTraceNeedsWallThickness = {
+  schema: "xray.plan-trace-needs-wall-thickness/v1";
+  message: string;
+  strokedLines: number;
+  /** The drawn line weight at the sheet's scale when that is a thickness the reader can use; only ever a suggestion for the person to confirm. */
+  suggestedThicknessMm: number | null;
+};
 
 export type PlanTraceResult = {
   schema: "xray.plan-trace-result/v1";
@@ -97,7 +108,7 @@ let busy = false;
 export async function runPlanTrace(
   raw: unknown,
   signal?: AbortSignal,
-): Promise<PlanTraceResult | PlanTraceNeedsScale> {
+): Promise<PlanTraceResult | PlanTraceNeedsScale | PlanTraceNeedsWallThickness> {
   const parsed = requestSchema.safeParse(raw);
   if (!parsed.success) throw new AssistantServiceError("Invalid plan trace request.", 400);
   if (busy)
@@ -115,7 +126,7 @@ export async function runPlanTrace(
     const { tmpdir } = await import("node:os");
     const { resolve, delimiter, join } = await import("node:path");
     workDir = await mkdtemp(join(tmpdir(), "xray-plan-trace-"));
-    return await new Promise<PlanTraceResult | PlanTraceNeedsScale>((resolveResult, rejectResult) => {
+    return await new Promise<PlanTraceResult | PlanTraceNeedsScale | PlanTraceNeedsWallThickness>((resolveResult, rejectResult) => {
       const child: ChildProcessWithoutNullStreams = spawn(
         process.env.XRAY_PYTHON_EXECUTABLE || "python",
         ["-B", "-m", "xray.plan_trace_protocol"],
@@ -137,7 +148,7 @@ export async function runPlanTrace(
       const chunks: Buffer[] = [];
       let bytes = 0,
         finished = false;
-      const finish = (error?: Error, value?: PlanTraceResult | PlanTraceNeedsScale) => {
+      const finish = (error?: Error, value?: PlanTraceResult | PlanTraceNeedsScale | PlanTraceNeedsWallThickness) => {
         if (finished) return;
         finished = true;
         clearTimeout(timer);
@@ -192,6 +203,16 @@ export async function runPlanTrace(
             const rawResult = JSON.parse(Buffer.concat(chunks).toString("utf8"));
             if (rawResult.code === "needs-scale" && typeof rawResult.error === "string") {
               finish(undefined, { schema: "xray.plan-trace-needs-scale/v1", message: rawResult.error.slice(0, 500) });
+              return;
+            }
+            if (rawResult.code === "needs-wall-thickness" && typeof rawResult.error === "string") {
+              const lines = Number(rawResult.strokedLines), suggested = rawResult.suggestedThicknessMm;
+              finish(undefined, {
+                schema: "xray.plan-trace-needs-wall-thickness/v1",
+                message: rawResult.error.slice(0, 500),
+                strokedLines: Number.isInteger(lines) && lines >= 0 && lines <= 1_000_000 ? lines : 0,
+                suggestedThicknessMm: Number.isInteger(suggested) && suggested >= 60 && suggested <= 400 ? suggested : null,
+              });
               return;
             }
             if (code !== 0 || rawResult.error)
