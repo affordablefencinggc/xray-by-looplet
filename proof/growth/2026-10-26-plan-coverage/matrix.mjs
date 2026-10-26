@@ -82,7 +82,7 @@ export function cases() {
   const out = [];
   const add = (group, name, variant, typedMm = null) => out.push({ group, name, variant, typedMm });
   for (const grey of [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]) add("fill shade", `fill grey ${grey}`, { style: "fill", grey });
-  for (const mm of [40, 60, 70, 90, 140, 212, 300, 380, 400, 600]) add("wall thickness (black fill)", `fill ${mm} mm`, { style: "fill", thicknessMm: mm });
+  for (const mm of [40, 60, 70, 90, 140, 212, 300, 380, 400, 450, 600, 700]) add("wall thickness (black fill)", `fill ${mm} mm`, { style: "fill", thicknessMm: mm });
   for (const mm of [60, 70, 90, 140, 212, 300, 380, 420, 600]) add("double line (gap = thickness)", `double ${mm} mm`, { style: "double", thicknessMm: mm });
   for (const mm of [90, 212, 420]) add("outline and hatch", `outline ${mm} mm`, { style: "outline", thicknessMm: mm });
   for (const mm of [90, 212, 420]) add("outline and hatch", `hatch ${mm} mm`, { style: "hatch", thicknessMm: mm });

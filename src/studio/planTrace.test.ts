@@ -199,10 +199,12 @@ test("a needs-wall-thickness answer is an ordinary state carrying the figures, a
   );
 });
 
-test("a scene built from single stroked lines reports the stroke read mode and still parses", () => {
+test("a scene read from single lines, tinted fills or walls over 400 mm reports that read mode and still parses; an unknown one does not", () => {
   const scene = JSON.parse(JSON.stringify(sourceBuilding()));
-  scene.summary.readMode = "stroke";
-  assert.equal(parseSourceBuilding(scene).summary.readMode, "stroke");
+  for (const mode of ["poche", "outline", "shape", "stroke", "tinted", "thick"]) {
+    scene.summary.readMode = mode;
+    assert.equal(parseSourceBuilding(scene).summary.readMode, mode);
+  }
   scene.summary.readMode = "guess";
   assert.throws(() => parseSourceBuilding(scene));
 });

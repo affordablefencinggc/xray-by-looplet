@@ -316,7 +316,7 @@ def describe_no_walls(extracted: dict, candidates: list[int], scale_value: str |
         total = sum(counts.values())
         if best is None or (total, images) > (best["total"], best["images"]):
             best = {"page": page.get("page"), "total": total, "images": images, **counts}
-    reads = "Walls are read as dark filled bands 60 to 400 mm thick, or as pairs of parallel lines 60 to 400 mm apart."
+    reads = "Walls are read as filled bands 60 to 600 mm thick (dark, or tinted when a few share one tint), or as pairs of parallel lines 60 to 400 mm apart."
     if best is None or best["total"] == 0:
         what = ("This sheet looks like a scanned picture, with no drawing lines to read." if best is not None and best["images"] > 0
                 else "This sheet has no drawing lines or shapes to read.")
@@ -324,11 +324,11 @@ def describe_no_walls(extracted: dict, candidates: list[int], scale_value: str |
     if best["stroked"] and not best["dark"] and not best["pale"]:
         why = "Stroked lines, even thick ones, count as single lines and are not read as walls yet."
     elif best["pale"] and not best["dark"] and not best["stroked"]:
-        why = "Fills lighter than mid-grey are not read as walls yet."
+        why = "Fills lighter than mid-grey are read as walls only when at least four wall-like bands share one tint and are not almost white; these did not."
     elif best["dark"] and not best["stroked"] and not best["pale"]:
-        why = "None of the dark filled shapes is a band 60 to 400 mm thick: thicker or thinner walls are not read yet."
+        why = "None of the dark filled shapes is a band 60 to 600 mm thick with a wall's length, or too few of them were: thicker or thinner walls are not read yet."
     else:
-        why = "None of these shapes reads as a wall; single lines, light fills and walls outside 60 to 400 mm are not read yet."
+        why = "None of these shapes reads as a wall; single lines, light fills and walls outside 60 to 600 mm are not read yet."
     head = f"A {scale_value} scale was read, but no walls were found." if scale_value else "A scale was read, but no walls were found."
     ratio = f" (enter {scale_value})" if scale_value and re.fullmatch(r"1\s*:\s*\d{1,5}", scale_value.strip()) else ""
     return (f"{head} {reads} Page {best['page']} has {best['stroked']} stroked-line shapes, {best['dark']} dark filled shapes and {best['pale']} pale or tinted filled shapes. {why} "
