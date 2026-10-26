@@ -2530,11 +2530,13 @@ Captures (opened):
 - w45-still-server-message-on-estimate-desktop.png
 - w45-issued-quote-section-desktop.png (after the issued PDF download)
 
-## Walk 46: one row per circuit, independent walk (tested code tip d0730aa3; headless Playwright; fresh desktop and tablet contexts; evidence only)
+## Walk 46: one row per circuit, independent walk (code under test d0730aa37ea3665c6197b65ab6db431755f320d9; headless Playwright; fresh desktop and tablet contexts; evidence only)
 
 ### Person and task
 
 I started with a new project that had no plan. The task was to enter one synthetic circuit in the Electrical worksheet, set its way and phase, save it, return after reload, and confirm that the same values appeared in the existing load schedule. I also checked the existing voltage-drop starting-current suggestion using the saved load.
+
+The application code under test was d0730aa37ea3665c6197b65ab6db431755f320d9. This branch commit contains only walk records and captures; no application source changed.
 
 The pointer-lock guard was verified before the first desktop navigation. The tablet replay used a fresh context and verified the guard before navigation and in all 11 recorded steps. I did not enter Fly or Walk. No application source files changed.
 
