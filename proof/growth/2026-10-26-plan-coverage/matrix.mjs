@@ -212,6 +212,8 @@ export function cases() {
   // Wave 3: a separate block beside the house, turned about its own corner (4 more walls, 12 in all); read by turning the sheet back by the block's angle.
   for (const wing of [0, 15, 30, 45, 60, -20]) add("a block at another angle beside the house (black fill, 212 mm)", `house and block turned ${wing} deg`, { style: "fill", wing });
   // A door against a corner: no wall piece on the corner side along its own line. Found only when a tag of its width points to it (7 walls and 3 openings are drawn).
+  // Which sheet is the plan: a second page titled PROPOSED ROOF PLAN whose roof sheeting is hundreds of parallel strokes reads, as paired lines, as 240 or 600 "walls"; the model must be of the plan (page 1).
+  for (const strokes of [1200, 2400]) add("a roof plan of parallel strokes after the plan (90 mm walls)", `floor plan and a roof plan of ${strokes} strokes`, { style: "fill", thicknessMm: 90, roofSheet: strokes });
   add("a door against a corner (90 mm walls)", "corner door with its tag", { style: "fill", thicknessMm: 90, cornerDoor: "tag" });
   add("a door against a corner (90 mm walls)", "corner door with no tag", { style: "fill", thicknessMm: 90, cornerDoor: "none" });
   return out;
