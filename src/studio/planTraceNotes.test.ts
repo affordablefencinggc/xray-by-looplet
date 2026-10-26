@@ -72,4 +72,5 @@ test("the viewer shows these notes and the classified opening count in the view 
   assert.match(source, /data-testid="live-trace-openings"/);
   assert.equal((source.match(/openingsText\(trace\.scene\.summary\)/g) ?? []).length, 2, "both status lines use the classified count");
   assert.match(source, /sheetsNotReadText\(trace\.selection\)/, "the status line says how many sheets were not read");
+  assert.match(source, /data-testid="live-trace-sheets-not-read"/, "the same is said at the top of the model, not only in the status line under it");
 });

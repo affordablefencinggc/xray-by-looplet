@@ -491,6 +491,11 @@ export function LiveWireframeViewer({
       {trace && openingsNote(trace.scene.summary) && (
         <p role="note" className="live-wireframe-notice" data-testid="live-trace-openings">{openingsNote(trace.scene.summary)}</p>
       )}
+      {trace && sheetsNotReadText(trace.selection) && (
+        <p role="note" className="live-wireframe-notice" data-testid="live-trace-sheets-not-read">
+          This model is of one sheet: {sheetsNotReadText(trace.selection)}. If one of them is another floor, set its scale in Takeoff and regenerate.
+        </p>
+      )}
       {trace && planTraceReadNotes(trace.scene.summary).length > 0 && (
         <div data-testid="live-trace-read-notes">
           {planTraceReadNotes(trace.scene.summary).map((note) => <p key={note} role="note" className="live-wireframe-notice">{note}</p>)}
