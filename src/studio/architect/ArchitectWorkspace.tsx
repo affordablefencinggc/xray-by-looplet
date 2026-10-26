@@ -57,6 +57,7 @@ import {
   saveArchitectHistory,
   MAX_ARCHITECT_HISTORY_STEPS,
 } from "./history.ts";
+import { describeArchitectChange, roomBoundariesChanged, wallDeletionEffects } from "./editingFeedback.ts";
 import {
   snapPoint,
   constrainPoint,
@@ -183,6 +184,10 @@ export function ArchitectWorkspace() {
   // The fallback keeps pre-render hooks safe; the render boundary below keeps
   // every visible Design surface hidden until the matching session is ready.
   const p = activeSession?.value ?? emptyProject(jobId);
+  const previousForUndo = undo.current.at(-1);
+  const nextForRedo = redo.current.at(-1);
+  const undoLabel = previousForUndo ? describeArchitectChange(previousForUndo, p) : "last design change";
+  const redoLabel = nextForRedo ? describeArchitectChange(p, nextForRedo) : "last undone change";
   useEffect(() => {
     // A nested Project Library switch preserves this component instance. Clear
     // every in-progress drawing and visible status before the replacement
@@ -290,12 +295,54 @@ export function ArchitectWorkspace() {
     const source = back ? undo.current : redo.current,
       destination = back ? redo.current : undo.current,
       next = source[source.length - 1];
+    const action = next
+      ? back ? describeArchitectChange(next, p) : describeArchitectChange(p, next)
+      : "design change";
     if (next && commit(next, false)) {
       source.pop();
       destination.push(p);
       saveArchitectHistory(sessionRef.current.value, undo.current, redo.current, window.localStorage);
       setSelected(null);
       resetDrawing();
+      setNotice(`${back ? "Undid" : "Redid"}: ${action}`);
+    }
+  }
+  async function deleteSelected() {
+    const id = selected;
+    if (!id) return;
+    const effect = wallDeletionEffects(p, id);
+    const next = removeEntity(p, id);
+    if (effect) {
+      const beforeRooms = rooms(p, effect.levelId);
+      const afterRooms = rooms(next, effect.levelId);
+      const roomBoundaryChanges = roomBoundariesChanged(beforeRooms, afterRooms);
+      const removed = [
+        effect.doors && `${effect.doors} hosted ${effect.doors === 1 ? "door" : "doors"}`,
+        effect.windows && `${effect.windows} hosted ${effect.windows === 1 ? "window" : "windows"}`,
+        effect.dimensions && `${effect.dimensions} ${effect.dimensions === 1 ? "dimension" : "dimensions"}`,
+      ].filter((item): item is string => !!item);
+      const consequences = [];
+      if (removed.length) {
+        const list = removed.length < 2
+          ? removed[0]
+          : `${removed.slice(0, -1).join(", ")} and ${removed.at(-1)}`;
+        consequences.push(`This also removes ${list}.`);
+      }
+      if (roomBoundaryChanges) consequences.push("The room boundary or area on this level will also change.");
+      if (consequences.length) {
+        const confirmed = await confirmDesign(
+          `Delete ${effect.wallName}? ${consequences.join(" ")} Undo remains available. Continue?`,
+        );
+        if (!confirmed) return;
+        if (selected !== id) {
+          setError("The selection changed while confirming. Select the wall again before deleting it.");
+          return;
+        }
+      }
+    }
+    if (commit(next)) {
+      setSelected(null);
+      setNotice(`Deleted ${effect?.wallName ?? "selected item"}. Undo remains available.`);
     }
   }
   function fit() {
@@ -687,6 +734,13 @@ export function ArchitectWorkspace() {
       tabIndex={-1}
       onKeyDown={(e) => {
         e.stopPropagation();
+        if (e.key === "Escape") {
+          e.preventDefault();
+          resetDrawing();
+          setError(null);
+          setTool("select");
+          return;
+        }
         const target = e.target as HTMLInputElement;
         const historyKey = (e.ctrlKey || e.metaKey) && ["z", "y"].includes(e.key.toLowerCase());
         const allowed = historyKey
@@ -699,12 +753,9 @@ export function ArchitectWorkspace() {
         } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "y") {
           e.preventDefault();
           historyStep(false);
-        } else if (e.key === "Escape") {
-          resetDrawing();
-          setTool("select");
         } else if (e.key === "Delete" && selected) {
-          commit(removeEntity(p, selected));
-          setSelected(null);
+          e.preventDefault();
+          void deleteSelected();
         } else if (e.key === "Enter" && (tool === "slab" || tool === "roof")) completeBoundary();
         else if (e.key.toLowerCase() === "w") {
           setView("plan");
@@ -898,19 +949,22 @@ export function ArchitectWorkspace() {
                 {toolNames[t]}
               </button>
             ))}
+            <span className="arch-active-tool" role="status" aria-live="polite">
+              Active tool: {toolNames[tool]}
+            </span>
             <button
               onClick={() => historyStep(true)}
               disabled={!undo.current.length || session.blocked}
-              aria-label="Undo design edit"
+              aria-label={`Undo: ${undoLabel}`}
             >
-              <Undo2 size={15} />
+              <Undo2 size={15} /> <span>Undo: {undoLabel}</span>
             </button>
             <button
               onClick={() => historyStep(false)}
               disabled={!redo.current.length || session.blocked}
-              aria-label="Redo design edit"
+              aria-label={`Redo: ${redoLabel}`}
             >
-              <Redo2 size={15} />
+              <Redo2 size={15} /> <span>Redo: {redoLabel}</span>
             </button>
             <button onClick={() => { fit(); revealCanvas(document.querySelector("canvas[aria-label='Live architectural 3D model']")); }}>
               <Maximize size={14} /> Fit
@@ -1208,9 +1262,7 @@ export function ArchitectWorkspace() {
               levelId={levelId}
               onChange={commit}
               onSelect={setSelected}
-              onDelete={() => {
-                if (selected && commit(removeEntity(p, selected))) setSelected(null);
-              }}
+              onDelete={() => { void deleteSelected(); }}
             />
           </div>
         </>
