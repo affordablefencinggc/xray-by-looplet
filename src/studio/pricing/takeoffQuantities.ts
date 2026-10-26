@@ -13,7 +13,9 @@ export type { TakeoffLink };
 export type TakeoffLineState =
   | { state: "current" }
   | { state: "changed"; label: string; unit: string; was: string; now: string }
-  | { state: "missing"; label: string };
+  | { state: "missing"; label: string }
+  /** A line that follows the 3D model while the model is not open: nothing can be said about it, so it is neither current nor out of date. */
+  | { state: "unchecked"; label: string };
 
 const unitOf = (unit: MeasurementUnit): TakeoffQuantityUnit => unit === "m" ? "m" : unit === "m²" ? "m2" : "each";
 /** The takeoff's own precision (two decimals, no trailing zeros), so the figure offered is the figure the person sees in the takeoff; counts are whole. Never exponent notation, never float noise. */
@@ -40,6 +42,30 @@ function measurementOffer(measurement: TakeoffMeasurement): TakeoffQuantityOffer
 }
 export const MEASUREMENT_PREFIX = "measurement:";
 export const isMeasurementLink = (itemId: string) => itemId.startsWith(MEASUREMENT_PREFIX);
+
+/** Walk 37 L1: the automatic trace's wall runs, offered as one quantity so a builder who has only a PDF plan does not trace every wall again by hand. */
+export const MODEL_WALLS_ID = "model:walls";
+export const isModelLink = (itemId: string) => itemId.startsWith("model:");
+/** The trace labels each wall run with its length ("16933 mm wall"); that is the figure the 3D model shows. */
+export function wallRunLengthMm(label: string): number | null {
+  const match = /^(\d{1,6}(?:\.\d{1,3})?) mm wall$/.exec(label.trim());
+  const value = match ? Number(match[1]) : Number.NaN;
+  return Number.isFinite(value) && value > 0 ? value : null;
+}
+/**
+ * The wall runs of the automatic-trace 3D model of the active drawing as one offer in metres, or none: only the plan-trace model carries wall runs,
+ * and a run whose label has no length is named in the basis and left out of the sum, never guessed.
+ */
+export function modelWallOffers(model: { kind: string; parts: readonly { type: string; label: string }[] } | null | undefined): TakeoffQuantityOffer[] {
+  if (!model || model.kind !== "plan-trace") return [];
+  const walls = model.parts.filter(part => part.type === "wall");
+  const lengths = walls.map(part => wallRunLengthMm(part.label)).filter((length): length is number => length !== null);
+  const total = lengths.reduce((sum, length) => sum + length, 0) / 1000;
+  if (!(total > 0)) return [];
+  const left = walls.length - lengths.length;
+  const basis = `${lengths.length} wall run${lengths.length === 1 ? "" : "s"} read from the automatic trace; run lengths only, no height, thickness, openings or allowance${left ? `; ${left} without a length left out` : ""}`;
+  return [{ itemId: MODEL_WALLS_ID, label: "Walls (3D model)", unit: "m", quantity: formatQuantity(total, "m"), basis }];
+}
 /**
  * What can be priced from the takeoff: the items that have a counted quantity (in the order the takeoff lists them; an item with nothing counted is not offered),
  * then the counted measurements that are in no item yet. A measurement that is later put in an item stops being offered on its own and its line says so.
@@ -55,16 +81,16 @@ export function takeoffQuantityOffers(totals: TakeoffTotals): TakeoffQuantityOff
 export function takeoffLineState(link: TakeoffLink | undefined, offers: readonly TakeoffQuantityOffer[]): TakeoffLineState | null {
   if (!link) return null;
   const offer = offers.find(candidate => candidate.itemId === link.itemId);
-  if (!offer) return { state: "missing", label: link.label };
+  if (!offer) return isModelLink(link.itemId) ? { state: "unchecked", label: link.label } : { state: "missing", label: link.label };
   if (offer.unit !== link.unit || !sameQuantity(offer.quantity, link.quantity)) return { state: "changed", label: offer.label, unit: offer.unit, was: link.quantity, now: offer.quantity };
   return { state: "current" };
 }
 /** Every linked line whose takeoff quantity has moved or gone, for the strip and for refusing a quote. */
-export function staleTakeoffLines(library: PriceBookLibrary, offers: readonly TakeoffQuantityOffer[]): { lineId: string; state: Exclude<TakeoffLineState, { state: "current" }> }[] {
-  const stale: { lineId: string; state: Exclude<TakeoffLineState, { state: "current" }> }[] = [];
+export function staleTakeoffLines(library: PriceBookLibrary, offers: readonly TakeoffQuantityOffer[]): { lineId: string; state: Extract<TakeoffLineState, { state: "changed" | "missing" }> }[] {
+  const stale: { lineId: string; state: Extract<TakeoffLineState, { state: "changed" | "missing" }> }[] = [];
   for (const line of library.worksheet) {
     const state = takeoffLineState(line.takeoff, offers);
-    if (state && state.state !== "current") stale.push({ lineId: line.id, state });
+    if (state && (state.state === "changed" || state.state === "missing")) stale.push({ lineId: line.id, state });
   }
   return stale;
 }
@@ -74,7 +100,9 @@ export function staleQuoteProblem(library: PriceBookLibrary, offers: readonly Ta
   const stale = staleTakeoffLines(library, offers);
   if (!stale.length) return null;
   const names = [...new Set(stale.map(entry => entry.state.label))].join(", ");
-  return `The takeoff changed after ${stale.length === 1 ? "this line was" : "these lines were"} priced (${names}). Open Estimate > Priced worksheet and update ${stale.length === 1 ? "it" : "them"} to the takeoff quantity, then prepare the quote.`;
+  const fromModel = stale.map(entry => isModelLink(library.worksheet.find(line => line.id === entry.lineId)?.takeoff?.itemId ?? ""));
+  const what = fromModel.every(Boolean) ? "3D model" : fromModel.some(Boolean) ? "takeoff or the 3D model" : "takeoff";
+  return `The ${what} changed after ${stale.length === 1 ? "this line was" : "these lines were"} priced (${names}). Open Estimate > Priced worksheet and update ${stale.length === 1 ? "it" : "them"} to ${what === "takeoff" ? "the takeoff quantity" : what === "3D model" ? "the 3D model quantity" : "the current quantity"}, then prepare the quote.`;
 }
 
 /** Brings one linked line up to the takeoff quantity: a single library revision, the line keeps its rate. */
@@ -82,6 +110,7 @@ export function updateLineFromTakeoff(library: PriceBookLibrary, lineId: string,
   const line = library.worksheet.find(candidate => candidate.id === lineId);
   if (!line?.takeoff) throw Error("This line is not linked to a takeoff item.");
   const offer = offers.find(candidate => candidate.itemId === line.takeoff!.itemId);
+  if (!offer && isModelLink(line.takeoff.itemId)) throw Error("The 3D model is not open for this drawing, so there is no wall length to update to. Open Visualise and try again, or keep the quantity.");
   if (!offer) throw Error(`The takeoff no longer has a counted quantity for ${line.takeoff.label}${isMeasurementLink(line.takeoff.itemId) ? " on its own (it may now be inside an item)" : ""}, so there is nothing to update to. Keep the quantity, or remove the link.`);
   return priceBookLibrarySchema.parse({ ...library, revision: library.revision + 1,
     worksheet: library.worksheet.map(candidate => candidate.id === lineId ? { ...candidate, quantity: offer.quantity, takeoff: { itemId: offer.itemId, label: offer.label, unit: offer.unit, quantity: offer.quantity } } : candidate) });
