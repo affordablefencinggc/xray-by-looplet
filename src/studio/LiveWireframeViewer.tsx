@@ -11,6 +11,7 @@ import { lockedTraceScales, noModelStatusLine } from "./planTraceGate";
 import { generatePlanTrace, PlanTraceNeedsWallThickness, sourceBuildingToPresentationModel, type LivePlanTrace } from "./planTrace";
 import { WallThicknessForm } from "./WallThicknessForm";
 import { strokedWallsNote } from "./wallThickness";
+import { openingsNote, openingsText, planTraceReadNotes } from "./planTraceNotes";
 import { generateLiveWireframe, pathData, type LiveWireframe } from "./liveWireframe";
 import { useFramingDefaults } from "./framingDefaultsStore";
 import { frameTrace, FramingTooLarge, NothingFramed, type FramingOutcome } from "./traceFraming";
@@ -288,7 +289,7 @@ export function LiveWireframeViewer({
     ? `${trace.scene.summary.roofForm ?? "estimated"} roof · ${trace.scene.summary.roofPitchRatio ? `${trace.scene.summary.roofPitchRatio} (${trace.scene.summary.roofPitchDeg?.toFixed(1)}°)` : `${trace.scene.summary.roofPitchDeg?.toFixed(1) ?? "?"}°`} ${trace.scene.summary.roofPitchEvidence === "dimensioned" ? "from drawing" : "estimated"}`
     : "roof not generated";
   const modelMessage = trace
-    ? `Sheet ${trace.selection.page} · ${trace.scene.summary.wallRuns} wall runs · ${trace.scene.summary.openings} openings · ${roofDescription} · ${trace.scene.summary.calibration?.value ?? "verified scale"} verified`
+    ? `Sheet ${trace.selection.page} · ${trace.scene.summary.wallRuns} wall runs · ${openingsText(trace.scene.summary)} · ${roofDescription} · ${trace.scene.summary.calibration?.value ?? "verified scale"} verified`
     : undefined;
 
   if (!sourceIsCurrent) return (
@@ -313,7 +314,7 @@ export function LiveWireframeViewer({
           ? "Checking drawing scales and tracing plan sheets with the local Python engine…"
           : "Building the 2D source outline for the selected plan sheet…"
         : trace
-          ? `Plan sheet ${trace.selection.page} · ${trace.scene.summary.wallRuns} wall runs · ${trace.scene.summary.openings} openings · ${trace.scene.summary.objects} source-linked objects · ${trace.scene.summary.calibration?.value ?? "verified scale"} verified calibration${trace.selection.mode === "automatic" ? ` · automatically selected from ${trace.selection.checkedPages} calibrated sheets` : ""}`
+          ? `Plan sheet ${trace.selection.page} · ${trace.scene.summary.wallRuns} wall runs · ${openingsText(trace.scene.summary)} · ${trace.scene.summary.objects} source-linked objects · ${trace.scene.summary.calibration?.value ?? "verified scale"} verified calibration${trace.selection.mode === "automatic" ? ` · automatically selected from ${trace.selection.checkedPages} calibrated sheets` : ""}`
           : noModelStatusLine(traceError, !(drawingPage && drawingPage.pathCount === 0))}
     </div>
   );
@@ -486,6 +487,14 @@ export function LiveWireframeViewer({
       {thicknessAsk && (
         <WallThicknessForm mode="ask" suggestedMm={thicknessAsk.suggestedThicknessMm} initialMm={null}
           onSubmit={(mm) => { setViewMode("model"); setTypedThickness({ sha256: source.sha256, mm }); }} />
+      )}
+      {trace && openingsNote(trace.scene.summary) && (
+        <p role="note" className="live-wireframe-notice" data-testid="live-trace-openings">{openingsNote(trace.scene.summary)}</p>
+      )}
+      {trace && planTraceReadNotes(trace.scene.summary).length > 0 && (
+        <div data-testid="live-trace-read-notes">
+          {planTraceReadNotes(trace.scene.summary).map((note) => <p key={note} role="note" className="live-wireframe-notice">{note}</p>)}
+        </div>
       )}
       {trace?.scene.summary.readMode === "stroke" && tracedWithThickness !== undefined && (
         <>

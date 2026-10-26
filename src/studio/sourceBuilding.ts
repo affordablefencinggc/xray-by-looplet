@@ -168,6 +168,10 @@ const sceneSchema = z
         fromClosedBands: z.number().int().nonnegative().optional(),
         fromOpenPairs: z.number().int().nonnegative().optional(),
         excludedOutsideRegion: z.number().int().nonnegative().optional(),
+        excludedThickBands: z.number().int().nonnegative().optional(),
+        /** Openings a door swing arc sits on, and openings nothing in the drawing classifies; windows are `ruleConfirmedWindows`. */
+        doors: z.number().int().nonnegative().optional(),
+        unclassifiedOpenings: z.number().int().nonnegative().optional(),
         excludedRegularArray: z.number().int().nonnegative().optional(),
         wallHeightM: z.number().positive().optional(),
         thicknessMm: z.object({
@@ -175,7 +179,7 @@ const sceneSchema = z
           median: z.number().positive().nullable(),
           max: z.number().positive().nullable(),
         }).strict().optional(),
-        readMode: z.enum(["poche", "outline", "shape", "stroke"]).optional(),
+        readMode: z.enum(["poche", "outline", "shape", "stroke", "tinted", "thick"]).optional(),
         calibration: z.object({
           mmPerPt: z.number().positive(),
           value: z.string().min(1).max(100).nullable(),

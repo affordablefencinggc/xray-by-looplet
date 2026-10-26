@@ -25,6 +25,14 @@ Topic 4 of `codex-work/` (any PDF plan makes a 3D model) starts with this matrix
 
 The matrix now has 60 plans (7 added) and 30 read as drawn. Single strokes, which were all refused above, now ask the person for a wall thickness and, once it is typed (60 to 400 mm), are read as drawn: 8 walls and 3 openings at every width from 0.5 pt to 12 pt and at every thickness from 60 to 400 mm. The engine suggests the drawn line weight only when it is a usable thickness (2 pt gives 71 mm, 4 pt 141 mm, 6 pt 212 mm; hairlines and 12 pt give nothing). A single-stroke plan turned exactly 90 degrees now asks as well; 15 and 45 degrees are still refused (wave 3). See `../2026-10-26-plan-stroked-walls/steps/PLAN-STROKED-WALLS.md`.
 
+## After wave 2 (tinted fills, thick walls)
+
+The matrix now has 62 plans and 37 read as drawn. Grey fills from 0.5 to 0.8 and solid walls 400, 450 and 600 mm thick, all refused above, now read as drawn (mode tinted or thick, with a note in the view); the paper (grey 0.9 and paler) and 700 mm are still refused. A double-line wall 380 mm thick is still read only in part, but the view now says that wall-like bands were left out. See `../2026-10-26-plan-tinted-thick/steps/PLAN-TINTED-THICK.md`.
+
+## After wave 4 (openings)
+
+The matrix now has 66 plans and 41 read as drawn. Four plans were added: the house with door swings drawn on none, one, two and all three of its openings; the model now reports each opening as a door (a swing arc sits on it), a window (paired tracks confirm it) or not classified, and the counts are shown in the view. See `../2026-10-26-plan-openings/steps/PLAN-OPENINGS.md`.
+
 ## Guard and limits
 
 - **Real-plan guard (counts only, nothing from the drawing kept):** the owner's plan, unchanged engine, gives sheet 6 picked automatically from 10 checked sheets, 25 wall runs, 13 openings, 39 objects, 4 roof faces (hip), 1:50 verified, thickness 62 to 90 mm, about 4.5 seconds. This is the baseline every later wave must keep.

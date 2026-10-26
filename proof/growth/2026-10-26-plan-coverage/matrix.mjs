@@ -26,7 +26,20 @@ function wallRects(t) {
 }
 
 /** Drawing operators for one wall style. style: fill | double | outline | hatch | stroke. t is the wall thickness in points; stroke width (points) only for "stroke". */
-function drawing({ style, grey = 0, thicknessMm = 212, strokePt = 6 }) {
+/** A quarter-circle door swing drawn as a run of short stroked segments (the way many CAD exports write it): centre (hx, hy) in top-left page points, angles in degrees. */
+function swing(hx, hy, r, from, to, segments = 12) {
+  const points = [];
+  for (let i = 0; i <= segments; i++) { const a = ((from + ((to - from) * i) / segments) * Math.PI) / 180; points.push(`${f(hx + r * Math.cos(a))} ${f(fy(hy + r * Math.sin(a)))}`); }
+  return `${points[0]} m ${points.slice(1).map((point) => point + " l").join(" ")} S`;
+}
+/** The house's three openings, each with a door swing when its flag is set: the 80 pt gaps in the top and bottom walls and the gap in the inner wall. */
+function doorSwings(doors, t) {
+  const innerHinge = [X0 + 360 + t / 2, Y0 + t + 150], innerGap = Y0 + 250 - innerHinge[1];
+  const all = [swing(X0 + 80, Y0 + t / 2, 80, 0, 90), swing(X0 + 300, Y0 + HH - t / 2, 80, 0, -90), swing(innerHinge[0], innerHinge[1], innerGap, 90, 0)];
+  return all.filter((_, i) => doors[i]).join("\n");
+}
+
+function drawing({ style, grey = 0, thicknessMm = 212, strokePt = 6, doors = null }) {
   const t = thicknessMm / MM_PER_PT, ops = [];
   let head;
   for (const [x, y, w, h] of wallRects(t)) {
@@ -49,7 +62,8 @@ function drawing({ style, grey = 0, thicknessMm = 212, strokePt = 6 }) {
   if (style === "fill") head = `${grey} g`;
   else if (style === "stroke") head = `0 G ${strokePt} w`;
   else head = "0 G 0.5 w";
-  return `${head}\n${ops.join("\n")}`;
+  const swings = doors ? doorSwings(doors, t) : "";
+  return `${head}\n${ops.join("\n")}${swings ? "\nq 0 G 1 w\n" + swings + "\nQ" : ""}`;
 }
 
 /** The whole page as a raw PDF: the drawing (optionally rotated about the house centre), then the title and the printed scale, never rotated. */
@@ -82,7 +96,7 @@ export function cases() {
   const out = [];
   const add = (group, name, variant, typedMm = null) => out.push({ group, name, variant, typedMm });
   for (const grey of [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]) add("fill shade", `fill grey ${grey}`, { style: "fill", grey });
-  for (const mm of [40, 60, 70, 90, 140, 212, 300, 380, 400, 600]) add("wall thickness (black fill)", `fill ${mm} mm`, { style: "fill", thicknessMm: mm });
+  for (const mm of [40, 60, 70, 90, 140, 212, 300, 380, 400, 450, 600, 700]) add("wall thickness (black fill)", `fill ${mm} mm`, { style: "fill", thicknessMm: mm });
   for (const mm of [60, 70, 90, 140, 212, 300, 380, 420, 600]) add("double line (gap = thickness)", `double ${mm} mm`, { style: "double", thicknessMm: mm });
   for (const mm of [90, 212, 420]) add("outline and hatch", `outline ${mm} mm`, { style: "outline", thicknessMm: mm });
   for (const mm of [90, 212, 420]) add("outline and hatch", `hatch ${mm} mm`, { style: "hatch", thicknessMm: mm });
@@ -90,6 +104,10 @@ export function cases() {
   // Wave 1: the same single lines, with the wall thickness the person types (never read from the line weight).
   for (const pt of [0.5, 6, 12]) add("single stroke with a typed wall thickness (212 mm)", `stroke ${pt} pt, typed 212 mm`, { style: "stroke", strokePt: pt }, 212);
   for (const mm of [60, 150, 300, 400]) add("single stroke with a typed wall thickness (varied)", `stroke 2 pt, typed ${mm} mm`, { style: "stroke", strokePt: 2 }, mm);
+  add("openings (door swings drawn on the gaps)", "no door swings", { style: "fill", doors: [false, false, false] });
+  add("openings (door swings drawn on the gaps)", "door swings on 1 of 3 gaps", { style: "fill", doors: [true, false, false] });
+  add("openings (door swings drawn on the gaps)", "door swings on 2 of 3 gaps", { style: "fill", doors: [true, true, false] });
+  add("openings (door swings drawn on the gaps)", "door swings on all 3 gaps", { style: "fill", doors: [true, true, true] });
   for (const angle of [0, 15, 30, 45, 90]) add("orientation (black fill, 212 mm)", `fill rotated ${angle} deg`, { style: "fill", angle });
   for (const angle of [15, 45, 90]) add("orientation (double line, 212 mm)", `double rotated ${angle} deg`, { style: "double", angle });
   for (const angle of [15, 45, 90]) add("orientation (single stroke, 6 pt)", `stroke rotated ${angle} deg`, { style: "stroke", angle });
@@ -107,7 +125,7 @@ export function runCase(variant, name, wallThicknessMm = null) {
     const s = json.scene.summary;
     const walls = s.wallRuns, openings = s.openings;
     const verdict = walls === TRUTH.walls && openings === TRUTH.openings ? "read" : walls > 0 ? "read with different counts" : "walls not found";
-    return { verdict, walls, openings, readMode: s.readMode ?? null, thicknessMedianMm: s.thicknessMm?.median ?? null, scale: s.calibration?.value ?? null, scaleVerified: s.calibration?.verified ?? null, seconds, message: null };
+    return { verdict, walls, openings, doors: s.doors ?? null, windows: s.ruleConfirmedWindows ?? null, unclassifiedOpenings: s.unclassifiedOpenings ?? null, readMode: s.readMode ?? null, thicknessMedianMm: s.thicknessMm?.median ?? null, scale: s.calibration?.value ?? null, scaleVerified: s.calibration?.verified ?? null, seconds, message: null };
   }
   const message = String(json?.error ?? json?.message ?? r.stderr ?? "no answer").replace(/\s+/g, " ").slice(0, 220);
   if (json?.code === "needs-wall-thickness") {
@@ -124,10 +142,10 @@ function markdown(results) {
   const groups = [...new Set(results.map((r) => r.group))];
   const counts = { read: 0, other: 0 };
   for (const group of groups) {
-    lines.push(`## ${group}`, "", "| Case | Verdict | Walls | Openings | Mode | Thickness read (mm) | Scale | Engine said |", "|---|---|---|---|---|---|---|---|");
+    lines.push(`## ${group}`, "", "| Case | Verdict | Walls | Openings (door / window / not classified) | Mode | Thickness read (mm) | Scale | Engine said |", "|---|---|---|---|---|---|---|---|");
     for (const r of results.filter((x) => x.group === group)) {
       r.verdict === "read" ? counts.read++ : counts.other++;
-      lines.push(`| ${r.name} | ${r.verdict} | ${r.walls ?? "-"} | ${r.openings ?? "-"} | ${r.readMode ?? "-"} | ${r.thicknessMedianMm ?? "-"} | ${r.scale ?? "-"}${r.scaleVerified ? " (verified)" : ""} | ${r.message ? r.message.replace(/\|/g, "/") : ""} |`);
+      lines.push(`| ${r.name} | ${r.verdict} | ${r.walls ?? "-"} | ${r.openings ?? "-"}${r.doors === null || r.doors === undefined ? "" : ` (${r.doors} / ${r.windows} / ${r.unclassifiedOpenings})`} | ${r.readMode ?? "-"} | ${r.thicknessMedianMm ?? "-"} | ${r.scale ?? "-"}${r.scaleVerified ? " (verified)" : ""} | ${r.message ? r.message.replace(/\|/g, "/") : ""} |`);
     }
     lines.push("");
   }

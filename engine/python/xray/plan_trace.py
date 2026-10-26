@@ -69,6 +69,12 @@ AXIS_TOL_DEG = 1.5
 # or below this value: black lines on this drawing, not the white text panels and
 # tinted window pans that share the shape.
 FILL_LUMINANCE_MAX = 0.5
+# Second chance, used only when nothing else on the sheet reads as a wall: fills paler than this are the paper or a panel, never a wall; walls up to
+# THICK_WALL_MAX_MM are read (masonry, retaining) and flagged thick above WALL_MAX_MM; a wall network needs a few bands and some length in one tint.
+TINT_LUMINANCE_MAX = 0.85
+THICK_WALL_MAX_MM = 600.0
+MIN_SECOND_CHANCE_BANDS = 4
+MIN_SECOND_CHANCE_LENGTH_MM = 6000.0
 
 MAX_SHAPES = 60_000
 MAX_WALLS = 6_000
@@ -183,6 +189,14 @@ def _dark_fill(colour):
         return None
     red, green, blue = (int(value) / 255.0 for value in colour[:3])
     return 0.2126 * red + 0.7152 * green + 0.0722 * blue < FILL_LUMINANCE_MAX
+
+
+def _luminance(colour):
+    """Relative luminance 0 to 1 of a recorded fill colour, or None when there is none."""
+    if not isinstance(colour, (list, tuple)) or len(colour) < 3:
+        return None
+    red, green, blue = (int(value) / 255.0 for value in colour[:3])
+    return 0.2126 * red + 0.7152 * green + 0.0722 * blue
 
 
 def decompose_rectilinear(points):
@@ -493,6 +507,63 @@ def wall_bands(page, mm_per_pt):
         return filled, stats
     stats['readMode'] = 'outline'
     return stroked, stats
+
+
+def _filled_wall_like(page, mm_per_pt, limit_mm):
+    """Filled axis-aligned rectangles with a wall's proportions, as (band, luminance, colour), thickness up to limit_mm."""
+    found = []
+    records, _ = rectangles_with_paint(page)
+    for (x0, y0, x1, y1), evidence in records:
+        if evidence['filled'] is not True:
+            continue
+        luminance = _luminance(evidence['fillColor'])
+        if luminance is None or luminance >= TINT_LUMINANCE_MAX:
+            continue
+        # (a half millimetre of slack: a wall drawn 600 mm thick measures 600.0000001 mm after the page coordinates are rounded)
+        width_pt, height_pt = x1 - x0, y1 - y0
+        width_mm, height_mm = width_pt * mm_per_pt, height_pt * mm_per_pt
+        thickness_mm, length_mm = min(width_mm, height_mm), max(width_mm, height_mm)
+        if thickness_mm < WALL_MIN_MM or thickness_mm > limit_mm + 0.5 or length_mm < MIN_WALL_LENGTH_MM:
+            continue
+        if width_pt >= height_pt:
+            axis, perp, a, b = 'h', (y0 + y1) / 2.0, x0, x1
+        else:
+            axis, perp, a, b = 'v', (x0 + x1) / 2.0, y0, y1
+        band = {'axis': axis, 'perp': perp, 'a': a, 'b': b, 'thicknessMm': thickness_mm, 'lengthMm': length_mm, 'rect': (x0, y0, x1, y1)}
+        found.append((band, luminance, tuple(int(round(value / 16.0)) for value in evidence['fillColor'][:3])))
+        if len(found) > MAX_WALLS:
+            raise PlanTraceError('Wall band limit exceeded.')
+    return found
+
+
+def thick_filled_band_count(page, mm_per_pt):
+    """How many dark filled bands are thicker than WALL_MAX_MM (up to THICK_WALL_MAX_MM): walls the ordinary reader sets aside."""
+    return sum(1 for band, luminance, _ in _filled_wall_like(page, mm_per_pt, THICK_WALL_MAX_MM)
+               if luminance < FILL_LUMINANCE_MAX and band['thicknessMm'] > WALL_MAX_MM)
+
+
+def second_chance_wall_bands(page, mm_per_pt):
+    """Wall bands for a sheet the ordinary reader refuses: tinted fills and walls thicker than WALL_MAX_MM. Returns (bands, info), or ([], None).
+
+    Called only when no dark filled band, outline or paired line was read, so a sheet that reads today is never read differently. The walls are the
+    most common wall-like fill colour on the sheet by total length (white panels and paper are excluded by luminance, the tinted pan of a window
+    symbol is a different colour and far shorter), and there must be a few of them: a handful of bands is not a wall network.
+    info: kind 'thick' (some band over WALL_MAX_MM) or 'tinted'; tinted True when the fill is paler than the dark poche; mean luminance; counts.
+    """
+    groups = {}
+    for band, luminance, key in _filled_wall_like(page, mm_per_pt, THICK_WALL_MAX_MM):
+        groups.setdefault(key, []).append((band, luminance))
+    best = max(groups.values(), key=lambda group: sum(band['lengthMm'] for band, _ in group), default=None)
+    if not best or len(best) < MIN_SECOND_CHANCE_BANDS or sum(band['lengthMm'] for band, _ in best) < MIN_SECOND_CHANCE_LENGTH_MM:
+        return [], None
+    bands = [band for band, _ in best]
+    mean = sum(luminance for _, luminance in best) / len(best)
+    thick = sum(1 for band in bands if band['thicknessMm'] > WALL_MAX_MM)
+    tinted = mean >= FILL_LUMINANCE_MAX
+    if not thick and not tinted:
+        return [], None
+    return bands, {'kind': 'thick' if thick else 'tinted', 'tinted': tinted, 'luminance': mean, 'thickBands': thick, 'bands': len(bands),
+                   'maxThicknessMm': max(band['thicknessMm'] for band in bands)}
 
 
 def band_region(bands, margin_pt=None):
@@ -1036,6 +1107,121 @@ def merge_gaps(groups, mm_per_pt):
     return kept
 
 
+def _quarter_arc(p0, c1, c2, p3):
+    """A cubic Bezier that is a quarter circle (a door's swing), as {cx, cy, r, ends}, or None. A straight stroke or a half circle written as a curve is not one."""
+    chord = math.dist(p0, p3)
+    if chord < 1e-6:
+        return None
+    radius = chord / math.sqrt(2.0)
+    mid = ((p0[0] + p3[0]) / 2.0, (p0[1] + p3[1]) / 2.0)
+    normal = (-(p3[1] - p0[1]) / chord, (p3[0] - p0[0]) / chord)
+    for sign in (1.0, -1.0):
+        centre = (mid[0] + sign * normal[0] * chord / 2.0, mid[1] + sign * normal[1] * chord / 2.0)
+        ok = True
+        for end, control in ((p0, c1), (p3, c2)):
+            tangent = (control[0] - end[0], control[1] - end[1])
+            radial = (end[0] - centre[0], end[1] - centre[1])
+            length = math.hypot(*tangent)
+            if (length < 1e-6 or abs(length - 0.5522847498 * radius) > 0.2 * 0.5522847498 * radius
+                    or abs(tangent[0] * radial[0] + tangent[1] * radial[1]) > 0.12 * length * radius):
+                ok = False
+                break
+        if ok:
+            return {'cx': centre[0], 'cy': centre[1], 'r': radius, 'ends': (p0, p3)}
+    return None
+
+
+def _polyline_arc(points):
+    """A run of short straight segments that traces a quarter circle (69 to 112 degrees, one way round, every point on one circle), as {cx, cy, r, ends}, or None."""
+    if len(points) < 5:
+        return None
+    a, b, c = points[0], points[len(points) // 2], points[-1]
+    d = 2.0 * (a[0] * (b[1] - c[1]) + b[0] * (c[1] - a[1]) + c[0] * (a[1] - b[1]))
+    if abs(d) < 1e-9:
+        return None
+    ux = ((a[0] ** 2 + a[1] ** 2) * (b[1] - c[1]) + (b[0] ** 2 + b[1] ** 2) * (c[1] - a[1]) + (c[0] ** 2 + c[1] ** 2) * (a[1] - b[1])) / d
+    uy = ((a[0] ** 2 + a[1] ** 2) * (c[0] - b[0]) + (b[0] ** 2 + b[1] ** 2) * (a[0] - c[0]) + (c[0] ** 2 + c[1] ** 2) * (b[0] - a[0])) / d
+    radius = math.hypot(a[0] - ux, a[1] - uy)
+    if radius < 1e-6 or any(abs(math.hypot(point[0] - ux, point[1] - uy) - radius) > 0.04 * radius for point in points):
+        return None
+    angles = [math.atan2(point[1] - uy, point[0] - ux) for point in points]
+    steps = [(second - first + math.pi) % (2.0 * math.pi) - math.pi for first, second in zip(angles, angles[1:])]
+    if not (all(step > 0 for step in steps) or all(step < 0 for step in steps)):
+        return None
+    sweep = abs(sum(steps))
+    if not 1.2 <= sweep <= 1.95:
+        return None
+    return {'cx': ux, 'cy': uy, 'r': radius, 'ends': (points[0], points[-1])}
+
+
+def door_arcs(page, mm_per_pt):
+    """Quarter-circle arcs drawn as stroked curves on a page: the swing arcs of doors, as {cx, cy, r, ends} in page points (the hinge is the centre).
+
+    Only a stroked path counts; a filled one is a symbol or a wall. mm_per_pt is accepted so callers read in the same units as the other readers.
+    """
+    arcs = []
+    for path in page.get('paths') or []:
+        if path.get('fill') is True:
+            continue
+        current = None
+        for command in path.get('commands') or []:
+            op = command[0]
+            if op in ('M', 'L'):
+                current = (_fin(command[1]), _fin(command[2]))
+            elif op == 'C' and current is not None:
+                end = (_fin(command[5]), _fin(command[6]))
+                arc = _quarter_arc(current, (_fin(command[1]), _fin(command[2])), (_fin(command[3]), _fin(command[4])), end)
+                if arc:
+                    arcs.append(arc)
+                current = end
+            elif op == 'Z':
+                current = None
+        if not any(command[0] == 'C' for command in path.get('commands') or []):
+            runs, _ = subpaths({'paths': [path]})
+            for run in runs:
+                if not run['closed']:
+                    arc = _polyline_arc(_dedupe(run['points']) if len(run['points']) > 1 else run['points'])
+                    if arc:
+                        arcs.append(arc)
+        if len(arcs) > MAX_SHAPES:
+            raise PlanTraceError('Arc limit exceeded.')
+    return arcs
+
+
+def _arc_on_gap(arc, gap, mm_per_pt):
+    """'door' when a swing arc sits on an opening (about its width down to 40 percent of it, touching the wall line, along its span), else None."""
+    width_pt = gap['b'] - gap['a']
+    if width_pt <= 0:
+        return None
+    half_wall = gap.get('thicknessMm', 0.0) / mm_per_pt / 2.0
+    across, along = (1, 0) if gap['axis'] == 'h' else (0, 1)
+    points = [(arc['cx'], arc['cy']), *arc['ends']]
+    low, high = min(point[along] for point in points), max(point[along] for point in points)
+    overlap = min(high, gap['b']) - max(low, gap['a'])
+    near_wall = min(abs(point[across] - gap['perp']) for point in points)
+    if overlap < 0.6 * arc['r'] or near_wall > half_wall + 0.15 * arc['r']:
+        return None
+    # One leaf of about the opening's width, half of it (one of a pair), or a leaf beside a fixed panel: all are a swing arc sitting on the gap.
+    return 'door' if 0.4 * width_pt <= arc['r'] <= 1.25 * width_pt else None
+
+
+def classify_openings(gaps, arcs, mm_per_pt):
+    """One of 'door', 'window' or 'unclassified' for each opening, in order.
+
+    A window is an opening paired interior tracks confirmed (windowRules). A door is an opening a swing arc sits on whose radius is between 40 percent and
+    125 percent of the opening's width (one leaf, a pair of leaves, or a leaf beside a fixed panel). Everything else is not classified: a gap says nothing on its own about whether it is a door or a window,
+    and sliding doors, folding doors and arches leave no swing arc.
+    """
+    kinds = []
+    for gap in gaps:
+        if gap.get('windowRules'):
+            kinds.append('window')
+            continue
+        fits = [_arc_on_gap(arc, gap, mm_per_pt) for arc in arcs]
+        kinds.append('door' if 'door' in fits else 'unclassified')
+    return kinds
+
+
 MATERIALS = {
     'wall': {'color': '#e4ddcc', 'roughness': 0.88},
     'opening': {'color': '#65a5b0', 'opacity': 0.45, 'roughness': 0.25},
@@ -1176,6 +1362,13 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
     raw, stats = wall_bands(page, mm_per_pt)
     paired, face_gaps, pair_stats = open_wall_bands(page, mm_per_pt)
     read_mode = stats['readMode']
+    second = None
+    if not raw and not paired and stroked_thickness_mm is None:
+        second_bands, second = second_chance_wall_bands(page, mm_per_pt)
+        if second_bands:
+            raw, read_mode = second_bands, 'poche'
+            stats = dict(stats, readMode='poche', secondChance=second['kind'])
+    left_thick = 0 if second else thick_filled_band_count(page, mm_per_pt)
     if read_mode == 'poche':
         # The drawing paints its walls: the filled poche IS the wall network, and
         # the paired-stroke reader is not consulted at all. On Wardoo sheet 6 that
@@ -1211,6 +1404,8 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
                    if read_mode == 'poche' else [])
     gaps = merge_gaps([traced_openings(bands, mm_per_pt), kept_gaps,
                        symbol_gaps, window_gaps], mm_per_pt)
+    arcs = door_arcs(page, mm_per_pt)
+    gaps = [dict(gap, kind=kind) for gap, kind in zip(gaps, classify_openings(gaps, arcs, mm_per_pt))]
     stats = dict(stats)
     stats.update({'closedBands': len(candidates), 'openWallBands': len(paired_used),
                   'pairedRuns': pair_stats['paired'], 'outsideRegion': outside,
@@ -1228,6 +1423,11 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
             (f'Wall band built from a single stroked line, centred on it, with the wall thickness the person supplied ({stroked_thickness_mm:g} mm): '
              'the drawing does not say how thick this wall is.'
              if stroked_thickness_mm is not None else
+             (f'Wall band read as a filled band in a tinted fill (luminance {second["luminance"]:.2f}) because the sheet has no dark poche, outline or paired '
+              'lines; band thickness is measured from the drawing.'
+              + (f' This wall is {band["thicknessMm"]:.0f} mm thick, above the usual 400 mm limit: presumed masonry or retaining, flagged thick.'
+                 if band['thicknessMm'] > WALL_MAX_MM else ''))
+             if second else
              'Wall band outline traced in page points; band thickness is measured '
              'from the drawing. This band is a filled, dark-painted poche band.'
              if read_mode == 'poche' else
@@ -1257,10 +1457,14 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
                 'fragments; the assembly and head/sill heights remain inferred. '
                 if gap.get('windowRules') else
                 f'Traced {gap["widthMm"]:.0f} mm gap between collinear wall bands. ')
-        if not gap.get('windowRules'):
-            note += ('The drawing at this extraction level does not distinguish a '
-                     'door, a window or two separate walls, and the head height '
+        if gap['kind'] == 'door':
+            note += ('Classified as a door: a swing arc of about its width sits on this gap. The head height '
                      'shown is inferred, not measured.')
+        elif gap['kind'] == 'window':
+            note += 'Classified as a window.'
+        else:
+            note += ('Not classified: nothing in the drawing says whether this is a door or a window '
+                     '(or two separate walls), and the head height shown is inferred, not measured.')
         references = [_reference(
             number, rect, note, 'inferred', page_w, page_h)]
         objects.append({
@@ -1432,6 +1636,17 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
                'supplied, centred on its line, and corners drawn centre to centre were closed to the outer face. Every long straight line on the sheet '
                'counts as a wall, so lines that are not walls (grid lines, dimension lines) become walls too. Nothing here is a measured thickness.']
               if stroked_thickness_mm is not None else []),
+            *([f'The walls on this sheet are painted in a tinted fill (luminance {second["luminance"]:.2f}), paler than the dark poche this reader normally needs. '
+               'The sheet has no dark poche, no wall outlines and no paired lines, so the most common wall-like fill was read as the walls. Check that the '
+               'model matches the plan.'] if second and second['tinted'] else []),
+            *([f'{second["thickBands"]} of the wall bands are thicker than {WALL_MAX_MM:g} mm (up to {second["maxThicknessMm"]:.0f} mm; this reader accepts '
+               f'up to {THICK_WALL_MAX_MM:g} mm when nothing thinner reads). Masonry or retaining walls are presumed; their thickness is measured from the drawing.']
+              if second and second['thickBands'] else []),
+            *([f'{left_thick} filled band{"s" if left_thick != 1 else ""} thicker than {WALL_MAX_MM:g} mm {"were" if left_thick != 1 else "was"} not read as a wall'
+               f'{"s" if left_thick != 1 else ""} (the reader accepts up to {WALL_MAX_MM:g} mm here). If the building has thicker walls they are missing from this model.']
+              if left_thick else []),
+            *([f'{outside} wall-like band{"s" if outside != 1 else ""} {"were" if outside != 1 else "was"} left out as lying outside the region the drawing '
+               'occupies (found by drawing density). If part of the building is missing from the model, this is why.'] if outside else []),
             'Wall height is a presentation assumption and opening head/sill heights '
             'are inferred; neither is read from the drawing.',
             'A traced opening is a gap between collinear wall bands inside the '
@@ -1451,6 +1666,8 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
             'wallRuns': len(bands),
             'openings': len(gaps),
             'ruleConfirmedWindows': sum(1 for gap in gaps if gap.get('windowRules')),
+            'doors': sum(1 for gap in gaps if gap['kind'] == 'door'),
+            'unclassifiedOpenings': sum(1 for gap in gaps if gap['kind'] == 'unclassified'),
             'roofFaces': roof_mesh['faces'] if roof_mesh else 0,
             'roofForm': roof_form if roof_mesh else None,
             'roofFormEvidence': roof_form_state if roof_mesh else None,
@@ -1462,6 +1679,7 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
             'fromClosedBands': sum(1 for band in bands if not band.get('paired')),
             'fromOpenPairs': sum(1 for band in bands if band.get('paired')),
             'excludedOutsideRegion': outside,
+            'excludedThickBands': left_thick,
             'excludedRegularArray': array_stats['dropped'],
             'wallHeightM': float(wall_height_m),
             'thicknessMm': {
@@ -1473,9 +1691,10 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
                        'bands (' + {'poche': 'filled dark poche',
                                     'outline': 'outlines and paired open strokes',
                                     'shape': 'shape only, no paint evidence on this page'}
-                       [read_mode] + (', single stroked lines given the thickness the person supplied' if stroked_thickness_mm is not None else '') + ') plus collinear gap detection and '
+                       [read_mode] + (', single stroked lines given the thickness the person supplied' if stroked_thickness_mm is not None
+                                                              else f', {second["kind"]} fills read because nothing else on the sheet reads' if second else '') + ') plus collinear gap detection and '
                        'rule-confirmed short window gaps'),
-            'readMode': 'stroke' if stroked_thickness_mm is not None else read_mode,
+            'readMode': 'stroke' if stroked_thickness_mm is not None else second['kind'] if second else read_mode,
             'status': 'automatic-approximate',
             'calibration': {'mmPerPt': mm_per_pt,
                             'value': calibration.get('value'),

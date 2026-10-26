@@ -8,6 +8,7 @@ import contextlib
 import hashlib
 import io
 import json
+import math
 from pathlib import Path
 import tempfile
 import unittest
@@ -17,7 +18,7 @@ import pikepdf
 
 from xray.plan_trace import (
     COLLINEAR_TOL_MM, OPENING_MIN_MM, PlanTraceError, WALL_MAX_MM, WALL_MIN_MM,
-    band_region, build_scene, build_scene_with_stroked_walls, drop_regular_arrays, export_wireframe, main, merge_bands,
+    band_region, build_scene, build_scene_with_stroked_walls, classify_openings, door_arcs, drop_regular_arrays, second_chance_wall_bands, export_wireframe, main, merge_bands,
     open_wall_bands, plan_region, rectangles, rectangles_with_paint,
     rule_confirmed_window_openings, stroked_wall_runs, subpaths,
     symbol_rectangles, trace_plan, traced_openings, validate_trace_scene, wall_bands,
@@ -874,6 +875,183 @@ class StrokedWallTests(unittest.TestCase):
         for width in (0.25, 0.5, 6.0, 12.0):
             with self.assertRaisesRegex(PlanTraceError, 'No wall bands found'):
                 build_scene(extracted_for(stroked_page(centrelines(), width)), 1, MM_PER_PT)
+
+
+def house_rects(thickness_mm):
+    """The plan-styles house as filled wall rectangles of a given thickness (the outer top-left corner stays put, so a thicker wall grows inward)."""
+    t = thickness_mm / MM_PER_PT
+    return [(200, 150, 80, t), (360, 150, 480, t), (200, 590 - t, 300, t), (580, 590 - t, 260, t),
+            (200, 150, t, 440), (840 - t, 150, t, 440), (560, 150 + t, t, 150 - t), (560, 400, t, 190 - t - 0)]
+
+
+def filled_house(thickness_mm, grey=0.0):
+    rects = house_rects(thickness_mm)
+    level = int(round(grey * 255))
+    return page_with([rect_path(x, y, x + w, y + h) for x, y, w, h in rects], paint=[{'fill': True, 'fillColor': [level, level, level, 255]} for _ in rects])
+
+
+class TintedAndThickWallTests(unittest.TestCase):
+    """Walls painted in a mid or light tint, or drawn thicker than 400 mm, are read when the sheet would otherwise be refused, and say so."""
+
+    def read(self, page):
+        return build_scene(extracted_for(page), 1, MM_PER_PT)
+
+    def test_a_sheet_of_tinted_walls_is_read_and_says_how(self):
+        for grey in (0.5, 0.6, 0.7, 0.8):
+            scene = self.read(filled_house(212, grey))
+            summary = scene['summary']
+            self.assertEqual((summary['wallRuns'], summary['openings'], summary['readMode']), (8, 3, 'tinted'), grey)
+            text = ' '.join(scene['assumptions'])
+            self.assertIn('tinted fill', text)
+            self.assertIn(f'luminance {grey:.2f}', text)
+            validate_trace_scene(scene)
+
+    def test_the_paper_is_never_a_wall(self):
+        for grey in (0.9, 0.95, 1.0):
+            with self.assertRaisesRegex(PlanTraceError, 'No wall bands found'):
+                self.read(filled_house(212, grey))
+
+    def test_a_dark_poche_is_read_exactly_as_before_and_the_tint_reader_is_not_consulted(self):
+        scene = self.read(filled_house(212, 0.0))
+        self.assertEqual(scene['summary']['readMode'], 'poche')
+        self.assertNotIn('tinted fill', ' '.join(scene['assumptions']))
+
+    def test_a_tint_shared_by_too_few_bands_is_not_a_wall_network(self):
+        page = filled_house(212, 0.7)
+        page['paths'] = page['paths'][:3]
+        with self.assertRaisesRegex(PlanTraceError, 'No wall bands found'):
+            self.read(page)
+
+    def test_the_most_common_wall_like_tint_wins_over_a_few_window_pans(self):
+        pans = [rect_path(300 + 40 * i, 700, 320 + 40 * i, 700 + 6.1) for i in range(3)]
+        page = filled_house(212, 0.7)
+        page['paths'] += [{'commands': c, 'fill': True, 'fillColor': [0, 223, 223, 255]} for c in pans]
+        scene = self.read(page)
+        self.assertEqual(scene['summary']['wallRuns'], 8, 'only the grey group is the wall network; the cyan pans are not walls')
+
+    def test_walls_thicker_than_400_mm_are_read_up_to_600_and_flagged_thick(self):
+        for mm in (450, 600):
+            scene = self.read(filled_house(mm, 0.0))
+            summary = scene['summary']
+            self.assertEqual((summary['wallRuns'], summary['readMode']), (8, 'thick'), mm)
+            self.assertAlmostEqual(summary['thicknessMm']['median'], mm, delta=1.0)
+            self.assertIn('thicker than 400 mm', ' '.join(scene['assumptions']))
+        with self.assertRaisesRegex(PlanTraceError, 'No wall bands found'):
+            self.read(filled_house(700, 0.0))
+
+    def test_tinted_and_thick_together_say_both(self):
+        scene = self.read(filled_house(450, 0.7))
+        self.assertEqual(scene['summary']['readMode'], 'thick')
+        text = ' '.join(scene['assumptions'])
+        self.assertIn('tinted fill', text)
+        self.assertIn('thicker than 400 mm', text)
+
+    def test_a_sheet_that_reads_but_leaves_thick_bands_out_says_so(self):
+        page = filled_house(212, 0.0)
+        thick = house_rects(212)[:1]
+        x, y, w, h = thick[0]
+        page['paths'].append({'commands': rect_path(100, 700, 700, 700 + 450 / MM_PER_PT), 'fill': True, 'fillColor': [0, 0, 0, 255]})
+        scene = self.read(page)
+        self.assertEqual(scene['summary']['readMode'], 'poche')
+        self.assertEqual(scene['summary']['wallRuns'], 8)
+        self.assertIn('1 filled band thicker than 400 mm was not read as a wall', ' '.join(scene['assumptions']))
+
+    def test_second_chance_bands_only_come_from_sheets_with_nothing_else(self):
+        bands, info = second_chance_wall_bands(filled_house(212, 0.7), MM_PER_PT)
+        self.assertEqual(len(bands), 8)
+        self.assertEqual(info['kind'], 'tinted')
+        self.assertAlmostEqual(info['luminance'], 0.7, delta=0.02)
+        self.assertEqual(second_chance_wall_bands(filled_house(212, 0.95), MM_PER_PT), ([], None))
+
+
+KAPPA = 0.5522847498
+
+
+def quarter_arc(hinge, start, end):
+    """A cubic Bezier quarter circle about `hinge` from `start` to `end` (both one radius from it, at right angles), as a path's [M, C] commands."""
+    (hx, hy), (sx, sy), (ex, ey) = hinge, start, end
+    c1 = (sx + (ex - hx) * KAPPA, sy + (ey - hy) * KAPPA)
+    c2 = (ex + (sx - hx) * KAPPA, ey + (sy - hy) * KAPPA)
+    return [['M', sx, sy], ['C', c1[0], c1[1], c2[0], c2[1], ex, ey]]
+
+
+def door_page(arcs):
+    """A wall along y 0 to 100 with a 1000 mm gap (x 1000 to 2000) at 1 mm per point, and the given swing arcs drawn on it."""
+    paths = [rect_path(0, 0, 1000, 100), rect_path(2000, 0, 3000, 100)] + arcs
+    paint = [{'fill': True, 'fillColor': [0, 0, 0, 255]}] * 2 + [{'fill': False, 'stroke': True}] * len(arcs)
+    return page_with(paths, width=3200, height=1400, paint=paint)
+
+
+GAP = {'axis': 'h', 'perp': 50.0, 'a': 1000.0, 'b': 2000.0, 'thicknessMm': 100.0, 'widthMm': 1000.0}
+
+
+class OpeningClassificationTests(unittest.TestCase):
+    """An opening is a door when a swing arc of about its width sits on it, a window when paired interior tracks confirm it, and otherwise not classified."""
+
+    def test_a_quarter_circle_of_the_door_s_width_is_found_as_a_swing_arc(self):
+        arcs = door_arcs(door_page([quarter_arc((1000, 100), (1900, 100), (1000, 1000))]), 1.0)
+        self.assertEqual(len(arcs), 1)
+        self.assertAlmostEqual(arcs[0]['r'], 900, delta=5)
+        self.assertAlmostEqual(arcs[0]['cx'], 1000, delta=5)
+        self.assertAlmostEqual(arcs[0]['cy'], 100, delta=5)
+
+    def test_a_flattened_quarter_circle_is_a_swing_arc_too(self):
+        # Many CAD exports write the swing as a run of short straight segments, not a curve.
+        def flattened(hinge, radius, start_deg, end_deg, segments):
+            return [['M' if i == 0 else 'L', hinge[0] + radius * math.cos(math.radians(start_deg + (end_deg - start_deg) * i / segments)),
+                     hinge[1] + radius * math.sin(math.radians(start_deg + (end_deg - start_deg) * i / segments))] for i in range(segments + 1)]
+        arcs = door_arcs(door_page([flattened((1000, 100), 900, 0, 90, 12)]), 1.0)
+        self.assertEqual(len(arcs), 1)
+        self.assertAlmostEqual(arcs[0]['r'], 900, delta=20)
+        self.assertAlmostEqual(arcs[0]['cx'], 1000, delta=20)
+        self.assertEqual(classify_openings([GAP], arcs, 1.0), ['door'])
+        for refused in (flattened((1000, 100), 900, 0, 180, 24),              # a half circle
+                        flattened((1000, 100), 900, 0, 360, 48)[:-1],         # nearly a full circle
+                        flattened((1000, 100), 900, 0, 45, 6),                # an eighth of one
+                        [['M', 100, 700], ['L', 400, 700], ['L', 700, 700], ['L', 1000, 700], ['L', 1300, 700]],   # a straight run
+                        [['M', 100, 700], ['L', 200, 760], ['L', 300, 700], ['L', 400, 760], ['L', 500, 700], ['L', 600, 760]]):  # a zigzag
+            self.assertEqual(door_arcs(door_page([refused]), 1.0), [])
+
+    def test_other_curves_are_not_swing_arcs(self):
+        flat = [['M', 100, 700], ['C', 400, 700, 700, 700, 1000, 700]]                    # a straight stroke written as a curve
+        half = [['M', 100, 900], ['C', 100, 400, 1100, 400, 1100, 900]]                   # a half circle, not a quarter
+        self.assertEqual(door_arcs(door_page([flat, half]), 1.0), [])
+
+    def test_a_door_arc_on_the_gap_makes_it_a_door_and_every_other_gap_stays_unclassified(self):
+        arcs = door_arcs(door_page([quarter_arc((1000, 100), (1900, 100), (1000, 1000))]), 1.0)
+        window = dict(GAP, windowRules=2)
+        elsewhere = dict(GAP, a=5000.0, b=6000.0)
+        self.assertEqual(classify_openings([GAP, window, elsewhere], arcs, 1.0), ['door', 'window', 'unclassified'])
+
+    def test_a_pair_of_leaves_is_a_door_and_a_wrong_size_arc_is_not(self):
+        pair = door_page([quarter_arc((1000, 100), (1500, 100), (1000, 600)), quarter_arc((2000, 100), (1500, 100), (2000, 600))])
+        self.assertEqual(classify_openings([GAP], door_arcs(pair, 1.0), 1.0), ['door'])
+        # a single leaf of half the opening's width (the other half is a fixed panel) is a door too
+        half = door_page([quarter_arc((1000, 100), (1500, 100), (1000, 600))])
+        self.assertEqual(classify_openings([GAP], door_arcs(half, 1.0), 1.0), ['door'])
+        small = door_page([quarter_arc((1000, 100), (1300, 100), (1000, 400))])
+        self.assertEqual(classify_openings([GAP], door_arcs(small, 1.0), 1.0), ['unclassified'])
+        big = door_page([quarter_arc((1000, 100), (2900, 100), (1000, 2000))])
+        self.assertEqual(classify_openings([GAP], door_arcs(big, 1.0), 1.0), ['unclassified'])
+
+    def test_an_arc_that_is_not_on_the_wall_line_is_not_that_gap_s_door(self):
+        away = door_page([quarter_arc((1000, 900), (1900, 900), (1000, 1800))])
+        self.assertEqual(classify_openings([GAP], door_arcs(away, 1.0), 1.0), ['unclassified'])
+
+    def test_a_scene_counts_doors_windows_and_the_openings_it_could_not_classify(self):
+        scene = build_scene(extracted_for(door_page([quarter_arc((1000, 100), (1900, 100), (1000, 1000))])), 1, 1.0)
+        summary = scene['summary']
+        self.assertEqual(summary['openings'], 1)
+        self.assertEqual((summary['doors'], summary['unclassifiedOpenings']), (1, 0))
+        note = next(o for o in scene['objects'] if o['category'] == 'opening')['sourceRefs'][0]['note']
+        self.assertIn('door', note)
+        self.assertIn('swing arc', note)
+        plain = build_scene(extracted_for(door_page([])), 1, 1.0)
+        self.assertEqual((plain['summary']['doors'], plain['summary']['unclassifiedOpenings']), (0, 1))
+        plain_note = next(o for o in plain['objects'] if o['category'] == 'opening')['sourceRefs'][0]['note']
+        self.assertIn('Not classified', plain_note)
+        self.assertEqual(plain['summary']['openings'], plain['summary']['doors'] + plain['summary']['ruleConfirmedWindows'] + plain['summary']['unclassifiedOpenings'])
+        validate_trace_scene(scene)
 
 
 if __name__ == '__main__':
