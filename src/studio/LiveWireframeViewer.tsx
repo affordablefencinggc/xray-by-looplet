@@ -526,7 +526,7 @@ export function LiveWireframeViewer({
         <div className="live-wireframe-notice" data-testid="live-trace-floors">
           {floors ? (
             <p>
-              {stackedText(floors)} The floors are placed 3 m apart and assumed to share one origin and scale; one roof is on the top floor. Only the ground floor is framed.{" "}
+              {stackedText(floors)} The floors are placed 3 m apart and assumed to share one origin and scale; one roof is on the top floor. Framing puts each floor's walls on that floor.{" "}
               <button type="button" className="pill" data-testid="live-trace-unstack" onClick={() => setFloors(undefined)}>Back to one sheet</button>
             </p>
           ) : (
