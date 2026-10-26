@@ -11,6 +11,7 @@ import { lockedTraceScales, noModelStatusLine } from "./planTraceGate";
 import { generatePlanTrace, PlanTraceNeedsWallThickness, sourceBuildingToPresentationModel, type LivePlanTrace } from "./planTrace";
 import { WallThicknessForm } from "./WallThicknessForm";
 import { strokedWallsNote } from "./wallThickness";
+import { planTraceReadNotes } from "./planTraceNotes";
 import { generateLiveWireframe, pathData, type LiveWireframe } from "./liveWireframe";
 import { useFramingDefaults } from "./framingDefaultsStore";
 import { frameTrace, FramingTooLarge, NothingFramed, type FramingOutcome } from "./traceFraming";
@@ -486,6 +487,11 @@ export function LiveWireframeViewer({
       {thicknessAsk && (
         <WallThicknessForm mode="ask" suggestedMm={thicknessAsk.suggestedThicknessMm} initialMm={null}
           onSubmit={(mm) => { setViewMode("model"); setTypedThickness({ sha256: source.sha256, mm }); }} />
+      )}
+      {trace && planTraceReadNotes(trace.scene.summary).length > 0 && (
+        <div data-testid="live-trace-read-notes">
+          {planTraceReadNotes(trace.scene.summary).map((note) => <p key={note} role="note" className="live-wireframe-notice">{note}</p>)}
+        </div>
       )}
       {trace?.scene.summary.readMode === "stroke" && tracedWithThickness !== undefined && (
         <>

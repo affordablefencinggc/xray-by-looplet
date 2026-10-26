@@ -69,6 +69,12 @@ AXIS_TOL_DEG = 1.5
 # or below this value: black lines on this drawing, not the white text panels and
 # tinted window pans that share the shape.
 FILL_LUMINANCE_MAX = 0.5
+# Second chance, used only when nothing else on the sheet reads as a wall: fills paler than this are the paper or a panel, never a wall; walls up to
+# THICK_WALL_MAX_MM are read (masonry, retaining) and flagged thick above WALL_MAX_MM; a wall network needs a few bands and some length in one tint.
+TINT_LUMINANCE_MAX = 0.85
+THICK_WALL_MAX_MM = 600.0
+MIN_SECOND_CHANCE_BANDS = 4
+MIN_SECOND_CHANCE_LENGTH_MM = 6000.0
 
 MAX_SHAPES = 60_000
 MAX_WALLS = 6_000
@@ -183,6 +189,14 @@ def _dark_fill(colour):
         return None
     red, green, blue = (int(value) / 255.0 for value in colour[:3])
     return 0.2126 * red + 0.7152 * green + 0.0722 * blue < FILL_LUMINANCE_MAX
+
+
+def _luminance(colour):
+    """Relative luminance 0 to 1 of a recorded fill colour, or None when there is none."""
+    if not isinstance(colour, (list, tuple)) or len(colour) < 3:
+        return None
+    red, green, blue = (int(value) / 255.0 for value in colour[:3])
+    return 0.2126 * red + 0.7152 * green + 0.0722 * blue
 
 
 def decompose_rectilinear(points):
@@ -493,6 +507,63 @@ def wall_bands(page, mm_per_pt):
         return filled, stats
     stats['readMode'] = 'outline'
     return stroked, stats
+
+
+def _filled_wall_like(page, mm_per_pt, limit_mm):
+    """Filled axis-aligned rectangles with a wall's proportions, as (band, luminance, colour), thickness up to limit_mm."""
+    found = []
+    records, _ = rectangles_with_paint(page)
+    for (x0, y0, x1, y1), evidence in records:
+        if evidence['filled'] is not True:
+            continue
+        luminance = _luminance(evidence['fillColor'])
+        if luminance is None or luminance >= TINT_LUMINANCE_MAX:
+            continue
+        # (a half millimetre of slack: a wall drawn 600 mm thick measures 600.0000001 mm after the page coordinates are rounded)
+        width_pt, height_pt = x1 - x0, y1 - y0
+        width_mm, height_mm = width_pt * mm_per_pt, height_pt * mm_per_pt
+        thickness_mm, length_mm = min(width_mm, height_mm), max(width_mm, height_mm)
+        if thickness_mm < WALL_MIN_MM or thickness_mm > limit_mm + 0.5 or length_mm < MIN_WALL_LENGTH_MM:
+            continue
+        if width_pt >= height_pt:
+            axis, perp, a, b = 'h', (y0 + y1) / 2.0, x0, x1
+        else:
+            axis, perp, a, b = 'v', (x0 + x1) / 2.0, y0, y1
+        band = {'axis': axis, 'perp': perp, 'a': a, 'b': b, 'thicknessMm': thickness_mm, 'lengthMm': length_mm, 'rect': (x0, y0, x1, y1)}
+        found.append((band, luminance, tuple(int(round(value / 16.0)) for value in evidence['fillColor'][:3])))
+        if len(found) > MAX_WALLS:
+            raise PlanTraceError('Wall band limit exceeded.')
+    return found
+
+
+def thick_filled_band_count(page, mm_per_pt):
+    """How many dark filled bands are thicker than WALL_MAX_MM (up to THICK_WALL_MAX_MM): walls the ordinary reader sets aside."""
+    return sum(1 for band, luminance, _ in _filled_wall_like(page, mm_per_pt, THICK_WALL_MAX_MM)
+               if luminance < FILL_LUMINANCE_MAX and band['thicknessMm'] > WALL_MAX_MM)
+
+
+def second_chance_wall_bands(page, mm_per_pt):
+    """Wall bands for a sheet the ordinary reader refuses: tinted fills and walls thicker than WALL_MAX_MM. Returns (bands, info), or ([], None).
+
+    Called only when no dark filled band, outline or paired line was read, so a sheet that reads today is never read differently. The walls are the
+    most common wall-like fill colour on the sheet by total length (white panels and paper are excluded by luminance, the tinted pan of a window
+    symbol is a different colour and far shorter), and there must be a few of them: a handful of bands is not a wall network.
+    info: kind 'thick' (some band over WALL_MAX_MM) or 'tinted'; tinted True when the fill is paler than the dark poche; mean luminance; counts.
+    """
+    groups = {}
+    for band, luminance, key in _filled_wall_like(page, mm_per_pt, THICK_WALL_MAX_MM):
+        groups.setdefault(key, []).append((band, luminance))
+    best = max(groups.values(), key=lambda group: sum(band['lengthMm'] for band, _ in group), default=None)
+    if not best or len(best) < MIN_SECOND_CHANCE_BANDS or sum(band['lengthMm'] for band, _ in best) < MIN_SECOND_CHANCE_LENGTH_MM:
+        return [], None
+    bands = [band for band, _ in best]
+    mean = sum(luminance for _, luminance in best) / len(best)
+    thick = sum(1 for band in bands if band['thicknessMm'] > WALL_MAX_MM)
+    tinted = mean >= FILL_LUMINANCE_MAX
+    if not thick and not tinted:
+        return [], None
+    return bands, {'kind': 'thick' if thick else 'tinted', 'tinted': tinted, 'luminance': mean, 'thickBands': thick, 'bands': len(bands),
+                   'maxThicknessMm': max(band['thicknessMm'] for band in bands)}
 
 
 def band_region(bands, margin_pt=None):
@@ -1176,6 +1247,13 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
     raw, stats = wall_bands(page, mm_per_pt)
     paired, face_gaps, pair_stats = open_wall_bands(page, mm_per_pt)
     read_mode = stats['readMode']
+    second = None
+    if not raw and not paired and stroked_thickness_mm is None:
+        second_bands, second = second_chance_wall_bands(page, mm_per_pt)
+        if second_bands:
+            raw, read_mode = second_bands, 'poche'
+            stats = dict(stats, readMode='poche', secondChance=second['kind'])
+    left_thick = 0 if second else thick_filled_band_count(page, mm_per_pt)
     if read_mode == 'poche':
         # The drawing paints its walls: the filled poche IS the wall network, and
         # the paired-stroke reader is not consulted at all. On Wardoo sheet 6 that
@@ -1228,6 +1306,11 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
             (f'Wall band built from a single stroked line, centred on it, with the wall thickness the person supplied ({stroked_thickness_mm:g} mm): '
              'the drawing does not say how thick this wall is.'
              if stroked_thickness_mm is not None else
+             (f'Wall band read as a filled band in a tinted fill (luminance {second["luminance"]:.2f}) because the sheet has no dark poche, outline or paired '
+              'lines; band thickness is measured from the drawing.'
+              + (f' This wall is {band["thicknessMm"]:.0f} mm thick, above the usual 400 mm limit: presumed masonry or retaining, flagged thick.'
+                 if band['thicknessMm'] > WALL_MAX_MM else ''))
+             if second else
              'Wall band outline traced in page points; band thickness is measured '
              'from the drawing. This band is a filled, dark-painted poche band.'
              if read_mode == 'poche' else
@@ -1432,6 +1515,17 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
                'supplied, centred on its line, and corners drawn centre to centre were closed to the outer face. Every long straight line on the sheet '
                'counts as a wall, so lines that are not walls (grid lines, dimension lines) become walls too. Nothing here is a measured thickness.']
               if stroked_thickness_mm is not None else []),
+            *([f'The walls on this sheet are painted in a tinted fill (luminance {second["luminance"]:.2f}), paler than the dark poche this reader normally needs. '
+               'The sheet has no dark poche, no wall outlines and no paired lines, so the most common wall-like fill was read as the walls. Check that the '
+               'model matches the plan.'] if second and second['tinted'] else []),
+            *([f'{second["thickBands"]} of the wall bands are thicker than {WALL_MAX_MM:g} mm (up to {second["maxThicknessMm"]:.0f} mm; this reader accepts '
+               f'up to {THICK_WALL_MAX_MM:g} mm when nothing thinner reads). Masonry or retaining walls are presumed; their thickness is measured from the drawing.']
+              if second and second['thickBands'] else []),
+            *([f'{left_thick} filled band{"s" if left_thick != 1 else ""} thicker than {WALL_MAX_MM:g} mm {"were" if left_thick != 1 else "was"} not read as a wall'
+               f'{"s" if left_thick != 1 else ""} (the reader accepts up to {WALL_MAX_MM:g} mm here). If the building has thicker walls they are missing from this model.']
+              if left_thick else []),
+            *([f'{outside} wall-like band{"s" if outside != 1 else ""} {"were" if outside != 1 else "was"} left out as lying outside the region the drawing '
+               'occupies (found by drawing density). If part of the building is missing from the model, this is why.'] if outside else []),
             'Wall height is a presentation assumption and opening head/sill heights '
             'are inferred; neither is read from the drawing.',
             'A traced opening is a gap between collinear wall bands inside the '
@@ -1462,6 +1556,7 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
             'fromClosedBands': sum(1 for band in bands if not band.get('paired')),
             'fromOpenPairs': sum(1 for band in bands if band.get('paired')),
             'excludedOutsideRegion': outside,
+            'excludedThickBands': left_thick,
             'excludedRegularArray': array_stats['dropped'],
             'wallHeightM': float(wall_height_m),
             'thicknessMm': {
@@ -1473,9 +1568,10 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
                        'bands (' + {'poche': 'filled dark poche',
                                     'outline': 'outlines and paired open strokes',
                                     'shape': 'shape only, no paint evidence on this page'}
-                       [read_mode] + (', single stroked lines given the thickness the person supplied' if stroked_thickness_mm is not None else '') + ') plus collinear gap detection and '
+                       [read_mode] + (', single stroked lines given the thickness the person supplied' if stroked_thickness_mm is not None
+                                                              else f', {second["kind"]} fills read because nothing else on the sheet reads' if second else '') + ') plus collinear gap detection and '
                        'rule-confirmed short window gaps'),
-            'readMode': 'stroke' if stroked_thickness_mm is not None else read_mode,
+            'readMode': 'stroke' if stroked_thickness_mm is not None else second['kind'] if second else read_mode,
             'status': 'automatic-approximate',
             'calibration': {'mmPerPt': mm_per_pt,
                             'value': calibration.get('value'),

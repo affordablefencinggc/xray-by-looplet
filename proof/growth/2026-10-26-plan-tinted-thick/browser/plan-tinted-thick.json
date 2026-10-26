@@ -1,0 +1,307 @@
+{
+  "schema": "xray.plan-trace.tinted-thick/v1",
+  "baseUrl": "http://127.0.0.1:8084/",
+  "mode": "green",
+  "startedAt": "2026-10-26T07:16:20.856Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "d922a7cba87fe935ad3f84c8bf68e3b75caf0b5f",
+    "subject": "feat(plan-trace): tinted fills and walls thicker than 400 mm are read when nothing else on the sheet reads, and a part-read sheet says what was left out (Topic 4 wave 2) # checkpoint: plan-tinted-thick-h0",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "synthetic house, tinted and thick walls",
+          "steps": [
+            {
+              "id": "a-plan-with-solid-black-walls-has-no-extra-notes",
+              "pass": true,
+              "text": "counts 8,3; notes: \"\""
+            },
+            {
+              "id": "walls-painted-in-a-pale-grey-are-read-and-the-model-says-so",
+              "pass": true,
+              "text": "counts 8,3; notes: The walls on this sheet are painted in a pale tint, paler than the dark fill this reader normally needs, so the most common wall-like fill was read as the walls. Check the model against the plan."
+            },
+            {
+              "id": "walls-450-mm-thick-are-read-and-flagged-thick",
+              "pass": true,
+              "text": "counts 8,3; notes: Some walls are thicker than 400 mm (up to 450 mm). They were read as masonry or retaining walls, and their thickness is measured from the drawing."
+            },
+            {
+              "id": "paper-pale-fills-are-still-refused-with-the-reason",
+              "pass": true,
+              "text": "counts ,; text: Untitled project Paper-Pale-0.95.pdf | Sheet 1 of 1 Source page 1 Interactive 3D 2D source lines Regenerate from current PDF Zoom + Zoom ? Fit Compare original No automatic 3D plan model is available yet. The reason is shown below; the 2D source lines remain available. No walls w"
+            },
+            {
+              "id": "walls-700-mm-thick-are-refused-and-the-sentence-names-the-limit",
+              "pass": true,
+              "text": "counts ,; text: Untitled project Too-Thick-700-mm.pdf | Sheet 1 of 1 Source page 1 Interactive 3D 2D source lines Regenerate from current PDF Zoom + Zoom ? Fit Compare original No automatic 3D plan model is available yet. The reason is shown below; the 2D source lines remain available. A 1:100 s"
+            },
+            {
+              "id": "a-half-read-sheet-says-what-was-left-out",
+              "pass": true,
+              "text": "counts 5,1; notes: 3 wall-like bands outside the area the drawing occupies were not used (a title block or a frame is the usual reason). If part of the building is missing from the model, this is why."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "model": "synthetic house, tinted and thick walls",
+          "steps": [
+            {
+              "id": "a-plan-with-solid-black-walls-has-no-extra-notes",
+              "pass": true,
+              "text": "counts 8,3; notes: \"\""
+            },
+            {
+              "id": "walls-painted-in-a-pale-grey-are-read-and-the-model-says-so",
+              "pass": true,
+              "text": "counts 8,3; notes: The walls on this sheet are painted in a pale tint, paler than the dark fill this reader normally needs, so the most common wall-like fill was read as the walls. Check the model against the plan."
+            },
+            {
+              "id": "walls-450-mm-thick-are-read-and-flagged-thick",
+              "pass": true,
+              "text": "counts 8,3; notes: Some walls are thicker than 400 mm (up to 450 mm). They were read as masonry or retaining walls, and their thickness is measured from the drawing."
+            },
+            {
+              "id": "paper-pale-fills-are-still-refused-with-the-reason",
+              "pass": true,
+              "text": "counts ,; text: Untitled project Paper-Pale-0.95.pdf | Sheet 1 of 1 Source page 1 Interactive 3D 2D source lines Regenerate from current PDF Zoom + Zoom ? Fit Compare original No automatic 3D plan model is available yet. The reason is shown below; the 2D source lines remain available. No walls w"
+            },
+            {
+              "id": "walls-700-mm-thick-are-refused-and-the-sentence-names-the-limit",
+              "pass": true,
+              "text": "counts ,; text: Untitled project Too-Thick-700-mm.pdf | Sheet 1 of 1 Source page 1 Interactive 3D 2D source lines Regenerate from current PDF Zoom + Zoom ? Fit Compare original No automatic 3D plan model is available yet. The reason is shown below; the 2D source lines remain available. A 1:100 s"
+            },
+            {
+              "id": "a-half-read-sheet-says-what-was-left-out",
+              "pass": true,
+              "text": "counts 5,1; notes: 3 wall-like bands outside the area the drawing occupies were not used (a title block or a frame is the usual reason). If part of the building is missing from the model, this is why."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "Walls painted in grey 0.7: read, with the note that they came from a pale tint",
+      "file": "runs/desktop-1280x800/01-tinted-walls-read.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 92687,
+      "sha256": "045d1ca5ab697211b77552f03efe639404fdf70e80c5e74496b8742f04d8a002"
+    },
+    {
+      "kind": "Walls 450 mm thick: read, flagged thick with the measured figure",
+      "file": "runs/desktop-1280x800/02-thick-walls-read.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 94888,
+      "sha256": "f0b27fcc45a8585a1d7142c99527285435aac051305289ec154d3a6d0f4cba09"
+    },
+    {
+      "kind": "A near-white fill is the paper, not a wall: refused, with the reason",
+      "file": "runs/desktop-1280x800/03-paper-pale-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 80011,
+      "sha256": "1fbf283926b0e44be3f649779c23de43a2c072735cbece6d5302628acbfa8224"
+    },
+    {
+      "kind": "A 700 mm band is beyond the 600 mm the reader accepts: refused, naming the limit",
+      "file": "runs/desktop-1280x800/04-over-600-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 88535,
+      "sha256": "71815446e25f211bfb4e317d034c7b784ec7726121450707e779fe8f0ba2bf94"
+    },
+    {
+      "kind": "A sheet where only part of the house was read says that wall-like bands were left out",
+      "file": "runs/desktop-1280x800/05-half-read-sheet-says-so.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 92503,
+      "sha256": "626be3b3b06472e9de09488a948a8e89259a424f91da2e959d84fbfcc006c938"
+    },
+    {
+      "kind": "Walls painted in grey 0.7: read, with the note that they came from a pale tint",
+      "file": "runs/tablet-834x1112/01-tinted-walls-read.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 106545,
+      "sha256": "85a0338dc97d66874f307c96c333fd8a274e5d5d699df53e6bc0655ebe9017d4"
+    },
+    {
+      "kind": "Walls 450 mm thick: read, flagged thick with the measured figure",
+      "file": "runs/tablet-834x1112/02-thick-walls-read.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 107961,
+      "sha256": "104205d3115440eb3fe50ad8cd81e4ef994161a1ac810b0d4075bd7df8354a14"
+    },
+    {
+      "kind": "A near-white fill is the paper, not a wall: refused, with the reason",
+      "file": "runs/tablet-834x1112/03-paper-pale-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 78977,
+      "sha256": "b9f679bad760402e1dd0f02bc114fe37381954d3789bde47a5f302a006f86de0"
+    },
+    {
+      "kind": "A 700 mm band is beyond the 600 mm the reader accepts: refused, naming the limit",
+      "file": "runs/tablet-834x1112/04-over-600-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 89257,
+      "sha256": "80b5e34d3e98342dace8c433556c7344665741b496152e6e019741fe4c21af9d"
+    },
+    {
+      "kind": "A sheet where only part of the house was read says that wall-like bands were left out",
+      "file": "runs/tablet-834x1112/05-half-read-sheet-says-so.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 109069,
+      "sha256": "52904d7dec6ca0c430f4dbb24eb8acf32b3476316f42a022d5bae04dc555be42"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "synthetic house, tinted and thick walls",
+      "steps": [
+        {
+          "id": "a-plan-with-solid-black-walls-has-no-extra-notes",
+          "pass": true,
+          "text": "counts 8,3; notes: \"\""
+        },
+        {
+          "id": "walls-painted-in-a-pale-grey-are-read-and-the-model-says-so",
+          "pass": true,
+          "text": "counts 8,3; notes: The walls on this sheet are painted in a pale tint, paler than the dark fill this reader normally needs, so the most common wall-like fill was read as the walls. Check the model against the plan."
+        },
+        {
+          "id": "walls-450-mm-thick-are-read-and-flagged-thick",
+          "pass": true,
+          "text": "counts 8,3; notes: Some walls are thicker than 400 mm (up to 450 mm). They were read as masonry or retaining walls, and their thickness is measured from the drawing."
+        },
+        {
+          "id": "paper-pale-fills-are-still-refused-with-the-reason",
+          "pass": true,
+          "text": "counts ,; text: Untitled project Paper-Pale-0.95.pdf | Sheet 1 of 1 Source page 1 Interactive 3D 2D source lines Regenerate from current PDF Zoom + Zoom ? Fit Compare original No automatic 3D plan model is available yet. The reason is shown below; the 2D source lines remain available. No walls w"
+        },
+        {
+          "id": "walls-700-mm-thick-are-refused-and-the-sentence-names-the-limit",
+          "pass": true,
+          "text": "counts ,; text: Untitled project Too-Thick-700-mm.pdf | Sheet 1 of 1 Source page 1 Interactive 3D 2D source lines Regenerate from current PDF Zoom + Zoom ? Fit Compare original No automatic 3D plan model is available yet. The reason is shown below; the 2D source lines remain available. A 1:100 s"
+        },
+        {
+          "id": "a-half-read-sheet-says-what-was-left-out",
+          "pass": true,
+          "text": "counts 5,1; notes: 3 wall-like bands outside the area the drawing occupies were not used (a title block or a frame is the usual reason). If part of the building is missing from the model, this is why."
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "model": "synthetic house, tinted and thick walls",
+      "steps": [
+        {
+          "id": "a-plan-with-solid-black-walls-has-no-extra-notes",
+          "pass": true,
+          "text": "counts 8,3; notes: \"\""
+        },
+        {
+          "id": "walls-painted-in-a-pale-grey-are-read-and-the-model-says-so",
+          "pass": true,
+          "text": "counts 8,3; notes: The walls on this sheet are painted in a pale tint, paler than the dark fill this reader normally needs, so the most common wall-like fill was read as the walls. Check the model against the plan."
+        },
+        {
+          "id": "walls-450-mm-thick-are-read-and-flagged-thick",
+          "pass": true,
+          "text": "counts 8,3; notes: Some walls are thicker than 400 mm (up to 450 mm). They were read as masonry or retaining walls, and their thickness is measured from the drawing."
+        },
+        {
+          "id": "paper-pale-fills-are-still-refused-with-the-reason",
+          "pass": true,
+          "text": "counts ,; text: Untitled project Paper-Pale-0.95.pdf | Sheet 1 of 1 Source page 1 Interactive 3D 2D source lines Regenerate from current PDF Zoom + Zoom ? Fit Compare original No automatic 3D plan model is available yet. The reason is shown below; the 2D source lines remain available. No walls w"
+        },
+        {
+          "id": "walls-700-mm-thick-are-refused-and-the-sentence-names-the-limit",
+          "pass": true,
+          "text": "counts ,; text: Untitled project Too-Thick-700-mm.pdf | Sheet 1 of 1 Source page 1 Interactive 3D 2D source lines Regenerate from current PDF Zoom + Zoom ? Fit Compare original No automatic 3D plan model is available yet. The reason is shown below; the 2D source lines remain available. A 1:100 s"
+        },
+        {
+          "id": "a-half-read-sheet-says-what-was-left-out",
+          "pass": true,
+          "text": "counts 5,1; notes: 3 wall-like bands outside the area the drawing occupies were not used (a title block or a frame is the usual reason). If part of the building is missing from the model, this is why."
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-10-26T07:20:15.734Z"
+}

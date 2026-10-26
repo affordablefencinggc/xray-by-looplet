@@ -17,7 +17,7 @@ import pikepdf
 
 from xray.plan_trace import (
     COLLINEAR_TOL_MM, OPENING_MIN_MM, PlanTraceError, WALL_MAX_MM, WALL_MIN_MM,
-    band_region, build_scene, build_scene_with_stroked_walls, drop_regular_arrays, export_wireframe, main, merge_bands,
+    band_region, build_scene, build_scene_with_stroked_walls, drop_regular_arrays, second_chance_wall_bands, export_wireframe, main, merge_bands,
     open_wall_bands, plan_region, rectangles, rectangles_with_paint,
     rule_confirmed_window_openings, stroked_wall_runs, subpaths,
     symbol_rectangles, trace_plan, traced_openings, validate_trace_scene, wall_bands,
@@ -874,6 +874,93 @@ class StrokedWallTests(unittest.TestCase):
         for width in (0.25, 0.5, 6.0, 12.0):
             with self.assertRaisesRegex(PlanTraceError, 'No wall bands found'):
                 build_scene(extracted_for(stroked_page(centrelines(), width)), 1, MM_PER_PT)
+
+
+def house_rects(thickness_mm):
+    """The plan-styles house as filled wall rectangles of a given thickness (the outer top-left corner stays put, so a thicker wall grows inward)."""
+    t = thickness_mm / MM_PER_PT
+    return [(200, 150, 80, t), (360, 150, 480, t), (200, 590 - t, 300, t), (580, 590 - t, 260, t),
+            (200, 150, t, 440), (840 - t, 150, t, 440), (560, 150 + t, t, 150 - t), (560, 400, t, 190 - t - 0)]
+
+
+def filled_house(thickness_mm, grey=0.0):
+    rects = house_rects(thickness_mm)
+    level = int(round(grey * 255))
+    return page_with([rect_path(x, y, x + w, y + h) for x, y, w, h in rects], paint=[{'fill': True, 'fillColor': [level, level, level, 255]} for _ in rects])
+
+
+class TintedAndThickWallTests(unittest.TestCase):
+    """Walls painted in a mid or light tint, or drawn thicker than 400 mm, are read when the sheet would otherwise be refused, and say so."""
+
+    def read(self, page):
+        return build_scene(extracted_for(page), 1, MM_PER_PT)
+
+    def test_a_sheet_of_tinted_walls_is_read_and_says_how(self):
+        for grey in (0.5, 0.6, 0.7, 0.8):
+            scene = self.read(filled_house(212, grey))
+            summary = scene['summary']
+            self.assertEqual((summary['wallRuns'], summary['openings'], summary['readMode']), (8, 3, 'tinted'), grey)
+            text = ' '.join(scene['assumptions'])
+            self.assertIn('tinted fill', text)
+            self.assertIn(f'luminance {grey:.2f}', text)
+            validate_trace_scene(scene)
+
+    def test_the_paper_is_never_a_wall(self):
+        for grey in (0.9, 0.95, 1.0):
+            with self.assertRaisesRegex(PlanTraceError, 'No wall bands found'):
+                self.read(filled_house(212, grey))
+
+    def test_a_dark_poche_is_read_exactly_as_before_and_the_tint_reader_is_not_consulted(self):
+        scene = self.read(filled_house(212, 0.0))
+        self.assertEqual(scene['summary']['readMode'], 'poche')
+        self.assertNotIn('tinted fill', ' '.join(scene['assumptions']))
+
+    def test_a_tint_shared_by_too_few_bands_is_not_a_wall_network(self):
+        page = filled_house(212, 0.7)
+        page['paths'] = page['paths'][:3]
+        with self.assertRaisesRegex(PlanTraceError, 'No wall bands found'):
+            self.read(page)
+
+    def test_the_most_common_wall_like_tint_wins_over_a_few_window_pans(self):
+        pans = [rect_path(300 + 40 * i, 700, 320 + 40 * i, 700 + 6.1) for i in range(3)]
+        page = filled_house(212, 0.7)
+        page['paths'] += [{'commands': c, 'fill': True, 'fillColor': [0, 223, 223, 255]} for c in pans]
+        scene = self.read(page)
+        self.assertEqual(scene['summary']['wallRuns'], 8, 'only the grey group is the wall network; the cyan pans are not walls')
+
+    def test_walls_thicker_than_400_mm_are_read_up_to_600_and_flagged_thick(self):
+        for mm in (450, 600):
+            scene = self.read(filled_house(mm, 0.0))
+            summary = scene['summary']
+            self.assertEqual((summary['wallRuns'], summary['readMode']), (8, 'thick'), mm)
+            self.assertAlmostEqual(summary['thicknessMm']['median'], mm, delta=1.0)
+            self.assertIn('thicker than 400 mm', ' '.join(scene['assumptions']))
+        with self.assertRaisesRegex(PlanTraceError, 'No wall bands found'):
+            self.read(filled_house(700, 0.0))
+
+    def test_tinted_and_thick_together_say_both(self):
+        scene = self.read(filled_house(450, 0.7))
+        self.assertEqual(scene['summary']['readMode'], 'thick')
+        text = ' '.join(scene['assumptions'])
+        self.assertIn('tinted fill', text)
+        self.assertIn('thicker than 400 mm', text)
+
+    def test_a_sheet_that_reads_but_leaves_thick_bands_out_says_so(self):
+        page = filled_house(212, 0.0)
+        thick = house_rects(212)[:1]
+        x, y, w, h = thick[0]
+        page['paths'].append({'commands': rect_path(100, 700, 700, 700 + 450 / MM_PER_PT), 'fill': True, 'fillColor': [0, 0, 0, 255]})
+        scene = self.read(page)
+        self.assertEqual(scene['summary']['readMode'], 'poche')
+        self.assertEqual(scene['summary']['wallRuns'], 8)
+        self.assertIn('1 filled band thicker than 400 mm was not read as a wall', ' '.join(scene['assumptions']))
+
+    def test_second_chance_bands_only_come_from_sheets_with_nothing_else(self):
+        bands, info = second_chance_wall_bands(filled_house(212, 0.7), MM_PER_PT)
+        self.assertEqual(len(bands), 8)
+        self.assertEqual(info['kind'], 'tinted')
+        self.assertAlmostEqual(info['luminance'], 0.7, delta=0.02)
+        self.assertEqual(second_chance_wall_bands(filled_house(212, 0.95), MM_PER_PT), ([], None))
 
 
 if __name__ == '__main__':

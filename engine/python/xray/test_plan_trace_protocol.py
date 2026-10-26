@@ -89,7 +89,7 @@ class NoWallExplanationTests(unittest.TestCase):
         self.assertIn("8 stroked-line shapes", message)
         self.assertIn("0 dark filled shapes", message)
         self.assertIn("even thick ones, count as single lines", message)
-        self.assertIn("dark filled bands 60 to 400 mm", message)
+        self.assertIn("filled bands 60 to 600 mm thick (dark, or tinted when a few share one tint)", message)
         self.assertIn("pairs of parallel lines", message)
         self.assertNotIn("No calibrated plan sheet", message)
 
@@ -121,7 +121,7 @@ class NoWallExplanationTests(unittest.TestCase):
     def test_dark_fills_that_are_not_wall_bands_say_so_instead_of_blaming_pale_fills(self):
         message = describe_no_walls({"pages": [page_with(2, dark=8)]}, [2])
         self.assertIn("8 dark filled shapes", message)
-        self.assertIn("None of the dark filled shapes is a band 60 to 400 mm thick", message)
+        self.assertIn("None of the dark filled shapes is a band 60 to 600 mm thick", message)
         self.assertIn("thicker or thinner walls are not read yet", message)
         pale = describe_no_walls({"pages": [page_with(2, pale=6)]}, [2])
         self.assertIn("lighter than mid-grey", pale)

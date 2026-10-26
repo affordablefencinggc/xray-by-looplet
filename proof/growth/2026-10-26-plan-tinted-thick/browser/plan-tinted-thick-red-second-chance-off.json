@@ -1,0 +1,76 @@
+{
+  "schema": "xray.plan-trace.tinted-thick/v1",
+  "baseUrl": "http://127.0.0.1:8084/",
+  "mode": "red",
+  "startedAt": "2026-10-26T07:11:29.856Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "d922a7cba87fe935ad3f84c8bf68e3b75caf0b5f",
+    "subject": "feat(plan-trace): tinted fills and walls thicker than 400 mm are read when nothing else on the sheet reads, and a part-read sheet says what was left out (Topic 4 wave 2) # checkpoint: plan-tinted-thick-h0",
+    "changes": "M engine/python/xray/plan_trace.py"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "synthetic house, tinted and thick walls",
+          "steps": [
+            {
+              "id": "a-plan-with-solid-black-walls-has-no-extra-notes",
+              "pass": true,
+              "text": "counts 8,3; notes: \"\""
+            },
+            {
+              "id": "walls-painted-in-a-pale-grey-are-read-and-the-model-says-so",
+              "pass": false,
+              "text": "counts ,; notes: "
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "synthetic house, tinted and thick walls",
+      "steps": [
+        {
+          "id": "a-plan-with-solid-black-walls-has-no-extra-notes",
+          "pass": true,
+          "text": "counts 8,3; notes: \"\""
+        },
+        {
+          "id": "walls-painted-in-a-pale-grey-are-read-and-the-model-says-so",
+          "pass": false,
+          "text": "counts ,; notes: "
+        }
+      ]
+    }
+  ],
+  "failure": "desktop-1280x800: walls-painted-in-a-pale-grey-are-read-and-the-model-says-so: counts ,; notes: ",
+  "finishedAt": "2026-10-26T07:13:48.679Z"
+}
