@@ -162,6 +162,33 @@ test("a window sill the framing rules cannot take is raised to 300 mm, and an op
   assert.deepEqual([bare.request.headM, bare.request.sillM], [2.1, 0]);
 });
 
+/** The synthetic wall twice, one floor above the other (3 m apart), as a scene of stacked floors: the same line on both. */
+function stackedScene(): SourceBuilding {
+  const wall = (id: string, storey: string, y: number, page: number) => ({
+    id, category: "wall" as const, label: id, ...boxMesh(0, y, 0, 3.6, y + 2.7, 0.09), material: "wall", sourceRefs: [{ ...sourceRef, page }], evidenceState: "traced" as const, storey,
+  });
+  const objects = [wall("floor1-wall-h-1", "floor1", 0, 1), wall("floor2-wall-h-1", "floor2", 3, 2)];
+  return parseSourceBuilding({
+    schema: "xray.source-building/v1", source: { name: "synthetic-plan.pdf", sha256: PLAN_SHA, pageCount: 2 }, units: "m", coordinateSystem: "Synthetic plan coordinates; metres, Y up.",
+    bounds: { min: [0, 0, 0], max: [3.6, 5.7, 0.09] }, materials: { wall: { color: "#d5d0c5", roughness: 0.8 } }, objects, assumptions: ["Synthetic regression geometry; no customer drawing."],
+    storeys: [{ id: "floor1", label: "Ground floor", elevation: 0 }, { id: "floor2", label: "First floor", elevation: 3 }],
+    sourceSheets: [{ page: 1, title: "Synthetic page 1", width: 100, height: 100, role: "plan" }, { page: 2, title: "Synthetic page 2", width: 100, height: 100, role: "plan" }],
+    summary: { wallRuns: 2, openings: 0, roofFaces: 0, objects: 2, visibleNamedRooms: 0, method: "synthetic test", status: "synthetic", floors: 2 },
+  });
+}
+
+test("a scene of stacked floors is framed on its ground floor only, says so, and its frame parts belong to the ground storey", async () => {
+  const scene = stackedScene();
+  const traced = runsFromTrace(scene);
+  assert.equal(traced.runs.length, 1, "the two floors' walls share a line but are not one wall run");
+  assert.deepEqual(traced.runs[0]!.pieceIds, ["floor1-wall-h-1"]);
+  const outcome = await frameTrace(scene, researchedFramingDefaults(), async (request) => resultFor(request));
+  assert.ok(outcome.notes.some((note) => note.text === "Only the ground floor is framed: the 1 wall on the upper floors is shown as traced, not framed."));
+  const frames = outcome.framed.scene.objects.filter((part) => part.category.startsWith("frame-"));
+  assert.ok(frames.length > 0 && frames.every((part) => part.storey === "floor1" && part.level === "ground"));
+  assert.ok(outcome.framed.scene.objects.some((part) => part.id === "floor2-wall-h-1"), "the upper floor's wall is still in the scene");
+});
+
 test("a framed scene visibly contains both top members and alternating noggings linked to the original plan", async () => {
   const scene = syntheticScene();
   const defaults = researchedFramingDefaults();

@@ -9,7 +9,7 @@ const resultSchema = z
     schema: z.literal("xray.plan-trace-result/v1"),
     selection: z
       .object({
-        mode: z.enum(["automatic", "selected"]),
+        mode: z.enum(["automatic", "selected", "stacked"]),
         page: z.number().int().min(1).max(100),
         checkedPages: z.number().int().positive().max(20),
         traceablePages: z.number().int().positive().max(20),
@@ -17,6 +17,10 @@ const resultSchema = z
         /** How many sheets the drawing has and how many of them were not read for want of a verified or locked scale (absent in an older result). */
         sheets: z.number().int().positive().max(100).optional(),
         withoutScale: z.number().int().nonnegative().max(100).optional(),
+        /** The sheets that read as plans, in page order (absent in an older result): the ones the person can say are floors. */
+        planSheets: z.array(z.object({ page: z.number().int().min(1).max(100), wallRuns: z.number().int().nonnegative() }).strict()).max(8).optional(),
+        /** Set for a stacked result: the pages the person said are the floors, ground floor first. */
+        storeyPages: z.array(z.number().int().min(1).max(100)).min(2).max(4).optional(),
       })
       .strict(),
     scene: z.unknown(),
@@ -158,6 +162,7 @@ export async function generatePlanTrace(
   fetcher: typeof fetch = fetch,
   lockedScales: readonly LockedTraceScale[] = [],
   wallThicknessMm?: number,
+  storeyPages?: readonly number[],
 ): Promise<LivePlanTrace> {
   signal?.throwIfAborted();
   if (
@@ -188,6 +193,7 @@ export async function generatePlanTrace(
       ...(page === null ? {} : { page }),
       ...(lockedScales.length === 0 ? {} : { scales: lockedScales }),
       ...(wallThicknessMm === undefined ? {} : { wallThicknessMm }),
+      ...(storeyPages === undefined || storeyPages.length < 2 ? {} : { storeyPages }),
     }),
   });
   const text = await response.text();
@@ -218,8 +224,10 @@ export async function generatePlanTrace(
     scene.source.sha256 !== source.sha256 ||
     scene.source.pageCount > 100 ||
     !scene.sourceSheets.some((sheet) => sheet.page === output.selection.page) ||
-    (page === null && output.selection.mode !== "automatic") ||
-    (page !== null && (output.selection.mode !== "selected" || output.selection.page !== page))
+    (storeyPages !== undefined && storeyPages.length >= 2
+      ? output.selection.mode !== "stacked" || JSON.stringify(output.selection.storeyPages) !== JSON.stringify(storeyPages)
+      : (page === null && output.selection.mode !== "automatic") ||
+        (page !== null && (output.selection.mode !== "selected" || output.selection.page !== page)))
   )
     throw Error("The generated scene does not belong to this drawing and page.");
   return { selection: output.selection, scene, model: sourceBuildingToPresentationModel(scene) };
