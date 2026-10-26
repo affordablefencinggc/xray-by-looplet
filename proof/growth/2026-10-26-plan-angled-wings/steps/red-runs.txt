@@ -1,0 +1,15 @@
+the wing's walls are left in the turned sheet's frame: 1 fail -> test_a_wing_wall_stands_at_its_angle_with_its_true_length_and_thickness
+walls of any thickness are added: 1 fail -> test_what_is_not_a_wall_of_this_plan_is_not_added (first run: 0 fail, the test used a wall too thick to read at all; tightened to 300 mm beside 90 mm)
+walls read in another mode are added: 1 fail -> test_what_is_not_a_wall_of_this_plan_is_not_added
+a plan already turned back to square is looked at again: 1 fail -> test_a_plan_turned_on_the_sheet_and_a_sheet_of_single_lines_are_not_supplemented
+one diagonal line is an angle: 1 fail -> test_the_angles_long_lines_share_beside_the_plans_own_are_found
+the scene bounds ignore the added walls: 1 fail -> test_the_scene_bounds_hold_the_wing_and_the_scene_says_what_was_done
+a stacked scene forgets its angled walls: 2 fail -> test_two_wings_at_two_angles_are_both_read_and_stacked_floors_keep_the_count; test_each_stacked_floor_keeps_its_angled_walls_under_its_own_ids
+stacked floors are not looked at for angled walls: 1 fail -> test_each_stacked_floor_keeps_its_angled_walls_under_its_own_ids
+the chosen page is not looked at for angled walls: 2 fail -> test_the_chosen_page_gets_the_walls_of_the_block_and_says_so; test_a_page_that_was_only_a_candidate_is_left_as_it_was
+angled walls are framed as if square: 1 fail -> traceFraming: a wall drawn at another angle is shown as traced and never framed (first run: 0 fail, the box of a turned wall is read as too thick to frame; the test now also requires nothing listed as unframed)
+an unframed angled wall fades like a framed one: 1 fail -> traceFraming: a wall drawn at another angle is shown as traced and never framed
+the framing does not say angled walls were left: 1 fail -> traceFraming: a wall drawn at another angle is shown as traced and never framed
+the scene schema does not know the angle: 2 fail -> planTrace.server: a wall read at another angle is accepted; traceFraming: a wall drawn at another angle is shown as traced
+the view does not say walls were read at an angle: 1 fail -> planTraceNotes: walls read at another angle are counted with their angles in words
+browser, angled walls not added to the chosen page: fails at desktop-1280x800 -> the-block-s-four-walls-are-counted: status reads 8 wall runs (browser/plan-angled-wings-red-no-angled.json)

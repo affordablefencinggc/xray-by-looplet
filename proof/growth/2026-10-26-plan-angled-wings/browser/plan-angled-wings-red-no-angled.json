@@ -1,0 +1,76 @@
+{
+  "schema": "xray.plan-trace.angled-wings/v1",
+  "baseUrl": "http://127.0.0.1:8084/",
+  "mode": "red",
+  "startedAt": "2026-10-26T11:59:10.394Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "717d025d85dfdf70b5e2a0bea4eedb03b89d0f43",
+    "subject": "fix(plan-trace): a wall that was not framed stays solid in the framed view # checkpoint: plan-angled-wings-h0b",
+    "changes": "M engine/python/xray/plan_trace_protocol.py"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "synthetic house with a separate block turned 30 degrees",
+          "steps": [
+            {
+              "id": "the-house-alone-reads-8-walls-and-says-nothing-about-angles",
+              "pass": true,
+              "text": "status: Plan sheet 1 | 8 wall runs | 3 openings (0 doors, 0 windows, 3 not classified) | 12 source-linked ob; 705 framing parts; read notes: none"
+            },
+            {
+              "id": "the-block-s-four-walls-are-counted",
+              "pass": false,
+              "text": "status: Plan sheet 1 | 8 wall runs | 3 openings (0 doors, 0 windows, 3 not classified) | 12 source-linked objects | 1:"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "synthetic house with a separate block turned 30 degrees",
+      "steps": [
+        {
+          "id": "the-house-alone-reads-8-walls-and-says-nothing-about-angles",
+          "pass": true,
+          "text": "status: Plan sheet 1 | 8 wall runs | 3 openings (0 doors, 0 windows, 3 not classified) | 12 source-linked ob; 705 framing parts; read notes: none"
+        },
+        {
+          "id": "the-block-s-four-walls-are-counted",
+          "pass": false,
+          "text": "status: Plan sheet 1 | 8 wall runs | 3 openings (0 doors, 0 windows, 3 not classified) | 12 source-linked objects | 1:"
+        }
+      ]
+    }
+  ],
+  "failure": "desktop-1280x800: the-block-s-four-walls-are-counted: status: Plan sheet 1 | 8 wall runs | 3 openings (0 doors, 0 windows, 3 not classified) | 12 source-linked objects | 1:",
+  "finishedAt": "2026-10-26T11:59:29.005Z"
+}
