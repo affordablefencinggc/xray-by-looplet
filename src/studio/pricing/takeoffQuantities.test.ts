@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { emptyPriceBookLibrary, parsePriceBookLibrary, persistPriceBooks, pricedWorksheetTotals, readPriceBooks, resolvePricedLine } from "./priceBooks.ts";
 import { addTypedPricedLine } from "./typedRate.ts";
 import { buildQuoteDraft, issueQuote } from "./quotePdf.ts";
-import { formatQuantity, linkFor, staleQuoteProblem, staleTakeoffLines, takeoffLineState, takeoffQuantityOffers, unlinkTakeoffLine, updateLineFromTakeoff, type TakeoffQuantityOffer } from "./takeoffQuantities.ts";
+import { formatQuantity, linkFor, modelWallOffers, staleQuoteProblem, staleTakeoffLines, takeoffLineState, takeoffQuantityOffers, unlinkTakeoffLine, updateLineFromTakeoff, wallRunLengthMm, type TakeoffQuantityOffer } from "./takeoffQuantities.ts";
 import type { ItemTotal, TakeoffMeasurement, TakeoffTotals } from "../takeoffItems.ts";
 
 const ids = () => { let n = 0; return () => `00000000-0000-4000-8000-${String(++n).padStart(12, "0")}` as ReturnType<typeof crypto.randomUUID>; };
@@ -154,4 +154,59 @@ test("a line priced from a lone measurement follows it, and says so when the mea
   const inItem = takeoffQuantityOffers(totals(item("f", "Fence", "length", 22.35)));
   assert.deepEqual(takeoffLineState(added.library.worksheet[0].takeoff, inItem), { state: "missing", label: "Run 01" });
   assert.throws(() => updateLineFromTakeoff(added.library, added.library.worksheet[0].id, inItem), /no longer has a counted quantity for Run 01 on its own \(it may now be inside an item\)/);
+});
+
+const part = (type: string, label: string) => ({ type, label });
+const wallModel = (...labels: string[]) => ({ kind: "plan-trace", parts: [...labels.map(label => part("wall", label)), part("window", "1200 mm window"), part("roof", "Estimated hip roof")] });
+
+test("the wall runs of the automatic-trace 3D model are offered as one quantity in metres (walk 37 L1)", () => {
+  assert.equal(wallRunLengthMm("16933 mm wall"), 16933);
+  assert.equal(wallRunLengthMm("2822.5 mm wall"), 2822.5);
+  for (const label of ["wall", "0 mm wall", "-5 mm wall", "12 mm walls", "1e3 mm wall", "Estimated hip roof", ""]) assert.equal(wallRunLengthMm(label), null, label);
+  // 4000 + 3000 + 2800 = 9800 mm = 9.8 m; the window and the roof are not walls.
+  const [offer] = modelWallOffers(wallModel("4000 mm wall", "3000 mm wall", "2800 mm wall"));
+  assert.deepEqual([offer.itemId, offer.label, offer.unit, offer.quantity], ["model:walls", "Walls (3D model)", "m", "9.8"]);
+  assert.match(offer.basis, /^3 wall runs read from the automatic trace; run lengths only, no height, thickness, openings or allowance$/);
+  assert.equal(modelWallOffers(wallModel("12934.4 mm wall"))[0].quantity, "12.93", "the takeoff's two decimals");
+  assert.match(modelWallOffers(wallModel("5000 mm wall"))[0].basis, /^1 wall run read/);
+});
+
+test("a wall run with no length is named and left out, and no model, another kind of model or no walls offers nothing", () => {
+  const model = wallModel("4000 mm wall", "wall of unknown length");
+  const [offer] = modelWallOffers(model);
+  assert.equal(offer.quantity, "4");
+  assert.match(offer.basis, /1 wall run read from the automatic trace.*; 1 without a length left out$/);
+  assert.deepEqual(modelWallOffers(null), []);
+  assert.deepEqual(modelWallOffers(undefined), []);
+  assert.deepEqual(modelWallOffers({ ...wallModel("4000 mm wall"), kind: "framing" }), [], "only the automatic trace carries wall runs");
+  assert.deepEqual(modelWallOffers({ ...wallModel("4000 mm wall"), kind: "components" }), []);
+  assert.deepEqual(modelWallOffers({ kind: "plan-trace", parts: [part("roof", "Estimated hip roof")] }), []);
+  assert.deepEqual(modelWallOffers(wallModel("wall of unknown length")), [], "nothing countable");
+});
+
+test("a line priced from the 3D model's walls follows it, is updated when the model is re-read, and is not refused while the model is simply not open", async () => {
+  const o = opts();
+  const [walls] = modelWallOffers(wallModel("4000 mm wall", "3000 mm wall", "2800 mm wall"));
+  const added = await addTypedPricedLine(emptyPriceBookLibrary("job"), { description: "Walls", unit: "m", rate: "85", quantity: walls.quantity, takeoff: linkFor(walls, walls.quantity) }, o);
+  assert.equal(added.library.worksheet[0].takeoff?.itemId, "model:walls");
+  assert.equal(resolvePricedLine(added.library, added.library.worksheet[0]).amount, "833.00"); // 9.8 x 85
+  const same = [walls], line = added.library.worksheet[0];
+  assert.deepEqual(takeoffLineState(line.takeoff, same), { state: "current" });
+  // Re-traced with a longer wall: 4000 + 3000 + 3600 = 10600 mm.
+  const [longer] = modelWallOffers(wallModel("4000 mm wall", "3000 mm wall", "3600 mm wall"));
+  assert.deepEqual(takeoffLineState(line.takeoff, [longer]), { state: "changed", label: "Walls (3D model)", unit: "m", was: "9.8", now: "10.6" });
+  const details = { from: "Synthetic Builder", customer: "Synthetic Client", siteAddress: "", reference: "Q-1", validDays: 30, notes: "" };
+  assert.throws(() => buildQuoteDraft(added.library, details, null, new Date(2026, 9, 26, 9, 0), [longer]), /The 3D model changed after this line was priced \(Walls \(3D model\)\)\. Open Estimate > Priced worksheet and update it to the 3D model quantity, then prepare the quote\./);
+  const updated = updateLineFromTakeoff(added.library, line.id, [longer]);
+  assert.equal(updated.worksheet[0].quantity, "10.6");
+  assert.equal(resolvePricedLine(updated, updated.worksheet[0]).amount, "901.00"); // 10.6 x 85
+  assert.equal(updated.revision, added.library.revision + 1);
+  // The model not being open is not a change: nothing to check against, so the line is "unchecked", no quote is refused, and there is nothing to update to.
+  assert.deepEqual(takeoffLineState(line.takeoff, []), { state: "unchecked", label: "Walls (3D model)" });
+  assert.deepEqual(staleTakeoffLines(added.library, []), []);
+  assert.equal(staleQuoteProblem(added.library, []), null);
+  assert.doesNotThrow(() => buildQuoteDraft(added.library, details, null, new Date(2026, 9, 26, 9, 0), []));
+  assert.throws(() => updateLineFromTakeoff(added.library, line.id, []), /The 3D model is not open for this drawing, so there is no wall length to update to/);
+  // A line from an ordinary takeoff item that has gone is still "missing" and still refuses the quote.
+  assert.deepEqual(takeoffLineState({ itemId: "w", label: "Walls", unit: "m", quantity: "22.13" }, []), { state: "missing", label: "Walls" });
 });
