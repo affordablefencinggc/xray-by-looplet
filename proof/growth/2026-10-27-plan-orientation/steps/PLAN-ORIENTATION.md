@@ -29,7 +29,7 @@ No register row is ticked by this package. Found while chasing a black roof in a
 
 ## Limits
 
-- **Cameras recorded before this change** (Record camera on the Render page) were recorded against the mirrored model; restoring one now points at the other side of the building. Nothing was done about that.
+- **Cameras recorded before this change** (Record camera on the Render page) were recorded against the mirrored model; restoring one would have pointed at the other side of the building. Dealt with afterwards in `proof/growth/2026-10-27-trace-axes-revision`: such a record is now stale and the viewer says so instead of moving the camera (proved with pure functions only, not in a browser).
 - The Isometric view now looks at the building from the foot-right of the drawing (south-east); it looked from the top-right of the drawing before, because of the mirror. The first view of a plan therefore changes.
 - The scene the tracer writes still has boxes wound inward and roof slopes wound both ways; the viewer mapping fixes that for the viewer. Other readers of that scene (an export, for example) were not looked at.
 - Corrected afterwards: the black roof slope was not a headless-browser symptom and not caused by the winding alone. The viewer rebuilt no material when it went from transparent to solid, so a stale single-sided shader lit the back of a face wrongly; see `proof/growth/2026-10-27-viewer-material-refresh`, which fixes that and shows the roof lit even with this package's winding switched off.
