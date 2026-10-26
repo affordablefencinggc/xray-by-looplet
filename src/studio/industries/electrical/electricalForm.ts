@@ -6,7 +6,7 @@ import { checkBoardSchedule, circuitPhaseSchema, wayPhaseSchema } from "./boardS
 import { joinCircuitsToBoards } from "./circuitBoardJoin.ts";
 import { checkCircuitIdentity } from "./circuitRegistry.ts";
 import { buildElectricalSingleLineDiagram, type ElectricalSingleLineDiagramResult } from "./singleLineDiagram.ts";
-import { calculateContainmentDraft } from "./containmentRoute.ts";
+import { calculateContainmentDraft, containmentPlanRouteBindingSchema, type ContainmentPlanRouteState } from "./containmentRoute.ts";
 import { checkLightingDraft } from "./lightingCheck.ts";
 import { checkProtectionDraft } from "./protectionCheck.ts";
 import { checkEarthingDraft } from "./earthingCheck.ts";
@@ -155,8 +155,34 @@ const stringForm = z.object({
 }).strict();
 const batteryForm = z.object({ batteryId: text, nominalCapacityKwh: operandForm, usableFraction: operandForm }).strict();
 const chargerForm = z.object({ chargerId: text, ratedKw: operandForm }).strict();
-const containmentRouteForm = z.object({ routeId: text, circuitIds: text, allowanceM: operandForm }).strict();
+const containmentClearanceForm = z.object({
+  clearanceId: text,
+  label: text,
+  measuredMm: operandForm,
+  requiredMm: operandForm,
+}).strict();
+const containmentRouteForm = z.object({
+  routeId: text,
+  circuitIds: text,
+  allowanceM: operandForm,
+  planBinding: containmentPlanRouteBindingSchema.nullable().optional(),
+  usableAreaMm2: operandForm.optional(),
+  maximumFillPercent: operandForm.optional(),
+  clearances: z.array(containmentClearanceForm).max(500).optional(),
+}).strict();
 const containmentSegmentForm = z.object({ routeId: text, segmentId: text, lengthM: operandForm }).strict();
+const containmentCableForm = z.object({
+  cableId: text,
+  circuitId: text,
+  count: numericText,
+  diameterMm: operandForm,
+}).strict();
+const containmentCableTableForm = z.object({
+  tableId: text,
+  revision: text,
+  sourceReference: text,
+  cables: z.array(containmentCableForm).max(5000),
+}).strict();
 const identityCircuitForm = z.object({ circuitId: text, boardId: text, description: text, sourceReference: text }).strict();
 const identityDocumentForm = z.object({ kind: z.enum(["drawing", "schedule"]), documentId: text, revision: text }).strict();
 // sourceReference is optional: where an imported mention came from (the file and the line). Judged exactly like a typed mention; only recorded.
@@ -193,6 +219,7 @@ export const electricalFormSchema = z.object({
   identityReferences: z.array(identityReferenceForm).max(10000).default([]),
   containmentRoutes: z.array(containmentRouteForm).max(500).default([]),
   containmentSegments: z.array(containmentSegmentForm).max(5000).default([]),
+  containmentCableTable: containmentCableTableForm.default(() => ({ tableId: "", revision: "", sourceReference: "", cables: [] })),
   chargerSupplyKw: operandForm.default(blankOperand),
   chargerSimultaneity: operandForm.default(blankOperand),
   cableSizing: cableSizingFormSchema.default(createEmptyCableSizingForm),
@@ -264,7 +291,10 @@ export const createEmptyElectricalInverter = (): ElectricalInverterForm => ({ in
 export const createEmptyElectricalString = (): ElectricalStringForm => ({ stringId: "", inverterId: "", modulesInSeries: "", modulePowerW: emptyOperand(), moduleVocAtColdestV: emptyOperand() });
 export const createEmptyElectricalBattery = (): ElectricalBatteryForm => ({ batteryId: "", nominalCapacityKwh: emptyOperand(), usableFraction: emptyOperand() });
 export const createEmptyElectricalCharger = (): ElectricalChargerForm => ({ chargerId: "", ratedKw: emptyOperand() });
-export const createEmptyElectricalContainmentRoute = (): ElectricalForm["containmentRoutes"][number] => ({ routeId: "", circuitIds: "", allowanceM: emptyOperand() });
+export const createEmptyElectricalContainmentRoute = (): ElectricalForm["containmentRoutes"][number] => ({ routeId: "", circuitIds: "", allowanceM: emptyOperand(), planBinding: null, usableAreaMm2: emptyOperand(), maximumFillPercent: emptyOperand(), clearances: [] });
+export const createEmptyElectricalContainmentClearance = (): NonNullable<ElectricalForm["containmentRoutes"][number]["clearances"]>[number] => ({ clearanceId: "", label: "", measuredMm: emptyOperand(), requiredMm: emptyOperand() });
+export const createEmptyElectricalContainmentCable = (): ElectricalForm["containmentCableTable"]["cables"][number] => ({ cableId: "", circuitId: "", count: "", diameterMm: emptyOperand() });
+export const createEmptyElectricalContainmentCableTable = (): ElectricalForm["containmentCableTable"] => ({ tableId: "", revision: "", sourceReference: "", cables: [] });
 export const createEmptyElectricalContainmentSegment = (): ElectricalForm["containmentSegments"][number] => ({ routeId: "", segmentId: "", lengthM: emptyOperand() });
 export const createEmptyElectricalIdentityCircuit = (): ElectricalForm["identityCircuits"][number] => ({ circuitId: "", boardId: "", description: "", sourceReference: "" });
 export const createEmptyElectricalIdentityDocument = (): ElectricalForm["identityDocuments"][number] => ({ kind: "drawing", documentId: "", revision: "" });
@@ -298,6 +328,7 @@ export const createEmptyElectricalForm = (): ElectricalForm => ({
   identityReferences: [],
   containmentRoutes: [],
   containmentSegments: [],
+  containmentCableTable: createEmptyElectricalContainmentCableTable(),
   chargerSupplyKw: emptyOperand(),
   chargerSimultaneity: emptyOperand(),
   cableSizing: createEmptyCableSizingForm(),
@@ -355,6 +386,26 @@ function nonnegativeOperandFrom(form: OperandForm, label: string): { value: numb
 function optionalPhaseThresholdFrom(form: OperandForm, label: string): { value: number; sourceReference: string } | undefined {
   const raw = form.value.trim();
   const sourceReference = form.sourceReference.trim();
+  if (raw === "") {
+    if (sourceReference !== "") throw Error(`${label}: enter the value for this reference, or clear the reference.`);
+    return undefined;
+  }
+  if (!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw)) throw Error(`${label}: enter an explicit decimal percentage.`);
+  const value = Number(raw);
+  if (!Number.isFinite(value) || value < 0 || value > 100) throw Error(`${label}: enter a percentage from 0 to 100.`);
+  if (sourceReference === "") throw Error(`${label}: enter the source reference for this value.`);
+  return { value, sourceReference };
+}
+
+function requiredNonnegativeOperandFrom(form: OperandForm, label: string): { value: number; sourceReference: string } {
+  const result = optionalNonnegativeOperandFrom(form, label);
+  if (result === undefined) throw Error(`${label}: enter the measured value.`);
+  return result;
+}
+
+function optionalPercentOperandFrom(form: OperandForm | undefined, label: string): { value: number; sourceReference: string } | undefined {
+  const raw = form?.value.trim() ?? "";
+  const sourceReference = form?.sourceReference.trim() ?? "";
   if (raw === "") {
     if (sourceReference !== "") throw Error(`${label}: enter the value for this reference, or clear the reference.`);
     return undefined;
@@ -601,7 +652,7 @@ export function evaluateVoltageDropSection(
 /** Run every calculation the user has entered inputs for. A section with no entries is not calculated
  * at all, so an empty worksheet reports nothing rather than a zero. Throws an Error with a plain message
  * for the first row that is wrong. */
-export function calculateElectricalForm(form: unknown): ElectricalFormResult {
+export function calculateElectricalForm(form: unknown, planRoutes?: ContainmentPlanRouteState): ElectricalFormResult {
   const parsed = electricalFormSchema.parse(form);
   const voltageRuns = parsed.voltageRuns.flatMap((run, displayIndex) =>
     rowIsBlank([run.circuitId, run.nominalVoltageV, run.loadCurrentA, run.routeLengthM, run.cableMvPerAmpM, run.maxDropPercent, run.powerFactor])
@@ -620,11 +671,20 @@ export function calculateElectricalForm(form: unknown): ElectricalFormResult {
   const testRequirements = parsed.testRequirements.filter((entry) => !rowIsBlank([entry.circuitId, entry.testType, entry.limit, entry.unit]));
   const testResults = parsed.testResults.filter((entry) => !rowIsBlank([entry.resultId, entry.circuitId, entry.testType, entry.measured, entry.unit, entry.testedOn, entry.testedBy, entry.instrumentId]));
   const testInstruments = parsed.testInstruments.filter((entry) => !rowIsBlank([entry.instrumentId, entry.calibrationDueOn]));
-  const routeRows = parsed.containmentRoutes.filter((entry) => !rowIsBlank([entry.routeId, entry.circuitIds, entry.allowanceM]));
+  const routeRows = parsed.containmentRoutes.filter((entry) => !rowIsBlank([
+    entry.routeId, entry.circuitIds, entry.allowanceM.value, entry.allowanceM.sourceReference,
+    entry.usableAreaMm2?.value, entry.usableAreaMm2?.sourceReference,
+    entry.maximumFillPercent?.value, entry.maximumFillPercent?.sourceReference,
+  ]) || entry.planBinding != null || (entry.clearances ?? []).some((row) => !rowIsBlank([
+    row.clearanceId, row.label, row.measuredMm.value, row.measuredMm.sourceReference, row.requiredMm.value, row.requiredMm.sourceReference,
+  ])));
   const segmentRows = parsed.containmentSegments.filter((entry) => !rowIsBlank([entry.routeId, entry.segmentId, entry.lengthM]));
-  const containment = (): ReturnType<typeof calculateContainmentDraft> | null => {
-    if (routeRows.length === 0 && segmentRows.length === 0) return null;
-    if (routeRows.length === 0) throw Error("Containment: enter at least one route before listing segments.");
+  const containment = (planRoutes?: ContainmentPlanRouteState): ReturnType<typeof calculateContainmentDraft> | null => {
+    const tableForm = parsed.containmentCableTable;
+    const cableRows = tableForm.cables.filter((row) => !rowIsBlank([row.cableId, row.circuitId, row.count, row.diameterMm.value, row.diameterMm.sourceReference]));
+    const tableHasInput = !rowIsBlank([tableForm.tableId, tableForm.revision, tableForm.sourceReference]) || cableRows.length > 0;
+    if (routeRows.length === 0 && segmentRows.length === 0 && !tableHasInput) return null;
+    if (routeRows.length === 0) throw Error("Containment: enter at least one route before listing segments or a cable table.");
     const routeIds = routeRows.map((entry, index) => requiredText(entry.routeId, `Route ${index + 1} id`));
     routeIds.forEach((id, index) => { if (routeIds.indexOf(id) !== index) throw Error(`Route ${index + 1}: ${id} is listed more than once.`); });
     segmentRows.forEach((entry, index) => {
@@ -632,24 +692,57 @@ export function calculateElectricalForm(form: unknown): ElectricalFormResult {
       if (id === "") throw Error(`Segment ${index + 1} route: enter the identifier.`);
       if (!routeIds.includes(id)) throw Error(`Segment ${index + 1} route: ${id} is not in the list of routes.`);
     });
-    return calculateContainmentDraft({
-      routes: routeRows.map((entry, index) => {
-        const circuitIds = entry.circuitIds.split(",").map((id) => id.trim()).filter((id) => id !== "");
-        if (circuitIds.length === 0) throw Error(`Route ${index + 1} circuits: enter at least one circuit, separated by commas.`);
-        circuitIds.forEach((id, i) => { if (circuitIds.indexOf(id) !== i) throw Error(`Route ${index + 1} circuits: ${id} is listed more than once.`); });
-        const segments = segmentRows.filter((segment) => segment.routeId.trim() === routeIds[index]);
+    const knownCircuitIds = [...new Set([
+      ...parsed.voltageRuns.map((row) => row.circuitId), ...parsed.loads.map((row) => row.circuitId),
+      ...parsed.assignments.map((row) => row.circuitId), ...parsed.protectionCircuits.map((row) => row.circuitId),
+      ...parsed.protectionDevices.map((row) => row.circuitId), ...parsed.earthingCircuits.map((row) => row.circuitId),
+      ...parsed.testRequirements.map((row) => row.circuitId), ...parsed.testResults.map((row) => row.circuitId),
+      ...parsed.identityCircuits.map((row) => row.circuitId),
+    ].map((id) => id.trim()).filter(Boolean))];
+    const cableTable = tableHasInput ? {
+      tableId: requiredText(tableForm.tableId, "Cable diameter table id"),
+      revision: requiredText(tableForm.revision, "Cable diameter table revision"),
+      sourceReference: requiredText(tableForm.sourceReference, "Cable diameter table source reference"),
+      cables: cableRows.map((row, index) => ({
+        cableId: requiredText(row.cableId, `Cable table row ${index + 1} id`),
+        circuitId: requiredText(row.circuitId, `Cable table row ${index + 1} circuit`),
+        count: wholeNumber(row.count, `Cable table row ${index + 1} cable count`),
+        diameterMm: operandFrom(row.diameterMm, `Cable table row ${index + 1} diameter`),
+      })),
+    } : undefined;
+    const routes = routeRows.map((entry, index) => {
+      const circuitIds = entry.circuitIds.split(",").map((id) => id.trim()).filter((id) => id !== "");
+      if (circuitIds.length === 0) throw Error(`Route ${index + 1} circuits: enter at least one circuit, separated by commas.`);
+      circuitIds.forEach((id) => { if (circuitIds.indexOf(id) !== circuitIds.lastIndexOf(id)) throw Error(`Route ${index + 1} circuits: ${id} is listed more than once.`); });
+      const segments = segmentRows.filter((segment) => segment.routeId.trim() === routeIds[index]);
+      let typedSegments: Array<{ segmentId: string; lengthM: { value: number; sourceReference: string } }> = [];
+      if (entry.planBinding) {
+        if (segments.length > 0) throw Error(`Route ${index + 1}: remove typed segments from ${routeIds[index]} before linking its plan geometry.`);
+      } else {
         if (segments.length === 0) throw Error(`Route ${index + 1}: add at least one segment for ${routeIds[index]}.`);
-        const segmentIds = segments.map((segment, i) => requiredText(segment.segmentId, `Segment ${segmentRows.indexOf(segment) + 1} id`));
-        segmentIds.forEach((id, i) => { if (segmentIds.indexOf(id) !== i) throw Error(`Route ${index + 1}: segment ${id} is listed more than once.`); });
-        const allowance = optionalOperandFrom(entry.allowanceM, `Route ${index + 1} allowance`);
-        return {
-          routeId: routeIds[index],
-          circuitIds,
-          segments: segments.map((segment) => ({ segmentId: segment.segmentId.trim(), lengthM: operandFrom(segment.lengthM, `Segment ${segmentRows.indexOf(segment) + 1} length`) })),
-          ...(allowance === undefined ? {} : { allowanceM: allowance }),
-        };
-      }),
+        const segmentIds = segments.map((segment) => requiredText(segment.segmentId, `Segment ${segmentRows.indexOf(segment) + 1} id`));
+        segmentIds.forEach((id) => { if (segmentIds.indexOf(id) !== segmentIds.lastIndexOf(id)) throw Error(`Route ${index + 1}: segment ${id} is listed more than once.`); });
+        typedSegments = segments.map((segment) => ({ segmentId: segment.segmentId.trim(), lengthM: operandFrom(segment.lengthM, `Segment ${segmentRows.indexOf(segment) + 1} length`) }));
+      }
+      const allowance = optionalOperandFrom(entry.allowanceM, `Route ${index + 1} allowance`);
+      const usableAreaMm2 = optionalOperandFrom(entry.usableAreaMm2, `Route ${index + 1} usable area`);
+      const maximumFillPercent = optionalPercentOperandFrom(entry.maximumFillPercent, `Route ${index + 1} maximum fill`);
+      const clearances = (entry.clearances ?? []).filter((row) => !rowIsBlank([row.clearanceId, row.label, row.measuredMm.value, row.measuredMm.sourceReference, row.requiredMm.value, row.requiredMm.sourceReference])).map((row, clearanceIndex) => ({
+        clearanceId: requiredText(row.clearanceId, `Route ${index + 1} clearance ${clearanceIndex + 1} id`),
+        label: requiredText(row.label, `Route ${index + 1} clearance ${clearanceIndex + 1} description`),
+        measuredMm: requiredNonnegativeOperandFrom(row.measuredMm, `Route ${index + 1} clearance ${clearanceIndex + 1} measured distance`),
+        requiredMm: requiredNonnegativeOperandFrom(row.requiredMm, `Route ${index + 1} clearance ${clearanceIndex + 1} required distance`),
+      }));
+      return {
+        routeId: routeIds[index], circuitIds, segments: typedSegments,
+        ...(allowance === undefined ? {} : { allowanceM: allowance }),
+        ...(entry.planBinding ? { planBinding: entry.planBinding } : {}),
+        ...(usableAreaMm2 === undefined ? {} : { usableAreaMm2 }),
+        ...(maximumFillPercent === undefined ? {} : { maximumFillPercent }),
+        clearances,
+      };
     });
+    return calculateContainmentDraft({ routes, ...(cableTable ? { cableTable } : {}) }, { planRoutes, circuitIds: knownCircuitIds });
   };
   const identityCircuitRows = parsed.identityCircuits.filter((entry) => !rowIsBlank([entry.circuitId, entry.boardId, entry.description, entry.sourceReference]));
   const identityDocumentRows = parsed.identityDocuments.filter((entry) => !rowIsBlank([entry.documentId, entry.revision]));
@@ -919,7 +1012,7 @@ export function calculateElectricalForm(form: unknown): ElectricalFormResult {
     earthing: earthing(),
     testHandover: testHandover(),
     energySystem: energySystem(),
-    containment: containment(),
+    containment: containment(planRoutes),
     circuitIdentity: circuitIdentity(),
     singleLineDiagram: identityCircuitRows.length === 0 ? null : buildElectricalSingleLineDiagram({
       circuits: identityCircuitRows.map(entry => ({
@@ -965,9 +1058,9 @@ export function calculateElectricalForm(form: unknown): ElectricalFormResult {
 }
 
 /** The same calculation for a screen: never throws, and turns a schema refusal into one plain sentence. */
-export function evaluateElectricalForm(form: ElectricalForm): { result: ElectricalFormResult | null; error: string } {
+export function evaluateElectricalForm(form: ElectricalForm, planRoutes?: ContainmentPlanRouteState): { result: ElectricalFormResult | null; error: string } {
   try {
-    return { result: calculateElectricalForm(form), error: "" };
+    return { result: calculateElectricalForm(form, planRoutes), error: "" };
   } catch (failure) {
     if (failure instanceof ZodError) {
       const first = failure.issues[0];

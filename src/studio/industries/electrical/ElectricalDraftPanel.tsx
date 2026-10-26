@@ -13,6 +13,7 @@ import { MAX_MENTION_IMPORT_CHARS, MENTION_IMPORT_COLUMNS, parseMentionCsv } fro
 import { CONTAINMENT_IMPORT_COLUMNS, MAX_CONTAINMENT_IMPORT_CHARS, OPTIONAL_CONTAINMENT_IMPORT_COLUMNS, parseContainmentCsv } from "./containmentImport.ts";
 import { BOARD_IMPORT_COLUMNS, MAX_BOARD_IMPORT_CHARS, parseBoardCsv } from "./boardImport.ts";
 import { estimateElectricalLoadCurrent } from "./loadSchedule.ts";
+import { containmentPlanRouteBindingFromSource, containmentPlanRouteIssue } from "./containmentRoute.ts";
 import {
   addElectricalCircuitEntry,
   addElectricalCircuitVoltageRun,
@@ -25,6 +26,8 @@ import {
 import {
   createEmptyElectricalAssignment,
   createEmptyElectricalContainmentRoute,
+  createEmptyElectricalContainmentClearance,
+  createEmptyElectricalContainmentCable,
   createEmptyElectricalIdentityCircuit,
   createEmptyElectricalIdentityDocument,
   createEmptyElectricalIdentityReference,
@@ -155,7 +158,7 @@ function scheduleCurrentSuggestion(
   }
 }
 
-export function ElectricalDraftPanel({ value, onChange, disabled, projectId = "", projectName = "Untitled project", draftRevision = 0, draftPending = false }: IndustryDraftPanelProps<ElectricalForm>) {
+export function ElectricalDraftPanel({ value, onChange, disabled, projectId = "", projectName = "Untitled project", draftRevision = 0, draftPending = false, planRoutes }: IndustryDraftPanelProps<ElectricalForm>) {
   const prefix = useId();
   const circuitRenameDraftRef = useRef<{ index: number; value: string } | null>(null);
   const [circuitRenameDraft, setCircuitRenameDraft] = useState<{ index: number; value: string } | null>(null);
@@ -168,12 +171,15 @@ export function ElectricalDraftPanel({ value, onChange, disabled, projectId = ""
   const voltageDropNoticeRef = useRef<HTMLParagraphElement | null>(null);
   const [calculationNotice, setCalculationNotice] = useState<string | null>(null);
   const [voltageDropNotice, setVoltageDropNotice] = useState<string | null>(null);
-  const [lastCompleteResult, setLastCompleteResult] = useState<ElectricalFormResult | null>(() => value.calculated ? evaluateElectricalForm(value).result : null);
+  const [containmentNotice, setContainmentNotice] = useState<string | null>(null);
+  const [selectedPlanRouteId, setSelectedPlanRouteId] = useState("");
+  const [lastCompleteResult, setLastCompleteResult] = useState<ElectricalFormResult | null>(() => value.calculated ? evaluateElectricalForm(value, planRoutes).result : null);
   const [otherSectionsArePrevious, setOtherSectionsArePrevious] = useState(false);
-  const evaluation = useMemo(() => value.calculated ? evaluateElectricalForm(value) : null, [value]);
+  const evaluation = useMemo(() => value.calculated ? evaluateElectricalForm(value, planRoutes) : null, [value, planRoutes]);
+  const stalePlanRoute = useMemo(() => value.containmentRoutes.find((route) => route.planBinding && containmentPlanRouteIssue(route.planBinding, planRoutes)), [value.containmentRoutes, planRoutes]);
   const circuitEntryRows = useMemo(() => buildElectricalCircuitEntryRows(value), [value]);
   const unlabelledCircuitEntryCount = useMemo(() => countUnlabelledElectricalCircuitEntries(value), [value]);
-  const resultToShow = evaluation?.result ?? lastCompleteResult;
+  const resultToShow = stalePlanRoute ? null : evaluation?.result ?? lastCompleteResult;
   const protectionCurveStale = protectionCurveTableIsStale(value.protectionCurveTable, value.protectionCurveLastUsed);
   const summary = useMemo(() => {
     if (!value.calculated || !evaluation?.result || otherSectionsArePrevious) return null;
@@ -203,13 +209,14 @@ export function ElectricalDraftPanel({ value, onChange, disabled, projectId = ""
   const change = (next: ElectricalForm) => {
     setCalculationNotice(null);
     setVoltageDropNotice(null);
+    setContainmentNotice(null);
     setCircuitEntryError(null);
     setLastCompleteResult(null);
     setOtherSectionsArePrevious(false);
     onChange({ ...next, calculated: false });
   };
   const changeVoltage = (next: ElectricalForm) => {
-    const current = value.calculated ? evaluateElectricalForm(value).result : null;
+    const current = value.calculated ? evaluateElectricalForm(value, planRoutes).result : null;
     const snapshot = current ?? lastCompleteResult;
     setCalculationNotice(null);
     setVoltageDropNotice(null);
@@ -268,6 +275,35 @@ export function ElectricalDraftPanel({ value, onChange, disabled, projectId = ""
     change(result.value);
   };
 
+  const addMeasuredPlanRoute = () => {
+    const source = planRoutes?.routes.find((route) => route.entityId === selectedPlanRouteId);
+    if (!source) { setContainmentNotice("Select a measured line from the active plan first."); return; }
+    if (!source.available || source.unavailableReason) { setContainmentNotice(source.unavailableReason ?? "This plan route is not ready to measure."); return; }
+    try {
+      const planBinding = containmentPlanRouteBindingFromSource(source);
+      const existingIds = new Set(value.containmentRoutes.map((route) => route.routeId.trim()));
+      let suffix = value.containmentRoutes.length + 1;
+      while (existingIds.has(`R-${suffix}`)) suffix += 1;
+      const route = { ...createEmptyElectricalContainmentRoute(), routeId: `R-${suffix}`, planBinding };
+      change({ ...value, containmentRoutes: [...value.containmentRoutes, route] });
+      setContainmentNotice(null);
+    } catch (cause) {
+      setContainmentNotice(cause instanceof Error ? cause.message : "This plan route could not be linked.");
+    }
+  };
+  const refreshMeasuredPlanRoute = (routeIndex: number) => {
+    const binding = value.containmentRoutes[routeIndex]?.planBinding;
+    const source = binding && planRoutes?.routes.find((route) => route.entityId === binding.entityId);
+    if (!source) { setContainmentNotice("The measured line is no longer available on the active plan sheet."); return; }
+    try {
+      const planBinding = containmentPlanRouteBindingFromSource(source);
+      change({ ...value, containmentRoutes: value.containmentRoutes.map((route, index) => index === routeIndex ? { ...route, planBinding } : route) });
+      setContainmentNotice(null);
+    } catch (cause) {
+      setContainmentNotice(cause instanceof Error ? cause.message : "This plan route could not be refreshed.");
+    }
+  };
+
   const operandFields = (id: string, label: string, operand: OperandForm, set: (next: OperandForm) => void) => (
     <div className="industry-fields" key={id}>
       <label htmlFor={`${prefix}-${id}-value`}>{label}<input id={`${prefix}-${id}-value`} inputMode="decimal" value={operand.value} onChange={event => set({ ...operand, value: event.target.value })} /></label>
@@ -283,7 +319,7 @@ export function ElectricalDraftPanel({ value, onChange, disabled, projectId = ""
 
   const calculateVoltageDrop = () => {
     const calculated = evaluateVoltageDropSection(value.voltageRuns, value.loads, value.boards);
-    const current = value.calculated ? evaluateElectricalForm(value).result : null;
+    const current = value.calculated ? evaluateElectricalForm(value, planRoutes).result : null;
     const snapshot = current ?? lastCompleteResult;
     if (!calculated.result) {
       setLastCompleteResult(snapshot && hasOtherElectricalResults(snapshot) ? { ...snapshot, voltageDrop: null } : null);
@@ -315,7 +351,7 @@ export function ElectricalDraftPanel({ value, onChange, disabled, projectId = ""
     const submitted = pendingRename ? resolveCircuitRename(value, pendingRename.index, pendingRename.value) : value;
     setCalculationNotice(null);
     const candidate = { ...submitted, calculated: true };
-    const fullCalculation = evaluateElectricalForm(candidate);
+    const fullCalculation = evaluateElectricalForm(candidate, planRoutes);
     const next = {
       ...candidate,
       protectionCurveLastUsed: fullCalculation.result
@@ -845,30 +881,91 @@ export function ElectricalDraftPanel({ value, onChange, disabled, projectId = ""
         }} />
     </fieldset>
 
-    <fieldset disabled={disabled}>
+    <fieldset disabled={disabled} data-electrical-containment-routes>
       <legend>Containment routes</legend>
-      <p className="industry-note">List each containment route with the circuits it carries (separated by commas), then each straight segment of that route with its length. A circuit on several routes travels them in series. The allowance for terminations and slack is yours: leave it blank for none.</p>
-      {value.containmentRoutes.map((entry, index) => <fieldset key={index}>
-        <legend>Route {index + 1}</legend>
+      <p className="industry-note">Draw a measured line in the plan tools, then link that source-bound geometry here. Segment lengths are recalculated from its current points and locked sheet scale. Typed or imported legacy segments remain available and are labelled as manual.</p>
+      {planRoutes?.unavailableReason && <p className="industry-note" role="status" data-electrical-plan-route-blocked>{planRoutes.unavailableReason}</p>}
+      <div className="industry-fields">
+        <label>Measured line on sheet {planRoutes ? planRoutes.sheet + 1 : "not linked"}
+          <select aria-label="Measured plan route" value={selectedPlanRouteId} onChange={event => { setSelectedPlanRouteId(event.target.value); setContainmentNotice(null); }}>
+            <option value="">Choose a measured line</option>
+            {planRoutes?.routes.map(route => <option key={route.entityId} value={route.entityId} disabled={!route.available}>
+              {route.label}{route.available && route.segmentLengthsM ? `  |  ${route.segmentLengthsM.reduce((sum, length) => sum + length, 0).toFixed(3)} m` : `  |  unavailable: ${route.unavailableReason ?? "not measured"}`}
+            </option>)}
+          </select>
+        </label>
+        <button type="button" disabled={!planRoutes?.routes.some(route => route.entityId === selectedPlanRouteId && route.available) || value.containmentRoutes.length >= 500} onClick={addMeasuredPlanRoute}>Add measured plan route</button>
+      </div>
+      {containmentNotice && <p className="industry-error" role="alert" data-electrical-containment-notice>{containmentNotice}</p>}
+      {value.containmentRoutes.map((entry, index) => {
+        const currentPlanRoute = entry.planBinding && planRoutes?.routes.find(route => route.entityId === entry.planBinding!.entityId);
+        const planIssue = entry.planBinding ? containmentPlanRouteIssue(entry.planBinding, planRoutes) : null;
+        const clearances = entry.clearances ?? [];
+        const usableArea = entry.usableAreaMm2 ?? { value: "", sourceReference: "" };
+        const maximumFill = entry.maximumFillPercent ?? { value: "", sourceReference: "" };
+        const setRoute = (patch: Partial<ElectricalForm["containmentRoutes"][number]>) => change({ ...value, containmentRoutes: value.containmentRoutes.map((row, i) => i === index ? { ...row, ...patch } : row) });
+        return <fieldset key={`${entry.routeId}-${index}`} data-containment-route-id={entry.routeId}>
+          <legend>Route {index + 1}</legend>
+          <div className="industry-fields">
+            {textField(`cr-${index}-id`, "Route", entry.routeId, next => setRoute({ routeId: next }))}
+            {textField(`cr-${index}-circuits`, "Route circuits (comma separated)", entry.circuitIds, next => setRoute({ circuitIds: next }))}
+          </div>
+          {entry.planBinding ? <>
+            <p className="industry-note" data-containment-plan-source>{currentPlanRoute ? `${currentPlanRoute.sourceName}  |  sheet ${entry.planBinding.sheet + 1}  |  ${currentPlanRoute.label} (${entry.planBinding.entityId})` : `Source drawing ${entry.planBinding.documentId}  |  sheet ${entry.planBinding.sheet + 1}  |  run ${entry.planBinding.entityId}`}</p>
+            {planIssue && <p className="industry-error" role="alert" data-containment-plan-stale>{planIssue}</p>}
+            {!planIssue && currentPlanRoute?.segmentLengthsM && <ol className="industry-note" data-containment-plan-segments>{currentPlanRoute.segmentLengthsM.map((length, segmentIndex) => <li key={segmentIndex}>Segment {segmentIndex + 1}: {length.toFixed(3)} m from the current drawing geometry</li>)}</ol>}
+            {planIssue && <button type="button" disabled={!currentPlanRoute?.available} onClick={() => refreshMeasuredPlanRoute(index)}>Refresh from current measured line</button>}
+            <button type="button" onClick={() => setRoute({ planBinding: null })}>Unlink plan geometry</button>
+          </> : <>
+            <p className="industry-note">Manual route segments are typed or imported and do not follow plan geometry.</p>
+            {value.containmentSegments.map((segment, segmentIndex) => segment.routeId.trim() === entry.routeId.trim() ? <div className="industry-fields" key={segmentIndex} data-containment-manual-segment>
+              {textField(`cs-${segmentIndex}-id`, "Segment", segment.segmentId, next => change({ ...value, containmentSegments: value.containmentSegments.map((row, i) => i === segmentIndex ? { ...row, segmentId: next } : row) }))}
+              {operandFields(`cs-${segmentIndex}-len`, "Segment length (m)", segment.lengthM, next => change({ ...value, containmentSegments: value.containmentSegments.map((row, i) => i === segmentIndex ? { ...row, lengthM: next } : row) }))}
+              <button type="button" onClick={() => change({ ...value, containmentSegments: value.containmentSegments.filter((_, i) => i !== segmentIndex) })}>Remove segment {segmentIndex + 1}</button>
+            </div> : null)}
+            <button type="button" disabled={value.containmentSegments.length >= 5000} onClick={() => change({ ...value, containmentSegments: [...value.containmentSegments, { ...createEmptyElectricalContainmentSegment(), routeId: entry.routeId, segmentId: `S${value.containmentSegments.filter(row => row.routeId.trim() === entry.routeId.trim()).length + 1}` }] })}>Add manual segment</button>
+          </>}
+          {operandFields(`cr-${index}-allow`, "Route allowance (m, optional)", entry.allowanceM, next => setRoute({ allowanceM: next }))}
+          <div className="industry-fields">
+            {operandFields(`cr-${index}-area`, "Usable internal area (mm2)", usableArea, next => setRoute({ usableAreaMm2: next }))}
+            {operandFields(`cr-${index}-fill`, "Maximum fill (%)", maximumFill, next => setRoute({ maximumFillPercent: next }))}
+          </div>
+          <p className="industry-note">Both the usable area and maximum fill are supplied inputs with their own references. The worksheet reports arithmetic against those figures only.</p>
+          <h4>Typed clearance observations</h4>
+          {clearances.map((clearance, clearanceIndex) => <fieldset key={`${clearance.clearanceId}-${clearanceIndex}`} data-containment-clearance>
+            <legend>Clearance {clearanceIndex + 1}</legend>
+            {textField(`clr-${index}-${clearanceIndex}-id`, "Clearance id", clearance.clearanceId, next => setRoute({ clearances: clearances.map((row, i) => i === clearanceIndex ? { ...row, clearanceId: next } : row) }))}
+            {textField(`clr-${index}-${clearanceIndex}-label`, "What is being checked", clearance.label, next => setRoute({ clearances: clearances.map((row, i) => i === clearanceIndex ? { ...row, label: next } : row) }))}
+            {operandFields(`clr-${index}-${clearanceIndex}-measured`, "Measured clearance (mm, 0 or more)", clearance.measuredMm, next => setRoute({ clearances: clearances.map((row, i) => i === clearanceIndex ? { ...row, measuredMm: next } : row) }))}
+            {operandFields(`clr-${index}-${clearanceIndex}-required`, "Required clearance (mm, from your source)", clearance.requiredMm, next => setRoute({ clearances: clearances.map((row, i) => i === clearanceIndex ? { ...row, requiredMm: next } : row) }))}
+            <button type="button" onClick={() => setRoute({ clearances: clearances.filter((_, i) => i !== clearanceIndex) })}>Remove clearance {clearanceIndex + 1}</button>
+          </fieldset>)}
+          <button type="button" disabled={clearances.length >= 500} onClick={() => setRoute({ clearances: [...clearances, { ...createEmptyElectricalContainmentClearance(), clearanceId: `CL-${clearances.length + 1}` }] })}>Add typed clearance</button>
+          <button type="button" onClick={() => change({ ...value, containmentRoutes: value.containmentRoutes.filter((_, i) => i !== index), containmentSegments: value.containmentSegments.filter(segment => segment.routeId.trim() !== entry.routeId.trim()) })}>Remove route {index + 1}</button>
+        </fieldset>;
+      })}
+      <div className="industry-actions"><button type="button" disabled={value.containmentRoutes.length >= 500} onClick={() => change({ ...value, containmentRoutes: [...value.containmentRoutes, createEmptyElectricalContainmentRoute()] })}>Add manual route</button></div>
+      <fieldset data-containment-cable-table>
+        <legend>Supplied cable diameter table</legend>
+        <p className="industry-note">Enter the table identifier, revision and source, then one or more cable rows. Cable counts and diameters are the values you provide; no cable library or standard values are included.</p>
         <div className="industry-fields">
-          {textField(`cr-${index}-id`, "Route", entry.routeId, next => change({ ...value, containmentRoutes: value.containmentRoutes.map((row, i) => i === index ? { ...row, routeId: next } : row) }))}
-          {textField(`cr-${index}-circuits`, "Route circuits", entry.circuitIds, next => change({ ...value, containmentRoutes: value.containmentRoutes.map((row, i) => i === index ? { ...row, circuitIds: next } : row) }))}
+          {textField("ct-id", "Cable table id", value.containmentCableTable.tableId, next => change({ ...value, containmentCableTable: { ...value.containmentCableTable, tableId: next } }))}
+          {textField("ct-revision", "Cable table revision", value.containmentCableTable.revision, next => change({ ...value, containmentCableTable: { ...value.containmentCableTable, revision: next } }))}
+          {textField("ct-source", "Cable table source reference", value.containmentCableTable.sourceReference, next => change({ ...value, containmentCableTable: { ...value.containmentCableTable, sourceReference: next } }))}
         </div>
-        {operandFields(`cr-${index}-allow`, "Route allowance (m, optional)", entry.allowanceM, next => change({ ...value, containmentRoutes: value.containmentRoutes.map((row, i) => i === index ? { ...row, allowanceM: next } : row) }))}
-        <button type="button" onClick={() => change({ ...value, containmentRoutes: value.containmentRoutes.filter((_, i) => i !== index) })}>Remove route {index + 1}</button>
-      </fieldset>)}
-      <div className="industry-actions"><button type="button" disabled={value.containmentRoutes.length >= 500} onClick={() => change({ ...value, containmentRoutes: [...value.containmentRoutes, createEmptyElectricalContainmentRoute()] })}>Add route</button></div>
-      {value.containmentSegments.map((entry, index) => <fieldset key={index}>
-        <legend>Segment {index + 1}</legend>
-        <div className="industry-fields">
-          {textField(`cs-${index}-route`, "Segment route", entry.routeId, next => change({ ...value, containmentSegments: value.containmentSegments.map((row, i) => i === index ? { ...row, routeId: next } : row) }))}
-          {textField(`cs-${index}-id`, "Segment", entry.segmentId, next => change({ ...value, containmentSegments: value.containmentSegments.map((row, i) => i === index ? { ...row, segmentId: next } : row) }))}
-        </div>
-        {operandFields(`cs-${index}-len`, "Segment length (m)", entry.lengthM, next => change({ ...value, containmentSegments: value.containmentSegments.map((row, i) => i === index ? { ...row, lengthM: next } : row) }))}
-        <button type="button" onClick={() => change({ ...value, containmentSegments: value.containmentSegments.filter((_, i) => i !== index) })}>Remove segment {index + 1}</button>
-      </fieldset>)}
-      <div className="industry-actions"><button type="button" disabled={value.containmentSegments.length >= 5000} onClick={() => change({ ...value, containmentSegments: [...value.containmentSegments, createEmptyElectricalContainmentSegment()] })}>Add segment</button></div>
-      <CsvImportBox marker="containment-import" legend="Import containment routes and segments from a CSV" pasteLabel="Containment CSV (paste)" uploadLabel="Or upload a containment CSV file" buttonLabel="Import containment routes" maxChars={MAX_CONTAINMENT_IMPORT_CHARS} existingSources={value.containmentSegments.map(row => row.lengthM.sourceReference)}
+        {value.containmentCableTable.cables.map((cable, index) => <fieldset key={`${cable.cableId}-${index}`} data-containment-cable-row>
+          <legend>Cable table row {index + 1}</legend>
+          <div className="industry-fields">
+            {textField(`ct-${index}-id`, "Cable type id", cable.cableId, next => change({ ...value, containmentCableTable: { ...value.containmentCableTable, cables: value.containmentCableTable.cables.map((row, i) => i === index ? { ...row, cableId: next } : row) } }))}
+            {textField(`ct-${index}-circuit`, "Circuit id", cable.circuitId, next => change({ ...value, containmentCableTable: { ...value.containmentCableTable, cables: value.containmentCableTable.cables.map((row, i) => i === index ? { ...row, circuitId: next } : row) } }))}
+            {textField(`ct-${index}-count`, "Cable count for circuit", cable.count, next => change({ ...value, containmentCableTable: { ...value.containmentCableTable, cables: value.containmentCableTable.cables.map((row, i) => i === index ? { ...row, count: next } : row) } }), "numeric")}
+          </div>
+          {operandFields(`ct-${index}-diameter`, "Outside diameter (mm)", cable.diameterMm, next => change({ ...value, containmentCableTable: { ...value.containmentCableTable, cables: value.containmentCableTable.cables.map((row, i) => i === index ? { ...row, diameterMm: next } : row) } }))}
+          <button type="button" onClick={() => change({ ...value, containmentCableTable: { ...value.containmentCableTable, cables: value.containmentCableTable.cables.filter((_, i) => i !== index) } })}>Remove cable table row {index + 1}</button>
+        </fieldset>)}
+        <div className="industry-actions"><button type="button" disabled={value.containmentCableTable.cables.length >= 5000} onClick={() => change({ ...value, containmentCableTable: { ...value.containmentCableTable, cables: [...value.containmentCableTable.cables, createEmptyElectricalContainmentCable()] } })}>Add cable diameter row</button></div>
+      </fieldset>
+      <CsvImportBox marker="containment-import" legend="Import legacy containment routes and segments from a CSV" pasteLabel="Containment CSV (paste)" uploadLabel="Or upload a containment CSV file" buttonLabel="Import manual containment routes" maxChars={MAX_CONTAINMENT_IMPORT_CHARS} existingSources={value.containmentSegments.map(row => row.lengthM.sourceReference)}
         note={`Columns: ${CONTAINMENT_IMPORT_COLUMNS.join(", ")}; optionally ${OPTIONAL_CONTAINMENT_IMPORT_COLUMNS.join(", ")}. One row is one straight segment; put a route's circuits (separated by commas, quoted) and its allowance on each of its rows, and they must agree. A blank or Unknown length is refused, not read as zero; a blank allowance means none supplied. If any row is wrong nothing is imported. Each length keeps its file and line as its source. This reads a table you supply: it applies no standard and no column alias.`}
         run={(text, fileName) => {
           const result = parseContainmentCsv(text, { fileName, existingRouteIds: value.containmentRoutes.map(row => row.routeId.trim()), existingSegmentSources: value.containmentSegments.map(row => row.lengthM.sourceReference) });

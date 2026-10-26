@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ComponentType } from 'react';
 import type { ZodType } from 'zod';
 import type { IndustryDraftPanelProps } from './draftPanel.ts';
+import type { ContainmentPlanRouteState } from './electrical/containmentRoute.ts';
 import { industrySourceStateFrom } from './sourceBinding.ts';
 import {
   industryDraftScopeKey,
@@ -26,8 +27,8 @@ function boundRevisionId(value: unknown, fallback: string | null): string | null
 }
 
 /** Mount with a project/industry key. Saving continues for accepted edits when panes change. */
-export function IndustryDraftHost<T extends Record<string, unknown>>({ projectId, projectName, industry, schema, createEmpty, Panel, sources, calibrations, currentSourceRevisionId }: {
-  projectId: string; projectName?: string; industry: IndustryDraftId; schema: ZodType<T>; createEmpty: () => T; Panel: ComponentType<IndustryDraftPanelProps<T>>;
+export function IndustryDraftHost<T extends Record<string, unknown>>({ projectId, projectName, industry, schema, createEmpty, Panel, sources, calibrations, currentSourceRevisionId, planRoutes }: {
+  projectId: string; projectName?: string; industry: IndustryDraftId; schema: ZodType<T>; createEmpty: () => T; Panel: ComponentType<IndustryDraftPanelProps<T>>; planRoutes?: ContainmentPlanRouteState;
 } & IndustrySourceRecords) {
   const [value, setValue] = useState<T | null>(null), [error, setError] = useState(''), [pending, setPending] = useState(0);
   const scope = industryDraftScopeKey(projectId, industry);
@@ -95,7 +96,7 @@ export function IndustryDraftHost<T extends Record<string, unknown>>({ projectId
   }
   return <div className="industry-draft-host" data-topic-proof-surface="RBL.LAY.004.ERROR-RECOVERY" data-draft-industry={industry} data-draft-save={scopedError ? 'error' : scopedPending ? 'saving' : scopedValue ? 'saved' : 'loading'}>
     {scopedError && <div className="industry-error" role="alert"><p>{scopedError}</p>{scopedValue && <button type="button" data-topic-control-id="CORE.ACT.003.CTRL" onClick={downloadInputs}>Download unsaved inputs</button>}</div>}
-    {scopedValue ? <><Panel value={scopedValue} onChange={change} disabled={!!scopedError} projectId={projectId} projectName={projectName} draftRevision={current.current?.revision ?? 0} draftPending={scopedPending > 0} source={source} projectSources={sources} /><p className="industry-note" role="status">{scopedPending ? 'Saving draft inputs…' : scopedError ? 'Draft inputs are not saved.' : current.current?.revision ? 'Draft inputs saved on this device for this project.' : 'Inputs will be saved on this device for this project.'}</p></>
+    {scopedValue ? <><Panel value={scopedValue} onChange={change} disabled={!!scopedError} projectId={projectId} projectName={projectName} draftRevision={current.current?.revision ?? 0} draftPending={scopedPending > 0} source={source} projectSources={sources} planRoutes={planRoutes} /><p className="industry-note" role="status">{scopedPending ? 'Saving draft inputs…' : scopedError ? 'Draft inputs are not saved.' : current.current?.revision ? 'Draft inputs saved on this device for this project.' : 'Inputs will be saved on this device for this project.'}</p></>
       : !scopedError && <p role="status">Opening draft inputs…</p>}
   </div>;
 }

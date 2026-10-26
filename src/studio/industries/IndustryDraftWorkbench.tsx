@@ -17,6 +17,7 @@ import { constructionFormSchema, createEmptyConstructionForm } from './construct
 import { StructuralDraftPanel } from './structural/StructuralDraftPanel';
 import { structuralFormSchema, createEmptyStructuralForm } from './structural/structuralForm';
 import { ElectricalDraftPanel } from './electrical/ElectricalDraftPanel';
+import { useElectricalContainmentPlan } from './electrical/containmentPlanContext.ts';
 import { electricalFormSchema, createEmptyElectricalForm } from './electrical/electricalForm';
 import { industrySourceRecordsFrom } from './sourceBinding.ts';
 import type { IndustryDraftId } from './draftStorage';
@@ -55,6 +56,7 @@ export function IndustryDraftWorkbench({ projectId, projectName, documents, acti
     window.addEventListener(OPEN_WORKSHEET_EVENT, asked);
     return () => window.removeEventListener(OPEN_WORKSHEET_EVENT, asked);
   }, []);
+  const planRoutes = useElectricalContainmentPlan();
   const records = useMemo(
     () => industrySourceRecordsFrom({ projectId, documents, activeDocumentId, activeSheet, calibrations }),
     [projectId, documents, activeDocumentId, activeSheet, calibrations],
@@ -82,7 +84,7 @@ export function IndustryDraftWorkbench({ projectId, projectName, documents, acti
       {industry === 'construction' && <IndustryDraftHost key={`${projectId}:construction`} projectId={projectId} projectName={projectName} industry="construction" schema={constructionFormSchema} createEmpty={createEmptyConstructionForm} Panel={ConstructionDraftPanel} {...records} />}
       {industry === 'fire' && <IndustryDraftHost key={`${projectId}:fire`} projectId={projectId} projectName={projectName} industry="fire" schema={fireFormSchema} createEmpty={createEmptyFireForm} Panel={FireDraftPanel} {...records} />}
       {industry === 'structural' && <IndustryDraftHost key={`${projectId}:structural`} projectId={projectId} projectName={projectName} industry="structural" schema={structuralFormSchema} createEmpty={createEmptyStructuralForm} Panel={StructuralDraftPanel} {...records} />}
-      {industry === 'electrical' && <IndustryDraftHost key={`${projectId}:electrical`} projectId={projectId} projectName={projectName} industry="electrical" schema={electricalFormSchema} createEmpty={createEmptyElectricalForm} Panel={ElectricalDraftPanel} {...records} />}
+      {industry === 'electrical' && <IndustryDraftHost key={`${projectId}:electrical`} projectId={projectId} projectName={projectName} industry="electrical" schema={electricalFormSchema} createEmpty={createEmptyElectricalForm} Panel={ElectricalDraftPanel} planRoutes={planRoutes} {...records} />}
       {industry === 'plumbing' && <IndustryDraftHost key={`${projectId}:plumbing`} projectId={projectId} projectName={projectName} industry="plumbing" schema={plumbingFormSchema} createEmpty={createEmptyPlumbingForm} Panel={PlumbingDraftPanel} {...records} />}
     </div>
   </details>;

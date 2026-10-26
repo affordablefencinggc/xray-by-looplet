@@ -1,6 +1,7 @@
 import type { IndustrySourceState } from "./sourceBinding.ts";
 import type { SourceAreaMeasurement } from "../domain.ts";
 import type { Calibration } from "../calibration.ts";
+import type { ContainmentPlanRouteState } from "./electrical/containmentRoute.ts";
 
 /** A real project entity that a worksheet may bind to. The geometry inputs are
  * hashed by the consumer; no verification verdict is stored here. */
@@ -39,4 +40,6 @@ export type IndustryDraftPanelProps<T> = {
   /** Only the active project's hash-addressable sources are passed to a panel. */
   projectSources?: readonly { id: string; sha256: string; name?: string }[];
   geometryEntities?: readonly IndustryGeometryEntitySource[];
+  /** Current source-bound plan runs available to the electrical containment worksheet. */
+  planRoutes?: ContainmentPlanRouteState;
 };
