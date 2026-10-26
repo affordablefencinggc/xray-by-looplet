@@ -441,6 +441,142 @@ def build_scene_with_stroked_walls(extracted, number, mm_per_pt, thickness_mm, *
     return build_scene(swapped, number, mm_per_pt, stroked_thickness_mm=thickness, **options)
 
 
+# --- a plan drawn tilted on the sheet ---------------------------------------
+# The wall readers see only axis-aligned shapes. A plan drawn tilted on the sheet (a house turned to suit its site) has none, so it is refused. When a sheet
+# reads no walls as drawn and most of its long straight lines share one tilt, the page is turned back to square about its centre and read again; its source
+# links are turned back to the drawing on the sheet, and the model is shown square. A sheet that reads as drawn is never turned.
+TILT_MIN_SEGMENT_PT = 15.0
+TILT_WINDOW_DEG = 3.0
+TILT_MIN_SHARE = 0.3
+TILT_MIN_SEGMENTS = 8
+TILT_PAGE_MARGIN_PT = 10.0
+# A tilt is believed only if turning back finds a plan: hatching, a north point or a grid can share one tilt too, and would read as one or two stray walls.
+MIN_TILTED_WALL_RUNS = 4
+
+
+def accept_straightened(scene):
+    """The scene read from a page turned back to square, or the plain refusal when it found fewer than MIN_TILTED_WALL_RUNS walls (the tilt was not a plan's)."""
+    if scene['summary']['wallRuns'] < MIN_TILTED_WALL_RUNS:
+        raise PlanTraceError('No wall bands found on this page; no scene written.')
+    return scene
+
+
+def _straight_segments(page):
+    for path in page.get('paths') or []:
+        current = start = None
+        for command in path.get('commands') or []:
+            op = command[0]
+            if op == 'M':
+                current = start = (_fin(command[1]), _fin(command[2]))
+            elif op == 'L' and current is not None:
+                end = (_fin(command[1]), _fin(command[2]))
+                yield current[0], current[1], end[0], end[1]
+                current = end
+            elif op == 'C' and current is not None:
+                current = (_fin(command[5]), _fin(command[6]))
+            elif op == 'Z' and current is not None and start is not None:
+                yield current[0], current[1], start[0], start[1]
+                current = start
+
+
+def dominant_tilt(page):
+    """The tilt in degrees, in (-45, 45], that most of a page's long straight lines share when it is more than the reader's tolerance off square, else None.
+
+    A line's angle is taken modulo 90, so a plan turned a quarter turn is as square as one not turned. The tilt needs at least TILT_MIN_SEGMENTS long lines and
+    TILT_MIN_SHARE of all the long line length within TILT_WINDOW_DEG, so a sheet of aimless or several-way lines has none.
+    """
+    angles = []
+    for x0, y0, x1, y1 in _straight_segments(page):
+        length = math.hypot(x1 - x0, y1 - y0)
+        if length >= TILT_MIN_SEGMENT_PT:
+            angles.append((math.degrees(math.atan2(y1 - y0, x1 - x0)) % 90.0, length))
+        if len(angles) > MAX_SHAPES:
+            raise PlanTraceError('Line limit exceeded.')
+    total = sum(length for _, length in angles)
+    if total <= 0:
+        return None
+    best = None
+    for centre_deg in [step * 0.25 for step in range(360)]:
+        inside = [(((angle - centre_deg + 45.0) % 90.0) - 45.0, length) for angle, length in angles if abs(((angle - centre_deg + 45.0) % 90.0) - 45.0) <= TILT_WINDOW_DEG / 2.0]
+        weight = sum(length for _, length in inside)
+        if best is None or weight > best[0]:
+            best = (weight, centre_deg, inside)
+    weight, centre_deg, inside = best
+    if weight < TILT_MIN_SHARE * total or len(inside) < TILT_MIN_SEGMENTS:
+        return None
+    tilt = ((centre_deg + sum(offset * length for offset, length in inside) / weight + 45.0) % 90.0) - 45.0
+    return None if abs(tilt) <= AXIS_TOL_DEG else round(tilt, 3)
+
+
+def _turn(frame, x, y, back):
+    """A point turned about the sheet's centre by the tilt: back=False straightens it, back=True returns it to the drawing on the sheet."""
+    c, s = math.cos(math.radians(frame['degrees'])), math.sin(math.radians(frame['degrees']))
+    cx, cy = frame['cx'], frame['cy']
+    if back:
+        x, y = x - frame['dx'], y - frame['dy']
+        return cx + (x - cx) * c - (y - cy) * s, cy + (x - cx) * s + (y - cy) * c
+    return cx + (x - cx) * c + (y - cy) * s + frame['dx'], cy - (x - cx) * s + (y - cy) * c + frame['dy']
+
+
+def straighten_page(page, degrees):
+    """The page turned back to square from `degrees` of tilt, with the frame to turn its source links back to the sheet (`frame`); its tags move with it.
+
+    The turned page is moved so nothing lies outside it and given the size of what it holds; the frame keeps the sheet's own size for the source links.
+    """
+    width, height = float(page['widthPt']), float(page['heightPt'])
+    frame = {'degrees': degrees, 'cx': width / 2.0, 'cy': height / 2.0, 'dx': 0.0, 'dy': 0.0, 'widthPt': width, 'heightPt': height}
+    paths = []
+    xs, ys = [], []
+    for path in page.get('paths') or []:
+        commands = []
+        for command in path.get('commands') or []:
+            points = [_turn(frame, _fin(command[i]), _fin(command[i + 1]), False) for i in range(1, len(command) - 1, 2)]
+            xs.extend(point[0] for point in points)
+            ys.extend(point[1] for point in points)
+            commands.append([command[0]] + [value for point in points for value in point])
+        paths.append(dict(path, commands=commands))
+    frame['dx'] = TILT_PAGE_MARGIN_PT - (min(xs) if xs else 0.0)
+    frame['dy'] = TILT_PAGE_MARGIN_PT - (min(ys) if ys else 0.0)
+    paths = [dict(path, commands=[[command[0]] + [value + (frame['dx'] if index % 2 == 0 else frame['dy']) for index, value in enumerate(command[1:])] for command in path['commands']]) for path in paths]
+    tags = []
+    for tag in page.get('openingTags') or []:
+        corners = [_turn(frame, tag['box'][a], tag['box'][b], False) for a in (0, 2) for b in (1, 3)]
+        x, y = _turn(frame, tag['x'], tag['y'], False)
+        tags.append(dict(tag, x=x, y=y, box=[min(c[0] for c in corners), min(c[1] for c in corners), max(c[0] for c in corners), max(c[1] for c in corners)], pageBox=list(tag['box'])))
+    return dict(page, paths=paths, openingTags=tags, frame=frame,
+                widthPt=(max(xs) - min(xs) if xs else width) + 2 * TILT_PAGE_MARGIN_PT, heightPt=(max(ys) - min(ys) if ys else height) + 2 * TILT_PAGE_MARGIN_PT)
+
+
+def straightened_extraction(extracted, number):
+    """The extraction with page `number` turned back to square from the tilt most of its long lines share, or None when it is not drawn tilted (or is not in the extraction)."""
+    page = next((candidate for candidate in extracted.get('pages') or [] if candidate.get('page') == number), None)
+    tilt = dominant_tilt(page) if page else None
+    if tilt is None:
+        return None
+    return {**extracted, 'pages': [straighten_page(page, tilt) if candidate is page else candidate for candidate in extracted['pages']]}
+
+
+def build_scene_straightened(extracted, number, mm_per_pt, thickness_mm=None, **options):
+    """build_scene (or build_scene_with_stroked_walls when a thickness is given), and where the sheet reads no walls as drawn but is drawn tilted, the same on the page turned back to square.
+
+    A sheet that reads as drawn is read exactly as before and never turned.
+    """
+    def build(source):
+        if thickness_mm is None:
+            return build_scene(source, number, mm_per_pt, **options)
+        return build_scene_with_stroked_walls(source, number, mm_per_pt, thickness_mm, **options)
+
+    try:
+        return build(extracted)
+    except PlanTraceError as error:
+        if not str(error).startswith('No wall bands found'):
+            raise
+    swapped = straightened_extraction(extracted, number)
+    if swapped is None:
+        raise PlanTraceError('No wall bands found on this page; no scene written.')
+    return accept_straightened(build(swapped))
+
+
 def wall_bands(page, mm_per_pt):
     """Thin axis-aligned rectangles measured as wall bands.
 
@@ -633,26 +769,40 @@ def merge_bands(bands, mm_per_pt):
     return merged
 
 
-def traced_openings(bands, mm_per_pt):
+def traced_openings(bands, mm_per_pt, by_line=False):
     """Gaps between collinear merged bands, inside the opening width band.
 
     Honest by construction: the gap is traced, but the drawing at this level of
     extraction does not say whether it is a door, a window or simply two
     separate walls, so the caller labels it `inferred`.
+
+    Bands are paired in the order (perpendicular position, start). On a page turned back to square (by_line) positions on one line differ by a hair, which would
+    interleave that order and read a negative gap, so the lines are found first and each is ordered by where it starts. A page that was not turned is read as before.
     """
     openings = []
+    tolerance = COLLINEAR_TOL_MM / mm_per_pt
     for axis in ('h', 'v'):
-        group = sorted((b for b in bands if b['axis'] == axis), key=lambda b: (b['perp'], b['a']))
-        for left, right in zip(group, group[1:]):
-            if abs(left['perp'] - right['perp']) > COLLINEAR_TOL_MM / mm_per_pt:
-                continue
-            gap_mm = (right['a'] - left['b']) * mm_per_pt
-            if not OPENING_MIN_MM <= gap_mm <= OPENING_MAX_MM:
-                continue
-            openings.append({'axis': axis, 'perp': (left['perp'] + right['perp']) / 2.0,
-                             'a': left['b'], 'b': right['a'],
-                             'thicknessMm': max(left['thicknessMm'], right['thicknessMm']),
-                             'widthMm': gap_mm})
+        ordered = sorted((b for b in bands if b['axis'] == axis), key=lambda b: (b['perp'], b['a']))
+        groups = [ordered]
+        if by_line:
+            groups = []
+            for band in sorted(ordered, key=lambda b: b['perp']):
+                if groups and abs(band['perp'] - groups[-1][-1]['perp']) <= tolerance:
+                    groups[-1].append(band)
+                else:
+                    groups.append([band])
+            groups = [sorted(group, key=lambda b: b['a']) for group in groups]
+        for group in groups:
+            for left, right in zip(group, group[1:]):
+                if abs(left['perp'] - right['perp']) > tolerance:
+                    continue
+                gap_mm = (right['a'] - left['b']) * mm_per_pt
+                if not OPENING_MIN_MM <= gap_mm <= OPENING_MAX_MM:
+                    continue
+                openings.append({'axis': axis, 'perp': (left['perp'] + right['perp']) / 2.0,
+                                 'a': left['b'], 'b': right['a'],
+                                 'thicknessMm': max(left['thicknessMm'], right['thicknessMm']),
+                                 'widthMm': gap_mm})
     return openings
 
 
@@ -1338,9 +1488,15 @@ def _clamp(value, low, high):
     return max(low, min(high, value))
 
 
-def _reference(number, rect, note, state, page_w, page_h, trace=None):
+def _reference(number, rect, note, state, page_w, page_h, trace=None, frame=None):
     x0, y0, x1, y1 = rect
     corners = trace or [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+    if frame:
+        # The shape was found on the page turned back to square: its links point at the tilted drawing on the sheet, so the corners are turned back and the sheet's own size is used.
+        corners = [_turn(frame, px, py, True) for px, py in corners]
+        page_w, page_h = frame['widthPt'], frame['heightPt']
+        x0, y0 = min(px for px, _ in corners), min(py for _, py in corners)
+        x1, y1 = max(px for px, _ in corners), max(py for _, py in corners)
     return {
         'page': number,
         'region': [_clamp(x0 - 3, 0, page_w), _clamp(y0 - 3, 0, page_h),
@@ -1463,6 +1619,7 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
     page_w, page_h = float(page['widthPt']), float(page['heightPt'])
     if page_w <= 0 or page_h <= 0:
         raise PlanTraceError('Page has no usable extent.')
+    frame = page.get('frame')    # set only when the page was turned back to square (straighten_page)
 
     raw, stats = wall_bands(page, mm_per_pt)
     paired, face_gaps, pair_stats = open_wall_bands(page, mm_per_pt)
@@ -1507,7 +1664,7 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
                    for symbol in symbols]
     window_gaps = (rule_confirmed_window_openings(page, mm_per_pt, paired, region)
                    if read_mode == 'poche' else [])
-    gaps = merge_gaps([traced_openings(bands, mm_per_pt), kept_gaps,
+    gaps = merge_gaps([traced_openings(bands, mm_per_pt, by_line=bool(page.get('frame'))), kept_gaps,
                        symbol_gaps, window_gaps], mm_per_pt)
     arcs = door_arcs(page, mm_per_pt)
     gaps = [dict(gap, kind=kind) for gap, kind in zip(gaps, classify_openings(gaps, arcs, mm_per_pt))]
@@ -1563,7 +1720,7 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
              'from the drawing. This band came from a closed outline rather than a '
              'filled poche, so it is weaker evidence.')
             + ' Wall height is a presentation assumption, not a dimension read from '
-            'this sheet.', 'traced', page_w, page_h)]
+            'this sheet.', 'traced', page_w, page_h, frame=frame)]
         if band.get('stub'):
             references[0]['note'] += (f' This piece is {band["lengthMm"]:.0f} mm long, shorter than the {MIN_WALL_LENGTH_MM:.0f} mm the wall reader needs, so it was dropped at first; it is '
                                       'kept because it bounds an opening that a window or door tag on the sheet points to.')
@@ -1611,9 +1768,9 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
         if not tag and sheet_door_head is not None:
             note += f' Its head follows the {sheet_door_head:.0f} mm door height the sheet tags.'
         references = [_reference(
-            number, rect, note, 'inferred', page_w, page_h)]
+            number, rect, note, 'inferred', page_w, page_h, frame=frame)]
         if tag:
-            tag_reference = _reference(number, tag['box'], f'Tag printed on the sheet: {tag["text"]}.', 'dimensioned', page_w, page_h)
+            tag_reference = _reference(number, tag.get('pageBox') or tag['box'], f'Tag printed on the sheet: {tag["text"]}.', 'dimensioned', page_w, page_h, frame=None if tag.get('pageBox') else frame)
             tag_reference['dimension'] = {'value': tag['widthMm'], 'unit': 'mm', 'text': tag['text']}
             references.append(tag_reference)
         info = {'kind': gap['kind'], 'source': 'tag' if tag else 'arc' if gap['kind'] == 'door' else 'rule' if gap['kind'] == 'window' else 'none',
@@ -1639,7 +1796,7 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
                     'id': f'{kind_id}-{index}', 'category': category, 'label': label,
                     'positions': _box(dict(gap, bottom=bottom, top=top), mm_per_pt, page_w, page_h),
                     'indices': list(BOX_INDICES), 'material': material,
-                    'sourceRefs': [_reference(number, rect, what, 'inferred', page_w, page_h)], 'evidenceState': 'inferred',
+                    'sourceRefs': [_reference(number, rect, what, 'inferred', page_w, page_h, frame=frame)], 'evidenceState': 'inferred',
                     'level': 'ground',
                 })
 
@@ -1729,7 +1886,7 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
             plan_note = ('Estimated roof envelope over the traced wall extents; '
                          f'{form_description} {pitch_description} Roof joins, overhangs '
                          'and framing are not surveyed. Presentation only; never used for quantities.')
-            roof_refs = [_reference(number, roof_rect, plan_note, 'inferred', page_w, page_h)]
+            roof_refs = [_reference(number, roof_rect, plan_note, 'inferred', page_w, page_h, frame=frame)]
             for source_note in roof_note_sources:
                 source_page = int(source_note['page'])
                 ref_w, ref_h = source_note['pageSizePt']
@@ -1799,6 +1956,8 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
             'shapes are not. Where a sheet draws its walls as outlines instead, '
             'closed bands are isolated by drawing density and regular close-spaced '
             'parallel bands (stair treads, hatching, dimension ticks) are discarded.',
+            *([f'The plan is drawn about {abs(frame["degrees"]):.0f} degrees off square on the sheet. The wall readers see only square shapes, so the sheet was turned back to square '
+               'about its centre to be read and the model is shown square; every source link points at the tilted drawing on the sheet.'] if frame else []),
             *([f'The walls on this sheet are single stroked lines, which carry no thickness: every wall was given the {stroked_thickness_mm:g} mm the person '
                'supplied, centred on its line, and corners drawn centre to centre were closed to the outer face. Every long straight line on the sheet '
                'counts as a wall, so lines that are not walls (grid lines, dimension lines) become walls too. Nothing here is a measured thickness.']
@@ -1878,6 +2037,7 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
                                                               else f', {second["kind"]} fills read because nothing else on the sheet reads' if second else '') + ') plus collinear gap detection and '
                        'rule-confirmed short window gaps'),
             'readMode': 'stroke' if stroked_thickness_mm is not None else second['kind'] if second else read_mode,
+            **({'tiltDeg': round(frame['degrees'], 1)} if frame else {}),
             'status': 'automatic-approximate',
             'calibration': {'mmPerPt': mm_per_pt,
                             'value': calibration.get('value'),

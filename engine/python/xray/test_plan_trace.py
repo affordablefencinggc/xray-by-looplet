@@ -18,7 +18,7 @@ import pikepdf
 
 from xray.plan_trace import (
     COLLINEAR_TOL_MM, OPENING_MIN_MM, PlanTraceError, WALL_MAX_MM, WALL_MIN_MM,
-    band_region, build_scene, build_scene_with_stroked_walls, classify_openings, door_arcs, drop_regular_arrays, second_chance_wall_bands, export_wireframe, main, merge_bands, merge_gaps,
+    band_region, build_scene, build_scene_straightened, build_scene_with_stroked_walls, classify_openings, dominant_tilt, door_arcs, drop_regular_arrays, second_chance_wall_bands, export_wireframe, main, merge_bands, merge_gaps,
     open_wall_bands, plan_region, rectangles, rectangles_with_paint,
     rule_confirmed_window_openings, stroked_wall_runs, subpaths,
     symbol_rectangles, trace_plan, traced_openings, validate_trace_scene, wall_bands,
@@ -1135,6 +1135,100 @@ class OpeningTagSceneTests(unittest.TestCase):
                      tagged_page(arcs=[quarter_arc((1000, 100), (1900, 100), (1000, 1000))])):
             summary = build_scene(extracted_for(page), 1, 1.0)['summary']
             self.assertEqual(summary['openings'], summary['doors'] + summary['windows'] + summary['unclassifiedOpenings'])
+
+
+def tilted(page, degrees):
+    """The page turned `degrees` about its centre (written here on its own, not with the code under test); the tags, if any, move with it."""
+    cx, cy = page['widthPt'] / 2.0, page['heightPt'] / 2.0
+    c, s = math.cos(math.radians(degrees)), math.sin(math.radians(degrees))
+
+    def turn(x, y):
+        return cx + (x - cx) * c - (y - cy) * s, cy + (x - cx) * s + (y - cy) * c
+
+    paths = []
+    for path in page['paths']:
+        commands = []
+        for command in path['commands']:
+            points = [turn(command[i], command[i + 1]) for i in range(1, len(command) - 1, 2)]
+            commands.append([command[0]] + [value for point in points for value in point])
+        paths.append(dict(path, commands=commands))
+    return dict(page, paths=paths)
+
+
+class TiltedPlanTests(unittest.TestCase):
+    """A plan drawn tilted on the sheet is turned back to square before it is read, and its source links are turned back to the sheet."""
+
+    def test_the_tilt_of_a_plan_is_found_and_a_square_or_aimless_sheet_has_none(self):
+        for degrees in (15, 30, 33.5, 45, -20):
+            found = dominant_tilt(tilted(filled_house(212), degrees))
+            self.assertIsNotNone(found, degrees)
+            self.assertAlmostEqual((found - degrees + 45) % 90 - 45, 0.0, delta=0.3)       # the tilt, whichever way round a square plan can be turned
+        self.assertIsNone(dominant_tilt(filled_house(212)))                                  # square already
+        self.assertIsNone(dominant_tilt(tilted(filled_house(212), 90)))                      # a quarter turn is square too
+        aimless = page_with([[['M', 100 + 37 * i % 900, 90 + 53 * i % 600], ['L', 130 + 71 * i % 900, 200 + 29 * i % 600]] for i in range(60)])
+        self.assertIsNone(dominant_tilt(aimless))
+
+    def test_a_tilted_plan_is_refused_as_drawn_and_read_once_turned_back(self):
+        page = tilted(filled_house(212), 33.0)
+        with self.assertRaisesRegex(PlanTraceError, 'No wall bands found'):
+            build_scene(extracted_for(page), 1, MM_PER_PT)
+        square = build_scene(extracted_for(filled_house(212)), 1, MM_PER_PT)
+        scene = build_scene_straightened(extracted_for(page), 1, MM_PER_PT)
+        self.assertEqual((scene['summary']['wallRuns'], scene['summary']['openings']), (square['summary']['wallRuns'], square['summary']['openings']))
+        self.assertAlmostEqual(scene['summary']['tiltDeg'], 33.0, delta=0.3)
+        self.assertEqual(scene['summary']['readMode'], 'poche')
+        self.assertIn('drawn about 33 degrees off square', ' '.join(scene['assumptions']))
+        validate_trace_scene(scene)
+
+    def test_a_tilt_that_is_not_a_plan_s_is_not_believed(self):
+        # many hatch lines at 45 degrees and one wall-sized rectangle drawn at 45 degrees: turning back finds one stray wall, not a plan
+        hatch = page_with([[['M', 100 + 20 * i, 100], ['L', 160 + 20 * i, 160]] for i in range(40)], paint=[{'fill': False, 'stroke': True}] * 40)
+        stray = tilted(page_with([rect_path(300, 400, 380, 406)], paint=[{'fill': True, 'fillColor': [0, 0, 0, 255]}]), 45.0)
+        page = dict(hatch, paths=hatch['paths'] + stray['paths'])
+        self.assertIsNotNone(dominant_tilt(page))
+        with self.assertRaisesRegex(PlanTraceError, 'No wall bands found'):
+            build_scene_straightened(extracted_for(page), 1, MM_PER_PT)
+
+    def test_a_plan_that_reads_as_drawn_is_never_turned(self):
+        square = build_scene_straightened(extracted_for(filled_house(212)), 1, MM_PER_PT)
+        self.assertNotIn('tiltDeg', square['summary'])
+        plain = build_scene(extracted_for(filled_house(212)), 1, MM_PER_PT)
+        self.assertEqual(square['objects'], plain['objects'])
+
+    def test_every_source_link_points_back_at_the_tilted_drawing_on_the_sheet(self):
+        page = tilted(filled_house(212), 33.0)
+        scene = build_scene_straightened(extracted_for(page), 1, MM_PER_PT)
+        wall = next(o for o in scene['objects'] if o['category'] == 'wall')
+        trace = wall['sourceRefs'][0]['trace']
+        edge = [(b[0] - a[0], b[1] - a[1]) for a, b in zip(trace, trace[1:] + trace[:1])]
+        angles = sorted({round(math.degrees(math.atan2(dy, dx)) % 90, 0) for dx, dy in edge if math.hypot(dx, dy) > 1})
+        self.assertEqual(angles, [33.0])                                                     # the wall's outline lies at the drawing's own tilt on the page
+        for item in scene['objects']:
+            for ref in item['sourceRefs']:
+                left, top, right, bottom = ref['region']
+                self.assertTrue(0 <= left <= right <= page['widthPt'] and 0 <= top <= bottom <= page['heightPt'])
+                self.assertTrue(all(left - 0.5 <= x <= right + 0.5 and top - 0.5 <= y <= bottom + 0.5 for x, y in ref['trace']))
+
+    def test_a_tilted_plan_with_tags_keeps_them_with_their_openings(self):
+        house = filled_house(212)                    # the house's top wall has an 80 pt (2822 mm) gap from x 280 to 360, so a window tag is put beside it
+        page = dict(house, openingTags=tags_from_lines([{'text': '1200H -2800W ASW', 'box': (290.0, 166.0, 350.0, 174.0)}]))
+        turned = tilted(page, 25.0)
+        c, s = math.cos(math.radians(25.0)), math.sin(math.radians(25.0))
+        cx, cy = page['widthPt'] / 2.0, page['heightPt'] / 2.0
+        turned['openingTags'] = []
+        for tag in page['openingTags']:
+            x, y = cx + (tag['x'] - cx) * c - (tag['y'] - cy) * s, cy + (tag['x'] - cx) * s + (tag['y'] - cy) * c
+            turned['openingTags'].append(dict(tag, x=x, y=y, box=[x - 30, y - 4, x + 30, y + 4]))
+        scene = build_scene_straightened(extracted_for(turned), 1, MM_PER_PT)
+        self.assertEqual((scene['summary']['windows'], scene['summary']['openingTags']['matched']), (1, 1))
+
+    def test_a_tilted_sheet_of_single_lines_is_straightened_for_the_typed_thickness_too(self):
+        page = tilted(stroked_page(centrelines()), 20.0)
+        with self.assertRaisesRegex(PlanTraceError, 'No wall bands found'):
+            build_scene_straightened(extracted_for(page), 1, MM_PER_PT)
+        scene = build_scene_straightened(extracted_for(page), 1, MM_PER_PT, thickness_mm=212.0)
+        self.assertEqual((scene['summary']['readMode'], scene['summary']['wallRuns']), ('stroke', 8))
+        self.assertAlmostEqual(scene['summary']['tiltDeg'], 20.0, delta=0.3)
 
 
 class DisplacedDuplicateTests(unittest.TestCase):

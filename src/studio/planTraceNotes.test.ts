@@ -16,6 +16,12 @@ test("tinted and thick walls are said in the view, with the figures the scene ca
   assert.match(planTraceReadNotes(summary({ readMode: "thick", thicknessMm: { min: 450, median: 450.1, max: 600.2 } }))[0], /thicker than 400 mm \(up to 600 mm\).*masonry or retaining/);
 });
 
+test("a plan drawn tilted on the sheet says so, with the angle rounded, and a square one says nothing", () => {
+  assert.equal(planTraceReadNotes(summary({ readMode: "poche", tiltDeg: 33.04 }))[0], "This plan is drawn about 33 degrees off square on the sheet. It was turned back to square to be read, so the model is shown square; the source links still point at the tilted drawing on the sheet.");
+  assert.match(planTraceReadNotes(summary({ tiltDeg: -20.4 }))[0], /about 20 degrees off square/);
+  assert.deepEqual(planTraceReadNotes(summary({ readMode: "poche" })), []);
+});
+
 test("shapes that were left out are counted in words, singular and plural", () => {
   assert.deepEqual(planTraceReadNotes(summary({ readMode: "poche", excludedThickBands: 1 })), ["1 filled band thicker than 400 mm was not read as a wall. If the building has thicker walls, they are missing from this model."]);
   assert.match(planTraceReadNotes(summary({ excludedThickBands: 3 }))[0], /^3 filled bands thicker than 400 mm were not read as walls\./);
