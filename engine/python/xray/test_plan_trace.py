@@ -1923,6 +1923,16 @@ class ContainedBandTests(unittest.TestCase):
         summary = self.read([(500, 150 + 212 / MM_PER_PT, 212 / MM_PER_PT, 200)])
         self.assertEqual(summary['wallRuns'], 9)
 
+    def test_a_piece_that_sticks_out_sideways_by_more_than_the_tolerance_is_kept(self):
+        t = 212 / MM_PER_PT
+        summary = self.read([(204, 300, t, 40)])      # inside the left wall's length, but 4 pt (141 mm) off its line
+        self.assertEqual(summary['wallRuns'], 9)
+
+    def test_two_equal_pieces_over_each_other_are_not_both_dropped(self):
+        t = 212 / MM_PER_PT
+        summary = self.read([(300, 250, 100, t), (300, 251, 100, t)])     # each lies inside the other: neither is longer, so both stay
+        self.assertEqual(summary['wallRuns'], 10)
+
     def test_a_wall_that_sticks_out_past_the_end_of_another_is_kept(self):
         t = 212 / MM_PER_PT
         summary = self.read([(204, 500, t, 200)])     # beside the left wall's line, from inside it (it ends at 590) down past its end
