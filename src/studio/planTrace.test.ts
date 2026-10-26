@@ -255,14 +255,15 @@ function facings(positions: readonly number[], indices: readonly number[], insid
   return result;
 }
 
-function twoWallScene() {
+const HIP_ROOF_FACES = [[[0, 0, 3], [10, 0, 3], [8, 4, 5], [2, 4, 5]], [[0, 8, 3], [10, 8, 3], [8, 4, 5], [2, 4, 5]], [[0, 0, 3], [0, 8, 3], [2, 4, 5]], [[10, 0, 3], [10, 8, 3], [8, 4, 5]]];
+
+function twoWallScene(roofFaces: number[][][] = HIP_ROOF_FACES) {
   const base = JSON.parse(JSON.stringify(sourceBuilding()));
   const wall = (id: string, z0: number, z1: number) => ({
     ...base.objects[0], id, label: id, positions: engineBox(0, 10, z0, z1, 0, 3), indices: ENGINE_BOX_INDICES,
     sourceRefs: [{ page: 2, region: [10, z0 * 10, 100, z1 * 10], evidenceState: "traced", note: "Source wall band." }],
   });
   // A hip roof as the tracer writes it: the two long slopes are wound opposite ways, as are the two ends.
-  const roofFaces = [[[0, 0, 3], [10, 0, 3], [8, 4, 5], [2, 4, 5]], [[0, 8, 3], [10, 8, 3], [8, 4, 5], [2, 4, 5]], [[0, 0, 3], [0, 8, 3], [2, 4, 5]], [[10, 0, 3], [10, 8, 3], [8, 4, 5]]];
   const roofPositions: number[] = [], roofIndices: number[] = [];
   for (const face of roofFaces) {
     const start = roofPositions.length / 3;
@@ -303,6 +304,16 @@ test("every part is wound outward in the viewer's axes: a box away from its own 
   assert.ok(slopes.every((face) => face.away > 0), "every roof triangle faces away from below the roof");
   assert.ok(slopes.slice(0, 4).every((face) => face.normal[2]! > 0), "the four triangles of the two long slopes face up");
   assert.deepEqual(model.objects[0]!.mesh?.indices.length, 36);
+});
+
+test("a roof of one plane is judged from below as well: its own centre lies in its plane, so a slope wound downward must still come out facing up", () => {
+  // One slope, falling to the south, wound so that its normal points down (the tracer writes some slopes that way).
+  const shed = [[[0, 0, 5], [0, 8, 3], [10, 8, 3], [10, 0, 5]]];
+  const model = sourceBuildingToPresentationModel(twoWallScene(shed));
+  const roof = model.objects[2]!;
+  const slope = facings(roof.mesh!.positions, roof.mesh!.indices, [5, -4, -10]);
+  assert.equal(slope.length, 2);
+  assert.ok(slope.every((face) => face.normal[2]! > 0), "both triangles of the single slope face up");
 });
 
 test("windOutward turns a triangle that faces the inside round, leaves one that faces out, and keeps a triangle with no area as it was", () => {
