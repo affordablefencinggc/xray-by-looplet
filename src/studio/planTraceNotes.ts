@@ -26,9 +26,21 @@ export function planTraceReadNotes(summary: SourceBuilding["summary"]): string[]
  * classification gets the plain count.
  */
 export function openingsText(summary: SourceBuilding["summary"]): string {
-  const { openings, doors, unclassifiedOpenings } = summary;
-  if (doors === undefined || unclassifiedOpenings === undefined) return `${openings} openings`;
-  const windows = summary.ruleConfirmedWindows ?? 0;
+  const breakdown = openingsBreakdown(summary);
+  return breakdown === null ? `${summary.openings} openings` : `${summary.openings} openings (${breakdown})`;
+}
+
+/** "2 doors, 0 windows, 1 not classified", or null for an older scene that was never classified. */
+function openingsBreakdown(summary: SourceBuilding["summary"]): string | null {
+  const { doors, unclassifiedOpenings } = summary;
+  if (doors === undefined || unclassifiedOpenings === undefined) return null;
   const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? "" : "s"}`;
-  return `${openings} openings (${plural(doors, "door")}, ${plural(windows, "window")}, ${unclassifiedOpenings} not classified)`;
+  return `${plural(doors, "door")}, ${plural(summary.ruleConfirmedWindows ?? 0, "window")}, ${unclassifiedOpenings} not classified`;
+}
+
+/** The line shown with the model about its openings, or null for an older scene that was never classified. A bare gap is never guessed to be a door or a window. */
+export function openingsNote(summary: SourceBuilding["summary"]): string | null {
+  const breakdown = openingsBreakdown(summary);
+  if (breakdown === null) return null;
+  return `Openings: ${summary.openings} (${breakdown}). A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed.`;
 }
