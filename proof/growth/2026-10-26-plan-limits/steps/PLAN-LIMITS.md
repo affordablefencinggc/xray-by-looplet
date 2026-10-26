@@ -4,7 +4,7 @@ No register row is ticked by this package (the PDF-to-3D chain has no row of its
 
 - A sheet with more shapes than the trace reads came back as "No calibrated plan sheet produced traceable wall geometry (Shape limit exceeded)", and a drawing set whose chosen sheets held more than 200,000 shapes in all came back as "Plan tracing failed (WireframeError); no model was generated." Neither said what the sheet had, what the limit was or what to do.
 - On a sheet of long parallel strokes the engine took 8 seconds for 8,000 strokes (every stroke was compared with every other), and the server gives up at 120 seconds, so a heavy set could end in "Plan tracing timed out" with nothing read.
-- The 2D source lines fail on such a sheet too (the result is over 12 MB), while the status line still said "the 2D source lines remain available" and, under a refusal, "The interactive model is ready".
+- The 2D source lines fail on such a sheet too (the result is over 12 MB), while the status line still said "the 2D source lines remain available" and, under a refusal, "The interactive model is ready". (Superseded the next day: `../../2026-10-27-outline-thinning/steps/PLAN-OUTLINE-THINNING.md` draws the longest shapes of such a sheet instead of failing; the wording fixes below stay, they are what the person sees when an outline cannot be made at all.)
 
 ## What changed
 
@@ -37,5 +37,5 @@ No register row is ticked by this package (the PDF-to-3D chain has no row of its
 - The refusal says to print the plan sheet on its own: it does not do it for the person. The sheets are not simplified, nothing is guessed, and a sheet over the limit still has no 3D model.
 - A busy sheet that reads can still be slow in steps other than the pairing: a sheet of 58,008 shapes takes 3.7 seconds here and a set of 20 of them 63 seconds; a machine half as fast would hit the 70-second budget and leave sheets unchecked, which the view then says.
 - On page 3 of the big set alone, the roof is drawn partly black in the framed view in both captures (`03-third-sheet-alone.png`). The roof the engine sends is the same as for the same sheets without the busy shapes, which draw normally; the cause was not found and this package does not change how roofs are drawn. Treat it as an open observation.
-- The 2D source lines of such a sheet still cannot be shown: the view now says why and sends the person to Drawings, but the lines are not produced in pieces.
+- (Superseded by the outline thinning, see above: a sheet over the answer size now shows its longest shapes and says how many were left out. The browser journey's check for this sheet was changed to that behaviour and re-run; the earlier wording of this limit no longer holds.)
 - No Jev review, and no production, native or hardware claim.

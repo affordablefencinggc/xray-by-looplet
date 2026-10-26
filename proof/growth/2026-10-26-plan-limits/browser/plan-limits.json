@@ -2,13 +2,13 @@
   "schema": "xray.plan-trace.limits/v1",
   "baseUrl": "http://127.0.0.1:8084/",
   "mode": "green",
-  "startedAt": "2026-10-26T12:42:34.616Z",
+  "startedAt": "2026-10-26T13:58:01.588Z",
   "host": "Daniels",
   "node": "v24.19.0",
   "fixtures": {},
   "source": {
-    "commit": "53d30fd249de6cbaf60c0963c66ecab5fe277c6d",
-    "subject": "fix(plan-trace): a sheet too heavy to read or to show as source lines says so and promises neither; the busy-sheet option for the coverage generator # checkpoint: plan-limits-h0b",
+    "commit": "e0e072d01a9f532e32db337d84b9fcc086a4c41f",
+    "subject": "proof(plan-limits): the journey expects the thinned outline # checkpoint: outline-thinning-h0b",
     "changes": ""
   },
   "runs": [
@@ -49,9 +49,9 @@
               "text": "no 'scale' in the reason apart from setting it for Takeoff"
             },
             {
-              "id": "the-view-does-not-promise-source-lines-it-cannot-show",
+              "id": "the-2d-source-lines-show-the-longest-shapes-and-say-how-many-were-left-out",
               "pass": true,
-              "text": "after the outline was tried: The 2D source lines could not be generated either: This sheet has more drawing shapes than the source lines can show in one piece (Result too large; choose a smaller region). The drawing itself still "
+              "text": "after the outline came: 38249 paths drawn; This sheet has 61,008 drawing shapes, more than one answer can carry, so the 22,760 shortest are left out: none of them reaches further than 0.6 points on the page (text outlines, hatching and small symbols go first). Th"
             },
             {
               "id": "the-model-is-read-from-the-first-sheets",
@@ -119,9 +119,9 @@
               "text": "no 'scale' in the reason apart from setting it for Takeoff"
             },
             {
-              "id": "the-view-does-not-promise-source-lines-it-cannot-show",
+              "id": "the-2d-source-lines-show-the-longest-shapes-and-say-how-many-were-left-out",
               "pass": true,
-              "text": "after the outline was tried: The 2D source lines could not be generated either: This sheet has more drawing shapes than the source lines can show in one piece (Result too large; choose a smaller region). The drawing itself still "
+              "text": "after the outline came: 38249 paths drawn; This sheet has 61,008 drawing shapes, more than one answer can carry, so the 22,760 shortest are left out: none of them reaches further than 0.6 points on the page (text outlines, hatching and small symbols go first). Th"
             },
             {
               "id": "the-model-is-read-from-the-first-sheets",
@@ -156,14 +156,14 @@
   "exports": [],
   "screenshots": [
     {
-      "kind": "A sheet of 61,008 shapes is refused in words: which sheet, how many shapes, the limit, and what to do",
+      "kind": "A sheet of 61,008 shapes is refused in words (which sheet, how many shapes, the limit, what to do), and its 2D source lines are drawn from the longest shapes with a note of how many were left out",
       "file": "runs/desktop-1280x800/01-too-detailed.png",
       "viewport": {
         "width": 1280,
         "height": 800
       },
-      "bytes": 98425,
-      "sha256": "0f429f977a5cc1ff3e6d41b32652e72eb46027540d97d012ba5a2e3433d83416"
+      "bytes": 100901,
+      "sha256": "d969ad74afbbb98d0ed14431ec3e8b8ae61d0930982546f897a2de5ccb36fcd5"
     },
     {
       "kind": "A four-sheet set of busy sheets: the model of the first sheet, and the line saying two more sheets were not checked",
@@ -172,8 +172,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 95352,
-      "sha256": "1e9bdc6b0c28b28ec9a5a3dadece741e0c00457f8cf94366fb8cc6b5a5b83ee3"
+      "bytes": 88169,
+      "sha256": "ccbb168de3117a4af9a80bc7a8d98758272cacaa561f31c44499c486c6f7b2e3"
     },
     {
       "kind": "Choosing page 3 in Source page reads that sheet alone",
@@ -182,18 +182,18 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 92199,
-      "sha256": "78c28de7bade63b106ebca85c07560c6e0d7dee39ab8fd2c0fb435bf4a752a10"
+      "bytes": 99362,
+      "sha256": "f9215cb2b1008f5406b6bed54e223425744903b3b6ccadcdf03a4a272736fef7"
     },
     {
-      "kind": "A sheet of 61,008 shapes is refused in words: which sheet, how many shapes, the limit, and what to do",
+      "kind": "A sheet of 61,008 shapes is refused in words (which sheet, how many shapes, the limit, what to do), and its 2D source lines are drawn from the longest shapes with a note of how many were left out",
       "file": "runs/tablet-834x1112/01-too-detailed.png",
       "viewport": {
         "width": 834,
         "height": 1112
       },
-      "bytes": 102602,
-      "sha256": "a2d5e1b6e93d9c6832789a6cebcc0109df657d3584f3c42ad65fe1e16cf36691"
+      "bytes": 124051,
+      "sha256": "006f67c41091d081f7b11ad6041955499f55a1fd52d1660de84ac8d704bdcb9c"
     },
     {
       "kind": "A four-sheet set of busy sheets: the model of the first sheet, and the line saying two more sheets were not checked",
@@ -202,8 +202,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 107440,
-      "sha256": "d2fa3241becc74cf9fc8b8ed5d2410de3401ca571900146e0b4d1f625ac7ff57"
+      "bytes": 114932,
+      "sha256": "6fb936e99217c8047cd93b531fb1630e6b75eba2ec81830476b5f2a4647d7dcd"
     },
     {
       "kind": "Choosing page 3 in Source page reads that sheet alone",
@@ -212,8 +212,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 124960,
-      "sha256": "c7c7948786670ec0575c6ab4db84dd8ca3b13bdba298967b81eaf42f800a7e13"
+      "bytes": 125499,
+      "sha256": "b28f0f14889c52bf3dac54328ffa7242c7a64c37a6021ff2f6afb5d5ba9e8f87"
     }
   ],
   "browserErrors": [],
@@ -250,9 +250,9 @@
           "text": "no 'scale' in the reason apart from setting it for Takeoff"
         },
         {
-          "id": "the-view-does-not-promise-source-lines-it-cannot-show",
+          "id": "the-2d-source-lines-show-the-longest-shapes-and-say-how-many-were-left-out",
           "pass": true,
-          "text": "after the outline was tried: The 2D source lines could not be generated either: This sheet has more drawing shapes than the source lines can show in one piece (Result too large; choose a smaller region). The drawing itself still "
+          "text": "after the outline came: 38249 paths drawn; This sheet has 61,008 drawing shapes, more than one answer can carry, so the 22,760 shortest are left out: none of them reaches further than 0.6 points on the page (text outlines, hatching and small symbols go first). Th"
         },
         {
           "id": "the-model-is-read-from-the-first-sheets",
@@ -311,9 +311,9 @@
           "text": "no 'scale' in the reason apart from setting it for Takeoff"
         },
         {
-          "id": "the-view-does-not-promise-source-lines-it-cannot-show",
+          "id": "the-2d-source-lines-show-the-longest-shapes-and-say-how-many-were-left-out",
           "pass": true,
-          "text": "after the outline was tried: The 2D source lines could not be generated either: This sheet has more drawing shapes than the source lines can show in one piece (Result too large; choose a smaller region). The drawing itself still "
+          "text": "after the outline came: 38249 paths drawn; This sheet has 61,008 drawing shapes, more than one answer can carry, so the 22,760 shortest are left out: none of them reaches further than 0.6 points on the page (text outlines, hatching and small symbols go first). Th"
         },
         {
           "id": "the-model-is-read-from-the-first-sheets",
@@ -343,5 +343,5 @@
       ]
     }
   ],
-  "finishedAt": "2026-10-26T12:44:43.358Z"
+  "finishedAt": "2026-10-26T14:00:13.967Z"
 }

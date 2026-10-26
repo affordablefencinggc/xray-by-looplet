@@ -1,0 +1,106 @@
+{
+  "schema": "xray.plan-trace.limits/v1",
+  "baseUrl": "http://127.0.0.1:8084/",
+  "mode": "red",
+  "startedAt": "2026-10-26T14:02:28.310Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "e0e072d01a9f532e32db337d84b9fcc086a4c41f",
+    "subject": "proof(plan-limits): the journey expects the thinned outline # checkpoint: outline-thinning-h0b",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "synthetic house with busy sheets",
+          "steps": [
+            {
+              "id": "no-3d-model-is-built",
+              "pass": true,
+              "text": "section says: Untitled project Too-Detailed.pdf | Sheet 1 of 1 Source page 1 Interactive 3D 2D source lines Regenerate from current PD"
+            },
+            {
+              "id": "the-refusal-says-which-sheet-how-many-shapes-and-the-limit",
+              "pass": true,
+              "text": "reason: Page 1 is too detailed to read as a plan: it has 61,008 drawing shapes and the 3D trace reads at most 60,000 on one sheet. No 3D model was made and nothing was "
+            },
+            {
+              "id": "the-refusal-says-what-to-do",
+              "pass": true,
+              "text": "the reason names printing the plan alone, Takeoff, Design and the drawing in Drawings"
+            },
+            {
+              "id": "the-refusal-does-not-blame-the-scale",
+              "pass": true,
+              "text": "no 'scale' in the reason apart from setting it for Takeoff"
+            },
+            {
+              "id": "the-2d-source-lines-show-the-longest-shapes-and-say-how-many-were-left-out",
+              "pass": false,
+              "text": "after the outline came: 1 paths drawn; "
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "synthetic house with busy sheets",
+      "steps": [
+        {
+          "id": "no-3d-model-is-built",
+          "pass": true,
+          "text": "section says: Untitled project Too-Detailed.pdf | Sheet 1 of 1 Source page 1 Interactive 3D 2D source lines Regenerate from current PD"
+        },
+        {
+          "id": "the-refusal-says-which-sheet-how-many-shapes-and-the-limit",
+          "pass": true,
+          "text": "reason: Page 1 is too detailed to read as a plan: it has 61,008 drawing shapes and the 3D trace reads at most 60,000 on one sheet. No 3D model was made and nothing was "
+        },
+        {
+          "id": "the-refusal-says-what-to-do",
+          "pass": true,
+          "text": "the reason names printing the plan alone, Takeoff, Design and the drawing in Drawings"
+        },
+        {
+          "id": "the-refusal-does-not-blame-the-scale",
+          "pass": true,
+          "text": "no 'scale' in the reason apart from setting it for Takeoff"
+        },
+        {
+          "id": "the-2d-source-lines-show-the-longest-shapes-and-say-how-many-were-left-out",
+          "pass": false,
+          "text": "after the outline came: 1 paths drawn; "
+        }
+      ]
+    }
+  ],
+  "failure": "desktop-1280x800: the-2d-source-lines-show-the-longest-shapes-and-say-how-many-were-left-out: after the outline came: 1 paths drawn; ",
+  "finishedAt": "2026-10-26T14:04:14.155Z"
+}
