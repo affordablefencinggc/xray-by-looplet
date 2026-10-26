@@ -839,11 +839,11 @@ export function ElectricalDraftPanel({ value, onChange, disabled, projectId = ""
       <p className="industry-note">Draw a measured line in the plan tools, then link that source-bound geometry here. Segment lengths are recalculated from its current points and locked sheet scale. Typed or imported legacy segments remain available and are labelled as manual.</p>
       {planRoutes?.unavailableReason && <p className="industry-note" role="status" data-electrical-plan-route-blocked>{planRoutes.unavailableReason}</p>}
       <div className="industry-fields">
-        <label>Measured line on sheet {planRoutes ? planRoutes.sheet + 1 : "—"}
+        <label>Measured line on sheet {planRoutes ? planRoutes.sheet + 1 : "not linked"}
           <select aria-label="Measured plan route" value={selectedPlanRouteId} onChange={event => { setSelectedPlanRouteId(event.target.value); setContainmentNotice(null); }}>
             <option value="">Choose a measured line</option>
             {planRoutes?.routes.map(route => <option key={route.entityId} value={route.entityId} disabled={!route.available}>
-              {route.label}{route.available && route.segmentLengthsM ? ` · ${route.segmentLengthsM.reduce((sum, length) => sum + length, 0).toFixed(3)} m` : ` · unavailable: ${route.unavailableReason ?? "not measured"}`}
+              {route.label}{route.available && route.segmentLengthsM ? `  |  ${route.segmentLengthsM.reduce((sum, length) => sum + length, 0).toFixed(3)} m` : `  |  unavailable: ${route.unavailableReason ?? "not measured"}`}
             </option>)}
           </select>
         </label>
@@ -864,7 +864,7 @@ export function ElectricalDraftPanel({ value, onChange, disabled, projectId = ""
             {textField(`cr-${index}-circuits`, "Route circuits (comma separated)", entry.circuitIds, next => setRoute({ circuitIds: next }))}
           </div>
           {entry.planBinding ? <>
-            <p className="industry-note" data-containment-plan-source>{currentPlanRoute ? `${currentPlanRoute.sourceName} · sheet ${entry.planBinding.sheet + 1} · ${currentPlanRoute.label} (${entry.planBinding.entityId})` : `Source drawing ${entry.planBinding.documentId} · sheet ${entry.planBinding.sheet + 1} · run ${entry.planBinding.entityId}`}</p>
+            <p className="industry-note" data-containment-plan-source>{currentPlanRoute ? `${currentPlanRoute.sourceName}  |  sheet ${entry.planBinding.sheet + 1}  |  ${currentPlanRoute.label} (${entry.planBinding.entityId})` : `Source drawing ${entry.planBinding.documentId}  |  sheet ${entry.planBinding.sheet + 1}  |  run ${entry.planBinding.entityId}`}</p>
             {planIssue && <p className="industry-error" role="alert" data-containment-plan-stale>{planIssue}</p>}
             {!planIssue && currentPlanRoute?.segmentLengthsM && <ol className="industry-note" data-containment-plan-segments>{currentPlanRoute.segmentLengthsM.map((length, segmentIndex) => <li key={segmentIndex}>Segment {segmentIndex + 1}: {length.toFixed(3)} m from the current drawing geometry</li>)}</ol>}
             {planIssue && <button type="button" disabled={!currentPlanRoute?.available} onClick={() => refreshMeasuredPlanRoute(index)}>Refresh from current measured line</button>}
@@ -880,7 +880,7 @@ export function ElectricalDraftPanel({ value, onChange, disabled, projectId = ""
           </>}
           {operandFields(`cr-${index}-allow`, "Route allowance (m, optional)", entry.allowanceM, next => setRoute({ allowanceM: next }))}
           <div className="industry-fields">
-            {operandFields(`cr-${index}-area`, "Usable internal area (mm²)", usableArea, next => setRoute({ usableAreaMm2: next }))}
+            {operandFields(`cr-${index}-area`, "Usable internal area (mm2)", usableArea, next => setRoute({ usableAreaMm2: next }))}
             {operandFields(`cr-${index}-fill`, "Maximum fill (%)", maximumFill, next => setRoute({ maximumFillPercent: next }))}
           </div>
           <p className="industry-note">Both the usable area and maximum fill are supplied inputs with their own references. The worksheet reports arithmetic against those figures only.</p>

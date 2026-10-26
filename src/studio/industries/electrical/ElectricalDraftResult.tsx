@@ -191,7 +191,7 @@ export function ElectricalDraftResult({ result, otherSectionsArePrevious = false
         <thead><tr><th>Route</th><th>Source</th><th>Segments (m)</th><th>Allowance (m)</th><th>Route length (m)</th><th>Circuits</th></tr></thead>
         <tbody>{result.containment.routes.map((route) => <tr key={route.routeId}>
           <td>{route.routeId}</td>
-          <td>{route.planSource ? `${route.planSource.sourceName} · sheet ${route.planSource.sheet + 1} · ${route.planSource.label}` : "Manual typed or imported segments"}</td>
+          <td>{route.planSource ? `${route.planSource.sourceName}  |  sheet ${route.planSource.sheet + 1}  |  ${route.planSource.label}` : "Manual typed or imported segments"}</td>
           <td>{Number(route.segmentsM.toFixed(3))}</td><td>{Number(route.allowanceM.toFixed(3))}</td><td>{Number(route.lengthM.toFixed(3))}</td><td>{route.circuitIds.join(", ")}</td>
         </tr>)}</tbody>
       </table></div>
@@ -204,9 +204,9 @@ export function ElectricalDraftResult({ result, otherSectionsArePrevious = false
       </table></div>
       {result.containment.routes.some((route) => route.fill) && <div className="industry-table-wrap" data-electrical-containment-fill><table>
         <caption>Fill against your supplied cable table and route figures</caption>
-        <thead><tr><th>Route</th><th>Cable area (mm²)</th><th>Usable area (mm²)</th><th>Fill (%)</th><th>Your maximum (%)</th><th>Within your maximum</th><th>Table source</th></tr></thead>
+        <thead><tr><th>Route</th><th>Cable area (mm2)</th><th>Usable area (mm2)</th><th>Fill (%)</th><th>Your maximum (%)</th><th>Within your maximum</th><th>Table source</th></tr></thead>
         <tbody>{result.containment.routes.filter((route) => route.fill).map((route) => <tr key={route.routeId}>
-          <td>{route.routeId}</td><td>{Number(route.fill!.cableAreaMm2.toFixed(3))}</td><td>{route.fill!.usableAreaMm2}</td><td>{Number(route.fill!.fillPercent.toFixed(2))}</td><td>{route.fill!.maximumFillPercent}</td><td>{route.fill!.withinMaximum ? "Yes" : "No"}</td><td>{route.fill!.tableId} · {route.fill!.tableRevision} · {route.fill!.tableSourceReference}</td>
+          <td>{route.routeId}</td><td>{Number(route.fill!.cableAreaMm2.toFixed(3))}</td><td>{route.fill!.usableAreaMm2}</td><td>{Number(route.fill!.fillPercent.toFixed(2))}</td><td>{route.fill!.maximumFillPercent}</td><td>{route.fill!.withinMaximum ? "Yes" : "No"}</td><td>{route.fill!.tableId}  |  {route.fill!.tableRevision}  |  {route.fill!.tableSourceReference}</td>
         </tr>)}</tbody>
       </table></div>}
       {result.containment.routes.some((route) => route.clearanceFindings.length > 0) ? <div className="industry-table-wrap" data-electrical-containment-clearances><table>
