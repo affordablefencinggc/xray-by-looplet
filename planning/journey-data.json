@@ -3,26 +3,63 @@
   "intro": "A plain page for the owner. It does not need a Claude account, a login or the internet: it is one file in the repository, and the pictures are the real screenshots the independent checker took. It is rebuilt from the repository (node scripts/build-progress-page.mjs --write), so the numbers, the list of what changed and the newest pictures update by themselves; the journey cards below are written by hand after each independent walk.",
   "people": {
     "xray-engine-ad": "Claude, chief (merges and checks everything)",
-    "xray-engine-fc": "Claude 89 (Design, 3D, first screens)",
-    "xray-engine-48": "Claude 48 (independent checker, walks the app like a stranger)",
-    "codex-t2": "Codex (electrical)",
-    "codex-t1": "Codex (drawing and takeoff editing)",
-    "codex-t3": "Codex (any PDF plan makes a 3D model)",
+    "xray-engine-fc": "Claude 89 (Design, 3D, first screens; stopped, handed to Codex B)",
+    "xray-engine-48": "Claude 48 (independent checker; stopped, handed to Codex B)",
+    "codex-t2": "Codex A (electrical, hydraulics, structural, imports, procurement)",
+    "codex-b": "Codex B (drawing, takeoff, 3D review, usability, release)",
+    "codex-t1": "Codex (drawing and takeoff editing, now part of Codex B)",
+    "codex-t3": "Codex (any PDF plan makes a 3D model, now part of Codex B)",
     "mouselock": "Claude (the stuck-mouse fix)"
   },
   "benchmark": {
     "title": "A builder with only a PDF plan, from opening it to a quote",
     "note": "The same plan, the same five tasks, a person who has never seen the app and chooses each action only from what the screen shows. Walk 37 was the first time; walk 45 is the same journey after the fixes.",
-    "columns": ["", "Walk 37 (first time)", "Walk 45 (after the fixes)"],
+    "columns": [
+      "",
+      "Walk 37 (first time)",
+      "Walk 45 (after the fixes)"
+    ],
     "rows": [
-      ["Clicks to price and quote one traced wall", "34 clicks plus 2 on the plan", "17 clicks plus 2 on the plan"],
-      ["Typed fields", "16", "12 plus one tax choice"],
-      ["A file written outside the app", "Yes: a price list had to be made in a spreadsheet", "No"],
-      ["Screens read before finding the way", "19", "9 on the shortest route"],
-      ["Price one wall (quantity, rate)", "13 clicks, 7 fields and the price file", "2 clicks, 5 fields"],
-      ["Scale", "Typed by hand, twice", "Filled in from the sheet's printed 1:100"],
-      ["Next day", "Opened on Drawings, work 3 clicks away", "Opens where you left it"],
-      ["Words the tester had to guess", "about 25", "about 20"]
+      [
+        "Clicks to price and quote one traced wall",
+        "34 clicks plus 2 on the plan",
+        "17 clicks plus 2 on the plan"
+      ],
+      [
+        "Typed fields",
+        "16",
+        "12 plus one tax choice"
+      ],
+      [
+        "A file written outside the app",
+        "Yes: a price list had to be made in a spreadsheet",
+        "No"
+      ],
+      [
+        "Screens read before finding the way",
+        "19",
+        "9 on the shortest route"
+      ],
+      [
+        "Price one wall (quantity, rate)",
+        "13 clicks, 7 fields and the price file",
+        "2 clicks, 5 fields"
+      ],
+      [
+        "Scale",
+        "Typed by hand, twice",
+        "Filled in from the sheet's printed 1:100"
+      ],
+      [
+        "Next day",
+        "Opened on Drawings, work 3 clicks away",
+        "Opens where you left it"
+      ],
+      [
+        "Words the tester had to guess",
+        "about 25",
+        "about 20"
+      ]
     ]
   },
   "walks": [
@@ -31,10 +68,20 @@
       "audience": "A builder with only a PDF plan",
       "date": "26 Oct",
       "headline": "The plan and the 3D model came easily. Getting a price did not: there was nowhere to type a rate.",
-      "found": ["Blocked: no price without a supplier price-sheet file.", "Lost: the 3D model knows 8 walls but no screen offers them as quantities.", "Lost: the traced length was not carried into the price."],
+      "found": [
+        "Blocked: no price without a supplier price-sheet file.",
+        "Lost: the 3D model knows 8 walls but no screen offers them as quantities.",
+        "Lost: the traced length was not carried into the price."
+      ],
       "images": [
-        { "file": "proof/growth/2026-10-24-chrome-checklist/screens/w37-blocked-price-needs-supplier-sheet-desktop.png", "caption": "Walk 37: the worksheet asks for a supplier price sheet and offers no way to type a rate." },
-        { "file": "proof/growth/2026-10-24-chrome-checklist/screens/w37-lost-quantity-not-carried-desktop.png", "caption": "Walk 37: the traced quantity is not offered, so it is typed again." }
+        {
+          "file": "proof/growth/2026-10-24-chrome-checklist/screens/w37-blocked-price-needs-supplier-sheet-desktop.png",
+          "caption": "Walk 37: the worksheet asks for a supplier price sheet and offers no way to type a rate."
+        },
+        {
+          "file": "proof/growth/2026-10-24-chrome-checklist/screens/w37-lost-quantity-not-carried-desktop.png",
+          "caption": "Walk 37: the traced quantity is not offered, so it is typed again."
+        }
       ]
     },
     {
@@ -42,10 +89,21 @@
       "audience": "An electrician with a house and no plans",
       "date": "26 Oct",
       "headline": "Every figure matched a hand calculation. The route took 29 clicks and 103 typed fields, and there was nothing to hand over.",
-      "found": ["The totals, the phase balance and the voltage drop were right.", "A board cannot be fed from another board, so the picture shows two unconnected boards.", "No electrical summary to give the customer or the inspector.", "The electrical worksheet was hard to find."],
+      "found": [
+        "The totals, the phase balance and the voltage drop were right.",
+        "A board cannot be fed from another board, so the picture shows two unconnected boards.",
+        "No electrical summary to give the customer or the inspector.",
+        "The electrical worksheet was hard to find."
+      ],
       "images": [
-        { "file": "proof/growth/2026-10-24-chrome-checklist/screens/w39-lost-diagram-no-supply-or-submain-desktop.png", "caption": "Walk 39: the diagram has no supply and no link between the two boards." },
-        { "file": "proof/growth/2026-10-24-chrome-checklist/screens/w39-lost-commands-no-electrical-desktop.png", "caption": "Walk 39: searching the commands for 'electrical' found nothing (fixed since)." }
+        {
+          "file": "proof/growth/2026-10-24-chrome-checklist/screens/w39-lost-diagram-no-supply-or-submain-desktop.png",
+          "caption": "Walk 39: the diagram has no supply and no link between the two boards."
+        },
+        {
+          "file": "proof/growth/2026-10-24-chrome-checklist/screens/w39-lost-commands-no-electrical-desktop.png",
+          "caption": "Walk 39: searching the commands for 'electrical' found nothing (fixed since)."
+        }
       ]
     },
     {
@@ -53,10 +111,20 @@
       "audience": "A designer drawing a small extension from scratch",
       "date": "26 Oct",
       "headline": "Every task could be finished and the areas matched a hand check, including a 36.6 m2 gable roof.",
-      "found": ["Quantities exist without tracing anything by hand (net areas per layer, roof, room and door schedules).", "Esc left the wall tool on, so clicking a wall to select it drew three walls.", "The next day the design had turned into a source plan asking to be calibrated (fixed since)."],
+      "found": [
+        "Quantities exist without tracing anything by hand (net areas per layer, roof, room and door schedules).",
+        "Esc left the wall tool on, so clicking a wall to select it drew three walls.",
+        "The next day the design had turned into a source plan asking to be calibrated (fixed since)."
+      ],
       "images": [
-        { "file": "proof/growth/2026-10-24-chrome-checklist/screens/w41-roof-and-3d-desktop.png", "caption": "Walk 41: the extension with its roof, in 3D." },
-        { "file": "proof/growth/2026-10-24-chrome-checklist/screens/w41-door-and-windows-desktop.png", "caption": "Walk 41: a door and two windows on the host wall." }
+        {
+          "file": "proof/growth/2026-10-24-chrome-checklist/screens/w41-roof-and-3d-desktop.png",
+          "caption": "Walk 41: the extension with its roof, in 3D."
+        },
+        {
+          "file": "proof/growth/2026-10-24-chrome-checklist/screens/w41-door-and-windows-desktop.png",
+          "caption": "Walk 41: a door and two windows on the host wall."
+        }
       ]
     },
     {
@@ -64,10 +132,20 @@
       "audience": "A fencer quoting a 38 m pool fence",
       "date": "26 Oct",
       "headline": "The run, the gates, the typed rates and the quote all worked. The app made no fence materials at all.",
-      "found": ["No posts, rails, pailings, panels, gate kits, concrete or fixings are generated on this path.", "Lengthening the run left the priced line and the quote at the old length (fixed: the line is now marked and the quote refused until it is updated).", "A gate cannot be selected again once placed."],
+      "found": [
+        "No posts, rails, pailings, panels, gate kits, concrete or fixings are generated on this path.",
+        "Lengthening the run left the priced line and the quote at the old length (fixed: the line is now marked and the quote refused until it is updated).",
+        "A gate cannot be selected again once placed."
+      ],
       "images": [
-        { "file": "proof/growth/2026-10-24-chrome-checklist/screens/w42-blocked-no-fence-materials-desktop.png", "caption": "Walk 42: the material takeoff stays at zero lines." },
-        { "file": "proof/growth/2026-10-24-chrome-checklist/screens/w42-lost-price-stays-36-m-after-length-change-desktop.png", "caption": "Walk 42: the price stayed at 36 m after the run was lengthened (fixed since)." }
+        {
+          "file": "proof/growth/2026-10-24-chrome-checklist/screens/w42-blocked-no-fence-materials-desktop.png",
+          "caption": "Walk 42: the material takeoff stays at zero lines."
+        },
+        {
+          "file": "proof/growth/2026-10-24-chrome-checklist/screens/w42-lost-price-stays-36-m-after-length-change-desktop.png",
+          "caption": "Walk 42: the price stayed at 36 m after the run was lengthened (fixed since)."
+        }
       ]
     },
     {
@@ -75,17 +153,27 @@
       "audience": "The walk 37 builder again, after the fixes",
       "date": "26 Oct",
       "headline": "From 34 clicks, 16 fields and a spreadsheet to 17 clicks and 12 fields with no outside file.",
-      "found": ["Fixed: a typed rate, the 'What next?' card, the save state and name in the header, the next day reopening where you left, the quote in view after issuing.", "Still there: the 3D model's walls are not offered as quantities.", "Still there: the traced length is retyped when pricing (the takeoff link in progress closes this)."],
+      "found": [
+        "Fixed: a typed rate, the 'What next?' card, the save state and name in the header, the next day reopening where you left, the quote in view after issuing.",
+        "Still there: the 3D model's walls are not offered as quantities.",
+        "Fixed after the walk (merged 26 Oct): the traced length, including a run that is in no takeoff item yet, is offered when pricing, and the priced line is marked (and a quote refused) if the run is changed later."
+      ],
       "images": [
-        { "file": "proof/growth/2026-10-24-chrome-checklist/screens/w45-3d-opens-with-model-desktop.png", "caption": "Walk 45: the 3D model opens straight away from the plan." },
-        { "file": "proof/growth/2026-10-24-chrome-checklist/screens/w45-still-traced-length-not-offered-desktop.png", "caption": "Walk 45: what is still open: the traced length is not offered to the price." }
+        {
+          "file": "proof/growth/2026-10-24-chrome-checklist/screens/w45-3d-opens-with-model-desktop.png",
+          "caption": "Walk 45: the 3D model opens straight away from the plan."
+        },
+        {
+          "file": "proof/growth/2026-10-24-chrome-checklist/screens/w45-still-traced-length-not-offered-desktop.png",
+          "caption": "Walk 45: the traced length was not offered to the price (fixed since: it is now offered)."
+        }
       ]
     }
   ],
   "open": [
     "Fence materials: the app makes no posts, rails, panels, gates or concrete from a traced run. Do you want that built next, with posts rounded up at the stated spacing? (Question asked of the owner.)",
-    "The 3D model's wall lengths are not offered as quantities (a builder still traces each wall by hand).",
-    "Codex sessions for drawing editing and for any-PDF-to-3D are ready to start (C:\\repos\\start-codex-topic1.cmd and start-codex-topic4.cmd) but have not been started.",
-    "Electrical: boards fed from boards, an electrical summary to hand over and one row per circuit are with Codex."
+    "The 3D model's wall lengths are not offered as quantities (a builder still traces each wall by hand). Codex B takes this next, now that the takeoff link is merged.",
+    "Codex B (drawing, takeoff, 3D review, usability, release) is written up (CODEX-B.md in the xray-coordination folder) but has not been started yet.",
+    "Electrical: boards fed from boards and the voltage-drop starting value are done (26 Oct). An electrical summary to hand over and one row per circuit are with Codex A next."
   ]
 }
