@@ -29,6 +29,5 @@ test("the viewer offers the stacking, says which floors are on screen, and says 
   assert.match(source, /data-testid="live-trace-unstack"/);
   assert.match(source, /data-testid="live-trace-stack-refused"/);
   assert.match(source, /sheetsToStack\(planSheets, trace\.selection\.page, floors\)/, "only sheets that read as plans, and are not floors yet, are offered");
-  assert.match(source, /floors,
-\s*\)\);/, "the floors are sent with the request");
+  assert.match(source, /wallThicknessMm,\s+floors,\s+\)\);/, "the floors are sent with the request");
 });
