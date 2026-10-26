@@ -28,8 +28,8 @@ test("the viewer asks once, keeps looking for the plan sheet, sends the answer a
   const source = readFileSync(new URL("./LiveWireframeViewer.tsx", import.meta.url), "utf8");
   assert.match(source, /if \(!\(cause instanceof PlanTraceNeedsWallThickness\)\) markDiscovered\(\);/, "asking is not an answer about the sheet, so discovery is not used up");
   assert.match(source, /if \(cause instanceof PlanTraceNeedsWallThickness\) setThicknessAsk\(cause\);/);
-  assert.match(source, /lockedTraceScales\(useStudio\.getState\(\)\.job\.calibrations\),\s+wallThicknessMm,\s+\)\);/, "the typed thickness goes with the trace request");
-  assert.match(source, /lockedScaleKey, wallThicknessMm\]\);/, "a changed thickness runs the trace again");
+  assert.match(source, /lockedTraceScales\(useStudio\.getState\(\)\.job\.calibrations\),\s+wallThicknessMm,\s+floors,\s+\)\);/, "the typed thickness goes with the trace request");
+  assert.match(source, /lockedScaleKey, wallThicknessMm, floorsKey\]\);/, "a changed thickness runs the trace again");
   assert.match(source, /typedThickness\.sha256 === source\.sha256/, "the answer belongs to this drawing only");
   assert.match(source, /cachedThickness\.current === wallThicknessMm/, "a trace built with one thickness never stands in for another");
   assert.match(source, /cachedThickness\.current = wallThicknessMm;/);
