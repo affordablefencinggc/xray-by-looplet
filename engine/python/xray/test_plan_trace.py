@@ -1746,5 +1746,72 @@ class CornerOpeningRecoveryTests(unittest.TestCase):
         self.assertEqual(build_scene(extracted_for(page), 1, 1.0), build_scene(extracted_for(dict(page, openingTags=[])), 1, 1.0))
 
 
+def dimension_string(text, x, y):
+    return {'text': text, 'valueMm': float(text.replace(',', '')), 'x': x, 'y': y, 'box': [x - 20.0, y - 4.0, x + 20.0, y + 4.0]}
+
+
+def house_with_dimensions(*strings, thickness_mm=212):
+    page = filled_house(thickness_mm)
+    page['dimensionStrings'] = list(strings)
+    return page
+
+
+class DimensionCheckSceneTests(unittest.TestCase):
+    """The sheet's own overall dimensions, when it prints any, are checked against the walls' overall size, and agreement is reported on the scene."""
+
+    ABOVE = dimension_string('22580', 520, 120)      # the house is 640 x 440 points, 22,579 x 15,523 mm at 1:100
+    BESIDE = dimension_string('15520', 170, 370)
+
+    def test_strings_beside_the_house_that_match_its_size_are_reported_on_the_scene(self):
+        scene = build_scene(extracted_for(house_with_dimensions(self.ABOVE, self.BESIDE)), 1, MM_PER_PT)
+        self.assertEqual(scene['summary']['dimensionCheck'], {
+            'checked': 2, 'page': 1,
+            'agree': [{'axis': 'width', 'modelMm': 22578, 'sheetMm': 22580, 'text': '22580'}, {'axis': 'depth', 'modelMm': 15522, 'sheetMm': 15520, 'text': '15520'}]})
+        validate_trace_scene(scene)
+
+    def test_a_sheet_that_prints_no_dimension_strings_has_no_check_and_the_scene_is_as_it_was(self):
+        plain = build_scene(extracted_for(filled_house(212)), 1, MM_PER_PT)
+        empty = build_scene(extracted_for(house_with_dimensions()), 1, MM_PER_PT)
+        self.assertNotIn('dimensionCheck', plain['summary'])
+        self.assertEqual(plain, empty)
+
+    def test_strings_that_do_not_match_are_counted_and_confirm_nothing(self):
+        scene = build_scene(extracted_for(house_with_dimensions(dimension_string('18000', 520, 120))), 1, MM_PER_PT)
+        self.assertEqual(scene['summary']['dimensionCheck'], {'checked': 1, 'page': 1, 'agree': []})
+
+    def test_a_scale_that_is_wrong_by_a_factor_does_not_agree_with_the_strings(self):
+        scene = build_scene(extracted_for(house_with_dimensions(self.ABOVE, self.BESIDE)), 1, MM_PER_PT / 2)
+        self.assertEqual(scene['summary']['dimensionCheck']['agree'], [])
+
+    def test_the_check_does_not_change_what_was_read(self):
+        with_strings = build_scene(extracted_for(house_with_dimensions(self.ABOVE, self.BESIDE)), 1, MM_PER_PT)
+        without = build_scene(extracted_for(filled_house(212)), 1, MM_PER_PT)
+        for scene in (with_strings, without):
+            scene['summary'].pop('dimensionCheck', None)
+        self.assertEqual(with_strings, without)
+
+    def test_stacked_floors_keep_the_ground_floor_s_check(self):
+        ground = house_with_dimensions(self.ABOVE, self.BESIDE)
+        first = page_with([rect_path(x, y, x + w, y + h) for x, y, w, h in [(260, 200, 300, 6), (260, 500, 300, 6), (260, 200, 6, 300), (554, 200, 6, 306)]],
+                          number=2, paint=[{'fill': True, 'fillColor': [0, 0, 0, 255]}] * 4)
+        extracted = {'source': {'name': 'set.pdf', 'sha256': 'a' * 64, 'pageCount': 2}, 'pages': [ground, first]}
+        stacked = stack_scenes([build_scene(extracted, 1, MM_PER_PT), build_scene(extracted, 2, MM_PER_PT)])
+        self.assertEqual(stacked['summary']['dimensionCheck']['page'], 1)
+        self.assertEqual([item['axis'] for item in stacked['summary']['dimensionCheck']['agree']], ['width', 'depth'])
+
+    def test_strings_on_a_tilted_sheet_turn_with_it_and_still_agree(self):
+        degrees = 20.0
+        page = tilted(filled_house(212), degrees)
+        cx, cy = page['widthPt'] / 2.0, page['heightPt'] / 2.0
+        c, s = math.cos(math.radians(degrees)), math.sin(math.radians(degrees))
+        turned = []
+        for item in (self.ABOVE, self.BESIDE):
+            x, y = cx + (item['x'] - cx) * c - (item['y'] - cy) * s, cy + (item['x'] - cx) * s + (item['y'] - cy) * c
+            turned.append(dict(item, x=x, y=y, box=[x - 20.0, y - 4.0, x + 20.0, y + 4.0]))
+        page['dimensionStrings'] = turned
+        scene = build_scene_straightened(extracted_for(page), 1, MM_PER_PT)
+        self.assertEqual([item['axis'] for item in scene['summary']['dimensionCheck']['agree']], ['width', 'depth'])
+
+
 if __name__ == '__main__':
     unittest.main()

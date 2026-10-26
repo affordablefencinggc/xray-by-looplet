@@ -77,6 +77,21 @@ function openingsBreakdown(summary: SourceBuilding["summary"]): string | null {
 }
 
 /**
+ * The line shown with the model when the sheet's own overall dimensions agree with it, or null: a sheet that prints none, or whose strings do not match, says nothing here, because
+ * that is not evidence of a wrong scale. Two agreeing dimensions confirm the drawing scale along both directions; one supports it along that direction only. Heights are not checked.
+ */
+export function dimensionCheckNote(summary: SourceBuilding["summary"]): string | null {
+  const check = summary.dimensionCheck;
+  if (!check || check.agree.length === 0) return null;
+  const metres = (mm: number) => `${(mm / 1000).toFixed(2)} m`;
+  const says = (item: (typeof check.agree)[number]) => `${item.axis === "width" ? "wide" : "deep"} (the sheet prints ${item.text})`;
+  const found = check.agree.map((item) => `${metres(item.modelMm)} ${says(item)}`).join(" and ");
+  if (check.agree.length === 2) return `The sheet's own dimensions agree with the model: it is ${found}. That confirms the drawing scale across the sheet and down it. Heights are not checked.`;
+  const other = check.agree[0]!.axis === "width" ? "depth" : "width";
+  return `The sheet's own dimensions agree with the model's ${check.agree[0]!.axis}: it is ${found}. That supports the drawing scale in that direction. No printed dimension matched its ${other}, which does not by itself mean the ${other} is wrong. Heights are not checked.`;
+}
+
+/**
  * The line shown with the model about its openings, or null for an older scene that was never classified. A bare gap is never guessed to be a door or a
  * window. When the sheet carries window and door tags, it says how many openings they sized and how many tags found no opening (those windows and doors are
  * missing from the model).

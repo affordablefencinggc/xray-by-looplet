@@ -12,7 +12,7 @@ import { generatePlanTrace, PlanTraceNeedsWallThickness, sourceBuildingToPresent
 import { WallThicknessForm } from "./WallThicknessForm";
 import { strokedWallsNote } from "./wallThickness";
 import { nextFloorName, offerText, sheetsToStack, stackedText, type PlanSheet } from "./planTraceFloors";
-import { openingsNote, openingsText, planTraceReadNotes, sheetsNotReadAdvice, sheetsNotReadText, thinnedOutlineNote } from "./planTraceNotes";
+import { dimensionCheckNote, openingsNote, openingsText, planTraceReadNotes, sheetsNotReadAdvice, sheetsNotReadText, thinnedOutlineNote } from "./planTraceNotes";
 import { generateLiveWireframe, pathData, type LiveWireframe } from "./liveWireframe";
 import { useFramingDefaults } from "./framingDefaultsStore";
 import { frameTrace, FramingTooLarge, NothingFramed, type FramingOutcome } from "./traceFraming";
@@ -513,6 +513,9 @@ export function LiveWireframeViewer({
       )}
       {trace && openingsNote(trace.scene.summary) && (
         <p role="note" className="live-wireframe-notice" data-testid="live-trace-openings">{openingsNote(trace.scene.summary)}</p>
+      )}
+      {trace && dimensionCheckNote(trace.scene.summary) && (
+        <p role="note" className="live-wireframe-notice" data-testid="live-trace-dimension-check">{dimensionCheckNote(trace.scene.summary)}</p>
       )}
       {trace && sheetsNotReadText(trace.selection) && (
         <p role="note" className="live-wireframe-notice" data-testid="live-trace-sheets-not-read">

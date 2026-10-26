@@ -1,0 +1,207 @@
+{
+  "schema": "xray.plan-dimension-check/v1",
+  "baseUrl": "http://127.0.0.1:8084/",
+  "mode": "green",
+  "startedAt": "2026-10-26T15:46:40.965Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "2c30102181f7765478ec2ba6e76e956e04799b3b",
+    "subject": "proof(coverage): the matrix generator can print overall dimensions on the sheet; 83 plans, 61 read, no earlier row changed # checkpoint: plan-dimension-check-matrix",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "synthetic house printing its overall dimensions, wrong ones, and none",
+          "steps": [
+            {
+              "id": "a-sheet-printing-the-houses-dimensions-says-they-agree",
+              "pass": true,
+              "text": "lines shown: 1"
+            },
+            {
+              "id": "the-line-gives-both-figures-and-what-it-does-not-check",
+              "pass": true,
+              "text": "says: The sheet's own dimensions agree with the model: it is 22.58 m wide (the sheet prints 22580) and 15.52 m deep (the sheet prints 15520). That confirms the drawing scale across the sheet and down it. Heights are not checked."
+            },
+            {
+              "id": "a-sheet-printing-other-numbers-confirms-nothing-and-is-still-read",
+              "pass": true,
+              "text": "dimension lines: 0; says: Untitled project Other-Dimensions.pdf | Plan sheet 1 of 1 Source page 1 No wall could be framed Interactive 3D"
+            },
+            {
+              "id": "a-sheet-printing-no-dimensions-says-nothing-about-them",
+              "pass": true,
+              "text": "dimension lines: 0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "model": "synthetic house printing its overall dimensions, wrong ones, and none",
+          "steps": [
+            {
+              "id": "a-sheet-printing-the-houses-dimensions-says-they-agree",
+              "pass": true,
+              "text": "lines shown: 1"
+            },
+            {
+              "id": "the-line-gives-both-figures-and-what-it-does-not-check",
+              "pass": true,
+              "text": "says: The sheet's own dimensions agree with the model: it is 22.58 m wide (the sheet prints 22580) and 15.52 m deep (the sheet prints 15520). That confirms the drawing scale across the sheet and down it. Heights are not checked."
+            },
+            {
+              "id": "a-sheet-printing-other-numbers-confirms-nothing-and-is-still-read",
+              "pass": true,
+              "text": "dimension lines: 0; says: Untitled project Other-Dimensions.pdf | Plan sheet 1 of 1 Source page 1 No wall could be framed Interactive 3D"
+            },
+            {
+              "id": "a-sheet-printing-no-dimensions-says-nothing-about-them",
+              "pass": true,
+              "text": "dimension lines: 0"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "A sheet that prints 22580 and 15520: the view says the model agrees with both and gives the figures",
+      "file": "runs/desktop-1280x800/01-dimensions-agree.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 95639,
+      "sha256": "928b710d5375c7c04399a814261b2e891d517320e7494428e553fc07281a9f62"
+    },
+    {
+      "kind": "A sheet that prints 18000 and 9000: the model is read as before and the view makes no claim about the dimensions",
+      "file": "runs/desktop-1280x800/02-other-dimensions-say-nothing.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 92450,
+      "sha256": "dc81cdb6ffc4adb691b98c017e26a43459c55c25f999238180e7fba711c92237"
+    },
+    {
+      "kind": "A sheet that prints 22580 and 15520: the view says the model agrees with both and gives the figures",
+      "file": "runs/tablet-834x1112/01-dimensions-agree.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 112648,
+      "sha256": "f900ade5749f608176200b9f94a67a86991bf8b273d43cc59993f872d12264f2"
+    },
+    {
+      "kind": "A sheet that prints 18000 and 9000: the model is read as before and the view makes no claim about the dimensions",
+      "file": "runs/tablet-834x1112/02-other-dimensions-say-nothing.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 106940,
+      "sha256": "3b69996993cfbb4fa7f6896705ab9599008115a553b820be7dc28c62160f1d3e"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "synthetic house printing its overall dimensions, wrong ones, and none",
+      "steps": [
+        {
+          "id": "a-sheet-printing-the-houses-dimensions-says-they-agree",
+          "pass": true,
+          "text": "lines shown: 1"
+        },
+        {
+          "id": "the-line-gives-both-figures-and-what-it-does-not-check",
+          "pass": true,
+          "text": "says: The sheet's own dimensions agree with the model: it is 22.58 m wide (the sheet prints 22580) and 15.52 m deep (the sheet prints 15520). That confirms the drawing scale across the sheet and down it. Heights are not checked."
+        },
+        {
+          "id": "a-sheet-printing-other-numbers-confirms-nothing-and-is-still-read",
+          "pass": true,
+          "text": "dimension lines: 0; says: Untitled project Other-Dimensions.pdf | Plan sheet 1 of 1 Source page 1 No wall could be framed Interactive 3D"
+        },
+        {
+          "id": "a-sheet-printing-no-dimensions-says-nothing-about-them",
+          "pass": true,
+          "text": "dimension lines: 0"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "model": "synthetic house printing its overall dimensions, wrong ones, and none",
+      "steps": [
+        {
+          "id": "a-sheet-printing-the-houses-dimensions-says-they-agree",
+          "pass": true,
+          "text": "lines shown: 1"
+        },
+        {
+          "id": "the-line-gives-both-figures-and-what-it-does-not-check",
+          "pass": true,
+          "text": "says: The sheet's own dimensions agree with the model: it is 22.58 m wide (the sheet prints 22580) and 15.52 m deep (the sheet prints 15520). That confirms the drawing scale across the sheet and down it. Heights are not checked."
+        },
+        {
+          "id": "a-sheet-printing-other-numbers-confirms-nothing-and-is-still-read",
+          "pass": true,
+          "text": "dimension lines: 0; says: Untitled project Other-Dimensions.pdf | Plan sheet 1 of 1 Source page 1 No wall could be framed Interactive 3D"
+        },
+        {
+          "id": "a-sheet-printing-no-dimensions-says-nothing-about-them",
+          "pass": true,
+          "text": "dimension lines: 0"
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-10-26T15:47:45.452Z"
+}

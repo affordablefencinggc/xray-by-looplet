@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { angledWallsNote, openingsNote, openingsText, planTraceReadNotes, sheetsNotReadAdvice, sheetsNotReadText, thinnedOutlineNote } from "./planTraceNotes.ts";
+import { angledWallsNote, dimensionCheckNote, openingsNote, openingsText, planTraceReadNotes, sheetsNotReadAdvice, sheetsNotReadText, thinnedOutlineNote } from "./planTraceNotes.ts";
 
 const summary = (extra: Record<string, unknown>) => ({ wallRuns: 8, openings: 3, roofFaces: 4, objects: 12, visibleNamedRooms: 0, method: "m", status: "automatic-approximate", ...extra }) as Parameters<typeof planTraceReadNotes>[0];
 
@@ -108,4 +108,31 @@ test("the viewer shows these notes and the classified opening count in the view 
   assert.match(source, /The 2D source lines could not be generated either:/, "a refusal with no model is not told the interactive model is ready");
   assert.match(source, /sheetsNotReadAdvice\(trace\.selection\)/, "and what to do about them, which depends on why they were not read");
   assert.match(source, /data-testid="live-trace-sheets-not-read"/, "the same is said at the top of the model, not only in the status line under it");
+});
+
+
+const width = { axis: "width", modelMm: 22579, sheetMm: 22580, text: "22580" };
+const depth = { axis: "depth", modelMm: 15523, sheetMm: 15520, text: "15,520" };
+
+test("the sheet's own dimensions agreeing with the model on both directions are said in words with both figures", () => {
+  const note = dimensionCheckNote(summary({ dimensionCheck: { page: 1, checked: 6, agree: [width, depth] } }));
+  assert.equal(note, "The sheet's own dimensions agree with the model: it is 22.58 m wide (the sheet prints 22580) and 15.52 m deep (the sheet prints 15,520). That confirms the drawing scale across the sheet and down it. Heights are not checked.");
+});
+
+test("agreement in one direction only supports the scale there and does not call the other direction wrong", () => {
+  assert.equal(dimensionCheckNote(summary({ dimensionCheck: { page: 1, checked: 3, agree: [width] } })),
+    "The sheet's own dimensions agree with the model's width: it is 22.58 m wide (the sheet prints 22580). That supports the drawing scale in that direction. No printed dimension matched its depth, which does not by itself mean the depth is wrong. Heights are not checked.");
+  assert.match(dimensionCheckNote(summary({ dimensionCheck: { page: 1, checked: 3, agree: [depth] } }))!, /agree with the model's depth.*15\.52 m deep.*matched its width, which does not by itself mean the width is wrong/);
+});
+
+test("a sheet with no dimension strings, or none that agree, says nothing", () => {
+  assert.equal(dimensionCheckNote(summary({})), null);
+  assert.equal(dimensionCheckNote(summary({ dimensionCheck: { page: 1, checked: 4, agree: [] } })), null);
+});
+
+test("the view shows the dimension line under the openings line and only when there is one", () => {
+  const viewer = readFileSync(new URL("./LiveWireframeViewer.tsx", import.meta.url), "utf8");
+  assert.match(viewer, /data-testid="live-trace-dimension-check"/);
+  assert.ok(viewer.indexOf('data-testid="live-trace-openings"') < viewer.indexOf('data-testid="live-trace-dimension-check"'));
+  assert.match(viewer, /\{trace && dimensionCheckNote\(trace\.scene\.summary\) && \(/);
 });

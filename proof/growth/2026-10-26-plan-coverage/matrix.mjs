@@ -123,9 +123,11 @@ export function pdfFor(variant) {
   const wallT = (variant.thicknessMm ?? 212) / MM_PER_PT;
   const cornerTag = variant.cornerDoor === "tag" ? `${text(X0 + wallT + 2, Y0 + wallT + 24, 9, "870")}\n${text(X0 + wallT + 2, Y0 + wallT + 34, 9, "@ 2040")}` : "";
   const tags = [tagText(variant.tags, variant.stray, wallT, text), cornerTag].filter(Boolean).join("\n");
+  // dimensions: the overall dimensions a plan prints beside the house, 22580 above it and 15520 to its left (the house is 22,579 x 15,523 mm at 1:100); "wrong" prints two that are not the house's.
+  const dimensionText = variant.dimensions ? [text(X0 + WW / 2 - 14, Y0 - 22, 10, variant.dimensions === "wrong" ? "18000" : "22580"), text(X0 - 52, Y0 + HH / 2, 10, variant.dimensions === "wrong" ? "9000" : "15520")].join("\n") : "";
   const wing = variant.wing === undefined ? "" : `${wingBody({ angle: variant.wing, thicknessMm: variant.thicknessMm })}\n`;
   const busy = variant.noiseShapes ? noiseBody(variant.noiseShapes) : "";
-  const content = `${placed}\n${wing}${busy}0 g\n${text(900, 780, 14, "GROUND FLOOR PLAN")}\n${text(900, 800, 12, "SCALE 1:100 @ A3")}\n${tags ? tags + "\n" : ""}`;
+  const content = `${placed}\n${wing}${busy}0 g\n${text(900, 780, 14, "GROUND FLOOR PLAN")}\n${text(900, 800, 12, "SCALE 1:100 @ A3")}\n${tags ? tags + "\n" : ""}${dimensionText ? dimensionText + "\n" : ""}`;
   const objs = [
     "<< /Type /Catalog /Pages 2 0 R >>",
     "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
@@ -214,6 +216,7 @@ export function cases() {
   // A door against a corner: no wall piece on the corner side along its own line. Found only when a tag of its width points to it (7 walls and 3 openings are drawn).
   // Which sheet is the plan: a second page titled PROPOSED ROOF PLAN whose roof sheeting is hundreds of parallel strokes reads, as paired lines, as 240 or 600 "walls"; the model must be of the plan (page 1).
   for (const strokes of [1200, 2400]) add("a roof plan of parallel strokes after the plan (90 mm walls)", `floor plan and a roof plan of ${strokes} strokes`, { style: "fill", thicknessMm: 90, roofSheet: strokes });
+  for (const [label, dimensions] of [["the overall dimensions printed beside the house (22580 and 15520)", true], ["two printed dimensions that are not the house's (18000 and 9000)", "wrong"]]) add("dimension strings printed on the sheet", label, { style: "fill", dimensions });
   add("a door against a corner (90 mm walls)", "corner door with its tag", { style: "fill", thicknessMm: 90, cornerDoor: "tag" });
   add("a door against a corner (90 mm walls)", "corner door with no tag", { style: "fill", thicknessMm: 90, cornerDoor: "none" });
   return out;
@@ -231,7 +234,7 @@ export function runCase(variant, name, wallThicknessMm = null) {
     const walls = s.wallRuns, openings = s.openings;
     const drawnWalls = TRUTH.walls + (variant.wing === undefined ? 0 : 4) - (variant.cornerDoor ? 1 : 0);
     const verdict = walls === drawnWalls && openings === TRUTH.openings ? "read" : walls > 0 ? "read with different counts" : "walls not found";
-    return { verdict, walls, openings, doors: s.doors ?? null, windows: s.windows ?? s.ruleConfirmedWindows ?? null, tags: s.openingTags ?? null, unclassifiedOpenings: s.unclassifiedOpenings ?? null, readMode: s.readMode ?? null, thicknessMedianMm: s.thicknessMm?.median ?? null, scale: s.calibration?.value ?? null, scaleVerified: s.calibration?.verified ?? null, seconds, message: null };
+    return { verdict, walls, openings, doors: s.doors ?? null, windows: s.windows ?? s.ruleConfirmedWindows ?? null, tags: s.openingTags ?? null, dimensionCheck: s.dimensionCheck ? { checked: s.dimensionCheck.checked, agree: s.dimensionCheck.agree.map((a) => a.axis) } : null, unclassifiedOpenings: s.unclassifiedOpenings ?? null, readMode: s.readMode ?? null, thicknessMedianMm: s.thicknessMm?.median ?? null, scale: s.calibration?.value ?? null, scaleVerified: s.calibration?.verified ?? null, seconds, message: null };
   }
   const message = String(json?.error ?? json?.message ?? r.stderr ?? "no answer").replace(/\s+/g, " ").slice(0, 220);
   if (json?.code === "needs-wall-thickness") {
@@ -248,10 +251,10 @@ function markdown(results) {
   const groups = [...new Set(results.map((r) => r.group))];
   const counts = { read: 0, other: 0 };
   for (const group of groups) {
-    lines.push(`## ${group}`, "", "| Case | Verdict | Walls | Openings (door / window / not classified) | Mode | Thickness read (mm) | Scale | Engine said |", "|---|---|---|---|---|---|---|---|");
+    lines.push(`## ${group}`, "", "| Case | Verdict | Walls | Openings (door / window / not classified) | Mode | Thickness read (mm) | Scale | Sheet dimensions | Engine said |", "|---|---|---|---|---|---|---|---|---|");
     for (const r of results.filter((x) => x.group === group)) {
       r.verdict === "read" ? counts.read++ : counts.other++;
-      lines.push(`| ${r.name} | ${r.verdict} | ${r.walls ?? "-"} | ${r.openings ?? "-"}${r.doors === null || r.doors === undefined ? "" : ` (${r.doors} / ${r.windows} / ${r.unclassifiedOpenings})`} | ${r.readMode ?? "-"} | ${r.thicknessMedianMm ?? "-"} | ${r.scale ?? "-"}${r.scaleVerified ? " (verified)" : ""} | ${r.message ? r.message.replace(/\|/g, "/") : ""} |`);
+      lines.push(`| ${r.name} | ${r.verdict} | ${r.walls ?? "-"} | ${r.openings ?? "-"}${r.doors === null || r.doors === undefined ? "" : ` (${r.doors} / ${r.windows} / ${r.unclassifiedOpenings})`} | ${r.readMode ?? "-"} | ${r.thicknessMedianMm ?? "-"} | ${r.scale ?? "-"}${r.scaleVerified ? " (verified)" : ""} | ${r.dimensionCheck ? (r.dimensionCheck.agree.length ? `agrees: ${r.dimensionCheck.agree.join(", ")}` : `${r.dimensionCheck.checked} read, none agrees`) : "-"} | ${r.message ? r.message.replace(/\|/g, "/") : ""} |`);
     }
     lines.push("");
   }

@@ -41,6 +41,7 @@ import sys
 from bisect import bisect_left, bisect_right
 from pathlib import Path
 
+from xray.dimension_strings import check_dimensions, clean_dimension_strings
 from xray.opening_tags import MAX_DISTANCE_MM as MAX_TAG_DISTANCE_MM
 from xray.opening_tags import MIN_SILL_MM, clean_tags, distance_to_gap_mm, door_head_mm, match_tags, opening_levels, width_fits
 from xray.source_building import SCHEMA
@@ -572,7 +573,12 @@ def straighten_page(page, degrees):
         corners = [_turn(frame, tag['box'][a], tag['box'][b], False) for a in (0, 2) for b in (1, 3)]
         x, y = _turn(frame, tag['x'], tag['y'], False)
         tags.append(dict(tag, x=x, y=y, box=[min(c[0] for c in corners), min(c[1] for c in corners), max(c[0] for c in corners), max(c[1] for c in corners)], pageBox=list(tag['box'])))
-    return dict(page, paths=paths, openingTags=tags, frame=frame,
+    strings = []
+    for item in page.get('dimensionStrings') or []:
+        corners = [_turn(frame, item['box'][a], item['box'][b], False) for a in (0, 2) for b in (1, 3)]
+        x, y = _turn(frame, item['x'], item['y'], False)
+        strings.append(dict(item, x=x, y=y, box=[min(c[0] for c in corners), min(c[1] for c in corners), max(c[0] for c in corners), max(c[1] for c in corners)]))
+    return dict(page, paths=paths, openingTags=tags, dimensionStrings=strings, frame=frame,
                 widthPt=turned_width, heightPt=turned_height)
 
 
@@ -2061,6 +2067,7 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
                 })
 
     roof_rect, roof_mesh = None, None
+    dimension_check = None
     roof_pitch, roof_form = DEFAULT_ROOF_PITCH_DEG, 'hip'
     roof_pitch_ratio = DEFAULT_ROOF_PITCH_RATIO
     roof_pitch_state, roof_form_state = 'inferred', 'inferred'
@@ -2071,6 +2078,10 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
                      min(band['rect'][1] for band in bands),
                      max(band['rect'][2] for band in bands),
                      max(band['rect'][3] for band in bands))
+        # The sheet's own overall dimensions, when it prints any, against the walls' overall size: agreement confirms the scale. Nothing is added for a sheet that prints none.
+        checked = check_dimensions(clean_dimension_strings(page.get('dimensionStrings')), roof_rect, mm_per_pt)
+        if checked:
+            dimension_check = dict(checked, page=number)
         if roof_spec:
             try:
                 roof_pitch = float(roof_spec.get('pitchDeg', DEFAULT_ROOF_PITCH_DEG))
@@ -2273,6 +2284,7 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
                             'unmatchedWindows': sum(1 for tag in unmatched_tags if tag['kind'] == 'window'),
                             'unmatchedDoors': sum(1 for tag in unmatched_tags if tag['kind'] == 'door'),
                             'doorHeadMm': sheet_door_head},
+            **({'dimensionCheck': dimension_check} if dimension_check else {}),
             'roofFaces': roof_mesh['faces'] if roof_mesh else 0,
             'roofForm': roof_form if roof_mesh else None,
             'roofFormEvidence': roof_form_state if roof_mesh else None,
