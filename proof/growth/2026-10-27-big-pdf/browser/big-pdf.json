@@ -1,0 +1,207 @@
+{
+  "schema": "xray.big-pdf-words/v1",
+  "baseUrl": "http://127.0.0.1:8084/",
+  "mode": "green",
+  "startedAt": "2026-10-26T14:25:44.809Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "78beca1eb5292cd4626584677ae5e7ebbb08d958",
+    "subject": "fix(wording): a PDF over 30 MB is told its size, the limit and what to do, instead of 'this format is not connected' # checkpoint: big-pdf-words-h0",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "public 71 MB civil sample, 35 sheets",
+          "steps": [
+            {
+              "id": "the-71-mb-pdf-opens-in-drawings-with-its-35-sheets",
+              "pass": true,
+              "text": "the Drawings page lists Sheet 35"
+            },
+            {
+              "id": "the-tracing-words-give-the-size-the-limit-and-what-to-do",
+              "pass": true,
+              "text": "reason: This PDF is 71 MB, and automatic 3D tracing reads PDFs up to 30 MB. To see it in 3D, print or export just the plan sheets you need as a smaller PDF and open that one. The drawing itself still opens in Drawings and can be measured in Takeoff. The original drawing and quantity takeoff are unchanged. The 2D source lines could not b"
+            },
+            {
+              "id": "the-2d-source-lines-say-the-same-limit-briefly",
+              "pass": true,
+              "text": "the outline line"
+            },
+            {
+              "id": "nothing-says-the-format-is-not-connected-or-promises-source-lines",
+              "pass": true,
+              "text": "no old words; the status line does not promise the 2D source lines"
+            },
+            {
+              "id": "the-line-above-the-view-says-the-size-too",
+              "pass": true,
+              "text": "line above the view: This PDF is 71 MB, and automatic 3D tracing reads PDFs up to 30 MB. To see it in 3D, print or export just the plan sheets you need as a smaller PDF and open that one. The drawing itself still opens in Drawings and can be measured in Takeoff."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "model": "public 71 MB civil sample, 35 sheets",
+          "steps": [
+            {
+              "id": "the-71-mb-pdf-opens-in-drawings-with-its-35-sheets",
+              "pass": true,
+              "text": "the Drawings page lists Sheet 35"
+            },
+            {
+              "id": "the-tracing-words-give-the-size-the-limit-and-what-to-do",
+              "pass": true,
+              "text": "reason: This PDF is 71 MB, and automatic 3D tracing reads PDFs up to 30 MB. To see it in 3D, print or export just the plan sheets you need as a smaller PDF and open that one. The drawing itself still opens in Drawings and can be measured in Takeoff. The original drawing and quantity takeoff are unchanged. The 2D source lines could not b"
+            },
+            {
+              "id": "the-2d-source-lines-say-the-same-limit-briefly",
+              "pass": true,
+              "text": "the outline line"
+            },
+            {
+              "id": "nothing-says-the-format-is-not-connected-or-promises-source-lines",
+              "pass": true,
+              "text": "no old words; the status line does not promise the 2D source lines"
+            },
+            {
+              "id": "the-line-above-the-view-says-the-size-too",
+              "pass": true,
+              "text": "line above the view: This PDF is 71 MB, and automatic 3D tracing reads PDFs up to 30 MB. To see it in 3D, print or export just the plan sheets you need as a smaller PDF and open that one. The drawing itself still opens in Drawings and can be measured in Takeoff."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "A 71 MB PDF in Visualise: its size, the 30 MB limit and what to do, and the same limit for the 2D source lines",
+      "file": "runs/desktop-1280x800/01-existing-building-visualisation.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 92781,
+      "sha256": "01455b3b44deb72b4479de74a3b01ca6ef9249cb62337539eccfa9665f05e655"
+    },
+    {
+      "kind": "A 71 MB PDF in Visualise: its size, the 30 MB limit and what to do, and the same limit for the 2D source lines",
+      "file": "runs/tablet-834x1112/01-existing-building-visualisation.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 93065,
+      "sha256": "077f0d4b904c31e496b667c57d4dc985bc213f63002711c86b4cf5de5033ac23"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "public 71 MB civil sample, 35 sheets",
+      "steps": [
+        {
+          "id": "the-71-mb-pdf-opens-in-drawings-with-its-35-sheets",
+          "pass": true,
+          "text": "the Drawings page lists Sheet 35"
+        },
+        {
+          "id": "the-tracing-words-give-the-size-the-limit-and-what-to-do",
+          "pass": true,
+          "text": "reason: This PDF is 71 MB, and automatic 3D tracing reads PDFs up to 30 MB. To see it in 3D, print or export just the plan sheets you need as a smaller PDF and open that one. The drawing itself still opens in Drawings and can be measured in Takeoff. The original drawing and quantity takeoff are unchanged. The 2D source lines could not b"
+        },
+        {
+          "id": "the-2d-source-lines-say-the-same-limit-briefly",
+          "pass": true,
+          "text": "the outline line"
+        },
+        {
+          "id": "nothing-says-the-format-is-not-connected-or-promises-source-lines",
+          "pass": true,
+          "text": "no old words; the status line does not promise the 2D source lines"
+        },
+        {
+          "id": "the-line-above-the-view-says-the-size-too",
+          "pass": true,
+          "text": "line above the view: This PDF is 71 MB, and automatic 3D tracing reads PDFs up to 30 MB. To see it in 3D, print or export just the plan sheets you need as a smaller PDF and open that one. The drawing itself still opens in Drawings and can be measured in Takeoff."
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "model": "public 71 MB civil sample, 35 sheets",
+      "steps": [
+        {
+          "id": "the-71-mb-pdf-opens-in-drawings-with-its-35-sheets",
+          "pass": true,
+          "text": "the Drawings page lists Sheet 35"
+        },
+        {
+          "id": "the-tracing-words-give-the-size-the-limit-and-what-to-do",
+          "pass": true,
+          "text": "reason: This PDF is 71 MB, and automatic 3D tracing reads PDFs up to 30 MB. To see it in 3D, print or export just the plan sheets you need as a smaller PDF and open that one. The drawing itself still opens in Drawings and can be measured in Takeoff. The original drawing and quantity takeoff are unchanged. The 2D source lines could not b"
+        },
+        {
+          "id": "the-2d-source-lines-say-the-same-limit-briefly",
+          "pass": true,
+          "text": "the outline line"
+        },
+        {
+          "id": "nothing-says-the-format-is-not-connected-or-promises-source-lines",
+          "pass": true,
+          "text": "no old words; the status line does not promise the 2D source lines"
+        },
+        {
+          "id": "the-line-above-the-view-says-the-size-too",
+          "pass": true,
+          "text": "line above the view: This PDF is 71 MB, and automatic 3D tracing reads PDFs up to 30 MB. To see it in 3D, print or export just the plan sheets you need as a smaller PDF and open that one. The drawing itself still opens in Drawings and can be measured in Takeoff."
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-10-26T14:26:01.911Z"
+}
