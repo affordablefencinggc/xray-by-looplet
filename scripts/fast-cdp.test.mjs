@@ -1,11 +1,64 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { runInNewContext } from "node:vm";
-import { assertScenarioOrigin, assertScenarioPopupAtOriginClosable, assertScenarioPopupClosable, clickSelectorSource, controlValueSource, FastCdpCampaign, findScenarioPopupForOrigin, matchesExpectedCancellation, normalizeExpectedPopupOrigin, normalizeLoopbackOrigin, scenarioAssertionSource, scenarioTargetSnapshot, touchEmulationParameters, waitForFunctionSource, waitAcrossNavigation } from "./fast-cdp.mjs";
+import { assertScenarioOrigin, assertScenarioPopupAtOriginClosable, assertScenarioPopupClosable, clickSelectorSource, controlValueSource, FastCdpCampaign, findScenarioPopupForOrigin, matchesExpectedCancellation, proofFixtureRelativePath, resolveProofFixtureFile, normalizeExpectedPopupOrigin, normalizeLoopbackOrigin, scenarioAssertionSource, scenarioTargetSnapshot, touchEmulationParameters, waitForFunctionSource, waitAcrossNavigation } from "./fast-cdp.mjs";
 
 test("touch emulation disables without an invalid zero touch-point count", () => {
   assert.deepEqual(touchEmulationParameters(false), { enabled: false });
   assert.deepEqual(touchEmulationParameters(true), { enabled: true, maxTouchPoints: 1 });
+});
+
+test("set-files uses one native file input and only a local proof fixture", async () => {
+  const fixture = "proof/growth/2026-10-22-u13-onboarding-sample-isolation/fixtures/u13-onboarding.svg";
+  assert.equal(proofFixtureRelativePath(fixture), fixture);
+  assert.throws(() => proofFixtureRelativePath("C:/private/customer.pdf"), /repo-relative proof fixture/);
+  assert.throws(() => proofFixtureRelativePath("proof/growth/../../private/customer.pdf"), /only PDF, DXF or SVG/);
+  assert.throws(() => proofFixtureRelativePath("proof/growth/campaign/browser/customer.pdf"), /only PDF, DXF or SVG/);
+  const calls = [];
+  const socket = {
+    onEvent: () => () => {},
+    call: async (method, params, sessionId) => {
+      calls.push({ method, params, sessionId });
+      if (method === "DOM.getDocument") return { root: { nodeId: 1 } };
+      if (method === "DOM.querySelectorAll") return { nodeIds: [7] };
+      if (method === "DOM.describeNode") return { node: { localName: "input", backendNodeId: 19, attributes: ["type", "file"] } };
+      if (method === "DOM.resolveNode") return { object: { objectId: "file-input-object" } };
+      if (method === "DOM.setFileInputFiles") return {};
+      if (method === "Runtime.callFunctionOn") return { result: { value: { attached: true, fileCount: 1, dispatched: true } } };
+      throw new Error("Unexpected CDP method " + method);
+    },
+  };
+  const campaign = new FastCdpCampaign(socket, ".");
+  campaign.contexts.set("qa", { name: "qa", sessionId: "qa-session", mobile: false, mouse: { x: 0, y: 0, button: "none", buttons: 0 } });
+  const receipt = await campaign.execute(["set-files", "qa", "input[type=file]", fixture]);
+  const selected = calls.find(call => call.method === "DOM.setFileInputFiles");
+  assert.deepEqual(receipt, { selector: "input[type=file]", files: [fixture], changeEventObserved: false, dispatched: ["input", "change"] });
+  assert.deepEqual(selected.params, { backendNodeId: 19, files: [await resolveProofFixtureFile(process.cwd(), fixture)] });
+  assert.equal(selected.sessionId, "qa-session");
+  const resolveNode = calls.find(call => call.method === "DOM.resolveNode");
+  assert.deepEqual(resolveNode.params, { backendNodeId: 19 });
+  const dispatch = calls.find(call => call.method === "Runtime.callFunctionOn");
+  assert.equal(dispatch.params.objectId, "file-input-object");
+  assert.match(dispatch.params.functionDeclaration, /dispatchEvent\(new Event\("input"/);
+  assert.match(dispatch.params.functionDeclaration, /dispatchEvent\(new Event\("change"/);
+  assert.equal(dispatch.sessionId, "qa-session");
+});
+
+test("file chooser interception is an explicit page-scoped boolean", async () => {
+  const calls = [];
+  const socket = {
+    onEvent: () => () => {},
+    call: async (method, params, sessionId) => { calls.push({ method, params, sessionId }); return {}; },
+  };
+  const campaign = new FastCdpCampaign(socket, ".");
+  campaign.contexts.set("qa", { name: "qa", sessionId: "qa-session", mobile: false, mouse: { x: 0, y: 0, button: "none", buttons: 0 } });
+  assert.deepEqual(await campaign.execute(["intercept-file-chooser", "qa", true]), { enabled: true });
+  assert.deepEqual(await campaign.execute(["intercept-file-chooser", "qa", false]), { enabled: false });
+  assert.deepEqual(calls, [
+    { method: "Page.setInterceptFileChooserDialog", params: { enabled: true }, sessionId: "qa-session" },
+    { method: "Page.setInterceptFileChooserDialog", params: { enabled: false }, sessionId: "qa-session" },
+  ]);
+  await assert.rejects(campaign.execute(["intercept-file-chooser", "qa", "true"]), /explicit boolean/);
 });
 
 test("browser scenarios stay bound to the isolated loopback preview origin", () => {
@@ -301,6 +354,27 @@ test("context-scoped key operations dispatch Ctrl+Z as real CDP down and up even
   assert.deepEqual(calls, [
     { method: "Input.dispatchKeyEvent", sessionId: "desktop-session", params: { key: "z", code: "KeyZ", windowsVirtualKeyCode: 90, nativeVirtualKeyCode: 90, modifiers: 2, isKeypad: false, type: "keyDown", text: "z", unmodifiedText: "z", autoRepeat: false } },
     { method: "Input.dispatchKeyEvent", sessionId: "desktop-session", params: { key: "z", code: "KeyZ", windowsVirtualKeyCode: 90, nativeVirtualKeyCode: 90, modifiers: 2, isKeypad: false, type: "keyUp" } },
+  ]);
+  campaign.removeEventListener();
+});
+
+test("context-scoped key operations dispatch Ctrl+K and digit shortcuts as real CDP down and up events", async () => {
+  const calls = [];
+  const socket = {
+    onEvent: () => () => {},
+    call: async (method, params, sessionId) => { calls.push({ method, params, sessionId }); return {}; },
+  };
+  const campaign = new FastCdpCampaign(socket, ".");
+  campaign.contexts.set("desktop", { sessionId: "desktop-session" });
+  const ctrlK = await campaign.execute(["key", "desktop", "k", 2]);
+  const digit = await campaign.execute(["key", "desktop", "3", 0]);
+  assert.deepEqual(ctrlK, { key: "k", modifiers: 2, method: "Input.dispatchKeyEvent down/up" });
+  assert.deepEqual(digit, { key: "3", modifiers: 0, method: "Input.dispatchKeyEvent down/up" });
+  assert.deepEqual(calls, [
+    { method: "Input.dispatchKeyEvent", sessionId: "desktop-session", params: { key: "k", code: "KeyK", windowsVirtualKeyCode: 75, nativeVirtualKeyCode: 75, modifiers: 2, isKeypad: false, type: "keyDown", text: "k", unmodifiedText: "k", autoRepeat: false } },
+    { method: "Input.dispatchKeyEvent", sessionId: "desktop-session", params: { key: "k", code: "KeyK", windowsVirtualKeyCode: 75, nativeVirtualKeyCode: 75, modifiers: 2, isKeypad: false, type: "keyUp" } },
+    { method: "Input.dispatchKeyEvent", sessionId: "desktop-session", params: { key: "3", code: "Digit3", windowsVirtualKeyCode: 51, nativeVirtualKeyCode: 51, modifiers: 0, isKeypad: false, type: "keyDown", text: "3", unmodifiedText: "3", autoRepeat: false } },
+    { method: "Input.dispatchKeyEvent", sessionId: "desktop-session", params: { key: "3", code: "Digit3", windowsVirtualKeyCode: 51, nativeVirtualKeyCode: 51, modifiers: 0, isKeypad: false, type: "keyUp" } },
   ]);
   campaign.removeEventListener();
 });

@@ -7,7 +7,7 @@
  * Puppeteer, Selenium or agent-browser process participates in a campaign.
  */
 import { createHash, randomUUID } from "node:crypto";
-import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, readdir, realpath, stat, writeFile } from "node:fs/promises";
 import { hostname } from "node:os";
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -44,6 +44,30 @@ export async function waitAcrossNavigation(evaluate, predicate, timeout) {
       if (attempt >= 3 || !/^Runtime\.evaluate: (Inspected target navigated or closed|Execution context was destroyed|Cannot find context with specified id)/.test(error.message)) throw error;
     }
   }
+}
+
+export function proofFixtureRelativePath(requested) {
+  if (typeof requested !== "string" || requested.length === 0 || requested.length > 512) throw new InfrastructureFailure("set-files requires one repo-relative proof fixture path");
+  const normalized = requested.replace(/\\/g, "/");
+  if (normalized.startsWith("/") || /^[a-zA-Z]:/.test(normalized) || normalized.includes("\0")) throw new InfrastructureFailure("set-files accepts only repo-relative proof fixture paths");
+  const parts = normalized.split("/").filter(Boolean);
+  if (parts.some(part => part === "." || part === "..") || parts[0] !== "proof" || parts[1] !== "growth" || !parts.includes("fixtures") || !/\.(svg|pdf|dxf)$/i.test(parts.at(-1) ?? "")) throw new InfrastructureFailure("set-files accepts only PDF, DXF or SVG files under proof/growth/**/fixtures/");
+  return parts.join("/");
+}
+
+export async function resolveProofFixtureFile(workspaceRoot, requested) {
+  const relativePath = proofFixtureRelativePath(requested);
+  let proofRoot, fixture;
+  try {
+    proofRoot = await realpath(resolve(workspaceRoot, "proof", "growth"));
+    fixture = await realpath(resolve(workspaceRoot, ...relativePath.split("/")));
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : String(error);
+    throw new InfrastructureFailure("Cannot resolve proof fixture " + relativePath + ": " + detail);
+  }
+  if (fixture !== proofRoot && !fixture.startsWith(proofRoot + sep)) throw new InfrastructureFailure("Proof fixture resolves outside proof/growth");
+  if (!(await stat(fixture)).isFile()) throw new InfrastructureFailure("Proof fixture is not a file: " + relativePath);
+  return fixture;
 }
 
 function sha256(bytes) {
@@ -796,6 +820,39 @@ export class FastCdpCampaign {
       context.observedPopupIds.delete(target.targetId);
       return { targetId: target.targetId, url: target.url, closed: true };
     }
+    if (opcode === "set-files") {
+      const selector = String(args[1] ?? "");
+      const requestedPaths = args.slice(2);
+      if (!selector || selector.length > 500 || requestedPaths.length !== 1) throw new InfrastructureFailure("set-files syntax is: ['set-files', context, file-input-selector, proof-fixture-path]");
+      const filePath = await resolveProofFixtureFile(process.cwd(), requestedPaths[0]);
+      const document = await this.socket.call("DOM.getDocument", { depth: -1, pierce: true }, context.sessionId);
+      const matches = await this.socket.call("DOM.querySelectorAll", { nodeId: document.root.nodeId, selector }, context.sessionId);
+      if (matches.nodeIds?.length !== 1) throw new ProductFailure("set-files selector must match one file input; found " + (matches.nodeIds?.length ?? 0));
+      const described = await this.socket.call("DOM.describeNode", { nodeId: matches.nodeIds[0] }, context.sessionId);
+      const node = described.node;
+      const attributes = node?.attributes ?? [];
+      let inputType = "";
+      for (let index = 0; index + 1 < attributes.length; index += 2) if (attributes[index] === "type") inputType = attributes[index + 1];
+      if (node?.localName !== "input" || inputType.toLowerCase() !== "file" || !Number.isInteger(node.backendNodeId)) throw new ProductFailure("set-files target must be one native file input");
+      const resolved = await this.socket.call("DOM.resolveNode", { backendNodeId: node.backendNodeId }, context.sessionId);
+      const objectId = resolved.object?.objectId;
+      if (typeof objectId !== "string" || !objectId) throw new ProductFailure("set-files could not retain a reference to the native file input");
+      await this.socket.call("DOM.setFileInputFiles", { backendNodeId: node.backendNodeId, files: [filePath] }, context.sessionId);
+      const dispatched = await this.socket.call("Runtime.callFunctionOn", {
+        objectId,
+        functionDeclaration: `function() { const fileCount = this.files?.length ?? 0; if (fileCount !== 1) return { attached: this.isConnected, fileCount, dispatched: false }; if (!this.isConnected) return { attached: false, fileCount, dispatched: false }; this.dispatchEvent(new Event("input", { bubbles: true })); this.dispatchEvent(new Event("change", { bubbles: true })); return { attached: this.isConnected, fileCount, dispatched: true }; }`,
+        returnByValue: true,
+      }, context.sessionId);
+      if (dispatched.exceptionDetails) throw new ProductFailure("set-files failed: " + (dispatched.exceptionDetails.exception?.description ?? dispatched.exceptionDetails.text ?? "browser evaluation failed"));
+      const eventState = dispatched.result?.value;
+      if (eventState?.fileCount !== 1) throw new ProductFailure("set-files did not retain the selected fixture in the native file input (" + JSON.stringify(eventState ?? null) + ")");
+      return { selector, files: [proofFixtureRelativePath(requestedPaths[0])], changeEventObserved: eventState.attached === false, dispatched: eventState.dispatched === true ? ["input", "change"] : [] };
+    }
+    if (opcode === "intercept-file-chooser") {
+      if (typeof args[1] !== "boolean") throw new InfrastructureFailure("intercept-file-chooser requires an explicit boolean enabled value");
+      await this.socket.call("Page.setInterceptFileChooserDialog", { enabled: args[1] }, context.sessionId);
+      return { enabled: args[1] };
+    }
     if (opcode === "eval") return compact(await this.socket.evaluate(String(args[1] ?? ""), context.sessionId, { userGesture: true }));
     if (opcode === "fill" || opcode === "select") {
       const source = controlValueSource(opcode, args[1], args[2]);
@@ -813,7 +870,17 @@ export class FastCdpCampaign {
         Space: { key: " ", code: "Space", virtualKeyCode: 32, text: " " },
         Home: { key: "Home", code: "Home", virtualKeyCode: 36 },
         End: { key: "End", code: "End", virtualKeyCode: 35 },
+        k: { key: "k", code: "KeyK", virtualKeyCode: 75, text: "k" },
         z: { key: "z", code: "KeyZ", virtualKeyCode: 90, text: "z" },
+        "1": { key: "1", code: "Digit1", virtualKeyCode: 49, text: "1" },
+        "2": { key: "2", code: "Digit2", virtualKeyCode: 50, text: "2" },
+        "3": { key: "3", code: "Digit3", virtualKeyCode: 51, text: "3" },
+        "4": { key: "4", code: "Digit4", virtualKeyCode: 52, text: "4" },
+        "5": { key: "5", code: "Digit5", virtualKeyCode: 53, text: "5" },
+        "6": { key: "6", code: "Digit6", virtualKeyCode: 54, text: "6" },
+        "7": { key: "7", code: "Digit7", virtualKeyCode: 55, text: "7" },
+        "8": { key: "8", code: "Digit8", virtualKeyCode: 56, text: "8" },
+        "9": { key: "9", code: "Digit9", virtualKeyCode: 57, text: "9" },
       };
       const name = args[1];
       if (typeof name !== "string" || !Object.hasOwn(definitions, name)) {
