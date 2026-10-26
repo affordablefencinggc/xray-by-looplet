@@ -1,0 +1,744 @@
+{
+  "operations": [
+    [
+      "context",
+      "default"
+    ],
+    [
+      "viewport",
+      "default",
+      "1280",
+      "800"
+    ],
+    [
+      "navigate",
+      "default",
+      "{{ORIGIN}}/"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('[data-hydration-status=ready]')?.getAttribute('data-hydration-status') === 'ready'",
+      "120000"
+    ],
+    [
+      "assert",
+      "default",
+      "document.querySelector('nav[aria-label=\"Main workflow\"] button[aria-current=\"page\"]')?.innerText.trim() === \"Drawings\"",
+      "default opens on Drawings"
+    ],
+    [
+      "eval",
+      "default",
+      "(async()=>{await new Promise(r=>setTimeout(r,2800));const {useStudio}=await import('/src/studio/store.ts');const s=useStudio.getState();sessionStorage.setItem('codex-u01-job-id',s.job.id);sessionStorage.setItem('codex-u01-job-raw',localStorage.getItem('xray:fencing-job:v2')??'')})()"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Settings",
+      "--exact"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Layout",
+      "--exact"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Architect",
+      "--exact"
+    ],
+    [
+      "assert",
+      "default",
+      "[...document.querySelectorAll('[role=status]')].some(e=>/Opens on Design > Sketch & redesign/.test(e.innerText))",
+      "Architect preset explains its Design landing"
+    ],
+    [
+      "screenshot",
+      "default",
+      "captures/desktop-1280x800/01-role-preset-architect.png"
+    ],
+    [
+      "navigate",
+      "default",
+      "{{ORIGIN}}/"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('[data-hydration-status=ready]')?.getAttribute('data-hydration-status')==='ready'",
+      "120000"
+    ],
+    [
+      "assert",
+      "default",
+      "document.querySelector('nav[aria-label=\"Workspace tools\"] button[aria-current=\"page\"]')?.innerText.trim() === \"Sketch & redesign\"",
+      "Architect opens on Design after reload"
+    ],
+    [
+      "screenshot",
+      "default",
+      "captures/desktop-1280x800/02-opens-on-design.png"
+    ],
+    [
+      "expect-cancelled-fetch",
+      "{{ORIGIN}}/api/pricing-research",
+      1,
+      "the pane-scoped pricing research GET is canceled when the Estimator preset opens Costs & pricing"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Settings",
+      "--exact"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Layout",
+      "--exact"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Estimator",
+      "--exact"
+    ],
+    [
+      "navigate",
+      "default",
+      "{{ORIGIN}}/"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('[data-hydration-status=ready]')?.getAttribute('data-hydration-status')==='ready'",
+      "120000"
+    ],
+    [
+      "assert",
+      "default",
+      "document.querySelector('nav[aria-label=\"Workspace tools\"] button[aria-current=\"page\"]')?.innerText.trim() === \"Costs & pricing\"",
+      "Estimator opens on Estimate after reload"
+    ],
+    [
+      "screenshot",
+      "default",
+      "captures/desktop-1280x800/03-opens-on-estimate.png"
+    ],
+    [
+      "assert",
+      "default",
+      "(async()=>{const {useStudio}=await import('/src/studio/store.ts');const id=sessionStorage.getItem('codex-u01-job-id');const raw=sessionStorage.getItem('codex-u01-job-raw');return id!==null&&raw!==null&&useStudio.getState().job.id===id&&localStorage.getItem('xray:fencing-job:v2')===raw})()",
+      "same project id and byte-identical project record after switching presets"
+    ],
+    [
+      "expect-cancelled-fetch",
+      "{{ORIGIN}}/api/pricing-research",
+      1,
+      "the pane-scoped pricing research GET is canceled when leaving Estimate > Costs & pricing"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Drawings",
+      "--exact"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('nav[aria-label=\"Main workflow\"] button[aria-current=\"page\"]')?.innerText.trim() === \"Drawings\"",
+      "90000"
+    ],
+    [
+      "assert",
+      "default",
+      "document.querySelector('nav[aria-label=\"Main workflow\"] button[aria-current=\"page\"]')?.innerText.trim() === \"Drawings\"",
+      "Drawings remains reachable under Estimator"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Takeoff",
+      "--exact"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('nav[aria-label=\"Main workflow\"] button[aria-current=\"page\"]')?.innerText.trim() === \"Takeoff\"",
+      "90000"
+    ],
+    [
+      "assert",
+      "default",
+      "document.querySelector('nav[aria-label=\"Main workflow\"] button[aria-current=\"page\"]')?.innerText.trim() === \"Takeoff\"",
+      "Takeoff remains reachable under Estimator"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Design",
+      "--exact"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('nav[aria-label=\"Main workflow\"] button[aria-current=\"page\"]')?.innerText.trim() === \"Design\"",
+      "90000"
+    ],
+    [
+      "assert",
+      "default",
+      "document.querySelector('nav[aria-label=\"Main workflow\"] button[aria-current=\"page\"]')?.innerText.trim() === \"Design\"",
+      "Design remains reachable under Estimator"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Visualise",
+      "--exact"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('nav[aria-label=\"Main workflow\"] button[aria-current=\"page\"]')?.innerText.trim() === \"Visualise\"",
+      "90000"
+    ],
+    [
+      "assert",
+      "default",
+      "document.querySelector('nav[aria-label=\"Main workflow\"] button[aria-current=\"page\"]')?.innerText.trim() === \"Visualise\"",
+      "Visualise remains reachable under Estimator"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Estimate",
+      "--exact"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('nav[aria-label=\"Main workflow\"] button[aria-current=\"page\"]')?.innerText.trim() === \"Estimate\"",
+      "90000"
+    ],
+    [
+      "assert",
+      "default",
+      "document.querySelector('nav[aria-label=\"Main workflow\"] button[aria-current=\"page\"]')?.innerText.trim() === \"Estimate\"",
+      "Estimate remains reachable under Estimator"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Checks",
+      "--exact"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('nav[aria-label=\"Main workflow\"] button[aria-current=\"page\"]')?.innerText.trim() === \"Checks\"",
+      "90000"
+    ],
+    [
+      "assert",
+      "default",
+      "document.querySelector('nav[aria-label=\"Main workflow\"] button[aria-current=\"page\"]')?.innerText.trim() === \"Checks\"",
+      "Checks remains reachable under Estimator"
+    ],
+    [
+      "assert",
+      "default",
+      "Object.keys(localStorage).filter(k=>/^xray:fencing-job:v2/.test(k)).length===1",
+      "role preset did not create a second project"
+    ],
+    [
+      "navigate",
+      "default",
+      "{{ORIGIN}}/?pane=model"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('[data-hydration-status=ready]')?.getAttribute('data-hydration-status')==='ready'",
+      "120000"
+    ],
+    [
+      "assert",
+      "default",
+      "document.querySelector('nav[aria-label=\"Main workflow\"] button[aria-current=\"page\"]')?.innerText.trim() === \"Visualise\"",
+      "explicit model link wins over preset"
+    ],
+    [
+      "navigate",
+      "default",
+      "{{ORIGIN}}/"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('[data-hydration-status=ready]')?.getAttribute('data-hydration-status')==='ready'",
+      "120000"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Settings",
+      "--exact"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Layout",
+      "--exact"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Everyone",
+      "--exact"
+    ],
+    [
+      "navigate",
+      "default",
+      "{{ORIGIN}}/"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('[data-hydration-status=ready]')?.getAttribute('data-hydration-status')==='ready'",
+      "120000"
+    ],
+    [
+      "assert",
+      "default",
+      "document.querySelector('nav[aria-label=\"Main workflow\"] button[aria-current=\"page\"]')?.innerText.trim() === \"Drawings\"",
+      "Everyone returns to Drawings"
+    ],
+    [
+      "errors"
+    ],
+    [
+      "dispose",
+      "default"
+    ],
+    [
+      "context",
+      "default"
+    ],
+    [
+      "viewport",
+      "default",
+      "834",
+      "1112"
+    ],
+    [
+      "navigate",
+      "default",
+      "{{ORIGIN}}/"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('[data-hydration-status=ready]')?.getAttribute('data-hydration-status') === 'ready'",
+      "120000"
+    ],
+    [
+      "assert",
+      "default",
+      "document.querySelector('nav[aria-label=\"Main workflow\"] button[aria-current=\"page\"]')?.innerText.trim() === \"Drawings\"",
+      "default opens on Drawings"
+    ],
+    [
+      "eval",
+      "default",
+      "(async()=>{await new Promise(r=>setTimeout(r,2800));const {useStudio}=await import('/src/studio/store.ts');const s=useStudio.getState();sessionStorage.setItem('codex-u01-job-id',s.job.id);sessionStorage.setItem('codex-u01-job-raw',localStorage.getItem('xray:fencing-job:v2')??'')})()"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Settings",
+      "--exact"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Layout",
+      "--exact"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Architect",
+      "--exact"
+    ],
+    [
+      "assert",
+      "default",
+      "[...document.querySelectorAll('[role=status]')].some(e=>/Opens on Design > Sketch & redesign/.test(e.innerText))",
+      "Architect preset explains its Design landing"
+    ],
+    [
+      "screenshot",
+      "default",
+      "captures/tablet-834x1112/01-role-preset-architect.png"
+    ],
+    [
+      "navigate",
+      "default",
+      "{{ORIGIN}}/"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('[data-hydration-status=ready]')?.getAttribute('data-hydration-status')==='ready'",
+      "120000"
+    ],
+    [
+      "assert",
+      "default",
+      "document.querySelector('nav[aria-label=\"Workspace tools\"] button[aria-current=\"page\"]')?.innerText.trim() === \"Sketch & redesign\"",
+      "Architect opens on Design after reload"
+    ],
+    [
+      "screenshot",
+      "default",
+      "captures/tablet-834x1112/02-opens-on-design.png"
+    ],
+    [
+      "expect-cancelled-fetch",
+      "{{ORIGIN}}/api/pricing-research",
+      1,
+      "the pane-scoped pricing research GET is canceled when the Estimator preset opens Costs & pricing"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Settings",
+      "--exact"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Layout",
+      "--exact"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Estimator",
+      "--exact"
+    ],
+    [
+      "navigate",
+      "default",
+      "{{ORIGIN}}/"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('[data-hydration-status=ready]')?.getAttribute('data-hydration-status')==='ready'",
+      "120000"
+    ],
+    [
+      "assert",
+      "default",
+      "document.querySelector('nav[aria-label=\"Workspace tools\"] button[aria-current=\"page\"]')?.innerText.trim() === \"Costs & pricing\"",
+      "Estimator opens on Estimate after reload"
+    ],
+    [
+      "screenshot",
+      "default",
+      "captures/tablet-834x1112/03-opens-on-estimate.png"
+    ],
+    [
+      "assert",
+      "default",
+      "(async()=>{const {useStudio}=await import('/src/studio/store.ts');const id=sessionStorage.getItem('codex-u01-job-id');const raw=sessionStorage.getItem('codex-u01-job-raw');return id!==null&&raw!==null&&useStudio.getState().job.id===id&&localStorage.getItem('xray:fencing-job:v2')===raw})()",
+      "same project id and byte-identical project record after switching presets"
+    ],
+    [
+      "expect-cancelled-fetch",
+      "{{ORIGIN}}/api/pricing-research",
+      1,
+      "the pane-scoped pricing research GET is canceled when leaving Estimate > Costs & pricing"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Drawings",
+      "--exact"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('nav[aria-label=\"Main workflow\"] button[aria-current=\"page\"]')?.innerText.trim() === \"Drawings\"",
+      "90000"
+    ],
+    [
+      "assert",
+      "default",
+      "document.querySelector('nav[aria-label=\"Main workflow\"] button[aria-current=\"page\"]')?.innerText.trim() === \"Drawings\"",
+      "Drawings remains reachable under Estimator"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Takeoff",
+      "--exact"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('nav[aria-label=\"Main workflow\"] button[aria-current=\"page\"]')?.innerText.trim() === \"Takeoff\"",
+      "90000"
+    ],
+    [
+      "assert",
+      "default",
+      "document.querySelector('nav[aria-label=\"Main workflow\"] button[aria-current=\"page\"]')?.innerText.trim() === \"Takeoff\"",
+      "Takeoff remains reachable under Estimator"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Design",
+      "--exact"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('nav[aria-label=\"Main workflow\"] button[aria-current=\"page\"]')?.innerText.trim() === \"Design\"",
+      "90000"
+    ],
+    [
+      "assert",
+      "default",
+      "document.querySelector('nav[aria-label=\"Main workflow\"] button[aria-current=\"page\"]')?.innerText.trim() === \"Design\"",
+      "Design remains reachable under Estimator"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Visualise",
+      "--exact"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('nav[aria-label=\"Main workflow\"] button[aria-current=\"page\"]')?.innerText.trim() === \"Visualise\"",
+      "90000"
+    ],
+    [
+      "assert",
+      "default",
+      "document.querySelector('nav[aria-label=\"Main workflow\"] button[aria-current=\"page\"]')?.innerText.trim() === \"Visualise\"",
+      "Visualise remains reachable under Estimator"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Estimate",
+      "--exact"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('nav[aria-label=\"Main workflow\"] button[aria-current=\"page\"]')?.innerText.trim() === \"Estimate\"",
+      "90000"
+    ],
+    [
+      "assert",
+      "default",
+      "document.querySelector('nav[aria-label=\"Main workflow\"] button[aria-current=\"page\"]')?.innerText.trim() === \"Estimate\"",
+      "Estimate remains reachable under Estimator"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Checks",
+      "--exact"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('nav[aria-label=\"Main workflow\"] button[aria-current=\"page\"]')?.innerText.trim() === \"Checks\"",
+      "90000"
+    ],
+    [
+      "assert",
+      "default",
+      "document.querySelector('nav[aria-label=\"Main workflow\"] button[aria-current=\"page\"]')?.innerText.trim() === \"Checks\"",
+      "Checks remains reachable under Estimator"
+    ],
+    [
+      "assert",
+      "default",
+      "Object.keys(localStorage).filter(k=>/^xray:fencing-job:v2/.test(k)).length===1",
+      "role preset did not create a second project"
+    ],
+    [
+      "navigate",
+      "default",
+      "{{ORIGIN}}/?pane=model"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('[data-hydration-status=ready]')?.getAttribute('data-hydration-status')==='ready'",
+      "120000"
+    ],
+    [
+      "assert",
+      "default",
+      "document.querySelector('nav[aria-label=\"Main workflow\"] button[aria-current=\"page\"]')?.innerText.trim() === \"Visualise\"",
+      "explicit model link wins over preset"
+    ],
+    [
+      "navigate",
+      "default",
+      "{{ORIGIN}}/"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('[data-hydration-status=ready]')?.getAttribute('data-hydration-status')==='ready'",
+      "120000"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Settings",
+      "--exact"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Layout",
+      "--exact"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Everyone",
+      "--exact"
+    ],
+    [
+      "navigate",
+      "default",
+      "{{ORIGIN}}/"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('[data-hydration-status=ready]')?.getAttribute('data-hydration-status')==='ready'",
+      "120000"
+    ],
+    [
+      "assert",
+      "default",
+      "document.querySelector('nav[aria-label=\"Main workflow\"] button[aria-current=\"page\"]')?.innerText.trim() === \"Drawings\"",
+      "Everyone returns to Drawings"
+    ],
+    [
+      "errors"
+    ],
+    [
+      "dispose",
+      "default"
+    ]
+  ]
+}
