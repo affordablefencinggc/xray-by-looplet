@@ -34,10 +34,21 @@ export function angledWallsNote(walls: number, angles: readonly number[]): strin
  * What the model is NOT of: "3 of the 14 sheets have no verified scale and were not read", or null when every sheet was read (or an older result does not say).
  * A person who sees one plan sheet should know that other sheets were left out, because one of them may be another storey.
  */
-export function sheetsNotReadText(selection: { sheets?: number; withoutScale?: number }): string | null {
-  const { sheets, withoutScale } = selection;
-  if (sheets === undefined || withoutScale === undefined || withoutScale <= 0) return null;
-  return `${withoutScale} of the ${sheets} sheets ${withoutScale === 1 ? "has" : "have"} no verified scale and ${withoutScale === 1 ? "was" : "were"} not read`;
+export function sheetsNotReadText(selection: { sheets?: number; withoutScale?: number; notChecked?: number }): string | null {
+  const { sheets, withoutScale = 0, notChecked = 0 } = selection;
+  const noScale = sheets !== undefined && withoutScale > 0
+    ? `${withoutScale} of the ${sheets} sheets ${withoutScale === 1 ? "has" : "have"} no verified scale and ${withoutScale === 1 ? "was" : "were"} not read` : null;
+  const unchecked = notChecked > 0
+    ? `${notChecked} more sheet${notChecked === 1 ? " that has" : "s that have"} a scale ${notChecked === 1 ? "was" : "were"} not checked because the set was too big to read in one go` : null;
+  return noScale && unchecked ? `${noScale}, and ${unchecked}` : noScale ?? unchecked;
+}
+
+/** What to do about the sheets that were not read: set a scale for those without one, choose the page of those that were not checked. */
+export function sheetsNotReadAdvice(selection: { withoutScale?: number; notChecked?: number }): string {
+  const noScale = (selection.withoutScale ?? 0) > 0, unchecked = (selection.notChecked ?? 0) > 0;
+  if (noScale && unchecked) return "If one of them is another floor or the plan you want, set its scale in Takeoff or choose its page in Source page, and regenerate.";
+  if (unchecked) return "If one of them is the plan you want, choose its page in Source page.";
+  return "If one of them is another floor, set its scale in Takeoff and regenerate.";
 }
 
 /**

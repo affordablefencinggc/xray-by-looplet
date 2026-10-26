@@ -16,15 +16,18 @@ import os
 import re
 import sys
 import tempfile
+import time
 from contextlib import contextmanager
 from pathlib import Path
 
-from xray.plan_trace import (FILL_LUMINANCE_MAX, WALL_MAX_MM, WALL_MIN_MM, MIN_TILTED_WALL_RUNS, PlanTraceError, accept_straightened, angle_profile, build_scene,
+from xray.plan_trace import (FILL_LUMINANCE_MAX, MAX_SHAPES, MAX_WALLS, WALL_MAX_MM, WALL_MIN_MM, MIN_TILTED_WALL_RUNS, PlanTraceError, accept_straightened, angle_profile, build_scene,
                              build_scene_with_stroked_walls, stack_scenes, straighten_page, straightened_extraction, stroked_wall_runs, tilt_evidence, with_angled_walls)
-from xray.source_wireframe import MAX_BYTES, MAX_PAGES, extract_pdf
+from xray.source_wireframe import MAX_BYTES, MAX_PAGES, MAX_PATHS, MAX_SEGMENTS, WireframeError, extract_pdf
 
 MAX_REQUEST_BYTES = 42 * 1024 * 1024
 MAX_AUTO_CANDIDATES = 20
+# A drawing set is checked sheet by sheet, the most plan-like first; once this many seconds have gone, the sheets not yet checked are left and counted (the server gives up at 120).
+TRACE_BUDGET_SECONDS = 70.0
 # A plan has at least four walls; fewer long straight lines than this are not offered as single-line walls.
 MIN_STROKED_WALL_LINES = 4
 MAX_TILTED_SINGLE_LINES = 150
@@ -165,7 +168,7 @@ def _page_text(pdf_path: Path) -> dict[int, str]:
     result: dict[int, str] = {}
     with pdfium.PdfDocument(str(pdf_path)) as document:
         if not 0 < len(document) <= MAX_PAGES:
-            raise ProtocolError("PDF page limit exceeded.")
+            raise ProtocolError(f"This PDF has more than {MAX_PAGES} pages, more than the plan trace reads. Save just the plan sheets as a PDF of their own (a few pages) and open that one.")
         for index in range(len(document)):
             page = document[index]
             text_page = None
@@ -412,6 +415,60 @@ def _scene_for_page(extracted: dict, page: int, mm_per_pt: float, wall_thickness
         return accept_straightened(build(turned))
 
 
+def _pages_text(pages: list[int]) -> str:
+    """"Page 2", "Pages 1 and 2", "Pages 1, 2 and 3"."""
+    if len(pages) == 1:
+        return f"Page {pages[0]}"
+    return f"Pages {', '.join(str(page) for page in pages[:-1])} and {pages[-1]}"
+
+
+def _extract_within_limits(pdf_path: Path, candidates: list[int], mode: str) -> tuple[dict, list[int]]:
+    """The extraction of the candidate sheets, and the sheets it was made of.
+
+    The extractor holds a bounded number of drawing shapes in all. A set of heavy sheets can be over it: when the sheets were not asked for one by one (automatic mode), the most plan-like half
+    is tried, and half of that, down to one sheet; sheets the person chose (a page, or floors) are never swapped for others, so those are refused in words.
+    """
+    attempt = list(candidates)
+    while True:
+        try:
+            return extract_pdf(str(pdf_path), attempt), attempt
+        except WireframeError as error:
+            if "limit" not in str(error) and "exceeded" not in str(error):
+                raise
+            if mode == "automatic" and len(attempt) > 1:
+                attempt = attempt[:max(1, len(attempt) // 2)]
+                continue
+            together = " between them" if len(attempt) > 1 else ""
+            subject = f"{_pages_text(attempt)} {'are' if len(attempt) > 1 else 'is'} too detailed to read as {'plans together' if len(attempt) > 1 else 'a plan'}"
+            raise ProtocolError(f"{subject}: {'they hold' if len(attempt) > 1 else 'it holds'} more than {MAX_PATHS:,} drawing shapes{together} (or more than {MAX_SEGMENTS:,} line segments), which is more than the 3D trace reads. "
+                                "No 3D model was made and nothing was guessed. To go on: open or print that plan sheet on its own from the CAD program with only the walls, openings and a few notes "
+                                "(no hatching, furniture or terrain layers), or measure it in Takeoff (set the scale, then Run), or draw the building in Design > Architectural workspace, which shows it in 3D. "
+                                "The 2D source lines show everything on the sheet.") from error
+
+
+def describe_too_detailed(extracted: dict, page_reasons: dict[int, str]) -> str | None:
+    """The words for a sheet the trace gave up on because it holds more than the trace can sort through (any refusal that is a limit), or None when no refusal was a limit.
+
+    Says which sheet, how many shapes it has and the most the trace reads, that nothing was guessed, and what to do; never blames the scale, which has nothing to do with it.
+    """
+    limited = [(page, reason.strip()) for page, reason in sorted(page_reasons.items()) if reason.strip().rstrip(".").endswith("limit exceeded")]
+    if not limited:
+        return None
+    number, reason = limited[0]
+    sheet = next((page for page in (extracted.get("pages") or []) if page.get("page") == number), None) if isinstance(extracted, dict) else None
+    shapes = len(sheet.get("paths") or []) if sheet else 0
+    if reason.startswith("Wall band"):
+        what = (f"Page {number} reads as more than {MAX_WALLS:,} wall-like bands, which no floor plan has: hatching, a grid or a pattern of parallel lines is the usual reason.")
+    else:
+        count = f"it has {shapes:,} drawing shapes and the 3D trace reads at most {MAX_SHAPES:,} on one sheet" if shapes else f"the 3D trace reads at most {MAX_SHAPES:,} drawing shapes on one sheet"
+        what = f"Page {number} is too detailed to read as a plan: {count}."
+    more = len(limited) - 1
+    others = f" {more} other sheet{'s' if more != 1 else ''} that {'was' if more == 1 else 'were'} checked {'was' if more == 1 else 'were'} too detailed too." if more else ""
+    return (f"{what}{others} No 3D model was made and nothing was guessed. To go on: open or print that plan sheet on its own from the CAD program with only the walls, openings and a few notes "
+            "(no hatching, furniture or terrain layers), or measure it in Takeoff (set the scale, then Run), or draw the building in Design > Architectural workspace, which shows it in 3D. "
+            f"The 2D source lines show everything on the sheet. ({reason})")
+
+
 def _with_angled_walls(extracted: dict, page: int, scale: dict, roof_spec: dict | None, scene: dict) -> dict:
     """`scene` with the walls drawn at other angles than the plan's own added; the scene as it was when there are none or they cannot be read."""
     options = {"scale": scale} if roof_spec is None else {"scale": scale, "roof_spec": roof_spec}
@@ -477,13 +534,20 @@ def trace_request(raw: object, *, engine_runner=None) -> dict:
 
         roof_spec = _roof_spec(texts, pdf_path)
 
+        started = time.monotonic()
+        asked_for = len(candidates)
         with redirect_stdout(sys.stderr):
-            extracted = extract_pdf(str(pdf_path), candidates)
+            extracted, candidates = _extract_within_limits(pdf_path, candidates, mode)
             scenes: list[tuple[int, int, dict]] = []
             failures = 0
+            checked = 0
             reasons: list[str] = []
             page_reasons: dict[int, str] = {}
             for page in candidates:
+                # Once the time is up, the sheets still to check are left (and counted), but never before one sheet has been read; floors the person asked for are all needed.
+                if mode == "automatic" and scenes and time.monotonic() - started >= TRACE_BUDGET_SECONDS:
+                    break
+                checked += 1
                 scale = scales.get(page)
                 if not scale:
                     failures += 1
@@ -519,7 +583,8 @@ def trace_request(raw: object, *, engine_runner=None) -> dict:
             # Only the plain "no wall bands" outcome is explained as a drawing-style problem; any other refusal (a limit, a bad roof note) keeps its own reason.
             others = [reason for reason in reasons if not reason.startswith("No wall bands found")]
             if others:
-                raise ProtocolError(f"No calibrated plan sheet produced traceable wall geometry ({others[0].rstrip('.')}). The 2D source drawing remains available.")
+                raise ProtocolError(describe_too_detailed(extracted, page_reasons)
+                                    or f"No calibrated plan sheet produced traceable wall geometry ({others[0].rstrip('.')}). The 2D source drawing remains available.")
             checked = [scales.get(page) for page in candidates if scales.get(page)]
             scale_value = str(checked[0].get("value") or "") if checked else ""
             if wall_thickness_mm is None:
@@ -535,12 +600,14 @@ def trace_request(raw: object, *, engine_runner=None) -> dict:
             "selection": {
                 "mode": mode,
                 "page": selected_page,
-                "checkedPages": len(candidates),
+                "checkedPages": checked,
                 "traceablePages": len(scenes),
                 "failedPages": failures,
                 # How much of the drawing this model is of: every sheet the scale check saw, and those it could not read for want of a verified or locked scale.
                 "sheets": sheet_count,
                 "withoutScale": max(0, sheet_count - len(scales)),
+                # Sheets with a scale that were not checked: the set was too big to read at once, or the time ran out. The most plan-like sheets are checked first.
+                **({"notChecked": asked_for - checked} if asked_for - checked > 0 else {}),
                 # The sheets that read as plans (and can be stacked as floors if the person says which are which), in page order.
                 "planSheets": [{"page": page, "wallRuns": int(found["summary"]["wallRuns"])} for _, page, found in sorted(scenes, key=lambda item: item[1])
                                if int(found["summary"]["wallRuns"]) >= MIN_TILTED_WALL_RUNS and "tiltDeg" not in found["summary"]
