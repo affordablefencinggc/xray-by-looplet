@@ -67,3 +67,11 @@
   width: 100%;
   box-sizing: border-box;
 }
+/* A short 3D view (a tablet, a narrow window) cannot hold the prompt, the floor strip and the key hint stacked: the tall prompt rose over the 3D view buttons
+   (Walk-through, PNG, Capture mouse). Name and button share one row; the status line stays, because it can say why the door will not move. */
+@media (max-width: 900px) {
+  .architect-walk-overlay .walk-door-card,
+  .building-walk-overlay .walk-door-card { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 8px; padding: 8px 12px; }
+  .architect-walk-overlay .walk-door-status,
+  .building-walk-overlay .walk-door-status { grid-column: 1 / -1; }
+}

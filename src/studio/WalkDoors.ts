@@ -128,7 +128,9 @@ export function createWalkDoors({ doors, camera, canvas, onChange, invalidate, s
     if (!door.originals.some(({ mesh }) => visible(mesh))) return null;
     cameraPosition(); camera.getWorldDirection(facing);
     if (eye.y < door.bounds.min.y - 0.1 || eye.y > door.bounds.max.y + 0.35) return null;
-    const target = (door.open ? door.bounds : currentBounds(door)).clampPoint(eye, new THREE.Vector3()), distance = target.distanceTo(eye);
+    // An open door is reached from the doorway it closes and from beside the leaf that swung away: the union of both poses.
+    const reachable = door.open ? door.bounds.clone().union(currentBounds(door)) : currentBounds(door);
+    const target = reachable.clampPoint(eye, new THREE.Vector3()), distance = target.distanceTo(eye);
     const toward = target.clone().sub(eye);
     if (distance > REACH || (distance > 0.01 && toward.normalize().dot(facing) < 0.35) || obstructed(door, target)) return null;
     return distance;

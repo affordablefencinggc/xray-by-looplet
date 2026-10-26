@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { hiddenFloorsNote, walkableLevels } from "./walkLevels.ts";
+import * as THREE from "three";
+import { ROOF_BLOCKS_START_MESSAGE, ROOF_KIND, hiddenFloorsNote, isRoofMesh, roofBlocksWalkStart, walkableLevels } from "./walkLevels.ts";
 
 const project = { levels: [
   { id: "g", name: "Ground", elevation: 0, height: 2700 },
@@ -52,4 +53,37 @@ test("the Design walk strip names the floor the feet are on", () => {
 test("the selected floor's elevation line keeps a readable colour", () => {
   const css = readFileSync(new URL("../walkStartPlacement.css", import.meta.url), "utf8");
   assert.match(css, /\.walk-floor-rail button\[aria-pressed="true"\] span \{ color: inherit;/);
+});
+
+const slab = (x: number, y: number, z: number, sx: number, sy: number, sz: number, kind?: string) => {
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz)); mesh.position.set(x, y, z); mesh.updateMatrixWorld(true);
+  if (kind) mesh.userData.kind = kind;
+  return mesh;
+};
+
+test("a walk start the roof alone refuses is told apart from one refused for another reason", () => {
+  const floor = slab(0, -0.1, 0, 30, 0.2, 30), low = slab(0, 1.75, 0, 4, 0.1, 4, ROOF_KIND);
+  assert.equal(isRoofMesh(low), true); assert.equal(isRoofMesh(floor), false);
+  const feet = new THREE.Vector3(0, 0, 0);
+  // A roof 1.75 m up leaves less than the 1.8 m of headroom a person needs: the roof is the reason.
+  assert.equal(roofBlocksWalkStart({ solids: [floor, low], supports: [floor], feet }), true);
+  // The same place with the roof clear overhead is not refused at all.
+  low.position.y = 1.9; low.updateMatrixWorld(true);
+  assert.equal(roofBlocksWalkStart({ solids: [floor, low], supports: [floor], feet }), false);
+  // A wall on the spot refuses it with or without the roof, so the roof is not named.
+  low.position.y = 1.75; low.updateMatrixWorld(true);
+  const wall = slab(0, 1.5, 0, 0.3, 3, 3);
+  assert.equal(roofBlocksWalkStart({ solids: [floor, low, wall], supports: [floor], feet }), false);
+  // No floor under the spot is refused with or without the roof, so the roof is not named either.
+  assert.equal(roofBlocksWalkStart({ solids: [floor, low], supports: [floor], feet: new THREE.Vector3(40, 0, 0) }), false);
+  // A roof that is the only solid in the scene never makes a start refusable by itself.
+  assert.equal(roofBlocksWalkStart({ solids: [floor], supports: [floor], feet }), false);
+});
+
+test("the refusal that names the roof tells the person what to do, and the Design scene wires it", () => {
+  assert.match(ROOF_BLOCKS_START_MESSAGE, /Hide the roof to start on this level/);
+  const source = readFileSync(new URL("./Architect3D.tsx", import.meta.url), "utf8");
+  assert.equal((source.match(/\.userData\.kind = ROOF_KIND/g) ?? []).length, 2, "roof faces and roof trims are both marked");
+  assert.match(source, /roofBlocksStart\?\.\(start\)\) throw Error\(ROOF_BLOCKS_START_MESSAGE\)/);
+  assert.match(source, /roofBlocksStart = \(start\) => roofBlocksWalkStart\(\{ solids, supports,/);
 });
