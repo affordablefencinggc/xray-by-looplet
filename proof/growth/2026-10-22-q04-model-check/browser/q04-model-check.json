@@ -1,7 +1,7 @@
 {
   "schema": "xray.q04.model-check/v1",
-  "baseUrl": "http://127.0.0.1:8084/",
-  "startedAt": "2026-10-25T22:16:09.038Z",
+  "baseUrl": "http://127.0.0.1:8118/",
+  "startedAt": "2026-10-26T03:45:10.849Z",
   "host": "Daniels",
   "node": "v24.19.0",
   "fixtures": {},
@@ -26,51 +26,54 @@
   "screenshots": [
     {
       "kind": "a sound design: no problems found",
-      "file": "runs/desktop-1280x800/01-sound-design-no-problems.png",
+      "file": "browser/reproof-attempt2/captures/desktop-1280x800/01-sound-design-no-problems.png",
       "viewport": {
         "width": 1280,
         "height": 800
       },
-      "bytes": 104903,
-      "sha256": "229d3489da65ae4387e75bd2d3a06f2f3dd17e96c3cbc82b44de775818e25486"
+      "bytes": 106013,
+      "sha256": "96b4d788975965b7b8a61dfe7f3a70da913515b37e825c3b11fc5c71387a16a3"
     },
     {
       "kind": "a damaged design: duplicate and overlapping walls are listed in words with what each costs",
-      "file": "runs/desktop-1280x800/02-problems-explained.png",
+      "file": "browser/reproof-attempt2/captures/desktop-1280x800/02-problems-explained.png",
       "viewport": {
         "width": 1280,
         "height": 800
       },
-      "bytes": 135358,
-      "sha256": "1edf9d1678243a2109da6b2fbdd0e7dde7d2cb1238231fe3dc978d2889b85ff1"
+      "bytes": 139003,
+      "sha256": "b599b5aeb0c48aad6bc818466fc7799b1daa73ffec87de40000ff8de64d75705"
     },
     {
       "kind": "a sound design: no problems found",
-      "file": "runs/tablet-834x1112/01-sound-design-no-problems.png",
+      "file": "browser/reproof-attempt2/captures/tablet-834x1112/01-sound-design-no-problems.png",
       "viewport": {
         "width": 834,
         "height": 1112
       },
-      "bytes": 63169,
-      "sha256": "2a84380e45cfafa992f604df0cd94dbab92fe20f112e83ce7ad7b67b17bfd426"
+      "bytes": 63527,
+      "sha256": "4c18fb30a8c065b4735029dd5a6495e253414881abeb8c07b690ea0a3eef642d"
     },
     {
       "kind": "a damaged design: duplicate and overlapping walls are listed in words with what each costs",
-      "file": "runs/tablet-834x1112/02-problems-explained.png",
+      "file": "browser/reproof-attempt2/captures/tablet-834x1112/02-problems-explained.png",
       "viewport": {
         "width": 834,
         "height": 1112
       },
-      "bytes": 94875,
-      "sha256": "4eba63a2f16b8ac4526beda09e0d1d3492022b86d2030a56929c15fb8df505ba"
+      "bytes": 97400,
+      "sha256": "5df3a3adf6267b75167cc4db90e2f8820734c46ba70a5212c515229c4e7af527"
     }
   ],
   "browserErrors": [],
   "result": "PASS",
   "source": {
-    "commit": "88dd8db3db8434f58c7ebb45c427b017e9723ab3",
-    "subject": "proof(u-01): pin the re-proof to its code and proof commits",
-    "changes": ""
+    "commit": "41ea35b7f5249ef7af0a1d816114a1a01b8bd79c",
+    "subject": "Merge integration before Walk 39 delivery # checkpoint: walk39-c-delivery-merge",
+    "changes": "",
+    "treeClean": false,
+    "treeCleanReason": "The raw runner recorded sourceTreeClean=false because scripts/fast-cdp.mjs and scripts/fast-cdp.test.mjs were modified in this clone for real-key support and task scratch files were present. The row-specific application code paths were checked identical between H0 and source commit; source.changes below is empty for those row paths, not a claim that the entire working tree was clean. The exact runner hash is bound in run-binding.json and sha256-manifest.json.",
+    "runnerSha256": "3c4c1b00f32d589fa2fe2808315edf5c45977d3091ec37b240fb2aa5cc201930"
   },
   "checks": [
     {
@@ -90,5 +93,32 @@
       }
     }
   ],
-  "finishedAt": "2026-10-25T22:17:00.390Z"
+  "finishedAt": "2026-10-26T03:45:23.710Z",
+  "runner": {
+    "method": "raw CDP hot-socket declarative opcode batch; fail-fast; reactive readiness",
+    "runId": "w39c-q04-refresh2",
+    "sourceTreeClean": false,
+    "sourceHashes": {
+      "fast-cdp.mjs": "3c4c1b00f32d589fa2fe2808315edf5c45977d3091ec37b240fb2aa5cc201930",
+      "run-fast-cdp.ps1": "75532a226e07f1665fcf9e9c884193badf2f778d553086ab34bd6fdbdbde95dc",
+      "invoke-dans1-fast-cdp.ps1": "29e174494fb34fa4acde2c8b0b8da1e82fd50945a31542f02e52bd2ca21f38e5",
+      "scenario:Q-04.scenario.json": "f7c3414d444199bb6164138b87c60cc60aff9a7f3392feca9f34bbac67a35b0c"
+    },
+    "plannedOperations": 68,
+    "completedOperations": 68,
+    "elapsedMs": 12859.4262,
+    "rawResult": "proof/growth/2026-10-22-q04-model-check/browser/reproof-attempt2/browser-results.json",
+    "runBinding": "proof/growth/2026-10-22-q04-model-check/browser/reproof-attempt2/run-binding.json",
+    "sha256Manifest": "proof/growth/2026-10-22-q04-model-check/browser/reproof-attempt2/sha256-manifest.json",
+    "cancellationRoute": null,
+    "cancellationAudit": {
+      "expectedEntries": 0,
+      "observedEvents": 0,
+      "events": []
+    },
+    "limitations": [
+      "Browser-level CDP is host authority and is never delegated to untrusted workers.",
+      "This runner proves the supplied loopback scenario only; it does not claim deployment or live-device verification."
+    ]
+  }
 }

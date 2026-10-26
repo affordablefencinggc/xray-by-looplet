@@ -1,29 +1,6 @@
-2026-10-22-q04-model-check H0 typecheck and build
-captured: 2026-10-25T22:16:08.457Z
-source.commit: 88dd8db3db8434f58c7ebb45c427b017e9723ab3
-source.subject: proof(u-01): pin the re-proof to its code and proof commits
-source.changes: (clean)
-$ npm run typecheck
-started: 2026-10-25T22:15:08.961Z
-finished: 2026-10-25T22:15:41.293Z
+source.commit: 41ea35b7f5249ef7af0a1d816114a1a01b8bd79c
+command: npx tsc --noEmit
 exit: 0
-
-
-
-$ vite build (no db:migrate)
-started: 2026-10-25T22:15:41.293Z
-finished: 2026-10-25T22:15:46.368Z
+command: node scripts/with-app-env.mjs vite build
+CPU cap: Windows Job Object hard cap 20 percent; cap read back before resume (see proof/growth/2026-10-26-walk39-electrical-c/gates/web-build-cap.json)
 exit: 0
-
-[90m[[90mnitro[90m][39m [32m✔[39m You can deploy this build using [36mnpx nitro deploy --prebuilt[39m
-[build-resources] Local Windows build: below-normal priority; Rayon workers=6.
-(node:99568) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
-(Use `node --trace-deprecation ...` to show where the warning was created)
-[33m[33m[INEFFECTIVE_DYNAMIC_IMPORT] [0mnode_modules/three/examples/jsm/loaders/GLTFLoader.js is dynamically imported by src/studio/SiteImport.tsx but also statically imported by src/studio/FirstPersonArm.ts, dynamic import will not move module into another chunk.
-[39m
-[33m[plugin builtin:vite-reporter] 
-(!) Some chunks are larger than 500 kB after minification. Consider:
-- Using dynamic import() to code-split the application
-- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
-
