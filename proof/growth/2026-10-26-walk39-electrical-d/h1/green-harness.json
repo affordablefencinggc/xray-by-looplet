@@ -1,0 +1,252 @@
+{
+  "schema": "xray.walk39.electrical-circuit-entry/v1",
+  "mode": "green",
+  "baseUrl": "http://127.0.0.1:8107/",
+  "executionHost": "Daniels",
+  "node": "v24.19.0",
+  "startedAt": "2026-10-26T05:13:05.038Z",
+  "source": {
+    "branch": "feature/electrical-walk39-d",
+    "commit": "c36d4346e611c2c43c0288958b563baf51503388"
+  },
+  "fixture": "Synthetic DB-1/DB-2 with LIGHT-1 and PUMP-1. No customer project or drawing data.",
+  "runs": [
+    {
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "legacy-records-derive-to-one-row-and-require-sideways-note",
+          "pass": true,
+          "rows": 2
+        },
+        {
+          "id": "old-draft-opens-without-migration",
+          "pass": true
+        },
+        {
+          "id": "empty-duplicate-and-overlong-ids-refused-without-data-change",
+          "pass": true
+        },
+        {
+          "id": "table-edits-fill-existing-sections-and-change-total-input",
+          "pass": true,
+          "connectedKw": "3.1",
+          "board": "DB-2",
+          "way": "4",
+          "phase": "L3",
+          "undoRestored": "2.5"
+        },
+        {
+          "id": "connected-load-edit-updates-recalculated-total",
+          "pass": true,
+          "initialConnectedTotal": "3.7 kW",
+          "editedConnectedTotal": "4.3 kW"
+        },
+        {
+          "id": "long-id-stays-in-its-cell-and-keeps-full-title",
+          "pass": true,
+          "idCharacters": 73
+        },
+        {
+          "id": "new-entry-requires-user-entered-load-source-without-writing-on-refusal",
+          "pass": true
+        },
+        {
+          "id": "new-row-writes-load-way-and-optional-blank-run",
+          "pass": true,
+          "circuitId": "FAN-1"
+        },
+        {
+          "id": "repeated-paste-import-keeps-separate-source-batches-and-locks-ambiguous-row",
+          "pass": true
+        },
+        {
+          "id": "calculated-schedule-shows-edited-and-imported-values",
+          "pass": true,
+          "finalConnectedTotal": "5.7 kW",
+          "schedule": "Load schedule Connected load rolls child boards into their listed parent. The all-boards total counts each scheduled circuit once. Demand uses the circuit factors you entered and, at a parent board, each fed board's separately typed feed factor and source. Missing factors leave the affected demand Unknown, not zero. Phase totals roll up the same tree; a 3-phase circuit is split evenly across L1, L2 and L3 for this estimate. No standard factor is supplied and these figures do not prove actual phase loading or compliance. Circuit AUX-1 is listed more than once. Only the first entry is counted. Board DB-1 Feed No supply stated Circuits on this board PUMP-1, LONG-CIRCUIT-XXXXXXXXXXXXXXXXXXXXXXXX"
+        },
+        {
+          "id": "no-page-width-horizontal-overflow",
+          "pass": true,
+          "overflow": false,
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          }
+        },
+        {
+          "id": "all-entry-edits-and-old-details-survive-reload",
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "desktop-1280x800/entry-table-left.png",
+          "bytes": 112897,
+          "sha256": "ab45272e4f37124d70759018dc186892adcfc93462b7b0c68b51810e7c21db73",
+          "scroll": {
+            "clientWidth": 496,
+            "scrollWidth": 1120,
+            "scrollLeft": 0
+          }
+        },
+        {
+          "file": "desktop-1280x800/entry-table-right.png",
+          "bytes": 107858,
+          "sha256": "21d21048c2cb23c9995c827d70ff38e83211b2cb18d8abdd9d6e10d32ff182b3",
+          "scroll": {
+            "clientWidth": 496,
+            "scrollWidth": 1120,
+            "scrollLeft": 624
+          }
+        },
+        {
+          "file": "desktop-1280x800/entry-table-after-edits.png",
+          "bytes": 108527,
+          "sha256": "12172e77bdb95cb33c135c31ca434d81234e42ebb456176eb2d30992c29303ae",
+          "scroll": {
+            "clientWidth": 496,
+            "scrollWidth": 1120,
+            "scrollLeft": 0
+          }
+        },
+        {
+          "file": "desktop-1280x800/entry-table-after-reload.png",
+          "bytes": 108515,
+          "sha256": "7ffa0ea268f8fdde32748167dbe30459823db07dc3c0269821aabe0212c4bd5a",
+          "scroll": {
+            "clientWidth": 496,
+            "scrollWidth": 1120,
+            "scrollLeft": 0
+          }
+        }
+      ]
+    },
+    {
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "legacy-records-derive-to-one-row-and-require-sideways-note",
+          "pass": true,
+          "rows": 2
+        },
+        {
+          "id": "old-draft-opens-without-migration",
+          "pass": true
+        },
+        {
+          "id": "empty-duplicate-and-overlong-ids-refused-without-data-change",
+          "pass": true
+        },
+        {
+          "id": "table-edits-fill-existing-sections-and-change-total-input",
+          "pass": true,
+          "connectedKw": "3.1",
+          "board": "DB-2",
+          "way": "4",
+          "phase": "L3",
+          "undoRestored": "2.5"
+        },
+        {
+          "id": "connected-load-edit-updates-recalculated-total",
+          "pass": true,
+          "initialConnectedTotal": "3.7 kW",
+          "editedConnectedTotal": "4.3 kW"
+        },
+        {
+          "id": "long-id-stays-in-its-cell-and-keeps-full-title",
+          "pass": true,
+          "idCharacters": 73
+        },
+        {
+          "id": "new-entry-requires-user-entered-load-source-without-writing-on-refusal",
+          "pass": true
+        },
+        {
+          "id": "new-row-writes-load-way-and-optional-blank-run",
+          "pass": true,
+          "circuitId": "FAN-1"
+        },
+        {
+          "id": "repeated-paste-import-keeps-separate-source-batches-and-locks-ambiguous-row",
+          "pass": true
+        },
+        {
+          "id": "calculated-schedule-shows-edited-and-imported-values",
+          "pass": true,
+          "finalConnectedTotal": "5.7 kW",
+          "schedule": "Load schedule Connected load rolls child boards into their listed parent. The all-boards total counts each scheduled circuit once. Demand uses the circuit factors you entered and, at a parent board, each fed board's separately typed feed factor and source. Missing factors leave the affected demand Unknown, not zero. Phase totals roll up the same tree; a 3-phase circuit is split evenly across L1, L2 and L3 for this estimate. No standard factor is supplied and these figures do not prove actual phase loading or compliance. Circuit AUX-1 is listed more than once. Only the first entry is counted. Board DB-1 Feed No supply stated Circuits on this board PUMP-1, LONG-CIRCUIT-XXXXXXXXXXXXXXXXXXXXXXXX"
+        },
+        {
+          "id": "no-page-width-horizontal-overflow",
+          "pass": true,
+          "overflow": false,
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          }
+        },
+        {
+          "id": "all-entry-edits-and-old-details-survive-reload",
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "tablet-834x1112/entry-table-left.png",
+          "bytes": 99193,
+          "sha256": "20bd9fede687cd6cbc96993aff4019186fb9920dd2b8c7022a356a042c8d7d25",
+          "scroll": {
+            "clientWidth": 726,
+            "scrollWidth": 1120,
+            "scrollLeft": 0
+          }
+        },
+        {
+          "file": "tablet-834x1112/entry-table-right.png",
+          "bytes": 96372,
+          "sha256": "eef93919695c31e6578535c6efeb235986e0edcb0ff8a57b16ba13e17de910ab",
+          "scroll": {
+            "clientWidth": 726,
+            "scrollWidth": 1120,
+            "scrollLeft": 394
+          }
+        },
+        {
+          "file": "tablet-834x1112/entry-table-after-edits.png",
+          "bytes": 75243,
+          "sha256": "d3952bad8aa5edd88c145e6b0ba6d0f2bc43d19b4b4853ae8b5c5dd499a2a786",
+          "scroll": {
+            "clientWidth": 726,
+            "scrollWidth": 1120,
+            "scrollLeft": 0
+          }
+        },
+        {
+          "file": "tablet-834x1112/entry-table-after-reload.png",
+          "bytes": 75221,
+          "sha256": "dffa7ff69704e5627e98c880ac5067eadc82a24dcd6d467ff736869b958851d3",
+          "scroll": {
+            "clientWidth": 726,
+            "scrollWidth": 1120,
+            "scrollLeft": 0
+          }
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "finishedAt": "2026-10-26T05:13:17.147Z",
+  "result": "PASS"
+}

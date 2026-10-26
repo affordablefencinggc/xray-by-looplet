@@ -1,24 +1,24 @@
-✔ old saved circuit details open as one derived row without a draft migration (4.2509ms)
-✔ editing a single entry updates its load, way, and board records and preserves detailed values (0.3459ms)
-✔ a new row writes a sourced load and a way; a requested voltage run starts blank (0.2086ms)
-✖ new rows refuse missing sources, empty ids, duplicate ids, and overlong ids unchanged (0.7766ms)
-✔ an existing optional voltage run can be added without replacing its peers (0.1447ms)
-✔ duplicate or conflicting legacy rows stay visible below and refuse table edits unchanged (0.1922ms)
-✔ circuit id edits refuse empty, duplicate, and overlong values without changing records (0.336ms)
-✔ a circuit id edit renames linked local records and keeps imported mentions as supplied (0.3721ms)
-ℹ tests 8
-ℹ suites 0
-ℹ pass 7
-ℹ fail 1
-ℹ cancelled 0
-ℹ skipped 0
-ℹ todo 0
-ℹ duration_ms 190.293
+PASS old saved circuit details open as one derived row without a draft migration (4.2509ms)
+PASS editing a single entry updates its load, way, and board records and preserves detailed values (0.3459ms)
+PASS a new row writes a sourced load and a way; a requested voltage run starts blank (0.2086ms)
+FAIL new rows refuse missing sources, empty ids, duplicate ids, and overlong ids unchanged (0.7766ms)
+PASS an existing optional voltage run can be added without replacing its peers (0.1447ms)
+PASS duplicate or conflicting legacy rows stay visible below and refuse table edits unchanged (0.1922ms)
+PASS circuit id edits refuse empty, duplicate, and overlong values without changing records (0.336ms)
+PASS a circuit id edit renames linked local records and keeps imported mentions as supplied (0.3721ms)
+INFO tests 8
+INFO suites 0
+INFO pass 7
+INFO fail 1
+INFO cancelled 0
+INFO skipped 0
+INFO todo 0
+INFO duration_ms 190.293
 
-✖ failing tests:
+FAIL failing tests:
 
 test at src\studio\industries\electrical\electricalCircuitEntry.test.ts:137:1
-✖ new rows refuse missing sources, empty ids, duplicate ids, and overlong ids unchanged (0.7766ms)
+FAIL new rows refuse missing sources, empty ids, duplicate ids, and overlong ids unchanged (0.7766ms)
   AssertionError [ERR_ASSERTION]: The input did not match the regular expression /source reference/i. Input:
   
   ''

@@ -12,15 +12,15 @@ Requirement: enter circuit id, board, connected load and source, way, phase, and
 
 ## Verification checklist
 
-- [ ] New test fails before implementation and passes after it.
-- [ ] An old-shape draft opens without changing any existing load, way, identity, or voltage-run details.
-- [ ] A single table row reflects circuit records across the existing sections; edits update those sections.
-- [ ] New rows require a non-empty, unique id and a user-entered load source; no source is invented.
-- [ ] The optional run can be added without replacing an existing run.
-- [ ] Duplicate records remain visible below and are not silently collapsed or overwritten.
-- [ ] Headless browser proof at 1280x800 and 834x1112 uses synthetic data and the pointer-lock guard before navigation.
-- [ ] Screenshots are inspected; no browser errors, page overflow, or hidden table columns without a visible sideways-scroll note.
-- [ ] Self-walk tries empty/duplicate/long ids, total-changing edits, repeated paste/import, reload, and undo once.
+- [x] New test fails before implementation and passes after it.
+- [x] An old-shape draft opens without changing any existing load, way, identity, or voltage-run details.
+- [x] A single table row reflects circuit records across the existing sections; edits update those sections.
+- [x] New rows require a non-empty, unique id and a user-entered load source; no source is invented.
+- [x] The optional run can be added without replacing an existing run.
+- [x] Duplicate records remain visible below and are not silently collapsed or overwritten.
+- [x] Headless browser proof at 1280x800 and 834x1112 uses synthetic data and the pointer-lock guard before navigation.
+- [x] Screenshots are inspected; no browser errors, page overflow, or hidden table columns without a visible sideways-scroll note.
+- [x] Self-walk tries empty/duplicate/long ids, total-changing edits, repeated paste/import, reload, and undo once.
 - [ ] Typecheck, source suite, planning suite, web build, and proof-expiry gates are recorded.
 
 ## Scope
