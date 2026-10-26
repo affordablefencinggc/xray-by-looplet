@@ -1,0 +1,113 @@
+{
+  "model": "jev-latest",
+  "state": {
+    "subject": "N-03 cable sizing delivery note review",
+    "scope": "Review the exact proposed N-03 delivery note and proposed user summary for accuracy, requirement coverage, actionability, and evidence support. Treat this as a content review only, not an electrical qualification or ground truth. Return one verdict for each check: approve, revise, or insufficient_evidence.",
+    "delivery_note": "# Delivery: N-03 cable sizing from a user-supplied table\n\n## Branch and row\n\n- Branch: `feature/electrical-n03-cable-sizing`.\n- H2 code and proof tip before this delivery note: `b42308473139b63ce6e05793a781d0817041cf6e`.\n- Integration was merged at `af50fc457b0e9d9c084756f162ad7fc52de9c2f5` before the H1 browser reproof.\n- H0 review commit: `c65a5bcfd8963b149d6ae6c01cefc981be0dd226`.\n- H0 code commits: `20276449866fc12eb78fd88dfe368eae5e3f78e7`, `725c4aa44f649f7417331d5fc9504675f0202589`, and `cdd461b931d7d165180d313a08c98ac1aaaadb42`.\n- H1 browser evidence commit: `a7373498a6d9c5f91ec086b8ec835effb405b56d`; partial-row evidence commit: `fe48faa2effd35585673f8999484d5388b50bbc3`; baseline-switch and proof-text commits: `b2e33f47513ede782e2cb05f6d0e85d8485e4fbd` and `1844cea55c118d64c35d90a8e0d811890009e865`.\n- H2 verification commit: `b42308473139b63ce6e05793a781d0817041cf6e`.\n- N-03 remains partial and unchecked. The verified register count remains 57 of 375.\n\n## What changed\n\nN-03 now accepts a bounded six-column CSV cable table from the user. It filters by the stated installation method and selects the smallest supplied size that passes the typed derated-current and voltage-drop limits. Results retain the table source and edition, show current and drop margins, and show the nearest current and drop rows independently when no row passes. The selected three-phase count is recorded without an additional multiplier. No standard or manufacturer values were added to code. Code files: `src/studio/industries/electrical/cableSizing.ts`, `cableSizing.test.ts`, `CableSizingSection.tsx`, `ElectricalDraftPanel.tsx`, `electricalForm.ts`, `electricalForm.test.ts`, and `src/studio/industries/industryDrafts.css`. The new source test is registered in `scripts/src-test-files.json`.\n\nCable-table form state is optional so older saved forms still open. The browser journey verified that a valid import is applied, invalid replacement preserves the previous table, valid re-import does not duplicate rows, and the import and selection survive reload.\n\n## Exact synthetic example\n\nThe browser fixture is explicitly labelled `SYNTHETIC TEST TABLE - not a standard` in both source and edition fields. It uses the following rows for `SIM-ROUTE`:\n\n| Size | Supplied capacity | Supplied coefficient |\n|---|---:|---:|\n| 1 mm2 | 20 A | 5 mV/A/m |\n| 2 mm2 | 30 A | 2 mV/A/m |\n| 4 mm2 | 45 A | 1 mV/A/m |\n\nFor the first browser calculation, the synthetic inputs are 19 A design current, 30 m route length, 230 V supply, 3 phases, 0.3 percent allowed drop, and 0.75 derating factor. Each input has synthetic source text in the fixture.\n\n- 1 mm2: 20 A x 0.75 = 15 A derated capacity, a -4 A current margin. The supplied coefficient gives 5 x 19 x 30 / 1000 = 2.85 V; 2.85 / 230 x 100 = 1.239130 percent. It fails both stated limits.\n- 2 mm2: 30 A x 0.75 = 22.5 A derated capacity, a 3.5 A current margin. The supplied coefficient gives 2 x 19 x 30 / 1000 = 1.14 V; 1.14 / 230 x 100 = 0.495652 percent. It passes the current comparison and fails the 0.3 percent drop limit.\n- 4 mm2: 45 A x 0.75 = 33.75 A derated capacity, a 14.75 A current margin. The supplied coefficient gives 1 x 19 x 30 / 1000 = 0.57 V; 0.57 / 230 x 100 = 0.247826 percent. It passes both supplied comparisons and is the smallest row that does.\n\nThe browser asserted the selected 4 mm2 row, 33.75 A capacity, 14.75 A margin, 0.57 V, 0.247826 percent, source and edition, and the displayed three-phase note. Unit tests assert the calculation and source/edition. This is arithmetic against synthetic inputs, not a checked electrical calculation.\n\nThe same browser journey changed the synthetic design current to 35 A, with the same 30 m route, 230 V supply, and 0.3 percent limit, and a derating factor of 1. The three rows then produce 5.25 V (2.282609 percent), 2.1 V (0.913043 percent), and 1.05 V (0.456522 percent), respectively; all exceed the supplied drop limit. The browser asserted a no-match result and identified 2 mm2 as nearest on current and 4 mm2 as nearest on drop. This is still only a synthetic no-match demonstration.\n\n## Self-walk\n\n- Opened a saved form with the optional N-03 field absent; it opened with an empty cable table.\n- Imported the valid synthetic CSV; all 3 rows loaded, and the selected row result showed its source and edition.\n- Tried replacing it with an unknown column; the importer refused it and the previous 3 rows remained saved.\n- Re-imported the valid table; it remained 3 rows instead of appending duplicates.\n- Reloaded the page; table, installation method, and selected 4 mm2 result remained.\n- Tried the smaller-row step-up case: 1 mm2 fails capacity and drop, 2 mm2 passes capacity but fails drop, and 4 mm2 passes both supplied tests.\n- Changed to the 35 A synthetic no-match case; no row passed, with nearest-current 2 mm2 and nearest-drop 4 mm2 shown.\n- Checked the populated circuit-entry table at 1280x800 and 834x1112. Desktop measured 496/496 px; tablet showed a 1120 px table in a 726 px wrapper with the horizontal-scroll note visible.\n- Undo after a cable-table edit was not exercised.\n\n## Browser evidence\n\nThe H1 green browser run at merged tip `af50fc457b0e9d9c084756f162ad7fc52de9c2f5` passed 8 desktop checks at 1280x800 and 7 tablet checks at 834x1112, with zero browser errors. The expected-red baseline passed 2 checks at each viewport, also with zero browser errors. I inspected all 8 captures: 6 green and 2 red.\n\nThe green checks cover old saved-form compatibility, layout, sourced smallest-passing selection, invalid replacement preservation, re-import without duplicates, reload persistence, and independent nearest current/drop rows. Green layout captures are `h1/runs/desktop-1280x800/circuit-entry-layout.png` and `h1/runs/tablet-834x1112/circuit-entry-layout.png`; selected results and no-match rows are captured in the same viewport folders.\n\nThe red baseline captures are `h1/runs-red/desktop-1280x800/baseline-cable-missing-wide-table.png` and `h1/runs-red/tablet-834x1112/baseline-cable-missing-wide-table.png`. They show the N-03 section missing and the 1120 px circuit table overflowing 496 px desktop and 726 px tablet wrappers. Green screenshots include `h1/runs/desktop-1280x800/selected-cable-result.png`, `h1/runs/tablet-834x1112/selected-cable-result.png`, `h1/runs/desktop-1280x800/nearest-rows-no-match.png`, and `h1/runs/tablet-834x1112/nearest-rows-no-match.png`.\n\nThe supplemental raw-CDP run on a fresh empty draft failed the desktop circuit-entry table-fit assertion at operation 14 of 22, with zero browser errors. It remains unresolved. The populated-project Playwright layout passed at both required viewports; these are different draft states and both results are retained.\n\n## Gates\n\n- `node scripts/run-src-tests.mjs`, recorded in `h1/gates/src-tests.log`: 13 batches, 4318 tests, 4317 passed, 0 failed, 1 skipped; exit 0. It ran at the merged code tip before the H1 register-only update.\n- `npx tsc --noEmit`, recorded in `h1/gates/typecheck.log`: exit 0 at the merged code tip.\n- Planning suites, recorded in `h1/gates/planning-tests.log`: 34 passed, 0 failed; rerun after the N-03 partial row update.\n- Production Vite build from H1 row commit `fe48faa2effd35585673f8999484d5388b50bbc3`, recorded in `h2/web-build-cap.json` and `h2/web-build.stdout.log`: exit 0 on DANIELS under a Windows Job Object 20 percent CPU hard cap, read back before resume. DANS1 keyless SSH was denied, so the authorized local fallback was used. No native build was run.\n- Proof expiry at `fe48faa2effd35585673f8999484d5388b50bbc3`, recorded in `h2/proof-expiry.log`: 15 verified rows current, 43 partial rows fresh, 0 expired, 0 stale; exit 0.\n- Commit-pinned H2 verification passed after H2 commit `b42308473139b63ce6e05793a781d0817041cf6e`; see `h2/verify.mjs` and `h2/verification.log`.\n- Generated coverage files were refreshed and are clean at the branch tip.\n\n## Evidence\n\n- Fresh N-03 review and H0 implementation: `proof/growth/2026-10-26-n03-cable-sizing/review/N-03.md` and `proof/growth/2026-10-26-n03-cable-sizing/h0/`.\n- H1 acceptance, H0/H1 commit pins, reproducible source switch, machine-readable red/green results, screenshot hashes, and inspected captures: `proof/growth/2026-10-26-n03-cable-sizing/h1/steps/N-03.md`, `h1/switch-source.mjs`, `h1/red-harness.json`, `h1/green-harness.json`, and the `h1/runs-red/` and `h1/runs/` folders.\n- H2 build cap, proof-expiry output, commit-pinned verifier, and verification log: `proof/growth/2026-10-26-n03-cable-sizing/h2/`.\n- Jev content-review requests and exact response receipts: `proof/growth/2026-10-26-n03-cable-sizing/review/`. The review is content-only, not an electrical qualification or independent checked calculation. The N-03 row remains partial and unchecked.\n\n## Shared files touched\n\n- `PROFESSIONAL-A-Z-CHECKLIST.md`: N-03 remains unchecked and partial, with the new evidence and limits recorded.\n- `walkthrough.md`: N-03 H1 browser results and H2 gates.\n- `scripts/src-test-files.json`: added the cable-sizing test file to the source-test manifest.\n- Generated coverage: `public/industry-coverage/catalogue.json`, `public/industry-coverage/index.html`, and `public/industry-coverage/requirements.csv`.\n\n## Decisions taken\n\n- Used only the explicitly labelled `SYNTHETIC TEST TABLE - not a standard`; no customer table, standard value, or customer plan was used.\n- Kept N-03 partial and unchecked because no user-supplied table, independently checked case, or qualified electrical review was provided.\n- The feature reproduces arithmetic from supplied values and does not establish cable suitability.\n- Did not run a native build because the change is web source only. This delivery makes no production-browser, native, or hardware acceptance claim.\n\n## Known limits\n\n- No real user-supplied cable table, independent checked calculation, or qualified electrical review was available. The feature does not establish suitability, safety, compliance, or permission.\n- The supplemental raw-CDP empty-draft desktop table-fit assertion failed and remains unresolved. The populated-project browser proof passed at desktop and tablet widths; the tablet table is reachable through its horizontal-scroll note.\n- Undo after a cable-table edit was not exercised.\n- The browser proof used the development server. A production Vite build passed, but production-browser, native, and hardware behavior were not verified.",
+    "proposed_user_response": "N-03 remains H2 partial and unchecked. The green browser fixture used 19 A, 30 m, 230 V, 3 phases, a 0.3 percent drop limit, and a 0.75 derating factor against synthetic 1/2/4 mm2 rows. The 4 mm2 row gives 33.75 A derated capacity, a 14.75 A current margin, 0.57 V drop, and 0.247826 percent of the supplied 230 V; the smaller 2 mm2 row passes capacity but exceeds the supplied drop limit. A separate synthetic 35 A no-match run asserts the nearest current row is 2 mm2 and nearest drop row is 4 mm2. The browser passed 8 desktop and 7 tablet checks; the expected-red baseline passed 2 checks per viewport; browser errors were zero and all 8 captures were inspected. The self-walk covers old saved-form opening, invalid replacement preservation, re-import without duplicates, reload, step-up, no-match, and both layouts. Source tests reported 4317 passes of 4318 with 1 skip; typecheck and planning passed; the capped local production Vite build passed; proof expiry had no stale rows. The separate raw-CDP fresh-empty-draft fit assertion failed and remains unresolved. The route length was typed synthetic data, not derived from drawn containment. No user-supplied table, checked calculation, or qualified electrical review was provided.",
+    "changes": [
+      "Adds a six-column bounded CSV importer and selection from the user-supplied table; the row remains partial and unchecked.",
+      "Corrects the example with the exact synthetic input tuple, table rows, source/edition label, and row-by-row current/drop arithmetic.",
+      "Adds a self-walk section covering legacy open, invalid replacement, re-import, reload, step-up, no-match, and the two viewport layouts.",
+      "States explicitly that the 30 m route was typed synthetic data and was not derived from drawn containment.",
+      "Keeps the empty-draft raw-CDP fit failure, untested undo, and no qualified electrical review visible as limits."
+    ],
+    "evidence": {
+      "integrationMerge": "af50fc457b0e9d9c084756f162ad7fc52de9c2f5",
+      "reviewCommit": "c65a5bcfd8963b149d6ae6c01cefc981be0dd226",
+      "h0CodeCommits": [
+        "20276449866fc12eb78fd88dfe368eae5e3f78e7",
+        "725c4aa44f649f7417331d5fc9504675f0202589",
+        "cdd461b931d7d165180d313a08c98ac1aaaadb42"
+      ],
+      "testedBrowserTip": "af50fc457b0e9d9c084756f162ad7fc52de9c2f5",
+      "h1EvidenceCommit": "a7373498a6d9c5f91ec086b8ec835effb405b56d",
+      "h1RowCommit": "fe48faa2effd35585673f8999484d5388b50bbc3",
+      "h2Commit": "b42308473139b63ce6e05793a781d0817041cf6e",
+      "green": "H1 green JSON: desktop 8 checks and tablet 7 checks, 3 captures each, browserErrors empty. Check IDs cover desktop controls/table fit, legacy file, sourced smallest-passing selection, invalid replacement leaves 3 prior rows, re-import remains at 3 rows, selection reloads, and independent nearest current/drop rows (2 mm2 and 4 mm2). Tablet confirms scroll note display block with 1120 px table in 726 px wrapper; desktop confirms 496/496 px fit with scroll note hidden. All 6 green captures were inspected.",
+      "red": "H1 expected-red JSON: 2 baseline checks and 1 capture at each viewport; browserErrors empty. Checks confirm absent N-03 cable sizing and the 1120 px circuit table overflows 496 px desktop and 726 px tablet wrappers. Both red captures were inspected.",
+      "rawCdp": "Committed archive fast-cdp-r3.zip SHA-256 fab377d9bc939a5e202586fa7e8d3ff405bde869f9a455a536b3f11a11e8a45e. Its run reached 14 of 22 operations on a fresh empty draft and failed the desktop circuit-entry table fit assertion; zero browser errors. H1 step records it as unresolved.",
+      "sourceTests": "13 batches, 4318 tests, 4317 pass, 0 fail, 1 skipped; source gate exit 0.",
+      "typecheck": "Typecheck exit 0.",
+      "planning": "34 tests, 34 pass, 0 fail, exit 0, rerun after the N-03 partial register edit.",
+      "build": "Local Windows Job Object CPU hard cap 20 percent, read back before resume; Vite production build exit 0; no process remained. DANS1 keyless SSH attempt denied. No native build.",
+      "proofExpiry": "15 verified rows current, 43 partial rows fresh, 0 expired, 0 stale; exit 0.",
+      "verifier": "H2 pinned verifier passed after H2 commit b42308473139b63ce6e05793a781d0817041cf6e.",
+      "paths": [
+        "proof/growth/2026-10-26-n03-cable-sizing/h1/steps/N-03.md",
+        "proof/growth/2026-10-26-n03-cable-sizing/h1/green-harness.json",
+        "proof/growth/2026-10-26-n03-cable-sizing/h1/red-harness.json",
+        "proof/growth/2026-10-26-n03-cable-sizing/h1/n03-cable-sizing-proof.mjs",
+        "proof/growth/2026-10-26-n03-cable-sizing/h2/verification.log",
+        "src/studio/industries/electrical/cableSizing.test.ts",
+        "codex-work/deliveries/feature-electrical-n03-cable-sizing.md"
+      ],
+      "codeFiles": [
+        "src/studio/industries/electrical/cableSizing.ts",
+        "src/studio/industries/electrical/cableSizing.test.ts",
+        "src/studio/industries/electrical/CableSizingSection.tsx",
+        "src/studio/industries/electrical/ElectricalDraftPanel.tsx",
+        "src/studio/industries/electrical/electricalForm.ts",
+        "src/studio/industries/electrical/electricalForm.test.ts",
+        "src/studio/industries/industryDrafts.css",
+        "scripts/src-test-files.json"
+      ],
+      "testLogs": [
+        "proof/growth/2026-10-26-n03-cable-sizing/h1/gates/src-tests.log",
+        "proof/growth/2026-10-26-n03-cable-sizing/h1/gates/typecheck.log",
+        "proof/growth/2026-10-26-n03-cable-sizing/h1/gates/planning-tests.log"
+      ],
+      "capturePaths": [
+        "proof/growth/2026-10-26-n03-cable-sizing/h1/runs-red/desktop-1280x800/baseline-cable-missing-wide-table.png",
+        "proof/growth/2026-10-26-n03-cable-sizing/h1/runs-red/tablet-834x1112/baseline-cable-missing-wide-table.png",
+        "proof/growth/2026-10-26-n03-cable-sizing/h1/runs/desktop-1280x800/circuit-entry-layout.png",
+        "proof/growth/2026-10-26-n03-cable-sizing/h1/runs/tablet-834x1112/circuit-entry-layout.png",
+        "proof/growth/2026-10-26-n03-cable-sizing/h1/runs/desktop-1280x800/selected-cable-result.png",
+        "proof/growth/2026-10-26-n03-cable-sizing/h1/runs/tablet-834x1112/selected-cable-result.png",
+        "proof/growth/2026-10-26-n03-cable-sizing/h1/runs/desktop-1280x800/nearest-rows-no-match.png",
+        "proof/growth/2026-10-26-n03-cable-sizing/h1/runs/tablet-834x1112/nearest-rows-no-match.png"
+      ],
+      "syntheticInputs": "Browser harness: 19 A design current, 30 m route, 230 V supply, 3 phases, 0.3 percent allowed drop, 0.75 derating; source text is synthetic for each input.",
+      "syntheticTable": "Browser harness rows: 1 mm2 / 20 A / 5 mV/A/m; 2 mm2 / 30 A / 2 mV/A/m; 4 mm2 / 45 A / 1 mV/A/m. Both source and edition are SYNTHETIC TEST TABLE - not a standard. Formula and asserted results are in cableSizing.test.ts; the browser harness asserts the selected 4 mm2 result and displayed phase note.",
+      "noMatch": "Browser journey changes current to 35 A, with saved 30 m route and 230 V supply, 0.3 percent drop limit, derating 1, and the same synthetic table. It asserts no match, nearest-current 2 mm2 and nearest-drop 4 mm2. Direct arithmetic from those fixtures gives drops 5.25 V (2.282609 percent), 2.1 V (0.913043 percent), 1.05 V (0.456522 percent), all above the supplied limit."
+    }
+  },
+  "questions": {
+    "accuracy": {
+      "type": "choice",
+      "instructions": "Does the exact delivery note and proposed response accurately describe the implementation, the synthetic inputs and derived arithmetic, the browser checks, all gates, and the remaining boundaries?",
+      "criteria": {
+        "approve": "The evidence supports the material statements and no material correction is needed.",
+        "revise": "There is a specific material correction or omission.",
+        "insufficient_evidence": "The supplied evidence is not enough to decide."
+      }
+    },
+    "coverage": {
+      "type": "choice",
+      "instructions": "Does the note cover the required supplied-table behavior and the demonstrated flows, including old saved form, valid import, invalid replacement preservation, re-import, reload, step-up, source and edition, phase display, no-match nearest rows, plus its self-walk?",
+      "criteria": {
+        "approve": "The relevant N-03 scope and its proof coverage are represented accurately.",
+        "revise": "A specific requirement or result is materially missing or misrepresented.",
+        "insufficient_evidence": "The supplied evidence is not enough to decide."
+      }
+    },
+    "limits": {
+      "type": "choice",
+      "instructions": "Does the note justify keeping N-03 partial and unchecked, distinguish the unresolved empty-draft fit assertion from the passing populated-project proof, and identify that route length was typed rather than derived from containment?",
+      "criteria": {
+        "approve": "The remaining evidence gaps and limits are clear and do not overstate engineering authority.",
+        "revise": "The state or a limitation needs a specific correction.",
+        "insufficient_evidence": "The supplied evidence is not enough to decide."
+      }
+    },
+    "evidence": {
+      "type": "choice",
+      "instructions": "Do the exact red/green JSON, browser harness, test source, screenshot paths, H0/H1 pins, gate logs, build-cap record, proof-expiry record, and supplemental failed raw-CDP archive support the note claims?",
+      "criteria": {
+        "approve": "The evidence is sufficiently specific and supports the claims stated.",
+        "revise": "A specific evidence reference or claim needs correction.",
+        "insufficient_evidence": "The supplied evidence is not enough to decide."
+      }
+    }
+  }
+}

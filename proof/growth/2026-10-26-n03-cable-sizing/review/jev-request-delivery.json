@@ -1,0 +1,80 @@
+{
+  "model": "jev-latest",
+  "state": {
+    "subject": "N-03 cable sizing delivery note review",
+    "scope": "Review the exact proposed N-03 delivery note and proposed user summary for accuracy, requirement coverage, actionability, and evidence support. Treat this as a content review only, not an electrical qualification or ground truth. Return one verdict for each check: approve, revise, or insufficient_evidence.",
+    "delivery_note": "# Delivery: N-03 cable sizing from a user-supplied table\n\n## Branch and row\n\n- Branch: `feature/electrical-n03-cable-sizing`.\n- H2 code and proof tip before this delivery note: `b42308473139b63ce6e05793a781d0817041cf6e`.\n- Integration was merged at `af50fc457b0e9d9c084756f162ad7fc52de9c2f5` before the H1 browser reproof.\n- N-03: partial to partial, remains unchecked. The verified register count remains 57 of 375.\n\n## What changed\n\nN-03 now accepts a bounded six-column CSV cable table from the user. It filters by the stated installation method and selects the smallest supplied size that passes both the typed derated-current and voltage-drop limits. Results retain table source and edition, show current and drop margins, and show the nearest current and drop rows independently when no row passes. Existing saved forms without cable-sizing state still open. No standard or manufacturer values were added to code.\n\nOn the labelled synthetic table, the desktop and tablet browser runs selected 4 mm2 for a 19 A, 30 m example. The result was 0.57 V and 0.247826 percent of supplied 230 V, with 33.75 A derated capacity and 14.75 A current margin. Three phases were recorded without an extra multiplier. This is synthetic arithmetic, not a checked electrical calculation.\n\n## Gates\n\n- Source suite: 13 batches, 4318 tests, 4317 passed, 0 failed, 1 skipped. The typecheck exited 0.\n- Planning suites after the partial row update: 34 passed, 0 failed.\n- Production Vite build from H1 row commit `fe48faa2effd35585673f8999484d5388b50bbc3`: exit 0 on DANIELS under a Windows Job Object 20 percent CPU hard cap, read back before resume. DANS1 keyless SSH was denied, so the authorized local fallback was used. No native build was run.\n- Proof expiry at `fe48faa2effd35585673f8999484d5388b50bbc3`: 15 verified rows current, 43 partial rows fresh, 0 expired, 0 stale.\n- Commit-pinned H2 verification: passed after H2 commit `b42308473139b63ce6e05793a781d0817041cf6e`.\n- Generated coverage files were refreshed and are clean at the branch tip.\n\n## Evidence\n\n- Fresh review and H0 implementation: `proof/growth/2026-10-26-n03-cable-sizing/review/N-03.md` and `proof/growth/2026-10-26-n03-cable-sizing/h0/`.\n- H1 step, reproducible red-baseline switch, red and green results, and inspected captures: `proof/growth/2026-10-26-n03-cable-sizing/h1/`.\n- H2 local build, proof-expiry output, commit-pinned verifier, and verification log: `proof/growth/2026-10-26-n03-cable-sizing/h2/`.\n\n## Shared files touched\n\n- `PROFESSIONAL-A-Z-CHECKLIST.md`: N-03 remains unchecked and partial, with the new evidence and limits recorded.\n- `walkthrough.md`: N-03 H1 browser results and H2 gates.\n- Generated coverage: `public/industry-coverage/catalogue.json`, `public/industry-coverage/index.html`, and `public/industry-coverage/requirements.csv`.\n\n## Decisions taken\n\n- Used only the explicitly labelled `SYNTHETIC TEST TABLE - not a standard`; no customer table, standard value, or customer plan was used.\n- Kept N-03 partial and unchecked because no user-supplied table, independently checked case, or qualified electrical review was provided.\n- Retained the exact limitation that the result reproduces arithmetic from supplied values and does not establish cable suitability.\n- Did not run a native build because the change is web source only. This delivery makes no production-browser, native, or hardware acceptance claim.\n\n## Known limits\n\n- No real user-supplied cable table, independent checked calculation, or qualified electrical review was available. The feature does not establish suitability, safety, compliance, or permission.\n- The supplemental raw-CDP run on a fresh empty draft failed the desktop circuit-entry table-fit assertion at operation 14 of 22, with zero browser errors. It remains unresolved. The populated synthetic project passed the Playwright layout checks at desktop 1280x800 and tablet 834x1112; the tablet table is reachable through its horizontal-scroll note.\n- Undo after a cable-table edit was not exercised.\n- The browser proof used the development server. A production Vite build passed, but production-browser, native, and hardware behavior were not verified.\n\nReview scope requested: accuracy, requirement coverage, actionability, and whether the claims match the recorded evidence. This content review is not an electrical qualification or an independent checked calculation.\r\n",
+    "proposed_user_response": "N-03 is implemented as a user-supplied-table cable sizing flow and remains partial and unchecked. The labelled synthetic 4 mm2 example reproduced 0.57 V and 0.247826 percent of supplied 230 V, with 33.75 A derated capacity and 14.75 A current margin. The source suite passed 4317 of 4318 tests with one skip, typecheck passed, planning passed 34/34, the local production Vite build passed under a 20 percent hard cap, and proof expiry found zero stale rows. The supplemental raw-CDP assertion on a fresh empty draft failed its desktop table-fit check and remains unresolved. No real cable table, independently checked case, or qualified electrical review was supplied.",
+    "changes": [
+      "Adds a bounded CSV importer for the six specified user-supplied cable table fields.",
+      "Selects the smallest supplied row that passes the typed installation, derated current, and voltage drop limits; records source, edition, and margins.",
+      "Keeps N-03 partial and unchecked and records the supplemental empty-draft raw-CDP layout failure."
+    ],
+    "evidence": {
+      "integrationMerge": "af50fc457b0e9d9c084756f162ad7fc52de9c2f5",
+      "reviewCommit": "c65a5bcfd8963b149d6ae6c01cefc981be0dd226",
+      "h0CodeCommits": [
+        "20276449866fc12eb78fd88dfe368eae5e3f78e7",
+        "725c4aa44f649f7417331d5fc9504675f0202589",
+        "cdd461b931d7d165180d313a08c98ac1aaaadb42"
+      ],
+      "testedBrowserTip": "af50fc457b0e9d9c084756f162ad7fc52de9c2f5",
+      "h1EvidenceCommit": "a7373498a6d9c5f91ec086b8ec835effb405b56d",
+      "h1RowCommit": "fe48faa2effd35585673f8999484d5388b50bbc3",
+      "h2Commit": "b42308473139b63ce6e05793a781d0817041cf6e",
+      "green": "H1 JSON: desktop 8 checks, tablet 7 checks; zero browser errors. Six captures inspected. Desktop populated table 496/496 px; tablet 1120 px table reachable in 726 px wrapper with scroll note. Synthetic selected row result and source are recorded.",
+      "red": "H1 expected-red JSON: 2 checks per viewport; zero browser errors. Both baseline screenshots show the missing cable sizing section and wide circuit table.",
+      "rawCdp": "Committed archive fast-cdp-r3.zip SHA-256 fab377d9bc939a5e202586fa7e8d3ff405bde869f9a455a536b3f11a11e8a45e. Its run reached 14 of 22 operations on a fresh empty draft and failed the desktop circuit-entry table fit assertion; zero browser errors. H1 step records it as unresolved.",
+      "sourceTests": "13 batches, 4318 tests, 4317 pass, 0 fail, 1 skipped; source gate exit 0.",
+      "typecheck": "Typecheck exit 0.",
+      "planning": "34 tests, 34 pass, 0 fail, exit 0, rerun after the N-03 partial register edit.",
+      "build": "Local Windows Job Object CPU hard cap 20 percent, read back before resume; Vite production build exit 0; no process remained. DANS1 keyless SSH attempt denied. No native build.",
+      "proofExpiry": "15 verified rows current, 43 partial rows fresh, 0 expired, 0 stale; exit 0.",
+      "verifier": "H2 pinned verifier passed after H2 commit b42308473139b63ce6e05793a781d0817041cf6e.",
+      "paths": [
+        "proof/growth/2026-10-26-n03-cable-sizing/h1/steps/N-03.md",
+        "proof/growth/2026-10-26-n03-cable-sizing/h1/green-harness.json",
+        "proof/growth/2026-10-26-n03-cable-sizing/h1/red-harness.json",
+        "proof/growth/2026-10-26-n03-cable-sizing/h2/verification.log"
+      ]
+    }
+  },
+  "questions": {
+    "accuracy": {
+      "type": "choice",
+      "instructions": "Does the proposed note and summary accurately describe the implementation, browser results, gates, and remaining boundaries based on the supplied evidence?",
+      "criteria": {
+        "approve": "The evidence supports the material statements and no material correction is needed.",
+        "revise": "There is a specific material correction or omission.",
+        "insufficient_evidence": "The supplied evidence is not enough to decide."
+      }
+    },
+    "coverage": {
+      "type": "choice",
+      "instructions": "Does the delivery note cover the supplied-table selection, replacement behavior, reload compatibility, source and edition, margins, no-match rows, phase display, and desktop/tablet proof?",
+      "criteria": {
+        "approve": "The relevant N-03 scope and its proof coverage are represented accurately.",
+        "revise": "A specific requirement or result is materially missing or misrepresented.",
+        "insufficient_evidence": "The supplied evidence is not enough to decide."
+      }
+    },
+    "limits": {
+      "type": "choice",
+      "instructions": "Does the note justify keeping N-03 partial and unchecked, and clearly distinguish the unresolved empty-draft layout assertion from the passing populated-project proof?",
+      "criteria": {
+        "approve": "The remaining evidence gaps and limits are clear and do not overstate engineering authority.",
+        "revise": "The state or a limitation needs a specific correction.",
+        "insufficient_evidence": "The supplied evidence is not enough to decide."
+      }
+    },
+    "evidence": {
+      "type": "choice",
+      "instructions": "Are the pinned commits, harness results, inspected screenshot records, gate logs, build cap record, proof-expiry record, and failed raw-CDP run sufficient to support the claims made?",
+      "criteria": {
+        "approve": "The evidence is sufficiently specific and supports the claims stated.",
+        "revise": "A specific evidence reference or claim needs correction.",
+        "insufficient_evidence": "The supplied evidence is not enough to decide."
+      }
+    }
+  }
+}
