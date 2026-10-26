@@ -3867,3 +3867,29 @@ Code files: src/studio/industries/electrical/protectionCheck.ts, protectionCheck
 ### Evidence and remaining limits
 
 Only a clearly synthetic project and curve table were used. No standard or manufacturer values were entered. Curve values are recorded only; no time-current or coordination analysis, discrimination, back-up proof, earth fault loop impedance, device selection, revisioned fault-assumption set, user-checked calculation or qualified review is demonstrated. N-04 remains partial and unchecked. No safety, permission, compliance, production, native or hardware claim is made.
+
+## [N-06] Sourced earthing test-point criteria
+
+**Date:** 2026-10-26
+**Branch:** feature/electrical-protection
+**Commit / working state:** H0 code d35bd627c83d29570d5874053b70de43ad33959f; H1 browser source tip d35bd627c83d29570d5874053b70de43ad33959f; H1 package commit is pinned by H2.
+
+### Requirement and result
+
+The earthing form records a conductor id and a test point id, location, linked conductor, expected value, unit and source reference. Duplicate ids and missing conductor links are shown as findings. The calculation result repeats the supplied criteria without treating them as a measured test result.
+
+### Files and executed checks
+
+Code files: src/studio/industries/electrical/earthingCheck.ts, electricalForm.ts, ElectricalDraftPanel.tsx, ElectricalDraftResult.tsx, electricalIssueText.ts and their earthing/form/issue-text tests; singleLineDiagram.test.ts has a fixture update for the new conductor id field.
+
+- H0 red-first test output captured the expected missing test-point schema and result behaviour; final focused earthing, electrical-form, issue-text and diagram suites passed 94/94.
+- npx tsc --noEmit exited 0 after adding a blank conductor id to one existing typed diagram fixture.
+- Expected-red browser run used the pre-H0 source baseline and passed three checks per viewport with one capture each and zero browser errors.
+- Green browser run passed four checks per viewport with four captures each and zero browser errors. The editor, result, reload persistence and unresolved-conductor finding were checked at desktop 1280x800 and tablet 834x1112. No horizontal page overflow was measured.
+- All ten red and green captures were inspected. The pointer-lock guard ran before page.goto and the owned local proof server was stopped after capture.
+
+### Self-walk and limits
+
+The first typecheck exposed one old diagram fixture that needed an empty conductor id. The fixture was updated and typecheck rerun. The example uses a synthetic source reference and 0 ohm expected value. No reviewed design document, actual measured test result, lightning design or qualified review was supplied. N-06 remains partial and unchecked; no safety or compliance claim is made.
+
+Proof: proof/growth/2026-10-26-electrical-wave4/h1/steps/N-06.md and the adjacent n06 harness JSON, run logs and captures.
