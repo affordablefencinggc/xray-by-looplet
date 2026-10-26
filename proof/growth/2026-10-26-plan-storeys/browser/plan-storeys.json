@@ -1,0 +1,287 @@
+{
+  "schema": "xray.plan-trace.storeys/v1",
+  "baseUrl": "http://127.0.0.1:8084/",
+  "mode": "green",
+  "startedAt": "2026-10-26T11:17:48.215Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "41d3fab4bf75bd94ef8c7078a329c7f052ba1187",
+    "subject": "feat(plan-trace): only sheets whose text reads like a plan are offered as floors # checkpoint: plan-storeys-h0d",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "synthetic ground floor and first-floor sheets",
+          "steps": [
+            {
+              "id": "the-other-plan-sheet-is-offered-as-a-floor",
+              "pass": true,
+              "text": "offer: If another sheet of this drawing is another floor, stack it above this one: Page 2 also reads as a plan (4 walls). Stack page 2 as the first floor"
+            },
+            {
+              "id": "one-sheet-is-the-default",
+              "pass": true,
+              "text": "status: Plan sheet 1 | 8 wall runs | 3 openings (0 doors, 0 windows, 3 not classified) | 12 source-linked objects | 1:100 verifi"
+            },
+            {
+              "id": "the-floors-are-stacked-and-the-view-says-which",
+              "pass": true,
+              "text": "floors: Floors, ground first: page 1 (ground floor), page 2 (first floor). The floors are placed 3 m apart and assumed to share one origin and scale; one roof is on the top floor. Only the ground floor is framed. Back to one sheet"
+            },
+            {
+              "id": "the-stacked-model-has-both-floors-walls",
+              "pass": true,
+              "text": "status: Plan sheet 1 | 12 wall runs | 3 openings (0 doors, 0 windows, 3 not classified) | 16 source-linked objects | 1:100 verified calibration"
+            },
+            {
+              "id": "framing-says-only-the-ground-floor-is-framed",
+              "pass": true,
+              "text": "framing notes: Framing notes (2): some walls were framed differently from the drawing or not at all Only the ground floor is framed: the 4 walls on the upper floors are shown as traced, not framed. Wall run 2 | 22.5"
+            },
+            {
+              "id": "back-to-one-sheet-restores-the-single-floor-model",
+              "pass": true,
+              "text": "status: Plan sheet 1 | 8 wall runs | 3 openings (0 doors, 0 windows, 3 not classified) | 12 source-linked objects | 1:100 verifi"
+            },
+            {
+              "id": "a-single-plan-sheet-offers-nothing",
+              "pass": true,
+              "text": "no floors block"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "model": "synthetic ground floor and first-floor sheets",
+          "steps": [
+            {
+              "id": "the-other-plan-sheet-is-offered-as-a-floor",
+              "pass": true,
+              "text": "offer: If another sheet of this drawing is another floor, stack it above this one: Page 2 also reads as a plan (4 walls). Stack page 2 as the first floor"
+            },
+            {
+              "id": "one-sheet-is-the-default",
+              "pass": true,
+              "text": "status: Plan sheet 1 | 8 wall runs | 3 openings (0 doors, 0 windows, 3 not classified) | 12 source-linked objects | 1:100 verifi"
+            },
+            {
+              "id": "the-floors-are-stacked-and-the-view-says-which",
+              "pass": true,
+              "text": "floors: Floors, ground first: page 1 (ground floor), page 2 (first floor). The floors are placed 3 m apart and assumed to share one origin and scale; one roof is on the top floor. Only the ground floor is framed. Back to one sheet"
+            },
+            {
+              "id": "the-stacked-model-has-both-floors-walls",
+              "pass": true,
+              "text": "status: Plan sheet 1 | 12 wall runs | 3 openings (0 doors, 0 windows, 3 not classified) | 16 source-linked objects | 1:100 verified calibration"
+            },
+            {
+              "id": "framing-says-only-the-ground-floor-is-framed",
+              "pass": true,
+              "text": "framing notes: Framing notes (2): some walls were framed differently from the drawing or not at all Only the ground floor is framed: the 4 walls on the upper floors are shown as traced, not framed. Wall run 2 | 22.5"
+            },
+            {
+              "id": "back-to-one-sheet-restores-the-single-floor-model",
+              "pass": true,
+              "text": "status: Plan sheet 1 | 8 wall runs | 3 openings (0 doors, 0 windows, 3 not classified) | 12 source-linked objects | 1:100 verifi"
+            },
+            {
+              "id": "a-single-plan-sheet-offers-nothing",
+              "pass": true,
+              "text": "no floors block"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "Two plan sheets: the model is of the ground floor, and the second sheet is offered as the first floor",
+      "file": "runs/desktop-1280x800/01-offered.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 84304,
+      "sha256": "db34edb7cb40cd7bcace683bf20f5c92e6d59da46730935fcc00aa5bc3cd517b"
+    },
+    {
+      "kind": "The two sheets stacked: the view names the floors and says only the ground floor is framed",
+      "file": "runs/desktop-1280x800/02-stacked-top.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 85104,
+      "sha256": "3a596c567faa26ac44867fe2fa82c323018bfea3958fe26fcf1f294902dea90b"
+    },
+    {
+      "kind": "The stacked model: the ground floor's walls and the first floor above them, one roof on top",
+      "file": "runs/desktop-1280x800/03-stacked-model.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 126214,
+      "sha256": "5a5c6e77487da3bd64ef3cb32d7a36f7578736ece3213ff8e42f471ea978c327"
+    },
+    {
+      "kind": "Two plan sheets: the model is of the ground floor, and the second sheet is offered as the first floor",
+      "file": "runs/tablet-834x1112/01-offered.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 124793,
+      "sha256": "0ffe02bf9415d7f6c227a1528027075937f5ce9ab9b332b255c52b8cff703add"
+    },
+    {
+      "kind": "The two sheets stacked: the view names the floors and says only the ground floor is framed",
+      "file": "runs/tablet-834x1112/02-stacked-top.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 133402,
+      "sha256": "98999c1420d09d6c2341794523b4467c053397f09891443420cfcd01b7044765"
+    },
+    {
+      "kind": "The stacked model: the ground floor's walls and the first floor above them, one roof on top",
+      "file": "runs/tablet-834x1112/03-stacked-model.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 116431,
+      "sha256": "725e77636a938d31d9999ec1201c4256f1c44521533681c9f7f0827681a20623"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "synthetic ground floor and first-floor sheets",
+      "steps": [
+        {
+          "id": "the-other-plan-sheet-is-offered-as-a-floor",
+          "pass": true,
+          "text": "offer: If another sheet of this drawing is another floor, stack it above this one: Page 2 also reads as a plan (4 walls). Stack page 2 as the first floor"
+        },
+        {
+          "id": "one-sheet-is-the-default",
+          "pass": true,
+          "text": "status: Plan sheet 1 | 8 wall runs | 3 openings (0 doors, 0 windows, 3 not classified) | 12 source-linked objects | 1:100 verifi"
+        },
+        {
+          "id": "the-floors-are-stacked-and-the-view-says-which",
+          "pass": true,
+          "text": "floors: Floors, ground first: page 1 (ground floor), page 2 (first floor). The floors are placed 3 m apart and assumed to share one origin and scale; one roof is on the top floor. Only the ground floor is framed. Back to one sheet"
+        },
+        {
+          "id": "the-stacked-model-has-both-floors-walls",
+          "pass": true,
+          "text": "status: Plan sheet 1 | 12 wall runs | 3 openings (0 doors, 0 windows, 3 not classified) | 16 source-linked objects | 1:100 verified calibration"
+        },
+        {
+          "id": "framing-says-only-the-ground-floor-is-framed",
+          "pass": true,
+          "text": "framing notes: Framing notes (2): some walls were framed differently from the drawing or not at all Only the ground floor is framed: the 4 walls on the upper floors are shown as traced, not framed. Wall run 2 | 22.5"
+        },
+        {
+          "id": "back-to-one-sheet-restores-the-single-floor-model",
+          "pass": true,
+          "text": "status: Plan sheet 1 | 8 wall runs | 3 openings (0 doors, 0 windows, 3 not classified) | 12 source-linked objects | 1:100 verifi"
+        },
+        {
+          "id": "a-single-plan-sheet-offers-nothing",
+          "pass": true,
+          "text": "no floors block"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "model": "synthetic ground floor and first-floor sheets",
+      "steps": [
+        {
+          "id": "the-other-plan-sheet-is-offered-as-a-floor",
+          "pass": true,
+          "text": "offer: If another sheet of this drawing is another floor, stack it above this one: Page 2 also reads as a plan (4 walls). Stack page 2 as the first floor"
+        },
+        {
+          "id": "one-sheet-is-the-default",
+          "pass": true,
+          "text": "status: Plan sheet 1 | 8 wall runs | 3 openings (0 doors, 0 windows, 3 not classified) | 12 source-linked objects | 1:100 verifi"
+        },
+        {
+          "id": "the-floors-are-stacked-and-the-view-says-which",
+          "pass": true,
+          "text": "floors: Floors, ground first: page 1 (ground floor), page 2 (first floor). The floors are placed 3 m apart and assumed to share one origin and scale; one roof is on the top floor. Only the ground floor is framed. Back to one sheet"
+        },
+        {
+          "id": "the-stacked-model-has-both-floors-walls",
+          "pass": true,
+          "text": "status: Plan sheet 1 | 12 wall runs | 3 openings (0 doors, 0 windows, 3 not classified) | 16 source-linked objects | 1:100 verified calibration"
+        },
+        {
+          "id": "framing-says-only-the-ground-floor-is-framed",
+          "pass": true,
+          "text": "framing notes: Framing notes (2): some walls were framed differently from the drawing or not at all Only the ground floor is framed: the 4 walls on the upper floors are shown as traced, not framed. Wall run 2 | 22.5"
+        },
+        {
+          "id": "back-to-one-sheet-restores-the-single-floor-model",
+          "pass": true,
+          "text": "status: Plan sheet 1 | 8 wall runs | 3 openings (0 doors, 0 windows, 3 not classified) | 12 source-linked objects | 1:100 verifi"
+        },
+        {
+          "id": "a-single-plan-sheet-offers-nothing",
+          "pass": true,
+          "text": "no floors block"
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-10-26T11:18:46.980Z"
+}

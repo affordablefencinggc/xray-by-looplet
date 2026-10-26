@@ -1,0 +1,66 @@
+{
+  "schema": "xray.plan-trace.storeys/v1",
+  "baseUrl": "http://127.0.0.1:8084/",
+  "mode": "red",
+  "startedAt": "2026-10-26T11:14:35.535Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "b1dea0ba6b81d482cc58c1782a25faea5c8c5d4d",
+    "subject": "test(plan-trace): tilted sheets are not offered as floors; a full building is offered no more # checkpoint: plan-storeys-h0c",
+    "changes": "M src/studio/planTraceFloors.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "synthetic ground floor and first-floor sheets",
+          "steps": [
+            {
+              "id": "the-other-plan-sheet-is-offered-as-a-floor",
+              "pass": false,
+              "text": "offer: "
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "synthetic ground floor and first-floor sheets",
+      "steps": [
+        {
+          "id": "the-other-plan-sheet-is-offered-as-a-floor",
+          "pass": false,
+          "text": "offer: "
+        }
+      ]
+    }
+  ],
+  "failure": "desktop-1280x800: the-other-plan-sheet-is-offered-as-a-floor: offer: ",
+  "finishedAt": "2026-10-26T11:15:46.803Z"
+}

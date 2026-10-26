@@ -19,8 +19,8 @@ import tempfile
 from contextlib import contextmanager
 from pathlib import Path
 
-from xray.plan_trace import (FILL_LUMINANCE_MAX, WALL_MAX_MM, WALL_MIN_MM, PlanTraceError, accept_straightened, build_scene, angle_profile, build_scene_with_stroked_walls, tilt_evidence,
-                             straighten_page, straightened_extraction, stroked_wall_runs)
+from xray.plan_trace import (FILL_LUMINANCE_MAX, WALL_MAX_MM, WALL_MIN_MM, MIN_TILTED_WALL_RUNS, PlanTraceError, accept_straightened, angle_profile, build_scene,
+                             build_scene_with_stroked_walls, stack_scenes, straighten_page, straightened_extraction, stroked_wall_runs, tilt_evidence)
 from xray.source_wireframe import MAX_BYTES, MAX_PAGES, extract_pdf
 
 MAX_REQUEST_BYTES = 42 * 1024 * 1024
@@ -116,8 +116,24 @@ def _wall_thickness(raw: object) -> float | None:
     return float(raw)
 
 
+MAX_STOREYS = 4
+# A sheet is offered as a possible floor only if its own text reads like a plan (a floor plan, a proposed plan): sheets of a drawing set that merely contain walls, such as
+# elevations, sections, schedules or site and roof plans, are not.
+MIN_FLOOR_TEXT_SCORE = 45
+
+
+def _storey_pages(raw: object) -> list[int] | None:
+    """The pages the person said are floors, ground first: two to four different pages. Nothing is stacked without this field."""
+    if raw is None:
+        return None
+    if (not isinstance(raw, list) or not 2 <= len(raw) <= MAX_STOREYS or len(set(map(str, raw))) != len(raw)
+            or any(type(page) is not int or not 1 <= page <= MAX_PAGES for page in raw)):
+        raise ProtocolError(f"Choose two to {MAX_STOREYS} different pages (1-{MAX_PAGES}) for the floors, ground floor first.")
+    return list(raw)
+
+
 def _decode_request(raw: object) -> tuple[bytes, str, str, int | None, dict[int, dict[str, object]], float | None]:
-    if not isinstance(raw, dict) or set(raw) - {"pdfBase64", "sha256", "name", "page", "scales", "wallThicknessMm"}:
+    if not isinstance(raw, dict) or set(raw) - {"pdfBase64", "sha256", "name", "page", "scales", "wallThicknessMm", "storeyPages"}:
         raise ProtocolError("Invalid plan trace request.")
     encoded, digest, name, page = raw.get("pdfBase64"), raw.get("sha256"), raw.get("name"), raw.get("page")
     if not isinstance(encoded, str) or not 4 <= len(encoded) <= ((MAX_BYTES + 2) // 3) * 4:
@@ -426,7 +442,15 @@ def trace_request(raw: object, *, engine_runner=None) -> dict:
         # A scale the person locked in Takeoff fills any page the engine could not verify itself. The engine's own verified scale wins where it has one.
         for locked_page, locked in locked_scales.items():
             scales.setdefault(locked_page, locked)
-        if requested_page is not None:
+        storey_pages = _storey_pages(raw.get("storeyPages")) if isinstance(raw, dict) else None
+        if storey_pages is not None:
+            for floor_page in storey_pages:
+                if floor_page not in scales:
+                    raise NeedsScaleError(f"Page {floor_page} has no verified drawing scale; it cannot be stacked as a floor, and the 3D model was not guessed.")
+            texts = _page_text(pdf_path)
+            candidates = list(storey_pages)
+            mode = "stacked"
+        elif requested_page is not None:
             if requested_page not in scales:
                 raise NeedsScaleError(f"Page {requested_page} has no verified drawing scale; the 3D model was not guessed.")
             texts = _page_text(pdf_path)
@@ -449,6 +473,7 @@ def trace_request(raw: object, *, engine_runner=None) -> dict:
             scenes: list[tuple[int, int, dict]] = []
             failures = 0
             reasons: list[str] = []
+            page_reasons: dict[int, str] = {}
             for page in candidates:
                 scale = scales.get(page)
                 if not scale:
@@ -462,6 +487,23 @@ def trace_request(raw: object, *, engine_runner=None) -> dict:
                 except (PlanTraceError, KeyError, TypeError, ValueError) as error:
                     failures += 1
                     reasons.append(str(error))
+                    page_reasons[page] = str(error)
+        if storey_pages is not None:
+            by_page = {page: scene for _, page, scene in scenes}
+            for floor_page in storey_pages:
+                if floor_page not in by_page:
+                    raise ProtocolError(f"Page {floor_page} reads no walls ({page_reasons.get(floor_page, 'no scene').rstrip('.')}), so it cannot be stacked as a floor. Nothing was stacked.")
+                walls = int(by_page[floor_page]["summary"]["wallRuns"])
+                if walls < MIN_TILTED_WALL_RUNS:
+                    raise ProtocolError(f"Page {floor_page} reads only {walls} wall{'s' if walls != 1 else ''}, too few for a floor plan, so it cannot be stacked as a floor. Nothing was stacked.")
+            try:
+                stacked = stack_scenes([by_page[floor_page] for floor_page in storey_pages])
+            except PlanTraceError as error:
+                raise ProtocolError(str(error)) from error
+            return {"schema": "xray.plan-trace-result/v1",
+                    "selection": {"mode": "stacked", "page": storey_pages[0], "checkedPages": len(storey_pages), "traceablePages": len(storey_pages), "failedPages": 0,
+                                  "sheets": sheet_count, "withoutScale": max(0, sheet_count - len(scales)), "storeyPages": storey_pages},
+                    "scene": stacked}
         if not scenes:
             # Only the plain "no wall bands" outcome is explained as a drawing-style problem; any other refusal (a limit, a bad roof note) keeps its own reason.
             others = [reason for reason in reasons if not reason.startswith("No wall bands found")]
@@ -486,6 +528,10 @@ def trace_request(raw: object, *, engine_runner=None) -> dict:
                 # How much of the drawing this model is of: every sheet the scale check saw, and those it could not read for want of a verified or locked scale.
                 "sheets": sheet_count,
                 "withoutScale": max(0, sheet_count - len(scales)),
+                # The sheets that read as plans (and can be stacked as floors if the person says which are which), in page order.
+                "planSheets": [{"page": page, "wallRuns": int(found["summary"]["wallRuns"])} for _, page, found in sorted(scenes, key=lambda item: item[1])
+                               if int(found["summary"]["wallRuns"]) >= MIN_TILTED_WALL_RUNS and "tiltDeg" not in found["summary"]
+                               and _text_score(texts.get(page, "")) >= MIN_FLOOR_TEXT_SCORE][:8],
             },
             "scene": scene,
         }

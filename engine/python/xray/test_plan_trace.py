@@ -18,7 +18,7 @@ import pikepdf
 
 from xray.plan_trace import (
     COLLINEAR_TOL_MM, OPENING_MIN_MM, PlanTraceError, WALL_MAX_MM, WALL_MIN_MM,
-    band_region, build_scene, build_scene_straightened, build_scene_with_stroked_walls, classify_openings, dominant_tilt, door_arcs, jamb_pieces, drop_regular_arrays, second_chance_wall_bands, export_wireframe, main, merge_bands, merge_gaps,
+    band_region, build_scene, build_scene_straightened, stack_scenes, build_scene_with_stroked_walls, classify_openings, dominant_tilt, door_arcs, jamb_pieces, drop_regular_arrays, second_chance_wall_bands, export_wireframe, main, merge_bands, merge_gaps,
     open_wall_bands, plan_region, rectangles, rectangles_with_paint,
     rule_confirmed_window_openings, stroked_wall_runs, subpaths,
     symbol_rectangles, trace_plan, traced_openings, validate_trace_scene, wall_bands,
@@ -1153,6 +1153,63 @@ def tilted(page, degrees):
             commands.append([command[0]] + [value for point in points for value in point])
         paths.append(dict(path, commands=commands))
     return dict(page, paths=paths)
+
+
+def two_floor_scenes():
+    """The house on sheet 1 (ground) and a smaller one on sheet 2 (first floor), each read on its own."""
+    ground = filled_house(212)
+    first = page_with([rect_path(x, y, x + w, y + h) for x, y, w, h in [(260, 200, 300, 6), (260, 500, 300, 6), (260, 200, 6, 300), (554, 200, 6, 306)]],
+                      number=2, paint=[{'fill': True, 'fillColor': [0, 0, 0, 255]}] * 4)
+    extracted = {'source': {'name': 'set.pdf', 'sha256': 'a' * 64, 'pageCount': 2}, 'pages': [ground, first]}
+    return [build_scene(extracted, 1, MM_PER_PT), build_scene(extracted, 2, MM_PER_PT)]
+
+
+class StackedStoreyTests(unittest.TestCase):
+    """Plan sheets the person says are floors are stacked: each storey keeps its own walls, openings and links; one roof goes on the top."""
+
+    def test_two_sheets_make_two_storeys_one_above_the_other_with_one_roof_on_top(self):
+        ground, first = two_floor_scenes()
+        scene = stack_scenes([ground, first])
+        validate_trace_scene(scene)
+        self.assertEqual([(s['id'], s['label'], s['elevation']) for s in scene['storeys']], [('floor1', 'Ground floor', 0.0), ('floor2', 'First floor', 3.0)])
+        self.assertTrue(all(obj['storey'] in ('floor1', 'floor2') for obj in scene['objects']))
+        self.assertEqual([obj['id'] for obj in scene['objects'] if obj['category'] == 'roof'], ['floor2-roof-estimated-main'])
+        self.assertEqual(len({obj['id'] for obj in scene['objects']}), len(scene['objects']))
+        walls = lambda storey: [o for o in scene['objects'] if o['storey'] == storey and o['category'] == 'wall']
+        self.assertEqual((len(walls('floor1')), len(walls('floor2'))), (ground['summary']['wallRuns'], first['summary']['wallRuns']))
+        lows = lambda storey: min(min(o['positions'][1::3]) for o in walls(storey))
+        self.assertEqual((lows('floor1'), lows('floor2')), (0.0, 3.0))                      # the first floor starts one level height above the ground
+        roof = next(o for o in scene['objects'] if o['category'] == 'roof')
+        self.assertGreaterEqual(min(roof['positions'][1::3]), 3.0 + 2.7 - 1e-6)           # the roof sits on the first floor's walls
+
+    def test_the_summary_adds_the_floors_up_and_the_assumptions_say_how_they_were_stacked(self):
+        ground, first = two_floor_scenes()
+        scene = stack_scenes([ground, first])
+        summary = scene['summary']
+        self.assertEqual(summary['floors'], 2)
+        self.assertEqual(summary['wallRuns'], ground['summary']['wallRuns'] + first['summary']['wallRuns'])
+        self.assertEqual(summary['openings'], ground['summary']['openings'] + first['summary']['openings'])
+        self.assertEqual(summary['openings'], summary['doors'] + summary['windows'] + summary['unclassifiedOpenings'])
+        self.assertEqual(summary['objects'], len(scene['objects']))
+        self.assertEqual(summary['roofFaces'], first['summary']['roofFaces'])
+        text = ' '.join(scene['assumptions'])
+        self.assertIn('stacked', text)
+        self.assertIn('3 m', text)
+        self.assertEqual([sheet['page'] for sheet in scene['sourceSheets'] if sheet['role'] == 'plan'], [1, 2])
+
+    def test_every_object_keeps_the_link_to_its_own_sheet(self):
+        ground, first = two_floor_scenes()
+        scene = stack_scenes([ground, first])
+        pages = {storey: {ref['page'] for o in scene['objects'] if o['storey'] == storey for ref in o['sourceRefs'] if o['category'] != 'roof'} for storey in ('floor1', 'floor2')}
+        self.assertEqual(pages, {'floor1': {1}, 'floor2': {2}})
+
+    def test_one_sheet_stacks_to_itself_and_floors_drawn_tilted_are_refused(self):
+        ground, _ = two_floor_scenes()
+        single = stack_scenes([ground])
+        self.assertEqual(len(single['storeys']), 1)
+        turned = build_scene_straightened(extracted_for(tilted(filled_house(212), 30.0)), 1, MM_PER_PT)
+        with self.assertRaisesRegex(PlanTraceError, 'tilted'):
+            stack_scenes([ground, turned])
 
 
 class TiltedPlanTests(unittest.TestCase):
