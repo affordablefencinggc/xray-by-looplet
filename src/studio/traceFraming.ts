@@ -428,7 +428,7 @@ export function framedScene(scene: SourceBuilding, runs: readonly TraceRun[], me
   }
   if (scene.objects.length + parts.length > MAX_OBJECTS) throw new Error(`Framing this trace would draw ${parts.length.toLocaleString()} parts, more than the model can hold. Frame fewer walls.`);
   materials["wall-ghost"] = { ...(scene.materials.wall ?? { color: "#e4ddcc", roughness: 0.88 }), opacity: 0.1 };
-  const objects = [...scene.objects.map((part) => (part.category === "wall" ? { ...part, material: "wall-ghost" } : part)), ...parts];
+  const objects = [...scene.objects.map((part) => (part.category === "wall" && part.angleDeg === undefined ? { ...part, material: "wall-ghost" } : part)), ...parts];   // a wall that was not framed stays solid: nothing stands inside it
   const bounds = { min: [...scene.bounds.min] as [number, number, number], max: [...scene.bounds.max] as [number, number, number] };
   for (const part of objects) {
     for (let i = 0; i < part.positions.length; i += 3) {

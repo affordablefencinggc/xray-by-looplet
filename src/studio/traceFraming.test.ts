@@ -203,6 +203,8 @@ test("a wall drawn at another angle is shown as traced and never framed, and the
   const alone = await frameTrace(syntheticScene(), researchedFramingDefaults(), async (request) => resultForAll(request));
   assert.equal(outcome.framed.parts, alone.framed.parts, "the angled wall adds no framing members");
   assert.ok(outcome.framed.scene.objects.some((part) => part.id === "angled1-wall-h-1"), "the angled wall is still in the model");
+  const material = (id: string) => outcome.framed.scene.objects.find((part) => part.id === id)?.material;
+  assert.deepEqual([material("synthetic-wall"), material("angled1-wall-h-1")], ["wall-ghost", "wall"], "the framed wall fades so its members show; the wall that was not framed stays solid");
   assert.ok(!alone.notes.some((note) => /another angle/.test(note.text)), "a plan with none says nothing about them");
 });
 
