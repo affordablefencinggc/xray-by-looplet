@@ -11,6 +11,7 @@ import type { NavigationMode } from "../navigationMovement";
 import type { WalkStart } from "../WalkStartDialog";
 import { ArchitectWalkStart } from "./ArchitectWalkStart";
 import { createWalkCollisionWorld, type WalkCollisionWorld } from "../walkCollision";
+import { ROOF_BLOCKS_START_MESSAGE, ROOF_KIND, roofBlocksWalkStart } from "./walkLevels";
 import { createWalkDoors, type WalkDoorState } from "../WalkDoors";
 import { WalkDoorPrompt } from "../WalkDoorPrompt";
 import { createFirstPersonArm } from "../FirstPersonArm";
@@ -183,6 +184,7 @@ export function Architect3D({
     let syncKeyHint = () => {};
     let shownLevel = "all", shownRoof = true;
     let walkWorld: WalkCollisionWorld | null = null;
+    let roofBlocksStart: ((start: WalkStart) => boolean) | null = null;
     let doors: ReturnType<typeof createWalkDoors> | null = null;
     let arm: ReturnType<typeof createFirstPersonArm> | null = null;
     let currentDoorState: WalkDoorState | null = null;
@@ -296,7 +298,7 @@ export function Architect3D({
       const priorSceneScope = currentSceneScope;
       currentSceneScope = scope;
       navigation?.stop();
-      doors?.dispose(); doors = null; walkWorld = null; currentDoorState = null;
+      doors?.dispose(); doors = null; walkWorld = null; roofBlocksStart = null; currentDoorState = null;
       clear();
       const solids: T.Mesh[] = [], supports: T.Mesh[] = [];
       const doorLeaves: Parameters<typeof createWalkDoors>[0]["doors"][number][] = [];
@@ -398,7 +400,7 @@ export function Architect3D({
             const g = new T.BufferGeometry();
             g.setAttribute("position", new T.Float32BufferAttribute(positions, 3));
             g.computeVertexNormals();
-            mesh(g, r.id, "#677175", 1, 0.7, 0, r.lifecycle?.status);
+            mesh(g, r.id, "#677175", 1, 0.7, 0, r.lifecycle?.status).userData.kind = ROOF_KIND;
             const crease = new T.LineSegments(
               new T.EdgesGeometry(g, 15),
               new T.LineBasicMaterial({ color: "#b4bdbb", transparent: true, opacity: 0.55 }),
@@ -419,11 +421,12 @@ export function Architect3D({
             const g = new T.BufferGeometry();
             g.setAttribute("position", new T.Float32BufferAttribute(positions, 3));
             g.computeVertexNormals();
-            mesh(g, r.id, trim.kind === "fascia" ? "#b4b8af" : "#617073", 1, 0.7, 0, r.lifecycle?.status);
+            mesh(g, r.id, trim.kind === "fascia" ? "#b4b8af" : "#617073", 1, 0.7, 0, r.lifecycle?.status).userData.kind = ROOF_KIND;
           }
         }
       const b = new T.Box3().setFromObject(group);
       walkWorld = createWalkCollisionWorld({ solids: () => solids, supports: () => supports });
+      roofBlocksStart = (start) => roofBlocksWalkStart({ solids, supports, feet: new T.Vector3(start.x, start.elevation, start.z) });
       doors = createWalkDoors({
         doors: doorLeaves,
         camera,
@@ -497,7 +500,11 @@ export function Architect3D({
       fit,
       navigate: (scope, mode, start) =>
         sceneIsCurrent(scope)
-          ? navigation!.start(mode, start)
+          ? navigation!.start(mode, start).catch((error) => {
+              // A walk start the roof alone refuses says so, instead of the plain "no clear landing".
+              if (mode === "walk" && start && roofBlocksStart?.(start)) throw Error(ROOF_BLOCKS_START_MESSAGE);
+              throw error;
+            })
           : Promise.reject(Error("The active project changed before navigation could start.")),
       capture: (scope) =>
         sceneIsCurrent(scope)

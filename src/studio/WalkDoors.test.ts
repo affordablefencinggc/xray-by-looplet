@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import * as THREE from "three";
 import { createWalkDoors, type WalkDoorDefinition, type WalkDoorState } from "./WalkDoors.ts";
 import { prepareSourceWalkDoors } from "./sourceWalkDoors.ts";
@@ -54,6 +55,17 @@ test("closed doorway and open swing area refuse closing without moving the leaf"
   assert(f.leaf.matrix.equals(opened)); assert.equal(f.state()?.open, true);
   f.camera.position.set(0, 1.65, 1); f.camera.lookAt(0, 1.65, 0); f.api.tick(true); f.api.interact();
   assert.equal(f.state()?.open, false); f.api.dispose();
+});
+
+test("an open door can still be closed from beside the leaf that swung away, within the 1.5 m reach and no further", () => {
+  const f = fixture({ reduced: true }); f.api.tick(true); f.api.interact(); assert.equal(f.state()?.open, true);
+  const open = new THREE.Box3().setFromObject(f.leaf), x = (open.min.x + open.max.x) / 2;
+  // 1.2 m beyond the free end of the open leaf: far from the doorway it closes (about 2.1 m), near the leaf itself.
+  f.camera.position.set(x, 1.65, open.min.z - 1.2); f.camera.lookAt(x, 1.65, open.min.z);
+  f.api.tick(true); assert.equal(f.state()?.id, "door-1"); assert.equal(f.state()?.open, true);
+  f.camera.position.set(x, 1.65, open.min.z - 1.8); f.camera.lookAt(x, 1.65, open.min.z);
+  f.api.tick(true); assert.equal(f.state(), null, "1.8 m from the leaf is outside the 1.5 m reach");
+  f.api.dispose();
 });
 
 test("explicit hinge swing refuses opening through a nearby body, but works about one metre away", () => {
@@ -155,4 +167,12 @@ test("empty space in merged leaf geometry does not become a solid swept box", ()
     canvas: { dataset: {} } as unknown as HTMLCanvasElement, reducedMotion: () => true, onChange: value => { state = value; }, invalidate() {} });
   api.tick(true); assert.equal(readState()?.blockedReason, undefined); api.interact(); assert.equal(readState()?.open, true);
   api.dispose(); geometry.dispose(); (mesh.material as THREE.Material).dispose();
+});
+
+test("on a narrow screen the door card puts its name and button on one row, so the stacked prompt stays clear of the 3D view buttons", () => {
+  const css = readFileSync(new URL("./walkDoors.css", import.meta.url), "utf8");
+  const block = /@media \(max-width: 900px\) \{([^]*?)\n\}/.exec(css)?.[1] ?? "";
+  assert.match(block, /\.architect-walk-overlay \.walk-door-card/);
+  assert.match(block, /grid-template-columns: minmax\(0, 1fr\) auto;/);
+  assert.match(block, /\.walk-door-status \{ grid-column: 1 \/ -1; \}/, "the status line stays and spans the card");
 });
