@@ -33,6 +33,12 @@ test("the Design walk picker takes its floors from the scene and shows the note"
   assert.match(source, /floors=\{levels\.map/);
 });
 
+test("the Design walk picker shortens its plan on a short desktop so the final guidance can fit", () => {
+  const css = readFileSync(new URL("../walkStartPlacement.css", import.meta.url), "utf8");
+  const rule = /@media \(min-width: 761px\) and \(max-height: 850px\) \{([^}]*)\}/.exec(css)?.[1] ?? "";
+  assert.match(rule, /\.walk-start-picker \.arch-walk-plan\s*\{\s*height:\s*340px;/);
+});
+
 test("a refused walk start is an alert at the top of the canvas, clear of the legend strip along the bottom", () => {
   const css = readFileSync(new URL("./architect.css", import.meta.url), "utf8");
   const rule = /\.architect-3d-caption\[role="alert"\] \{([^}]*)\}/.exec(css)?.[1] ?? "";
