@@ -394,5 +394,11 @@ class TiltedSheetTests(unittest.TestCase):
         self.assertEqual((scene["summary"]["readMode"], scene["summary"]["wallRuns"]), ("stroke", 8))
 
 
+    def test_hatching_that_shares_one_tilt_is_not_offered_as_walls(self):
+        hatch = {"page": 1, "widthPt": 1191.0, "heightPt": 842.0, "paths": [{"fill": False, "stroke": True, "strokeWidth": 0.5, "commands": [["M", 100 + 4 * i, 100], ["L", 400 + 4 * i, 400]]} for i in range(200)]}
+        extracted = extracted_for(hatch)
+        self.assertIs(_with_tilted_pages_straightened(extracted, [1])["pages"][0], hatch)
+        self.assertIsNone(_single_line_walls(_with_tilted_pages_straightened(extracted, [1]), [1], {1: {"mmPerPt": MM_PER_PT}}))
+
 if __name__ == "__main__":
     unittest.main()

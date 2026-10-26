@@ -19,7 +19,7 @@ import tempfile
 from contextlib import contextmanager
 from pathlib import Path
 
-from xray.plan_trace import (FILL_LUMINANCE_MAX, WALL_MAX_MM, WALL_MIN_MM, PlanTraceError, accept_straightened, build_scene, build_scene_with_stroked_walls, dominant_tilt,
+from xray.plan_trace import (FILL_LUMINANCE_MAX, WALL_MAX_MM, WALL_MIN_MM, PlanTraceError, accept_straightened, build_scene, build_scene_with_stroked_walls, tilt_evidence,
                              straighten_page, straightened_extraction, stroked_wall_runs)
 from xray.source_wireframe import MAX_BYTES, MAX_PAGES, extract_pdf
 
@@ -27,6 +27,7 @@ MAX_REQUEST_BYTES = 42 * 1024 * 1024
 MAX_AUTO_CANDIDATES = 20
 # A plan has at least four walls; fewer long straight lines than this are not offered as single-line walls.
 MIN_STROKED_WALL_LINES = 4
+MAX_TILTED_SINGLE_LINES = 150
 _PLAN_TERMS = (
     ("ground floor plan", 100), ("first floor plan", 100),
     ("upper floor plan", 95), ("floor plan", 90),
@@ -388,8 +389,9 @@ def _with_tilted_pages_straightened(extracted: dict, candidates: list[int]) -> d
     """The extraction with each checked page that is drawn tilted on the sheet turned back to square, so single lines on it can be counted and offered as walls."""
     pages = []
     for page in extracted.get("pages") or []:
-        tilt = dominant_tilt(page) if page.get("page") in candidates else None
-        pages.append(straighten_page(page, tilt) if tilt is not None else page)
+        tilt, lines = tilt_evidence(page) if page.get("page") in candidates else (None, 0)
+        # Hatching shares one tilt too, in hundreds of close parallel lines; a plan drawn in single lines has far fewer, so many more is not offered as walls.
+        pages.append(straighten_page(page, tilt) if tilt is not None and lines <= MAX_TILTED_SINGLE_LINES else page)
     return {**extracted, "pages": pages}
 
 

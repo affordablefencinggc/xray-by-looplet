@@ -479,8 +479,8 @@ def _straight_segments(page):
                 current = start
 
 
-def dominant_tilt(page):
-    """The tilt in degrees, in (-45, 45], that most of a page's long straight lines share when it is more than the reader's tolerance off square, else None.
+def tilt_evidence(page):
+    """(tilt, number of long straight lines sharing it): the tilt in degrees, in (-45, 45], that most of a page's long straight lines share when it is more than the reader's tolerance off square, else (None, 0).
 
     A line's angle is taken modulo 90, so a plan turned a quarter turn is as square as one not turned. The tilt needs at least TILT_MIN_SEGMENTS long lines and
     TILT_MIN_SHARE of all the long line length within TILT_WINDOW_DEG, so a sheet of aimless or several-way lines has none.
@@ -494,7 +494,7 @@ def dominant_tilt(page):
             raise PlanTraceError('Line limit exceeded.')
     total = sum(length for _, length in angles)
     if total <= 0:
-        return None
+        return None, 0
     best = None
     for centre_deg in [step * 0.25 for step in range(360)]:
         inside = [(((angle - centre_deg + 45.0) % 90.0) - 45.0, length) for angle, length in angles if abs(((angle - centre_deg + 45.0) % 90.0) - 45.0) <= TILT_WINDOW_DEG / 2.0]
@@ -503,9 +503,14 @@ def dominant_tilt(page):
             best = (weight, centre_deg, inside)
     weight, centre_deg, inside = best
     if weight < TILT_MIN_SHARE * total or len(inside) < TILT_MIN_SEGMENTS:
-        return None
+        return None, 0
     tilt = ((centre_deg + sum(offset * length for offset, length in inside) / weight + 45.0) % 90.0) - 45.0
-    return None if abs(tilt) <= AXIS_TOL_DEG else round(tilt, 3)
+    return (None, 0) if abs(tilt) <= AXIS_TOL_DEG else (round(tilt, 3), len(inside))
+
+
+def dominant_tilt(page):
+    """The tilt of tilt_evidence, or None."""
+    return tilt_evidence(page)[0]
 
 
 def _turn(frame, x, y, back):
@@ -521,7 +526,8 @@ def _turn(frame, x, y, back):
 def straighten_page(page, degrees):
     """The page turned back to square from `degrees` of tilt, with the frame to turn its source links back to the sheet (`frame`); its tags move with it.
 
-    The turned page is moved so nothing lies outside it and given the size of what it holds; the frame keeps the sheet's own size for the source links.
+    The turned page keeps the sheet's size (so the density test that finds the plan region sees the same sparse sheet it would have seen square) with what it holds
+    centred on it, and is made larger only when the turned plan does not fit; the frame keeps the sheet's own size for the source links.
     """
     width, height = float(page['widthPt']), float(page['heightPt'])
     frame = {'degrees': degrees, 'cx': width / 2.0, 'cy': height / 2.0, 'dx': 0.0, 'dy': 0.0, 'widthPt': width, 'heightPt': height}
@@ -535,8 +541,10 @@ def straighten_page(page, degrees):
             ys.extend(point[1] for point in points)
             commands.append([command[0]] + [value for point in points for value in point])
         paths.append(dict(path, commands=commands))
-    frame['dx'] = TILT_PAGE_MARGIN_PT - (min(xs) if xs else 0.0)
-    frame['dy'] = TILT_PAGE_MARGIN_PT - (min(ys) if ys else 0.0)
+    turned_width = max(width, (max(xs) - min(xs) if xs else 0.0) + 2 * TILT_PAGE_MARGIN_PT)
+    turned_height = max(height, (max(ys) - min(ys) if ys else 0.0) + 2 * TILT_PAGE_MARGIN_PT)
+    frame['dx'] = turned_width / 2.0 - ((min(xs) + max(xs)) / 2.0 if xs else turned_width / 2.0)
+    frame['dy'] = turned_height / 2.0 - ((min(ys) + max(ys)) / 2.0 if ys else turned_height / 2.0)
     paths = [dict(path, commands=[[command[0]] + [value + (frame['dx'] if index % 2 == 0 else frame['dy']) for index, value in enumerate(command[1:])] for command in path['commands']]) for path in paths]
     tags = []
     for tag in page.get('openingTags') or []:
@@ -544,7 +552,7 @@ def straighten_page(page, degrees):
         x, y = _turn(frame, tag['x'], tag['y'], False)
         tags.append(dict(tag, x=x, y=y, box=[min(c[0] for c in corners), min(c[1] for c in corners), max(c[0] for c in corners), max(c[1] for c in corners)], pageBox=list(tag['box'])))
     return dict(page, paths=paths, openingTags=tags, frame=frame,
-                widthPt=(max(xs) - min(xs) if xs else width) + 2 * TILT_PAGE_MARGIN_PT, heightPt=(max(ys) - min(ys) if ys else height) + 2 * TILT_PAGE_MARGIN_PT)
+                widthPt=turned_width, heightPt=turned_height)
 
 
 def straightened_extraction(extracted, number):
