@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import type { PlanBinary } from "./documentContract.ts";
-import { currentModelKind, generateLiveWireframe, MAX_LIVE_TRACE_SOURCE_BYTES, parseLiveWireframe, pathData, supportsLiveTraceSource } from "./liveWireframe.ts";
+import { currentModelKind, generateLiveWireframe, MAX_LIVE_TRACE_SOURCE_BYTES, parseLiveWireframe, pathData, pdfTooBigForOutlineText, pdfTooBigForTracingText, supportsLiveTraceSource } from "./liveWireframe.ts";
 
 const bytes = new TextEncoder().encode("%PDF-live-source");
 const source: PlanBinary = { bytes, sizeBytes: bytes.length, sha256: createHash("sha256").update(bytes).digest("hex"), kind: "pdf", mimeType: "application/pdf", documentId: "trace-fixture-document", name: "plan.pdf" };
@@ -65,6 +65,20 @@ test("result rejects other source/page, count mismatches, invalid commands and n
   assert.throws(() => parseLiveWireframe(badPath, source, 2));
   const badNumber = fixture(); badNumber.pages[0].widthPt = Infinity;
   assert.throws(() => parseLiveWireframe(badNumber, source, 2));
+});
+test("a PDF over the tracing limit is told its size, the limit and what to do, never that its format is not connected", async () => {
+  assert.equal(pdfTooBigForTracingText(74303706), "This PDF is 71 MB, and automatic 3D tracing reads PDFs up to 30 MB. To see it in 3D, print or export just the plan sheets you need as a smaller PDF and open that one. The drawing itself still opens in Drawings and can be measured in Takeoff.");
+  assert.equal(pdfTooBigForOutlineText(74303706), "This PDF is 71 MB, and the 2D source lines read PDFs up to 30 MB too.");
+  assert.match(pdfTooBigForTracingText(31 * 1024 * 1024 + 1), /^This PDF is 31 MB, and/);
+  assert.match(pdfTooBigForTracingText(30 * 1024 * 1024 + 1), /^This PDF is 30 MB, and/);
+  const big = { ...source, bytes: new Uint8Array(MAX_LIVE_TRACE_SOURCE_BYTES + 1), sizeBytes: MAX_LIVE_TRACE_SOURCE_BYTES + 1 };
+  await assert.rejects(generateLiveWireframe(big, 1, undefined, async () => Response.json(fixture())), /^Error: This PDF is 30 MB, and the 2D source lines read PDFs up to 30 MB too\.$/);
+  await assert.rejects(generateLiveWireframe({ ...source, kind: "svg" }, 1, undefined, async () => Response.json(fixture())), /^Error: The 2D source lines read PDF drawings only\.$/);
+});
+test("the viewer says how big the PDF is when that is why there is no live model", async () => {
+  const { readFileSync } = await import("node:fs");
+  const viewer = readFileSync(new URL("./SourceBuildingViewer.tsx", import.meta.url), "utf8");
+  assert.equal(viewer.split("pdfTooBigForTracingText(binary.sizeBytes)").length - 1, 2, "both places that say there is no live model");
 });
 test("a thinned outline keeps its page honest: the count is of what is sent and the page says how many were left out", () => {
   const thinned = fixture();

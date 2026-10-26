@@ -1,0 +1,76 @@
+{
+  "schema": "xray.big-pdf-words/v1",
+  "baseUrl": "http://127.0.0.1:8084/",
+  "mode": "red",
+  "startedAt": "2026-10-26T14:25:29.291Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "78beca1eb5292cd4626584677ae5e7ebbb08d958",
+    "subject": "fix(wording): a PDF over 30 MB is told its size, the limit and what to do, instead of 'this format is not connected' # checkpoint: big-pdf-words-h0",
+    "changes": "M src/studio/liveWireframe.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "public 71 MB civil sample, 35 sheets",
+          "steps": [
+            {
+              "id": "the-71-mb-pdf-opens-in-drawings-with-its-35-sheets",
+              "pass": true,
+              "text": "the Drawings page lists Sheet 35"
+            },
+            {
+              "id": "the-tracing-words-give-the-size-the-limit-and-what-to-do",
+              "pass": false,
+              "text": "reason: This PDF is too big, and automatic 3D tracing reads PDFs up to 30 MB. To see it in 3D, print or export just the plan sheets you need as a smaller PDF and open that one. The drawing itself still opens in Drawings and can be measured in Takeoff. The original drawing and quantity takeoff are unchanged. The 2D source lines could not"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "public 71 MB civil sample, 35 sheets",
+      "steps": [
+        {
+          "id": "the-71-mb-pdf-opens-in-drawings-with-its-35-sheets",
+          "pass": true,
+          "text": "the Drawings page lists Sheet 35"
+        },
+        {
+          "id": "the-tracing-words-give-the-size-the-limit-and-what-to-do",
+          "pass": false,
+          "text": "reason: This PDF is too big, and automatic 3D tracing reads PDFs up to 30 MB. To see it in 3D, print or export just the plan sheets you need as a smaller PDF and open that one. The drawing itself still opens in Drawings and can be measured in Takeoff. The original drawing and quantity takeoff are unchanged. The 2D source lines could not"
+        }
+      ]
+    }
+  ],
+  "failure": "desktop-1280x800: the-tracing-words-give-the-size-the-limit-and-what-to-do: reason: This PDF is too big, and automatic 3D tracing reads PDFs up to 30 MB. To see it in 3D, print or export just the plan sheets you need as a smaller PDF and open that one. The drawing itself still opens in Drawings and can be measured in Takeoff. The original drawing and quantity takeoff are unchanged. The 2D source lines could not",
+  "finishedAt": "2026-10-26T14:25:37.918Z"
+}

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import type { PlanBinary } from "./documentContract.ts";
 import { parseSourceBuilding } from "./sourceBuilding.ts";
+import { pdfTooBigForTracingText } from "./liveWireframe.ts";
 import { generatePlanTrace, PlanTraceNeedsScale, PlanTraceNeedsWallThickness, sourceBuildingToPresentationModel } from "./planTrace.ts";
 import { SCALE_NEEDED_MESSAGE } from "./planTraceGate.ts";
 import { createHash } from "node:crypto";
@@ -220,4 +221,12 @@ test("a scene read from single lines, tinted fills or walls over 400 mm reports 
   }
   scene.summary.readMode = "guess";
   assert.throws(() => parseSourceBuilding(scene));
+});
+
+test("a PDF over 30 MB is refused before anything is sent, with its size and what to do; a file that is not a PDF is told so", async () => {
+  const big = { ...source, bytes: new Uint8Array(30 * 1024 * 1024 + 1), sizeBytes: 30 * 1024 * 1024 + 1 };
+  let calls = 0;
+  await assert.rejects(generatePlanTrace(big, null, undefined, async () => { calls++; return Response.json({}); }), (error: unknown) => error instanceof Error && error.message === pdfTooBigForTracingText(big.sizeBytes));
+  await assert.rejects(generatePlanTrace({ ...source, kind: "svg" }, null, undefined, async () => { calls++; return Response.json({}); }), /^Error: Automatic 3D plan tracing reads PDF drawings only\.$/);
+  assert.equal(calls, 0);
 });

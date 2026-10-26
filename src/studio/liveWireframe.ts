@@ -3,6 +3,19 @@ import type { PlanBinary } from "./documentContract.ts";
 
 export const MAX_LIVE_TRACE_SOURCE_BYTES = 30 * 1024 * 1024;
 
+/** A PDF size in the megabytes a file manager shows. */
+const megabytes = (bytes: number) => `${Math.round(bytes / (1024 * 1024))} MB`;
+
+/** What the person is told when a PDF is over the size automatic 3D tracing reads: its size, the limit, and what to do about it. */
+export function pdfTooBigForTracingText(sizeBytes: number): string {
+  return `This PDF is ${megabytes(sizeBytes)}, and automatic 3D tracing reads PDFs up to 30 MB. To see it in 3D, print or export just the plan sheets you need as a smaller PDF and open that one. The drawing itself still opens in Drawings and can be measured in Takeoff.`;
+}
+
+/** The same limit, said for the 2D source lines (which sit under the tracing words, so this one is short). */
+export function pdfTooBigForOutlineText(sizeBytes: number): string {
+  return `This PDF is ${megabytes(sizeBytes)}, and the 2D source lines read PDFs up to 30 MB too.`;
+}
+
 /** Live reconstruction is currently a local-development PDF workflow. */
 export function supportsLiveTraceSource(
   source: Pick<PlanBinary, "kind" | "sizeBytes" | "bytes"> | null | undefined,
@@ -74,8 +87,9 @@ export function parseLiveWireframe(raw: unknown, source: Pick<PlanBinary, "sha25
 /** Runs the existing local Python engine on current bytes; never loads a cached model. */
 export async function generateLiveWireframe(source: PlanBinary, page: number, signal?: AbortSignal, fetcher: typeof fetch = fetch): Promise<LiveWireframe> {
   signal?.throwIfAborted();
-  if (source.kind !== "pdf" || source.bytes.length === 0 || source.bytes.length > MAX_LIVE_TRACE_SOURCE_BYTES)
-    throw Error("Live source wireframe currently supports PDFs up to 30 MB; this format is not connected.");
+  if (source.kind !== "pdf") throw Error("The 2D source lines read PDF drawings only.");
+  if (source.bytes.length > MAX_LIVE_TRACE_SOURCE_BYTES) throw Error(pdfTooBigForOutlineText(source.bytes.length));
+  if (source.bytes.length === 0) throw Error("The drawing has no bytes to read.");
   if (!Number.isInteger(page) || page < 1 || page > 100) throw Error("Choose a supported source page (1–100).");
   const bytes = Uint8Array.from(source.bytes);
   const digest = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)), n => n.toString(16).padStart(2, "0")).join("");

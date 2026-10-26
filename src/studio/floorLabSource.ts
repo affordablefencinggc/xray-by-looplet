@@ -1,4 +1,5 @@
 import type { PlanBinary } from "./documentContract.ts";
+import { pdfTooBigForTracingText } from "./liveWireframe.ts";
 
 type FloorLabDocument = {
   id: string;
@@ -64,7 +65,7 @@ export function resolveFloorLabSource(state: FloorLabState): FloorLabSourceState
   if (binary.sizeBytes < 1 || binary.bytes.byteLength !== binary.sizeBytes)
     return { status: "unavailable", message: "The active drawing bytes do not match their verified size. Reopen the source in X-Ray before generating a model." };
   if (binary.sizeBytes > 30 * 1024 * 1024)
-    return { status: "unsupported", message: "Automatic 3D tracing supports PDFs up to 30 MB. The active source remains selected; no sample model was substituted." };
+    return { status: "unsupported", message: `${pdfTooBigForTracingText(binary.sizeBytes)} The active source remains selected; no sample model was substituted.` };
 
   const pageCount = document.pageCount;
   const page = state.sheet + 1;
