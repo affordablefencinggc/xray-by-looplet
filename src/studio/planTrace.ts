@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { PlanBinary } from "./documentContract.ts";
+import { MAX_LIVE_TRACE_SOURCE_BYTES, pdfTooBigForTracingText } from "./liveWireframe.ts";
 import { SCALE_NEEDED_MESSAGE, type LockedTraceScale } from "./planTraceGate.ts";
 import { parseSourceBuilding, type SourceBuilding } from "./sourceBuilding.ts";
 import { parsePresentationModel, type PresentationModel } from "./sourceModel.ts";
@@ -172,8 +173,9 @@ export async function generatePlanTrace(
     !(Number.isFinite(wallThicknessMm) && wallThicknessMm >= WALL_THICKNESS_MIN_MM && wallThicknessMm <= WALL_THICKNESS_MAX_MM)
   )
     throw Error(`The wall thickness must be between ${WALL_THICKNESS_MIN_MM} and ${WALL_THICKNESS_MAX_MM} mm.`);
-  if (source.kind !== "pdf" || source.bytes.length === 0 || source.bytes.length > 30 * 1024 * 1024)
-    throw Error("Automatic 3D plan tracing supports PDFs up to 30 MB.");
+  if (source.kind !== "pdf") throw Error("Automatic 3D plan tracing reads PDF drawings only.");
+  if (source.bytes.length > MAX_LIVE_TRACE_SOURCE_BYTES) throw Error(pdfTooBigForTracingText(source.bytes.length));
+  if (source.bytes.length === 0) throw Error("The drawing has no bytes to read.");
   if (page !== null && (!Number.isInteger(page) || page < 1 || page > 100))
     throw Error("Choose a supported source page (1–100).");
   const bytes = Uint8Array.from(source.bytes);
