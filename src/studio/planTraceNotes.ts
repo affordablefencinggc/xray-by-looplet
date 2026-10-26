@@ -13,6 +13,8 @@ export function planTraceReadNotes(summary: SourceBuilding["summary"]): string[]
     notes.push(`Some walls are thicker than 400 mm (up to ${Math.round(summary.thicknessMm?.max ?? 0)} mm). They were read as masonry or retaining walls, and their thickness is measured from the drawing.`);
   if (summary.tiltDeg !== undefined)
     notes.push(`This plan is drawn about ${Math.abs(Math.round(summary.tiltDeg))} degrees off square on the sheet. It was turned back to square to be read, so the model is shown square; the source links still point at the tilted drawing on the sheet.`);
+  if (summary.angledWalls !== undefined)
+    notes.push(angledWallsNote(summary.angledWalls, summary.angles ?? []));
   const thick = summary.excludedThickBands ?? 0;
   if (thick > 0)
     notes.push(`${thick} filled band${thick === 1 ? "" : "s"} thicker than 400 mm ${thick === 1 ? "was" : "were"} not read as ${thick === 1 ? "a wall" : "walls"}. If the building has thicker walls, they are missing from this model.`);
@@ -20,6 +22,12 @@ export function planTraceReadNotes(summary: SourceBuilding["summary"]): string[]
   if (outside > 0)
     notes.push(`${outside} wall-like band${outside === 1 ? "" : "s"} outside the area the drawing occupies ${outside === 1 ? "was" : "were"} not used (a title block or a frame is the usual reason). If part of the building is missing from the model, this is why.`);
   return notes;
+}
+
+/** "4 walls drawn about 30 degrees off the rest of the plan were read by turning the sheet back ...": what the person should know about walls at another angle than the plan's own. */
+export function angledWallsNote(walls: number, angles: readonly number[]): string {
+  const where = angles.length ? ` about ${angles.map((angle) => Math.abs(Math.round(angle))).join(" and ")}` : "";
+  return `${walls} wall${walls === 1 ? "" : "s"} drawn${where} degrees off the rest of the plan ${walls === 1 ? "was" : "were"} read by turning the sheet back by that angle. ${walls === 1 ? "It is" : "They are"} shown at ${walls === 1 ? "its" : "their"} angle, with no roof over ${walls === 1 ? "it" : "them"}, and ${walls === 1 ? "is" : "are"} not framed. The openings in ${walls === 1 ? "it are" : "them are"} not read.`;
 }
 
 /**

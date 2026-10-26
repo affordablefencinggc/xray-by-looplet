@@ -83,6 +83,16 @@ function drawing({ style, grey = 0, thicknessMm = 212, strokePt = 6, doors = nul
   return `${head}\n${ops.join("\n")}${swings ? "\nq 0 G 1 w\n" + swings + "\nQ" : ""}`;
 }
 
+/**
+ * A second building beside the house, turned `angle` degrees about its own corner: four filled walls of the house's thickness (200 x 100 pt, 7 m x 3.5 m at 1:100), no openings.
+ * It stands clear of the house to the right, the way a separate block or an angled wing is drawn on a site plan. Counted in the walls drawn: 4.
+ */
+function wingBody({ angle, thicknessMm = 212 }) {
+  const t = thicknessMm / MM_PER_PT, L = 200, D = 100, rad = (angle * Math.PI) / 180, c = Math.cos(rad), s = Math.sin(rad);
+  const rects = [[0, 0, L, t], [0, D - t, L, t], [0, 0, t, D], [L - t, 0, t, D]];
+  return `q ${f(c * 1000) / 1000} ${f(s * 1000) / 1000} ${f(-s * 1000) / 1000} ${f(c * 1000) / 1000} 950 ${f(fy(300))} cm\n0 g\n${rects.map(([x, y, w, h]) => `${f(x)} ${f(y)} ${f(w)} ${f(h)} re f`).join("\n")}\nQ`;
+}
+
 /** The whole page as a raw PDF: the drawing (optionally rotated about the house centre), then the title and the printed scale, never rotated. */
 export function pdfFor(variant) {
   const angle = variant.angle ?? 0, cx = X0 + WW / 2, cy = fy(Y0 + HH / 2);
@@ -93,7 +103,8 @@ export function pdfFor(variant) {
     : body;
   const text = (x, y, size, label) => `BT /F1 ${size} Tf ${x} ${fy(y)} Td (${label}) Tj ET`;
   const tags = tagText(variant.tags, variant.stray, (variant.thicknessMm ?? 212) / MM_PER_PT, text);
-  const content = `${placed}\n0 g\n${text(900, 780, 14, "GROUND FLOOR PLAN")}\n${text(900, 800, 12, "SCALE 1:100 @ A3")}\n${tags ? tags + "\n" : ""}`;
+  const wing = variant.wing === undefined ? "" : `${wingBody({ angle: variant.wing, thicknessMm: variant.thicknessMm })}\n`;
+  const content = `${placed}\n${wing}0 g\n${text(900, 780, 14, "GROUND FLOOR PLAN")}\n${text(900, 800, 12, "SCALE 1:100 @ A3")}\n${tags ? tags + "\n" : ""}`;
   const objs = [
     "<< /Type /Catalog /Pages 2 0 R >>",
     "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
@@ -156,6 +167,8 @@ export function cases() {
   for (const angle of [0, 15, 30, 45, 90]) add("orientation (black fill, 212 mm)", `fill rotated ${angle} deg`, { style: "fill", angle });
   for (const angle of [15, 45, 90]) add("orientation (double line, 212 mm)", `double rotated ${angle} deg`, { style: "double", angle });
   for (const angle of [15, 45, 90]) add("orientation (single stroke, 6 pt)", `stroke rotated ${angle} deg`, { style: "stroke", angle });
+  // Wave 3: a separate block beside the house, turned about its own corner (4 more walls, 12 in all); read by turning the sheet back by the block's angle.
+  for (const wing of [0, 15, 30, 45, 60, -20]) add("a block at another angle beside the house (black fill, 212 mm)", `house and block turned ${wing} deg`, { style: "fill", wing });
   return out;
 }
 
@@ -169,7 +182,8 @@ export function runCase(variant, name, wallThicknessMm = null) {
   if (json?.scene) {
     const s = json.scene.summary;
     const walls = s.wallRuns, openings = s.openings;
-    const verdict = walls === TRUTH.walls && openings === TRUTH.openings ? "read" : walls > 0 ? "read with different counts" : "walls not found";
+    const drawnWalls = TRUTH.walls + (variant.wing === undefined ? 0 : 4);
+    const verdict = walls === drawnWalls && openings === TRUTH.openings ? "read" : walls > 0 ? "read with different counts" : "walls not found";
     return { verdict, walls, openings, doors: s.doors ?? null, windows: s.windows ?? s.ruleConfirmedWindows ?? null, tags: s.openingTags ?? null, unclassifiedOpenings: s.unclassifiedOpenings ?? null, readMode: s.readMode ?? null, thicknessMedianMm: s.thicknessMm?.median ?? null, scale: s.calibration?.value ?? null, scaleVerified: s.calibration?.verified ?? null, seconds, message: null };
   }
   const message = String(json?.error ?? json?.message ?? r.stderr ?? "no answer").replace(/\s+/g, " ").slice(0, 220);

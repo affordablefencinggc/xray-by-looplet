@@ -18,7 +18,7 @@ import pikepdf
 
 from xray.plan_trace import (
     COLLINEAR_TOL_MM, OPENING_MIN_MM, PlanTraceError, WALL_MAX_MM, WALL_MIN_MM,
-    band_region, build_scene, build_scene_straightened, stack_scenes, build_scene_with_stroked_walls, classify_openings, dominant_tilt, door_arcs, jamb_pieces, drop_regular_arrays, second_chance_wall_bands, export_wireframe, main, merge_bands, merge_gaps,
+    band_region, build_scene, build_scene_straightened, other_angles, stack_scenes, with_angled_walls, build_scene_with_stroked_walls, classify_openings, dominant_tilt, door_arcs, jamb_pieces, drop_regular_arrays, second_chance_wall_bands, export_wireframe, main, merge_bands, merge_gaps,
     open_wall_bands, plan_region, rectangles, rectangles_with_paint,
     rule_confirmed_window_openings, stroked_wall_runs, subpaths,
     symbol_rectangles, trace_plan, traced_openings, validate_trace_scene, wall_bands,
@@ -1427,6 +1427,130 @@ class TaggedOpeningRecoveryTests(unittest.TestCase):
         page['openingTags'] = tags_from_lines([{'text': '870 @ 2040', 'box': (1300, 400, 1360, 408)}])
         scene = build_scene(extracted_for(page), 1, 1.0)
         self.assertEqual((scene['summary']['openings'], scene['summary']['wallRuns'], scene['summary']['openingTags']['recovered']), (1, 3, 1))
+
+
+def turned_about(points, pivot, degrees):
+    """Points turned `degrees` about a pivot (written here on its own, not with the code under test)."""
+    c, s = math.cos(math.radians(degrees)), math.sin(math.radians(degrees))
+    return [(pivot[0] + (x - pivot[0]) * c - (y - pivot[1]) * s, pivot[1] + (x - pivot[0]) * s + (y - pivot[1]) * c) for x, y in points]
+
+
+def wing_paths(degrees, thickness_mm=212, pivot=(950.0, 300.0), length=200.0, depth=100.0):
+    """The four walls of a separate block beside the house (length x depth in points, wall thickness in mm), turned about its corner: filled rectangles written as four-corner paths."""
+    t = thickness_mm / MM_PER_PT
+    rects = [(0, 0, length, t), (0, depth - t, length, t), (0, 0, t, depth), (length - t, 0, t, depth)]
+    paths = []
+    for x, y, w, h in rects:
+        corners = turned_about([(pivot[0] + x, pivot[1] + y), (pivot[0] + x + w, pivot[1] + y), (pivot[0] + x + w, pivot[1] + y + h), (pivot[0] + x, pivot[1] + y + h)], pivot, degrees)
+        paths.append([['M', *corners[0]], ['L', *corners[1]], ['L', *corners[2]], ['L', *corners[3]], ['Z']])
+    return paths
+
+
+def house_with_wing(degrees, wing_thickness_mm=212, wing_fill=0.0, house_thickness_mm=212):
+    house = filled_house(house_thickness_mm)
+    level = int(round(wing_fill * 255))
+    paths = wing_paths(degrees, wing_thickness_mm)
+    return dict(house, paths=house['paths'] + [dict(commands=commands, fill=True, fillColor=[level, level, level, 255]) for commands in paths])
+
+
+def with_wing(page, **options):
+    return with_angled_walls(extracted_for(page), 1, MM_PER_PT, build_scene(extracted_for(page), 1, MM_PER_PT), options)
+
+
+class AngledWingTests(unittest.TestCase):
+    """A plan that reads as drawn, with a wing or block drawn at another angle: the wing's walls are read by turning the sheet back by that angle, added at their angle, and the rest is never read differently."""
+
+    def test_the_angles_long_lines_share_beside_the_plans_own_are_found(self):
+        for degrees in (15, 30, 45, 60):
+            found = other_angles(house_with_wing(degrees), MM_PER_PT)
+            self.assertEqual(len(found), 1, degrees)
+            self.assertAlmostEqual((found[0] - degrees + 45) % 90 - 45, 0.0, delta=0.5)
+        self.assertEqual(other_angles(filled_house(212), MM_PER_PT), [])                       # a square plan has none
+        one_line = page_with([[['M', 100, 100], ['L', 220, 220]]])
+        self.assertEqual(other_angles(one_line, MM_PER_PT), [])                                # one diagonal line is not a wall
+
+    def test_the_wing_s_walls_are_added_at_their_angle_and_counted(self):
+        plain = build_scene(extracted_for(house_with_wing(30)), 1, MM_PER_PT)
+        scene = with_wing(house_with_wing(30))
+        self.assertEqual(plain['summary']['wallRuns'], 8)                                      # as drawn, the wing is not seen
+        self.assertEqual((scene['summary']['wallRuns'], scene['summary']['angledWalls']), (12, 4))
+        self.assertEqual(len(scene['summary']['angles']), 1)
+        self.assertAlmostEqual(scene['summary']['angles'][0], 30.0, delta=0.5)
+        angled = [o for o in scene['objects'] if o['category'] == 'wall' and 'angleDeg' in o]
+        self.assertEqual(len(angled), 4)
+        self.assertTrue(all(o['id'].startswith('angled1-wall-') and abs(o['angleDeg'] - 30.0) < 0.5 for o in angled))
+        self.assertEqual(scene['summary']['objects'], len(scene['objects']))
+        validate_trace_scene(scene)
+
+    def test_a_wing_wall_stands_at_its_angle_with_its_true_length_and_thickness(self):
+        scene = with_wing(house_with_wing(30))
+        wall = next(o for o in scene['objects'] if o['id'].startswith('angled1-') and o['label'] == '7056 mm wall')
+        corners = [wall['positions'][i:i + 3] for i in range(0, 12, 3)]                          # the bottom face
+        edges = [(b[0] - a[0], b[2] - a[2]) for a, b in zip(corners, corners[1:] + corners[:1])]
+        lengths = sorted(round(math.hypot(dx, dz) * 1000) for dx, dz in edges)
+        self.assertAlmostEqual(lengths[0], 212, delta=3)
+        self.assertAlmostEqual(lengths[-1], 7056, delta=3)
+        long_edge = max(edges, key=lambda e: math.hypot(*e))
+        self.assertAlmostEqual(math.degrees(math.atan2(long_edge[1], long_edge[0])) % 90, 30.0, delta=0.5)
+        self.assertEqual((wall['positions'][1], wall['positions'][13]), (0.0, 2.7))             # on the ground, a wall high
+
+    def test_everything_the_ordinary_reader_found_is_unchanged(self):
+        page = house_with_wing(30)
+        plain = build_scene(extracted_for(page), 1, MM_PER_PT)
+        scene = with_wing(page)
+        self.assertEqual([o for o in scene['objects'] if 'angleDeg' not in o], plain['objects'])
+        self.assertEqual(scene['summary']['openings'], plain['summary']['openings'])
+        self.assertEqual(scene['summary']['roofFaces'], plain['summary']['roofFaces'])
+        square = build_scene(extracted_for(filled_house(212)), 1, MM_PER_PT)
+        self.assertEqual(with_angled_walls(extracted_for(filled_house(212)), 1, MM_PER_PT, square, {}), square)   # a plan with no other angle is returned as it was
+
+    def test_the_scene_bounds_hold_the_wing_and_the_scene_says_what_was_done(self):
+        scene = with_wing(house_with_wing(45))
+        for obj in scene['objects']:
+            for axis in range(3):
+                values = obj['positions'][axis::3]
+                self.assertGreaterEqual(min(values), scene['bounds']['min'][axis] - 1e-6)
+                self.assertLessEqual(max(values), scene['bounds']['max'][axis] + 1e-6)
+        text = ' '.join(scene['assumptions'])
+        self.assertIn('4 walls drawn about 45 degrees off the rest of the plan', text)
+        self.assertIn('no roof', text)
+
+    def test_every_wing_wall_links_back_to_its_drawing_on_the_sheet(self):
+        scene = with_wing(house_with_wing(30))
+        for obj in (o for o in scene['objects'] if 'angleDeg' in o):
+            ref = obj['sourceRefs'][0]
+            left, top, right, bottom = ref['region']
+            self.assertTrue(890 <= left < right <= 1191 and 0 <= top < bottom <= 842, ref['region'])    # beside the house (it stands right of x 840), on the sheet
+            self.assertTrue(all(left - 0.5 <= x <= right + 0.5 and top - 0.5 <= y <= bottom + 0.5 for x, y in ref['trace']))
+            edge = [(b[0] - a[0], b[1] - a[1]) for a, b in zip(ref['trace'], ref['trace'][1:] + ref['trace'][:1])]
+            self.assertEqual(sorted({round(math.degrees(math.atan2(dy, dx)) % 90, 0) for dx, dy in edge if math.hypot(dx, dy) > 1}), [30.0])
+            self.assertIn('off the rest of the plan', ref['note'])
+
+    def test_what_is_not_a_wall_of_this_plan_is_not_added(self):
+        hatch = [dict(commands=[['M', 880 + 6 * i, 100], ['L', 940 + 6 * i, 160]], fill=False, stroke=True) for i in range(40)]
+        house = filled_house(212)
+        hatched = dict(house, paths=house['paths'] + hatch)
+        self.assertEqual(with_wing(hatched)['summary'].get('angledWalls', 0), 0)               # hatch lines are strokes, not filled bands
+        self.assertEqual(with_wing(house_with_wing(30, wing_thickness_mm=300, house_thickness_mm=90))['summary'].get('angledWalls', 0), 0)    # a wall 300 mm thick where the plan's are 90 mm: more than twice as thick
+        self.assertEqual(with_wing(house_with_wing(30, wing_thickness_mm=140, house_thickness_mm=90))['summary'].get('angledWalls', 0), 4)    # but 140 mm beside 90 mm is a wall of this plan
+        self.assertEqual(with_wing(house_with_wing(30, wing_fill=0.8))['summary'].get('angledWalls', 0), 0)             # a pale tint is not the dark poche the plan's walls are
+
+    def test_a_plan_turned_on_the_sheet_and_a_sheet_of_single_lines_are_not_supplemented(self):
+        turned = build_scene_straightened(extracted_for(tilted(house_with_wing(0), 25.0)), 1, MM_PER_PT)
+        self.assertNotIn('angledWalls', with_angled_walls(extracted_for(tilted(house_with_wing(0), 25.0)), 1, MM_PER_PT, turned, {})['summary'])
+        stroke = build_scene_with_stroked_walls(extracted_for(stroked_page(centrelines())), 1, MM_PER_PT, 212.0)
+        self.assertEqual(with_angled_walls(extracted_for(stroked_page(centrelines())), 1, MM_PER_PT, stroke, {}), stroke)
+
+    def test_two_wings_at_two_angles_are_both_read_and_stacked_floors_keep_the_count(self):
+        house = house_with_wing(30)
+        second = [dict(commands=commands, fill=True, fillColor=[0, 0, 0, 255]) for commands in wing_paths(-20, pivot=(960.0, 520.0), length=180.0, depth=90.0)]
+        page = dict(house, paths=house['paths'] + second)
+        scene = with_wing(page)
+        self.assertEqual((scene['summary']['angledWalls'], len(scene['summary']['angles'])), (8, 2))
+        self.assertEqual({o['id'].split('-')[0] for o in scene['objects'] if 'angleDeg' in o}, {'angled1', 'angled2'})
+        stacked = stack_scenes([scene, scene])
+        self.assertEqual(stacked['summary']['angledWalls'], 16)
+        validate_trace_scene(stacked)
 
 
 if __name__ == '__main__':

@@ -140,4 +140,15 @@ Regenerate: `node proof/growth/2026-10-26-plan-coverage/matrix.mjs` from the rep
 | stroke rotated 45 deg | asks for a wall thickness | - | - | - | - | - | 8 single lines; suggests 212 mm |
 | stroke rotated 90 deg | asks for a wall thickness | - | - | - | - | - | 8 single lines; suggests 212 mm |
 
-**Total:** 71 plans; 50 read as drawn, 21 not.
+## a block at another angle beside the house (black fill, 212 mm)
+
+| Case | Verdict | Walls | Openings (door / window / not classified) | Mode | Thickness read (mm) | Scale | Engine said |
+|---|---|---|---|---|---|---|---|
+| house and block turned 0 deg | read | 12 | 3 (0 / 0 / 3) | poche | 212 | 1:100 (verified) |  |
+| house and block turned 15 deg | read | 12 | 3 (0 / 0 / 3) | poche | 212 | 1:100 (verified) |  |
+| house and block turned 30 deg | read | 12 | 3 (0 / 0 / 3) | poche | 212 | 1:100 (verified) |  |
+| house and block turned 45 deg | read | 12 | 3 (0 / 0 / 3) | poche | 212 | 1:100 (verified) |  |
+| house and block turned 60 deg | read | 12 | 3 (0 / 0 / 3) | poche | 212 | 1:100 (verified) |  |
+| house and block turned -20 deg | read | 12 | 3 (0 / 0 / 3) | poche | 212 | 1:100 (verified) |  |
+
+**Total:** 77 plans; 56 read as drawn, 21 not.

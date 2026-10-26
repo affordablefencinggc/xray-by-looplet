@@ -1,0 +1,247 @@
+{
+  "schema": "xray.plan-trace.angled-wings/v1",
+  "baseUrl": "http://127.0.0.1:8084/",
+  "mode": "green",
+  "startedAt": "2026-10-26T11:59:39.072Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "717d025d85dfdf70b5e2a0bea4eedb03b89d0f43",
+    "subject": "fix(plan-trace): a wall that was not framed stays solid in the framed view # checkpoint: plan-angled-wings-h0b",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "synthetic house with a separate block turned 30 degrees",
+          "steps": [
+            {
+              "id": "the-house-alone-reads-8-walls-and-says-nothing-about-angles",
+              "pass": true,
+              "text": "status: Plan sheet 1 | 8 wall runs | 3 openings (0 doors, 0 windows, 3 not classified) | 12 source-linked ob; 705 framing parts; read notes: none"
+            },
+            {
+              "id": "the-block-s-four-walls-are-counted",
+              "pass": true,
+              "text": "status: Plan sheet 1 | 12 wall runs | 3 openings (0 doors, 0 windows, 3 not classified) | 16 source-linked objects | 1"
+            },
+            {
+              "id": "the-view-says-which-walls-were-read-at-an-angle",
+              "pass": true,
+              "text": "read notes: 4 walls drawn about 30 degrees off the rest of the plan were read by turning the sheet back by that angle. They are shown at their angle, with no roof over them, and are not framed. The openings in them are not read."
+            },
+            {
+              "id": "the-block-adds-no-framing-members",
+              "pass": true,
+              "text": "705 parts with the block, 705 for the house alone"
+            },
+            {
+              "id": "the-framing-says-4-walls-were-not-framed-and-why",
+              "pass": true,
+              "text": "framing notes: Framing notes (2): some walls were framed differently from the drawing or not at all 4 walls are drawn at another angle than the rest of the plan and are shown as traced, not framed: the framing builds walls square to the plan's axes. Wall run 2 | 22.578 m | w"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "model": "synthetic house with a separate block turned 30 degrees",
+          "steps": [
+            {
+              "id": "the-house-alone-reads-8-walls-and-says-nothing-about-angles",
+              "pass": true,
+              "text": "status: Plan sheet 1 | 8 wall runs | 3 openings (0 doors, 0 windows, 3 not classified) | 12 source-linked ob; 705 framing parts; read notes: none"
+            },
+            {
+              "id": "the-block-s-four-walls-are-counted",
+              "pass": true,
+              "text": "status: Plan sheet 1 | 12 wall runs | 3 openings (0 doors, 0 windows, 3 not classified) | 16 source-linked objects | 1"
+            },
+            {
+              "id": "the-view-says-which-walls-were-read-at-an-angle",
+              "pass": true,
+              "text": "read notes: 4 walls drawn about 30 degrees off the rest of the plan were read by turning the sheet back by that angle. They are shown at their angle, with no roof over them, and are not framed. The openings in them are not read."
+            },
+            {
+              "id": "the-block-adds-no-framing-members",
+              "pass": true,
+              "text": "705 parts with the block, 705 for the house alone"
+            },
+            {
+              "id": "the-framing-says-4-walls-were-not-framed-and-why",
+              "pass": true,
+              "text": "framing notes: Framing notes (2): some walls were framed differently from the drawing or not at all 4 walls are drawn at another angle than the rest of the plan and are shown as traced, not framed: the framing builds walls square to the plan's axes. Wall run 2 | 22.578 m | w"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "The house with a block turned 30 degrees: the view says four walls were read at their angle and are not framed",
+      "file": "runs/desktop-1280x800/01-notes.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 87100,
+      "sha256": "a923f4b557ea2f668ace87e472b1c16bb880acb9cc19c09e8d7a011a67b06f93"
+    },
+    {
+      "kind": "The framed house, and beside it the block of four walls at its angle, solid because it is not framed, with no roof over it",
+      "file": "runs/desktop-1280x800/02-model.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 135853,
+      "sha256": "bb91c8ffe302ca85b38a2240cc9e48c5e21db9e9990aef50f08f6fa840dc00ab"
+    },
+    {
+      "kind": "The same model from above: the block stands at 30 degrees to the house's walls",
+      "file": "runs/desktop-1280x800/03-plan-view.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 60173,
+      "sha256": "19242c5355f108d5ab034b0dc74be5ff588b49ce56ba66bc04d19c9d1585d8d1"
+    },
+    {
+      "kind": "The house with a block turned 30 degrees: the view says four walls were read at their angle and are not framed",
+      "file": "runs/tablet-834x1112/01-notes.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 120808,
+      "sha256": "ae961a91c1d113c27b44df7976c2d6de727d01a55c8dd467258d8688a1f5b90d"
+    },
+    {
+      "kind": "The framed house, and beside it the block of four walls at its angle, solid because it is not framed, with no roof over it",
+      "file": "runs/tablet-834x1112/02-model.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 143094,
+      "sha256": "a89b504ba1b82f8e466abdd3cf95c45c2fa4312240361a280dac257d25b6e097"
+    },
+    {
+      "kind": "The same model from above: the block stands at 30 degrees to the house's walls",
+      "file": "runs/tablet-834x1112/03-plan-view.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 70610,
+      "sha256": "1126cb199767a269c7910f47cde3f797589d8cf7dee25051a14b5bec9a27bd0b"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "synthetic house with a separate block turned 30 degrees",
+      "steps": [
+        {
+          "id": "the-house-alone-reads-8-walls-and-says-nothing-about-angles",
+          "pass": true,
+          "text": "status: Plan sheet 1 | 8 wall runs | 3 openings (0 doors, 0 windows, 3 not classified) | 12 source-linked ob; 705 framing parts; read notes: none"
+        },
+        {
+          "id": "the-block-s-four-walls-are-counted",
+          "pass": true,
+          "text": "status: Plan sheet 1 | 12 wall runs | 3 openings (0 doors, 0 windows, 3 not classified) | 16 source-linked objects | 1"
+        },
+        {
+          "id": "the-view-says-which-walls-were-read-at-an-angle",
+          "pass": true,
+          "text": "read notes: 4 walls drawn about 30 degrees off the rest of the plan were read by turning the sheet back by that angle. They are shown at their angle, with no roof over them, and are not framed. The openings in them are not read."
+        },
+        {
+          "id": "the-block-adds-no-framing-members",
+          "pass": true,
+          "text": "705 parts with the block, 705 for the house alone"
+        },
+        {
+          "id": "the-framing-says-4-walls-were-not-framed-and-why",
+          "pass": true,
+          "text": "framing notes: Framing notes (2): some walls were framed differently from the drawing or not at all 4 walls are drawn at another angle than the rest of the plan and are shown as traced, not framed: the framing builds walls square to the plan's axes. Wall run 2 | 22.578 m | w"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "model": "synthetic house with a separate block turned 30 degrees",
+      "steps": [
+        {
+          "id": "the-house-alone-reads-8-walls-and-says-nothing-about-angles",
+          "pass": true,
+          "text": "status: Plan sheet 1 | 8 wall runs | 3 openings (0 doors, 0 windows, 3 not classified) | 12 source-linked ob; 705 framing parts; read notes: none"
+        },
+        {
+          "id": "the-block-s-four-walls-are-counted",
+          "pass": true,
+          "text": "status: Plan sheet 1 | 12 wall runs | 3 openings (0 doors, 0 windows, 3 not classified) | 16 source-linked objects | 1"
+        },
+        {
+          "id": "the-view-says-which-walls-were-read-at-an-angle",
+          "pass": true,
+          "text": "read notes: 4 walls drawn about 30 degrees off the rest of the plan were read by turning the sheet back by that angle. They are shown at their angle, with no roof over them, and are not framed. The openings in them are not read."
+        },
+        {
+          "id": "the-block-adds-no-framing-members",
+          "pass": true,
+          "text": "705 parts with the block, 705 for the house alone"
+        },
+        {
+          "id": "the-framing-says-4-walls-were-not-framed-and-why",
+          "pass": true,
+          "text": "framing notes: Framing notes (2): some walls were framed differently from the drawing or not at all 4 walls are drawn at another angle than the rest of the plan and are shown as traced, not framed: the framing builds walls square to the plan's axes. Wall run 2 | 22.578 m | w"
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-10-26T12:00:28.135Z"
+}
