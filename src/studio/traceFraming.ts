@@ -110,14 +110,17 @@ function gapOf(part: BuildingPart): Gap {
 export function runsFromTrace(scene: SourceBuilding): TraceRuns {
   const unframed: UnframedItem[] = [];
   const pieces: Piece[] = [];
+  // A scene of stacked floors is framed on its ground floor only: walls of different floors can share a line, and the framing stands on the ground. The upper floors stay as traced.
+  const ground = scene.storeys?.[0]?.id;
+  const onGround = (part: BuildingPart) => ground === undefined || part.storey === ground;
   for (const part of scene.objects) {
-    if (part.category !== "wall") continue;
+    if (part.category !== "wall" || !onGround(part)) continue;
     const piece = pieceOf(part);
     if (piece.t > MAX_WALL_THICKNESS_M) unframed.push({ id: part.id, what: "wall", reason: `${Math.round(piece.t * 1000)} mm thick: thicker than a framed wall` });
     else if (piece.b - piece.a < MIN_RUN_M) unframed.push({ id: part.id, what: "wall", reason: "shorter than 100 mm" });
     else pieces.push(piece);
   }
-  const gaps = scene.objects.filter((part) => part.category === "opening").map(gapOf);
+  const gaps = scene.objects.filter((part) => part.category === "opening" && onGround(part)).map(gapOf);
   const usedGaps = new Set<string>();
   const wallHeightM = pieces.length ? Math.max(...pieces.map((piece) => piece.h)) : scene.summary.wallHeightM ?? 2.4;
 
@@ -388,6 +391,7 @@ export function framedScene(scene: SourceBuilding, runs: readonly TraceRun[], me
       parts.push({
         id: part.id,
         category,
+        ...(scene.storeys ? { storey: scene.storeys[0]!.id, level: "ground" as const } : {}),
         label: `${plateLabel} ${part.id}`,
         positions: mesh.positions,
         indices: mesh.indices,
@@ -536,6 +540,9 @@ export async function frameTrace(scene: SourceBuilding, defaults: FramingDefault
   const traced = runsFromTrace(scene);
   const notes: FramingNote[] = [];
   for (const item of traced.unframed) notes.push({ level: "warning", text: `${item.what === "opening" ? "Opening" : "Wall"} ${item.id} was not framed: ${item.reason}.` });
+  // (after the unframed notes: the refusal message below reads the notes that follow them)
+  const upperWalls = scene.storeys && scene.storeys.length > 1 ? scene.objects.filter((part) => part.category === "wall" && part.storey !== scene.storeys![0]!.id).length : 0;
+  if (upperWalls > 0) notes.push({ level: "warning", text: `Only the ground floor is framed: the ${upperWalls} wall${upperWalls === 1 ? "" : "s"} on the upper floors ${upperWalls === 1 ? "is" : "are"} shown as traced, not framed.` });
   const results: WallFramingResult[] = [];
   const batches = framingBatches(traced.runs, traced.wallHeightM, defaults);
   assertWithinFramingLimit(batches, scene.summary.wallRuns);

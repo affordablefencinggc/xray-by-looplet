@@ -54,6 +54,43 @@ function output() {
 }
 const input = { pdfBase64: "JVBERi0=", sha256: sha, name: "plan.pdf" };
 
+/** The one-wall scene twice, a floor above the other, the ground floor drawn on page 2 and the first floor on page 3. */
+function stackedOutput(floors: number[] = [2, 3]) {
+  const base = scene();
+  const wall = base.objects[0]!;
+  const floor = (index: number) => ({ ...wall, id: `floor${index + 1}-wall-1`, storey: `floor${index + 1}`, sourceRefs: [{ ...wall.sourceRefs[0]!, page: floors[index]! }] });
+  return {
+    schema: "xray.plan-trace-result/v1",
+    selection: { mode: "stacked", page: floors[0]!, checkedPages: floors.length, traceablePages: floors.length, failedPages: 0, storeyPages: floors },
+    scene: {
+      ...base,
+      source: { ...base.source, pageCount: 3 },
+      storeys: floors.map((_, index) => ({ id: `floor${index + 1}`, label: index === 0 ? "Ground floor" : "First floor", elevation: index * 3 })),
+      bounds: { min: [0, 0, 0], max: [2, 6, 4] },
+      objects: floors.map((_, index) => floor(index)),
+      sourceSheets: floors.map((page) => ({ page, title: `Page ${page}`, width: 200, height: 150, role: "plan" })),
+      summary: { ...base.summary, wallRuns: floors.length, objects: floors.length, floors: floors.length },
+    },
+  };
+}
+
+test("a stacked result is accepted only for the floors that were asked for, each object linked to the sheet of its own floor", () => {
+  const input = { pdfBase64: "JVBERi0=", sha256: sha, name: "plan.pdf", storeyPages: [2, 3] };
+  assert.equal(validatePlanTraceResult(stackedOutput(), input).selection.mode, "stacked");
+  assert.throws(() => validatePlanTraceResult(stackedOutput([2, 3]), { ...input, storeyPages: [3, 2] }), /does not match/, "the floors in another order are another request");
+  assert.throws(() => validatePlanTraceResult(output(), input), /does not match/, "a single-sheet answer is not a stacked one");
+  const swapped = stackedOutput();
+  swapped.scene.objects[1]!.sourceRefs[0]!.page = 2;
+  assert.throws(() => validatePlanTraceResult(swapped, input), /does not match/, "the first floor's wall must be linked to its own sheet");
+  assert.throws(() => validatePlanTraceResult(stackedOutput(), { pdfBase64: "JVBERi0=", sha256: sha, name: "plan.pdf" }), /does not match/, "a stacked answer to a request that asked for none is refused");
+});
+
+test("the floors in a request are two to four different pages", () => {
+  const base = { pdfBase64: "JVBERi0=", sha256: sha, name: "plan.pdf" };
+  assert.equal(planTraceRequestSchema.safeParse({ ...base, storeyPages: [2, 3] }).success, true);
+  for (const storeyPages of [[2], [2, 2], [1, 2, 3, 4, 5], [0, 1], [2, 3.5]]) assert.equal(planTraceRequestSchema.safeParse({ ...base, storeyPages }).success, false, JSON.stringify(storeyPages));
+});
+
 test("the sheet counts are optional, kept when present, and refused when they make no sense", () => {
   const withCounts = output();
   withCounts.selection = { ...withCounts.selection, sheets: 14, withoutScale: 4 } as typeof withCounts.selection;

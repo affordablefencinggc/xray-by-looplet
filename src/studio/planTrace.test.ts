@@ -184,6 +184,19 @@ test("a typed wall thickness is sent with the request only when there is one, an
   }
 });
 
+test("the floors the person chose are sent with the request, only when there are at least two, and a stacked answer must be the floors that were asked for", async () => {
+  let sent: Record<string, unknown> = {};
+  const stacked = (floors: number[]) => ({ ...response(), selection: { mode: "stacked", page: floors[0], checkedPages: floors.length, traceablePages: floors.length, failedPages: 0, storeyPages: floors } });
+  const answer = (floors: number[]) => async (_url: unknown, init?: RequestInit) => { sent = JSON.parse(String(init?.body)); return Response.json(stacked(floors)); };
+  const result = await generatePlanTrace(source, null, undefined, answer([2, 1]), [], undefined, [2, 1]);
+  assert.deepEqual(sent.storeyPages, [2, 1]);
+  assert.equal(result.selection.mode, "stacked");
+  await generatePlanTrace(source, null, undefined, async (_url, init) => { sent = JSON.parse(String(init?.body)); return Response.json(response()); }, [], undefined, [2]);
+  assert.equal("storeyPages" in sent, false, "one floor is no stack");
+  await assert.rejects(generatePlanTrace(source, null, undefined, answer([1, 2]), [], undefined, [2, 1]), /does not belong/, "the floors in another order are another request");
+  await assert.rejects(generatePlanTrace(source, null, undefined, async () => Response.json(response()), [], undefined, [2, 1]), /does not belong/, "a one-sheet answer is not a stacked one");
+});
+
 test("a needs-wall-thickness answer is an ordinary state carrying the figures, a real refusal is still an error", async () => {
   await assert.rejects(
     generatePlanTrace(source, null, undefined, async () => Response.json({ schema: "xray.plan-trace-needs-wall-thickness/v1", message: "This sheet draws its walls as single lines.", strokedLines: 8, suggestedThicknessMm: 212 })),

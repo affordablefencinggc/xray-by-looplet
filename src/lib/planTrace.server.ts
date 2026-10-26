@@ -25,6 +25,8 @@ export const planTraceRequestSchema = z
     scales: z.array(lockedScaleSchema).max(100).optional(),
     /** How thick the walls are, for a sheet that draws them as single lines. Supplied by the person; never defaulted or read from a line weight. */
     wallThicknessMm: z.number().min(60).max(400).optional(),
+    /** The pages the person says are floors, ground floor first (two to four different pages). Nothing is stacked without it. */
+    storeyPages: z.array(z.number().int().min(1).max(100)).min(2).max(4).refine((pages) => new Set(pages).size === pages.length).optional(),
   })
   .strict();
 const requestSchema = planTraceRequestSchema;
@@ -34,7 +36,7 @@ const outputSchema = z
     schema: z.literal("xray.plan-trace-result/v1"),
     selection: z
       .object({
-        mode: z.enum(["automatic", "selected"]),
+        mode: z.enum(["automatic", "selected", "stacked"]),
         page: z.number().int().min(1).max(100),
         checkedPages: z.number().int().positive().max(20),
         traceablePages: z.number().int().positive().max(20),
@@ -42,6 +44,10 @@ const outputSchema = z
         /** How many sheets the drawing has and how many of them were not read for want of a verified or locked scale (absent in an older result). */
         sheets: z.number().int().positive().max(100).optional(),
         withoutScale: z.number().int().nonnegative().max(100).optional(),
+        /** The sheets that read as plans, in page order (absent in an older result): the ones the person can say are floors. */
+        planSheets: z.array(z.object({ page: z.number().int().min(1).max(100), wallRuns: z.number().int().nonnegative() }).strict()).max(8).optional(),
+        /** Set for a stacked result: the pages the person said are the floors, ground floor first. */
+        storeyPages: z.array(z.number().int().min(1).max(100)).min(2).max(4).optional(),
       })
       .strict(),
     scene: z.unknown(),
@@ -72,19 +78,30 @@ export function validatePlanTraceResult(
 ): PlanTraceResult {
   const output = outputSchema.parse(raw);
   const scene = parseSourceBuilding(output.scene);
+  // A stacked result is of the floors the person named, in that order; each object belongs to the sheet of its own floor.
+  const floors = input.storeyPages;
+  const stackedWrong =
+    floors !== undefined &&
+    (output.selection.mode !== "stacked" ||
+      JSON.stringify(output.selection.storeyPages) !== JSON.stringify(floors) ||
+      scene.storeys?.length !== floors.length ||
+      scene.objects.some((part) => {
+        const index = scene.storeys?.findIndex((storey) => storey.id === part.storey) ?? -1;
+        return index < 0 || part.sourceRefs[0]?.page !== floors[index];
+      }));
+  const singleWrong =
+    floors === undefined &&
+    (scene.objects.some((part) => part.sourceRefs[0]?.page !== output.selection.page) ||
+      (input.page !== undefined && (output.selection.mode !== "selected" || output.selection.page !== input.page)) ||
+      (input.page === undefined && output.selection.mode !== "automatic"));
   if (
     scene.source.sha256 !== input.sha256 ||
     !scene.sourceSheets.some((sheet) => sheet.page === output.selection.page) ||
     // An object belongs to the selected plan sheet: its first reference is there. Further references may cite a supporting sheet the scene itself declares
     // (a roof whose pitch note is on a notes or elevations sheet), never one it does not.
-    scene.objects.some(
-      (part) =>
-        part.sourceRefs[0]?.page !== output.selection.page ||
-        part.sourceRefs.some((ref) => !scene.sourceSheets.some((sheet) => sheet.page === ref.page)),
-    ) ||
-    (input.page !== undefined &&
-      (output.selection.mode !== "selected" || output.selection.page !== input.page)) ||
-    (input.page === undefined && output.selection.mode !== "automatic")
+    scene.objects.some((part) => part.sourceRefs.some((ref) => !scene.sourceSheets.some((sheet) => sheet.page === ref.page))) ||
+    stackedWrong ||
+    singleWrong
   ) {
     throw new AssistantServiceError(
       "Python trace result does not match the active document and selected sheet.",
