@@ -8,5 +8,5 @@
 - [x] Assess the D desktop-fit suggestion on the populated synthetic project: the table fits at desktop and remains reachable with a scroll note on tablet.
 - [ ] Supplemental raw-CDP fit check on a fresh empty draft failed at the table-fit assertion and remains unresolved; see the H1 evidence archive.
 - [x] Merged-tip source tests, typecheck, and planning tests passed; gate logs are under `h1/gates/`.
-- [ ] Complete the production build and proof-expiry gate, then commit-pinned H2 verification.
+- [x] H2 production Vite build passed under the authorized local 20 percent CPU cap after the DANS1 SSH check was denied; proof-expiry found 0 stale rows; commit-pinned verifier passed. No native acceptance claim.
 - [x] Keep N-03 partial and unchecked; no standards values or real cable-table values are included.
