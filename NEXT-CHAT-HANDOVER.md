@@ -1,5 +1,16 @@
 # X-Ray by Looplet - A-Z verification handover
 
+STATE AT 2026-10-27 03:00 (chief chat xray-engine-ad). READ THIS BLOCK FIRST: everything below it was written on 2026-10-22 and is out of date (D-15 is verified, for one).
+- Integration tip c48ba8f2 on codex/automatic-live-plan-trace-20261017, pushed to github. Verified rows: 57 of 375 (see the countdown in CLAUDE.md).
+- EXPIRED VERIFIED ROWS (node scripts/proof-expiry.mjs): R-01 and R-02. Cause: the chief's viewer changes (the material fix in SourceModelViewer.tsx, the PDF size wording in SourceBuildingViewer.tsx) and the merge of codex-b's branch, all pushed without running proof-expiry first.
+  - R-01: evidence is already refreshed on branch feature/reprove-r01 (clone C:\repos\xray-engine-ad, commit 4f7dfba3: harness PASS at c48ba8f2 with a clean tree, 48 captures, gates and keyboard suite exit 0). A rehearsal of the pin in a scratch clone gave 9 of 11 checks. What is left: the register row must cite c48ba8f2 (edit PROFESSIONAL-A-Z-CHECKLIST.md, then node planning/professional-coverage/generate.mjs), commit the steps files that pin-verify rewrites, then node proof/growth/2026-10-22-az-pricing-rows/tools/pin-verify.mjs --rows R-01 --h0 c48ba8f2 --h1 <the commit that holds the register edit>; expect 11/11.
+  - R-02: its package proof/growth/2026-10-25-r02-fly-walk has to be re-run (refresh-proof.mjs --rows R-02) and pinned the same way.
+  - Blocked on the board: codex-t2 holds PROFESSIONAL-A-Z-CHECKLIST.md and public/industry-coverage (claimed 2026-10-26 22:26 Brisbane, nothing committed since 22:28) and codex-b holds the R-02 package. The chief asked both to release in codex-inbox.md at 02:24 and has had no answer. Rule: do not edit claimed files; a claim over 12 hours old is not a licence either, message first. Daniel decides.
+  - Nine partial rows are stale too (R-07, R-08, R-14 from the viewer changes; X-07, U-05, U-06, Z-09, C-12, T-05 from the architect changes). They still say partial, so they are honest, only out of date.
+- Codex: neither Codex chat has written anything since 22:36 on 26 Oct. Codex A has 137 uncommitted files for N-09 in its clone; none of it is merged. Codex B's feature/editing-escape-select (T5, U-06, R-02 picker fit) was merged by the chief as d041232d without a delivery note, after checking its evidence files and the gates on the merged result.
+- Topic 4 (PDF plan to 3D) is the chief's. What was done on 26 and 27 Oct is in proof/growth/2026-10-26-plan-* and 2026-10-27-* (plan-orientation, viewer-material-refresh, plan-dimension-check, trace-axes-revision, outline-thinning, big-pdf). The 3D view of a traced plan used to be a mirror image of the drawing; fixed in 67b6b31e. The old black roof slope was a stale shader after transparent to solid; fixed in 85357d1d.
+- Questions waiting for Daniel: may the chief edit the register while codex-t2 is idle; is "whole documents" about fence materials from a traced run; the path of the Nerang A100 PDF; the dependency upgrade (npm audit fix, package-lock.json only, not started); the roof fitted to the footprint (it changes the real plan's 4 roof faces guard number).
+
 ```
 cd C:\repos\xray-engine
 ```
