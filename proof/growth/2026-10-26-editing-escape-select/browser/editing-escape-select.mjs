@@ -53,7 +53,7 @@ async function openArchitect() {
 
 async function designCounts() {
   return page.locator(".architect-header").innerText().then(text => {
-    const match = text.match(/(\d+) walls?\s*·\s*(\d+) openings?/);
+    const match = text.match(/(\d+) walls?\s*\u00b7\s*(\d+) openings?/);
     assert.ok(match, `Could not read design counts from: ${text}`);
     return { walls: Number(match[1]), openings: Number(match[2]) };
   });
