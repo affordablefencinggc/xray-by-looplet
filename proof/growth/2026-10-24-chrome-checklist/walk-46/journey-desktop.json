@@ -1,0 +1,83 @@
+{
+  "walk": 46,
+  "date": "2026-10-26",
+  "branch": "feature/checker-walk46-electrical-d",
+  "testedCodeTip": "d0730aa37ea3665c6197b65ab6db431755f320d9",
+  "scope": "Independent walk of merged Walk 39 item D: one row per circuit",
+  "browser": "Headless Chromium with Playwright",
+  "pointerLockGuard": true,
+  "desktopViewport": { "width": 1280, "height": 800 },
+  "freshProfile": true,
+  "desktopStateCaptures": 36,
+  "primaryWorkflow": {
+    "clicks": 4,
+    "typedFields": 5,
+    "choices": 2,
+    "planClicks": 0,
+    "route": [
+      "Select Estimate",
+      "Expand Industry worksheets",
+      "Select Electrical",
+      "Add circuit row",
+      "Enter circuit id, board, load and source",
+      "Enter way and phase",
+      "Save circuit row",
+      "Reload, restore into a new context and inspect Load schedule"
+    ]
+  },
+  "syntheticCircuit": {
+    "circuit": "TST-1",
+    "board": "MB-1",
+    "loadKw": 1.25,
+    "source": "Synthetic load schedule",
+    "way": 3,
+    "phase": "L1"
+  },
+  "persistence": {
+    "sameContextReload": true,
+    "newContextWithSavedStorage": true,
+    "loadScheduleValuesMatch": true
+  },
+  "startingCurrentCheck": {
+    "inputs": "1250 W, 230 V, PF 1",
+    "handCalculatedAmps": 5.4347826,
+    "displayedAndAcceptedAmps": 5.435,
+    "currentRemainsEditable": true
+  },
+  "layout": {
+    "desktopPageOverflowPx": 0,
+    "desktopTableScrollWidthPx": 1120,
+    "desktopTableClientWidthPx": 496,
+    "desktopTableInternalOverflowPx": 624,
+    "tabletPageOverflowPx": 0,
+    "tabletTableScrollWidthPx": 1120,
+    "tabletTableClientWidthPx": 726,
+    "tabletTableInternalOverflowPx": 394,
+    "scrollGuidanceVisible": true
+  },
+  "consoleAndPageErrors": [],
+  "desktopHarnessErrors": [
+    "Duplicate Estimate button locator; corrected by scoping to Main workflow.",
+    "Two text locators for Industry worksheets timed out; corrected by using the visible summary element.",
+    "Generic select locator matched 11 controls; corrected by using the labelled Industry worksheet select.",
+    "Circuit id label included new row; corrected by using the exact visible label.",
+    "One malformed CSS selector in the harness was corrected before any app state changed."
+  ],
+  "tabletHarnessNote": "First replay used an ASCII-encoded static option label and timed out; no app state changed. The replay then chose the Electrical label from the visible options and completed all 11 steps.",
+  "limits": [
+    "One synthetic circuit only; duplicate and conflicting legacy rows were not exercised.",
+    "The optional voltage-drop-run checkbox in the summary row was not exercised.",
+    "No plan or customer drawing was used.",
+    "No phone, real tablet hardware, screen reader or electrical design acceptance was tested."
+  ],
+  "capturesOpenedAndRetained": [
+    "w46-desktop-empty-circuit-table.png",
+    "w46-desktop-row-restored-new-context.png",
+    "w46-desktop-load-schedule.png",
+    "w46-desktop-calculated-starting-current.png",
+    "w46-tablet-empty-circuit-table.png",
+    "w46-tablet-saved-way-and-phase.png",
+    "w46-tablet-row-persisted-after-reload.png",
+    "w46-tablet-load-schedule.png"
+  ]
+}
