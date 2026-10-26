@@ -336,6 +336,95 @@ def open_runs(page, tolerance_deg=AXIS_TOL_DEG, collinear_pt=0.75):
     return runs
 
 
+def stroked_wall_runs(page, mm_per_pt, tolerance_deg=AXIS_TOL_DEG):
+    """Straight axis-aligned runs a person could mean as single-line walls, as (axis, perp, low, high) in page points.
+
+    They come from OPEN subpaths that were not painted filled, joined where collinear, and are at least a wall's length (MIN_WALL_LENGTH_MM):
+    a tick, a dimension arrowhead or a hatch stroke is not offered. Diagonals and curves are not here (a diagonal is never snapped to a wall).
+    A closed shape is not here either: a closed outline is read as a wall band, or not, by the ordinary reader.
+    """
+    # A path with a curve in it is left out whole: its chord would look like a straight wall.
+    stroked = {'paths': [path for path in page.get('paths') or []
+                         if path.get('fill') is not True and not any(command[0] == 'C' for command in path.get('commands') or [])]}
+    minimum_pt = MIN_WALL_LENGTH_MM / mm_per_pt
+    runs = []
+    for x1, y1, x2, y2 in open_runs(stroked, tolerance_deg):
+        if abs(y2 - y1) <= abs(x2 - x1):
+            axis, perp, low, high = 'h', (y1 + y2) / 2.0, min(x1, x2), max(x1, x2)
+        else:
+            axis, perp, low, high = 'v', (x1 + x2) / 2.0, min(y1, y2), max(y1, y2)
+        if high - low >= minimum_pt:
+            runs.append((axis, perp, low, high))
+    return runs
+
+
+def _wall_thickness(value):
+    """A person-supplied wall thickness in millimetres, or an error naming the range the reader can use."""
+    if (type(value) not in (int, float) or not math.isfinite(value)
+            or not WALL_MIN_MM <= float(value) <= WALL_MAX_MM):
+        raise PlanTraceError(f'A wall thickness must be a number between {WALL_MIN_MM:g} and {WALL_MAX_MM:g} mm.')
+    return float(value)
+
+
+def with_stroked_walls(page, mm_per_pt, thickness_mm):
+    """A copy of the page in which each single-line wall run is also a filled band of the thickness the person supplied. Returns (page, runs used).
+
+    The thickness is never read from the drawing (a drawn line weight is not a wall thickness). Where a run's end lies on the centreline of a
+    perpendicular run (a corner or a T drawn centre to centre) it is lengthened by half the thickness so the corner is closed to the outer face; an
+    end that is free, or that already reaches a perpendicular wall's face, is not lengthened, so the gap an opening makes keeps the width drawn.
+    """
+    thickness = _wall_thickness(thickness_mm)
+    thickness_pt = thickness / mm_per_pt
+    half = thickness_pt / 2.0
+    runs = stroked_wall_runs(page, mm_per_pt)
+    if len(runs) > MAX_WALLS:
+        raise PlanTraceError('Wall band limit exceeded.')
+
+    def lengthened(index, end):
+        axis, perp, low, high = runs[index]
+        at = low if end == 'low' else high
+        for other_axis, other_perp, other_low, other_high in runs:
+            if other_axis == axis:
+                continue
+            on_centreline = abs(other_perp - at) <= thickness_pt / 4.0
+            along = other_low - thickness_pt / 4.0 <= perp <= other_high + thickness_pt / 4.0
+            if on_centreline and along:
+                return True
+        return False
+
+    synthetic = []
+    for index, (axis, perp, low, high) in enumerate(runs):
+        low_end = low - (half if lengthened(index, 'low') else 0.0)
+        high_end = high + (half if lengthened(index, 'high') else 0.0)
+        if axis == 'h':
+            rect = (low_end, perp - half, high_end, perp + half)
+        else:
+            rect = (perp - half, low_end, perp + half, high_end)
+        x0, y0, x1, y1 = rect
+        synthetic.append({'id': f'stroke-wall-{index + 1}', 'fill': True, 'stroke': False, 'fillColor': [0, 0, 0, 255], 'strokeWidth': None,
+                          'commands': [['M', x0, y0], ['L', x1, y0], ['L', x1, y1], ['L', x0, y1], ['Z']]})
+    return {**page, 'paths': list(page.get('paths') or []) + synthetic}, len(synthetic)
+
+
+def build_scene_with_stroked_walls(extracted, number, mm_per_pt, thickness_mm, **options):
+    """build_scene, and where the sheet has no readable wall bands, single-line walls given the thickness the person supplied.
+
+    A sheet that reads on its own (filled poche, double lines, outlines) is read exactly as build_scene reads it and the typed thickness is not used.
+    """
+    thickness = _wall_thickness(thickness_mm)
+    try:
+        return build_scene(extracted, number, mm_per_pt, **options)
+    except PlanTraceError as error:
+        if not str(error).startswith('No wall bands found'):
+            raise
+    page = next(candidate for candidate in extracted['pages'] if candidate['page'] == number)
+    stroked_page, used = with_stroked_walls(page, mm_per_pt, thickness)
+    if not used:
+        raise PlanTraceError('No wall bands found on this page; no scene written.')
+    swapped = {**extracted, 'pages': [stroked_page if candidate['page'] == number else candidate for candidate in extracted['pages']]}
+    return build_scene(swapped, number, mm_per_pt, stroked_thickness_mm=thickness, **options)
+
+
 def wall_bands(page, mm_per_pt):
     """Thin axis-aligned rectangles measured as wall bands.
 
@@ -1071,8 +1160,12 @@ def _box(shape, mm_per_pt, page_w, page_h):
 
 
 def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_M,
-                head_depth_m=DEFAULT_HEAD_DEPTH_M, scale=None, roof_spec=None):
-    """Turn one extracted page into a validated xray.source-building/v1 scene."""
+                head_depth_m=DEFAULT_HEAD_DEPTH_M, scale=None, roof_spec=None, stroked_thickness_mm=None):
+    """Turn one extracted page into a validated xray.source-building/v1 scene.
+
+    stroked_thickness_mm is set only by build_scene_with_stroked_walls, when the page's walls are single lines given a thickness the person supplied:
+    it changes the wording and the read mode the scene reports, never the geometry.
+    """
     page = next((p for p in extracted['pages'] if p['page'] == number), None)
     if page is None:
         raise PlanTraceError('Selected page is not in the extraction.')
@@ -1132,7 +1225,10 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
         band['bottom'], band['top'] = 0.0, float(wall_height_m)
         references = [_reference(
             number, band['rect'],
-            ('Wall band outline traced in page points; band thickness is measured '
+            (f'Wall band built from a single stroked line, centred on it, with the wall thickness the person supplied ({stroked_thickness_mm:g} mm): '
+             'the drawing does not say how thick this wall is.'
+             if stroked_thickness_mm is not None else
+             'Wall band outline traced in page points; band thickness is measured '
              'from the drawing. This band is a filled, dark-painted poche band.'
              if read_mode == 'poche' else
              'Wall band outline traced in page points; band thickness is measured '
@@ -1332,6 +1428,10 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
             'shapes are not. Where a sheet draws its walls as outlines instead, '
             'closed bands are isolated by drawing density and regular close-spaced '
             'parallel bands (stair treads, hatching, dimension ticks) are discarded.',
+            *([f'The walls on this sheet are single stroked lines, which carry no thickness: every wall was given the {stroked_thickness_mm:g} mm the person '
+               'supplied, centred on its line, and corners drawn centre to centre were closed to the outer face. Every long straight line on the sheet '
+               'counts as a wall, so lines that are not walls (grid lines, dimension lines) become walls too. Nothing here is a measured thickness.']
+              if stroked_thickness_mm is not None else []),
             'Wall height is a presentation assumption and opening head/sill heights '
             'are inferred; neither is read from the drawing.',
             'A traced opening is a gap between collinear wall bands inside the '
@@ -1373,9 +1473,9 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
                        'bands (' + {'poche': 'filled dark poche',
                                     'outline': 'outlines and paired open strokes',
                                     'shape': 'shape only, no paint evidence on this page'}
-                       [read_mode] + ') plus collinear gap detection and '
+                       [read_mode] + (', single stroked lines given the thickness the person supplied' if stroked_thickness_mm is not None else '') + ') plus collinear gap detection and '
                        'rule-confirmed short window gaps'),
-            'readMode': read_mode,
+            'readMode': 'stroke' if stroked_thickness_mm is not None else read_mode,
             'status': 'automatic-approximate',
             'calibration': {'mmPerPt': mm_per_pt,
                             'value': calibration.get('value'),

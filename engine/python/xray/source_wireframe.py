@@ -7,7 +7,8 @@ Curves remain cubic curves, not guessed wall or component geometry.
 Each path record carries its paint mode (`fill`, `stroke`) and, for a filled
 path, its fill colour (`fillColor`, RGBA 0-255 or None) next to its commands.
 That is additive: the commands and every other field are unchanged, and a
-consumer that ignores the new fields behaves exactly as before.
+consumer that ignores the new fields behaves exactly as before. A stroked
+path also carries `strokeWidth` in page points (None when it is not stroked).
 """
 from __future__ import annotations
 
@@ -147,6 +148,13 @@ def extract_pdf(path, pages=None):
                                 fill_color = [red.value, green.value, blue.value, alpha.value]
                         commands = []; pending = []; has_move = False
                         display = compose(view, matrix)
+                        # The stroke width is in the path's own units: bring it to page points by the transform's scale, the way the points are
+                        # brought. It tells a hairline from a drawn-thick line; it is not a wall thickness and nothing reads it as one.
+                        stroke_width = None
+                        if stroke.value:
+                            width = ctypes.c_float()
+                            if raw.FPDFPageObj_GetStrokeWidth(obj, width):
+                                stroke_width = round(_finite(width.value * math.sqrt(abs(display[0]*display[3] - display[1]*display[2]))), 4)
                         for n in range(count_segments):
                             segment = raw.FPDFPath_GetPathSegment(obj, n)
                             x = ctypes.c_float(); y = ctypes.c_float()
@@ -178,7 +186,7 @@ def extract_pdf(path, pages=None):
                             # panel or tinted window pan that has the same shape.
                             # A consumer cannot recover either from the commands.
                             records.append({'id': f'p{page_number}/' + '/'.join(map(str, identity)), 'objectIndices': list(identity), 'segmentCount': count_segments,
-                                            'fill': bool(fill.value), 'stroke': bool(stroke.value), 'fillColor': fill_color, 'commands': commands})
+                                            'fill': bool(fill.value), 'stroke': bool(stroke.value), 'fillColor': fill_color, 'strokeWidth': stroke_width, 'commands': commands})
                 walk(page, IDENTITY)
                 result_pages.append({'page': page_number, 'widthPt': width, 'heightPt': height, 'cropBox': crop, 'rotation': rotation, 'coordinateSystem': 'display-page-top-left-points',
                     'status': 'partial' if records else 'unsupported', 'pathCount': len(records), 'counts': page_counts, 'omissions': omissions, 'paths': records})

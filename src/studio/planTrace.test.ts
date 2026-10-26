@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import type { PlanBinary } from "./documentContract.ts";
 import { parseSourceBuilding } from "./sourceBuilding.ts";
-import { generatePlanTrace, PlanTraceNeedsScale, sourceBuildingToPresentationModel } from "./planTrace.ts";
+import { generatePlanTrace, PlanTraceNeedsScale, PlanTraceNeedsWallThickness, sourceBuildingToPresentationModel } from "./planTrace.ts";
 import { SCALE_NEEDED_MESSAGE } from "./planTraceGate.ts";
 import { createHash } from "node:crypto";
 
@@ -170,4 +170,39 @@ test("a needs-scale answer is an ordinary state, not a failure, and carries the 
     generatePlanTrace(source, null, undefined, async () => Response.json({ error: "Plan tracing failed." }, { status: 422 })),
     (error: unknown) => !(error instanceof PlanTraceNeedsScale) && /Plan tracing failed/.test(String((error as Error).message)),
   );
+});
+
+test("a typed wall thickness is sent with the request only when there is one, and a thickness the reader cannot use never leaves the browser", async () => {
+  let sent: Record<string, unknown> = {};
+  const answer = async (_url: unknown, init?: RequestInit) => { sent = JSON.parse(String(init?.body)); return Response.json(response()); };
+  await generatePlanTrace(source, null, undefined, answer, [], 212);
+  assert.equal(sent.wallThicknessMm, 212);
+  await generatePlanTrace(source, null, undefined, answer, []);
+  assert.equal("wallThicknessMm" in sent, false);
+  for (const bad of [0, 59.9, 400.1, -5, Number.NaN, Number.POSITIVE_INFINITY]) {
+    await assert.rejects(generatePlanTrace(source, null, undefined, async () => { throw Error("the request must not be made"); }, [], bad), /wall thickness must be between 60 and 400 mm/);
+  }
+});
+
+test("a needs-wall-thickness answer is an ordinary state carrying the figures, a real refusal is still an error", async () => {
+  await assert.rejects(
+    generatePlanTrace(source, null, undefined, async () => Response.json({ schema: "xray.plan-trace-needs-wall-thickness/v1", message: "This sheet draws its walls as single lines.", strokedLines: 8, suggestedThicknessMm: 212 })),
+    (error: unknown) => error instanceof PlanTraceNeedsWallThickness && error.strokedLines === 8 && error.suggestedThicknessMm === 212 && /single lines/.test(error.message),
+  );
+  await assert.rejects(
+    generatePlanTrace(source, null, undefined, async () => Response.json({ schema: "xray.plan-trace-needs-wall-thickness/v1", message: "Hairlines.", strokedLines: 8, suggestedThicknessMm: null })),
+    (error: unknown) => error instanceof PlanTraceNeedsWallThickness && error.suggestedThicknessMm === null,
+  );
+  await assert.rejects(
+    generatePlanTrace(source, null, undefined, async () => Response.json({ error: "Plan tracing failed." }, { status: 422 })),
+    (error: unknown) => !(error instanceof PlanTraceNeedsWallThickness) && /Plan tracing failed/.test(String((error as Error).message)),
+  );
+});
+
+test("a scene built from single stroked lines reports the stroke read mode and still parses", () => {
+  const scene = JSON.parse(JSON.stringify(sourceBuilding()));
+  scene.summary.readMode = "stroke";
+  assert.equal(parseSourceBuilding(scene).summary.readMode, "stroke");
+  scene.summary.readMode = "guess";
+  assert.throws(() => parseSourceBuilding(scene));
 });

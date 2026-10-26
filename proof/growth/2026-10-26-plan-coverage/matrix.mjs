@@ -80,22 +80,25 @@ export function pdfFor(variant) {
 /** The matrix: one dimension varied at a time around the plan the engine is known to read (black fill, 212 mm walls, no rotation), plus style by rotation. */
 export function cases() {
   const out = [];
-  const add = (group, name, variant) => out.push({ group, name, variant });
+  const add = (group, name, variant, typedMm = null) => out.push({ group, name, variant, typedMm });
   for (const grey of [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]) add("fill shade", `fill grey ${grey}`, { style: "fill", grey });
   for (const mm of [40, 60, 70, 90, 140, 212, 300, 380, 400, 600]) add("wall thickness (black fill)", `fill ${mm} mm`, { style: "fill", thicknessMm: mm });
   for (const mm of [60, 70, 90, 140, 212, 300, 380, 420, 600]) add("double line (gap = thickness)", `double ${mm} mm`, { style: "double", thicknessMm: mm });
   for (const mm of [90, 212, 420]) add("outline and hatch", `outline ${mm} mm`, { style: "outline", thicknessMm: mm });
   for (const mm of [90, 212, 420]) add("outline and hatch", `hatch ${mm} mm`, { style: "hatch", thicknessMm: mm });
   for (const pt of [0.25, 0.5, 1, 2, 4, 6, 12]) add("single stroke (centre line, width in points)", `stroke ${pt} pt`, { style: "stroke", strokePt: pt });
+  // Wave 1: the same single lines, with the wall thickness the person types (never read from the line weight).
+  for (const pt of [0.5, 6, 12]) add("single stroke with a typed wall thickness (212 mm)", `stroke ${pt} pt, typed 212 mm`, { style: "stroke", strokePt: pt }, 212);
+  for (const mm of [60, 150, 300, 400]) add("single stroke with a typed wall thickness (varied)", `stroke 2 pt, typed ${mm} mm`, { style: "stroke", strokePt: 2 }, mm);
   for (const angle of [0, 15, 30, 45, 90]) add("orientation (black fill, 212 mm)", `fill rotated ${angle} deg`, { style: "fill", angle });
   for (const angle of [15, 45, 90]) add("orientation (double line, 212 mm)", `double rotated ${angle} deg`, { style: "double", angle });
   for (const angle of [15, 45, 90]) add("orientation (single stroke, 6 pt)", `stroke rotated ${angle} deg`, { style: "stroke", angle });
   return out;
 }
 
-export function runCase(variant, name) {
+export function runCase(variant, name, wallThicknessMm = null) {
   const buf = pdfFor(variant);
-  const input = JSON.stringify({ pdfBase64: buf.toString("base64"), sha256: createHash("sha256").update(buf).digest("hex"), name: `${name}.pdf` });
+  const input = JSON.stringify({ pdfBase64: buf.toString("base64"), sha256: createHash("sha256").update(buf).digest("hex"), name: `${name}.pdf`, ...(wallThicknessMm === null ? {} : { wallThicknessMm }) });
   const started = Date.now();
   const r = spawnSync("python", ["-B", "-m", "xray.plan_trace_protocol"], { input, encoding: "utf8", env: { ...process.env, PYTHONPATH: "engine/python", PYTHONIOENCODING: "utf-8" }, maxBuffer: 64 * 1024 * 1024 });
   let json = null; try { json = JSON.parse(r.stdout); } catch { /* handled below */ }
@@ -107,13 +110,16 @@ export function runCase(variant, name) {
     return { verdict, walls, openings, readMode: s.readMode ?? null, thicknessMedianMm: s.thicknessMm?.median ?? null, scale: s.calibration?.value ?? null, scaleVerified: s.calibration?.verified ?? null, seconds, message: null };
   }
   const message = String(json?.error ?? json?.message ?? r.stderr ?? "no answer").replace(/\s+/g, " ").slice(0, 220);
+  if (json?.code === "needs-wall-thickness") {
+    return { verdict: "asks for a wall thickness", walls: null, openings: null, readMode: null, thicknessMedianMm: null, scale: null, scaleVerified: null, seconds, message: `${json.strokedLines} single lines; suggests ${json.suggestedThicknessMm ?? "nothing"}${json.suggestedThicknessMm ? " mm" : ""}` };
+  }
   return { verdict: "refused", walls: null, openings: null, readMode: null, thicknessMedianMm: null, scale: null, scaleVerified: null, seconds, message };
 }
 
 function markdown(results) {
   const lines = ["# Plan-to-3D coverage matrix (Topic 4, wave 0)", "",
     "Synthetic plans only: the same house every time (8 wall segments, 3 openings, A3, printed `SCALE 1:100 @ A3`), one thing changed per row. Each plan goes straight through `python -m xray.plan_trace_protocol`.",
-    "Verdicts: **read** (8 walls and 3 openings, as drawn), **read with different counts** (some walls found, not the drawn numbers), **walls not found**, **refused** (the engine said no, with its words).",
+    "Verdicts: **read** (8 walls and 3 openings, as drawn), **read with different counts** (some walls found, not the drawn numbers), **walls not found**, **asks for a wall thickness** (single lines: the engine asks the person how thick the walls are and suggests the drawn line weight when it is a usable thickness), **refused** (the engine said no, with its words).",
     "Regenerate: `node proof/growth/2026-10-26-plan-coverage/matrix.mjs` from the repository root. The numbers are the engine's, not hand-written.", ""];
   const groups = [...new Set(results.map((r) => r.group))];
   const counts = { read: 0, other: 0 };
@@ -134,7 +140,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const chosen = cases().filter((c) => !only || c.name.includes(only));
   const results = [];
   for (const c of chosen) {
-    const r = { group: c.group, name: c.name, variant: c.variant, ...runCase(c.variant, c.name) };
+    const r = { group: c.group, name: c.name, variant: c.variant, ...runCase(c.variant, c.name, c.typedMm) };
     results.push(r);
     console.log(c.name.padEnd(28), r.verdict.padEnd(28), `walls ${r.walls ?? "-"} openings ${r.openings ?? "-"} mode ${r.readMode ?? "-"} thickness ${r.thicknessMedianMm ?? "-"}`, r.message ? "| " + r.message.slice(0, 110) : "");
   }

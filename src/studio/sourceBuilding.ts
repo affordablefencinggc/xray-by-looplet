@@ -175,7 +175,7 @@ const sceneSchema = z
           median: z.number().positive().nullable(),
           max: z.number().positive().nullable(),
         }).strict().optional(),
-        readMode: z.enum(["poche", "outline", "shape"]).optional(),
+        readMode: z.enum(["poche", "outline", "shape", "stroke"]).optional(),
         calibration: z.object({
           mmPerPt: z.number().positive(),
           value: z.string().min(1).max(100).nullable(),
