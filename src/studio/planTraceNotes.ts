@@ -11,6 +11,8 @@ export function planTraceReadNotes(summary: SourceBuilding["summary"]): string[]
     notes.push("The walls on this sheet are painted in a pale tint, paler than the dark fill this reader normally needs, so the most common wall-like fill was read as the walls. Check the model against the plan.");
   if (summary.readMode === "thick")
     notes.push(`Some walls are thicker than 400 mm (up to ${Math.round(summary.thicknessMm?.max ?? 0)} mm). They were read as masonry or retaining walls, and their thickness is measured from the drawing.`);
+  if (summary.tiltDeg !== undefined)
+    notes.push(`This plan is drawn about ${Math.abs(Math.round(summary.tiltDeg))} degrees off square on the sheet. It was turned back to square to be read, so the model is shown square; the source links still point at the tilted drawing on the sheet.`);
   const thick = summary.excludedThickBands ?? 0;
   if (thick > 0)
     notes.push(`${thick} filled band${thick === 1 ? "" : "s"} thicker than 400 mm ${thick === 1 ? "was" : "were"} not read as ${thick === 1 ? "a wall" : "walls"}. If the building has thicker walls, they are missing from this model.`);

@@ -19,14 +19,15 @@ import tempfile
 from contextlib import contextmanager
 from pathlib import Path
 
-from xray.plan_trace import (FILL_LUMINANCE_MAX, WALL_MAX_MM, WALL_MIN_MM, PlanTraceError, build_scene, build_scene_with_stroked_walls,
-                             stroked_wall_runs)
+from xray.plan_trace import (FILL_LUMINANCE_MAX, WALL_MAX_MM, WALL_MIN_MM, PlanTraceError, accept_straightened, build_scene, build_scene_with_stroked_walls, tilt_evidence,
+                             straighten_page, straightened_extraction, stroked_wall_runs)
 from xray.source_wireframe import MAX_BYTES, MAX_PAGES, extract_pdf
 
 MAX_REQUEST_BYTES = 42 * 1024 * 1024
 MAX_AUTO_CANDIDATES = 20
 # A plan has at least four walls; fewer long straight lines than this are not offered as single-line walls.
 MIN_STROKED_WALL_LINES = 4
+MAX_TILTED_SINGLE_LINES = 150
 _PLAN_TERMS = (
     ("ground floor plan", 100), ("first floor plan", 100),
     ("upper floor plan", 95), ("floor plan", 90),
@@ -363,6 +364,37 @@ def _single_line_walls(extracted: dict, candidates: list[int], scales: dict[int,
     return best
 
 
+def _scene_for_page(extracted: dict, page: int, mm_per_pt: float, wall_thickness_mm: float | None, options: dict) -> dict:
+    """One page's scene. A sheet that reads as drawn is read exactly as before. One that reads no walls but is drawn tilted on the sheet is turned back to square and read again.
+
+    When the person said how thick single-line walls are, that thickness is used only for a sheet that has no walls of its own.
+    """
+    def build(source: dict) -> dict:
+        if wall_thickness_mm is None:
+            return build_scene(source, page, mm_per_pt, **options)
+        return build_scene_with_stroked_walls(source, page, mm_per_pt, wall_thickness_mm, **options)
+
+    try:
+        return build(extracted)
+    except PlanTraceError as error:
+        if not str(error).startswith("No wall bands found"):
+            raise
+        turned = straightened_extraction(extracted, page)
+        if turned is None:
+            raise
+        return accept_straightened(build(turned))
+
+
+def _with_tilted_pages_straightened(extracted: dict, candidates: list[int]) -> dict:
+    """The extraction with each checked page that is drawn tilted on the sheet turned back to square, so single lines on it can be counted and offered as walls."""
+    pages = []
+    for page in extracted.get("pages") or []:
+        tilt, lines = tilt_evidence(page) if page.get("page") in candidates else (None, 0)
+        # Hatching shares one tilt too, in hundreds of close parallel lines; a plan drawn in single lines has far fewer, so many more is not offered as walls.
+        pages.append(straighten_page(page, tilt) if tilt is not None and lines <= MAX_TILTED_SINGLE_LINES else page)
+    return {**extracted, "pages": pages}
+
+
 def trace_request(raw: object, *, engine_runner=None) -> dict:
     """Run the deterministic calibration and select or discover a plan sheet."""
     content, digest, name, requested_page, locked_scales, wall_thickness_mm = _decode_request(raw)
@@ -412,11 +444,7 @@ def trace_request(raw: object, *, engine_runner=None) -> dict:
                     continue
                 try:
                     options = {"scale": scale} if roof_spec is None else {"scale": scale, "roof_spec": roof_spec}
-                    if wall_thickness_mm is None:
-                        scene = build_scene(extracted, page, float(scale["mmPerPt"]), **options)
-                    else:
-                        # The person said how thick single-line walls are: a sheet that reads on its own is still read as before.
-                        scene = build_scene_with_stroked_walls(extracted, page, float(scale["mmPerPt"]), wall_thickness_mm, **options)
+                    scene = _scene_for_page(extracted, page, float(scale["mmPerPt"]), wall_thickness_mm, options)
                     scene["source"]["name"] = name
                     scenes.append((_scene_score(scene, _text_score(texts.get(page, ""))), page, scene))
                 except (PlanTraceError, KeyError, TypeError, ValueError) as error:
@@ -430,7 +458,7 @@ def trace_request(raw: object, *, engine_runner=None) -> dict:
             checked = [scales.get(page) for page in candidates if scales.get(page)]
             scale_value = str(checked[0].get("value") or "") if checked else ""
             if wall_thickness_mm is None:
-                ask = _single_line_walls(extracted, candidates, scales)
+                ask = _single_line_walls(_with_tilted_pages_straightened(extracted, candidates), candidates, scales)
                 if ask:
                     raise NeedsWallThicknessError(ask["message"], stroked_lines=ask["lines"], suggested_mm=ask["suggestedMm"])
             raise ProtocolError(describe_no_walls(extracted, candidates, scale_value or None))

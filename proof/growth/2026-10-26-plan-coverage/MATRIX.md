@@ -119,25 +119,25 @@ Regenerate: `node proof/growth/2026-10-26-plan-coverage/matrix.mjs` from the rep
 | Case | Verdict | Walls | Openings (door / window / not classified) | Mode | Thickness read (mm) | Scale | Engine said |
 |---|---|---|---|---|---|---|---|
 | fill rotated 0 deg | read | 8 | 3 (0 / 0 / 3) | poche | 212 | 1:100 (verified) |  |
-| fill rotated 15 deg | refused | - | - | - | - | - | A 1:100 scale was read, but no walls were found. Walls are read as filled bands 60 to 600 mm thick (dark, or tinted when a few share one tint), or as pairs of parallel lines 60 to 400 mm apart. Page 1 has 0 stroked-line  |
-| fill rotated 30 deg | refused | - | - | - | - | - | A 1:100 scale was read, but no walls were found. Walls are read as filled bands 60 to 600 mm thick (dark, or tinted when a few share one tint), or as pairs of parallel lines 60 to 400 mm apart. Page 1 has 0 stroked-line  |
-| fill rotated 45 deg | refused | - | - | - | - | - | A 1:100 scale was read, but no walls were found. Walls are read as filled bands 60 to 600 mm thick (dark, or tinted when a few share one tint), or as pairs of parallel lines 60 to 400 mm apart. Page 1 has 0 stroked-line  |
+| fill rotated 15 deg | read | 8 | 3 (0 / 0 / 3) | poche | 212 | 1:100 (verified) |  |
+| fill rotated 30 deg | read | 8 | 3 (0 / 0 / 3) | poche | 212 | 1:100 (verified) |  |
+| fill rotated 45 deg | read | 8 | 3 (0 / 0 / 3) | poche | 212 | 1:100 (verified) |  |
 | fill rotated 90 deg | read | 8 | 3 (0 / 0 / 3) | poche | 212 | 1:100 (verified) |  |
 
 ## orientation (double line, 212 mm)
 
 | Case | Verdict | Walls | Openings (door / window / not classified) | Mode | Thickness read (mm) | Scale | Engine said |
 |---|---|---|---|---|---|---|---|
-| double rotated 15 deg | refused | - | - | - | - | - | A 1:100 scale was read, but no walls were found. Walls are read as filled bands 60 to 600 mm thick (dark, or tinted when a few share one tint), or as pairs of parallel lines 60 to 400 mm apart. Page 1 has 16 stroked-line |
-| double rotated 45 deg | refused | - | - | - | - | - | A 1:100 scale was read, but no walls were found. Walls are read as filled bands 60 to 600 mm thick (dark, or tinted when a few share one tint), or as pairs of parallel lines 60 to 400 mm apart. Page 1 has 16 stroked-line |
+| double rotated 15 deg | read | 8 | 3 (0 / 0 / 3) | outline | 212 | 1:100 (verified) |  |
+| double rotated 45 deg | read | 8 | 3 (0 / 0 / 3) | outline | 212 | 1:100 (verified) |  |
 | double rotated 90 deg | read | 8 | 3 (0 / 0 / 3) | outline | 212 | 1:100 (verified) |  |
 
 ## orientation (single stroke, 6 pt)
 
 | Case | Verdict | Walls | Openings (door / window / not classified) | Mode | Thickness read (mm) | Scale | Engine said |
 |---|---|---|---|---|---|---|---|
-| stroke rotated 15 deg | refused | - | - | - | - | - | A 1:100 scale was read, but no walls were found. Walls are read as filled bands 60 to 600 mm thick (dark, or tinted when a few share one tint), or as pairs of parallel lines 60 to 400 mm apart. Page 1 has 8 stroked-line  |
-| stroke rotated 45 deg | refused | - | - | - | - | - | A 1:100 scale was read, but no walls were found. Walls are read as filled bands 60 to 600 mm thick (dark, or tinted when a few share one tint), or as pairs of parallel lines 60 to 400 mm apart. Page 1 has 8 stroked-line  |
+| stroke rotated 15 deg | asks for a wall thickness | - | - | - | - | - | 8 single lines; suggests 212 mm |
+| stroke rotated 45 deg | asks for a wall thickness | - | - | - | - | - | 8 single lines; suggests 212 mm |
 | stroke rotated 90 deg | asks for a wall thickness | - | - | - | - | - | 8 single lines; suggests 212 mm |
 
-**Total:** 71 plans; 45 read as drawn, 26 not.
+**Total:** 71 plans; 50 read as drawn, 21 not.

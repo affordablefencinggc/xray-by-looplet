@@ -206,6 +206,8 @@ const sceneSchema = z
           max: z.number().positive().nullable(),
         }).strict().optional(),
         readMode: z.enum(["poche", "outline", "shape", "stroke", "tinted", "thick"]).optional(),
+        /** Set only when the plan is drawn tilted on the sheet: how many degrees off square it is. The sheet was turned back to square to be read, so the model is square. */
+        tiltDeg: z.number().finite().min(-45).max(45).optional(),
         calibration: z.object({
           mmPerPt: z.number().positive(),
           value: z.string().min(1).max(100).nullable(),
