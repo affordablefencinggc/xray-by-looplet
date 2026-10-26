@@ -41,7 +41,7 @@ import sys
 from bisect import bisect_left, bisect_right
 from pathlib import Path
 
-from xray.dimension_strings import check_dimensions, clean_dimension_strings
+from xray.dimension_strings import DIMENSION_CHECK_MAX_WALLS, check_dimensions, clean_dimension_strings
 from xray.opening_tags import MAX_DISTANCE_MM as MAX_TAG_DISTANCE_MM
 from xray.opening_tags import MIN_SILL_MM, clean_tags, distance_to_gap_mm, door_head_mm, match_tags, opening_levels, width_fits
 from xray.source_building import SCHEMA
@@ -2079,7 +2079,8 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
                      max(band['rect'][2] for band in bands),
                      max(band['rect'][3] for band in bands))
         # The sheet's own overall dimensions, when it prints any, against the walls' overall size: agreement confirms the scale. Nothing is added for a sheet that prints none.
-        checked = check_dimensions(clean_dimension_strings(page.get('dimensionStrings')), roof_rect, mm_per_pt)
+        checked = (check_dimensions(clean_dimension_strings(page.get('dimensionStrings')), roof_rect, mm_per_pt)
+                   if len(bands) <= DIMENSION_CHECK_MAX_WALLS else None)
         if checked:
             dimension_check = dict(checked, page=number)
         if roof_spec:
