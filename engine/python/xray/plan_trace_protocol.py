@@ -20,7 +20,7 @@ from contextlib import contextmanager
 from pathlib import Path
 
 from xray.plan_trace import (FILL_LUMINANCE_MAX, WALL_MAX_MM, WALL_MIN_MM, MIN_TILTED_WALL_RUNS, PlanTraceError, accept_straightened, angle_profile, build_scene,
-                             build_scene_with_stroked_walls, stack_scenes, straighten_page, straightened_extraction, stroked_wall_runs, tilt_evidence)
+                             build_scene_with_stroked_walls, stack_scenes, straighten_page, straightened_extraction, stroked_wall_runs, tilt_evidence, with_angled_walls)
 from xray.source_wireframe import MAX_BYTES, MAX_PAGES, extract_pdf
 
 MAX_REQUEST_BYTES = 42 * 1024 * 1024
@@ -412,6 +412,15 @@ def _scene_for_page(extracted: dict, page: int, mm_per_pt: float, wall_thickness
         return accept_straightened(build(turned))
 
 
+def _with_angled_walls(extracted: dict, page: int, scale: dict, roof_spec: dict | None, scene: dict) -> dict:
+    """`scene` with the walls drawn at other angles than the plan's own added; the scene as it was when there are none or they cannot be read."""
+    options = {"scale": scale} if roof_spec is None else {"scale": scale, "roof_spec": roof_spec}
+    try:
+        return with_angled_walls(extracted, page, float(scale["mmPerPt"]), scene, options)
+    except (PlanTraceError, KeyError, TypeError, ValueError):
+        return scene
+
+
 def _with_tilted_pages_straightened(extracted: dict, candidates: list[int]) -> dict:
     """The extraction with each checked page that is drawn tilted on the sheet turned back to square, so single lines on it can be counted and offered as walls."""
     pages = []
@@ -497,7 +506,9 @@ def trace_request(raw: object, *, engine_runner=None) -> dict:
                 if walls < MIN_TILTED_WALL_RUNS:
                     raise ProtocolError(f"Page {floor_page} reads only {walls} wall{'s' if walls != 1 else ''}, too few for a floor plan, so it cannot be stacked as a floor. Nothing was stacked.")
             try:
-                stacked = stack_scenes([by_page[floor_page] for floor_page in storey_pages])
+                with redirect_stdout(sys.stderr):
+                    floors = [_with_angled_walls(extracted, floor_page, scales[floor_page], roof_spec, by_page[floor_page]) for floor_page in storey_pages]
+                stacked = stack_scenes(floors)
             except PlanTraceError as error:
                 raise ProtocolError(str(error)) from error
             return {"schema": "xray.plan-trace-result/v1",
@@ -517,6 +528,8 @@ def trace_request(raw: object, *, engine_runner=None) -> dict:
                     raise NeedsWallThicknessError(ask["message"], stroked_lines=ask["lines"], suggested_mm=ask["suggestedMm"])
             raise ProtocolError(describe_no_walls(extracted, candidates, scale_value or None))
         _, selected_page, scene = max(scenes, key=lambda result: (result[0], -result[1]))
+        with redirect_stdout(sys.stderr):
+            scene = _with_angled_walls(extracted, selected_page, scales[selected_page], roof_spec, scene)
         return {
             "schema": "xray.plan-trace-result/v1",
             "selection": {

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { openingsNote, openingsText, planTraceReadNotes, sheetsNotReadText } from "./planTraceNotes.ts";
+import { angledWallsNote, openingsNote, openingsText, planTraceReadNotes, sheetsNotReadText } from "./planTraceNotes.ts";
 
 const summary = (extra: Record<string, unknown>) => ({ wallRuns: 8, openings: 3, roofFaces: 4, objects: 12, visibleNamedRooms: 0, method: "m", status: "automatic-approximate", ...extra }) as Parameters<typeof planTraceReadNotes>[0];
 
@@ -27,6 +27,15 @@ test("a plan drawn tilted on the sheet says so, with the angle rounded, and a sq
   assert.equal(planTraceReadNotes(summary({ readMode: "poche", tiltDeg: 33.04 }))[0], "This plan is drawn about 33 degrees off square on the sheet. It was turned back to square to be read, so the model is shown square; the source links still point at the tilted drawing on the sheet.");
   assert.match(planTraceReadNotes(summary({ tiltDeg: -20.4 }))[0], /about 20 degrees off square/);
   assert.deepEqual(planTraceReadNotes(summary({ readMode: "poche" })), []);
+});
+
+test("walls read at another angle are counted with their angles in words, singular and plural, after the tilt note", () => {
+  assert.equal(angledWallsNote(4, [30]), "4 walls drawn about 30 degrees off the rest of the plan were read by turning the sheet back by that angle. They are shown at their angle, with no roof over them, and are not framed. The openings in them are not read.");
+  assert.equal(angledWallsNote(1, [-20.4]), "1 wall drawn about 20 degrees off the rest of the plan was read by turning the sheet back by that angle. It is shown at its angle, with no roof over it, and is not framed. The openings in it are not read.");
+  assert.match(angledWallsNote(8, [30, -20]), /^8 walls drawn about 30 and 20 degrees off/);
+  assert.deepEqual(planTraceReadNotes(summary({ readMode: "poche", angledWalls: 4, angles: [30] })), [angledWallsNote(4, [30])]);
+  assert.equal(planTraceReadNotes(summary({ readMode: "poche", tiltDeg: 20, angledWalls: 2, angles: [10] })).length, 2);
+  assert.deepEqual(planTraceReadNotes(summary({ readMode: "poche" })), [], "a plan with none says nothing");
 });
 
 test("shapes that were left out are counted in words, singular and plural", () => {

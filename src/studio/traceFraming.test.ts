@@ -177,6 +177,35 @@ function stackedScene(): SourceBuilding {
   });
 }
 
+/** The synthetic wall plus a second wall turned `angleDeg` about its corner, as the trace reads a wall drawn at another angle than the plan's own. */
+function sceneWithAngledWall(angleDeg: number): SourceBuilding {
+  const base = syntheticScene();
+  const mesh = boxMesh(5, 0, 5, 8.6, 2.7, 5.09);
+  const c = Math.cos((angleDeg * Math.PI) / 180), s = Math.sin((angleDeg * Math.PI) / 180);
+  const positions = mesh.positions.map((value, index) => {
+    if (index % 3 === 1) return value;
+    const x = mesh.positions[index - (index % 3)]! - 5, z = mesh.positions[index - (index % 3) + 2]! - 5;
+    return Math.round(((index % 3 === 0 ? 5 + x * c - z * s : 5 + x * s + z * c)) * 1000) / 1000;
+  });
+  const angled = { id: "angled1-wall-h-1", category: "wall" as const, label: "3600 mm wall", positions, indices: mesh.indices, material: "wall", sourceRefs: [sourceRef], evidenceState: "traced" as const, angleDeg };
+  return parseSourceBuilding({ ...base, bounds: { min: [0, 0, 0], max: [9, 2.7, 9] }, objects: [...base.objects, angled], summary: { ...base.summary, wallRuns: 2, objects: 2, angledWalls: 1, angles: [angleDeg] } });
+}
+
+test("a wall drawn at another angle is shown as traced and never framed, and the framing says how many were left", async () => {
+  const scene = sceneWithAngledWall(30);
+  const traced = runsFromTrace(scene);
+  assert.equal(traced.runs.length, 1, "only the wall square to the plan's axes is a run");
+  assert.equal(traced.angledWalls, 1);
+  assert.deepEqual(traced.runs[0]!.pieceIds, ["synthetic-wall"]);
+  assert.deepEqual(traced.unframed, [], "an angled wall is not also listed as a wall that could not be framed: its box is not a thick wall");
+  const outcome = await frameTrace(scene, researchedFramingDefaults(), async (request) => resultForAll(request));
+  assert.ok(outcome.notes.some((note) => note.text === "1 wall is drawn at another angle than the rest of the plan and is shown as traced, not framed: the framing builds walls square to the plan's axes."), JSON.stringify(outcome.notes));
+  const alone = await frameTrace(syntheticScene(), researchedFramingDefaults(), async (request) => resultForAll(request));
+  assert.equal(outcome.framed.parts, alone.framed.parts, "the angled wall adds no framing members");
+  assert.ok(outcome.framed.scene.objects.some((part) => part.id === "angled1-wall-h-1"), "the angled wall is still in the model");
+  assert.ok(!alone.notes.some((note) => /another angle/.test(note.text)), "a plan with none says nothing about them");
+});
+
 /** The synthetic framer, one wall at a time, with the member tags kept apart between walls (the real engine numbers the members of a request as one running series). */
 function resultForAll(request: WallFramingRequest): WallFramingResult {
   const results = request.walls.map((wall, index) => {

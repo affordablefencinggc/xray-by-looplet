@@ -70,6 +70,8 @@ export interface UnframedItem {
 export interface TraceRuns {
   runs: TraceRun[];
   unframed: UnframedItem[];
+  /** Walls the trace read at another angle than the plan's own: shown as traced, never framed (the framing builds walls square to the plan's axes). */
+  angledWalls: number;
   wallHeightM: number;
 }
 
@@ -128,7 +130,8 @@ export function runsFromTrace(scene: SourceBuilding): TraceRuns {
     wallHeightM = Math.max(wallHeightM, found.wallHeightM);
     findMeetings(found.runs);
   }
-  return { runs, unframed, wallHeightM: round3(wallHeightM || scene.summary.wallHeightM || 2.4) };
+  const angledWalls = scene.objects.filter((part) => part.category === "wall" && part.angleDeg !== undefined).length;
+  return { runs, unframed, angledWalls, wallHeightM: round3(wallHeightM || scene.summary.wallHeightM || 2.4) };
 }
 
 function floorRuns(scene: SourceBuilding, floor: Floor, numbered: number, named: boolean): { runs: TraceRun[]; unframed: UnframedItem[]; wallHeightM: number } {
@@ -136,7 +139,7 @@ function floorRuns(scene: SourceBuilding, floor: Floor, numbered: number, named:
   const pieces: Piece[] = [];
   const onFloor = (part: BuildingPart) => floor.id === undefined || part.storey === floor.id;
   for (const part of scene.objects) {
-    if (part.category !== "wall" || !onFloor(part)) continue;
+    if (part.category !== "wall" || !onFloor(part) || part.angleDeg !== undefined) continue;
     const piece = pieceOf(part);
     if (piece.t > MAX_WALL_THICKNESS_M) unframed.push({ id: part.id, what: "wall", reason: `${Math.round(piece.t * 1000)} mm thick: thicker than a framed wall` });
     else if (piece.b - piece.a < MIN_RUN_M) unframed.push({ id: part.id, what: "wall", reason: "shorter than 100 mm" });
@@ -561,9 +564,10 @@ export async function frameTrace(scene: SourceBuilding, defaults: FramingDefault
   const traced = runsFromTrace(scene);
   const notes: FramingNote[] = [];
   for (const item of traced.unframed) notes.push({ level: "warning", text: `${item.what === "opening" ? "Opening" : "Wall"} ${item.id} was not framed: ${item.reason}.` });
+  if (traced.angledWalls > 0) notes.push({ level: "warning", text: `${traced.angledWalls} wall${traced.angledWalls === 1 ? " is" : "s are"} drawn at another angle than the rest of the plan and ${traced.angledWalls === 1 ? "is" : "are"} shown as traced, not framed: the framing builds walls square to the plan's axes.` });
   const results: WallFramingResult[] = [];
   const batches = framingBatches(traced.runs, traced.wallHeightM, defaults);
-  assertWithinFramingLimit(batches, scene.summary.wallRuns);
+  assertWithinFramingLimit(batches, scene.summary.wallRuns - (scene.summary.angledWalls ?? 0));
   for (const batch of batches) {
     const result = await framedBatch(batch, framer, notes);
     if (result) results.push(result);
