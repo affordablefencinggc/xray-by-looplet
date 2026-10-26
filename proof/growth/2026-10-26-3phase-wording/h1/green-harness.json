@@ -1,0 +1,227 @@
+{
+  "schema": "xray.electrical.n07-three-phase-unknown-wording/v1",
+  "mode": "green",
+  "baseUrl": "http://127.0.0.1:8106/",
+  "startedAt": "2026-10-26T08:23:39.361Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "branch": "feature/electrical-3phase-wording",
+    "commit": "7a33b92dfbb2f2b25b3e2b06297a4d302bc41309",
+    "mode": "H0b code from 7a33b92d",
+    "fileStatus": ""
+  },
+  "syntheticInput": {
+    "boardCsv": "board,total ways\nDB-1,3",
+    "loadCsv": "one 3-phase C3 circuit on DB-1 way 1, with way phase not stated"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "synthetic-board-imported",
+          "pass": true,
+          "boardId": "DB-1",
+          "totalWays": 3
+        },
+        {
+          "id": "synthetic-3-phase-way-imported",
+          "pass": true,
+          "circuit": "C3",
+          "circuitPhase": "3-phase",
+          "wayPhase": "not stated"
+        },
+        {
+          "id": "3-phase-arrangement-guidance-visible",
+          "pass": true,
+          "visibleSentence": "Phase comparison for circuit C3 at board DB-1 way 1 could not be checked: circuit phase 3-phase, way phase not stated. For a 3-phase circuit, record three ways, one each for L1, L2 and L3, or identify the 3-pole device in the way equipment fields. The supplied records do not show which arrangement applies, so this tool cannot tell. This compares the circuits"
+        },
+        {
+          "id": "synthetic-circuit-and-way-survive-reload",
+          "pass": true
+        },
+        {
+          "id": "3-phase-arrangement-guidance-visible",
+          "pass": true,
+          "visibleSentence": "Phase comparison for circuit C3 at board DB-1 way 1 could not be checked: circuit phase 3-phase, way phase not stated. For a 3-phase circuit, record three ways, one each for L1, L2 and L3, or identify the 3-pole device in the way equipment fields. The supplied records do not show which arrangement applies, so this tool cannot tell. This compares the circuits"
+        },
+        {
+          "id": "no-page-width-horizontal-overflow",
+          "pass": true,
+          "overflow": false,
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          }
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800/00-phase-unknown.png",
+          "label": "3-phase finding explains the records needed and what the tool cannot tell",
+          "bytes": 144271,
+          "sha256": "26ececc97d1170bb7412234dbfd6032878a6b240cb8cd023df29732717be8dd7",
+          "width": 1280,
+          "height": 800,
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          }
+        },
+        {
+          "file": "runs/desktop-1280x800/01-after-reload.png",
+          "label": "The same uncertainty guidance remains after reload",
+          "bytes": 146927,
+          "sha256": "2f79bbe212996308cf8ff4b2977cb3edb1e4df14cb8c3ed782b0253932895dc5",
+          "width": 1280,
+          "height": 800,
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          }
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "synthetic-board-imported",
+          "pass": true,
+          "boardId": "DB-1",
+          "totalWays": 3
+        },
+        {
+          "id": "synthetic-3-phase-way-imported",
+          "pass": true,
+          "circuit": "C3",
+          "circuitPhase": "3-phase",
+          "wayPhase": "not stated"
+        },
+        {
+          "id": "3-phase-arrangement-guidance-visible",
+          "pass": true,
+          "visibleSentence": "Phase comparison for circuit C3 at board DB-1 way 1 could not be checked: circuit phase 3-phase, way phase not stated. For a 3-phase circuit, record three ways, one each for L1, L2 and L3, or identify the 3-pole device in the way equipment fields. The supplied records do not show which arrangement applies, so this tool cannot tell. This compares the circuits"
+        },
+        {
+          "id": "synthetic-circuit-and-way-survive-reload",
+          "pass": true
+        },
+        {
+          "id": "3-phase-arrangement-guidance-visible",
+          "pass": true,
+          "visibleSentence": "Phase comparison for circuit C3 at board DB-1 way 1 could not be checked: circuit phase 3-phase, way phase not stated. For a 3-phase circuit, record three ways, one each for L1, L2 and L3, or identify the 3-pole device in the way equipment fields. The supplied records do not show which arrangement applies, so this tool cannot tell. This compares the circuits"
+        },
+        {
+          "id": "no-page-width-horizontal-overflow",
+          "pass": true,
+          "overflow": false,
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          }
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112/00-phase-unknown.png",
+          "label": "3-phase finding explains the records needed and what the tool cannot tell",
+          "bytes": 107954,
+          "sha256": "386794f3abf0894b907fc9c23a9fdcedbe5d0ca4c264bbe480cf510ef67d886d",
+          "width": 834,
+          "height": 1112,
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          }
+        },
+        {
+          "file": "runs/tablet-834x1112/01-after-reload.png",
+          "label": "The same uncertainty guidance remains after reload",
+          "bytes": 107803,
+          "sha256": "188e71324c55eee80bc7aaeec082c886ccc76615e98c0352616f9030fd1728bb",
+          "width": 834,
+          "height": 1112,
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          }
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "finishedAt": "2026-10-26T08:23:46.742Z",
+  "result": "PASS",
+  "screenshots": [
+    {
+      "file": "runs/desktop-1280x800/00-phase-unknown.png",
+      "label": "3-phase finding explains the records needed and what the tool cannot tell",
+      "bytes": 144271,
+      "sha256": "26ececc97d1170bb7412234dbfd6032878a6b240cb8cd023df29732717be8dd7",
+      "width": 1280,
+      "height": 800,
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      }
+    },
+    {
+      "file": "runs/desktop-1280x800/01-after-reload.png",
+      "label": "The same uncertainty guidance remains after reload",
+      "bytes": 146927,
+      "sha256": "2f79bbe212996308cf8ff4b2977cb3edb1e4df14cb8c3ed782b0253932895dc5",
+      "width": 1280,
+      "height": 800,
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      }
+    },
+    {
+      "file": "runs/tablet-834x1112/00-phase-unknown.png",
+      "label": "3-phase finding explains the records needed and what the tool cannot tell",
+      "bytes": 107954,
+      "sha256": "386794f3abf0894b907fc9c23a9fdcedbe5d0ca4c264bbe480cf510ef67d886d",
+      "width": 834,
+      "height": 1112,
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      }
+    },
+    {
+      "file": "runs/tablet-834x1112/01-after-reload.png",
+      "label": "The same uncertainty guidance remains after reload",
+      "bytes": 107803,
+      "sha256": "188e71324c55eee80bc7aaeec082c886ccc76615e98c0352616f9030fd1728bb",
+      "width": 834,
+      "height": 1112,
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      }
+    }
+  ]
+}
