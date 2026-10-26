@@ -17,6 +17,9 @@ test("every kind has a plain label", () => {
   assert.equal(traceKindLabel("wall"), "Walls");
   assert.equal(traceKindLabel("opening"), "Openings");
   assert.equal(traceKindLabel("roof"), "Roof");
+  assert.equal(traceKindLabel("window"), "Windows");
+  assert.equal(traceKindLabel("trim"), "Under windows");
+  assert.deepEqual(traceKinds(["roof", "trim", "window", "opening", "wall"]), ["wall", "opening", "window", "trim", "roof"]);
   assert.equal(traceKindLabel("stair"), "Stair");
 });
 

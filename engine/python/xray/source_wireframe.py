@@ -1,7 +1,9 @@
 """Bounded PDF path outlines in page points; presentation only, never quantities.
 
 This additive API does not modify engine.run() or its takeoff schema. Text,
-images, shadings and explicitly clipped objects are counted as omissions.
+images, shadings and explicitly clipped objects are counted as omissions;
+the one thing read from text is the window and door tags ("1200H -1510W ASW",
+"870 @ 2040"), kept per page as `openingTags` with their position.
 Curves remain cubic curves, not guessed wall or component geometry.
 
 Each path record carries its paint mode (`fill`, `stroke`) and, for a filled
@@ -20,6 +22,8 @@ import math
 from pathlib import Path
 import sys
 from xml.sax.saxutils import escape
+
+from xray.opening_tags import read_page_tags
 
 MAX_BYTES = 30 * 1024 * 1024
 MAX_PAGES = 100
@@ -188,8 +192,16 @@ def extract_pdf(path, pages=None):
                             records.append({'id': f'p{page_number}/' + '/'.join(map(str, identity)), 'objectIndices': list(identity), 'segmentCount': count_segments,
                                             'fill': bool(fill.value), 'stroke': bool(stroke.value), 'fillColor': fill_color, 'strokeWidth': stroke_width, 'commands': commands})
                 walk(page, IDENTITY)
+                # The window and door tags in the page's text (text is otherwise left out): small, and only read for a page that has paths to trace.
+                opening_tags = []
+                if records:
+                    try:
+                        opening_tags = read_page_tags(page.get_textpage(), view, transform)
+                    except Exception:
+                        omissions['textUnreadable'] = 1
                 result_pages.append({'page': page_number, 'widthPt': width, 'heightPt': height, 'cropBox': crop, 'rotation': rotation, 'coordinateSystem': 'display-page-top-left-points',
-                    'status': 'partial' if records else 'unsupported', 'pathCount': len(records), 'counts': page_counts, 'omissions': omissions, 'paths': records})
+                    'status': 'partial' if records else 'unsupported', 'pathCount': len(records), 'counts': page_counts, 'omissions': omissions, 'paths': records,
+                    'openingTags': opening_tags})
             finally:
                 page.close()
         source_pages = len(doc)

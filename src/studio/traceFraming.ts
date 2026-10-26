@@ -48,7 +48,7 @@ export interface TraceRun {
   thicknessM: number;
   stud: StudSizeId;
   pieceIds: string[];
-  openings: { id: string; atM: number; widthM: number; headM: number }[];
+  openings: { id: string; atM: number; widthM: number; headM: number; sillM: number }[];
   corners: ("start" | "end")[];
   junctions: number[];
   /** Every traced wall piece that contributes source evidence to this merged run. */
@@ -88,7 +88,7 @@ const studThicknessM = (stud: StudSizeId) => STUD_SIZES.find((entry) => entry.id
 const minimumPlateDepthM = (stud: StudSizeId) => STUD_SIZES.find((entry) => entry.id === stud)!.plateWidthMm / 1000;
 
 interface Piece { id: string; axis: Axis; centre: number; a: number; b: number; t: number; h: number; refs: SourceRef[] }
-interface Gap { id: string; axis: Axis; centre: number; a: number; b: number; headM: number }
+interface Gap { id: string; axis: Axis; centre: number; a: number; b: number; headM: number; sillM: number }
 
 function pieceOf(part: BuildingPart): Piece {
   const box = boxOf(part), dx = box.x1 - box.x0, dz = box.z1 - box.z0;
@@ -97,11 +97,13 @@ function pieceOf(part: BuildingPart): Piece {
     ? { id: part.id, axis: "x", centre: (box.z0 + box.z1) / 2, a: box.x0, b: box.x1, t: dz, h: box.y1 - box.y0, refs: part.sourceRefs }
     : { id: part.id, axis: "z", centre: (box.x0 + box.x1) / 2, a: box.z0, b: box.z1, t: dx, h: box.y1 - box.y0, refs: part.sourceRefs };
 }
+/** The opening's head and sill: the heights the trace read from its window or door tag, else the bottom of the opening's box (the head the trace assumes) and no sill. */
 function gapOf(part: BuildingPart): Gap {
   const box = boxOf(part), dx = box.x1 - box.x0, dz = box.z1 - box.z0;
+  const headM = part.opening ? part.opening.headMm / 1000 : box.y0, sillM = part.opening ? part.opening.sillMm / 1000 : 0;
   return dx >= dz
-    ? { id: part.id, axis: "x", centre: (box.z0 + box.z1) / 2, a: box.x0, b: box.x1, headM: box.y0 }
-    : { id: part.id, axis: "z", centre: (box.x0 + box.x1) / 2, a: box.z0, b: box.z1, headM: box.y0 };
+    ? { id: part.id, axis: "x", centre: (box.z0 + box.z1) / 2, a: box.x0, b: box.x1, headM, sillM }
+    : { id: part.id, axis: "z", centre: (box.x0 + box.x1) / 2, a: box.z0, b: box.z1, headM, sillM };
 }
 
 /** Group the traced wall pieces into continuous wall runs, attach the openings that sit in them, and find where runs meet. */
@@ -144,7 +146,7 @@ export function runsFromTrace(scene: SourceBuilding): TraceRuns {
       id: `run-${n}`,
       label: `Wall run ${n} · ${round3(b - a)} m · ${members.length === 1 ? members[0].id : `${members[0].id} + ${members.length - 1} more`}`,
       axis: members[0].axis, centre, a, b, thicknessM, stud: studClass(thicknessM), pieceIds: members.map((m) => m.id),
-      openings: inside.map((g) => ({ id: g.id, atM: round3(g.a - a), widthM: round3(g.b - g.a), headM: g.headM })),
+      openings: inside.map((g) => ({ id: g.id, atM: round3(g.a - a), widthM: round3(g.b - g.a), headM: g.headM, sillM: g.sillM })),
       corners: [], junctions: [], refs, ref: refs[0]?.ref ?? members[0].refs[0]!,
     });
   };
@@ -167,7 +169,7 @@ export function runsFromTrace(scene: SourceBuilding): TraceRuns {
     const run = runs.find((entry) => entry.axis === gap.axis && Math.abs(entry.centre - gap.centre) <= CENTRE_TOL_M * 2 && gap.a >= entry.a - JOINT_TOL_M && gap.b <= entry.b + JOINT_TOL_M);
     const clashes = run?.openings.some((o) => gap.a < run.a + o.atM + o.widthM - 0.01 && gap.b > run.a + o.atM + 0.01);
     if (run && !clashes) {
-      run.openings.push({ id: gap.id, atM: round3(Math.max(0, gap.a - run.a)), widthM: round3(gap.b - gap.a), headM: gap.headM });
+      run.openings.push({ id: gap.id, atM: round3(Math.max(0, gap.a - run.a)), widthM: round3(gap.b - gap.a), headM: gap.headM, sillM: gap.sillM });
       run.openings.sort((p, q) => p.atM - q.atM);
       usedGaps.add(gap.id);
     } else unframed.push({ id: gap.id, what: "opening", reason: run ? "it overlaps another opening in the same wall" : "it does not sit in or between wall pieces on one line, so there is no wall to put it in" });
@@ -244,7 +246,10 @@ export function framingBatches(runs: readonly TraceRun[], wallHeightM: number, d
             openings: run.openings.map((o, i) => {
               const widthM = roundUp(o.widthM, 3);
               const kind = widthM >= defaults.wideWidthM - 1e-9 ? "wide" : "door";
-              return { label: `Opening ${i + 1}`, atM: o.atM, widthM, headM: round3(Math.min(Math.max(o.headM, 0.6), studLengthM)), sillM: 0, jacksPerSide: jacksForWidth(kind, widthM, defaults) };
+              const headM = round3(Math.min(Math.max(o.headM, 0.6), studLengthM));
+              // A window's sill is the height its tag gave it. The framing rules want a sill of 0 (a door) or at least 300 mm, and 300 mm of glass under the head, so a lower sill is raised to 300 mm.
+              const sillM = o.sillM > 0 ? round3(Math.min(Math.max(o.sillM, 0.3), headM - 0.3)) : 0;
+              return { label: `Opening ${i + 1}`, atM: o.atM, widthM, headM, sillM, jacksPerSide: jacksForWidth(kind, widthM, defaults) };
             }),
           };
         }),

@@ -94,6 +94,20 @@ const object = z
     sourceRefs: z.array(sourceRef).min(1).max(30),
     evidenceState: evidence,
     note: z.string().max(3000).optional(),
+    /** What the automatic trace made of an opening: its kind, where that came from, and the head and sill heights above the floor (mm). A tagged opening also carries the tag's stated size. */
+    opening: z
+      .object({
+        kind: z.enum(["door", "window", "unclassified"]),
+        source: z.enum(["tag", "arc", "rule", "none"]),
+        widthMm: z.number().finite().positive().max(20000),
+        headMm: z.number().finite().min(0).max(10000),
+        sillMm: z.number().finite().min(0).max(10000),
+        statedWidthMm: z.number().finite().positive().max(20000).optional(),
+        statedHeightMm: z.number().finite().positive().max(20000).optional(),
+        tag: z.string().max(100).optional(),
+      })
+      .strict()
+      .optional(),
   })
   .strict();
 const sceneSchema = z
@@ -172,6 +186,16 @@ const sceneSchema = z
         /** Openings a door swing arc sits on, and openings nothing in the drawing classifies; windows are `ruleConfirmedWindows`. */
         doors: z.number().int().nonnegative().optional(),
         unclassifiedOpenings: z.number().int().nonnegative().optional(),
+        /** Openings that are windows, by a tag on the sheet or paired interior lines (`ruleConfirmedWindows` counts only the lines); doors, windows and unclassified add up to `openings`. */
+        windows: z.number().int().nonnegative().optional(),
+        /** The window and door tags read from the sheet's text, how many sat at an opening of about their size, and the door head the door tags give. */
+        openingTags: z.object({
+          found: z.number().int().nonnegative(),
+          matched: z.number().int().nonnegative(),
+          unmatchedWindows: z.number().int().nonnegative(),
+          unmatchedDoors: z.number().int().nonnegative(),
+          doorHeadMm: z.number().positive().nullable(),
+        }).strict().optional(),
         excludedRegularArray: z.number().int().nonnegative().optional(),
         wallHeightM: z.number().positive().optional(),
         thicknessMm: z.object({

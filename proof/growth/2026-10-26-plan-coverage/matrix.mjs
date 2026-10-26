@@ -39,6 +39,22 @@ function doorSwings(doors, t) {
   return all.filter((_, i) => doors[i]).join("\n");
 }
 
+/**
+ * The window and door tags a sheet prints beside the house's three openings (the 80 pt gaps in the top and bottom walls, the gap in the inner wall), as text lines in the top-left
+ * point system: one entry per opening, null for none. "2800 @ 2040" is written as two lines, the way the owner's plan writes its doors. `stray` is a tag far from every opening.
+ */
+function tagText(tags, stray, t, text) {
+  const spots = [[X0 + 85, Y0 + t + 30], [X0 + 305, Y0 + HH - t - 30], [X0 + 360 + t + 4, Y0 + 200]];
+  const lines = [];
+  (tags ?? []).forEach((tag, i) => {
+    if (!tag) return;
+    const [x, y] = spots[i];
+    if (tag.includes(" @ ")) { const [width, rest] = tag.split(" @ "); lines.push(text(x, y, 9, width), text(x, y + 10, 9, `@ ${rest}`)); } else lines.push(text(x, y, 9, tag));
+  });
+  if (stray) lines.push(text(X0 + 150, Y0 + 300, 9, stray));
+  return lines.join("\n");
+}
+
 function drawing({ style, grey = 0, thicknessMm = 212, strokePt = 6, doors = null }) {
   const t = thicknessMm / MM_PER_PT, ops = [];
   let head;
@@ -75,7 +91,8 @@ export function pdfFor(variant) {
     ? `q ${f(c * 1000) / 1000} ${f(s * 1000) / 1000} ${f(-s * 1000) / 1000} ${f(c * 1000) / 1000} ${f(cx - c * cx + s * cy)} ${f(cy - s * cx - c * cy)} cm\n${body}\nQ`
     : body;
   const text = (x, y, size, label) => `BT /F1 ${size} Tf ${x} ${fy(y)} Td (${label}) Tj ET`;
-  const content = `${placed}\n0 g\n${text(900, 780, 14, "GROUND FLOOR PLAN")}\n${text(900, 800, 12, "SCALE 1:100 @ A3")}\n`;
+  const tags = tagText(variant.tags, variant.stray, (variant.thicknessMm ?? 212) / MM_PER_PT, text);
+  const content = `${placed}\n0 g\n${text(900, 780, 14, "GROUND FLOOR PLAN")}\n${text(900, 800, 12, "SCALE 1:100 @ A3")}\n${tags ? tags + "\n" : ""}`;
   const objs = [
     "<< /Type /Catalog /Pages 2 0 R >>",
     "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
@@ -108,6 +125,10 @@ export function cases() {
   add("openings (door swings drawn on the gaps)", "door swings on 1 of 3 gaps", { style: "fill", doors: [true, false, false] });
   add("openings (door swings drawn on the gaps)", "door swings on 2 of 3 gaps", { style: "fill", doors: [true, true, false] });
   add("openings (door swings drawn on the gaps)", "door swings on all 3 gaps", { style: "fill", doors: [true, true, true] });
+  // Wave 5: the window and door tags a sheet prints beside its openings give them their kind and size (the gaps are 2822, 2822 and 3316 mm wide, so the tags state widths of about that).
+  add("openings (window and door tags beside the gaps)", "no tags", { style: "fill", tags: [null, null, null] });
+  add("openings (window and door tags beside the gaps)", "tags on all 3 gaps", { style: "fill", tags: ["1200H -2800W ASW", "2800 @ 2040", "900H -3300W ASW"] });
+  add("openings (window and door tags beside the gaps)", "tags on 2 gaps and a tag away from every gap", { style: "fill", tags: ["1200H -2800W ASW", null, "900H -3300W ASW"], stray: "1200H -1510W ASW" });
   for (const angle of [0, 15, 30, 45, 90]) add("orientation (black fill, 212 mm)", `fill rotated ${angle} deg`, { style: "fill", angle });
   for (const angle of [15, 45, 90]) add("orientation (double line, 212 mm)", `double rotated ${angle} deg`, { style: "double", angle });
   for (const angle of [15, 45, 90]) add("orientation (single stroke, 6 pt)", `stroke rotated ${angle} deg`, { style: "stroke", angle });
@@ -125,7 +146,7 @@ export function runCase(variant, name, wallThicknessMm = null) {
     const s = json.scene.summary;
     const walls = s.wallRuns, openings = s.openings;
     const verdict = walls === TRUTH.walls && openings === TRUTH.openings ? "read" : walls > 0 ? "read with different counts" : "walls not found";
-    return { verdict, walls, openings, doors: s.doors ?? null, windows: s.ruleConfirmedWindows ?? null, unclassifiedOpenings: s.unclassifiedOpenings ?? null, readMode: s.readMode ?? null, thicknessMedianMm: s.thicknessMm?.median ?? null, scale: s.calibration?.value ?? null, scaleVerified: s.calibration?.verified ?? null, seconds, message: null };
+    return { verdict, walls, openings, doors: s.doors ?? null, windows: s.windows ?? s.ruleConfirmedWindows ?? null, tags: s.openingTags ?? null, unclassifiedOpenings: s.unclassifiedOpenings ?? null, readMode: s.readMode ?? null, thicknessMedianMm: s.thicknessMm?.median ?? null, scale: s.calibration?.value ?? null, scaleVerified: s.calibration?.verified ?? null, seconds, message: null };
   }
   const message = String(json?.error ?? json?.message ?? r.stderr ?? "no answer").replace(/\s+/g, " ").slice(0, 220);
   if (json?.code === "needs-wall-thickness") {
