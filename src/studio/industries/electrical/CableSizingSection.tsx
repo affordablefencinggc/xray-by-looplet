@@ -128,7 +128,7 @@ export function CableSizingSection({ value, disabled, onChange }: {
     </div>
     <p className="industry-note">The supplied phase count is recorded. The calculation uses the table coefficient as supplied, with no additional phase multiplier.</p>
     <div className="industry-actions">
-      <button type="button" disabled={disabled || !table?.ok} onClick={() => update({ calculationRequested: true })}>Calculate cable sizing from supplied table</button>
+      <button type="button" disabled={disabled || !table?.ok} onClick={() => onChange({ ...value, calculationRequested: true })}>Calculate cable sizing from supplied table</button>
     </div>
 
     {calculation && <div className="electrical-cable-sizing-result" role="status" data-electrical-cable-sizing-result>
