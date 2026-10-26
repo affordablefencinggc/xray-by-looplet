@@ -192,7 +192,8 @@ class DiscoveryTests(unittest.TestCase):
                  1: fake_scene(1, 0, 0), 2: fake_scene(2, 20, 8), 3: fake_scene(3, 25, 12),
              }[page]):
             result = trace_request(request(), engine_runner=lambda path: self.engine)
-        self.assertEqual(result["selection"], {"mode": "automatic", "page": 2, "checkedPages": 3, "traceablePages": 3, "failedPages": 0, "sheets": 3, "withoutScale": 0})
+        self.assertEqual(result["selection"], {"mode": "automatic", "page": 2, "checkedPages": 3, "traceablePages": 3, "failedPages": 0, "sheets": 3, "withoutScale": 0,
+                                               "planSheets": [{"page": 2, "wallRuns": 20}, {"page": 3, "wallRuns": 25}]})
         self.assertEqual(result["scene"]["source"]["name"], "test-plan.pdf")
 
     def test_the_sheets_that_were_not_read_for_want_of_a_scale_are_counted(self):
@@ -397,6 +398,44 @@ def angled_page(angles_deg, per_angle=6):
                           "commands": [["M", x, y], ["L", x + 200 * math.cos(math.radians(angle)), y + 200 * math.sin(math.radians(angle))]]})
     paths.append({"fill": False, "stroke": True, "fillColor": None, "commands": [["M", 10, 10], ["C", 20, 10, 30, 20, 30, 30]]})
     return {"page": 1, "widthPt": 1191.0, "heightPt": 842.0, "paths": paths, "omissions": {"image": 0}}
+
+
+class StackedFloorsTests(unittest.TestCase):
+    """The person says which sheets are floors; the protocol reads each on its own and stacks them. Nothing is stacked without that."""
+
+    def setUp(self):
+        from xray.test_plan_trace import page_with, rect_path
+        ground = filled_house(212)
+        first = page_with([rect_path(x, y, x + w, y + h) for x, y, w, h in [(260, 200, 300, 6), (260, 500, 300, 6), (260, 200, 6, 300), (554, 200, 6, 306)]], number=2,
+                          paint=[{"fill": True, "fillColor": [0, 0, 0, 255]}] * 4)
+        self.blank = page_with([rect_path(100, 100, 130, 106)], number=3)
+        self.extracted = {"source": {"name": "set.pdf", "sha256": "a" * 64, "pageCount": 3}, "pages": [ground, first, self.blank]}
+        self.engine = {"document": {"sha256": DIGEST, "pages": [{"n": n, "scale": {"verified": True, "mmPerPt": MM_PER_PT, "value": "1:100"}} for n in (1, 2, 3)]}}
+
+    def trace(self, **changes):
+        with patch("xray.plan_trace_protocol.extract_pdf", return_value=self.extracted),              patch("xray.plan_trace_protocol._page_text", return_value={1: "ground floor plan", 2: "first floor plan", 3: "notes"}):
+            return trace_request(request(**changes), engine_runner=lambda path: self.engine)
+
+    def test_two_pages_in_floor_order_are_stacked_and_the_selection_says_so(self):
+        result = self.trace(storeyPages=[1, 2])
+        self.assertEqual(result["selection"]["mode"], "stacked")
+        self.assertEqual((result["selection"]["page"], result["selection"]["storeyPages"]), (1, [1, 2]))
+        self.assertEqual([storey["label"] for storey in result["scene"]["storeys"]], ["Ground floor", "First floor"])
+        self.assertEqual(result["scene"]["summary"]["floors"], 2)
+
+    def test_a_page_with_no_scale_or_no_walls_is_named_and_nothing_is_stacked(self):
+        self.engine["document"]["pages"][1] = {"n": 2, "scale": {"verified": False, "mmPerPt": 1}}
+        with self.assertRaises(NeedsScaleError) as caught:
+            self.trace(storeyPages=[1, 2])
+        self.assertIn("Page 2", str(caught.exception))
+        self.engine["document"]["pages"][1] = {"n": 2, "scale": {"verified": True, "mmPerPt": MM_PER_PT, "value": "1:100"}}
+        with self.assertRaisesRegex(ProtocolError, "Page 3 reads only 1 wall, too few for a floor plan"):
+            self.trace(storeyPages=[1, 3])
+
+    def test_the_floor_list_must_be_two_to_four_different_pages(self):
+        for bad in ([1], [1, 1], [1, 2, 3, 4, 5], [1, "2"], [0, 1], "12", {"1": 2}):
+            with self.assertRaises(ProtocolError, msg=str(bad)):
+                self.trace(storeyPages=bad)
 
 
 class SiteSheetRefusalTests(unittest.TestCase):
