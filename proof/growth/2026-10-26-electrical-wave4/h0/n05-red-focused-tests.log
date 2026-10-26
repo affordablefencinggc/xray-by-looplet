@@ -1,0 +1,34 @@
+N-05 red-first test: committed product baseline with the new acceptance test retained
+Command: node --experimental-strip-types --test --test-name-pattern "a supplied fixture table identity is carried with the room calculation" src/studio/industries/electrical/lightingCheck.test.ts
+Exit code: 1
+
+✖ a supplied fixture table identity is carried with the room calculation (3.0225ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 178.3082
+
+✖ failing tests:
+
+test at src\studio\industries\electrical\lightingCheck.test.ts:23:1
+✖ a supplied fixture table identity is carried with the room calculation (3.0225ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "fixtureTable"
+      ],
+      "path": [],
+      "message": "Unrecognized key: \"fixtureTable\""
+    }
+  ]
+      at checkLightingDraft (file:///C:/repos/xray-engine-codex-t2/src/studio/industries/electrical/lightingCheck.ts:53:38)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-t2/src/studio/industries/electrical/lightingCheck.test.ts:29:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)

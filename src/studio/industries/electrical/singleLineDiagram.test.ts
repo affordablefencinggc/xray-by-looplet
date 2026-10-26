@@ -90,7 +90,7 @@ test("renaming a registry circuit updates locally owned schedules and typed ment
   form.voltageRuns[0].circuitId = "C1";
   form.protectionCircuits = [{ circuitId: "C1", designCurrentA: { value: "", sourceReference: "" }, cableCapacityA: { value: "", sourceReference: "" }, prospectiveFaultKa: { value: "", sourceReference: "" } }];
   form.protectionDevices = [{ deviceId: "CB-1", circuitId: "C1", upstreamDeviceId: "", ratingA: { value: "", sourceReference: "" }, breakingCapacityKa: { value: "", sourceReference: "" } }];
-  form.earthingCircuits = [{ circuitId: "C1", protectiveConductorMm2: { value: "", sourceReference: "" }, requiredMinimumMm2: { value: "", sourceReference: "" } }];
+  form.earthingCircuits = [{ circuitId: "C1", conductorId: "", protectiveConductorMm2: { value: "", sourceReference: "" }, requiredMinimumMm2: { value: "", sourceReference: "" } }];
   form.testRequirements = [{ circuitId: "C1", testType: "Continuity", direction: "at-most", limit: { value: "", sourceReference: "" }, unit: "ohm" }];
   form.testResults = [{ resultId: "T-1", circuitId: "C1", testType: "Continuity", measured: "", unit: "ohm", testedOn: "", testedBy: "", instrumentId: "" }];
   form.containmentRoutes = [{ routeId: "R-1", circuitIds: "C1, C10", allowanceM: { value: "", sourceReference: "" } }];

@@ -1,0 +1,155 @@
+{
+  "schema": "xray.electrical.n05-fixture-table/v1",
+  "mode": "expect-red",
+  "baseUrl": "http://127.0.0.1:8101/",
+  "executionHost": "Daniels",
+  "node": "v24.19.0",
+  "startedAt": "2026-10-26T09:51:04.359Z",
+  "source": {
+    "branch": "feature/electrical-protection",
+    "testedTipCommit": "3ca2f0fb2a4a098cd772455b2f6fc1d09d76c8fb",
+    "h0Commit": "3ca2f0fb2a4a098cd772455b2f6fc1d09d76c8fb",
+    "redBaselineCommit": "0494c560cca7dcff9f3f2480dd2a5228873955c1",
+    "fileStatus": "M src/studio/industries/electrical/ElectricalDraftPanel.tsx\n M src/studio/industries/electrical/ElectricalDraftResult.tsx\n M src/studio/industries/electrical/electricalForm.ts\n M src/studio/industries/electrical/lightingCheck.ts"
+  },
+  "syntheticFixture": {
+    "projectName": "Synthetic Lighting Reference",
+    "tableId": "SYNTHETIC-LIGHTING",
+    "revision": "A",
+    "tableSource": "Synthetic fixture reference case - not approved photometry",
+    "fixtureTypeId": "LED-SYN-1",
+    "luminousFluxLm": 4000,
+    "roomId": "Room-SYN-1",
+    "roomAreaM2": 20,
+    "fixtureCount": 4,
+    "utilisationFactor": 0.6,
+    "maintenanceFactor": 0.8,
+    "targetLux": 300,
+    "expectedAverageLux": 384,
+    "noCustomerData": true,
+    "noMeasurementRecorded": true,
+    "noApprovedPhotometry": true
+  },
+  "runs": [
+    {
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "baseline-calculates-average-with-no-fixture-table-identity",
+          "pass": true,
+          "averageLux": 384,
+          "targetLux": 300
+        },
+        {
+          "id": "baseline-average-inputs-survive-page-reload",
+          "pass": true
+        },
+        {
+          "id": "no-document-horizontal-overflow",
+          "pass": true,
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "overflow": false
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "n05-runs-red/desktop-1280x800/baseline-average-without-table-reference.png",
+          "label": "The baseline shows a 384 lux average against 300 lux but has no fixture table identity or revision.",
+          "bytes": 157396,
+          "sha256": "3597666f0c0333291213dcac24e7c02b7f6abfb7e7dcb8881b4d4df64c05b459",
+          "width": 1280,
+          "height": 800,
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          }
+        }
+      ]
+    },
+    {
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "baseline-calculates-average-with-no-fixture-table-identity",
+          "pass": true,
+          "averageLux": 384,
+          "targetLux": 300
+        },
+        {
+          "id": "baseline-average-inputs-survive-page-reload",
+          "pass": true
+        },
+        {
+          "id": "no-document-horizontal-overflow",
+          "pass": true,
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "overflow": false
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "n05-runs-red/tablet-834x1112/baseline-average-without-table-reference.png",
+          "label": "The baseline shows a 384 lux average against 300 lux but has no fixture table identity or revision.",
+          "bytes": 117691,
+          "sha256": "310c53d85ffcde7a5f64b1e22af4445f915c7431b9f441b47e7baf4c3c643d43",
+          "width": 834,
+          "height": 1112,
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          }
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "failedResponses": [],
+  "result": "EXPECTED RED: baseline calculates the average but carries no fixture table identity",
+  "finishedAt": "2026-10-26T09:51:14.949Z",
+  "screenshots": [
+    {
+      "file": "n05-runs-red/desktop-1280x800/baseline-average-without-table-reference.png",
+      "label": "The baseline shows a 384 lux average against 300 lux but has no fixture table identity or revision.",
+      "bytes": 157396,
+      "sha256": "3597666f0c0333291213dcac24e7c02b7f6abfb7e7dcb8881b4d4df64c05b459",
+      "width": 1280,
+      "height": 800,
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      }
+    },
+    {
+      "file": "n05-runs-red/tablet-834x1112/baseline-average-without-table-reference.png",
+      "label": "The baseline shows a 384 lux average against 300 lux but has no fixture table identity or revision.",
+      "bytes": 117691,
+      "sha256": "310c53d85ffcde7a5f64b1e22af4445f915c7431b9f441b47e7baf4c3c643d43",
+      "width": 834,
+      "height": 1112,
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      }
+    }
+  ]
+}

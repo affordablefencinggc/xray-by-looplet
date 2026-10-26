@@ -100,6 +100,12 @@ export function electricalIssueSentence(issue: Issue): string {
       return `Device ${num(issue.deviceId)} (${num(issue.ratingA)} A) is not rated below its upstream device ${num(issue.upstreamDeviceId)} (${num(issue.upstreamRatingA)} A).`;
     case "duplicate-electrode-id":
       return `Electrode ${num(issue.electrodeId)} is listed more than once. Only the first entry is used.`;
+    case "duplicate-conductor-id":
+      return `Conductor ${num(issue.conductorId)} is listed more than once. Only the first entry is linked.`;
+    case "duplicate-test-point-id":
+      return `Test point ${num(issue.testPointId)} is listed more than once. Only the first entry is linked.`;
+    case "test-point-conductor-not-found":
+      return `Test point ${num(issue.testPointId)} links conductor ${num(issue.conductorId)}, which is not in the conductor list.`;
     case "no-protective-conductor-recorded":
       return `Circuit ${num(issue.circuitId)} has no protective conductor recorded. It is not taken as adequate.`;
     case "protective-conductor-below-minimum":

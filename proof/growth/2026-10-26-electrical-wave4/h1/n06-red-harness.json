@@ -1,0 +1,144 @@
+{
+  "schema": "xray.electrical.n06-earthing-test-points/v1",
+  "mode": "expect-red",
+  "baseUrl": "http://127.0.0.1:8101/",
+  "executionHost": "Daniels",
+  "node": "v24.19.0",
+  "startedAt": "2026-10-26T09:27:22.129Z",
+  "source": {
+    "branch": "feature/electrical-protection",
+    "testedTipCommit": "d35bd627c83d29570d5874053b70de43ad33959f",
+    "h0Commit": "d35bd627",
+    "redBaselineCommit": "198abcdcdaa09f7985a1f502aa8c700ee03e15df",
+    "fileStatus": "M src/studio/industries/electrical/ElectricalDraftPanel.tsx\n M src/studio/industries/electrical/ElectricalDraftResult.tsx\n M src/studio/industries/electrical/earthingCheck.ts\n M src/studio/industries/electrical/electricalForm.ts\n M src/studio/industries/electrical/electricalIssueText.ts"
+  },
+  "syntheticFixture": {
+    "projectName": "Synthetic Earthing Criteria",
+    "circuitId": "C-SYN-1",
+    "conductorId": null,
+    "testPointId": null,
+    "location": null,
+    "expectedValue": null,
+    "unit": null,
+    "sourceReference": "Synthetic criteria note, revision A - not an approved design",
+    "noCustomerData": true,
+    "noMeasurementRecorded": true
+  },
+  "runs": [
+    {
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "baseline-has-no-test-point-editor-or-result-record",
+          "pass": true
+        },
+        {
+          "id": "baseline-earthing-row-survives-reload",
+          "pass": true
+        },
+        {
+          "id": "no-document-horizontal-overflow",
+          "pass": true,
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "overflow": false
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "n06-runs-red/desktop-1280x800/baseline-no-test-point-record.png",
+          "label": "Baseline has an earthing comparison but no test-point editor or linked criteria record.",
+          "bytes": 157034,
+          "sha256": "c20aee77a93d27e45f9e385ed9e81cc51e12d2c12d1551f4ed4bb8d4f44d9fd7",
+          "width": 1280,
+          "height": 800,
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          }
+        }
+      ]
+    },
+    {
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "baseline-has-no-test-point-editor-or-result-record",
+          "pass": true
+        },
+        {
+          "id": "baseline-earthing-row-survives-reload",
+          "pass": true
+        },
+        {
+          "id": "no-document-horizontal-overflow",
+          "pass": true,
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "overflow": false
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "n06-runs-red/tablet-834x1112/baseline-no-test-point-record.png",
+          "label": "Baseline has an earthing comparison but no test-point editor or linked criteria record.",
+          "bytes": 114763,
+          "sha256": "54be31fb814e2ee47ac1972fe5f103ca6a429d72846bb80a8e2625f157a3ce30",
+          "width": 834,
+          "height": 1112,
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          }
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "result": "EXPECTED RED: baseline has no conductor-linked test-point criteria",
+  "finishedAt": "2026-10-26T09:27:31.352Z",
+  "screenshots": [
+    {
+      "file": "n06-runs-red/desktop-1280x800/baseline-no-test-point-record.png",
+      "label": "Baseline has an earthing comparison but no test-point editor or linked criteria record.",
+      "bytes": 157034,
+      "sha256": "c20aee77a93d27e45f9e385ed9e81cc51e12d2c12d1551f4ed4bb8d4f44d9fd7",
+      "width": 1280,
+      "height": 800,
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      }
+    },
+    {
+      "file": "n06-runs-red/tablet-834x1112/baseline-no-test-point-record.png",
+      "label": "Baseline has an earthing comparison but no test-point editor or linked criteria record.",
+      "bytes": 114763,
+      "sha256": "54be31fb814e2ee47ac1972fe5f103ca6a429d72846bb80a8e2625f157a3ce30",
+      "width": 834,
+      "height": 1112,
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      }
+    }
+  ]
+}

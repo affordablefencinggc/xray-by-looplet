@@ -31,13 +31,18 @@ import {
   createEmptyElectricalContainmentSegment,
   createEmptyElectricalBoard,
   createEmptyElectricalFixtureType,
+  createEmptyElectricalLightingFixtureTable,
   createEmptyElectricalBond,
   createEmptyElectricalEarthingCircuit,
+  createEmptyElectricalEarthingTestPoint,
   createEmptyElectricalElectrode,
   createEmptyElectricalBattery,
   createEmptyElectricalCharger,
   createEmptyElectricalInverter,
   createEmptyElectricalProtectionCircuit,
+  createEmptyElectricalProtectionCurvePoint,
+  createEmptyElectricalProtectionCurveTable,
+  createEmptyElectricalProtectionDeviceCurve,
   createEmptyElectricalString,
   createEmptyElectricalTestInstrument,
   createEmptyElectricalTestRequirement,
@@ -48,7 +53,10 @@ import {
   createEmptyElectricalVoltageRun,
   evaluateElectricalForm,
   evaluateVoltageDropSection,
+  protectionCurveTableIsStale,
+  snapshotProtectionCurveTable,
   type ElectricalForm,
+  type ElectricalProtectionCurveTableForm,
   type ElectricalFormResult,
 } from "./electricalForm.ts";
 
@@ -166,6 +174,7 @@ export function ElectricalDraftPanel({ value, onChange, disabled, projectId = ""
   const circuitEntryRows = useMemo(() => buildElectricalCircuitEntryRows(value), [value]);
   const unlabelledCircuitEntryCount = useMemo(() => countUnlabelledElectricalCircuitEntries(value), [value]);
   const resultToShow = evaluation?.result ?? lastCompleteResult;
+  const protectionCurveStale = protectionCurveTableIsStale(value.protectionCurveTable, value.protectionCurveLastUsed);
   const summary = useMemo(() => {
     if (!value.calculated || !evaluation?.result || otherSectionsArePrevious) return null;
     const generatedAt = new Date().toISOString();
@@ -305,8 +314,14 @@ export function ElectricalDraftPanel({ value, onChange, disabled, projectId = ""
     }
     const submitted = pendingRename ? resolveCircuitRename(value, pendingRename.index, pendingRename.value) : value;
     setCalculationNotice(null);
-    const next = { ...submitted, calculated: true };
-    const fullCalculation = evaluateElectricalForm(next);
+    const candidate = { ...submitted, calculated: true };
+    const fullCalculation = evaluateElectricalForm(candidate);
+    const next = {
+      ...candidate,
+      protectionCurveLastUsed: fullCalculation.result
+        ? snapshotProtectionCurveTable(fullCalculation.result.protection?.curveTable ? submitted.protectionCurveTable : null)
+        : submitted.protectionCurveLastUsed,
+    };
     if (fullCalculation.result) {
       setLastCompleteResult(fullCalculation.result);
       setOtherSectionsArePrevious(false);
@@ -569,7 +584,15 @@ export function ElectricalDraftPanel({ value, onChange, disabled, projectId = ""
 
     <fieldset disabled={disabled}>
       <legend>Lighting</legend>
-      <p className="industry-note">Average light level by the lumen method: fixtures x light output x utilisation factor x maintenance factor, divided by the room area. Enter the light output from the fixture data sheet and the factors from your own calculation. Leave a factor blank if you do not have it: the result then shows Unknown, not a guess. This is an average over the room, not a layout.</p>
+      <p className="industry-note">Average light level by the lumen method: fixtures x light output x utilisation factor x maintenance factor, divided by the room area. Enter each fixture and its light output from the supplied data. Leave a factor blank if you do not have it: the result then shows Unknown, not a guess. This is an average over the room, not a layout or a check against measured illuminance.</p>
+      {value.fixtureTable ? <fieldset>
+        <legend>Supplied fixture table</legend>
+        <p className="industry-note">Attach the table identity to keep the room calculation linked to the source you entered from. Fixture rows are typed manually; this does not check measured illuminance or approve the table.</p>
+        {textField("lighting-fixture-table-id", "Table id", value.fixtureTable.tableId, tableId => change({ ...value, fixtureTable: { ...value.fixtureTable!, tableId } }))}
+        {textField("lighting-fixture-table-revision", "Table revision", value.fixtureTable.revision, revision => change({ ...value, fixtureTable: { ...value.fixtureTable!, revision } }))}
+        {textField("lighting-fixture-table-source", "Table source", value.fixtureTable.sourceReference, sourceReference => change({ ...value, fixtureTable: { ...value.fixtureTable!, sourceReference } }))}
+        <button type="button" onClick={() => change({ ...value, fixtureTable: null })}>Remove supplied fixture table</button>
+      </fieldset> : <div className="industry-actions"><button type="button" onClick={() => change({ ...value, fixtureTable: createEmptyElectricalLightingFixtureTable() })}>Add supplied fixture table</button></div>}
       {value.fixtureTypes.map((type, index) => <fieldset key={index}>
         <legend>Fixture type {index + 1}</legend>
         {textField(`ft-${index}-id`, "Fixture type", type.fixtureTypeId, next => change({ ...value, fixtureTypes: value.fixtureTypes.map((entry, i) => i === index ? { ...entry, fixtureTypeId: next } : entry) }))}
@@ -621,7 +644,14 @@ export function ElectricalDraftPanel({ value, onChange, disabled, projectId = ""
         <button type="button" onClick={() => change({ ...value, protectionDevices: value.protectionDevices.filter((_, i) => i !== index) })}>Remove device {index + 1}</button>
       </fieldset>)}
       <div className="industry-actions"><button type="button" disabled={value.protectionDevices.length >= 500} onClick={() => change({ ...value, protectionDevices: [...value.protectionDevices, createEmptyElectricalProtectionDevice()] })}>Add device</button></div>
+      <p className="industry-note">A supplied curve table is recorded by its id and revision and linked to device ids. Curve points and source references are retained as supplied; this check does not analyze curve shape, discrimination, back-up, or device selection.</p>
+      {value.protectionCurveTable === null ? <div className="industry-actions">
+        <button type="button" onClick={() => change({ ...value, protectionCurveTable: createEmptyElectricalProtectionCurveTable() })}>Add supplied curve table</button>
+      </div> : <ProtectionCurveTableEditor value={value.protectionCurveTable} onChange={protectionCurveTable => change({ ...value, protectionCurveTable })} />}
     </fieldset>
+    {protectionCurveStale && value.protectionCurveLastUsed && <p className="industry-error" role="status" data-electrical-protection-curve-stale>
+      The protection curve data changed after the last calculation. Last used table {value.protectionCurveLastUsed.tableId}, revision {value.protectionCurveLastUsed.revision}; current table {value.protectionCurveTable?.tableId.trim() || "removed"}, revision {value.protectionCurveTable?.revision.trim() || "not stated"}. Recalculate to record the current table revision.
+    </p>}
 
     <fieldset disabled={disabled}>
       <legend>Earthing and bonding</legend>
@@ -631,12 +661,29 @@ export function ElectricalDraftPanel({ value, onChange, disabled, projectId = ""
         return <fieldset key={index}>
           <legend>Earthed circuit {index + 1}</legend>
           {textField(`ec-${index}-id`, "Circuit", entry.circuitId, next => change({ ...value, earthingCircuits: value.earthingCircuits.map((row, i) => i === index ? { ...row, circuitId: next } : row) }))}
+          {textField(`ec-${index}-conductor`, "Conductor id", entry.conductorId, next => change({ ...value, earthingCircuits: value.earthingCircuits.map((row, i) => i === index ? { ...row, conductorId: next } : row) }))}
           {operandFields(`ec-${index}-min`, "Required minimum (mm2)", entry.requiredMinimumMm2, next => change({ ...value, earthingCircuits: value.earthingCircuits.map((row, i) => i === index ? { ...row, requiredMinimumMm2: next } : row) }))}
           {operandFields(`ec-${index}-size`, "Protective conductor installed (mm2, optional)", conductor, next => change({ ...value, earthingCircuits: value.earthingCircuits.map((row, i) => i === index ? { ...row, protectiveConductorMm2: next } : row) }))}
           <button type="button" onClick={() => change({ ...value, earthingCircuits: value.earthingCircuits.filter((_, i) => i !== index) })}>Remove earthed circuit {index + 1}</button>
         </fieldset>;
       })}
       <div className="industry-actions"><button type="button" disabled={value.earthingCircuits.length >= 500} onClick={() => change({ ...value, earthingCircuits: [...value.earthingCircuits, createEmptyElectricalEarthingCircuit()] })}>Add earthed circuit</button></div>
+      <p className="industry-note">Conductor ids let you link supplied test-point criteria to a conductor record. A test point stores an id, location, expected value, unit and source reference; it records no measurement and does not judge a result.</p>
+      {value.earthingTestPoints.map((entry, index) => <fieldset key={index}>
+        <legend>Test point {index + 1}</legend>
+        <div className="industry-fields">
+          {textField(`ep-${index}-id`, "Test point id", entry.testPointId, next => change({ ...value, earthingTestPoints: value.earthingTestPoints.map((row, i) => i === index ? { ...row, testPointId: next } : row) }))}
+          {textField(`ep-${index}-location`, "Location", entry.location, next => change({ ...value, earthingTestPoints: value.earthingTestPoints.map((row, i) => i === index ? { ...row, location: next } : row) }))}
+          <label htmlFor={`${prefix}-ep-${index}-conductor`}>Linked conductor<select id={`${prefix}-ep-${index}-conductor`} aria-label="Linked conductor" value={entry.conductorId} onChange={event => change({ ...value, earthingTestPoints: value.earthingTestPoints.map((row, i) => i === index ? { ...row, conductorId: event.target.value } : row) })}>
+            <option value="">Choose a conductor</option>
+            {[...new Set(value.earthingCircuits.map(row => row.conductorId.trim()).filter(Boolean))].map(id => <option key={id} value={id}>{id}</option>)}
+          </select></label>
+          {textField(`ep-${index}-unit`, "Expected value unit", entry.unit, next => change({ ...value, earthingTestPoints: value.earthingTestPoints.map((row, i) => i === index ? { ...row, unit: next } : row) }))}
+        </div>
+        {operandFields(`ep-${index}-expected`, "Expected value", entry.expectedValue, next => change({ ...value, earthingTestPoints: value.earthingTestPoints.map((row, i) => i === index ? { ...row, expectedValue: next } : row) }))}
+        <button type="button" onClick={() => change({ ...value, earthingTestPoints: value.earthingTestPoints.filter((_, i) => i !== index) })}>Remove test point {index + 1}</button>
+      </fieldset>)}
+      <div className="industry-actions"><button type="button" disabled={value.earthingTestPoints.length >= 1000} onClick={() => change({ ...value, earthingTestPoints: [...value.earthingTestPoints, createEmptyElectricalEarthingTestPoint()] })}>Add test point</button></div>
       {value.electrodes.map((entry, index) => <fieldset key={index}>
         <legend>Electrode {index + 1}</legend>
         {textField(`el-${index}-id`, "Electrode", entry.electrodeId, next => change({ ...value, electrodes: value.electrodes.map((row, i) => i === index ? { ...row, electrodeId: next } : row) }))}
@@ -837,4 +884,40 @@ export function ElectricalDraftPanel({ value, onChange, disabled, projectId = ""
     {resultToShow && <ElectricalDraftResult result={resultToShow} otherSectionsArePrevious={otherSectionsArePrevious} />}
     {summary && <ElectricalSummaryExport summary={summary} projectId={projectId} disabled={disabled || draftPending || !projectId} />}
   </form>;
+}
+
+function ProtectionCurveTableEditor({ value, onChange }: { value: ElectricalProtectionCurveTableForm; onChange: (value: ElectricalProtectionCurveTableForm | null) => void }) {
+  const prefix = useId();
+  const setTable = (patch: Partial<ElectricalProtectionCurveTableForm>) => onChange({ ...value, ...patch });
+  return <div data-protection-curve-table-editor>
+    <div className="industry-fields">
+      <label htmlFor={`${prefix}-table-id`}>Curve table id<input id={`${prefix}-table-id`} value={value.tableId} onChange={event => setTable({ tableId: event.currentTarget.value })} /></label>
+      <label htmlFor={`${prefix}-table-revision`}>Curve table revision<input id={`${prefix}-table-revision`} value={value.revision} onChange={event => setTable({ revision: event.currentTarget.value })} /></label>
+      <label htmlFor={`${prefix}-table-source`}>Curve table source reference<input id={`${prefix}-table-source`} value={value.sourceReference} onChange={event => setTable({ sourceReference: event.currentTarget.value })} /></label>
+    </div>
+    {value.deviceCurves.map((curve, curveIndex) => <fieldset key={curveIndex}>
+      <legend>Device curve {curveIndex + 1}</legend>
+      <div className="industry-fields">
+        <label htmlFor={`${prefix}-curve-${curveIndex}-device`}>Curve for device<input id={`${prefix}-curve-${curveIndex}-device`} value={curve.deviceId} onChange={event => setTable({ deviceCurves: value.deviceCurves.map((row, index) => index === curveIndex ? { ...row, deviceId: event.currentTarget.value } : row) })} /></label>
+      </div>
+      {curve.points.map((point, pointIndex) => <fieldset key={pointIndex}>
+        <legend>Curve point {pointIndex + 1}</legend>
+        <div className="industry-fields">
+          <div className="industry-operand-row">
+            <label htmlFor={`${prefix}-curve-${curveIndex}-point-${pointIndex}-fault`}>Fault current (kA)<input id={`${prefix}-curve-${curveIndex}-point-${pointIndex}-fault`} inputMode="decimal" value={point.faultCurrentKa.value} onChange={event => setTable({ deviceCurves: value.deviceCurves.map((row, index) => index === curveIndex ? { ...row, points: row.points.map((item, itemIndex) => itemIndex === pointIndex ? { ...item, faultCurrentKa: { ...item.faultCurrentKa, value: event.currentTarget.value } } : item) } : row) })} /></label>
+            <label htmlFor={`${prefix}-curve-${curveIndex}-point-${pointIndex}-fault-source`}>Fault current source reference<input id={`${prefix}-curve-${curveIndex}-point-${pointIndex}-fault-source`} value={point.faultCurrentKa.sourceReference} onChange={event => setTable({ deviceCurves: value.deviceCurves.map((row, index) => index === curveIndex ? { ...row, points: row.points.map((item, itemIndex) => itemIndex === pointIndex ? { ...item, faultCurrentKa: { ...item.faultCurrentKa, sourceReference: event.currentTarget.value } } : item) } : row) })} /></label>
+          </div>
+          <div className="industry-operand-row">
+            <label htmlFor={`${prefix}-curve-${curveIndex}-point-${pointIndex}-time`}>Trip time (ms)<input id={`${prefix}-curve-${curveIndex}-point-${pointIndex}-time`} inputMode="decimal" value={point.tripTimeMs.value} onChange={event => setTable({ deviceCurves: value.deviceCurves.map((row, index) => index === curveIndex ? { ...row, points: row.points.map((item, itemIndex) => itemIndex === pointIndex ? { ...item, tripTimeMs: { ...item.tripTimeMs, value: event.currentTarget.value } } : item) } : row) })} /></label>
+            <label htmlFor={`${prefix}-curve-${curveIndex}-point-${pointIndex}-time-source`}>Trip time source reference<input id={`${prefix}-curve-${curveIndex}-point-${pointIndex}-time-source`} value={point.tripTimeMs.sourceReference} onChange={event => setTable({ deviceCurves: value.deviceCurves.map((row, index) => index === curveIndex ? { ...row, points: row.points.map((item, itemIndex) => itemIndex === pointIndex ? { ...item, tripTimeMs: { ...item.tripTimeMs, sourceReference: event.currentTarget.value } } : item) } : row) })} /></label>
+        </div>
+        </div>
+        <button type="button" disabled={curve.points.length <= 1} onClick={() => setTable({ deviceCurves: value.deviceCurves.map((row, index) => index === curveIndex ? { ...row, points: row.points.filter((_, itemIndex) => itemIndex !== pointIndex) } : row) })}>Remove curve point {pointIndex + 1}</button>
+      </fieldset>)}
+      <div className="industry-actions"><button type="button" disabled={curve.points.length >= 1000} onClick={() => setTable({ deviceCurves: value.deviceCurves.map((row, index) => index === curveIndex ? { ...row, points: [...row.points, createEmptyElectricalProtectionCurvePoint()] } : row) })}>Add curve point</button></div>
+      <button type="button" onClick={() => setTable({ deviceCurves: value.deviceCurves.filter((_, index) => index !== curveIndex) })}>Remove device curve {curveIndex + 1}</button>
+    </fieldset>)}
+    <div className="industry-actions"><button type="button" disabled={value.deviceCurves.length >= 100} onClick={() => setTable({ deviceCurves: [...value.deviceCurves, createEmptyElectricalProtectionDeviceCurve()] })}>Add device curve</button></div>
+    <button type="button" onClick={() => onChange(null)}>Remove curve table</button>
+  </div>;
 }
