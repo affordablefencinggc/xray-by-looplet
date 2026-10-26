@@ -479,6 +479,26 @@ def _straight_segments(page):
                 current = start
 
 
+def angle_profile(page):
+    """(share of the long straight line length that is off square, number of long lines, number of curves) for a page.
+
+    Off square means more than the readers' tolerance from the horizontal or vertical of the page. A sheet whose long lines are mostly off square and share no one tilt (a site plan, a
+    survey, a building with wings at several angles) cannot be read by readers that need square shapes; the refusal says so.
+    """
+    off, total, count = 0.0, 0.0, 0
+    for x0, y0, x1, y1 in _straight_segments(page):
+        length = math.hypot(x1 - x0, y1 - y0)
+        if length < TILT_MIN_SEGMENT_PT:
+            continue
+        angle = math.degrees(math.atan2(y1 - y0, x1 - x0)) % 90.0
+        total += length
+        count += 1
+        if AXIS_TOL_DEG < angle < 90.0 - AXIS_TOL_DEG:
+            off += length
+    curves = sum(1 for path in page.get('paths') or [] for command in path.get('commands') or [] if command and command[0] == 'C')
+    return (off / total if total else 0.0), count, curves
+
+
 def tilt_evidence(page):
     """(tilt, number of long straight lines sharing it): the tilt in degrees, in (-45, 45], that most of a page's long straight lines share when it is more than the reader's tolerance off square, else (None, 0).
 
