@@ -56,6 +56,17 @@ test("closed doorway and open swing area refuse closing without moving the leaf"
   assert.equal(f.state()?.open, false); f.api.dispose();
 });
 
+test("an open door can still be closed from beside the leaf that swung away, within the 1.5 m reach and no further", () => {
+  const f = fixture({ reduced: true }); f.api.tick(true); f.api.interact(); assert.equal(f.state()?.open, true);
+  const open = new THREE.Box3().setFromObject(f.leaf), x = (open.min.x + open.max.x) / 2;
+  // 1.2 m beyond the free end of the open leaf: far from the doorway it closes (about 2.1 m), near the leaf itself.
+  f.camera.position.set(x, 1.65, open.min.z - 1.2); f.camera.lookAt(x, 1.65, open.min.z);
+  f.api.tick(true); assert.equal(f.state()?.id, "door-1"); assert.equal(f.state()?.open, true);
+  f.camera.position.set(x, 1.65, open.min.z - 1.8); f.camera.lookAt(x, 1.65, open.min.z);
+  f.api.tick(true); assert.equal(f.state(), null, "1.8 m from the leaf is outside the 1.5 m reach");
+  f.api.dispose();
+});
+
 test("explicit hinge swing refuses opening through a nearby body, but works about one metre away", () => {
   const f = fixture({ reduced: true, angle: -Math.PI / 2 });
   f.camera.position.set(-0.35, 1.65, 0.55); f.camera.lookAt(0, 1.65, 0); f.api.tick(true);
