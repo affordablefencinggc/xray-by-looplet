@@ -1435,6 +1435,39 @@ def short_wall_pieces(page, mm_per_pt, read_mode):
     return pieces
 
 
+# A short wall piece beside an opening is its jamb only if there is room in it for the jack and king studs the framing puts there.
+MIN_JAMB_PIECE_MM = 200.0
+
+
+def jamb_pieces(gaps, bands, stubs, mm_per_pt):
+    """The short wall pieces to keep as wall so that an opening with no wall band at an end can be framed, as bands (flagged `stub`).
+
+    A window or door found between short wall fragments (or beside a short return) has no wall band at that end; the fragment is the wall there. A piece counts when it is
+    on the opening's line (within 60 mm), its edge meets the opening's end (within 60 mm) and it is at least MIN_JAMB_PIECE_MM long. They are kept only for an opening that
+    would then have a wall piece at both ends: a wall run with a window in it needs wall each side, and one that cannot be framed is better left as the opening it is.
+    """
+    tolerance = 60.0 / mm_per_pt
+    taken = {band['rect'] for band in bands}
+    found = []
+    for gap in gaps:
+        def meets(piece, end):
+            return piece['axis'] == gap['axis'] and abs(piece['perp'] - gap['perp']) <= tolerance and abs((piece['b'] if end == 'a' else piece['a']) - gap[end]) <= tolerance
+        chosen, complete = [], True
+        for end in ('a', 'b'):
+            if any(meets(band, end) for band in bands):
+                continue
+            candidates = [stub for stub in stubs if meets(stub, end) and stub['lengthMm'] >= MIN_JAMB_PIECE_MM and stub['rect'] not in taken]
+            if candidates:
+                chosen.append(candidates[0])
+            else:
+                complete = False
+        if complete:
+            for stub in chosen:
+                taken.add(stub['rect'])
+                found.append(dict(stub))
+    return found
+
+
 def _rect_gap_mm(first, second, mm_per_pt):
     dx = max(first[0] - second[2], second[0] - first[2], 0.0)
     dy = max(first[1] - second[3], second[1] - first[3], 0.0)
@@ -1691,6 +1724,8 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
             bands = bands + [dict(stub) for stub in stubs if not any(stub['rect'] == band['rect'] for band in bands)]
         unmatched_tags = [tag for index, tag in enumerate(unmatched_tags) if index not in {item[0] for item in found}]
         recovered = len(found)
+    if stroked_thickness_mm is None and gaps:
+        bands = bands + jamb_pieces(gaps, bands, short_wall_pieces(page, mm_per_pt, read_mode), mm_per_pt)
     sheet_door_head = door_head_mm(tags)
     default_head_mm = (float(wall_height_m) - min(float(head_depth_m), float(wall_height_m))) * 1000.0
     for index, gap in enumerate(gaps):
@@ -1732,7 +1767,7 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
             'this sheet.', 'traced', page_w, page_h, frame=frame)]
         if band.get('stub'):
             references[0]['note'] += (f' This piece is {band["lengthMm"]:.0f} mm long, shorter than the {MIN_WALL_LENGTH_MM:.0f} mm the wall reader needs, so it was dropped at first; it is '
-                                      'kept because it bounds an opening that a window or door tag on the sheet points to.')
+                                      'kept because it bounds an opening found on this sheet.')
 
         objects.append({
             'id': f'wall-{band["axis"]}-{index}', 'category': 'wall',

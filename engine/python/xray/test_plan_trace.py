@@ -18,7 +18,7 @@ import pikepdf
 
 from xray.plan_trace import (
     COLLINEAR_TOL_MM, OPENING_MIN_MM, PlanTraceError, WALL_MAX_MM, WALL_MIN_MM,
-    band_region, build_scene, build_scene_straightened, build_scene_with_stroked_walls, classify_openings, dominant_tilt, door_arcs, drop_regular_arrays, second_chance_wall_bands, export_wireframe, main, merge_bands, merge_gaps,
+    band_region, build_scene, build_scene_straightened, build_scene_with_stroked_walls, classify_openings, dominant_tilt, door_arcs, jamb_pieces, drop_regular_arrays, second_chance_wall_bands, export_wireframe, main, merge_bands, merge_gaps,
     open_wall_bands, plan_region, rectangles, rectangles_with_paint,
     rule_confirmed_window_openings, stroked_wall_runs, subpaths,
     symbol_rectangles, trace_plan, traced_openings, validate_trace_scene, wall_bands,
@@ -1262,6 +1262,47 @@ class DisplacedDuplicateTests(unittest.TestCase):
         wide = {'axis': 'h', 'perp': 50.0, 'a': 1000.0, 'b': 2000.0, 'thicknessMm': 100.0, 'widthMm': 1000.0}
         narrow = dict(wide, a=1100.0, b=1900.0, widthMm=800.0)
         self.assertEqual([gap['widthMm'] for gap in merge_gaps([[narrow], [wide]], 1.0)], [1000.0])
+
+
+def piece(a, b, perp=50.0, axis='h', stub=True):
+    """A wall piece on the line y = 50 (thickness 100 mm) from a to b, at 1 mm per point, as the readers hand them over."""
+    return {'axis': axis, 'perp': perp, 'a': a, 'b': b, 'thicknessMm': 100.0, 'lengthMm': b - a, 'rect': (a, perp - 50.0, b, perp + 50.0), **({'stub': True} if stub else {})}
+
+
+class JambPieceTests(unittest.TestCase):
+    """A short wall piece at the end of an opening is its jamb: kept as wall so the opening can be framed, but only where the opening would then have wall at both ends."""
+
+    GAP = {'axis': 'h', 'perp': 50.0, 'a': 1000.0, 'b': 1700.0, 'thicknessMm': 100.0, 'widthMm': 700.0}
+
+    def test_a_short_piece_at_an_end_with_no_band_is_kept_when_the_other_end_has_wall(self):
+        band = piece(1700.0, 3000.0, stub=False)
+        left = piece(750.0, 1000.0)
+        self.assertEqual([found['rect'] for found in jamb_pieces([self.GAP], [band], [left], 1.0)], [left['rect']])
+
+    def test_short_pieces_at_both_ends_are_both_kept(self):
+        left, right = piece(750.0, 1000.0), piece(1700.0, 1950.0)
+        self.assertEqual(len(jamb_pieces([self.GAP], [], [left, right], 1.0)), 2)
+
+    def test_nothing_is_kept_when_an_end_would_still_have_no_wall(self):
+        self.assertEqual(jamb_pieces([self.GAP], [], [piece(750.0, 1000.0)], 1.0), [])                      # the right end has nothing
+
+    def test_a_piece_too_short_for_the_jack_and_king_studs_or_off_the_line_or_not_meeting_the_end_is_not_a_jamb(self):
+        band = piece(1700.0, 3000.0, stub=False)
+        for left in (piece(850.0, 1000.0), piece(750.0, 1000.0, perp=200.0), piece(700.0, 900.0)):          # 150 mm long; 150 mm off the line; ends 100 mm short of the opening
+            self.assertEqual(jamb_pieces([self.GAP], [band], [left], 1.0), [])
+
+    def test_an_opening_that_already_meets_wall_bands_and_a_piece_that_is_already_a_band_add_nothing(self):
+        left_band, right_band = piece(500.0, 1000.0, stub=False), piece(1700.0, 3000.0, stub=False)
+        self.assertEqual(jamb_pieces([self.GAP], [left_band, right_band], [piece(750.0, 1000.0)], 1.0), [])
+        self.assertEqual(jamb_pieces([self.GAP], [dict(piece(750.0, 1000.0))], [piece(750.0, 1000.0), piece(1700.0, 1950.0)], 1.0)[0]['rect'], piece(1700.0, 1950.0)['rect'])
+
+    def test_a_scene_keeps_the_short_wall_piece_beside_a_symbol_window_as_wall(self):
+        # a 700 mm window symbol with three glazing rules, a 250 mm return on its left and a long wall on its right
+        paths = [rect_path(300, 200, 1000, 320), rect_path(50, 200, 300, 320), rect_path(1000, 200, 2000, 320)] + [[['M', 320, 230 + 20 * i], ['L', 980, 230 + 20 * i]] for i in range(3)]
+        scene = build_scene(extracted_for(page_with(paths)), 1, 1.0)
+        self.assertEqual((scene['summary']['wallRuns'], scene['summary']['openings']), (2, 1))
+        note = next(o for o in scene['objects'] if o['category'] == 'wall' and o['label'].startswith('250 mm'))['sourceRefs'][0]['note']
+        self.assertIn('kept because it bounds an opening', note)
 
 
 def stub_page(*tags, stub=(1870.0, 0.0), second_stub=None):
