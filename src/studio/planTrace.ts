@@ -74,7 +74,30 @@ export type LivePlanTrace = {
   model: PresentationModel;
 };
 
-/** Convert traced source meshes into the interactive viewer while preserving source links. */
+/**
+ * Wind every triangle of a part so that its normal points away from the part. The viewer lights a face by its winding and the tracer's meshes are not wound alike (its boxes face
+ * inward, the faces of its roof face either way), so a face wound the wrong way draws black. A box is judged from its own centre; a roof is open underneath, so its own centre
+ * lies above its slopes and it is judged from a point well below it. A triangle with no area keeps its order.
+ */
+export function windOutward(positions: readonly number[], indices: readonly number[], inside: readonly [number, number, number]): number[] {
+  const wound: number[] = [];
+  for (let offset = 0; offset + 2 < indices.length; offset += 3) {
+    const [a, b, c] = [indices[offset]!, indices[offset + 1]!, indices[offset + 2]!];
+    const [ax, ay, az] = [positions[a * 3]!, positions[a * 3 + 1]!, positions[a * 3 + 2]!];
+    const [ux, uy, uz] = [positions[b * 3]! - ax, positions[b * 3 + 1]! - ay, positions[b * 3 + 2]! - az];
+    const [vx, vy, vz] = [positions[c * 3]! - ax, positions[c * 3 + 1]! - ay, positions[c * 3 + 2]! - az];
+    const [nx, ny, nz] = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx];
+    const [gx, gy, gz] = [(ax + positions[b * 3]! + positions[c * 3]!) / 3, (ay + positions[b * 3 + 1]! + positions[c * 3 + 1]!) / 3, (az + positions[b * 3 + 2]! + positions[c * 3 + 2]!) / 3];
+    const outward = nx * (gx - inside[0]) + ny * (gy - inside[1]) + nz * (gz - inside[2]);
+    wound.push(a, outward < 0 ? c : b, outward < 0 ? b : c);
+  }
+  return wound;
+}
+
+/**
+ * Convert traced source meshes into the interactive viewer while preserving source links. The tracer's page points run right and DOWN the sheet (z), the viewer's plan runs right and
+ * UP (y, north): page down becomes plan south, so the 3D plan view matches the drawing instead of mirroring it top to bottom.
+ */
 export function sourceBuildingToPresentationModel(scene: SourceBuilding): PresentationModel {
   const counts: Record<string, number> = {};
   const objects = scene.objects.map((part) => {
@@ -98,20 +121,22 @@ export function sourceBuildingToPresentationModel(scene: SourceBuilding): Presen
     counts[part.category] = (counts[part.category] ?? 0) + 1;
     const meshPositions: number[] = [];
     for (let offset = 0; offset < part.positions.length; offset += 3) {
-      meshPositions.push(part.positions[offset]!, part.positions[offset + 2]!, part.positions[offset + 1]!);
+      meshPositions.push(part.positions[offset]!, 0 - part.positions[offset + 2]!, part.positions[offset + 1]!);
     }
-    const meshIndices: number[] = [];
-    for (let offset = 0; offset < part.indices.length; offset += 3) {
-      meshIndices.push(part.indices[offset]!, part.indices[offset + 2]!, part.indices[offset + 1]!);
-    }
+    // The part's box in the viewer's axes: x right, y up the plan (the page's z, turned round), z vertical.
+    const box = [x0, 0 - z1, y0, x1, 0 - z0, y1] as [number, number, number, number, number, number];
+    const inside: [number, number, number] =
+      part.category === "roof"
+        ? [(box[0] + box[3]) / 2, (box[1] + box[4]) / 2, box[2] - (box[5] - box[2]) - 1]
+        : [(box[0] + box[3]) / 2, (box[1] + box[4]) / 2, (box[2] + box[5]) / 2];
     return {
       nodeId: part.id,
       type: part.category,
       trade: "plan-trace",
       heightTier: "needs-human" as const,
-      mesh: { positions: meshPositions, indices: meshIndices },
+      mesh: { positions: meshPositions, indices: windOutward(meshPositions, part.indices, inside) },
       // PresentationModel's viewer uses X/Y as plan axes and Z as vertical.
-      box: [x0, z0, y0, x1, z1, y1] as [number, number, number, number, number, number],
+      box,
       source: {
         id: `page-${ref.page}:${part.id}`,
         layer: part.category,
@@ -130,14 +155,14 @@ export function sourceBuildingToPresentationModel(scene: SourceBuilding): Presen
     schema: "xray.presentation-model/v1",
     source: { sha256: scene.source.sha256, name: scene.source.name, units: scene.units },
     coordinateSystem:
-      "Viewer Z-up mapping of the automatic source-building Y-up scene; source page points remain linked in each part.",
+      "Viewer Z-up mapping of the automatic source-building Y-up scene (page down is plan south); source page points remain linked in each part.",
     presentationOnly: true,
     heightBasis: "assumed",
     heightNote:
       "Wall/opening heights and any estimated roof pitch/form are presentation geometry. No geometry changes takeoff quantities.",
     bounds: {
-      min: [scene.bounds.min[0], scene.bounds.min[2], scene.bounds.min[1]],
-      max: [scene.bounds.max[0], scene.bounds.max[2], scene.bounds.max[1]],
+      min: [scene.bounds.min[0], 0 - scene.bounds.max[2], scene.bounds.min[1]],
+      max: [scene.bounds.max[0], 0 - scene.bounds.min[2], scene.bounds.max[1]],
     },
     objects,
     byType: counts,
