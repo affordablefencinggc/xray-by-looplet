@@ -43,12 +43,13 @@ try {
       note("the-refusal-says-what-to-do", "the reason names printing the plan alone, Takeoff, Design and the drawing in Drawings",
         /on its own from the CAD program/.test(text) && /measure it in Takeoff/.test(text) && /Design > Architectural workspace/.test(text) && /The drawing itself still opens in Drawings/.test(text));
       note("the-refusal-does-not-blame-the-scale", "no 'scale' in the reason apart from setting it for Takeoff", !/scale (was|is) (wrong|not)/i.test(text) && !/Set and verify the scale/.test(text));
-      await page.waitForFunction(() => /could not be generated either/.test(document.querySelector("section.live-wireframe")?.textContent ?? ""), null, { timeout: 90000 }).catch(() => {});
+      await page.waitForFunction(() => /drawing shapes, more than one answer can carry/.test(document.querySelector("section.live-wireframe")?.textContent ?? ""), null, { timeout: 90000 }).catch(() => {});
       const after = await sectionText(page);
-      note("the-view-does-not-promise-source-lines-it-cannot-show", `after the outline was tried: ${after.slice(after.indexOf("The 2D source lines could not"), after.indexOf("The 2D source lines could not") + 200)}`,
-        /The 2D source lines could not be generated either: This sheet has more drawing shapes than the source lines can show in one piece \(Result too large; choose a smaller region\)\. The drawing itself still opens in Drawings\./.test(after)
-        && !/the 2D source lines remain available/.test(after) && !/The interactive model is ready/.test(after));
-      await shot(page, vp.name, "01-too-detailed.png", "A sheet of 61,008 shapes is refused in words: which sheet, how many shapes, the limit, and what to do");
+      const drawn = await page.locator("section.live-wireframe svg path").count();
+      note("the-2d-source-lines-show-the-longest-shapes-and-say-how-many-were-left-out", `after the outline came: ${drawn} paths drawn; ${after.slice(after.indexOf("This sheet has 61"), after.indexOf("This sheet has 61") + 220)}`,
+        /This sheet has 61,008 drawing shapes, more than one answer can carry, so the [\d,]+ shortest are left out: none of them reaches further than 0\.6 points on the page \(text outlines, hatching and small symbols go first\)\. The [\d,]+ longest are drawn\./.test(after)
+        && drawn > 20000 && /the 2D source lines remain available/.test(after) && !/could not be generated/.test(after));
+      await shot(page, vp.name, "01-too-detailed.png", "A sheet of 61,008 shapes is refused in words (which sheet, how many shapes, the limit, what to do), and its 2D source lines are drawn from the longest shapes with a note of how many were left out");
       await context.close();
     }
     // A set of four plan sheets that is too big for the extractor to hold at once.
