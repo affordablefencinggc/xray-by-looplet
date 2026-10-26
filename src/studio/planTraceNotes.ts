@@ -19,3 +19,28 @@ export function planTraceReadNotes(summary: SourceBuilding["summary"]): string[]
     notes.push(`${outside} wall-like band${outside === 1 ? "" : "s"} outside the area the drawing occupies ${outside === 1 ? "was" : "were"} not used (a title block or a frame is the usual reason). If part of the building is missing from the model, this is why.`);
   return notes;
 }
+
+/**
+ * The opening count with what is known about the openings: "13 openings (4 doors, 3 windows, 6 not classified)". A door is an opening a swing arc sits on,
+ * a window one that paired interior tracks confirm; the rest are not classified, because a gap says nothing on its own. An older scene without the
+ * classification gets the plain count.
+ */
+export function openingsText(summary: SourceBuilding["summary"]): string {
+  const breakdown = openingsBreakdown(summary);
+  return breakdown === null ? `${summary.openings} openings` : `${summary.openings} openings (${breakdown})`;
+}
+
+/** "2 doors, 0 windows, 1 not classified", or null for an older scene that was never classified. */
+function openingsBreakdown(summary: SourceBuilding["summary"]): string | null {
+  const { doors, unclassifiedOpenings } = summary;
+  if (doors === undefined || unclassifiedOpenings === undefined) return null;
+  const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? "" : "s"}`;
+  return `${plural(doors, "door")}, ${plural(summary.ruleConfirmedWindows ?? 0, "window")}, ${unclassifiedOpenings} not classified`;
+}
+
+/** The line shown with the model about its openings, or null for an older scene that was never classified. A bare gap is never guessed to be a door or a window. */
+export function openingsNote(summary: SourceBuilding["summary"]): string | null {
+  const breakdown = openingsBreakdown(summary);
+  if (breakdown === null) return null;
+  return `Openings: ${summary.openings} (${breakdown}). A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed.`;
+}

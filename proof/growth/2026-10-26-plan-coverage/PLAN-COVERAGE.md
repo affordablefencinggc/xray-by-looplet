@@ -29,6 +29,10 @@ The matrix now has 60 plans (7 added) and 30 read as drawn. Single strokes, whic
 
 The matrix now has 62 plans and 37 read as drawn. Grey fills from 0.5 to 0.8 and solid walls 400, 450 and 600 mm thick, all refused above, now read as drawn (mode tinted or thick, with a note in the view); the paper (grey 0.9 and paler) and 700 mm are still refused. A double-line wall 380 mm thick is still read only in part, but the view now says that wall-like bands were left out. See `../2026-10-26-plan-tinted-thick/steps/PLAN-TINTED-THICK.md`.
 
+## After wave 4 (openings)
+
+The matrix now has 66 plans and 41 read as drawn. Four plans were added: the house with door swings drawn on none, one, two and all three of its openings; the model now reports each opening as a door (a swing arc sits on it), a window (paired tracks confirm it) or not classified, and the counts are shown in the view. See `../2026-10-26-plan-openings/steps/PLAN-OPENINGS.md`.
+
 ## Guard and limits
 
 - **Real-plan guard (counts only, nothing from the drawing kept):** the owner's plan, unchanged engine, gives sheet 6 picked automatically from 10 checked sheets, 25 wall runs, 13 openings, 39 objects, 4 roof faces (hip), 1:50 verified, thickness 62 to 90 mm, about 4.5 seconds. This is the baseline every later wave must keep.

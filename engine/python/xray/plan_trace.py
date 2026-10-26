@@ -1107,6 +1107,121 @@ def merge_gaps(groups, mm_per_pt):
     return kept
 
 
+def _quarter_arc(p0, c1, c2, p3):
+    """A cubic Bezier that is a quarter circle (a door's swing), as {cx, cy, r, ends}, or None. A straight stroke or a half circle written as a curve is not one."""
+    chord = math.dist(p0, p3)
+    if chord < 1e-6:
+        return None
+    radius = chord / math.sqrt(2.0)
+    mid = ((p0[0] + p3[0]) / 2.0, (p0[1] + p3[1]) / 2.0)
+    normal = (-(p3[1] - p0[1]) / chord, (p3[0] - p0[0]) / chord)
+    for sign in (1.0, -1.0):
+        centre = (mid[0] + sign * normal[0] * chord / 2.0, mid[1] + sign * normal[1] * chord / 2.0)
+        ok = True
+        for end, control in ((p0, c1), (p3, c2)):
+            tangent = (control[0] - end[0], control[1] - end[1])
+            radial = (end[0] - centre[0], end[1] - centre[1])
+            length = math.hypot(*tangent)
+            if (length < 1e-6 or abs(length - 0.5522847498 * radius) > 0.2 * 0.5522847498 * radius
+                    or abs(tangent[0] * radial[0] + tangent[1] * radial[1]) > 0.12 * length * radius):
+                ok = False
+                break
+        if ok:
+            return {'cx': centre[0], 'cy': centre[1], 'r': radius, 'ends': (p0, p3)}
+    return None
+
+
+def _polyline_arc(points):
+    """A run of short straight segments that traces a quarter circle (69 to 112 degrees, one way round, every point on one circle), as {cx, cy, r, ends}, or None."""
+    if len(points) < 5:
+        return None
+    a, b, c = points[0], points[len(points) // 2], points[-1]
+    d = 2.0 * (a[0] * (b[1] - c[1]) + b[0] * (c[1] - a[1]) + c[0] * (a[1] - b[1]))
+    if abs(d) < 1e-9:
+        return None
+    ux = ((a[0] ** 2 + a[1] ** 2) * (b[1] - c[1]) + (b[0] ** 2 + b[1] ** 2) * (c[1] - a[1]) + (c[0] ** 2 + c[1] ** 2) * (a[1] - b[1])) / d
+    uy = ((a[0] ** 2 + a[1] ** 2) * (c[0] - b[0]) + (b[0] ** 2 + b[1] ** 2) * (a[0] - c[0]) + (c[0] ** 2 + c[1] ** 2) * (b[0] - a[0])) / d
+    radius = math.hypot(a[0] - ux, a[1] - uy)
+    if radius < 1e-6 or any(abs(math.hypot(point[0] - ux, point[1] - uy) - radius) > 0.04 * radius for point in points):
+        return None
+    angles = [math.atan2(point[1] - uy, point[0] - ux) for point in points]
+    steps = [(second - first + math.pi) % (2.0 * math.pi) - math.pi for first, second in zip(angles, angles[1:])]
+    if not (all(step > 0 for step in steps) or all(step < 0 for step in steps)):
+        return None
+    sweep = abs(sum(steps))
+    if not 1.2 <= sweep <= 1.95:
+        return None
+    return {'cx': ux, 'cy': uy, 'r': radius, 'ends': (points[0], points[-1])}
+
+
+def door_arcs(page, mm_per_pt):
+    """Quarter-circle arcs drawn as stroked curves on a page: the swing arcs of doors, as {cx, cy, r, ends} in page points (the hinge is the centre).
+
+    Only a stroked path counts; a filled one is a symbol or a wall. mm_per_pt is accepted so callers read in the same units as the other readers.
+    """
+    arcs = []
+    for path in page.get('paths') or []:
+        if path.get('fill') is True:
+            continue
+        current = None
+        for command in path.get('commands') or []:
+            op = command[0]
+            if op in ('M', 'L'):
+                current = (_fin(command[1]), _fin(command[2]))
+            elif op == 'C' and current is not None:
+                end = (_fin(command[5]), _fin(command[6]))
+                arc = _quarter_arc(current, (_fin(command[1]), _fin(command[2])), (_fin(command[3]), _fin(command[4])), end)
+                if arc:
+                    arcs.append(arc)
+                current = end
+            elif op == 'Z':
+                current = None
+        if not any(command[0] == 'C' for command in path.get('commands') or []):
+            runs, _ = subpaths({'paths': [path]})
+            for run in runs:
+                if not run['closed']:
+                    arc = _polyline_arc(_dedupe(run['points']) if len(run['points']) > 1 else run['points'])
+                    if arc:
+                        arcs.append(arc)
+        if len(arcs) > MAX_SHAPES:
+            raise PlanTraceError('Arc limit exceeded.')
+    return arcs
+
+
+def _arc_on_gap(arc, gap, mm_per_pt):
+    """'door' when a swing arc sits on an opening (about its width down to 40 percent of it, touching the wall line, along its span), else None."""
+    width_pt = gap['b'] - gap['a']
+    if width_pt <= 0:
+        return None
+    half_wall = gap.get('thicknessMm', 0.0) / mm_per_pt / 2.0
+    across, along = (1, 0) if gap['axis'] == 'h' else (0, 1)
+    points = [(arc['cx'], arc['cy']), *arc['ends']]
+    low, high = min(point[along] for point in points), max(point[along] for point in points)
+    overlap = min(high, gap['b']) - max(low, gap['a'])
+    near_wall = min(abs(point[across] - gap['perp']) for point in points)
+    if overlap < 0.6 * arc['r'] or near_wall > half_wall + 0.15 * arc['r']:
+        return None
+    # One leaf of about the opening's width, half of it (one of a pair), or a leaf beside a fixed panel: all are a swing arc sitting on the gap.
+    return 'door' if 0.4 * width_pt <= arc['r'] <= 1.25 * width_pt else None
+
+
+def classify_openings(gaps, arcs, mm_per_pt):
+    """One of 'door', 'window' or 'unclassified' for each opening, in order.
+
+    A window is an opening paired interior tracks confirmed (windowRules). A door is an opening a swing arc sits on whose radius is between 40 percent and
+    125 percent of the opening's width (one leaf, a pair of leaves, or a leaf beside a fixed panel). Everything else is not classified: a gap says nothing on its own about whether it is a door or a window,
+    and sliding doors, folding doors and arches leave no swing arc.
+    """
+    kinds = []
+    for gap in gaps:
+        if gap.get('windowRules'):
+            kinds.append('window')
+            continue
+        fits = [_arc_on_gap(arc, gap, mm_per_pt) for arc in arcs]
+        kinds.append('door' if 'door' in fits else 'unclassified')
+    return kinds
+
+
 MATERIALS = {
     'wall': {'color': '#e4ddcc', 'roughness': 0.88},
     'opening': {'color': '#65a5b0', 'opacity': 0.45, 'roughness': 0.25},
@@ -1289,6 +1404,8 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
                    if read_mode == 'poche' else [])
     gaps = merge_gaps([traced_openings(bands, mm_per_pt), kept_gaps,
                        symbol_gaps, window_gaps], mm_per_pt)
+    arcs = door_arcs(page, mm_per_pt)
+    gaps = [dict(gap, kind=kind) for gap, kind in zip(gaps, classify_openings(gaps, arcs, mm_per_pt))]
     stats = dict(stats)
     stats.update({'closedBands': len(candidates), 'openWallBands': len(paired_used),
                   'pairedRuns': pair_stats['paired'], 'outsideRegion': outside,
@@ -1340,10 +1457,14 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
                 'fragments; the assembly and head/sill heights remain inferred. '
                 if gap.get('windowRules') else
                 f'Traced {gap["widthMm"]:.0f} mm gap between collinear wall bands. ')
-        if not gap.get('windowRules'):
-            note += ('The drawing at this extraction level does not distinguish a '
-                     'door, a window or two separate walls, and the head height '
+        if gap['kind'] == 'door':
+            note += ('Classified as a door: a swing arc of about its width sits on this gap. The head height '
                      'shown is inferred, not measured.')
+        elif gap['kind'] == 'window':
+            note += 'Classified as a window.'
+        else:
+            note += ('Not classified: nothing in the drawing says whether this is a door or a window '
+                     '(or two separate walls), and the head height shown is inferred, not measured.')
         references = [_reference(
             number, rect, note, 'inferred', page_w, page_h)]
         objects.append({
@@ -1545,6 +1666,8 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
             'wallRuns': len(bands),
             'openings': len(gaps),
             'ruleConfirmedWindows': sum(1 for gap in gaps if gap.get('windowRules')),
+            'doors': sum(1 for gap in gaps if gap['kind'] == 'door'),
+            'unclassifiedOpenings': sum(1 for gap in gaps if gap['kind'] == 'unclassified'),
             'roofFaces': roof_mesh['faces'] if roof_mesh else 0,
             'roofForm': roof_form if roof_mesh else None,
             'roofFormEvidence': roof_form_state if roof_mesh else None,
