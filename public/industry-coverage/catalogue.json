@@ -2795,7 +2795,8 @@
           "state": "partial",
           "delivery": "open",
           "evidence": [
-            "proof/growth/2026-10-25-n-review/REVIEW.md"
+            "proof/growth/2026-10-26-electrical-wave4/review/N-04.md",
+            "proof/growth/2026-10-26-electrical-wave4/h1/steps/N-04.md"
           ],
           "code": [
             "src/studio/industries/electrical/protectionCheck.ts",
@@ -2806,7 +2807,7 @@
             "src/studio/industries/electrical/electricalForm.test.ts"
           ],
           "checked": false,
-          "assessmentText": "State: partial (assessed 2026-10-25; Jev review pending). The protection checker compares supplied design current, cable capacity, device rating and prospective fault level, and requires a source reference for each numeric input. It checks that a downstream device rating is strictly below its named upstream device rating. Remaining: no device curves or revision-bound curve table, no discrimination or back-up proof, no earth fault loop impedance check and no device selection. This compares supplied values; it is not a coordination study or compliance finding. No standard is encoded and no qualified electrical review has been done. No production, native or hardware claim. Code commit e028f180. Code: src/studio/industries/electrical/protectionCheck.ts; src/studio/industries/electrical/electricalForm.ts; src/studio/industries/electrical/ElectricalDraftPanel.tsx; src/studio/industries/electrical/ElectricalDraftResult.tsx; src/studio/industries/electrical/protectionCheck.test.ts; src/studio/industries/electrical/electricalForm.test.ts. Review and test evidence: proof/growth/2026-10-25-n-review/REVIEW.md."
+          "assessmentText": "State: partial (assessed 2026-10-26; Jev review pending). The checker compares supplied design current, cable capacity, device rating and prospective fault level, requires a source reference for each numeric input, and checks that a downstream device is rated strictly below its named upstream device. An optional supplied curve table records its id, revision, source reference, device ids and sourced current/time points. The result names the recorded table revision and flags the last result stale if table identity, source, revision or point values change, or the table is removed, until recalculation. Remaining: curve values are recorded only; no time-current analysis, curve-shape evaluation, discrimination or back-up proof, earth fault loop impedance, device selection, or separate revisioned fault-assumption set. This compares supplied values; it is not a coordination study or compliance finding. No standard is encoded and no qualified electrical review has been done. No production, native or hardware claim. Code commit bffa7f84. Code: src/studio/industries/electrical/protectionCheck.ts; src/studio/industries/electrical/electricalForm.ts; src/studio/industries/electrical/ElectricalDraftPanel.tsx; src/studio/industries/electrical/ElectricalDraftResult.tsx; src/studio/industries/electrical/protectionCheck.test.ts; src/studio/industries/electrical/electricalForm.test.ts. Review: proof/growth/2026-10-26-electrical-wave4/review/N-04.md. H1 proof: proof/growth/2026-10-26-electrical-wave4/h1/steps/N-04.md."
         },
         {
           "id": "N-05",
@@ -10347,5 +10348,5 @@
       }
     ]
   },
-  "revision": "a4d984b56beff366"
+  "revision": "ccc998dc2a10807d"
 }

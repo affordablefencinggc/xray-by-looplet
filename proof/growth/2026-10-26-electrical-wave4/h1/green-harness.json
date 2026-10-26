@@ -1,0 +1,281 @@
+{
+  "schema": "xray.electrical.n04-protection-curve-revision/v1",
+  "mode": "green",
+  "baseUrl": "http://127.0.0.1:8101/",
+  "executionHost": "Daniels",
+  "node": "v24.19.0",
+  "startedAt": "2026-10-26T09:05:52.997Z",
+  "source": {
+    "branch": "feature/electrical-protection",
+    "testedTipCommit": "12e63c997b361bcf4a2a7cf182756f978a300bd7",
+    "h0Commit": "bffa7f84ee5eeb68477e02c00a4d41885030e1a6",
+    "integrationCommit": "31af890bbd2d5ec7b4044c973af7a7e3bcefb4d0",
+    "redBaselineCommit": "31af890bbd2d5ec7b4044c973af7a7e3bcefb4d0",
+    "fileStatus": ""
+  },
+  "syntheticFixture": {
+    "projectName": "Synthetic Protection Curves",
+    "circuitId": "C-SYN-1",
+    "deviceId": "D-SYN-1",
+    "tableId": "SYNTHETIC-CURVES",
+    "initialRevision": "A",
+    "changedRevision": "B",
+    "sourceReference": "SYNTHETIC TEST CURVE TABLE - not manufacturer data",
+    "noCustomerData": true
+  },
+  "runs": [
+    {
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "calculation-names-supplied-table-revision-and-source",
+          "pass": true,
+          "tableId": "SYNTHETIC-CURVES",
+          "revision": "A",
+          "deviceCount": 1,
+          "sourcedPointCount": 1
+        },
+        {
+          "id": "table-and-used-revision-survive-page-reload",
+          "pass": true,
+          "tableRevision": "A",
+          "lastUsedRevision": "A"
+        },
+        {
+          "id": "revision-change-is-flagged-stale-until-recalculation",
+          "pass": true,
+          "lastUsedRevision": "A",
+          "currentRevision": "B"
+        },
+        {
+          "id": "recalculation-attaches-current-revision-and-clears-stale-flag",
+          "pass": true,
+          "revision": "B"
+        },
+        {
+          "id": "no-document-horizontal-overflow",
+          "pass": true,
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "overflow": false
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800/revision-a-calculated.png",
+          "label": "Calculated result identifies the supplied synthetic table and revision A.",
+          "bytes": 157892,
+          "sha256": "ea8ce70e41470997acad0dcff964204ed32c6e1c50d5c4ddfb28509f4b33afbc",
+          "width": 1280,
+          "height": 800,
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          }
+        },
+        {
+          "file": "runs/desktop-1280x800/revision-b-stale.png",
+          "label": "Editing the table revision flags the last result as stale.",
+          "bytes": 119677,
+          "sha256": "2b89b6eba37a1d2735ee09f0ebed7d6f67f62b0637fd6a414312d74b39d9ec4a",
+          "width": 1280,
+          "height": 800,
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          }
+        },
+        {
+          "file": "runs/desktop-1280x800/revision-b-recalculated.png",
+          "label": "Recalculation records revision B and removes the stale notice.",
+          "bytes": 160318,
+          "sha256": "5c11e7f9f4f124d91692b6862242c535cf8ab989dc717fb6a64cc65b068d50cb",
+          "width": 1280,
+          "height": 800,
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          }
+        }
+      ]
+    },
+    {
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "calculation-names-supplied-table-revision-and-source",
+          "pass": true,
+          "tableId": "SYNTHETIC-CURVES",
+          "revision": "A",
+          "deviceCount": 1,
+          "sourcedPointCount": 1
+        },
+        {
+          "id": "table-and-used-revision-survive-page-reload",
+          "pass": true,
+          "tableRevision": "A",
+          "lastUsedRevision": "A"
+        },
+        {
+          "id": "revision-change-is-flagged-stale-until-recalculation",
+          "pass": true,
+          "lastUsedRevision": "A",
+          "currentRevision": "B"
+        },
+        {
+          "id": "recalculation-attaches-current-revision-and-clears-stale-flag",
+          "pass": true,
+          "revision": "B"
+        },
+        {
+          "id": "no-document-horizontal-overflow",
+          "pass": true,
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "overflow": false
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112/revision-a-calculated.png",
+          "label": "Calculated result identifies the supplied synthetic table and revision A.",
+          "bytes": 123465,
+          "sha256": "71cd1d0256ca2d8de59a60062f7002d41b2a7894caee38f0bf0c08270c97ade3",
+          "width": 834,
+          "height": 1112,
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          }
+        },
+        {
+          "file": "runs/tablet-834x1112/revision-b-stale.png",
+          "label": "Editing the table revision flags the last result as stale.",
+          "bytes": 79153,
+          "sha256": "10eca77cb550bee1fdce145c75bf8ccaa169626e2a2eac246f7d6a4be536ca9e",
+          "width": 834,
+          "height": 1112,
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          }
+        },
+        {
+          "file": "runs/tablet-834x1112/revision-b-recalculated.png",
+          "label": "Recalculation records revision B and removes the stale notice.",
+          "bytes": 123144,
+          "sha256": "28e9a525293e3e10f61f8b625ddb3ad9e1ba4f0f21f6a78b4bb4d0a13040ddbd",
+          "width": 834,
+          "height": 1112,
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          }
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "result": "PASS",
+  "finishedAt": "2026-10-26T09:06:00.657Z",
+  "screenshots": [
+    {
+      "file": "runs/desktop-1280x800/revision-a-calculated.png",
+      "label": "Calculated result identifies the supplied synthetic table and revision A.",
+      "bytes": 157892,
+      "sha256": "ea8ce70e41470997acad0dcff964204ed32c6e1c50d5c4ddfb28509f4b33afbc",
+      "width": 1280,
+      "height": 800,
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      }
+    },
+    {
+      "file": "runs/desktop-1280x800/revision-b-stale.png",
+      "label": "Editing the table revision flags the last result as stale.",
+      "bytes": 119677,
+      "sha256": "2b89b6eba37a1d2735ee09f0ebed7d6f67f62b0637fd6a414312d74b39d9ec4a",
+      "width": 1280,
+      "height": 800,
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      }
+    },
+    {
+      "file": "runs/desktop-1280x800/revision-b-recalculated.png",
+      "label": "Recalculation records revision B and removes the stale notice.",
+      "bytes": 160318,
+      "sha256": "5c11e7f9f4f124d91692b6862242c535cf8ab989dc717fb6a64cc65b068d50cb",
+      "width": 1280,
+      "height": 800,
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      }
+    },
+    {
+      "file": "runs/tablet-834x1112/revision-a-calculated.png",
+      "label": "Calculated result identifies the supplied synthetic table and revision A.",
+      "bytes": 123465,
+      "sha256": "71cd1d0256ca2d8de59a60062f7002d41b2a7894caee38f0bf0c08270c97ade3",
+      "width": 834,
+      "height": 1112,
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      }
+    },
+    {
+      "file": "runs/tablet-834x1112/revision-b-stale.png",
+      "label": "Editing the table revision flags the last result as stale.",
+      "bytes": 79153,
+      "sha256": "10eca77cb550bee1fdce145c75bf8ccaa169626e2a2eac246f7d6a4be536ca9e",
+      "width": 834,
+      "height": 1112,
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      }
+    },
+    {
+      "file": "runs/tablet-834x1112/revision-b-recalculated.png",
+      "label": "Recalculation records revision B and removes the stale notice.",
+      "bytes": 123144,
+      "sha256": "28e9a525293e3e10f61f8b625ddb3ad9e1ba4f0f21f6a78b4bb4d0a13040ddbd",
+      "width": 834,
+      "height": 1112,
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      }
+    }
+  ]
+}

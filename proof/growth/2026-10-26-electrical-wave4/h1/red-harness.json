@@ -1,0 +1,143 @@
+{
+  "schema": "xray.electrical.n04-protection-curve-revision/v1",
+  "mode": "expect-red",
+  "baseUrl": "http://127.0.0.1:8101/",
+  "executionHost": "Daniels",
+  "node": "v24.19.0",
+  "startedAt": "2026-10-26T09:05:26.637Z",
+  "source": {
+    "branch": "feature/electrical-protection",
+    "testedTipCommit": "12e63c997b361bcf4a2a7cf182756f978a300bd7",
+    "h0Commit": "bffa7f84ee5eeb68477e02c00a4d41885030e1a6",
+    "integrationCommit": "31af890bbd2d5ec7b4044c973af7a7e3bcefb4d0",
+    "redBaselineCommit": "31af890bbd2d5ec7b4044c973af7a7e3bcefb4d0",
+    "fileStatus": "M src/studio/industries/electrical/ElectricalDraftPanel.tsx\n M src/studio/industries/electrical/ElectricalDraftResult.tsx\n M src/studio/industries/electrical/electricalForm.ts\n M src/studio/industries/electrical/protectionCheck.ts"
+  },
+  "syntheticFixture": {
+    "projectName": "Synthetic Protection Curves",
+    "circuitId": "C-SYN-1",
+    "deviceId": "D-SYN-1",
+    "tableId": "SYNTHETIC-CURVES",
+    "initialRevision": "A",
+    "changedRevision": "B",
+    "sourceReference": "SYNTHETIC TEST CURVE TABLE - not manufacturer data",
+    "noCustomerData": true
+  },
+  "runs": [
+    {
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "baseline-has-no-curve-table-editor-or-result-revision",
+          "pass": true
+        },
+        {
+          "id": "baseline-circuit-and-device-survive-reload",
+          "pass": true
+        },
+        {
+          "id": "no-document-horizontal-overflow",
+          "pass": true,
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "overflow": false
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-red/desktop-1280x800/baseline-protection-no-revision.png",
+          "label": "Pre-H0 result has no curve table input or revision label.",
+          "bytes": 154308,
+          "sha256": "5ba58969739c9a3b91c9af0775536c9f2c9352b3c9a186c279ac9b784bcfb0e2",
+          "width": 1280,
+          "height": 800,
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          }
+        }
+      ]
+    },
+    {
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "baseline-has-no-curve-table-editor-or-result-revision",
+          "pass": true
+        },
+        {
+          "id": "baseline-circuit-and-device-survive-reload",
+          "pass": true
+        },
+        {
+          "id": "no-document-horizontal-overflow",
+          "pass": true,
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "overflow": false
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-red/tablet-834x1112/baseline-protection-no-revision.png",
+          "label": "Pre-H0 result has no curve table input or revision label.",
+          "bytes": 117535,
+          "sha256": "5b0caaf6f02f186f350e1138f2b5d54bfed0b79e62425ff0ff24cbe9d6ffd4e9",
+          "width": 834,
+          "height": 1112,
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          }
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "result": "EXPECTED RED: baseline has no revision-bound curve records",
+  "finishedAt": "2026-10-26T09:05:32.060Z",
+  "screenshots": [
+    {
+      "file": "runs-red/desktop-1280x800/baseline-protection-no-revision.png",
+      "label": "Pre-H0 result has no curve table input or revision label.",
+      "bytes": 154308,
+      "sha256": "5ba58969739c9a3b91c9af0775536c9f2c9352b3c9a186c279ac9b784bcfb0e2",
+      "width": 1280,
+      "height": 800,
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      }
+    },
+    {
+      "file": "runs-red/tablet-834x1112/baseline-protection-no-revision.png",
+      "label": "Pre-H0 result has no curve table input or revision label.",
+      "bytes": 117535,
+      "sha256": "5b0caaf6f02f186f350e1138f2b5d54bfed0b79e62425ff0ff24cbe9d6ffd4e9",
+      "width": 834,
+      "height": 1112,
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      }
+    }
+  ]
+}
