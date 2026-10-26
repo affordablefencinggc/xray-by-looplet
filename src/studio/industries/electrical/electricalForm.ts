@@ -86,6 +86,25 @@ const protectionDeviceForm = z.object({
   ratingA: operandForm,
   breakingCapacityKa: operandForm,
 }).strict();
+const protectionCurvePointForm = z.object({
+  faultCurrentKa: operandForm,
+  tripTimeMs: operandForm,
+}).strict();
+const protectionDeviceCurveForm = z.object({
+  deviceId: text,
+  points: z.array(protectionCurvePointForm).max(1000),
+}).strict();
+const protectionCurveTableForm = z.object({
+  tableId: text,
+  revision: text,
+  sourceReference: text,
+  deviceCurves: z.array(protectionDeviceCurveForm).max(100),
+}).strict();
+const protectionCurveUseForm = z.object({
+  tableId: text,
+  revision: text,
+  fingerprint: z.string().max(200_000),
+}).strict();
 
 const earthingCircuitForm = z.object({
   circuitId: text,
@@ -145,6 +164,8 @@ export const electricalFormSchema = z.object({
   rooms: z.array(roomForm).max(500).default([]),
   protectionCircuits: z.array(protectionCircuitForm).max(500).default([]),
   protectionDevices: z.array(protectionDeviceForm).max(500).default([]),
+  protectionCurveTable: protectionCurveTableForm.nullable().default(null),
+  protectionCurveLastUsed: protectionCurveUseForm.nullable().default(null),
   earthingCircuits: z.array(earthingCircuitForm).max(500).default([]),
   electrodes: z.array(electrodeForm).max(100).default([]),
   requiredBonds: z.array(bondForm).max(200).default([]),
@@ -176,6 +197,8 @@ export type ElectricalFixtureTypeForm = ElectricalForm["fixtureTypes"][number];
 export type ElectricalRoomForm = ElectricalForm["rooms"][number];
 export type ElectricalProtectionCircuitForm = ElectricalForm["protectionCircuits"][number];
 export type ElectricalProtectionDeviceForm = ElectricalForm["protectionDevices"][number];
+export type ElectricalProtectionCurveTableForm = z.infer<typeof protectionCurveTableForm>;
+export type ElectricalProtectionCurveUseForm = z.infer<typeof protectionCurveUseForm>;
 export type ElectricalEarthingCircuitForm = ElectricalForm["earthingCircuits"][number];
 export type ElectricalElectrodeForm = ElectricalForm["electrodes"][number];
 export type ElectricalBondForm = ElectricalForm["requiredBonds"][number];
@@ -206,6 +229,17 @@ export const createEmptyElectricalRoom = (): ElectricalRoomForm => ({
 });
 export const createEmptyElectricalProtectionCircuit = (): ElectricalProtectionCircuitForm => ({ circuitId: "", designCurrentA: emptyOperand(), cableCapacityA: emptyOperand(), prospectiveFaultKa: emptyOperand() });
 export const createEmptyElectricalProtectionDevice = (): ElectricalProtectionDeviceForm => ({ deviceId: "", circuitId: "", upstreamDeviceId: "", ratingA: emptyOperand(), breakingCapacityKa: emptyOperand() });
+export const createEmptyElectricalProtectionCurvePoint = (): ElectricalProtectionCurveTableForm["deviceCurves"][number]["points"][number] => ({ faultCurrentKa: emptyOperand(), tripTimeMs: emptyOperand() });
+export const createEmptyElectricalProtectionDeviceCurve = (): ElectricalProtectionCurveTableForm["deviceCurves"][number] => ({ deviceId: "", points: [createEmptyElectricalProtectionCurvePoint()] });
+export const createEmptyElectricalProtectionCurveTable = (): ElectricalProtectionCurveTableForm => ({
+  tableId: "", revision: "", sourceReference: "", deviceCurves: [createEmptyElectricalProtectionDeviceCurve()],
+});
+export function snapshotProtectionCurveTable(table: ElectricalProtectionCurveTableForm | null): ElectricalProtectionCurveUseForm | null {
+  return table === null ? null : { tableId: table.tableId.trim(), revision: table.revision.trim(), fingerprint: JSON.stringify(table) };
+}
+export function protectionCurveTableIsStale(table: ElectricalProtectionCurveTableForm | null, used: ElectricalProtectionCurveUseForm | null): boolean {
+  return used !== null && JSON.stringify(table) !== used.fingerprint;
+}
 export const createEmptyElectricalEarthingCircuit = (): ElectricalEarthingCircuitForm => ({ circuitId: "", protectiveConductorMm2: emptyOperand(), requiredMinimumMm2: emptyOperand() });
 export const createEmptyElectricalElectrode = (): ElectricalElectrodeForm => ({ electrodeId: "", resistanceOhm: emptyOperand(), limitOhm: emptyOperand() });
 export const createEmptyElectricalBond = (): ElectricalBondForm => ({ name: "" });
@@ -230,6 +264,8 @@ export const createEmptyElectricalForm = (): ElectricalForm => ({
   rooms: [],
   protectionCircuits: [],
   protectionDevices: [],
+  protectionCurveTable: null,
+  protectionCurveLastUsed: null,
   earthingCircuits: [],
   electrodes: [],
   requiredBonds: [],
@@ -724,9 +760,21 @@ export function calculateElectricalForm(form: unknown): ElectricalFormResult {
     });
   };
   const protection = (): ReturnType<typeof checkProtectionDraft> | null => {
-    if (protectionCircuits.length === 0 && protectionDevices.length === 0) return null;
+    if (protectionCircuits.length === 0 && protectionDevices.length === 0 && parsed.protectionCurveTable === null) return null;
     if (protectionCircuits.length === 0) throw Error("Protection: enter at least one circuit before listing devices.");
     if (protectionDevices.length === 0) throw Error("Protection: enter at least one device.");
+    const curveTable = parsed.protectionCurveTable === null ? undefined : {
+      tableId: requiredText(parsed.protectionCurveTable.tableId, "Protection curve table id"),
+      revision: requiredText(parsed.protectionCurveTable.revision, "Protection curve table revision"),
+      sourceReference: requiredText(parsed.protectionCurveTable.sourceReference, "Protection curve table source reference"),
+      deviceCurves: parsed.protectionCurveTable.deviceCurves.map((curve, curveIndex) => ({
+        deviceId: requiredText(curve.deviceId, `Protection curve ${curveIndex + 1} device id`),
+        points: curve.points.map((point, pointIndex) => ({
+          faultCurrentKa: operandFrom(point.faultCurrentKa, `Protection curve ${curveIndex + 1} point ${pointIndex + 1} fault current`),
+          tripTimeMs: operandFrom(point.tripTimeMs, `Protection curve ${curveIndex + 1} point ${pointIndex + 1} trip time`),
+        })),
+      })),
+    };
     return checkProtectionDraft({
       circuits: protectionCircuits.map((entry, index) => ({
         circuitId: requiredText(entry.circuitId, `Protection circuit ${index + 1} id`),
@@ -744,6 +792,7 @@ export function calculateElectricalForm(form: unknown): ElectricalFormResult {
           breakingCapacityKa: operandFrom(entry.breakingCapacityKa, `Protection device ${index + 1} breaking capacity`),
         };
       }),
+      ...(curveTable === undefined ? {} : { curveTable }),
     });
   };
   const lighting = (): ReturnType<typeof checkLightingDraft> | null => {

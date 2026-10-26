@@ -147,6 +147,7 @@ export function ElectricalDraftResult({ result, otherSectionsArePrevious = false
     {result.protection && <div data-electrical-section="protection">
       <h3>Protection</h3>
       <p className="industry-note">{result.protection.consistent ? "Every device you listed sits between its circuit design current and cable capacity, has a breaking capacity at least equal to the fault level you entered, and is rated below its upstream device." : "These figures do not agree with the limits you entered:"}</p>
+      {result.protection.curveTable ? <p className="industry-note" data-electrical-protection-curve-revision>Recorded curve table {result.protection.curveTable.tableId}, revision {result.protection.curveTable.revision} ({result.protection.curveTable.deviceCount} devices, {result.protection.curveTable.pointCount} sourced points; {result.protection.curveTable.sourceReference}). The curves are recorded only; their coordination is not calculated.</p> : <p className="industry-note" data-electrical-protection-curve-revision>No supplied curve table revision is attached to this result.</p>}
       {issueList(result.protection.issues)}
       <p className="industry-note">This compares your figures with each other. It is not a coordination study and does not show that the devices discriminate or protect the cable. Not included: {result.protection.exclusions.join(", ")}.</p>
     </div>}

@@ -26,9 +26,27 @@ const circuitSchema = z.object({
   prospectiveFaultKa: operand,
 }).strict();
 
+const curvePointSchema = z.object({
+  faultCurrentKa: operand,
+  tripTimeMs: operand,
+}).strict();
+
+const deviceCurveSchema = z.object({
+  deviceId: text,
+  points: z.array(curvePointSchema).min(1).max(1000),
+}).strict();
+
+const curveTableSchema = z.object({
+  tableId: text,
+  revision: text,
+  sourceReference: text,
+  deviceCurves: z.array(deviceCurveSchema).min(1).max(100),
+}).strict();
+
 export const protectionInputSchema = z.object({
   circuits: z.array(circuitSchema).min(1),
   devices: z.array(deviceSchema).min(1),
+  curveTable: curveTableSchema.optional(),
 }).strict();
 
 export type ProtectionIssue =
@@ -42,13 +60,18 @@ export type ProtectionIssue =
   | { kind: "rating-below-design-current"; deviceId: string; ratingA: number; designCurrentA: number }
   | { kind: "rating-above-cable-capacity"; deviceId: string; ratingA: number; cableCapacityA: number }
   | { kind: "breaking-capacity-below-fault-level"; deviceId: string; breakingCapacityKa: number; prospectiveFaultKa: number }
-  | { kind: "downstream-rating-not-below-upstream"; deviceId: string; ratingA: number; upstreamDeviceId: string; upstreamRatingA: number };
+  | { kind: "downstream-rating-not-below-upstream"; deviceId: string; ratingA: number; upstreamDeviceId: string; upstreamRatingA: number }
+  | { kind: "curve-not-recorded-for-device"; deviceId: string; tableId: string }
+  | { kind: "curve-for-unknown-device"; deviceId: string; tableId: string }
+  | { kind: "duplicate-curve-device"; deviceId: string; tableId: string };
 
 /**
  * Compares supplied figures only: design current <= device rating <= cable capacity, device breaking
  * capacity >= the stated prospective fault level (equal is adequate), and each downstream device's
  * rating strictly below its upstream device's. It does not read time-current curves, prove
- * discrimination or back-up protection, check earth fault loop impedance, or select any device; passing
+ * discrimination or back-up protection, check earth fault loop impedance, or select any device. An optional
+ * sourced curve table is linked to the listed device IDs and its identity is returned; its curve shape is not
+ * evaluated. Passing
  * these comparisons is not a coordination study and not compliance with any standard.
  */
 export function checkProtectionDraft(input: unknown) {
@@ -108,12 +131,38 @@ export function checkProtectionDraft(input: unknown) {
     if (!protectedCircuits.has(circuitId)) issues.push({ kind: "circuit-has-no-device", circuitId });
   }
 
+  if (parsed.curveTable) {
+    const curveDeviceIds = new Set<string>();
+    for (const curve of parsed.curveTable.deviceCurves) {
+      if (curveDeviceIds.has(curve.deviceId)) {
+        issues.push({ kind: "duplicate-curve-device", deviceId: curve.deviceId, tableId: parsed.curveTable.tableId });
+      } else {
+        curveDeviceIds.add(curve.deviceId);
+      }
+      if (!devices.has(curve.deviceId)) {
+        issues.push({ kind: "curve-for-unknown-device", deviceId: curve.deviceId, tableId: parsed.curveTable.tableId });
+      }
+    }
+    for (const deviceId of devices.keys()) {
+      if (!curveDeviceIds.has(deviceId)) {
+        issues.push({ kind: "curve-not-recorded-for-device", deviceId, tableId: parsed.curveTable.tableId });
+      }
+    }
+  }
+
   return {
     status: "draft-unverified" as const,
     estimateLabel: ELECTRICAL_ESTIMATE_LABEL,
     scopeRule: ELECTRICAL_SCOPE_RULE,
     verifiedQuoteEligible: false as const,
     ruleset: "electrical-protection-comparison-v1" as const,
+    curveTable: parsed.curveTable ? {
+      tableId: parsed.curveTable.tableId,
+      revision: parsed.curveTable.revision,
+      sourceReference: parsed.curveTable.sourceReference,
+      deviceCount: parsed.curveTable.deviceCurves.length,
+      pointCount: parsed.curveTable.deviceCurves.reduce((count, curve) => count + curve.points.length, 0),
+    } : null,
     consistent: issues.length === 0,
     issues,
     exclusions: ["time-current curves", "discrimination and back-up proof", "earth fault loop impedance", "device selection", "let-through energy"] as const,

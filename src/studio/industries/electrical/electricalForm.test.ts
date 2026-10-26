@@ -20,11 +20,14 @@ import {
   createEmptyElectricalElectrode,
   createEmptyElectricalProtectionCircuit,
   createEmptyElectricalProtectionDevice,
+  createEmptyElectricalProtectionCurveTable,
   createEmptyElectricalForm,
   createEmptyElectricalLoad,
   createEmptyElectricalVoltageRun,
   electricalFormSchema,
   evaluateElectricalForm,
+  protectionCurveTableIsStale,
+  snapshotProtectionCurveTable,
   type ElectricalForm,
 } from "./electricalForm.ts";
 
@@ -254,6 +257,58 @@ test("the stored form schema is strict: extra keys and numbers in place of text 
   assert.throws(() => electricalFormSchema.parse({ ...createEmptyElectricalForm(), extra: 1 }));
   assert.throws(() => electricalFormSchema.parse({ ...createEmptyElectricalForm(), voltageRuns: [{ ...voltageRun(), loadCurrentA: { value: 20, sourceReference: ref } }] }));
   assert.doesNotThrow(() => electricalFormSchema.parse(createEmptyElectricalForm()));
+});
+
+test("legacy electrical forms default the optional protection curve table and used revision", () => {
+  const legacy = { ...createEmptyElectricalForm() } as Record<string, unknown>;
+  delete legacy.protectionCurveTable;
+  delete legacy.protectionCurveLastUsed;
+  const parsed = electricalFormSchema.parse(legacy);
+  assert.equal(parsed.protectionCurveTable, null);
+  assert.equal(parsed.protectionCurveLastUsed, null);
+});
+
+test("protection output names the supplied curve table revision and records when its values change", () => {
+  const curveTable = {
+    ...createEmptyElectricalProtectionCurveTable(),
+    tableId: "SYNTHETIC-CURVES",
+    revision: "REV-A",
+    sourceReference: "SYNTHETIC TEST CURVE TABLE - not a standard",
+    deviceCurves: [{ deviceId: "D1", points: [{
+      faultCurrentKa: op("2", "SYNTHETIC curve point"),
+      tripTimeMs: op("100", "SYNTHETIC curve point"),
+    }] }],
+  };
+  const protectionCircuits = [{
+    ...createEmptyElectricalProtectionCircuit(),
+    circuitId: "C1",
+    designCurrentA: op("16"),
+    cableCapacityA: op("25"),
+    prospectiveFaultKa: op("6"),
+  }];
+  const protectionDevices = [{
+    ...createEmptyElectricalProtectionDevice(),
+    deviceId: "D1",
+    circuitId: "C1",
+    ratingA: op("20"),
+    breakingCapacityKa: op("10"),
+  }];
+  const result = calculateElectricalForm(form({ protectionCircuits, protectionDevices, protectionCurveTable: curveTable }));
+  assert.deepEqual(result.protection?.curveTable, {
+    tableId: "SYNTHETIC-CURVES",
+    revision: "REV-A",
+    sourceReference: "SYNTHETIC TEST CURVE TABLE - not a standard",
+    deviceCount: 1,
+    pointCount: 1,
+  });
+  const used = snapshotProtectionCurveTable(curveTable);
+  assert.ok(used);
+  assert.equal(protectionCurveTableIsStale(curveTable, used), false);
+  assert.equal(protectionCurveTableIsStale({ ...curveTable, revision: "REV-B" }, used), true);
+  assert.equal(protectionCurveTableIsStale({ ...curveTable, deviceCurves: [{ deviceId: "D1", points: [{
+    faultCurrentKa: op("3", "SYNTHETIC curve point"), tripTimeMs: op("100", "SYNTHETIC curve point"),
+  }] }] }, used), true);
+  assert.equal(protectionCurveTableIsStale(null, used), true);
 });
 
 test("the screen helper never throws and returns the same result as the calculation", () => {

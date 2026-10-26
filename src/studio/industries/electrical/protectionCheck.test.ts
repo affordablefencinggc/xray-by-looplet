@@ -67,3 +67,48 @@ test("zero or negative figures, a missing source, empty lists and extra keys are
   checkProtectionDraft(given);
   assert.equal(JSON.stringify(given), snapshot);
 });
+
+test("a supplied device-curve table is source-bound and the result names its id and revision", () => {
+  const curveTable = {
+    tableId: "SYNTHETIC-CURVES",
+    revision: "A",
+    sourceReference: "SYNTHETIC TEST CURVE TABLE - not manufacturer data",
+    deviceCurves: [{
+      deviceId: "D1",
+      points: [{ faultCurrentKa: op(2), tripTimeMs: op(100) }],
+    }],
+  };
+  const result = checkProtectionDraft({
+    ...input([circuit("C1")], [device("D1", "C1")]),
+    curveTable,
+  });
+  assert.equal(result.curveTable?.tableId, "SYNTHETIC-CURVES");
+  assert.equal(result.curveTable?.revision, "A");
+  assert.equal(result.curveTable?.sourceReference, "SYNTHETIC TEST CURVE TABLE - not manufacturer data");
+  assert.equal(result.curveTable?.deviceCount, 1);
+  assert.equal(result.curveTable?.pointCount, 1);
+  assert.deepEqual(result.issues, []);
+  assert.ok(result.exclusions.includes("time-current curves"));
+});
+
+test("a supplied curve table reports devices without a curve and rejects unsourced curve points", () => {
+  const result = checkProtectionDraft({
+    ...input([circuit("C1"), circuit("C2")], [device("D1", "C1"), device("D2", "C2")]),
+    curveTable: {
+      tableId: "SYNTHETIC-CURVES",
+      revision: "A",
+      sourceReference: "SYNTHETIC TEST CURVE TABLE - not manufacturer data",
+      deviceCurves: [{ deviceId: "D1", points: [{ faultCurrentKa: op(2), tripTimeMs: op(100) }] }],
+    },
+  });
+  assert.deepEqual(result.issues, [{ kind: "curve-not-recorded-for-device", deviceId: "D2", tableId: "SYNTHETIC-CURVES" }]);
+  assert.throws(() => checkProtectionDraft({
+    ...input([circuit("C1")], [device("D1", "C1")]),
+    curveTable: {
+      tableId: "SYNTHETIC-CURVES",
+      revision: "A",
+      sourceReference: "SYNTHETIC TEST CURVE TABLE - not manufacturer data",
+      deviceCurves: [{ deviceId: "D1", points: [{ faultCurrentKa: { value: 2 }, tripTimeMs: op(100) }] }],
+    },
+  }));
+});
