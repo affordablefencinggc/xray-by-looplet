@@ -14,6 +14,7 @@ const RULES = [
   'Name your own checkpoint: end every git commit, push and merge command with `# checkpoint: <name>` (a label you choose, not a permission; never wait for Daniel). rebase, stash, reset --hard, force push and checkout -- . are stopped unless the command carries that label.',
   'NO WORKTREES, at all (Daniel, 2026-10-24): never `git worktree add|move|lock|repair`, never EnterWorktree, never an agent with isolation "worktree". Work on a feature branch; to work in parallel use a separate `git clone`.',
   'Before editing, read the coordination board (`node scripts/coord/board.mjs status`) and claim your files; if another chat has claimed a file you need, stop and wait for their message (see CLAUDE.md, Working rules for chats).',
+  'Package installs (Daniel, 2026-10-26): ask Daniel before installing, adding or upgrading any package or tool (npm, pnpm, yarn, pip, winget, choco, scoop, brew, browser downloads, global installs). Say what, from where and why, and wait for his yes. Restoring the locked dependencies of the project in a clone (`npm ci`) is allowed.',
   'Never kill a process you do not own; stop owned processes only through an identity-checked cleanup script (AGENTS.project.md 10-minute rule).',
   'Nothing is done without a code diff plus executed/inspected proof (runner report + screenshot under proof/growth or screenshots/growth).',
   'LATEST-VERIFIED-BUILD.md changes only after every gate including native shutdown passes.',
@@ -44,6 +45,9 @@ if (event === 'pre-tool') {
     }
     if (/\bgit\b[^\n;&|]*\bworktree\s+(add|move|lock|unlock|repair)\b/.test(withoutCommitMessages(cmd))) {
       deny(`Blocked by X-Ray guardrails: no worktrees, at all (Daniel, 2026-10-24). Work on a feature branch in a normal checkout, or use a separate git clone. Removing an existing worktree (git worktree remove) is allowed.`);
+    }
+    if (installsPackage(cmd)) {
+      ask(`X-Ray guardrails: installing or adding a package or tool needs Daniel's yes first (2026-10-26). Say what, from where and why, then wait. Restoring this project's locked dependencies in a clone (npm ci) is allowed.`);
     }
     // commit, push and merge are the chat's own work on its own branch: the checkpoint label is a convention it applies itself, so a missing label never stops the work or asks Daniel.
     // What can lose work or rewrite shared history still needs the label (the chat names it, then the command passes).
@@ -78,6 +82,19 @@ if (event === 'stop') {
 }
 
 out({});
+
+/** Whether a command installs, adds or upgrades a package or tool. `npm ci` (the locked list, in a clone) and running scripts are not installs. */
+function installsPackage(command) {
+  // Only a commit's own message is set aside (it may talk about installing); `python -m pip` has an -m that is not a message, so other commands are read whole.
+  const cmd = /\bgit\b[^\n;&|]*\bcommit\b/.test(command) ? withoutCommitMessages(command) : command;
+  return [
+    /\b(npm|pnpm|yarn|bun)\s+(install|i|add|update|upgrade|up)\b/,
+    /\bpip3?\s+install\b/, /\bpython[0-9.]*\s+-m\s+pip\s+install\b/, /\buv\s+(pip\s+install|add|tool\s+install)\b/,
+    /\b(winget|choco|scoop|brew)\s+install\b/, /\bapt(-get)?\s+install\b/,
+    /\bplaywright\s+install\b/, /\bnpx\s+(-y|--yes)\b/,
+    /\b(cargo|go)\s+install\b/, /\bdotnet\s+tool\s+install\b/, /\bInstall-(Module|Package|Script)\b/i,
+  ].some((pattern) => pattern.test(cmd));
+}
 
 /** A commit message may talk about worktrees; only the command itself counts. Drops heredoc bodies and the text of -m / --message. */
 function withoutCommitMessages(cmd) {

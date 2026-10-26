@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { LoopletMark } from "./LoopletMark";
 import { useReportBusy } from "./busyIndicator";
 import { SourceModelViewer } from "./SourceModelViewer";
-import { sourceBuildingToPresentationModel, generatePlanTrace, type LivePlanTrace } from "./planTrace.ts";
+import { sourceBuildingToPresentationModel, generatePlanTrace, PlanTraceNeedsWallThickness, type LivePlanTrace } from "./planTrace.ts";
 import { frameTrace, type FramingOutcome } from "./traceFraming.ts";
 import { getFramingDefaults, useFramingDefaults } from "./framingDefaultsStore.ts";
 import { useStudio } from "./store";
@@ -101,7 +101,9 @@ export function ProjectFloorLab() {
       })
       .catch((cause) => {
         if (!controller.signal.aborted)
-          setTraceError(cause instanceof Error ? cause.message : "The current drawing could not be traced.");
+          setTraceError(cause instanceof PlanTraceNeedsWallThickness
+            ? "This sheet draws its walls as single lines, which do not say how thick they are. Open Visualise > Existing building visualisation and type the wall thickness there."
+            : cause instanceof Error ? cause.message : "The current drawing could not be traced.");
       })
       .finally(() => {
         if (!controller.signal.aborted) setTraceBusy(false);

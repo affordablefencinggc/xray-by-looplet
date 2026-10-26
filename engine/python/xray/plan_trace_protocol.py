@@ -19,11 +19,14 @@ import tempfile
 from contextlib import contextmanager
 from pathlib import Path
 
-from xray.plan_trace import FILL_LUMINANCE_MAX, PlanTraceError, build_scene
+from xray.plan_trace import (FILL_LUMINANCE_MAX, WALL_MAX_MM, WALL_MIN_MM, PlanTraceError, build_scene, build_scene_with_stroked_walls,
+                             stroked_wall_runs)
 from xray.source_wireframe import MAX_BYTES, MAX_PAGES, extract_pdf
 
 MAX_REQUEST_BYTES = 42 * 1024 * 1024
 MAX_AUTO_CANDIDATES = 20
+# A plan has at least four walls; fewer long straight lines than this are not offered as single-line walls.
+MIN_STROKED_WALL_LINES = 4
 _PLAN_TERMS = (
     ("ground floor plan", 100), ("first floor plan", 100),
     ("upper floor plan", 95), ("floor plan", 90),
@@ -45,6 +48,17 @@ class NeedsScaleError(ProtocolError):
     """No page has a scale the engine verified or the person locked. Expected for a drawing nobody has scaled yet, not a fault."""
 
     code = "needs-scale"
+
+
+class NeedsWallThicknessError(ProtocolError):
+    """The sheet draws its walls as single lines, which carry no thickness. Expected for such a drawing, not a fault: the person is asked how thick the walls are."""
+
+    code = "needs-wall-thickness"
+
+    def __init__(self, message: str, *, stroked_lines: int, suggested_mm: int | None):
+        super().__init__(message)
+        self.stroked_lines = stroked_lines
+        self.suggested_mm = suggested_mm
 
 
 @contextmanager
@@ -89,8 +103,17 @@ def _locked_scales(raw: object) -> dict[int, dict[str, object]]:
     return scales
 
 
-def _decode_request(raw: object) -> tuple[bytes, str, str, int | None, dict[int, dict[str, object]]]:
-    if not isinstance(raw, dict) or set(raw) - {"pdfBase64", "sha256", "name", "page", "scales"}:
+def _wall_thickness(raw: object) -> float | None:
+    """The wall thickness the person supplied for walls drawn as single lines, or None. Nothing about it is guessed or defaulted."""
+    if raw is None:
+        return None
+    if type(raw) not in (int, float) or not math.isfinite(raw) or not WALL_MIN_MM <= float(raw) <= WALL_MAX_MM:
+        raise ProtocolError(f"A wall thickness must be a number between {WALL_MIN_MM:g} and {WALL_MAX_MM:g} mm.")
+    return float(raw)
+
+
+def _decode_request(raw: object) -> tuple[bytes, str, str, int | None, dict[int, dict[str, object]], float | None]:
+    if not isinstance(raw, dict) or set(raw) - {"pdfBase64", "sha256", "name", "page", "scales", "wallThicknessMm"}:
         raise ProtocolError("Invalid plan trace request.")
     encoded, digest, name, page = raw.get("pdfBase64"), raw.get("sha256"), raw.get("name"), raw.get("page")
     if not isinstance(encoded, str) or not 4 <= len(encoded) <= ((MAX_BYTES + 2) // 3) * 4:
@@ -113,7 +136,7 @@ def _decode_request(raw: object) -> tuple[bytes, str, str, int | None, dict[int,
         raise ProtocolError("PDF bytes do not match the active source identity.")
     safe_name = Path(name.replace("\\", "/")).name
     safe_name = re.sub(r"[^\w.() -]", "_", safe_name, flags=re.UNICODE).strip(" .")[:240] or "source.pdf"
-    return content, digest, safe_name, page, _locked_scales(raw.get("scales"))
+    return content, digest, safe_name, page, _locked_scales(raw.get("scales")), _wall_thickness(raw.get("wallThicknessMm"))
 
 
 def _page_text(pdf_path: Path) -> dict[int, str]:
@@ -312,9 +335,37 @@ def describe_no_walls(extracted: dict, candidates: list[int], scale_value: str |
             f"To go on, in Takeoff set the scale{ratio} and measure with Run (that prices the work but makes no 3D model), or draw the building in Design > Architectural workspace, which shows it in 3D.")
 
 
+def _single_line_walls(extracted: dict, candidates: list[int], scales: dict[int, dict[str, object]]) -> dict | None:
+    """When a checked sheet draws long straight single lines and no wall could be read, say so and what the drawn line weight comes to.
+
+    The suggestion is the median drawn line weight at the sheet's scale, offered only when it is a thickness the reader can use; a hairline or a
+    very heavy line gives none. It is something for the person to confirm, never a value the engine applies.
+    """
+    best = None
+    for page in (extracted.get("pages") or []) if isinstance(extracted, dict) else []:
+        scale = scales.get(page.get("page"))
+        if page.get("page") not in candidates or not scale:
+            continue
+        mm_per_pt = float(scale["mmPerPt"])
+        runs = stroked_wall_runs(page, mm_per_pt)
+        if len(runs) < MIN_STROKED_WALL_LINES or (best is not None and len(runs) <= best["lines"]):
+            continue
+        widths = sorted(float(path["strokeWidth"]) for path in page.get("paths") or []
+                        if path.get("fill") is not True and type(path.get("strokeWidth")) in (int, float) and path["strokeWidth"] > 0)
+        median = widths[len(widths) // 2] if widths else None
+        suggested = round(median * mm_per_pt) if median is not None else None
+        best = {"page": page["page"], "lines": len(runs),
+                "suggestedMm": suggested if suggested is not None and WALL_MIN_MM <= suggested <= WALL_MAX_MM else None}
+    if best is None:
+        return None
+    best["message"] = (f"This sheet draws its walls as single lines, which carry no thickness, so none was guessed. Page {best['page']} has {best['lines']} long straight lines. "
+                       "Tell X-Ray how thick the walls are and it will build the 3D model from those lines.")
+    return best
+
+
 def trace_request(raw: object, *, engine_runner=None) -> dict:
     """Run the deterministic calibration and select or discover a plan sheet."""
-    content, digest, name, requested_page, locked_scales = _decode_request(raw)
+    content, digest, name, requested_page, locked_scales, wall_thickness_mm = _decode_request(raw)
     with _workspace() as work_dir:
         pdf_path = work_dir / "source.pdf"
         pdf_path.write_bytes(content)
@@ -360,11 +411,12 @@ def trace_request(raw: object, *, engine_runner=None) -> dict:
                     failures += 1
                     continue
                 try:
-                    if roof_spec is None:
-                        scene = build_scene(extracted, page, float(scale["mmPerPt"]), scale=scale)
+                    options = {"scale": scale} if roof_spec is None else {"scale": scale, "roof_spec": roof_spec}
+                    if wall_thickness_mm is None:
+                        scene = build_scene(extracted, page, float(scale["mmPerPt"]), **options)
                     else:
-                        scene = build_scene(extracted, page, float(scale["mmPerPt"]),
-                                            scale=scale, roof_spec=roof_spec)
+                        # The person said how thick single-line walls are: a sheet that reads on its own is still read as before.
+                        scene = build_scene_with_stroked_walls(extracted, page, float(scale["mmPerPt"]), wall_thickness_mm, **options)
                     scene["source"]["name"] = name
                     scenes.append((_scene_score(scene, _text_score(texts.get(page, ""))), page, scene))
                 except (PlanTraceError, KeyError, TypeError, ValueError) as error:
@@ -377,6 +429,10 @@ def trace_request(raw: object, *, engine_runner=None) -> dict:
                 raise ProtocolError(f"No calibrated plan sheet produced traceable wall geometry ({others[0].rstrip('.')}). The 2D source drawing remains available.")
             checked = [scales.get(page) for page in candidates if scales.get(page)]
             scale_value = str(checked[0].get("value") or "") if checked else ""
+            if wall_thickness_mm is None:
+                ask = _single_line_walls(extracted, candidates, scales)
+                if ask:
+                    raise NeedsWallThicknessError(ask["message"], stroked_lines=ask["lines"], suggested_mm=ask["suggestedMm"])
             raise ProtocolError(describe_no_walls(extracted, candidates, scale_value or None))
         _, selected_page, scene = max(scenes, key=lambda result: (result[0], -result[1]))
         return {
@@ -403,6 +459,10 @@ def main() -> int:
         return 0
     except NeedsScaleError as error:
         sys.stdout.write(json.dumps({"error": str(error)[:1000], "code": error.code}, separators=(",", ":")))
+        return 1
+    except NeedsWallThicknessError as error:
+        sys.stdout.write(json.dumps({"error": str(error)[:1000], "code": error.code, "strokedLines": error.stroked_lines,
+                                     "suggestedThicknessMm": error.suggested_mm}, separators=(",", ":")))
         return 1
     except (ProtocolError, PlanTraceError, json.JSONDecodeError) as error:
         sys.stdout.write(json.dumps({"error": str(error)[:1000]}, separators=(",", ":")))

@@ -8,7 +8,9 @@ import { SourceModelViewer } from "./SourceModelViewer";
 import { LoopletMark } from "./LoopletMark";
 import { useReportBusy } from "./busyIndicator";
 import { lockedTraceScales, noModelStatusLine } from "./planTraceGate";
-import { generatePlanTrace, sourceBuildingToPresentationModel, type LivePlanTrace } from "./planTrace";
+import { generatePlanTrace, PlanTraceNeedsWallThickness, sourceBuildingToPresentationModel, type LivePlanTrace } from "./planTrace";
+import { WallThicknessForm } from "./WallThicknessForm";
+import { strokedWallsNote } from "./wallThickness";
 import { generateLiveWireframe, pathData, type LiveWireframe } from "./liveWireframe";
 import { useFramingDefaults } from "./framingDefaultsStore";
 import { frameTrace, FramingTooLarge, NothingFramed, type FramingOutcome } from "./traceFraming";
@@ -50,6 +52,13 @@ export function LiveWireframeViewer({
   const lockedScaleKey = useStudio((state) => JSON.stringify(lockedTraceScales(state.job.calibrations)));
   const [trace, setTrace] = useState<LivePlanTrace | null>(null);
   const [traceError, setTraceError] = useState<string | null>(null);
+  // A sheet that draws its walls as single lines carries no thickness. The tracer asks, the person answers once per drawing, and the answer is
+  // sent with every later trace of that drawing; it is never defaulted and the drawn line weight is only offered as something to check.
+  const [thicknessAsk, setThicknessAsk] = useState<PlanTraceNeedsWallThickness | null>(null);
+  const [typedThickness, setTypedThickness] = useState<{ sha256: string; mm: number } | null>(null);
+  const wallThicknessMm = typedThickness && typedThickness.sha256 === source.sha256 ? typedThickness.mm : undefined;
+  // The thickness the model on screen was built with: the note must describe that model, not a figure typed a moment ago for the next trace.
+  const [tracedWithThickness, setTracedWithThickness] = useState<number | undefined>(undefined);
   const [drawing, setDrawing] = useState<LiveWireframe | null>(null);
   const [outlineError, setOutlineError] = useState<string | null>(null);
   const [running, setRunning] = useState(true);
@@ -73,6 +82,8 @@ export function LiveWireframeViewer({
   const pendingFraming = useRef(new Map<string, Promise<FramingOutcome>>());
   const autoDiscoveryForSource = useRef<string | null>(null);
   const cachedTrace = useRef<LivePlanTrace | null>(null);
+  // The thickness the cached trace was built with: a trace built with one wall thickness must not stand in for a trace with another.
+  const cachedThickness = useRef<number | undefined>(undefined);
   const engineAvailable = import.meta.env.DEV;
 
   useEffect(() => {
@@ -107,12 +118,14 @@ export function LiveWireframeViewer({
     const cached =
       attempt === 0 &&
       cachedTrace.current?.scene.source.sha256 === source.sha256 &&
-      cachedTrace.current.selection.page === page
+      cachedTrace.current.selection.page === page &&
+      cachedThickness.current === wallThicknessMm
         ? cachedTrace.current
         : null;
     setTrace(cached);
     setDrawing(null);
     setTraceError(null);
+    setThicknessAsk(null);
     setOutlineError(null);
     setRunning(true);
     setPhase("tracing");
@@ -129,13 +142,16 @@ export function LiveWireframeViewer({
               controller.signal,
               fetch,
               lockedTraceScales(useStudio.getState().job.calibrations),
+              wallThicknessMm,
             ));
           markDiscovered();
           const current = useStudio.getState();
           if (controller.signal.aborted || !liveWireframeSourceIsCurrent(current, source, jobId))
             return;
           cachedTrace.current = currentTrace;
+          cachedThickness.current = wallThicknessMm;
           setTrace(currentTrace);
+          setTracedWithThickness(currentTrace.scene.summary.readMode === "stroke" ? wallThicknessMm : undefined);
           setTraceError(null);
           if (
             currentTrace.selection.mode === "automatic" &&
@@ -157,8 +173,10 @@ export function LiveWireframeViewer({
               setOutlineError(cause instanceof Error ? cause.message : String(cause));
           }
         } catch (cause) {
-          markDiscovered();
+          // Asking for a wall thickness is not an answer about the sheet: the next trace must still look for the plan sheet itself.
+          if (!(cause instanceof PlanTraceNeedsWallThickness)) markDiscovered();
           if (!controller.signal.aborted && liveWireframeSourceIsCurrent(useStudio.getState(), source, jobId)) {
+            if (cause instanceof PlanTraceNeedsWallThickness) setThicknessAsk(cause);
             setTraceError(cause instanceof Error ? cause.message : String(cause));
             setViewMode("outlines");
             setPhase("outlines");
@@ -184,7 +202,7 @@ export function LiveWireframeViewer({
       clearTimeout(timer);
       controller.abort();
     };
-  }, [source, jobId, page, attempt, engineAvailable, sourceIsCurrent, lockedScaleKey]);
+  }, [source, jobId, page, attempt, engineAvailable, sourceIsCurrent, lockedScaleKey, wallThicknessMm]);
 
   // Framing is a deterministic, presentation-only second pass over the active
   // trace. Rebuild it whenever that trace or its saved rules change so a stale
@@ -460,10 +478,21 @@ export function LiveWireframeViewer({
         </p>
       )}
       {!modelShown && framingInfo}
-      {traceError && (
+      {traceError && !thicknessAsk && (
         <p role="alert" className="live-wireframe-notice">
           {traceError} The original drawing and quantity takeoff are unchanged.
         </p>
+      )}
+      {thicknessAsk && (
+        <WallThicknessForm mode="ask" suggestedMm={thicknessAsk.suggestedThicknessMm} initialMm={null}
+          onSubmit={(mm) => { setViewMode("model"); setTypedThickness({ sha256: source.sha256, mm }); }} />
+      )}
+      {trace?.scene.summary.readMode === "stroke" && tracedWithThickness !== undefined && (
+        <>
+          <p role="note" className="live-wireframe-notice" data-testid="live-trace-stroked-note">{strokedWallsNote(tracedWithThickness)}</p>
+          <WallThicknessForm mode="change" suggestedMm={null} initialMm={tracedWithThickness}
+            onSubmit={(mm) => { setViewMode("model"); setTypedThickness({ sha256: source.sha256, mm }); }} />
+        </>
       )}
       {outlineError && (
         <p role="status" className="live-wireframe-notice">

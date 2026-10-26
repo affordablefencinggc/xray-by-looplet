@@ -72,6 +72,31 @@ class SourceWireframeTests(unittest.TestCase):
             self.assertEqual(by_colour[(0, 0, 0, 255)]['fill'], True)
             self.assertEqual(by_colour[(255, 255, 255, 255)]['fill'], True)
 
+    def test_stroke_width_is_recorded_in_page_points_after_the_transform(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'stroke-width.pdf'
+            pdf = pikepdf.Pdf.new()
+            page = pdf.add_blank_page(page_size=(400, 300))
+            # a 6 pt line; the same 3 pt line drawn under a 2x scale (6 pt on the page); a 0.5 pt hairline; a filled rectangle that is not stroked;
+            # a rectangle that is filled and stroked 4 pt wide
+            page.Contents = pdf.make_stream(
+                b'0 G 6 w 10 10 m 110 10 l S '
+                b'q 2 0 0 2 0 0 cm 3 w 10 20 m 60 20 l S Q '
+                b'0.5 w 10 70 m 110 70 l S '
+                b'0 g 20 100 30 10 re f '
+                b'0 g 0 G 4 w 20 150 30 10 re B')
+            pdf.save(path)
+            paths = extract_pdf(path)['pages'][0]['paths']
+            widths = [(p['commands'][0][2], p['strokeWidth']) for p in paths]
+            self.assertEqual(len(paths), 5)
+            self.assertAlmostEqual(paths[0]['strokeWidth'], 6.0, places=3)
+            self.assertAlmostEqual(paths[1]['strokeWidth'], 6.0, places=3, msg='a 3 pt line under a 2x scale is 6 pt on the page: %r' % (widths,))
+            self.assertAlmostEqual(paths[2]['strokeWidth'], 0.5, places=3)
+            self.assertIsNone(paths[3]['strokeWidth'], 'a path that is only filled has no stroke width')
+            self.assertTrue(paths[3]['fill'] and not paths[3]['stroke'])
+            self.assertAlmostEqual(paths[4]['strokeWidth'], 4.0, places=3)
+            self.assertTrue(paths[4]['fill'] and paths[4]['stroke'])
+
     def test_all_page_rotations_have_expected_corner_mapping(self):
         from xray.source_wireframe import transform
         expected = {0:[0,200], 90:[0,0], 180:[300,0], 270:[200,300]}

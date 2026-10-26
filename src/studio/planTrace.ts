@@ -28,6 +28,31 @@ export class PlanTraceNeedsScale extends Error {
   }
 }
 
+/** The sheet draws its walls as single lines and has no thickness to read. An expected state: the person is asked how thick the walls are. */
+export class PlanTraceNeedsWallThickness extends Error {
+  readonly strokedLines: number;
+  readonly suggestedThicknessMm: number | null;
+  constructor(message: string, strokedLines: number, suggestedThicknessMm: number | null) {
+    super(message);
+    this.name = "PlanTraceNeedsWallThickness";
+    this.strokedLines = strokedLines;
+    this.suggestedThicknessMm = suggestedThicknessMm;
+  }
+}
+
+const needsWallThicknessSchema = z
+  .object({
+    schema: z.literal("xray.plan-trace-needs-wall-thickness/v1"),
+    message: z.string().max(500),
+    strokedLines: z.number().int().nonnegative().max(1_000_000),
+    suggestedThicknessMm: z.number().int().min(60).max(400).nullable(),
+  })
+  .strict();
+
+/** The wall thicknesses the reader can use, in millimetres: what the person may type for walls drawn as single lines. */
+export const WALL_THICKNESS_MIN_MM = 60;
+export const WALL_THICKNESS_MAX_MM = 400;
+
 const needsScaleSchema = z
   .object({ schema: z.literal("xray.plan-trace-needs-scale/v1"), message: z.string().max(500) })
   .strict();
@@ -129,8 +154,14 @@ export async function generatePlanTrace(
   signal?: AbortSignal,
   fetcher: typeof fetch = fetch,
   lockedScales: readonly LockedTraceScale[] = [],
+  wallThicknessMm?: number,
 ): Promise<LivePlanTrace> {
   signal?.throwIfAborted();
+  if (
+    wallThicknessMm !== undefined &&
+    !(Number.isFinite(wallThicknessMm) && wallThicknessMm >= WALL_THICKNESS_MIN_MM && wallThicknessMm <= WALL_THICKNESS_MAX_MM)
+  )
+    throw Error(`The wall thickness must be between ${WALL_THICKNESS_MIN_MM} and ${WALL_THICKNESS_MAX_MM} mm.`);
   if (source.kind !== "pdf" || source.bytes.length === 0 || source.bytes.length > 30 * 1024 * 1024)
     throw Error("Automatic 3D plan tracing supports PDFs up to 30 MB.");
   if (page !== null && (!Number.isInteger(page) || page < 1 || page > 100))
@@ -153,6 +184,7 @@ export async function generatePlanTrace(
       name: source.name,
       ...(page === null ? {} : { page }),
       ...(lockedScales.length === 0 ? {} : { scales: lockedScales }),
+      ...(wallThicknessMm === undefined ? {} : { wallThicknessMm }),
     }),
   });
   const text = await response.text();
@@ -174,6 +206,9 @@ export async function generatePlanTrace(
     );
   }
   if (needsScaleSchema.safeParse(raw).success) throw new PlanTraceNeedsScale();
+  const needsThickness = needsWallThicknessSchema.safeParse(raw);
+  if (needsThickness.success)
+    throw new PlanTraceNeedsWallThickness(needsThickness.data.message, needsThickness.data.strokedLines, needsThickness.data.suggestedThicknessMm);
   const output = resultSchema.parse(raw);
   const scene = parseSourceBuilding(output.scene);
   if (

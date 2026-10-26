@@ -1,0 +1,367 @@
+{
+  "schema": "xray.plan-trace.stroked-walls/v1",
+  "baseUrl": "http://127.0.0.1:8084/",
+  "mode": "green",
+  "startedAt": "2026-10-26T06:36:09.212Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "d0f5b21f139540608bc69bc758f9ec957cf1e2c6",
+    "subject": "fix(plan-trace): the trace cache is keyed by wall thickness, the note describes the model on screen, answering switches to the 3D view # checkpoint: plan-stroked-walls-h0b",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "synthetic house, walls as single lines",
+          "steps": [
+            {
+              "id": "a-plan-that-reads-on-its-own-is-not-asked-for-a-thickness",
+              "pass": true,
+              "text": "asks: 0; text: Sheet 1 | 8 wall runs "
+            },
+            {
+              "id": "single-lines-make-the-app-ask-how-thick-the-walls-are",
+              "pass": true,
+              "text": "ask shown: 1; requests so far: 1"
+            },
+            {
+              "id": "the-question-says-why-and-offers-the-drawn-weight-to-check",
+              "pass": true,
+              "text": "ask text: How thick are the walls? This sheet draws its walls as single lines, which do not say. The lines on this sheet are drawn about 212 mm wide at the sheet's scale. A drawn line weight is not always the wall thickness, so check it. Wall thickness (mm), 60 to 400 B"
+            },
+            {
+              "id": "the-field-starts-at-the-suggestion-and-no-model-is-built-yet",
+              "pass": true,
+              "text": "field: 212; model canvas: 0"
+            },
+            {
+              "id": "a-thickness-the-reader-cannot-use-is-refused-in-words-and-nothing-is-sent",
+              "pass": true,
+              "text": "alert: Enter a thickness from 60 to 400 mm, as a plain number such as 212.; requests: 1"
+            },
+            {
+              "id": "with-a-typed-thickness-the-model-is-built-from-the-lines",
+              "pass": true,
+              "text": "status: Sheet 1 | 8 wall runs | 3 openings ; request thickness: 150"
+            },
+            {
+              "id": "the-question-is-gone-and-the-model-says-what-it-rests-on",
+              "pass": true,
+              "text": "note: Built from single lines with the 150 mm wall thickness you typed. The drawing does not say how thick these walls are, and every long straight line on the sheet counts as a wall.; ask still shown: 0"
+            },
+            {
+              "id": "the-thickness-can-be-changed-and-the-model-is-rebuilt-with-it",
+              "pass": true,
+              "text": "request thickness: 250; note: Built from single lines with the 250 mm wall thickness you typed. The drawing do; 8 wall runs | 3 openings"
+            },
+            {
+              "id": "hairlines-offer-no-thickness-and-say-so",
+              "pass": true,
+              "text": "ask text: How thick are the walls? This sheet draws its walls as single lines, which do not say. The lines on this sheet are hairlines or very heavy, so they do not say how thick the walls are. Wall thickness (mm), 60 to 400 Build 3D from t; field: \"\""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "model": "synthetic house, walls as single lines",
+          "steps": [
+            {
+              "id": "a-plan-that-reads-on-its-own-is-not-asked-for-a-thickness",
+              "pass": true,
+              "text": "asks: 0; text: Sheet 1 | 8 wall runs "
+            },
+            {
+              "id": "single-lines-make-the-app-ask-how-thick-the-walls-are",
+              "pass": true,
+              "text": "ask shown: 1; requests so far: 1"
+            },
+            {
+              "id": "the-question-says-why-and-offers-the-drawn-weight-to-check",
+              "pass": true,
+              "text": "ask text: How thick are the walls? This sheet draws its walls as single lines, which do not say. The lines on this sheet are drawn about 212 mm wide at the sheet's scale. A drawn line weight is not always the wall thickness, so check it. Wall thickness (mm), 60 to 400 B"
+            },
+            {
+              "id": "the-field-starts-at-the-suggestion-and-no-model-is-built-yet",
+              "pass": true,
+              "text": "field: 212; model canvas: 0"
+            },
+            {
+              "id": "a-thickness-the-reader-cannot-use-is-refused-in-words-and-nothing-is-sent",
+              "pass": true,
+              "text": "alert: Enter a thickness from 60 to 400 mm, as a plain number such as 212.; requests: 1"
+            },
+            {
+              "id": "with-a-typed-thickness-the-model-is-built-from-the-lines",
+              "pass": true,
+              "text": "status: Sheet 1 | 8 wall runs | 3 openings ; request thickness: 150"
+            },
+            {
+              "id": "the-question-is-gone-and-the-model-says-what-it-rests-on",
+              "pass": true,
+              "text": "note: Built from single lines with the 150 mm wall thickness you typed. The drawing does not say how thick these walls are, and every long straight line on the sheet counts as a wall.; ask still shown: 0"
+            },
+            {
+              "id": "the-thickness-can-be-changed-and-the-model-is-rebuilt-with-it",
+              "pass": true,
+              "text": "request thickness: 250; note: Built from single lines with the 250 mm wall thickness you typed. The drawing do; 8 wall runs | 3 openings"
+            },
+            {
+              "id": "hairlines-offer-no-thickness-and-say-so",
+              "pass": true,
+              "text": "ask text: How thick are the walls? This sheet draws its walls as single lines, which do not say. The lines on this sheet are hairlines or very heavy, so they do not say how thick the walls are. Wall thickness (mm), 60 to 400 Build 3D from t; field: \"\""
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "Single-line walls: the app asks how thick the walls are and offers the drawn line weight to check",
+      "file": "runs/desktop-1280x800/01-the-question.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 78930,
+      "sha256": "82a746359b5727bc84b9f5fa232fbd5d88e0d0e1881ca261db16e7250e3f94d0"
+    },
+    {
+      "kind": "30 mm is refused in words and no request is made",
+      "file": "runs/desktop-1280x800/02-an-unusable-thickness-is-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 81929,
+      "sha256": "6fdf27962924e0731de6b13e1b26b9594d572698d4e449a397abb75183f3ae20"
+    },
+    {
+      "kind": "The 3D model built from the single lines with the 150 mm the person typed, and the note that says so",
+      "file": "runs/desktop-1280x800/03-model-built-from-single-lines.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 84247,
+      "sha256": "84ae14491666f89b528b7e4b285a57e402a866ed3de13843261fc67d458d8dc1"
+    },
+    {
+      "kind": "The thickness changed to 250 mm and the model rebuilt from the same lines",
+      "file": "runs/desktop-1280x800/04-thickness-changed-and-rebuilt.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 92211,
+      "sha256": "7f2e2efa096d75d60db9a844c36f71c9aadbbcf13a807aa0249c1bc26d40af4f"
+    },
+    {
+      "kind": "Hairline walls: nothing is suggested and the field is empty",
+      "file": "runs/desktop-1280x800/05-hairlines-no-suggestion.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 77442,
+      "sha256": "7b1e640c7e919dbab77dbbd5233afbb9cee84d8c0da45ca6a9415e3e861ce6ff"
+    },
+    {
+      "kind": "Single-line walls: the app asks how thick the walls are and offers the drawn line weight to check",
+      "file": "runs/tablet-834x1112/01-the-question.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 77483,
+      "sha256": "f8606ce7b50001393e517e2d3698c05623157a766c161f0be079b7c4019b47d6"
+    },
+    {
+      "kind": "30 mm is refused in words and no request is made",
+      "file": "runs/tablet-834x1112/02-an-unusable-thickness-is-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 80554,
+      "sha256": "d3b6bb31b71bd87116c3516d13980864a9df23110e8e1e60570e7b83065c211a"
+    },
+    {
+      "kind": "The 3D model built from the single lines with the 150 mm the person typed, and the note that says so",
+      "file": "runs/tablet-834x1112/03-model-built-from-single-lines.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 125333,
+      "sha256": "d4e4359b4531fceb3dadaa84a71d1f59dcf5a91e2f441a84223865bb9f7f066e"
+    },
+    {
+      "kind": "The thickness changed to 250 mm and the model rebuilt from the same lines",
+      "file": "runs/tablet-834x1112/04-thickness-changed-and-rebuilt.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 111951,
+      "sha256": "2cbb5c5465d02705e79ee0e3b5da0236379c2ef828237de455d4e7c25fda37fb"
+    },
+    {
+      "kind": "Hairline walls: nothing is suggested and the field is empty",
+      "file": "runs/tablet-834x1112/05-hairlines-no-suggestion.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 75291,
+      "sha256": "5d72bd615889cf8ef5d0c9ea0e2ceae8542fb1716b60171fb5e09152d8c07024"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "synthetic house, walls as single lines",
+      "steps": [
+        {
+          "id": "a-plan-that-reads-on-its-own-is-not-asked-for-a-thickness",
+          "pass": true,
+          "text": "asks: 0; text: Sheet 1 | 8 wall runs "
+        },
+        {
+          "id": "single-lines-make-the-app-ask-how-thick-the-walls-are",
+          "pass": true,
+          "text": "ask shown: 1; requests so far: 1"
+        },
+        {
+          "id": "the-question-says-why-and-offers-the-drawn-weight-to-check",
+          "pass": true,
+          "text": "ask text: How thick are the walls? This sheet draws its walls as single lines, which do not say. The lines on this sheet are drawn about 212 mm wide at the sheet's scale. A drawn line weight is not always the wall thickness, so check it. Wall thickness (mm), 60 to 400 B"
+        },
+        {
+          "id": "the-field-starts-at-the-suggestion-and-no-model-is-built-yet",
+          "pass": true,
+          "text": "field: 212; model canvas: 0"
+        },
+        {
+          "id": "a-thickness-the-reader-cannot-use-is-refused-in-words-and-nothing-is-sent",
+          "pass": true,
+          "text": "alert: Enter a thickness from 60 to 400 mm, as a plain number such as 212.; requests: 1"
+        },
+        {
+          "id": "with-a-typed-thickness-the-model-is-built-from-the-lines",
+          "pass": true,
+          "text": "status: Sheet 1 | 8 wall runs | 3 openings ; request thickness: 150"
+        },
+        {
+          "id": "the-question-is-gone-and-the-model-says-what-it-rests-on",
+          "pass": true,
+          "text": "note: Built from single lines with the 150 mm wall thickness you typed. The drawing does not say how thick these walls are, and every long straight line on the sheet counts as a wall.; ask still shown: 0"
+        },
+        {
+          "id": "the-thickness-can-be-changed-and-the-model-is-rebuilt-with-it",
+          "pass": true,
+          "text": "request thickness: 250; note: Built from single lines with the 250 mm wall thickness you typed. The drawing do; 8 wall runs | 3 openings"
+        },
+        {
+          "id": "hairlines-offer-no-thickness-and-say-so",
+          "pass": true,
+          "text": "ask text: How thick are the walls? This sheet draws its walls as single lines, which do not say. The lines on this sheet are hairlines or very heavy, so they do not say how thick the walls are. Wall thickness (mm), 60 to 400 Build 3D from t; field: \"\""
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "model": "synthetic house, walls as single lines",
+      "steps": [
+        {
+          "id": "a-plan-that-reads-on-its-own-is-not-asked-for-a-thickness",
+          "pass": true,
+          "text": "asks: 0; text: Sheet 1 | 8 wall runs "
+        },
+        {
+          "id": "single-lines-make-the-app-ask-how-thick-the-walls-are",
+          "pass": true,
+          "text": "ask shown: 1; requests so far: 1"
+        },
+        {
+          "id": "the-question-says-why-and-offers-the-drawn-weight-to-check",
+          "pass": true,
+          "text": "ask text: How thick are the walls? This sheet draws its walls as single lines, which do not say. The lines on this sheet are drawn about 212 mm wide at the sheet's scale. A drawn line weight is not always the wall thickness, so check it. Wall thickness (mm), 60 to 400 B"
+        },
+        {
+          "id": "the-field-starts-at-the-suggestion-and-no-model-is-built-yet",
+          "pass": true,
+          "text": "field: 212; model canvas: 0"
+        },
+        {
+          "id": "a-thickness-the-reader-cannot-use-is-refused-in-words-and-nothing-is-sent",
+          "pass": true,
+          "text": "alert: Enter a thickness from 60 to 400 mm, as a plain number such as 212.; requests: 1"
+        },
+        {
+          "id": "with-a-typed-thickness-the-model-is-built-from-the-lines",
+          "pass": true,
+          "text": "status: Sheet 1 | 8 wall runs | 3 openings ; request thickness: 150"
+        },
+        {
+          "id": "the-question-is-gone-and-the-model-says-what-it-rests-on",
+          "pass": true,
+          "text": "note: Built from single lines with the 150 mm wall thickness you typed. The drawing does not say how thick these walls are, and every long straight line on the sheet counts as a wall.; ask still shown: 0"
+        },
+        {
+          "id": "the-thickness-can-be-changed-and-the-model-is-rebuilt-with-it",
+          "pass": true,
+          "text": "request thickness: 250; note: Built from single lines with the 250 mm wall thickness you typed. The drawing do; 8 wall runs | 3 openings"
+        },
+        {
+          "id": "hairlines-offer-no-thickness-and-say-so",
+          "pass": true,
+          "text": "ask text: How thick are the walls? This sheet draws its walls as single lines, which do not say. The lines on this sheet are hairlines or very heavy, so they do not say how thick the walls are. Wall thickness (mm), 60 to 400 Build 3D from t; field: \"\""
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-10-26T06:37:18.651Z"
+}
