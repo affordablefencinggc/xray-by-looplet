@@ -3824,3 +3824,16 @@ At H0 `082ae616560e418736b69020a49043e694139682`, the CAD export journey passed 
 - H2 gates on merged source commit a036106706e29c8103ab2e476344b480c15d18c4: source 4297/4298 pass (one skip), planning 34/34, typecheck exit 0, capped web build exit 0, proof-expiry 15 verified current and 43 partial fresh with 0 stale. Generated coverage had no diff; countdown remained 57/375 verified.
 - Limits: current electrical results and sources remain user-entered; this does not prove circuit design, cable choice, actual phase loading, wiring compliance or engineering review. Jev review is pending.
 - Step evidence: `proof/growth/2026-10-26-walk39-electrical-d/steps/D.md`.
+
+## 2026-10-26 - N-03 supplied-table sizing: partial to partial
+
+- Requirement: N-03 remains partial and unchecked; no verified row count changed. A supplied cable table can now drive a smallest-passing-row calculation with the stated installation method, typed derating factor, load current and voltage-drop limit.
+- Code and proof: H0 code commits `20276449866fc12eb78fd88dfe368eae5e3f78e7`, `725c4aa44f649f7417331d5fc9504675f0202589`, and `cdd461b931d7d165180d313a08c98ac1aaaadb42`; browser proof tested merged tip `af50fc457b0e9d9c084756f162ad7fc52de9c2f5`. Evidence is in `proof/growth/2026-10-26-n03-cable-sizing/h1/`.
+- Browser results: at desktop 1280x800 the populated circuit-entry table was 496 px in a 496 px wrapper. At tablet 834x1112 the 1120 px table remained reachable in a 726 px wrapper with the horizontal-scroll note visible. The green run passed 8 desktop and 7 tablet checks with zero browser errors; the expected-red baseline passed 2 checks per viewport. All eight captures were inspected.
+- Synthetic result: a labelled synthetic table selected 4 mm2 for 19 A over 30 m, with 0.57 V drop, 0.247826 percent of supplied 230 V, 33.75 A derated capacity, and 14.75 A current margin. Source and edition were visible. Three phases were recorded without an extra multiplier. This is not an independently checked electrical calculation.
+- Supplemental raw-CDP boundary: the run reached 14 of 22 operations on a fresh empty draft, with zero browser errors, then failed the desktop circuit-entry table-fit assertion. It remains unresolved and is not counted as a pass; the populated-draft layout proof above passed.
+- Limits: no real user cable table, checked calculation, or qualified electrical review was supplied. No suitability, safety, compliance, production, native, or hardware claim is made. Undo after a cable-table edit was not exercised.
+- Gates: source suite 4318 tests across 13 batches, 4317 pass, 0 fail, 1 skipped; typecheck exit 0; planning 34/34. Proof expiry at `fe48faa2effd35585673f8999484d5388b50bbc3`: 15 verified current, 43 partial fresh, 0 expired, 0 stale. Gate logs are under `h1/gates/` and `h2/proof-expiry.log`.
+
+- Production build: Vite production output passed from the H1 row commit under a Windows Job Object 20 percent CPU hard cap, read back before resume; no child processes remained. DANS1 keyless SSH access was denied, so the authorized local fallback ran. No native build or production-browser, native, or hardware acceptance is claimed.
+- H2 commit-pinned verification passed; see proof/growth/2026-10-26-n03-cable-sizing/h2/verification.log.

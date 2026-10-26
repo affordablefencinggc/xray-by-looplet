@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { joinCircuitsToBoards } from "./circuitBoardJoin.ts";
+import { joinCircuitsToBoards, phaseUnknownSentence } from "./circuitBoardJoin.ts";
 import { checkBoardSchedule } from "./boardSchedule.ts";
 
 const circuit = (id: string, boardId = "DB-1") => ({ id, boardId });
@@ -87,4 +87,8 @@ test("a three-phase way with no stated way phase is explicitly uncheckable", () 
   assert.deepEqual(result.phaseUnknowns, [{
     circuitId: "C3", boardId: "DB-1", wayNumber: 1, circuitPhase: "3-phase", wayPhase: "not stated",
   }]);
+  assert.equal(
+    phaseUnknownSentence(result.phaseUnknowns[0]),
+    "Phase comparison for circuit C3 at board DB-1 way 1 could not be checked: circuit phase 3-phase, way phase not stated. For a 3-phase circuit, record three ways, one each for L1, L2 and L3, or identify the 3-pole device in the way equipment fields. The supplied records do not show which arrangement applies, so this tool cannot tell.",
+  );
 });

@@ -51,6 +51,8 @@ Codex sessions, one per topic, each uses its own clone (see Setup) and the board
 
 ## 3. Setup (once per topic; about 10 minutes)
 
+Before running `npm ci`, ask Daniel for explicit approval and wait for his yes. This applies to every clone; there is no automatic dependency-install exception.
+
 PowerShell, from `C:\repos`:
 
 ```

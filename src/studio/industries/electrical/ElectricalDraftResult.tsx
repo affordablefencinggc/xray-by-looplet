@@ -1,5 +1,6 @@
 import { ELECTRICAL_ESTIMATE_LABEL, ELECTRICAL_SCOPE_RULE } from "./electricalPolicy.ts";
 import { electricalIssueSentence } from "./electricalIssueText.ts";
+import { phaseUnknownSentence } from "./circuitBoardJoin.ts";
 import type { ElectricalFormResult } from "./electricalForm.ts";
 
 type Issue = { kind: string } & Record<string, unknown>;
@@ -214,7 +215,7 @@ export function ElectricalDraftResult({ result, otherSectionsArePrevious = false
       {result.circuitBoardJoin.issues.length > 0 || result.circuitBoardJoin.phaseUnknowns.length === 0 ? issueList(result.circuitBoardJoin.issues) : null}
       {result.circuitBoardJoin.phaseUnknowns.length > 0 && <ul data-electrical-phase-unknown>
         {result.circuitBoardJoin.phaseUnknowns.map((unknown, index) => <li key={unknown.circuitId + "-" + unknown.boardId + "-" + unknown.wayNumber + "-" + index}>
-          Phase comparison for circuit {unknown.circuitId} at board {unknown.boardId} way {unknown.wayNumber} could not be checked: circuit phase {unknown.circuitPhase}, way phase {unknown.wayPhase}.
+          {phaseUnknownSentence(unknown)}
         </li>)}
       </ul>}
       <p className="industry-note">This compares the circuits you listed with the ways you gave them. Way numbers and clashes are checked in the board section.</p>

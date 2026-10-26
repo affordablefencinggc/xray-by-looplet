@@ -1,0 +1,26 @@
+[
+  ["context", "default"],
+  ["init-script", "default", "Element.prototype.requestPointerLock = function () { return Promise.reject(new DOMException('Pointer lock is disabled in automated proof', 'NotSupportedError')); };"],
+  ["viewport", "default", "1280", "800"],
+  ["navigate", "default", "{{ORIGIN}}/"],
+  ["wait", "default", "!!document.querySelector('[data-hydration-status=ready]')", "60000"],
+  ["expect-cancelled-fetch", "http://127.0.0.1:8107/api/pricing-research", 3, "Switching panes can cancel this optional GET while pricing data is loading."],
+  ["click-selector", "default", "nav[aria-label='Main workflow'] .workflow-main-tabs button:nth-child(5)"],
+  ["wait", "default", "!!document.querySelector('.industry-workbench')", "30000"],
+  ["click-selector", "default", ".industry-workbench > summary"],
+  ["wait", "default", "document.querySelector('.industry-workbench')?.open === true", "10000"],
+  ["select", "default", ".industry-workbench select[aria-label='Industry worksheet']", "electrical"],
+  ["wait", "default", "!!document.querySelector('[data-electrical-cable-sizing]')", "30000"],
+  ["eval", "default", "document.querySelector('[data-electrical-cable-sizing]')?.scrollIntoView({block:'start'})"],
+  ["assert", "default", "(()=>{const s=document.querySelector('[data-electrical-cable-sizing]');return !!s&&s.getBoundingClientRect().width>0&&s.innerText.includes('Cable sizing from your table')})()", "N-03 cable table section is visible"],
+  ["assert", "default", "(()=>{const w=document.querySelector('[data-electrical-circuit-entry-wrap]');return !!w&&w.scrollWidth<=w.clientWidth})()", "Desktop circuit entry table fits its container"],
+  ["screenshot", "default", "desktop-1280x800/01-cable-sizing-section.png"],
+  ["viewport", "default", "834", "1112"],
+  ["eval", "default", "document.querySelector('[data-electrical-circuit-entry-wrap]')?.scrollIntoView({block:'center'})"],
+  ["assert", "default", "(()=>{const w=document.querySelector('[data-electrical-circuit-entry-wrap]');const n=document.querySelector('[data-electrical-circuit-entry-scroll-note]');return !!w&&w.scrollWidth>w.clientWidth&&!!n&&getComputedStyle(n).display!=='none'&&document.documentElement.scrollWidth<=innerWidth})()", "Tablet circuit table remains sideways reachable without document overflow"],
+  ["screenshot", "default", "tablet-834x1112/01-circuit-table-access.png"],
+  ["errors"],
+  ["dispose", "default"]
+]
+
+

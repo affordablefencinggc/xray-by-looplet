@@ -2610,3 +2610,96 @@ Captures (opened):
 - screens/w46-tablet-load-schedule.png
 
 Jev review receipt: walk-46/review/jev-walk46-receipt-r2.json. This is a review of the report content and evidence fit, not product acceptance.
+
+## Walk 47: fed boards and schedule-derived starting current, independent walk (application code under test 726554655a4a8598a95d08d18a9ec6085b550a99; evidence only; headless Playwright at desktop 1280x800 and tablet 834x1112)
+
+At the browser runs, the checked-out branch was at 4302efdfe262ff22eef34f650841a894247aa2f2. The two commits after application code tip 72655465 only update package-install instructions; no application source changed. The run therefore exercises the application tree at 726554655a4a8598a95d08d18a9ec6085b550a99.
+
+### Person and task
+
+I started with a blank project and no drawing. I opened Estimate, expanded Industry worksheets and selected Electrical. Using synthetic entries, I created circuit C1 (MB-1, 3.8 kW, L1, way 1) and circuit RG1 (SB-2, 13.2 kW, 3-phase, way 3). MB-1 was fed from supply; SB-2 was fed from MB-1. I entered the circuit diversity factors and sources, the SB-2 feed factor and submain-drop source, then made a voltage-drop run for RG1.
+
+The worksheet said that it was not tied to a drawing and that the entered values were the ones used. No drawing or customer data was supplied. I used the offered current of 21.17 A, then changed it to a separate synthetic hand-checked value of 10.4 A, entered a 32 m route, 5 mV/A/m cable figure and a 5% limit, and calculated the draft. I also reloaded the project and checked the values in a new desktop context restored from saved browser storage.
+
+The pointer-lock guard was verified before navigation in both headless runs. No Fly or Walk view was entered. No application source or package files changed in this walk.
+
+### How I walked
+
+At each viewport I chose the actions from the visible page. The primary route used 10 clicks, 35 typed fields, 6 choices and 0 plan clicks at each viewport. This count excludes the additional desktop missing-factor check. The desktop driver wrote 72 command records and 71 screenshots; seven locator or helper errors were corrected and the route recovered. The fresh tablet replay completed 28 recorded steps and screenshots without a locator error.
+
+All 71 desktop and 28 tablet captures were inspected in contact sheets. Nine selected captures were also opened at full size, byte-compared with their committed copies, hashed and listed in `walk-47/captures.json`. The tablet replay measured document width 834 px, equal to its viewport; no page overflow was visible in the desktop captures.
+
+The visible-control counts below are the helper's buttons, tabs, links, selects and summaries. Text inputs are not included.
+
+| State | Desktop controls | Tablet controls |
+|---|---:|---:|
+| Blank project | 22 | 27 |
+| Electrical worksheet selected | 34 | 21 |
+| Circuit entry visible | 35 | 24 |
+| Schedule-derived starting current visible | 33 | 19 |
+| Calculated result visible | 32 | 21 |
+| Worksheet after reload | 34 | 22 |
+
+### Results
+
+| Goal | Result | Evidence |
+|---|---|---|
+| Enter circuits and assign them to the board schedule | PASS. C1 and RG1 retained their typed loads, sources, way numbers and circuit phases on MB-1 and SB-2. The separate board-way check did not have a way phase for RG1, as noted below. The one-row-per-circuit table explains that its columns require sideways scrolling. | `screens/w47-tablet-row-way-phase.png`; `screens/w47-tablet-persisted-circuits.png` |
+| Follow a board feed from the supply through a parent board | PASS. MB-1 was fed from the stated supply; SB-2 was fed from MB-1. The entered 0.5 feed factor and 1.25 V submain drop retained their synthetic source references. | `screens/w47-desktop-parent-board-rollup.png`; `screens/w47-desktop-subboard-rollup.png`; `screens/w47-tablet-subboard-feed-and-source.png` |
+| Use the load schedule to suggest starting current | PASS. For RG1 the worksheet offered 21.17 A as a calculated, not measured, starting value. The current field remained editable and accepted 10.4 A. | `screens/w47-desktop-current-offer.png`; `screens/w47-tablet-current-offer.png` |
+| Calculate the stated circuit and upstream voltage drop | PASS. The result showed 1.664 V on the run, 1.25 V on SB-2's upstream submain, 2.914 V total and 0.7285% of 400 V against the entered 5% limit. The page says this is not compliance with a wiring standard. | `screens/w47-desktop-voltage-drop-result.png`; `screens/w47-tablet-full-result.png` |
+| Roll the board schedule up without double-counting the fed circuit | PASS. MB-1 showed 17 kW including its child board and 8.5 kW demand. SB-2 showed its 13.2 kW direct load and 10.56 kW demand. The all-boards total counted the scheduled circuits once. | `screens/w47-desktop-parent-board-rollup.png`; `screens/w47-desktop-subboard-rollup.png`; `screens/w47-tablet-full-result.png` |
+| Preserve values after reload | PASS. Circuit ids, boards, loads and ways were visible after tablet reload. A new desktop context restored the electrical worksheet, both board feed selections and parent, diversity/source values, voltage-drop values and the edited 10.4 A current. | `screens/w47-tablet-persisted-circuits.png`; `walk-47/desktop-journey.json`; `walk-47/replay-tablet.json` |
+
+Hand checks:
+
+- 13.2 kW x 1000 / (sqrt(3) x 400 V x 0.9) = 21.17 A (rounded).
+- 5 mV/A/m x 10.4 A x 32 m / 1000 = 1.664 V.
+- 1.664 V + 1.25 V = 2.914 V; 2.914 V / 400 V x 100 = 0.7285%.
+- C1 demand is 3.8 kW x 0.5 = 1.9 kW. RG1 demand at SB-2 is 13.2 kW x 0.8 = 10.56 kW. The supplied SB-2 feed factor gives 13.2 kW x 0.5 = 6.6 kW at MB-1, so parent demand is 1.9 + 6.6 = 8.5 kW. Connected load is 3.8 + 13.2 = 17 kW.
+- The three-phase RG1 load is split into 4.4 kW per phase; C1 adds 3.8 kW to L1, yielding L1 8.2 kW and L2/L3 4.4 kW.
+
+I cleared C1's diversity factor and source on desktop and recalculated. The parent demand changed to `Unknown`, not zero. Restoring the factor and source returned the demand to 8.5 kW.
+
+### Ranked findings
+
+**Blocked:** none.
+
+**Lost:** none.
+
+**Slowed:** the one-row-per-circuit table needs sideways scrolling to reach its way and phase columns at both viewports. On desktop the voltage-drop result also asks the person to scroll sideways to read every result column; the tablet result fit all columns in the captured view. The board-way result also said phase agreement for RG1 at SB-2 way 3 could not be checked because the way phase was not stated. I found no visible way-phase input in this route, so I make no phase-agreement claim. I could complete the main task; the page had no visible overflow and the tablet run measured 0 px of horizontal overflow.
+
+**Words guessed:** none in the tested route. The worksheet names the fields, says that values must retain their source references, and labels the suggested current as calculated and editable.
+
+**Message with an incomplete next step:** the board-way note named the missing way phase, but did not show where to enter it. The draft result also states that it is not a cable selection, protection design or compliance statement.
+
+### Harness notes
+
+- The first direct Vite entrypoint launch failed with `spawn EFTYPE`; the app server then started successfully through `scripts/with-app-env.mjs`.
+- The desktop helper first evaluated `Element` in Node before navigation. It then hit an ambiguous Estimate locator, a text-only Industry worksheets locator, an unassociated Circuit id label, a broad diversity-field locator, an old load-schedule selector and a closed-page getter. Each was corrected using visible UI or the live page state. The final next-day context confirmed the saved inputs. No app data was lost.
+- Two `Error: aborted` SSR messages with status 500 were logged during the desktop `Invoke-WebRequest` readiness probes; those requests were deliberately aborted by the probe. The tablet browser run logged two `/api/pricing-research` requests ending `net::ERR_ABORTED`. It logged no HTTP response at or above 400, no console errors and no page errors. Vite also logged `THREE.WebGLShadowMap` deprecation warnings, and the server wrapper logged Node `DEP0190`.
+- Both Vite processes and the desktop driver were stopped by verified process identity. Port 8121 was free afterwards. Process records and raw-output relocation are listed below.
+
+### What I could not verify
+
+- More than one level of child boards, a feed cycle, a voltage-drop limit breach, or a missing child-board feed factor.
+- A supplied cable table, cable selection, current-carrying capacity, protection design or electrical engineering acceptance.
+- Real electrical plans, real customer data, real tablet hardware, a screen reader, or Fly and Walk.
+
+The synthetic inputs only reproduce arithmetic from supplied values. They do not establish a standard or design compliance.
+
+Detailed records: `walk-47/desktop-journey.json`, `walk-47/replay-tablet.json`, `walk-47/replay-tablet.mjs`, `walk-47/desktop-driver-process.json`, `walk-47/desktop-server-process.json`, `walk-47/tablet-server-process.json`, `walk-47/server-stop.json`, `walk-47/captures.json` and `walk-47/scratch-relocation.json`. The full command-by-command captures remain in the local archive named in `scratch-relocation.json`; only the nine selected captures are committed.
+
+Captures (opened):
+
+- `screens/w47-desktop-current-offer.png`
+- `screens/w47-desktop-parent-board-rollup.png`
+- `screens/w47-desktop-subboard-rollup.png`
+- `screens/w47-desktop-voltage-drop-result.png`
+- `screens/w47-tablet-current-offer.png`
+- `screens/w47-tablet-full-result.png`
+- `screens/w47-tablet-persisted-circuits.png`
+- `screens/w47-tablet-row-way-phase.png`
+- `screens/w47-tablet-subboard-feed-and-source.png`
+
+Jev review receipt: `walk-47/review/jev-walk47-final-receipt.json`. This reviews report content and evidence fit; it is not product acceptance.

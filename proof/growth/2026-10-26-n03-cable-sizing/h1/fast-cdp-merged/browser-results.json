@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 1,
+  "method": "raw CDP hot-socket declarative opcode batch; fail-fast; reactive readiness",
+  "host": "Daniels",
+  "startedAt": "2026-10-26T07:10:58.239Z",
+  "completedAt": "2026-10-26T07:11:03.523Z",
+  "node": "v24.19.0",
+  "browserVersion": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/155.0.8059.82",
+    "revision": "@c56fe5daef8be123f68808a4bb705ff378cd2019",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+    "jsVersion": "15.5.35.23"
+  },
+  "sourceCommitSha": "af50fc457b0e9d9c084756f162ad7fc52de9c2f5",
+  "origin": "http://127.0.0.1:8107",
+  "sourceTreeClean": false,
+  "sourceHashes": {
+    "fast-cdp.mjs": "3c4c1b00f32d589fa2fe2808315edf5c45977d3091ec37b240fb2aa5cc201930",
+    "run-fast-cdp.ps1": "75532a226e07f1665fcf9e9c884193badf2f778d553086ab34bd6fdbdbde95dc",
+    "invoke-dans1-fast-cdp.ps1": "29e174494fb34fa4acde2c8b0b8da1e82fd50945a31542f02e52bd2ca21f38e5",
+    "scenario:fast-cdp.scenario.json": "8d3272c62bbf1440366d9722804ae283a9eb650079bc5d56fb9eb6260477f623"
+  },
+  "scenarioSha256": "8d3272c62bbf1440366d9722804ae283a9eb650079bc5d56fb9eb6260477f623",
+  "plannedOperations": 21,
+  "completedOperations": 5,
+  "elapsedMs": 5283.9264,
+  "verdict": "FAIL",
+  "error": {
+    "name": "ProductFailure",
+    "message": "Accessible button named \"Estimate\" is ambiguous (2 matches)"
+  },
+  "browserErrors": [],
+  "expectedCancellations": [],
+  "observedCancellations": [],
+  "screenshots": [
+    {
+      "eventId": "203275ce-c734-49e1-a2d8-0099931c1c13",
+      "context": "default",
+      "targetId": "BF15580533351235FCA3F6233365177A",
+      "file": "failure-op-5-default.png",
+      "bytes": 80644,
+      "sha256": "f61a632fcae6475bcb27dfd29e8e272ed94c4f47c1e9c11710e4a3f8830cadca"
+    }
+  ],
+  "cleanup": {
+    "attempted": true,
+    "disposed": [
+      "default"
+    ],
+    "errors": []
+  },
+  "receipts": [
+    {
+      "index": 0,
+      "opcode": "context",
+      "context": "default",
+      "elapsedMs": 90.6181,
+      "value": {
+        "created": "default",
+        "targetId": "BF15580533351235FCA3F6233365177A"
+      }
+    },
+    {
+      "index": 1,
+      "opcode": "init-script",
+      "context": "default",
+      "elapsedMs": 5.9372000000000185,
+      "value": {
+        "identifier": "1"
+      }
+    },
+    {
+      "index": 2,
+      "opcode": "viewport",
+      "context": "default",
+      "elapsedMs": 5.985199999999992,
+      "value": {
+        "width": 1280,
+        "height": 800,
+        "deviceScaleFactor": 1,
+        "mobile": false
+      }
+    },
+    {
+      "index": 3,
+      "opcode": "navigate",
+      "context": "default",
+      "elapsedMs": 20.611999999999995,
+      "value": {
+        "frameId": "BF15580533351235FCA3F6233365177A",
+        "url": "http://127.0.0.1:8107/"
+      }
+    },
+    {
+      "index": 4,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 4975.2702,
+      "value": true
+    },
+    {
+      "index": 5,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 25.81970000000001,
+      "error": "Accessible button named \"Estimate\" is ambiguous (2 matches)"
+    }
+  ],
+  "limitations": [
+    "Browser-level CDP is host authority and is never delegated to untrusted workers.",
+    "This runner proves the supplied loopback scenario only; it does not claim deployment or live-device verification."
+  ]
+}

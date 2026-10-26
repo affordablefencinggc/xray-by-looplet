@@ -8,6 +8,7 @@ import { buildElectricalSummary, localElectricalSummaryDate } from "./electrical
 import { TestResultImportBox } from "./TestResultImportBox.tsx";
 import { LoadScheduleImportBox } from "./LoadScheduleImportBox.tsx";
 import { CsvImportBox } from "./CsvImportBox.tsx";
+import { CableSizingSection } from "./CableSizingSection.tsx";
 import { MAX_MENTION_IMPORT_CHARS, MENTION_IMPORT_COLUMNS, parseMentionCsv } from "./mentionImport.ts";
 import { CONTAINMENT_IMPORT_COLUMNS, MAX_CONTAINMENT_IMPORT_CHARS, OPTIONAL_CONTAINMENT_IMPORT_COLUMNS, parseContainmentCsv } from "./containmentImport.ts";
 import { BOARD_IMPORT_COLUMNS, MAX_BOARD_IMPORT_CHARS, parseBoardCsv } from "./boardImport.ts";
@@ -473,6 +474,8 @@ export function ElectricalDraftPanel({ value, onChange, disabled, projectId = ""
       {voltageDropNotice && <p ref={voltageDropNoticeRef} tabIndex={-1} className="industry-error" role="alert" data-electrical-voltage-drop-error>Not calculated: {voltageDropNotice}</p>}
       <div className="industry-actions"><button type="button" disabled={disabled} onClick={calculateVoltageDrop}>Calculate voltage drop</button></div>
     </fieldset>
+
+    <CableSizingSection value={value.cableSizing} disabled={disabled} onChange={(cableSizing) => onChange({ ...value, cableSizing })} />
 
     <fieldset disabled={disabled}>
       <legend>Load schedule</legend>

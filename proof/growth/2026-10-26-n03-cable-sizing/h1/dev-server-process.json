@@ -1,0 +1,96 @@
+{
+  "owner": "codex-t2",
+  "host": "Daniels",
+  "sessionId": 72401,
+  "listenerPid": 38660,
+  "processTree": [
+    {
+      "ProcessId": 38660,
+      "ParentProcessId": 40436,
+      "CreationDate": "2026-10-26T16:49:04.748277+10:00",
+      "CommandLine": "\"node\"   \"C:\\repos\\xray-engine-codex-t2\\node_modules\\.bin\\\\..\\vite\\bin\\vite.js\" dev --host 0.0.0.0 --port 8080 --host 127.0.0.1 --port 8107 --strictPort"
+    },
+    {
+      "ProcessId": 40436,
+      "ParentProcessId": 72640,
+      "CreationDate": "2026-10-26T16:49:04.721999+10:00",
+      "CommandLine": "C:\\WINDOWS\\system32\\cmd.exe /d /s /c \"vite dev --host 0.0.0.0 --port 8080 --host 127.0.0.1 --port 8107 --strictPort\""
+    },
+    {
+      "ProcessId": 72640,
+      "ParentProcessId": 109808,
+      "CreationDate": "2026-10-26T16:49:04.532775+10:00",
+      "CommandLine": "node  scripts/with-app-env.mjs vite dev --host 0.0.0.0 --port 8080 --host 127.0.0.1 --port 8107 --strictPort"
+    },
+    {
+      "ProcessId": 109808,
+      "ParentProcessId": 45872,
+      "CreationDate": "2026-10-26T16:49:04.514616+10:00",
+      "CommandLine": "C:\\WINDOWS\\system32\\cmd.exe /d /s /c node scripts/with-app-env.mjs vite dev --host 0.0.0.0 --port 8080 --host 127.0.0.1 --port 8107 --strictPort"
+    },
+    {
+      "ProcessId": 45872,
+      "ParentProcessId": 17736,
+      "CreationDate": "2026-10-26T16:49:04.384805+10:00",
+      "CommandLine": "\"C:\\Program Files\\nodejs\\node.exe\" \"C:\\Program Files\\nodejs/node_modules/npm/bin/npm-cli.js\" run dev -- --host 127.0.0.1 --port 8107 --strictPort"
+    },
+    {
+      "ProcessId": 17736,
+      "ParentProcessId": 3492,
+      "CreationDate": "2026-10-26T16:49:03.987558+10:00",
+      "CommandLine": "\"C:\\Users\\danie\\AppData\\Local\\Microsoft\\WindowsApps\\Microsoft.PowerShell_8wekyb3d8bbwe\\pwsh.exe\" -Command \"try { [Console]::OutputEncoding=[System.Text.Encoding]::UTF8 } catch {}\nnpm run dev -- --host 127.0.0.1 --port 8107 --strictPort\""
+    },
+    {
+      "ProcessId": 3492,
+      "ParentProcessId": 107352,
+      "CreationDate": "2026-10-25T15:29:59.902212+10:00",
+      "CommandLine": "C:\\Users\\danie\\AppData\\Roaming\\npm\\node_modules\\@openai\\codex\\node_modules\\@openai\\codex-win32-x64\\vendor\\x86_64-pc-windows-msvc\\bin\\codex.exe"
+    },
+    {
+      "ProcessId": 107352,
+      "ParentProcessId": 12560,
+      "CreationDate": "2026-10-25T15:29:59.857076+10:00",
+      "CommandLine": "\"C:\\Program Files\\nodejs\\node.exe\" C:\\Users\\danie\\AppData\\Roaming\\npm/node_modules/@openai/codex/bin/codex.js"
+    }
+  ],
+  "command": "npm run dev -- --host 127.0.0.1 --port 8107 --strictPort",
+  "url": "http://127.0.0.1:8107/",
+  "purpose": "N-03 baseline and green headless proof",
+  "startupStatus": "Vite 8.2.2 ready; HTTP 200",
+  "stopped": true,
+  "stoppedAt": "2026-10-26T07:04:03Z",
+  "stopMethod": "Verified recorded listener PID 38660 absent and port 8107 unbound after graceful session close.",
+  "mergedTipReproof": {
+    "owner": "codex-t2",
+    "host": "Daniels",
+    "sessionId": 41517,
+    "listenerPid": 33756,
+    "processTree": [
+      {
+        "ProcessId": 88684,
+        "ParentProcessId": 10836,
+        "CreationDate": "2026-10-26T07:16:43.652585Z",
+        "CommandLine": "node  scripts/with-app-env.mjs vite dev --host 0.0.0.0 --port 8080 --host 127.0.0.1 --port 8107 --strictPort"
+      },
+      {
+        "ProcessId": 11284,
+        "ParentProcessId": 88684,
+        "CreationDate": "2026-10-26T07:16:43.690137Z",
+        "CommandLine": "C:\\WINDOWS\\system32\\cmd.exe /d /s /c \"vite dev --host 0.0.0.0 --port 8080 --host 127.0.0.1 --port 8107 --strictPort\""
+      },
+      {
+        "ProcessId": 33756,
+        "ParentProcessId": 11284,
+        "CreationDate": "2026-10-26T07:16:43.718564Z",
+        "CommandLine": "\"node\"   \"C:\\repos\\xray-engine-codex-t2\\node_modules\\.bin\\\\..\\vite\\bin\\vite.js\" dev --host 0.0.0.0 --port 8080 --host 127.0.0.1 --port 8107 --strictPort"
+      }
+    ],
+    "command": "npm run dev -- --host 127.0.0.1 --port 8107 --strictPort",
+    "url": "http://127.0.0.1:8107/",
+    "purpose": "N-03 merged-tip red and green browser reproof",
+    "startupStatus": "Vite 8.2.2 ready",
+    "stopped": true,
+    "stoppedAt": "2026-10-26T07:19:11Z",
+    "stopMethod": "Ctrl+C sent to recorded npm run dev session; verified exact PIDs and commands, then stopped only the recorded process tree after the listener persisted."
+  }
+}
