@@ -1655,5 +1655,96 @@ class AngledWingTests(unittest.TestCase):
         validate_trace_scene(stacked)
 
 
+def corner_page(*tags, side='left', gap=870.0, crossing=(0, 0, 100, 2000), between=None, with_crossing=True):
+    """A 100 mm wall that crosses the line of another and, `gap` mm from its face, the start of that other wall (`side` 'left'), or the end of it (`side` 'right'): a door beside a wall that
+    crosses its line, with wall on one side only along that line. A long wall far below keeps the plan a plan."""
+    if side == 'left':
+        crossing_rect, piece = crossing, (crossing[2] + gap, 800, 3000, 900)
+    else:
+        piece = (200, 800, 2000, 900)
+        crossing_rect = (2000 + gap, 0, 2100 + gap, 2000)
+    shapes = ([crossing_rect] if with_crossing else []) + [piece, (0, 3000, 3000, 3100)] + ([between] if between else [])
+    page = page_with([rect_path(*shape) for shape in shapes], width=3200, height=3300, paint=[{'fill': True, 'fillColor': [0, 0, 0, 255]}] * len(shapes))
+    page['openingTags'] = tags_from_lines([{'text': text, 'box': (x, y, x + 60.0, y + 8.0)} for text, x, y in tags])
+    return page
+
+
+class CornerOpeningRecoveryTests(unittest.TestCase):
+    """A door beside a wall that crosses its line has wall on one side only along that line, so the ordinary reader sees no gap; a tag of the gap's width beside it brings it back."""
+
+    def test_without_a_tag_the_gap_beside_a_crossing_wall_is_not_an_opening(self):
+        summary = build_scene(extracted_for(corner_page()), 1, 1.0)['summary']
+        self.assertEqual((summary['openings'], summary['wallRuns']), (0, 3))
+
+    def test_a_tag_of_the_gap_s_width_beside_it_finds_the_opening_at_the_wall_s_face(self):
+        scene = build_scene(extracted_for(corner_page(('870 @ 2040', 300, 400))), 1, 1.0)
+        summary = scene['summary']
+        self.assertEqual((summary['openings'], summary['doors'], summary['wallRuns']), (1, 1, 3))
+        self.assertEqual(summary['openingTags'], {'found': 1, 'matched': 1, 'recovered': 1, 'atWall': 1, 'unmatchedWindows': 0, 'unmatchedDoors': 0, 'doorHeadMm': 2040.0})
+        opening = opening_of(scene)
+        self.assertEqual((opening['opening']['kind'], opening['opening']['source'], opening['opening']['widthMm'], opening['opening']['headMm']), ('door', 'tag', 870.0, 2040.0))
+        xs = opening['positions'][0::3]
+        self.assertEqual((round(min(xs) * 1000), round(max(xs) * 1000)), (100, 970))                  # from the crossing wall's face to the start of the wall
+        note = ' '.join(ref['note'] for ref in opening['sourceRefs'])
+        self.assertIn('the side of a wall that crosses its line', note)
+        self.assertIn('found only because', note)
+        text = ' '.join(scene['assumptions'])
+        self.assertIn('1 of those openings stands against the side of a wall that crosses its line', text)
+        self.assertNotIn('shorter than the wall reader', text)
+        validate_trace_scene(scene)
+
+    def test_the_gap_at_the_other_end_of_a_wall_is_found_the_same_way(self):
+        scene = build_scene(extracted_for(corner_page(('870 @ 2040', 2100, 400), side='right')), 1, 1.0)
+        self.assertEqual((scene['summary']['openings'], scene['summary']['openingTags']['atWall']), (1, 1))
+        xs = opening_of(scene)['positions'][0::3]
+        self.assertEqual((round(min(xs) * 1000), round(max(xs) * 1000)), (2000, 2870))
+
+    def test_a_window_tag_finds_a_window_with_its_sill(self):
+        scene = build_scene(extracted_for(corner_page(('1200H -870W ASW', 300, 400))), 1, 1.0)
+        self.assertEqual((scene['summary']['openings'], scene['summary']['windows']), (1, 1))
+        self.assertGreater(opening_of(scene)['opening']['sillMm'], 0)
+
+    def test_nothing_is_found_for_a_tag_of_another_width_or_far_away_or_with_no_crossing_wall(self):
+        for page in (corner_page(('1500 @ 2040', 300, 400)), corner_page(('870 @ 2040', 300, 9000)), corner_page(('870 @ 2040', 300, 2600)), corner_page(('870 @ 2040', 300, 400), with_crossing=False),
+                     corner_page(('870 @ 2040', 300, 400), crossing=(0, 0, 100, 700))):          # the last crossing wall ends before it reaches the line
+            summary = build_scene(extracted_for(page), 1, 1.0)['summary']
+            self.assertEqual(summary['openings'], 0)
+            self.assertEqual(summary['openingTags']['recovered'], 0)
+            self.assertNotIn('atWall', summary['openingTags'])
+
+    def test_something_standing_in_the_gap_is_not_a_gap(self):
+        scene = build_scene(extracted_for(corner_page(('870 @ 2040', 300, 400), between=(500, 800, 600, 900))), 1, 1.0)
+        self.assertEqual(scene['summary']['openings'], 0)
+
+    def test_a_gap_the_ordinary_reader_found_is_never_found_again_and_a_tag_is_used_once(self):
+        # two collinear bands with a 1000 mm gap, and a crossing wall 870 mm from the start of the left one: the one tag fits both gaps and is taken by the gap the ordinary reader found
+        shapes = [(1000, 500, 2000, 600), (3000, 500, 4000, 600), (30, 0, 130, 1100)]
+        page = page_with([rect_path(*shape) for shape in shapes], width=4200, height=3300, paint=[{'fill': True, 'fillColor': [0, 0, 0, 255]}] * 3)
+        page['openingTags'] = tags_from_lines([{'text': '900 @ 2040', 'box': (1500, 300, 1560, 308)}])
+        summary = build_scene(extracted_for(page), 1, 1.0)['summary']
+        self.assertEqual((summary['openings'], summary['openingTags']['matched']), (1, 1))
+        self.assertNotIn('atWall', summary['openingTags'])
+
+    def test_a_crossing_wall_standing_inside_a_gap_that_was_found_makes_no_second_opening_over_it(self):
+        # bands 1000-2000 and 3000-4000 leave a 1000 mm gap the ordinary reader finds; a crossing wall stands in it, 500 mm from the right band; a 500 mm tag points at the space between them
+        shapes = [(1000, 500, 2000, 600), (3000, 500, 4000, 600), (2400, 0, 2500, 1100)]
+        page = page_with([rect_path(*shape) for shape in shapes], width=4200, height=3300, paint=[{'fill': True, 'fillColor': [0, 0, 0, 255]}] * 3)
+        page['openingTags'] = tags_from_lines([{'text': '500 @ 2040', 'box': (2600, 300, 2660, 308)}])
+        summary = build_scene(extracted_for(page), 1, 1.0)['summary']
+        self.assertEqual((summary['openings'], summary['openingTags']['recovered'], summary['openingTags']['unmatchedDoors']), (1, 0, 1))
+
+    def test_one_tag_makes_one_opening_even_when_two_gaps_fit_it(self):
+        # the wall piece between two crossing walls, each 870 mm from one end of it, and one tag between them
+        shapes = [(0, 0, 100, 2000), (970, 800, 2000, 900), (2870, 0, 2970, 2000), (0, 3000, 3000, 3100)]
+        page = page_with([rect_path(*shape) for shape in shapes], width=3200, height=3300, paint=[{'fill': True, 'fillColor': [0, 0, 0, 255]}] * 4)
+        page['openingTags'] = tags_from_lines([{'text': '870 @ 2040', 'box': (1400, 400, 1460, 408)}])
+        summary = build_scene(extracted_for(page), 1, 1.0)['summary']
+        self.assertEqual((summary['openings'], summary['openingTags']['atWall'], summary['openingTags']['matched']), (1, 1, 1))
+
+    def test_a_sheet_with_no_tags_reads_exactly_as_before(self):
+        page = corner_page()
+        self.assertEqual(build_scene(extracted_for(page), 1, 1.0), build_scene(extracted_for(dict(page, openingTags=[])), 1, 1.0))
+
+
 if __name__ == '__main__':
     unittest.main()

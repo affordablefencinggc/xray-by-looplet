@@ -80,6 +80,11 @@ test("a sheet with window and door tags says how many openings the tags sized an
     /12 of the 13 window and door tags on the sheet sit at an opening and give it its size\. 1 of those openings was found only because a tag pointed to it: a wall piece beside it was too short for the usual reading\. 1 tag sits away/);
   assert.match(openingsNote(summary({ ...tagged, openingTags: { found: 13, matched: 12, recovered: 2, unmatchedWindows: 0, unmatchedDoors: 1, doorHeadMm: 2040 } }))!, /2 of those openings were found only because a tag pointed to them: a wall piece beside them was too short/);
   assert.doesNotMatch(openingsNote(summary({ ...tagged, openingTags: { found: 3, matched: 3, recovered: 0, unmatchedWindows: 0, unmatchedDoors: 0, doorHeadMm: 2040 } }))!, /found only because/);
+  const corner = openingsNote(summary({ ...tagged, openingTags: { found: 13, matched: 13, recovered: 2, atWall: 1, unmatchedWindows: 0, unmatchedDoors: 0, doorHeadMm: 2040 } }))!;
+  assert.match(corner, /13 of the 13 window and door tags on the sheet sit at an opening and give it its size\. 1 of those openings was found only because a tag pointed to it: a wall piece beside it was too short for the usual reading\. 1 of those openings stands against the side of a wall that crosses its line, with wall on one side only along it: found only because a tag pointed to it\./);
+  const onlyCorners = openingsNote(summary({ ...tagged, openingTags: { found: 4, matched: 4, recovered: 2, atWall: 2, unmatchedWindows: 0, unmatchedDoors: 0, doorHeadMm: 2040 } }))!;
+  assert.match(onlyCorners, /2 of those openings stand against the side of a wall that crosses their line, with wall on one side only along them: found only because a tag pointed to them\./);
+  assert.doesNotMatch(onlyCorners, /too short for the usual reading/, "none was a short piece, so the short-piece sentence is not said");
   assert.match(openingsNote(summary({ ...tagged, openingTags: { found: 0, matched: 0, unmatchedWindows: 0, unmatchedDoors: 0, doorHeadMm: null } }))!, /^Openings: 13 \(3 doors, 8 windows, 2 not classified\)\. A door has a swing arc drawn on it; a window has paired/, "no tags on the sheet: the usual line");
 });
 

@@ -82,9 +82,11 @@ export function openingsNote(summary: SourceBuilding["summary"]): string | null 
   const tags = summary.openingTags;
   if (!tags || tags.found === 0) return `${head} A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed.`;
   const lost = tags.unmatchedWindows + tags.unmatchedDoors;
+  const atWall = tags.atWall ?? 0, shortBeside = (tags.recovered ?? 0) - atWall;
   const what = [tags.unmatchedWindows ? `${tags.unmatchedWindows} window${tags.unmatchedWindows === 1 ? "" : "s"}` : "", tags.unmatchedDoors ? `${tags.unmatchedDoors} door${tags.unmatchedDoors === 1 ? "" : "s"}` : ""].filter(Boolean).join(" and ");
   return `${head} ${tags.matched} of the ${tags.found} window and door tags on the sheet sit at an opening and give it its size.` +
-    ((tags.recovered ?? 0) > 0 ? ` ${tags.recovered} of those ${tags.recovered === 1 ? "openings was" : "openings were"} found only because a tag pointed to ${tags.recovered === 1 ? "it" : "them"}: a wall piece beside ${tags.recovered === 1 ? "it was" : "them was"} too short for the usual reading.` : "") +
+    (shortBeside > 0 ? ` ${shortBeside} of those ${shortBeside === 1 ? "openings was" : "openings were"} found only because a tag pointed to ${shortBeside === 1 ? "it" : "them"}: a wall piece beside ${shortBeside === 1 ? "it was" : "them was"} too short for the usual reading.` : "") +
+    (atWall > 0 ? ` ${atWall} of those ${atWall === 1 ? "openings stands" : "openings stand"} against the side of a wall that crosses ${atWall === 1 ? "its" : "their"} line, with wall on one side only along ${atWall === 1 ? "it" : "them"}: found only because a tag pointed to ${atWall === 1 ? "it" : "them"}.` : "") +
     (lost > 0 ? ` ${lost} tag${lost === 1 ? " sits" : "s sit"} away from every opening found, so ${what} ${lost === 1 ? "is" : "are"} missing from this model.` : "") +
     ` Without a tag, ${rules}`;
 }
