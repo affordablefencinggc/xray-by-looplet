@@ -1620,6 +1620,7 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
     if page_w <= 0 or page_h <= 0:
         raise PlanTraceError('Page has no usable extent.')
     frame = page.get('frame')    # set only when the page was turned back to square (straighten_page)
+    sheet_w, sheet_h = (frame['widthPt'], frame['heightPt']) if frame else (page_w, page_h)    # the sheet's own size, which the source links and the sheet list use
 
     raw, stats = wall_bands(page, mm_per_pt)
     paired, face_gaps, pair_stats = open_wall_bands(page, mm_per_pt)
@@ -1843,7 +1844,7 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
                 roof_note_sources = [{
                     'page': roof_note_page, 'text': roof_note_text or f'{roof_form} roof note',
                     'kind': 'pitch' if roof_pitch_state != 'inferred' else 'form',
-                    'pageSizePt': roof_spec.get('pageSizePt') or [page_w, page_h],
+                    'pageSizePt': roof_spec.get('pageSizePt') or [sheet_w, sheet_h],
                 }]
             if not isinstance(roof_note_sources, list) or len(roof_note_sources) > 20:
                 raise PlanTraceError('Roof note sources exceed the supported limit.')
@@ -1854,7 +1855,7 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
                 source_page = int(source_note.get('page', 0))
                 if not 1 <= source_page <= int(extracted['source']['pageCount']):
                     raise PlanTraceError('Roof note refers to an unavailable source page.')
-                size = source_note.get('pageSizePt') or ([page_w, page_h] if source_page == number else None)
+                size = source_note.get('pageSizePt') or ([sheet_w, sheet_h] if source_page == number else None)
                 if not isinstance(size, (list, tuple)) or len(size) != 2:
                     raise PlanTraceError('Roof note source page dimensions are missing.')
                 source_size = [float(size[0]), float(size[1])]
@@ -1932,7 +1933,8 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
                    'pageCount': extracted['source']['pageCount']},
         'units': 'm',
         'coordinateSystem': (f'+X drawing right; +Y up; +Z drawing down; origin is '
-                             f'page {number} point (0,0), the top-left of the page box.'),
+                             + (f'the top-left of page {number} turned back to square from its {abs(frame["degrees"]):.0f} degree tilt on the sheet.' if frame else
+                                f'page {number} point (0,0), the top-left of the page box.')),
         'bounds': {'min': mins, 'max': maxs},
         'materials': MATERIALS,
         'objects': objects,
@@ -1997,7 +1999,7 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
             'overhangs, framing, services and finishes are not reconstructed.',
         ],
         'sourceSheets': ([{'page': number, 'title': f'Page {number}',
-                           'width': page_w, 'height': page_h, 'role': 'plan'}]
+                           'width': sheet_w, 'height': sheet_h, 'role': 'plan'}]
                          + (roof_note_sheets if bands else [])),
         'summary': {
             'wallRuns': len(bands),

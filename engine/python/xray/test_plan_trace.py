@@ -1178,6 +1178,8 @@ class TiltedPlanTests(unittest.TestCase):
         self.assertAlmostEqual(scene['summary']['tiltDeg'], 33.0, delta=0.3)
         self.assertEqual(scene['summary']['readMode'], 'poche')
         self.assertIn('drawn about 33 degrees off square', ' '.join(scene['assumptions']))
+        self.assertIn('turned back to square from its 33 degree tilt', scene['coordinateSystem'])
+        self.assertEqual(scene['sourceSheets'][0]['width'], 1191.0)      # the sheet's own size, which the source links are measured on
         validate_trace_scene(scene)
 
     def test_a_tilt_that_is_not_a_plan_s_is_not_believed(self):
