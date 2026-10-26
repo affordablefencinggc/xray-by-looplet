@@ -1,0 +1,66 @@
+{
+  "schema": "xray.viewer-material-refresh/v1",
+  "baseUrl": "http://127.0.0.1:8084/",
+  "mode": "red",
+  "startedAt": "2026-10-26T15:23:38.364Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "598c78ca8cc172ca53e3966865b4daad8847845e",
+    "subject": "fix(viewer): a material that stops being transparent is rebuilt, so the back of a double-sided face is lit by the flipped normal (the black roof slope) # checkpoint: viewer-material-refresh-h0",
+    "changes": "M src/studio/materialTransparency.ts\n M src/studio/planTrace.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "synthetic three-storey set, third sheet",
+          "steps": [
+            {
+              "id": "the-roof-is-lit-as-the-view-opens",
+              "pass": false,
+              "text": "7117 near-black pixels in a 1278x480 canvas (a lit roof leaves fewer than 300)"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "synthetic three-storey set, third sheet",
+      "steps": [
+        {
+          "id": "the-roof-is-lit-as-the-view-opens",
+          "pass": false,
+          "text": "7117 near-black pixels in a 1278x480 canvas (a lit roof leaves fewer than 300)"
+        }
+      ]
+    }
+  ],
+  "failure": "desktop-1280x800: the-roof-is-lit-as-the-view-opens: 7117 near-black pixels in a 1278x480 canvas (a lit roof leaves fewer than 300)",
+  "finishedAt": "2026-10-26T15:23:54.780Z"
+}
