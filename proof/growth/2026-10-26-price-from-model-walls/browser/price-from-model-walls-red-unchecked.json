@@ -1,0 +1,147 @@
+{
+  "schema": "xray.pricing.price-from-model-walls/v1",
+  "baseUrl": "http://127.0.0.1:8084/",
+  "mode": "red",
+  "startedAt": "2026-10-26T03:43:03.793Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "1aad94a81db68b6d283daa230128ee6fa67d6739",
+    "subject": "feat(pricing): the 3D model's wall runs are offered as a priced quantity and a line from them follows the model (walk 37 L1) # checkpoint: price-from-model-walls-h0",
+    "changes": "M src/studio/pricing/takeoffQuantities.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "synthetic printed-scale plan, automatic trace",
+          "steps": [
+            {
+              "id": "the-3d-model-is-open-with-wall-runs",
+              "pass": true,
+              "text": "model text: Sheet 1 | 8 wall runs | 3 openings | hip roof | 5:12 (22.6?) estimated | 1:100 verified"
+            },
+            {
+              "id": "the-form-offers-the-3d-models-walls",
+              "pass": true,
+              "text": "offers: Type it myself ; Walls (3D model): 82.34 m"
+            },
+            {
+              "id": "the-offer-is-a-length-in-metres",
+              "pass": true,
+              "text": "offer text: Walls (3D model): 82.34 m"
+            },
+            {
+              "id": "the-offer-is-the-sum-of-the-traces-own-wall-labels",
+              "pass": true,
+              "text": "8 wall runs: 2822 mm wall, 16933 mm wall, 10583 mm wall, 9172 mm wall, 15522 mm wall, 5292 mm wall, 6491 mm wall, 15522 mm wall; sum 82337 mm = 82.34 m; offered 82.34 m; the model says 8 wall runs"
+            },
+            {
+              "id": "choosing-it-fills-what-quantity-and-unit",
+              "pass": true,
+              "text": "what Walls (3D model); quantity 82.34; unit m"
+            },
+            {
+              "id": "the-line-is-priced-at-the-models-walls-and-says-where-it-came-from",
+              "pass": true,
+              "text": "line: Walls (3D model) 82.34 m x 85.00 = AUD 6998.90 | tax not stated Typed rate: Walls (3D model) (m) | revision 1 | Entered by the estimator | effective 2026-10-26 Typed in X-Ray on 2026-10-26; not from a"
+            },
+            {
+              "id": "after-a-reload-the-line-keeps-its-quantity-and-says-the-model-is-not-open",
+              "pass": false,
+              "text": "line: Walls (3D model) 82.34 m x 85.00 = AUD 6998.90 | tax not stated Typed rate: Walls (3D model) (m) | revision 1 | Entered by the estimator | effective 2026-10-26 Typed in X-Ray on 2026-10-26; not from a supplier price sheet The takeoff has no counted quantity fo"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "The form offers Walls (3D model) and choosing it fills the quantity and the unit",
+      "file": "runs-red-unchecked/desktop-1280x800/01-the-offer-and-the-filled-form.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 123217,
+      "sha256": "f31119f3f57af4d83eeef8c84e331c789404f4756e9189d858ebad0fb5bfa68f"
+    },
+    {
+      "kind": "The walls are priced from the 3D model; the line says the quantity came from the model and still matches",
+      "file": "runs-red-unchecked/desktop-1280x800/02-the-priced-line.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 124035,
+      "sha256": "6f9bedde4bca31c1d4ea03a4a9efb92b892a0fb10b71b3fbd2c83cacfbc40361"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "synthetic printed-scale plan, automatic trace",
+      "steps": [
+        {
+          "id": "the-3d-model-is-open-with-wall-runs",
+          "pass": true,
+          "text": "model text: Sheet 1 | 8 wall runs | 3 openings | hip roof | 5:12 (22.6?) estimated | 1:100 verified"
+        },
+        {
+          "id": "the-form-offers-the-3d-models-walls",
+          "pass": true,
+          "text": "offers: Type it myself ; Walls (3D model): 82.34 m"
+        },
+        {
+          "id": "the-offer-is-a-length-in-metres",
+          "pass": true,
+          "text": "offer text: Walls (3D model): 82.34 m"
+        },
+        {
+          "id": "the-offer-is-the-sum-of-the-traces-own-wall-labels",
+          "pass": true,
+          "text": "8 wall runs: 2822 mm wall, 16933 mm wall, 10583 mm wall, 9172 mm wall, 15522 mm wall, 5292 mm wall, 6491 mm wall, 15522 mm wall; sum 82337 mm = 82.34 m; offered 82.34 m; the model says 8 wall runs"
+        },
+        {
+          "id": "choosing-it-fills-what-quantity-and-unit",
+          "pass": true,
+          "text": "what Walls (3D model); quantity 82.34; unit m"
+        },
+        {
+          "id": "the-line-is-priced-at-the-models-walls-and-says-where-it-came-from",
+          "pass": true,
+          "text": "line: Walls (3D model) 82.34 m x 85.00 = AUD 6998.90 | tax not stated Typed rate: Walls (3D model) (m) | revision 1 | Entered by the estimator | effective 2026-10-26 Typed in X-Ray on 2026-10-26; not from a"
+        },
+        {
+          "id": "after-a-reload-the-line-keeps-its-quantity-and-says-the-model-is-not-open",
+          "pass": false,
+          "text": "line: Walls (3D model) 82.34 m x 85.00 = AUD 6998.90 | tax not stated Typed rate: Walls (3D model) (m) | revision 1 | Entered by the estimator | effective 2026-10-26 Typed in X-Ray on 2026-10-26; not from a supplier price sheet The takeoff has no counted quantity fo"
+        }
+      ]
+    }
+  ],
+  "failure": "desktop-1280x800: after-a-reload-the-line-keeps-its-quantity-and-says-the-model-is-not-open: line: Walls (3D model) 82.34 m x 85.00 = AUD 6998.90 | tax not stated Typed rate: Walls (3D model) (m) | revision 1 | Entered by the estimator | effective 2026-10-26 Typed in X-Ray on 2026-10-26; not from a supplier price sheet The takeoff has no counted quantity fo",
+  "finishedAt": "2026-10-26T03:43:24.985Z"
+}
