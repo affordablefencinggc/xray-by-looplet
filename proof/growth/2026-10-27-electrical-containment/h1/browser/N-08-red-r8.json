@@ -1,0 +1,184 @@
+{
+  "schema": "xray.electrical.n08-containment-browser/v1",
+  "mode": "expect-red",
+  "result": "EXPECTED RED: review baseline has no measured route link, segment lengths, supplied fill or typed clearances",
+  "startedAt": "2026-10-26T11:54:13.621Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "branch": "feature/electrical-containment",
+    "headCommit": "2b30fa6acd9508316274839f228ce84ea260fbbe",
+    "sourceBlobCommit": "0d0c15afec66e5611d6c33658c6802325477475b",
+    "sourceFilesMatchPinnedBlobs": true,
+    "files": [
+      {
+        "path": "src/studio/industries/IndustryDraftHost.tsx",
+        "workingSha256": "870f97c25a8ea3e76a7ee16af827a21dae060a21e0ff7c8dc8d599e239f7c94d",
+        "gitBlobSha256": "870f97c25a8ea3e76a7ee16af827a21dae060a21e0ff7c8dc8d599e239f7c94d",
+        "blobCommit": "0d0c15afec66e5611d6c33658c6802325477475b"
+      },
+      {
+        "path": "src/studio/industries/IndustryDraftWorkbench.tsx",
+        "workingSha256": "6d1f5fb0f871f4de3cb1941f545befff807c70fdf1a956e4a7e0d0218822316f",
+        "gitBlobSha256": "6d1f5fb0f871f4de3cb1941f545befff807c70fdf1a956e4a7e0d0218822316f",
+        "blobCommit": "0d0c15afec66e5611d6c33658c6802325477475b"
+      },
+      {
+        "path": "src/studio/industries/draftPanel.ts",
+        "workingSha256": "d3251d3a46ee4c3fde573d94ec55f9fc1b7e6131cb5d5549b14d850bf53e89cf",
+        "gitBlobSha256": "d3251d3a46ee4c3fde573d94ec55f9fc1b7e6131cb5d5549b14d850bf53e89cf",
+        "blobCommit": "0d0c15afec66e5611d6c33658c6802325477475b"
+      },
+      {
+        "path": "src/studio/industries/electrical/ElectricalDraftPanel.tsx",
+        "workingSha256": "489875a24d39220e960af844d9c8ff4e3bae39ca08258bcdadd3a8317d2cedea",
+        "gitBlobSha256": "489875a24d39220e960af844d9c8ff4e3bae39ca08258bcdadd3a8317d2cedea",
+        "blobCommit": "0d0c15afec66e5611d6c33658c6802325477475b"
+      },
+      {
+        "path": "src/studio/industries/electrical/ElectricalDraftResult.tsx",
+        "workingSha256": "d5f6e630a4e2c976cf4e4759c9d36fb0989d9bcc82dd77260a0c5fd70aa5dd6a",
+        "gitBlobSha256": "d5f6e630a4e2c976cf4e4759c9d36fb0989d9bcc82dd77260a0c5fd70aa5dd6a",
+        "blobCommit": "0d0c15afec66e5611d6c33658c6802325477475b"
+      },
+      {
+        "path": "src/studio/industries/electrical/containmentRoute.ts",
+        "workingSha256": "3e134c17f0931940202a037c7e3343cbcca2b54d864dac025667c599a5fea4ef",
+        "gitBlobSha256": "3e134c17f0931940202a037c7e3343cbcca2b54d864dac025667c599a5fea4ef",
+        "blobCommit": "0d0c15afec66e5611d6c33658c6802325477475b"
+      },
+      {
+        "path": "src/studio/industries/electrical/electricalForm.ts",
+        "workingSha256": "78b27e40dac14e98013600ebbb0da005dd35f66982a19ca44ea752e607d9f32d",
+        "gitBlobSha256": "78b27e40dac14e98013600ebbb0da005dd35f66982a19ca44ea752e607d9f32d",
+        "blobCommit": "0d0c15afec66e5611d6c33658c6802325477475b"
+      },
+      {
+        "path": "src/studio/industries/quantity-surveying/QsMeasuredGeometryScope.tsx",
+        "workingSha256": "f71e792996d62de7257afcf52783caafe681602e7fa0183cecba9bd63c1e60f6",
+        "gitBlobSha256": "f71e792996d62de7257afcf52783caafe681602e7fa0183cecba9bd63c1e60f6",
+        "blobCommit": "0d0c15afec66e5611d6c33658c6802325477475b"
+      }
+    ]
+  },
+  "input": "Synthetic plan PDF, tray area, maximum fill, cable diameter and clearance entries only. No licensed standard values or customer data.",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "runDir": "h1/runs-red-r8/desktop-1280x800",
+      "runner": {
+        "verdict": "PASS",
+        "launcherVerdict": "PASS",
+        "sourceCommitSha": "2b30fa6acd9508316274839f228ce84ea260fbbe",
+        "sourceTreeClean": false,
+        "completedOperations": 51,
+        "elapsedMs": 8692.111700000001,
+        "browserErrors": []
+      },
+      "screenshots": [
+        {
+          "file": "01-measured-plan-route.png",
+          "bytes": 113030,
+          "sha256": "99d266b38a339f7aeee39508e9fe3e9aeea98f62a9fb3425a654ea231c4e3958"
+        },
+        {
+          "file": "02-baseline-no-plan-link.png",
+          "bytes": 132087,
+          "sha256": "df7189c22f30e234a5eb7e915090159ab07582e41dffe1bcff2db8550506784b"
+        }
+      ],
+      "sourceHashes": {
+        "fast-cdp.mjs": "3c4c1b00f32d589fa2fe2808315edf5c45977d3091ec37b240fb2aa5cc201930",
+        "run-fast-cdp.ps1": "75532a226e07f1665fcf9e9c884193badf2f778d553086ab34bd6fdbdbde95dc",
+        "invoke-dans1-fast-cdp.ps1": "29e174494fb34fa4acde2c8b0b8da1e82fd50945a31542f02e52bd2ca21f38e5",
+        "scenario:desktop-1280x800-red-r8.scenario.json": "f44832d019bdab581ab4cf7b3ee55bf4c5c3b58bc3fc18a2b8662bfe48faa39a"
+      }
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "runDir": "h1/runs-red-r8/tablet-834x1112",
+      "runner": {
+        "verdict": "PASS",
+        "launcherVerdict": "PASS",
+        "sourceCommitSha": "2b30fa6acd9508316274839f228ce84ea260fbbe",
+        "sourceTreeClean": false,
+        "completedOperations": 54,
+        "elapsedMs": 8428.9931,
+        "browserErrors": []
+      },
+      "screenshots": [
+        {
+          "file": "01-measured-plan-route.png",
+          "bytes": 71069,
+          "sha256": "edf953d8d7878cbaeae7b26460a8651864f496a7be3c027cc210026e9436223f"
+        },
+        {
+          "file": "02-baseline-no-plan-link.png",
+          "bytes": 88469,
+          "sha256": "d23e5b46f0e59bfde608c26fa464443da5feb1ce91862a1bcb2652f75c7cee3f"
+        }
+      ],
+      "sourceHashes": {
+        "fast-cdp.mjs": "3c4c1b00f32d589fa2fe2808315edf5c45977d3091ec37b240fb2aa5cc201930",
+        "run-fast-cdp.ps1": "75532a226e07f1665fcf9e9c884193badf2f778d553086ab34bd6fdbdbde95dc",
+        "invoke-dans1-fast-cdp.ps1": "29e174494fb34fa4acde2c8b0b8da1e82fd50945a31542f02e52bd2ca21f38e5",
+        "scenario:tablet-834x1112-red-r8.scenario.json": "406e856d9441a981dba77da5d38d3f1f827f07979658856ea58c18fc8911648b"
+      }
+    }
+  ],
+  "browserErrors": [],
+  "screenshots": [
+    {
+      "run": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "file": "01-measured-plan-route.png",
+      "bytes": 113030,
+      "sha256": "99d266b38a339f7aeee39508e9fe3e9aeea98f62a9fb3425a654ea231c4e3958"
+    },
+    {
+      "run": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "file": "02-baseline-no-plan-link.png",
+      "bytes": 132087,
+      "sha256": "df7189c22f30e234a5eb7e915090159ab07582e41dffe1bcff2db8550506784b"
+    },
+    {
+      "run": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "file": "01-measured-plan-route.png",
+      "bytes": 71069,
+      "sha256": "edf953d8d7878cbaeae7b26460a8651864f496a7be3c027cc210026e9436223f"
+    },
+    {
+      "run": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "file": "02-baseline-no-plan-link.png",
+      "bytes": 88469,
+      "sha256": "d23e5b46f0e59bfde608c26fa464443da5feb1ce91862a1bcb2652f75c7cee3f"
+    }
+  ],
+  "limits": [
+    "This proves a synthetic browser journey and arithmetic against supplied inputs only.",
+    "It does not check support spacing, bend radius, installed obstructions, code or standards, safe design, or qualified review."
+  ]
+}

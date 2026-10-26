@@ -2882,8 +2882,9 @@
           "state": "partial",
           "delivery": "open",
           "evidence": [
-            "proof/growth/2026-10-22-n08-containment-import/steps/N-08-containment-import.md",
-            "proof/growth/2026-10-24-n-rows-electrical/steps/N-08.md"
+            "proof/growth/2026-10-27-electrical-containment/steps/N-08.md",
+            "proof/growth/2026-10-24-n-rows-electrical/steps/N-08.md",
+            "proof/growth/2026-10-22-n08-containment-import/steps/N-08-containment-import.md"
           ],
           "code": [
             "src/studio/industries/electrical/containmentRoute.ts",
@@ -2893,7 +2894,7 @@
             "src/studio/industries/electrical/electricalForm.test.ts"
           ],
           "checked": false,
-          "assessmentText": "State: partial (assessed 2026-10-24; Jev review pending). The containment section totals each route from its typed segments plus an allowance the user enters (none means zero), gives each circuit its cable length as the sum over the routes it travels in series, and rounds the order length up to a whole metre. Remaining: Segment lengths, allowances and the circuits on each route can be imported from a plain CSV (named line errors, all or nothing, each length sourced to its file and line, judged by the same containment check as typed routes; proof `proof/growth/2026-10-22-n08-containment-import/steps/N-08-containment-import.md`) but are not measured from a real route on a plan. Tray or conduit fill and clearances are not modelled and no support spacing or bend radius is checked. No standard is encoded, no qualified review has been done and Jev review is pending; no production, native or hardware claim. Code commit `e846e01f`. Code: `src/studio/industries/electrical/containmentRoute.ts`; `src/studio/industries/electrical/electricalForm.ts`; `src/studio/industries/electrical/ElectricalDraftPanel.tsx`; `src/studio/industries/electrical/ElectricalDraftResult.tsx`; `src/studio/industries/electrical/electricalForm.test.ts`. Proof: `proof/growth/2026-10-24-n-rows-electrical/steps/N-08.md`."
+          "assessmentText": "State: partial (reviewed 2026-10-26; Jev review pending). A containment route can link to a measured polyline from the active drawing only while its source and locked scale remain valid; segment lengths are recalculated from that geometry. Circuit length sums its assigned routes, and order length rounds up to a whole metre. A user-supplied cable diameter table, tray area, maximum fill and typed clearance criteria retain their source notes; the worksheet reports arithmetic and comparisons against those supplied values only. Existing typed and CSV route inputs remain available. Remaining: no installed obstruction capture or geometry-derived clearance, support spacing or bend radius check, cable or containment selection, standard or approved design criteria, compliance or safety finding, or qualified review. Synthetic inputs only; no production, native or hardware claim. N-08 remains partial and unchecked. Code commits `41e8729e` and `2b30fa6a`. Code: `src/studio/industries/electrical/containmentRoute.ts`; `src/studio/industries/electrical/electricalForm.ts`; `src/studio/industries/electrical/ElectricalDraftPanel.tsx`; `src/studio/industries/electrical/ElectricalDraftResult.tsx`; `src/studio/industries/electrical/electricalForm.test.ts`. Proof: `proof/growth/2026-10-27-electrical-containment/steps/N-08.md`; `proof/growth/2026-10-24-n-rows-electrical/steps/N-08.md`; `proof/growth/2026-10-22-n08-containment-import/steps/N-08-containment-import.md`."
         },
         {
           "id": "N-09",
@@ -10347,5 +10348,5 @@
       }
     ]
   },
-  "revision": "a4d984b56beff366"
+  "revision": "69fa5f710927f023"
 }
