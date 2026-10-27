@@ -58,6 +58,7 @@ import {
   MAX_ARCHITECT_HISTORY_STEPS,
 } from "./history.ts";
 import { describeArchitectChange, roomBoundariesChanged, wallDeletionEffects } from "./editingFeedback.ts";
+import { describeDesignError } from "./designProblems.ts";
 import {
   snapPoint,
   constrainPoint,
@@ -276,7 +277,7 @@ export function ArchitectWorkspace() {
       setNotice("Saved · revision " + value.revision);
       return true;
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      setError(describeDesignError(e, draft));
       return false;
     }
   }
@@ -650,7 +651,7 @@ export function ArchitectWorkspace() {
         );
       commit(q);
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      setError(describeDesignError(e, p));
     }
   }
   useEffect(() => registerArchitectController({
@@ -830,7 +831,7 @@ export function ArchitectWorkspace() {
                   resetDrawing();
                 }
               } catch (err) {
-                setError(err instanceof Error ? err.message : String(err));
+                setError(describeDesignError(err));
               }
               e.target.value = "";
             }}
@@ -1015,7 +1016,7 @@ export function ArchitectWorkspace() {
                     } else if (anchor) place(cursor, null);
                     else setError("Place the first point before typing a length.");
                   } catch (failure) {
-                    setError(failure instanceof Error ? failure.message : String(failure));
+                    setError(describeDesignError(failure, p));
                   }
                 }}
                 placeholder="4500 · 4500<30 · @4000,0"
@@ -1263,6 +1264,7 @@ export function ArchitectWorkspace() {
               onChange={commit}
               onSelect={setSelected}
               onDelete={() => { void deleteSelected(); }}
+              problem={error || session.error}
             />
           </div>
         </>

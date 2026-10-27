@@ -2,6 +2,7 @@ import {
   createContext,
   useContext,
   useEffect,
+  useId,
   useRef,
   useState,
   type ReactNode,
@@ -22,6 +23,7 @@ import {
 } from "./model";
 import { rooms, designQuantities } from "./geometry";
 import { AlterationPanel } from "./AlterationPanel";
+import "./designProblems.css";
 
 type ArchitectInspectorDraftScope = { projectId: string; entityId: string };
 type ArchitectInspectorDraftContext = {
@@ -31,6 +33,13 @@ type ArchitectInspectorDraftContext = {
 type ArchitectInspectorDraft = { scope: ArchitectInspectorDraftScope | null; text: string };
 
 const InspectorDraftScopeContext = createContext<ArchitectInspectorDraftContext | null>(null);
+
+/**
+ * The workspace's current refusal of an edit (see designProblems.ts) and which number field asked for it, so the sentence can sit under that
+ * field. The drafting banner above the workspace says the same thing, but it scrolls out of view while the person is down in the inspector.
+ */
+type InspectorProblemContextValue = { message: string | null; owner: string | null; claim: (owner: string | null) => void };
+const InspectorProblemContext = createContext<InspectorProblemContextValue | null>(null);
 
 /** Every in-progress inspector field is owned by one project and one selected entity. */
 export function createArchitectInspectorDraftScope(
@@ -116,13 +125,18 @@ export function NumberField({
   step?: number;
 }) {
   const { scope, text, setDraft, isHandlerCurrent } = useInspectorDraft(String(value));
+  const fieldId = useId(), problem = useContext(InspectorProblemContext);
+  const refusal = problem?.message && problem.owner === fieldId ? problem.message : null;
   return (
+    <>
     <label className="arch-field">
       {label}
       <input
         type="number"
         value={text}
         step={step}
+        aria-invalid={refusal ? true : undefined}
+        aria-describedby={refusal ? fieldId + "-problem" : undefined}
         onChange={(e) => {
           if (!isHandlerCurrent()) return;
           setDraft({ scope, text: e.target.value });
@@ -131,7 +145,7 @@ export function NumberField({
           if (!isHandlerCurrent()) return;
           const entered = e.currentTarget.value;
           const n = Number(entered);
-          if (entered.trim() && Number.isFinite(n) && n !== value) onCommit(n);
+          if (entered.trim() && Number.isFinite(n) && n !== value) { problem?.claim(fieldId); onCommit(n); }
           else setDraft({ scope, text: String(value) });
         }}
         onKeyDown={(e) => {
@@ -142,6 +156,8 @@ export function NumberField({
         }}
       />
     </label>
+    {refusal ? <p id={fieldId + "-problem"} className="arch-field-problem">{refusal} What you typed is still in the box.</p> : null}
+    </>
   );
 }
 export function TextField({
@@ -188,6 +204,7 @@ export function ArchitectInspector({
   onChange,
   onSelect,
   onDelete,
+  problem = null,
 }: {
   project: ArchitectProject;
   selected: string | null;
@@ -195,7 +212,10 @@ export function ArchitectInspector({
   onChange: (p: ArchitectProject) => boolean;
   onSelect: (id: string | null) => void;
   onDelete: () => void;
+  /** The workspace's current refusal of an edit, in words, or null. Shown under the number field the person was editing. */
+  problem?: string | null;
 }) {
+  const [problemOwner, setProblemOwner] = useState<string | null>(null);
   const p = project,
     w = p.walls.find((w) => w.id === selected),
     o = p.openings.find((o) => o.id === selected),
@@ -302,6 +322,7 @@ export function ArchitectInspector({
   }
   return (
     <InspectorDraftScopeBoundary scope={draftScope}>
+      <InspectorProblemContext.Provider value={{ message: problem, owner: problemOwner, claim: setProblemOwner }}>
       <aside className="arch-inspector">
       <AlterationPanel project={p} selected={selected} onChange={onChange} onSelect={onSelect} />
       <header>
@@ -806,6 +827,7 @@ export function ArchitectInspector({
         ))}
       </details>
       </aside>
+      </InspectorProblemContext.Provider>
     </InspectorDraftScopeBoundary>
   );
 }
