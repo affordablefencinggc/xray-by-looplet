@@ -232,6 +232,7 @@ const areas = {
 };
 
 let browser = null, failure = null;
+const redFailures = [];
 try {
   browser = await chromium.launch({ headless: true });
   for (const vp of viewports) {
@@ -240,14 +241,16 @@ try {
       const errors = [], walk = { name: vp.name, viewport: vp, model: name, steps: [] }; evidence.runs.push(walk);
       const note = (id, text, pass = true) => { walk.steps.push({ id, pass, text: clean(text) }); if (!pass) throw Error(`${vp.name}: ${name}: ${id}: ${clean(text)}`); };
       const { context, page } = await boot(browser, vp, baseUrl, errors);
-      await run({ page, vp, note });
+      // A red run keeps going to the next size after a failed check, so the run shows the break at both viewports.
+      try { await run({ page, vp, note }); } catch (error) { if (!red) throw error; redFailures.push(clean(error.message)); }
       await context.close();
-      if (errors.length) throw Error(`${vp.name}: ${name}: browser errors: ${errors.slice(0, 3).join(" | ")}`);
+      if (errors.length && !red) throw Error(`${vp.name}: ${name}: browser errors: ${errors.slice(0, 3).join(" | ")}`);
       evidence.browserErrors.push(...errors.map((e) => `${vp.name}: ${e}`));
     }
   }
 } catch (error) { failure = error; }
 finally { await browser?.close(); }
+if (red && redFailures.length && !failure) failure = Error(redFailures.join(" || "));
 finish(evidence, resultPath, failure);
 if (red) { console.log(failure ? `Validation walk red run failed as expected: ${evidence.failure}` : "Validation walk red run PASSED: the build under test is not the broken one"); process.exitCode = failure ? 0 : 1; }
 else if (failure) { console.error(evidence.failure); process.exitCode = 1; } else console.log(`Validation walk PASS: ${evidence.runs.length} runs, ${evidence.walks.reduce((a, r) => a + r.steps.length, 0)} checks, ${evidence.screenshots.length} captures`);
