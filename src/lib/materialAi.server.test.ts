@@ -153,3 +153,20 @@ test("X-10: a material reply that echoes the key in any common spelling is refus
       /output validation/,
     );
 });
+
+test("X-10 second pass: a material reply that spaces out or splits the key is refused", async () => {
+  const key = env.GEMINI_API_KEY;
+  for (const scopeNote of ["leak " + key.split("").join(" "), "leak " + key.slice(0, 14) + " and " + key.slice(14), "leak " + key.slice(-20)])
+    await assert.rejects(
+      () => interpretMaterialAi(raw, { env, fetcher: async () => response({ ...fixture, scopeNote }) }),
+      /output validation/, scopeNote.slice(0, 20),
+    );
+});
+
+test("X-10 second pass: a material reply that cuts the key into short pieces across a list is refused", async () => {
+  const unresolved = env.GEMINI_API_KEY.match(/.{1,5}/g)!;
+  await assert.rejects(
+    () => interpretMaterialAi(raw, { env, fetcher: async () => response({ ...fixture, proposals: [{ ...fixture.proposals[0], unresolved }] }) }),
+    /output validation/,
+  );
+});

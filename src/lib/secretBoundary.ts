@@ -1,17 +1,51 @@
+import { createHash } from "node:crypto";
+
 /**
  * X-10: the server-side secret boundary. Provider keys live only in server environment variables and only ever leave in an
  * Authorization header to their own provider. A reply from that provider is untrusted: a compromised or hostile upstream
  * that knows the key can echo it back inside a message, an error string or a tool argument. Everything that goes back to
- * the browser is therefore checked against every configured key, in the plain form and in the common re-encodings a hostile
- * reply would use, and refused or redacted before it leaves the server.
+ * the browser is therefore checked against every configured key and refused or redacted before it leaves the server.
+ *
+ * Three layers, cheapest first:
+ *  1. Exact spellings: the key plain and in the common re-encodings (URL, JSON, base64, hex, reversed, case-changed).
+ *  2. Loose match: the reply and every spelling are reduced to lower-case letters and digits (spaces, dashes, line breaks,
+ *     zero-width characters, padding and base64 variants disappear), and every field of a structured reply is read as one
+ *     stream, so a key cut across fields, spaced out or wrapped is still found. Spellings include two layers of the common
+ *     encodings (base64, hex, base32, URL, reversed, ROT13) and digests of the key (a fingerprint of a key is refused too).
+ *  3. Fragments: any run of FRAGMENT_LENGTH characters of any spelling, so half a key, or a key cut in two and sent in the
+ *     other order, is refused.
+ * What this cannot see is a transform that is not in that set (encryption, a custom alphabet, a key interleaved with other
+ * text, pieces shorter than a fragment sent out of order). The upstream already holds the key, so the real protection is
+ * which upstream is configured; this is the last check on what reaches the browser.
  */
 export const SECRET_ENV_NAMES = ["GEMINI_API_KEY", "GOOGLE_API_KEY", "MINIMAX_API_KEY", "FIRECRAWL_API_KEY"] as const;
 const MIN_SECRET_LENGTH = 6;
+/** Shortest reduced spelling that is matched loosely. Below this, plain spellings would collide with ordinary words. */
+const MIN_LOOSE_LENGTH = 12;
+/** Run of reduced characters that counts as a piece of a key. Only spellings at least FRAGMENT_LENGTH + 4 long are matched by pieces. */
+export const FRAGMENT_LENGTH = 12;
 type Environment = Record<string, string | undefined>;
 
-const utf8Base64 = (value: string) => typeof Buffer !== "undefined" ? Buffer.from(value, "utf8").toString("base64") : btoa(value);
+const hasBuffer = typeof Buffer !== "undefined";
+const utf8Base64 = (value: string) => hasBuffer ? Buffer.from(value, "utf8").toString("base64") : btoa(value);
+const utf8Hex = (value: string) => hasBuffer ? Buffer.from(value, "utf8").toString("hex") : [...new TextEncoder().encode(value)].map(b => b.toString(16).padStart(2, "0")).join("");
+const BASE32 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+const utf8Base32 = (value: string) => {
+  let bits = "", out = "";
+  for (const byte of new TextEncoder().encode(value)) bits += byte.toString(2).padStart(8, "0");
+  for (let i = 0; i < bits.length; i += 5) out += BASE32[parseInt(bits.slice(i, i + 5).padEnd(5, "0"), 2)];
+  return out;
+};
+const rot13 = (value: string) => value.replace(/[A-Za-z]/g, c => { const base = c <= "Z" ? 65 : 97; return String.fromCharCode((c.charCodeAt(0) - base + 13) % 26 + base); });
+const reversed = (value: string) => [...value].reverse().join("");
+/** One layer of re-encoding a hostile reply might apply. Applied once or twice, in any order, to every key. */
+const LAYERS: ReadonlyArray<(value: string) => string> = [utf8Base64, utf8Hex, utf8Base32, encodeURIComponent, reversed, rot13];
+const DIGESTS = ["sha256", "sha1", "md5", "sha512"] as const;
 
-/** Every spelling of every configured key that a reply could carry. */
+/** Lower-case letters and digits only, after folding look-alike characters (full-width letters) to their plain form. */
+export const reduceToAlphanumerics = (text: string) => text.normalize("NFKC").toLowerCase().replace(/[^a-z0-9]/g, "");
+
+/** Every spelling of every configured key that a reply could carry verbatim. */
 export function secretForms(env: Environment): string[] {
   const forms = new Set<string>();
   for (const name of SECRET_ENV_NAMES) {
@@ -23,8 +57,8 @@ export function secretForms(env: Environment): string[] {
     const base64 = utf8Base64(value);
     forms.add(base64);
     forms.add(base64.replace(/=+$/, ""));
-    forms.add(value.split("").reverse().join(""));
-    const hex = typeof Buffer !== "undefined" ? Buffer.from(value, "utf8").toString("hex") : [...new TextEncoder().encode(value)].map(b => b.toString(16).padStart(2, "0")).join("");
+    forms.add(reversed(value));
+    const hex = utf8Hex(value);
     forms.add(hex);
     forms.add(hex.toUpperCase());
     forms.add(value.toLowerCase());
@@ -33,13 +67,88 @@ export function secretForms(env: Environment): string[] {
   return [...forms].filter(form => form.length >= MIN_SECRET_LENGTH);
 }
 
-export function containsSecret(text: string, env: Environment = process.env): boolean {
-  return secretForms(env).some(form => text.includes(form));
+type Material = { exact: string[]; whole: Set<string>; pieces: Set<string> };
+let cached: { signature: string; material: Material } | null = null;
+
+/** The reduced spellings to match loosely, and the pieces of them to match as fragments. Rebuilt only when the keys change. */
+function secretMaterial(env: Environment): Material {
+  const keys = SECRET_ENV_NAMES.map(name => env[name]).filter((value): value is string => !!value && value.length >= MIN_SECRET_LENGTH);
+  const signature = JSON.stringify(keys);
+  if (cached?.signature === signature) return cached.material;
+  const spellings = new Set<string>();
+  for (const key of keys) {
+    const layerOne = LAYERS.map(layer => layer(key));
+    for (const first of [key, ...layerOne]) {
+      spellings.add(first);
+      for (const layer of LAYERS) spellings.add(layer(first));
+    }
+    for (const algorithm of DIGESTS) for (const encoding of ["hex", "base64"] as const) spellings.add(createHash(algorithm).update(key).digest(encoding));
+  }
+  const whole = new Set<string>(), pieces = new Set<string>();
+  for (const spelling of spellings) {
+    const reducedSpelling = reduceToAlphanumerics(spelling);
+    if (reducedSpelling.length < MIN_LOOSE_LENGTH) continue;
+    whole.add(reducedSpelling);
+    if (reducedSpelling.length < FRAGMENT_LENGTH + 4) continue;
+    for (let i = 0; i + FRAGMENT_LENGTH <= reducedSpelling.length; i++) pieces.add(reducedSpelling.slice(i, i + FRAGMENT_LENGTH));
+  }
+  const material = { exact: secretForms(env), whole, pieces };
+  cached = { signature, material };
+  return material;
 }
 
-/** Replaces every spelling of every configured key, longest first, so a longer form is never left half-redacted. */
+/**
+ * The string values of a structure in document order, its key names in document order, both interleaved, and the values of
+ * each field name gathered together (every "title" of a list of results, every entry of one "assumptions" list), each joined
+ * with nothing between. A reply that cuts a key across fields, or deals its pieces round-robin into the same field of
+ * several records, is a plain run of the key in at least one of these, whatever the other fields hold.
+ */
+function readAsStreams(value: unknown): string[] {
+  const values: string[] = [], names: string[] = [], both: string[] = [], byField = new Map<string, string[]>(), seen = new Set<object>();
+  const visit = (item: unknown, depth: number, field: string) => {
+    if (typeof item === "string") {
+      values.push(item); both.push(item);
+      const group = byField.get(field); if (group) group.push(item); else byField.set(field, [item]);
+      return;
+    }
+    if (item === null || typeof item !== "object" || depth > 64 || seen.has(item)) return;
+    seen.add(item);
+    if (Array.isArray(item)) { for (const entry of item) visit(entry, depth + 1, field); }
+    else for (const [name, entry] of Object.entries(item)) { names.push(name); both.push(name); visit(entry, depth + 1, name); }
+    seen.delete(item);
+  };
+  visit(value, 0, "");
+  return [values.join(""), names.join(""), both.join(""), ...[...byField.values()].map(group => group.join(""))];
+}
+
+function looseMatch(text: string, material: Material): boolean {
+  const reducedText = reduceToAlphanumerics(text);
+  if (reducedText.length < MIN_LOOSE_LENGTH) return false;
+  for (const spelling of material.whole) if (reducedText.includes(spelling)) return true;
+  if (!material.pieces.size) return false;
+  for (let i = 0; i + FRAGMENT_LENGTH <= reducedText.length; i++) if (material.pieces.has(reducedText.slice(i, i + FRAGMENT_LENGTH))) return true;
+  return false;
+}
+
+/**
+ * True when the text, or any field of the structure, carries a configured key in an exact spelling, loosely, or as a
+ * fragment. A structure is read both as its JSON text (exact spellings) and as one stream of its fields (loose and fragments).
+ */
+export function containsSecret(input: unknown, env: Environment = process.env): boolean {
+  const material = secretMaterial(env);
+  if (!material.exact.length) return false;
+  const text = typeof input === "string" ? input : (() => { try { return JSON.stringify(input) ?? ""; } catch { return ""; } })();
+  if (material.exact.some(form => text.includes(form))) return true;
+  return (typeof input === "string" ? [input] : readAsStreams(input)).some(stream => looseMatch(stream, material));
+}
+
+/**
+ * Replaces every exact spelling of every configured key, longest first, so a longer form is never left half-redacted.
+ * If disguised key material is still present afterwards (spaced out, re-encoded, in pieces), the whole text is replaced:
+ * a message that carries a key in any form is not worth showing.
+ */
 export function redactSecrets(text: string, env: Environment = process.env): string {
   let out = text;
   for (const form of secretForms(env).sort((a, b) => b.length - a.length)) out = out.split(form).join("[redacted]");
-  return out;
+  return containsSecret(out, env) ? "[redacted: the provider's message carried key material]" : out;
 }

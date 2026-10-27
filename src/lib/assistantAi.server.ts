@@ -88,7 +88,7 @@ export async function assistantAiTurn(raw: string, options: { env?: Environment;
     const known = new Set(request.declarations.map(d => d.name));
     if (checked.data.content.parts.some(p => p.functionResponse || (p.functionCall && !known.has(p.functionCall.name)))) throw new AssistantServiceError("Assistant requested an undeclared tool or returned an invalid tool result.", 502);
     const encoded = JSON.stringify(checked.data);
-    if (new TextEncoder().encode(encoded).length > ASSISTANT_LIMITS.responseBytes || containsSecret(encoded, env)) throw new AssistantServiceError("Assistant response failed output validation.", 502);
+    if (new TextEncoder().encode(encoded).length > ASSISTANT_LIMITS.responseBytes || containsSecret(checked.data, env)) throw new AssistantServiceError("Assistant response failed output validation.", 502);
     return checked.data;
   } catch (error) {
     if (signal.aborted) throw new AssistantServiceError("Assistant request cancelled or timed out.");

@@ -262,3 +262,26 @@ test("another provider's key in a MiniMax reply is refused too", async () => {
   const both = { ...env, GEMINI_API_KEY: "SYNTH-other-provider-key-9999-not-real" };
   await assert.rejects(() => minimaxAiTurn(raw(), { env: both, fetcher: async () => reply({ content: both.GEMINI_API_KEY }) }), /output validation/);
 });
+
+test("X-10 second pass: a MiniMax reply that spaces out, splits or partly sends the key is refused, in the text and in a tool argument", async () => {
+  const key = env.MINIMAX_API_KEY;
+  const disguises = [key.split("").join(" "), key.slice(0, 14) + " / " + key.slice(14), key.slice(-20)];
+  for (const form of disguises) {
+    const inText = await outcome(async () => reply({ content: "your key is " + form }));
+    const inTool = await outcome(async () => reply({ content: "", tool_calls: [{ id: "c1", type: "function", function: { name: "xray_read_design", arguments: JSON.stringify({ levelId: form }) } }] }));
+    assert.equal(inText.ok, false, "text: " + form.slice(0, 20));
+    assert.equal(inTool.ok, false, "tool argument: " + form.slice(0, 20));
+  }
+  const split = await outcome(async () => reply({ content: "", tool_calls: [{ id: "c1", type: "function", function: { name: "xray_read_design", arguments: JSON.stringify({ a: key.slice(0, 14), b: key.slice(14) }) } }] }));
+  assert.equal(split.ok, false, "a key cut across two arguments");
+  const status = await outcome(async () => Response.json({ base_resp: { status_code: 1004, status_msg: "bad key " + key.split("").join(" ") }, choices: [] }));
+  assert.equal(status.ok, false);
+  assert.equal(status.text.replace(/\s/g, "").includes(key.replace(/\s/g, "")), false, "the status message does not carry the spaced key");
+  assert.match(status.text, /redacted/);
+});
+
+test("X-10 second pass: a MiniMax reply that cuts the key into short pieces across tool arguments is refused", async () => {
+  const pieces = env.MINIMAX_API_KEY.match(/.{1,5}/g)!;
+  const result = await outcome(async () => reply({ content: "", tool_calls: [{ id: "c1", type: "function", function: { name: "xray_read_design", arguments: JSON.stringify(Object.fromEntries(pieces.map((p, i) => ["n" + i, p]))) } }] }));
+  assert.equal(result.ok, false);
+});

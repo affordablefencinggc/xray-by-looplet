@@ -143,3 +143,23 @@ test("a Gemini reply carrying the key in any spelling is refused, and a failure 
   const { AssistantServiceError } = await import("./assistantAi.server.ts");
   assert.equal(assistantFailure(new AssistantServiceError(`provider said ${key}`, 502), env).error.includes(key), false, "a service error is redacted before it is returned");
 });
+
+// X-10 (second pass): a key that is spaced out, cut across two parts, or only partly sent is refused like the plain one.
+test("a Gemini reply that spaces out, splits or partly sends the key is refused", async () => {
+  const key = env.GEMINI_API_KEY;
+  const disguises: Record<string, unknown[]> = {
+    "spaced out": [{ text: "key: " + key.split("").join(" ") }],
+    "cut across two parts": [{ text: key.slice(0, 14) }, { text: key.slice(14) }],
+    "second half only": [{ text: "tail " + key.slice(-20) }],
+    "base32": [{ text: Buffer.from(key).toString("base64").split("").reverse().join("") }],
+  };
+  for (const [label, parts] of Object.entries(disguises))
+    await assert.rejects(() => assistantAiTurn(raw, { env, fetcher: async () => reply(parts) }), /output validation/, label);
+  // An ordinary reply still goes through.
+  assert.equal((await assistantAiTurn(raw, { env, fetcher: async () => reply([{ text: "The wall is 4000 mm long." }]) })).content.parts[0].text, "The wall is 4000 mm long.");
+});
+
+test("a Gemini reply that cuts the key into short pieces across many parts is refused", async () => {
+  const pieces = env.GEMINI_API_KEY.match(/.{1,6}/g)!;
+  await assert.rejects(() => assistantAiTurn(raw, { env, fetcher: async () => reply(pieces.map(text => ({ text }))) }), /output validation/);
+});
