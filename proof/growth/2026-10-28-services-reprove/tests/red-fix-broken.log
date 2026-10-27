@@ -1,0 +1,54 @@
+Fix broken on purpose at d79c0bca: LITRES_PER_HOUR_PER_M3_PER_SECOND back to 3600 (roofCatchment.ts, outletCapacity.ts), PASCALS_PER_KILOPASCAL back to 1 (referenceCase.ts)
+ src/studio/industries/plumbing/outletCapacity.ts | 2 +-
+ src/studio/industries/plumbing/referenceCase.ts  | 2 +-
+ src/studio/industries/plumbing/roofCatchment.ts  | 2 +-
+ 3 files changed, 3 insertions(+), 3 deletions(-)
+=== roofCatchment.test.ts
+not ok 1 - a catchment area times the supplied intensity gives the design flow
+ok 2 - catchments discharging to the same outlet are summed
+ok 3 - a catchment with no outlet is reported and keeps its flow in the total
+ok 4 - a duplicated catchment id is counted once and reported
+ok 5 - zero, negative, over-cap and non-finite operands are rejected
+ok 6 - an operand without a source reference is rejected, as are extra keys and empty catchments
+ok 7 - the input is not mutated
+not ok 8 - the flow is in cubic metres per second: 100 m2 under 36 mm/h is 1 L/s, which is 0.001 m3/s
+# tests 8
+# pass 6
+# fail 2
+=== outletCapacity.test.ts
+not ok 1 - a catchment area times the supplied intensity gives the flow into the outlet
+not ok 2 - catchments discharging to the same outlet are summed and the totals follow
+not ok 3 - a flow equal to the stated capacity is within capacity
+not ok 4 - an outlet whose flow exceeds its capacity is reported with the flow, the capacity and the utilisation
+not ok 5 - a duplicated outlet id is reported and the outlet is counted once
+not ok 6 - a catchment id repeated anywhere in the input is reported and its area counted once
+ok 7 - the design event is carried with the citation the user gave for it
+not ok 8 - the totals count every checked outlet and the ones over capacity
+ok 9 - zero, negative, over-cap and non-finite operands are rejected
+ok 10 - an operand without a source reference is rejected, as are extra keys and empty lists
+ok 11 - a missing capacity, area or design event is rejected rather than read as zero
+ok 12 - the input is not mutated
+not ok 13 - the outlet flow is in cubic metres per second and the utilisation compares like with like
+# tests 13
+# pass 5
+# fail 8
+=== referenceCase.test.ts
+not ok 1 - the worked example reports the case identity, the figures and the verdicts
+not ok 2 - the head loss is the computed pressure drop in pascals over density times gravity
+not ok 3 - a flow outside the tolerance is reported and fails the match
+not ok 4 - a head loss outside the tolerance is reported and fails the match
+ok 5 - both figures outside the tolerance are reported together
+not ok 6 - a flow exactly at the tolerance is within it
+ok 7 - a flow just over the tolerance is not within it
+not ok 8 - a head loss exactly at the tolerance is within it
+ok 9 - a head loss just over the tolerance is not within it
+not ok 10 - a tolerance of zero is rejected, so an exact match needs a very small positive percentage
+ok 11 - zero, negative, over-cap and non-finite operands are rejected
+ok 12 - an operand without a source reference is rejected, as are extra keys
+ok 13 - a missing reference, a missing tolerance or a missing computed figure is rejected
+ok 14 - the formula strings state the units used
+ok 15 - the input is not mutated
+not ok 16 - the head loss converts kilopascals to pascals: 9.81 kPa of water is one metre of head
+# tests 16
+# pass 8
+# fail 8
