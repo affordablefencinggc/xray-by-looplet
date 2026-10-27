@@ -147,3 +147,10 @@ test("ordinary number lists are not mistaken for a piece of a key", () => {
   const hexOfHex = Buffer.from(Buffer.from(abcKey.GEMINI_API_KEY).toString("hex")).toString("hex");
   assert.equal(containsSecret("x " + hexOfHex + " y", abcKey), true, "the whole key as hex of hex is still refused");
 });
+
+test("a run of digits alone is not a piece of a key, even from the key's own hex", () => {
+  const digitKey = { GEMINI_API_KEY: "SYNTH-digits-0123456789-not-real" };
+  // hex("012345") is 303132333435: an order number in ordinary text, not a piece of the key.
+  assert.equal(containsSecret("Order 303132333435 has shipped.", digitKey), false);
+  assert.equal(containsSecret("x " + Buffer.from(digitKey.GEMINI_API_KEY).toString("hex").slice(0, 30) + " y", digitKey), true, "a piece of the hex with letters in it is still found");
+});
