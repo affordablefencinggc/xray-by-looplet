@@ -12,6 +12,10 @@ import { checkProtectionDraft } from "./protectionCheck.ts";
 import { checkEarthingDraft } from "./earthingCheck.ts";
 import { checkTestHandover } from "./testHandover.ts";
 import { checkEnergySystemDraft } from "./energySystemCheck.ts";
+import { checkControlsIoSchedule } from "./controlsIoSchedule.ts";
+import { checkTelecomSchedule } from "./telecomSchedule.ts";
+import { checkSecurityCoverage, securityCoverageEntrySchema } from "./securityCoverage.ts";
+import { checkInstrumentationLoopSchedule } from "./instrumentationLoopSchedule.ts";
 
 const text = z.string().max(1000);
 const numericText = z.string().max(80);
@@ -187,7 +191,27 @@ const identityCircuitForm = z.object({ circuitId: text, boardId: text, descripti
 const identityDocumentForm = z.object({ kind: z.enum(["drawing", "schedule"]), documentId: text, revision: text }).strict();
 // sourceReference is optional: where an imported mention came from (the file and the line). Judged exactly like a typed mention; only recorded.
 const identityReferenceForm = z.object({ documentId: text, circuitId: text, boardId: text, sourceReference: text.optional(), importedFromCsv: z.boolean().optional() }).strict();
+const controlsIoEntryForm = z.object({
+  tag: z.string().trim().max(200).default(""),
+  device: z.string().trim().max(200).default(""),
+  terminal: z.string().trim().max(200).default(""),
+  channel: z.string().trim().max(200).default(""),
+  sourceReference: z.string().trim().max(200).default(""),
+}).strict();
+const securityCoverageEntryForm = securityCoverageEntrySchema;
 const blankOperand = () => ({ value: "", sourceReference: "" });
+const telecomPortForm = z.object({ portId: z.string().trim().max(200).default(""), deviceId: z.string().trim().max(200).default(""), sourceReference: z.string().trim().max(200).default("") }).strict();
+const telecomFibreForm = z.object({
+  fibreId: z.string().trim().max(200).default(""),
+  fromPortId: z.string().trim().max(200).default(""),
+  toPortId: z.string().trim().max(200).default(""),
+  lengthKm: operandForm.default(blankOperand),
+  sourceReference: z.string().trim().max(200).default(""),
+}).strict();
+const telecomSpliceForm = z.object({ spliceId: z.string().trim().max(200).default(""), fibreId: z.string().trim().max(200).default(""), sourceReference: z.string().trim().max(200).default("") }).strict();
+const instrumentationTagForm = z.object({ tagId: z.string().trim().max(100).default(""), device: z.string().trim().max(500).default(""), area: z.string().trim().max(500).default(""), sourceReference: z.string().trim().max(500).default("") }).strict();
+const instrumentationLoopForm = z.object({ loopId: z.string().trim().max(100).default(""), fromTag: z.string().trim().max(100).default(""), toTag: z.string().trim().max(100).default(""), description: z.string().trim().max(500).default(""), sourceReference: z.string().trim().max(500).default("") }).strict();
+const instrumentationDocumentReferenceForm = z.object({ tagId: z.string().trim().max(100).default(""), documentId: z.string().trim().max(500).default(""), revision: z.string().trim().max(200).default(""), lineNumber: z.string().trim().max(100).default(""), lineText: z.string().trim().max(1000).default(""), sourceReference: z.string().trim().max(500).default("") }).strict();
 
 // The lighting, protection, earthing, test and energy arrays default to empty so a draft saved before they existed still opens.
 export const electricalFormSchema = z.object({
@@ -217,6 +241,17 @@ export const electricalFormSchema = z.object({
   identityCircuits: z.array(identityCircuitForm).max(1000).default([]),
   identityDocuments: z.array(identityDocumentForm).max(500).default([]),
   identityReferences: z.array(identityReferenceForm).max(10000).default([]),
+  controlsIoEntries: z.array(controlsIoEntryForm).max(500).default([]),
+  securityCoverageEntries: z.array(securityCoverageEntryForm).max(500).default([]),
+  restrictedCredentialRecordExistsElsewhere: z.boolean().default(false),
+  telecomPorts: z.array(telecomPortForm).max(500).default([]),
+  telecomFibres: z.array(telecomFibreForm).max(500).default([]),
+  telecomSplices: z.array(telecomSpliceForm).max(1000).default([]),
+  instrumentationTags: z.array(instrumentationTagForm).max(500).default([]),
+  instrumentationLoops: z.array(instrumentationLoopForm).max(500).default([]),
+  instrumentationDocumentReferences: z.array(instrumentationDocumentReferenceForm).max(2000).default([]),
+  telecomLossDbPerKm: operandForm.default(blankOperand),
+  telecomLossDbPerSplice: operandForm.default(blankOperand),
   containmentRoutes: z.array(containmentRouteForm).max(500).default([]),
   containmentSegments: z.array(containmentSegmentForm).max(5000).default([]),
   containmentCableTable: containmentCableTableForm.default(() => ({ tableId: "", revision: "", sourceReference: "", cables: [] })),
@@ -248,6 +283,14 @@ export type ElectricalInverterForm = ElectricalForm["energyInverters"][number];
 export type ElectricalStringForm = ElectricalForm["energyStrings"][number];
 export type ElectricalBatteryForm = ElectricalForm["energyBatteries"][number];
 export type ElectricalChargerForm = ElectricalForm["energyChargers"][number];
+export type ElectricalControlsIoEntryForm = ElectricalForm["controlsIoEntries"][number];
+export type ElectricalSecurityCoverageEntryForm = ElectricalForm["securityCoverageEntries"][number];
+export type ElectricalTelecomPortForm = ElectricalForm["telecomPorts"][number];
+export type ElectricalTelecomFibreForm = ElectricalForm["telecomFibres"][number];
+export type ElectricalTelecomSpliceForm = ElectricalForm["telecomSplices"][number];
+export type ElectricalInstrumentationTagForm = ElectricalForm["instrumentationTags"][number];
+export type ElectricalInstrumentationLoopForm = ElectricalForm["instrumentationLoops"][number];
+export type ElectricalInstrumentationDocumentReferenceForm = ElectricalForm["instrumentationDocumentReferences"][number];
 type OperandForm = z.infer<typeof operandForm>;
 
 const emptyOperand = (): OperandForm => ({ value: "", sourceReference: "" });
@@ -291,6 +334,14 @@ export const createEmptyElectricalInverter = (): ElectricalInverterForm => ({ in
 export const createEmptyElectricalString = (): ElectricalStringForm => ({ stringId: "", inverterId: "", modulesInSeries: "", modulePowerW: emptyOperand(), moduleVocAtColdestV: emptyOperand() });
 export const createEmptyElectricalBattery = (): ElectricalBatteryForm => ({ batteryId: "", nominalCapacityKwh: emptyOperand(), usableFraction: emptyOperand() });
 export const createEmptyElectricalCharger = (): ElectricalChargerForm => ({ chargerId: "", ratedKw: emptyOperand() });
+export const createEmptyElectricalControlsIoEntry = (): ElectricalControlsIoEntryForm => ({ tag: "", device: "", terminal: "", channel: "", sourceReference: "" });
+export const createEmptyElectricalSecurityCoverageEntry = (): ElectricalSecurityCoverageEntryForm => ({ deviceId: "", deviceType: "", area: "", coverageDescription: "", sourceReference: "" });
+export const createEmptyElectricalTelecomPort = (): ElectricalTelecomPortForm => ({ portId: "", deviceId: "", sourceReference: "" });
+export const createEmptyElectricalTelecomFibre = (): ElectricalTelecomFibreForm => ({ fibreId: "", fromPortId: "", toPortId: "", lengthKm: emptyOperand(), sourceReference: "" });
+export const createEmptyElectricalTelecomSplice = (): ElectricalTelecomSpliceForm => ({ spliceId: "", fibreId: "", sourceReference: "" });
+export const createEmptyElectricalInstrumentationTag = (): ElectricalInstrumentationTagForm => ({ tagId: "", device: "", area: "", sourceReference: "" });
+export const createEmptyElectricalInstrumentationLoop = (): ElectricalInstrumentationLoopForm => ({ loopId: "", fromTag: "", toTag: "", description: "", sourceReference: "" });
+export const createEmptyElectricalInstrumentationDocumentReference = (): ElectricalInstrumentationDocumentReferenceForm => ({ tagId: "", documentId: "", revision: "", lineNumber: "", lineText: "", sourceReference: "" });
 export const createEmptyElectricalContainmentRoute = (): ElectricalForm["containmentRoutes"][number] => ({ routeId: "", circuitIds: "", allowanceM: emptyOperand(), planBinding: null, usableAreaMm2: emptyOperand(), maximumFillPercent: emptyOperand(), clearances: [] });
 export const createEmptyElectricalContainmentClearance = (): NonNullable<ElectricalForm["containmentRoutes"][number]["clearances"]>[number] => ({ clearanceId: "", label: "", measuredMm: emptyOperand(), requiredMm: emptyOperand() });
 export const createEmptyElectricalContainmentCable = (): ElectricalForm["containmentCableTable"]["cables"][number] => ({ cableId: "", circuitId: "", count: "", diameterMm: emptyOperand() });
@@ -326,6 +377,17 @@ export const createEmptyElectricalForm = (): ElectricalForm => ({
   identityCircuits: [],
   identityDocuments: [],
   identityReferences: [],
+  controlsIoEntries: [],
+  securityCoverageEntries: [],
+  restrictedCredentialRecordExistsElsewhere: false,
+  telecomPorts: [],
+  telecomFibres: [],
+  telecomSplices: [],
+  instrumentationTags: [],
+  instrumentationLoops: [],
+  instrumentationDocumentReferences: [],
+  telecomLossDbPerKm: emptyOperand(),
+  telecomLossDbPerSplice: emptyOperand(),
   containmentRoutes: [],
   containmentSegments: [],
   containmentCableTable: createEmptyElectricalContainmentCableTable(),
@@ -519,6 +581,9 @@ export type ElectricalFormResult = {
   voltageDrop: ReturnType<typeof calculateVoltageDropDraft> | null;
   loadSchedule: ReturnType<typeof calculateLoadScheduleDraft> | null;
   boardSchedule: ReturnType<typeof checkBoardSchedule> | null;
+  controlsIo: ReturnType<typeof checkControlsIoSchedule> | null;
+  telecom: ReturnType<typeof checkTelecomSchedule> | null;
+  instrumentationLoop: ReturnType<typeof checkInstrumentationLoopSchedule> | null;
   lighting: ReturnType<typeof checkLightingDraft> | null;
   protection: ReturnType<typeof checkProtectionDraft> | null;
   earthing: ReturnType<typeof checkEarthingDraft> | null;
@@ -527,6 +592,7 @@ export type ElectricalFormResult = {
   containment: ReturnType<typeof calculateContainmentDraft> | null;
   circuitBoardJoin: ReturnType<typeof joinCircuitsToBoards> | null;
   circuitIdentity: ReturnType<typeof checkCircuitIdentity> | null;
+  security: ReturnType<typeof checkSecurityCoverage> | null;
   singleLineDiagram: ElectricalSingleLineDiagramResult | null;
 };
 
@@ -664,6 +730,19 @@ export function calculateElectricalForm(form: unknown, planRoutes?: ContainmentP
     || !rowIsBlank([board.boardId, board.totalWays, board.sourceReference, board.phaseBalanceThreshold, board.feedFromBoardId, board.feedDiversityFactor, board.incomingSubmainDropV]));
   const boardFeeds = parseBoardFeedRows(boards);
   const assignments = parsed.assignments.filter((entry) => !rowIsBlank([entry.boardId, entry.circuitId, entry.wayNumber, entry.phase === "not stated" ? "" : entry.phase, entry.deviceId, entry.equipmentRatingA, entry.equipmentRevision, entry.sourceReference]));
+  const controlsIoEntries = parsed.controlsIoEntries.filter((entry) => !rowIsBlank([entry.tag, entry.device, entry.terminal, entry.channel, entry.sourceReference]));
+  const securityCoverageEntries = parsed.securityCoverageEntries.filter((entry) => !rowIsBlank([entry.deviceId, entry.deviceType, entry.area, entry.coverageDescription, entry.sourceReference]));
+  const securityHasInput = securityCoverageEntries.length > 0 || parsed.restrictedCredentialRecordExistsElsewhere;
+  const telecomPorts = parsed.telecomPorts.filter((entry) => !rowIsBlank([entry.portId, entry.deviceId, entry.sourceReference]));
+  const telecomFibres = parsed.telecomFibres.filter((entry) => !rowIsBlank([entry.fibreId, entry.fromPortId, entry.toPortId, entry.lengthKm.value, entry.lengthKm.sourceReference, entry.sourceReference]));
+  const telecomSplices = parsed.telecomSplices.filter((entry) => !rowIsBlank([entry.spliceId, entry.fibreId, entry.sourceReference]));
+  const instrumentationTags = parsed.instrumentationTags.filter((entry) => !rowIsBlank([entry.tagId, entry.device, entry.area, entry.sourceReference]));
+  const instrumentationLoops = parsed.instrumentationLoops.filter((entry) => !rowIsBlank([entry.loopId, entry.fromTag, entry.toTag, entry.description, entry.sourceReference]));
+  const instrumentationDocumentReferences = parsed.instrumentationDocumentReferences.filter((entry) => !rowIsBlank([entry.tagId, entry.documentId, entry.revision, entry.lineNumber, entry.lineText, entry.sourceReference]));
+  const instrumentationHasInput = instrumentationTags.length > 0 || instrumentationLoops.length > 0 || instrumentationDocumentReferences.length > 0;
+  const telecomHasInput = telecomPorts.length > 0 || telecomFibres.length > 0 || telecomSplices.length > 0
+    || !rowIsBlank([parsed.telecomLossDbPerKm.value, parsed.telecomLossDbPerKm.sourceReference])
+    || !rowIsBlank([parsed.telecomLossDbPerSplice.value, parsed.telecomLossDbPerSplice.sourceReference]);
   const fixtureTypes = parsed.fixtureTypes.filter((type) => !rowIsBlank([type.fixtureTypeId, type.luminousFluxLm]));
   const rooms = parsed.rooms.filter((room) => !rowIsBlank([room.roomId, room.areaM2, room.targetLux, room.fixtureTypeId, room.fixtureCount, room.utilisationFactor, room.maintenanceFactor]));
   const protectionCircuits = parsed.protectionCircuits.filter((entry) => !rowIsBlank([entry.circuitId, entry.designCurrentA, entry.cableCapacityA, entry.prospectiveFaultKa]));
@@ -1007,6 +1086,23 @@ export function calculateElectricalForm(form: unknown, planRoutes?: ContainmentP
         };
       }),
     }),
+    controlsIo: controlsIoEntries.length === 0 ? null : checkControlsIoSchedule({ entries: controlsIoEntries }),
+    telecom: telecomHasInput ? checkTelecomSchedule({
+      ports: telecomPorts,
+      fibres: telecomFibres,
+      splices: telecomSplices,
+      lossDbPerKm: parsed.telecomLossDbPerKm,
+      lossDbPerSplice: parsed.telecomLossDbPerSplice,
+    }) : null,
+    instrumentationLoop: instrumentationHasInput ? checkInstrumentationLoopSchedule({
+      tags: instrumentationTags,
+      loops: instrumentationLoops,
+      documentReferences: instrumentationDocumentReferences,
+    }) : null,
+    security: securityHasInput ? checkSecurityCoverage({
+      entries: securityCoverageEntries,
+      restrictedCredentialRecordExistsElsewhere: parsed.restrictedCredentialRecordExistsElsewhere,
+    }) : null,
     lighting: lighting(),
     protection: protection(),
     earthing: earthing(),

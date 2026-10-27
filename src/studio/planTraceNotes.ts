@@ -92,6 +92,17 @@ export function dimensionCheckNote(summary: SourceBuilding["summary"]): string |
 }
 
 /**
+ * What the person should know about windows read only from their drawn glazing: no tag sized them and no paired lines confirmed them, several separate lines are drawn
+ * across the gap between its jambs. A sliding glass door is drawn with the same lines, so they are told to check. Empty when there are none (a sheet that reads today
+ * says nothing new).
+ */
+export function glazingWindowsNote(count: number): string {
+  if (count <= 0) return "";
+  const one = count === 1;
+  return ` ${count} of the windows ${one ? "was" : "were"} read only because several separate lines are drawn across ${one ? "its gap" : "each gap"} between ${one ? "its" : "their"} jambs, the way a window frame and its glass are drawn; no tag sized ${one ? "it" : "them"}. A sliding glass door drawn the same way would look the same, so check ${one ? "it" : "them"} against the plan.`;
+}
+
+/**
  * The line shown with the model about its openings, or null for an older scene that was never classified. A bare gap is never guessed to be a door or a
  * window. When the sheet carries window and door tags, it says how many openings they sized and how many tags found no opening (those windows and doors are
  * missing from the model).
@@ -99,7 +110,7 @@ export function dimensionCheckNote(summary: SourceBuilding["summary"]): string |
 export function openingsNote(summary: SourceBuilding["summary"]): string | null {
   const breakdown = openingsBreakdown(summary);
   if (breakdown === null) return null;
-  const head = `Openings: ${summary.openings} (${breakdown}).`;
+  const head = `Openings: ${summary.openings} (${breakdown}).${glazingWindowsNote(summary.glazingWindows ?? 0)}`;
   const rules = "a door has a swing arc drawn on it, a window has paired interior lines confirming it, and a bare gap is not guessed.";
   const tags = summary.openingTags;
   if (!tags || tags.found === 0) return `${head} A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed.`;
