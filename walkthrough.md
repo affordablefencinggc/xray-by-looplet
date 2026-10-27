@@ -3920,3 +3920,11 @@ H1 expected-red and green Fast-CDP reports pass at desktop 1280x800 and tablet 8
 Proof: `proof/growth/2026-10-27-electrical-telecom/h1/steps/N-10.md`, `proof/growth/2026-10-27-electrical-telecom/h1/browser/N-10-red-f04a118.json`, and `proof/growth/2026-10-27-electrical-telecom/h1/browser/N-10-green-f04a118.json`.
 
 N-10 moves gap to partial and remains unchecked: actual routes, devices, measurements and figures have not been supplied or confirmed; there is no licensed attenuation table, standard, installed-route validation or qualified engineering review. No safety, compliance, production, native or hardware claim is made. Jev review is pending.
+
+## [N-11] Sourced security, CCTV and access schedule
+
+H0 68b72bd50be829730d6cf9b09664bfd68434cdc8 adds a strict typed device schedule with source references, a bounded fixed-column CSV importer, incomplete-field and duplicate-id findings, and a separate boolean that records only whether a restricted credential record exists elsewhere. The data model contains no credential-value field. A rejected CSV with an extra credential column returns no imported row data, and the UI clears the refused pasted content.
+
+H1: proof/growth/2026-10-27-electrical-security/h1/steps/N-11.md. The expected-red run pinned the review-parent form and result modules at f88ee8aa728dce5b73cf13d181076bf72a5744a8; desktop and tablet each passed 17/17 absence checks with zero browser errors. The green run pinned H0; desktop 1280x800 and tablet 834x1112 each passed 73/73 operations with zero browser errors. Six green captures per viewport and one expected-red capture per viewport were inspected. A reload preserved the synthetic records. Reports: proof/growth/2026-10-27-electrical-security/h1/browser/N-11-red.json and N-11-green-r4.json.
+
+N-11 moves from gap to partial and remains unchecked. The schedule records supplied notes only; it does not derive camera coverage, assess views or access-control rules, establish security effectiveness, check standards, validate installation, or replace qualified review. No safety, compliance, production, native, hardware or security-effectiveness claim is made. Jev review is pending.

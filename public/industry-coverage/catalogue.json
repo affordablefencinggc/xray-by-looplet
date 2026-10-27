@@ -2954,14 +2954,16 @@
           "id": "N-11",
           "name": "Security, CCTV and access systems",
           "acceptance": "Device coverage and restricted credentials stay separate",
-          "state": "gap",
+          "state": "partial",
           "delivery": "open",
           "evidence": [
-            "proof/growth/2026-10-25-n-review/REVIEW.md"
+            "proof/growth/2026-10-27-electrical-security/h1/steps/N-11.md"
           ],
-          "code": [],
+          "code": [
+            "src/studio/industries/electrical/securityCoverage.ts"
+          ],
           "checked": false,
-          "assessmentText": "State: gap (assessed 2026-10-25; Jev review pending). The electrical module has no security device coverage schedule or cross-checks, and no model that separates coverage records from restricted credentials. No credentials are stored by this worksheet. No qualified review has been done. Review evidence: proof/growth/2026-10-25-n-review/REVIEW.md."
+          "assessmentText": "State: partial (assessed 2026-10-27; Jev review pending). A strict, source-cited schedule records supplied CCTV/access coverage notes, reports missing fields and repeated device IDs, and accepts only a fixed CSV header. A separate checkbox records only whether a restricted credential record exists elsewhere; the worksheet has no credential-value field. An import with an extra credential column is refused and its pasted content is cleared. Partial: coverage is not derived from plans or images, and the worksheet does not evaluate camera views, access-control rules, security effectiveness, standards, installation, or a qualified review. H0: 68b72bd50be829730d6cf9b09664bfd68434cdc8. Code: src/studio/industries/electrical/securityCoverage.ts; securityCoverageImport.ts; ElectricalDraftPanel.tsx; ElectricalDraftResult.tsx; electricalForm.ts; electricalIssueText.ts; CsvImportBox.tsx and their security, form, and issue-text tests. H1: proof/growth/2026-10-27-electrical-security/h1/steps/N-11.md."
         },
         {
           "id": "N-12",
@@ -10376,5 +10378,5 @@
       }
     ]
   },
-  "revision": "e0b16f654f491a0f"
+  "revision": "28c59e1d99940588"
 }
