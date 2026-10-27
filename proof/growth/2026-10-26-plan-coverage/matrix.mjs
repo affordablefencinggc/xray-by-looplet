@@ -122,7 +122,10 @@ export function pdfFor(variant) {
   const text = (x, y, size, label) => `BT /F1 ${size} Tf ${x} ${fy(y)} Td (${label}) Tj ET`;
   const wallT = (variant.thicknessMm ?? 212) / MM_PER_PT;
   const cornerTag = variant.cornerDoor === "tag" ? `${text(X0 + wallT + 2, Y0 + wallT + 24, 9, "870")}\n${text(X0 + wallT + 2, Y0 + wallT + 34, 9, "@ 2040")}` : "";
-  const tags = [tagText(variant.tags, variant.stray, wallT, text), cornerTag].filter(Boolean).join("\n");
+  // marks ("D1") beside the openings and an opening schedule table (header, one row per mark) in the bottom-left corner: the other way a sheet says what its openings are.
+  const marks = variant.marks ? tagText(variant.marks, variant.strayMark, wallT, text) : "";
+  const schedule = variant.schedule ? [text(60, 690, 9, "MARK TYPE HEIGHT WIDTH"), ...variant.schedule.map((row, i) => text(60, 702 + 12 * i, 9, row))].join("\n") : "";
+  const tags = [tagText(variant.tags, variant.stray, wallT, text), cornerTag, marks, schedule].filter(Boolean).join("\n");
   // dimensions: the overall dimensions a plan prints beside the house, 22580 above it and 15520 to its left (the house is 22,579 x 15,523 mm at 1:100); "wrong" prints two that are not the house's.
   const dimensionText = variant.dimensions ? [text(X0 + WW / 2 - 14, Y0 - 22, 10, variant.dimensions === "wrong" ? "18000" : "22580"), text(X0 - 52, Y0 + HH / 2, 10, variant.dimensions === "wrong" ? "9000" : "15520")].join("\n") : "";
   const wing = variant.wing === undefined ? "" : `${wingBody({ angle: variant.wing, thicknessMm: variant.thicknessMm })}\n`;
@@ -208,6 +211,12 @@ export function cases() {
   // Wave 5b: a door beside a wall piece too short for the wall reader is no gap it can see; a tag that points to it brings it back (the tag text is written near the gap in the top wall).
   add("openings (a short wall piece beside the gap)", "short return, no tags", { style: "fill", thicknessMm: 90, shortReturn: true, tags: [null, null, null] });
   add("openings (a short wall piece beside the gap)", "short return, a tag beside the gap", { style: "fill", thicknessMm: 90, shortReturn: true, tags: ["1200H -2800W ASW", null, null] });
+  // Marks beside the openings and an opening schedule listing them (the gaps are 2822, 2822 and 3316 mm wide): a mark sizes the opening it sits beside, only when the sheet prints no size tags.
+  const rows = ["D1 DOOR 2040 2800", "W1 WINDOW 1200 2800", "W2 WINDOW 900 3300"];
+  add("openings (marks and an opening schedule)", "marks beside the gaps, no schedule", { style: "fill", marks: ["D1", "W1", "W2"] });
+  add("openings (marks and an opening schedule)", "schedule and a mark on all 3 gaps", { style: "fill", marks: ["D1", "W1", "W2"], schedule: rows });
+  add("openings (marks and an opening schedule)", "schedule, marks on 2 gaps and a mark away from every gap", { style: "fill", marks: ["D1", null, "W2"], strayMark: "W1", schedule: rows });
+  add("openings (marks and an opening schedule)", "schedule and printed size tags (the tags win)", { style: "fill", marks: ["D1", "W1", "W2"], schedule: rows, tags: ["1200H -2800W ASW", "2800 @ 2040", "900H -3300W ASW"] });
   for (const angle of [0, 15, 30, 45, 90]) add("orientation (black fill, 212 mm)", `fill rotated ${angle} deg`, { style: "fill", angle });
   for (const angle of [15, 45, 90]) add("orientation (double line, 212 mm)", `double rotated ${angle} deg`, { style: "double", angle });
   for (const angle of [15, 45, 90]) add("orientation (single stroke, 6 pt)", `stroke rotated ${angle} deg`, { style: "stroke", angle });

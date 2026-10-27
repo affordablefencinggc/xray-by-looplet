@@ -106,9 +106,14 @@ export function openingsNote(summary: SourceBuilding["summary"]): string | null 
   const lost = tags.unmatchedWindows + tags.unmatchedDoors;
   const atWall = tags.atWall ?? 0, shortBeside = (tags.recovered ?? 0) - atWall;
   const what = [tags.unmatchedWindows ? `${tags.unmatchedWindows} window${tags.unmatchedWindows === 1 ? "" : "s"}` : "", tags.unmatchedDoors ? `${tags.unmatchedDoors} door${tags.unmatchedDoors === 1 ? "" : "s"}` : ""].filter(Boolean).join(" and ");
-  return `${head} ${tags.matched} of the ${tags.found} window and door tags on the sheet sit at an opening and give it its size.` +
-    (shortBeside > 0 ? ` ${shortBeside} of those ${shortBeside === 1 ? "openings was" : "openings were"} found only because a tag pointed to ${shortBeside === 1 ? "it" : "them"}: a wall piece beside ${shortBeside === 1 ? "it was" : "them was"} too short for the usual reading.` : "") +
-    (atWall > 0 ? ` ${atWall} of those ${atWall === 1 ? "openings stands" : "openings stand"} against the side of a wall that crosses ${atWall === 1 ? "its" : "their"} line, with wall on one side only along ${atWall === 1 ? "it" : "them"}: found only because a tag pointed to ${atWall === 1 ? "it" : "them"}.` : "") +
-    (lost > 0 ? ` ${lost} tag${lost === 1 ? " sits" : "s sit"} away from every opening found, so ${what} ${lost === 1 ? "is" : "are"} missing from this model.` : "") +
-    ` Without a tag, ${rules}`;
+  // A sheet that prints no size tags may mark its openings ("D1") and list them in an opening schedule: the marks are then what sized the openings.
+  const scheduled = (tags.fromSchedule ?? 0) > 0, word = scheduled ? "mark" : "tag";
+  if (scheduled && summary.openings === 0) {
+    return `${head} The sheet marks ${tags.found} opening${tags.found === 1 ? "" : "s"} on the plan and lists ${tags.found === 1 ? "it" : "them"} in an opening schedule, but no opening was found in the walls, so ${what} ${lost === 1 ? "is" : "are"} missing from this model. A mark gives a size, not a position, so none was placed.`;
+  }
+  return `${head} ${tags.matched} of the ${tags.found} ${scheduled ? "opening marks on the plan sit at an opening and take their size from the sheet's opening schedule." : "window and door tags on the sheet sit at an opening and give it its size."}` +
+    (shortBeside > 0 ? ` ${shortBeside} of those ${shortBeside === 1 ? "openings was" : "openings were"} found only because a ${word} pointed to ${shortBeside === 1 ? "it" : "them"}: a wall piece beside ${shortBeside === 1 ? "it was" : "them was"} too short for the usual reading.` : "") +
+    (atWall > 0 ? ` ${atWall} of those ${atWall === 1 ? "openings stands" : "openings stand"} against the side of a wall that crosses ${atWall === 1 ? "its" : "their"} line, with wall on one side only along ${atWall === 1 ? "it" : "them"}: found only because a ${word} pointed to ${atWall === 1 ? "it" : "them"}.` : "") +
+    (lost > 0 ? ` ${lost} ${word}${lost === 1 ? " sits" : "s sit"} away from every opening found, so ${what} ${lost === 1 ? "is" : "are"} missing from this model.` : "") +
+    ` Without a ${scheduled ? "mark and its schedule row" : "tag"}, ${rules}`;
 }

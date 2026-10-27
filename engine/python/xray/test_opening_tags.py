@@ -3,7 +3,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from xray.opening_tags import door_head_mm, match_tags, opening_levels, read_page_tags, tags_from_lines
+from xray.opening_tags import door_head_mm, match_tags, opening_levels, read_page_tags, schedule_marks, tags_from_lines, tags_from_marks
 from xray.source_wireframe import extract_pdf
 
 
@@ -95,6 +95,101 @@ class ExtractionTests(unittest.TestCase):
             path = Path(folder) / 'plain.pdf'
             path.write_bytes(raw_pdf('0 g 100 100 300 10 re f BT /F1 10 Tf 50 50 Td (ROOM 1) Tj ET'))
             self.assertEqual(extract_pdf(path)['pages'][0]['openingTags'], [])
+
+
+class ScheduleReadingTests(unittest.TestCase):
+    def test_a_schedule_row_gives_its_mark_a_kind_and_a_size(self):
+        marks, table = schedule_marks(['OPENING SCHEDULE', 'MARK TYPE HEIGHT WIDTH DESCRIPTION', 'D1 PA DOOR 2040 820 COLORBOND', 'W01 WINDOW 1200 1800 ALUMINIUM'])
+        self.assertEqual(marks['D1'], {'kind': 'door', 'widthMm': 820.0, 'heightMm': 2040.0, 'type': 'PA DOOR'})
+        self.assertEqual((marks['W01']['kind'], marks['W01']['widthMm'], marks['W01']['heightMm']), ('window', 1800.0, 1200.0))
+        self.assertEqual(table, {1, 2, 3})
+
+    def test_the_header_says_which_number_is_the_width_and_which_the_height(self):
+        marks, _ = schedule_marks(['MARK TYPE WIDTH HEIGHT', 'D1 DOOR 820 2040'])
+        self.assertEqual((marks['D1']['widthMm'], marks['D1']['heightMm']), (820.0, 2040.0))
+        marks, _ = schedule_marks(['MARK TYPE HEIGHT WIDTH', 'D1 DOOR 2040 820'])
+        self.assertEqual((marks['D1']['widthMm'], marks['D1']['heightMm']), (820.0, 2040.0))
+
+    def test_a_mark_range_gives_every_mark_in_it_the_row(self):
+        marks, _ = schedule_marks(['MARK TYPE HEIGHT WIDTH', 'D0-1 ROLLER DOOR 3400 2850', 'D-04 DOOR 2040 820'])
+        self.assertEqual(sorted(marks), ['D0', 'D04', 'D1'])
+        self.assertEqual((marks['D0']['widthMm'], marks['D1']['widthMm'], marks['D0']['heightMm']), (2850.0, 2850.0, 3400.0))
+
+    def test_a_row_without_a_door_or_window_type_follows_its_mark_letter_and_other_rows_are_left(self):
+        marks, table = schedule_marks(['MARK TYPE HEIGHT WIDTH', 'D2 PA 2040 820', 'W3 FIXED 600 900', 'L1 LOUVRE 600 600', 'X1 SKYLIGHT 900 900', 'D4 DOOR WINDOW 2100 900'])
+        self.assertEqual(sorted(marks), ['D2', 'W3'])
+        self.assertEqual((marks['D2']['kind'], marks['W3']['kind']), ('door', 'window'))
+        self.assertEqual(table, {0, 1, 2, 3, 4, 5})
+
+    def test_without_a_header_that_names_mark_width_and_height_nothing_is_read(self):
+        for header in ('MARK TYPE', 'MARK HEIGHT', 'TYPE HEIGHT WIDTH', 'MARKED UP HEIGHTS WIDTHS'):
+            self.assertEqual(schedule_marks([header, 'D1 DOOR 2040 820']), ({}, set()), header)
+        self.assertEqual(schedule_marks(['D1 PA DOOR 2040 820']), ({}, set()))
+
+    def test_sizes_that_are_not_an_opening_and_marks_defined_twice_are_dropped(self):
+        marks, _ = schedule_marks(['MARK TYPE HEIGHT WIDTH', 'D5 DOOR 20 9000', 'D6 DOOR 2040 820', 'D6 DOOR 2100 900', 'D7 DOOR 2040 820', 'D7 DOOR 2040 820'])
+        self.assertEqual(sorted(marks), ['D7'])
+
+    def test_the_rows_stop_at_the_first_line_that_is_not_one_and_two_schedules_are_both_read(self):
+        marks, table = schedule_marks(['MARK TYPE HEIGHT WIDTH', 'D1 DOOR 2040 820', 'NOTES: ALL SIZES IN MM', 'D9 DOOR 2040 820', 'WINDOW SCHEDULE', 'MARK HEIGHT WIDTH', 'W1 WINDOW 1200 1800'])
+        self.assertEqual(sorted(marks), ['D1', 'W1'])
+        self.assertEqual(table, {0, 1, 5, 6})
+
+
+class MarkTagTests(unittest.TestCase):
+    MARKS = {'D1': {'kind': 'door', 'widthMm': 820.0, 'heightMm': 2040.0, 'type': 'PA DOOR'}, 'W1': {'kind': 'window', 'widthMm': 1800.0, 'heightMm': 1200.0, 'type': 'WINDOW'}}
+
+    @staticmethod
+    def textpage(text):
+        class Textpage:
+            def get_text_range(self):
+                return text
+
+            def get_charbox(self, index, loose=False):
+                return (float(index), 10.0, float(index) + 1.0, 18.0)
+
+        return Textpage()
+
+    def read(self, text):
+        return read_page_tags(self.textpage(text), (1, 0, 0, 1, 0, 0), lambda matrix, x, y: (x, y))
+
+    def test_each_mark_on_the_plan_is_a_tag_with_the_size_its_schedule_row_gives(self):
+        tags = tags_from_marks([line('D1', 100, 100, 12), line('W1', 400, 100, 12), line('W1', 700, 100, 12), line('D2', 900, 100, 12)], self.MARKS)
+        self.assertEqual([(tag['kind'], tag['widthMm'], tag['heightMm'], tag['code']) for tag in tags], [('door', 820.0, 2040.0, 'D1'), ('window', 1800.0, 1200.0, 'W1'), ('window', 1800.0, 1200.0, 'W1')])
+        self.assertTrue(all(tag['scheduled'] for tag in tags))
+        self.assertAlmostEqual(tags[0]['x'], 106.0, delta=0.01)
+
+    def test_a_page_of_text_with_a_schedule_gives_a_tag_per_mark_beside_the_plan_and_none_for_the_table(self):
+        tags = self.read('FLOOR PLAN\r\nD1 W1\r\nOPENING SCHEDULE\r\nMARK TYPE HEIGHT WIDTH\r\nD1 PA DOOR 2040 820\r\nW1 WINDOW 1200 1800\r\n')
+        self.assertEqual([(tag['code'], tag['kind'], tag['widthMm'], tag['heightMm']) for tag in tags], [('D1', 'door', 820.0, 2040.0), ('W1', 'window', 1800.0, 1200.0)])
+        self.assertAlmostEqual(tags[1]['x'] - tags[0]['x'], 3.0, delta=0.01)         # the two marks are three characters apart on their line
+
+    def test_a_sheet_that_prints_size_tags_keeps_them_and_ignores_the_schedule(self):
+        tags = self.read('900H -600W ASW\r\nD1\r\nMARK TYPE HEIGHT WIDTH\r\nD1 PA DOOR 2040 820\r\n')
+        self.assertEqual([(tag['kind'], tag.get('scheduled')) for tag in tags], [('window', None)])
+
+    def test_marks_with_no_schedule_on_the_sheet_are_not_tags(self):
+        self.assertEqual(self.read('FLOOR PLAN\r\nD1 D2 W1\r\n'), [])
+
+    def test_the_marks_and_schedule_of_a_real_pdf_are_read(self):
+        content = ('0 g 100 100 300 10 re f BT /F1 10 Tf 200 400 Td (D1) Tj ET BT /F1 10 Tf 300 400 Td (W1) Tj ET '
+                   'BT /F1 10 Tf 50 120 Td (MARK TYPE HEIGHT WIDTH) Tj ET BT /F1 10 Tf 50 108 Td (D1 PA DOOR 2040 820) Tj ET BT /F1 10 Tf 50 96 Td (W1 WINDOW 1200 1800) Tj ET')
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'schedule.pdf'
+            path.write_bytes(raw_pdf(content))
+            page = extract_pdf(path)['pages'][0]
+        door, window = sorted(page['openingTags'], key=lambda tag: tag['x'])
+        self.assertEqual((door['kind'], door['widthMm'], door['heightMm'], door['code']), ('door', 820.0, 2040.0, 'D1'))
+        self.assertEqual((window['kind'], window['widthMm'], window['heightMm']), ('window', 1800.0, 1200.0))
+        self.assertEqual(len(page['openingTags']), 2)
+        self.assertAlmostEqual(door['x'], 206, delta=10)
+        self.assertAlmostEqual(door['y'], 595 - 400 - 4, delta=8)
+
+    def test_a_door_taller_than_a_door_is_not_the_sheet_s_door_head(self):
+        roller = tags_from_marks([line('R1', 100, 100, 12)], {'R1': {'kind': 'door', 'widthMm': 2850.0, 'heightMm': 3400.0, 'type': 'ROLLER DOOR'}})
+        ordinary = tags_from_marks([line('D3', 100, 100, 12)], {'D3': {'kind': 'door', 'widthMm': 820.0, 'heightMm': 2040.0, 'type': 'PA DOOR'}})
+        self.assertIsNone(door_head_mm(roller))
+        self.assertEqual(door_head_mm(roller + ordinary), 2040.0)
 
 
 class MatchingTagTests(unittest.TestCase):

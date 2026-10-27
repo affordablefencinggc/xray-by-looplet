@@ -24,7 +24,7 @@ from xray.plan_trace import (
     symbol_rectangles, trace_plan, traced_openings, validate_trace_scene, wall_bands,
     within_region)
 from xray.dimension_strings import check_dimensions
-from xray.opening_tags import tags_from_lines
+from xray.opening_tags import tags_from_lines, tags_from_marks
 from xray.source_building import BuildingError
 
 
@@ -1238,6 +1238,72 @@ class OpeningTagSceneTests(unittest.TestCase):
                      tagged_page(arcs=[quarter_arc((1000, 100), (1900, 100), (1000, 1000))])):
             summary = build_scene(extracted_for(page), 1, 1.0)['summary']
             self.assertEqual(summary['openings'], summary['doors'] + summary['windows'] + summary['unclassifiedOpenings'])
+
+
+def marked_page(*marks):
+    """door_page's 1000 mm gap, with the given (text, x, y) marks on the sheet and an opening schedule that lists D1 as a 1000 mm wide, 2040 mm high PA door and W1 as a 1000 mm wide, 900 high window."""
+    page = door_page([])
+    schedule = {'D1': {'kind': 'door', 'widthMm': 1000.0, 'heightMm': 2040.0, 'type': 'PA DOOR'}, 'W1': {'kind': 'window', 'widthMm': 1000.0, 'heightMm': 900.0, 'type': 'WINDOW'}}
+    page['openingTags'] = tags_from_marks([{'text': text, 'box': (x, y, x + 12.0, y + 8.0)} for text, x, y in marks], schedule)
+    return page
+
+
+class ScheduledOpeningSceneTests(unittest.TestCase):
+    """A sheet that prints no size tags but marks its openings and lists them in a schedule: the mark beside an opening of about the listed width gives it its kind and size."""
+
+    def test_a_mark_beside_the_gap_makes_it_the_scheduled_door_and_the_summary_says_the_sizes_came_from_the_schedule(self):
+        scene = build_scene(extracted_for(marked_page(('D1', 1400, 400))), 1, 1.0)
+        summary = scene['summary']
+        self.assertEqual((summary['openings'], summary['doors'], summary['windows'], summary['unclassifiedOpenings']), (1, 1, 0, 0))
+        self.assertEqual(summary['openingTags'], {'found': 1, 'matched': 1, 'recovered': 0, 'fromSchedule': 1, 'unmatchedWindows': 0, 'unmatchedDoors': 0, 'doorHeadMm': 2040.0})
+        info = opening_of(scene)['opening']
+        self.assertEqual((info['kind'], info['source'], info['headMm'], info['sillMm'], info['statedWidthMm'], info['statedHeightMm']), ('door', 'tag', 2040.0, 0.0, 1000.0, 2040.0))
+        validate_trace_scene(scene)
+
+    def test_the_notes_say_the_opening_schedule_gave_the_size_not_a_printed_tag(self):
+        scene = build_scene(extracted_for(marked_page(('D1', 1400, 400))), 1, 1.0)
+        note = ' '.join(ref['note'] for ref in opening_of(scene)['sourceRefs'])
+        self.assertIn('marks it "D1" and its opening schedule lists that mark', note)
+        self.assertNotIn('Tag printed on the sheet', note)
+        text = ' '.join(scene['assumptions'])
+        self.assertIn("1 of the 1 openings take their kind and size from the marks on the plan and the sheet's opening schedule", text)
+        self.assertNotIn('window and door tags printed on the sheet', text)
+
+    def test_a_mark_with_no_opening_beside_it_is_counted_and_said_not_turned_into_one(self):
+        scene = build_scene(extracted_for(marked_page(('W1', 1400, 9000))), 1, 1.0)
+        summary = scene['summary']
+        self.assertEqual((summary['windows'], summary['doors'], summary['unclassifiedOpenings']), (0, 0, 1))
+        self.assertEqual(summary['openingTags'], {'found': 1, 'matched': 0, 'recovered': 0, 'fromSchedule': 1, 'unmatchedWindows': 1, 'unmatchedDoors': 0, 'doorHeadMm': None})
+        self.assertNotIn('window-1', [o['id'] for o in scene['objects']])
+        self.assertIn('1 mark sits away from every opening the engine found', ' '.join(scene['assumptions']))
+
+    def test_a_mark_of_another_width_than_the_gap_gives_nothing(self):
+        page = marked_page(('D1', 1400, 400))
+        page['openingTags'] = [dict(tag, widthMm=2850.0) for tag in page['openingTags']]
+        scene = build_scene(extracted_for(page), 1, 1.0)
+        self.assertEqual((scene['summary']['doors'], scene['summary']['openingTags']['matched'], scene['summary']['openingTags']['unmatchedDoors']), (0, 0, 1))
+
+    def test_printed_tags_never_say_they_came_from_a_schedule(self):
+        scene = build_scene(extracted_for(tagged_page(('1000 @ 2040', 1400, 400))), 1, 1.0)
+        self.assertNotIn('fromSchedule', scene['summary']['openingTags'])
+        self.assertIn('window and door tags printed on the sheet', ' '.join(scene['assumptions']))
+
+    def test_a_sheet_whose_walls_have_no_gap_says_the_listed_openings_are_missing_and_does_not_invent_them(self):
+        page = page_with([rect_path(0, 0, 3000, 100)], width=3200, height=1400, paint=[{'fill': True, 'fillColor': [0, 0, 0, 255]}])
+        schedule = {'D1': {'kind': 'door', 'widthMm': 1000.0, 'heightMm': 2040.0, 'type': 'PA DOOR'}}
+        page['openingTags'] = tags_from_marks([{'text': 'D1', 'box': (1400.0, 400.0, 1412.0, 408.0)}], schedule)
+        scene = build_scene(extracted_for(page), 1, 1.0)
+        self.assertEqual((scene['summary']['wallRuns'], scene['summary']['openings']), (1, 0))
+        self.assertEqual(scene['summary']['openingTags'], {'found': 1, 'matched': 0, 'recovered': 0, 'fromSchedule': 1, 'unmatchedWindows': 0, 'unmatchedDoors': 1, 'doorHeadMm': 2040.0})
+        text = ' '.join(scene['assumptions'])
+        self.assertIn('The sheet marks 1 opening on the plan and lists it in an opening schedule, but the engine found no opening in the walls to put it in', text)
+        self.assertNotIn('0 of the 0 openings', text)
+        validate_trace_scene(scene)
+
+    def test_floors_stacked_from_scheduled_sheets_add_their_marks_up(self):
+        first, second = (build_scene(extracted_for(marked_page(('D1', 1400, 400))), 1, 1.0) for _ in range(2))
+        stacked = stack_scenes([first, second])
+        self.assertEqual((stacked['summary']['openingTags']['found'], stacked['summary']['openingTags']['fromSchedule']), (2, 2))
 
 
 def tilted(page, degrees):
