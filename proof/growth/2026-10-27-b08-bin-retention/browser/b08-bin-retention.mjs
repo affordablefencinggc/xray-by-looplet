@@ -1,13 +1,16 @@
-// B-08: the recycle bin removes everything for a project, shows a retention period, and expired projects go only on a typed phrase.
-// Real headless Chromium, fresh profile, real clicks and typing.
+// B-08: a permanent delete removes the project's records that this harness plants and checks, shows a retention period, and expired
+// projects go only on a typed phrase. Real headless Chromium, fresh profile, real clicks and typing.
 //
-//   node b08-bin-retention.mjs <base url> [--expect-red] [--tag=name]
+//   node b08-bin-retention.mjs <base url> [--expect-red] [--tag=name] [--viewport=desktop|tablet]
 //
 // "Doomed" gets real work (a drawing opened through the file chooser, a sheet renamed, an evidence photo), so the drawing and the photo
-// are real IndexedDB rows. The other record families are written through each owning module's own save function (the app has no screen
-// for them in this build): connection review, industry drafts, takeoff, reference rates, framing defaults, project materials, an
-// assistant conversation, an assistant file, an assistant task record and a saved site model. Neighbour keys that merely START with the
-// project id (id + "-copy", id + "0") are planted to show a delete never takes a prefix match.
+// are real IndexedDB rows. Other records are seeded from the page in two ways. Through the owning module's own function: framing
+// defaults, project materials (and a recovery row), an assistant conversation, an assistant file, an assistant task record, a saved
+// site model, a context-log turn and the context profile. As raw localStorage writes: the connection review and the takeoff (built
+// with each module's factory), industry drafts and reference rates (hand-written objects in the module's format; both do have
+// screens, which were not used), and, with placeholder bodies, a recorded 3D view key, a component location note key, the
+// capabilities checklist key and the original record in the legacy slot. Neighbour keys that merely START with the project id (id + "-copy", id + "0") are planted to show a
+// delete never takes a prefix match.
 // "Aged" is binned and then its bin date is moved 31 days back (the clock cannot be waited out), "Young" is binned now.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -73,10 +76,24 @@ async function seedModules(page, id, name, full) {
     const packet = createWorkPacket("Synthetic task for " + name, projectSnapshotSchema.parse({ projectId: id, projectName: name, projectRevision: 1, designRevision: null, site: null, activeDocumentId: null, page: 1, sources: [], recoveryBlocked: false }));
     await saveWorkEvent(packet, "note", { text: "synthetic" });
     await saveSite(id, { bytes: new Uint8Array(glbBytes).buffer, name: "Synthetic site" });
+    // The assistant's context log: one finished-turn row and the profile row, through the owning module's own writers.
+    const { appendContextLogEntry, writeContextProfile } = await import("/src/studio/assistant/contextLogStore.ts");
+    await appendContextLogEntry(id, { id: "ctx-" + id.slice(-12), at: now, topic: "Synthetic topic", summary: "Synthetic note for " + name, evidence: "stated", tools: [] });
+    await writeContextProfile({ jobId: id, updatedAt: now, notes: ["Synthetic profile note"] });
+    if (full) {
+      // A materials restore keeps the replaced register as a recovery row: saved again with recovery on, through the module.
+      const again = await saveMaterialDatabase(await restoreMaterialDatabase(id), createProjectMaterials(id), true);
+      if (again.error) throw Error(again.error);
+      // Key shapes the old delete missed, written raw: a recorded 3D view, a component location note, the capabilities
+      // checklist. (The legacy slot is written later, after the project switches.)
+      localStorage.setItem("xray:model-view-record:v2:" + JSON.stringify([id, "doc-a", "a".repeat(64)]), "{}");
+      localStorage.setItem("xray.component-location.v2:" + JSON.stringify([id, "doc-a", "a".repeat(64), "part-1"]), JSON.stringify({ note: "synthetic" }));
+      localStorage.setItem("xray.capabilities-checklist.v1:" + id, "{}");
+    }
   }, { id, name, full, glbBytes: glb() });
 }
-const SEEDED_STORES = { materials: 1, chat: 1, "assistant-files": 1, "work-packets": 1, sites: 1 };
-const NO_ROWS = { materials: 0, chat: 0, "assistant-files": 0, "work-packets": 0, sites: 0, photos: 0, plans: 0 };
+const SEEDED_STORES = { materials: 1, chat: 1, "context-log": 2, "assistant-files": 1, "work-packets": 1, sites: 1 };
+const NO_ROWS = { materials: 0, chat: 0, "context-log": 0, "assistant-files": 0, "work-packets": 0, sites: 0, photos: 0, plans: 0 };
 const ONLY_SEEDED = { ...SEEDED_STORES, photos: 0, plans: 0 };
 
 async function openLibrary(page) {
@@ -144,13 +161,14 @@ try {
     const open = await createProject(page, "B08 Open");
     await seedModules(page, open.id, "Open", false);
     // Neighbour keys that only START with the doomed id must survive its delete.
-    await page.evaluate((id) => { localStorage.setItem("xray:price-books:v1:" + id + "-copy", "neighbour-a"); localStorage.setItem("xray.industry-drafts.v1:" + id + "0", "neighbour-b"); }, doomed.id);
+    await page.evaluate((id) => { localStorage.setItem("xray:price-books:v1:" + id + "-copy", "neighbour-a"); localStorage.setItem("xray.industry-drafts.v1:" + id + "0", "neighbour-b"); localStorage.setItem("xray:fencing-job:v1", JSON.stringify({ id, schemaVersion: 1, name: "Doomed original" })); }, doomed.id);
 
     const doomedKeys = await localKeys(page, doomed.id);
     for (const family of ["xray:connection-trial:", "xray.industry-drafts.v1:", "xray.sheet-lifecycle.v1:", "xray:source-takeoff:v1:", "xray:reference-price-sheet:v2:", "xray:framing-defaults:v3:", "xray:project-shelf:v1:"])
       assert.ok(doomedKeys.some((k) => k.startsWith(family)), "Doomed has a " + family + " record: " + doomedKeys.join(" | "));
     const before = await idbCounts(page, doomed.id, docRevision);
-    assert.deepEqual({ ...before }, { ...SEEDED_STORES, photos: 1, plans: 1 }, "Doomed holds one row in every IndexedDB store");
+    assert.deepEqual({ ...before }, { ...SEEDED_STORES, materials: 2, photos: 1, plans: 1 }, "Doomed holds rows in every IndexedDB store (materials: the register and a recovery row; context log: a turn and the profile)");
+    for (const family of ["xray:model-view-record:v2:", "xray.component-location.v2:", "xray.capabilities-checklist.v1:"]) assert.ok(doomedKeys.some((k) => k.startsWith(family)), "Doomed has a " + family + " key");
     found.before = doomedKeys.length + " local keys; IndexedDB " + JSON.stringify(before);
     const openBefore = await idbCounts(page, open.id, null);
 
@@ -180,8 +198,8 @@ try {
     await review.waitFor();
     await page.waitForSelector("[data-delete-counts]");
     const counts = clean(await review.locator("[data-delete-counts]").innerText()).replace(/\s+/g, " ");
-    assert.match(counts, new RegExp(`This will remove ${doomedKeys.length} saved records, 1 source drawing, 1 evidence photo`), "the review counts the stored keys, drawing and photo: " + counts);
-    for (const label of ["project materials", "assistant conversations", "assistant files", "assistant task records", "saved site models"]) assert.ok(counts.includes(label + " (1)"), label + " (1) in: " + counts);
+    assert.match(counts, new RegExp(`This will remove ${doomedKeys.length + 1} saved records, 1 source drawing, 1 evidence photo`), "the review counts the stored keys, the kept original, the drawing and the photo: " + counts);
+    for (const [label, n] of [["project materials", 2], ["assistant conversations", 1], ["assistant context notes", 2], ["assistant files", 1], ["assistant task records", 1], ["saved site models", 1]]) assert.ok(counts.includes(label + " (" + n + ")"), label + " (" + n + ") in: " + counts);
     const confirm = review.getByRole("button", { name: "Delete permanently", exact: true });
     assert.equal(await confirm.isDisabled(), true);
     await review.getByLabel("Type the project name to confirm").fill(doomed.name.toLowerCase());
@@ -198,15 +216,25 @@ try {
     assert.deepEqual(await localKeys(page, doomed.id), [], "no stored key of the deleted project remains, of any shape");
     const after = await idbCounts(page, doomed.id, docRevision);
     assert.deepEqual(after, NO_ROWS, "no IndexedDB row of the deleted project remains");
+    // Checked a second way, not through the delete's own key matcher: no key that mentions the id at all, apart from the two
+    // neighbours planted on purpose; the legacy slot is empty; the context log module itself reads nothing for the id.
+    const raw = await page.evaluate((id) => Object.keys(localStorage).filter((k) => k.includes(id)), doomed.id);
+    assert.deepEqual(raw.sort(), ["xray.industry-drafts.v1:" + doomed.id + "0", "xray:price-books:v1:" + doomed.id + "-copy"].sort(), "only the planted neighbours still mention the id");
+    assert.equal(await page.evaluate(() => localStorage.getItem("xray:fencing-job:v1")), null, "the kept original went with its project");
+    const ctx = await page.evaluate(async (id) => { const m = await import("/src/studio/assistant/contextLogStore.ts"); return { entries: (await m.readContextLog(id)).length, profile: await m.readContextProfile(id) }; }, doomed.id);
+    assert.deepEqual(ctx, { entries: 0, profile: null }, "the assistant context log holds nothing for the deleted project");
     const neighbours = await page.evaluate((id) => [localStorage.getItem("xray:price-books:v1:" + id + "-copy"), localStorage.getItem("xray.industry-drafts.v1:" + id + "0")], doomed.id);
     assert.deepEqual(neighbours, ["neighbour-a", "neighbour-b"], "keys that only start with the project id are untouched");
     assert.deepEqual(await idbCounts(page, open.id, null), openBefore, "the open project's IndexedDB rows are untouched");
     assert.deepEqual(await idbCounts(page, aged.id, null), ONLY_SEEDED, "a project still in the bin keeps its rows");
     assert.equal((await jobNow(page)).id, open.id, "the open project is untouched");
     await page.evaluate(() => document.querySelector(".project-library")?.scrollIntoView({ block: "start" }));
-    await shot(page, vp.name, "03-deleted-everything-gone.png", "after the delete: the notice names what was removed and the bin keeps the others");
-    found.delete = "typed-name delete removed all " + doomedKeys.length + " local keys and every IndexedDB row (drawing, photo, materials, conversation, file, task, site); neighbour keys and other projects untouched";
+    await shot(page, vp.name, "03-deleted-records-gone.png", "after the delete: the notice names what was removed and the bin keeps the others");
+    found.delete = "typed-name delete removed all " + doomedKeys.length + " local keys and every IndexedDB row (drawing, photo, materials and its recovery row, conversation, context-log turn and profile, file, task, site), the kept original in the legacy slot, and no key mentioning the id is left apart from the two planted neighbours; other projects untouched";
 
+    const youngKeysBeforePurge = await localKeys(page, young.id);
+    const openKeysBeforePurge = (await localKeys(page, open.id)).filter((k) => !/^xray:(last-pane|top-row|design-mode):/.test(k));
+    const openRecordsBeforePurge = await page.evaluate((keys) => Object.fromEntries(keys.map((k) => [k, localStorage.getItem(k)])), openKeysBeforePurge);
     // ---- retention: Aged is moved 31 days back; the purge section appears, and only Aged goes
     await page.evaluate((id) => {
       const reg = JSON.parse(localStorage.getItem("xray:projects:v1"));
@@ -238,6 +266,9 @@ try {
     assert.deepEqual(await localKeys(page, aged.id), []);
     assert.deepEqual(await idbCounts(page, aged.id, null), NO_ROWS);
     assert.deepEqual(await idbCounts(page, young.id, null), ONLY_SEEDED, "Young keeps its rows");
+    assert.deepEqual(await localKeys(page, young.id), youngKeysBeforePurge, "Young keeps every local key");
+    assert.deepEqual(await page.evaluate((keys) => Object.fromEntries(keys.map((k) => [k, localStorage.getItem(k)])), openKeysBeforePurge), openRecordsBeforePurge, "the open project's local records are byte-identical");
+    assert.deepEqual(await idbCounts(page, open.id, null), openBefore, "the open project's IndexedDB rows are untouched");
     assert.equal(await purge.count(), 0, "the purge section is gone when nothing is expired");
     assert.ok((await registryEntries(page)).some((e) => e.id === young.id && e.deletedAt), "Young is still binned in the registry");
     await page.evaluate(() => document.querySelector(".project-library")?.scrollIntoView({ block: "start" }));

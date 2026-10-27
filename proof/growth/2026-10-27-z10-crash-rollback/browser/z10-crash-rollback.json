@@ -1,0 +1,172 @@
+{
+  "schema": "xray.z10.crash-rollback/v1",
+  "baseUrl": "http://127.0.0.1:8126/",
+  "mode": "green",
+  "startedAt": "2026-10-27T20:01:52.590Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "8358ab77fb738dbfda0a875f6ec29ddb242d36cf",
+    "subject": "fix(b08,b14,b03): review findings: the delete reaches the assistant context log, the kept original and materials recovery rows; the key matcher reads one place per key shape; archives per entry; counts tied to their project",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "found": {
+        "killed": "process tree killed with taskkill /F while the page was stopped inside the save",
+        "restart": "shows \"Confirmed save Y4BV5\" revision 2; record bytes identical (fbd7556bfc6a); journal clean; notice says so",
+        "carryOn": "note survives one reload, dismisses, and the next save is revision 3",
+        "journeyB": {
+          "killed": "process tree killed with taskkill /F inside the first save of the older record",
+          "restart": "older record byte-identical (cbb699010942), upgraded record removed, notice and 'not confirmed' history shown",
+          "retry": "next save completed the upgrade; one audit entry, applied, original sha cbb699010942"
+        }
+      },
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "found": {
+        "killed": "process tree killed with taskkill /F while the page was stopped inside the save",
+        "restart": "shows \"Confirmed save MVRCM\" revision 2; record bytes identical (afbba6e62d46); journal clean; notice says so",
+        "carryOn": "note survives one reload, dismisses, and the next save is revision 3",
+        "journeyB": {
+          "killed": "process tree killed with taskkill /F inside the first save of the older record",
+          "restart": "older record byte-identical (890e5e29a159), upgraded record removed, notice and 'not confirmed' history shown",
+          "retry": "next save completed the upgrade; one audit entry, applied, original sha 890e5e29a159"
+        }
+      },
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "the rename dialog with the new name typed, just before Save project name is pressed and the process is killed",
+      "file": "runs/desktop-1280x800/01-a-new-name-typed-before-the-kill.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 75656,
+      "sha256": "6db9c4939b56c6db4273b4201944243ecb56a3f5ab28310bc5ee1e2bf78d5ddd"
+    },
+    {
+      "kind": "after the restart the project is at its last confirmed save and says why",
+      "file": "runs/desktop-1280x800/02-a-after-restart-last-confirmed.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 91499,
+      "sha256": "bc89f261b72455b4ec9c9a7750e79897798c89d8f9f9d4a4127acb87a03af324"
+    },
+    {
+      "kind": "after the restart the older record is back untouched and the notice says the upgrade did not happen",
+      "file": "runs/desktop-1280x800/03-b-after-restart-older-record.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 93641,
+      "sha256": "b9cde96bfe30c0b98cce08259ad5a2496ffb33cbf870fd017a3db54520fa97f8"
+    },
+    {
+      "kind": "the project library lists the interrupted upgrade as started, not confirmed",
+      "file": "runs/desktop-1280x800/04-b-upgrade-listed-as-not-confirmed.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 88637,
+      "sha256": "247771d1ceb37e036868f7fa756218c47c74beca4e1b663ef30e6108e200405f"
+    },
+    {
+      "kind": "the rename dialog with the new name typed, just before Save project name is pressed and the process is killed",
+      "file": "runs/tablet-834x1112/01-a-new-name-typed-before-the-kill.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 93240,
+      "sha256": "b300407c1b26eef5b4ec650ddff6a811056ac32fb4a73098e5c6eba83ee766a0"
+    },
+    {
+      "kind": "after the restart the project is at its last confirmed save and says why",
+      "file": "runs/tablet-834x1112/02-a-after-restart-last-confirmed.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 116462,
+      "sha256": "2b1eb655cc87a5efec1e10227edc30c30be37fe8b01d2e341dd0ec8c926927b3"
+    },
+    {
+      "kind": "after the restart the older record is back untouched and the notice says the upgrade did not happen",
+      "file": "runs/tablet-834x1112/03-b-after-restart-older-record.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 116709,
+      "sha256": "2abaf49826240370ddd2aa343b8ec24fd8369a913baf3a265daed90df766e751"
+    },
+    {
+      "kind": "the project library lists the interrupted upgrade as started, not confirmed",
+      "file": "runs/tablet-834x1112/04-b-upgrade-listed-as-not-confirmed.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 121617,
+      "sha256": "2aac2ae1228c77194643d1cc3627299fa4a31e6cd632a895a0598ce31735485d"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [
+    {
+      "viewport": "desktop-1280x800",
+      "found": {
+        "killed": "process tree killed with taskkill /F while the page was stopped inside the save",
+        "restart": "shows \"Confirmed save Y4BV5\" revision 2; record bytes identical (fbd7556bfc6a); journal clean; notice says so",
+        "carryOn": "note survives one reload, dismisses, and the next save is revision 3",
+        "journeyB": {
+          "killed": "process tree killed with taskkill /F inside the first save of the older record",
+          "restart": "older record byte-identical (cbb699010942), upgraded record removed, notice and 'not confirmed' history shown",
+          "retry": "next save completed the upgrade; one audit entry, applied, original sha cbb699010942"
+        }
+      }
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "found": {
+        "killed": "process tree killed with taskkill /F while the page was stopped inside the save",
+        "restart": "shows \"Confirmed save MVRCM\" revision 2; record bytes identical (afbba6e62d46); journal clean; notice says so",
+        "carryOn": "note survives one reload, dismisses, and the next save is revision 3",
+        "journeyB": {
+          "killed": "process tree killed with taskkill /F inside the first save of the older record",
+          "restart": "older record byte-identical (890e5e29a159), upgraded record removed, notice and 'not confirmed' history shown",
+          "retry": "next save completed the upgrade; one audit entry, applied, original sha 890e5e29a159"
+        }
+      }
+    }
+  ],
+  "result": "PASS",
+  "browserVersion": "151.0.7922.34",
+  "flushMs": [
+    301,
+    46447,
+    531,
+    50919
+  ],
+  "finishedAt": "2026-10-27T20:05:05.657Z"
+}

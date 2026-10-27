@@ -95,7 +95,9 @@ try {
     assert.match(moduleText, /Upgraded \| Source takeoff \| version 1 to 2/);
     assert.ok(moduleText.includes(sha(up.v1)), "the entry holds the SHA-256 of the exact v1 bytes");
     assert.match(moduleText, /Original: Kept until .*: 90 days left/);
-    assert.match(clean(await entry(page, "project-record").innerText()), /Original: Kept until .*: 90 days left/, "the project record's kept original has the same period");
+    const projectEntryText = clean(await entry(page, "project-record").innerText()).replace(/\s+/g, " ");
+    assert.match(projectEntryText, /Original: Kept until .*: 90 days left/, "the project record's kept original has the same period");
+    assert.ok(projectEntryText.includes(sha(legacyRaw)), "the project record entry holds the SHA-256 of the exact original bytes");
     const e1 = (await auditEntries(page, id)).find((e) => e.kind === "module-record");
     assert.equal(await slot(page, e1.originalKey), up.v1, "the v1 bytes are kept, byte for byte, in the archive");
     await shot(page, vp.name, "01-two-upgrades-with-retention.png", "the upgrade history lists the project record and the takeoff, each with its kept original's retention", '[aria-label="Project record upgrades"]');

@@ -181,7 +181,7 @@ try {
     assert.match(notice, /Created Garden room - revised with a new project identity/);
     assert.match(notice, /architectural design/i);
     assert.match(notice, /sheet organisation/i);
-    assert.match(notice, /Not carried over by design: .*bom/i);
+    assert.match(notice, /Not carried over: .*bom/i);
     await shot(page, vp.name, "02-copy-created-notice.png", "the copy is open; the note over the page says what was copied and what was not");
     await noteBox.getByRole("button", { name: "Got it" }).click();
     assert.equal(await noteBox.count(), 0, "the note can be dismissed");
@@ -196,6 +196,7 @@ try {
     for (const family of expectedFamilies) assert.ok(copyKeys.some((k) => k.startsWith(family)), "the copy has a " + family + " record: " + copyKeys.join(" | "));
     const copyNow = await snapshot(page, copyKeys);
     const copyBomKey = copyKeys.find((k) => k.startsWith("xray:bom-state:v1:"));
+    found.bomInCopy = copyBomKey ? "the copy has its own BOM state (the app's empty one)" : "the copy has no BOM state key";
     if (copyBomKey) { const bom = JSON.parse(copyNow[copyBomKey]); assert.equal(bom.jobId, copy.id); assert.equal(bom.stateRevision, 0, "the BOM state is not copied: the copy's is the app's own empty one, not the source's revision 7"); }
     assert.equal(JSON.parse(sourceBefore[sourceKeys.find((k) => k.startsWith("xray:bom-state:v1:"))]).stateRevision, 7, "the source's BOM state is the one with revision 7");
     for (const [key, value] of Object.entries(copyNow)) {

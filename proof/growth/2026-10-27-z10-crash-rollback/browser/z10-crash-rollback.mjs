@@ -96,7 +96,7 @@ async function crashDuringSave({ browser, dir, hook, page, newName, marker }) {
 }
 
 const live = new Set(), profiles = new Set();
-const launch = async (opts) => { profiles.add(opts.userDataDir); const b = await launchKillable(opts); live.add(b); return b; };
+const launch = async (opts) => { profiles.add(opts.userDataDir); const b = await launchKillable(opts); live.add(b); evidence.browserVersion ??= b.browser.version(); return b; };
 try {
   for (const vp of selectedViewports()) {
     const errors = [], found = {};
@@ -153,6 +153,7 @@ try {
     }
     // ------------------------------------------------------------ Journey B: the upgrade save of an older record is killed
     {
+      const foundB = {}; found.journeyB = foundB;
       const dir = freshProfile("z10b");
       const markC = suffix(), markD = suffix();
       const legacyName = `Legacy garden wall ${markC}`, upgradeName = `Upgrade attempt ${markD}`;
@@ -174,7 +175,7 @@ try {
       assert.equal(await slot(b.page, "xray:fencing-job:v2"), null, "no upgraded record exists yet");
       await openRename(b.page, upgradeName);
       await crashDuringSave({ browser: b, dir, hook, page: b.page, newName: upgradeName, marker: markD });
-      found.killed = "process tree killed with taskkill /F inside the first save of the older record";
+      foundB.killed = "process tree killed with taskkill /F inside the first save of the older record";
 
       b = await launch({ userDataDir: dir, viewport: vp });
       watchErrors(b.page, errors);
@@ -209,8 +210,8 @@ try {
       assert.deepEqual(entries.map((e) => e.status), ["applied"], "one audit entry, now applied");
       assert.equal(entries[0].originalSha256, sha(legacyRaw), "the audit holds the SHA-256 of the exact original");
       assert.equal(await slot(b.page, "xray:fencing-job:v1"), legacyRaw, "the original is still untouched");
-      found.restart = "older record byte-identical (" + sha(legacyRaw).slice(0, 12) + "), upgraded record removed, notice and 'not confirmed' history shown";
-      found.retry = "next save completed the upgrade; one audit entry, applied, original sha " + entries[0].originalSha256.slice(0, 12);
+      foundB.restart = "older record byte-identical (" + sha(legacyRaw).slice(0, 12) + "), upgraded record removed, notice and 'not confirmed' history shown";
+      foundB.retry = "next save completed the upgrade; one audit entry, applied, original sha " + entries[0].originalSha256.slice(0, 12);
       await b.close(); removeProfile(dir);
     }
     evidence.runs.push({ name: vp.name, viewport: { width: vp.width, height: vp.height }, found, browserErrors: errors.map(clean) });
