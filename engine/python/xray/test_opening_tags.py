@@ -301,7 +301,7 @@ class ShorthandTagTests(unittest.TestCase):
         self.assertEqual((tag['kind'], tag['widthMm'], tag['heightMm'], tag['code'], tag['type'], tag['text'], tag.get('overhead')), ('door', 870.0, None, 'CSD', 'cavity sliding door', '870 CSD', None))
         self.assertTrue(tag['shorthand'])
         # a width alone, a code alone, a width that is no door's, or the two far apart, are not a tag
-        for text in ('870\r\nREF.\r\n', 'CSD\r\n', '60\r\nCSD\r\n', '9000\r\nCSD\r\n'):
+        for text in ('870\r\nREF.\r\n', 'CSD\r\n', '60\r\nCSD\r\n', '9000\r\nCSD\r\n', '820\r\nSKL\r\n', '282\r\nSUB\r\n', '1883\r\nTOW\r\n'):      # the last three are on the public sheets: not doors
             self.assertEqual(read_shorthand(text), [], text)
         self.assertEqual(shorthand_tags_from_lines([line('870', 100, 100, 20), line('CSD', 5000, 4000, 20)]), [])
         self.assertEqual(len(shorthand_tags_from_lines([line('870', 100, 100, 20), line('CSD', 125, 100, 20)])), 1)
@@ -348,6 +348,24 @@ class ShorthandTagTests(unittest.TestCase):
 
         text = '\r\n'.join('21-24SD') + '\r\n'
         self.assertEqual(read_page_tags(Scattered(text), (1, 0, 0, 1, 0, 0), lambda matrix, x, y: (x, y)), [])
+
+    def test_one_character_lines_that_zigzag_or_run_back_are_not_one_tag(self):
+        class Zigzag(ShorthandTextpage):
+            def get_charbox(self, index, loose=False):
+                character = index // 3
+                left, bottom = character * 9.0, (12.0 if character % 2 else 0.0)          # close enough together, but every other character is a line's width off
+                return (left, bottom, left + 1.0, bottom + 8.0)
+
+        class Backwards(ShorthandTextpage):
+            def get_charbox(self, index, loose=False):
+                character = index // 3
+                character = {2: 3, 3: 2}.get(character, character)                         # the third and fourth characters trade places along the line
+                return (character * 9.0, 10.0, character * 9.0 + 1.0, 18.0)
+
+        text = '\r\n'.join('21-24SD') + '\r\n'
+        for textpage in (Zigzag(text), Backwards(text)):
+            self.assertEqual(read_page_tags(textpage, (1, 0, 0, 1, 0, 0), lambda matrix, x, y: (x, y)), [], type(textpage).__name__)
+        self.assertEqual(len(read_page_tags(ShorthandTextpage(text, step=3.0), (1, 0, 0, 1, 0, 0), lambda matrix, x, y: (x, y))), 1)
 
     def test_a_real_pdf_gives_its_shorthand_tags_with_their_place_on_the_page(self):
         content = ('0 g 100 100 300 10 re f BT /F1 10 Tf 200 400 Td (21-24SD) Tj ET BT /F1 10 Tf 300 300 Td (12-30asw) Tj ET BT /F1 10 Tf 0 1 -1 0 500 100 Tm (30-30roller door) Tj ET '

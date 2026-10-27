@@ -2222,7 +2222,8 @@ class ShorthandOpeningSceneTests(unittest.TestCase):
         self.assertNotIn('statedHeightMm', info)
         note = ' '.join(ref['note'] for ref in opening_of(scene)['sourceRefs'])
         self.assertIn('cavity sliding door', note)
-        self.assertIn('no height', note)
+        self.assertIn('no height stated', note)
+        self.assertIn('the tag states no height', note)
         self.assertEqual(summary['openingTags']['shorthand'], 1)
 
     def test_a_shorthand_tag_never_makes_an_opening_where_the_wall_reader_saw_none(self):
