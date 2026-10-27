@@ -1,12 +1,20 @@
+import { redactCredentialShapes } from "../lib/credentialShapes.ts";
+
 export type DiagnosticLevel = "log" | "info" | "warn" | "error";
 export type DiagnosticEntry = { id: number; time: number; level: DiagnosticLevel; source: "console" | "window" | "workspace"; message: string };
 export const DIAGNOSTIC_LIMIT = 200;
 const MESSAGE_LIMIT = 2000;
+/** Read a little past the limit so a credential that straddles it is seen whole, replaced, and only then cut. */
+const OVERSCAN = 600;
 
-/** Snapshot values without invoking getters/toJSON or retaining application objects. */
+/**
+ * Snapshot values without invoking getters/toJSON or retaining application objects. Z-08: credential-shaped text (bearer
+ * tokens, provider keys, user:password URLs, cookies, labelled secrets, long random tokens) is replaced in the joined line,
+ * so whatever writes to the console, rejects a promise or sets a workspace error never stores one in the drawer.
+ */
 export function diagnosticText(values: readonly unknown[]): string {
   const seen = new WeakSet<object>();
-  let remaining = MESSAGE_LIMIT;
+  let remaining = MESSAGE_LIMIT + OVERSCAN;
   const text = (input: string) => { const result = input.slice(0, remaining); remaining -= result.length; return result; };
   function value(input: unknown, depth: number): string {
     if (remaining <= 0) return "";
@@ -30,7 +38,7 @@ export function diagnosticText(values: readonly unknown[]): string {
       }).join(", ") + text("}");
     } catch { return text("[Unreadable object]"); }
   }
-  return values.slice(0, 12).map(item => value(item, 0)).join(" ").slice(0, MESSAGE_LIMIT);
+  return redactCredentialShapes(values.slice(0, 12).map(item => value(item, 0)).join(" ")).slice(0, MESSAGE_LIMIT);
 }
 
 export function createDiagnosticBuffer(limit = DIAGNOSTIC_LIMIT) {
