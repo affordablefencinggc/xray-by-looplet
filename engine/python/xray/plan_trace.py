@@ -1353,6 +1353,90 @@ def drop_regular_arrays(bands, mm_per_pt, min_members=4, max_spacing_mm=450.0,
     return keep, {'dropped': dropped}
 
 
+# A dashed line (a centre line, a portal frame, a hidden edge) is a row of equal short bands on one line. It is dropped only when its pieces are thinner than the plan's walls: a row of
+# equal wall piers between identical windows is as thick as the wall and stays.
+DASH_MIN_PIECES = 4
+DASH_MAX_LENGTH_MM = 1500.0
+DASH_THIN_RATIO = 0.6
+DASH_LENGTH_TOL = 0.2
+DASH_PITCH_TOL = 0.25
+DASH_LINE_TOL_PT = 0.5
+
+
+def drop_dashed_lines(bands, mm_per_pt):
+    """Discard dashed lines read as walls: DASH_MIN_PIECES or more short bands end to end on one line, of near-equal length and pitch, all thinner than the plan's walls.
+
+    The plan's wall thickness is the median thickness of the bands longer than a dash. A sheet with no such band keeps everything (nothing says what a wall is there).
+    """
+    if not bands:
+        return bands, {'dropped': 0}
+    long_bands = sorted(b['thicknessMm'] for b in bands if b['lengthMm'] > DASH_MAX_LENGTH_MM)
+    if not long_bands:
+        return bands, {'dropped': 0}
+    wall_mm = long_bands[len(long_bands) // 2]
+    candidates = [b for b in bands if b['lengthMm'] <= DASH_MAX_LENGTH_MM and b['thicknessMm'] < DASH_THIN_RATIO * wall_mm]
+    lines = {}
+    for band in candidates:
+        lines.setdefault((band['axis'], round(band['perp'] / DASH_LINE_TOL_PT)), []).append(band)
+    dashes = set()
+    for line in lines.values():
+        line.sort(key=lambda b: b['a'])
+        start = 0
+        while start < len(line):
+            run = [line[start]]
+            length, pitch = line[start]['lengthMm'], None
+            for band in line[start + 1:]:
+                gap = (band['a'] - run[-1]['b']) * mm_per_pt
+                if gap <= 0 or gap > DASH_MAX_LENGTH_MM or abs(band['lengthMm'] - length) > DASH_LENGTH_TOL * length:
+                    break
+                if pitch is not None and abs(gap - pitch) > DASH_PITCH_TOL * pitch:
+                    break
+                pitch = gap if pitch is None else pitch
+                run.append(band)
+            if len(run) >= DASH_MIN_PIECES:
+                dashes.update(id(band) for band in run)
+                start += len(run)
+            else:
+                start += 1
+    kept = [b for b in bands if id(b) not in dashes]
+    return kept, {'dropped': len(bands) - len(kept)}
+
+
+# A band wholly inside a longer wall band (to this tolerance) is the same wall drawn again: a centre line, a second outline, a row of dashes as thick as the wall.
+CONTAINED_TOL_MM = 60.0
+CONTAINED_BUCKET_PT = 40.0
+
+
+def drop_contained_bands(bands, mm_per_pt):
+    """Discard bands lying wholly inside a longer band (within CONTAINED_TOL_MM), which are the same wall drawn again rather than another wall."""
+    if len(bands) < 2:
+        return bands, {'dropped': 0}
+    tol = CONTAINED_TOL_MM / mm_per_pt
+    # A merged band's `rect` is its first piece's, so the box is rebuilt from its line, its ends and its thickness.
+    boxes = {}
+    for band in bands:
+        x0, x1, y0, y1 = _extents(band['axis'], band['perp'], band['a'], band['b'], band['thicknessMm'] / mm_per_pt)
+        boxes[id(band)] = (x0, y0, x1, y1)
+    buckets = {}
+    for band in bands:
+        x0, y0, x1, y1 = boxes[id(band)]
+        for bx in range(int(x0 // CONTAINED_BUCKET_PT), int(x1 // CONTAINED_BUCKET_PT) + 1):
+            for by in range(int(y0 // CONTAINED_BUCKET_PT), int(y1 // CONTAINED_BUCKET_PT) + 1):
+                buckets.setdefault((bx, by), []).append(band)
+    inside = set()
+    for band in bands:
+        x0, y0, x1, y1 = boxes[id(band)]
+        for other in buckets.get((int(x0 // CONTAINED_BUCKET_PT), int(y0 // CONTAINED_BUCKET_PT)), []):
+            if other is band or other['lengthMm'] <= band['lengthMm']:
+                continue
+            ox0, oy0, ox1, oy1 = boxes[id(other)]
+            if ox0 - tol <= x0 and oy0 - tol <= y0 and x1 <= ox1 + tol and y1 <= oy1 + tol:
+                inside.add(id(band))
+                break
+    kept = [band for band in bands if id(band) not in inside]
+    return kept, {'dropped': len(bands) - len(kept)}
+
+
 # --- window and door symbols ------------------------------------------------
 # Rendering Wardoo sheet 6 shows how this drawing actually works: a window is a
 # rectangle of roughly wall thickness carrying several parallel glazing rules,
@@ -1909,6 +1993,9 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
               if within_region(region, band['axis'], band['perp'], band['a'], band['b'])]
     outside = len(candidates) - len(inside)
     bands, array_stats = drop_regular_arrays(merge_bands(inside, mm_per_pt), mm_per_pt)
+    bands, dashed_stats = drop_dashed_lines(bands, mm_per_pt)
+    bands, contained_stats = drop_contained_bands(bands, mm_per_pt)
+    array_stats = {'dropped': array_stats['dropped'] + dashed_stats['dropped'] + contained_stats['dropped']}
     kept_gaps = [gap for gap in face_gaps
                  if within_region(region, gap['axis'], gap['perp'], gap['a'], gap['b'])]
     symbol_gaps = [{key: symbol[key] for key in
