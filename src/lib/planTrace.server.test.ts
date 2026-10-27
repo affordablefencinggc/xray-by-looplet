@@ -157,6 +157,17 @@ test("windows read only from their glazing are counted in the summary, never as 
   assert.equal(validatePlanTraceResult(output(), input).scene.summary.glazingWindows, undefined, "an older result without it is still accepted");
 });
 
+test("shorthand tags are counted in the tag summary, never as zero", () => {
+  const withShorthand = (shorthand: number) => {
+    const result = output();
+    result.scene.summary = { ...result.scene.summary, openingTags: { found: 3, matched: 2, recovered: 0, shorthand, unmatchedWindows: 0, unmatchedDoors: 1, doorHeadMm: null } } as typeof result.scene.summary;
+    return result;
+  };
+  assert.equal(validatePlanTraceResult(withShorthand(3), input).scene.summary.openingTags?.shorthand, 3);
+  assert.throws(() => validatePlanTraceResult(withShorthand(0), input), "none is left out, not written as zero");
+  assert.equal(validatePlanTraceResult(output(), input).scene.summary.openingTags?.shorthand, undefined, "an older result without it is still accepted");
+});
+
 test("the floors in a request are two to four different pages", () => {
   const base = { pdfBase64: "JVBERi0=", sha256: sha, name: "plan.pdf" };
   assert.equal(planTraceRequestSchema.safeParse({ ...base, storeyPages: [2, 3] }).success, true);

@@ -109,6 +109,15 @@ test("a sheet whose marks are sized by an opening schedule says so, and says pla
   assert.match(openingsNote(summary({ ...sized, openingTags: { found: 3, matched: 3, unmatchedWindows: 0, unmatchedDoors: 0, doorHeadMm: 2040 } }))!, /window and door tags on the sheet sit at an opening/, "printed tags read exactly as before");
 });
 
+test("a sheet whose tags are the drawing office's shorthand says how they read, that overhead doors set no head, and that no opening was made from a tag", () => {
+  const sized = { openings: 3, doors: 2, windows: 1, unclassifiedOpenings: 0 };
+  assert.equal(openingsNote(summary({ ...sized, openingTags: { found: 4, matched: 3, shorthand: 4, unmatchedWindows: 0, unmatchedDoors: 1, doorHeadMm: null } })),
+    "Openings: 3 (2 doors, 1 window, 0 not classified). 3 of the 4 window and door tags on the sheet sit at an opening and give it its size. They are the sheet's shorthand: height and width in decimetres, then a type (21-24SD is 2100 high and 2400 wide). A roller, sectional or panelift door sets no head for the other openings, and no opening is made from a tag. 1 tag sits away from every opening found, so 1 door is missing from this model. Without a tag, a door has a swing arc drawn on it, a window has paired interior lines confirming it, and a bare gap is not guessed.");
+  assert.doesNotMatch(openingsNote(summary({ ...sized, openingTags: { found: 3, matched: 3, unmatchedWindows: 0, unmatchedDoors: 0, doorHeadMm: 2040 } }))!, /shorthand/, "printed tags read exactly as before");
+  assert.doesNotMatch(openingsNote(summary({ ...sized, openingTags: { found: 3, matched: 3, fromSchedule: 3, unmatchedWindows: 0, unmatchedDoors: 0, doorHeadMm: 2040 } }))!, /shorthand/, "so do a schedule's marks");
+  assert.match(openingsNote(summary({ ...sized, glazingWindows: 1, openingTags: { found: 1, matched: 1, shorthand: 1, unmatchedWindows: 0, unmatchedDoors: 0, doorHeadMm: null } }))!, /^Openings: 3 \(2 doors, 1 window, 0 not classified\)\. 1 of the windows was read only because.* 1 of the 1 window and door tags on the sheet sit at an opening and give it its size\. They are the sheet's shorthand/, "the glazing sentence stays first");
+});
+
 test("windows read only from their drawn glazing are said so, with the warning that a sliding glass door looks the same, and a sheet without any says nothing new", () => {
   assert.equal(glazingWindowsNote(0), "");
   const plain = { openings: 11, doors: 3, windows: 0, unclassifiedOpenings: 8 };
