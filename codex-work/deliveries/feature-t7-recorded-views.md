@@ -102,3 +102,21 @@ Shared register and generated files touched: `PROFESSIONAL-A-Z-CHECKLIST.md`, `p
 - This branch is handed to the chief for merge; it was not merged into the integration branch here.
 
 Jev review receipt: proof/growth/2026-10-27-r08-r07-recorded-view-backup-export/review/jev-delivery-r3-receipt.json (r1 and r2 review history is retained alongside it).
+
+## Independent-review amendment (2026-10-28)
+
+This amendment supersedes the affected H2 evidence references above without changing the register or the historical review receipt. The independent review found a missing camera projection-matrix match in R-07 note eligibility, a missing 2x pixel-ratio argument in the reconstruction PNG export, incomplete R-08 validation of existing current-project records during cross-project restore, incorrect refreshed-suite paths in the earlier H2 evidence index, and incomplete labeling of the bundled sample scope.
+
+Corrections and current evidence are indexed at `proof/growth/2026-10-28-t7-review-fixes/h2/delivery-evidence-index.json`. It records the source and unit-test hashes; R-07 plan-view and high-density PNG red/green runs; R-08 cross-project restore red/green runs; each inspected screenshot and exported PNG; and the corrected suite paths below. The historic H2 `reproof-*.log` suite references remain as recorded history and should not be used as evidence.
+
+| Row | Refreshed suite log | Passed |
+|---|---|---:|
+| X-07 | `proof/growth/2026-10-22-x07-layout-proposal-review/tests/layout-ai-suite.log` | 26 |
+| U-05 | `proof/growth/2026-10-22-u05-focus-contrast-labels/tests/focus-contrast-suite.log` | 4 |
+| U-06 | `proof/growth/2026-10-22-u06-touch-no-clipping/tests/touch-targets-suite.log` | 3 |
+| Z-09 | `proof/growth/2026-10-22-z09-resource-limits/tests/z09-storage-suites.log` | 84 |
+| Z-12 | `proof/growth/2026-10-22-z12-proof-expiry/tests/proof-expiry-suite.log` | 9 |
+| C-12 | `proof/growth/2026-10-22-c12-free-dimensions/tests/free-dimensions-suite.log` | 4 |
+| T-05 | `proof/growth/2026-10-22-t05-roof-basis/tests/roof-basis-suite.log` | 7 |
+
+The additional R-07 browser journey uses the bundled public Ruffles reconstruction at 2x device pixel density; the earlier T7 backup/restore journey remains based on a synthetic trace. No customer plan was used. R-07 and R-08 remain partial, the seven refreshed rows remain partial, and no production, native or hardware behavior is claimed. The earlier broad-suite, typecheck, build and register-wide assertions are not re-run or upgraded by this amendment.

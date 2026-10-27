@@ -135,11 +135,15 @@ test("R-07(b): the recorded note is exportable only while camera, scene, selecti
 test("R-07(b): camera, source and scene changes suppress the old recorded note", () => {
   const changes: Array<[string, (base: ReturnType<typeof input>) => ReturnType<typeof input>]> = [
     ["position", base => ({ ...base, camera: { ...base.camera, position: [10.01, 20, 30] } })],
+    ["target", base => ({ ...base, camera: { ...base.camera, target: [0, 1.01, 2] } })],
     ["up vector", base => ({ ...base, camera: { ...base.camera, up: [0, 0, 1] } })],
+    ["projection", base => ({ ...base, camera: { ...base.camera, projection: "orthographic" } })],
+    ["projection matrix", base => ({ ...base, camera: { ...base.camera, projectionMatrix: [2,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1] } })],
     ["zoom", base => ({ ...base, camera: { ...base.camera, zoom: 1.01 } })],
     ["near plane", base => ({ ...base, camera: { ...base.camera, near: 0.06 } })],
     ["far plane", base => ({ ...base, camera: { ...base.camera, far: 401 } })],
     ["source", base => ({ ...base, sourceSha256: "d".repeat(64) })],
+    ["scene identity", base => ({ ...base, sceneId: "another-scene" })],
     ["scene revision", base => ({ ...base, sceneSha256: "e".repeat(64) })],
   ];
   for (const [name, change] of changes) {

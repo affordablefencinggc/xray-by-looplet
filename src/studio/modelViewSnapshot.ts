@@ -112,7 +112,8 @@ export function recordedViewForExport(): ModelViewSnapshot | null {
     latest.selection !== recorded.selection || JSON.stringify(latest.view) !== JSON.stringify(recorded.view)) return null;
   const live = latest.camera, saved = recorded.camera;
   if (live.projection !== saved.projection || !closeVector(live.position, saved.position) || !closeVector(live.target, saved.target) ||
-    !closeVector(live.up, saved.up) || Math.abs(live.zoom - saved.zoom) > CAMERA_MATCH_EPSILON ||
+    !closeVector(live.up, saved.up) || !closeVector(live.projectionMatrix, saved.projectionMatrix) ||
+    Math.abs(live.zoom - saved.zoom) > CAMERA_MATCH_EPSILON ||
     Math.abs(live.near - saved.near) > CAMERA_MATCH_EPSILON || Math.abs(live.far - saved.far) > CAMERA_MATCH_EPSILON) return null;
   return recorded;
 }

@@ -3962,6 +3962,14 @@ The integrated source suite passed 4,454 tests, skipped one and failed zero. Typ
 
 Proof package: `proof/growth/2026-10-27-r08-r07-recorded-view-backup-export/`. The final commit pins for R-01, R-02, R-07, R-08 and R-14 are recorded by their H2 verifiers. No production, native, hardware or customer-plan claim is made.
 
+### Independent-review corrections (2026-10-28)
+
+The R-07/R-08 review fixes and their browser evidence are recorded in `proof/growth/2026-10-28-t7-review-fixes/h2/delivery-evidence-index.json`. The R-07 PNG path now uses the renderer pixel ratio for its detached note footer, and stale notes are suppressed when the live projection matrix changes. A bundled public Ruffles reconstruction was used for the 2x pixel-density browser journey; the existing synthetic plan trace remains the R-08 backup/restore fixture. Neither is a customer plan.
+
+The R-08 restore preflight now validates current-project recorded views before an import can overwrite or preserve them. A corrupt current record blocks restore with its project/document/key and source-validation problem visible; the expected-red baseline demonstrates that omitting this check enables the overwrite. Both outcomes were walked at desktop 1280x800 and tablet 834x1112 and the final captures were inspected.
+
+The older H2 delivery evidence index contains incorrect paths for the seven refreshed row-suite logs and undercounts the later R-08 browser replay. Its index is retained as a historical artifact; the review-fix index contains corrected suite paths, evidence hashes, and final green/red browser output. The separate register-wide report still records its previously stated limits. The authoritative register, coverage files and test manifest were not edited in this follow-up.
+
 ## Integrated partial-row reproofs (2026-10-27)
 
 - X-07 AI layout/design proposals: re-ran the deterministic side-by-side review at desktop and tablet; 26 focused tests, 4 inspected captures, expected local auth-session 404 recorded; remains partial.
