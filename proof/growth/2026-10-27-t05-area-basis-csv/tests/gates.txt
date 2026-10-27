@@ -51,5 +51,6 @@ Machine run: 2026-10-27 night, Windows 11, node v24.19.0, npm 11.17.0, tsc 5.9.3
 10. Merge with the other delivered branches, tried with git merge-tree (nothing was merged, nothing written to a working tree)
     feature/editor-area-overlap (T-08), feature/editor-sheet-callouts (D-12) and feature/editor-plot-styles (C-13): clean against this branch.
     T-08 and this branch both edit src/studio/takeoffItems.ts, in different places, and git merges them. The combined tree was not built or tested.
-    Note: git treats takeoffItems.ts as binary (it holds one raw NUL byte at the key separator on line 517), so a plain "git diff" prints "Binary files differ";
-    "git diff --text" shows the change.
+    Note: takeoffItems.ts holds one raw NUL byte at the key separator on line 517, so git ls-files --eol reports it as -text and grep and ripgrep read it as binary.
+    (Correction, 2026-10-28: this note first said that a plain "git diff" prints "Binary files differ". That was wrong: git's own diff and merge treat the file as text,
+    because the byte is at offset 24,648, past the first 8000 bytes git inspects. See proof/growth/2026-10-28-nul-key/.)
