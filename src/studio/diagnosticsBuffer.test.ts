@@ -66,6 +66,13 @@ test("a credential split across two console arguments, or running past the line 
   assert.equal(/abcDEF/.test(long), false, "no part of the token survives the cut: " + long.slice(1960));
   assert.equal(diagnosticText(["x".repeat(9000)]).length, 2000);
 });
+test("a provider key that starts just before the line limit is replaced whole, not cut first and left in part", () => {
+  const key = ["sk", "-Zq8Lw3Xr7Tn2Vb9Kd4Hs6Jm1Pc5Yg0Fa8Ue3Ri"].join("");
+  const line = diagnosticText(["x".repeat(1985) + " key " + key]);
+  assert.equal(line.includes("Zq8"), false, "no part of the key survives the cut: " + line.slice(1970));
+  assert.equal(line.includes("sk-"), false);
+  assert.match(line, /key \[redacted\]$/);
+});
 test("ordinary diagnostic lines are unchanged", () => {
   assert.equal(diagnosticText(["Persistence error: Saved work could not be written (quota exceeded)", { sheet: 3, key: "plan" }]), "Persistence error: Saved work could not be written (quota exceeded) {sheet: 3, key: plan}");
 });

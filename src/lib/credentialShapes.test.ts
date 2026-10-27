@@ -59,6 +59,10 @@ test("provider-prefixed tokens, JWTs, cloud keys and bearer-like secrets are rep
   }
 });
 
+test("a JWT is replaced as a whole, header included, by its own shape rather than piece by piece", () => {
+  assert.equal(redactCredentialShapes("session " + jwt + " expired"), "session " + REDACTED + " expired");
+});
+
 test("credentials in a URL (user info and query string) and in header lines are replaced and the rest of the line stays readable", () => {
   assert.equal(redactCredentialShapes("fetch https://svc:Hunter2Pass@host.example.invalid/v1/items failed"), "fetch https://" + REDACTED + "@host.example.invalid/v1/items failed");
   assert.equal(redactCredentialShapes("GET https://api.example.invalid/v1/search?q=pine&key=AbCdEf123456&limit=3 returned 403"), "GET https://api.example.invalid/v1/search?q=pine&key=" + REDACTED + "&limit=3 returned 403");

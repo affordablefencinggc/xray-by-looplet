@@ -577,6 +577,7 @@ test('a drawing is fingerprinted by what it draws, not by the revision numbers o
   const a = drawFingerprint({ expectedJobId: 'job-1', expectedRevision: 2, operations: [{ kind: 'wall', levelId: 'level-1', a: [0, 2000], b: [4000, 2000] }] });
   const b = drawFingerprint({ operations: [{ b: [4000, 2000], a: [0, 2000], levelId: 'level-1', kind: 'wall' }], expectedRevision: 9, expectedJobId: 'job-2' });
   assert.equal(a, b);
+  assert.equal(drawFingerprint(drawArgs(2, [wall('first-label')])), drawFingerprint(drawArgs(9, [wall('another-label')])), 'only the label of the operation differs');
   assert.notEqual(a, drawFingerprint(drawArgs(2, [{ ...wall('x'), b: [4000, 2001] }])));
   assert.notEqual(drawFingerprint(drawArgs(2, [wall('x'), wall('y')])), drawFingerprint(drawArgs(2, [wall('x')])));
 });
