@@ -2358,7 +2358,11 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
                   f'found only because a {tag_word} pointed to {"it" if at_wall == 1 else "them"}.' if at_wall else '')
                + (f' {len(unmatched_tags)} {tag_word}{"s sit" if len(unmatched_tags) != 1 else " sits"} away from every opening the engine found: '
                   f'{"those windows and doors are" if len(unmatched_tags) != 1 else "that window or door is"} missing from this model.' if unmatched_tags else '')]
-              if tags else []),
+              if tags and (gaps or not scheduled) else []),
+            *([f'The sheet marks {len(tags)} opening{"s" if len(tags) != 1 else ""} on the plan and lists {"them" if len(tags) != 1 else "it"} in an opening schedule, but the engine found no opening in the '
+               f'walls to put {"them" if len(tags) != 1 else "it"} in: {"those windows and doors are" if len(tags) != 1 else "that window or door is"} missing from this model. '
+               'A mark never makes an opening by itself, because the schedule gives a size, not a position.']
+              if scheduled and not gaps else []),
             'A traced opening is a gap between collinear wall bands inside the '
             f'{OPENING_MIN_MM:g}-{OPENING_MAX_MM:g} mm band. Short window-like gaps '
             'also require short wall fragments plus multiple paired interior rules. '

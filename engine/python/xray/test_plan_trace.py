@@ -1288,6 +1288,18 @@ class ScheduledOpeningSceneTests(unittest.TestCase):
         self.assertNotIn('fromSchedule', scene['summary']['openingTags'])
         self.assertIn('window and door tags printed on the sheet', ' '.join(scene['assumptions']))
 
+    def test_a_sheet_whose_walls_have_no_gap_says_the_listed_openings_are_missing_and_does_not_invent_them(self):
+        page = page_with([rect_path(0, 0, 3000, 100)], width=3200, height=1400, paint=[{'fill': True, 'fillColor': [0, 0, 0, 255]}])
+        schedule = {'D1': {'kind': 'door', 'widthMm': 1000.0, 'heightMm': 2040.0, 'type': 'PA DOOR'}}
+        page['openingTags'] = tags_from_marks([{'text': 'D1', 'box': (1400.0, 400.0, 1412.0, 408.0)}], schedule)
+        scene = build_scene(extracted_for(page), 1, 1.0)
+        self.assertEqual((scene['summary']['wallRuns'], scene['summary']['openings']), (1, 0))
+        self.assertEqual(scene['summary']['openingTags'], {'found': 1, 'matched': 0, 'recovered': 0, 'fromSchedule': 1, 'unmatchedWindows': 0, 'unmatchedDoors': 1, 'doorHeadMm': 2040.0})
+        text = ' '.join(scene['assumptions'])
+        self.assertIn('The sheet marks 1 opening on the plan and lists it in an opening schedule, but the engine found no opening in the walls to put it in', text)
+        self.assertNotIn('0 of the 0 openings', text)
+        validate_trace_scene(scene)
+
     def test_floors_stacked_from_scheduled_sheets_add_their_marks_up(self):
         first, second = (build_scene(extracted_for(marked_page(('D1', 1400, 400))), 1, 1.0) for _ in range(2))
         stacked = stack_scenes([first, second])
