@@ -145,7 +145,7 @@ try {
     const rejectButtons = page.getByRole("button", { name: "Reject this change" });
     step("the-receipt-offers-reject-this-change-once", String(await rejectButtons.count()), (await rejectButtons.count()) === 1);
     await rejectButtons.first().evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" })); await page.waitForTimeout(300);
-    await shot(page, dir, "04-applied-change-offers-reject.png", "the applied drawing's receipt in the chat offers Reject this change");
+    await shot(page, dir, "04-applied-change-offers-reject.png", "the applied drawing's receipt in the chat offers Reject this change", page.locator('article.assistant-chat-entry[data-tool="draw_architect_elements"]').last());
     await rejectButtons.first().click();
     await page.waitForFunction(() => document.querySelector("[data-rejected]"), null, { timeout: 20000 });
     await page.waitForTimeout(600);
@@ -156,6 +156,7 @@ try {
     step("the-row-says-so-and-the-button-is-gone", rejectedRow, /Rejected by you/.test(rejectedRow) && (await rejectButtons.count()) === 0);
     await page.locator("[data-rejected]").first().evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" })); await page.waitForTimeout(300);
     await shot(page, dir, "05-rejected-change.png", "after Reject this change the receipt says it was rejected and the design is back to what it was; the drawing shows five walls again");
+    await shot(page, dir, "05b-rejected-receipt.png", "the receipt row after rejection: Rejected by you, with the design revision it was restored to, and no button", page.locator("article.assistant-chat-entry", { has: page.locator("[data-rejected]") }).first());
 
     // The model is told once.
     world.mode = "discuss";
@@ -201,7 +202,7 @@ try {
       await rejectButtons.first().click(); await page.waitForTimeout(900);
       const outcome = clean(await page.locator(".assistant-tool-reject-outcome").last().innerText());
       step("a-rejection-the-design-cannot-honour-is-refused-in-words", outcome, /design has changed since that edit/.test(outcome));
-      await shot(page, dir, "06-reject-refused-after-the-design-moved.png", "the design was changed by hand after the assistant's edit: Reject this change says the design has changed and does nothing");
+      await shot(page, dir, "06-reject-refused-after-the-design-moved.png", "the design was changed by hand after the assistant's edit: Reject this change says the design has changed and does nothing", page.locator('article.assistant-chat-entry[data-tool="draw_architect_elements"]').last());
     } else step("a-rejection-the-design-cannot-honour-is-not-offered", "the button is gone once the design moved", true);
     step("nothing-was-undone-twice", `revision ${JSON.parse(moved).revision}`, (await storedDesign(page, jobId)) === moved);
     step("no-unexpected-browser-errors", errors.slice(0, 3).join(" | "), errors.length === 0);
