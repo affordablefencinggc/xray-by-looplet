@@ -1,0 +1,105 @@
+{
+  "schema": "xray.x14.retry-and-replay/v1",
+  "baseUrl": "http://127.0.0.1:8133/",
+  "mode": "red",
+  "startedAt": "2026-10-27T12:19:01.654Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "c74bc97269e615a42adfbc4746e6dfb2d5cde207",
+    "subject": "proof(x14): the replaying provider re-reads the design first, so only the content guard can stop the second drawing # checkpoint: x14-journey-harness2",
+    "changes": "M src/studio/assistant/providerRetry.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": []
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": []
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "what the page showed when the check failed: locator.waitFor: Timeout 20000ms exceeded.\nCall log:\n?[2m  - waiting for locator('[data-retry-notice]') to be visible?[22m\n",
+      "file": "runs-red-no-automatic-retry/x14/desktop-1280x800/red-at-the-failed-check.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 127634,
+      "sha256": "becbe99bceb5e4d0dceb3d394e759456c56f22b16b10f2ffe995094084052e84"
+    },
+    {
+      "kind": "what the page showed when the check failed: locator.waitFor: Timeout 20000ms exceeded.\nCall log:\n?[2m  - waiting for locator('[data-retry-notice]') to be visible?[22m\n",
+      "file": "runs-red-no-automatic-retry/x14/tablet-834x1112/red-at-the-failed-check.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 130718,
+      "sha256": "c5705ba74b032c1bc91e20ddd59a21fd553be943de4579121331a51e43aed8ee"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": []
+    }
+  ],
+  "failure": "desktop-1280x800: locator.waitFor: Timeout 20000ms exceeded.\nCall log:\n?[2m  - waiting for locator('[data-retry-notice]') to be visible?[22m\n || tablet-834x1112: locator.waitFor: Timeout 20000ms exceeded.\nCall log:\n?[2m  - waiting for locator('[data-retry-notice]') to be visible?[22m\n",
+  "finishedAt": "2026-10-27T12:20:07.112Z"
+}

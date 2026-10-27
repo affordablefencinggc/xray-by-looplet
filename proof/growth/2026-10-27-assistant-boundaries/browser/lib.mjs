@@ -191,7 +191,12 @@ export async function eachViewport(red, journey, onRedFailure) {
       if (ctx.page && onRedFailure) await onRedFailure(vp, ctx.page, error).catch(() => {});
     }
   }
-  if (red && failures.length < viewports.length) throw Error(RED_INVALID + " (" + failures.length + " of " + viewports.length + " viewports failed): " + failures.join(" || "));
+  // A break that only shows in one layout (--red-at=desktop-1280x800) is required to fail there; the other viewport is still run and reported.
+  const required = (process.argv.find((a) => a.startsWith("--red-at=")) ?? "").slice(9).split(",").filter(Boolean);
+  const mustFail = required.length ? viewports.filter((v) => required.includes(v.name)) : viewports;
+  const failedNames = failures.map((f) => f.split(":")[0]);
+  const missing = mustFail.filter((v) => !failedNames.includes(v.name));
+  if (red && missing.length) throw Error(RED_INVALID + " (" + missing.map((v) => v.name).join(", ") + " did not fail): " + failures.join(" || "));
   if (red) throw Error(failures.join(" || "));
 }
 export const RED_INVALID = "RED RUN INVALID: the broken build did not fail at every viewport";

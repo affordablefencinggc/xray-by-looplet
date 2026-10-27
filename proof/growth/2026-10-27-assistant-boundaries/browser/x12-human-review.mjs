@@ -200,7 +200,8 @@ try {
     await rejectButtons.first().evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" })).catch(() => {});
     if (await rejectButtons.count()) {
       await rejectButtons.first().click(); await page.waitForTimeout(900);
-      const outcome = clean(await page.locator(".assistant-tool-reject-outcome").last().innerText());
+      const outcomeShown = await page.locator(".assistant-tool-reject-outcome").count();
+      const outcome = outcomeShown ? clean(await page.locator(".assistant-tool-reject-outcome").last().innerText()) : "no refusal was shown: the app went ahead and undid another change";
       step("a-rejection-the-design-cannot-honour-is-refused-in-words", outcome, /design has changed since that edit/.test(outcome));
       await shot(page, dir, "06-reject-refused-after-the-design-moved.png", "the design was changed by hand after the assistant's edit: Reject this change says the design has changed and does nothing", page.locator('article.assistant-chat-entry[data-tool="draw_architect_elements"]').last());
     } else step("a-rejection-the-design-cannot-honour-is-not-offered", "the button is gone once the design moved", true);

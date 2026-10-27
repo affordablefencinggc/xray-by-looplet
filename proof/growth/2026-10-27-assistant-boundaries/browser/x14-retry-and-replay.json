@@ -2,13 +2,13 @@
   "schema": "xray.x14.retry-and-replay/v1",
   "baseUrl": "http://127.0.0.1:8133/",
   "mode": "green",
-  "startedAt": "2026-10-27T12:06:29.559Z",
+  "startedAt": "2026-10-27T12:12:38.148Z",
   "host": "Daniels",
   "node": "v24.19.0",
   "fixtures": {},
   "source": {
-    "commit": "c70fac05dab860301112a967033f0be49e6dceec",
-    "subject": "proof(x10): browser journey for a hostile upstream that disguises the provider key # checkpoint: x10-journey-harness",
+    "commit": "c74bc97269e615a42adfbc4746e6dfb2d5cde207",
+    "subject": "proof(x14): the replaying provider re-reads the design first, so only the content guard can stop the second drawing # checkpoint: x14-journey-harness2",
     "changes": ""
   },
   "runs": [
@@ -125,12 +125,12 @@
             {
               "id": "the-provider-really-replayed-under-a-new-call-id",
               "pass": true,
-              "text": "[\"draw-first\",\"draw-replay-15\"]"
+              "text": "[\"draw-first\",\"draw-replay-16\"]"
             },
             {
               "id": "the-retry-happened-by-itself",
               "pass": true,
-              "text": "7 provider requests, one of them the injected failure"
+              "text": "65 provider requests, one of them the injected failure"
             },
             {
               "id": "the-refusal-is-visible-in-the-chat",
@@ -274,12 +274,12 @@
             {
               "id": "the-provider-really-replayed-under-a-new-call-id",
               "pass": true,
-              "text": "[\"draw-first\",\"draw-replay-15\"]"
+              "text": "[\"draw-first\",\"draw-replay-16\"]"
             },
             {
               "id": "the-retry-happened-by-itself",
               "pass": true,
-              "text": "7 provider requests, one of them the injected failure"
+              "text": "65 provider requests, one of them the injected failure"
             },
             {
               "id": "the-refusal-is-visible-in-the-chat",
@@ -320,8 +320,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 124947,
-      "sha256": "ecc2601650df48f98a868dcf9ef4459350bfe53ba75d54f24646134a7ca4a371"
+      "bytes": 129909,
+      "sha256": "c36bb5b085633738a6d5b93989eccfc0ae0b25926ea0178ea737d2bedf667586"
     },
     {
       "kind": "the second retry is announced (attempt 3 of 3) before the assistant gives up",
@@ -330,8 +330,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 124982,
-      "sha256": "31fd5720d01acb08a352b3ca039cbd8889d40ff151d0af7e9911c18829514ad6"
+      "bytes": 124897,
+      "sha256": "0bf9f802091cfafa3d94b6d7ae7123db58c8e1001c44f8a5f5efd630ef95b441"
     },
     {
       "kind": "after three attempts the failure is shown with the number of attempts and the statement that the failed attempts changed nothing",
@@ -340,8 +340,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 132145,
-      "sha256": "759aadb0f8248604cc359dd8cef4ed7af18c04d08eedae19e95614aa77627193"
+      "bytes": 132011,
+      "sha256": "d0aff64ea52dab2ce43477b60e31f239e2d3c4ebd1bfaa5885ccd6aa14f3561d"
     },
     {
       "kind": "the setting for automatic retries set to 0 with its explanation",
@@ -350,8 +350,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 139626,
-      "sha256": "854344397a94d9c654c29145fad18f0c8dea28b857b7863e60bd2b75c98651fa"
+      "bytes": 139639,
+      "sha256": "c3c99cfa3b8a85964b1e365783db8fd0f8774248b107232f752171d6f9bbd297"
     },
     {
       "kind": "a wall was drawn, the provider failed, and its retry repeated the drawing under a new call ID: the app refused it, with no second prompt, and the design has one new wall",
@@ -360,8 +360,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 160267,
-      "sha256": "68773048b8573211c36a39c9deb412e78b79794609425cfa66a0a16626bf93c4"
+      "bytes": 159801,
+      "sha256": "f568fd74d4452428354ad2f9a2c8c61fa7dda93981438d2edfefadd5b9761294"
     },
     {
       "kind": "a later message made the provider repeat the same drawing again: refused before any prompt, design unchanged",
@@ -370,8 +370,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 175588,
-      "sha256": "e40713bad42b299f5771377532b31ab03c44c4e26cb96e772bcf3a9fbd09bb41"
+      "bytes": 175502,
+      "sha256": "37fe68a4f22d505060b7668061833e93775fdc6d412d08cef301faddbc19fd2f"
     },
     {
       "kind": "the provider was unavailable: the chat says why, that the assistant will try again in a moment (attempt 2 of 3) and that Stop cancels",
@@ -380,8 +380,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 135283,
-      "sha256": "23ba64bd42b337d01ff3b5cdd22f28a15cbb5bee761a2af0e515bb04df9343c9"
+      "bytes": 134754,
+      "sha256": "5b9fd583bbe2659bfc9317c5f846d13b0c5eeac94e8643984a311c9a71cd73ee"
     },
     {
       "kind": "the second retry is announced (attempt 3 of 3) before the assistant gives up",
@@ -390,8 +390,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 135009,
-      "sha256": "dfc59c32cf1e9e66bec3c7ffc2447349e89caf70aaf76ccb8952a5f537d1c1f1"
+      "bytes": 135015,
+      "sha256": "4075f18f9f8febb80b09404632caedf51bbd8146f210afd6c2537f09867f8bdc"
     },
     {
       "kind": "after three attempts the failure is shown with the number of attempts and the statement that the failed attempts changed nothing",
@@ -400,8 +400,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 132155,
-      "sha256": "084148a6a9f20df90679adc4f707811f101f9effa832f03ab8e6737645568c04"
+      "bytes": 132133,
+      "sha256": "3818990780fa469afe3fba5a11615e2b7755d675bbff96edb84e82fa770fc811"
     },
     {
       "kind": "the setting for automatic retries set to 0 with its explanation",
@@ -410,8 +410,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 131008,
-      "sha256": "16afa1fda742c18fb72cb27094dfcd64810dd4de56db2eabc259f6570a2af5c5"
+      "bytes": 131025,
+      "sha256": "7d1587412d0c3d38fb2272e13b09941a3df73c6b86b534141bc342cc8b7a0e59"
     },
     {
       "kind": "a wall was drawn, the provider failed, and its retry repeated the drawing under a new call ID: the app refused it, with no second prompt, and the design has one new wall",
@@ -420,8 +420,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 188322,
-      "sha256": "c4af3ca01b02b3d8373ad82db29f058f2163714a6d4325bbdf023995f4f0bcfb"
+      "bytes": 188530,
+      "sha256": "f0d995b80ab320fca39e2eb2a792ad5e4b9051fb2380ccf84473bc05a06ee73d"
     },
     {
       "kind": "a later message made the provider repeat the same drawing again: refused before any prompt, design unchanged",
@@ -430,8 +430,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 184626,
-      "sha256": "15cfc9cd354a514e77ad8778c36f99d4bb7de38ff4e94a2ed3e947821762f239"
+      "bytes": 188171,
+      "sha256": "66b531ebfb06ed1f6805a0c75a0b0c7472b6a68601901c0bcd33b04a7565dc51"
     }
   ],
   "browserErrors": [],
@@ -549,12 +549,12 @@
         {
           "id": "the-provider-really-replayed-under-a-new-call-id",
           "pass": true,
-          "text": "[\"draw-first\",\"draw-replay-15\"]"
+          "text": "[\"draw-first\",\"draw-replay-16\"]"
         },
         {
           "id": "the-retry-happened-by-itself",
           "pass": true,
-          "text": "7 provider requests, one of them the injected failure"
+          "text": "65 provider requests, one of them the injected failure"
         },
         {
           "id": "the-refusal-is-visible-in-the-chat",
@@ -689,12 +689,12 @@
         {
           "id": "the-provider-really-replayed-under-a-new-call-id",
           "pass": true,
-          "text": "[\"draw-first\",\"draw-replay-15\"]"
+          "text": "[\"draw-first\",\"draw-replay-16\"]"
         },
         {
           "id": "the-retry-happened-by-itself",
           "pass": true,
-          "text": "7 provider requests, one of them the injected failure"
+          "text": "65 provider requests, one of them the injected failure"
         },
         {
           "id": "the-refusal-is-visible-in-the-chat",
@@ -724,5 +724,5 @@
       ]
     }
   ],
-  "finishedAt": "2026-10-27T12:08:12.487Z"
+  "finishedAt": "2026-10-27T12:14:53.779Z"
 }

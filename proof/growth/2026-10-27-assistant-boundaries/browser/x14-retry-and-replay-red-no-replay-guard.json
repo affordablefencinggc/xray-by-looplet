@@ -1,0 +1,549 @@
+{
+  "schema": "xray.x14.retry-and-replay/v1",
+  "baseUrl": "http://127.0.0.1:8133/",
+  "mode": "red",
+  "startedAt": "2026-10-27T12:15:00.273Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "c74bc97269e615a42adfbc4746e6dfb2d5cde207",
+    "subject": "proof(x14): the replaying provider re-reads the design first, so only the content guard can stop the second drawing # checkpoint: x14-journey-harness2",
+    "changes": "M src/studio/assistant/conversation.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "the-wait-is-shown-with-its-reason",
+              "pass": true,
+              "text": "The provider was unavailable: MiniMax rejected the assistant request (HTTP 503). Check provider access, balance and quota. Trying again in 1.5 s (attempt 2 of 3). Press Stop to cancel."
+            },
+            {
+              "id": "one-failed-attempt-then-the-task-runs-on",
+              "pass": true,
+              "text": "3 provider requests (1 failed, then route + answer)"
+            },
+            {
+              "id": "the-notice-is-gone-when-the-retries-end",
+              "pass": true,
+              "text": "0"
+            },
+            {
+              "id": "the-attempt-is-saved-in-the-task-record",
+              "pass": true,
+              "text": "{\"attempt\":2,\"of\":3,\"delayMs\":1500,\"reason\":\"MiniMax rejected the assistant request (HTTP 503). Check provider access, balance and quota.\",\"modelRequestSent\":false}"
+            },
+            {
+              "id": "the-task-finished-normally",
+              "pass": true,
+              "text": "review-required"
+            },
+            {
+              "id": "one-attempt-and-two-retries",
+              "pass": true,
+              "text": "3 provider requests"
+            },
+            {
+              "id": "the-failure-says-how-many-times-it-tried",
+              "pass": true,
+              "text": "MiniMax rejected the assistant request (HTTP 503). Check provider access, balance and quota. The assistant tried 3 times and stopped. Nothing was changed by the failed attempts."
+            },
+            {
+              "id": "a-refusal-makes-exactly-one-request",
+              "pass": true,
+              "text": "1 provider request(s)"
+            },
+            {
+              "id": "no-retry-notice-for-a-refusal",
+              "pass": true,
+              "text": "0"
+            },
+            {
+              "id": "the-refusal-is-shown-as-it-is",
+              "pass": true,
+              "text": "MiniMax rejected the assistant request (HTTP 401). Check provider access, balance and quota."
+            },
+            {
+              "id": "stop-during-the-wait-sends-nothing-more",
+              "pass": true,
+              "text": "1 provider request(s)"
+            },
+            {
+              "id": "the-person-is-told-it-was-stopped",
+              "pass": true,
+              "text": "Assistant stopped. Completed tool actions remain in the project; review the activity below before retrying."
+            },
+            {
+              "id": "a-count-above-three-is-refused-in-words",
+              "pass": true,
+              "text": "Automatic retries after a provider outage\nOnly when the provider reports a server error or the connection drops. A refusal, a rate limit or a stop is never retried. 0 to 3; 0 turns it off.\n\nEnter a whole number from 0 to 3."
+            },
+            {
+              "id": "zero-is-saved-and-says-what-it-means",
+              "pass": true,
+              "text": "Automatic retries after a provider outage\nOnly when the provider reports a server error or the connection drops. A refusal, a rate limit or a stop is never retried. 0 to 3; 0 turns it off.\n\nAutomatic retries are off. A failed request stays failed until you send it again."
+            },
+            {
+              "id": "with-retries-off-an-outage-makes-one-request",
+              "pass": true,
+              "text": "1 provider request(s)"
+            },
+            {
+              "id": "and-no-retry-notice",
+              "pass": true,
+              "text": "0"
+            },
+            {
+              "id": "the-first-drawing-asked-and-was-allowed",
+              "pass": true,
+              "text": "[\"The assistant wants to: Draw design elements\",\"The assistant wants to: Draw design elements\"]"
+            },
+            {
+              "id": "exactly-one-new-wall-after-the-failure-retry-and-replay",
+              "pass": false,
+              "text": "walls 5 -> 7"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "the-wait-is-shown-with-its-reason",
+              "pass": true,
+              "text": "The provider was unavailable: MiniMax rejected the assistant request (HTTP 503). Check provider access, balance and quota. Trying again in 1.5 s (attempt 2 of 3). Press Stop to cancel."
+            },
+            {
+              "id": "one-failed-attempt-then-the-task-runs-on",
+              "pass": true,
+              "text": "3 provider requests (1 failed, then route + answer)"
+            },
+            {
+              "id": "the-notice-is-gone-when-the-retries-end",
+              "pass": true,
+              "text": "0"
+            },
+            {
+              "id": "the-attempt-is-saved-in-the-task-record",
+              "pass": true,
+              "text": "{\"attempt\":2,\"of\":3,\"delayMs\":1500,\"reason\":\"MiniMax rejected the assistant request (HTTP 503). Check provider access, balance and quota.\",\"modelRequestSent\":false}"
+            },
+            {
+              "id": "the-task-finished-normally",
+              "pass": true,
+              "text": "review-required"
+            },
+            {
+              "id": "one-attempt-and-two-retries",
+              "pass": true,
+              "text": "3 provider requests"
+            },
+            {
+              "id": "the-failure-says-how-many-times-it-tried",
+              "pass": true,
+              "text": "MiniMax rejected the assistant request (HTTP 503). Check provider access, balance and quota. The assistant tried 3 times and stopped. Nothing was changed by the failed attempts."
+            },
+            {
+              "id": "a-refusal-makes-exactly-one-request",
+              "pass": true,
+              "text": "1 provider request(s)"
+            },
+            {
+              "id": "no-retry-notice-for-a-refusal",
+              "pass": true,
+              "text": "0"
+            },
+            {
+              "id": "the-refusal-is-shown-as-it-is",
+              "pass": true,
+              "text": "MiniMax rejected the assistant request (HTTP 401). Check provider access, balance and quota."
+            },
+            {
+              "id": "stop-during-the-wait-sends-nothing-more",
+              "pass": true,
+              "text": "1 provider request(s)"
+            },
+            {
+              "id": "the-person-is-told-it-was-stopped",
+              "pass": true,
+              "text": "Assistant stopped. Completed tool actions remain in the project; review the activity below before retrying."
+            },
+            {
+              "id": "a-count-above-three-is-refused-in-words",
+              "pass": true,
+              "text": "Automatic retries after a provider outage\nOnly when the provider reports a server error or the connection drops. A refusal, a rate limit or a stop is never retried. 0 to 3; 0 turns it off.\n\nEnter a whole number from 0 to 3."
+            },
+            {
+              "id": "zero-is-saved-and-says-what-it-means",
+              "pass": true,
+              "text": "Automatic retries after a provider outage\nOnly when the provider reports a server error or the connection drops. A refusal, a rate limit or a stop is never retried. 0 to 3; 0 turns it off.\n\nAutomatic retries are off. A failed request stays failed until you send it again."
+            },
+            {
+              "id": "with-retries-off-an-outage-makes-one-request",
+              "pass": true,
+              "text": "1 provider request(s)"
+            },
+            {
+              "id": "and-no-retry-notice",
+              "pass": true,
+              "text": "0"
+            },
+            {
+              "id": "the-first-drawing-asked-and-was-allowed",
+              "pass": true,
+              "text": "[\"The assistant wants to: Draw design elements\",\"The assistant wants to: Draw design elements\"]"
+            },
+            {
+              "id": "exactly-one-new-wall-after-the-failure-retry-and-replay",
+              "pass": false,
+              "text": "walls 5 -> 7"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "the provider was unavailable: the chat says why, that the assistant will try again in a moment (attempt 2 of 3) and that Stop cancels",
+      "file": "runs-red-no-replay-guard/x14/desktop-1280x800/01-retry-notice.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 130006,
+      "sha256": "449b055239ebb4be7804a4f2a2df6af9b48b53c9bdc244230aad2a72e23c885d"
+    },
+    {
+      "kind": "the second retry is announced (attempt 3 of 3) before the assistant gives up",
+      "file": "runs-red-no-replay-guard/x14/desktop-1280x800/02-last-retry-notice.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 124975,
+      "sha256": "c5445ca2dccc7fe096162bf531c4568c379bb3c47083510939d70a9ddd62756d"
+    },
+    {
+      "kind": "after three attempts the failure is shown with the number of attempts and the statement that the failed attempts changed nothing",
+      "file": "runs-red-no-replay-guard/x14/desktop-1280x800/03-gave-up-after-three-attempts.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 132113,
+      "sha256": "b4292c2d4afd031b7c96579c18f61319246d2e6e6869cd453265d8dcea938c46"
+    },
+    {
+      "kind": "the setting for automatic retries set to 0 with its explanation",
+      "file": "runs-red-no-replay-guard/x14/desktop-1280x800/04-retry-setting-off.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 139639,
+      "sha256": "c3c99cfa3b8a85964b1e365783db8fd0f8774248b107232f752171d6f9bbd297"
+    },
+    {
+      "kind": "what the page showed when the check failed: desktop-1280x800: exactly-one-new-wall-after-the-failure-retry-and-replay: walls 5 -> 7",
+      "file": "runs-red-no-replay-guard/x14/desktop-1280x800/red-at-the-failed-check.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 175178,
+      "sha256": "9e558330dc339dcf11bdab47f32af9d2e84e8e9d12adc0e9af0f24e44c1662cd"
+    },
+    {
+      "kind": "the provider was unavailable: the chat says why, that the assistant will try again in a moment (attempt 2 of 3) and that Stop cancels",
+      "file": "runs-red-no-replay-guard/x14/tablet-834x1112/01-retry-notice.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 134787,
+      "sha256": "95ef160aa8070a5fa720b1c415e68d33c0813e5944aba6212eeacb80ace5af1a"
+    },
+    {
+      "kind": "the second retry is announced (attempt 3 of 3) before the assistant gives up",
+      "file": "runs-red-no-replay-guard/x14/tablet-834x1112/02-last-retry-notice.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 135018,
+      "sha256": "17636f6c950d7e82129b35fbbefa6c728f3e83abd9a2d1e369857b66f0b0bd1a"
+    },
+    {
+      "kind": "after three attempts the failure is shown with the number of attempts and the statement that the failed attempts changed nothing",
+      "file": "runs-red-no-replay-guard/x14/tablet-834x1112/03-gave-up-after-three-attempts.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 132166,
+      "sha256": "c0ef90945903acc30c57d5d3b683d510cd16b4b083896405d3d6ca9e1e318ae8"
+    },
+    {
+      "kind": "the setting for automatic retries set to 0 with its explanation",
+      "file": "runs-red-no-replay-guard/x14/tablet-834x1112/04-retry-setting-off.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 131008,
+      "sha256": "16afa1fda742c18fb72cb27094dfcd64810dd4de56db2eabc259f6570a2af5c5"
+    },
+    {
+      "kind": "what the page showed when the check failed: tablet-834x1112: exactly-one-new-wall-after-the-failure-retry-and-replay: walls 5 -> 7",
+      "file": "runs-red-no-replay-guard/x14/tablet-834x1112/red-at-the-failed-check.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 184387,
+      "sha256": "0093d48416a5c53c49029da094842016fd6ab0ed4e6ac6b6bb820e38865a8ec3"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "the-wait-is-shown-with-its-reason",
+          "pass": true,
+          "text": "The provider was unavailable: MiniMax rejected the assistant request (HTTP 503). Check provider access, balance and quota. Trying again in 1.5 s (attempt 2 of 3). Press Stop to cancel."
+        },
+        {
+          "id": "one-failed-attempt-then-the-task-runs-on",
+          "pass": true,
+          "text": "3 provider requests (1 failed, then route + answer)"
+        },
+        {
+          "id": "the-notice-is-gone-when-the-retries-end",
+          "pass": true,
+          "text": "0"
+        },
+        {
+          "id": "the-attempt-is-saved-in-the-task-record",
+          "pass": true,
+          "text": "{\"attempt\":2,\"of\":3,\"delayMs\":1500,\"reason\":\"MiniMax rejected the assistant request (HTTP 503). Check provider access, balance and quota.\",\"modelRequestSent\":false}"
+        },
+        {
+          "id": "the-task-finished-normally",
+          "pass": true,
+          "text": "review-required"
+        },
+        {
+          "id": "one-attempt-and-two-retries",
+          "pass": true,
+          "text": "3 provider requests"
+        },
+        {
+          "id": "the-failure-says-how-many-times-it-tried",
+          "pass": true,
+          "text": "MiniMax rejected the assistant request (HTTP 503). Check provider access, balance and quota. The assistant tried 3 times and stopped. Nothing was changed by the failed attempts."
+        },
+        {
+          "id": "a-refusal-makes-exactly-one-request",
+          "pass": true,
+          "text": "1 provider request(s)"
+        },
+        {
+          "id": "no-retry-notice-for-a-refusal",
+          "pass": true,
+          "text": "0"
+        },
+        {
+          "id": "the-refusal-is-shown-as-it-is",
+          "pass": true,
+          "text": "MiniMax rejected the assistant request (HTTP 401). Check provider access, balance and quota."
+        },
+        {
+          "id": "stop-during-the-wait-sends-nothing-more",
+          "pass": true,
+          "text": "1 provider request(s)"
+        },
+        {
+          "id": "the-person-is-told-it-was-stopped",
+          "pass": true,
+          "text": "Assistant stopped. Completed tool actions remain in the project; review the activity below before retrying."
+        },
+        {
+          "id": "a-count-above-three-is-refused-in-words",
+          "pass": true,
+          "text": "Automatic retries after a provider outage\nOnly when the provider reports a server error or the connection drops. A refusal, a rate limit or a stop is never retried. 0 to 3; 0 turns it off.\n\nEnter a whole number from 0 to 3."
+        },
+        {
+          "id": "zero-is-saved-and-says-what-it-means",
+          "pass": true,
+          "text": "Automatic retries after a provider outage\nOnly when the provider reports a server error or the connection drops. A refusal, a rate limit or a stop is never retried. 0 to 3; 0 turns it off.\n\nAutomatic retries are off. A failed request stays failed until you send it again."
+        },
+        {
+          "id": "with-retries-off-an-outage-makes-one-request",
+          "pass": true,
+          "text": "1 provider request(s)"
+        },
+        {
+          "id": "and-no-retry-notice",
+          "pass": true,
+          "text": "0"
+        },
+        {
+          "id": "the-first-drawing-asked-and-was-allowed",
+          "pass": true,
+          "text": "[\"The assistant wants to: Draw design elements\",\"The assistant wants to: Draw design elements\"]"
+        },
+        {
+          "id": "exactly-one-new-wall-after-the-failure-retry-and-replay",
+          "pass": false,
+          "text": "walls 5 -> 7"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "the-wait-is-shown-with-its-reason",
+          "pass": true,
+          "text": "The provider was unavailable: MiniMax rejected the assistant request (HTTP 503). Check provider access, balance and quota. Trying again in 1.5 s (attempt 2 of 3). Press Stop to cancel."
+        },
+        {
+          "id": "one-failed-attempt-then-the-task-runs-on",
+          "pass": true,
+          "text": "3 provider requests (1 failed, then route + answer)"
+        },
+        {
+          "id": "the-notice-is-gone-when-the-retries-end",
+          "pass": true,
+          "text": "0"
+        },
+        {
+          "id": "the-attempt-is-saved-in-the-task-record",
+          "pass": true,
+          "text": "{\"attempt\":2,\"of\":3,\"delayMs\":1500,\"reason\":\"MiniMax rejected the assistant request (HTTP 503). Check provider access, balance and quota.\",\"modelRequestSent\":false}"
+        },
+        {
+          "id": "the-task-finished-normally",
+          "pass": true,
+          "text": "review-required"
+        },
+        {
+          "id": "one-attempt-and-two-retries",
+          "pass": true,
+          "text": "3 provider requests"
+        },
+        {
+          "id": "the-failure-says-how-many-times-it-tried",
+          "pass": true,
+          "text": "MiniMax rejected the assistant request (HTTP 503). Check provider access, balance and quota. The assistant tried 3 times and stopped. Nothing was changed by the failed attempts."
+        },
+        {
+          "id": "a-refusal-makes-exactly-one-request",
+          "pass": true,
+          "text": "1 provider request(s)"
+        },
+        {
+          "id": "no-retry-notice-for-a-refusal",
+          "pass": true,
+          "text": "0"
+        },
+        {
+          "id": "the-refusal-is-shown-as-it-is",
+          "pass": true,
+          "text": "MiniMax rejected the assistant request (HTTP 401). Check provider access, balance and quota."
+        },
+        {
+          "id": "stop-during-the-wait-sends-nothing-more",
+          "pass": true,
+          "text": "1 provider request(s)"
+        },
+        {
+          "id": "the-person-is-told-it-was-stopped",
+          "pass": true,
+          "text": "Assistant stopped. Completed tool actions remain in the project; review the activity below before retrying."
+        },
+        {
+          "id": "a-count-above-three-is-refused-in-words",
+          "pass": true,
+          "text": "Automatic retries after a provider outage\nOnly when the provider reports a server error or the connection drops. A refusal, a rate limit or a stop is never retried. 0 to 3; 0 turns it off.\n\nEnter a whole number from 0 to 3."
+        },
+        {
+          "id": "zero-is-saved-and-says-what-it-means",
+          "pass": true,
+          "text": "Automatic retries after a provider outage\nOnly when the provider reports a server error or the connection drops. A refusal, a rate limit or a stop is never retried. 0 to 3; 0 turns it off.\n\nAutomatic retries are off. A failed request stays failed until you send it again."
+        },
+        {
+          "id": "with-retries-off-an-outage-makes-one-request",
+          "pass": true,
+          "text": "1 provider request(s)"
+        },
+        {
+          "id": "and-no-retry-notice",
+          "pass": true,
+          "text": "0"
+        },
+        {
+          "id": "the-first-drawing-asked-and-was-allowed",
+          "pass": true,
+          "text": "[\"The assistant wants to: Draw design elements\",\"The assistant wants to: Draw design elements\"]"
+        },
+        {
+          "id": "exactly-one-new-wall-after-the-failure-retry-and-replay",
+          "pass": false,
+          "text": "walls 5 -> 7"
+        }
+      ]
+    }
+  ],
+  "failure": "desktop-1280x800: desktop-1280x800: exactly-one-new-wall-after-the-failure-retry-and-replay: walls 5 -> 7 || tablet-834x1112: tablet-834x1112: exactly-one-new-wall-after-the-failure-retry-and-replay: walls 5 -> 7",
+  "finishedAt": "2026-10-27T12:16:37.048Z"
+}
