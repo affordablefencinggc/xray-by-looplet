@@ -1,0 +1,10 @@
+Gates for branch feature/quality-smoke at code commit f3ad23d8, which contains origin/codex/automatic-live-plan-trace-20261017 at e6fe47a5 (merged in this branch) and the Q-07 and Q-10 commits beneath it, measured 2026-10-28 in C:\repos\xray-engine-w-quality
+
+node scripts/run-src-tests.mjs         exit 0; 13 batches; 4468 tests, 4467 pass, 1 skipped (already skipped before this work), 0 fail
+npx tsc --noEmit                       exit 0
+npm run build                          exit 0 (vite build; the db:migrate step skips because DATABASE_URL is unset)
+planning suites (5 files, tap)         34 tests, 34 pass, 0 fail
+node scripts/proof-expiry.mjs          15 verified rows: 15 current, 0 expired, 0 unpinned. Q-02 is now stale (its code changed since 75db2492: smoke-all-screens.mjs, smoke-screens-lib.mjs, smoke-screens-lib.test.mjs); that is this work.
+scripts/smoke-screens-lib.test.mjs + scripts/desktop-build-contract.test.mjs   22 tests, 22 pass (both are already in the npm test list; no new test file was added in this branch)
+the gate itself (browser/smoke-green.json)  610 screens over 10 runs (5 states x 2 sizes, dialogs included), 0 problems, wrapper exit 0, source commit 97fab00e. The later commit f3ad23d8 only adds a branch for an app that is gone after its state was set up; the green path was not re-run after it.
+red (browser/smoke-red-*.json)         two runs, each: old reach (empty and drawing, no dialogs, 170 screens) exit 0, new reach exit 1, both sizes

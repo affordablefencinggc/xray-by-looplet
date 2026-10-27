@@ -1,0 +1,59 @@
+{
+  "schema": "xray.q02.red/v1",
+  "tag": "history-card",
+  "file": "src/studio/architect/ArchitectSheets.tsx",
+  "what": "the card for an issued drawing set throws when it renders (it only renders once a set has been issued)",
+  "startedAt": "2026-10-27T20:28:41.344Z",
+  "runs": [
+    {
+      "name": "old-reach",
+      "states": "empty,drawing",
+      "dialogs": false,
+      "exit": 0,
+      "screens": 170,
+      "problems": [],
+      "byState": {
+        "1280x800/empty": {
+          "screens": 40,
+          "problems": 0
+        },
+        "1280x800/drawing": {
+          "screens": 45,
+          "problems": 0
+        },
+        "834x1112/empty": {
+          "screens": 40,
+          "problems": 0
+        },
+        "834x1112/drawing": {
+          "screens": 45,
+          "problems": 0
+        }
+      }
+    },
+    {
+      "name": "new-reach",
+      "states": "design",
+      "dialogs": false,
+      "exit": 1,
+      "screens": 2,
+      "problems": [
+        "main navigation: could not be opened: the main workflow navigation is not on the screen after the design state was set up, so nothing can be walked",
+        "main navigation: could not be opened: the main workflow navigation is not on the screen after the design state was set up, so nothing can be walked"
+      ],
+      "byState": {
+        "1280x800/design": {
+          "screens": 1,
+          "problems": 1
+        },
+        "834x1112/design": {
+          "screens": 1,
+          "problems": 1
+        }
+      }
+    }
+  ],
+  "restored": true,
+  "finishedAt": "2026-10-27T20:33:36.486Z",
+  "verdict": "old reach green, new reach red, as expected"
+}
