@@ -186,7 +186,7 @@ export async function eachViewport(red, journey, onRedFailure) {
     try { await journey(vp, ctx); }
     catch (error) {
       if (!red) throw error;
-      failures.push(vp.name + ": " + clean(error instanceof Error ? error.message : error));
+      failures.push(vp.name + ": " + clean(error instanceof Error ? error.message : error).replace(/\u001b\[[0-9;]*m/g, "").replace(/\s+/g, " ").trim());
       // What the page showed at the moment the check failed, for the red run's own evidence.
       if (ctx.page && onRedFailure) await onRedFailure(vp, ctx.page, error).catch(() => {});
     }
