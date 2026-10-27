@@ -114,6 +114,15 @@ Regenerate: `node proof/growth/2026-10-26-plan-coverage/matrix.mjs` from the rep
 | short return, no tags | read with different counts | 7 | 2 (0 / 0 / 2) | poche | 90 | 1:100 (verified) | - |  |
 | short return, a tag beside the gap | read | 8 | 3 (0 / 1 / 2) | poche | 90 | 1:100 (verified) | - |  |
 
+## openings (marks and an opening schedule)
+
+| Case | Verdict | Walls | Openings (door / window / not classified) | Mode | Thickness read (mm) | Scale | Sheet dimensions | Engine said |
+|---|---|---|---|---|---|---|---|---|
+| marks beside the gaps, no schedule | read | 8 | 3 (0 / 0 / 3) | poche | 212 | 1:100 (verified) | - |  |
+| schedule and a mark on all 3 gaps | read | 8 | 3 (1 / 2 / 0) | poche | 212 | 1:100 (verified) | - |  |
+| schedule, marks on 2 gaps and a mark away from every gap | read | 8 | 3 (1 / 1 / 1) | poche | 212 | 1:100 (verified) | - |  |
+| schedule and printed size tags (the tags win) | read | 8 | 3 (1 / 2 / 0) | poche | 212 | 1:100 (verified) | 1 read, none agrees |  |
+
 ## orientation (black fill, 212 mm)
 
 | Case | Verdict | Walls | Openings (door / window / not classified) | Mode | Thickness read (mm) | Scale | Sheet dimensions | Engine said |
@@ -172,4 +181,4 @@ Regenerate: `node proof/growth/2026-10-26-plan-coverage/matrix.mjs` from the rep
 | corner door with its tag | read | 7 | 3 (1 / 0 / 2) | poche | 90 | 1:100 (verified) | - |  |
 | corner door with no tag | read with different counts | 7 | 2 (0 / 0 / 2) | poche | 90 | 1:100 (verified) | - |  |
 
-**Total:** 83 plans; 61 read as drawn, 22 not.
+**Total:** 87 plans; 65 read as drawn, 22 not.
