@@ -11,6 +11,8 @@ import { safeErrorText } from '../../lib/credentialShapes.ts';
  * on a copy of the design, so the preview is exactly the result that would be saved, including the app's own refusals. The
  * real design is never touched. Added or changed elements are drawn green, removed ones red and dashed, the rest as they are.
  */
+/** Stroke width, in design millimetres, of an added, changed or removed element in the preview. */
+const MARK_WIDTH_MM = 70;
 export const PREVIEW_COLORS = { added: '#0f7a3d', addedFill: '#d6efdd', removed: '#b42318' } as const;
 
 export type ProposalPreview =
@@ -59,10 +61,11 @@ export function previewProposal(toolName: string, args: Record<string, unknown>,
   const highlight = new Set(marked);
   const items: Primitive[] = primitives(draft, levelId).map(item => {
     if (!item.id || !highlight.has(item.id)) return item;
-    return { ...item, ...(item.kind === 'text' ? { fill: PREVIEW_COLORS.added } : { stroke: PREVIEW_COLORS.added, ...(item.fill && item.fill !== 'none' ? { fill: PREVIEW_COLORS.addedFill } : {}) }) };
+    // Drawn heavier than the rest so a small change in a large plan can still be seen at the size of the prompt.
+    return { ...item, ...(item.kind === 'text' ? { fill: PREVIEW_COLORS.added } : { stroke: PREVIEW_COLORS.added, width: Math.max(item.width ?? 10, MARK_WIDTH_MM), ...(item.fill && item.fill !== 'none' ? { fill: PREVIEW_COLORS.addedFill } : {}) }) };
   });
   if (project.levels.some(level => level.id === levelId))
-    for (const item of primitives(project, levelId)) if (item.id && removed.has(item.id)) items.push({ ...item, stroke: PREVIEW_COLORS.removed, fill: 'none', dash: true });
+    for (const item of primitives(project, levelId)) if (item.id && removed.has(item.id)) items.push({ ...item, stroke: PREVIEW_COLORS.removed, fill: 'none', dash: true, width: Math.max(item.width ?? 10, MARK_WIDTH_MM) });
   const level = draft.levels.find(entry => entry.id === levelId)!;
   return { status: 'ready', headline: describeArchitectChange(project, draft), levelId, levelName: level.name, levelCount: draft.levels.length, items, added: added.size, changed: changed.size, removed: removed.size };
 }
