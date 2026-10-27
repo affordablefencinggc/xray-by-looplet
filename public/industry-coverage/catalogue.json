@@ -2907,14 +2907,21 @@
           "id": "N-09",
           "name": "Controls, PLC and I/O schedules",
           "acceptance": "Each tag maps consistently to device, terminal and channel",
-          "state": "gap",
+          "state": "partial",
           "delivery": "open",
           "evidence": [
-            "proof/growth/2026-10-25-n-review/REVIEW.md"
+            "proof/growth/2026-10-27-electrical-controls-io/h1/steps/N-09.md"
           ],
-          "code": [],
+          "code": [
+            "src/studio/industries/electrical/controlsIoSchedule.ts",
+            "src/studio/industries/electrical/controlsIoImport.ts",
+            "src/studio/industries/electrical/ElectricalDraftPanel.tsx",
+            "src/studio/industries/electrical/ElectricalDraftResult.tsx",
+            "src/studio/industries/electrical/electricalForm.ts",
+            "src/studio/industries/electrical/electricalIssueText.ts"
+          ],
           "checked": false,
-          "assessmentText": "State: gap (assessed 2026-10-25; Jev review pending). The electrical module has no controls tag schedule, device-terminal-channel mapping or checks for duplicates and unmapped channels, and no CSV importer for these records. Other electrical checks exist; this gap is limited to the controls, PLC and I/O capability in this row. No qualified review has been done. Review evidence: proof/growth/2026-10-25-n-review/REVIEW.md."
+          "assessmentText": "State: partial (assessed 2026-10-27; Jev review pending). The worksheet records supplied tag, device, terminal, channel and source values, with duplicate-tag, duplicate device-channel, missing-tag and missing-source findings. Its fixed-header CSV import is all-or-nothing for structural errors and retains file and physical line references. H1 proof at desktop 1280x800 and tablet 834x1112 demonstrates typed rows, CSV refusal and import, findings and draft/unverified status. Remaining: no real PLC project or equipment is opened or validated, no wiring or control logic is tested, and no standard or qualified review is supplied. No safety or compliance claim. H0 code commit `7e0ec8343dea366acd8e1dd2e065bbb317d40db2`. Code: `src/studio/industries/electrical/controlsIoSchedule.ts`; `src/studio/industries/electrical/controlsIoImport.ts`; `src/studio/industries/electrical/ElectricalDraftPanel.tsx`; `src/studio/industries/electrical/ElectricalDraftResult.tsx`; `src/studio/industries/electrical/electricalForm.ts`; `src/studio/industries/electrical/electricalIssueText.ts`; related controls I/O, form and issue-text tests. Proof: `proof/growth/2026-10-27-electrical-controls-io/h1/steps/N-09.md`."
         },
         {
           "id": "N-10",
@@ -10355,5 +10362,5 @@
       }
     ]
   },
-  "revision": "0a6694865c030c10"
+  "revision": "52d32ff3cb782a33"
 }

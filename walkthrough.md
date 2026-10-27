@@ -3899,3 +3899,13 @@ Proof: proof/growth/2026-10-26-electrical-wave4/h1/steps/N-06.md and the adjacen
 H0 3ca2f0fb adds a user-entered fixture table id, revision and source to the lighting worksheet and result. The synthetic 384 lux average remains linked to that identity. H1 expected-red and green Playwright runs and raw CDP runs passed at desktop 1280x800 and tablet 834x1112. The table values are still typed manually; no measured illuminance or approved reference case was checked, so N-05 remains partial and unchecked.
 
 Proof: proof/growth/2026-10-26-electrical-wave4/h1/steps/N-05.md; proof/growth/2026-10-26-electrical-wave4/h1/n05-green-harness.json; proof/growth/2026-10-26-electrical-wave4/h1/n05-red-harness.json.
+
+## [N-09] Sourced controls I/O schedule
+
+H0 `7e0ec8343dea366acd8e1dd2e065bbb317d40db2` adds sourced tag/device/terminal/channel rows, bounded all-or-nothing CSV import and duplicate or unmapped findings. Expected-red and green Fast-CDP runs pass at desktop 1280x800 and tablet 834x1112 with zero browser errors. The green journey imports only synthetic records and verifies source file/line, draft/unverified status and no page-level horizontal overflow. All eight captures were inspected. The desktop result table uses an internal horizontal scroller; tablet shows its full columns.
+
+Code files: `src/studio/industries/electrical/controlsIoSchedule.ts`, `controlsIoImport.ts`, `ElectricalDraftPanel.tsx`, `ElectricalDraftResult.tsx`, `electricalForm.ts`, `electricalIssueText.ts` and their related tests.
+
+Commands: `node proof/growth/2026-10-27-electrical-controls-io/h1/browser/run-n09-proof.mjs --expect-red --suffix r5`; `node proof/growth/2026-10-27-electrical-controls-io/h1/browser/run-n09-proof.mjs --suffix r5`. Both exited 0 for desktop and tablet. Expected-red and green receipts: `proof/growth/2026-10-27-electrical-controls-io/h1/browser/N-09-red.json` and `N-09-green.json`.
+
+Desktop capture: `proof/growth/2026-10-27-electrical-controls-io/h1/runs-green-r5/desktop-1280x800/03-calculated-controls-io.png`. Tablet capture: `proof/growth/2026-10-27-electrical-controls-io/h1/runs-green-r5/tablet-834x1112/03-calculated-controls-io.png`. The schedule remains partial and unchecked: no real PLC project, equipment, wiring, control logic, standards or qualified review were tested. No safety or compliance claim is made.
