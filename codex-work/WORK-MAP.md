@@ -27,6 +27,9 @@ Rebalancing: if one lane runs dry, or the launch-scope rows to go differ by more
 4. I (imports: 9 partial, 4 gap) and P (procurement, pricing research: 7 partial, 5 gap, 2 blocked).
 5. Later: G, L, M, Y, in the order the chief sets.
 
+## Codex A checkpoint (updated 2026-10-27)
+
+Topic 2 wave 6 N-13 now has a partial, unchecked assessment on `feature/electrical-loops`: H0 is pinned at `71bda4aa`; H1 has an expected-red review-parent run and green desktop/tablet proof in `proof/growth/2026-10-27-electrical-loops/h1/steps/N-13.md`. The supplied-data worksheet still does not parse drawings, validate installed wiring or apply an instrument standard. Finish H2 verification and the lane gates before calling the row delivered. N-12 is next in the wave 6 sequence; its existing partial worksheet needs a fresh review.
 ## Lane B order (codex-b)
 
 The first screens and the owner's journey come first, because that is what the owner and any stranger meets.

@@ -21,7 +21,7 @@ and a handover pack. The register is honest about what is missing; keep it that 
 | N-10 Telecommunications and fibre | Ports, fibres, splices and loss budgets remain traceable | gap | nothing exists |
 | N-11 Security, CCTV and access systems | Device coverage and restricted credentials stay separate | partial | A sourced typed schedule and fixed-header CSV import record supplied coverage notes; blank fields and duplicate ids are findings, and a separate boolean records only whether a restricted record exists elsewhere. No plan/image-derived coverage, camera-view or access-rule evaluation, security-effectiveness check, standards validation, installed-device review or qualified review. |
 | N-12 Solar, batteries and EV charging | Equipment, demand and connection assumptions are explicit | partial | every figure typed; no libraries; no connection rule |
-| N-13 Instrumentation and loop diagrams | Tag and loop changes propagate through affected documents | gap | nothing exists |
+| N-13 Instrumentation and loop diagrams | Tag and loop changes propagate through affected documents | partial | bounded supplied tag, loop and typed document-line lists; rename preview propagates through app-owned records; drawing files, installed wiring and standards are not checked |
 | N-14 Testing and electrical handover | Test results link to installed circuit and equipment revision | partial | results link to a circuit by exact text, not to an installed equipment revision |
 
 ## What exists (checked 2026-10-25; re-check in your review)
