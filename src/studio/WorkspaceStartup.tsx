@@ -3,6 +3,8 @@ import { executeWorkspaceRestore, type RestoreOperation } from "./workspaceResto
 import { browserRestorePorts, finishPendingRestore, readPendingRestore } from "./workspaceRestoreStorage";
 import { readProjectBackup } from "./projectBackupStorage";
 import { recoverStoredJournal } from "./persistence/recoveryJournal";
+import { describeInterruptedSave, forgetInterruptedSave, readInterruptedSaveNote, rememberInterruptedSave, type InterruptedSaveNote } from "./persistence/interruptedSave";
+import { InterruptedSaveNotice } from "./persistence/InterruptedSaveNotice";
 import {
   browserLockBackend,
   browserLockBus,
@@ -67,6 +69,9 @@ export function WorkspaceStartup({ children }: { children: ReactNode }) {
   const [boundProjectId, setBoundProjectId] = useState<string | null>(null);
   const sessionRef = useRef<WorkspaceLockSession | null>(null);
   const takeoverBusy = useRef(false);
+  const [interruptedNote, setInterruptedNote] = useState<InterruptedSaveNote | null>(null);
+  // A reload of the same tab keeps the note until it is dismissed; read after mount so server and client render the same first frame.
+  useEffect(() => { try { setInterruptedNote(current => current ?? readInterruptedSaveNote(window.sessionStorage)); } catch { /* storage blocked: the note is only shown when it is first produced */ } }, []);
 
   useEffect(() => {
     let disposed = false;
@@ -117,6 +122,11 @@ export function WorkspaceStartup({ children }: { children: ReactNode }) {
     async function start() {
       const recovery = recoverStoredJournal(storage);
       if (disposed) return;
+      if (recovery.status === "rolled-back") {
+        const note = describeInterruptedSave(recovery.interrupted, key => { try { return storage.getItem(key) !== null; } catch { return false; } });
+        try { rememberInterruptedSave(window.sessionStorage, note); } catch { /* shown for this load only */ }
+        setInterruptedNote(note);
+      }
       if (recovery.status === "quarantined") {
         paused = true;
         setQuarantined(true);
@@ -207,8 +217,9 @@ export function WorkspaceStartup({ children }: { children: ReactNode }) {
     }
   }
 
-  if (canMountStudio({ ready, readOnly, quarantined }) && boundProjectId === projectId) return <>{children}</>;
-  return <WorkspaceRecoveryScreen
+  const notice = interruptedNote && <InterruptedSaveNotice note={interruptedNote} onDismiss={() => { try { forgetInterruptedSave(window.sessionStorage); } catch { /* nothing stored */ } setInterruptedNote(null); }} />;
+  if (canMountStudio({ ready, readOnly, quarantined }) && boundProjectId === projectId) return <>{children}{notice}</>;
+  return <>{notice}<WorkspaceRecoveryScreen
     busy={busy}
     error={error}
     operation={operation}
@@ -226,5 +237,5 @@ export function WorkspaceStartup({ children }: { children: ReactNode }) {
         .then((value) => download(value.serialized, "Before restore"))
         .catch((failure) => setError(String(failure)));
     }}
-  />;
+  /></>;
 }

@@ -82,6 +82,47 @@ describe("SC-16 recovery journal", () => {
     assert.equal(again.status, "clean");
   });
 
+  it("Z-10 a rolled-back result names the interrupted save and the bytes it put back, so the person can be told", () => {
+    const storage = new MemoryStorage();
+    storage.setItem("draft", "confirmed-bytes");
+    const staged = stageJournalledWrite({
+      storage, projectId: PROJECT, operation: "save-project", targetKey: "draft", next: "unconfirmed-bytes", now: LATER,
+    });
+    assert.equal(staged.status, "staged");
+    const played = recoverStoredJournal(storage);
+    assert.equal(played.status, "rolled-back");
+    if (played.status !== "rolled-back") return;
+    assert.equal(storage.getItem("draft"), "confirmed-bytes");
+    assert.equal(played.interrupted.entry.operation, "save-project");
+    assert.equal(played.interrupted.entry.targetKey, "draft");
+    assert.equal(played.interrupted.entry.startedAt, LATER.toISOString());
+    assert.equal(played.interrupted.restoredText, "confirmed-bytes");
+    assert.equal(played.journal.entries.some((item) => item.committedAt === null), false, "the interrupted entry is not kept in flight");
+  });
+
+  it("Z-10 a save that was interrupted before the target was written still reports it, with the bytes that were never replaced", () => {
+    const storage = new MemoryStorage();
+    storage.setItem("draft", "confirmed-bytes");
+    stageJournalledWrite({ storage, projectId: PROJECT, operation: "save-project", targetKey: "draft", next: "unconfirmed-bytes", now: LATER });
+    storage.setItem("draft", "confirmed-bytes"); // the crash came before the target write reached storage
+    const played = recoverStoredJournal(storage);
+    assert.equal(played.status, "rolled-back");
+    if (played.status !== "rolled-back") return;
+    assert.equal(played.interrupted.restoredText, "confirmed-bytes");
+    assert.equal(storage.getItem("draft"), "confirmed-bytes");
+  });
+
+  it("Z-10 an interrupted first write of a record reports that nothing was there before, and removes it", () => {
+    const storage = new MemoryStorage();
+    stageJournalledWrite({ storage, projectId: PROJECT, operation: "save-project", targetKey: "main", next: "first-bytes", now: LATER });
+    assert.equal(storage.getItem("main"), "first-bytes");
+    const played = recoverStoredJournal(storage);
+    assert.equal(played.status, "rolled-back");
+    if (played.status !== "rolled-back") return;
+    assert.equal(played.interrupted.restoredText, null);
+    assert.equal(storage.getItem("main"), null);
+  });
+
   it("B9 quarantines two in-flight entries and does not change stored bytes", () => {
     const storage = new MemoryStorage();
     storage.setItem("draft", "untouched");
