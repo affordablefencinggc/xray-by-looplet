@@ -27,6 +27,33 @@ test("phase imbalance issue names the board, phases, user threshold, source and 
   }), "Board DB-1: the connected-load imbalance is 66.7%, with L1 heaviest and L2 lightest, above your 20% threshold from Synthetic balance schedule, revision A; check DB-1 way 1 (circuit C1).");
 });
 
+test("controls I/O findings name the supplied identifiers and sources", () => {
+  assert.equal(electricalIssueSentence({ kind: "incomplete-control-tag-mapping", tag: "AI-101", missingFields: ["terminal", "channel"], sourceReference: "Schedule A, row 2" }), "Tag AI-101 needs terminal, channel before its mapping is complete. Source: Schedule A, row 2.");
+  assert.equal(electricalIssueSentence({ kind: "unmapped-control-channel", device: "PLC-1", terminal: "TB-1", channel: "AI-1", sourceReference: "Schedule A, row 3" }), "Device PLC-1 terminal TB-1 channel AI-1 has no tag mapping. Source: Schedule A, row 3.");
+  assert.equal(electricalIssueSentence({ kind: "incomplete-control-channel", device: "", terminal: "TB-1", channel: "AI-1", missingFields: ["device"], sourceReference: "Schedule A, row 4" }), "An untagged controls row is missing device. Source: Schedule A, row 4.");
+  assert.equal(electricalIssueSentence({ kind: "missing-control-source", tag: "AI-101", device: "PLC-1", channel: "AI-1" }), "The controls row for tag AI-101, device PLC-1 and channel AI-1 has no source reference.");
+  assert.equal(electricalIssueSentence({ kind: "duplicate-control-tag", tag: "AI-101", sourceReferences: ["Schedule A, row 2", "Schedule B, row 8"] }), "Tag AI-101 appears more than once in Schedule A, row 2; Schedule B, row 8. Check which supplied mapping applies.");
+  assert.equal(electricalIssueSentence({ kind: "duplicate-control-channel", device: "PLC-1", channel: "AI-1", tags: ["AI-101", "AI-102"], sourceReferences: ["Schedule A, row 2", "Schedule A, row 9"] }), "Device PLC-1 channel AI-1 is assigned more than once to tags AI-101, AI-102 in Schedule A, row 2; Schedule A, row 9. Check the supplied mapping.");
+});
+
+test("telecom findings name the unresolved identifiers and supplied sources", () => {
+  assert.equal(electricalIssueSentence({ kind: "incomplete-telecom-port", portId: "P-1", missingFields: ["deviceId"], sourceReference: "ports.csv, line 3" }), "Port P-1 needs deviceId before it can be traced. Source: ports.csv, line 3.");
+  assert.equal(electricalIssueSentence({ kind: "duplicate-telecom-port", portId: "P-1", sourceReferences: ["ports.csv, line 3", "ports.csv, line 8"] }), "Port P-1 appears more than once in ports.csv, line 3; ports.csv, line 8. Resolve the supplied records before calculating a fibre budget.");
+  assert.equal(electricalIssueSentence({ kind: "incomplete-telecom-fibre", fibreId: "F-1", missingFields: ["toPortId"], sourceReference: "fibres.csv, line 4" }), "Fibre F-1 needs toPortId before it can be traced. Source: fibres.csv, line 4.");
+  assert.equal(electricalIssueSentence({ kind: "duplicate-telecom-fibre", fibreId: "F-1", sourceReferences: ["A, line 1", "B, line 2"] }), "Fibre F-1 appears more than once in A, line 1; B, line 2. Resolve the supplied records before calculating a budget.");
+  assert.equal(electricalIssueSentence({ kind: "unresolved-telecom-fibre-port", fibreId: "F-1", portId: "P-9", reason: "not-listed", sourceReference: "fibres.csv, line 4" }), "Fibre F-1 names port P-9, which is not listed. Fibre source: fibres.csv, line 4.");
+  assert.equal(electricalIssueSentence({ kind: "invalid-telecom-number", fibreId: "F-1", field: "length in km", value: "1e3", reason: "invalid", sourceReference: "route.csv, line 2" }), "Fibre F-1 has an unsupported length in km value of 1e3; enter a positive decimal. Source: route.csv, line 2.");
+  assert.equal(electricalIssueSentence({ kind: "incomplete-telecom-splice", spliceId: "S-1", fibreId: "F-1", missingFields: ["sourceReference"], sourceReference: "" }), "Splice S-1 needs sourceReference before it can be traced.");
+  assert.equal(electricalIssueSentence({ kind: "duplicate-telecom-splice", spliceId: "S-1", sourceReferences: ["splice.csv, line 2", "splice.csv, line 3"] }), "Splice S-1 appears more than once in splice.csv, line 2; splice.csv, line 3. Resolve the supplied records before calculating a budget.");
+  assert.equal(electricalIssueSentence({ kind: "splice-for-unknown-telecom-fibre", spliceId: "S-9", fibreId: "F-9", sourceReference: "splice.csv, line 9" }), "Splice S-9 names fibre F-9, which is not in the fibre list. Source: splice.csv, line 9.");
+  assert.equal(electricalIssueSentence({ kind: "missing-telecom-loss-source", field: "loss per km" }), "Enter the source reference for loss per km before calculating a loss budget.");
+  assert.equal(electricalIssueSentence({ kind: "invalid-telecom-loss-input", field: "loss per km", value: "-1", reason: "invalid", sourceReference: "loss.csv, row 1" }), "loss per km has an unsupported value of -1; enter a non-negative decimal. Source: loss.csv, row 1.");
+  assert.equal(electricalIssueSentence({ kind: "telecom-loss-overflow", fibreId: "F-1", sourceReferences: ["fibre row", "loss row"] }), "The loss calculation for fibre F-1 is outside the supported numeric range using fibre row; loss row.");
+});
+test("security schedule findings name supplied device identifiers and sources", () => {
+  assert.equal(electricalIssueSentence({ kind: "incomplete-security-coverage", deviceId: "CAM-01", missingFields: ["area", "sourceReference"], sourceReference: "Plan A, line 4" }), "Device CAM-01 needs area, sourceReference before its supplied record is complete. Source: Plan A, line 4.");
+  assert.equal(electricalIssueSentence({ kind: "duplicate-security-device-id", deviceId: "CAM-01", sourceReferences: ["Plan A, line 4", "Plan B, line 8"] }), "Device CAM-01 appears more than once in Plan A, line 4; Plan B, line 8. Check which supplied record applies.");
+});
 test("the lighting issues read as plain sentences too", () => {
   assert.equal(electricalIssueSentence({ kind: "duplicate-fixture-type-id", fixtureTypeId: "LED-A" }), "Fixture type LED-A is listed more than once. Only the first entry is used.");
   assert.equal(electricalIssueSentence({ kind: "duplicate-room-id", roomId: "R1" }), "Room R1 is listed more than once. Only the first entry is counted.");
@@ -83,9 +110,12 @@ test("the solar, battery and charging issues read as plain sentences too", () =>
   assert.equal(electricalIssueSentence({ kind: "duplicate-charger-id", chargerId: "EV1" }), "Charger EV1 is listed more than once. Only the first entry is used.");
   assert.equal(electricalIssueSentence({ kind: "string-for-unknown-inverter", stringId: "S1", inverterId: "INV9" }), "String S1 is connected to inverter INV9, which is not in the list of inverters.");
   assert.equal(electricalIssueSentence({ kind: "string-voltage-above-inverter-limit", stringId: "S1", stringVocV: 630, maxDcInputV: 600 }), "String S1: 630 V at the coldest temperature is above the inverter maximum of 600 V.");
+  assert.equal(electricalIssueSentence({ kind: "string-voltage-above-inverter-limit", stringId: "S1", stringVocV: 600.0012, maxDcInputV: 600 }), "String S1: 600.0012 V at the coldest temperature is above the inverter maximum of 600 V.");
   assert.equal(electricalIssueSentence({ kind: "array-power-above-inverter-dc-limit", inverterId: "INV1", arrayKw: 8, maxDcInputKw: 6.6 }), "Inverter INV1: the array is 8 kW, above its maximum DC input of 6.6 kW.");
+  assert.equal(electricalIssueSentence({ kind: "array-power-above-inverter-dc-limit", inverterId: "INV1", arrayKw: 6.0000015, maxDcInputKw: 6 }), "Inverter INV1: the array is 6.0000015 kW, above its maximum DC input of 6 kW.");
   assert.equal(electricalIssueSentence({ kind: "inverter-has-no-strings", inverterId: "INV1" }), "Inverter INV1 has no strings listed, so its array power is unknown.");
   assert.equal(electricalIssueSentence({ kind: "charger-load-above-supply", chargerLoadKw: 7.4, chargerSupplyKw: 6 }), "The chargers need 7.4 kW at your simultaneity, above the supply of 6 kW.");
+  assert.equal(electricalIssueSentence({ kind: "charger-load-above-supply", chargerLoadKw: 7.4001, chargerSupplyKw: 7.4 }), "The chargers need 7.4001 kW at your simultaneity, above the supply of 7.4 kW.");
 });
 
 test("a way used twice still reads sensibly when the circuit list is missing", () => {
@@ -134,4 +164,26 @@ test("phase reconciliation issues name the circuit, board, way and phase in one 
     electricalIssueSentence({ kind: "equipment-details-incomplete", circuitId: "C1", boardId: "DB-1", wayNumber: 4 }),
     "Circuit C1 on DB-1 way 4 needs a device, a cited rating and a revision together.",
   );
+});
+
+test("instrumentation schedule findings read as actionable sentences", () => {
+  const issues = [
+    { kind: "incomplete-instrumentation-tag", tagId: "LT-101", missingFields: ["device"], sourceReference: "Synthetic list, row 2" },
+    { kind: "missing-instrumentation-tag-source", tagId: "LT-101" },
+    { kind: "duplicate-instrumentation-tag", tagId: "LT-101", sourceReferences: ["Synthetic list, row 2", "Synthetic list, row 3"] },
+    { kind: "incomplete-instrumentation-loop", loopId: "L-101", missingFields: ["to tag"] },
+    { kind: "missing-instrumentation-loop-source", loopId: "L-101" },
+    { kind: "duplicate-instrumentation-loop", loopId: "L-101", sourceReferences: ["Synthetic loop sheet, row 1"] },
+    { kind: "unresolved-instrumentation-loop-tag", loopId: "L-101", tagId: "UNKNOWN-1", endpoint: "to" },
+    { kind: "incomplete-instrumentation-document-reference", tagId: "LT-101", documentId: "PID-01", missingFields: ["revision"] },
+    { kind: "missing-instrumentation-document-source", tagId: "LT-101", documentId: "PID-01" },
+    { kind: "duplicate-instrumentation-document-line", tagId: "LT-101", documentId: "PID-01", revision: "A", lineNumber: "12" },
+    { kind: "unresolved-instrumentation-document-tag", tagId: "LT-101", documentId: "PID-01", revision: "A", lineNumber: "12" },
+    { kind: "instrumentation-document-line-missing-tag", tagId: "LT-101", documentId: "PID-01", revision: "A", lineNumber: "12" },
+  ];
+  for (const issue of issues) {
+    const sentence = electricalIssueSentence(issue);
+    assert.ok(sentence.length > 20, sentence);
+    assert.ok(!sentence.includes(issue.kind) && !sentence.includes("{"), `${issue.kind}: ${sentence}`);
+  }
 });

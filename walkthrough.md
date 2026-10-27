@@ -3899,3 +3899,32 @@ Proof: proof/growth/2026-10-26-electrical-wave4/h1/steps/N-06.md and the adjacen
 H0 3ca2f0fb adds a user-entered fixture table id, revision and source to the lighting worksheet and result. The synthetic 384 lux average remains linked to that identity. H1 expected-red and green Playwright runs and raw CDP runs passed at desktop 1280x800 and tablet 834x1112. The table values are still typed manually; no measured illuminance or approved reference case was checked, so N-05 remains partial and unchecked.
 
 Proof: proof/growth/2026-10-26-electrical-wave4/h1/steps/N-05.md; proof/growth/2026-10-26-electrical-wave4/h1/n05-green-harness.json; proof/growth/2026-10-26-electrical-wave4/h1/n05-red-harness.json.
+
+## [N-09] Sourced controls I/O schedule
+
+H0 `7e0ec8343dea366acd8e1dd2e065bbb317d40db2` adds sourced tag/device/terminal/channel rows, bounded all-or-nothing CSV import and duplicate or unmapped findings. Expected-red and green Fast-CDP runs pass at desktop 1280x800 and tablet 834x1112 with zero browser errors. The green journey imports only synthetic records and verifies source file/line, draft/unverified status and no page-level horizontal overflow. All eight captures were inspected. The desktop result table uses an internal horizontal scroller; tablet shows its full columns.
+
+Code files: `src/studio/industries/electrical/controlsIoSchedule.ts`, `controlsIoImport.ts`, `ElectricalDraftPanel.tsx`, `ElectricalDraftResult.tsx`, `electricalForm.ts`, `electricalIssueText.ts` and their related tests.
+
+Commands: `node proof/growth/2026-10-27-electrical-controls-io/h1/browser/run-n09-proof.mjs --expect-red --suffix r5`; `node proof/growth/2026-10-27-electrical-controls-io/h1/browser/run-n09-proof.mjs --suffix r5`. Both exited 0 for desktop and tablet. Expected-red and green receipts: `proof/growth/2026-10-27-electrical-controls-io/h1/browser/N-09-red.json` and `N-09-green.json`.
+
+Desktop capture: `proof/growth/2026-10-27-electrical-controls-io/h1/runs-green-r5/desktop-1280x800/03-calculated-controls-io.png`. Tablet capture: `proof/growth/2026-10-27-electrical-controls-io/h1/runs-green-r5/tablet-834x1112/03-calculated-controls-io.png`. The schedule remains partial and unchecked: no real PLC project, equipment, wiring, control logic, standards or qualified review were tested. No safety or compliance claim is made.
+
+
+## [N-10] Telecommunications and fibre
+
+H0 `f04a118f2fd692dcab6a9f1edf1a96555f5d81e1` adds typed, sourced ports, fibres and splices, a bounded all-or-nothing CSV import, duplicate and unresolved-reference findings, and loss arithmetic from only user-supplied length, per-km and per-splice values. A layout follow-up keeps the telecom result within the worksheet. H0 typecheck passed and the registered source suite passed 4,418 tests, 0 failed and 1 skipped.
+
+H1 expected-red and green Fast-CDP reports pass at desktop 1280x800 and tablet 834x1112 with zero browser errors. The red report switches the exact form and layout files to review commit `cb536986c4137eb01f38643a32e10b5779ad7cc8`; the green report pins `f04a118f2fd692dcab6a9f1edf1a96555f5d81e1`. The 88-operation green journey imports synthetic records, checks 0.6 dB and 0.55 dB from supplied operands, reloads the draft, and withholds the duplicate-splice fibre budget. All twelve final red and green captures were inspected.
+
+Proof: `proof/growth/2026-10-27-electrical-telecom/h1/steps/N-10.md`, `proof/growth/2026-10-27-electrical-telecom/h1/browser/N-10-red-f04a118.json`, and `proof/growth/2026-10-27-electrical-telecom/h1/browser/N-10-green-f04a118.json`.
+
+N-10 moves gap to partial and remains unchecked: actual routes, devices, measurements and figures have not been supplied or confirmed; there is no licensed attenuation table, standard, installed-route validation or qualified engineering review. No safety, compliance, production, native or hardware claim is made. Jev review is pending.
+
+## [N-11] Sourced security, CCTV and access schedule
+
+H0 68b72bd50be829730d6cf9b09664bfd68434cdc8 adds a strict typed device schedule with source references, a bounded fixed-column CSV importer, incomplete-field and duplicate-id findings, and a separate boolean that records only whether a restricted credential record exists elsewhere. The data model contains no credential-value field. A rejected CSV with an extra credential column returns no imported row data, and the UI clears the refused pasted content.
+
+H1: proof/growth/2026-10-27-electrical-security/h1/steps/N-11.md. The expected-red run pinned the review-parent form and result modules at f88ee8aa728dce5b73cf13d181076bf72a5744a8; desktop and tablet each passed 17/17 absence checks with zero browser errors. The green run pinned H0; desktop 1280x800 and tablet 834x1112 each passed 73/73 operations with zero browser errors. Six green captures per viewport and one expected-red capture per viewport were inspected. A reload preserved the synthetic records. Reports: proof/growth/2026-10-27-electrical-security/h1/browser/N-11-red.json and N-11-green-r4.json.
+
+N-11 moves from gap to partial and remains unchecked. The schedule records supplied notes only; it does not derive camera coverage, assess views or access-control rules, establish security effectiveness, check standards, validate installation, or replace qualified review. No safety, compliance, production, native, hardware or security-effectiveness claim is made. Jev review is pending.

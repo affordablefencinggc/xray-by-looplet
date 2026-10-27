@@ -1,0 +1,360 @@
+[
+  [
+    "context",
+    "default"
+  ],
+  [
+    "init-script",
+    "default",
+    "Element.prototype.requestPointerLock = function () { return Promise.reject(new DOMException('Pointer lock is disabled in automated proof', 'NotSupportedError')); };"
+  ],
+  [
+    "viewport",
+    "default",
+    "834",
+    "1112"
+  ],
+  [
+    "expect-cancelled-fetch",
+    "http://127.0.0.1:8101/api/pricing-research",
+    2,
+    "The idle supplier-availability GET may be aborted when the initial pane unmounts during this worksheet journey; no search request is sent."
+  ],
+  [
+    "navigate",
+    "default",
+    "http://127.0.0.1:8101/"
+  ],
+  [
+    "wait",
+    "default",
+    "!!document.querySelector('[data-hydration-status=ready]')",
+    "60000"
+  ],
+  [
+    "click-selector",
+    "default",
+    "nav.workflow-nav .workflow-main-tabs button:nth-child(5)"
+  ],
+  [
+    "wait",
+    "default",
+    "!!document.querySelector('details.industry-workbench')",
+    "30000"
+  ],
+  [
+    "eval",
+    "default",
+    "(()=>{const d=document.querySelector('details.industry-workbench');if(d&&!d.open)d.querySelector(':scope > summary')?.click();return !!d?.open})()"
+  ],
+  [
+    "wait",
+    "default",
+    "!!document.querySelector('select[aria-label=\"Industry worksheet\"] option[value=electrical]')",
+    "30000"
+  ],
+  [
+    "select",
+    "default",
+    "select[aria-label=\"Industry worksheet\"]",
+    "electrical"
+  ],
+  [
+    "wait",
+    "default",
+    "!!document.querySelector('form[data-electrical-worksheet=\"true\"]')",
+    "30000"
+  ],
+  [
+    "assert",
+    "default",
+    "!!document.querySelector('[data-electrical-controls-io]')",
+    "H0 shows the controls I/O tag schedule"
+  ],
+  [
+    "find",
+    "role",
+    "button",
+    "click",
+    "--name",
+    "Add controls I/O mapping",
+    "--exact"
+  ],
+  [
+    "wait",
+    "default",
+    "document.querySelectorAll('[data-electrical-controls-io-row]').length === 1",
+    "10000"
+  ],
+  [
+    "fill",
+    "default",
+    "input[id$=\"-cio-0-tag\"]",
+    "AI-101"
+  ],
+  [
+    "fill",
+    "default",
+    "input[id$=\"-cio-0-device\"]",
+    "PLC-SYN-1"
+  ],
+  [
+    "fill",
+    "default",
+    "input[id$=\"-cio-0-terminal\"]",
+    "TB-SYN-1"
+  ],
+  [
+    "fill",
+    "default",
+    "input[id$=\"-cio-0-channel\"]",
+    "AI-SYN-01"
+  ],
+  [
+    "fill",
+    "default",
+    "input[id$=\"-cio-0-source\"]",
+    "Synthetic controls schedule, row 1"
+  ],
+  [
+    "find",
+    "role",
+    "button",
+    "click",
+    "--name",
+    "Add controls I/O mapping",
+    "--exact"
+  ],
+  [
+    "wait",
+    "default",
+    "document.querySelectorAll('[data-electrical-controls-io-row]').length === 2",
+    "10000"
+  ],
+  [
+    "fill",
+    "default",
+    "input[id$=\"-cio-1-tag\"]",
+    "AI-101"
+  ],
+  [
+    "fill",
+    "default",
+    "input[id$=\"-cio-1-device\"]",
+    "PLC-SYN-2"
+  ],
+  [
+    "fill",
+    "default",
+    "input[id$=\"-cio-1-terminal\"]",
+    "TB-SYN-2"
+  ],
+  [
+    "fill",
+    "default",
+    "input[id$=\"-cio-1-channel\"]",
+    "AI-SYN-02"
+  ],
+  [
+    "fill",
+    "default",
+    "input[id$=\"-cio-1-source\"]",
+    "Synthetic controls schedule, row 2"
+  ],
+  [
+    "find",
+    "role",
+    "button",
+    "click",
+    "--name",
+    "Add controls I/O mapping",
+    "--exact"
+  ],
+  [
+    "wait",
+    "default",
+    "document.querySelectorAll('[data-electrical-controls-io-row]').length === 3",
+    "10000"
+  ],
+  [
+    "fill",
+    "default",
+    "input[id$=\"-cio-2-tag\"]",
+    "AI-102"
+  ],
+  [
+    "fill",
+    "default",
+    "input[id$=\"-cio-2-device\"]",
+    "PLC-SYN-1"
+  ],
+  [
+    "fill",
+    "default",
+    "input[id$=\"-cio-2-terminal\"]",
+    "TB-SYN-3"
+  ],
+  [
+    "fill",
+    "default",
+    "input[id$=\"-cio-2-channel\"]",
+    "AI-SYN-01"
+  ],
+  [
+    "fill",
+    "default",
+    "input[id$=\"-cio-2-source\"]",
+    "Synthetic controls schedule, row 3"
+  ],
+  [
+    "find",
+    "role",
+    "button",
+    "click",
+    "--name",
+    "Add controls I/O mapping",
+    "--exact"
+  ],
+  [
+    "wait",
+    "default",
+    "document.querySelectorAll('[data-electrical-controls-io-row]').length === 4",
+    "10000"
+  ],
+  [
+    "fill",
+    "default",
+    "input[id$=\"-cio-3-device\"]",
+    "PLC-SYN-1"
+  ],
+  [
+    "fill",
+    "default",
+    "input[id$=\"-cio-3-terminal\"]",
+    "TB-SYN-4"
+  ],
+  [
+    "fill",
+    "default",
+    "input[id$=\"-cio-3-channel\"]",
+    "AI-SYN-04"
+  ],
+  [
+    "fill",
+    "default",
+    "input[id$=\"-cio-3-source\"]",
+    "Synthetic controls schedule, row 4"
+  ],
+  [
+    "eval",
+    "default",
+    "document.querySelector('[data-electrical-controls-io]')?.scrollIntoView({block:'center'})"
+  ],
+  [
+    "screenshot",
+    "default",
+    "01-controls-io-typed-rows.png"
+  ],
+  [
+    "fill",
+    "default",
+    "[data-controls-io-import] textarea",
+    "tag,device,terminal,channel\nDI-BAD,PLC-SYN-9,TB-SYN-9"
+  ],
+  [
+    "find",
+    "role",
+    "button",
+    "click",
+    "--name",
+    "Import controls I/O rows",
+    "--exact"
+  ],
+  [
+    "wait",
+    "default",
+    "document.querySelector('[data-controls-io-import-status]')?.dataset.controlsIoImportStatus === 'refused'",
+    "10000"
+  ],
+  [
+    "assert",
+    "default",
+    "document.querySelectorAll('[data-electrical-controls-io-row]').length === 4",
+    "a malformed CSV row refuses the whole batch without adding partial rows"
+  ],
+  [
+    "screenshot",
+    "default",
+    "02-malformed-csv-refused.png"
+  ],
+  [
+    "fill",
+    "default",
+    "[data-controls-io-import] textarea",
+    "tag,device,terminal,channel\nDI-201,PLC-SYN-2,TB-SYN-5,DI-SYN-01\n,PLC-SYN-2,TB-SYN-6,DI-SYN-02"
+  ],
+  [
+    "find",
+    "role",
+    "button",
+    "click",
+    "--name",
+    "Import controls I/O rows",
+    "--exact"
+  ],
+  [
+    "wait",
+    "default",
+    "document.querySelector('[data-controls-io-import-status]')?.dataset.controlsIoImportStatus === 'imported' && document.querySelectorAll('[data-electrical-controls-io-row]').length === 6",
+    "10000"
+  ],
+  [
+    "assert",
+    "default",
+    "[...document.querySelectorAll('[data-electrical-controls-io-row] input')].some(i=>i.value==='Imported from pasted CSV 1, line 2') && [...document.querySelectorAll('[data-electrical-controls-io-row] input')].some(i=>i.value==='Imported from pasted CSV 1, line 3')",
+    "CSV rows retain the pasted filename and physical source line"
+  ],
+  [
+    "find",
+    "role",
+    "button",
+    "click",
+    "--name",
+    "Calculate electrical draft",
+    "--exact"
+  ],
+  [
+    "wait",
+    "default",
+    "!!document.querySelector('[data-electrical-section=\"controls-io\"]')",
+    "20000"
+  ],
+  [
+    "assert",
+    "default",
+    "(()=>{const s=document.querySelector('[data-electrical-section=\"controls-io\"]');const t=s?.querySelector('tbody');const text=s?.innerText||'';return !!s&&t?.querySelectorAll('tr').length===6&&text.includes('Tag AI-101 appears more than once')&&text.includes('channel AI-SYN-01 is assigned more than once')&&text.includes('has no tag mapping')&&text.includes('Imported from pasted CSV 1, line 2')&&text.includes('Imported from pasted CSV 1, line 3')&&text.includes('Status: draft, unverified.')})()",
+    "duplicate tags, duplicate device channels, unmapped channels, CSV provenance and draft status are visible"
+  ],
+  [
+    "eval",
+    "default",
+    "document.querySelector('[data-electrical-controls-io-result]')?.scrollIntoView({block:'center'})"
+  ],
+  [
+    "eval",
+    "default",
+    "(()=>{const r=document.querySelector('[data-electrical-controls-io-result]')?.getBoundingClientRect();if(!r||r.left<0||r.right>innerWidth)throw Error('Controls I/O result region leaves the viewport');if(document.documentElement.scrollWidth>innerWidth)throw Error('Page has horizontal overflow');return {left:r.left,right:r.right,width:r.width,viewport:innerWidth}})()"
+  ],
+  [
+    "screenshot",
+    "default",
+    "03-calculated-controls-io.png"
+  ],
+  [
+    "errors"
+  ],
+  [
+    "dispose",
+    "default"
+  ]
+]

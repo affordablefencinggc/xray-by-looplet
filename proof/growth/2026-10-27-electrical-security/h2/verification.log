@@ -1,0 +1,16 @@
+H2 verifier development record:
+- The first draft rejected the expected-red source receipt because that receipt records an 8-character commit prefix. The check now validates that prefix against the pinned full review SHA.
+- The next draft read the wrong regex capture group as the row state. The parser now reads the state group and treats absent in-progress/not-assessed states as zero.
+These were verifier implementation errors; the product and H1 evidence are unchanged.
+
+Final command: node proof/growth/2026-10-27-electrical-security/h2/verify.mjs
+Final result:
+PASS pinned review and H0/H1 chain - review f88ee8aa -> H0 68b72bd5 -> H1 d783b8c5
+PASS N-11 code and registered tests are unchanged H0 to H1 - 12 pinned paths; both security suites are registered
+PASS H0 test and typecheck evidence - 84 focused; 4,426 passed, 0 failed, 1 skipped; planning 34/34; baseline source restored
+PASS expected-red browser proof - 2 viewports, 2 hashed captures, 0 browser errors
+PASS green browser proof - 2 viewports, 12 hashed captures, 0 browser errors
+PASS register and generated coverage reconcile - 57 verified, 108 partial, 189 gaps; 57 checked; N-11 partial/unchecked
+PASS H1 step and walkthrough record scope and boundaries - proof/growth/2026-10-27-electrical-security/h1/steps/N-11.md
+
+PASS N-11 H2 verification at 2026-10-27T09:12:36.366Z - 7 grouped checks, 0 failures
