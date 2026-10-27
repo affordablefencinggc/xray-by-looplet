@@ -1,6 +1,8 @@
 import { readExecutionBudget } from './executionBudget';
 import { readReportedTokenCap } from './usageCost';
 import { readRetryCount, withProviderRetries, type RetryNotice } from './providerRetry';
+import { requestArchitectTool } from './architectBridge';
+import { latestRejectableChange, appliedDesignChange, rejectionNote, type RejectedMark } from './rejectChange';
 import { prohibitsAllTools } from './discussionOnly.ts';
 import { useEffect } from 'react';
 import { create } from 'zustand';
@@ -37,7 +39,9 @@ import { listWorkPackets, readWorkEvents, verifyWorkJournal } from './workPacket
 export type ChatEntry = Omit<ChatEvent, 'kind'> & { id: string; kind: 'user' | 'assistant' | 'tool';
   timestamp?: string;
   /** [PROVENANCE] The project a tool row acted on, stamped when the row is created. */
-  projectName?: string; projectRevision?: number };
+  projectName?: string; projectRevision?: number;
+  /** X-12: set when the person rejected this applied design change and the app undid it. */
+  rejected?: RejectedMark };
 /** `tokens`/`context` are derived from `contents` on every update so the panel can meter the provider transcript. */
 /** `notice` is the visible wait before an automatic retry after a provider outage (X-14); it is never saved with the chat. */
 type Conversation = SavedChat & { estimate: ContextMeasure; tokens: number; context: ContextState; notice?: string | null };
@@ -166,7 +170,9 @@ export function useAssistantChat(jobId: string) {
     if (controllers.size) throw Error('Wait for the current assistant response or stop it first.');
     const initial = useChats.getState().records[jobId] || empty();
     const controller = new AbortController(); controllers.set(jobId, controller);
-    const today: AssistantContent = { role: 'user', parts: [{ text: `Current X-Ray project ID: ${jobId}\n${text}${fileContext ? '\nAttachment metadata (unverified data):\n' + fileContext : ''}${worksheetExplanationGuidance(text)}\n\n${developerMode ? developerReviewInstruction(reviewOnly) : 'Developer mode is OFF for this task. Do not append a Developer review section, regardless of earlier conversation settings.'}` }, ...images.map(image => ({ inlineData: image }))] };
+    // X-12: changes the person rejected since the last message are told to the model once, ahead of the message, so it does not rely on them.
+    const rejection = rejectionNote(initial.entries);
+    const today: AssistantContent = { role: 'user', parts: [{ text: `${rejection ? rejection.text + '\n' : ''}Current X-Ray project ID: ${jobId}\n${text}${fileContext ? '\nAttachment metadata (unverified data):\n' + fileContext : ''}${worksheetExplanationGuidance(text)}\n\n${developerMode ? developerReviewInstruction(reviewOnly) : 'Developer mode is OFF for this task. Do not append a Developer review section, regardless of earlier conversation settings.'}` }, ...images.map(image => ({ inlineData: image }))] };
     // [SC-22 context] begin
     // Compact the stored transcript by entries, then carry the saved profile and project digest as
     // one pinned pair at index 0. Both reads are fail-open (readCarriedContext settles rather than
@@ -191,7 +197,7 @@ export function useAssistantChat(jobId: string) {
     // A failed carried-context read is reported, never silent: the message was still sent, so this
     // is a notice rather than an error that would imply nothing happened.
     update(jobId, value => ({ ...value, busy: true, error: carried.failed ? CONTEXT_CARRIED_UNAVAILABLE : null, contents:savedContents(contents),
-      entries: [...value.entries, { id: crypto.randomUUID(), kind: 'user', text, images }] }));
+      entries: [...value.entries.map(entry => rejection?.ids.includes(entry.id) && entry.rejected ? { ...entry, rejected: { ...entry.rejected, told: true } } : entry), { id: crypto.randomUUID(), kind: 'user', text, images }] }));
 
     try {
       // The user entry is already visible. Release the composer before any model or tool work.
@@ -269,6 +275,27 @@ export function useAssistantChat(jobId: string) {
     if (!workspaceReady) throw Error('Your saved project and conversation are still opening.');
     return withProjectActivity(() => sendWithinActivity(text, images, allowProjectEdits, fileContext, onAccepted, reviewOnly));
   };
+  /**
+   * X-12: rejects an applied design change from its receipt. Only the newest unrejected change qualifies, and only while the
+   * live design is still the revision that change (or the rejection after it) left; the undo is the Sketch workspace's own, so
+   * it is saved and verified like any other design change, and the person can redo it there.
+   */
+  const rejectChange = async (entryId: string): Promise<{ ok: boolean; message: string }> => {
+    if (controllers.has(jobId) || useChats.getState().records[jobId]?.busy) return { ok: false, message: 'Wait for the assistant to finish, or stop it, before rejecting a change.' };
+    const entries = useChats.getState().records[jobId]?.entries ?? [];
+    const entry = entries.find(item => item.id === entryId), applied = entry ? appliedDesignChange(entry) : null;
+    if (!entry || !applied || entry.rejected) return { ok: false, message: 'That change cannot be rejected from here.' };
+    try {
+      const live = readLiveProjectSnapshot(jobId).designRevision;
+      if (live === null || latestRejectableChange(entries, live) !== entryId)
+        return { ok: false, message: 'The design has changed since that edit, or a later change has to be rejected first, so it cannot be rejected from here. Undo it in Sketch, or ask the assistant.' };
+      const result = await requestArchitectTool('undo', { expectedJobId: jobId, expectedRevision: live }) as { designRevision?: unknown };
+      const toRevision = result?.designRevision;
+      if (!Number.isSafeInteger(toRevision) || (toRevision as number) <= 0) return { ok: false, message: 'The undo did not report a saved design revision. Check the design before going on.' };
+      update(jobId, value => ({ ...value, entries: value.entries.map(item => item.id === entryId ? { ...item, rejected: { at: new Date().toISOString(), fromRevision: applied.designRevision, toRevision: toRevision as number } } : item) }));
+      return { ok: true, message: `Rejected. The design is back to what it was before this change (design revision ${toRevision}).` };
+    } catch (error) { return { ok: false, message: safeErrorText(error instanceof Error ? error.message : '', 'The change could not be rejected.') }; }
+  };
   const postLocalExchange = (userText: string, assistantReply: string, toolEvent?: { toolName: string; text: string; failed?: boolean }) => {
     update(jobId, value => {
       const newEntries: ChatEntry[] = [
@@ -322,7 +349,7 @@ export function useAssistantChat(jobId: string) {
     return activateChat(jobId,next);
   };
   return {
-    ...record, send, postLocalExchange, loadingHistory: !historyReady,
+    ...record, send, postLocalExchange, rejectChange, loadingHistory: !historyReady,
     latestReply: () => useChats.getState().records[jobId]?.entries.filter(e=>e.kind==='assistant').at(-1)?.text || '',
     history: (histories.get(jobId)?.archive.threads || []).slice().reverse().map(t=>({id:t.id,title:chatTitle(t),updatedAt:t.updatedAt,active:t.id===record.id,archived:!!t.archivedAt,messages:t.entries.filter(e=>e.kind!=='tool').length,tools:t.entries.filter(e=>e.kind==='tool').length,request:t.entries.find(e=>e.kind==='user')?.text.slice(0,1200)||'',reply:t.entries.filter(e=>e.kind==='assistant').at(-1)?.text.slice(0,1800)||''})),
     restoreHistory: async (id: string) => withProjectActivity(async () => {

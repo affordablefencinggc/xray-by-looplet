@@ -20,6 +20,8 @@ export type ConversationViewProps = {
   entries: ChatEntry[]; busy: boolean; error: string | null; loadingHistory?: boolean;
   /** The wait before an automatic retry after a provider outage (X-14), shown while it lasts. */
   notice?: string | null;
+  /** The one applied design change that may be rejected now (rejectChange.ts), and the action that rejects it (X-12). */
+  rejectableChangeId?: string | null; onRejectChange?: (entryId: string) => Promise<{ ok: boolean; message: string }>;
   /** Sends the clicked pill or inline text immediately (same attachments and permission as the composer). */
   onAction?: (text: string) => void;
   /** Adds a chat image to the pending attachments as a "Reference". */
@@ -64,8 +66,11 @@ function ReplyOptions({ options, stale, disabled, inline, onAction }: { options:
  * A tool receipt in plain words: title, status and a one-line summary. The raw receipt stays in the
  * DOM but hidden (never displayed, skipped by assistive technology) so automated checks keep their contract.
  */
-function ToolRow({ entry }: { entry: ChatEntry }) {
+function ToolRow({ entry, canReject = false, onRejectChange }: { entry: ChatEntry; canReject?: boolean; onRejectChange?: (entryId: string) => Promise<{ ok: boolean; message: string }> }) {
   const view = describeToolReceipt(entry);
+  // X-12: rejecting an applied design change from its own receipt. The outcome stays beside the receipt it belongs to.
+  const [working, setWorking] = useState(false), [outcome, setOutcome] = useState<{ ok: boolean; message: string } | null>(null);
+  const reject = async () => { if (!onRejectChange) return; setWorking(true); try { setOutcome(await onRejectChange(entry.id)); } finally { setWorking(false); } };
   const Icon = view.status === 'running' ? LoaderCircle : view.status === 'failed' ? AlertTriangle : CheckCircle2;
   return <div className={`assistant-tool-row is-${view.status}`}>
     <strong className="assistant-tool-name" hidden>{entry.toolName}</strong>
@@ -80,11 +85,14 @@ function ToolRow({ entry }: { entry: ChatEntry }) {
         {typeof entry.projectRevision === 'number' ? ` · revision ${entry.projectRevision}` : ''}
       </span>
     )}
+    {entry.rejected && <span className="assistant-tool-rejected" data-rejected>Rejected by you. The design is back to what it was before this change (design revision {entry.rejected.toRevision}).</span>}
+    {canReject && !entry.rejected && onRejectChange && <button type="button" className="assistant-pill assistant-reject-change" aria-label="Reject this change" disabled={working} onClick={() => void reject()}>Reject this change</button>}
+    {outcome && !entry.rejected && <span role="status" className="assistant-tool-reject-outcome" data-ok={outcome.ok}>{outcome.message}</span>}
     <span className="assistant-receipt-raw" hidden aria-hidden="true">{view.status === 'running' ? entry.text : view.status === 'failed' ? `Action failed — inspect details${entry.text}` : `Tool result${entry.text}`}</span>
   </div>;
 }
 
-export function ConversationView({ startedAt, selectedNcc = [], onSelectNcc, entries, busy, error, notice = null, loadingHistory = false, onAction, onAttachImage, suggestions, disabled = false }: ConversationViewProps) {
+export function ConversationView({ startedAt, selectedNcc = [], onSelectNcc, entries, busy, error, notice = null, rejectableChangeId = null, onRejectChange, loadingHistory = false, onAction, onAttachImage, suggestions, disabled = false }: ConversationViewProps) {
   // The seeded handover note is context, never a set of choices to re-send.
   const parsed = useMemo(() => new Map(entries.filter(entry => entry.kind === 'assistant' && !entry.text.startsWith(HANDOVER_CONTINUED_PREFIX)).map(entry => [entry.id, parseReplyOptions(entry.text)] as const)), [entries]);
   const lastAssistantId = [...entries].reverse().find(entry => entry.kind === 'assistant')?.id;
@@ -112,7 +120,7 @@ export function ConversationView({ startedAt, selectedNcc = [], onSelectNcc, ent
       const handover = entry.kind === 'assistant' && entry.text.startsWith(HANDOVER_CONTINUED_PREFIX);
       return <article key={entry.id} className={`assistant-chat-entry is-${entry.kind}${handover ? ' is-handover' : ''}`} data-tool={entry.toolName} data-failed={entry.failed || undefined}>
         {entry.kind === 'tool'
-          ? <ToolRow entry={entry} />
+          ? <ToolRow entry={entry} canReject={entry.id === rejectableChangeId && !busy} onRejectChange={onRejectChange} />
           : <>
             <strong>{entry.kind === 'user' ? 'You' : 'Assistant'}</strong>
             {entry.kind === 'user'

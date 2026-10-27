@@ -12,7 +12,9 @@ import { ExecutionSettings } from './assistant/ExecutionSettings';
 import { ASSISTANT_SETTINGS_SECTIONS, SectionJump } from "./SectionJump";
 import { AssistantFiles } from './assistant/AssistantFiles';
 import { ASSISTANT_FILE_ACCEPT, MAX_ASSISTANT_FILES, attachmentImagePreview, storeAssistantFile, validateAssistantFile, type AssistantFile } from './assistant/attachmentFiles';
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { latestRejectableChange } from "./assistant/rejectChange";
+import { loadArchitect } from "./architect/persistence";
 import { createPortal } from "react-dom";
 import {
   ArrowUp,
@@ -145,6 +147,8 @@ export function LiveAssistant() {
   // [SC-18 projects/rail] end
   const pane = useStudio((s) => s.pane);
   const chat = useAssistantChat(jobId);
+  // X-12: the newest applied design change the person may still reject, given the design revision on disk now.
+  const rejectableChangeId = useMemo(() => { try { return latestRejectableChange(chat.entries, loadArchitect(jobId, localStorage).value.revision); } catch { return null; } }, [chat.entries, chat.busy, jobId]);
   // The Architectural workspace registers its controller after mount; re-render so the
   // "Select a shape to reference" pill appears as soon as the plan canvas is on screen.
   const [, setArchitectReady] = useState(0);
@@ -1018,6 +1022,8 @@ export function LiveAssistant() {
                   busy={chat.busy}
                   error={chat.error}
                   notice={chat.notice}
+                  rejectableChangeId={rejectableChangeId}
+                  onRejectChange={chat.rejectChange}
                   disabled={readingImages}
                   suggestions={dismissedCommands !== draft && suggestSlashCommands(draft).length ? undefined : suggestions}
                   onAction={(text) => void sendText(text)}
