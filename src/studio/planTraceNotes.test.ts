@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { angledWallsNote, dimensionCheckNote, openingsNote, openingsText, planTraceReadNotes, sheetsNotReadAdvice, sheetsNotReadText, thinnedOutlineNote } from "./planTraceNotes.ts";
+import { angledWallsNote, dimensionCheckNote, glazingWindowsNote, openingsNote, openingsText, planTraceReadNotes, sheetsNotReadAdvice, sheetsNotReadText, thinnedOutlineNote } from "./planTraceNotes.ts";
 
 const summary = (extra: Record<string, unknown>) => ({ wallRuns: 8, openings: 3, roofFaces: 4, objects: 12, visibleNamedRooms: 0, method: "m", status: "automatic-approximate", ...extra }) as Parameters<typeof planTraceReadNotes>[0];
 
@@ -107,6 +107,29 @@ test("a sheet whose marks are sized by an opening schedule says so, and says pla
   assert.equal(none, "Openings: 0 (0 doors, 0 windows, 0 not classified). The sheet marks 4 openings on the plan and lists them in an opening schedule, but no opening was found in the walls, so 4 doors are missing from this model. A mark gives a size, not a position, so none was placed.");
   assert.doesNotMatch(none, /window and door tags/, "a scheduled sheet never claims printed tags");
   assert.match(openingsNote(summary({ ...sized, openingTags: { found: 3, matched: 3, unmatchedWindows: 0, unmatchedDoors: 0, doorHeadMm: 2040 } }))!, /window and door tags on the sheet sit at an opening/, "printed tags read exactly as before");
+});
+
+test("a sheet whose tags are the drawing office's shorthand says how they read, that overhead doors set no head, and that no opening was made from a tag", () => {
+  const sized = { openings: 3, doors: 2, windows: 1, unclassifiedOpenings: 0 };
+  assert.equal(openingsNote(summary({ ...sized, openingTags: { found: 4, matched: 3, shorthand: 4, unmatchedWindows: 0, unmatchedDoors: 1, doorHeadMm: null } })),
+    "Openings: 3 (2 doors, 1 window, 0 not classified). 3 of the 4 window and door tags on the sheet sit at an opening and give it its size. They are the sheet's shorthand: height and width in decimetres, then a type (21-24SD is 2100 high and 2400 wide). A roller, sectional or panelift door sets no head for the other openings, and no opening is made from a tag. 1 tag sits away from every opening found, so 1 door is missing from this model. Without a tag, a door has a swing arc drawn on it, a window has paired interior lines confirming it, and a bare gap is not guessed.");
+  assert.doesNotMatch(openingsNote(summary({ ...sized, openingTags: { found: 3, matched: 3, unmatchedWindows: 0, unmatchedDoors: 0, doorHeadMm: 2040 } }))!, /shorthand/, "printed tags read exactly as before");
+  assert.doesNotMatch(openingsNote(summary({ ...sized, openingTags: { found: 3, matched: 3, fromSchedule: 3, unmatchedWindows: 0, unmatchedDoors: 0, doorHeadMm: 2040 } }))!, /shorthand/, "so do a schedule's marks");
+  assert.match(openingsNote(summary({ ...sized, glazingWindows: 1, openingTags: { found: 1, matched: 1, shorthand: 1, unmatchedWindows: 0, unmatchedDoors: 0, doorHeadMm: null } }))!, /^Openings: 3 \(2 doors, 1 window, 0 not classified\)\. 1 of the windows was read only because.* 1 of the 1 window and door tags on the sheet sit at an opening and give it its size\. They are the sheet's shorthand/, "the glazing sentence stays first");
+});
+
+test("windows read only from their drawn glazing are said so, with the warning that a sliding glass door looks the same, and a sheet without any says nothing new", () => {
+  assert.equal(glazingWindowsNote(0), "");
+  const plain = { openings: 11, doors: 3, windows: 0, unclassifiedOpenings: 8 };
+  assert.equal(openingsNote(summary(plain)), "Openings: 11 (3 doors, 0 windows, 8 not classified). A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed.", "a sheet with none reads exactly as before");
+  const five = { openings: 11, doors: 3, windows: 5, unclassifiedOpenings: 3, glazingWindows: 5 };
+  assert.equal(openingsText(summary(five)), "11 openings (3 doors, 5 windows, 3 not classified)", "they are counted as windows like any other");
+  assert.equal(openingsNote(summary(five)),
+    "Openings: 11 (3 doors, 5 windows, 3 not classified). 5 of the windows were read only because several separate lines are drawn across each gap between their jambs, the way a window frame and its glass are drawn; no tag sized them. A sliding glass door drawn the same way would look the same, so check them against the plan. A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed.");
+  const one = openingsNote(summary({ ...five, windows: 1, glazingWindows: 1 }))!;
+  assert.match(one, /1 of the windows was read only because several separate lines are drawn across its gap between its jambs.*no tag sized it\. A sliding glass door drawn the same way would look the same, so check it against the plan\./);
+  const tagged = openingsNote(summary({ ...five, glazingWindows: 2, openingTags: { found: 3, matched: 3, unmatchedWindows: 0, unmatchedDoors: 0, doorHeadMm: 2040 } }))!;
+  assert.match(tagged, /^Openings: 11 \(3 doors, 5 windows, 3 not classified\)\. 2 of the windows were read only because.* 3 of the 3 window and door tags on the sheet sit at an opening and give it its size\./, "the glazing windows are said before the tags' sentence, and the tags' own sentences are unchanged");
 });
 
 test("the viewer shows these notes and the classified opening count in the view itself", () => {

@@ -1,0 +1,506 @@
+{
+  "model": "jev-latest",
+  "state": {
+    "proposed_reply": "# Delivery: T7 recorded-view backup and export\n\nDate: 2026-10-27\nBranch: `feature/t7-recorded-views`\nVerified work tip before this handoff note: f3ee88f6f5dc02c3e57748c8c89080faff4443cd\nT7 code H0: `59cab5345a2773c6bbde3acad28cc31c9390fa27`\nIntegrated row-code pin: `b13d9c822ef2d9b1843bd7c1343516c81a8db41f`\nFinal row-evidence H1: `55d42e94b5177d855a9e352bd2d5684675d65e1d`\nFinal register/H1 verifier tree: `a5bece48d695fa14eababd3c5174518cf08e7830`\nH2 code and verifier checkpoint: a5218e5d3bd11d81e774e4ef8a934af90d380890\r\nPost-H2 evidence checkpoint: f3ee88f6f5dc02c3e57748c8c89080faff4443cd\n\n## Scope delivered\n\nT7 adds source-bound recorded views to workspace backup format v3. A backup contains a complete explicit list of the current project's recorded views. Version 1 and 2 backups remain readable; a version 2 backup without a view list preserves existing records, and version 3 requires the explicit list. Restore impact review identifies add, replace or remove operations at each exact record key; the workspace recovery journal restores the view record bytes with the workspace.\n\nFor R-07(b), the exported Model PNG includes the saved note footer only while the displayed source, camera, selection and display options still match the record. The Render page tells the person to restore the view in Model before using PNG export.\n\nThe recorded view remains a camera, selection, display-options and note snapshot. It does not add drawing markup, geometry, calibration, takeoff or construction-readiness claims.\n\n## Row states\n\nNo register state or checkbox changed. Each row remains at its prior state:\n\n| Row | Before | After | Evidence |\n|---|---|---|---|\n| R-01 | verified | verified | Integrated orbit, pan, zoom and fit reproof; 48 captures |\n| R-02 | verified | verified | Integrated fly and walk reproof; 38 captures |\n| R-07 | partial | partial | T7 PNG note export plus integrated viewer reproof |\n| R-08 | partial | partial | T7 backup and restore plus integrated viewer reproof |\n| R-14 | partial | partial | Integrated keyboard and export reproof; 24 captures |\n| X-07 | partial | partial | Refreshed proposal review evidence |\n| U-05 | partial | partial | Refreshed focus and contrast evidence |\n| U-06 | partial | partial | Refreshed touch and clipping evidence |\n| Z-09 | partial | partial | Refreshed resource-limit evidence |\n| Z-12 | partial | partial | Refreshed proof-expiry evidence; broader register findings remain open |\n| C-12 | partial | partial | Refreshed free-dimension evidence |\n| T-05 | partial | partial | Refreshed roof-area-basis evidence |\n\n## Verification\n\n- T7 focused recorded-view, render-tool, backup-validation, portable-archive and workspace-restore suites: 194/194 passed (proof/growth/2026-10-25-r08-record-restore/tests/viewpoint-record-suite.log).\n- Seven refreshed row suites: 137/137 passed (X-07 26, U-05 4, U-06 3, Z-09 84, Z-12 9, C-12 4, T-05 7). Their direct logs are in proof/growth/2026-10-27-r08-r07-recorded-view-backup-export/h2/reproof-*.log.\n- Full source suite on the integrated T7 code: 4,454 passed, 1 skipped, 0 failed (proof/growth/2026-10-27-r08-r07-recorded-view-backup-export/h1/source-tests-after-integration.log).\n- TypeScript check: exit 0. node scripts/with-app-env.mjs vite build: exit 0 under a 20 percent Windows Job Object CPU cap, read back before resume. Gate summary: proof/growth/2026-10-25-r08-record-restore/tests/typecheck-and-build.log.\n- Planning and governance tests: 78/78 passed at T7 H1. After final row-pin regeneration, the register, catalogue and coordination suites passed 34/34 (proof/growth/2026-10-27-r08-r07-recorded-view-backup-export/h2/planning-tests-after-final-pins.log).\n- Commit-pinned H2 verifiers: 127/127 checks across 11 row packages. Each pins H0 b13d9c82 and H1 a5bece48; the exact verifier and log paths and SHA-256 values are in proof/growth/2026-10-27-r08-r07-recorded-view-backup-export/h2/delivery-evidence-index.json.\n- Post-H2 node scripts/proof-expiry.mjs: 15 verified rows current, 0 expired, 0 unpinned; 43 partial rows fresh, 0 stale (proof/growth/2026-10-27-r08-r07-recorded-view-backup-export/h2/proof-expiry-after-h2.log).\n- The Z-12 browserless harness passed against code snapshot a5218e5d. It independently reports 15 verified current and 43 partial fresh, and confirms E-02 expires against historical pin 021f3582 but is current against its current pin (proof/growth/2026-10-27-r08-r07-recorded-view-backup-export/h2/z12-harness-after-h2.log and proof/growth/2026-10-22-z12-proof-expiry/browser/z12-proof-expiry.json).\n- The separate --register --json report remains incomplete. Of 42 ticked rows outside the pricing-rows package, 1 is current, 16 are expired and 25 have no code pin (proof/growth/2026-10-27-r08-r07-recorded-view-backup-export/h2/register-wide-after-h2.json). Z-12 stays partial and unticked; this delivery does not claim full register-wide expiry coverage.\n## Proof paths\n\n- T7 browser runs and exports: `proof/growth/2026-10-27-r08-r07-recorded-view-backup-export/`\n- Integrated R-01/R-02/R-14 proofs: `proof/growth/2026-10-25-r01-orbit-pan-zoom-fit/`, `proof/growth/2026-10-25-r02-fly-walk/`, `proof/growth/2026-10-25-r14-3d-keyboard-export/`\n- Seven refreshed partial rows and H2 verifiers:\n  - `proof/growth/2026-10-22-x07-layout-proposal-review/`\n  - `proof/growth/2026-10-22-u05-focus-contrast-labels/`\n  - `proof/growth/2026-10-22-u06-touch-no-clipping/`\n  - `proof/growth/2026-10-22-z09-resource-limits/`\n  - `proof/growth/2026-10-22-z12-proof-expiry/`\n  - `proof/growth/2026-10-22-c12-free-dimensions/`\n  - `proof/growth/2026-10-22-t05-roof-basis/`\n- Supplemental final-pin gates, direct expiry outputs and the hash-indexed evidence manifest: proof/growth/2026-10-27-r08-r07-recorded-view-backup-export/h2/\n- Row ledger: `walkthrough.md`\n\nAll 28 screenshots from the seven refreshed rows were opened and inspected. The T7 captures and both generated synthetic PNG exports, plus all dependent R-01/R-02/R-14 captures, were inspected. The 12 existing R-02 clipped red-picker captures were preserved, not opened, staged or committed.\n\n## Changed source files\n\nT7 source and test changes are in H0 `59cab534`:\n\n- `src/studio/BackupRestoreReview.tsx`\n- `src/studio/ProjectBackups.tsx`\n- `src/studio/RenderStudio.tsx`\n- `src/studio/SourceBuildingViewer.tsx`\n- `src/studio/SourceModelViewer.tsx`\n- `src/studio/backupRestorePreflight.test.ts`\n- `src/studio/backupRestorePreflight.ts`\n- `src/studio/modelViewSnapshot.test.ts`\n- `src/studio/modelViewSnapshot.ts`\n- `src/studio/persistence/portableArchive.test.ts`\n- `src/studio/persistence/portableArchive.ts`\n- `src/studio/persistence/projectArchive.test.ts`\n- `src/studio/persistence/projectArchive.ts`\n- `src/studio/projectBackup.test.ts`\n- `src/studio/projectBackup.ts`\n- `src/studio/projectBackupStorage.ts`\n- `src/studio/recordedViewPng.ts`\n- `src/studio/workspaceRestore.test.ts`\n- `src/studio/workspaceRestorePlan.ts`\n\nShared register and generated files touched: `PROFESSIONAL-A-Z-CHECKLIST.md`, `public/industry-coverage/catalogue.json`, `public/industry-coverage/index.html`, `public/industry-coverage/requirements.csv`, and `walkthrough.md`. No product source changed during the seven row reproofs.\n\n## Decisions and limits\n\n- Refreshed the seven stale partial proof packages discovered by the expiry gate because stale proof blocks delivery. Kept each row partial and unticked; no acceptance boundary was broadened.\n- X-07's local unauthenticated `GET /api/auth/get-session` returned one expected 404 per viewport. The harness records these expected environment responses; all other HTTP 400+ responses and browser errors are zero.\n- The T7 browser proof covers one synthetic plan trace and one document at desktop 1280x800 and tablet 834x1112. It does not establish a clean-profile, multi-document or multi-view backup, source-change-after-backup, every legacy restore combination, production, native or hardware behavior.\n- Camera and source values matched within 0.001 on restore. Cross-page re-rendered pixel hashes differed, so pixel equality is not claimed.\n- The 12 preserved R-02 red captures remain uncommitted. No packages were installed.\n- This branch is handed to the chief for merge; it was not merged into the integration branch here.\n\nJev review receipt: proof/growth/2026-10-27-r08-r07-recorded-view-backup-export/review/jev-delivery-r2-receipt.json (the earlier r1 revise response remains in the same folder).\n",
+    "evidence": {
+      "priorReview": {
+        "receipt": "proof/growth/2026-10-27-r08-r07-recorded-view-backup-export/review/jev-delivery-r1-receipt.json",
+        "approved": false,
+        "answers": {
+          "accuracy": "approve",
+          "requirementCoverage": "approve",
+          "actionability": "approve",
+          "evidenceMatch": "revise"
+        },
+        "note": "The r1 receipt contains no reviewer rationale. This packet adds exact verifier outputs, direct post-H2 gate outputs and their hashes; no claim is made about why r1 selected revise."
+      },
+      "commits": {
+        "t7CodeH0": "59cab5345a2773c6bbde3acad28cc31c9390fa27",
+        "integratedCodeH0": "b13d9c822ef2d9b1843bd7c1343516c81a8db41f",
+        "browserSource": "08eada20ad00e38b3426a6943d04f6546c92e747",
+        "finalH1": "a5bece48d695fa14eababd3c5174518cf08e7830"
+      },
+      "branchTip": "f3ee88f6f5dc02c3e57748c8c89080faff4443cd",
+      "codeSnapshot": "a5218e5d3bd11d81e774e4ef8a934af90d380890",
+      "evidenceIndex": {
+        "path": "proof/growth/2026-10-27-r08-r07-recorded-view-backup-export/h2/delivery-evidence-index.json",
+        "sha256": "4a6eb2357b3b82e18264375ee089f705476c186043e06d195c23f315e65edf7e",
+        "verifierSummary": {
+          "packages": 11,
+          "passed": 127,
+          "failed": 0,
+          "h0": "b13d9c822ef2d9b1843bd7c1343516c81a8db41f",
+          "h1": "a5bece48d695fa14eababd3c5174518cf08e7830",
+          "packageEvidence": [
+            {
+              "row": "C-12",
+              "checks": 11,
+              "verifier": "proof/growth/2026-10-22-c12-free-dimensions/verify.mjs",
+              "verifierSha256": "3714478798153d8183ce8071975d415dbc315fbab2e3bdea4c2bb2dbe1781c54",
+              "log": "proof/growth/2026-10-22-c12-free-dimensions/verification.log",
+              "logSha256": "d0ac5e1a7451071678cf2bc3dd63fc77fb3001ed0551c68abef9fc9b317a46f6",
+              "h0": "b13d9c822ef2d9b1843bd7c1343516c81a8db41f",
+              "h1": "a5bece48d695fa14eababd3c5174518cf08e7830"
+            },
+            {
+              "row": "T-05",
+              "checks": 11,
+              "verifier": "proof/growth/2026-10-22-t05-roof-basis/verify.mjs",
+              "verifierSha256": "09cb66c833139a96306484da65900f0e583cbd6840acd483e6b2dd7485403040",
+              "log": "proof/growth/2026-10-22-t05-roof-basis/verification.log",
+              "logSha256": "1c7f7c78678254053d980e883eaa672c8b722f584e59baaa83c5264a889d76f6",
+              "h0": "b13d9c822ef2d9b1843bd7c1343516c81a8db41f",
+              "h1": "a5bece48d695fa14eababd3c5174518cf08e7830"
+            },
+            {
+              "row": "U-05",
+              "checks": 11,
+              "verifier": "proof/growth/2026-10-22-u05-focus-contrast-labels/verify.mjs",
+              "verifierSha256": "ae3c3400eba9bb1169153ae6758ca3886acf9eb9a47afd3b3ee51cf34afa4304",
+              "log": "proof/growth/2026-10-22-u05-focus-contrast-labels/verification.log",
+              "logSha256": "0174393fccc280142d3d006312e941345a3f5ba03632b99504881fae4a38ec69",
+              "h0": "b13d9c822ef2d9b1843bd7c1343516c81a8db41f",
+              "h1": "a5bece48d695fa14eababd3c5174518cf08e7830"
+            },
+            {
+              "row": "U-06",
+              "checks": 11,
+              "verifier": "proof/growth/2026-10-22-u06-touch-no-clipping/verify.mjs",
+              "verifierSha256": "f29ba63afad7bebe8b4be01537cbc92dc9d4e0e14b6e6ee29f575a730cafb22a",
+              "log": "proof/growth/2026-10-22-u06-touch-no-clipping/verification.log",
+              "logSha256": "5f0aa0d9cc02916f1ad73cc57035aa8e192f3a3e8a36d093bf1c7d06203d690d",
+              "h0": "b13d9c822ef2d9b1843bd7c1343516c81a8db41f",
+              "h1": "a5bece48d695fa14eababd3c5174518cf08e7830"
+            },
+            {
+              "row": "X-07",
+              "checks": 11,
+              "verifier": "proof/growth/2026-10-22-x07-layout-proposal-review/verify.mjs",
+              "verifierSha256": "b7b56b49c6f591dde5620e4ff4a2ce33a87a544725ab9d9e5a87e1c92efc21d0",
+              "log": "proof/growth/2026-10-22-x07-layout-proposal-review/verification.log",
+              "logSha256": "edaabfed31c94cf61d9f2c24c8f90607672affec4d46d79d9c79740a2de50f17",
+              "h0": "b13d9c822ef2d9b1843bd7c1343516c81a8db41f",
+              "h1": "a5bece48d695fa14eababd3c5174518cf08e7830"
+            },
+            {
+              "row": "Z-09",
+              "checks": 11,
+              "verifier": "proof/growth/2026-10-22-z09-resource-limits/verify.mjs",
+              "verifierSha256": "6f790cba8ef9ee592cb9ebe6dcfef9365f5123c61d3dec6e2fea631a44fdeae7",
+              "log": "proof/growth/2026-10-22-z09-resource-limits/verification.log",
+              "logSha256": "6fdcfb8a7e6d96679842edd6fba37dc123313e36a1d13d8cefd1bf0a1dae38d7",
+              "h0": "b13d9c822ef2d9b1843bd7c1343516c81a8db41f",
+              "h1": "a5bece48d695fa14eababd3c5174518cf08e7830"
+            },
+            {
+              "row": "Z-12",
+              "checks": 11,
+              "verifier": "proof/growth/2026-10-22-z12-proof-expiry/verify.mjs",
+              "verifierSha256": "9379d27fde7d29a6dc7409d74e3f43ebe8a68a90d0366df9eb29c5c73d6db3a2",
+              "log": "proof/growth/2026-10-22-z12-proof-expiry/verification.log",
+              "logSha256": "dedafa4e551bc8513f8f5d177c291fde6e7f5cc6298b395dc4e78b237d0e4501",
+              "h0": "b13d9c822ef2d9b1843bd7c1343516c81a8db41f",
+              "h1": "a5bece48d695fa14eababd3c5174518cf08e7830"
+            },
+            {
+              "row": "R-01",
+              "checks": 11,
+              "verifier": "proof/growth/2026-10-25-r01-orbit-pan-zoom-fit/verify.mjs",
+              "verifierSha256": "bf275305eb1f382275e08fced93ae8581d21912031f59254bdb8710dca714e98",
+              "log": "proof/growth/2026-10-25-r01-orbit-pan-zoom-fit/verification.log",
+              "logSha256": "67ce6a5298e7b13bcba8e4bdc5ab127b65cc2a8f8a37bf61db19d675bd71abf5",
+              "h0": "b13d9c822ef2d9b1843bd7c1343516c81a8db41f",
+              "h1": "a5bece48d695fa14eababd3c5174518cf08e7830"
+            },
+            {
+              "row": "R-02",
+              "checks": 11,
+              "verifier": "proof/growth/2026-10-25-r02-fly-walk/verify.mjs",
+              "verifierSha256": "90b9e5860785ed5d99fb3dd67fb8e5cae53e3cb66a12b36fb071497b9c684752",
+              "log": "proof/growth/2026-10-25-r02-fly-walk/verification.log",
+              "logSha256": "1c8e439212a79a468aa09d869abbe791ac3e420ca98865a9864db8dfa514cdc4",
+              "h0": "b13d9c822ef2d9b1843bd7c1343516c81a8db41f",
+              "h1": "a5bece48d695fa14eababd3c5174518cf08e7830"
+            },
+            {
+              "row": "R-07+R-08",
+              "checks": 17,
+              "verifier": "proof/growth/2026-10-25-r08-record-restore/verify.mjs",
+              "verifierSha256": "b70929d22b396b22e10a43fd346189cfed1e2ca293afe4908842fcaa0a6f8535",
+              "log": "proof/growth/2026-10-25-r08-record-restore/verification.log",
+              "logSha256": "3defa3f0f0e01a5a51f5c5036701709cffc65730fbb22b0c2e07eb3b9db6d6eb",
+              "h0": "b13d9c822ef2d9b1843bd7c1343516c81a8db41f",
+              "h1": "a5bece48d695fa14eababd3c5174518cf08e7830"
+            },
+            {
+              "row": "R-14",
+              "checks": 11,
+              "verifier": "proof/growth/2026-10-25-r14-3d-keyboard-export/verify.mjs",
+              "verifierSha256": "0333e7fa32efd18fa5529c01cb6d88f961a7c8afb4fa00017962448ca1f2b011",
+              "log": "proof/growth/2026-10-25-r14-3d-keyboard-export/verification.log",
+              "logSha256": "c15c04af9460602749356397818815e930686b189bf5ff0b1f35bc2a666fc120",
+              "h0": "b13d9c822ef2d9b1843bd7c1343516c81a8db41f",
+              "h1": "a5bece48d695fa14eababd3c5174518cf08e7830"
+            }
+          ]
+        },
+        "browserSummary": [
+          {
+            "row": "R-07(b)",
+            "result": "PASS",
+            "sourceCommit": "08eada20ad00e38b3426a6943d04f6546c92e747",
+            "passingChecks": 10,
+            "screenshots": 4,
+            "browserErrors": 0,
+            "checkIds": [
+              "record-has-the-note",
+              "restore-shows-the-recorded-trace",
+              "download-is-a-png",
+              "png-includes-the-recorded-note",
+              "png-preserves-the-canvas-and-adds-a-note-footer"
+            ],
+            "json": "proof/growth/2026-10-27-r08-r07-recorded-view-backup-export/browser/r07-recorded-png.json",
+            "jsonSha256": "214ea591cfee8d7e9a8d1c4b7830970b371770ec39698fb413dcdf09495b411a",
+            "exports": [
+              {
+                "viewport": "desktop-1280x800",
+                "path": "exports/desktop-1280x800-recorded-view.png",
+                "sha256": "383a7f7bd4c8440b5be3e8242c9f9fee22b1741547b223da54d03ae0aae6a697",
+                "dimensions": {
+                  "width": 1278,
+                  "height": 512
+                },
+                "canvasSize": {
+                  "width": 1278,
+                  "height": 480
+                },
+                "footerText": "Recorded view note: T7 synthetic view note: north corner"
+              },
+              {
+                "viewport": "tablet-834x1112",
+                "path": "exports/tablet-834x1112-recorded-view.png",
+                "sha256": "77ceba2458483102bf399d5d0f2123f0f93111f8716969916f0e94b33a3f390a",
+                "dimensions": {
+                  "width": 832,
+                  "height": 699
+                },
+                "canvasSize": {
+                  "width": 832,
+                  "height": 667
+                },
+                "footerText": "Recorded view note: T7 synthetic view note: north corner"
+              }
+            ]
+          },
+          {
+            "row": "R-08(b)",
+            "result": "PASS",
+            "sourceCommit": "08eada20ad00e38b3426a6943d04f6546c92e747",
+            "passingChecks": 28,
+            "screenshots": 16,
+            "browserErrors": 0,
+            "checkIds": [
+              "synthetic-plan-trace-is-visible",
+              "view-and-note-are-recorded",
+              "one-source-bound-view-is-saved",
+              "record-key-matches-project-document-and-source",
+              "backup-contains-the-exact-record",
+              "backup-view-retains-the-note-and-source-identity",
+              "view-record-is-absent-before-restore",
+              "removed-view-is-not-shown-before-restore",
+              "impact-review-shows-view-as-add",
+              "restore-writes-back-the-exact-view-record",
+              "restored-workspace-is-ready",
+              "visualise-navigation-is-available-after-restore",
+              "restored-project-shows-the-recorded-note",
+              "restored-camera-matches-the-recorded-camera-and-source"
+            ],
+            "json": "proof/growth/2026-10-27-r08-r07-recorded-view-backup-export/browser/r08-backup-restore.json",
+            "jsonSha256": "6a694603f16428403bfa89b078853820af3dad6e309ba21f57301ff7abce314a",
+            "exports": [
+              {
+                "viewport": "desktop-1280x800",
+                "path": "exports/desktop-1280x800-project-backup.json",
+                "sha256": "8b79b03233cd6c53106056aa1635d39a65764138d5da5e7dd144bf7b6ac3353b",
+                "format": "xray.workspace-backup/v3",
+                "modelViewCount": 1,
+                "recordKey": [
+                  "job-f8db1ef8-643b-43dc-a4f2-f1ff7a7c8fdb",
+                  "document-6632990b-aa39-447b-99c3-334812ea67be",
+                  "c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198"
+                ]
+              },
+              {
+                "viewport": "tablet-834x1112",
+                "path": "exports/tablet-834x1112-project-backup.json",
+                "sha256": "92f5adcbc385d18c50d9dcefe08cfb13f2730919fc1bb79edcf7a7301d1d81f6",
+                "format": "xray.workspace-backup/v3",
+                "modelViewCount": 1,
+                "recordKey": [
+                  "job-e9597b5e-02ac-4180-8e7c-24f89a44bcdd",
+                  "document-fbf3f9d9-6c6c-4646-a580-8b23ec747995",
+                  "c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198"
+                ]
+              }
+            ]
+          }
+        ],
+        "refreshedPartialRowSuites": [
+          {
+            "source": "proof/growth/2026-10-27-r08-r07-recorded-view-backup-export/h2/reproof-x07.log",
+            "row": "X-07",
+            "passed": 26
+          },
+          {
+            "source": "proof/growth/2026-10-27-r08-r07-recorded-view-backup-export/h2/reproof-u05.log",
+            "row": "U-05",
+            "passed": 4
+          },
+          {
+            "source": "proof/growth/2026-10-27-r08-r07-recorded-view-backup-export/h2/reproof-u06.log",
+            "row": "U-06",
+            "passed": 3
+          },
+          {
+            "source": "proof/growth/2026-10-27-r08-r07-recorded-view-backup-export/h2/reproof-z09.log",
+            "row": "Z-09",
+            "passed": 84
+          },
+          {
+            "source": "proof/growth/2026-10-27-r08-r07-recorded-view-backup-export/h2/reproof-z12.log",
+            "row": "Z-12",
+            "passed": 9
+          },
+          {
+            "source": "proof/growth/2026-10-27-r08-r07-recorded-view-backup-export/h2/reproof-c12.log",
+            "row": "C-12",
+            "passed": 4
+          },
+          {
+            "source": "proof/growth/2026-10-27-r08-r07-recorded-view-backup-export/h2/reproof-t05.log",
+            "row": "T-05",
+            "passed": 7
+          }
+        ],
+        "refreshedPartialTotals": {
+          "passed": 137,
+          "screenshotsInspected": 28
+        },
+        "proofExpiry": {
+          "verifiedCurrent": 15,
+          "verifiedExpired": 0,
+          "verifiedUnpinned": 0,
+          "partialFresh": 43,
+          "partialStale": 0,
+          "source": "proof/growth/2026-10-27-r08-r07-recorded-view-backup-export/h2/proof-expiry-after-h2.log",
+          "sha256": "5178d8bb99494de2c8d25b326ffdd9e214954e7324642afdec2621e99348651d"
+        },
+        "registerWide": {
+          "tickedOutsidePricing": 42,
+          "current": 1,
+          "expired": 16,
+          "noPin": 25,
+          "noDeps": 0,
+          "source": "proof/growth/2026-10-27-r08-r07-recorded-view-backup-export/h2/register-wide-after-h2.json",
+          "sha256": "4986b3b698cb8d69526830b59e6be6f47a146b760095d321e278d5c3604bef4f"
+        }
+      },
+      "directVerifierOutputs": [
+        {
+          "row": "C-12",
+          "path": "proof/growth/2026-10-22-c12-free-dimensions/verification.log",
+          "sha256": "d0ac5e1a7451071678cf2bc3dd63fc77fb3001ed0551c68abef9fc9b317a46f6",
+          "fullOutput": "PASS pinned commits exist and H0 is an ancestor of H1 - H0 b13d9c82 -> H1 a5bece48\nPASS C-12: the browser result passed, with no console errors, on a tree whose code for this row is H0's - 2 runs, 4 captures, 0 errors\nPASS C-12: every fixture matches its recorded SHA-256 - 0 fixture(s)\nPASS C-12: every capture is a PNG at its viewport size with the recorded SHA-256 - 4 captures\nPASS C-12: suite logs passed with no failures - tests/free-dimensions-suite.log\nPASS C-12: typecheck and build exited 0 at the H0 commit; the standing suite had no failures - 4455 tests in 13 batches\nPASS C-12: the proof commit did not change this row's code - 5 code paths identical at H0 and H1\nPASS C-12: the register row is unticked and partial and names this proof - state partial\nPASS C-12: the register totals are internally consistent and the generated catalogue agrees - verified 57, partial 109\nPASS C-12: the steps file quotes the acceptance, names both commits and states its limits - proof/growth/2026-10-22-c12-free-dimensions/steps/C-12.md\nPASS C-12: the walkthrough records this row - entry present\n\nPASS 11/11 checks, 0 failures\nexit: 0\n"
+        },
+        {
+          "row": "T-05",
+          "path": "proof/growth/2026-10-22-t05-roof-basis/verification.log",
+          "sha256": "1c7f7c78678254053d980e883eaa672c8b722f584e59baaa83c5264a889d76f6",
+          "fullOutput": "PASS pinned commits exist and H0 is an ancestor of H1 - H0 b13d9c82 -> H1 a5bece48\nPASS T-05: the browser result passed, with no console errors, on a tree whose code for this row is H0's - 2 runs, 4 captures, 0 errors\nPASS T-05: every fixture matches its recorded SHA-256 - 0 fixture(s)\nPASS T-05: every capture is a PNG at its viewport size with the recorded SHA-256 - 4 captures\nPASS T-05: suite logs passed with no failures - tests/roof-basis-suite.log\nPASS T-05: typecheck and build exited 0 at the H0 commit; the standing suite had no failures - 4455 tests in 13 batches\nPASS T-05: the proof commit did not change this row's code - 4 code paths identical at H0 and H1\nPASS T-05: the register row is unticked and partial and names this proof - state partial\nPASS T-05: the register totals are internally consistent and the generated catalogue agrees - verified 57, partial 109\nPASS T-05: the steps file quotes the acceptance, names both commits and states its limits - proof/growth/2026-10-22-t05-roof-basis/steps/T-05.md\nPASS T-05: the walkthrough records this row - entry present\n\nPASS 11/11 checks, 0 failures\nexit: 0\n"
+        },
+        {
+          "row": "U-05",
+          "path": "proof/growth/2026-10-22-u05-focus-contrast-labels/verification.log",
+          "sha256": "0174393fccc280142d3d006312e941345a3f5ba03632b99504881fae4a38ec69",
+          "fullOutput": "PASS pinned commits exist and H0 is an ancestor of H1 - H0 b13d9c82 -> H1 a5bece48\nPASS U-05: the browser result passed, with no console errors, on a tree whose code for this row is H0's - 2 runs, 6 captures, 0 errors\nPASS U-05: every fixture matches its recorded SHA-256 - 0 fixture(s)\nPASS U-05: every capture is a PNG at its viewport size with the recorded SHA-256 - 6 captures\nPASS U-05: suite logs passed with no failures - tests/focus-contrast-suite.log\nPASS U-05: typecheck and build exited 0 at the H0 commit; the standing suite had no failures - 4455 tests in 13 batches\nPASS U-05: the proof commit did not change this row's code - 4 code paths identical at H0 and H1\nPASS U-05: the register row is unticked and partial and names this proof - state partial\nPASS U-05: the register totals are internally consistent and the generated catalogue agrees - verified 57, partial 109\nPASS U-05: the steps file quotes the acceptance, names both commits and states its limits - proof/growth/2026-10-22-u05-focus-contrast-labels/steps/U-05.md\nPASS U-05: the walkthrough records this row - entry present\n\nPASS 11/11 checks, 0 failures\nexit: 0\n"
+        },
+        {
+          "row": "U-06",
+          "path": "proof/growth/2026-10-22-u06-touch-no-clipping/verification.log",
+          "sha256": "5f0aa0d9cc02916f1ad73cc57035aa8e192f3a3e8a36d093bf1c7d06203d690d",
+          "fullOutput": "PASS pinned commits exist and H0 is an ancestor of H1 - H0 b13d9c82 -> H1 a5bece48\nPASS U-06: the browser result passed, with no console errors, on a tree whose code for this row is H0's - 2 runs, 4 captures, 0 errors\nPASS U-06: every fixture matches its recorded SHA-256 - 1 fixture(s)\nPASS U-06: every capture is a PNG at its viewport size with the recorded SHA-256 - 4 captures\nPASS U-06: suite logs passed with no failures - tests/touch-targets-suite.log\nPASS U-06: typecheck and build exited 0 at the H0 commit; the standing suite had no failures - 4455 tests in 13 batches\nPASS U-06: the proof commit did not change this row's code - 3 code paths identical at H0 and H1\nPASS U-06: the register row is unticked and partial and names this proof - state partial\nPASS U-06: the register totals are internally consistent and the generated catalogue agrees - verified 57, partial 109\nPASS U-06: the steps file quotes the acceptance, names both commits and states its limits - proof/growth/2026-10-22-u06-touch-no-clipping/steps/U-06.md\nPASS U-06: the walkthrough records this row - entry present\n\nPASS 11/11 checks, 0 failures\nexit: 0\n"
+        },
+        {
+          "row": "X-07",
+          "path": "proof/growth/2026-10-22-x07-layout-proposal-review/verification.log",
+          "sha256": "edaabfed31c94cf61d9f2c24c8f90607672affec4d46d79d9c79740a2de50f17",
+          "fullOutput": "PASS pinned commits exist and H0 is an ancestor of H1 - H0 b13d9c82 -> H1 a5bece48\nPASS X-07: the browser result passed, with no console errors, on a tree whose code for this row is H0's - 2 runs, 4 captures, 0 errors\nPASS X-07: every fixture matches its recorded SHA-256 - 0 fixture(s)\nPASS X-07: every capture is a PNG at its viewport size with the recorded SHA-256 - 4 captures\nPASS X-07: suite logs passed with no failures - tests/layout-ai-suite.log\nPASS X-07: typecheck and build exited 0 at the H0 commit; the standing suite had no failures - 4455 tests in 13 batches\nPASS X-07: the proof commit did not change this row's code - 5 code paths identical at H0 and H1\nPASS X-07: the register row is unticked and partial and names this proof - state partial\nPASS X-07: the register totals are internally consistent and the generated catalogue agrees - verified 57, partial 109\nPASS X-07: the steps file quotes the acceptance, names both commits and states its limits - proof/growth/2026-10-22-x07-layout-proposal-review/steps/X-07.md\nPASS X-07: the walkthrough records this row - entry present\n\nPASS 11/11 checks, 0 failures\nexit: 0\n"
+        },
+        {
+          "row": "Z-09",
+          "path": "proof/growth/2026-10-22-z09-resource-limits/verification.log",
+          "sha256": "6fdcfb8a7e6d96679842edd6fba37dc123313e36a1d13d8cefd1bf0a1dae38d7",
+          "fullOutput": "PASS pinned commits exist and H0 is an ancestor of H1 - H0 b13d9c82 -> H1 a5bece48\nPASS Z-09: the browser result passed, with no console errors, on a tree whose code for this row is H0's - 2 runs, 6 captures, 0 errors\nPASS Z-09: every fixture matches its recorded SHA-256 - 0 fixture(s)\nPASS Z-09: every capture is a PNG at its viewport size with the recorded SHA-256 - 6 captures\nPASS Z-09: suite logs passed with no failures - tests/z09-storage-suites.log\nPASS Z-09: typecheck and build exited 0 at the H0 commit; the standing suite had no failures - 4455 tests in 13 batches\nPASS Z-09: the proof commit did not change this row's code - 5 code paths identical at H0 and H1\nPASS Z-09: the register row is unticked and partial and names this proof - state partial\nPASS Z-09: the register totals are internally consistent and the generated catalogue agrees - verified 57, partial 109\nPASS Z-09: the steps file quotes the acceptance, names both commits and states its limits - proof/growth/2026-10-22-z09-resource-limits/steps/Z-09.md\nPASS Z-09: the walkthrough records this row - entry present\n\nPASS 11/11 checks, 0 failures\nexit: 0\n"
+        },
+        {
+          "row": "Z-12",
+          "path": "proof/growth/2026-10-22-z12-proof-expiry/verification.log",
+          "sha256": "dedafa4e551bc8513f8f5d177c291fde6e7f5cc6298b395dc4e78b237d0e4501",
+          "fullOutput": "PASS pinned commits exist and H0 is an ancestor of H1 - H0 b13d9c82 -> H1 a5bece48\nPASS Z-12: the browser result passed, with no console errors, on a tree whose code for this row is H0's - 0 runs, 0 captures, 0 errors\nPASS Z-12: every fixture matches its recorded SHA-256 - 0 fixture(s)\nPASS Z-12: every capture is a PNG at its viewport size with the recorded SHA-256 - 0 captures\nPASS Z-12: suite logs passed with no failures - tests/proof-expiry-suite.log\nPASS Z-12: typecheck and build exited 0 at the H0 commit; the standing suite had no failures - 4455 tests in 13 batches\nPASS Z-12: the proof commit did not change this row's code - 3 code paths identical at H0 and H1\nPASS Z-12: the register row is unticked and partial and names this proof - state partial\nPASS Z-12: the register totals are internally consistent and the generated catalogue agrees - verified 57, partial 109\nPASS Z-12: the steps file quotes the acceptance, names both commits and states its limits - proof/growth/2026-10-22-z12-proof-expiry/steps/Z-12.md\nPASS Z-12: the walkthrough records this row - entry present\n\nPASS 11/11 checks, 0 failures\nexit: 0\n"
+        },
+        {
+          "row": "R-01",
+          "path": "proof/growth/2026-10-25-r01-orbit-pan-zoom-fit/verification.log",
+          "sha256": "67ce6a5298e7b13bcba8e4bdc5ab127b65cc2a8f8a37bf61db19d675bd71abf5",
+          "fullOutput": "PASS pinned commits exist and H0 is an ancestor of H1 - H0 b13d9c82 -> H1 a5bece48\nPASS R-01: the browser result passed, with no console errors, on a tree whose code for this row is H0's - 2 runs, 48 captures, 0 errors\nPASS R-01: every fixture matches its recorded SHA-256 - 1 fixture(s)\nPASS R-01: every capture is a PNG at its viewport size with the recorded SHA-256 - 48 captures\nPASS R-01: suite logs passed with no failures - tests/orbit-keyboard-suite.log\nPASS R-01: typecheck and build exited 0 at the H0 commit; the standing suite had no failures - 4455 tests in 13 batches\nPASS R-01: the proof commit did not change this row's code - 5 code paths identical at H0 and H1\nPASS R-01: the register row is ticked and verified and names this proof - state verified\nPASS R-01: the register totals are internally consistent and the generated catalogue agrees - verified 57, partial 109\nPASS R-01: the steps file quotes the acceptance, names both commits and states its limits - proof/growth/2026-10-25-r01-orbit-pan-zoom-fit/steps/R-01.md\nPASS R-01: the walkthrough records this row - entry present\n\nPASS 11/11 checks, 0 failures\nexit: 0\n"
+        },
+        {
+          "row": "R-02",
+          "path": "proof/growth/2026-10-25-r02-fly-walk/verification.log",
+          "sha256": "1c8e439212a79a468aa09d869abbe791ac3e420ca98865a9864db8dfa514cdc4",
+          "fullOutput": "PASS pinned commits exist and H0 is an ancestor of H1 - H0 b13d9c82 -> H1 a5bece48\nPASS R-02: the browser result passed, with no console errors, on a tree whose code for this row is H0's - 2 runs, 38 captures, 0 errors\nPASS R-02: every fixture matches its recorded SHA-256 - 0 fixture(s)\nPASS R-02: every capture is a PNG at its viewport size with the recorded SHA-256 - 38 captures\nPASS R-02: suite logs passed with no failures - tests/navigation-suite.log\nPASS R-02: typecheck and build exited 0 at the H0 commit; the standing suite had no failures - 4455 tests in 13 batches\nPASS R-02: the proof commit did not change this row's code - 10 code paths identical at H0 and H1\nPASS R-02: the register row is ticked and verified and names this proof - state verified\nPASS R-02: the register totals are internally consistent and the generated catalogue agrees - verified 57, partial 109\nPASS R-02: the steps file quotes the acceptance, names both commits and states its limits - proof/growth/2026-10-25-r02-fly-walk/steps/R-02.md\nPASS R-02: the walkthrough records this row - entry present\n\nPASS 11/11 checks, 0 failures\nexit: 0\n"
+        },
+        {
+          "row": "R-07+R-08",
+          "path": "proof/growth/2026-10-25-r08-record-restore/verification.log",
+          "sha256": "3defa3f0f0e01a5a51f5c5036701709cffc65730fbb22b0c2e07eb3b9db6d6eb",
+          "fullOutput": "PASS pinned commits exist and H0 is an ancestor of H1 - H0 b13d9c82 -> H1 a5bece48\nPASS R-08: the browser result passed, with no console errors, on a tree whose code for this row is H0's - 2 runs, 14 captures, 0 errors\nPASS R-08: every fixture matches its recorded SHA-256 - 2 fixture(s)\nPASS R-08: every capture is a PNG at its viewport size with the recorded SHA-256 - 14 captures\nPASS R-08: suite logs passed with no failures - tests/viewpoint-record-suite.log\nPASS R-08: typecheck and build exited 0 at the H0 commit; the standing suite had no failures - 4455 tests in 13 batches\nPASS R-08: the proof commit did not change this row's code - 19 code paths identical at H0 and H1\nPASS R-08: the register row is unticked and partial and names this proof - state partial\nPASS R-08: the register totals are internally consistent and the generated catalogue agrees - verified 57, partial 109\nPASS R-08: the steps file quotes the acceptance, names both commits and states its limits - proof/growth/2026-10-25-r08-record-restore/steps/R-08.md\nPASS R-08: the walkthrough records this row - entry present\nPASS R-07: the browser result passed, with no console errors, on a tree whose code for this row is H0's - 2 runs, 14 captures, 0 errors\nPASS R-07: the proof commit did not change this row's code - 7 code paths identical at H0 and H1\nPASS R-07: the register row is unticked and partial and names this proof - state partial\nPASS R-07: the register totals are internally consistent and the generated catalogue agrees - verified 57, partial 109\nPASS R-07: the steps file quotes the acceptance, names both commits and states its limits - proof/growth/2026-10-25-r08-record-restore/steps/R-07.md\nPASS R-07: the walkthrough records this row - entry present\n\nPASS 17/17 checks, 0 failures\nexit: 0\n"
+        },
+        {
+          "row": "R-14",
+          "path": "proof/growth/2026-10-25-r14-3d-keyboard-export/verification.log",
+          "sha256": "c15c04af9460602749356397818815e930686b189bf5ff0b1f35bc2a666fc120",
+          "fullOutput": "PASS pinned commits exist and H0 is an ancestor of H1 - H0 b13d9c82 -> H1 a5bece48\nPASS R-14: the browser result passed, with no console errors, on a tree whose code for this row is H0's - 2 runs, 24 captures, 0 errors\nPASS R-14: every fixture matches its recorded SHA-256 - 1 fixture(s)\nPASS R-14: every capture is a PNG at its viewport size with the recorded SHA-256 - 24 captures\nPASS R-14: suite logs passed with no failures - tests/orbit-keyboard-suite.log\nPASS R-14: typecheck and build exited 0 at the H0 commit; the standing suite had no failures - 4455 tests in 13 batches\nPASS R-14: the proof commit did not change this row's code - 7 code paths identical at H0 and H1\nPASS R-14: the register row is unticked and partial and names this proof - state partial\nPASS R-14: the register totals are internally consistent and the generated catalogue agrees - verified 57, partial 109\nPASS R-14: the steps file quotes the acceptance, names both commits and states its limits - proof/growth/2026-10-25-r14-3d-keyboard-export/steps/R-14.md\nPASS R-14: the walkthrough records this row - entry present\n\nPASS 11/11 checks, 0 failures\nexit: 0\n"
+        }
+      ],
+      "directGateResults": {
+        "t7FocusedSuite": {
+          "passed": 194,
+          "failed": 0,
+          "source": "proof/growth/2026-10-25-r08-record-restore/tests/viewpoint-record-suite.log",
+          "sha256": "dc59637611ef85beb3314eea6096f3c417bcfc4c7a6f78e10543f3986e0d8316",
+          "summary": "194 tests; 5 suites; 194 pass; 0 fail; 0 skipped; exit 0."
+        },
+        "integratedSourceSuite": {
+          "passed": 4454,
+          "skipped": 1,
+          "failed": 0,
+          "source": "proof\\growth\\2026-10-27-r08-r07-recorded-view-backup-export\\h1\\source-tests-after-integration.log",
+          "sha256": "ac39e2382f0c06e854e1fb97b9b8ff872de082624c2c85388c54dd7bcecf4276"
+        },
+        "typecheckAndCappedBuild": {
+          "result": "TypeScript exit 0; web build exit 0 with 20 percent Windows Job Object CPU cap and readback before resume",
+          "source": "proof/growth/2026-10-25-r08-record-restore/tests/typecheck-and-build.log",
+          "sha256": "f44b1c17ae7d66009a8621f4c0b227205b34d40c5bf51424b2edb045f84c7e4d"
+        },
+        "postH2Planning": {
+          "source": "proof\\growth\\2026-10-27-r08-r07-recorded-view-backup-export\\h2\\planning-tests-after-final-pins.log",
+          "sha256": "28e9ed6a06cc2e3d92c9f1d02fc5676c6f1cb3c1a8e64bb46b50e91b1450594f",
+          "fullOutput": "command: node --test --test-reporter=tap planning/professional-coverage/assessment.test.mjs planning/professional-coverage/audit-crosswalk.test.mjs planning/professional-coverage/audit-reference-lock.test.mjs planning/professional-coverage/evidence-paths.test.mjs planning/industry-work/coordination.test.mjs\r\ntranscript_encoding: non-ASCII characters escaped as \\uNNNN\r\nTAP version 13\r\n# Subtest: all 68 profiles are queued or assigned with disjoint worker ownership\r\nok 1 - all 68 profiles are queued or assigned with disjoint worker ownership\r\n  ---\r\n  duration_ms: 0.9348\r\n  type: 'test'\r\n  ...\r\n# Subtest: rejects nested and duplicate ownership instead of allowing competing writers\r\nok 2 - rejects nested and duplicate ownership instead of allowing competing writers\r\n  ---\r\n  duration_ms: 0.5599\r\n  type: 'test'\r\n  ...\r\n# Subtest: report keeps exact reviewed state, tick and evidence references\r\nok 3 - report keeps exact reviewed state, tick and evidence references\r\n  ---\r\n  duration_ms: 1.0823\r\n  type: 'test'\r\n  ...\r\n# Subtest: missing, duplicate, unknown and falsely checked requirements fail closed\r\nok 4 - missing, duplicate, unknown and falsely checked requirements fail closed\r\n  ---\r\n  duration_ms: 0.2859\r\n  type: 'test'\r\n  ...\r\n# Subtest: an unchecked recorded assessment is never promoted to checked\r\nok 5 - an unchecked recorded assessment is never promoted to checked\r\n  ---\r\n  duration_ms: 0.0924\r\n  type: 'test'\r\n  ...\r\n# Subtest: planned rows are accepted only while unchecked and planning code is collected\r\nok 6 - planned rows are accepted only while unchecked and planning code is collected\r\n  ---\r\n  duration_ms: 0.6658\r\n  type: 'test'\r\n  ...\r\n# Subtest: audit crosswalk covers every generated audit reference exactly once\r\nok 7 - audit crosswalk covers every generated audit reference exactly once\r\n  ---\r\n  duration_ms: 1.3908\r\n  type: 'test'\r\n  ...\r\n# Subtest: every audit note separates direct matches, related scope, and uncovered acceptance\r\nok 8 - every audit note separates direct matches, related scope, and uncovered acceptance\r\n  ---\r\n  duration_ms: 0.4555\r\n  type: 'test'\r\n  ...\r\n# Subtest: audit references are grouped by their actual acceptance scope\r\nok 9 - audit references are grouped by their actual acceptance scope\r\n  ---\r\n  duration_ms: 1.9542\r\n  type: 'test'\r\n  ...\r\n# Subtest: compound findings are not marked direct when their complete acceptance remains uncovered\r\nok 10 - compound findings are not marked direct when their complete acceptance remains uncovered\r\n  ---\r\n  duration_ms: 0.1453\r\n  type: 'test'\r\n  ...\r\n# Subtest: compound crosswalk links stay related when their whole acceptance remains uncovered\r\nok 11 - compound crosswalk links stay related when their whole acceptance remains uncovered\r\n  ---\r\n  duration_ms: 0.2103\r\n  type: 'test'\r\n  ...\r\n# Subtest: uncovered audit acceptance keeps its missing evidence and construction-stage details explicit\r\nok 12 - uncovered audit acceptance keeps its missing evidence and construction-stage details explicit\r\n  ---\r\n  duration_ms: 0.2088\r\n  type: 'test'\r\n  ...\r\n# Subtest: compound audit acceptance remains explicit in each mapped finding\r\nok 13 - compound audit acceptance remains explicit in each mapped finding\r\n  ---\r\n  duration_ms: 5.4678\r\n  type: 'test'\r\n  ...\r\n# Subtest: the five positive audit observations are mapped as strengths, not implementation claims\r\nok 14 - the five positive audit observations are mapped as strengths, not implementation claims\r\n  ---\r\n  duration_ms: 0.1438\r\n  type: 'test'\r\n  ...\r\n# Subtest: the current catalogue source contains the counts used by the generated A\\u2013Z\r\nok 15 - the current catalogue source contains the counts used by the generated A\\u2013Z\r\n  ---\r\n  duration_ms: 0.0793\r\n  type: 'test'\r\n  ...\r\n# Subtest: checklist summary counts match the item-level reviewed states\r\nok 16 - checklist summary counts match the item-level reviewed states\r\n  ---\r\n  duration_ms: 0.6449\r\n  type: 'test'\r\n  ...\r\n# Subtest: current checklist reconciliation prose matches assessed states and checked rows\r\nok 17 - current checklist reconciliation prose matches assessed states and checked rows\r\n  ---\r\n  duration_ms: 0.3588\r\n  type: 'test'\r\n  ...\r\n# Subtest: generated crosswalk preserves catalogue requirement IDs and assessment states\r\nok 18 - generated crosswalk preserves catalogue requirement IDs and assessment states\r\n  ---\r\n  duration_ms: 0.6891\r\n  type: 'test'\r\n  ...\r\n# Subtest: document rows without current row-specific evidence stay not-assessed\r\nok 19 - document rows without current row-specific evidence stay not-assessed\r\n  ---\r\n  duration_ms: 0.4924\r\n  type: 'test'\r\n  ...\r\n# Subtest: A\\u2013Z requirement and profile IDs stay aligned across JSON, CSV, and HTML\r\nok 20 - A\\u2013Z requirement and profile IDs stay aligned across JSON, CSV, and HTML\r\n  ---\r\n  duration_ms: 3.5246\r\n  type: 'test'\r\n  ...\r\n# Subtest: report explains direct, related, and uncovered audit scope separately\r\nok 21 - report explains direct, related, and uncovered audit scope separately\r\n  ---\r\n  duration_ms: 0.1484\r\n  type: 'test'\r\n  ...\r\n# Subtest: generated A\\u2013Z report keeps all rows and displays only reviewed verified ticks\r\nok 22 - generated A\\u2013Z report keeps all rows and displays only reviewed verified ticks\r\n  ---\r\n  duration_ms: 0.3887\r\n  type: 'test'\r\n  ...\r\n# Subtest: normalization stabilizes line endings and Unicode composition without stripping wording\r\nok 23 - normalization stabilizes line endings and Unicode composition without stripping wording\r\n  ---\r\n  duration_ms: 0.515\r\n  type: 'test'\r\n  ...\r\n# Subtest: the lock records anchor, position, and hashes without copying audit text\r\nok 24 - the lock records anchor, position, and hashes without copying audit text\r\n  ---\r\n  duration_ms: 1.1778\r\n  type: 'test'\r\n  ...\r\n# Subtest: an unchanged audit verifies despite CRLF and harmless spacing differences\r\nok 25 - an unchanged audit verifies despite CRLF and harmless spacing differences\r\n  ---\r\n  duration_ms: 0.4\r\n  type: 'test'\r\n  ...\r\n# Subtest: edited or reordered acceptance text fails at the affected positions\r\nok 26 - edited or reordered acceptance text fails at the affected positions\r\n  ---\r\n  duration_ms: 0.4814\r\n  type: 'test'\r\n  ...\r\n# Subtest: missing anchors and changed reference ordering fail closed\r\nok 27 - missing anchors and changed reference ordering fail closed\r\n  ---\r\n  duration_ms: 0.2769\r\n  type: 'test'\r\n  ...\r\n# Subtest: incomplete or duplicated item positions fail closed\r\nok 28 - incomplete or duplicated item positions fail closed\r\n  ---\r\n  duration_ms: 0.5331\r\n  type: 'test'\r\n  ...\r\n# Subtest: a lifecycle acceptance paragraph is locked separately from the numbered stage list\r\nok 29 - a lifecycle acceptance paragraph is locked separately from the numbered stage list\r\n  ---\r\n  duration_ms: 0.4876\r\n  type: 'test'\r\n  ...\r\n# Subtest: every path a register row names resolves on disk\r\nok 30 - every path a register row names resolves on disk\r\n  ---\r\n  duration_ms: 24.3698\r\n  type: 'test'\r\n  ...\r\n# Subtest: every checked register row names both code and evidence\r\nok 31 - every checked register row names both code and evidence\r\n  ---\r\n  duration_ms: 0.2813\r\n  type: 'test'\r\n  ...\r\n# Subtest: the gate passes a complete register and fails closed on a missing path\r\nok 32 - the gate passes a complete register and fails closed on a missing path\r\n  ---\r\n  duration_ms: 0.5712\r\n  type: 'test'\r\n  ...\r\n# Subtest: the gate fails closed when a checked row names no evidence\r\nok 33 - the gate fails closed when a checked row names no evidence\r\n  ---\r\n  duration_ms: 0.1513\r\n  type: 'test'\r\n  ...\r\n# Subtest: the gate fails closed when a checked row names an untracked path\r\nok 34 - the gate fails closed when a checked row names an untracked path\r\n  ---\r\n  duration_ms: 0.4098\r\n  type: 'test'\r\n  ...\r\n1..34\r\n# tests 34\r\n# suites 0\r\n# pass 34\r\n# fail 0\r\n# cancelled 0\r\n# skipped 0\r\n# todo 0\r\n# duration_ms 134.9142\r\n\r\nexit: 0\r\n"
+        },
+        "postH2ProofExpiry": {
+          "source": "proof\\growth\\2026-10-27-r08-r07-recorded-view-backup-export\\h2\\proof-expiry-after-h2.log",
+          "sha256": "5178d8bb99494de2c8d25b326ffdd9e214954e7324642afdec2621e99348651d",
+          "fullOutput": "command: node scripts/proof-expiry.mjs\r\nE-05  current   code unchanged since 7c9b32c5\r\nE-06  fresh     code unchanged since b915bec5\r\nE-04  current   code unchanged since a213eca9\r\nE-08  fresh     code unchanged since 49170190\r\nE-09  current   code unchanged since 49170190\r\nE-10  current   code unchanged since 4d2ba845\r\nE-12  current   code unchanged since dd2e27b1\r\nE-13  current   code unchanged since 0e59e6b7\r\nE-07  current   code unchanged since 8fa469d5\r\nB-03  fresh     code unchanged since c0ae4941\r\nB-08  fresh     code unchanged since 49170190\r\nB-14  fresh     code unchanged since 5f54e459\r\nB-02  fresh     code unchanged since ea274c04\r\nE-14  fresh     code unchanged since d99dc886\r\nE-15  fresh     code unchanged since 66424b8b\r\nE-11  current   code unchanged since 33024179\r\nE-01  current   code unchanged since d20664a6\r\nE-02  current   code unchanged since d20664a6\r\nX-12  fresh     code unchanged since 779f13cb\r\nX-10  fresh     code unchanged since 1f0e5f71\r\nX-13  current   code unchanged since cd2f03b2\r\nX-11  fresh     code unchanged since e5063f52\r\nX-14  fresh     code unchanged since 04af0a58\r\nX-06  current   code unchanged since cd2f03b2\r\nX-07  fresh     code unchanged since b13d9c82\r\nX-08  current   code unchanged since 4e9d1d84\r\nQ-02  fresh     code unchanged since 75db2492\r\nQ-12  fresh     code unchanged since 866f3d83\r\nU-09  fresh     code unchanged since 5b1aae9f\r\nU-13  fresh     code unchanged since 1d2f3f20\r\nU-05  fresh     code unchanged since b13d9c82\r\nU-08  fresh     code unchanged since b6506ca7\r\nU-02  fresh     code unchanged since 1d2f3f20\r\nU-11  fresh     code unchanged since f3359398\r\nU-04  fresh     code unchanged since a70954ea\r\nU-03  fresh     code unchanged since d2532d4f\r\nU-06  fresh     code unchanged since b13d9c82\r\nU-01  fresh     code unchanged since 1d2f3f20\r\nZ-09  fresh     code unchanged since b13d9c82\r\nZ-12  fresh     code unchanged since b13d9c82\r\nZ-08  fresh     code unchanged since e66bb627\r\nZ-10  fresh     code unchanged since 2cdd71a3\r\nB-13  fresh     code unchanged since aad89a10\r\nB-12  fresh     code unchanged since 2cdd71a3\r\nQ-07  fresh     code unchanged since 082ae616\r\nQ-04  fresh     code unchanged since 1d2f3f20\r\nC-13  fresh     code unchanged since df067046\r\nD-11  fresh     code unchanged since ab137009\r\nD-12  fresh     code unchanged since 8dbf468a\r\nC-12  fresh     code unchanged since b13d9c82\r\nQ-10  fresh     code unchanged since 0257463f\r\nT-05  fresh     code unchanged since b13d9c82\r\nT-08  fresh     code unchanged since 9c8adefc\r\nR-01  current   code unchanged since b13d9c82\r\nR-02  current   code unchanged since b13d9c82\r\nR-14  fresh     code unchanged since b13d9c82\r\nR-08  fresh     code unchanged since b13d9c82\r\nR-07  fresh     code unchanged since b13d9c82\r\n\r\n15 verified rows: 15 current, 0 expired, 0 unpinned. 43 partial rows with a pinned proof: 43 fresh, 0 stale (they still say partial; what they were proved against has moved).\r\n\r\nexit: 0\r\n"
+        },
+        "z12": {
+          "result": "PASS",
+          "sourceCommit": "a5218e5d3bd11d81e774e4ef8a934af90d380890",
+          "summary": {
+            "verified": 15,
+            "current": 15,
+            "expired": 0,
+            "unpinned": 0,
+            "partialFresh": 43,
+            "partialStale": 0
+          },
+          "realHistory": {
+            "row": "E-02",
+            "oldPin": "021f3582",
+            "status": "expired",
+            "changed": [
+              "src/studio/pricing/PriceBookPanel.tsx",
+              "src/studio/pricing/priceBooks.ts"
+            ],
+            "commits": [
+              "1aad94a8 feat(pricing): the 3D model's wall runs are offered as a priced quantity and a line from them follows the model (walk 37 L1) # checkpoint: price-from-model-walls-h0",
+              "2f4bffe2 feat(pricing): a traced run that is in no takeoff item yet is offered for pricing, and its line follows it (walk 45 L2) # checkpoint: price-from-takeoff-h0c",
+              "db07a867 feat(pricing): the quote form says what happened beside its own buttons and brings a refusal into view # checkpoint: price-from-takeoff-h0b",
+              "1089a751 feat(pricing): priced lines start from the takeoff and are marked when it changes; walk 43 fixes (issued quote wording, zero rows, key warning, sideways scroll, refusal beside the button) # checkpoint: price-from-takeoff-h0",
+              "a1b033e1 fix(pricing): the half-typed line store is its own tested module and listed as a draft, not work; the saved note keeps its first sentence # checkpoint: typed-rate-2-h0d"
+            ],
+            "currentStatus": "current"
+          },
+          "source": "proof/growth/2026-10-22-z12-proof-expiry/browser/z12-proof-expiry.json",
+          "sha256": "7d8b171926567dec42a6d23bd704b082ef5191c188a5f8eb393a266cfb027db4"
+        },
+        "registerWide": {
+          "source": "proof\\growth\\2026-10-27-r08-r07-recorded-view-backup-export\\h2\\register-wide-after-h2.json",
+          "sha256": "4986b3b698cb8d69526830b59e6be6f47a146b760095d321e278d5c3604bef4f",
+          "summary": {
+            "ticked": 42,
+            "current": 1,
+            "expired": 16,
+            "noPin": 25,
+            "noDeps": 0,
+            "badPin": 0
+          }
+        },
+        "coverageRegeneration": {
+          "source": "proof/growth/2026-10-27-r08-r07-recorded-view-backup-export/h2/coverage-regeneration-after-final-pins.log",
+          "output": "command: node planning/professional-coverage/generate.mjs\r\n{\"categories\":28,\"requirements\":375,\"profiles\":68,\"sources\":33,\"workflowTopics\":77,\"workflowRevision\":\"99950e12748040cf\",\"auditFindings\":54,\"auditStrengths\":5,\"auditNotes\":59,\"auditReferences\":110,\"out\":\"C:\\\\repos\\\\xray-engine-codex-b\\\\public\\\\industry-coverage\"}\r\nexit: 0\r\n",
+          "sha256": "fdcdce0ab5a1a429c0fc859b6e8e568bf51113dac18181b690486d15172e00bc"
+        }
+      },
+      "rowStateCheck": "R-01 and R-02 remain verified; R-07, R-08, R-14, X-07, U-05, U-06, Z-09, Z-12, C-12 and T-05 remain partial and unticked. No checkbox changed.",
+      "rowStateSource": "PROFESSIONAL-A-Z-CHECKLIST.md; delivery note row-state table",
+      "preservedCaptureBoundary": "The existing 12 R-02 clipped red-picker screenshots remain untracked, unstaged, unopened and unmodified: proof/growth/2026-10-25-r02-fly-walk/runs-red-picker-clipped/desktop-1280x800/",
+      "packageInstallation": "No package or tool was installed during this continuation.",
+      "deliveryNotePath": "codex-work/deliveries/feature-t7-recorded-views.md"
+    },
+    "limits": [
+      "T7 browser proof covers one synthetic plan trace and one document at desktop and tablet sizes.",
+      "Camera and source values matched within 0.001; cross-page re-rendered pixel hashes differed, so pixel equality is not claimed.",
+      "The register-wide scan remains incomplete: 16 ticked rows are expired and 25 have no code pin among 42 ticked rows outside the pricing-rows package.",
+      "No production, native, hardware or customer-data acceptance is claimed."
+    ]
+  },
+  "questions": {
+    "accuracy": {
+      "type": "choice",
+      "instructions": "Check the delivery note counts, commit pins and row states against the direct outputs and indexed verifier records in this request. Are the factual claims accurate?",
+      "criteria": {
+        "approve": "The claims match the supplied evidence and do not mix the pricing-lane expiry output with the separate register-wide report.",
+        "revise": "A commit, count, row state or outcome claim is incorrect or misleading.",
+        "insufficient_evidence": "The provided evidence does not establish one or more material factual claims."
+      }
+    },
+    "requirement_coverage": {
+      "type": "choice",
+      "instructions": "Review T7 backup and PNG export behavior, the seven stale partial-row refreshes, unchanged row states and remaining limits without implying broader acceptance.",
+      "criteria": {
+        "approve": "The work and its boundaries are represented completely enough for this handoff, and no partial row is implied verified.",
+        "revise": "A material scope boundary or row-state distinction is missing or misstated.",
+        "insufficient_evidence": "The supplied run results do not establish the described acceptance coverage."
+      }
+    },
+    "actionability": {
+      "type": "choice",
+      "instructions": "Assess whether a receiving engineer can identify the branch tip, proof packages, direct gate records and remaining chief action from the note.",
+      "criteria": {
+        "approve": "Branch, work tip, evidence paths, state table and merge responsibility are clear and actionable.",
+        "revise": "A required handoff pointer, status or next action is ambiguous or missing.",
+        "insufficient_evidence": "The supplied handoff evidence is insufficient to identify the branch or proof."
+      }
+    },
+    "evidence_match": {
+      "type": "choice",
+      "instructions": "Check the exact per-row verifier outputs, browser result summaries, post-H2 expiry stdout, Z-12 report and register-wide result against the note. Check that the synthetic-only and preserved-capture boundaries are stated accurately.",
+      "criteria": {
+        "approve": "The direct results and hashes support material claims, the two expiry reports are not conflated, and limits and preserved captures are accurately stated.",
+        "revise": "A claim exceeds or conflicts with the listed evidence, or a material exception is omitted.",
+        "insufficient_evidence": "The listed artifacts are not enough to verify the key claims."
+      }
+    }
+  }
+}

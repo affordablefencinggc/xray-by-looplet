@@ -3899,3 +3899,75 @@ Proof: proof/growth/2026-10-26-electrical-wave4/h1/steps/N-06.md and the adjacen
 H0 3ca2f0fb adds a user-entered fixture table id, revision and source to the lighting worksheet and result. The synthetic 384 lux average remains linked to that identity. H1 expected-red and green Playwright runs and raw CDP runs passed at desktop 1280x800 and tablet 834x1112. The table values are still typed manually; no measured illuminance or approved reference case was checked, so N-05 remains partial and unchecked.
 
 Proof: proof/growth/2026-10-26-electrical-wave4/h1/steps/N-05.md; proof/growth/2026-10-26-electrical-wave4/h1/n05-green-harness.json; proof/growth/2026-10-26-electrical-wave4/h1/n05-red-harness.json.
+
+## [N-09] Sourced controls I/O schedule
+
+H0 `7e0ec8343dea366acd8e1dd2e065bbb317d40db2` adds sourced tag/device/terminal/channel rows, bounded all-or-nothing CSV import and duplicate or unmapped findings. Expected-red and green Fast-CDP runs pass at desktop 1280x800 and tablet 834x1112 with zero browser errors. The green journey imports only synthetic records and verifies source file/line, draft/unverified status and no page-level horizontal overflow. All eight captures were inspected. The desktop result table uses an internal horizontal scroller; tablet shows its full columns.
+
+Code files: `src/studio/industries/electrical/controlsIoSchedule.ts`, `controlsIoImport.ts`, `ElectricalDraftPanel.tsx`, `ElectricalDraftResult.tsx`, `electricalForm.ts`, `electricalIssueText.ts` and their related tests.
+
+Commands: `node proof/growth/2026-10-27-electrical-controls-io/h1/browser/run-n09-proof.mjs --expect-red --suffix r5`; `node proof/growth/2026-10-27-electrical-controls-io/h1/browser/run-n09-proof.mjs --suffix r5`. Both exited 0 for desktop and tablet. Expected-red and green receipts: `proof/growth/2026-10-27-electrical-controls-io/h1/browser/N-09-red.json` and `N-09-green.json`.
+
+Desktop capture: `proof/growth/2026-10-27-electrical-controls-io/h1/runs-green-r5/desktop-1280x800/03-calculated-controls-io.png`. Tablet capture: `proof/growth/2026-10-27-electrical-controls-io/h1/runs-green-r5/tablet-834x1112/03-calculated-controls-io.png`. The schedule remains partial and unchecked: no real PLC project, equipment, wiring, control logic, standards or qualified review were tested. No safety or compliance claim is made.
+
+
+## [N-10] Telecommunications and fibre
+
+H0 `f04a118f2fd692dcab6a9f1edf1a96555f5d81e1` adds typed, sourced ports, fibres and splices, a bounded all-or-nothing CSV import, duplicate and unresolved-reference findings, and loss arithmetic from only user-supplied length, per-km and per-splice values. A layout follow-up keeps the telecom result within the worksheet. H0 typecheck passed and the registered source suite passed 4,418 tests, 0 failed and 1 skipped.
+
+H1 expected-red and green Fast-CDP reports pass at desktop 1280x800 and tablet 834x1112 with zero browser errors. The red report switches the exact form and layout files to review commit `cb536986c4137eb01f38643a32e10b5779ad7cc8`; the green report pins `f04a118f2fd692dcab6a9f1edf1a96555f5d81e1`. The 88-operation green journey imports synthetic records, checks 0.6 dB and 0.55 dB from supplied operands, reloads the draft, and withholds the duplicate-splice fibre budget. All twelve final red and green captures were inspected.
+
+Proof: `proof/growth/2026-10-27-electrical-telecom/h1/steps/N-10.md`, `proof/growth/2026-10-27-electrical-telecom/h1/browser/N-10-red-f04a118.json`, and `proof/growth/2026-10-27-electrical-telecom/h1/browser/N-10-green-f04a118.json`.
+
+N-10 moves gap to partial and remains unchecked: actual routes, devices, measurements and figures have not been supplied or confirmed; there is no licensed attenuation table, standard, installed-route validation or qualified engineering review. No safety, compliance, production, native or hardware claim is made. Jev review is pending.
+
+## [N-11] Sourced security, CCTV and access schedule
+
+H0 68b72bd50be829730d6cf9b09664bfd68434cdc8 adds a strict typed device schedule with source references, a bounded fixed-column CSV importer, incomplete-field and duplicate-id findings, and a separate boolean that records only whether a restricted credential record exists elsewhere. The data model contains no credential-value field. A rejected CSV with an extra credential column returns no imported row data, and the UI clears the refused pasted content.
+
+H1: proof/growth/2026-10-27-electrical-security/h1/steps/N-11.md. The expected-red run pinned the review-parent form and result modules at f88ee8aa728dce5b73cf13d181076bf72a5744a8; desktop and tablet each passed 17/17 absence checks with zero browser errors. The green run pinned H0; desktop 1280x800 and tablet 834x1112 each passed 73/73 operations with zero browser errors. Six green captures per viewport and one expected-red capture per viewport were inspected. A reload preserved the synthetic records. Reports: proof/growth/2026-10-27-electrical-security/h1/browser/N-11-red.json and N-11-green-r4.json.
+
+N-11 moves from gap to partial and remains unchecked. The schedule records supplied notes only; it does not derive camera coverage, assess views or access-control rules, establish security effectiveness, check standards, validate installation, or replace qualified review. No safety, compliance, production, native, hardware or security-effectiveness claim is made. Jev review is pending.
+
+## [T7] Recorded-view backup and note export; integrated viewer reproof
+
+**Date:** 2026-10-27
+**Branch:** `feature/t7-recorded-views`
+**Code H0:** `b13d9c822ef2d9b1843bd7c1343516c81a8db41f` (includes T7 implementation `59cab5345a2773c6bbde3acad28cc31c9390fa27`)
+**Browser proof source:** `08eada20ad00e38b3426a6943d04f6546c92e747`; the listed row code paths were unchanged from H0.
+
+### R-08 Viewpoint snapshots: partial
+
+Workspace backup v3 now carries an explicit complete list of source-bound recorded views for the backed-up project's current documents. Restore impact review shows exact-key add, replace or remove actions, and the recovery journal restores the exact saved record bytes with the workspace. A v2 backup without a view list preserves existing records; v3 requires an explicit list.
+
+The original R-08 Ruffles replay passed 48 checks across desktop 1280x800 and tablet 834x1112, with 14 screenshots and zero browser errors. T7's R-08(b) synthetic plan-trace backup/restore run passed 28 checks with 16 screenshots and zero errors. After restore the camera and source values matched within 0.001 and the saved record bytes matched exactly. The re-rendered canvas pixel hashes differed, so no pixel-equality claim is made.
+
+Focused recorded-view, render-tool, adversarial-store, backup-validation, portable-archive and workspace-restore suites passed 194/194. R-08 remains partial: only one synthetic plan trace and one document were exercised for v3; a clean browser profile, multi-document or multi-view restore, source mutation after backup, browser replace/remove actions and every legacy restore combination were not tested. There is no separate model-revision counter; the source and scene hashes bind the view.
+
+Proof: `proof/growth/2026-10-25-r08-record-restore/steps/R-08.md` and `proof/growth/2026-10-27-r08-r07-recorded-view-backup-export/steps/R-08.md`.
+
+### R-07 Materials, lighting and render views: partial
+
+R-07(b) adds the recorded note to an exported synthetic plan-trace PNG footer only while source, camera, selection and display options still match the saved view. The R-07(b) browser run passed 10 checks with four screenshots and zero browser errors; both exports were opened and inspected. Desktop output was 1278x512 for a 1278x480 canvas; tablet output was 832x699 for an 832x667 canvas. The original R-07/R-08 Ruffles replay also passed 48 checks with 14 screenshots.
+
+Lighting, weather, the AI image renderer, production builds in a deployed environment, native behavior and customer plans remain untested. R-07 stays partial.
+
+Proof: `proof/growth/2026-10-25-r08-record-restore/steps/R-07.md` and `proof/growth/2026-10-27-r08-r07-recorded-view-backup-export/steps/R-07.md`.
+
+### Integrated dependent row proof
+
+R-01 Orbit, pan, zoom and fit: 48 desktop/tablet captures refreshed on integrated code with no source changes; remains verified. R-02 Walk and fly navigation: 38 captures refreshed on integrated code with no source changes; remains verified. R-14 Image/video export and accessibility: 24 captures refreshed on integrated code with no source changes; remains partial because video export, AI render download and screen-reader behavior remain untested. Refreshed captures were opened and inspected; the 12 separately preserved R-02 red-picker captures were excluded and left unopened.
+
+The integrated source suite passed 4,454 tests, skipped one and failed zero. TypeScript checking and the local web build exited 0; the build ran under a Windows Job Object CPU cap of 20 percent, read back before resuming the build process. Planning and governance tests passed 78/78. Browser evidence used synthetic fixtures, headless Chromium, desktop 1280x800 and tablet 834x1112, and a pointer-lock guard before every page navigation. No packages were installed.
+
+Proof package: `proof/growth/2026-10-27-r08-r07-recorded-view-backup-export/`. The final commit pins for R-01, R-02, R-07, R-08 and R-14 are recorded by their H2 verifiers. No production, native, hardware or customer-plan claim is made.
+
+## Integrated partial-row reproofs (2026-10-27)
+
+- X-07 AI layout/design proposals: re-ran the deterministic side-by-side review at desktop and tablet; 26 focused tests, 4 inspected captures, expected local auth-session 404 recorded; remains partial.
+- U-05 Accessible focus, contrast and labels: re-ran keyboard focus and contrast checks; 4 focused tests, 6 inspected captures at both viewports; remains partial.
+- U-06 Touch and small-screen field use: re-ran touch emulation and clipping/target checks; 3 focused tests, 4 inspected captures at both viewports; remains partial.
+- Z-09 Performance and resource limits: re-ran oversized-file, malformed-file and storage-quota cases; 84 focused tests, 6 inspected captures at both viewports; remains partial.
+- Z-12 Proof expiry after changes: re-ran the register-wide expiry suite (9/9); initial finding identified seven stale partial rows, all re-proved here; remains partial.
+- C-12 Dimensions, leaders and text: re-ran free-dimension drawing, edit, reload and deletion; 4 focused tests, 4 inspected captures at both viewports; remains partial.
+- T-05 Volumes, slopes and elevations: re-ran pitched and flat roof area-basis checks; 7 focused tests, 4 inspected captures at both viewports; remains partial.

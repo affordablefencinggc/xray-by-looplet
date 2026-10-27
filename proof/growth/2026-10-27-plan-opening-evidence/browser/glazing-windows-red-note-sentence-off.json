@@ -1,0 +1,361 @@
+{
+  "schema": "xray.plan-glazing-windows/v1",
+  "baseUrl": "http://127.0.0.1:8126/",
+  "mode": "red",
+  "startedAt": "2026-10-27T11:18:30.376Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "ruffles": {
+      "path": "public/models/ruffles/source.pdf",
+      "sha256": "7bc2b13848091c42d8601d9acc8d8b8888cff193c32b416c9d61478887864a33"
+    },
+    "house": {
+      "path": "proof/growth/2026-10-27-plan-opening-evidence/fixtures/glazed-house.pdf",
+      "sha256": "46a8ec71fdc0b3811d130303e275772910824a20de0882d7c76f9c85bcad478d"
+    }
+  },
+  "source": {
+    "commit": "7fe9cd4bf54d3bda79787aeab1b39df6de183a13",
+    "subject": "proof(plan-opening-evidence): red run with the glazing reader switched off in the engine; the browser shows the old reading (3 doors, 0 windows, 8 not classified) # checkpoint: plan-glazing-browser-red-engine",
+    "changes": "M src/studio/planTraceNotes.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "public Ruffles set (public/models/ruffles/source.pdf)",
+          "steps": [
+            {
+              "id": "the-model-was-read",
+              "pass": true,
+              "text": "section.live-wireframe data-live-status is \"automatic-approximate\""
+            },
+            {
+              "id": "the-openings-line-counts-3-doors-5-windows-and-3-not-classified",
+              "pass": true,
+              "text": "Openings: 11 (3 doors, 5 windows, 3 not classified). | the note reads: Openings: 11 (3 doors, 5 windows, 3 not classified). A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+            },
+            {
+              "id": "the-note-says-5-windows-were-read-only-from-their-glazing-lines",
+              "pass": false,
+              "text": "5 of the windows were read only because several separate lines are drawn across each gap between their jambs | the note reads: Openings: 11 (3 doors, 5 windows, 3 not classified). A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+            },
+            {
+              "id": "it-warns-that-a-sliding-glass-door-would-look-the-same",
+              "pass": false,
+              "text": "A sliding glass door drawn the same way would look the same, so check them against the plan. | the note reads: Openings: 11 (3 doors, 5 windows, 3 not classified). A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+            },
+            {
+              "id": "it-still-says-a-bare-gap-is-not-guessed",
+              "pass": true,
+              "text": "a bare gap is not guessed | the note reads: Openings: 11 (3 doors, 5 windows, 3 not classified). A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+            }
+          ]
+        },
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "synthetic house, one 1500 mm gap and one 2822 mm gap, each with four glazing lines",
+          "steps": [
+            {
+              "id": "the-model-was-read",
+              "pass": true,
+              "text": "section.live-wireframe data-live-status is \"automatic-approximate\""
+            },
+            {
+              "id": "the-openings-line-counts-1-window-and-2-not-classified",
+              "pass": true,
+              "text": "Openings: 3 (0 doors, 1 window, 2 not classified). | the note reads: Openings: 3 (0 doors, 1 window, 2 not classified). A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+            },
+            {
+              "id": "the-note-says-1-window-was-read-only-from-its-glazing-lines",
+              "pass": false,
+              "text": "1 of the windows was read only because several separate lines are drawn across its gap between its jambs | the note reads: Openings: 3 (0 doors, 1 window, 2 not classified). A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+            },
+            {
+              "id": "it-warns-that-a-sliding-glass-door-would-look-the-same",
+              "pass": false,
+              "text": "A sliding glass door drawn the same way would look the same, so check it against the plan. | the note reads: Openings: 3 (0 doors, 1 window, 2 not classified). A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "model": "public Ruffles set (public/models/ruffles/source.pdf)",
+          "steps": [
+            {
+              "id": "the-model-was-read",
+              "pass": true,
+              "text": "section.live-wireframe data-live-status is \"automatic-approximate\""
+            },
+            {
+              "id": "the-openings-line-counts-3-doors-5-windows-and-3-not-classified",
+              "pass": true,
+              "text": "Openings: 11 (3 doors, 5 windows, 3 not classified). | the note reads: Openings: 11 (3 doors, 5 windows, 3 not classified). A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+            },
+            {
+              "id": "the-note-says-5-windows-were-read-only-from-their-glazing-lines",
+              "pass": false,
+              "text": "5 of the windows were read only because several separate lines are drawn across each gap between their jambs | the note reads: Openings: 11 (3 doors, 5 windows, 3 not classified). A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+            },
+            {
+              "id": "it-warns-that-a-sliding-glass-door-would-look-the-same",
+              "pass": false,
+              "text": "A sliding glass door drawn the same way would look the same, so check them against the plan. | the note reads: Openings: 11 (3 doors, 5 windows, 3 not classified). A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+            },
+            {
+              "id": "it-still-says-a-bare-gap-is-not-guessed",
+              "pass": true,
+              "text": "a bare gap is not guessed | the note reads: Openings: 11 (3 doors, 5 windows, 3 not classified). A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+            }
+          ]
+        },
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "model": "synthetic house, one 1500 mm gap and one 2822 mm gap, each with four glazing lines",
+          "steps": [
+            {
+              "id": "the-model-was-read",
+              "pass": true,
+              "text": "section.live-wireframe data-live-status is \"automatic-approximate\""
+            },
+            {
+              "id": "the-openings-line-counts-1-window-and-2-not-classified",
+              "pass": true,
+              "text": "Openings: 3 (0 doors, 1 window, 2 not classified). | the note reads: Openings: 3 (0 doors, 1 window, 2 not classified). A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+            },
+            {
+              "id": "the-note-says-1-window-was-read-only-from-its-glazing-lines",
+              "pass": false,
+              "text": "1 of the windows was read only because several separate lines are drawn across its gap between its jambs | the note reads: Openings: 3 (0 doors, 1 window, 2 not classified). A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+            },
+            {
+              "id": "it-warns-that-a-sliding-glass-door-would-look-the-same",
+              "pass": false,
+              "text": "A sliding glass door drawn the same way would look the same, so check it against the plan. | the note reads: Openings: 3 (0 doors, 1 window, 2 not classified). A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "Ruffles, the page the engine picks: 5 of its 8 unclassified openings are windows by their glazing lines",
+      "file": "runs-red-note-sentence-off/desktop-1280x800/01-ruffles-openings-note.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 108234,
+      "sha256": "4f4cb8a1f0a511a7ac6a53ba5a5498bbfb96c66a6f9d4b35c31519a3bf1533a3"
+    },
+    {
+      "kind": "The synthetic house: the 1500 mm gap is a window by its lines, the 2822 mm gap with the same lines stays not classified",
+      "file": "runs-red-note-sentence-off/desktop-1280x800/02-house-openings-note.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 112389,
+      "sha256": "0e311dd7341875d35a42d5398a876d8eb502470ce8a00239c3bb7b545f855a6a"
+    },
+    {
+      "kind": "Ruffles, the page the engine picks: 5 of its 8 unclassified openings are windows by their glazing lines",
+      "file": "runs-red-note-sentence-off/tablet-834x1112/01-ruffles-openings-note.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 122022,
+      "sha256": "371d9891b10c3dc543c9ed067433c15cc47b1c7721131ab8c6bf91718070fdfe"
+    },
+    {
+      "kind": "The synthetic house: the 1500 mm gap is a window by its lines, the 2822 mm gap with the same lines stays not classified",
+      "file": "runs-red-note-sentence-off/tablet-834x1112/02-house-openings-note.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 130705,
+      "sha256": "d8503787d55192e8cac071aca554cdcf72230ac1884a625d9db477471a3bd65f"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "public Ruffles set (public/models/ruffles/source.pdf)",
+      "steps": [
+        {
+          "id": "the-model-was-read",
+          "pass": true,
+          "text": "section.live-wireframe data-live-status is \"automatic-approximate\""
+        },
+        {
+          "id": "the-openings-line-counts-3-doors-5-windows-and-3-not-classified",
+          "pass": true,
+          "text": "Openings: 11 (3 doors, 5 windows, 3 not classified). | the note reads: Openings: 11 (3 doors, 5 windows, 3 not classified). A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+        },
+        {
+          "id": "the-note-says-5-windows-were-read-only-from-their-glazing-lines",
+          "pass": false,
+          "text": "5 of the windows were read only because several separate lines are drawn across each gap between their jambs | the note reads: Openings: 11 (3 doors, 5 windows, 3 not classified). A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+        },
+        {
+          "id": "it-warns-that-a-sliding-glass-door-would-look-the-same",
+          "pass": false,
+          "text": "A sliding glass door drawn the same way would look the same, so check them against the plan. | the note reads: Openings: 11 (3 doors, 5 windows, 3 not classified). A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+        },
+        {
+          "id": "it-still-says-a-bare-gap-is-not-guessed",
+          "pass": true,
+          "text": "a bare gap is not guessed | the note reads: Openings: 11 (3 doors, 5 windows, 3 not classified). A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+        }
+      ]
+    },
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "synthetic house, one 1500 mm gap and one 2822 mm gap, each with four glazing lines",
+      "steps": [
+        {
+          "id": "the-model-was-read",
+          "pass": true,
+          "text": "section.live-wireframe data-live-status is \"automatic-approximate\""
+        },
+        {
+          "id": "the-openings-line-counts-1-window-and-2-not-classified",
+          "pass": true,
+          "text": "Openings: 3 (0 doors, 1 window, 2 not classified). | the note reads: Openings: 3 (0 doors, 1 window, 2 not classified). A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+        },
+        {
+          "id": "the-note-says-1-window-was-read-only-from-its-glazing-lines",
+          "pass": false,
+          "text": "1 of the windows was read only because several separate lines are drawn across its gap between its jambs | the note reads: Openings: 3 (0 doors, 1 window, 2 not classified). A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+        },
+        {
+          "id": "it-warns-that-a-sliding-glass-door-would-look-the-same",
+          "pass": false,
+          "text": "A sliding glass door drawn the same way would look the same, so check it against the plan. | the note reads: Openings: 3 (0 doors, 1 window, 2 not classified). A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "model": "public Ruffles set (public/models/ruffles/source.pdf)",
+      "steps": [
+        {
+          "id": "the-model-was-read",
+          "pass": true,
+          "text": "section.live-wireframe data-live-status is \"automatic-approximate\""
+        },
+        {
+          "id": "the-openings-line-counts-3-doors-5-windows-and-3-not-classified",
+          "pass": true,
+          "text": "Openings: 11 (3 doors, 5 windows, 3 not classified). | the note reads: Openings: 11 (3 doors, 5 windows, 3 not classified). A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+        },
+        {
+          "id": "the-note-says-5-windows-were-read-only-from-their-glazing-lines",
+          "pass": false,
+          "text": "5 of the windows were read only because several separate lines are drawn across each gap between their jambs | the note reads: Openings: 11 (3 doors, 5 windows, 3 not classified). A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+        },
+        {
+          "id": "it-warns-that-a-sliding-glass-door-would-look-the-same",
+          "pass": false,
+          "text": "A sliding glass door drawn the same way would look the same, so check them against the plan. | the note reads: Openings: 11 (3 doors, 5 windows, 3 not classified). A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+        },
+        {
+          "id": "it-still-says-a-bare-gap-is-not-guessed",
+          "pass": true,
+          "text": "a bare gap is not guessed | the note reads: Openings: 11 (3 doors, 5 windows, 3 not classified). A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "model": "synthetic house, one 1500 mm gap and one 2822 mm gap, each with four glazing lines",
+      "steps": [
+        {
+          "id": "the-model-was-read",
+          "pass": true,
+          "text": "section.live-wireframe data-live-status is \"automatic-approximate\""
+        },
+        {
+          "id": "the-openings-line-counts-1-window-and-2-not-classified",
+          "pass": true,
+          "text": "Openings: 3 (0 doors, 1 window, 2 not classified). | the note reads: Openings: 3 (0 doors, 1 window, 2 not classified). A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+        },
+        {
+          "id": "the-note-says-1-window-was-read-only-from-its-glazing-lines",
+          "pass": false,
+          "text": "1 of the windows was read only because several separate lines are drawn across its gap between its jambs | the note reads: Openings: 3 (0 doors, 1 window, 2 not classified). A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+        },
+        {
+          "id": "it-warns-that-a-sliding-glass-door-would-look-the-same",
+          "pass": false,
+          "text": "A sliding glass door drawn the same way would look the same, so check it against the plan. | the note reads: Openings: 3 (0 doors, 1 window, 2 not classified). A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+        }
+      ]
+    }
+  ],
+  "failure": "8 checks failed, e.g. desktop-1280x800: ruffles: the-note-says-5-windows-were-read-only-from-their-glazing-lines | desktop-1280x800: ruffles: it-warns-that-a-sliding-glass-door-would-look-the-same | desktop-1280x800: house: the-note-says-1-window-was-read-only-from-its-glazing-lines",
+  "finishedAt": "2026-10-27T11:20:01.617Z"
+}

@@ -249,3 +249,89 @@ test("sheets of mixed paper sizes issue together", async () => {
   );
   assert.ok(set.sheets.length >= 2);
 });
+
+// ---------------------------------------------------------------------------------------------------------------------------------------
+// D-12: in an issue-set PDF a callout to a sheet in the same issue is a link to that sheet's page.
+// ---------------------------------------------------------------------------------------------------------------------------------------
+import { inflateSync } from "node:zlib";
+import { PDFArray, PDFDict, PDFName, PDFRawStream } from "pdf-lib";
+import { recordDrawingIssue } from "./issueHistory.ts";
+import { addReference } from "./sheetReferenceRules.ts";
+import { CALLOUT_RADIUS_MM } from "./sheetCallouts.ts";
+
+const MM_PT = 72 / 25.4;
+const stamp = () => "2026-01-01T00:00:00.000Z";
+
+/** The link annotations on each page of a PDF: the box each covers and the page object it goes to. */
+async function linksPerPage(bytes: Uint8Array) {
+  const doc = await PDFDocument.load(bytes);
+  return doc.getPages().map((page) => {
+    const found: { rect: number[]; dest: string }[] = [];
+    const annots = page.node.Annots();
+    if (annots)
+      for (let i = 0; i < annots.size(); i++) {
+        const a = annots.lookup(i, PDFDict);
+        if (a.get(PDFName.of("Subtype"))?.toString() !== "/Link") continue;
+        const rect = a.lookup(PDFName.of("Rect"), PDFArray).asArray().map((n) => Number(n.toString()));
+        found.push({ rect, dest: a.lookup(PDFName.of("Dest"), PDFArray).get(0).toString() });
+      }
+    return found;
+  });
+}
+/** Every text run in a PDF, read through pdf-lib (see sheetExport.test.ts for why not by scanning for stream markers). */
+async function pdfText(bytes: Uint8Array): Promise<string[]> {
+  const doc = await PDFDocument.load(bytes), out: string[] = [];
+  for (const page of doc.getPages()) {
+    const contents = page.node.Contents();
+    const parts = contents instanceof PDFArray ? contents.asArray() : contents ? [contents] : [];
+    for (const part of parts) {
+      const stream = doc.context.lookup(part);
+      if (!(stream instanceof PDFRawStream)) continue;
+      for (const line of inflateSync(Buffer.from(stream.contents)).toString("latin1").split(/\r?\n/)) {
+        const tj = line.match(/^<([0-9A-Fa-f]+)> Tj$/);
+        if (tj) out.push((tj[1].match(/../g) ?? []).map((h) => String.fromCharCode(parseInt(h, 16))).join(""));
+      }
+    }
+  }
+  return out;
+}
+
+test("D-12: in an issue-set PDF a callout to a sheet in the same issue is a link to that sheet's page; one to a sheet outside the issue is drawn but goes nowhere", async () => {
+  const p = withSheets(3);
+  const [s1, s2, s3] = authoredSheets(p).sheets;
+  const refs = addReference(
+    addReference([], { label: "Detail 1", fromSheetId: s1.id, toSheetId: s2.id, toIssueId: null }, () => "r2", stamp),
+    { label: "Detail 2", fromSheetId: s1.id, toSheetId: s3.id, toIssueId: null }, () => "r3", stamp,
+  );
+  const placements = [{ referenceId: "r2", x: 100, y: 80 }, { referenceId: "r3", x: 160, y: 80 }];
+  const review = reviewIssueSet(p, [s1.id, s2.id], "For tender"); // the third sheet is not in this issue
+  const bytes = await exportIssueSetPdf(p, review, new Date("2026-05-01T00:00:00Z"), { references: refs, placements });
+  const doc = await PDFDocument.load(bytes);
+  assert.equal(doc.getPageCount(), 3, "a register page and the two issued sheets");
+  const pageRefs = doc.getPages().map((page) => page.ref.toString());
+  const perPage = await linksPerPage(bytes);
+  assert.deepEqual(perPage.map((l) => l.length), [0, 1, 0], "one link, on the first sheet");
+  assert.equal(perPage[1][0].dest, pageRefs[2], "it goes to the page of the second sheet");
+  const [x1, y1, x2, y2] = perPage[1][0].rect, r = CALLOUT_RADIUS_MM, h = 297; // A3 landscape
+  assert.ok(Math.abs(x1 - (100 - r) * MM_PT) < 0.01 && Math.abs(x2 - (100 + r) * MM_PT) < 0.01, "the link spans the bubble across");
+  assert.ok(Math.abs(y1 - (h - 80 - r) * MM_PT) < 0.01 && Math.abs(y2 - (h - 80 + r) * MM_PT) < 0.01, "and from top to bottom");
+  const printed = await pdfText(bytes);
+  assert.ok(printed.includes(s2.layout.number) && printed.includes(s3.layout.number), "both callouts print the sheet they point to; the one to the sheet outside this issue has no link");
+  const without = await exportIssueSetPdf(p, review, new Date("2026-05-01T00:00:00Z"));
+  assert.deepEqual((await linksPerPage(without)).map((l) => l.length), [0, 0, 0], "with no references given the PDF has no links and no callouts");
+  assert.ok(!(await pdfText(without)).includes("Detail 1"));
+});
+
+test("D-12: a callout pinned to an older issued revision prints that revision and is not a link, because the older sheet is not in this PDF", async () => {
+  let p = withSheets(2);
+  p.designRevision = "A";
+  const [s1, s2] = authoredSheets(p).sheets;
+  p = recordDrawingIssue(p, reviewIssueSet(p, ids(p), "For tender"), new Date("2026-02-01T00:00:00Z"), () => "issue-a");
+  p.designRevision = "B";
+  const refs = addReference([], { label: "Sect 1", fromSheetId: s1.id, toSheetId: s2.id, toIssueId: "issue-a" }, () => "rp", stamp);
+  const bytes = await exportIssueSetPdf(p, reviewIssueSet(p, ids(p), "For construction"), new Date("2026-03-01T00:00:00Z"), { references: refs, placements: [{ referenceId: "rp", x: 100, y: 80 }] });
+  assert.deepEqual((await linksPerPage(bytes)).map((l) => l.length), [0, 0, 0]);
+  const printed = await pdfText(bytes);
+  assert.ok(printed.some((t) => /Rev A/.test(t)), "the callout names the revision it points at");
+  assert.ok(printed.some((t) => /superseded/i.test(t)), "and, Rev A being superseded by Rev B, says so");
+});

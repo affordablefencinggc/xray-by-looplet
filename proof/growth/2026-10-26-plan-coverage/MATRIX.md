@@ -181,4 +181,28 @@ Regenerate: `node proof/growth/2026-10-26-plan-coverage/matrix.mjs` from the rep
 | corner door with its tag | read | 7 | 3 (1 / 0 / 2) | poche | 90 | 1:100 (verified) | - |  |
 | corner door with no tag | read with different counts | 7 | 2 (0 / 0 / 2) | poche | 90 | 1:100 (verified) | - |  |
 
-**Total:** 87 plans; 65 read as drawn, 22 not.
+## openings (glazing lines drawn across the gap)
+
+| Case | Verdict | Walls | Openings (door / window / not classified) | Mode | Thickness read (mm) | Scale | Sheet dimensions | Engine said |
+|---|---|---|---|---|---|---|---|---|
+| 1500 mm gap, no lines | read | 8 | 3 (0 / 0 / 3) | poche | 212 | 1:100 (verified) | - |  |
+| 1500 mm gap, 4 lines jamb to jamb | read | 8 | 3 (0 / 1 / 2) | poche | 212 | 1:100 (verified) | - |  |
+| 1500 mm gap, 3 lines jamb to jamb | read | 8 | 3 (0 / 0 / 3) | poche | 212 | 1:100 (verified) | - |  |
+| 1500 mm gap, 4 lines that run on 10 pt past both jambs | read | 8 | 3 (0 / 0 / 3) | poche | 212 | 1:100 (verified) | - |  |
+| 3000 mm gap, 4 lines jamb to jamb (a sliding door's width) | read | 8 | 3 (0 / 0 / 3) | poche | 212 | 1:100 (verified) | - |  |
+| 1500 mm gap, 4 lines and a printed window tag (the tag wins) | read | 8 | 3 (0 / 1 / 2) | poche | 212 | 1:100 (verified) | - |  |
+| 1500 mm gap with 4 lines, and 4 lines across the 2822 mm bottom gap | read | 8 | 3 (0 / 1 / 2) | poche | 212 | 1:100 (verified) | - |  |
+
+## openings (shorthand tags beside the gaps)
+
+| Case | Verdict | Walls | Openings (door / window / not classified) | Mode | Thickness read (mm) | Scale | Sheet dimensions | Engine said |
+|---|---|---|---|---|---|---|---|---|
+| shorthand on all 3 gaps (12-28asw, 21-28SD, 09-33asw) | read | 8 | 3 (1 / 2 / 0) | poche | 212 | 1:100 (verified) | - |  |
+| a roller door and a sliding window, the third gap untagged | read | 8 | 3 (1 / 1 / 1) | poche | 212 | 1:100 (verified) | - |  |
+| a width and CSD on the next line (2800 CSD), a window beside the second gap | read | 8 | 3 (1 / 1 / 1) | poche | 212 | 1:100 (verified) | 1 read, none agrees |  |
+| codes that map to nothing (21-28R, 12-28xyz, 09-33 R) | read | 8 | 3 (0 / 0 / 3) | poche | 212 | 1:100 (verified) | - |  |
+| a printed size tag and shorthand on the same sheet (the printed tag wins) | read | 8 | 3 (0 / 1 / 2) | poche | 212 | 1:100 (verified) | - |  |
+| a shorthand tag away from every gap | read | 8 | 3 (0 / 0 / 3) | poche | 212 | 1:100 (verified) | - |  |
+| a shorthand tag beside a gap a short wall piece hides (no gap is made from it) | read with different counts | 7 | 2 (0 / 0 / 2) | poche | 90 | 1:100 (verified) | - |  |
+
+**Total:** 101 plans; 78 read as drawn, 23 not.

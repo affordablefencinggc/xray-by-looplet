@@ -1,7 +1,7 @@
 {
   "schema": "xray.x07.layout-proposal-review/v1",
-  "baseUrl": "http://127.0.0.1:8121/",
-  "startedAt": "2026-10-26T11:59:38.363Z",
+  "baseUrl": "http://127.0.0.1:8123/",
+  "startedAt": "2026-10-27T12:32:27.111Z",
   "host": "Daniels",
   "node": "v24.19.0",
   "fixtures": {},
@@ -53,8 +53,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 126505,
-      "sha256": "4b3529cdf46f72c8d1e26f57ee5af1065cef0c679b6bdaec0c51473d31aaf098"
+      "bytes": 126521,
+      "sha256": "e0a11ab836686fcd4bf1a6fdbb1c3873e6f6116aadd3b8770604beb287617824"
     },
     {
       "kind": "after Apply the level holds exactly the proposed walls; before Apply nothing had changed",
@@ -63,15 +63,35 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 126089,
-      "sha256": "e8d0af8dc1f6160db0f6d0ff9ae6a9480d561ddb97c33160dfe3494d67b77bff"
+      "bytes": 126159,
+      "sha256": "845921d47bd8d673e0ef7f5989f4b2398e5aede4320e073eec334c1608aeb524"
     }
   ],
   "browserErrors": [],
+  "expectedEnvironmentResponses": [
+    {
+      "viewport": "desktop-1280x800",
+      "responses": [
+        {
+          "status": 404,
+          "path": "/api/auth/get-session"
+        }
+      ]
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "responses": [
+        {
+          "status": 404,
+          "path": "/api/auth/get-session"
+        }
+      ]
+    }
+  ],
   "result": "PASS",
   "source": {
-    "commit": "1e9bc61a386de4cff8c42cb0c423bdfc5ee6258b",
-    "subject": "fix(U-06): enlarge Next Steps touch targets # checkpoint: u06-hide-h0",
+    "commit": "d17271f8329644eb6850b27125a4deedee376faa",
+    "subject": "proof(register): add short integrated H0 pins # checkpoint: T7-H1b",
     "changes": ""
   },
   "browser": {
@@ -109,5 +129,5 @@
       "requests": 2
     }
   ],
-  "finishedAt": "2026-10-26T12:00:22.212Z"
+  "finishedAt": "2026-10-27T12:33:09.598Z"
 }

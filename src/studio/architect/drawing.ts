@@ -19,6 +19,7 @@ import {
   roofTrims,
   type MultiPolygon,
 } from "./geometry.ts";
+import type { PlotRole } from "./plotStyles.ts";
 export type View = "plan" | "north" | "south" | "east" | "west" | "section" | "schedule";
 export type Primitive = {
   kind: "path" | "line" | "circle" | "text" | "arc";
@@ -37,6 +38,10 @@ export type Primitive = {
   dash?: boolean;
   size?: number;
   hatch?: string;
+  /** What the mark is on the sheet (C-13): the key a plot style addresses. Every mark the drawing makes carries one. */
+  role?: PlotRole;
+  /** A line weight in millimetres on paper, set by a plot style; absent means the weight follows the sheet scale. */
+  weightMm?: number;
 };
 export const hatchColors: Record<string, string> = {
   brick: "#d8c7b0",
@@ -77,15 +82,15 @@ export function primitives(p: ArchitectProject, levelId: string, view: View = "p
   const out: Primitive[] = [],
     level = p.levels.find((l) => l.id === levelId)!,
     bounds = projectBounds(p),
-    line = (a: Point, b: Point, id?: string, width = 12, dash = false) =>
-      out.push({ kind: "line", points: [a, b], id, width, dash, stroke: "#414952" }),
+    line = (role: PlotRole, a: Point, b: Point, id?: string, width = 12, dash = false) =>
+      out.push({ kind: "line", points: [a, b], id, width, dash, stroke: "#414952", role }),
     text = (at: Point, value: string, size = 150, id?: string) =>
-      out.push({ kind: "text", center: at, text: value, size, id, fill: "#26343d" }),
-    poly = (rings: Point[][], id: string, fill = "#e8e6dd", width = 12, hatch = "none") => {
-      out.push({ kind: "path", rings, id, fill, stroke: "#424952", width, hatch });
+      out.push({ kind: "text", center: at, text: value, size, id, fill: "#26343d", role: "text" }),
+    poly = (rings: Point[][], id: string, fill = "#e8e6dd", width = 12, hatch = "none", role: PlotRole = "wall") => {
+      out.push({ kind: "path", rings, id, fill, stroke: "#424952", width, hatch, role });
       if (hatch !== "none")
         for (const pair of hatchLines(rings, hatch))
-          out.push({ kind: "line", points: pair, id, stroke: "#7f8985", width: 4 });
+          out.push({ kind: "line", points: pair, id, stroke: "#7f8985", width: 4, role: "hatch" });
     };
   if (view === "plan") {
     for (const s of p.slabs.filter((s) => s.levelId === levelId)) {
@@ -121,14 +126,14 @@ export function primitives(p: ArchitectProject, levelId: string, view: View = "p
         a = add(w.a, mul(d, o.offset - o.width / 2)),
         b = add(a, mul(d, o.width)),
         t = wallThickness(w) / 2;
-      line(add(a, mul(n, -t)), add(a, mul(n, t)), o.id, 18);
-      line(add(b, mul(n, -t)), add(b, mul(n, t)), o.id, 18);
+      line("opening", add(a, mul(n, -t)), add(a, mul(n, t)), o.id, 18);
+      line("opening", add(b, mul(n, -t)), add(b, mul(n, t)), o.id, 18);
       if (o.kind === "void") {
         text(add(mul(add(a, b), 0.5), mul(n, t + 210)), `VOID ${o.tag}`, 130, o.id);
         continue;
       }
       if (o.kind === "window") {
-        for (const off of [-t, 0, t]) line(add(a, mul(n, off)), add(b, mul(n, off)), o.id, 8);
+        for (const off of [-t, 0, t]) line("opening", add(a, mul(n, off)), add(b, mul(n, off)), o.id, 8);
       } else {
         const hinge = o.hinge === "left" ? a : b,
           dir = mul(d, o.hinge === "left" ? 1 : -1),
@@ -136,7 +141,7 @@ export function primitives(p: ArchitectProject, levelId: string, view: View = "p
           end = add(hinge, mul(swing, o.width)),
           startAngle = Math.atan2(dir[1], dir[0]),
           endAngle = Math.atan2(swing[1], swing[0]);
-        line(hinge, end, o.id, 16);
+        line("opening", hinge, end, o.id, 16);
         out.push({
           kind: "arc",
           id: o.id,
@@ -147,6 +152,7 @@ export function primitives(p: ArchitectProject, levelId: string, view: View = "p
           clockwise: dir[0] * swing[1] - dir[1] * swing[0] < 0,
           stroke: "#7c8589",
           width: 8,
+          role: "swing",
         });
       }
       text(add(mul(add(a, b), 0.5), mul(n, t + 210)), o.tag, 130, o.id);
@@ -168,10 +174,10 @@ export function primitives(p: ArchitectProject, levelId: string, view: View = "p
         n: Point = [-dir[1], dir[0]],
         a = add(w.a, mul(n, d.offset)),
         b = add(w.b, mul(n, d.offset));
-      line(w.a, add(a, mul(n, 100)), d.id, 6);
-      line(w.b, add(b, mul(n, 100)), d.id, 6);
-      line(a, b, d.id, 7);
-      for (const at of [a, b]) line(add(at, [-60, 60]), add(at, [60, -60]), d.id, 14);
+      line("dimension", w.a, add(a, mul(n, 100)), d.id, 6);
+      line("dimension", w.b, add(b, mul(n, 100)), d.id, 6);
+      line("dimension", a, b, d.id, 7);
+      for (const at of [a, b]) line("dimension", add(at, [-60, 60]), add(at, [60, -60]), d.id, 14);
       text(add(mul(add(a, b), 0.5), mul(n, 150)), distance(w.a, w.b).toFixed(0), 130, d.id);
     }
     for (const d of (p.freeDimensions ?? []).filter((d) => d.levelId === levelId)) {
@@ -180,13 +186,13 @@ export function primitives(p: ArchitectProject, levelId: string, view: View = "p
         n: Point = [-dir[1], dir[0]],
         a = add(d.a, mul(n, d.offset)),
         b = add(d.b, mul(n, d.offset));
-      line(d.a, add(a, mul(n, 100)), d.id, 6);
-      line(d.b, add(b, mul(n, 100)), d.id, 6);
-      line(a, b, d.id, 7);
-      for (const at of [a, b]) line(add(at, [-60, 60]), add(at, [60, -60]), d.id, 14);
+      line("dimension", d.a, add(a, mul(n, 100)), d.id, 6);
+      line("dimension", d.b, add(b, mul(n, 100)), d.id, 6);
+      line("dimension", a, b, d.id, 7);
+      for (const at of [a, b]) line("dimension", add(at, [-60, 60]), add(at, [60, -60]), d.id, 14);
       text(add(mul(add(a, b), 0.5), mul(n, 150)), distance(d.a, d.b).toFixed(0), 130, d.id);
     }
-    for (const l of p.lines.filter((l) => l.levelId === levelId)) line(l.a, l.b, l.id, 12);
+    for (const l of p.lines.filter((l) => l.levelId === levelId)) line("drawn", l.a, l.b, l.id, 12);
     for (const c of p.circles.filter((c) => c.levelId === levelId))
       out.push({
         kind: "circle",
@@ -195,6 +201,7 @@ export function primitives(p: ArchitectProject, levelId: string, view: View = "p
         radius: c.radius,
         stroke: "#586773",
         width: 10,
+        role: "drawn",
       });
     for (const a of p.arcs.filter((a) => a.levelId === levelId))
       out.push({
@@ -207,13 +214,14 @@ export function primitives(p: ArchitectProject, levelId: string, view: View = "p
         clockwise: a.clockwise,
         stroke: "#586773",
         width: 12,
+        role: "drawn",
       });
     for (const g of p.grids) {
       const a: Point =
           g.axis === "x" ? [g.position, bounds.min[1] - 1000] : [bounds.min[0] - 1000, g.position],
         b: Point =
           g.axis === "x" ? [g.position, bounds.max[1] + 1000] : [bounds.max[0] + 1000, g.position];
-      line(a, b, g.id, 5, true);
+      line("grid", a, b, g.id, 5, true);
       out.push({
         kind: "circle",
         id: g.id,
@@ -222,10 +230,11 @@ export function primitives(p: ArchitectProject, levelId: string, view: View = "p
         stroke: "#7c868e",
         width: 6,
         fill: "#fffefa",
+        role: "grid",
       });
       text(add(a, [0, 45]), g.label, 140, g.id);
     }
-    line(p.section.a, p.section.b, "section", 18, true);
+    line("section", p.section.a, p.section.b, "section", 18, true);
     text(add(p.section.a, [0, -180]), "A", 170, "section");
     text(add(p.section.b, [0, -180]), "A", 170, "section");
     return out;
@@ -305,7 +314,7 @@ export function primitives(p: ArchitectProject, levelId: string, view: View = "p
             hits.push([toS(h), -base - f.heights[i] - (f.heights[j] - f.heights[i]) * t]);
           }
         }
-        if (hits.length >= 2) line(hits[0], hits[hits.length - 1], r.id, 24);
+        if (hits.length >= 2) line("wall", hits[0], hits[hits.length - 1], r.id, 24);
       }
     }
     for (const roof of p.roofs) {
@@ -335,9 +344,9 @@ export function primitives(p: ArchitectProject, levelId: string, view: View = "p
       }
     }
     for (const l of p.levels) {
-      line([0, -l.elevation], [length, -l.elevation], undefined, 5, true);
+      line("level", [0, -l.elevation], [length, -l.elevation], undefined, 5, true);
       text([length + 150, -l.elevation], `${l.name} FFL ${(l.elevation / 1000).toFixed(3)}`, 140);
-      line([0, -l.elevation - l.height], [length, -l.elevation - l.height], undefined, 5, true);
+      line("level", [0, -l.elevation - l.height], [length, -l.elevation - l.height], undefined, 5, true);
     }
     text([length / 2, 800], "SECTION A–A / modelled assemblies only", 190);
     return out;
@@ -381,6 +390,8 @@ export function primitives(p: ArchitectProject, levelId: string, view: View = "p
         o.id,
         o.kind === "void" ? "#ffffff" : o.kind === "window" ? "#b5c6c8" : "#d3d7d2",
         9,
+        "none",
+        "opening",
       );
       text([(a + b) / 2, -y - o.sill - o.height / 2], o.kind === "void" ? `VOID ${o.tag}` : o.tag, 130, o.id);
     }
@@ -409,7 +420,7 @@ export function primitives(p: ArchitectProject, levelId: string, view: View = "p
   const min = Math.min(...[bounds.min, bounds.max].map(horizontal)) - 500,
     max = Math.max(...[bounds.min, bounds.max].map(horizontal)) + 500;
   for (const l of p.levels) {
-    line([min, -l.elevation], [max, -l.elevation], undefined, 5, true);
+    line("level", [min, -l.elevation], [max, -l.elevation], undefined, 5, true);
     text([max + 450, -l.elevation], `${l.name} +${(l.elevation / 1000).toFixed(3)}`, 140);
   }
   text([(min + max) / 2, 800], view.toUpperCase() + " ELEVATION", 190);
@@ -429,9 +440,9 @@ export function schedulePrimitives(p: ArchitectProject, levelId: string): Primit
     level = p.levels.find((l) => l.id === levelId),
     bounds = projectBounds(p),
     line = (a: Point, b: Point, id?: string, width = 12) =>
-      out.push({ kind: "line", points: [a, b], id, width, stroke: "#414952" }),
+      out.push({ kind: "line", points: [a, b], id, width, stroke: "#414952", role: "drawn" }),
     text = (at: Point, value: string, size = 150, id?: string) =>
-      out.push({ kind: "text", center: at, text: value, size, id, fill: "#26343d" });
+      out.push({ kind: "text", center: at, text: value, size, id, fill: "#26343d", role: "text" });
 
   const wallIds = new Set(p.walls.filter((w) => w.levelId === levelId).map((w) => w.id));
   const openings = p.openings.filter((o) => wallIds.has(o.wallId));

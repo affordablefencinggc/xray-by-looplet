@@ -1,0 +1,69 @@
+TAP version 13
+# Subtest: computes a traceable draft loss budget from the exact supplied figures
+ok 1 - computes a traceable draft loss budget from the exact supplied figures
+  ---
+  duration_ms: 3.1726
+  type: 'test'
+  ...
+# Subtest: unresolved ports, duplicate ids and orphan splices are findings and block budgets
+ok 2 - unresolved ports, duplicate ids and orphan splices are findings and block budgets
+  ---
+  duration_ms: 0.3823
+  type: 'test'
+  ...
+# Subtest: a missing loss source or malformed length never becomes a budget
+ok 3 - a missing loss source or malformed length never becomes a budget
+  ---
+  duration_ms: 0.2067
+  type: 'test'
+  ...
+# Subtest: zero supplied loss factors are retained, and an empty splice list gives a stated zero count
+ok 4 - zero supplied loss factors are retained, and an empty splice list gives a stated zero count
+  ---
+  duration_ms: 0.1606
+  type: 'test'
+  ...
+# Subtest: the source records are not mutated and unknown fields are rejected
+ok 5 - the source records are not mutated and unknown fields are rejected
+  ---
+  duration_ms: 0.8993
+  type: 'test'
+  ...
+# Subtest: loss display removes floating-point tail digits without hiding small supplied results
+not ok 6 - loss display removes floating-point tail digits without hiding small supplied results
+  ---
+  duration_ms: 0.6331
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-codex-t2\\src\\studio\\industries\\electrical\\telecomSchedule.test.ts:86:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+
+    + '0.35000000000000003'
+    - '0.35'
+           ^
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: '0.35'
+  actual: '0.35000000000000003'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-t2/src/studio/industries/electrical/telecomSchedule.test.ts:87:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 5
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 183.8577

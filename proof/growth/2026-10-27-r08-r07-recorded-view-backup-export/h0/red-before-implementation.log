@@ -1,0 +1,199 @@
+▶ read-only backup restore impact
+  ✔ validates originals, inventories exact addresses and leaves every byte/record untouched (182.9983ms)
+  ✔ preserves legacy global bytes and scopes explicitly requested reference rates to the snapshot project (372.3699ms)
+  ✔ shows target collisions and null-record removal without changing unrelated current-project modules (160.083ms)
+  ✖ shows recorded-view replacement and removal at exact project, drawing and source keys (6.0878ms)
+  ✖ treats omitted view lists in v2 packages as unsupported and preserves existing view records (196.3106ms)
+  ✔ marks legacy omitted sheet/pricing records unsupported instead of assuming deletion (196.1867ms)
+  ✔ rejects corrupt backup originals and modules before reading any destination (11.776ms)
+  ✔ blocks a plan ID reused for different valid bytes, even with a truthful new stored hash (220.4318ms)
+  ✔ keeps matching document IDs separate across current and target project namespaces (207.4404ms)
+  ✔ checks photo metadata as well as actual bytes; a claimed hash does not conceal corruption (17.739ms)
+  ✔ reports absent destination originals as additions without inserting them (9.2217ms)
+  ✔ blocks missing originals referenced by the current job even when the incoming backup contains them (6.1972ms)
+  ✔ checks current-job originals in their own namespace separately from the incoming project's originals (9.3071ms)
+  ✔ blocks corrupt and wrong-owner destination modules while preserving their exact contents (110.6607ms)
+  ✔ detects destination changes during asynchronous review (231.4561ms)
+  ✔ rejects an earlier fingerprint after a target value changes, and accepts an unchanged repeated review (399.6853ms)
+  ✔ blocks a saved main job newer than the open workspace and storage-read failures (205.4978ms)
+✖ read-only backup restore impact (2549.7324ms)
+✔ includes industry drafts in impact fingerprints and preserves uncaptured older records (533.1745ms)
+▶ portable main workspace backups
+  ✖ keeps v1 and v2 packages readable and version-binds sheet, pricing and view records (242.4822ms)
+  ✖ captures only validated recorded views bound to the backed-up project's current document hashes (215.9571ms)
+  ✔ round-trips source-bound sheet organisation and job-bound pricing without accepting mismatched records (148.6015ms)
+  ✔ round-trips two source documents, inactive-plan photo evidence and the full architectural design (163.2661ms)
+  ✔ captures and restores an explicitly confirmed source-drawing revision chain with its project (303.3697ms)
+  ✔ round-trips supporting-document evidence bound to the exact registered drawing issue (179.4417ms)
+  ✔ preserves every authored sheet layout, active selection, managed order and archived sheet through capture and parsing (369.8946ms)
+  ✔ refuses a missing inactive-plan photo instead of producing an incomplete backup (236.1534ms)
+  ✔ rejects missing plans, duplicate assets and unreferenced assets (188.2327ms)
+  ✔ rejects modified source bytes, mismatched MIME types and page counts (239.1556ms)
+  ✔ rejects an oversized original before the restore port opens the IndexedDB asset store (145.8178ms)
+  ✔ rejects invalid encoding, future formats and unexpected top-level data (7.7864ms)
+  ✔ rejects another project's design and corrupt saved modules (12.7218ms)
+  ✔ rejects a schema-valid component inventory belonging to another project (143.8206ms)
+  ✔ rejects changes to the job or another saved module during capture (248.831ms)
+  ✔ rejects a job change that completes during the final asynchronous module read (222.207ms)
+  ✔ refuses a removed or silently changed original even when job and module records stay unchanged (367.3999ms)
+  ✔ rechecks inactive-document photo bytes before returning the package (229.2702ms)
+  ✔ does not conceal a stored original's wrong identity, kind or byte length (131.7624ms)
+  ✔ refuses plan bytes returned from a different project namespace (92.1955ms)
+  ✔ accepts an empty job with clear zero-original coverage and trims its backup label (1.1792ms)
+✖ portable main workspace backups (3902.4321ms)
+✔ captures industry drafts, validates project identity and retains omitted legacy records (261.2746ms)
+✔ durable restore orders recovery plan, originals, module writes, active project and commit (13.3485ms)
+✔ write failure 1 rolls back exact before-images including absent records (5.4571ms)
+✔ write failure 2 rolls back exact before-images including absent records (1.9013ms)
+✔ write failure 3 rolls back exact before-images including absent records (1.086ms)
+✔ write failure 4 rolls back exact before-images including absent records (0.8823ms)
+✔ prepared startup rolls back even when saved progress missed a write (1.2054ms)
+✔ writing startup rolls back even when saved progress missed a write (0.5235ms)
+✔ recovery-required startup rolls back even when saved progress missed a write (0.5035ms)
+✔ recovery refuses unexpected third-party bytes and remains blocked (0.4779ms)
+✔ preparation and first journal failures do not write active records (1.809ms)
+✔ committed restart verifies without replaying or rolling back module writes (2.0224ms)
+✔ lost final acknowledgement leaves a durable commit that startup can verify (2.6328ms)
+✔ original-file failure restores previous records and never deletes originals (0.4866ms)
+✔ lost acknowledgement after durable writing is recovered from saved phase (0.5205ms)
+✔ lost acknowledgement after durable committed is recovered from saved phase (1.1319ms)
+✔ planner shelves the previous project, restores absent records and validates its address allowlist (16.5565ms)
+✖ planner restores saved views and removes same-project document views omitted by a complete snapshot (20.6669ms)
+✔ industry restore distinguishes missing snapshots from explicit absence and exact saved inputs (8.9135ms)
+✔ restore generation invalidates delayed saves and survives journal verification (4.6655ms)
+ℹ tests 59
+ℹ suites 2
+ℹ pass 54
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5727.5955
+
+✖ failing tests:
+
+test at src\studio\backupRestorePreflight.test.ts:88:3
+✖ shows recorded-view replacement and removal at exact project, drawing and source keys (6.0878ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "modelViews"
+      ],
+      "path": [
+        "records"
+      ],
+      "message": "Unrecognized key: \"modelViews\""
+    }
+  ]
+      at validateProjectBackup (file:///C:/repos/xray-engine-codex-b/src/studio/projectBackup.ts:112:31)
+      at parseProjectBackup (file:///C:/repos/xray-engine-codex-b/src/studio/projectBackup.ts:158:10)
+      at assessBackupRestore (file:///C:/repos/xray-engine-codex-b/src/studio/backupRestorePreflight.ts:56:24)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b/src/studio/backupRestorePreflight.test.ts:93:27)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\backupRestorePreflight.test.ts:104:3
+✖ treats omitted view lists in v2 packages as unsupported and preserves existing view records (196.3106ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + undefined
+  - 'unsupported'
+
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b/src/studio/backupRestorePreflight.test.ts:109:12)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'unsupported',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\projectBackup.test.ts:59:3
+✖ keeps v1 and v2 packages readable and version-binds sheet, pricing and view records (242.4822ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /require backup format v3/. Input:
+
+  '[\n' +
+    '  {\n' +
+    '    "code": "unrecognized_keys",\n' +
+    '    "keys": [\n' +
+    '      "modelViews"\n' +
+    '    ],\n' +
+    '    "path": [\n' +
+    '      "records"\n' +
+    '    ],\n' +
+    '    "message": "Unrecognized key: \\"modelViews\\""\n' +
+    '  }\n' +
+    ']'
+
+      at async TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b/src/studio/projectBackup.test.ts:67:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1869:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: ZodError: [
+      {
+        "code": "unrecognized_keys",
+        "keys": [
+          "modelViews"
+        ],
+        "path": [
+          "records"
+        ],
+        "message": "Unrecognized key: \"modelViews\""
+      }
+    ]
+        at validateProjectBackup (file:///C:/repos/xray-engine-codex-b/src/studio/projectBackup.ts:112:31)
+        at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b/src/studio/projectBackup.test.ts:67:26)
+        at async Test.run (node:internal/test_runner/test:1389:7)
+        at async Promise.all (index 0)
+        at async Suite.run (node:internal/test_runner/test:1869:7)
+        at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3),
+    expected: /require backup format v3/,
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at src\studio\projectBackup.test.ts:69:3
+✖ captures only validated recorded views bound to the backed-up project's current document hashes (215.9571ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "modelViews"
+      ],
+      "path": [
+        "records"
+      ],
+      "message": "Unrecognized key: \"modelViews\""
+    }
+  ]
+      at validateProjectBackup (file:///C:/repos/xray-engine-codex-b/src/studio/projectBackup.ts:112:31)
+      at parseProjectBackup (file:///C:/repos/xray-engine-codex-b/src/studio/projectBackup.ts:158:10)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b/src/studio/projectBackup.test.ts:72:28)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\workspaceRestore.test.ts:111:1
+✖ planner restores saved views and removes same-project document views omitted by a complete snapshot (20.6669ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + undefined
+  - '{"schema":"xray.model-view/v3","projectId":"job-a5c63585-bf96-4f4e-87ec-cf867029aed1","documentId":"document-2d5ccaf6-0b09-4ce7-ace3-6b974a6b5a45","sourceSha256":"05ef249d38ede8fa69064fe46b1a24cde1fd6666eb87d7c1d008345cf7747585","sceneId":"synthetic-scene","sceneSha256":"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc","view":{"wireframe":false,"roof":true,"cutaway":false,"explode":false,"plan":false,"level":"all"},"capturedAt":"2026-10-27T00:00:00.000Z","selection":"wall-a","annotation":"Current note","camera":{"projection":"perspective","position":[1,2,3],"target":[0,0,0],"up":[0,1,0],"zoom":1,"near":0.05,"far":100,"projectionMatrix":[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]}}'
+
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b/src/studio/workspaceRestore.test.ts:132:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: '{"schema":"xray.model-view/v3","projectId":"job-a5c63585-bf96-4f4e-87ec-cf867029aed1","documentId":"document-2d5ccaf6-0b09-4ce7-ace3-6b974a6b5a45","sourceSha256":"05ef249d38ede8fa69064fe46b1a24cde1fd6666eb87d7c1d008345cf7747585","sceneId":"synthetic-scene","sceneSha256":"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc","view":{"wireframe":false,"roof":true,"cutaway":false,"explode":false,"plan":false,"level":"all"},"capturedAt":"2026-10-27T00:00:00.000Z","selection":"wall-a","annotation":"Current note","camera":{"projection":"perspective","position":[1,2,3],"target":[0,0,0],"up":[0,1,0],"zoom":1,"near":0.05,"far":100,"projectionMatrix":[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]}}',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

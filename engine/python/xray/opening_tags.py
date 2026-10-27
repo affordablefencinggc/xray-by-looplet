@@ -40,6 +40,31 @@ _MARK = re.compile(r'([A-Z]{1,4})-?(\d{1,3})')
 _ROW = re.compile(r'([A-Z]{1,4})-?(\d{1,3})(?:\s*-\s*(\d{1,3}))?\s+(.*)')
 _NUMBER = re.compile(r'(?<![\w.])(\d{2,4})(?:\s*MM)?(?![\w.])')
 
+# Shorthand tags: some drawing offices tag an opening "<height>-<width><code>" in decimetres, "12-30asw" being a window 1200 high and 3000 wide ("21-24SD" a door 2100 high and
+# 2400 wide), or a door's width alone with its code on the next line ("870" then "CSD"). Read on the public Ruffles drawing set (pages 5 to 8, 11 to 14, 20 and 21) and nowhere else:
+# every other "NN-NN word" in the text of the public sets is a slab range, a specification number or an imperial size, so only a code known to mean a door or a window counts.
+# code with no spaces, upper case -> (kind, type, the code as shown, overhead). An overhead door (roller, sectional, panelift) is a garage or shed door: its height says nothing about
+# where the heads of the sheet's other openings are, so it never sets the sheet's door head.
+SHORTHAND_CODES = {
+    'ASW': ('window', 'sliding window', 'ASW', False),
+    'ASD': ('door', 'sliding door', 'ASD', False),
+    'SD': ('door', 'sectional door', 'SD', True),
+    'ROLLERDOOR': ('door', 'roller door', 'ROLLER DOOR', True),
+    'PANELIFTDOOR': ('door', 'panelift door', 'PANELIFT DOOR', True),
+}
+# A code that gives a width only, on the line after it ("870" then "CSD", a cavity sliding door): the door's height is not stated.
+SHORTHAND_WIDTH_ONLY_CODES = {'CSD': ('door', 'cavity sliding door', 'CSD')}
+# Plausible shorthand sizes (mm). A garage or shed door is wider and taller than a house door, a sliding window wider than a printed window tag.
+SHORTHAND_WINDOW_WIDTH_MM = (300, 6000)
+SHORTHAND_WINDOW_HEIGHT_MM = (300, 3000)
+SHORTHAND_DOOR_WIDTH_MM = (500, 6000)
+SHORTHAND_DOOR_HEIGHT_MM = (1800, 4500)
+_SHORTHAND = re.compile(r'(?<![\w.\-/])(\d{2})-(\d{2})\s?(ASW|ASD|SD|ROLLER\s?DOOR|PANELIFT\s?DOOR)(?![A-Za-z0-9])', re.IGNORECASE)
+# The shortest shorthand text ("12-30SD") and how far apart, in character sizes, neighbouring characters of turned text may be (it is broken into one line per character by some exports).
+SHORTHAND_MIN_RUN = 7
+RUN_GAP_UNITS = 2.2
+RUN_OFF_LINE_UNITS = 0.6
+
 
 def _within(value, limits):
     return limits[0] <= value <= limits[1]
@@ -58,7 +83,7 @@ def _near(a, b):
 
 
 def _tag(kind, width, height, code, text, box):
-    return {'kind': kind, 'widthMm': float(width), 'heightMm': float(height), 'code': code, 'text': text,
+    return {'kind': kind, 'widthMm': float(width), 'heightMm': None if height is None else float(height), 'code': code, 'text': text,
             'x': round((box[0] + box[2]) / 2.0, 2), 'y': round((box[1] + box[3]) / 2.0, 2),
             'box': [round(value, 2) for value in box]}
 
@@ -98,6 +123,42 @@ def tags_from_lines(lines):
                 if _within(width, DOOR_WIDTH_MM) and _within(height, DOOR_HEIGHT_MM):
                     tags.append(_tag('door', width, height, None, f'{width} @ {height}', _union(box, tuple(lines[index + 1]['box']))))
                     skip.add(index + 1)
+        if len(tags) >= MAX_TAGS:
+            break
+    return tags
+
+
+def shorthand_tags_from_lines(lines):
+    """The shorthand tags in candidate text lines ({text, box}, one tag's text each, in reading order): "<height>-<width><code>" in decimetres, or a door's width and, on the line
+    after it and close beside it, the code CSD.
+
+    Only a code in SHORTHAND_CODES (or SHORTHAND_WIDTH_ONLY_CODES) is a tag, and only with a size an opening can have; anything else stays unmapped. A tag gets its `type`, `shorthand`
+    (always true) and, for a roller, sectional or panelift door, `overhead` (true). A door with no stated height has `heightMm` None.
+    """
+    tags = []
+    skip = set()
+    for index, line in enumerate(lines):
+        if index in skip:
+            continue
+        text = ' '.join(str(line['text']).split())
+        box = tuple(line['box'])
+        match = _SHORTHAND.fullmatch(text)
+        if match:
+            height, width = int(match.group(1)) * 100, int(match.group(2)) * 100
+            kind, type_name, code, overhead = SHORTHAND_CODES[re.sub(r'\s+', '', match.group(3)).upper()]
+            sizes = (SHORTHAND_WINDOW_WIDTH_MM, SHORTHAND_WINDOW_HEIGHT_MM) if kind == 'window' else (SHORTHAND_DOOR_WIDTH_MM, SHORTHAND_DOOR_HEIGHT_MM)
+            if _within(width, sizes[0]) and _within(height, sizes[1]):
+                tag = _tag(kind, width, height, code, text, box)
+                tag.update(type=type_name, shorthand=True, **({'overhead': True} if overhead else {}))
+                tags.append(tag)
+        elif index + 1 < len(lines) and _DOOR_WIDTH_LINE.fullmatch(text):
+            following = ' '.join(str(lines[index + 1]['text']).split()).upper()
+            if following in SHORTHAND_WIDTH_ONLY_CODES and _near(box, tuple(lines[index + 1]['box'])) and _within(int(text), DOOR_WIDTH_MM):
+                kind, type_name, code = SHORTHAND_WIDTH_ONLY_CODES[following]
+                tag = _tag(kind, int(text), None, code, f'{int(text)} {code}', _union(box, tuple(lines[index + 1]['box'])))
+                tag.update(type=type_name, shorthand=True)
+                tags.append(tag)
+                skip.add(index + 1)
         if len(tags) >= MAX_TAGS:
             break
     return tags
@@ -206,6 +267,84 @@ def _text_box(textpage, start, text, view, transform):
     return (min(p[0] for p in corners), min(p[1] for p in corners), max(p[0] for p in corners), max(p[1] for p in corners))
 
 
+def _run_candidates(textpage, texts, starts, view, transform):
+    """Shorthand texts in a run of one-character lines (the characters of a label that an export broke into one line each), as {text, box} candidates.
+
+    The run is cut where the characters stop lying along one line (two labels one after the other in the text are far apart on the sheet), and a piece is kept only when its characters
+    run in order along a straight line no wider than a character: scattered characters that happen to spell a code are not a tag.
+    """
+    joined = ''.join(texts)
+    if not re.search(r'\d{2}-\d{2}', joined):
+        return []
+    boxes = [_text_box(textpage, start, text, view, transform) for text, start in zip(texts, starts)]
+    if any(box is None for box in boxes):
+        return []
+    unit = max(max(box[2] - box[0], box[3] - box[1]) for box in boxes)
+    centres = [((box[0] + box[2]) / 2.0, (box[1] + box[3]) / 2.0) for box in boxes]
+    pieces, current = [], [0]
+    for index in range(1, len(texts)):
+        if math.dist(centres[index], centres[index - 1]) > RUN_GAP_UNITS * unit:
+            pieces.append(current)
+            current = []
+        current.append(index)
+    pieces.append(current)
+    found = []
+    for piece in pieces:
+        if len(piece) < SHORTHAND_MIN_RUN:
+            continue
+        (x0, y0), (x1, y1) = centres[piece[0]], centres[piece[-1]]
+        length = math.hypot(x1 - x0, y1 - y0)
+        if length <= 0:
+            continue
+        along = lambda point: ((point[0] - x0) * (x1 - x0) + (point[1] - y0) * (y1 - y0)) / length
+        off = lambda point: abs((point[0] - x0) * (y1 - y0) - (point[1] - y0) * (x1 - x0)) / length
+        positions = [along(centres[index]) for index in piece]
+        if any(off(centres[index]) > RUN_OFF_LINE_UNITS * unit for index in piece) or any(b <= a for a, b in zip(positions, positions[1:])):
+            continue
+        text = ''.join(texts[index] for index in piece)
+        for match in _SHORTHAND.finditer(text):
+            members = piece[match.start():match.end()]
+            found.append({'text': match.group(0), 'box': _union_all([boxes[index] for index in members])})
+    return found
+
+
+def _union_all(boxes):
+    out = boxes[0]
+    for box in boxes[1:]:
+        out = _union(out, box)
+    return out
+
+
+def _read_shorthand(textpage, pieces, flats, box_of, view, transform):
+    """The shorthand tags on a page (see `shorthand_tags_from_lines`): matches inside lines, matches in runs of one-character lines, and a width with CSD on the line after it.
+
+    Only text that can be part of a tag has its characters measured; the boxes of the width lines the ordinary reader already measured are reused."""
+    candidates = []
+    run = []
+
+    def flush():
+        if len(run) >= SHORTHAND_MIN_RUN:
+            candidates.extend(_run_candidates(textpage, [pieces[i].group(0) for i in run], [pieces[i].start() for i in run], view, transform))
+        run.clear()
+
+    for index, (piece, flat) in enumerate(zip(pieces, flats)):
+        raw = piece.group(0)
+        if len(flat) == 1:
+            run.append(index)
+            continue
+        flush()
+        for match in _SHORTHAND.finditer(raw):
+            box = _text_box(textpage, piece.start() + match.start(), match.group(0), view, transform)
+            if box:
+                candidates.append({'text': match.group(0), 'box': box})
+        if flat.upper() in SHORTHAND_WIDTH_ONLY_CODES and index > 0 and _DOOR_WIDTH_LINE.fullmatch(flats[index - 1]):
+            before, here = box_of(index - 1), box_of(index)
+            if before and here:
+                candidates.extend([{'text': flats[index - 1], 'box': before}, {'text': flat, 'box': here}])
+    flush()
+    return shorthand_tags_from_lines(candidates)
+
+
 def read_page_tags(textpage, view, transform):
     """The opening tags of one pdfium text page. `view` is the page's display matrix and `transform` the function that applies it (source_wireframe's).
 
@@ -217,13 +356,24 @@ def read_page_tags(textpage, view, transform):
     # pdfium's text keeps the line ends as characters, so a match's offset in the text is the index of its first character box.
     pieces = list(re.finditer(r'[^\r\n]+', textpage.get_text_range()))
     flats = [' '.join(piece.group(0).split()) for piece in pieces]
-    for piece, flat in zip(pieces, flats):
+    boxes = {}
+
+    def box_of(index):
+        if index not in boxes:
+            boxes[index] = _text_box(textpage, pieces[index].start(), pieces[index].group(0), view, transform)
+        return boxes[index]
+
+    for index, (piece, flat) in enumerate(zip(pieces, flats)):
         if not (_WINDOW.search(flat) or _DOOR.search(flat) or _DOOR_WIDTH_LINE.fullmatch(flat) or _DOOR_HEIGHT_LINE.fullmatch(flat)):
             continue
-        box = _text_box(textpage, piece.start(), piece.group(0), view, transform)
+        box = box_of(index)
         if box:
             lines.append({'text': piece.group(0), 'box': box})
     tags = tags_from_lines(lines)
+    if tags:
+        return tags
+    # No size tag is printed: a drawing office's shorthand ("21-24SD") comes next, and only then an opening schedule.
+    tags = _read_shorthand(textpage, pieces, flats, box_of, view, transform)
     if tags:
         return tags
     marks, table = schedule_marks(flats)
@@ -247,11 +397,15 @@ def clean_tags(raw):
     for tag in raw if isinstance(raw, list) else []:
         try:
             box = [float(value) for value in tag['box']]
-            numbers = [float(tag[key]) for key in ('widthMm', 'heightMm', 'x', 'y')]
+            # A shorthand door may state no height ("870" then "CSD"); every other tag needs one.
+            unheighted = tag.get('heightMm') is None and tag.get('shorthand') is True and tag['kind'] == 'door'
+            numbers = [float(tag[key]) for key in ('widthMm', 'x', 'y')] + ([] if unheighted else [float(tag['heightMm'])])
             if (tag['kind'] in ('door', 'window') and isinstance(tag['text'], str) and len(box) == 4 and all(math.isfinite(value) for value in box + numbers)
-                    and numbers[0] > 0 and numbers[1] > 0):
-                tags.append({'kind': tag['kind'], 'widthMm': numbers[0], 'heightMm': numbers[1], 'code': tag.get('code'), 'text': tag['text'][:60],
-                             'x': numbers[2], 'y': numbers[3], 'box': box, **({'scheduled': True} if tag.get('scheduled') is True else {})})
+                    and numbers[0] > 0 and (unheighted or numbers[3] > 0)):
+                tags.append({'kind': tag['kind'], 'widthMm': numbers[0], 'heightMm': None if unheighted else numbers[3], 'code': tag.get('code'), 'text': tag['text'][:60],
+                             'x': numbers[1], 'y': numbers[2], 'box': box, **({'scheduled': True} if tag.get('scheduled') is True else {}),
+                             **({'shorthand': True} if tag.get('shorthand') is True else {}), **({'overhead': True} if tag.get('overhead') is True else {}),
+                             **({'type': tag['type'][:40]} if isinstance(tag.get('type'), str) else {})})
         except (KeyError, TypeError, ValueError):
             continue
     return tags[:MAX_TAGS]
@@ -294,8 +448,9 @@ def match_tags(tags, gaps, mm_per_pt, max_distance_mm=MAX_DISTANCE_MM):
 def door_head_mm(tags):
     """The head height the sheet's door tags give (the median of their stated heights), or None when it tags no door.
 
-    Only a door of ordinary height counts: a roller door the schedule lists at 3.4 m says nothing about where the head of the sheet's other openings is."""
-    heights = sorted(tag['heightMm'] for tag in tags if tag['kind'] == 'door' and _within(tag['heightMm'], DOOR_HEIGHT_MM))
+    Only a door of ordinary height counts: a roller door the schedule lists at 3.4 m says nothing about where the head of the sheet's other openings is, and neither does a roller,
+    sectional or panelift door a shorthand tag names (`overhead`, whatever its height) or a door whose height is not stated."""
+    heights = sorted(tag['heightMm'] for tag in tags if tag['kind'] == 'door' and not tag.get('overhead') and tag['heightMm'] is not None and _within(tag['heightMm'], DOOR_HEIGHT_MM))
     return heights[len(heights) // 2] if heights else None
 
 
@@ -309,6 +464,6 @@ def opening_levels(tag, door_head, default_head_mm):
     if tag is None:
         return head, 0.0
     if tag['kind'] == 'door':
-        return tag['heightMm'], 0.0
+        return (head if tag['heightMm'] is None else tag['heightMm']), 0.0
     sill = head - tag['heightMm']
     return head, (sill if sill >= MIN_SILL_MM else 0.0)

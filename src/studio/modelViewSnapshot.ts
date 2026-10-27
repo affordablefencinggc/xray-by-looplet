@@ -102,6 +102,19 @@ export function publishModelView(input: ModelViewInput): ModelViewSnapshot {
 export const subscribeModelViews = (listener: () => void) => { listeners.add(listener); return () => { listeners.delete(listener); }; };
 export const latestModelView = () => latest;
 export const recordedModelView = () => recorded;
+const CAMERA_MATCH_EPSILON = 0.001;
+const closeVector = (left: readonly number[], right: readonly number[]) => left.length === right.length && left.every((value, index) => Math.abs(value - right[index]) <= CAMERA_MATCH_EPSILON);
+/** The saved note can accompany an export only while the live model still shows the record's view. */
+export function recordedViewForExport(): ModelViewSnapshot | null {
+  if (!latest || !recorded || latest.projectId !== recorded.projectId || latest.documentId !== recorded.documentId ||
+    latest.sourceSha256 !== recorded.sourceSha256 || latest.sceneId !== recorded.sceneId || latest.sceneSha256 !== recorded.sceneSha256 ||
+    latest.selection !== recorded.selection || JSON.stringify(latest.view) !== JSON.stringify(recorded.view)) return null;
+  const live = latest.camera, saved = recorded.camera;
+  if (live.projection !== saved.projection || !closeVector(live.position, saved.position) || !closeVector(live.target, saved.target) ||
+    !closeVector(live.up, saved.up) || Math.abs(live.zoom - saved.zoom) > CAMERA_MATCH_EPSILON ||
+    Math.abs(live.near - saved.near) > CAMERA_MATCH_EPSILON || Math.abs(live.far - saved.far) > CAMERA_MATCH_EPSILON) return null;
+  return recorded;
+}
 export const matchingModelView = (
   snapshot: ModelViewSnapshot | null,
   projectId: string | null | undefined,
@@ -159,6 +172,31 @@ function parseRecord(raw: string | null, projectId: string, documentId: string |
     const vector = (a: Vector3): Vector3 => Object.freeze([...a]) as unknown as Vector3;
     return Object.freeze({ schema: "xray.model-view/v3", projectId: input.projectId, documentId: input.documentId, sourceSha256: input.sourceSha256, sceneId: input.sceneId, sceneSha256: input.sceneSha256, view: Object.freeze({ ...input.view }), capturedAt: v.capturedAt, selection: input.selection, annotation: note, camera: Object.freeze({ ...input.camera, position: vector(input.camera.position), target: vector(input.camera.target), up: vector(input.camera.up), projectionMatrix: Object.freeze([...input.camera.projectionMatrix]) }) });
   } catch { return null; }
+}
+/** Parse one exact source-bound local record. Returns null on damaged, oversized, mismatched or out-of-bounds bytes. */
+export function parseStoredModelViewRecord(raw: string | null, projectId: string, documentId: string, sourceSha256: string): ModelViewSnapshot | null {
+  return parseRecord(raw, projectId, documentId, sourceSha256);
+}
+export type StoredModelViewDocument = Readonly<{ id: string; sha256: string | null | undefined; name?: string }>;
+/** Capture known current drawing keys only. A present but invalid record blocks the backup and remains untouched. */
+export function captureStoredModelViewRecords(projectId: string, documents: readonly StoredModelViewDocument[], storage: ViewRecordStore | null): string | null {
+  if (!storage) throw Error("Recorded views cannot be read from this device. No backup was saved.");
+  if (!validId(projectId)) throw Error("The project identity is invalid. No recorded views were backed up.");
+  const records: string[] = [];
+  for (const document of documents) {
+    if (document.sha256 == null) continue;
+    const label = document.name?.trim() || document.id;
+    if (!validId(document.id) || !validSha(document.sha256)) throw Error(`The source identity for ${label} is invalid. No backup was saved.`);
+    const key = modelViewRecordKey(projectId, document.id, document.sha256);
+    let raw: string | null;
+    try { raw = storage.getItem(key); }
+    catch { throw Error(`The recorded view for ${label} could not be read. No backup was saved; its stored bytes were left alone.`); }
+    if (raw === null) continue;
+    if (!parseRecord(raw, projectId, document.id, document.sha256))
+      throw Error(`The recorded view for ${label} is unreadable or belongs to another source. No backup was saved; its stored bytes were left alone.`);
+    records.push(raw);
+  }
+  return records.length ? JSON.stringify(records) : null;
 }
 /** Reads this drawing's stored record if it validates; null otherwise. Never throws and never writes. */
 export function readStoredModelView(storage: ViewRecordStore | null, projectId: string, documentId: string | null | undefined, sourceSha256: string | null | undefined): ModelViewSnapshot | null {
