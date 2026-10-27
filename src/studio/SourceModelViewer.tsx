@@ -9,7 +9,8 @@ import { FRAMING_ROLE_COLORS, FRAMING_ROLE_LEGEND, framingRoleColor } from "./fr
 import { useSourceModelParts } from "./SourceModelPartsContext.tsx";
 import { attachOrbitKeyboard, revealCanvas } from "./orbitKeyboard.ts";
 import { BLANK_VIEW_MESSAGE, canvasIsBlank } from "./canvasBlank.ts";
-import { clearViewRestore, pendingViewRestore, publishModelView } from "./modelViewSnapshot.ts";
+import { clearViewRestore, pendingViewRestore, publishModelView, recordedViewForExport } from "./modelViewSnapshot.ts";
+import { withRecordedViewNote } from "./recordedViewPng.ts";
 import { TRACE_RESTORE_STALE, traceRestoreAction, traceSceneDigest, traceViewInput, type TraceBinding } from "./traceRecord.ts";
 import { GLOSSARY } from "./glossary.ts";
 import { setMaterialTransparency } from "./materialTransparency.ts";
@@ -610,17 +611,22 @@ export function SourceModelViewer({ model, planName, message, mode = "components
     const canvas = hostRef.current?.querySelector("canvas");
     if (!canvas) return;
     controlsRef.current?.render();
-    if (canvasIsBlank(canvas)) { setRendererError(BLANK_VIEW_MESSAGE); return; }
-    setRendererError(null);
-    canvas.toBlob((blob) => {
-      if (!blob) return;
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = `${planName.replace(/[^a-z0-9-_]+/gi, "-")}-source-model.png`;
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-    }, "image/png");
+    requestAnimationFrame(() => {
+      if (canvasIsBlank(canvas)) { setRendererError(BLANK_VIEW_MESSAGE); return; }
+      setRendererError(null);
+      const recordedView = recordedViewForExport();
+      const exported = recordedView ? withRecordedViewNote(canvas, recordedView.annotation) : canvas;
+      if (!exported) { setRendererError("The recorded-view note could not be added to this image export."); return; }
+      exported.toBlob((blob) => {
+        if (!blob) return;
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `${planName.replace(/[^a-z0-9-_]+/gi, "-")}-${recordedView ? "recorded-view" : "source-model"}.png`;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }, "image/png");
+    });
   }
 
   if (!model || model.objects.length === 0) {
@@ -643,7 +649,7 @@ export function SourceModelViewer({ model, planName, message, mode = "components
       <button type="button" className="pill" aria-pressed={view === "plan"} onClick={() => changeView("plan")}>Plan</button>
       <button type="button" className="pill" aria-pressed={wireframe} onClick={changeWireframe}>{wireframe ? "Solid" : "Wireframe"}</button>
       <button type="button" className="pill" onClick={() => { controlsRef.current?.fit(); controlsRef.current?.render(); revealCanvas(hostRef.current?.querySelector("canvas")); }}>Fit</button>
-      <button type="button" className="pill" onClick={exportPng}>PNG</button>
+      <button type="button" className="pill" onClick={exportPng} title="Downloads this view; a restored recorded view includes its saved note">PNG</button>
       {isPlanTrace && model && <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Show or hide kinds of object" data-testid="trace-kinds">
         <span className="kicker">Show</span>
         {traceKinds(model.objects.map((part) => part.type)).map((kind) => <button key={kind} type="button" className="pill" aria-pressed={!hiddenKinds.has(kind)} data-kind={kind} onClick={() => setHiddenKinds((current) => toggleHiddenKind(current, kind))}>{traceKindLabel(kind)}</button>)}

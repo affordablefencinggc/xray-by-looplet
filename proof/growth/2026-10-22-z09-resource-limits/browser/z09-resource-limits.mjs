@@ -73,6 +73,7 @@ try {
     const context = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, deviceScaleFactor: 1 });
     const page = await context.newPage(), errors = [];
     page.setDefaultTimeout(60_000);
+    await context.addInitScript(() => { Element.prototype.requestPointerLock = function () { return Promise.reject(new DOMException("Pointer lock is off in automated runs", "NotSupportedError")); }; });
     await page.addInitScript(() => { window.__longTasks = []; try { new PerformanceObserver((list) => { for (const e of list.getEntries()) window.__longTasks.push(Math.round(e.duration)); }).observe({ entryTypes: ["longtask"] }); } catch { /* not supported */ } });
     page.on("pageerror", (e) => { if (!QUOTA_NOISE.test(e.message)) errors.push(e.message); });
     page.on("console", (m) => { if (m.type() === "error" && !QUOTA_NOISE.test(m.text())) errors.push(m.text()); });

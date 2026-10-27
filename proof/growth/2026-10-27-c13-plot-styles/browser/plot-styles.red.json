@@ -1,0 +1,361 @@
+{
+  "schema": "xray.c13.plot-styles/v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "mode": "expect-red",
+  "startedAt": "2026-10-27T12:02:07.421Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "fb49d93d3e2d9adaadde8e258f688fde4239f3f3",
+    "subject": "fix(plot-styles): a refusal or a save note sits in the row that caused it, and a narrow panel gives each name its own line (C-13)",
+    "changes": "M src/studio/architect/sheets.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "no plot styles are stored for a fresh design",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the default PDF carries no plot-style keywords",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the default sheet draws door swings and grid bubbles in their own inks",
+              "ok": true,
+              "detail": "swings 2, bubbles 4"
+            },
+            {
+              "name": "ten kinds of mark are listed",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the text row has a colour box and no weight box",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the panel fits inside the screen width",
+              "ok": true,
+              "detail": "{\"x\":31,\"y\":415.1875,\"width\":973,\"height\":975.90625}"
+            },
+            {
+              "name": "every field is at least 40 px tall (touch size)",
+              "ok": true,
+              "detail": "min 44"
+            },
+            {
+              "name": "the four declared styles are saved in the design",
+              "ok": true,
+              "detail": "{\"wall\":{\"colour\":\"#112233\",\"weightMm\":0.5},\"hatch\":{\"colour\":\"#445566\",\"weightMm\":0.09},\"dimension\":{\"colour\":\"#aa1100\",\"weightMm\":0.18},\"text\":{\"colour\":\"#005588\"}}"
+            },
+            {
+              "name": "a colour typed without its hash is completed",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the row that was just saved says so",
+              "ok": true,
+              "detail": "Saved. The paper preview and the next PDF export use it."
+            },
+            {
+              "name": "the preview strokes cut outlines in #112233 at 0.5 mm on paper",
+              "ok": false,
+              "detail": "[]"
+            }
+          ],
+          "browserErrors": [],
+          "redFailure": "the preview strokes cut outlines in #112233 at 0.5 mm on paper: []",
+          "failedAt": "the preview strokes cut outlines in #112233 at 0.5 mm on paper"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "no plot styles are stored for a fresh design",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the default PDF carries no plot-style keywords",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the default sheet draws door swings and grid bubbles in their own inks",
+              "ok": true,
+              "detail": "swings 2, bubbles 4"
+            },
+            {
+              "name": "ten kinds of mark are listed",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the text row has a colour box and no weight box",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the panel fits inside the screen width",
+              "ok": true,
+              "detail": "{\"x\":31,\"y\":570.96875,\"width\":527,\"height\":1516.25}"
+            },
+            {
+              "name": "every field is at least 40 px tall (touch size)",
+              "ok": true,
+              "detail": "min 44"
+            },
+            {
+              "name": "the four declared styles are saved in the design",
+              "ok": true,
+              "detail": "{\"wall\":{\"colour\":\"#112233\",\"weightMm\":0.5},\"hatch\":{\"colour\":\"#445566\",\"weightMm\":0.09},\"dimension\":{\"colour\":\"#aa1100\",\"weightMm\":0.18},\"text\":{\"colour\":\"#005588\"}}"
+            },
+            {
+              "name": "a colour typed without its hash is completed",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the row that was just saved says so",
+              "ok": true,
+              "detail": "Saved. The paper preview and the next PDF export use it."
+            },
+            {
+              "name": "the preview strokes cut outlines in #112233 at 0.5 mm on paper",
+              "ok": false,
+              "detail": "[]"
+            }
+          ],
+          "browserErrors": [],
+          "redFailure": "the preview strokes cut outlines in #112233 at 0.5 mm on paper: []",
+          "failedAt": "the preview strokes cut outlines in #112233 at 0.5 mm on paper"
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "Drawing sheets before any plot style is declared",
+      "file": "runs-red/desktop-1280x800/01-sheets-before.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 93659,
+      "sha256": "a6cea67de3679e01e7a48b5abe71d28d889564598fff1115f36730ae73a3b679"
+    },
+    {
+      "kind": "the paper preview in the red run",
+      "file": "runs-red/desktop-1280x800/red-paper-preview.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 26456,
+      "sha256": "34d269e2d823379873bb45c12b6b3fb8e7da6cf43d5d4d75c71b8efea73f8219"
+    },
+    {
+      "kind": "Drawing sheets before any plot style is declared",
+      "file": "runs-red/tablet-834x1112/01-sheets-before.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 101452,
+      "sha256": "f589a2a32282e9db97c375f327b04da251651f0cd4ca341013d6b3c38afd4a34"
+    },
+    {
+      "kind": "the paper preview in the red run",
+      "file": "runs-red/tablet-834x1112/red-paper-preview.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 15038,
+      "sha256": "81162b5b637b83bd4310b2297bf5f00236b773483b3598bd0505f912a75b90df"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "redFailures": [
+    {
+      "viewport": "desktop-1280x800",
+      "failedAt": "the preview strokes cut outlines in #112233 at 0.5 mm on paper"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "failedAt": "the preview strokes cut outlines in #112233 at 0.5 mm on paper"
+    }
+  ],
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "no plot styles are stored for a fresh design",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the default PDF carries no plot-style keywords",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the default sheet draws door swings and grid bubbles in their own inks",
+          "ok": true,
+          "detail": "swings 2, bubbles 4"
+        },
+        {
+          "name": "ten kinds of mark are listed",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the text row has a colour box and no weight box",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the panel fits inside the screen width",
+          "ok": true,
+          "detail": "{\"x\":31,\"y\":415.1875,\"width\":973,\"height\":975.90625}"
+        },
+        {
+          "name": "every field is at least 40 px tall (touch size)",
+          "ok": true,
+          "detail": "min 44"
+        },
+        {
+          "name": "the four declared styles are saved in the design",
+          "ok": true,
+          "detail": "{\"wall\":{\"colour\":\"#112233\",\"weightMm\":0.5},\"hatch\":{\"colour\":\"#445566\",\"weightMm\":0.09},\"dimension\":{\"colour\":\"#aa1100\",\"weightMm\":0.18},\"text\":{\"colour\":\"#005588\"}}"
+        },
+        {
+          "name": "a colour typed without its hash is completed",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the row that was just saved says so",
+          "ok": true,
+          "detail": "Saved. The paper preview and the next PDF export use it."
+        },
+        {
+          "name": "the preview strokes cut outlines in #112233 at 0.5 mm on paper",
+          "ok": false,
+          "detail": "[]"
+        }
+      ],
+      "browserErrors": [],
+      "redFailure": "the preview strokes cut outlines in #112233 at 0.5 mm on paper: []",
+      "failedAt": "the preview strokes cut outlines in #112233 at 0.5 mm on paper"
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "no plot styles are stored for a fresh design",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the default PDF carries no plot-style keywords",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the default sheet draws door swings and grid bubbles in their own inks",
+          "ok": true,
+          "detail": "swings 2, bubbles 4"
+        },
+        {
+          "name": "ten kinds of mark are listed",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the text row has a colour box and no weight box",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the panel fits inside the screen width",
+          "ok": true,
+          "detail": "{\"x\":31,\"y\":570.96875,\"width\":527,\"height\":1516.25}"
+        },
+        {
+          "name": "every field is at least 40 px tall (touch size)",
+          "ok": true,
+          "detail": "min 44"
+        },
+        {
+          "name": "the four declared styles are saved in the design",
+          "ok": true,
+          "detail": "{\"wall\":{\"colour\":\"#112233\",\"weightMm\":0.5},\"hatch\":{\"colour\":\"#445566\",\"weightMm\":0.09},\"dimension\":{\"colour\":\"#aa1100\",\"weightMm\":0.18},\"text\":{\"colour\":\"#005588\"}}"
+        },
+        {
+          "name": "a colour typed without its hash is completed",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the row that was just saved says so",
+          "ok": true,
+          "detail": "Saved. The paper preview and the next PDF export use it."
+        },
+        {
+          "name": "the preview strokes cut outlines in #112233 at 0.5 mm on paper",
+          "ok": false,
+          "detail": "[]"
+        }
+      ],
+      "browserErrors": [],
+      "redFailure": "the preview strokes cut outlines in #112233 at 0.5 mm on paper: []",
+      "failedAt": "the preview strokes cut outlines in #112233 at 0.5 mm on paper"
+    }
+  ],
+  "finishedAt": "2026-10-27T12:02:46.755Z"
+}

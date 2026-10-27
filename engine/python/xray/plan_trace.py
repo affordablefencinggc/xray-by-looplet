@@ -2179,12 +2179,17 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
     tags = clean_tags(page.get('openingTags'))
     # A sheet that prints no size tags may mark each opening ("D1") and list the marks in an opening schedule: those marks are the tags, and they say so (`scheduled`).
     scheduled = bool(tags) and all(tag.get('scheduled') for tag in tags)
-    tag_source = "the marks on the plan and the sheet's opening schedule" if scheduled else 'the window and door tags printed on the sheet'
+    # A sheet whose tags are a drawing office's shorthand ("21-24SD", height and width in decimetres then a type) has no other size tag: those are read only then. No gap is made from one
+    # (the recoveries below are for printed tags and marks): a shorthand tag only says what a gap the wall reader found is.
+    shorthand = bool(tags) and all(tag.get('shorthand') for tag in tags)
+    tag_source = ("the marks on the plan and the sheet's opening schedule" if scheduled
+                  else "the sheet's shorthand tags (height and width in decimetres, then a type: \"21-24SD\" is a sectional door 2100 high and 2400 wide)" if shorthand
+                  else 'the window and door tags printed on the sheet')
     tag_word = 'mark' if scheduled else 'tag'
     tagged, unmatched_tags = match_tags(tags, gaps, mm_per_pt)
     # A tag nothing was found for may stand beside a door whose wall piece is too short for the wall reader: only then are the short pieces looked at.
     recovered = 0
-    if unmatched_tags and stroked_thickness_mm is None:
+    if unmatched_tags and stroked_thickness_mm is None and not shorthand:
         found = recover_tagged_openings(unmatched_tags, bands, short_wall_pieces(page, mm_per_pt, read_mode), gaps, mm_per_pt)
         for tag_index, gap, stubs in found:
             gaps.append(dict(gap, kind=unmatched_tags[tag_index]['kind'], recovered=True))
@@ -2194,7 +2199,7 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
         recovered = len(found)
     # What is still unmatched may stand beside the side of a wall that crosses its line (a door or window against a corner): wall on one side only along its own line.
     at_wall = 0
-    if unmatched_tags and stroked_thickness_mm is None:
+    if unmatched_tags and stroked_thickness_mm is None and not shorthand:
         corner = recover_corner_openings(unmatched_tags, bands, short_wall_pieces(page, mm_per_pt, read_mode), gaps, mm_per_pt)
         for tag_index, gap in corner:
             gaps.append(dict(gap, kind=unmatched_tags[tag_index]['kind'], atWall=True))
@@ -2284,10 +2289,17 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
             if tag.get('scheduled'):
                 note += (f'The sheet marks it "{tag["code"]}" and its opening schedule lists that mark ({tag["kind"]}, {tag["widthMm"]:.0f} mm wide and {tag["heightMm"]:.0f} mm high as listed; '
                          f'the gap measures {gap["widthMm"]:.0f} mm). ')
+            elif tag.get('shorthand'):
+                size = (f'{tag["widthMm"]:.0f} mm wide and {tag["heightMm"]:.0f} mm high as stated' if tag['heightMm'] is not None
+                        else f'{tag["widthMm"]:.0f} mm wide, no height stated')
+                note += f'The sheet tags it "{tag["text"]}" ({tag["type"]}, {size}; the gap measures {gap["widthMm"]:.0f} mm). '
             else:
                 note += (f'The sheet tags it "{tag["text"]}" ({tag["kind"]}, {tag["widthMm"]:.0f} mm wide and {tag["heightMm"]:.0f} mm high as stated; the gap measures '
                          f'{gap["widthMm"]:.0f} mm). ')
-            if tag['kind'] == 'door':
+            if tag['kind'] == 'door' and tag['heightMm'] is None:
+                note += (f'Head {gap["headMm"]:.0f} mm, ' + ('level with the door heights tagged on this sheet' if sheet_door_head is not None else 'the default head')
+                         + ': the tag states no height.')
+            elif tag['kind'] == 'door':
                 note += f'Head {gap["headMm"]:.0f} mm, the stated door height.'
             else:
                 note += (f'Head {gap["headMm"]:.0f} mm, level with the ' + (f'door heights tagged on this sheet; ' if sheet_door_head is not None else 'default head; ')
@@ -2317,7 +2329,7 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
         info = {'kind': gap['kind'], 'source': 'tag' if tag else 'arc' if gap['kind'] == 'door' else 'rule' if gap['kind'] == 'window' else 'none',
                 'widthMm': round(gap['widthMm'], 1), 'headMm': round(gap['headMm'], 1), 'sillMm': round(gap['sillMm'], 1)}
         if tag:
-            info.update({'statedWidthMm': tag['widthMm'], 'statedHeightMm': tag['heightMm'], 'tag': tag['text']})
+            info.update({'statedWidthMm': tag['widthMm'], **({'statedHeightMm': tag['heightMm']} if tag['heightMm'] is not None else {}), 'tag': tag['text']})
         objects.append({
             'id': f'opening-{index}', 'category': 'opening',
             'label': f'{gap["widthMm"]:.0f} mm opening',
@@ -2530,6 +2542,8 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
                f'about its stated width that it sits nearest. A door is as tall as its {tag_word} says; a window\'s head is level with the doors\' '
                + (f'({sheet_door_head:g} mm, the sheet\'s door tags)' if sheet_door_head is not None else '(the default head)')
                + f' and its sill is the head less its stated height. Openings are measured from the walls, not from the {tag_word}s.'
+               + (" A roller, sectional or panelift door sets no head for the sheet's other openings, and a tag that states no height leaves its opening the sheet's door head or the "
+                  'default head. No opening is made from a shorthand tag: one that stands at no opening the wall reader found is not placed.' if shorthand else '')
                + (f' {recovered} of those openings {"was" if recovered == 1 else "were"} found only because a {tag_word} pointed to {"it" if recovered == 1 else "them"} '
                   '(a wall piece beside it is shorter than the wall reader\'s minimum, so the wall reader saw no gap); that short piece is kept as wall.' if recovered else '')
                + (f' {at_wall} of those openings {"stands" if at_wall == 1 else "stand"} against the side of a wall that crosses its line, with wall on one side only along it: '
@@ -2567,7 +2581,7 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
             'unclassifiedOpenings': sum(1 for gap in gaps if gap['kind'] == 'unclassified'),
             **({'glazingWindows': glazed_windows} if glazed_windows else {}),
             'openingTags': {'found': len(tags), 'matched': len(tagged), 'recovered': recovered + at_wall, **({'atWall': at_wall} if at_wall else {}),
-                            **({'fromSchedule': len(tags)} if scheduled else {}),
+                            **({'fromSchedule': len(tags)} if scheduled else {}), **({'shorthand': len(tags)} if shorthand else {}),
                             'unmatchedWindows': sum(1 for tag in unmatched_tags if tag['kind'] == 'window'),
                             'unmatchedDoors': sum(1 for tag in unmatched_tags if tag['kind'] == 'door'),
                             'doorHeadMm': sheet_door_head},
@@ -2673,6 +2687,7 @@ def stack_scenes(scenes, level_height_m=LEVEL_HEIGHT_M):
     if tags:
         summary['openingTags'] = {'found': sum(t['found'] for t in tags), 'matched': sum(t['matched'] for t in tags), 'recovered': sum(t.get('recovered', 0) for t in tags),
                                   **({'fromSchedule': sum(t['fromSchedule'] for t in tags if t.get('fromSchedule'))} if any(t.get('fromSchedule') for t in tags) else {}),
+                                  **({'shorthand': sum(t['shorthand'] for t in tags if t.get('shorthand'))} if any(t.get('shorthand') for t in tags) else {}),
                                   'unmatchedWindows': sum(t['unmatchedWindows'] for t in tags), 'unmatchedDoors': sum(t['unmatchedDoors'] for t in tags), 'doorHeadMm': tags[0]['doorHeadMm']}
     sheets = []
     for scene in scenes:

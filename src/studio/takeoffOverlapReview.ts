@@ -6,9 +6,10 @@
 export const MARKER_DUPLICATE_DISTANCE = 5;
 
 /**
- * T-08: two area measurements on the same sheet and takeoff item whose outlines cover each other by at least
- * this share of the smaller one are possible duplicates, for example a room traced twice. Smaller overlaps are
- * ordinary neighbours that share a boundary or overlap in a sliver and are not held.
+ * T-08: two area measurements on the same sheet and takeoff item whose areas (each outline with its deductions cut
+ * out) cover each other by at least this share of the smaller one, measured exactly, are possible duplicates, for
+ * example a room traced twice. Smaller overlaps are ordinary neighbours that share a boundary or overlap in a
+ * sliver and are not held.
  */
 export const AREA_DUPLICATE_SHARE = 0.5;
 

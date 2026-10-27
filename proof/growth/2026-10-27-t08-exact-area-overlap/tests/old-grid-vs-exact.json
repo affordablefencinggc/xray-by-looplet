@@ -1,0 +1,78 @@
+{
+  "oldEstimator": "64 x 64 grid over the smaller outline's bounding box, outer outlines only, holes ignored (verbatim from e6fe47a5)",
+  "cases": [
+    {
+      "case": "equal squares shifted by (50.5, 0): 49.5 percent shared",
+      "exactShare": 0.495,
+      "oldGridShare": 0.5,
+      "oldHeld": true,
+      "newHeld": false,
+      "changed": true
+    },
+    {
+      "case": "equal squares shifted by (49.5, 0): 50.5 percent shared",
+      "exactShare": 0.505,
+      "oldGridShare": 0.5,
+      "oldHeld": true,
+      "newHeld": true,
+      "changed": false
+    },
+    {
+      "case": "equal squares shifted by (50, 0): exactly half",
+      "exactShare": 0.5,
+      "oldGridShare": 0.5,
+      "oldHeld": true,
+      "newHeld": true,
+      "changed": false
+    },
+    {
+      "case": "equal squares shifted by (3, 48): 50.44 percent shared",
+      "exactShare": 0.5044,
+      "oldGridShare": 0.499512,
+      "oldHeld": false,
+      "newHeld": true,
+      "changed": true
+    },
+    {
+      "case": "equal squares shifted by (2, 49): 49.98 percent shared",
+      "exactShare": 0.4998,
+      "oldGridShare": 0.507568,
+      "oldHeld": true,
+      "newHeld": false,
+      "changed": true
+    },
+    {
+      "case": "an area wholly inside another's deduction",
+      "exactShare": 0,
+      "oldGridShare": 1,
+      "oldHeld": true,
+      "newHeld": false,
+      "changed": true
+    },
+    {
+      "case": "an area straddling the frame: 10 of its 40 length is on it (25 percent)",
+      "exactShare": 0.25,
+      "oldGridShare": 1,
+      "oldHeld": true,
+      "newHeld": false,
+      "changed": true
+    },
+    {
+      "case": "the same outlines drawn twice (control)",
+      "exactShare": 1,
+      "oldGridShare": 1,
+      "oldHeld": true,
+      "newHeld": true,
+      "changed": false
+    }
+  ],
+  "falseHoldsFixed": [
+    "equal squares shifted by (50.5, 0): 49.5 percent shared",
+    "equal squares shifted by (2, 49): 49.98 percent shared",
+    "an area wholly inside another's deduction",
+    "an area straddling the frame: 10 of its 40 length is on it (25 percent)"
+  ],
+  "falseMissesFixed": [
+    "equal squares shifted by (3, 48): 50.44 percent shared"
+  ]
+}

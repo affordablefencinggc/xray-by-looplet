@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { beforeEach, describe, it } from "node:test";
 import { createTwoPointCalibrationCandidate, createUnverifiedCalibration, lockCalibration } from "./calibration.ts";
-import { createDefaultJob, fencingJobSchema, type FencingJob, type TakeoffItem, type TakeoffModelPartAssociationDraft } from "./domain.ts";
+import { createDefaultJob, fencingJobSchema, sourceAnnotationSchema, type FencingJob, type TakeoffItem, type TakeoffModelPartAssociationDraft } from "./domain.ts";
 import { useStudio } from "./store.ts";
 import { verifiedPlanRuntime } from "./testPlanRuntime.ts";
 import {
@@ -463,7 +463,7 @@ describe("totals from real measurements", () => {
     assert.match(evidence, /Held pending operator review/);
     assert.match(evidence, /no · overlap review pending/);
     const evidenceRows = parseCsv(evidence);
-    assert.equal(evidenceRows[0]!.length, 32, "the 28 evidence columns plus the four pack columns");
+    assert.equal(evidenceRows[0]!.length, 36, "the 28 evidence columns, the four pack columns and the four area-basis columns");
     const evidenceTotal = evidenceRows.find((row) => row[0] === "item-total")!;
     assert.equal(evidenceTotal[24], "2");
     assert.equal(evidenceTotal[25], "10");
@@ -912,3 +912,113 @@ function parseCsv(csv: string): string[][] {
   if (cell || row.length) { row.push(cell); rows.push(row); }
   return rows;
 }
+
+// ---- T-05: what an area quantity is ----------------------------------------------------------------------------------------------------------------
+
+describe("T-05 area basis", () => {
+  const SHA = "a".repeat(64);
+  const rect = (x: number, y: number, width: number, height: number) => [{ x, y }, { x: x + width, y }, { x: x + width, y: y + height }, { x, y: y + height }];
+  const near = (actual: number | null | undefined, expected: number, message?: string) =>
+    assert.ok(typeof actual === "number" && Math.abs(actual - expected) < 1e-9 * Math.max(1, Math.abs(expected)), `${message ?? "value"}: ${actual} vs ${expected}`);
+
+  /** 100 source units are 10 m, so a 50 x 40 outline is 2000 units squared: 20 m2 on plan. */
+  function areaBasisJob(): FencingJob {
+    const job = createDefaultJob("2026-10-27T00:00:00.000Z");
+    job.documents = [{ id: "area-source", name: "Area source.svg", kind: "svg", importedAt: job.createdAt, pageCount: 2, sha256: SHA, source: "web" }];
+    job.activeDocumentId = "area-source";
+    const candidate = createTwoPointCalibrationCandidate({
+      id: "area-scale", source: "manual", points: [{ x: 0, y: 0 }, { x: 100, y: 0 }],
+      distance: { value: 10, unit: "m" }, transform: job.calibrations[0].transform, confidence: 1,
+      provenance: { method: "two-point", evidence: "Source dimension 10 metres", documentId: "area-source", sourceSha256: SHA },
+    });
+    job.calibrations = [lockCalibration({ ...job.calibrations[0], coordinateSpace: "source-page-v1", candidates: [candidate] })];
+    const slope = { pitchDegrees: 30, azimuthDegrees: 90, source: { documentId: "area-source", sourceSha256: SHA, sheet: 0, reference: "Roof plan note 3" } };
+    const area = (id: string, label: string, entityType: "room-area" | "roof-plane", roofSlope: typeof slope | null, ring: { x: number; y: number }[]) =>
+      sourceAnnotationSchema.parse({
+        id, kind: "area", label, value: 0, unit: "cached", sheet: 0, points: ring, documentId: "area-source", sourceSha256: SHA, coordinateSpace: "source-page-v1",
+        measurement: { entityType, revision: 1, holes: [], roofSlope },
+      });
+    job.annotations = [
+      area("area-room", "Room", "room-area", null, rect(0, 0, 50, 40)),
+      area("area-roof", "Roof 30", "roof-plane", slope, rect(100, 0, 50, 40)),
+      area("area-bare", "Roof no pitch", "roof-plane", null, rect(200, 0, 50, 40)),
+    ];
+    return job;
+  }
+  const measurementsOf = (job: FencingJob) => listTakeoffMeasurements(job, { sourceReady: true });
+
+  it("T-05: each area says what its quantity is: plan area for a room, the sloped surface for a roof plane with pitch evidence, nothing established for a roof plane without it", () => {
+    const all = measurementsOf(areaBasisJob());
+    const areas = Object.fromEntries(all.filter((m) => m.entityType === "area").map((m) => [m.label, m]));
+    const room = areas["Room"]!, roof = areas["Roof 30"]!, bare = areas["Roof no pitch"]!;
+
+    assert.equal(room.areaBasis?.basis, "plan");
+    near(room.quantity, 20, "room quantity");
+    near(room.areaBasis!.projectedAreaM2, 20, "room plan area");
+    assert.equal(room.areaBasis!.pitchDegrees, null);
+
+    assert.equal(roof.areaBasis?.basis, "sloped-surface");
+    near(roof.areaBasis!.projectedAreaM2, 20, "roof plan area");
+    near(roof.quantity, 20 / Math.cos(Math.PI / 6), "roof quantity is the plan area over the cosine of the pitch");
+    assert.ok(roof.quantity! > roof.areaBasis!.projectedAreaM2!, "the sloped surface is larger than the plan area");
+    assert.equal(roof.areaBasis!.pitchDegrees, 30);
+    assert.match(roof.areaBasis!.formula, /cos\(30/);
+
+    assert.equal(bare.areaBasis?.basis, "not-established");
+    assert.equal(bare.quantity, null, "a roof plane without pitch evidence is not counted at its plan area");
+    near(bare.areaBasis!.projectedAreaM2, 20, "the plan area is still shown");
+    assert.equal(bare.areaBasis!.pitchDegrees, null);
+    assert.match(bare.reason ?? "", /pitch/i);
+
+    assert.ok(all.filter((m) => m.entityType !== "area").every((m) => m.areaBasis === undefined), "a perimeter, a run or a marker states no area basis");
+  });
+
+  it("T-05: an area that cannot be measured at all is not established and has no plan area", () => {
+    const job = areaBasisJob();
+    job.calibrations = [];
+    const room = measurementsOf(job).find((m) => m.entityType === "area" && m.label === "Room")!;
+    assert.equal(room.quantity, null);
+    assert.equal(room.areaBasis?.basis, "not-established");
+    assert.equal(room.areaBasis?.projectedAreaM2, null);
+    assert.equal(room.areaBasis?.formula, "");
+  });
+
+  it("T-05: the evidence CSV states the basis in four columns added after the existing ones, and the existing columns have not moved", () => {
+    const job = areaBasisJob(), measurements = measurementsOf(job), totals = computeTakeoffTotals(job, measurements);
+    const rows = parseCsv(takeoffEvidenceCsv(totals, { measurements, sourceLinks: new Map() }));
+    const header = rows[0]!;
+    assert.deepEqual(header.slice(0, 32), [
+      "Record type", "Drawing", "Item", "Measurement", "Entity type", "Entity ID", "Unit", "Sheet", "Measurement count", "Quantity", "Waste percent", "Order quantity",
+      "Uncounted", "Evidence status", "Source page", "Source region", "Related part ID", "Related part status", "Review reason", "Rounding rule", "Quantity origin",
+      "Overlap review", "Overlap partners", "Included in total", "Overlap held measurement count", "Overlap held quantity", "Overlap excluded measurement count",
+      "Overlap excluded quantity", "Pack size", "Packs to buy", "Purchased quantity", "Surplus quantity",
+    ], "the existing columns keep their names and places");
+    assert.deepEqual(header.slice(32), ["Area basis", "Plan (projected) area m2", "Roof pitch degrees", "Area formula"]);
+    assert.ok(rows.every((row) => row.length === 36), "every row has all 36 cells");
+
+    const col = (row: string[], name: string) => row[header.indexOf(name)]!;
+    const measurement = (label: string) => rows.find((row) => row[0] === "measurement" && col(row, "Measurement") === label)!;
+    const room = measurement("Room"), roof = measurement("Roof 30"), bare = measurement("Roof no pitch");
+
+    assert.equal(col(room, "Area basis"), "plan area (this is the quantity)");
+    near(Number(col(room, "Quantity")), 20, "room quantity column");
+    near(Number(col(room, "Plan (projected) area m2")), 20, "room plan area column");
+    assert.equal(col(room, "Roof pitch degrees"), "");
+    assert.match(col(room, "Area formula"), /outer/);
+
+    assert.equal(col(roof, "Area basis"), "sloped roof surface (this is the quantity)");
+    near(Number(col(roof, "Quantity")), 20 / Math.cos(Math.PI / 6), "roof quantity column");
+    near(Number(col(roof, "Plan (projected) area m2")), 20, "roof plan area column");
+    assert.equal(col(roof, "Roof pitch degrees"), "30");
+    assert.match(col(roof, "Area formula"), /cos\(30/);
+
+    assert.equal(col(bare, "Area basis"), "roof surface not established (the plan area is not the quantity)");
+    assert.equal(col(bare, "Quantity"), "", "no quantity is exported for a roof without pitch evidence");
+    near(Number(col(bare, "Plan (projected) area m2")), 20, "the plan area is exported but not as the quantity");
+    assert.equal(col(bare, "Roof pitch degrees"), "");
+    assert.match(col(bare, "Review reason"), /pitch/i);
+
+    for (const row of rows.slice(1).filter((r) => !(r[0] === "measurement" && col(r, "Entity type") === "area")))
+      assert.deepEqual(row.slice(32), ["", "", "", ""], `a ${row[0]} row states no area basis`);
+  });
+});

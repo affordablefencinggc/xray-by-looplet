@@ -1441,6 +1441,20 @@ export const rows = {
           "src/studio/modelViewSnapshot.ts",
           "src/studio/RenderStudio.tsx",
           "src/studio/SourceBuildingViewer.tsx",
+          "src/studio/SourceModelViewer.tsx",
+          "src/studio/BackupRestoreReview.tsx",
+          "src/studio/ProjectBackups.tsx",
+          "src/studio/backupRestorePreflight.ts",
+          "src/studio/backupRestorePreflight.test.ts",
+          "src/studio/persistence/portableArchive.ts",
+          "src/studio/persistence/portableArchive.test.ts",
+          "src/studio/persistence/projectArchive.ts",
+          "src/studio/persistence/projectArchive.test.ts",
+          "src/studio/projectBackup.test.ts",
+          "src/studio/projectBackup.ts",
+          "src/studio/projectBackupStorage.ts",
+          "src/studio/workspaceRestore.test.ts",
+          "src/studio/workspaceRestorePlan.ts",
           "src/studio/modelViewSnapshot.test.ts",
           "src/studio/persistence/adversarialStores.test.ts"
       ],
@@ -1448,7 +1462,7 @@ export const rows = {
           {
               "name": "viewpoint record",
               "log": "tests/viewpoint-record-suite.log",
-              "note": "modelViewSnapshot.test.ts, renderTool.test.ts and the adversarial stores suite"
+              "note": "recorded view, render tool, adversarial stores, backup validation, portable archive and workspace restore suites"
           }
       ],
       "red": [
@@ -1465,11 +1479,13 @@ export const rows = {
       ],
       "limits": [
           "Partial: the Prepared reconstruction (Ruffles) and the automatic plan trace of a drawing can record a camera; a designed model and the source-linked components cannot (Record camera is disabled with a reason while the source-linked components are on screen, and a designed model's camera cannot be recorded for a source drawing). On the plan trace the record holds the camera, wireframe or solid, roof shown or hidden, plan or isometric and the selected part; the Walls and Openings show and hide choices stay outside any record. A record taken of the trace is put back only when the trace is the same one (same drawing, page, framing and scale); otherwise the viewer says the saved view was taken of an earlier trace and keeps its own view.",
-          "The record is the camera, the selected part, the display options (wireframe, roof, cut-away, explode, plan, level), the source and scene hashes and a typed note of up to 300 characters. It is not drawn markup, it has no revision counter (the model revision is the scene hash), it holds one record per drawing (project, document and source), and it is not carried by a project backup or by a restore to a clean profile (the backup reads an explicit list of records that does not include it). Restoring an older backup into a project leaves a record made after that backup in place, because the backup does not touch records; a record is removed only when its drawing is no longer in the project or its source bytes changed.",
+          "A recorded view retains the camera, selected part, display options (wireframe, roof, cut-away, explode, plan, level), source and scene hashes, and a typed note of up to 300 characters. It is not drawn markup and has no separate revision counter (the model revision is the scene hash); there is one record per project, document and source.",
+          "Workspace backup v3 now carries an explicit complete list of source-bound records for the backed-up project's documents. A v2 package without a view list preserves existing views; v3 requires the list. Restore impact review identifies each exact-key add, replace or remove action, and the recovery journal restores the record bytes with the workspace.",
+          "The T7 browser proof covers one synthetic plan trace and one document at desktop 1280x800 and tablet 834x1112. It does not test a clean profile, multiple documents or views, source changes after backup, replace/remove actions in the browser, or every v1/v2 restore combination. Camera and source values matched within 0.001 after restore; the rendered pixel hashes differed after re-render, so pixel equality is not claimed.",
           "Appearance (the Visual settings preset) is saved per project as its own preference and is not stored inside the recorded view; the harness changes it before recording and sees it come back, but a preset changed after recording stays changed when the view is restored.",
-          "Restore reopens the model it was recorded in (it switches the viewer to the Prepared reconstruction if another model was showing); it does not restore sheet, scope or navigation mode, and fly and walk are not part of a record.",
+          "Restore reopens the model it was recorded in (it switches the viewer to the Prepared reconstruction if another model was showing); it does not restore sheet, scope or navigation mode, and fly and walk are not part of a record. Unreadable records are reported and left in place; nothing repairs them.",
           "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending.",
-          "A stored record that cannot be read is reported and left in place, but nothing repairs it: the person can only replace it by recording a new view. The Render page's advice for the plan trace is the PNG button, because the automatic plan trace still cannot record a camera."
+          "A person can replace an unreadable record by recording a new view. The automatic plan trace can now record a camera when its source and trace still match."
       ]
   },
   "R-07": {
@@ -1491,6 +1507,8 @@ export const rows = {
           "src/studio/modelViewSnapshot.ts",
           "src/studio/RenderStudio.tsx",
           "src/studio/SourceBuildingViewer.tsx",
+          "src/studio/SourceModelViewer.tsx",
+          "src/studio/recordedViewPng.ts",
           "src/studio/modelViewSnapshot.test.ts",
           "src/studio/persistence/adversarialStores.test.ts"
       ],
@@ -1498,7 +1516,7 @@ export const rows = {
           {
               "name": "viewpoint record",
               "log": "tests/viewpoint-record-suite.log",
-              "note": "modelViewSnapshot.test.ts, renderTool.test.ts and the adversarial stores suite"
+              "note": "recorded view, render tool, adversarial stores, backup validation, portable archive and workspace restore suites"
           }
       ],
       "red": [
@@ -1512,7 +1530,8 @@ export const rows = {
           "An export made without restoring first is the live camera: the Model viewer's PNG is of what the canvas shows. There is no 'export the recorded view' button on the Render page, so matching the saved camera takes Restore camera in Model and then PNG; and only the bundled reconstruction and the automatic plan trace can record a view (Record camera is disabled, with a reason, while the source-linked components are on screen, and a designed model cannot record).",
           "Materials (the Visual settings preset) are saved per project as an appearance preference and are not part of the recorded view: changing the preset after recording changes the export of the restored camera.",
           "Rendering is web-only and the native build refuses it (unchanged, and not exercised).",
-          "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending."
+          "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending.",
+          "T7 R-07(b) separately exported one synthetic plan-trace view with its note footer. The footer is included only while the source, camera, selection and display options still match the recorded view; it preserves the canvas width and adds 32 pixels at the tested viewports. No pixel-equality claim is made for a cross-page re-render."
       ]
   },
 };
