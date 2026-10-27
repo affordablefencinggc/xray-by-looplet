@@ -4,6 +4,7 @@ import { demonstration, emptyProject, validateProject, type ArchitectProject, ty
 import { checkModel, explainRefusedDesign } from "./modelCheck.ts";
 import { designQuantities, rooms } from "./geometry.ts";
 import { exportIfc } from "./ifc.ts";
+import { exportDxf } from "./exchange.ts";
 
 // Q-04: the model check names duplicate walls, overlapping walls and open rooms in words, and leaves a sound model alone.
 const base = emptyProject("job-q04");
@@ -113,7 +114,7 @@ test("a room tag placed inside a wall is named, not reported as an open room", (
   assert.match(issues[0].message, /Move the tag into the room/);
 });
 
-test("a duplicate wall says what the design quantities take, measured, and that the plan and the exports contain both", () => {
+test("a duplicate wall says what the design quantities take, measured, and that the plan and the exports contain both", async () => {
   const dup = project([wall("a", [0, 0], [5000, 0]), wall("b", [0, 0], [5000, 0])]);
   const q = designQuantities(dup).rows;
   const faceOf = (id: string) => Math.max(...q.filter(r => r.wallId === id).map(r => r.areaM2));
@@ -128,6 +129,9 @@ test("a duplicate wall says what the design quantities take, measured, and that 
   // The claim that the exports contain both walls is itself checked against the real exporter.
   assert.equal((exportIfc(dup).match(/IFCWALL\(/g) ?? []).length, 2, "the IFC export lists the wall twice");
   assert.equal((exportIfc(project([wall("a", [0, 0], [5000, 0])])).match(/IFCWALL\(/g) ?? []).length, 1);
+  const polylines = async (p: ArchitectProject) => ((await exportDxf(p)).match(/LWPOLYLINE/g) ?? []).length;
+  assert.equal(await polylines(dup), 2, "the DXF export draws the wall twice");
+  assert.equal(await polylines(project([wall("a", [0, 0], [5000, 0])])), 1);
 });
 
 test("overlapping walls report the overlap length, what the design quantities count for each, and what the exports add up to", () => {
