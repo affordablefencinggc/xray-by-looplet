@@ -1,0 +1,47 @@
+C-13 plot styles: gate results on the branch tip (plain text, real numbers)
+
+Branch: feature/editor-plot-styles in C:\repos\xray-engine-w-editor
+Based on: 532cc6a4 (Merge feature/visualise-first-screen)
+Code tip when the gates ran: fb49d93d
+Machine run: 2026-10-27 evening, Windows 11, node v24.19.0, npm 11.17.0, tsc 5.9.3
+
+1. node --experimental-strip-types --test src/studio/architect/pdfStyleParity.test.ts
+   10 tests, 10 pass, 0 fail (2 existed before, 8 are new).
+
+2. node scripts/run-src-tests.mjs
+   exit 0. 13 batches. 4407 tests, 4406 pass, 0 fail, 1 skipped.
+   The 8 new tests ran inside it (C-13 lines in the log). The manifest was not edited:
+   the new tests were added to src/studio/architect/pdfStyleParity.test.ts, which is already registered.
+   No new test file was created, so nothing for the chief to register.
+
+3. npx tsc --noEmit
+   exit 0, no diagnostics.
+
+4. npm run build
+   exit 0 (vite build and nitro build). db:migrate: "DATABASE_URL not set - skipping (the PGLite fallback migrates itself)".
+   The build left nothing tracked behind (git status clean apart from the new proof folder).
+
+5. Planning suites (assessment, audit-crosswalk, audit-reference-lock, evidence-paths, industry-work/coordination)
+   34 tests, 34 pass, 0 fail.
+
+6. node scripts/proof-expiry.mjs
+   15 verified rows: 15 current, 0 expired, 0 unpinned.
+   43 partial rows with a pinned proof: 30 fresh, 13 stale.
+   Compared with the integration tip (e6fe47a5 in the shared folder when compared), the partial rows that this
+   branch makes newly stale are C-13 (this row), D-12, Q-07 and Q-10. C-12 was already stale (ArchitectWorkspace.tsx).
+   No verified row expires. No row was re-proved.
+
+7. Python engine suite
+   NOT RUN: no file under engine/python changed.
+
+8. Browser journey (headless Chromium, Playwright, real keyboard and pointer events)
+   Green run, commit fb49d93d, no uncommitted change in the source paths it exercises:
+     desktop-1280x800: 42 checks passed. tablet-834x1112: 42 checks passed. 0 browser errors.
+   Red run (old sheets.ts restored with: git show 532cc6a4:src/studio/architect/sheets.ts):
+     both viewports fail at: the preview strokes cut outlines in #112233 at 0.5 mm on paper.
+   Result files: browser/plot-styles.json and browser/plot-styles.red.json.
+
+9. Mutations (tests/red-mutations.mjs, result in tests/red-mutations.json)
+   9 deliberate breaks, each turns at least one test red; the files are restored and the suite is 10/10 afterwards.
+   Three of them (PDF text size +10 percent, filled-path and arc stroke width +50 percent, circle stroke width halved)
+   leave the two ORIGINAL lines-only parity tests green: 0 of 2 failed each.
