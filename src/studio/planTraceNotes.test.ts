@@ -122,6 +122,20 @@ test("the viewer shows these notes and the classified opening count in the view 
   assert.match(source, /data-testid="live-trace-sheets-not-read"/, "the same is said at the top of the model, not only in the status line under it");
 });
 
+test("once the model is on screen the reading's notes sit under it, and above it only while no model is shown", () => {
+  const source = readFileSync(new URL("./LiveWireframeViewer.tsx", import.meta.url), "utf8");
+  const model = source.indexOf('<div className="live-wireframe-model">');
+  assert.ok(model > 0, "the model block exists");
+  assert.match(source, /\{!modelShown && traceNotes\}/, "above the canvas the notes are drawn only while no model is shown");
+  assert.match(source, /\{!modelShown && framingProgress\}/, "so is the framing progress line");
+  assert.match(source.slice(model), /\{statusLine\}[\s\S]*\{framingInfo\}[\s\S]*\{framingProgress\}[\s\S]*\{traceNotes\}/, "under the model: the summary, the framing message, the progress line, then the notes");
+  for (const id of ["live-trace-openings", "live-trace-dimension-check", "live-trace-sheets-not-read", "live-trace-floors", "live-trace-read-notes"]) {
+    const found = source.match(new RegExp(`data-testid="${id}"`, "g")) ?? [];
+    assert.equal(found.length, 1, `${id} is written once, inside traceNotes, so it cannot be left above the model by one of two copies`);
+    assert.ok(source.indexOf(`data-testid="${id}"`) < model && source.indexOf(`data-testid="${id}"`) > source.indexOf("const traceNotes"), `${id} belongs to traceNotes`);
+  }
+});
+
 
 const width = { axis: "width", modelMm: 22579, sheetMm: 22580, text: "22580" };
 const depth = { axis: "depth", modelMm: 15523, sheetMm: 15520, text: "15,520" };
