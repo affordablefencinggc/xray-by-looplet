@@ -11,3 +11,5 @@ After implementation:
 - `git diff --check`: pass.
 
 All examples are synthetic. The schedule stores supplied identifiers, descriptions and sources, plus a separate boolean for restricted-record existence. It has no credential-value field. The fixed CSV header rejects extra columns and the importer returns no row data on refusal.
+
+Follow-up: refused security CSV text is cleared from the paste/upload control, so an unaccepted credential column does not remain visible in the page. After this change, `npx tsc --noEmit` passed; the registered source suite again passed 4,426 tests with 1 skipped and no failures; and the five planning/industry suites passed 34/34. See the `followup-*.log` files.
