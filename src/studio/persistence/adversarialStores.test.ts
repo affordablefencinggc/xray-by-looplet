@@ -132,7 +132,7 @@ const adapters: Adapter[] = [
     return { name: "bill of materials state", key: bomStorageKey(ID), valid: () => serializeBomState(createBomState(ID)), otherWriter: () => serializeBomState({ ...createBomState(ID), stateRevision: 3 }), otherProject: () => serializeBomState(createBomState(OTHER)),
       load: storage => { const r = loadBomState(ID, storage); return { blocked: !r.ok && r.reason !== "not-found", raw: storage.getItem(bomStorageKey(ID)) }; },
       save: (storage, _s) => { const key = bomStorageKey(ID), before = storage.getItem(key); const r = saveBomState({ ...createBomState(ID), stateRevision: 1 }, storage); return r.ok && storage.getItem(key) !== before; },
-      refusesWhenBlocked: false, staleApplies: false } satisfies Adapter;
+      refusesWhenBlocked: false } satisfies Adapter;
   })(),
   (() => {
     const input = (projectId: string, tag: string) => ({ projectId, legacyKey: "xray:fencing-job:v1", legacyRaw: "legacy-" + tag, fromVersion: 1, toVersion: 2, serialized: "result-" + tag, resultRevision: 1, now: "2026-10-22T00:00:00.000Z", makeId: () => "audit-" + tag });
@@ -203,7 +203,8 @@ for (const adapter of adapters) {
     assert.deepEqual(storage.dump(), before);
   });
 
-  // Derived or append-only stores (the bill of materials state, the migration audit) have no revision to compare and read fresh on every write.
+  // An append-only store (the migration audit) has no revision to compare and reads fresh on every write. (The bill of materials state used to be listed here as "derived";
+// a measured stale window overwrote a newer state, so it now refuses a save from an older revision like the rest.)
   if (adapter.staleApplies !== false) test(`${adapter.name}: a stale writer is refused and the newer bytes survive`, () => {
     const storage = memoryStorage({ [adapter.key]: adapter.valid() });
     const session = adapter.load(storage);
@@ -257,7 +258,7 @@ test("every persisted data store has an adversarial adapter: a new key family fa
     "xray:architect-controller-ready", "xray:draftsman-controller-ready", "xray:inspect-component", "xray:sheet-lifecycle-changed", "xray:rail-widths-changed",
     "xray:project-library-changed", "xray:price-books-changed", "xray:open-canvas", "xray:close-settings", "xray:qs-highlight-entity", "xray:project-initialization",
     // A Web Locks name that serialises project switches, not stored data.
-    "xray:project-lifecycle", "xray:export-logged",
+    "xray:project-lifecycle", "xray:export-logged", "xray:export-not-logged",
     // Whether the Getting started card was hidden on this browser: losing it costs one click.
     "xray:onboarding-dismissed",
     // How tall the sheet list and the plan are on Sheets & files: a display preference. Hostile bytes give the defaults (sheetsLayout.test.ts).
@@ -388,7 +389,7 @@ test("fencing recipe state: hostile stored bytes are reported, never change the 
   const quota = memoryStorage({ [key]: valid }, { failWrites: () => failing });
   const stored = quota.dump();
   failing = true;
-  assert.deepEqual(await saveFencingRecipeSet(ID, recipeSet, quota), { ok: false, reason: "write-failed" }, "the write is attempted and refused");
+  assert.deepEqual(await saveFencingRecipeSet(ID, recipeSet, quota), { ok: false, reason: "write-failed", full: true }, "the write is attempted and refused, and the refusal says the browser is full");
   assert.deepEqual(quota.dump(), stored, "a failing write leaves the stored bytes as they were");
 });
 
@@ -488,4 +489,31 @@ test("plain words: the connection trial, sheet references and project materials 
     const session = restoreProjectMaterials(storage, ID); storage.fail(true);
     return saveProjectMaterials(storage, session, { ...session.value, revision: session.value.revision + 1 }).error; })();
   assertPlain(materials, "project materials"); assert.ok(materials!.includes(STORAGE_FULL_SENTENCE));
+});
+
+// The IndexedDB stores (project materials, plan files, photos, sites, backups, the assistant work journal) are under the same contract in adversarialIndexedDb.test.ts, which
+// also holds the census of IndexedDB databases. Importing it here runs it with this standing suite, so one registered file carries both halves of "every store" (Q-12).
+import "./adversarialIndexedDb.test.ts";
+
+// B-13: an export whose log entry could not be stored (a full browser) used to be invisible: the file downloaded, nothing was logged, and the export list still said "All current".
+// logExport now says so on the window, so the screen that offered the download can tell the person the file came but the list did not take it.
+test("export log: a download whose entry could not be stored raises a not-logged event; a stored one raises the logged event", async () => {
+  const { logExport, EXPORT_LOGGED_EVENT, EXPORT_NOT_LOGGED_EVENT } = await import("../exportLogBrowser.ts");
+  const events: string[] = [];
+  const windowBefore = Object.getOwnPropertyDescriptor(globalThis, "window"), storageBefore = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+  Object.defineProperty(globalThis, "window", { configurable: true, value: { dispatchEvent: (event: Event) => { events.push(event.type); return true; } } });
+  try {
+    let failing = true;
+    Object.defineProperty(globalThis, "localStorage", { configurable: true, value: memoryStorage({}, { failWrites: () => failing }) });
+    logExport("takeoff-summary-csv", ID, "a.csv", 1, "first");
+    for (let i = 0; i < 50 && events.length === 0; i++) await new Promise(resolve => setTimeout(resolve, 5));
+    assert.deepEqual(events, [EXPORT_NOT_LOGGED_EVENT], "a full browser: the entry was not stored, and the window is told");
+    events.length = 0; failing = false;
+    logExport("takeoff-summary-csv", ID, "a.csv", 1, "second");
+    for (let i = 0; i < 50 && events.length === 0; i++) await new Promise(resolve => setTimeout(resolve, 5));
+    assert.deepEqual(events, [EXPORT_LOGGED_EVENT], "a stored entry: the list refreshes");
+  } finally {
+    if (windowBefore) Object.defineProperty(globalThis, "window", windowBefore); else Reflect.deleteProperty(globalThis, "window");
+    if (storageBefore) Object.defineProperty(globalThis, "localStorage", storageBefore); else Reflect.deleteProperty(globalThis, "localStorage");
+  }
 });

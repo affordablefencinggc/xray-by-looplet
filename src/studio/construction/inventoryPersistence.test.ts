@@ -147,4 +147,16 @@ describe("Component Inventory Persistence (xray:component-inventory:v1)", () => 
     assert.equal(clearRes.ok, true);
     assert.equal(loadComponentInventory(jobId, storage).ok, false);
   });
+
+  it("says a full browser is full, in the failure the screen reads, and leaves the stored inventory as it was", () => {
+    const storage = new MemoryStorage();
+    const first = createSyntheticStructuralInventory(jobId);
+    assert.equal(saveComponentInventory(jobId, first, storage).ok, true);
+    const before = storage.getItem(inventoryStorageKey(jobId));
+    storage.shouldFailWrite = true;
+    const result = saveComponentInventory(jobId, { ...first, revision: first.revision + 1 }, storage);
+    assert.equal(result.ok, false);
+    if (!result.ok) { assert.equal(result.reason, "write-failed"); assert.equal(result.full, true); assert.equal(result.preservedPrevious, true); }
+    assert.equal(storage.getItem(inventoryStorageKey(jobId)), before);
+  });
 });

@@ -8,6 +8,7 @@ import {
   resetFramingDefault,
   setFramingDefault,
   useFramingDefaults,
+  useFramingSaveError,
 } from "./framingDefaultsStore.ts";
 
 const GROUPS: FramingGroup[] = ["Walls", "Corners and junctions", "Doors", "Windows", "Carport and garage openings", "Finding corners and openings"];
@@ -85,6 +86,7 @@ function FieldRow({ spec, values }: { spec: FieldSpec; values: FramingDefaults }
 /** Settings > Framing: every number the wall framing list starts from, where it came from, and the way to change it. */
 export function FramingSettingsSection() {
   const values = useFramingDefaults();
+  const saveError = useFramingSaveError();
   const projectId = useStudio((state) => state.job.id);
   const changed = changedFields(values);
   const [legacyAvailable, setLegacyAvailable] = useState(false);
@@ -115,6 +117,7 @@ export function FramingSettingsSection() {
       </p>
       <p className="takeoff-muted">Your framing rules are defaults for visual framing and recipe estimates. They do not verify compliance with local building codes, standards, engineering or the project drawings.</p>
       <p className="takeoff-muted">This is a recipe estimate for ordering, not a structural design. Lintel sizes come from your own table and are not checked against AS 1684 or an engineer.</p>
+      {saveError && <p role="alert" className="takeoff-warning" data-testid="framing-save-error">The last change was not kept, and the value above is unchanged. {saveError}</p>}
       <div className="takeoff-actions">
         <button type="button" className="pill" style={touch} disabled={changed.length === 0} onClick={resetAllFramingDefaults} data-testid="framing-reset-all">
           Put every default back{changed.length ? ` (${changed.length} changed)` : ""}

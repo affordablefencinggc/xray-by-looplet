@@ -49,3 +49,15 @@ export function plainStorageMessage(message: string | null | undefined, fallback
   if (QUOTA_TEXT.test(text) && /Failed to execute|setItem|QuotaExceeded|exceeded the quota|transaction/i.test(text)) return `${STORAGE_FULL_SENTENCE} Your previous saved copy is unchanged.`;
   return text.replace(/:\s*$/, ".");
 }
+
+/**
+ * For stores that report WHY a write did not happen as a short token instead of a message ("write-failed", "stale", ...): the sentence to show.
+ * `full` marks a browser with no room left; `preservedPrevious: false` means the previous copy could not be confirmed after the failure.
+ */
+export function storeFailureText(what: string, failure: { reason: string; full?: boolean; preservedPrevious?: boolean }): string {
+  if (failure.reason === "stale") return `${what} changed in another window, so this change was not saved and the newer copy was kept. Reload the saved copy to continue.`;
+  const tail = failure.preservedPrevious === false ? "The previous saved copy could not be confirmed: download a backup of the project before you carry on." : "Your previous saved copy is unchanged.";
+  if (failure.full) return `${what} was not saved. ${STORAGE_FULL_SENTENCE} ${tail}`;
+  if (failure.reason === "storage-unavailable") return `${what} was not saved. This browser is not giving X-Ray any storage. ${tail}`;
+  return `${what} was not saved (${failure.reason.replace(/-/g, " ")}). ${tail}`;
+}

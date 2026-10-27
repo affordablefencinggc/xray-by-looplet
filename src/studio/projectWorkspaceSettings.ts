@@ -1,3 +1,5 @@
+import { storageWriteFailure } from "../lib/storageFailure.ts";
+
 /**
  * Project-owned display and measurement choices.
  *
@@ -100,6 +102,34 @@ export function saveProjectWorkspaceSettings(
     projectWorkspaceSettingsKey(normalizedProjectId),
     JSON.stringify({ projectId: normalizedProjectId, ...value } satisfies ProjectWorkspaceSettings),
   );
+}
+
+export type ProjectWorkspaceSettingsUpdate = {
+  /** What to show now: the stored choices with this one change applied. Applies on screen even when it could not be stored. */
+  value: ProjectWorkspaceSettingsValue;
+  saved: boolean;
+  /** In words, when the change was not stored (the browser is full or refuses the write); null when it was. */
+  error: string | null;
+};
+
+/**
+ * Applies ONE change to a project's choices. The stored record is read again immediately before the write and only the changed fields are replaced, so a window
+ * that was away (taken over by another window and then taken back) cannot put its older copy of the other fields over what the other window saved (B-12).
+ * A failed write is reported in words and leaves the stored bytes as they were (B-13).
+ */
+export function updateProjectWorkspaceSettings(
+  projectId: string,
+  patch: Partial<ProjectWorkspaceSettingsValue>,
+  storage: (ReadStorage & WriteStorage) | null,
+): ProjectWorkspaceSettingsUpdate {
+  const normalizedProjectId = validProjectId(projectId);
+  const value: ProjectWorkspaceSettingsValue = { ...readProjectWorkspaceSettings(normalizedProjectId, storage), ...patch };
+  try {
+    saveProjectWorkspaceSettings(normalizedProjectId, value, storage);
+    return { value, saved: true, error: null };
+  } catch (error) {
+    return { value, saved: false, error: storageWriteFailure("This setting", storage ? error : Error("Workspace settings storage is unavailable.")) };
+  }
 }
 
 /** Browser storage is optional so server rendering and privacy-restricted contexts stay usable. */

@@ -125,6 +125,11 @@ export function SettingsRail({
         ))}
       </nav>
       <div className="settings-content">
+        {s.workspaceSettingsSaveError && (
+          <p role="alert" data-testid="settings-save-warning">
+            This choice is showing for this visit only; it will not be there after a reload. {s.workspaceSettingsSaveError}
+          </p>
+        )}
         {section === "Appearance" && (
           <>
             <h3>Themes & model appearance</h3>

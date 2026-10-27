@@ -1,3 +1,5 @@
+import { plainStorageMessage } from "../lib/storageFailure";
+import { materialErrorMessage } from "./construction/materialRegister";
 import { useEffect, useState } from "react";
 import { ArrowUpRight, Download } from "lucide-react";
 import { useStudio } from "./store";
@@ -47,8 +49,9 @@ export function SourceTakeoffPanel() {
       const next = nextRow ? updateTakeoffRow(session.value, nextRow) : session.value;
       const saved = persistTakeoff(window.localStorage, session, next);
       setSession(saved);
-      setMessage(saved.error ? "" : "Saved to this project. Available after reload.");
-    } catch (e) { setMessage(e instanceof Error ? e.message : String(e)); }
+      // A refused save is said right here, beside the button that was pressed: the alert at the top of the panel can be out of sight.
+      setMessage(saved.error ? plainStorageMessage(saved.error) : "Saved to this project. Available after reload.");
+    } catch (e) { setMessage(materialErrorMessage(e)); }
   }
   function exportInventory() {
     if (!sourceStillCurrent()) {
@@ -64,12 +67,12 @@ export function SourceTakeoffPanel() {
     if (!session || !sourceReady || !sourceStillCurrent()) return "Open the matching original drawing before saving materials.";
     const saved = persistTakeoff(window.localStorage, session, { ...session.value, revision: session.value.revision + 1, materials });
     setSession(saved);
-    return saved.error;
+    return saved.error ? plainStorageMessage(saved.error) : null;
   }
   function applyTransfer(preview: TransferPreview): string | null {
     if (!session || !sourceReady || !sourceStillCurrent()) return "Open the matching original drawing before importing.";
     const saved = applyTakeoffTransfer(window.localStorage, session, preview, `${Date.now()}-${crypto.randomUUID()}`);
-    setSession(saved); setMessage(saved.error ? "" : "Imported inventory saved to this project."); return saved.error;
+    setSession(saved); setMessage(saved.error ? plainStorageMessage(saved.error) : "Imported inventory saved to this project."); return saved.error ? plainStorageMessage(saved.error) : null;
   }
   return <section className="source-takeoff" aria-label="Altitude source takeoff">
     <header className="takeoff-heading">
@@ -81,7 +84,7 @@ export function SourceTakeoffPanel() {
       </div>
     </header>
     {session.error && <div role="alert" className="takeoff-notice">
-      <p>{session.error}</p>
+      <p>{plainStorageMessage(session.error)}</p>
       <button className="pill" onClick={() => { setSession(restoreTakeoff(window.localStorage, projectId)); setMessage(""); }}>Retry restore</button>
     </div>}
     <p role="status" className="takeoff-save-status">{message || (session.blocked ? "Prepared reference counts shown below; saved inventory could not be loaded." : session.raw ? "Saved inventory restored for this drawing." : "Prepared source counts. Save inventory to keep this takeoff in the project.")}</p>

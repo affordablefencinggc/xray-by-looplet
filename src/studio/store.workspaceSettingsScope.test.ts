@@ -20,10 +20,13 @@ const storage: StorageLike = {
   removeItem(key) { data.delete(key); },
 };
 
+// The store listens for other windows' writes with a "storage" listener; keep them so a test can deliver one.
+const storageListeners: Array<(event: { key: string | null; newValue: string | null; storageArea?: unknown }) => void> = [];
 Object.defineProperty(globalThis, "window", {
   configurable: true,
-  value: { localStorage: storage, addEventListener() {} },
+  value: { localStorage: storage, addEventListener(type: string, listener: (event: never) => void) { if (type === "storage") storageListeners.push(listener as never); } },
 });
+const otherWindowWrites = (key: string, value: string) => { data.set(key, value); for (const listener of storageListeners) listener({ key, newValue: value }); };
 
 const { useStudio, resetStudioHydrationForTests } = await import("./store.ts");
 
@@ -40,7 +43,12 @@ function setupProjects() {
   return { a, b };
 }
 
+let failWrites = false;
+const originalSetItem = storage.setItem.bind(storage);
+storage.setItem = (key, value) => { if (failWrites) throw new DOMException("Failed to execute 'setItem' on 'Storage': Setting the value of '" + key + "' exceeded the quota.", "QuotaExceededError"); originalSetItem(key, value); };
+
 beforeEach(() => {
+  failWrites = false;
   resetStudioHydrationForTests();
   useStudio.setState(useStudio.getInitialState(), true);
   data.clear();
@@ -139,4 +147,41 @@ test("direct replacement and an in-flight reload never expose the outgoing proje
     { skin: useStudio.getState().skin, snappingEnabled: useStudio.getState().snappingEnabled, showSrc: useStudio.getState().showSrc, showMan: useStudio.getState().showMan },
     { skin: "paper", snappingEnabled: true, showSrc: true, showMan: false },
   );
+});
+
+// B-12: two windows share one stored record of a project's display and measurement choices. Each setter used to write all four fields from this window's memory, so a
+// window that had been taken over and then taken back silently reverted the other window's change (measured with real clicks and the lease honoured).
+test("a change in this window keeps the other window's other choices, and the other window's write reaches this window when it happens", async () => {
+  const { a } = setupProjects();
+  await useStudio.getState().hydratePersistence();
+  const key = projectWorkspaceSettingsKey(a.id);
+  // Another window changes the skin and snapping; the storage event reaches this window, so the screen follows.
+  otherWindowWrites(key, JSON.stringify({ projectId: a.id, skin: "paper", snappingEnabled: true, showSrc: false, showMan: true }));
+  assert.equal(useStudio.getState().skin, "paper", "this window adopts the other window's skin");
+  assert.equal(useStudio.getState().snappingEnabled, true, "and its snapping choice");
+  // The same change without an event (a missed event, an older build): the write still re-reads before it writes.
+  data.set(key, JSON.stringify({ projectId: a.id, skin: "navy", snappingEnabled: false, showSrc: false, showMan: true }));
+  useStudio.getState().toggle("showMan", a.id);
+  assert.deepEqual(JSON.parse(data.get(key)!), { projectId: a.id, skin: "navy", snappingEnabled: false, showSrc: false, showMan: false },
+    "only the field this window changed differs from what the other window saved");
+  assert.equal(useStudio.getState().skin, "navy", "and this window shows the merged result");
+  assert.equal(useStudio.getState().snappingEnabled, false);
+});
+
+test("a full browser keeps the choice on screen for this visit, says it will not survive a reload in words, and clears that once a save works", async () => {
+  const { a } = setupProjects();
+  await useStudio.getState().hydratePersistence();
+  const key = projectWorkspaceSettingsKey(a.id);
+  const before = data.get(key)!;
+  failWrites = true;
+  useStudio.getState().toggle("showMan", a.id);
+  assert.equal(useStudio.getState().showMan, false, "the choice applies on screen for this visit");
+  assert.equal(data.get(key), before, "the stored settings are exactly as they were");
+  const message = useStudio.getState().workspaceSettingsSaveError;
+  assert.ok(message && message.includes("This browser's storage is full"), String(message));
+  assert.ok(!/setItem|Failed to execute|exceeded the quota/.test(message!), message!);
+  failWrites = false;
+  useStudio.getState().toggle("showMan", a.id);
+  assert.equal(useStudio.getState().workspaceSettingsSaveError, null, "a save that works clears the warning");
+  assert.equal(JSON.parse(data.get(key)!).showMan, true);
 });

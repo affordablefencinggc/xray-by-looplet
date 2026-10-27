@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { createCandidateFencingRecipeSet } from "./fencingRecipes.ts";
+import { changeRecipeBayLayout, createCandidateFencingRecipeSet } from "./fencingRecipes.ts";
+import type { BomRecipeSet } from "./bomContract.ts";
 import { fencingRecipeStorageKey, loadFencingRecipeSet, saveFencingRecipeSet } from "./fencingRecipePersistence.ts";
 
 function memoryStorage() {
@@ -36,5 +37,46 @@ describe("job-scoped fencing recipe persistence", () => {
     const recipeSet = await createCandidateFencingRecipeSet();
     const storage = { getItem: () => null, setItem: () => undefined };
     assert.deepEqual(await saveFencingRecipeSet("job-1", recipeSet, storage), { ok: false, reason: "write-failed" });
+  });
+});
+
+// B-12 / B-13: a window holding older recipe decisions must not put them over what another window saved, and a full browser is told apart from a newer copy.
+describe("recipe decisions against a second writer and a full browser", () => {
+  /** A real, digest-valid next revision: the bay layout of one recipe is changed (the second recipe when 'which' is 1, to tell two windows' decisions apart). */
+  const decide = async (set: BomRecipeSet, _label: string, actor: string, which = 0) => {
+    const layout = (set.recipes[which].bayLayout ?? "equal") === "equal" ? "full-bays-terminal-cut" : "equal"; // always a real change, so the revision moves
+    return changeRecipeBayLayout(set, { recipeId: set.recipes[which].id, layout, expectedSetRevision: set.revision, expectedRecipeRevision: set.recipes[which].revision, actor, at: "2026-10-27T01:00:00.000Z" });
+  };
+  const full = (storage: ReturnType<typeof memoryStorage>) => ({ ...storage, setItem: () => { throw new DOMException("Failed to execute 'setItem' on 'Storage': exceeded the quota.", "QuotaExceededError"); } });
+  it("refuses a save made from an older revision and keeps the newer bytes", async () => {
+    const storage = memoryStorage();
+    const base = await createCandidateFencingRecipeSet();
+    assert.deepEqual(await saveFencingRecipeSet("job-1", base, storage), { ok: true });
+    // Another window decides something: a newer, valid set is stored.
+    const newer = await decide(base, "full-bays-terminal-cut", "Other window");
+    const newerBytes = JSON.stringify({ schema: "xray.fencing-recipe-state/v1", jobId: "job-1", recipeSet: newer });
+    storage.values.set(fencingRecipeStorageKey("job-1"), newerBytes);
+    // This window still holds the base set and makes its own decision on top of it.
+    const mine = await decide(base, "equal", "This window", 1);
+    const refused = await saveFencingRecipeSet("job-1", mine, storage, { baseRevision: base.revision });
+    assert.equal(refused.ok, false);
+    if (!refused.ok) assert.equal(refused.reason, "stale");
+    assert.equal(storage.values.get(fencingRecipeStorageKey("job-1")), newerBytes, "the other window's decisions survive byte for byte");
+  });
+  it("accepts a save made from the revision that is stored, and a first save with nothing stored", async () => {
+    const storage = memoryStorage();
+    const base = await createCandidateFencingRecipeSet();
+    assert.deepEqual(await saveFencingRecipeSet("job-1", base, storage, { baseRevision: base.revision }), { ok: true }, "nothing stored yet");
+    assert.deepEqual(await saveFencingRecipeSet("job-1", base, storage, { baseRevision: base.revision }), { ok: true }, "the stored revision is the one this window started from");
+  });
+  it("says a full browser is full, and leaves the stored decisions as they were", async () => {
+    const storage = memoryStorage();
+    const base = await createCandidateFencingRecipeSet();
+    await saveFencingRecipeSet("job-1", base, storage);
+    const before = storage.values.get(fencingRecipeStorageKey("job-1"));
+    const result = await saveFencingRecipeSet("job-1", await decide(base, "full-bays-terminal-cut", "Estimator"), full(storage));
+    assert.equal(result.ok, false);
+    if (!result.ok) { assert.equal(result.reason, "write-failed"); assert.equal(result.full, true); }
+    assert.equal(storage.values.get(fencingRecipeStorageKey("job-1")), before);
   });
 });
