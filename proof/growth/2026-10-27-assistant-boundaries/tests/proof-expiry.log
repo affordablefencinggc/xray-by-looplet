@@ -62,7 +62,9 @@ U-06  stale     changed since c1741321: src/studio/architect/architect.css, src/
 U-01  fresh     code unchanged since 1d2f3f20
 Z-09  stale     changed since 866f3d83: src/studio/architect/ArchitectWorkspace.tsx
         5e849c1c fix(T5): Escape Select and protect wall deletions # checkpoint: editing-escape-select-h0
-Z-12  fresh     code unchanged since a6c236fa
+Z-12  stale     changed since a6c236fa: scripts/proof-expiry-lib.mjs, scripts/proof-expiry.mjs, scripts/proof-expiry.test.mjs
+        4c93df9b proof(Z-12): --strict-register test, README with what the register-wide check finds (16 expired, 25 unpinned of 57 ticked) # checkpoint: z12-register-expiry-evidence
+        a81e5b45 feat(proof): proof:expiry --register judges every ticked register row, not only the pricing-rows package (Z-12 boundary)
 Z-08  stale     changed since e66bb627: src/lib/credentialShapes.test.ts, src/lib/credentialShapes.ts, src/studio/assistant/transport.ts
         40293b46 fix(retry): a JSON error that does not say whether trying again can help is not guessed at; keep the X-13 regression run # checkpoint: x14-h0b
         f2387344 test: tighten three tests that stayed green when their fix was broken (JWT as a whole, a key straddling the diagnostics line limit, operation labels in the drawing fingerprint) # checkpoint: weak-tests
@@ -92,5 +94,5 @@ R-08  stale     changed since 1c335f46: src/studio/SourceBuildingViewer.tsx
 R-07  stale     changed since 1c335f46: src/studio/SourceBuildingViewer.tsx
         78beca1e fix(wording): a PDF over 30 MB is told its size, the limit and what to do, instead of 'this format is not connected' # checkpoint: big-pdf-words-h0
 
-15 verified rows: 12 current, 3 expired, 0 unpinned. 43 partial rows with a pinned proof: 29 fresh, 14 stale (they still say partial; what they were proved against has moved).
+15 verified rows: 12 current, 3 expired, 0 unpinned. 43 partial rows with a pinned proof: 28 fresh, 15 stale (they still say partial; what they were proved against has moved).
 An expired row's proof no longer describes the code it depends on: re-run its harness and verify.mjs, or put the row back to partial.
