@@ -1,9 +1,9 @@
 .industry-workbench { margin: 12px 20px; border: 1px solid var(--color-line); border-radius: 6px; background: var(--color-bg); color: var(--color-ink); min-width: 0; }
 .industry-workbench > summary { padding: 12px 16px; min-height: 44px; cursor: pointer; font-weight: 600; background: var(--color-header); border-radius: 6px; }
 .industry-workbench > summary span { margin-left: 12px; font-size: 12px; font-weight: 400; color: var(--color-muted); }
-.industry-workbench-body { padding: 16px; display: grid; gap: 16px; }
+.industry-workbench-body { padding: 16px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0; }
 .industry-picker { max-width: 360px; }
-.industry-form, .industry-form fieldset, .industry-result { display: grid; gap: 12px; min-width: 0; }
+.industry-form, .industry-form fieldset, .industry-result { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; }
 .industry-workbench label { display: grid; gap: 6px; font-size: 12px; min-width: 0; }
 .industry-workbench input:not([type=checkbox]), .industry-workbench select { min-height: 44px; min-width: 0; width: 100%; padding: 8px 12px; border: 1px solid var(--color-line); border-radius: 6px; background: var(--color-bg); color: var(--color-ink); }
 .industry-workbench label:has(input[type=checkbox]) { display: flex; align-items: center; min-height: 44px; gap: 8px; }
@@ -100,7 +100,11 @@
 .industry-workbench .electrical-result-table-wrap { display: block; width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; overflow-x: auto; overscroll-behavior-inline: contain; }
 .industry-workbench .electrical-result-table-wrap table { width: 100%; min-width: 640px; table-layout: fixed; }
 .industry-workbench .electrical-result-table-wrap :is(th, td) { overflow-wrap: anywhere; word-break: normal; }
+.industry-workbench :is([data-electrical-telecom-ports-result], [data-electrical-telecom-fibres-result], [data-electrical-telecom-splices-result]) table { min-width: 0; }
 .industry-workbench .electrical-result-table-wrap:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+.industry-workbench .industry-scroll-hint { margin: 0; color: var(--color-muted); font-size: 11px; line-height: 1.5; }
+.industry-workbench :is([data-electrical-instrumentation-tags-result], [data-electrical-instrumentation-loops-result], [data-electrical-instrumentation-documents-result]) table { width: max-content; min-width: 100%; table-layout: auto; }
+.industry-workbench :is([data-electrical-instrumentation-tags-result], [data-electrical-instrumentation-loops-result], [data-electrical-instrumentation-documents-result]) :is(th, td) { overflow-wrap: normal; word-break: normal; }
 .industry-workbench [data-electrical-section="voltage-drop"] { min-width: 0; max-width: 100%; }
 .industry-workbench .electrical-summary-export { display: grid; gap: 10px; min-width: 0; padding: 12px; border: 1px solid var(--color-line); border-radius: 6px; background: var(--color-bg); }
 .electrical-summary-export-heading { display: flex; align-items: start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }

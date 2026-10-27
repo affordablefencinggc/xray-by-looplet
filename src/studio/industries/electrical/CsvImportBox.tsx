@@ -5,7 +5,7 @@ import { importSourceName, nextPastedCsvName } from "./csvTable.ts";
  * A paste-or-upload box for one bounded CSV import. The parent supplies what the file is called in words and a `run` that parses the
  * text and, when it is good, applies it. If anything is wrong the parent returns the problem sentences and applies nothing.
  */
-export function CsvImportBox({ marker, legend, note, pasteLabel, uploadLabel, buttonLabel, maxChars, existingSources, run }: {
+export function CsvImportBox({ marker, legend, note, pasteLabel, uploadLabel, buttonLabel, maxChars, existingSources, clearOnRefusal = false, run }: {
   /** A data attribute name that identifies this box and its status line, for example "board-import". */
   marker: string;
   legend: string;
@@ -15,6 +15,8 @@ export function CsvImportBox({ marker, legend, note, pasteLabel, uploadLabel, bu
   buttonLabel: string;
   maxChars: number;
   existingSources: readonly string[];
+  /** For data that must not remain visible after a refused import. */
+  clearOnRefusal?: boolean;
   run: (text: string, fileName: string) => { ok: boolean; lines: string[] };
 }) {
   const id = useId();
@@ -30,7 +32,7 @@ export function CsvImportBox({ marker, legend, note, pasteLabel, uploadLabel, bu
   };
   const apply = () => {
     const result = run(text, fileName || nextPastedCsvName(existingSources));
-    if (result.ok) { setText(""); setFileName(""); }
+    if (result.ok || clearOnRefusal) { setText(""); setFileName(""); }
     setMessage(result);
   };
   const boxProps = { [`data-${marker}`]: "" } as Record<string, string>;

@@ -22,7 +22,7 @@ test("a cold string voltage above the inverter limit is reported; exactly the li
   assert.deepEqual(checkEnergySystemDraft(input({ strings: [string("S1", 12, 300, 50)] })).issues, []);
 });
 
-test("array power above the inverter DC limit is reported, summed over strings in whole watts; equal is within it", () => {
+test("array power above the inverter DC limit is reported without rounding supplied fractions; equal is within it", () => {
   const over = checkEnergySystemDraft(input({ strings: [string("S1", 10, 400, 40), string("S2", 10, 400, 40)] }));
   assert.deepEqual(over.issues, [{ kind: "array-power-above-inverter-dc-limit", inverterId: "INV1", arrayKw: 8, maxDcInputKw: 6.6 }]);
   const equal = checkEnergySystemDraft(input({ inverters: [inverter("INV1", 600, 8, 5)], strings: [string("S1", 10, 400, 40), string("S2", 10, 400, 40)] }));
@@ -58,6 +58,52 @@ test("charger load above the supply is reported; equal to the supply is within i
   const chargers = [{ chargerId: "EV1", ratedKw: op(10) }, { chargerId: "EV2", ratedKw: op(10) }];
   assert.deepEqual(checkEnergySystemDraft(input({ chargers, chargerSupplyKw: op(14), chargerSimultaneity: op(0.8) })).issues, [{ kind: "charger-load-above-supply", chargerLoadKw: 16, chargerSupplyKw: 14 }]);
   assert.deepEqual(checkEnergySystemDraft(input({ chargers, chargerSupplyKw: op(16), chargerSimultaneity: op(0.8) })).issues, []);
+});
+
+test("fractional positive differences above supplied limits are not rounded away", () => {
+  const voltage = checkEnergySystemDraft(input({
+    strings: [string("S1", 12, 500, 50.0001)],
+  }));
+  assert.deepEqual(voltage.issues.map((issue) => issue.kind), ["string-voltage-above-inverter-limit"]);
+  assert.ok(voltage.issues[0].kind === "string-voltage-above-inverter-limit" && voltage.issues[0].stringVocV > 600);
+
+  const power = checkEnergySystemDraft(input({
+    inverters: [inverter("INV1", 600, 6, 5)],
+    strings: [string("S1", 15, 400.0001, 40)],
+  }));
+  assert.deepEqual(power.issues.map((issue) => issue.kind), ["array-power-above-inverter-dc-limit"]);
+  assert.ok(power.issues[0].kind === "array-power-above-inverter-dc-limit" && power.issues[0].arrayKw > 6);
+
+  const charger = checkEnergySystemDraft(input({
+    chargers: [{ chargerId: "EV1", ratedKw: op(7.4001) }],
+    chargerSupplyKw: op(7.4),
+    chargerSimultaneity: op(1),
+  }));
+  assert.deepEqual(charger.issues.map((issue) => issue.kind), ["charger-load-above-supply"]);
+  assert.equal(charger.chargerRatedKw, 7.4001);
+  assert.equal(charger.chargerLoadKw, 7.4001);
+});
+
+test("derived energy figures outside the supported calculation range fail closed", () => {
+  assert.throws(
+    () => checkEnergySystemDraft(input({ strings: [string("S1", 1000, 1, Number.MAX_SAFE_INTEGER)] })),
+    /Energy system: String S1 cold string voltage exceeds the supported calculation range\./,
+  );
+  assert.throws(
+    () => checkEnergySystemDraft(input({ inverters: [inverter("INV1", 600, Number.MAX_SAFE_INTEGER, 5)] })),
+    /Energy system: Inverter INV1 maximum DC power exceeds the supported calculation range\./,
+  );
+  assert.throws(
+    () => checkEnergySystemDraft(input({ inverters: [inverter("INV1", 600, 6.6, Number.MIN_VALUE)] })),
+    /Energy system: Inverter INV1 DC\/AC ratio exceeds the supported calculation range\./,
+  );
+  assert.throws(
+    () => checkEnergySystemDraft(input({
+      strings: [],
+      chargers: [{ chargerId: "EV1", ratedKw: op(Number.MAX_SAFE_INTEGER) }, { chargerId: "EV2", ratedKw: op(Number.MAX_SAFE_INTEGER) }],
+    })),
+    /Energy system: total charger rating exceeds the supported calculation range\./,
+  );
 });
 
 test("no chargers means no charger figures, not zero", () => {

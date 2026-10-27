@@ -31,3 +31,43 @@ export function summarise(results) {
   const count = status => results.filter(r => r.status === status).length;
   return { verified: count("current") + count("expired") + count("unpinned"), current: count("current"), expired: count("expired"), unpinned: count("unpinned"), partialFresh: count("fresh"), partialStale: count("stale") };
 }
+
+/**
+ * Z-12, register-wide. The rows the register ticks, read from its own text: the title, the LAST `Code commit` the row names (a row that was re-proved names several; the newest
+ * is the one its claim rests on) and the files in the `Code:` list that follows it. { [id]: { title, h0 | null, code: string[] } }.
+ */
+export function registerRows(markdown) {
+  const rows = {};
+  for (const line of markdown.split(/\r?\n/)) {
+    const head = line.match(/^- \[x\] \*\*([A-Z]{1,2}-\d{2}) ([^*]+)\*\*/);
+    if (!head) continue;
+    const last = [...line.matchAll(/Code commit `([0-9a-f]{7,40})`/g)].at(-1);
+    const list = last ? line.slice(last.index).match(/Code: ((?:`[^`]+`(?:; )?)+)/) : null;
+    const code = list ? [...list[1].matchAll(/`([^`]+)`/g)].map((m) => m[1]).filter((p) => /[/.]/.test(p)) : [];
+    rows[head[1]] = { title: head[2].trim(), h0: last ? last[1] : null, code };
+  }
+  return rows;
+}
+
+/**
+ * The rows the pricing-rows package does not judge (`covered` is the set of ids it does): each is current when none of its listed files changed since its code commit, and
+ * expired when one did. A row whose text names no code commit (`no-pin`), names a commit this repository does not have (`bad-pin`) or lists no files (`no-deps`) cannot be
+ * judged at all, which is itself the finding: nothing can ever expire it. changedFiles(h0, paths) and commitExists(sha) come from git.
+ */
+export function evaluateRegisterExpiry(rows, covered, changedFiles, commitExists) {
+  const results = [];
+  for (const [id, row] of Object.entries(rows)) {
+    if (covered.has(id)) continue;
+    if (!row.h0) { results.push({ id, title: row.title, status: "no-pin", changed: [] }); continue; }
+    if (!commitExists(row.h0)) { results.push({ id, title: row.title, status: "bad-pin", h0: row.h0, changed: [] }); continue; }
+    if (!row.code.length) { results.push({ id, title: row.title, status: "no-deps", h0: row.h0, changed: [] }); continue; }
+    const changed = changedFiles(row.h0, row.code);
+    results.push({ id, title: row.title, status: changed.length ? "expired" : "current", h0: row.h0, changed });
+  }
+  return results;
+}
+
+export function summariseRegister(results) {
+  const count = (status) => results.filter((r) => r.status === status).length;
+  return { ticked: results.length, current: count("current"), expired: count("expired"), noPin: count("no-pin"), noDeps: count("no-deps"), badPin: count("bad-pin") };
+}

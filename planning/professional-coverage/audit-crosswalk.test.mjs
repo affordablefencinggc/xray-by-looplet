@@ -256,7 +256,7 @@ test("current checklist reconciliation prose matches assessed states and checked
   const requirementCount = reviewed.rows.size;
   const stateCoverage = (stateCounts.get("verified") ?? 0) + (stateCounts.get("partial") ?? 0);
   const checkedIds = [...reviewed.rows.entries()].filter(([, row]) => row.checked).map(([id]) => id).sort();
-  const currentSummary = checklistText.match(/Current reconciliation, 2026-10-22: \*\*(\d+) \/ (\d+) state coverage = (\d+) verified \+ (\d+) partial\*\*; planned (\d+), gaps (\d+), in-progress (\d+), dependency-blocked (\d+), failed (\d+), not-assessed (\d+)\./);
+  const currentSummary = checklistText.match(/Current reconciliation, 2026-10-27: \*\*(\d+) \/ (\d+) state coverage = (\d+) verified \+ (\d+) partial\*\*; planned (\d+), gaps (\d+), in-progress (\d+), dependency-blocked (\d+), failed (\d+), not-assessed (\d+)\./);
   const checkedSummary = checklistText.match(/^\*\*(\d+) A–Z rows carry a verified state, and (\d+) rows are ticked:\*\* (.+)$/m);
 
   assert.ok(currentSummary, "checklist must include its current dated reconciliation");
