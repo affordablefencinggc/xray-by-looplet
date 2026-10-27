@@ -40,3 +40,9 @@ Not verified: a clean browser profile or separate device; multi-document and mul
 ## Clone-wide stale partial-row reproof
 
 The register-wide expiry gate reported seven stale partial rows after the integrated merge: X-07, U-05, U-06, Z-09, Z-12, C-12 and T-05. Their implementation code paths were present at H0 `b13d9c822ef2d9b1843bd7c1343516c81a8db41f`. Each row was rerun at desktop 1280x800 and tablet 834x1112 where browser proof applies; Z-12 is browserless. All 28 screenshots were opened and inspected. The focused suites passed 26/26, 4/4, 3/3, 84/84, 9/9, 4/4 and 7/7 respectively. The X-07 harness explicitly records the local unauthenticated `/api/auth/get-session` 404 once per viewport as an expected environment response; no other HTTP 400+ or browser errors were observed. All seven rows remain partial and unticked. The final register-wide expiry result is pinned in the H2 evidence.
+
+## H2 verification and final expiry
+
+H0 is `b13d9c822ef2d9b1843bd7c1343516c81a8db41f` and the final H1 register/evidence tree used by the commit-pinned verifiers is `a5bece48d695fa14eababd3c5174518cf08e7830`. All 11 row-package verifiers passed: 127/127 checks total, including the seven refreshed partial rows, R-01, R-02, R-07, R-08 and R-14. Each package has its `verify.mjs` and `verification.log`. The exact final pricing-lane expiry result is in `h2/proof-expiry-final.log`: 15 verified current, 0 expired, 0 unpinned, 43 partial fresh and 0 partial stale. The final browserless Z-12 result is in `../2026-10-22-z12-proof-expiry/browser/z12-proof-expiry.json`.
+
+Z-12 remains partial. Its separate register-wide `--register --json` report counts 42 ticked rows outside the pricing-rows package: 1 current, 16 expired and 25 without a code pin. This delivery refreshes the seven stale partial packages and leaves those wider register findings unchanged. No package was installed.
