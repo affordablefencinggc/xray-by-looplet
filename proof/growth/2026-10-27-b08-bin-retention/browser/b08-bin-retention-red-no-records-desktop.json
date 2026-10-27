@@ -1,0 +1,52 @@
+{
+  "schema": "xray.b08.bin-retention/v1",
+  "baseUrl": "http://127.0.0.1:8121/",
+  "mode": "red",
+  "startedAt": "2026-10-27T19:08:53.569Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "plan": {
+      "path": "proof/growth/2026-10-25-plan-trace-always-ask/fixture/Synthetic-Printed-Scale-Plan.pdf",
+      "sha256": "c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198"
+    }
+  },
+  "source": {
+    "commit": "e33f91c522af8624e82eed179c39d80dd9725f52",
+    "subject": "Merge origin/codex/automatic-live-plan-trace-20261017 into feature/lifecycle-boundaries",
+    "changes": "M src/studio/ProjectLibrary.tsx"
+  },
+  "runs": [],
+  "screenshots": [
+    {
+      "kind": "the recycle bin: each project shows how long it is kept",
+      "file": "runs-red/desktop-1280x800/01-bin-with-retention.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 100954,
+      "sha256": "f9847a498d895709735e342da6ef0bafc33067a2efe7b5f88b0cd8ccf09480fc"
+    },
+    {
+      "kind": "the delete review counts exactly what will be removed",
+      "file": "runs-red/desktop-1280x800/02-delete-review-counts.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 95983,
+      "sha256": "8efbd35c080cc9a2af605f5c7d559ba901fe2696a7c0a8544fb74febf98190c1"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "failure": "no IndexedDB row of the deleted project remains\n+ actual - expected\n\n  {\n+   'assistant-files': 1,\n+   'work-packets': 1,\n+   chat: 1,\n+   materials: 1,\n-   'assistant-files': 0,\n-   'work-packets': 0,\n-   chat: 0,\n-   materials: 0,\n    photos: 0,\n    plans: 0,\n+   sites: 1\n-   sites: 0\n  }\n @ b08-bin-retention.mjs:200:12",
+  "finishedAt": "2026-10-27T19:09:16.199Z"
+}

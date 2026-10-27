@@ -1,0 +1,35 @@
+{
+  "schema": "xray.z10.crash-rollback/v1",
+  "baseUrl": "http://127.0.0.1:8121/",
+  "mode": "red",
+  "startedAt": "2026-10-27T19:11:07.081Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "e33f91c522af8624e82eed179c39d80dd9725f52",
+    "subject": "Merge origin/codex/automatic-live-plan-trace-20261017 into feature/lifecycle-boundaries",
+    "changes": "M src/studio/WorkspaceStartup.tsx"
+  },
+  "runs": [],
+  "screenshots": [
+    {
+      "kind": "the rename dialog with the new name typed, just before Save project name is pressed and the process is killed",
+      "file": "runs-red/tablet-834x1112/01-a-new-name-typed-before-the-kill.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 93251,
+      "sha256": "dfa4044c20e0f94b992ca5c4e4a9ce2940b36dde49dc461a9100c73907906a77"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "flushMs": [
+    529
+  ],
+  "failure": "the project shows its last confirmed save, not the unconfirmed rename (shows: Unconfirmed save XWDF6)\n+ actual - expected\n\n+ 'Unconfirmed save XWDF6'\n- 'Confirmed save UGRKN'\n @ z10-crash-rollback.mjs:127:14",
+  "finishedAt": "2026-10-27T19:11:20.534Z"
+}
