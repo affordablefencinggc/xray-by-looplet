@@ -92,7 +92,7 @@ export function checkIssuedDrawings(design: ArchitectProject | null): Consistenc
   const head = `Issue "${latest.purpose}" (design revision ${latest.designRevision}, issued ${date})`;
   const headWithModel = `Issue "${latest.purpose}" (design revision ${latest.designRevision}, model revision ${latest.modelRevision}, issued ${date})`;
   if (latest.modelRevision === design.revision) return section("drawings", "agree", `${head} was made from the model as it is now (revision ${design.revision}).`);
-  if (!latest.snapshot) return section("drawings", "unknown", `${head} was made at model revision ${latest.modelRevision}; the model is now revision ${design.revision}. This issue holds no frozen geometry, so the difference cannot be measured.`,
+  if (!latest.snapshot) return section("drawings", "unknown", "The difference between the latest issued drawing set and the model cannot be measured.",
     [{ code: "issue-unmeasured", state: "note", message: `${head} was made at model revision ${latest.modelRevision}; the model is now revision ${design.revision}. This issue holds no frozen geometry, so the difference cannot be measured.` }]);
   const then = latest.snapshot;
   let changed = 0, added = 0, removed = 0, thenM2 = 0, nowM2 = 0, largest: { name: string; was: number; now: number } | null = null;
@@ -114,8 +114,8 @@ export function checkIssuedDrawings(design: ArchitectProject | null): Consistenc
   } catch {
     return section("drawings", "unknown", `${head} was made at model revision ${latest.modelRevision}; the model is now revision ${design.revision}. The frozen geometry could not be measured against the model, so nothing is claimed.`);
   }
-  if (!changed && !added && !removed) return section("drawings", "agree", `${head} was made at model revision ${latest.modelRevision}; the model is now revision ${design.revision} but its geometry is unchanged, so the sheets still show the model.`,
-    [{ code: "issue-revision-only", state: "note", message: `${head}: the model has been revised since (now revision ${design.revision}) but no element has changed, so the sheets still show the model.` }]);
+  if (!changed && !added && !removed) return section("drawings", "agree", "The latest issued drawing set still shows the model.",
+    [{ code: "issue-revision-only", state: "note", message: `${head} was made at model revision ${latest.modelRevision}; the model is now revision ${design.revision} but its geometry is unchanged, so the sheets still show the model.` }]);
   const numbers = { thenM2: r4(thenM2), nowM2: r4(nowM2), changedElements: changed, addedElements: added, removedElements: removed };
   const message = `${headWithModel} does not match the model any more (now revision ${design.revision}). The sheets show ${m2(thenM2)} m2 of quantity lines; the model now has ${m2(nowM2)} m2: ${changed} ${changed === 1 ? "element" : "elements"} changed, ${added} added, ${removed} removed.${largest ? ` Largest change: "${largest.name}" ${m2(largest.was)} -> ${m2(largest.now)} m2 (${largest.now - largest.was >= 0 ? "+" : "-"}${m2(Math.abs(largest.now - largest.was))}).` : ""} Issue a new drawing set before sending these sheets.`;
   return section("drawings", "differ", `The latest issued drawing set no longer matches the model.`, [{ code: "issue-behind-model", state: "differ", message, numbers }], numbers);
