@@ -52,14 +52,12 @@ try {
         if (last === null) return call("read_workflow_route", { expectedJobId: jobId, workflow: "architecture" });
         if (last.name === "read_architect_design" && !last.isError) {
           world.levelId = last.json.project.levels[0].id;
-          return call("draw_architect_elements", { expectedJobId: jobId, expectedRevision: last.json.project.revision, operations: [WALL(world.levelId, "new-wall-" + ++world.drawSeq)] }, world.againId ?? "draw-first");
+          const id = world.againId ?? (world.failedAfterDraw ? "draw-replay-" + seen.length : "draw-first");
+          return call("draw_architect_elements", { expectedJobId: jobId, expectedRevision: last.json.project.revision, operations: [WALL(world.levelId, "ref-" + ++world.drawSeq)] }, id);
         }
         if (last.name === "draw_architect_elements") {
-          // The retried request after the failure: the provider repeats the same drawing under a NEW call ID, with the current design revision.
-          if (!last.isError && world.failedAfterDraw && !world.replaySent) {
-            world.replaySent = true;
-            return call("draw_architect_elements", { expectedJobId: jobId, expectedRevision: last.json.designRevision, operations: [WALL(world.levelId, "replayed-wall")] }, "draw-replay-" + seen.length);
-          }
+          // The request retried after the failure: the provider reads the design again, as the workflow requires between edits, and repeats the same drawing under a NEW call ID.
+          if (!last.isError && world.failedAfterDraw && !world.replaySent) { world.replaySent = true; return call("read_architect_design", { expectedJobId: jobId }, "reread-" + seen.length); }
           return [{ text: last.isError ? "The drawing was refused: " + last.text.slice(0, 160) : "The wall was drawn." }];
         }
         return null;
