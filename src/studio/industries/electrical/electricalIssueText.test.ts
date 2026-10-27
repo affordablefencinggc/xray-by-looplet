@@ -27,6 +27,14 @@ test("phase imbalance issue names the board, phases, user threshold, source and 
   }), "Board DB-1: the connected-load imbalance is 66.7%, with L1 heaviest and L2 lightest, above your 20% threshold from Synthetic balance schedule, revision A; check DB-1 way 1 (circuit C1).");
 });
 
+test("controls I/O findings name the supplied identifiers and sources", () => {
+  assert.equal(electricalIssueSentence({ kind: "incomplete-control-tag-mapping", tag: "AI-101", missingFields: ["terminal", "channel"], sourceReference: "Schedule A, row 2" }), "Tag AI-101 needs terminal, channel before its mapping is complete. Source: Schedule A, row 2.");
+  assert.equal(electricalIssueSentence({ kind: "unmapped-control-channel", device: "PLC-1", terminal: "TB-1", channel: "AI-1", sourceReference: "Schedule A, row 3" }), "Device PLC-1 terminal TB-1 channel AI-1 has no tag mapping. Source: Schedule A, row 3.");
+  assert.equal(electricalIssueSentence({ kind: "incomplete-control-channel", device: "", terminal: "TB-1", channel: "AI-1", missingFields: ["device"], sourceReference: "Schedule A, row 4" }), "An untagged controls row is missing device. Source: Schedule A, row 4.");
+  assert.equal(electricalIssueSentence({ kind: "missing-control-source", tag: "AI-101", device: "PLC-1", channel: "AI-1" }), "The controls row for tag AI-101, device PLC-1 and channel AI-1 has no source reference.");
+  assert.equal(electricalIssueSentence({ kind: "duplicate-control-tag", tag: "AI-101", sourceReferences: ["Schedule A, row 2", "Schedule B, row 8"] }), "Tag AI-101 appears more than once in Schedule A, row 2; Schedule B, row 8. Check which supplied mapping applies.");
+  assert.equal(electricalIssueSentence({ kind: "duplicate-control-channel", device: "PLC-1", channel: "AI-1", tags: ["AI-101", "AI-102"], sourceReferences: ["Schedule A, row 2", "Schedule A, row 9"] }), "Device PLC-1 channel AI-1 is assigned more than once to tags AI-101, AI-102 in Schedule A, row 2; Schedule A, row 9. Check the supplied mapping.");
+});
 test("the lighting issues read as plain sentences too", () => {
   assert.equal(electricalIssueSentence({ kind: "duplicate-fixture-type-id", fixtureTypeId: "LED-A" }), "Fixture type LED-A is listed more than once. Only the first entry is used.");
   assert.equal(electricalIssueSentence({ kind: "duplicate-room-id", roomId: "R1" }), "Room R1 is listed more than once. Only the first entry is counted.");

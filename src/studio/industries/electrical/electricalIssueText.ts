@@ -154,6 +154,27 @@ export function electricalIssueSentence(issue: Issue): string {
       return `Inverter ${num(issue.inverterId)}: the array is ${num(issue.arrayKw)} kW, above its maximum DC input of ${num(issue.maxDcInputKw)} kW.`;
     case "inverter-has-no-strings":
       return `Inverter ${num(issue.inverterId)} has no strings listed, so its array power is unknown.`;
+    case "incomplete-control-tag-mapping": {
+      const fields = Array.isArray(issue.missingFields) ? issue.missingFields.join(", ") : "device, terminal or channel";
+      return `Tag ${num(issue.tag)} needs ${fields} before its mapping is complete.${typeof issue.sourceReference === "string" && issue.sourceReference ? ` Source: ${issue.sourceReference}.` : ""}`;
+    }
+    case "unmapped-control-channel":
+      return `Device ${num(issue.device)} terminal ${num(issue.terminal)} channel ${num(issue.channel)} has no tag mapping. Source: ${num(issue.sourceReference)}.`;
+    case "incomplete-control-channel": {
+      const fields = Array.isArray(issue.missingFields) ? issue.missingFields.join(", ") : "device, terminal or channel";
+      return `An untagged controls row is missing ${fields}.${typeof issue.sourceReference === "string" && issue.sourceReference ? ` Source: ${issue.sourceReference}.` : ""}`;
+    }
+    case "missing-control-source":
+      return `The controls row for tag ${num(issue.tag) || "(blank)"}, device ${num(issue.device) || "(blank)"} and channel ${num(issue.channel) || "(blank)"} has no source reference.`;
+    case "duplicate-control-tag": {
+      const sources = Array.isArray(issue.sourceReferences) ? issue.sourceReferences.filter(Boolean).join("; ") : "";
+      return `Tag ${num(issue.tag)} appears more than once${sources ? ` in ${sources}` : ""}. Check which supplied mapping applies.`;
+    }
+    case "duplicate-control-channel": {
+      const tags = Array.isArray(issue.tags) ? issue.tags.filter(Boolean).join(", ") : "";
+      const sources = Array.isArray(issue.sourceReferences) ? issue.sourceReferences.filter(Boolean).join("; ") : "";
+      return `Device ${num(issue.device)} channel ${num(issue.channel)} is assigned more than once${tags ? ` to tags ${tags}` : ""}${sources ? ` in ${sources}` : ""}. Check the supplied mapping.`;
+    }
     case "charger-load-above-supply":
       return `The chargers need ${num(Number(Number(issue.chargerLoadKw).toFixed(3)))} kW at your simultaneity, above the supply of ${num(issue.chargerSupplyKw)} kW.`;
     default: {

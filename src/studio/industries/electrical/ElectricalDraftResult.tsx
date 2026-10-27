@@ -227,6 +227,22 @@ export function ElectricalDraftResult({ result, otherSectionsArePrevious = false
       <p className="industry-note">A circuit on several routes travels them in series, so its length is the sum. Order length rounds up to a whole metre. Fill and clearances compare only the source figures you entered. This does not determine a cable type or apply a standard limit. Not included: {result.containment.exclusions.join(", ")}.</p>
     </div>}
 
+    {result.controlsIo && <div data-electrical-section="controls-io">
+      <h3>Controls and I/O tag schedule</h3>
+      <p className="industry-note">{result.controlsIo.entries.length} supplied row{result.controlsIo.entries.length === 1 ? "" : "s"}. {result.controlsIo.consistent ? "No duplicate or incomplete mappings were found in the entered rows." : "Review the findings against the supplied records."} Status: draft, unverified.</p>
+      {issueList(result.controlsIo.issues)}
+      <div className="industry-table-wrap electrical-result-table-wrap" data-electrical-controls-io-result role="region" aria-label="Controls and I/O tag mappings" tabIndex={0}>
+        <table>
+          <caption>Supplied tag, device, terminal and channel mappings</caption>
+          <thead><tr><th>Tag</th><th>Device</th><th>Terminal</th><th>Channel</th><th>Source</th></tr></thead>
+          <tbody>{result.controlsIo.entries.map((entry, index) => <tr key={`${entry.sourceReference}-${index}`}>
+            <td>{entry.tag || "Unmapped"}</td><td>{entry.device || "Not supplied"}</td><td>{entry.terminal || "Not supplied"}</td><td>{entry.channel || "Not supplied"}</td><td>{entry.sourceReference || "Not supplied"}</td>
+          </tr>)}</tbody>
+        </table>
+      </div>
+      <p className="industry-note">This compares only the identifiers you entered. It does not open, validate, compile or test a PLC project, and does not establish that equipment exists or is wired this way.</p>
+    </div>}
+
     {result.circuitBoardJoin && <div data-electrical-section="circuit-board-join">
       <h3>Circuits against board ways</h3>
       <p>{result.circuitBoardJoin.consistent
@@ -264,6 +280,6 @@ export function ElectricalDraftResult({ result, otherSectionsArePrevious = false
       <p className="industry-note">Circuit names are matched exactly as typed, so C1 and c1 are different circuits and are reported, not merged. This finds disagreement between your records; it cannot say a circuit is correct.</p>
     </div>}
 
-    {!result.voltageDrop && !result.loadSchedule && !result.boardSchedule && !result.lighting && !result.protection && !result.earthing && !result.testHandover && !result.energySystem && !result.containment && !result.circuitBoardJoin && !result.circuitIdentity && !result.singleLineDiagram && <p className="industry-note">Nothing entered yet. Fill in a row above and press Calculate electrical draft.</p>}
+    {!result.voltageDrop && !result.loadSchedule && !result.boardSchedule && !result.controlsIo && !result.lighting && !result.protection && !result.earthing && !result.testHandover && !result.energySystem && !result.containment && !result.circuitBoardJoin && !result.circuitIdentity && !result.singleLineDiagram && <p className="industry-note">Nothing entered yet. Fill in a row above and press Calculate electrical draft.</p>}
   </section>;
 }

@@ -12,6 +12,7 @@ import { checkProtectionDraft } from "./protectionCheck.ts";
 import { checkEarthingDraft } from "./earthingCheck.ts";
 import { checkTestHandover } from "./testHandover.ts";
 import { checkEnergySystemDraft } from "./energySystemCheck.ts";
+import { checkControlsIoSchedule } from "./controlsIoSchedule.ts";
 
 const text = z.string().max(1000);
 const numericText = z.string().max(80);
@@ -187,6 +188,13 @@ const identityCircuitForm = z.object({ circuitId: text, boardId: text, descripti
 const identityDocumentForm = z.object({ kind: z.enum(["drawing", "schedule"]), documentId: text, revision: text }).strict();
 // sourceReference is optional: where an imported mention came from (the file and the line). Judged exactly like a typed mention; only recorded.
 const identityReferenceForm = z.object({ documentId: text, circuitId: text, boardId: text, sourceReference: text.optional(), importedFromCsv: z.boolean().optional() }).strict();
+const controlsIoEntryForm = z.object({
+  tag: z.string().trim().max(200).default(""),
+  device: z.string().trim().max(200).default(""),
+  terminal: z.string().trim().max(200).default(""),
+  channel: z.string().trim().max(200).default(""),
+  sourceReference: z.string().trim().max(200).default(""),
+}).strict();
 const blankOperand = () => ({ value: "", sourceReference: "" });
 
 // The lighting, protection, earthing, test and energy arrays default to empty so a draft saved before they existed still opens.
@@ -217,6 +225,7 @@ export const electricalFormSchema = z.object({
   identityCircuits: z.array(identityCircuitForm).max(1000).default([]),
   identityDocuments: z.array(identityDocumentForm).max(500).default([]),
   identityReferences: z.array(identityReferenceForm).max(10000).default([]),
+  controlsIoEntries: z.array(controlsIoEntryForm).max(500).default([]),
   containmentRoutes: z.array(containmentRouteForm).max(500).default([]),
   containmentSegments: z.array(containmentSegmentForm).max(5000).default([]),
   containmentCableTable: containmentCableTableForm.default(() => ({ tableId: "", revision: "", sourceReference: "", cables: [] })),
@@ -248,6 +257,7 @@ export type ElectricalInverterForm = ElectricalForm["energyInverters"][number];
 export type ElectricalStringForm = ElectricalForm["energyStrings"][number];
 export type ElectricalBatteryForm = ElectricalForm["energyBatteries"][number];
 export type ElectricalChargerForm = ElectricalForm["energyChargers"][number];
+export type ElectricalControlsIoEntryForm = ElectricalForm["controlsIoEntries"][number];
 type OperandForm = z.infer<typeof operandForm>;
 
 const emptyOperand = (): OperandForm => ({ value: "", sourceReference: "" });
@@ -291,6 +301,7 @@ export const createEmptyElectricalInverter = (): ElectricalInverterForm => ({ in
 export const createEmptyElectricalString = (): ElectricalStringForm => ({ stringId: "", inverterId: "", modulesInSeries: "", modulePowerW: emptyOperand(), moduleVocAtColdestV: emptyOperand() });
 export const createEmptyElectricalBattery = (): ElectricalBatteryForm => ({ batteryId: "", nominalCapacityKwh: emptyOperand(), usableFraction: emptyOperand() });
 export const createEmptyElectricalCharger = (): ElectricalChargerForm => ({ chargerId: "", ratedKw: emptyOperand() });
+export const createEmptyElectricalControlsIoEntry = (): ElectricalControlsIoEntryForm => ({ tag: "", device: "", terminal: "", channel: "", sourceReference: "" });
 export const createEmptyElectricalContainmentRoute = (): ElectricalForm["containmentRoutes"][number] => ({ routeId: "", circuitIds: "", allowanceM: emptyOperand(), planBinding: null, usableAreaMm2: emptyOperand(), maximumFillPercent: emptyOperand(), clearances: [] });
 export const createEmptyElectricalContainmentClearance = (): NonNullable<ElectricalForm["containmentRoutes"][number]["clearances"]>[number] => ({ clearanceId: "", label: "", measuredMm: emptyOperand(), requiredMm: emptyOperand() });
 export const createEmptyElectricalContainmentCable = (): ElectricalForm["containmentCableTable"]["cables"][number] => ({ cableId: "", circuitId: "", count: "", diameterMm: emptyOperand() });
@@ -326,6 +337,7 @@ export const createEmptyElectricalForm = (): ElectricalForm => ({
   identityCircuits: [],
   identityDocuments: [],
   identityReferences: [],
+  controlsIoEntries: [],
   containmentRoutes: [],
   containmentSegments: [],
   containmentCableTable: createEmptyElectricalContainmentCableTable(),
@@ -519,6 +531,7 @@ export type ElectricalFormResult = {
   voltageDrop: ReturnType<typeof calculateVoltageDropDraft> | null;
   loadSchedule: ReturnType<typeof calculateLoadScheduleDraft> | null;
   boardSchedule: ReturnType<typeof checkBoardSchedule> | null;
+  controlsIo: ReturnType<typeof checkControlsIoSchedule> | null;
   lighting: ReturnType<typeof checkLightingDraft> | null;
   protection: ReturnType<typeof checkProtectionDraft> | null;
   earthing: ReturnType<typeof checkEarthingDraft> | null;
@@ -664,6 +677,7 @@ export function calculateElectricalForm(form: unknown, planRoutes?: ContainmentP
     || !rowIsBlank([board.boardId, board.totalWays, board.sourceReference, board.phaseBalanceThreshold, board.feedFromBoardId, board.feedDiversityFactor, board.incomingSubmainDropV]));
   const boardFeeds = parseBoardFeedRows(boards);
   const assignments = parsed.assignments.filter((entry) => !rowIsBlank([entry.boardId, entry.circuitId, entry.wayNumber, entry.phase === "not stated" ? "" : entry.phase, entry.deviceId, entry.equipmentRatingA, entry.equipmentRevision, entry.sourceReference]));
+  const controlsIoEntries = parsed.controlsIoEntries.filter((entry) => !rowIsBlank([entry.tag, entry.device, entry.terminal, entry.channel, entry.sourceReference]));
   const fixtureTypes = parsed.fixtureTypes.filter((type) => !rowIsBlank([type.fixtureTypeId, type.luminousFluxLm]));
   const rooms = parsed.rooms.filter((room) => !rowIsBlank([room.roomId, room.areaM2, room.targetLux, room.fixtureTypeId, room.fixtureCount, room.utilisationFactor, room.maintenanceFactor]));
   const protectionCircuits = parsed.protectionCircuits.filter((entry) => !rowIsBlank([entry.circuitId, entry.designCurrentA, entry.cableCapacityA, entry.prospectiveFaultKa]));
@@ -1007,6 +1021,7 @@ export function calculateElectricalForm(form: unknown, planRoutes?: ContainmentP
         };
       }),
     }),
+    controlsIo: controlsIoEntries.length === 0 ? null : checkControlsIoSchedule({ entries: controlsIoEntries }),
     lighting: lighting(),
     protection: protection(),
     earthing: earthing(),

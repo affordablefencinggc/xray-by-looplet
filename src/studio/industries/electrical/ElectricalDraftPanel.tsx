@@ -12,6 +12,7 @@ import { CableSizingSection } from "./CableSizingSection.tsx";
 import { MAX_MENTION_IMPORT_CHARS, MENTION_IMPORT_COLUMNS, parseMentionCsv } from "./mentionImport.ts";
 import { CONTAINMENT_IMPORT_COLUMNS, MAX_CONTAINMENT_IMPORT_CHARS, OPTIONAL_CONTAINMENT_IMPORT_COLUMNS, parseContainmentCsv } from "./containmentImport.ts";
 import { BOARD_IMPORT_COLUMNS, MAX_BOARD_IMPORT_CHARS, parseBoardCsv } from "./boardImport.ts";
+import { CONTROLS_IO_IMPORT_COLUMNS, MAX_CONTROLS_IO_IMPORT_CHARS, parseControlsIoCsv } from "./controlsIoImport.ts";
 import { estimateElectricalLoadCurrent } from "./loadSchedule.ts";
 import { containmentPlanRouteBindingFromSource, containmentPlanRouteIssue } from "./containmentRoute.ts";
 import {
@@ -31,6 +32,7 @@ import {
   createEmptyElectricalIdentityCircuit,
   createEmptyElectricalIdentityDocument,
   createEmptyElectricalIdentityReference,
+  createEmptyElectricalControlsIoEntry,
   createEmptyElectricalContainmentSegment,
   createEmptyElectricalBoard,
   createEmptyElectricalFixtureType,
@@ -72,6 +74,7 @@ function emptyElectricalFormResult(): ElectricalFormResult {
     voltageDrop: null,
     loadSchedule: null,
     boardSchedule: null,
+    controlsIo: null,
     lighting: null,
     protection: null,
     earthing: null,
@@ -86,7 +89,7 @@ function emptyElectricalFormResult(): ElectricalFormResult {
 
 function hasOtherElectricalResults(result: ElectricalFormResult | null): boolean {
   return Boolean(result && (
-    result.loadSchedule || result.boardSchedule || result.lighting || result.protection || result.earthing ||
+    result.loadSchedule || result.boardSchedule || result.controlsIo || result.lighting || result.protection || result.earthing ||
     result.testHandover || result.energySystem || result.containment || result.circuitBoardJoin ||
     result.circuitIdentity || result.singleLineDiagram
   ));
@@ -878,6 +881,31 @@ export function ElectricalDraftPanel({ value, onChange, disabled, projectId = ""
           if (!result.ok) return { ok: false, lines: result.problems };
           change({ ...value, identityReferences: [...value.identityReferences, ...result.mentions.map(row => ({ ...createEmptyElectricalIdentityReference(), ...row, importedFromCsv: true }))] });
           return { ok: true, lines: [result.sentence] };
+        }} />
+    </fieldset>
+
+    <fieldset disabled={disabled} data-electrical-controls-io>
+      <legend>Controls and I/O tag schedule</legend>
+      <p className="industry-note">List each supplied tag with the device, terminal and channel it maps to, and keep a source reference on every row. A complete channel with no tag is shown as unmapped. These exact identifiers are cross-checked for duplicate tags and duplicate device/channel assignments; no aliases, PLC catalogue or protocol rules are applied. This is an unverified draft and does not check a PLC project or hardware.</p>
+      {value.controlsIoEntries.map((entry, index) => <fieldset key={index} data-electrical-controls-io-row>
+        <legend>Mapping {index + 1}</legend>
+        <div className="industry-fields">
+          {textField(`cio-${index}-tag`, "Tag", entry.tag, next => change({ ...value, controlsIoEntries: value.controlsIoEntries.map((row, i) => i === index ? { ...row, tag: next } : row) }))}
+          {textField(`cio-${index}-device`, "Device", entry.device, next => change({ ...value, controlsIoEntries: value.controlsIoEntries.map((row, i) => i === index ? { ...row, device: next } : row) }))}
+          {textField(`cio-${index}-terminal`, "Terminal", entry.terminal, next => change({ ...value, controlsIoEntries: value.controlsIoEntries.map((row, i) => i === index ? { ...row, terminal: next } : row) }))}
+          {textField(`cio-${index}-channel`, "Channel", entry.channel, next => change({ ...value, controlsIoEntries: value.controlsIoEntries.map((row, i) => i === index ? { ...row, channel: next } : row) }))}
+          {textField(`cio-${index}-source`, "Source reference", entry.sourceReference, next => change({ ...value, controlsIoEntries: value.controlsIoEntries.map((row, i) => i === index ? { ...row, sourceReference: next } : row) }))}
+        </div>
+        <button type="button" onClick={() => change({ ...value, controlsIoEntries: value.controlsIoEntries.filter((_, i) => i !== index) })}>Remove mapping {index + 1}</button>
+      </fieldset>)}
+      <div className="industry-actions"><button type="button" disabled={value.controlsIoEntries.length >= 500} onClick={() => change({ ...value, controlsIoEntries: [...value.controlsIoEntries, createEmptyElectricalControlsIoEntry()] })}>Add controls I/O mapping</button></div>
+      <CsvImportBox marker="controls-io-import" legend="Import controls I/O rows from a CSV" pasteLabel="Controls I/O CSV (paste)" uploadLabel="Or upload a controls I/O CSV file" buttonLabel="Import controls I/O rows" maxChars={MAX_CONTROLS_IO_IMPORT_CHARS} existingSources={value.controlsIoEntries.map(row => row.sourceReference)}
+        note={`Columns: ${CONTROLS_IO_IMPORT_COLUMNS.join(", ")}. The header must match exactly; one row is one mapping. Structural errors refuse the whole file, while incomplete rows remain visible for checking. Every imported row keeps its file and line as the source.`}
+        run={(text, fileName) => {
+          const imported = parseControlsIoCsv(text, { fileName, existingSources: value.controlsIoEntries.map(row => row.sourceReference) });
+          if (!imported.ok) return { ok: false, lines: imported.problems };
+          change({ ...value, controlsIoEntries: [...value.controlsIoEntries, ...imported.entries] });
+          return { ok: true, lines: [imported.sentence] };
         }} />
     </fieldset>
 
