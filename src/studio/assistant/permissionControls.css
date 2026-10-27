@@ -147,3 +147,8 @@
 .assistant-proposal-preview figcaption { font-size: 11px; line-height: 1.4; color: #5b4d2c; }
 .assistant-proposal-preview figcaption strong { color: #2b2416; font-weight: 650; }
 .assistant-proposal-refusal { margin: 0; font-size: 11.5px; line-height: 1.45; color: #8a1c1c; }
+
+/* The decision card lives inside the assistant panel's stacking context, which sits below the rail's own toggle (z-index 36). With a prompt
+   pending the panel is lifted above it, so the toggle is never drawn over the preview or the buttons and never takes a pointer meant for them. */
+.live-assistant:has(.assistant-permission-card),
+.live-assistant.is-open:has(.assistant-permission-card) { z-index: 40; }

@@ -126,3 +126,10 @@ test('the chat, the view and the saved history carry the rejection through', () 
   assert.match(read('./chatHistory.ts'), /rejected: z\.object/);
   assert.match(read('../LiveAssistant.tsx'), /onRejectChange=\{/);
 });
+
+test('a pending prompt lifts the assistant panel above the rail toggle, so nothing is drawn over the card', () => {
+  const css = read('./permissionControls.css');
+  assert.match(css, /\.live-assistant:has\(\.assistant-permission-card\)[^{]*\{ z-index: 40; \}/);
+  const rail = readFileSync(new URL('../assistantRail.css', import.meta.url), 'utf8');
+  assert.match(rail, /\.rail-assistant-toggle \{[^}]*z-index: 36;/, 'the toggle stays at 36, below the lifted panel');
+});
