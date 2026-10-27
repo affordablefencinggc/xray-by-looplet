@@ -36,6 +36,7 @@ async function reseal(files: Record<string, Uint8Array>) {
 describe("SC-15 portable ZIP container", () => {
   it("stores original drawing bytes without base64 and round-trips all captured records", async () => {
     const { backup, original, archive } = await fixture();
+    assert.equal(archive.manifest.sourceFormat, backup.format);
     const files = unzipSync(archive.bytes);
     assert.deepEqual(Object.keys(files).sort(), ["data/workspace.json", "drawings/0.svg", "manifest.json"]);
     assert.deepEqual(files["drawings/0.svg"], original);

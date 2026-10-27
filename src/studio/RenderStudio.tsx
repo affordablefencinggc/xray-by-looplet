@@ -131,6 +131,7 @@ export function RenderStudio() {
         <button type="button" className="pill inline-flex items-center gap-1.5" onClick={handleRestoreCamera} disabled={!captured} title={captured ? "Reopen the recorded camera, selection and display options in Model" : "Record a camera first"}>
           <Sliders className="size-3.5 text-blue" /> Restore camera in Model
         </button>
+        {captured && <p className="basis-full text-xs text-muted" data-testid="recorded-view-export-help">To export this record, restore it in Model and choose PNG. Its image includes the saved note while the displayed camera, selection and options still match.</p>}
         <button type="button" className="pill inline-flex items-center gap-1.5" onClick={handleExportBrief} disabled={!captured}>
           <Download className="size-3.5 text-blue" /> Download local brief
         </button>

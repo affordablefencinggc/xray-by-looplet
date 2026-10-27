@@ -1,14 +1,14 @@
 {
   "schema": "xray.r02.fly-walk/v1",
-  "baseUrl": "http://127.0.0.1:8084/",
+  "baseUrl": "http://127.0.0.1:8123/",
   "mode": "green",
-  "startedAt": "2026-10-27T09:32:53.735Z",
+  "startedAt": "2026-10-27T11:43:36.806Z",
   "host": "Daniels",
   "node": "v24.19.0",
   "fixtures": {},
   "source": {
-    "commit": "8f222c93307472ddd677a68b0cc9435c259a87ed",
-    "subject": "Merge feature/reprove-r01 # checkpoint: merge-feature/reprove-r01",
+    "commit": "b13d9c822ef2d9b1843bd7c1343516c81a8db41f",
+    "subject": "Merge remote-tracking branch 'origin/codex/automatic-live-plan-trace-20261017' into feature/t7-recorded-views",
     "changes": ""
   },
   "runs": [
@@ -46,17 +46,17 @@
             {
               "id": "w-flies-toward-the-model",
               "pass": true,
-              "text": "box area 40365 -> 164728; yaw 0.674 -> 0.674"
+              "text": "box area 40365 -> 166144; yaw 0.674 -> 0.674"
             },
             {
               "id": "s-flies-back-from-the-model",
               "pass": true,
-              "text": "box area 164728 -> 16362"
+              "text": "box area 166144 -> 16000"
             },
             {
               "id": "a-and-d-strafe-in-opposite-directions",
               "pass": true,
-              "text": "centre x 238 -> A 319 -> D 158"
+              "text": "centre x 238 -> A 318 -> D 159"
             },
             {
               "id": "space-flies-up",
@@ -106,12 +106,12 @@
             {
               "id": "d-strafes-right-of-the-heading",
               "pass": true,
-              "text": "moved 0.893 m, cos to the right vector 1"
+              "text": "moved 0.89 m, cos to the right vector 1"
             },
             {
               "id": "a-strafes-left-of-the-heading",
               "pass": true,
-              "text": "moved 0.859 m, cos to the right vector -1"
+              "text": "moved 0.852 m, cos to the right vector -1"
             },
             {
               "id": "s-walks-backward",
@@ -141,7 +141,7 @@
             {
               "id": "walking-away-from-the-wall-clears-the-block",
               "pass": true,
-              "text": "x 0.299 -> 1.163; blocked false"
+              "text": "x 0.299 -> 1.198; blocked false"
             },
             {
               "id": "escape-leaves-walk",
@@ -231,7 +231,7 @@
             {
               "id": "the-slab-edge-stops-the-feet-on-level-1",
               "pass": true,
-              "text": "blocked at z 0.768; feet y 3 (the slab edge is on z 0.500)"
+              "text": "blocked at z 0.769; feet y 3 (the slab edge is on z 0.500)"
             },
             {
               "id": "the-walk-strip-says-ground",
@@ -267,7 +267,7 @@
             {
               "id": "w-flies-toward-the-model",
               "pass": true,
-              "text": "box area 36125 -> 223200; image hash 199821641 -> 14062459"
+              "text": "box area 36125 -> 223200; image hash 199821641 -> 425825445"
             },
             {
               "id": "escape-leaves-fly",
@@ -292,7 +292,7 @@
             {
               "id": "w-walks-forward",
               "pass": true,
-              "text": "moved 1.286 m; feet y 0"
+              "text": "moved 1.272 m; feet y 0"
             },
             {
               "id": "a-wall-blocks-the-walk-without-creeping",
@@ -342,22 +342,22 @@
             {
               "id": "w-flies-toward-the-model",
               "pass": true,
-              "text": "box area 25812 -> 150155; yaw 0.674 -> 0.674"
+              "text": "box area 25812 -> 161304; yaw 0.674 -> 0.674"
             },
             {
               "id": "s-flies-back-from-the-model",
               "pass": true,
-              "text": "box area 150155 -> 10080"
+              "text": "box area 161304 -> 10240"
             },
             {
               "id": "a-and-d-strafe-in-opposite-directions",
               "pass": true,
-              "text": "centre x 293 -> A 357 -> D 230"
+              "text": "centre x 293 -> A 357 -> D 229"
             },
             {
               "id": "space-flies-up",
               "pass": true,
-              "text": "centre y 163 -> 239 (rising moves the picture down)"
+              "text": "centre y 164 -> 240 (rising moves the picture down)"
             },
             {
               "id": "drag-turns-the-view-and-the-reverse-drag-turns-it-back-the-other-way",
@@ -402,27 +402,27 @@
             {
               "id": "d-strafes-right-of-the-heading",
               "pass": true,
-              "text": "moved 0.906 m, cos to the right vector 1"
+              "text": "moved 0.917 m, cos to the right vector 1"
             },
             {
               "id": "a-strafes-left-of-the-heading",
               "pass": true,
-              "text": "moved 0.88 m, cos to the right vector -1"
+              "text": "moved 0.888 m, cos to the right vector -1"
             },
             {
               "id": "s-walks-backward",
               "pass": true,
-              "text": "moved 0.725 m, cos to the forward vector -0.999"
+              "text": "moved 0.742 m, cos to the forward vector -1"
             },
             {
               "id": "w-walks-forward-then-the-wall-blocks",
               "pass": true,
-              "text": "from x 3.73 to x 0.299; blocked true"
+              "text": "from x 3.75 to x 0.298; blocked true"
             },
             {
               "id": "the-feet-stop-short-of-the-wall-plane",
               "pass": true,
-              "text": "x 0.299 m against a wall centred on x 0.000 (the stop is the collision radius from the wall face)"
+              "text": "x 0.298 m against a wall centred on x 0.000 (the stop is the collision radius from the wall face)"
             },
             {
               "id": "blocked-for-consecutive-frames-without-creeping",
@@ -437,7 +437,7 @@
             {
               "id": "walking-away-from-the-wall-clears-the-block",
               "pass": true,
-              "text": "x 0.299 -> 1.199; blocked false"
+              "text": "x 0.298 -> 1.204; blocked false"
             },
             {
               "id": "escape-leaves-walk",
@@ -467,12 +467,12 @@
             {
               "id": "the-window-wall-blocks-walking",
               "pass": true,
-              "text": "from z 2.99 to z 0.348 against the wall on z 0.000 (window W01 spans x 1.8 to 4.2 m, sill 1.0 m)"
+              "text": "from z 2.99 to z 0.349 against the wall on z 0.000 (window W01 spans x 1.8 to 4.2 m, sill 1.0 m)"
             },
             {
               "id": "the-closed-door-blocks-walking",
               "pass": true,
-              "text": "from x 4.5 to x 5.71 against the internal wall and door D02 on x 6.000"
+              "text": "from x 4.5 to x 5.711 against the internal wall and door D02 on x 6.000"
             },
             {
               "id": "the-door-prompt-offers-open-door",
@@ -527,7 +527,7 @@
             {
               "id": "the-slab-edge-stops-the-feet-on-level-1",
               "pass": true,
-              "text": "blocked at z 0.769; feet y 3 (the slab edge is on z 0.500)"
+              "text": "blocked at z 0.77; feet y 3 (the slab edge is on z 0.500)"
             },
             {
               "id": "the-walk-strip-says-ground",
@@ -563,7 +563,7 @@
             {
               "id": "w-flies-toward-the-model",
               "pass": true,
-              "text": "box area 55955 -> 375300; image hash 496441339 -> 894059481"
+              "text": "box area 55955 -> 375300; image hash 496441339 -> 762675569"
             },
             {
               "id": "escape-leaves-fly",
@@ -588,7 +588,7 @@
             {
               "id": "w-walks-forward",
               "pass": true,
-              "text": "moved 1.279 m; feet y 0"
+              "text": "moved 1.324 m; feet y 0"
             },
             {
               "id": "a-wall-blocks-the-walk-without-creeping",
@@ -624,8 +624,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 117230,
-      "sha256": "06d037a41d54dc4a416bd3cbb8b23c84c91a9cf78538a28229e7034c77d7b629"
+      "bytes": 117149,
+      "sha256": "845fbac3e1aeb144ca81e5c9bae511676ce405e87cbaa894bba92a433cf5385c"
     },
     {
       "kind": "The walk start picker: floor rail, plan, eye height statement",
@@ -664,8 +664,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 105885,
-      "sha256": "a9e393140b176b72ba43988e1b476a6eeb528ebe711a29c5f5375dbe8e03e8bf"
+      "bytes": 105873,
+      "sha256": "e4d51375ff5c2096431f383a7105eb66c65391eaac2155c539022bc74e982984"
     },
     {
       "kind": "A walking start inside the internal wall is refused with a reason and the view stays in orbit",
@@ -674,8 +674,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 105901,
-      "sha256": "f8feade0ef8d37c75c1bc35ff7061fa1f8278661edd5e23f5f4fb4c360726adc"
+      "bytes": 105888,
+      "sha256": "9d681963b26fda061fd21cef39af9a07ca5984b6d5302ee75af7b26a7c0c5182"
     },
     {
       "kind": "Holding W at window W01 (sill 1.0 m): the feet stop at the wall",
@@ -704,8 +704,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 121668,
-      "sha256": "d7093442bdee84532bbcfc0a79e207dd6a3d1308dc617549134ab429f6240d24"
+      "bytes": 121690,
+      "sha256": "0e54acdeabd85ba5bd5d783ed43e88e039e714c7eee33d0a48f2cdc4c7ecc5ef"
     },
     {
       "kind": "Walked through the opened door D02 into the workshop",
@@ -724,8 +724,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 111908,
-      "sha256": "5603bb0480752cd3cd9974b0960797792e2720a91c53ff5c79f6b4e697b339cf"
+      "bytes": 111853,
+      "sha256": "2c07d3fc29876a19e003b092f01d79edb9122891c850fd7377b231c4f715805b"
     },
     {
       "kind": "The walk picker lists Level 1 only and names the floor that is not in the 3D view",
@@ -744,8 +744,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 104757,
-      "sha256": "2dc8e40cb7948fc126963540fee8180b3821a61d9f430acd7c1db61df2da7ac8"
+      "bytes": 104703,
+      "sha256": "56418db2ce1d20f72de3701bf00551baea14d704143d991ff5bb9699c6550053"
     },
     {
       "kind": "All levels in 3D: walking Level 1 at 3.000 m",
@@ -754,8 +754,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 104901,
-      "sha256": "f41a8450b81e61dff59e6e33bb4e91dfbf7dc9ac87bf96c69182160be34ad1e0"
+      "bytes": 104845,
+      "sha256": "698e222df192b3a56c21acac8c5db40a850bc149d4ea33dfb1c0c94fa7a67473"
     },
     {
       "kind": "Authored design (the demonstration design shown in Visualise): flying after holding W",
@@ -764,8 +764,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 170122,
-      "sha256": "695aa6a7d683b4433691135148a4c1d369e9d49a7f0f193ba5273000e4476e24"
+      "bytes": 171236,
+      "sha256": "de082ed625544a465f63f8dba5783fb86da0a782e8937c464a8486d067598a87"
     },
     {
       "kind": "Authored design (the demonstration design shown in Visualise): the walk start picker",
@@ -794,8 +794,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 137270,
-      "sha256": "2534293206bd0875f09608252c92b7a152355dcf8abfbd76d6087b2f805fa752"
+      "bytes": 137352,
+      "sha256": "3914a0b0d6410de633c941c9d36fe2a8bdf225d5c2b37c24bd655d7b45edf8a0"
     },
     {
       "kind": "Fly started with a real click on the Fly button",
@@ -814,8 +814,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 108058,
-      "sha256": "fa0d576ce626d86e4d3b3e76add171c95a0e3b9582da053a65048a31a26fe107"
+      "bytes": 108283,
+      "sha256": "e0ac3ed5e198b47659f5e7c6b18f2250abd98ae8f04a0f6e819428c6d9f2081d"
     },
     {
       "kind": "The walk start picker: floor rail, plan, eye height statement",
@@ -824,8 +824,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 67622,
-      "sha256": "6855df3fe0480bf090dad8a93ce0fe71aabcb0703bab84d168fdae7cef2f6fa8"
+      "bytes": 67616,
+      "sha256": "97f9dc387a8d87025fd13b3752cd75adea2a0d5373cbdc05f27e291e41a3d5d0"
     },
     {
       "kind": "Walking started at (3.0, 3.0) facing the west wall",
@@ -844,8 +844,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 104558,
-      "sha256": "d3e424ee4815834cf6fe08fc091576564f304668308b7259880ab8fd9ea680bc"
+      "bytes": 104559,
+      "sha256": "e03e1872160e4f3839478269df01db233292a90bb0c5ddb0df9adc836530483b"
     },
     {
       "kind": "A walking start outside the slab is refused with a reason and the view stays in orbit",
@@ -854,8 +854,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 99261,
-      "sha256": "acabc9682a9ad3bf7de86b168305ab1dfe0b544332347e4da59736d30bf95f05"
+      "bytes": 99222,
+      "sha256": "3826c5a8932c54eeb0a9e1cf064ef16ecba66dc323159565a635b92de504e444"
     },
     {
       "kind": "A walking start inside the internal wall is refused with a reason and the view stays in orbit",
@@ -864,8 +864,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 99286,
-      "sha256": "f998e14294beaa41cdb88f5fc08240c744b510e9d8c440ca5622678bd4121701"
+      "bytes": 99251,
+      "sha256": "ee1fe8cf83a53ede6a108d43425359b3b1dbbdad44bc8da3590ed44df052da25"
     },
     {
       "kind": "Holding W at window W01 (sill 1.0 m): the feet stop at the wall",
@@ -874,8 +874,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 104535,
-      "sha256": "37e29fb4acedca6fdd67447824347ec2a65519dbe5dfeab6689217a27855820d"
+      "bytes": 104557,
+      "sha256": "55b0839b8cf3303debc2269f2f7cafc5639cde41869c7059c4ab21d8f2b02d27"
     },
     {
       "kind": "Walking east into the closed door D02: blocked, with the Open door prompt shown",
@@ -894,8 +894,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 113029,
-      "sha256": "5dad74550aa610e6523d1dde07ce2b4e4e498808df45754b40cb3ab1f64f5aa2"
+      "bytes": 113115,
+      "sha256": "0e0e1ad10cccde4306a231c107c84821ee1a87c60feb4f0215174e6ede1a848c"
     },
     {
       "kind": "Walked through the opened door D02 into the workshop",
@@ -904,8 +904,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 104558,
-      "sha256": "ca727961930247830332ec4855898a1b6fb4956fa351f56535cc10be381cc99a"
+      "bytes": 104559,
+      "sha256": "e03e1872160e4f3839478269df01db233292a90bb0c5ddb0df9adc836530483b"
     },
     {
       "kind": "Level 1 with a slab drawn by four clicks and Finish boundary; the 3D view shows Level 1",
@@ -914,8 +914,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 106346,
-      "sha256": "aa2537c66646f45eb2d57a2677317129a6c3f611a7fc04e000802d9d3e260045"
+      "bytes": 106294,
+      "sha256": "fa1a76ea0c34bfb45424788ca37ea68f60a490a29aa40cfbcfd6dc8df8ab6a19"
     },
     {
       "kind": "The walk picker lists Level 1 only and names the floor that is not in the 3D view",
@@ -934,8 +934,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 92790,
-      "sha256": "a9ad3861002bcef9041d2e4cfccf0a60b5436218c1953450a1e77552c069ddfd"
+      "bytes": 92736,
+      "sha256": "aa73cabe879b83ae5b54d61f0fc2d01f5c013a99c8055381e9405844b3714b2e"
     },
     {
       "kind": "All levels in 3D: walking Level 1 at 3.000 m",
@@ -944,8 +944,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 93026,
-      "sha256": "1c22c7d413f4a0c657a0df87f4e428a5a5a69bebe84fa8e202ff585b28f26510"
+      "bytes": 92971,
+      "sha256": "f16fcd88f83edd15bb3757fbe5a254bb2451e361352ce64ea03854d9df011daf"
     },
     {
       "kind": "Authored design (the demonstration design shown in Visualise): flying after holding W",
@@ -954,8 +954,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 171213,
-      "sha256": "8b2151a023dc018e6b1008f8c65591309410768f647c97a48f18f35f5d6302b7"
+      "bytes": 170336,
+      "sha256": "47fd1d7ec38e078791729fe1c497ee4fe1b83aed5d18663fa0a8921636ab183c"
     },
     {
       "kind": "Authored design (the demonstration design shown in Visualise): the walk start picker",
@@ -964,8 +964,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 72880,
-      "sha256": "47b8c38f5e07f7a3ec6d182cacdbbf298386763f2da1db6cbc906e5382ac055c"
+      "bytes": 72868,
+      "sha256": "12454e90b187eb9db842bafe17809d614a875dc42d949f8e36a0011cac166af5"
     },
     {
       "kind": "Authored design (the demonstration design shown in Visualise): walking started at (3, 3) m",
@@ -984,8 +984,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 118811,
-      "sha256": "85864a2bf424e7a67de11b59a42d65774674dfb8cf6083318220e20c020646b0"
+      "bytes": 118800,
+      "sha256": "35a78da6688be25fd11354d633166448137a86d8d9d5ec248ae59e7dd1c191e6"
     }
   ],
   "browserErrors": [],
@@ -1019,17 +1019,17 @@
         {
           "id": "w-flies-toward-the-model",
           "pass": true,
-          "text": "box area 40365 -> 164728; yaw 0.674 -> 0.674"
+          "text": "box area 40365 -> 166144; yaw 0.674 -> 0.674"
         },
         {
           "id": "s-flies-back-from-the-model",
           "pass": true,
-          "text": "box area 164728 -> 16362"
+          "text": "box area 166144 -> 16000"
         },
         {
           "id": "a-and-d-strafe-in-opposite-directions",
           "pass": true,
-          "text": "centre x 238 -> A 319 -> D 158"
+          "text": "centre x 238 -> A 318 -> D 159"
         },
         {
           "id": "space-flies-up",
@@ -1079,12 +1079,12 @@
         {
           "id": "d-strafes-right-of-the-heading",
           "pass": true,
-          "text": "moved 0.893 m, cos to the right vector 1"
+          "text": "moved 0.89 m, cos to the right vector 1"
         },
         {
           "id": "a-strafes-left-of-the-heading",
           "pass": true,
-          "text": "moved 0.859 m, cos to the right vector -1"
+          "text": "moved 0.852 m, cos to the right vector -1"
         },
         {
           "id": "s-walks-backward",
@@ -1114,7 +1114,7 @@
         {
           "id": "walking-away-from-the-wall-clears-the-block",
           "pass": true,
-          "text": "x 0.299 -> 1.163; blocked false"
+          "text": "x 0.299 -> 1.198; blocked false"
         },
         {
           "id": "escape-leaves-walk",
@@ -1204,7 +1204,7 @@
         {
           "id": "the-slab-edge-stops-the-feet-on-level-1",
           "pass": true,
-          "text": "blocked at z 0.768; feet y 3 (the slab edge is on z 0.500)"
+          "text": "blocked at z 0.769; feet y 3 (the slab edge is on z 0.500)"
         },
         {
           "id": "the-walk-strip-says-ground",
@@ -1240,7 +1240,7 @@
         {
           "id": "w-flies-toward-the-model",
           "pass": true,
-          "text": "box area 36125 -> 223200; image hash 199821641 -> 14062459"
+          "text": "box area 36125 -> 223200; image hash 199821641 -> 425825445"
         },
         {
           "id": "escape-leaves-fly",
@@ -1265,7 +1265,7 @@
         {
           "id": "w-walks-forward",
           "pass": true,
-          "text": "moved 1.286 m; feet y 0"
+          "text": "moved 1.272 m; feet y 0"
         },
         {
           "id": "a-wall-blocks-the-walk-without-creeping",
@@ -1306,22 +1306,22 @@
         {
           "id": "w-flies-toward-the-model",
           "pass": true,
-          "text": "box area 25812 -> 150155; yaw 0.674 -> 0.674"
+          "text": "box area 25812 -> 161304; yaw 0.674 -> 0.674"
         },
         {
           "id": "s-flies-back-from-the-model",
           "pass": true,
-          "text": "box area 150155 -> 10080"
+          "text": "box area 161304 -> 10240"
         },
         {
           "id": "a-and-d-strafe-in-opposite-directions",
           "pass": true,
-          "text": "centre x 293 -> A 357 -> D 230"
+          "text": "centre x 293 -> A 357 -> D 229"
         },
         {
           "id": "space-flies-up",
           "pass": true,
-          "text": "centre y 163 -> 239 (rising moves the picture down)"
+          "text": "centre y 164 -> 240 (rising moves the picture down)"
         },
         {
           "id": "drag-turns-the-view-and-the-reverse-drag-turns-it-back-the-other-way",
@@ -1366,27 +1366,27 @@
         {
           "id": "d-strafes-right-of-the-heading",
           "pass": true,
-          "text": "moved 0.906 m, cos to the right vector 1"
+          "text": "moved 0.917 m, cos to the right vector 1"
         },
         {
           "id": "a-strafes-left-of-the-heading",
           "pass": true,
-          "text": "moved 0.88 m, cos to the right vector -1"
+          "text": "moved 0.888 m, cos to the right vector -1"
         },
         {
           "id": "s-walks-backward",
           "pass": true,
-          "text": "moved 0.725 m, cos to the forward vector -0.999"
+          "text": "moved 0.742 m, cos to the forward vector -1"
         },
         {
           "id": "w-walks-forward-then-the-wall-blocks",
           "pass": true,
-          "text": "from x 3.73 to x 0.299; blocked true"
+          "text": "from x 3.75 to x 0.298; blocked true"
         },
         {
           "id": "the-feet-stop-short-of-the-wall-plane",
           "pass": true,
-          "text": "x 0.299 m against a wall centred on x 0.000 (the stop is the collision radius from the wall face)"
+          "text": "x 0.298 m against a wall centred on x 0.000 (the stop is the collision radius from the wall face)"
         },
         {
           "id": "blocked-for-consecutive-frames-without-creeping",
@@ -1401,7 +1401,7 @@
         {
           "id": "walking-away-from-the-wall-clears-the-block",
           "pass": true,
-          "text": "x 0.299 -> 1.199; blocked false"
+          "text": "x 0.298 -> 1.204; blocked false"
         },
         {
           "id": "escape-leaves-walk",
@@ -1431,12 +1431,12 @@
         {
           "id": "the-window-wall-blocks-walking",
           "pass": true,
-          "text": "from z 2.99 to z 0.348 against the wall on z 0.000 (window W01 spans x 1.8 to 4.2 m, sill 1.0 m)"
+          "text": "from z 2.99 to z 0.349 against the wall on z 0.000 (window W01 spans x 1.8 to 4.2 m, sill 1.0 m)"
         },
         {
           "id": "the-closed-door-blocks-walking",
           "pass": true,
-          "text": "from x 4.5 to x 5.71 against the internal wall and door D02 on x 6.000"
+          "text": "from x 4.5 to x 5.711 against the internal wall and door D02 on x 6.000"
         },
         {
           "id": "the-door-prompt-offers-open-door",
@@ -1491,7 +1491,7 @@
         {
           "id": "the-slab-edge-stops-the-feet-on-level-1",
           "pass": true,
-          "text": "blocked at z 0.769; feet y 3 (the slab edge is on z 0.500)"
+          "text": "blocked at z 0.77; feet y 3 (the slab edge is on z 0.500)"
         },
         {
           "id": "the-walk-strip-says-ground",
@@ -1527,7 +1527,7 @@
         {
           "id": "w-flies-toward-the-model",
           "pass": true,
-          "text": "box area 55955 -> 375300; image hash 496441339 -> 894059481"
+          "text": "box area 55955 -> 375300; image hash 496441339 -> 762675569"
         },
         {
           "id": "escape-leaves-fly",
@@ -1552,7 +1552,7 @@
         {
           "id": "w-walks-forward",
           "pass": true,
-          "text": "moved 1.279 m; feet y 0"
+          "text": "moved 1.324 m; feet y 0"
         },
         {
           "id": "a-wall-blocks-the-walk-without-creeping",
@@ -1567,5 +1567,5 @@
       ]
     }
   ],
-  "finishedAt": "2026-10-27T09:36:54.460Z"
+  "finishedAt": "2026-10-27T11:47:43.688Z"
 }

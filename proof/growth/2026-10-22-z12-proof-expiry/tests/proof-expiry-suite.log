@@ -4,14 +4,20 @@ warning: in the working copy of 'src/a.ts', LF will be replaced by CRLF the next
 warning: in the working copy of 'src/other.ts', LF will be replaced by CRLF the next time Git touches it
 warning: in the working copy of 'src/a.ts', LF will be replaced by CRLF the next time Git touches it
 warning: in the working copy of 'src/other.ts', LF will be replaced by CRLF the next time Git touches it
-✔ a verify.mjs pin is read for its rows and code commit, and a file without one is not a pin (0.867ms)
-✔ only verified rows can expire; a changed dependency expires them, an unrelated change does not, a missing pin is reported (0.238ms)
-✔ against a real git history: a later change to a dependency expires the row, and re-pinning at the new commit makes it current (361.3277ms)
-ℹ tests 3
+✔ a verify.mjs pin is read for its rows and code commit, and a file without one is not a pin (3.0907ms)
+✔ only verified rows can expire; a changed dependency expires them, an unrelated change does not, a missing pin is reported (0.5673ms)
+✔ against a real git history: a later change to a dependency expires the row, and re-pinning at the new commit makes it current (1204.3575ms)
+✔ the register's ticked rows are read with the last code commit and the files listed after it (0.8564ms)
+✔ a ticked row outside the pricing-rows package expires when a file it lists changed since its code commit; the rest are said, not guessed (0.5322ms)
+✔ a row the pricing-rows package already judges is never judged twice (0.2488ms)
+✔ on the real register every ticked row is judged by the pricing-rows pins or by its own text, none twice and none dropped (6.1296ms)
+✔ the command with --register prints the register-wide verdict as JSON and leaves the standing exit code to the pricing-rows rule (9903.2874ms)
+✔ --strict-register fails the command exactly when the register-wide report has a finding (15039.5186ms)
+ℹ tests 9
 ℹ suites 0
-ℹ pass 3
+ℹ pass 9
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 415.0616
+ℹ duration_ms 26275.5301
