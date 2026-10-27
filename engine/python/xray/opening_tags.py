@@ -27,6 +27,19 @@ _DOOR = re.compile(r'(?<!\d)(\d{3,4})\s*@\s*(\d{4})(?!\d)')
 _DOOR_WIDTH_LINE = re.compile(r'(\d{3,4})')
 _DOOR_HEIGHT_LINE = re.compile(r'@\s*(\d{4})')
 
+# An opening schedule ("MARK TYPE HEIGHT WIDTH DESCRIPTION", a row per mark) says what the marks beside the openings on the plan ("D1") stand for. Sizes outside these are not an opening's
+# (a roller door may be 4 m wide and 3.4 m high, so the limits are wider than a printed door tag's).
+SCHEDULE_WIDTH_MM = (300, 6000)
+SCHEDULE_HEIGHT_MM = (300, 4500)
+MAX_SCHEDULE_ROWS = 200
+MAX_MARK_RANGE = 9
+_MARK_WORD = re.compile(r'\bMARK\b')
+_HEIGHT_WORD = re.compile(r'\bHEIGHT\b')
+_WIDTH_WORD = re.compile(r'\bWIDTH\b')
+_MARK = re.compile(r'([A-Z]{1,4})-?(\d{1,3})')
+_ROW = re.compile(r'([A-Z]{1,4})-?(\d{1,3})(?:\s*-\s*(\d{1,3}))?\s+(.*)')
+_NUMBER = re.compile(r'(?<![\w.])(\d{2,4})(?:\s*MM)?(?![\w.])')
+
 
 def _within(value, limits):
     return limits[0] <= value <= limits[1]
@@ -90,26 +103,142 @@ def tags_from_lines(lines):
     return tags
 
 
+def _schedule_row(text):
+    """(mark keys, type words, the first two numbers) of an opening schedule row such as "D0-1 ROLLER DOOR 3400 2850 COLORBOND", or None when the line is not a row.
+
+    A row starts with a mark (a letter or two and a number, "D-04" or "W01"; "D0-1" is D0 and D1) and has at least two numbers after it. The type is the words before the first number.
+    """
+    row = _ROW.match(text)
+    if row is None:
+        return None
+    numbers = list(_NUMBER.finditer(row.group(4)))
+    if len(numbers) < 2:
+        return None
+    prefix, first, last = row.group(1), row.group(2), row.group(3)
+    keys = [prefix + first]
+    if last is not None:
+        if not 0 < int(last) - int(first) <= MAX_MARK_RANGE:
+            return None
+        keys = [prefix + str(number).zfill(len(first)) for number in range(int(first), int(last) + 1)]
+    return keys, row.group(4)[:numbers[0].start()].strip(), (int(numbers[0].group(1)), int(numbers[1].group(1)))
+
+
+def _schedule_kind(type_text, key):
+    words = set(re.findall(r'[A-Z]+', type_text))
+    door, window = bool(words & {'DOOR', 'DOORS'}), bool(words & {'WINDOW', 'WINDOWS', 'WIN'})
+    if door and window:
+        return None
+    if door or window:
+        return 'door' if door else 'window'
+    return {'D': 'door', 'W': 'window'}.get(re.match(r'[A-Z]+', key).group(0))
+
+
+def schedule_marks(texts):
+    """The marks an opening schedule defines, as ({mark: {kind, widthMm, heightMm, type}}, the indices of the lines that are the schedule).
+
+    A schedule is a header line that names MARK, HEIGHT and WIDTH (in either order; the order says which number is which) followed by one row per mark. The rows stop at the first
+    line that is not one. A row whose type says door or window (or, with no such word, whose mark starts with D or W) gives its mark that kind; a size that is not an opening's, or a
+    mark the schedule defines twice with different sizes, is left out. Without a header that names all three there is no schedule, so a sheet that merely has marks reads as before.
+    """
+    marks, conflicts, table = {}, set(), set()
+    index = 0
+    while index < len(texts):
+        header = ' '.join(texts[index].upper().split())
+        height_word, width_word = _HEIGHT_WORD.search(header), _WIDTH_WORD.search(header)
+        if 'MARK' not in header or not (_MARK_WORD.search(header) and height_word and width_word):
+            index += 1
+            continue
+        height_first = height_word.start() < width_word.start()
+        table.add(index)
+        cursor = index + 1
+        while cursor < len(texts) and cursor - index <= MAX_SCHEDULE_ROWS:
+            row = _schedule_row(' '.join(texts[cursor].upper().split()))
+            if row is None:
+                break
+            table.add(cursor)
+            keys, type_text, (first, second) = row
+            height, width = (first, second) if height_first else (second, first)
+            for key in keys:
+                kind = _schedule_kind(type_text, key)
+                if kind is None or not (_within(width, SCHEDULE_WIDTH_MM) and _within(height, SCHEDULE_HEIGHT_MM)):
+                    continue
+                entry = {'kind': kind, 'widthMm': float(width), 'heightMm': float(height), 'type': type_text[:40]}
+                if key in marks and (marks[key]['kind'], marks[key]['widthMm'], marks[key]['heightMm']) != (kind, entry['widthMm'], entry['heightMm']):
+                    conflicts.add(key)
+                marks.setdefault(key, entry)
+            cursor += 1
+        index = cursor
+    for key in conflicts:
+        marks.pop(key, None)
+    return (marks, table) if marks else ({}, set())
+
+
+def _mark_key(token):
+    match = _MARK.fullmatch(token.strip().upper())
+    return match.group(1) + match.group(2) if match else None
+
+
+def tags_from_marks(lines, marks):
+    """The marks on a plan that an opening schedule defines, as tags (`scheduled` is true): {text, box} per mark, the size and kind the schedule row gives."""
+    tags = []
+    for line in lines:
+        key = _mark_key(str(line['text']))
+        entry = marks.get(key) if key else None
+        if entry is None:
+            continue
+        tag = _tag(entry['kind'], entry['widthMm'], entry['heightMm'], key, f"{key} ({entry['type'] or entry['kind']}, {entry['widthMm']:g} x {entry['heightMm']:g})", tuple(line['box']))
+        tag['scheduled'] = True
+        tags.append(tag)
+        if len(tags) >= MAX_TAGS:
+            break
+    return tags
+
+
+def _text_box(textpage, start, text, view, transform):
+    """The box in page points of the characters of `text` that start at `start` in the page's text, or None when it has no visible character."""
+    corners = []
+    for offset, char in enumerate(text):
+        if not char.isspace():
+            left, bottom, right, top = textpage.get_charbox(start + offset, loose=False)
+            corners.extend([transform(view, left, bottom), transform(view, right, top)])
+    if not corners:
+        return None
+    return (min(p[0] for p in corners), min(p[1] for p in corners), max(p[0] for p in corners), max(p[1] for p in corners))
+
+
 def read_page_tags(textpage, view, transform):
     """The opening tags of one pdfium text page. `view` is the page's display matrix and `transform` the function that applies it (source_wireframe's).
 
     The text is split at line ends; only lines that can be part of a tag get their character boxes read, so a sheet with thousands of characters costs a few hundred calls.
+    A sheet that prints no size tag may list its openings in a schedule and mark each on the plan ("D1"): then the marks the schedule defines are the tags. A sheet that does print
+    size tags keeps only those.
     """
     lines = []
     # pdfium's text keeps the line ends as characters, so a match's offset in the text is the index of its first character box.
-    for piece in re.finditer(r'[^\r\n]+', textpage.get_text_range()):
-        flat = ' '.join(piece.group(0).split())
+    pieces = list(re.finditer(r'[^\r\n]+', textpage.get_text_range()))
+    flats = [' '.join(piece.group(0).split()) for piece in pieces]
+    for piece, flat in zip(pieces, flats):
         if not (_WINDOW.search(flat) or _DOOR.search(flat) or _DOOR_WIDTH_LINE.fullmatch(flat) or _DOOR_HEIGHT_LINE.fullmatch(flat)):
             continue
-        corners = []
-        for offset, char in enumerate(piece.group(0)):
-            if not char.isspace():
-                left, bottom, right, top = textpage.get_charbox(piece.start() + offset, loose=False)
-                corners.extend([transform(view, left, bottom), transform(view, right, top)])
-        if corners:
-            lines.append({'text': piece.group(0), 'box': (min(p[0] for p in corners), min(p[1] for p in corners),
-                                                          max(p[0] for p in corners), max(p[1] for p in corners))})
-    return tags_from_lines(lines)
+        box = _text_box(textpage, piece.start(), piece.group(0), view, transform)
+        if box:
+            lines.append({'text': piece.group(0), 'box': box})
+    tags = tags_from_lines(lines)
+    if tags:
+        return tags
+    marks, table = schedule_marks(flats)
+    if not marks:
+        return []
+    mark_lines = []
+    for index, (piece, flat) in enumerate(zip(pieces, flats)):
+        if index in table or not any(_mark_key(token) in marks for token in flat.split()):
+            continue
+        for token in re.finditer(r'\S+', piece.group(0)):
+            if _mark_key(token.group(0)) in marks:
+                box = _text_box(textpage, piece.start() + token.start(), token.group(0), view, transform)
+                if box:
+                    mark_lines.append({'text': token.group(0), 'box': box})
+    return tags_from_marks(mark_lines, marks)
 
 
 def clean_tags(raw):
@@ -122,7 +251,7 @@ def clean_tags(raw):
             if (tag['kind'] in ('door', 'window') and isinstance(tag['text'], str) and len(box) == 4 and all(math.isfinite(value) for value in box + numbers)
                     and numbers[0] > 0 and numbers[1] > 0):
                 tags.append({'kind': tag['kind'], 'widthMm': numbers[0], 'heightMm': numbers[1], 'code': tag.get('code'), 'text': tag['text'][:60],
-                             'x': numbers[2], 'y': numbers[3], 'box': box})
+                             'x': numbers[2], 'y': numbers[3], 'box': box, **({'scheduled': True} if tag.get('scheduled') is True else {})})
         except (KeyError, TypeError, ValueError):
             continue
     return tags[:MAX_TAGS]
@@ -163,8 +292,10 @@ def match_tags(tags, gaps, mm_per_pt, max_distance_mm=MAX_DISTANCE_MM):
 
 
 def door_head_mm(tags):
-    """The head height the sheet's door tags give (the median of their stated heights), or None when it tags no door."""
-    heights = sorted(tag['heightMm'] for tag in tags if tag['kind'] == 'door')
+    """The head height the sheet's door tags give (the median of their stated heights), or None when it tags no door.
+
+    Only a door of ordinary height counts: a roller door the schedule lists at 3.4 m says nothing about where the head of the sheet's other openings is."""
+    heights = sorted(tag['heightMm'] for tag in tags if tag['kind'] == 'door' and _within(tag['heightMm'], DOOR_HEIGHT_MM))
     return heights[len(heights) // 2] if heights else None
 
 
