@@ -1,7 +1,7 @@
 import { parseFencingJob } from "./domain.ts";
 import type { PlanContentStore } from "./documentContract.ts";
 import type { PhotoContentStore } from "./evidence.ts";
-import { FENCING_JOB_STORAGE_KEY } from "./persistence.ts";
+import { FENCING_JOB_STORAGE_KEY, LEGACY_FENCING_JOB_STORAGE_KEY } from "./persistence.ts";
 import { BIN_RETENTION_DAYS, retentionOf, type Retention } from "./persistence/retention.ts";
 import { projectLocalKeys, type ProjectRecordStore } from "./projectData.ts";
 import {
@@ -77,14 +77,29 @@ export type PermanentDeleteStores = {
 };
 export type PermanentDeleteResult = { registry: ProjectRegistry; removedKeys: string[]; removedPlans: number; removedPhotos: number; removedRecords: { id: string; label: string; count: number }[] };
 
+/**
+ * After a B-14 upgrade the project's original record stays in the single legacy slot until it is discarded from that project's
+ * upgrade history. Deleting the project deletes that history, so the kept original goes with it; another project's never does.
+ */
+function keptOriginalKeys(storage: StorageLike, id: string): string[] {
+  const raw = storage.getItem(LEGACY_FENCING_JOB_STORAGE_KEY);
+  if (raw === null) return [];
+  try { const record = JSON.parse(raw) as { id?: unknown }; return record?.id === id ? [LEGACY_FENCING_JOB_STORAGE_KEY] : []; } catch { return []; }
+}
+const projectKeysToRemove = (storage: RecycleStorage, id: string) => [...projectLocalKeys(storage, id).filter(key => key !== shelfKey(id)), ...keptOriginalKeys(storage, id), shelfKey(id)];
+
 /** What a permanent delete would remove, counted before anything is touched, so the review can say it exactly. */
 export async function describeProjectDeletion(storage: RecycleStorage, id: string, stores: Pick<PermanentDeleteStores, "photos">, records: ProjectRecordStore[] = []):
   Promise<{ keys: number; plans: number; photos: number; records: { id: string; label: string; count: number }[] }> {
   const shelf = shelfIsIntact(storage, id);
   // The built-in sample drawing is not a stored original, so it is not counted.
   const plans = shelf ? new Set(parseFencingJob(JSON.parse(shelf)).documents.filter(document => document.source !== "sample").map(document => document.id)).size : 0;
-  const photos = new Set((await stores.photos.list(id)).map(photo => photo.id)).size;
-  return { keys: projectLocalKeys(storage, id).length, plans, photos, records: await Promise.all(records.map(async store => ({ id: store.id, label: store.label, count: await store.count(id) }))) };
+  // Photos are counted from the photo records the project names, so opening the review never reads a photo's bytes.
+  const job = shelf ? parseFencingJob(JSON.parse(shelf)) : null;
+  const photos = job ? new Set([...job.photos, ...Object.values(job.documentWorkspaces ?? {}).flatMap(workspace => workspace.photos)].map(photo => photo.id)).size : 0;
+  void stores;
+  const keys = shelf ? projectKeysToRemove(storage, id).length : projectLocalKeys(storage, id).length + keptOriginalKeys(storage, id).length;
+  return { keys, plans, photos, records: await Promise.all(records.map(async store => ({ id: store.id, label: store.label, count: await store.count(id) }))) };
 }
 
 /**
@@ -104,7 +119,7 @@ async function removeBinnedProject(storage: RecycleStorage, id: string, expected
   for (const photoId of photoIds) await stores.photos.delete(id, photoId);
   const removedRecords: PermanentDeleteResult["removedRecords"] = [];
   for (const store of stores.records ?? []) removedRecords.push({ id: store.id, label: store.label, count: await store.remove(id) });
-  const keys = [...projectLocalKeys(storage, id).filter(key => key !== shelfKey(id)), shelfKey(id)];
+  const keys = projectKeysToRemove(storage, id);
   for (const key of keys) storage.removeItem(key);
   const next = { ...registry, entries: registry.entries.filter(item => item.id !== id) };
   writeRegistry(storage, next, expectedRegistryRaw, "The delete was not confirmed saved. Refresh the library to check its state.");

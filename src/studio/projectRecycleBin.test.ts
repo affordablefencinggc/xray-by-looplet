@@ -169,6 +169,8 @@ test("a record store that fails leaves the project in the bin, with its local re
 test("the delete review counts exactly what would go before anything is deleted", async () => {
   const w = world(), records = recordStores();
   for (const key of extraKeys("job-1")) w.store.set(key, "x");
+  const photo = (pid: string, order: number) => ({ id: pid, revision: 1, name: pid + ".png", mimeType: "image/png", sizeBytes: 10, sha256: "d".repeat(64), order, addedAt: T, updatedAt: T, capturedAt: null, source: "web" as const, caption: "", runIds: [], gateIds: [] });
+  w.store.set(shelfKey("job-1"), JSON.stringify({ ...job("job-1", "Garden wall"), photos: [photo("p1", 0), photo("p2", 1)] }));
   const review = await describeProjectDeletion(w.storage, "job-1", w.stores, records.list);
   assert.equal(review.keys, 4 + extraKeys("job-1").length);
   assert.deepEqual(review.records.map(r => [r.label, r.count]), [["Project materials", 1], ["Assistant conversations", 1], ["Assistant files", 2]]);
@@ -285,4 +287,55 @@ test("an empty id claims nothing", () => {
   assert.equal(keyBelongsToProject("xray:price-books:v1:", ""), false);
   assert.deepEqual(projectLocalKeys(storageOf(["xray:price-books:v1:"]), ""), []);
 });
+
+// Review 2026-10-28: the two key shapes with the id inside a JSON list, and ids that equal a key's module or version token.
+test("recorded 3D views, component location notes and the capabilities checklist are the project's keys", () => {
+  const view = `xray:model-view-record:v2:${JSON.stringify([id, "doc-a", "a".repeat(64)])}`;
+  const note = `xray.component-location.v2:${JSON.stringify([id, "doc-a", "a".repeat(64), "part-7"])}`;
+  for (const key of [view, note, `xray.capabilities-checklist.v1:${id}`, `xray:model-view-record:v1:${id}`, `xray:sheet-references:v1:${id}`, `xray:building-appearance:v2:${id}`, `xray:scale-recovery:${id}:3:0`, `xray:export-log:v1:${id}`])
+    assert.equal(keyBelongsToProject(key, id), true, key);
+  for (const key of [view.replace(id, "job-10"), note.replace(id, "job-10")]) assert.equal(keyBelongsToProject(key, id), false, key);
+});
+
+test("a project whose id equals a key's module, version or suffix token claims no other project's key", () => {
+  const others = ["xray:project-shelf:v1:job-x", "xray:price-books:v1:job-x", "xray:architect:v1:job-x", "xray:architect:v1:job-x:recovery:1761500000000", "xray:architect:history:v1:job-x",
+    "xray:bom-state:v1:job-x", "xray:source-takeoff:v1:job-x:" + "b".repeat(64), "xray:migration-audit:v1:job-x:original:source-takeoff:abc", "xray:editing-workspace:v1", "xray:workspace-lock:v1",
+    "xray:top-row:v2:job-x:header", "xray.industry-drafts.v1:job-x"];
+  for (const token of ["v1", "v2", "project-shelf", "price-books", "architect", "history", "recovery", "original", "source-takeoff", "header", "editing-workspace", "xray"]) {
+    const s = storageOf(others);
+    assert.deepEqual(projectLocalKeys(s, token), [], `a project called ${token} must not own any of these keys`);
+  }
+});
 }
+
+test("permanent delete also removes this project's original record kept in the legacy slot after an upgrade, never another project's", async () => {
+  const w = world();
+  w.store.set("xray:fencing-job:v1", JSON.stringify({ ...job("job-1", "Garden wall"), schemaVersion: 1 }));
+  moveProjectToBin(w.storage, "job-1", w.raw(), T);
+  const review = await describeProjectDeletion(w.storage, "job-1", w.stores, []);
+  assert.equal(review.keys, 5, "the shelf, three module records and the kept original");
+  const result = await permanentlyDeleteProject(w.storage, "job-1", w.raw(), "Garden wall", w.stores);
+  assert.equal(w.store.has("xray:fencing-job:v1"), false);
+  assert.ok(result.removedKeys.includes("xray:fencing-job:v1"));
+  const other = world();
+  other.store.set("xray:fencing-job:v1", JSON.stringify({ ...job("job-10", "Other"), schemaVersion: 1 }));
+  moveProjectToBin(other.storage, "job-1", other.raw(), T);
+  await permanentlyDeleteProject(other.storage, "job-1", other.raw(), "Garden wall", other.stores);
+  assert.ok(other.store.has("xray:fencing-job:v1"), "another project's kept original stays");
+});
+
+test("the delete review counts the photos the project record names, without reading their bytes", async () => {
+  const w = world();
+  const photo = (pid: string, order: number) => ({ id: pid, revision: 1, name: pid + ".png", mimeType: "image/png", sizeBytes: 10, sha256: "d".repeat(64), order, addedAt: T, updatedAt: T, capturedAt: null, source: "web" as const, caption: "", runIds: [], gateIds: [] });
+  w.store.set(shelfKey("job-1"), JSON.stringify({ ...job("job-1", "Garden wall"), photos: [photo("p1", 0), photo("p2", 1), photo("p3", 2)] }));
+  let listed = 0;
+  const stores = { ...w.stores, photos: { ...w.stores.photos, list: async () => { listed += 1; return []; } } };
+  const review = await describeProjectDeletion(w.storage, "job-1", stores, []);
+  assert.equal(review.photos, 3);
+  assert.equal(listed, 0, "no photo content was listed to count them");
+});
+
+test("the browser delete covers the assistant context log as well as the other IndexedDB families", async () => {
+  const { browserProjectRecordStores } = await import("./projectDataBrowser.ts");
+  assert.deepEqual(browserProjectRecordStores().map(store => store.id).sort(), ["assistant-files", "chat", "context-log", "materials", "sites", "work-packets"]);
+});

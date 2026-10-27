@@ -31,8 +31,11 @@ export type ModuleCopyResult = { outcomes: ModuleCopyOutcome[]; writtenKeys: str
 export const MODULES_NOT_COPIED: readonly { label: string; reason: string }[] = [
   { label: "the BOM (material register) state", reason: "It is a calculation bound to the source project's identity and revision, so the copy rebuilds it. Priced lines that cite a BOM commit show as needing review until it is rebuilt." },
   { label: "issued quotes and the last-apply undo record", reason: "They describe the source project and stay with it." },
-  { label: "assistant conversations and tasks", reason: "They record actions taken in the source project, so the copy starts with none rather than claim history it does not have." },
-  { label: "saved site models, assistant files, saved backups and recovery copies", reason: "They are kept with the source project." },
+  { label: "assistant conversations, tasks, files and context notes", reason: "They record actions taken in the source project, so the copy starts with none rather than claim history it does not have." },
+  { label: "sheet references, recorded 3D views with their notes, and component location notes", reason: "They are not copied yet: the copy starts without them, and they stay with the source project." },
+  { label: "building appearance, the capabilities checklist and screen positions", reason: "They are not copied yet: the copy starts with the defaults." },
+  { label: "the upgrade history, export log, scale recovery notes and the design's undo history", reason: "They describe what happened to the source project and stay with it." },
+  { label: "saved site models, saved backups and recovery copies", reason: "They are kept with the source project." },
 ];
 
 /** The sentence the person reads after a copy: what travelled, what could not be read, and what is left behind on purpose. */

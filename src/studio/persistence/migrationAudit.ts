@@ -31,7 +31,7 @@ const SCHEMA = "xray.migration-audit/v1" as const;
 export const DISCARD_ORIGINAL_CONFIRMATION = "discard original";
 export const migrationAuditKey = (projectId: string) => `xray:migration-audit:v1:${encodeURIComponent(projectId)}`;
 /** The archived original lives under the audit record's own key family, so it is covered wherever the audit record is. */
-export const moduleOriginalKey = (projectId: string, module: string, sha256: string) => `${migrationAuditKey(projectId)}:original:${module}:${sha256.slice(0, 16)}`;
+export const moduleOriginalKey = (projectId: string, module: string, entryId: string) => `${migrationAuditKey(projectId)}:original:${module}:${encodeURIComponent(entryId)}`;
 const bytesOf = (text: string) => new TextEncoder().encode(text).length;
 
 function readDocument(storage: Pick<Storage, "getItem">, projectId: string): AuditDocument {
@@ -73,20 +73,24 @@ export type ModuleUpgradeInput = { projectId: string; module: string; mainKey: s
  */
 export function beginModuleUpgradeAudit(storage: ReadWrite & Partial<Pick<Storage, "removeItem">>, input: ModuleUpgradeInput): string {
   const originalSha256 = sha256Hex(input.originalRaw), resultSha256 = sha256Hex(input.resultRaw);
-  const archiveKey = moduleOriginalKey(input.projectId, input.module, originalSha256);
+  const doc = readDocument(storage, input.projectId);
+  // A pending entry for the same original (an earlier attempt that never completed) is reused with its own archive. Every new
+  // entry gets an archive of its own, keyed by the entry, so two upgrades of the same bytes never share one: discarding one
+  // entry's original can never remove another's.
+  const pending = doc.entries.find(entry => kindOf(entry) === "module-record" && entry.module === input.module && entry.status === "pending" && entry.originalSha256 === originalSha256);
+  const id = pending?.id ?? input.makeId?.() ?? crypto.randomUUID();
+  const archiveKey = pending?.originalKey ?? moduleOriginalKey(input.projectId, input.module, id);
   const hadArchive = storage.getItem(archiveKey) !== null;
   try {
-    const doc = readDocument(storage, input.projectId);
     if (!hadArchive) {
       storage.setItem(archiveKey, input.originalRaw);
       if (storage.getItem(archiveKey) !== input.originalRaw) throw Error("The original record could not be archived and verified.");
     } else if (storage.getItem(archiveKey) !== input.originalRaw) throw Error("An archived original with the same name holds different bytes; the upgrade was not recorded.");
     const fields = { originalKey: archiveKey, originalSha256, originalBytes: bytesOf(input.originalRaw), resultSha256, resultBytes: bytesOf(input.resultRaw), resultRevision: input.resultRevision, module: input.module, mainKey: input.mainKey };
-    const pending = doc.entries.find(entry => kindOf(entry) === "module-record" && entry.module === input.module && entry.status === "pending" && entry.originalSha256 === originalSha256);
     if (pending) Object.assign(pending, fields, { migratedAt: input.now });
-    else doc.entries.push({ id: input.makeId?.() ?? crypto.randomUUID(), kind: "module-record", projectId: input.projectId, fromVersion: input.fromVersion, toVersion: input.toVersion, migratedAt: input.now, status: "pending", ...fields });
+    else doc.entries.push({ id, kind: "module-record", projectId: input.projectId, fromVersion: input.fromVersion, toVersion: input.toVersion, migratedAt: input.now, status: "pending", ...fields });
     writeDocument(storage, doc);
-    return (pending ?? doc.entries[doc.entries.length - 1]).id;
+    return id;
   } catch (error) {
     if (!hadArchive) { try { storage.removeItem?.(archiveKey); } catch { /* nothing more to undo */ } }
     throw error;

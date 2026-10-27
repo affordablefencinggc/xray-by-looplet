@@ -178,6 +178,21 @@ test("discarding a module original needs the exact phrase, removes the archive a
   assert.match(reverseModuleMigration(storage, "job-m", id, NOW).reason!, /discarded/i);
 });
 
+test("two applied upgrades of the same original bytes keep separate archives, so discarding one never discards the other's", () => {
+  const { store, storage } = moduleWorld();
+  const first = beginModuleUpgradeAudit(storage, moduleInput());
+  markMigrationApplied(storage, "job-m", first);
+  const second = beginModuleUpgradeAudit(storage, moduleInput({ resultRaw: "{\"v\":2,\"again\":true}" }));
+  markMigrationApplied(storage, "job-m", second);
+  const [a, b] = readMigrationAudit(storage, "job-m");
+  assert.notEqual(a.originalKey, b.originalKey, "each entry has its own archive");
+  discardModuleOriginal(storage, "job-m", first, "discard original", NOW);
+  assert.equal(store.get(b.originalKey), "{\"v\":1}", "the second entry's original is still stored");
+  store.set("xray:source-takeoff:v1:job-m:abc", "{\"v\":2,\"again\":true}");
+  assert.equal(reverseModuleMigration(storage, "job-m", second, NOW).reversed, true);
+  assert.equal(store.get("xray:source-takeoff:v1:job-m:abc"), "{\"v\":1}");
+});
+
 test("a kept original reports a 90 day retention from the upgrade, only while it is kept and reversible", () => {
   const { storage } = moduleWorld();
   const id = beginModuleUpgradeAudit(storage, moduleInput({ now: "2026-07-01T00:00:00.000Z" }));

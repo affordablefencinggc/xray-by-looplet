@@ -12,7 +12,7 @@ import type { ProjectRecordStore } from "./projectData.ts";
  * renamed store shows up as a failed journey.
  */
 const MATERIALS_DB = "xray-project-materials-v1", CHAT_DB = "xray-chat-history-v1", FILES_DB = "xray-assistant-files-v1",
-  WORK_DB = "xray-governed-work-v1", SITES_DB = "xray-project-sites-v1";
+  WORK_DB = "xray-governed-work-v1", SITES_DB = "xray-project-sites-v1", CONTEXT_DB = "xray-assistant-context-v1";
 
 function openExisting(name: string): Promise<IDBDatabase | null> {
   return new Promise((resolve, reject) => {
@@ -35,12 +35,35 @@ async function withExisting<T>(name: string, none: T, use: (db: IDBDatabase) => 
   try { return await use(db); } finally { db.close(); }
 }
 
+// A materials restore keeps the replaced register beside the live one, keyed "<projectId>:recovery:<uuid>"; those rows are the project's too.
+const recoveryRows = (projectId: string) => IDBKeyRange.bound(projectId + ":recovery:", projectId + ":recovery:" + String.fromCharCode(0xffff));
 const materials: ProjectRecordStore = {
   id: "materials", label: "Project materials",
-  count: projectId => withExisting(MATERIALS_DB, 0, async db => (await done(db.transaction("inventories").objectStore("inventories").count(projectId))) as number),
+  count: projectId => withExisting(MATERIALS_DB, 0, async db => {
+    const store = db.transaction("inventories").objectStore("inventories");
+    return (await done(store.count(projectId))) + (await done(store.count(recoveryRows(projectId))));
+  }),
   remove: projectId => withExisting(MATERIALS_DB, 0, async db => {
-    const tx = db.transaction("inventories", "readwrite"), store = tx.objectStore("inventories"), n = await done(store.count(projectId));
-    store.delete(projectId); await finished(tx); return n;
+    const tx = db.transaction("inventories", "readwrite"), store = tx.objectStore("inventories");
+    const n = (await done(store.count(projectId))) + (await done(store.count(recoveryRows(projectId))));
+    store.delete(projectId); store.delete(recoveryRows(projectId)); await finished(tx); return n;
+  }),
+};
+
+// The assistant's rolling context log (assistant/contextLogStore.ts): one row per finished turn, indexed by jobId, and one profile
+// row keyed by jobId. Both describe the project in the person's own words.
+const contextLog: ProjectRecordStore = {
+  id: "context-log", label: "Assistant context notes",
+  count: projectId => withExisting(CONTEXT_DB, 0, async db => {
+    const tx = db.transaction(["entries", "profile"]);
+    return (await done(tx.objectStore("entries").index("jobId").count(projectId))) + (await done(tx.objectStore("profile").count(projectId)));
+  }),
+  remove: projectId => withExisting(CONTEXT_DB, 0, async db => {
+    const tx = db.transaction(["entries", "profile"], "readwrite"), entries = tx.objectStore("entries"), profile = tx.objectStore("profile");
+    const keys = await done(entries.index("jobId").getAllKeys(projectId)), profiles = await done(profile.count(projectId));
+    for (const key of keys) entries.delete(key);
+    profile.delete(projectId);
+    await finished(tx); return keys.length + profiles;
   }),
 };
 
@@ -97,7 +120,7 @@ const sites: ProjectRecordStore = {
 };
 
 /** Every IndexedDB record family a project owns that a permanent delete removes. Saved backups are deliberately not in it. */
-export const browserProjectRecordStores = (): ProjectRecordStore[] => [materials, chat, files, work, sites];
+export const browserProjectRecordStores = (): ProjectRecordStore[] => [materials, chat, contextLog, files, work, sites];
 
 /** The project materials database, for copying a project's materials into its duplicate. */
 export function browserMaterialsPort(): MaterialsRecordPort {
