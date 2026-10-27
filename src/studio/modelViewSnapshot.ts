@@ -7,6 +7,7 @@ export type ModelViewSnapshot = Readonly<{
   sourceSha256: string;
   sceneId: string;
   sceneSha256: string;
+  /** `plan` describes the camera arrangement requested by the viewer; projection remains the actual camera type. */
   view: Readonly<{ wireframe: boolean; roof: boolean; cutaway: boolean; explode: boolean; plan: boolean; level: string }>;
   capturedAt: string;
   /** R-08: the part selected in Model when the view was published, or null. */
@@ -86,7 +87,7 @@ export function assertValidModelViewInput(input: ModelViewInput): void {
   const camera = input.camera;
   if (!validId(input.projectId) || !validId(input.documentId) || !validSha(input.sourceSha256) || !validSha(input.sceneSha256) || !/^[a-z0-9-]{1,100}$/.test(input.sceneId)) throw Error("Invalid model view source identity");
   if (!(input.selection === null || (validId(input.selection) && [...(input.selection as string)].every(ch => ch.charCodeAt(0) > 31)))) throw Error("Invalid model view selection");
-  if (![input.view.wireframe, input.view.roof, input.view.cutaway, input.view.explode, input.view.plan].every(value => typeof value === "boolean") || !(typeof input.view.level === "string" && /^[a-zA-Z0-9_-]{1,80}$/.test(input.view.level)) || input.view.plan !== (camera.projection === "orthographic")) throw Error("Invalid model view options");
+  if (![input.view.wireframe, input.view.roof, input.view.cutaway, input.view.explode, input.view.plan].every(value => typeof value === "boolean") || !(typeof input.view.level === "string" && /^[a-zA-Z0-9_-]{1,80}$/.test(input.view.level))) throw Error("Invalid model view options");
   if (!["perspective", "orthographic"].includes(camera.projection) || ![camera.position, camera.target, camera.up].every(vector => vector.length === 3 && vector.every(finite)) || camera.up.every(value => value === 0) || !(camera.zoom > 0) || !finite(camera.zoom) || !(camera.near > 0) || !(camera.far > camera.near) || !finite(camera.far) || camera.projectionMatrix.length !== 16 || !camera.projectionMatrix.every(finite)) throw Error("Invalid model view camera");
 }
 /** Only the verified Three.js Model scene publishes this bounded session value. */

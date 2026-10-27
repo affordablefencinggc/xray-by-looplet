@@ -20,6 +20,9 @@ test("the trace's view is a view the record store accepts, even though the viewe
   assert.equal(value.view.roof, false);
   assert.equal(input({ mode: "framing" }).sceneId, "trace-framing");
   assert.equal(input({ plan: true }).view.plan, true);
+  const planView = input({ plan: true });
+  assert.equal(planView.camera.projection, "perspective", "the trace viewer reports its actual camera projection");
+  assert.doesNotThrow(() => assertValidModelViewInput(planView as never), "top-down Plan mode is valid with the trace viewer's perspective camera");
   assert.equal(isTraceSceneId("plan-trace") && isTraceSceneId("trace-framing"), true);
   assert.equal(isTraceSceneId("ruffles") || isTraceSceneId("designed"), false);
   assert.equal(traceSceneId("plan-trace"), "plan-trace");

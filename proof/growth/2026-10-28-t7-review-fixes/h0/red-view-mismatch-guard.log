@@ -1,0 +1,90 @@
+? R-07(b): camera, source and scene changes suppress the old recorded note (3.2382ms)
+? tests 1
+? suites 0
+? pass 0
+? fail 1
+? cancelled 0
+? skipped 0
+? todo 0
+? duration_ms 105.2489
+
+? failing tests:
+
+test at src\studio\modelViewSnapshot.test.ts:134:1
+? R-07(b): camera, source and scene changes suppress the old recorded note (3.2382ms)
+  AssertionError [ERR_ASSERTION]: position change must not retain the old note
+  + actual - expected
+  
+  + {
+  +   annotation: 'Check the north corner',
+  +   camera: {
+  +     far: 400,
+  +     near: 0.05,
+  +     position: [
+  +       10,
+  +       20,
+  +       30
+  +     ],
+  +     projection: 'perspective',
+  +     projectionMatrix: [
+  +       1,
+  +       0,
+  +       0,
+  +       0,
+  +       0,
+  +       1,
+  +       0,
+  +       0,
+  +       0,
+  +       0,
+  +       1,
+  +       0,
+  +       0,
+  +       0,
+  +       0,
+  +       1
+  +     ],
+  +     target: [
+  +       0,
+  +       1,
+  +       2
+  +     ],
+  +     up: [
+  +       0,
+  +       1,
+  +       0
+  +     ],
+  +     zoom: 1
+  +   },
+  +   capturedAt: '2026-10-27T22:26:52.971Z',
+  +   documentId: 'plan-a',
+  +   projectId: 'project-alpha',
+  +   sceneId: 'caroline',
+  +   sceneSha256: 'cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc',
+  +   schema: 'xray.model-view/v3',
+  +   selection: null,
+  +   sourceSha256: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+  +   view: {
+  +     cutaway: false,
+  +     explode: false,
+  +     level: 'all',
+  +     plan: false,
+  +     roof: true,
+  +     wireframe: false
+  +   }
+  + }
+  - null
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b/src/studio/modelViewSnapshot.test.ts:149:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { schema: 'xray.model-view/v3', projectId: 'project-alpha', documentId: 'plan-a', sourceSha256: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', sceneId: 'caroline', sceneSha256: 'cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc', view: { wireframe: false, roof: true, cutaway: false, explode: false, plan: false, level: 'all' }, capturedAt: '2026-10-27T22:26:52.971Z', selection: null, annotation: 'Check the north corner', camera: { projection: 'perspective', position: [Array], target: [Array], up: [Array], zoom: 1, near: 0.05, far: 400, projectionMatrix: [Array] } },
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+Expected-red exit: 1

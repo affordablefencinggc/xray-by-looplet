@@ -3,13 +3,15 @@ import assert from "node:assert/strict";
 import { executeWorkspaceRestore, type RestoreOperation, type RestorePorts, type RestoreMutation } from "./workspaceRestore.ts";
 import { planRestoreMutations, validateRestorePlan } from "./workspaceRestorePlan.ts";
 import { createDefaultJob } from "./domain.ts";
-import { BACKUP_FORMAT, emptyBackupRecords, type ProjectBackup } from "./projectBackup.ts";
+import { BACKUP_FORMAT, BACKUP_PREVIOUS_FORMAT, emptyBackupRecords, type ProjectBackup } from "./projectBackup.ts";
 import { FENCING_JOB_STORAGE_KEY } from "./persistence.ts";
 import { shelfKey } from "./projectRegistry.ts";
 import { LEGACY_REFERENCE_PRICE_SHEET_KEY, referencePriceSheetKey } from "./pricing/referencePriceSheet.ts";
 import { modelViewRecordKey } from "./modelViewSnapshot.ts";
 import { inspectPlanBytes } from "./documents.ts";
 import { encodeBackupBytes } from "./projectBackup.ts";
+import { priceBookKey } from "./pricing/priceBooks.ts";
+import { sheetLifecycleStorageKey, sheetSourceIdentity } from "./sheetLifecycle.ts";
 
 function harness() {
   const mutations: RestoreMutation[] = [
@@ -106,6 +108,23 @@ test("planner shelves the previous project, restores absent records and validate
   await validateRestorePlan(operation, backup);
   operation.plan!.mutations.push({ storage: "local", key: "credentials", label: "Injected", before: null, after: "bad" });
   await assert.rejects(validateRestorePlan(operation, backup), /allowed storage/);
+});
+
+for (const format of [BACKUP_PREVIOUS_FORMAT, BACKUP_FORMAT] as const) test(`planner preserves omitted price books and sheet organisation in ${format}`, async () => {
+  const plan = await inspectPlanBytes({ name: "Synthetic sheet.svg", bytes: new TextEncoder().encode('<svg xmlns="http://www.w3.org/2000/svg"><path d="M0 0L10 0"/></svg>'), source: "web" });
+  const target = { ...createDefaultJob(), documents: [plan.revision], activeDocumentId: plan.revision.id };
+  const current = createDefaultJob();
+  const backup: ProjectBackup = { format, createdAt: new Date().toISOString(), name: "Old snapshot", job: target, records: emptyBackupRecords(), assets: [] };
+  delete backup.records.priceBooks;
+  delete backup.records.sheetMetadata;
+  if (format === BACKUP_PREVIOUS_FORMAT) delete backup.records.modelViews;
+  const priceKey = priceBookKey(target.id);
+  const sheetKey = sheetLifecycleStorageKey(sheetSourceIdentity(target.id, plan.revision)!);
+  const saved = new Map([[priceKey, "saved price books"], [sheetKey, "saved sheet order and bookmarks"]]);
+  const read = async (_storage: string, key: string) => key === FENCING_JOB_STORAGE_KEY ? JSON.stringify(current) : saved.get(key) ?? null;
+  const mutations = await planRestoreMutations(backup, false, read);
+  assert.equal(mutations.some(item => item.key === priceKey), false, "an omitted price-book record has no address mutation");
+  assert.equal(mutations.some(item => item.key === sheetKey), false, "an omitted sheet-metadata record has no address mutation");
 });
 
 test("planner restores saved views and removes same-project document views omitted by a complete snapshot", async () => {
