@@ -248,17 +248,18 @@ export function ElectricalDraftResult({ result, otherSectionsArePrevious = false
       <h3>Instrumentation tags, loops and document references</h3>
       <p className="industry-note">{result.instrumentationLoop.tags.length} tag{result.instrumentationLoop.tags.length === 1 ? "" : "s"}, {result.instrumentationLoop.loops.length} loop{result.instrumentationLoop.loops.length === 1 ? "" : "s"} and {result.instrumentationLoop.documentReferences.length} document line{result.instrumentationLoop.documentReferences.length === 1 ? "" : "s"}. {result.instrumentationLoop.comparisonAvailable ? result.instrumentationLoop.consistent ? "No duplicate or unresolved links were found in the supplied rows." : "Review the findings against the supplied records." : "More than one linked list is needed for a comparison."} Status: draft, unverified.</p>
       {issueList(result.instrumentationLoop.issues)}
-      <div className="industry-table-wrap electrical-result-table-wrap" data-electrical-instrumentation-tags-result role="region" aria-label="Supplied instrumentation tags" tabIndex={0}>
+      <p className="industry-scroll-hint" id="electrical-instrumentation-table-hint">Wide tables scroll horizontally when they do not fit. Focus a table and scroll sideways to inspect every column.</p>
+      <div className="industry-table-wrap electrical-result-table-wrap" data-electrical-instrumentation-tags-result role="region" aria-label="Supplied instrumentation tags" aria-describedby="electrical-instrumentation-table-hint" tabIndex={0}>
         <table><caption>Supplied instrument tags</caption><thead><tr><th>Tag id</th><th>Device</th><th>Area</th><th>Source</th></tr></thead>
           <tbody>{result.instrumentationLoop.tags.map((tag, index) => <tr key={`${tag.sourceReference}-${index}`}><td>{tag.tagId || "Not supplied"}</td><td>{tag.device || "Not supplied"}</td><td>{tag.area || "Not supplied"}</td><td>{tag.sourceReference || "Not supplied"}</td></tr>)}</tbody>
         </table>
       </div>
-      <div className="industry-table-wrap electrical-result-table-wrap" data-electrical-instrumentation-loops-result role="region" aria-label="Supplied instrumentation loops" tabIndex={0}>
+      <div className="industry-table-wrap electrical-result-table-wrap" data-electrical-instrumentation-loops-result role="region" aria-label="Supplied instrumentation loops" aria-describedby="electrical-instrumentation-table-hint" tabIndex={0}>
         <table><caption>Supplied loop endpoints</caption><thead><tr><th>Loop id</th><th>From tag</th><th>To tag</th><th>Description</th><th>Source</th></tr></thead>
           <tbody>{result.instrumentationLoop.loops.map((loop, index) => <tr key={`${loop.sourceReference}-${index}`}><td>{loop.loopId || "Not supplied"}</td><td>{loop.fromTag || "Not supplied"}</td><td>{loop.toTag || "Not supplied"}</td><td>{loop.description || "Not supplied"}</td><td>{loop.sourceReference || "Not supplied"}</td></tr>)}</tbody>
         </table>
       </div>
-      <div className="industry-table-wrap electrical-result-table-wrap" data-electrical-instrumentation-documents-result role="region" aria-label="Supplied instrumentation document lines" tabIndex={0}>
+      <div className="industry-table-wrap electrical-result-table-wrap" data-electrical-instrumentation-documents-result role="region" aria-label="Supplied instrumentation document lines" aria-describedby="electrical-instrumentation-table-hint" tabIndex={0}>
         <table><caption>Typed document lines that mention a tag</caption><thead><tr><th>Tag id</th><th>Document</th><th>Revision</th><th>Line</th><th>Document text as supplied</th><th>Source</th></tr></thead>
           <tbody>{result.instrumentationLoop.documentReferences.map((reference, index) => <tr key={`${reference.sourceReference}-${index}`}><td>{reference.tagId || "Not supplied"}</td><td>{reference.documentId || "Not supplied"}</td><td>{reference.revision || "Not supplied"}</td><td>{reference.lineNumber || "Not supplied"}</td><td>{reference.lineText || "Not supplied"}</td><td>{reference.sourceReference || "Not supplied"}</td></tr>)}</tbody>
         </table>
