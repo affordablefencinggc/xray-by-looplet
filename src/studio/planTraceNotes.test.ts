@@ -97,6 +97,18 @@ test("a sheet with window and door tags says how many openings the tags sized an
   assert.match(openingsNote(summary({ ...tagged, openingTags: { found: 0, matched: 0, unmatchedWindows: 0, unmatchedDoors: 0, doorHeadMm: null } }))!, /^Openings: 13 \(3 doors, 8 windows, 2 not classified\)\. A door has a swing arc drawn on it; a window has paired/, "no tags on the sheet: the usual line");
 });
 
+test("a sheet whose marks are sized by an opening schedule says so, and says plainly when no opening was found for them", () => {
+  const sized = { openings: 3, doors: 1, windows: 2, unclassifiedOpenings: 0 };
+  assert.equal(openingsNote(summary({ ...sized, openingTags: { found: 3, matched: 3, fromSchedule: 3, unmatchedWindows: 0, unmatchedDoors: 0, doorHeadMm: 2040 } })),
+    "Openings: 3 (1 door, 2 windows, 0 not classified). 3 of the 3 opening marks on the plan sit at an opening and take their size from the sheet's opening schedule. Without a mark and its schedule row, a door has a swing arc drawn on it, a window has paired interior lines confirming it, and a bare gap is not guessed.");
+  assert.match(openingsNote(summary({ ...sized, openingTags: { found: 4, matched: 3, fromSchedule: 4, unmatchedWindows: 0, unmatchedDoors: 1, doorHeadMm: 2040 } }))!, /1 mark sits away from every opening found, so 1 door is missing from this model\./);
+  assert.match(openingsNote(summary({ ...sized, openingTags: { found: 4, matched: 2, recovered: 1, fromSchedule: 4, unmatchedWindows: 0, unmatchedDoors: 2, doorHeadMm: null } }))!, /found only because a mark pointed to it/);
+  const none = openingsNote(summary({ openings: 0, doors: 0, windows: 0, unclassifiedOpenings: 0, openingTags: { found: 4, matched: 0, fromSchedule: 4, unmatchedWindows: 0, unmatchedDoors: 4, doorHeadMm: 2040 } }))!;
+  assert.equal(none, "Openings: 0 (0 doors, 0 windows, 0 not classified). The sheet marks 4 openings on the plan and lists them in an opening schedule, but no opening was found in the walls, so 4 doors are missing from this model. A mark gives a size, not a position, so none was placed.");
+  assert.doesNotMatch(none, /window and door tags/, "a scheduled sheet never claims printed tags");
+  assert.match(openingsNote(summary({ ...sized, openingTags: { found: 3, matched: 3, unmatchedWindows: 0, unmatchedDoors: 0, doorHeadMm: 2040 } }))!, /window and door tags on the sheet sit at an opening/, "printed tags read exactly as before");
+});
+
 test("the viewer shows these notes and the classified opening count in the view itself", () => {
   const source = readFileSync(new URL("./LiveWireframeViewer.tsx", import.meta.url), "utf8");
   assert.match(source, /planTraceReadNotes\(trace\.scene\.summary\)/);

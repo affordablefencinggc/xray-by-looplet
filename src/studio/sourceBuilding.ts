@@ -198,6 +198,8 @@ const sceneSchema = z
           recovered: z.number().int().nonnegative().optional(),
           /** Of the recovered ones, openings against the side of a wall that crosses their line (wall on one side only along it). */
           atWall: z.number().int().positive().optional(),
+          /** Present when the sheet prints no size tags and its marks ("D1") are sized by an opening schedule: how many marks were read (every tag counted here is one). */
+          fromSchedule: z.number().int().positive().optional(),
           unmatchedWindows: z.number().int().nonnegative(),
           unmatchedDoors: z.number().int().nonnegative(),
           doorHeadMm: z.number().positive().nullable(),

@@ -135,6 +135,16 @@ test("openings found against the side of a crossing wall are counted in the tag 
   assert.throws(() => validatePlanTraceResult(withTags(0), input), "none is left out, not written as zero");
 });
 
+test("marks sized by an opening schedule are counted in the tag summary, never as zero", () => {
+  const withSchedule = (fromSchedule: number) => {
+    const result = output();
+    result.scene.summary = { ...result.scene.summary, openingTags: { found: 4, matched: 0, recovered: 0, fromSchedule, unmatchedWindows: 0, unmatchedDoors: 4, doorHeadMm: 2040 } } as typeof result.scene.summary;
+    return result;
+  };
+  assert.equal(validatePlanTraceResult(withSchedule(4), input).scene.summary.openingTags?.fromSchedule, 4);
+  assert.throws(() => validatePlanTraceResult(withSchedule(0), input), "none is left out, not written as zero");
+});
+
 test("the floors in a request are two to four different pages", () => {
   const base = { pdfBase64: "JVBERi0=", sha256: sha, name: "plan.pdf" };
   assert.equal(planTraceRequestSchema.safeParse({ ...base, storeyPages: [2, 3] }).success, true);
