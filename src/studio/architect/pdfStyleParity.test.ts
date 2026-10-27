@@ -76,6 +76,7 @@ test("line weights do not collapse in the PDF, no stroke has a zero width, and t
 // ---------------------------------------------------------------------------------------------------------------------------------------
 import { PDFDocument } from "pdf-lib";
 import { viewportBox } from "./sheets.ts";
+import { describeArchitectChange } from "./editingFeedback.ts";
 import { PLOT_ROLES, plotStylesSchema, type PlotRole } from "./plotStyles.ts";
 
 type Ink = { paint: "stroke" | "both" | "fill"; width: number; stroke: number[]; fill: number[]; dash: boolean };
@@ -243,4 +244,12 @@ test("C-13: the declared table travels with the PDF, so a printed sheet can be c
   assert.ok(keywords.includes("plotstyle:text:#005588"), keywords);
   const plain = await PDFDocument.load(await exportDrawingPdf(validateProject(demonstration("job-c13-meta2"))));
   assert.ok(!(plain.getKeywords() ?? "").includes("plotstyle"), "a sheet with no declared table says nothing about one");
+});
+
+test("C-13: Undo names a plot-style change, and a settings change that is not one keeps its old name", () => {
+  const before = validateProject(demonstration("job-c13-undo"));
+  const styled = validateProject({ ...before, plotStyles: { wall: { colour: "#112233" } } });
+  assert.equal(describeArchitectChange(before, styled), "change plot styles");
+  assert.equal(describeArchitectChange(styled, before), "change plot styles");
+  assert.equal(describeArchitectChange(before, { ...before, address: "elsewhere" }), "change design settings");
 });
