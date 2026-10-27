@@ -15,7 +15,7 @@ import {
   type TakeoffOverlapReview,
   type QuantityOrigin,
 } from "./domain.ts";
-import { measureSourceArea, measureSourcePerimeter } from "./sourceAreaMeasurement.ts";
+import { measureSourceArea, measureSourcePerimeter, type SourceAreaBasis } from "./sourceAreaMeasurement.ts";
 import { calculatePolylineDistanceM, calculateRunLengths } from "./tracing.ts";
 
 /**
@@ -34,6 +34,23 @@ export type MeasurementKind = TakeoffItem["kind"];
 export type MeasurementEntityType = TakeoffAssignment["entityType"];
 export type MeasurementUnit = "m" | "m²" | "ea";
 
+/** What an area measurement's quantity is, copied from the source area so that an export can say it (T-05). */
+export type TakeoffAreaBasis = {
+  basis: SourceAreaBasis;
+  /** The net plan (projected) area in m2 at full precision; null when the outline could not be measured. */
+  projectedAreaM2: number | null;
+  /** The roof pitch a sloped surface rests on; null for a plan area and when none is established. */
+  pitchDegrees: number | null;
+  formula: string;
+};
+
+/** The words an export gives for an area's basis. */
+export function areaBasisLabel(areaBasis: TakeoffAreaBasis): string {
+  if (areaBasis.basis === "plan") return "plan area (this is the quantity)";
+  if (areaBasis.basis === "sloped-surface") return "sloped roof surface (this is the quantity)";
+  return areaBasis.projectedAreaM2 === null ? "not established" : "roof surface not established (the plan area is not the quantity)";
+}
+
 export type TakeoffMeasurement = {
   entityType: MeasurementEntityType;
   entityId: string;
@@ -47,6 +64,8 @@ export type TakeoffMeasurement = {
   quantity: number | null;
   reason: string | null;
   itemId: string | null;
+  /** Set on an area: what its quantity is (plan area, sloped roof surface, or not established). */
+  areaBasis?: TakeoffAreaBasis;
 };
 
 export type TakeoffOverlapEntityType = "run" | "sketch" | "marker" | "area";
@@ -352,6 +371,7 @@ function measureAnnotation(
         entityType: "area", entityId: annotation.id, label: name, sheet: annotation.sheet,
         kind: "area", unit: "m²", quantityOrigin: recordedOrigin(annotation),
         quantity: result.value, reason: result.value === null ? result.reason : null,
+        areaBasis: { basis: result.basis, projectedAreaM2: result.projectedAreaM2, pitchDegrees: result.pitchDegrees, formula: result.formula },
         itemId: itemFor("area", annotation.id),
       },
       {
@@ -1115,6 +1135,12 @@ export type TakeoffEvidenceCsvOptions = {
 
 export const TAKEOFF_EVIDENCE_CSV_FILENAME = "takeoff-evidence.csv";
 
+/** Area basis, plan area, pitch and formula for an area measurement; blank for every other row. The plan area is exported at full precision, like the quantity. */
+function areaBasisCells(measurement: TakeoffMeasurement): unknown[] {
+  const basis = measurement.areaBasis;
+  return basis ? [areaBasisLabel(basis), basis.projectedAreaM2 ?? "", basis.pitchDegrees ?? "", basis.formula] : ["", "", "", ""];
+}
+
 /**
  * Reconciliation export with unchanged aggregate values and a separate row for
  * every measurement. A source region is included only when the live resolver
@@ -1135,6 +1161,7 @@ export function takeoffEvidenceCsv(
     "Overlap review", "Overlap partners", "Included in total", "Overlap held measurement count", "Overlap held quantity",
     "Overlap excluded measurement count", "Overlap excluded quantity",
     "Pack size", "Packs to buy", "Purchased quantity", "Surplus quantity",
+    "Area basis", "Plan (projected) area m2", "Roof pitch degrees", "Area formula",
   ]];
   const round = (n: number) => Math.round(n * 1000) / 1000;
   const aggregateRounding = "Totals round to 0.001 after aggregation; count order quantities round up after waste.";
@@ -1218,6 +1245,8 @@ export function takeoffEvidenceCsv(
       overlapReview.status === "needs-review" || overlapReview.status === "scan-incomplete" ? measurement.quantity ?? "" : "",
       overlapReview.status === "excluded-duplicate" && measurement.quantity !== null ? 1 : 0,
       overlapReview.status === "excluded-duplicate" ? measurement.quantity ?? "" : "",
+      "", "", "", "", // the four pack columns do not apply to one measurement
+      ...areaBasisCells(measurement),
     ]);
   }
 
