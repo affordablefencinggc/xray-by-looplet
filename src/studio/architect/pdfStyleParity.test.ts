@@ -3,7 +3,11 @@ import assert from "node:assert/strict";
 import { inflateSync } from "node:zlib";
 import { demonstration, validateProject } from "./model.ts";
 import { primitives } from "./drawing.ts";
-import { exportDrawingPdf, sheetViewports } from "./sheets.ts";
+import { exportDrawingPdf, exportIssueSetPdf, sheetViewports } from "./sheets.ts";
+import { authoredSheets } from "./authoredSheetSet.ts";
+import { recordDrawingIssue } from "./issueHistory.ts";
+import { reviewIssueSet } from "./issueSet.ts";
+import { issuedDrawing } from "./issuedDrawing.ts";
 
 // C-13: the exported PDF carries the same declared styles as the screen drawing. The screen draws each primitive at its declared width in
 // drawing units; the PDF draws it at width x (paper mm per drawing mm) points, limited to a legible band. This reads the PDF's own drawing
@@ -252,4 +256,57 @@ test("C-13: Undo names a plot-style change, and a settings change that is not on
   assert.equal(describeArchitectChange(before, styled), "change plot styles");
   assert.equal(describeArchitectChange(styled, before), "change plot styles");
   assert.equal(describeArchitectChange(before, { ...before, address: "elsewhere" }), "change design settings");
+});
+
+// ---- an issued drawing keeps what it was issued with (review finding: issue snapshots dropped the plot styles) ---------------------------------------
+
+const inkKey = (i: Ink) => `${i.paint}|${i.width.toFixed(2)}|${rgbKey(i.stroke)}|${rgbKey(i.fill)}|${i.dash}`;
+const textKey = (t: TextRun) => `${t.size.toFixed(2)}|${rgbKey(t.fill)}`;
+const asObject = (counts: Map<string, number>) => Object.fromEntries([...counts].sort(([a], [b]) => (a < b ? -1 : 1)));
+
+function styledIssueProject(id: string) {
+  const base = demonstration(id);
+  return validateProject({
+    ...base,
+    address: "Issued address",
+    designRevision: "A",
+    plotStyles: { wall: { colour: "#112233", weightMm: 0.5 }, dimension: { colour: "#445566", weightMm: 0.25 }, text: { colour: "#665544" } },
+    freeDimensions: [{ id: "fd-issued", revision: 1, levelId: base.levels[0].id, a: [1000, 1000], b: [4000, 2000], offset: 650 }],
+  });
+}
+
+test("C-13: a drawing recreated from a saved issue keeps the plot styles and free dimensions it was issued with, and plots the same marks as the sheet that was issued", async () => {
+  const issued = styledIssueProject("c13-issued-styles");
+  const sheetId = authoredSheets(issued).activeId;
+  const atIssue = await marksOf(issued);
+  const recorded = recordDrawingIssue(issued, reviewIssueSet(issued, [sheetId], "Tender"), new Date("2026-10-28T00:00:00Z"), () => "issue-1");
+
+  // Later the live design changes: its styles are reset and the free dimension is removed.
+  const later = JSON.parse(JSON.stringify(recorded));
+  delete later.plotStyles;
+  later.freeDimensions = [];
+  const live = validateProject(later);
+  assert.equal(live.plotStyles, undefined, "the live design no longer declares styles");
+
+  const recreated = issuedDrawing(live.issues![0], sheetId);
+  assert.deepEqual(recreated.plotStyles, issued.plotStyles, "the styles the sheet was issued with come back");
+  assert.deepEqual(recreated.freeDimensions, issued.freeDimensions, "so do its free dimensions");
+  const again = await marksOf(recreated);
+  assert.deepEqual(asObject(tally(again.inks.map(inkKey))), asObject(tally(atIssue.inks.map(inkKey))), "the strokes and fills are the issued ones, in the issued inks and weights");
+  assert.deepEqual(asObject(tally(again.texts.map(textKey))), asObject(tally(atIssue.texts.map(textKey))), "the text sizes and colours are the issued ones");
+});
+
+test("C-13: the issued PDF set names the declared plot styles in its keywords, and an issue made without any says nothing about them", async () => {
+  const issued = styledIssueProject("c13-issue-keywords");
+  const sheetId = authoredSheets(issued).activeId;
+  const set = await PDFDocument.load(await exportIssueSetPdf(issued, reviewIssueSet(issued, [sheetId], "Tender"), new Date("2026-10-28T00:00:00Z")));
+  const keywords = set.getKeywords() ?? "";
+  assert.ok(keywords.includes("plotstyle:wall:#112233:0.5mm"), keywords);
+  assert.ok(keywords.includes("plotstyle:dimension:#445566:0.25mm"), keywords);
+  assert.ok(keywords.includes("plotstyle:text:#665544"), keywords);
+
+  const plain = validateProject(demonstration("c13-issue-keywords-plain"));
+  const plainId = authoredSheets(plain).activeId;
+  const plainSet = await PDFDocument.load(await exportIssueSetPdf(plain, reviewIssueSet(plain, [plainId], "Tender"), new Date("2026-10-28T00:00:00Z")));
+  assert.ok(!(plainSet.getKeywords() ?? "").includes("plotstyle"), "no table declared, nothing said");
 });

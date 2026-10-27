@@ -8,6 +8,7 @@ import {
   ISSUE_SHEET_MAX,
 } from "./issueSet.ts";
 import { sha256Hex } from "./designedScene.ts";
+import { plotStylesSchema } from "./plotStyles.ts";
 
 /**
  * D-09: Drawing revisions and supersession.
@@ -57,6 +58,10 @@ export const projectGeometrySnapshotSchema = z
     grids: z.array(z.any()).default([]),
     roomTags: z.array(z.any()).default([]),
     dimensions: z.array(z.any()).default([]),
+    /** C-12: free dimensions. Absent when none were drawn, so an issue made before they existed reads back unchanged. */
+    freeDimensions: z.array(z.any()).optional(),
+    /** C-13: the plot styles the sheets were issued with, so a recreated drawing plots as the issued one did. Absent when none were declared. */
+    plotStyles: plotStylesSchema.optional(),
     notes: z.string().max(5000).optional(),
   })
   .strict();
@@ -172,6 +177,8 @@ export function recordDrawingIssue(
     grids: structuredClone(project.grids ?? []),
     roomTags: structuredClone(project.roomTags ?? []),
     dimensions: structuredClone(project.dimensions ?? []),
+    ...(project.freeDimensions?.length ? { freeDimensions: structuredClone(project.freeDimensions) } : {}),
+    ...(project.plotStyles ? { plotStyles: structuredClone(project.plotStyles) } : {}),
     notes: project.notes,
   };
 
