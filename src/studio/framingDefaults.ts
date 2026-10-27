@@ -2,6 +2,7 @@
 // change lives here, with where it came from: "your-rule" (Daniel's own rule), "researched" (found in a source, still to be checked against your supplier
 // and the standard) or "assumed" (common practice, no source found). Settings > Framing shows the same table and lets a person change any of it;
 // the adjustable choice is kept with that project. Nothing here is a structural design, and nothing here enters a quote.
+import { storageWriteFailure } from "../lib/storageFailure.ts";
 import { STUD_SIZES, type StudSizeId } from "./wallFraming.ts";
 
 export const FRAMING_RESEARCH_DATE = "2026-10-17";
@@ -317,7 +318,13 @@ export function loadFramingDefaults(projectId: string, storage: StorageLike | nu
 
 /** Save adjustable choices under only the supplied project. Legacy device-wide values are retained untouched as a backup. */
 export function saveFramingDefaults(projectId: string, values: FramingDefaults, storage: StorageLike | null = browserStorage()): boolean {
-  if (!storage || !validProjectId(projectId)) return false;
+  return saveFramingDefaultsDetailed(projectId, values, storage).ok;
+}
+
+/** The same save, with the reason in words when it did not happen (a full browser, no storage, no project). */
+export function saveFramingDefaultsDetailed(projectId: string, values: FramingDefaults, storage: StorageLike | null = browserStorage()): { ok: true } | { ok: false; error: string } {
+  if (!storage) return { ok: false, error: "This browser is not giving X-Ray any storage, so the setting cannot be kept." };
+  if (!validProjectId(projectId)) return { ok: false, error: "The active project has no usable ID, so the setting cannot be kept." };
   try {
     const profile: StoredProjectFramingDefaults = {
       schema: PROJECT_FRAMING_DEFAULTS_SCHEMA,
@@ -325,9 +332,9 @@ export function saveFramingDefaults(projectId: string, values: FramingDefaults, 
       values: storedValues(values),
     };
     storage.setItem(projectFramingDefaultsStorageKey(projectId), JSON.stringify(profile));
-    return true;
-  } catch {
-    return false;
+    return { ok: true };
+  } catch (error) {
+    return { ok: false, error: storageWriteFailure("This setting", error) };
   }
 }
 

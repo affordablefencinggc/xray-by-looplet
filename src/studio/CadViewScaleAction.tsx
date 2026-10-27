@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { saveScaleRecovery } from "./scaleRecovery.ts";
+import { plainStorageMessage } from "../lib/storageFailure";
 import { useStudio } from './store';
 import { activePlanForCurrentProject } from './activePlanScope';
 
@@ -45,7 +46,7 @@ export function CadViewScaleAction() {
       const key = saveScaleRecovery(localStorage, state.sheet, { projectId: state.job.id, revision: state.job.revision, sha256: sourceIdentity.sha256, calibration: state.currentCalibration });
       state.applyCadViewScale(state.job.revision, key);
       setError(useStudio.getState().calibrationError || '');
-    } catch (reason) { setError(reason instanceof Error ? reason.message : 'Could not preserve the previous scale.'); }
+    } catch (reason) { setError(reason instanceof Error ? plainStorageMessage(reason.message, 'Could not preserve the previous scale.') : 'Could not preserve the previous scale.'); }
   }
 
   const label = view.ratio ?? 'from drawing units';

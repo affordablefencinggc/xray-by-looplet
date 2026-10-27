@@ -22,6 +22,8 @@ import { bomStorageKey, loadBomState, saveBomState } from "../bomPersistence.ts"
 import { createBomState, serializeBomState } from "../bomState.ts";
 import { beginMigrationAudit, migrationAuditKey } from "./migrationAudit.ts";
 import { PROJECT_REGISTRY_KEY, readRegistryStrict, serializeRegistry, emptyRegistry } from "../projectRegistry.ts";
+import { isStorageFullFailure, plainStorageMessage, storageFailureReason, storageWriteFailure } from "../../lib/storageFailure.ts";
+import { STORAGE_FULL_SENTENCE } from "../../lib/storageErrors.ts";
 import { modelViewRecordKey, invalidateModelViews, publishModelView, readStoredModelView, recordModelView, writeStoredModelView } from "../modelViewSnapshot.ts";
 
 /**
@@ -130,7 +132,7 @@ const adapters: Adapter[] = [
     return { name: "bill of materials state", key: bomStorageKey(ID), valid: () => serializeBomState(createBomState(ID)), otherWriter: () => serializeBomState({ ...createBomState(ID), stateRevision: 3 }), otherProject: () => serializeBomState(createBomState(OTHER)),
       load: storage => { const r = loadBomState(ID, storage); return { blocked: !r.ok && r.reason !== "not-found", raw: storage.getItem(bomStorageKey(ID)) }; },
       save: (storage, _s) => { const key = bomStorageKey(ID), before = storage.getItem(key); const r = saveBomState({ ...createBomState(ID), stateRevision: 1 }, storage); return r.ok && storage.getItem(key) !== before; },
-      refusesWhenBlocked: false, staleApplies: false } satisfies Adapter;
+      refusesWhenBlocked: false } satisfies Adapter;
   })(),
   (() => {
     const input = (projectId: string, tag: string) => ({ projectId, legacyKey: "xray:fencing-job:v1", legacyRaw: "legacy-" + tag, fromVersion: 1, toVersion: 2, serialized: "result-" + tag, resultRevision: 1, now: "2026-10-22T00:00:00.000Z", makeId: () => "audit-" + tag });
@@ -201,7 +203,8 @@ for (const adapter of adapters) {
     assert.deepEqual(storage.dump(), before);
   });
 
-  // Derived or append-only stores (the bill of materials state, the migration audit) have no revision to compare and read fresh on every write.
+  // An append-only store (the migration audit) has no revision to compare and reads fresh on every write. (The bill of materials state used to be listed here as "derived";
+// a measured stale window overwrote a newer state, so it now refuses a save from an older revision like the rest.)
   if (adapter.staleApplies !== false) test(`${adapter.name}: a stale writer is refused and the newer bytes survive`, () => {
     const storage = memoryStorage({ [adapter.key]: adapter.valid() });
     const session = adapter.load(storage);
@@ -255,7 +258,7 @@ test("every persisted data store has an adversarial adapter: a new key family fa
     "xray:architect-controller-ready", "xray:draftsman-controller-ready", "xray:inspect-component", "xray:sheet-lifecycle-changed", "xray:rail-widths-changed",
     "xray:project-library-changed", "xray:price-books-changed", "xray:open-canvas", "xray:close-settings", "xray:qs-highlight-entity", "xray:project-initialization",
     // A Web Locks name that serialises project switches, not stored data.
-    "xray:project-lifecycle", "xray:export-logged",
+    "xray:project-lifecycle", "xray:export-logged", "xray:export-not-logged",
     // Whether the Getting started card was hidden on this browser: losing it costs one click.
     "xray:onboarding-dismissed",
     // How tall the sheet list and the plan are on Sheets & files: a display preference. Hostile bytes give the defaults (sheetsLayout.test.ts).
@@ -386,7 +389,7 @@ test("fencing recipe state: hostile stored bytes are reported, never change the 
   const quota = memoryStorage({ [key]: valid }, { failWrites: () => failing });
   const stored = quota.dump();
   failing = true;
-  assert.deepEqual(await saveFencingRecipeSet(ID, recipeSet, quota), { ok: false, reason: "write-failed" }, "the write is attempted and refused");
+  assert.deepEqual(await saveFencingRecipeSet(ID, recipeSet, quota), { ok: false, reason: "write-failed", full: true }, "the write is attempted and refused, and the refusal says the browser is full");
   assert.deepEqual(quota.dump(), stored, "a failing write leaves the stored bytes as they were");
 });
 
@@ -437,4 +440,79 @@ test("bill of materials state: unreadable stored bytes are copied to a recovery 
   const copies = Object.entries(storage.dump()).filter(([k]) => k.startsWith(bomStorageKey(ID) + ":recovery:"));
   assert.equal(copies.length, 1);
   assert.equal(copies[0][1], "{not json: SYNTHETIC-HOSTILE-BOM");
+});
+
+// B-13 / Q-12 plain words: a full browser reads the same sentence from every store, never the raw exception (it names the API and the storage key), never an empty
+// reason and never a sentence that ends in a bare colon. Chromium's localStorage message and its IndexedDB one (an EMPTY message) are both reproduced here.
+const RAW_EXCEPTION = /Failed to execute|setItem|QuotaExceeded|exceeded the quota|quota has been exceeded|transaction was aborted/i;
+const chromeLocalQuota = (key: string) => new DOMException("Failed to execute 'setItem' on 'Storage': Setting the value of '" + key + "' exceeded the quota.", "QuotaExceededError");
+const chromeIdbQuota = () => new DOMException("", "QuotaExceededError");
+const failingStorage = (initial: Record<string, string>, error: (key: string) => Error): Storage => {
+  const map = new Map(Object.entries(initial)); let failing = false;
+  return { getItem: key => map.get(key) ?? null, setItem: (key, value) => { if (failing) throw error(key); map.set(key, value); }, removeItem: key => void map.delete(key),
+    dump: () => Object.fromEntries(map), fail: (on: boolean) => { failing = on; } } as Storage & { fail(on: boolean): void };
+};
+const assertPlain = (text: string | null | undefined, label: string) => {
+  assert.ok(text && text.length > 0, label + ": a failure has words");
+  assert.ok(!RAW_EXCEPTION.test(text), label + ": no raw exception text: " + text);
+  assert.ok(!/:s*$/.test(text), label + ": no trailing colon: " + text);
+};
+
+test("storageFailure: a full browser is said in words from either browser message, an empty reason is not a bare colon, and other reasons pass through", () => {
+  for (const error of [chromeLocalQuota("xray:thing"), chromeIdbQuota(), Object.assign(new Error("The quota has been exceeded."), { name: "QuotaExceededError" })]) {
+    assert.equal(isStorageFullFailure(error), true);
+    assert.equal(storageFailureReason(error), STORAGE_FULL_SENTENCE);
+    const text = storageWriteFailure("The material register", error);
+    assert.ok(text.startsWith("The material register was not saved. This browser's storage is full"), text);
+    assert.ok(text.endsWith("Your previous saved copy is unchanged."), text);
+    assertPlain(text, "wrapped");
+  }
+  assert.equal(isStorageFullFailure(new Error("Project identity changed.")), false);
+  assert.equal(storageFailureReason(new Error("")), "The browser refused the write and did not say why.");
+  assert.equal(storageFailureReason(new Error("Project identity changed")), "Project identity changed.");
+  assert.equal(storageWriteFailure("Review", new Error("Inventory changed.")), "Review was not saved. Inventory changed. Your previous saved copy is unchanged.");
+  assert.equal(plainStorageMessage("Takeoff was not saved: Failed to execute 'setItem' on 'Storage': Setting the value of 'xray:source-takeoff:v1:a:b' exceeded the quota."), STORAGE_FULL_SENTENCE + " Your previous saved copy is unchanged.");
+  assert.equal(plainStorageMessage("Could not save drawing batch plan content: "), "Could not save drawing batch plan content.");
+  assert.equal(plainStorageMessage(""), "The change was not saved.");
+  assert.equal(plainStorageMessage(STORAGE_FULL_SENTENCE), STORAGE_FULL_SENTENCE);
+});
+
+test("plain words: the connection trial, sheet references and project materials say storage is full instead of quoting the browser", () => {
+  const trial = (() => { const storage = failingStorage({ [trialKey(ID)]: JSON.stringify(createTrial(ID)) }, chromeLocalQuota) as Storage & { fail(on: boolean): void };
+    const session = restoreTrial(storage, ID); storage.fail(true); return saveTrial(storage, session, JSON.parse(JSON.stringify({ ...session.value, reviews: session.value.reviews.map((r, i) => (i === 0 ? { ...r, note: "x", revision: 2 } : r)) }))).error; })();
+  assertPlain(trial, "connection trial"); assert.ok(trial!.includes(STORAGE_FULL_SENTENCE));
+  const refs = (() => { const storage = failingStorage({}, chromeLocalQuota) as Storage & { fail(on: boolean): void };
+    const session = readSheetReferences(storage, ID); storage.fail(true);
+    return saveSheetReferences(storage, session, [{ id: "r1", label: "x", fromSheetId: "a", toSheetId: "b", toIssueId: null, createdAt: "2026-10-27T00:00:00.000Z" }]).error; })();
+  assertPlain(refs, "sheet references"); assert.ok(refs!.includes(STORAGE_FULL_SENTENCE));
+  const materials = (() => { const storage = failingStorage({}, chromeLocalQuota) as Storage & { fail(on: boolean): void };
+    const session = restoreProjectMaterials(storage, ID); storage.fail(true);
+    return saveProjectMaterials(storage, session, { ...session.value, revision: session.value.revision + 1 }).error; })();
+  assertPlain(materials, "project materials"); assert.ok(materials!.includes(STORAGE_FULL_SENTENCE));
+});
+
+// The IndexedDB stores (project materials, plan files, photos, sites, backups, the assistant work journal) are under the same contract in adversarialIndexedDb.test.ts, which
+// also holds the census of IndexedDB databases (Q-12). That file must be listed in scripts/src-test-files.json next to this one.
+
+// B-13: an export whose log entry could not be stored (a full browser) used to be invisible: the file downloaded, nothing was logged, and the export list still said "All current".
+// logExport now says so on the window, so the screen that offered the download can tell the person the file came but the list did not take it.
+test("export log: a download whose entry could not be stored raises a not-logged event; a stored one raises the logged event", async () => {
+  const { logExport, EXPORT_LOGGED_EVENT, EXPORT_NOT_LOGGED_EVENT } = await import("../exportLogBrowser.ts");
+  const events: string[] = [];
+  const windowBefore = Object.getOwnPropertyDescriptor(globalThis, "window"), storageBefore = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+  Object.defineProperty(globalThis, "window", { configurable: true, value: { dispatchEvent: (event: Event) => { events.push(event.type); return true; } } });
+  try {
+    let failing = true;
+    Object.defineProperty(globalThis, "localStorage", { configurable: true, value: memoryStorage({}, { failWrites: () => failing }) });
+    logExport("takeoff-summary-csv", ID, "a.csv", 1, "first");
+    for (let i = 0; i < 50 && events.length === 0; i++) await new Promise(resolve => setTimeout(resolve, 5));
+    assert.deepEqual(events, [EXPORT_NOT_LOGGED_EVENT], "a full browser: the entry was not stored, and the window is told");
+    events.length = 0; failing = false;
+    logExport("takeoff-summary-csv", ID, "a.csv", 1, "second");
+    for (let i = 0; i < 50 && events.length === 0; i++) await new Promise(resolve => setTimeout(resolve, 5));
+    assert.deepEqual(events, [EXPORT_LOGGED_EVENT], "a stored entry: the list refreshes");
+  } finally {
+    if (windowBefore) Object.defineProperty(globalThis, "window", windowBefore); else Reflect.deleteProperty(globalThis, "window");
+    if (storageBefore) Object.defineProperty(globalThis, "localStorage", storageBefore); else Reflect.deleteProperty(globalThis, "localStorage");
+  }
 });

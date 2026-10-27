@@ -14,6 +14,7 @@ import { FormProblems } from "./FormProblems";
 import {
   emptyReferencePriceSheet,
   persistReferencePriceSheet,
+  ReferenceRatesNotSavedError,
   readReferencePriceSheet,
   type ReferencePriceSheet,
   type ReferencePriceSheetSession,
@@ -62,6 +63,8 @@ export function SettingsRail({
   const [error, setError] = useState("");
   const [widths, setWidths] = useState(DEFAULT_RAILS);
   const [rolePreset, setRolePreset] = useState<RolePreset>(() => loadRolePreset());
+  /** False when the browser would not keep the last "where the app opens" choice: it holds for this visit only. */
+  const [roleKept, setRoleKept] = useState(true);
   useEffect(() => {
     try { setWidths(readRailWidths(localStorage.getItem(RAIL_LAYOUT_KEY))); } catch { /* defaults */ }
     const update = (event: Event) => setWidths(readRailWidths(JSON.stringify((event as CustomEvent).detail)));
@@ -126,6 +129,11 @@ export function SettingsRail({
         ))}
       </nav>
       <div className="settings-content">
+        {s.workspaceSettingsSaveError && (
+          <p role="alert" data-testid="settings-save-warning">
+            Your last choice shows for this visit only and will not be there after a reload. {s.workspaceSettingsSaveError}
+          </p>
+        )}
         {section === "Appearance" && (
           <>
             <h3>Themes & model appearance</h3>
@@ -172,10 +180,12 @@ export function SettingsRail({
             <div className="settings-actions" role="group" aria-label="Role preset">
               {ROLE_PRESETS.map((preset) => (
                 <button key={preset.id} className="pill" aria-pressed={rolePreset === preset.id} title={preset.detail}
-                  onClick={() => { setRolePreset(preset.id); saveRolePreset(preset.id); clearLastPanes(localStorage); }}>{preset.label}</button>
+                  onClick={() => { setRolePreset(preset.id); saveRolePreset(preset.id); clearLastPanes(localStorage); setRoleKept(loadRolePreset() === preset.id); }}>{preset.label}</button>
               ))}
             </div>
-            <p role="status">{ROLE_PRESETS.find((preset) => preset.id === rolePreset)?.detail} Kept on this device for this browser profile; there are no accounts yet.</p>
+            <p role="status">{ROLE_PRESETS.find((preset) => preset.id === rolePreset)?.detail} {roleKept
+              ? "Kept on this device for this browser profile; there are no accounts yet."
+              : `This choice is for this visit only: this browser could not keep it, so after a reload the app will open on ${ROLE_PRESETS[0].opensOn} again. Free some space (for example delete old projects or backups) and choose it again.`}</p>
             <h3>Menu widths</h3>
             <p>Drag either inner menu edge, or set its default width here.</p>
             {(["left", "right"] as const).map((side) => (
@@ -389,8 +399,10 @@ function PriceSheets({ projectId }: { projectId: string }) {
       const saved = persistReferencePriceSheet(localStorage, session, { currency, rows });
       if (useStudio.getState().job.id !== projectId) return;
       setState(previous => !previous || previous.session.projectId !== projectId ? previous : { session: saved, status: "Project reference rates saved on this device." });
-    } catch {
-      setState(previous => !previous || previous.session.projectId !== projectId ? previous : { ...previous, status: "Could not save. Your previous project reference rates are preserved." });
+    } catch (error) {
+      // A full browser and a newer copy in another window are different problems with different next steps: say which one it was.
+      const why = error instanceof ReferenceRatesNotSavedError ? error.message : "Could not save. Your previous project reference rates are preserved.";
+      setState(previous => !previous || previous.session.projectId !== projectId ? previous : { ...previous, status: why });
     }
   };
   return (

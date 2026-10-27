@@ -72,6 +72,8 @@ test("Q-12 scale recovery: hostile note bytes stop the scale change, never throw
     const storage = memory({ [key]: bytes });
     withStorage(storage, () => assert.doesNotThrow(() => useStudio.getState().applyCadViewScale(job.revision, key), label));
     assert.ok(useStudio.getState().calibrationError, `${label}: the change was refused with a message`);
+    // The person reads words, not the JSON parser's complaint about byte 0 of their own note.
+    assert.ok(!/JSON|Unexpected|Expected|position|token/i.test(useStudio.getState().calibrationError ?? ""), `${label}: refused in plain words, not as a parser error: ${useStudio.getState().calibrationError}`);
     assert.equal(useStudio.getState().currentCalibration.locked, false, `${label}: nothing was locked`);
     assert.equal(JSON.stringify(useStudio.getState().job), before, `${label}: the project is unchanged`);
     assert.equal(storage.dump()[key], bytes, `${label}: the stored note is untouched`);

@@ -1,0 +1,271 @@
+{
+  "schema": "xray.q12.hostile-seeded/v2",
+  "baseUrl": "http://127.0.0.1:8122/",
+  "mode": "green",
+  "startedAt": "2026-10-27T19:09:02.128Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "printedScalePlan": {
+      "path": "proof/growth/2026-10-25-plan-trace-always-ask/fixture/Synthetic-Printed-Scale-Plan.pdf",
+      "sha256": "c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198"
+    }
+  },
+  "source": {
+    "commit": "093448b45419753f71899d31c12367c4158db971",
+    "subject": "fix(storage): the connection review's refusal sits beside Save, and the reference rates sentence agrees with its subject",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "id": "hostile-files",
+      "label": "Wrong and damaged files handed to the file choosers (backup import, materials backup, takeoff backup, saved design, DXF, drawing, photo): each is refused in words and nothing is stored",
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "backups-patch-served",
+          "pass": true,
+          "text": "ProjectBackups.tsx served with the proposed wording"
+        },
+        {
+          "id": "backup-import-empty",
+          "pass": true,
+          "text": "importing empty.json: the person reads \"This file is not a project backup: it could not be read as one. Choose a backup file saved from X-Ray.\""
+        },
+        {
+          "id": "backup-import-garbage",
+          "pass": true,
+          "text": "importing garbage.json: the person reads \"This file is not a project backup: it could not be read as one. Choose a backup file saved from X-Ray.\""
+        },
+        {
+          "id": "backup-import-json",
+          "pass": true,
+          "text": "importing json.json: the person reads \"Saved data did not pass the supported backup format checks. Nothing was overwritten.\""
+        },
+        {
+          "id": "backup-import-nul",
+          "pass": true,
+          "text": "importing nul.json: the person reads \"This file is not a project backup: it could not be read as one. Choose a backup file saved from X-Ray.\""
+        },
+        {
+          "id": "backups-catalogue-empty",
+          "pass": true,
+          "text": "no backup was added by the refused imports"
+        },
+        {
+          "id": "drawing-empty.pdf",
+          "pass": true,
+          "text": "opening empty.pdf: the person reads \"Plan source needs attention No plans were imported. 1 selected file needs attention: ? empty.pdf: empty.pdf is empty.\""
+        },
+        {
+          "id": "drawing-garbage.pdf",
+          "pass": true,
+          "text": "opening garbage.pdf: the person reads \"Plan source needs attention No plans were imported. 1 selected file needs attention: ? garbage.pdf: garbage.pdf has a .pdf extension but has unrecognised file contents. Export it again in the correct \""
+        },
+        {
+          "id": "drawing-wrong.dxf",
+          "pass": true,
+          "text": "opening wrong.dxf: the person reads \"Plan source needs attention No plans were imported. 1 selected file needs attention: ? wrong.dxf: wrong.dxf has a .dxf extension but has unrecognised file contents. Export it again in the correct form\""
+        },
+        {
+          "id": "no-drawing-added",
+          "pass": true,
+          "text": "no drawing was added by the refused files"
+        },
+        {
+          "id": "plan-bytes-unchanged",
+          "pass": true,
+          "text": "the stored original drawing is exactly as it was"
+        },
+        {
+          "id": "photo-refused-in-words",
+          "pass": true,
+          "text": "a text file named .png: the person reads \"Photo evidence needs attention not-a-photo.png does not contain a valid JPEG, PNG, or WebP signature.\""
+        },
+        {
+          "id": "no-photo-stored",
+          "pass": true,
+          "text": "no photo content was stored"
+        },
+        {
+          "id": "project-record-unchanged",
+          "pass": true,
+          "text": "the project record is byte for byte as before the hostile files"
+        }
+      ],
+      "shots": [
+        "runs-backups-patched/desktop-1280x800/10-backup-import-hostile.png",
+        "runs-backups-patched/desktop-1280x800/11-photo-refused.png"
+      ],
+      "browserErrors": [],
+      "seconds": 20,
+      "result": "PASS"
+    },
+    {
+      "id": "hostile-files",
+      "label": "Wrong and damaged files handed to the file choosers (backup import, materials backup, takeoff backup, saved design, DXF, drawing, photo): each is refused in words and nothing is stored",
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "backups-patch-served",
+          "pass": true,
+          "text": "ProjectBackups.tsx served with the proposed wording"
+        },
+        {
+          "id": "backup-import-empty",
+          "pass": true,
+          "text": "importing empty.json: the person reads \"This file is not a project backup: it could not be read as one. Choose a backup file saved from X-Ray.\""
+        },
+        {
+          "id": "backup-import-garbage",
+          "pass": true,
+          "text": "importing garbage.json: the person reads \"This file is not a project backup: it could not be read as one. Choose a backup file saved from X-Ray.\""
+        },
+        {
+          "id": "backup-import-json",
+          "pass": true,
+          "text": "importing json.json: the person reads \"Saved data did not pass the supported backup format checks. Nothing was overwritten.\""
+        },
+        {
+          "id": "backup-import-nul",
+          "pass": true,
+          "text": "importing nul.json: the person reads \"This file is not a project backup: it could not be read as one. Choose a backup file saved from X-Ray.\""
+        },
+        {
+          "id": "backups-catalogue-empty",
+          "pass": true,
+          "text": "no backup was added by the refused imports"
+        },
+        {
+          "id": "drawing-empty.pdf",
+          "pass": true,
+          "text": "opening empty.pdf: the person reads \"Plan source needs attention No plans were imported. 1 selected file needs attention: ? empty.pdf: empty.pdf is empty.\""
+        },
+        {
+          "id": "drawing-garbage.pdf",
+          "pass": true,
+          "text": "opening garbage.pdf: the person reads \"Plan source needs attention No plans were imported. 1 selected file needs attention: ? garbage.pdf: garbage.pdf has a .pdf extension but has unrecognised file contents. Export it again in the correct \""
+        },
+        {
+          "id": "drawing-wrong.dxf",
+          "pass": true,
+          "text": "opening wrong.dxf: the person reads \"Plan source needs attention No plans were imported. 1 selected file needs attention: ? wrong.dxf: wrong.dxf has a .dxf extension but has unrecognised file contents. Export it again in the correct form\""
+        },
+        {
+          "id": "no-drawing-added",
+          "pass": true,
+          "text": "no drawing was added by the refused files"
+        },
+        {
+          "id": "plan-bytes-unchanged",
+          "pass": true,
+          "text": "the stored original drawing is exactly as it was"
+        },
+        {
+          "id": "photo-refused-in-words",
+          "pass": true,
+          "text": "a text file named .png: the person reads \"Photo evidence needs attention not-a-photo.png does not contain a valid JPEG, PNG, or WebP signature.\""
+        },
+        {
+          "id": "no-photo-stored",
+          "pass": true,
+          "text": "no photo content was stored"
+        },
+        {
+          "id": "project-record-unchanged",
+          "pass": true,
+          "text": "the project record is byte for byte as before the hostile files"
+        }
+      ],
+      "shots": [
+        "runs-backups-patched/tablet-834x1112/10-backup-import-hostile.png",
+        "runs-backups-patched/tablet-834x1112/11-photo-refused.png"
+      ],
+      "browserErrors": [],
+      "seconds": 19,
+      "result": "PASS"
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "Backups > Import backup with a damaged file: refused, with what the person reads",
+      "file": "runs-backups-patched/desktop-1280x800/10-backup-import-hostile.png",
+      "case": "hostile-files",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 33854,
+      "sha256": "1e7272dd7eb331694938db8cd4a1ec18debeb6c9893fd85897df0fd77891afa5"
+    },
+    {
+      "kind": "a file that is not a picture handed to Add site photos: refused in words, nothing stored",
+      "file": "runs-backups-patched/desktop-1280x800/11-photo-refused.png",
+      "case": "hostile-files",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 17594,
+      "sha256": "b16a47ee143ed7bb5fe6bb38c50ce5a4021d613891ceaa47d14e97c35f6c40bc"
+    },
+    {
+      "kind": "Backups > Import backup with a damaged file: refused, with what the person reads",
+      "file": "runs-backups-patched/tablet-834x1112/10-backup-import-hostile.png",
+      "case": "hostile-files",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 34630,
+      "sha256": "915c4d371fa178b59ef35038e2c84b1581f86e999e507f3288970d815f13d759"
+    },
+    {
+      "kind": "a file that is not a picture handed to Add site photos: refused in words, nothing stored",
+      "file": "runs-backups-patched/tablet-834x1112/11-photo-refused.png",
+      "case": "hostile-files",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 17734,
+      "sha256": "b8813c805c869838849b29e1a3798255d8d8675adf341bb39c4bd71444469bc9"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "cases": [],
+  "summary": [
+    {
+      "viewport": "desktop-1280x800",
+      "id": "hostile-files",
+      "result": "PASS",
+      "steps": 14,
+      "failed": []
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "id": "hostile-files",
+      "result": "PASS",
+      "steps": 14,
+      "failed": []
+    }
+  ],
+  "finishedAt": "2026-10-27T19:09:43.737Z"
+}

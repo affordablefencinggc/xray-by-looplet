@@ -1,3 +1,5 @@
+import { plainStorageMessage } from "../lib/storageFailure";
+import { materialErrorMessage } from "./construction/materialRegister";
 import { useEffect, useState } from "react";
 import { ArrowUpRight, Download } from "lucide-react";
 import { useStudio } from "./store";
@@ -47,8 +49,9 @@ export function SourceTakeoffPanel() {
       const next = nextRow ? updateTakeoffRow(session.value, nextRow) : session.value;
       const saved = persistTakeoff(window.localStorage, session, next);
       setSession(saved);
-      setMessage(saved.error ? "" : "Saved to this project. Available after reload.");
-    } catch (e) { setMessage(e instanceof Error ? e.message : String(e)); }
+      // A refused save is said right here, beside the button that was pressed: the alert at the top of the panel can be out of sight.
+      setMessage(saved.error ? plainStorageMessage(saved.error) : "Saved to this project. Available after reload.");
+    } catch (e) { setMessage(materialErrorMessage(e)); }
   }
   function exportInventory() {
     if (!sourceStillCurrent()) {
@@ -64,12 +67,12 @@ export function SourceTakeoffPanel() {
     if (!session || !sourceReady || !sourceStillCurrent()) return "Open the matching original drawing before saving materials.";
     const saved = persistTakeoff(window.localStorage, session, { ...session.value, revision: session.value.revision + 1, materials });
     setSession(saved);
-    return saved.error;
+    return saved.error ? plainStorageMessage(saved.error) : null;
   }
   function applyTransfer(preview: TransferPreview): string | null {
     if (!session || !sourceReady || !sourceStillCurrent()) return "Open the matching original drawing before importing.";
     const saved = applyTakeoffTransfer(window.localStorage, session, preview, `${Date.now()}-${crypto.randomUUID()}`);
-    setSession(saved); setMessage(saved.error ? "" : "Imported inventory saved to this project."); return saved.error;
+    setSession(saved); setMessage(saved.error ? plainStorageMessage(saved.error) : "Imported inventory saved to this project."); return saved.error ? plainStorageMessage(saved.error) : null;
   }
   return <section className="source-takeoff" aria-label="Altitude source takeoff">
     <header className="takeoff-heading">
@@ -81,7 +84,7 @@ export function SourceTakeoffPanel() {
       </div>
     </header>
     {session.error && <div role="alert" className="takeoff-notice">
-      <p>{session.error}</p>
+      <p>{plainStorageMessage(session.error)}</p>
       <button className="pill" onClick={() => { setSession(restoreTakeoff(window.localStorage, projectId)); setMessage(""); }}>Retry restore</button>
     </div>}
     <p role="status" className="takeoff-save-status">{message || (session.blocked ? "Prepared reference counts shown below; saved inventory could not be loaded." : session.raw ? "Saved inventory restored for this drawing." : "Prepared source counts. Save inventory to keep this takeoff in the project.")}</p>
@@ -119,14 +122,14 @@ export function SourceTakeoffPanel() {
         <button className="pill" disabled={!sourceReady || transferEditing} onClick={() => { if (sourceReady) { s.setSheet(def.page - 1); s.setPane("sheets"); } }}><ArrowUpRight size={15} /> View source page {def.page}</button>
         <details><summary>Included floors and evidence</summary><p>Floors {def.floors.join(", ")}</p><p>{activeDoc?.name}</p><p className="takeoff-hash">SHA-256 {ALTITUDE_SHA}</p></details>
         <div className="takeoff-notice"><b>Still needed</b><p>{def.missing}</p></div>
-        <TakeoffEditor key={`${row.id}:${row.revision}`} row={row} blocked={session.blocked || !sourceReady || transferEditing} onSave={save} onDirtyChange={setCountDirty} />
+        <TakeoffEditor key={`${row.id}:${row.revision}`} row={row} blocked={session.blocked || !sourceReady || transferEditing} failure={session.error ? plainStorageMessage(session.error) : ""} onSave={save} onDirtyChange={setCountDirty} />
       </aside>
     </div>
     </div>
   </section>;
 }
 
-function TakeoffEditor({ row, blocked, onSave, onDirtyChange }: { row: TakeoffRow; blocked: boolean; onSave: (row: TakeoffRow) => void; onDirtyChange: (dirty: boolean) => void }) {
+function TakeoffEditor({ row, blocked, failure, onSave, onDirtyChange }: { row: TakeoffRow; blocked: boolean; /** Why the last save did not happen, in words; shown beside the button that was pressed. */ failure: string; onSave: (row: TakeoffRow) => void; onDirtyChange: (dirty: boolean) => void }) {
   const [draft, updateDraft] = useState(row);
   useEffect(() => { onDirtyChange(false); return () => onDirtyChange(false); }, [onDirtyChange]);
   const setDraft = (next: TakeoffRow) => { updateDraft(next); onDirtyChange(JSON.stringify(next) !== JSON.stringify(row)); };
@@ -144,6 +147,7 @@ function TakeoffEditor({ row, blocked, onSave, onDirtyChange }: { row: TakeoffRo
       ] as const).map(([key, label, step]) => <label key={key}>{label}<input type="number" min={key === "unitsPerPackage" ? 1 : 0.000001} max={key === "unitsPerPackage" ? 1e6 : 1e9} step={step} value={stock[key] ?? ""} placeholder="Unknown" onChange={e => setDraft({ ...draft, stock: { ...stock, [key]: e.target.value === "" ? null : Number(e.target.value) } })} /></label>)}</div>
       <label>Supplier / specification reference<textarea aria-label="Supplier / specification reference" maxLength={1000} value={stock.reference} placeholder="Source, product and what one package covers" onChange={e => setDraft({ ...draft, stock: { ...stock, reference: e.target.value } })} /></label>
     </fieldset>
+    {failure && <p role="alert" className="takeoff-warning" data-testid="takeoff-group-save-failure">{failure}</p>}
     <div className="takeoff-actions"><button className="pill" type="submit" disabled={blocked}>Save group</button><button className="pill" type="button" onClick={() => setDraft(row)}>Cancel group changes</button></div>
   </form>;
 }
