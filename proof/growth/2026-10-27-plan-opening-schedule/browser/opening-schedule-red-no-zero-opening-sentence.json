@@ -1,0 +1,148 @@
+{
+  "schema": "xray.plan-opening-schedule/v1",
+  "baseUrl": "http://127.0.0.1:8084/",
+  "mode": "red",
+  "startedAt": "2026-10-27T09:59:27.013Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "house": {
+      "path": "proof/growth/2026-10-27-plan-opening-schedule/fixtures/schedule-house.pdf",
+      "sha256": "b52ab98635df850e3b40068ee93a502aca7e4d3f9d0091fe1bc5f84e6169b8e8"
+    },
+    "shed": {
+      "path": "engine/fixtures/shed-manners-aline.pdf",
+      "sha256": "9a98fdd29bbb36486082b6f1aaf7fc08bdb04c5fbe724acd6b6acae69a6f2cd9"
+    }
+  },
+  "source": {
+    "commit": "f332bc76567d574ebb9265963ee2654bca5cafc3",
+    "subject": "proof(plan-opening-schedule): matrix at 87 plans (none of the earlier 83 changed), the synthetic schedule fixture and the browser harness # checkpoint: opening-schedule-harness",
+    "changes": "M src/studio/planTraceNotes.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "synthetic house with marks and an opening schedule",
+          "steps": [
+            {
+              "id": "the-openings-line-counts-the-door-and-the-two-windows-the-schedule-sized",
+              "pass": true,
+              "text": "Openings: 3 (1 door, 2 windows, 0 not classified). | the note reads: Openings: 3 (1 door, 2 windows, 0 not classified). 3 of the 3 opening marks on the plan sit at an opening and take their size from the sheet's opening schedule. Without a mark and its schedule row, a door has a swing arc drawn on it, a window has paired interior lines confirming it, and a bare gap is not guessed."
+            },
+            {
+              "id": "the-note-says-the-marks-and-schedule-gave-the-size",
+              "pass": true,
+              "text": "3 of the 3 opening marks on the plan sit at an opening and take their size from the sheet's opening schedule. | the note reads: Openings: 3 (1 door, 2 windows, 0 not classified). 3 of the 3 opening marks on the plan sit at an opening and take their size from the sheet's opening schedule. Without a mark and its schedule row, a door has a swing arc drawn on it, a window has paired interior lines confirming it, and a bare gap is not guessed."
+            },
+            {
+              "id": "it-does-not-claim-printed-tags",
+              "pass": true,
+              "text": "no 'window and door tags' | the note reads: Openings: 3 (1 door, 2 windows, 0 not classified). 3 of the 3 opening marks on the plan sit at an opening and take their size from the sheet's opening schedule. Without a mark and its schedule row, a door has a swing arc drawn on it, a window has paired interior lines confirming it, and a bare gap is not guessed."
+            }
+          ]
+        },
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "public shed plan (engine/fixtures/shed-manners-aline.pdf)",
+          "steps": [
+            {
+              "id": "the-shed-reads-no-opening-from-its-walls",
+              "pass": true,
+              "text": "Openings: 0 | the note reads: Openings: 0 (0 doors, 0 windows, 0 not classified). 0 of the 4 opening marks on the plan sit at an opening and take their size from the sheet's opening schedule. 4 marks sit away from every opening found, so 4 doors are missing from this model. Without a mark and its schedule row, a door has a swing arc drawn on it, a window has paired interior lines confirming it, and a bare gap is not guessed."
+            },
+            {
+              "id": "the-note-says-the-schedule-lists-four-openings-with-nowhere-to-put-them",
+              "pass": false,
+              "text": "The sheet marks 4 openings on the plan and lists them in an opening schedule, but no opening was found in the walls, so 4 doors are missing from this model. | the note reads: Openings: 0 (0 doors, 0 windows, 0 not classified). 0 of the 4 opening marks on the plan sit at an opening and take their size from the sheet's opening schedule. 4 marks sit away from every opening found, so 4 doors are missing from this model. Without a mark and its schedule row, a door has a swing arc drawn on it, a window has paired interior lines confirming it, and a bare gap is not guessed."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "The synthetic house: the openings note says the schedule sized the three marks",
+      "file": "runs-red-no-zero-opening-sentence/desktop-1280x800/01-house-openings-note.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 97813,
+      "sha256": "396ceb0cbab71ca659d29998afd12083e81fca3262cd4711843ce6a2f16cd0c5"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "synthetic house with marks and an opening schedule",
+      "steps": [
+        {
+          "id": "the-openings-line-counts-the-door-and-the-two-windows-the-schedule-sized",
+          "pass": true,
+          "text": "Openings: 3 (1 door, 2 windows, 0 not classified). | the note reads: Openings: 3 (1 door, 2 windows, 0 not classified). 3 of the 3 opening marks on the plan sit at an opening and take their size from the sheet's opening schedule. Without a mark and its schedule row, a door has a swing arc drawn on it, a window has paired interior lines confirming it, and a bare gap is not guessed."
+        },
+        {
+          "id": "the-note-says-the-marks-and-schedule-gave-the-size",
+          "pass": true,
+          "text": "3 of the 3 opening marks on the plan sit at an opening and take their size from the sheet's opening schedule. | the note reads: Openings: 3 (1 door, 2 windows, 0 not classified). 3 of the 3 opening marks on the plan sit at an opening and take their size from the sheet's opening schedule. Without a mark and its schedule row, a door has a swing arc drawn on it, a window has paired interior lines confirming it, and a bare gap is not guessed."
+        },
+        {
+          "id": "it-does-not-claim-printed-tags",
+          "pass": true,
+          "text": "no 'window and door tags' | the note reads: Openings: 3 (1 door, 2 windows, 0 not classified). 3 of the 3 opening marks on the plan sit at an opening and take their size from the sheet's opening schedule. Without a mark and its schedule row, a door has a swing arc drawn on it, a window has paired interior lines confirming it, and a bare gap is not guessed."
+        }
+      ]
+    },
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "public shed plan (engine/fixtures/shed-manners-aline.pdf)",
+      "steps": [
+        {
+          "id": "the-shed-reads-no-opening-from-its-walls",
+          "pass": true,
+          "text": "Openings: 0 | the note reads: Openings: 0 (0 doors, 0 windows, 0 not classified). 0 of the 4 opening marks on the plan sit at an opening and take their size from the sheet's opening schedule. 4 marks sit away from every opening found, so 4 doors are missing from this model. Without a mark and its schedule row, a door has a swing arc drawn on it, a window has paired interior lines confirming it, and a bare gap is not guessed."
+        },
+        {
+          "id": "the-note-says-the-schedule-lists-four-openings-with-nowhere-to-put-them",
+          "pass": false,
+          "text": "The sheet marks 4 openings on the plan and lists them in an opening schedule, but no opening was found in the walls, so 4 doors are missing from this model. | the note reads: Openings: 0 (0 doors, 0 windows, 0 not classified). 0 of the 4 opening marks on the plan sit at an opening and take their size from the sheet's opening schedule. 4 marks sit away from every opening found, so 4 doors are missing from this model. Without a mark and its schedule row, a door has a swing arc drawn on it, a window has paired interior lines confirming it, and a bare gap is not guessed."
+        }
+      ]
+    }
+  ],
+  "failure": "desktop-1280x800: shed: the-note-says-the-schedule-lists-four-openings-with-nowhere-to-put-them: The sheet marks 4 openings on the plan and lists them in an opening schedule, but no opening was found in the walls, so 4 doors are missing from this model. | the note reads: Openings: 0 (0 doors, 0 windows, 0 not classified). 0 of the 4 opening marks on the plan sit at an opening and take their size from the sheet's opening schedule. 4 marks sit away from every opening found, so 4 doors are missing from this model. Without a mark and its schedule row, a door has a swing arc drawn on it, a window has paired interior lines confirming it, and a bare gap is not guessed.",
+  "finishedAt": "2026-10-27T09:59:55.205Z"
+}
