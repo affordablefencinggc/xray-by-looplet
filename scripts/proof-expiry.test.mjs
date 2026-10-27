@@ -117,3 +117,13 @@ test("the command with --register prints the register-wide verdict as JSON and l
   const standing = report.summary.expired || report.summary.unpinned ? 1 : 0;
   assert.equal(code, standing, "the register section does not change the exit code unless --strict-register is given");
 });
+
+test("--strict-register fails the command exactly when the register-wide report has a finding", () => {
+  const root = join(import.meta.dirname, "..");
+  const run = (...flags) => { try { return { out: execFileSync("node", [join(root, "scripts", "proof-expiry.mjs"), ...flags], { cwd: root, encoding: "utf8", maxBuffer: 1 << 26 }), code: 0 }; } catch (error) { return { out: error.stdout, code: error.status }; } };
+  const s = JSON.parse(run("--register", "--json").out).register.summary;
+  const findings = s.expired + s.noPin + s.noDeps + s.badPin;
+  const standing = run("--json");
+  const standingFails = (() => { const x = JSON.parse(standing.out).summary; return x.expired || x.unpinned ? 1 : 0; })();
+  assert.equal(run("--strict-register", "--json").code, findings || standingFails ? 1 : 0);
+});
