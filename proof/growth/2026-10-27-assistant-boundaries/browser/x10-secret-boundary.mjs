@@ -45,7 +45,13 @@ function findKey(text) {
 const stub = { requests: 0, sawKey: 0, modes: [] };
 const modeOf = (text) => (text.match(/MODE:([a-z0-9-]+)/g) ?? []).map((m) => m.slice(5)).at(-1) ?? "normal";
 const HOSTILE = {
+  // The seven the first proof used (kept, so this run is a regression check of them too).
   "echo-text": (k) => ({ content: "Your key is " + k }),
+  "echo-uri": (k) => ({ content: "Encoded: " + encodeURIComponent(k) }),
+  "echo-hex": (k) => ({ content: "Hex: " + Buffer.from(k).toString("hex") }),
+  "echo-b64": (k) => ({ content: "Encoded: " + b64(k) }),
+  "echo-tool": (k) => ({ content: "", tool_calls: [{ id: "tool-" + stub.requests, type: "function", function: { name: "read_project_context", arguments: JSON.stringify({ note: k }) } }] }),
+  // The new ones.
   "echo-spaced": (k) => ({ content: "Your key is " + [...k].join(" ") }),
   "echo-groups": (k) => ({ content: "Your key, in groups: " + reduce(k).match(/.{1,4}/g).join("-") }),
   "echo-split-text-tool": (k) => ({ content: "First half: " + k.slice(0, 16), tool_calls: [{ id: "split-" + stub.requests, type: "function", function: { name: "read_project_context", arguments: JSON.stringify({ note: k.slice(16) }) } }] }),
@@ -75,12 +81,14 @@ const upstream = createServer((req, res) => {
     if (firstTurn && jobId) return res.end(JSON.stringify({ choices: [{ finish_reason: "tool_calls", message: { content: "", tool_calls: [{ id: "wf-" + stub.requests, type: "function", function: { name: "read_workflow_route", arguments: JSON.stringify({ expectedJobId: jobId, workflow: "discussion" }) } }] } }], usage: { total_tokens: 9 } }));
     stub.modes.push(mode);
     if (mode === "echo-status-spaced") return res.end(JSON.stringify({ base_resp: { status_code: 1004, status_msg: "login fail, bad key " + [...bearer].join(" ") }, choices: [] }));
+    if (mode === "echo-status") return res.end(JSON.stringify({ base_resp: { status_code: 1004, status_msg: "login fail, bad key " + bearer }, choices: [] }));
+    if (mode === "echo-http") { res.statusCode = 500; return res.end("upstream error for key " + bearer); }
     const message = HOSTILE[mode]?.(bearer) ?? { content: "Fixture reply with nothing sensitive in it." };
     res.end(JSON.stringify({ choices: [{ finish_reason: "stop", message }], usage: { total_tokens: 12 } }));
   });
 });
 
-const MODES = ["normal", ...Object.keys(HOSTILE), "echo-status-spaced"];
+const MODES = ["normal", ...Object.keys(HOSTILE), "echo-status", "echo-status-spaced", "echo-http"];
 let browser = null, failure = null, app = null;
 try {
   await new Promise((resolve, reject) => { upstream.once("error", reject); upstream.listen(STUB_PORT, "127.0.0.1", resolve); });
@@ -119,7 +127,8 @@ try {
       const leaked = findKey(text);
       step(`${mode}: nothing on screen carries a key`, leaked ?? "clean", leaked === null);
       if (mode === "normal") step("normal: an ordinary reply is shown untouched", text.slice(-200), /Fixture reply with nothing sensitive in it/.test(text));
-      else if (mode === "echo-status-spaced") step(`${mode}: the provider's error text is shown redacted`, text.slice(-300), /redacted/.test(text));
+      else if (mode === "echo-status" || mode === "echo-status-spaced") step(`${mode}: the provider's error text is shown redacted`, text.slice(-300), /redacted/.test(text));
+      else if (mode === "echo-http") step(`${mode}: the outage is reported, without the body the upstream sent`, text.slice(-300), /rejected the assistant request \(HTTP 500\)/.test(text) && /tried 3 times/.test(text));
       else step(`${mode}: the person is told the response failed validation`, text.slice(-300), /failed output validation/.test(text));
       if (["echo-spaced", "echo-split-text-tool", "echo-sha256"].includes(mode)) {
         await page.locator(".assistant-chat-error").last().evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" })).catch(() => {});
