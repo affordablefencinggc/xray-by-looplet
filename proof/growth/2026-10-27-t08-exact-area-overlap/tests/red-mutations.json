@@ -1,0 +1,116 @@
+{
+  "suite": "src/studio/takeoffAreaDuplicates.test.ts",
+  "baseline": {
+    "pass": 19,
+    "fail": 0,
+    "failed": []
+  },
+  "mutations": [
+    {
+      "mutation": "deductions are dropped before the overlap is measured",
+      "file": "src/studio/takeoffItems.ts",
+      "pass": 15,
+      "fail": 4,
+      "failed": [
+        "an area measured inside another area's deduction is not the same space, whatever its outline overlaps",
+        "an area straddling a deduction is judged on the part that is left: 25 percent is not held, exactly half is",
+        "deduction corners count toward the scan limit: an area with too many corners in all fails closed",
+        "an area with a deduction that is not a duplicate is still counted at its net quantity, and a real duplicate is still held"
+      ]
+    },
+    {
+      "mutation": "the module ignores deductions",
+      "file": "src/studio/takeoffAreaOverlap.ts",
+      "pass": 15,
+      "fail": 4,
+      "failed": [
+        "an area measured inside another area's deduction is not the same space, whatever its outline overlaps",
+        "an area straddling a deduction is judged on the part that is left: 25 percent is not held, exactly half is",
+        "the smaller one is the smaller NET area: a large outline with a large deduction is the smaller of the two",
+        "an area with a deduction that is not a duplicate is still counted at its net quantity, and a real duplicate is still held"
+      ]
+    },
+    {
+      "mutation": "the smaller one is judged on the outline, not on the net area",
+      "file": "src/studio/takeoffAreaOverlap.ts",
+      "pass": 18,
+      "fail": 1,
+      "failed": [
+        "the smaller one is the smaller NET area: a large outline with a large deduction is the smaller of the two"
+      ]
+    },
+    {
+      "mutation": "the half line is strict: a pair at exactly half is not held",
+      "file": "src/studio/takeoffItems.ts",
+      "pass": 16,
+      "fail": 3,
+      "failed": [
+        "the share is exact, so 49.5 percent is not held, 50.5 percent is, and exactly half is (a 64 by 64 grid held all three)",
+        "an area straddling a deduction is judged on the part that is left: 25 percent is not held, exactly half is",
+        "an overlap that is exactly half in mathematics but a hair under in floating point is still held"
+      ]
+    },
+    {
+      "mutation": "no tolerance for floating point at the half line",
+      "file": "src/studio/takeoffItems.ts",
+      "pass": 18,
+      "fail": 1,
+      "failed": [
+        "an overlap that is exactly half in mathematics but a hair under in floating point is still held"
+      ]
+    },
+    {
+      "mutation": "deduction corners do not count toward the scan limit",
+      "file": "src/studio/takeoffItems.ts",
+      "pass": 18,
+      "fail": 1,
+      "failed": [
+        "deduction corners count toward the scan limit: an area with too many corners in all fails closed"
+      ]
+    },
+    {
+      "mutation": "an outline with fewer than three corners reads as no overlap instead of throwing",
+      "file": "src/studio/takeoffAreaOverlap.ts",
+      "pass": 18,
+      "fail": 1,
+      "failed": [
+        "an outline that cannot be measured throws; it is never reported as zero overlap"
+      ]
+    },
+    {
+      "mutation": "the share is rounded to the nearest 1/64, as coarse as the old grid",
+      "file": "src/studio/takeoffAreaOverlap.ts",
+      "pass": 15,
+      "fail": 4,
+      "failed": [
+        "the share is exact, so 49.5 percent is not held, 50.5 percent is, and exactly half is (a 64 by 64 grid held all three)",
+        "the smaller one is the smaller NET area: a large outline with a large deduction is the smaller of the two",
+        "near the half line the grid erred both ways: it let a 50.44 percent pair through and held a 49.98 percent one",
+        "an overlap that is exactly half in mathematics but a hair under in floating point is still held"
+      ]
+    },
+    {
+      "mutation": "the previous takeoffItems.ts (64 x 64 grid, outer outlines) is put back",
+      "file": "src/studio/takeoffItems.ts",
+      "pass": 10,
+      "fail": 9,
+      "failed": [
+        "the share is exact, so 49.5 percent is not held, 50.5 percent is, and exactly half is (a 64 by 64 grid held all three)",
+        "an area measured inside another area's deduction is not the same space, whatever its outline overlaps",
+        "an area straddling a deduction is judged on the part that is left: 25 percent is not held, exactly half is",
+        "the smaller one is the smaller NET area: a large outline with a large deduction is the smaller of the two",
+        "an outline that cannot be measured throws; it is never reported as zero overlap",
+        "deduction corners count toward the scan limit: an area with too many corners in all fails closed",
+        "an area with a deduction that is not a duplicate is still counted at its net quantity, and a real duplicate is still held",
+        "near the half line the grid erred both ways: it let a 50.44 percent pair through and held a 49.98 percent one",
+        "an overlap that is exactly half in mathematics but a hair under in floating point is still held"
+      ]
+    }
+  ],
+  "restored": {
+    "pass": 19,
+    "fail": 0,
+    "failed": []
+  },
+  "everyMutationCaught": true
+}
