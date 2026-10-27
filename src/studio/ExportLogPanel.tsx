@@ -41,7 +41,8 @@ export function ExportLogPanel() {
       <h2>Exports from this project</h2>
       <div className="export-signoff-form" role="group" aria-label="Sign-off for exports">
         <h3>Sign-off for exports</h3>
-        <p data-signoff-current>{signOff ? `Exports made from now on record: Checked by ${signOff.checker} (typed, not verified), signed ${signOff.signedAt.slice(0, 10)}. Declared limitations: ${signOff.limitations}` : "No sign-off is set, so exports are recorded as unsigned."} The name is typed by you; there are no accounts, so it is a declaration and not a verified identity. It is recorded in this list with each export; it is not written inside the exported file.</p>
+        <p data-signoff-current>{signOff ? `Exports made from now on record: Checked by ${signOff.checker} (typed, not verified), signed ${signOff.signedAt.slice(0, 10)}. Declared limitations: ${signOff.limitations}` : "No sign-off is set, so exports are recorded as unsigned."}</p>
+        <p data-signoff-note>The name is typed by you; there are no accounts, so it is a declaration and not a verified identity. It is recorded in this list with each export; it is not written inside the exported file.</p>
         <label>Checked by<input value={checker} maxLength={200} onChange={e => setChecker(e.target.value)} /></label>
         <label>Declared limitations<textarea value={limits} maxLength={800} rows={2} onChange={e => setLimits(e.target.value)} /></label>
         <div className="export-signoff-actions"><button type="button" className="pill" onClick={() => submitSignOff(false)}>Save sign-off</button><button type="button" className="pill" onClick={() => submitSignOff(true)}>Clear sign-off</button></div>
