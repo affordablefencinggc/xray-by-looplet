@@ -1,0 +1,136 @@
+{
+  "schema": "xray.q10.mutations/v1",
+  "files": [
+    "src/studio/exportSignOff.ts",
+    "src/studio/exportLog.ts"
+  ],
+  "suite": "src/studio/exportLog.test.ts",
+  "note": "each mutation is one edit to the code under test; failing lists the tests that went red; the file was restored with git checkout after each",
+  "mutations": [
+    {
+      "name": "a name alone is accepted",
+      "failCount": 2,
+      "failing": [
+        "the export sign-off follows the same rules as the drawing issue sign-off: both or neither, tidied, limited in length",
+        "a saved sign-off is read back per project; blank clears it; one half is refused and nothing changes; hostile bytes read as none"
+      ]
+    },
+    {
+      "name": "limitations alone are accepted",
+      "failCount": 1,
+      "failing": [
+        "the export sign-off follows the same rules as the drawing issue sign-off: both or neither, tidied, limited in length"
+      ]
+    },
+    {
+      "name": "blank no longer clears",
+      "failCount": 3,
+      "failing": [
+        "the export sign-off follows the same rules as the drawing issue sign-off: both or neither, tidied, limited in length",
+        "a saved sign-off is read back per project; blank clears it; one half is refused and nothing changes; hostile bytes read as none",
+        "an export freezes the sign-off in force when it was made; changing the sign-off later does not rewrite earlier entries"
+      ]
+    },
+    {
+      "name": "the checker name length is not limited",
+      "failCount": 1,
+      "failing": [
+        "the export sign-off follows the same rules as the drawing issue sign-off: both or neither, tidied, limited in length"
+      ]
+    },
+    {
+      "name": "a sign-off with a bad checker is trusted",
+      "failCount": 1,
+      "failing": [
+        "a sign-off record is trusted only when every field is sound"
+      ]
+    },
+    {
+      "name": "a sign-off with a bad revision is trusted",
+      "failCount": 1,
+      "failing": [
+        "a sign-off record is trusted only when every field is sound"
+      ]
+    },
+    {
+      "name": "unknown revisions are stored as numbers",
+      "failCount": 1,
+      "failing": [
+        "only revisions that could be read are stored with a sign-off; an unreadable one is left out, never guessed"
+      ],
+      "note": "first run survived; a test was added and the break rerun (red)"
+    },
+    {
+      "name": "export entries no longer freeze the sign-off",
+      "failCount": 1,
+      "failing": [
+        "an export freezes the sign-off in force when it was made; changing the sign-off later does not rewrite earlier entries"
+      ]
+    },
+    {
+      "name": "recording an export drops the sign-off in force",
+      "failCount": 1,
+      "failing": [
+        "the sign-off lives in the export log record: saving it keeps the entries, recording an export keeps it, and no key of its own is written"
+      ]
+    },
+    {
+      "name": "saving a sign-off drops the entries",
+      "failCount": 2,
+      "failing": [
+        "an export freezes the sign-off in force when it was made; changing the sign-off later does not rewrite earlier entries",
+        "the sign-off lives in the export log record: saving it keeps the entries, recording an export keeps it, and no key of its own is written"
+      ]
+    },
+    {
+      "name": "an entry with a malformed sign-off is trusted",
+      "failCount": 1,
+      "failing": [
+        "an entry with a malformed sign-off is not trusted: the log keeps the raw bytes aside before it replaces them"
+      ]
+    },
+    {
+      "name": "a sign-off recorded for another project is used",
+      "failCount": 2,
+      "failing": [
+        "hostile or foreign log bytes read as empty without writing, and are kept aside before a new entry replaces them; a failing store never throws",
+        "a saved sign-off is read back per project; blank clears it; one half is refused and nothing changes; hostile bytes read as none"
+      ]
+    },
+    {
+      "name": "unreadable bytes are not kept aside before a sign-off replaces them",
+      "failCount": 1,
+      "failing": [
+        "a saved sign-off is read back per project; blank clears it; one half is refused and nothing changes; hostile bytes read as none"
+      ]
+    },
+    {
+      "name": "a failing store is reported as saved",
+      "failCount": 1,
+      "failing": [
+        "a saved sign-off is read back per project; blank clears it; one half is refused and nothing changes; hostile bytes read as none"
+      ]
+    },
+    {
+      "name": "a source that moved on after the sign-off is not noticed",
+      "failCount": 1,
+      "failing": [
+        "the sign-off status says signed, signed but the source moved on, signed with no revision recorded, or not signed"
+      ]
+    },
+    {
+      "name": "a sign-off with no recorded revision is called plainly signed",
+      "failCount": 1,
+      "failing": [
+        "the sign-off status says signed, signed but the source moved on, signed with no revision recorded, or not signed"
+      ]
+    },
+    {
+      "name": "an unsigned export is not said to be unsigned",
+      "failCount": 1,
+      "failing": [
+        "the sign-off status says signed, signed but the source moved on, signed with no revision recorded, or not signed"
+      ]
+    }
+  ]
+}

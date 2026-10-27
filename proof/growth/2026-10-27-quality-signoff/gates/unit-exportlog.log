@@ -1,0 +1,33 @@
+✔ a recorded export carries the revision and the SHA-256 of the exact bytes, newest first (7.8839ms)
+✔ status: current while the revision is unchanged, out of date once it moves on, unknown when it cannot be read or went backwards (0.2739ms)
+✔ every export kind has a basis, and the log is capped (4.5217ms)
+✔ DXF, DWG and IFC exports are logged against the design revision and go out of date when the design moves on (1.2997ms)
+✔ electrical summary formats and its handover manifest entry are revision-bound to saved electrical drafts (0.7076ms)
+✔ hostile or foreign log bytes read as empty without writing, and are kept aside before a new entry replaces them; a failing store never throws (1.2617ms)
+✔ the export sites log through the shared helper, and Evidence & exports lists them (2.758ms)
+✔ a design that was never synced says so and claims nothing; a design that is synced agrees to the cent (10.589ms)
+✔ after the design changes the register line is behind, with both numbers and the revision it was synced from (2.9686ms)
+✔ a quantity typed over by hand at the current revision is found, though the app's own sync calls the register matching (1.5079ms)
+✔ a design line missing from the register, a register line the design no longer has, and a changed unit are each named (4.3638ms)
+✔ a revision that moves with no change to any quantity is a note, not a disagreement; a classified design is not compared at all (1.1307ms)
+✔ a drawing set issued from the model is current until the model changes, and then says what changed in numbers (39.9595ms)
+✔ a revision that changes no geometry, and an issue with no frozen geometry, are notes (9.5302ms)
+✔ an issued quote is current until a newer revision of a price book it used appears, then it says which and when (8.4506ms)
+✔ Evidence & exports shows the check beside the export list (0.4068ms)
+✔ the export sign-off follows the same rules as the drawing issue sign-off: both or neither, tidied, limited in length (0.4581ms)
+✔ a saved sign-off is read back per project; blank clears it; one half is refused and nothing changes; hostile bytes read as none (0.6122ms)
+✔ an export freezes the sign-off in force when it was made; changing the sign-off later does not rewrite earlier entries (1.8841ms)
+✔ an entry with a malformed sign-off is not trusted: the log keeps the raw bytes aside before it replaces them (0.3498ms)
+✔ the sign-off status says signed, signed but the source moved on, signed with no revision recorded, or not signed (0.1878ms)
+✔ Evidence & exports lists the sign-off with each export and has the form to set it (0.2183ms)
+✔ a sign-off record is trusted only when every field is sound (0.1155ms)
+✔ the sign-off lives in the export log record: saving it keeps the entries, recording an export keeps it, and no key of its own is written (1.1564ms)
+✔ only revisions that could be read are stored with a sign-off; an unreadable one is left out, never guessed (0.1848ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 424.7234
