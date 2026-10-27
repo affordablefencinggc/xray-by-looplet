@@ -7,12 +7,19 @@ import {
   rectangle,
   clip,
   endPath,
+  PDFHexString,
+  PDFName,
+  type PDFPage,
+  type PDFFont,
 } from "pdf-lib";
 import { primitives, arcPath, ringsPath, type Primitive } from "./drawing.ts";
 import { validateProject, type ArchitectProject, type Point } from "./model.ts";
 import { fitTextMeasured } from "./titleBlock.ts";
 import { authoredSheets } from "./authoredSheetSet.ts";
 import { assertIssueReviewCurrent, issueRegister, type IssueSetReview } from "./issueSet.ts";
+import { CALLOUT_RADIUS_MM, calloutGlyph, calloutsForSheet, type Callout, type CalloutGlyph } from "./sheetCallouts.ts";
+import type { CalloutPlacement } from "./sheetCalloutPlacements.ts";
+import type { SheetReference } from "./sheetReferenceRules.ts";
 export const paperSize = (p: ArchitectProject): Point =>
   p.sheet.size === "A1" ? [841, 594] : [420, 297];
 export function drawingBounds(items: Primitive[]) {
@@ -74,7 +81,30 @@ const colour = (hex = "#333333") => {
     parseInt(h.slice(4, 6), 16) / 255,
   );
 };
-export async function exportDrawingPdf(project: ArchitectProject) {
+/** D-12: draw one callout (a bubble, its divider and its text) where the glyph puts it. Sizes are millimetres; `mm` converts them to points. */
+function drawCallout(page: PDFPage, font: PDFFont, glyph: CalloutGlyph, paperHeight: number, mm: number) {
+  const ink = rgb(0.16, 0.19, 0.21), warning = rgb(0.65, 0.12, 0.12), { circle, divider } = glyph;
+  const stroke = circle.dashed ? warning : ink;
+  page.drawCircle({ x: circle.cx * mm, y: (paperHeight - circle.cy) * mm, size: circle.r * mm, borderColor: stroke, borderWidth: 0.7, borderDashArray: circle.dashed ? [2, 2] : undefined });
+  page.drawLine({ start: { x: divider.x1 * mm, y: (paperHeight - divider.y1) * mm }, end: { x: divider.x2 * mm, y: (paperHeight - divider.y2) * mm }, thickness: 0.5, color: stroke });
+  for (const t of glyph.texts) {
+    const size = t.size * mm;
+    page.drawText(t.text, { x: t.x * mm - font.widthOfTextAtSize(t.text, size) / 2, y: (paperHeight - t.y) * mm, size, font, color: t.red ? warning : ink });
+  }
+}
+/** The box a callout's link covers, in points from the page's bottom-left corner: the bubble. */
+const calloutLinkBox = (callout: Callout, paperHeight: number, mm: number): [number, number, number, number] =>
+  [(callout.x - CALLOUT_RADIUS_MM) * mm, (paperHeight - callout.y - CALLOUT_RADIUS_MM) * mm, (callout.x + CALLOUT_RADIUS_MM) * mm, (paperHeight - callout.y + CALLOUT_RADIUS_MM) * mm];
+/** A link annotation that opens another page of the same PDF, fitted to the window. */
+function addPageLink(doc: PDFDocument, from: PDFPage, to: PDFPage, rect: [number, number, number, number], title: string) {
+  const link = doc.context.register(doc.context.obj({ Type: "Annot", Subtype: "Link", Rect: rect, Border: [0, 0, 0], Contents: PDFHexString.fromText(title), Dest: [to.ref, "Fit"] }));
+  const existing = from.node.Annots();
+  if (existing) existing.push(link);
+  else from.node.set(PDFName.of("Annots"), doc.context.obj([link]));
+}
+/** D-12: `callouts` are the placed references of the sheet being exported, from calloutsForSheet. */
+export type SheetPdfOptions = { callouts?: readonly Callout[] };
+export async function exportDrawingPdf(project: ArchitectProject, options: SheetPdfOptions = {}) {
   const p = validateProject(project),
     doc = await PDFDocument.create(),
     font = await doc.embedFont(StandardFonts.Helvetica),
@@ -158,6 +188,7 @@ export async function exportDrawingPdf(project: ArchitectProject) {
       8,
     );
   }
+  for (const callout of options.callouts ?? []) drawCallout(page, font, calloutGlyph(callout), h, mm);
   page.drawLine({
     start: { x: 8 * mm, y: 42 * mm },
     end: { x: (w - 8) * mm, y: 42 * mm },
@@ -219,12 +250,17 @@ export async function exportIssueSetPdf(
   project: ArchitectProject,
   review: IssueSetReview,
   issuedAt: Date,
+  /** D-12: the project's cross-sheet references and where they are placed. With none given, no callouts are drawn and no links made. */
+  options: { references?: readonly SheetReference[]; placements?: readonly CalloutPlacement[] } = {},
 ) {
   assertIssueReviewCurrent(project, review);
   const set = authoredSheets(project),
     out = await PDFDocument.create(),
     font = await out.embedFont(StandardFonts.Helvetica);
 
+  const issuing = { sheetIds: new Set(review.sheets.map((s) => s.sheetId)), sheetNumbers: new Set(review.sheets.map((s) => s.number)), designRevision: review.designRevision };
+  const sheetPages = new Map<string, number>();
+  const linkJobs: { fromSheetId: string; callout: Callout; paperHeight: number }[] = [];
   for (const entry of review.sheets) {
     const sheet = set.sheets.find((row) => row.id === entry.sheetId)!;
     // Render this sheet through the single-sheet path by making it the active
@@ -234,9 +270,21 @@ export async function exportIssueSetPdf(
     const single = structuredClone(project);
     single.sheet = structuredClone(sheet.layout);
     single.sheetSet = { ...structuredClone(set), activeId: sheet.id };
-    const rendered = await PDFDocument.load(await exportDrawingPdf(single));
+    // D-12: this sheet's placed callouts are drawn by the same single-sheet path; the ones to another sheet of this issue are linked below.
+    const callouts = calloutsForSheet(project, entry.sheetId, options.references ?? [], options.placements ?? [], issuing);
+    const rendered = await PDFDocument.load(await exportDrawingPdf(single, { callouts }));
     const pages = await out.copyPages(rendered, rendered.getPageIndices());
+    sheetPages.set(entry.sheetId, out.getPageCount());
     for (const page of pages) out.addPage(page);
+    for (const callout of callouts)
+      if (callout.toIssueId === null && callout.state !== "unavailable") linkJobs.push({ fromSheetId: entry.sheetId, callout, paperHeight: paperSize(single)[1] });
+  }
+  // A callout to the live sheet of another page in this PDF opens that page. One to a sheet that is not in this issue, or to an older issued
+  // revision (whose pages are not in this PDF), is still printed with its number and revision but goes nowhere.
+  for (const job of linkJobs) {
+    const from = sheetPages.get(job.fromSheetId), to = sheetPages.get(job.callout.toSheetId);
+    if (from === undefined || to === undefined) continue;
+    addPageLink(out, out.getPage(from), out.getPage(to), calloutLinkBox(job.callout, job.paperHeight, 72 / 25.4), `Go to sheet ${job.callout.sheetNumber}`);
   }
 
   const register = issueRegister(review, issuedAt),

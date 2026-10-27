@@ -133,3 +133,179 @@ test("a schedule view on a level with no openings says so instead of printing an
 
   assert.ok(texts.some((t) => /No doors or windows are recorded on this level/.test(t)));
 });
+
+// ---------------------------------------------------------------------------------------------------------------------------------------
+// D-12: a cross-sheet reference can be placed on its sheet and printed as a callout (a bubble: the reference's tag above a divider, the target sheet's
+// printed number below it, the pinned revision under it). The preview and the PDF draw the same glyph.
+// ---------------------------------------------------------------------------------------------------------------------------------------
+import { inflateSync } from "node:zlib";
+import { changeAuthoredSheets, authoredSheets, reviewAuthoredSheetArchive } from "./authoredSheetSet.ts";
+import { recordDrawingIssue } from "./issueHistory.ts";
+import { issuableSheets, reviewIssueSet } from "./issueSet.ts";
+import { addReference, type SheetReference } from "./sheetReferenceRules.ts";
+import { CALLOUT_RADIUS_MM, calloutGlyph, calloutsForSheet } from "./sheetCallouts.ts";
+import { calloutPlacementsKey, placeCallout, readCalloutPlacements, removeCalloutPlacement, saveCalloutPlacements } from "./sheetCalloutPlacements.ts";
+import { paperSize } from "./sheets.ts";
+
+let d12seq = 0;
+const d12id = () => `d12-${++d12seq}`;
+const AT = () => "2026-01-01T00:00:00.000Z";
+function memoryStore() {
+  const m = new Map<string, string>();
+  return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v) };
+}
+/** Two sheets, the first selected. */
+function twoSheetProject() {
+  let p = demonstration("d12-callouts");
+  p = changeAuthoredSheets(p, { type: "add" }, d12id);
+  const [a, b] = authoredSheets(p).sheets;
+  p = changeAuthoredSheets(p, { type: "select", sheetId: a.id }, d12id);
+  return { p, a, b };
+}
+const liveReference = (a: { id: string }, b: { id: string }, label = "Detail 3", id = "ref-live"): SheetReference[] =>
+  addReference([], { label, fromSheetId: a.id, toSheetId: b.id, toIssueId: null }, () => id, AT);
+
+/** Every text run in a PDF with the text position the page sets before it is shown. */
+function textRuns(bytes: Uint8Array) {
+  const text = Buffer.from(bytes).toString("latin1"), out: { text: string; x: number; y: number }[] = [];
+  for (const m of text.matchAll(/stream\r?\n([\s\S]*?)\r?\nendstream/g)) {
+    let content: string;
+    try { content = inflateSync(Buffer.from(m[1], "latin1")).toString("latin1"); } catch { continue; }
+    let x = 0, y = 0;
+    for (const line of content.split(/\r?\n/)) {
+      const tm = line.match(/^1 0 0 1 (-?[\d.]+) (-?[\d.]+) Tm$/);
+      if (tm) { x = Number(tm[1]); y = Number(tm[2]); }
+      const tj = line.match(/^<([0-9A-Fa-f]+)> Tj$/);
+      if (tj) out.push({ text: (tj[1].match(/../g) ?? []).map((h) => String.fromCharCode(parseInt(h, 16))).join(""), x, y });
+    }
+  }
+  return out;
+}
+/** Bezier curves drawn on a PDF: a circle is four of them. */
+function curveCount(bytes: Uint8Array) {
+  const text = Buffer.from(bytes).toString("latin1");
+  let n = 0;
+  for (const m of text.matchAll(/stream\r?\n([\s\S]*?)\r?\nendstream/g)) {
+    try { n += inflateSync(Buffer.from(m[1], "latin1")).toString("latin1").split(/\r?\n/).filter((l) => / c$/.test(l)).length; } catch { /* not a content stream */ }
+  }
+  return n;
+}
+
+test("D-12: a callout's place on its sheet is saved per project with compare-and-write, replaced when placed again, refused off the sheet, and a damaged record blocks", () => {
+  const store = memoryStore();
+  let session = readCalloutPlacements(store, "proj-1");
+  assert.deepEqual(session.value, []);
+  assert.equal(session.blocked, false);
+  const first = placeCallout(session.value, "ref-1", { x: 100, y: 80 }, [420, 297]);
+  session = saveCalloutPlacements(store, session, first);
+  assert.deepEqual(readCalloutPlacements(store, "proj-1").value, [{ referenceId: "ref-1", x: 100, y: 80 }]);
+  assert.deepEqual(readCalloutPlacements(store, "proj-2").value, [], "another project sees none");
+  const moved = placeCallout(session.value, "ref-1", { x: 120, y: 90 }, [420, 297]);
+  assert.deepEqual(moved, [{ referenceId: "ref-1", x: 120, y: 90 }], "placed again, it moves; it is not drawn twice");
+  for (const at of [{ x: -5, y: 50 }, { x: 10, y: 50 }, { x: 410, y: 50 }, { x: 100, y: 250 }, { x: 100, y: 295 }, { x: Number.NaN, y: 50 }])
+    assert.throws(() => placeCallout([], "ref-1", at, [420, 297]), /inside the sheet/i, JSON.stringify(at));
+  assert.deepEqual(removeCalloutPlacement(moved, "ref-1"), []);
+  store.setItem(calloutPlacementsKey("proj-1"), JSON.stringify({ projectId: "proj-1", placements: [] }));
+  const stale = saveCalloutPlacements(store, session, moved);
+  assert.equal(stale.blocked, true, "another window wrote in between");
+  assert.match(stale.error ?? "", /another window/i);
+  store.setItem(calloutPlacementsKey("proj-9"), "{nope");
+  const damaged = readCalloutPlacements(store, "proj-9");
+  assert.equal(damaged.blocked, true);
+  assert.equal(damaged.raw, "{nope", "the damaged record is kept as it was");
+  assert.equal(saveCalloutPlacements(store, damaged, []).blocked, true);
+  assert.equal(store.getItem(calloutPlacementsKey("proj-9")), "{nope", "nothing was written over it");
+});
+
+test("D-12: a reference is drawn only once it is placed, on its own sheet, with the target's printed number, its revision and whether it can be trusted", () => {
+  const { p, a, b } = twoSheetProject();
+  const refs = liveReference(a, b);
+  assert.deepEqual(calloutsForSheet(p, a.id, refs, []), [], "nothing is drawn until the reference is placed");
+  const placed = [{ referenceId: "ref-live", x: 100, y: 80 }];
+  const [c] = calloutsForSheet(p, a.id, refs, placed);
+  assert.equal(c.tag, "Detail 3");
+  assert.equal(c.sheetNumber, b.layout.number);
+  assert.equal(c.revision, null);
+  assert.equal(c.state, "ok");
+  assert.deepEqual([c.x, c.y], [100, 80]);
+  assert.deepEqual(calloutsForSheet(p, b.id, refs, placed), [], "it belongs to the sheet it was made on");
+  assert.deepEqual(calloutsForSheet(p, a.id, refs, [{ referenceId: "gone", x: 100, y: 80 }]), [], "a placement whose reference was removed draws nothing");
+
+  // Pinned to an issued revision: the revision is printed; a later issue supersedes it and the callout says so.
+  const withRev = structuredClone(p);
+  withRev.designRevision = "A";
+  const issuedA = recordDrawingIssue(withRev, reviewIssueSet(withRev, issuableSheets(withRev).map((s) => s.id), "For tender"), new Date("2026-02-01T00:00:00Z"), () => "issue-a");
+  const pinned = addReference(refs, { label: "Sect 1", fromSheetId: a.id, toSheetId: b.id, toIssueId: "issue-a" }, () => "ref-pinned", AT);
+  const both = [...placed, { referenceId: "ref-pinned", x: 160, y: 80 }];
+  const pinnedNow = calloutsForSheet(issuedA, a.id, pinned, both).find((x) => x.referenceId === "ref-pinned")!;
+  assert.equal(pinnedNow.revision, "A");
+  assert.equal(pinnedNow.state, "ok");
+  assert.equal(pinnedNow.sheetNumber, b.layout.number);
+  assert.ok(pinnedNow.caption.some((line) => /Rev A/.test(line)), "the printed callout names the revision it points at");
+  const nextRev = structuredClone(issuedA);
+  nextRev.designRevision = "B";
+  const issuedB = recordDrawingIssue(nextRev, reviewIssueSet(nextRev, issuableSheets(nextRev).map((s) => s.id), "For construction"), new Date("2026-03-01T00:00:00Z"), () => "issue-b");
+  const stale = calloutsForSheet(issuedB, a.id, pinned, both).find((x) => x.referenceId === "ref-pinned")!;
+  assert.equal(stale.state, "superseded");
+  assert.ok(stale.caption.some((line) => /superseded/i.test(line)), "a callout to a superseded revision says so on the drawing");
+
+  // The PDF of an issue is made before the issue is recorded, so the issue being made has to flag what it is about to supersede: but only a pinned callout
+  // to a sheet that is in that issue.
+  const making = { sheetIds: new Set([b.id]), sheetNumbers: new Set([b.layout.number]), designRevision: "B" };
+  assert.equal(calloutsForSheet(issuedA, a.id, pinned, both, making).find((x) => x.referenceId === "ref-pinned")!.state, "superseded");
+  assert.equal(calloutsForSheet(issuedA, a.id, pinned, both, { ...making, sheetIds: new Set([a.id]), sheetNumbers: new Set([a.layout.number]) }).find((x) => x.referenceId === "ref-pinned")!.state, "ok", "an issue that does not include the pinned sheet leaves it current");
+  assert.equal(calloutsForSheet(issuedA, a.id, pinned, both, making).find((x) => x.referenceId === "ref-live")!.state, "ok", "a callout to the live sheet is not superseded by an issue");
+
+  // An archived or missing target is flagged, never drawn as if it worked.
+  const archived = changeAuthoredSheets(p, { type: "archive", review: reviewAuthoredSheetArchive(p, b.id) }, d12id);
+  const archivedCallout = calloutsForSheet(archived, a.id, refs, placed)[0];
+  assert.equal(archivedCallout.state, "unavailable");
+  assert.ok(archivedCallout.caption.some((line) => /archived/i.test(line)));
+  const missing = addReference([], { label: "Gone", fromSheetId: a.id, toSheetId: "no-such-sheet", toIssueId: null }, () => "ref-gone", AT);
+  const missingCallout = calloutsForSheet(p, a.id, missing, [{ referenceId: "ref-gone", x: 100, y: 80 }])[0];
+  assert.equal(missingCallout.state, "unavailable");
+  assert.ok(missingCallout.caption.some((line) => /missing/i.test(line)));
+});
+
+test("D-12: the glyph is a bubble split in two with its text shortened to fit, and a target that cannot be trusted is dashed and says so in red", () => {
+  const { p, a, b } = twoSheetProject();
+  const [ok] = calloutsForSheet(p, a.id, liveReference(a, b, "Detail 3"), [{ referenceId: "ref-live", x: 100, y: 80 }]);
+  const g = calloutGlyph(ok);
+  assert.deepEqual(g.circle, { cx: 100, cy: 80, r: CALLOUT_RADIUS_MM, dashed: false });
+  assert.equal(g.divider.y1, 80);
+  assert.equal(g.divider.y2, 80);
+  assert.ok(Math.abs(g.divider.x1 - (100 - CALLOUT_RADIUS_MM)) < 1e-9 && Math.abs(g.divider.x2 - (100 + CALLOUT_RADIUS_MM)) < 1e-9, "the divider spans the bubble");
+  assert.deepEqual(g.texts.slice(0, 2).map((t) => t.text), ["Detail 3", b.layout.number]);
+  assert.ok(g.texts[0].y < 80 && g.texts[1].y > 80, "the tag sits above the divider and the sheet number below it");
+  assert.ok(g.texts.every((t) => !t.red), "a trustworthy callout has no warning ink");
+  const [long] = calloutsForSheet(p, a.id, liveReference(a, b, "A very long detail label indeed"), [{ referenceId: "ref-live", x: 100, y: 80 }]);
+  const shortened = calloutGlyph(long).texts[0].text;
+  assert.ok(shortened.length <= 9 && shortened.endsWith(".."), "a long label is shortened, not allowed to run over the drawing: " + shortened);
+  const missing = addReference([], { label: "Gone", fromSheetId: a.id, toSheetId: "no-such-sheet", toIssueId: null }, () => "ref-gone", AT);
+  const [bad] = calloutsForSheet(p, a.id, missing, [{ referenceId: "ref-gone", x: 100, y: 80 }]);
+  const badGlyph = calloutGlyph(bad);
+  assert.equal(badGlyph.circle.dashed, true);
+  assert.ok(badGlyph.texts.some((t) => t.red && /missing/i.test(t.text)));
+});
+
+test("D-12: a placed callout is drawn on the exported sheet where it was placed, with its tag and number; with none placed the sheet is as before", async () => {
+  const { p, a, b } = twoSheetProject();
+  const refs = liveReference(a, b);
+  const callouts = calloutsForSheet(p, a.id, refs, [{ referenceId: "ref-live", x: 100, y: 80 }]);
+  assert.equal(callouts.length, 1);
+  const [, h] = paperSize(p);
+  const plain = await exportDrawingPdf(p);
+  const drawn = await exportDrawingPdf(p, { callouts });
+  assert.ok(!textRuns(plain).some((r) => r.text === "Detail 3"), "a sheet exported with no callouts carries none");
+  assert.equal(curveCount(drawn) - curveCount(plain), 4, "the bubble is one circle: four curves");
+  const font = await helvetica();
+  const glyph = calloutGlyph(callouts[0]);
+  const runs = textRuns(drawn);
+  for (const g of glyph.texts) {
+    const run = runs.find((r) => r.text === g.text);
+    assert.ok(run, `${g.text} is on the sheet`);
+    const width = font.widthOfTextAtSize(g.text, g.size * MM);
+    assert.ok(Math.abs(run.x + width / 2 - g.x * MM) < 0.25, `${g.text} is centred under the bubble: ${run.x + width / 2} vs ${g.x * MM}`);
+    assert.ok(Math.abs(run.y - (h - g.y) * MM) < 0.25, `${g.text} is on the baseline the glyph gives: ${run.y} vs ${(h - g.y) * MM}`);
+  }
+});
