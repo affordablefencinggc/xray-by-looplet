@@ -200,8 +200,13 @@ export function ElectricalDraftPanel({ value, onChange, disabled, projectId = ""
   const circuitEntryRows = useMemo(() => buildElectricalCircuitEntryRows(value), [value]);
   const unlabelledCircuitEntryCount = useMemo(() => countUnlabelledElectricalCircuitEntries(value), [value]);
   const resultToShow = stalePlanRoute ? null : evaluation?.result ?? lastCompleteResult;
+  const instrumentationScheduleInput = {
+    tags: value.instrumentationTags,
+    loops: value.instrumentationLoops,
+    documentReferences: value.instrumentationDocumentReferences,
+  };
   const instrumentationRenamePreview = instrumentationRenameFrom.trim() && instrumentationRenameTo.trim()
-    ? previewInstrumentationTagRename(value, instrumentationRenameFrom, instrumentationRenameTo)
+    ? previewInstrumentationTagRename(instrumentationScheduleInput, instrumentationRenameFrom, instrumentationRenameTo)
     : null;
   const protectionCurveStale = protectionCurveTableIsStale(value.protectionCurveTable, value.protectionCurveLastUsed);
   const summary = useMemo(() => {
@@ -1005,7 +1010,7 @@ export function ElectricalDraftPanel({ value, onChange, disabled, projectId = ""
         {instrumentationRenamePreview && !instrumentationRenamePreview.ok && <p className="industry-note" role="status">{instrumentationRenamePreview.error}</p>}
         {instrumentationRenameNotice && <p className="industry-error" role="alert">{instrumentationRenameNotice}</p>}
         <button type="button" disabled={!instrumentationRenamePreview?.ok || instrumentationRenameFrom.trim() === instrumentationRenameTo.trim()} onClick={() => {
-          const renamed = renameInstrumentationTag(value, instrumentationRenameFrom, instrumentationRenameTo);
+          const renamed = renameInstrumentationTag(instrumentationScheduleInput, instrumentationRenameFrom, instrumentationRenameTo);
           if (!renamed.ok) { setInstrumentationRenameNotice(renamed.error); return; }
           change({ ...value, instrumentationTags: renamed.value.tags, instrumentationLoops: renamed.value.loops, instrumentationDocumentReferences: renamed.value.documentReferences });
           setInstrumentationRenameFrom(renamed.nextTag);
