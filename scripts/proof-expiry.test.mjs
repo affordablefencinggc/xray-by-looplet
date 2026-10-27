@@ -85,6 +85,20 @@ test("a ticked row outside the pricing-rows package expires when a file it lists
   assert.deepEqual(summariseRegister(results), { ticked: 5, current: 1, expired: 1, noPin: 1, noDeps: 1, badPin: 1 });
 });
 
+test("a row that cites several code commits is judged against the newest of the last citation", () => {
+  const md = [
+    "- [x] **T-03 Backticked pair** - State: verified. Code commits `aaaaaaa1` and `bbbbbbb2`. Code: `src/t3.ts`. Proof: `p`.",
+    "- [x] **T-11 Plain list** - State: verified. Code commits: ccccccc3, ddddddd4, eeeeeee5. Code: `src/t11.ts`; `src/t11.test.ts`. Proof: `p`.",
+    "- [x] **T-12 Singular then plural** - State: verified. Code commit `fffffff6`. Code: `src/old.ts`. Later: Code commits `0000aaa7` and `0000bbb8`. Code: `src/new.ts`. Proof: `p`.",
+  ].join("\n");
+  const rows = registerRows(md);
+  assert.deepEqual([rows["T-03"].h0s, rows["T-03"].h0, rows["T-03"].code], [["aaaaaaa1", "bbbbbbb2"], "bbbbbbb2", ["src/t3.ts"]], "by default the last one cited");
+  assert.deepEqual([rows["T-11"].h0s, rows["T-11"].code], [["ccccccc3", "ddddddd4", "eeeeeee5"], ["src/t11.ts", "src/t11.test.ts"]]);
+  assert.deepEqual([rows["T-12"].h0s, rows["T-12"].code], [["0000aaa7", "0000bbb8"], ["src/new.ts"]], "the last citation wins, plural or not");
+  const newest = registerRows(md, (shas) => shas[0]);
+  assert.equal(newest["T-11"].h0, "ccccccc3", "the caller decides which of several commits is the newest");
+});
+
 test("a row the pricing-rows package already judges is never judged twice", () => {
   const rows = registerRows(REGISTER.join("\n"));
   const all = new Set(Object.keys(rows));
