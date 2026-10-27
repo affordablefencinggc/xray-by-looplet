@@ -238,7 +238,10 @@ for (const vp of viewports) for (const state of states) {
   }
 
   const main = (await readGroups(page)).find((g) => g.label === MAIN_NAV);
-  for (const tab of main.buttons) {
+  // An application that is gone after its state was set up (a render error unmounted it) has no navigation to walk. That is a failure with the
+  // page errors it raised, not a crash of the gate.
+  if (!main) await cannotOpen(["main navigation"], Error("the main workflow navigation is not on the screen after the " + state + " state was set up, so nothing can be walked"));
+  for (const tab of main?.buttons ?? []) {
     try { await press(tab, MAIN_NAV); } catch (error) { await cannotOpen([tab], error); continue; }
     await record([tab]);
     let tools = (await readGroups(page)).find((g) => g.label === TOOLS_NAV)?.buttons ?? [];
@@ -252,7 +255,7 @@ for (const vp of viewports) for (const state of states) {
       await walkGroups([tab, tool], here.filter((g) => g.label === MAIN_NAV || g.label === TOOLS_NAV), 1);
     }
   }
-  if (withDialogs) await walkDialogs();
+  if (withDialogs && main) await walkDialogs();
   allSkipped.push(...skipped);
   await browser.close();
 }
