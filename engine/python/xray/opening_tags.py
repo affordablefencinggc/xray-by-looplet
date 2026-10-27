@@ -323,8 +323,10 @@ def _read_shorthand(textpage, pieces, flats, box_of, view, transform):
     run = []
 
     def flush():
+        # The run is joined from each line's one visible character, and each character is measured where it stands in its line: a space before or after it
+        # must not shift the tag onto other characters.
         if len(run) >= SHORTHAND_MIN_RUN:
-            candidates.extend(_run_candidates(textpage, [pieces[i].group(0) for i in run], [pieces[i].start() for i in run], view, transform))
+            candidates.extend(_run_candidates(textpage, [flats[i] for i in run], [pieces[i].start() + pieces[i].group(0).index(flats[i]) for i in run], view, transform))
         run.clear()
 
     for index, (piece, flat) in enumerate(zip(pieces, flats)):
@@ -372,10 +374,16 @@ def read_page_tags(textpage, view, transform):
     tags = tags_from_lines(lines)
     if tags:
         return tags
-    # No size tag is printed: a drawing office's shorthand ("21-24SD") comes next, and only then an opening schedule.
-    tags = _read_shorthand(textpage, pieces, flats, box_of, view, transform)
-    if tags:
-        return tags
+    # No size tag is printed: an opening schedule's marks come next, and only when they size nothing a drawing office's shorthand ("21-24SD"), so one
+    # shorthand-shaped note on a schedule sheet never throws the schedule away.
+    marked = _read_marks(textpage, pieces, flats, view, transform)
+    if marked:
+        return marked
+    return _read_shorthand(textpage, pieces, flats, box_of, view, transform)
+
+
+def _read_marks(textpage, pieces, flats, view, transform):
+    """The marks on the plan that the page's opening schedule defines, as tags (see `schedule_marks` and `tags_from_marks`), or [] when it has no schedule or no mark on the plan."""
     marks, table = schedule_marks(flats)
     if not marks:
         return []

@@ -118,6 +118,16 @@ test("a sheet whose tags are the drawing office's shorthand says how they read, 
   assert.match(openingsNote(summary({ ...sized, glazingWindows: 1, openingTags: { found: 1, matched: 1, shorthand: 1, unmatchedWindows: 0, unmatchedDoors: 0, doorHeadMm: null } }))!, /^Openings: 3 \(2 doors, 1 window, 0 not classified\)\. 1 of the windows was read only because.* 1 of the 1 window and door tags on the sheet sit at an opening and give it its size\. They are the sheet's shorthand/, "the glazing sentence stays first");
 });
 
+test("a tag beside an opening of another width is not called missing: both readings are said, and only tags away from every opening are missing", () => {
+  const sized = { openings: 15, doors: 3, windows: 5, unclassifiedOpenings: 7 };
+  const note = openingsNote(summary({ ...sized, openingTags: { found: 3, matched: 0, shorthand: 3, unmatchedWindows: 0, unmatchedDoors: 3, besideDoors: 2, doorHeadMm: null } }))!;
+  assert.match(note, / 1 tag sits away from every opening found, so 1 door is missing from this model\. 2 tags stand within 1\.5 m of an opening found but state another width, so they size nothing: either that opening is theirs, measured differently, or their own are missing from this model\./);
+  const one = openingsNote(summary({ ...sized, openingTags: { found: 1, matched: 0, unmatchedWindows: 1, unmatchedDoors: 0, besideWindows: 1, doorHeadMm: null } }))!;
+  assert.match(one, / 1 tag stands within 1\.5 m of an opening found but states another width, so it sizes nothing: either that opening is its, measured differently, or its own is missing from this model\./);
+  assert.doesNotMatch(one, /sits away from every opening/);
+  assert.match(openingsNote(summary({ ...sized, openingTags: { found: 4, matched: 3, unmatchedWindows: 1, unmatchedDoors: 0, doorHeadMm: null } }))!, /1 tag sits away from every opening found, so 1 window is missing from this model\./, "with no count beside, every unmatched tag is missing, as before");
+});
+
 test("windows read only from their drawn glazing are said so, with the warning that a sliding glass door looks the same, and a sheet without any says nothing new", () => {
   assert.equal(glazingWindowsNote(0), "");
   const plain = { openings: 11, doors: 3, windows: 0, unclassifiedOpenings: 8 };

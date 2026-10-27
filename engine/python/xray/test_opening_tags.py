@@ -321,9 +321,37 @@ class ShorthandTagTests(unittest.TestCase):
     def test_a_sheet_that_prints_size_tags_keeps_only_those(self):
         tags = read_shorthand('900H -600W ASW\r\n21-24SD\r\n')
         self.assertEqual([(t['kind'], t.get('shorthand')) for t in tags], [('window', None)])
-        # and the shorthand is read before an opening schedule is
+        # and an opening schedule's marks come before the shorthand: one shorthand-shaped note on a schedule sheet must not throw the marks away
         tags = read_shorthand('D1\r\n21-24SD\r\nMARK TYPE HEIGHT WIDTH\r\nD1 PA DOOR 2040 820\r\n')
-        self.assertEqual([(t['code'], t.get('scheduled'), t['shorthand']) for t in tags], [('SD', None, True)])
+        self.assertEqual([(t['code'], t.get('scheduled'), t.get('shorthand')) for t in tags], [('D1', True, None)])
+
+    def test_a_schedule_sheet_with_a_shorthand_note_keeps_every_scheduled_mark(self):
+        text = '\r\n'.join(['D1', 'D2', 'W1', 'GARAGE 21-48 PANELIFT DOOR', '820', 'CSD', 'MARK TYPE HEIGHT WIDTH', 'D1 PA DOOR 2040 820', 'D2 PA DOOR 2040 870', 'W1 AWNING WINDOW 1200 1800']) + '\r\n'
+        tags = read_shorthand(text)
+        self.assertEqual([(t['code'], t['kind'], t['widthMm'], t['heightMm'], t.get('scheduled')) for t in tags],
+                         [('D1', 'door', 820.0, 2040.0, True), ('D2', 'door', 870.0, 2040.0, True), ('W1', 'window', 1800.0, 1200.0, True)])
+        self.assertEqual(door_head_mm(tags), 2040.0)
+        # a schedule whose marks stand nowhere on the plan sizes nothing, and then the shorthand is read
+        tags = read_shorthand('21-24SD\r\nMARK TYPE HEIGHT WIDTH\r\nD1 PA DOOR 2040 820\r\n')
+        self.assertEqual([(t['code'], t.get('shorthand')) for t in tags], [('SD', True)])
+
+    def test_one_character_lines_with_spaces_around_them_are_placed_on_their_own_characters(self):
+        # the run is joined from the characters, not from the raw lines: a space before or after a character must not shift the tag or break the reader
+        for letters in ('abc', 'NEWDOOR'):
+            text = ''.join(f'{letter} \r\n' for letter in letters) + '\r\n'.join(' 2 1 - 2 4 S D'.split(' ')[1:]) + '\r\n'
+            first, last = text.index('2'), text.rindex('D')
+            # a turned note set apart from the label on the sheet (60 points before it): the label is read on its own characters
+            textpage = ShorthandTextpage(text, step=1.0, jumps=((first, 60.0),))
+            tags = read_page_tags(textpage, (1, 0, 0, 1, 0, 0), lambda matrix, x, y: (x, y))
+            self.assertEqual([(t['code'], t['widthMm']) for t in tags], [('SD', 2400.0)], letters)
+            self.assertEqual(tags[0]['box'], [float(first) + 60.0, 10.0, float(last) + 61.0, 18.0], letters)
+            # run straight into the label, the note's last letter makes "R21-24SD", which is no tag; reading it never fails
+            self.assertEqual(read_page_tags(ShorthandTextpage(text, step=1.0), (1, 0, 0, 1, 0, 0), lambda matrix, x, y: (x, y)), [], letters)
+        # spaces before the characters of the label itself, too
+        text = '\r\n'.join(f' {character}' for character in '21-24SD') + '\r\n'
+        tags = read_page_tags(ShorthandTextpage(text, step=1.0), (1, 0, 0, 1, 0, 0), lambda matrix, x, y: (x, y))
+        self.assertEqual([t['text'] for t in tags], ['21-24SD'])
+        self.assertEqual(tags[0]['box'][0], float(text.index('2')))
 
     def test_one_character_per_line_text_is_read_when_the_characters_run_along_a_line(self):
         # some exports break turned text into one line per character
