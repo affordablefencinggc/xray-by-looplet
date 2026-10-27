@@ -107,6 +107,18 @@ export function designContent(raw) {
   return JSON.stringify(strip(JSON.parse(raw)));
 }
 
+export const SYNTHETIC_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="120" viewBox="0 0 240 120"><title>Synthetic assistant source</title><rect x="8" y="8" width="224" height="104" fill="none" stroke="#173b38" stroke-width="2"/></svg>';
+/** Open a synthetic SVG drawing through the real "Open drawing" file chooser and wait until its source is registered and saved: the assistant's edit tools need an active, bound source. */
+export async function openSyntheticDrawing(page, name = "Synthetic-assistant-source.svg", svgText = SYNTHETIC_SVG) {
+  const [chooser] = await Promise.all([page.waitForEvent("filechooser"), page.getByRole("button", { name: "Open drawing", exact: true }).click({ force: true })]);
+  await chooser.setFiles({ name, mimeType: "image/svg+xml", buffer: Buffer.from(svgText) });
+  await page.waitForFunction(async () => {
+    const { useStudio } = await import("/src/studio/store.ts");
+    const state = useStudio.getState();
+    return state.activePlanBinary !== null && state.lastSavedJobRevision === state.job.revision && state.persistenceError === null;
+  }, null, { timeout: 60000 });
+}
+
 /** Design > Architectural workspace > Load demonstration, like a person: five authored walls and two openings. */
 export async function openDesignWithDemonstration(page) {
   await page.getByRole("button", { name: "Design", exact: true }).first().click(); await page.waitForTimeout(1200);
