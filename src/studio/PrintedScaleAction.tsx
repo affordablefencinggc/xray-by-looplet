@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { saveScaleRecovery } from "./scaleRecovery.ts";
+import { plainStorageMessage } from "../lib/storageFailure";
 import { useStudio } from './store';
 import { activePlanForCurrentProject } from './activePlanScope';
 import { reviewedPrintedScale } from './printedScale';
@@ -59,7 +60,7 @@ export function PrintedScaleAction({ part = "all" }: { part?: "all" | "apply" | 
       state.applyPrintedSheetScale(reviewed?.denominator ?? Number(ratio), reviewed?.evidence ?? `User selected printed PDF scale 1:${ratio} on sheet ${state.sheet + 1}; original PDF page size assumed.`, state.job.revision, key);
       const failure = useStudio.getState().calibrationError;
       setError(failure || '');
-    } catch (error) { setError(error instanceof Error ? error.message : 'Could not preserve the previous scale.'); }
+    } catch (error) { setError(error instanceof Error ? plainStorageMessage(error.message, 'Could not preserve the previous scale.') : 'Could not preserve the previous scale.'); }
   }
   return <section className="integrity-notice printed-scale-action" aria-label="Use the drawing scale">
     <strong>{reviewed ? `Drawing scale found: 1:${reviewed.denominator}` : 'Use the scale printed on this PDF'}</strong>

@@ -122,14 +122,14 @@ export function SourceTakeoffPanel() {
         <button className="pill" disabled={!sourceReady || transferEditing} onClick={() => { if (sourceReady) { s.setSheet(def.page - 1); s.setPane("sheets"); } }}><ArrowUpRight size={15} /> View source page {def.page}</button>
         <details><summary>Included floors and evidence</summary><p>Floors {def.floors.join(", ")}</p><p>{activeDoc?.name}</p><p className="takeoff-hash">SHA-256 {ALTITUDE_SHA}</p></details>
         <div className="takeoff-notice"><b>Still needed</b><p>{def.missing}</p></div>
-        <TakeoffEditor key={`${row.id}:${row.revision}`} row={row} blocked={session.blocked || !sourceReady || transferEditing} onSave={save} onDirtyChange={setCountDirty} />
+        <TakeoffEditor key={`${row.id}:${row.revision}`} row={row} blocked={session.blocked || !sourceReady || transferEditing} failure={session.error ? plainStorageMessage(session.error) : ""} onSave={save} onDirtyChange={setCountDirty} />
       </aside>
     </div>
     </div>
   </section>;
 }
 
-function TakeoffEditor({ row, blocked, onSave, onDirtyChange }: { row: TakeoffRow; blocked: boolean; onSave: (row: TakeoffRow) => void; onDirtyChange: (dirty: boolean) => void }) {
+function TakeoffEditor({ row, blocked, failure, onSave, onDirtyChange }: { row: TakeoffRow; blocked: boolean; /** Why the last save did not happen, in words; shown beside the button that was pressed. */ failure: string; onSave: (row: TakeoffRow) => void; onDirtyChange: (dirty: boolean) => void }) {
   const [draft, updateDraft] = useState(row);
   useEffect(() => { onDirtyChange(false); return () => onDirtyChange(false); }, [onDirtyChange]);
   const setDraft = (next: TakeoffRow) => { updateDraft(next); onDirtyChange(JSON.stringify(next) !== JSON.stringify(row)); };
@@ -147,6 +147,7 @@ function TakeoffEditor({ row, blocked, onSave, onDirtyChange }: { row: TakeoffRo
       ] as const).map(([key, label, step]) => <label key={key}>{label}<input type="number" min={key === "unitsPerPackage" ? 1 : 0.000001} max={key === "unitsPerPackage" ? 1e6 : 1e9} step={step} value={stock[key] ?? ""} placeholder="Unknown" onChange={e => setDraft({ ...draft, stock: { ...stock, [key]: e.target.value === "" ? null : Number(e.target.value) } })} /></label>)}</div>
       <label>Supplier / specification reference<textarea aria-label="Supplier / specification reference" maxLength={1000} value={stock.reference} placeholder="Source, product and what one package covers" onChange={e => setDraft({ ...draft, stock: { ...stock, reference: e.target.value } })} /></label>
     </fieldset>
+    {failure && <p role="alert" className="takeoff-warning" data-testid="takeoff-group-save-failure">{failure}</p>}
     <div className="takeoff-actions"><button className="pill" type="submit" disabled={blocked}>Save group</button><button className="pill" type="button" onClick={() => setDraft(row)}>Cancel group changes</button></div>
   </form>;
 }

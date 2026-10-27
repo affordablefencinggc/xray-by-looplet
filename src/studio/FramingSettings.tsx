@@ -117,7 +117,7 @@ export function FramingSettingsSection() {
       </p>
       <p className="takeoff-muted">Your framing rules are defaults for visual framing and recipe estimates. They do not verify compliance with local building codes, standards, engineering or the project drawings.</p>
       <p className="takeoff-muted">This is a recipe estimate for ordering, not a structural design. Lintel sizes come from your own table and are not checked against AS 1684 or an engineer.</p>
-      {saveError && <p role="alert" className="takeoff-warning" data-testid="framing-save-error">The last change was not kept, and the value above is unchanged. {saveError}</p>}
+      {saveError && <p role="alert" className="takeoff-warning" data-testid="framing-save-error">Your last change was not made: the setting is as it was. {saveError}</p>}
       <div className="takeoff-actions">
         <button type="button" className="pill" style={touch} disabled={changed.length === 0} onClick={resetAllFramingDefaults} data-testid="framing-reset-all">
           Put every default back{changed.length ? ` (${changed.length} changed)` : ""}

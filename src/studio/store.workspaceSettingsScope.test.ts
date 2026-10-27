@@ -181,7 +181,11 @@ test("a full browser keeps the choice on screen for this visit, says it will not
   assert.ok(message && message.includes("This browser's storage is full"), String(message));
   assert.ok(!/setItem|Failed to execute|exceeded the quota/.test(message!), message!);
   failWrites = false;
-  useStudio.getState().toggle("showMan", a.id);
+  // The next change that can be stored carries the choice that could not be: it was made, it showed on screen, and it must not quietly vanish.
+  useStudio.getState().toggleSnapping(a.id);
   assert.equal(useStudio.getState().workspaceSettingsSaveError, null, "a save that works clears the warning");
-  assert.equal(JSON.parse(data.get(key)!).showMan, true);
+  const stored = JSON.parse(data.get(key)!);
+  assert.equal(stored.showMan, false, "the earlier choice that could not be stored is stored with the next change");
+  assert.equal(stored.snappingEnabled, !JSON.parse(before).snappingEnabled, "and so is the new one");
+  assert.equal(useStudio.getState().showMan, false, "the screen never flipped back");
 });

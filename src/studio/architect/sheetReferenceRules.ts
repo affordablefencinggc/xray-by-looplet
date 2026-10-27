@@ -49,7 +49,7 @@ export function saveSheetReferences(storage: Store, session: SheetReferenceSessi
     const raw = JSON.stringify({ projectId: session.projectId, references: next });
     storage.setItem(key, raw);
     return { projectId: session.projectId, value: next, raw, blocked: false, error: null };
-  } catch (e) { return { ...session, error: storageWriteFailure("Sheet references", e) }; }
+  } catch (e) { return { ...session, error: storageWriteFailure("Sheet references", e, { plural: true }) }; }
 }
 
 export type ReferenceStatus =

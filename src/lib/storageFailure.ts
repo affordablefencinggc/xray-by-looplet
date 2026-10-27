@@ -35,8 +35,8 @@ export function storageFailureReason(error: unknown): string {
  * "<what> was not saved. <reason> Your previous saved copy is unchanged." for a failed write that left the stored bytes as they were.
  * Pass the thing that was being saved in the person's words ("Price books", "The material register").
  */
-export function storageWriteFailure(what: string, error: unknown): string {
-  return `${what} was not saved. ${storageFailureReason(error)} Your previous saved copy is unchanged.`;
+export function storageWriteFailure(what: string, error: unknown, options: { plural?: boolean } = {}): string {
+  return `${what} ${options.plural ? "were" : "was"} not saved. ${storageFailureReason(error)} Your previous saved copy is unchanged.`;
 }
 
 /**
