@@ -5,6 +5,11 @@ export const MAX_TELECOM_PORTS = 500;
 export const MAX_TELECOM_FIBRES = 500;
 export const MAX_TELECOM_SPLICES = 1000;
 
+/** Displays finite arithmetic without binary floating-point tail digits or fixed-scale rounding. */
+export function formatTelecomLossNumber(value: number): string {
+  return new Intl.NumberFormat("en-AU", { useGrouping: false, maximumSignificantDigits: 15 }).format(value);
+}
+
 const text = z.string().trim().max(200);
 const operand = z.object({ value: z.string().max(80), sourceReference: text }).strict();
 const portSchema = z.object({ portId: text, deviceId: text, sourceReference: text }).strict();

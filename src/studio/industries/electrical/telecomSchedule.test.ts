@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { checkTelecomSchedule } from "./telecomSchedule.ts";
+import { checkTelecomSchedule, formatTelecomLossNumber } from "./telecomSchedule.ts";
 
 const base = () => ({
   ports: [
@@ -81,4 +81,10 @@ test("the source records are not mutated and unknown fields are rejected", () =>
   checkTelecomSchedule(input);
   assert.deepEqual(input, before);
   assert.throws(() => checkTelecomSchedule({ ...base(), typicalLoss: 0.1 }), /Unrecognized key/);
+});
+
+test("loss display removes floating-point tail digits without hiding small supplied results", () => {
+  assert.equal(formatTelecomLossNumber(1.5 * 0.2 + 0.05), "0.35");
+  assert.equal(formatTelecomLossNumber(0), "0");
+  assert.equal(formatTelecomLossNumber(0.000000001), "0.000000001");
 });

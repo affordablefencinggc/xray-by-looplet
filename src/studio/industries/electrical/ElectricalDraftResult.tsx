@@ -1,6 +1,7 @@
 import { ELECTRICAL_ESTIMATE_LABEL, ELECTRICAL_SCOPE_RULE } from "./electricalPolicy.ts";
 import { electricalIssueSentence } from "./electricalIssueText.ts";
 import { phaseUnknownSentence } from "./circuitBoardJoin.ts";
+import { formatTelecomLossNumber } from "./telecomSchedule.ts";
 import type { ElectricalFormResult } from "./electricalForm.ts";
 
 type Issue = { kind: string } & Record<string, unknown>;
@@ -29,7 +30,6 @@ export function ElectricalDraftResult({ result, otherSectionsArePrevious = false
     return total === null || total === undefined ? "Unknown" : Number(total.toFixed(3));
   };
   const volts = (value: number) => Number(value.toFixed(4)).toString();
-  const lossNumber = (value: number) => value.toString();
   return <section className="industry-result electrical-result" aria-live="polite" aria-label="Electrical draft result" data-electrical-result="true">
     <p><strong>{ELECTRICAL_ESTIMATE_LABEL}</strong></p>
     <p className="industry-note">Draft arithmetic over the values you supplied. Not a cable selection, a protection design, or a compliance statement.</p>
@@ -270,7 +270,7 @@ export function ElectricalDraftResult({ result, otherSectionsArePrevious = false
               <td>{entry.fibreId || "Not supplied"}</td><td>{entry.fromPortId || "Not supplied"}</td><td>{entry.toPortId || "Not supplied"}</td>
               <td>{entry.lengthKm.value || "Not supplied"} ({entry.lengthKm.sourceReference || "no source"})</td>
               <td>{budget
-                ? `${lossNumber(budget.lengthKm)} km x ${lossNumber(budget.lossDbPerKm)} dB/km + ${budget.spliceCount} listed splice${budget.spliceCount === 1 ? "" : "s"} x ${lossNumber(budget.lossDbPerSplice)} dB/splice = ${lossNumber(budget.totalLossDb)} dB`
+              ? `${formatTelecomLossNumber(budget.lengthKm)} km x ${formatTelecomLossNumber(budget.lossDbPerKm)} dB/km + ${budget.spliceCount} listed splice${budget.spliceCount === 1 ? "" : "s"} x ${formatTelecomLossNumber(budget.lossDbPerSplice)} dB/splice = ${formatTelecomLossNumber(budget.totalLossDb)} dB`
                 : "Not calculated; resolve the findings and supply sourced inputs."}</td>
               <td>{sources || "Not supplied"}</td>
             </tr>;
