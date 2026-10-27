@@ -5,6 +5,7 @@ import { alterationDraftRecordSchema } from "./alterationDraftSchema.ts";
 import { validateAlterationDrafts } from "./alterationDrafts.ts";
 import { alterationIssueRecordSchema } from "./alterationIssueSchema.ts";
 import { validateAlterationIssues } from "./alterationIssues.ts";
+import { plotStylesSchema } from "./plotStyles.ts";
 export type Point = [number, number];
 const n = z.number().finite().min(-1e6).max(1e6),
   positive = z.number().finite().positive().max(1e6),
@@ -179,6 +180,8 @@ const schema = z
     dimensions: z.array(z.object({ ...entity, wallId: id, offset: n }).strict()).max(3000),
     // C-12: a linear dimension between two picked points, not hosted by a wall. Optional so earlier records stay valid.
     freeDimensions: z.array(z.object({ ...entity, levelId: id, a: point, b: point, offset: n }).strict()).max(3000).optional(),
+    // C-13: a pen colour and a paper line weight per drawing role, honoured by the sheet preview and the PDF. Optional so earlier records stay valid.
+    plotStyles: plotStylesSchema.optional(),
     section: z.object({ a: point, b: point }).strict(),
     sheet: sheetLayoutSchema,
     sheetSet: authoredSheetSetSchema.optional(),

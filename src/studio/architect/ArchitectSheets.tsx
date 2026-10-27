@@ -22,6 +22,7 @@ import { issuedDrawing } from "./issuedDrawing";
 import { exportIssuedDrawingPdf } from "./issuedDrawingPdf";
 import { logExport } from "../exportLogBrowser";
 import { SheetReferences } from "./SheetReferences";
+import { PlotStylesPanel } from "./PlotStylesPanel";
 
 type ArchitectSheetsScope = { projectId: string; revision: number; generation: number };
 type ProjectScoped<T> = { projectId: string; value: T };
@@ -916,6 +917,7 @@ export function ArchitectSheets({
             {busy ? "Preparing vectors…" : inspectingSheet ? "Export issued PDF" : "Export vector PDF"}
           </button>
         </div>
+        {!inspectingSheet && <PlotStylesPanel key={p.id} project={p} onChange={onChange} disabled={disabled} />}
         {inspectingSheet && (
           <div
             className={`arch-superseded-banner ${inspectingSheet.status === "superseded" ? "is-superseded" : "is-current"}`}
