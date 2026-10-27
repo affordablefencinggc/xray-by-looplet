@@ -2115,7 +2115,7 @@ class GlazedWindowTests(unittest.TestCase):
         self.assertEqual(glazing_windows(thin, [GLAZED_GAP], 1.0), {0: 4})
 
     def test_lines_that_belong_to_a_dark_filled_shape_are_not_glazing(self):
-        bars = [[['M', 1000, y], ['L', 2500, y], ['L', 2500, y + 36], ['L', 1000, y + 36], ['Z']] for y in (10, 90)]      # two outlined bars: four edges in the gap, at 10, 46, 90 and 126
+        bars = [[['M', 1000, y], ['L', 2500, y], ['L', 2500, y + 36], ['L', 1000, y + 36], ['Z']] for y in (10, 114)]      # two outlined bars, each under half the gap's thickness: four edges in the gap, at 10, 46, 114 and 150
         walls = [rect_path(0, 0, 1000, 150), rect_path(2500, 0, 3500, 150)]
         for colour, expected in (([0, 0, 0, 255], {}), ([128, 128, 128, 255], {}), ([255, 255, 255, 255], {0: 4})):      # filled white they are glass panes: every edge is a line
             page = page_with(walls + bars, width=3700, height=1400, paint=[BLACK, BLACK] + [{'fill': True, 'fillColor': colour, 'stroke': True}] * 2)
