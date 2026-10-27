@@ -32,7 +32,7 @@ try {
   const baseUrl = given || app.baseUrl;
   browser = await chromium.launch({ headless: true });
   evidence.browser = { channel: "chromium", headless: true, version: browser.version() };
-  await eachViewport(red, async (vp) => {
+  await eachViewport(red, async (vp, ctx) => {
     const errors = [], run = { name: vp.name, viewport: vp, steps: [] }; evidence.runs.push(run);
     const step = (id, text, pass = true) => { run.steps.push({ id, pass, text }); if (!pass) throw Error(`${vp.name}: ${id}: ${text}`); };
     const { context, page } = await boot(browser, vp, baseUrl, errors);
@@ -42,6 +42,7 @@ try {
       usage: () => plan.usages.shift() ?? { totalTokens: 10 },
       decide: ({ body, jobId }) => (!hasToolResult(body) ? call("read_workflow_route", { expectedJobId: jobId, workflow: "discussion" }) : null),
     });
+    ctx.page = page;
     await openAssistant(page);
     await turnOffDeveloperReview(page);
     const dir = "x11/" + vp.name;
@@ -176,7 +177,7 @@ try {
 
     step("no-browser-errors", errors.slice(0, 3).join(" | "), errors.length === 0);
     await context.close();
-  });
+  }, (vp, page, error) => shot(page, "x11/" + vp.name, "red-at-the-failed-check.png", "what the page showed when the check failed: " + clean(error.message).slice(0, 140)));
 } catch (error) { failure = error; }
 finally { await browser?.close(); app?.stop(); }
 finish(evidence, resultPath, failure);

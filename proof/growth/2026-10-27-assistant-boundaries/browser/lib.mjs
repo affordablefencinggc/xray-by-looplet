@@ -167,10 +167,17 @@ export const blur = (page) => page.keyboard.press("Tab");
  * Run the journey at every viewport. A green run stops at the first failure. A red run (the build under test is deliberately broken)
  * must fail at EVERY viewport: each is run to its failure, and a viewport that passes makes the red run itself invalid.
  */
-export async function eachViewport(red, journey) {
+export async function eachViewport(red, journey, onRedFailure) {
   const failures = [];
   for (const vp of viewports) {
-    try { await journey(vp); } catch (error) { if (!red) throw error; failures.push(vp.name + ": " + clean(error instanceof Error ? error.message : error)); }
+    const ctx = { page: null };
+    try { await journey(vp, ctx); }
+    catch (error) {
+      if (!red) throw error;
+      failures.push(vp.name + ": " + clean(error instanceof Error ? error.message : error));
+      // What the page showed at the moment the check failed, for the red run's own evidence.
+      if (ctx.page && onRedFailure) await onRedFailure(vp, ctx.page, error).catch(() => {});
+    }
   }
   if (red && failures.length < viewports.length) throw Error(RED_INVALID + " (" + failures.length + " of " + viewports.length + " viewports failed): " + failures.join(" || "));
   if (red) throw Error(failures.join(" || "));
