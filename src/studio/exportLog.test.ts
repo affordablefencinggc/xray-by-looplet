@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { EXPORT_BASIS, EXPORT_LOG_LIMIT, exportLogKey, exportStatus, readExportLog, recordExport, sha256OfBytes, signOffStatus, type ExportEntry } from "./exportLog.ts";
-import { normaliseExportSignOff, readSignOff, saveSignOff, signOffKey } from "./exportSignOff.ts";
+import { normaliseExportSignOff, readSignOff, saveSignOff, signOffKey, validSignOff } from "./exportSignOff.ts";
 import { defaultLayers, demonstration, emptyProject, newWall, removeEntity, revise, validateProject, type ArchitectProject } from "./architect/model.ts";
 import { designQuantities } from "./architect/geometry.ts";
 import { designSyncSummary, syncDesignMaterials } from "./architect/materialBridge.ts";
@@ -345,4 +345,16 @@ test("Evidence & exports lists the sign-off with each export and has the form to
   assert.match(panel, /aria-label="Sign-off for exports"/);
   assert.match(panel, /signOffStatus\(entry\)/);
   assert.match(panel, /saveSignOff\(/);
+});
+
+test("a sign-off record is trusted only when every field is sound", () => {
+  const sound = { checker: "A. Checker", limitations: "Geometry only", signedAt: "2026-10-27T03:00:00.000Z", revisions: { design: 2 } };
+  assert.equal(validSignOff(sound), true);
+  const bad: Array<[string, unknown]> = [
+    ["a checker that is not text", { ...sound, checker: 7 }], ["a blank checker", { ...sound, checker: "  " }], ["a checker over 120 characters", { ...sound, checker: "x".repeat(121) }],
+    ["limitations that are not text", { ...sound, limitations: null }], ["blank limitations", { ...sound, limitations: "" }], ["limitations over 500 characters", { ...sound, limitations: "y".repeat(501) }],
+    ["a date that is not a date", { ...sound, signedAt: "yesterday" }], ["revisions that are not an object", { ...sound, revisions: [2] }], ["a revision for a basis that does not exist", { ...sound, revisions: { nonsense: 2 } }],
+    ["a revision that is not a whole number", { ...sound, revisions: { design: 2.5 } }], ["a negative revision", { ...sound, revisions: { design: -1 } }], ["nothing at all", null],
+  ];
+  for (const [what, value] of bad) assert.equal(validSignOff(value), false, what);
 });
