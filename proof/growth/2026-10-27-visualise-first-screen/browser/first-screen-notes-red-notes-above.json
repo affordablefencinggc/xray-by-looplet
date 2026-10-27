@@ -1,0 +1,118 @@
+{
+  "schema": "xray.visualise.first-screen-notes/v1",
+  "baseUrl": "http://127.0.0.1:8084/",
+  "mode": "red",
+  "startedAt": "2026-10-27T10:21:53.324Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "synthetic": {
+      "path": "proof/growth/2026-10-25-plan-trace-always-ask/fixture/Synthetic-Printed-Scale-Plan.pdf",
+      "sha256": "c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198"
+    },
+    "house": {
+      "path": "proof/growth/2026-10-27-plan-opening-schedule/fixtures/schedule-house.pdf",
+      "sha256": "b52ab98635df850e3b40068ee93a502aca7e4d3f9d0091fe1bc5f84e6169b8e8"
+    },
+    "shed": {
+      "path": "engine/fixtures/shed-manners-aline.pdf",
+      "sha256": "9a98fdd29bbb36486082b6f1aaf7fc08bdb04c5fbe724acd6b6acae69a6f2cd9"
+    },
+    "ruffles": {
+      "path": "public/models/ruffles/source.pdf",
+      "sha256": "7bc2b13848091c42d8601d9acc8d8b8888cff193c32b416c9d61478887864a33"
+    }
+  },
+  "source": {
+    "commit": "98b3a5bcb0fedc0488ebc4228bb07c0303cfb263",
+    "subject": "fix(visualise): the reading's notes sit under the 3D model once it is on screen, so a plan with notes still shows the model first",
+    "changes": "M src/studio/LiveWireframeViewer.tsx"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "synthetic printed-scale plan",
+          "steps": [
+            {
+              "id": "synthetic-the-model-shows-on-the-first-screen",
+              "pass": true,
+              "text": "canvas top 415, 340 of 480 px visible (71%), window 800"
+            },
+            {
+              "id": "synthetic-no-information-note-sits-above-the-model",
+              "pass": false,
+              "text": "1 note(s) above the canvas: live-trace-openings"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "synthetic printed-scale plan: the first screen after the plan is traced, nothing scrolled",
+      "file": "runs-red-notes-above/desktop-1280x800/synthetic-01-first-screen.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 92980,
+      "sha256": "d832985e682de69f81311484a4199c17a5d6b9f4f9fc46f0470f6b497043251a"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "table": [
+    {
+      "viewport": "desktop-1280x800",
+      "sheet": "synthetic",
+      "canvasTop": 415,
+      "visible": 340,
+      "of": 480,
+      "share": 0.71,
+      "noticesAbove": 1,
+      "aboveIds": [
+        "live-trace-openings"
+      ]
+    }
+  ],
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "synthetic printed-scale plan",
+      "steps": [
+        {
+          "id": "synthetic-the-model-shows-on-the-first-screen",
+          "pass": true,
+          "text": "canvas top 415, 340 of 480 px visible (71%), window 800"
+        },
+        {
+          "id": "synthetic-no-information-note-sits-above-the-model",
+          "pass": false,
+          "text": "1 note(s) above the canvas: live-trace-openings"
+        }
+      ]
+    }
+  ],
+  "failure": "desktop-1280x800: synthetic: synthetic-no-information-note-sits-above-the-model: 1 note(s) above the canvas: live-trace-openings",
+  "finishedAt": "2026-10-27T10:22:07.629Z"
+}

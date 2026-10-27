@@ -360,6 +360,78 @@ export function LiveWireframeViewer({
     </>
   );
 
+  const framingProgress = framingRunning && trace ? (
+        <p role="status" className="live-wireframe-notice" data-testid="live-trace-framing-progress">
+          Applying saved framing rules to this drawing’s traced walls…
+        </p>
+  ) : null;
+  // What the reading has to say about the model (openings, the sheet's own dimensions, sheets not read, the floors offer, the read notes, the wall thickness) sits under the model once it is
+  // on screen, like the plan summary above: the model is what the first screen shows, and every note is still one scroll away. While no model is shown they stay above, as before.
+  const traceNotes = (
+    <>
+      {trace && openingsNote(trace.scene.summary) && (
+        <p role="note" className="live-wireframe-notice" data-testid="live-trace-openings">{openingsNote(trace.scene.summary)}</p>
+      )}
+      {trace && dimensionCheckNote(trace.scene.summary) && (
+        <p role="note" className="live-wireframe-notice" data-testid="live-trace-dimension-check">{dimensionCheckNote(trace.scene.summary)}</p>
+      )}
+      {trace && sheetsNotReadText(trace.selection) && (
+        <p role="note" className="live-wireframe-notice" data-testid="live-trace-sheets-not-read">
+          This model is of one sheet: {sheetsNotReadText(trace.selection)}. {sheetsNotReadAdvice(trace.selection)}
+        </p>
+      )}
+      {trace && stackError && (
+        <p role="note" className="live-wireframe-notice" data-testid="live-trace-stack-refused">The floors were not stacked: {stackError}</p>
+      )}
+      {trace && (floors || sheetsToStack(planSheets, trace.selection.page, floors).length > 0) && (
+        <div className="live-wireframe-notice" data-testid="live-trace-floors">
+          {floors ? (
+            <p>
+              {stackedText(floors)} The floors are placed 3 m apart and assumed to share one origin and scale; one roof is on the top floor. Framing puts each floor's walls on that floor.{" "}
+              <button type="button" className="pill" data-testid="live-trace-unstack" onClick={() => setFloors(undefined)}>Back to one sheet</button>
+            </p>
+          ) : (
+            <p>If another sheet of this drawing is another floor, stack it above this one:</p>
+          )}
+          {sheetsToStack(planSheets, trace.selection.page, floors).map((sheet) => (
+            <p key={sheet.page}>
+              {offerText(sheet)}{" "}
+              <button
+                type="button"
+                className="pill"
+                data-testid={`live-trace-stack-${sheet.page}`}
+                onClick={() => {
+                  setStackError(null);
+                  setFloors([...(floors ?? [trace.selection.page]), sheet.page]);
+                }}
+              >
+                Stack page {sheet.page} as the {nextFloorName(floors)}
+              </button>
+            </p>
+          ))}
+        </div>
+      )}
+      {trace && planTraceReadNotes(trace.scene.summary).length > 0 && (
+        <div data-testid="live-trace-read-notes">
+          {planTraceReadNotes(trace.scene.summary).map((note) => <p key={note} role="note" className="live-wireframe-notice">{note}</p>)}
+        </div>
+      )}
+      {trace?.scene.summary.readMode === "stroke" && tracedWithThickness !== undefined && (
+        <>
+          <p role="note" className="live-wireframe-notice" data-testid="live-trace-stroked-note">{strokedWallsNote(tracedWithThickness)}</p>
+          <WallThicknessForm mode="change" suggestedMm={null} initialMm={tracedWithThickness}
+            onSubmit={(mm) => { setViewMode("model"); setTypedThickness({ sha256: source.sha256, mm }); }} />
+        </>
+      )}
+      {outlineError && (
+        <p role="status" className="live-wireframe-notice">
+          {trace ? "The interactive model is ready; the optional 2D outline could not be generated:" : "The 2D source lines could not be generated either:"}{" "}
+          {outlineError}
+        </p>
+      )}
+    </>
+  );
+
   return (
     <section
       className="live-wireframe"
@@ -496,11 +568,7 @@ export function LiveWireframeViewer({
         takeoff quantities.
       </p>}
       {!modelShown && statusLine}
-      {framingRunning && trace && (
-        <p role="status" className="live-wireframe-notice" data-testid="live-trace-framing-progress">
-          Applying saved framing rules to this drawing’s traced walls…
-        </p>
-      )}
+      {!modelShown && framingProgress}
       {!modelShown && framingInfo}
       {traceError && !thicknessAsk && (
         <p role="alert" className="live-wireframe-notice">
@@ -511,66 +579,7 @@ export function LiveWireframeViewer({
         <WallThicknessForm mode="ask" suggestedMm={thicknessAsk.suggestedThicknessMm} initialMm={null}
           onSubmit={(mm) => { setViewMode("model"); setTypedThickness({ sha256: source.sha256, mm }); }} />
       )}
-      {trace && openingsNote(trace.scene.summary) && (
-        <p role="note" className="live-wireframe-notice" data-testid="live-trace-openings">{openingsNote(trace.scene.summary)}</p>
-      )}
-      {trace && dimensionCheckNote(trace.scene.summary) && (
-        <p role="note" className="live-wireframe-notice" data-testid="live-trace-dimension-check">{dimensionCheckNote(trace.scene.summary)}</p>
-      )}
-      {trace && sheetsNotReadText(trace.selection) && (
-        <p role="note" className="live-wireframe-notice" data-testid="live-trace-sheets-not-read">
-          This model is of one sheet: {sheetsNotReadText(trace.selection)}. {sheetsNotReadAdvice(trace.selection)}
-        </p>
-      )}
-      {trace && stackError && (
-        <p role="note" className="live-wireframe-notice" data-testid="live-trace-stack-refused">The floors were not stacked: {stackError}</p>
-      )}
-      {trace && (floors || sheetsToStack(planSheets, trace.selection.page, floors).length > 0) && (
-        <div className="live-wireframe-notice" data-testid="live-trace-floors">
-          {floors ? (
-            <p>
-              {stackedText(floors)} The floors are placed 3 m apart and assumed to share one origin and scale; one roof is on the top floor. Framing puts each floor's walls on that floor.{" "}
-              <button type="button" className="pill" data-testid="live-trace-unstack" onClick={() => setFloors(undefined)}>Back to one sheet</button>
-            </p>
-          ) : (
-            <p>If another sheet of this drawing is another floor, stack it above this one:</p>
-          )}
-          {sheetsToStack(planSheets, trace.selection.page, floors).map((sheet) => (
-            <p key={sheet.page}>
-              {offerText(sheet)}{" "}
-              <button
-                type="button"
-                className="pill"
-                data-testid={`live-trace-stack-${sheet.page}`}
-                onClick={() => {
-                  setStackError(null);
-                  setFloors([...(floors ?? [trace.selection.page]), sheet.page]);
-                }}
-              >
-                Stack page {sheet.page} as the {nextFloorName(floors)}
-              </button>
-            </p>
-          ))}
-        </div>
-      )}
-      {trace && planTraceReadNotes(trace.scene.summary).length > 0 && (
-        <div data-testid="live-trace-read-notes">
-          {planTraceReadNotes(trace.scene.summary).map((note) => <p key={note} role="note" className="live-wireframe-notice">{note}</p>)}
-        </div>
-      )}
-      {trace?.scene.summary.readMode === "stroke" && tracedWithThickness !== undefined && (
-        <>
-          <p role="note" className="live-wireframe-notice" data-testid="live-trace-stroked-note">{strokedWallsNote(tracedWithThickness)}</p>
-          <WallThicknessForm mode="change" suggestedMm={null} initialMm={tracedWithThickness}
-            onSubmit={(mm) => { setViewMode("model"); setTypedThickness({ sha256: source.sha256, mm }); }} />
-        </>
-      )}
-      {outlineError && (
-        <p role="status" className="live-wireframe-notice">
-          {trace ? "The interactive model is ready; the optional 2D outline could not be generated:" : "The 2D source lines could not be generated either:"}{" "}
-          {outlineError}
-        </p>
-      )}
+      {!modelShown && traceNotes}
 
       {viewMode === "model" && trace && (
         <div className="live-wireframe-model">
@@ -587,6 +596,8 @@ export function LiveWireframeViewer({
           />
           {statusLine}
           {framingInfo}
+          {framingProgress}
+          {traceNotes}
           {framingError && trace && (
             <p role="status" className="live-wireframe-notice" data-testid="live-trace-framing-error">
               Wall framing was not drawn: {framingError.replace(/[.\s]+$/, "")}. The 3D plan model above is not affected.
