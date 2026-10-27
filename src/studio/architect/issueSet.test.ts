@@ -254,7 +254,7 @@ test("sheets of mixed paper sizes issue together", async () => {
 // D-12: in an issue-set PDF a callout to a sheet in the same issue is a link to that sheet's page.
 // ---------------------------------------------------------------------------------------------------------------------------------------
 import { inflateSync } from "node:zlib";
-import { PDFArray, PDFDict, PDFName } from "pdf-lib";
+import { PDFArray, PDFDict, PDFName, PDFRawStream } from "pdf-lib";
 import { recordDrawingIssue } from "./issueHistory.ts";
 import { addReference } from "./sheetReferenceRules.ts";
 import { CALLOUT_RADIUS_MM } from "./sheetCallouts.ts";
@@ -278,14 +278,19 @@ async function linksPerPage(bytes: Uint8Array) {
     return found;
   });
 }
-function pdfText(bytes: Uint8Array) {
-  const text = Buffer.from(bytes).toString("latin1"), out: string[] = [];
-  for (const m of text.matchAll(/stream\r?\n([\s\S]*?)\r?\nendstream/g)) {
-    let content: string;
-    try { content = inflateSync(Buffer.from(m[1], "latin1")).toString("latin1"); } catch { continue; }
-    for (const line of content.split(/\r?\n/)) {
-      const tj = line.match(/^<([0-9A-Fa-f]+)> Tj$/);
-      if (tj) out.push((tj[1].match(/../g) ?? []).map((h) => String.fromCharCode(parseInt(h, 16))).join(""));
+/** Every text run in a PDF, read through pdf-lib (see sheetExport.test.ts for why not by scanning for stream markers). */
+async function pdfText(bytes: Uint8Array): Promise<string[]> {
+  const doc = await PDFDocument.load(bytes), out: string[] = [];
+  for (const page of doc.getPages()) {
+    const contents = page.node.Contents();
+    const parts = contents instanceof PDFArray ? contents.asArray() : contents ? [contents] : [];
+    for (const part of parts) {
+      const stream = doc.context.lookup(part);
+      if (!(stream instanceof PDFRawStream)) continue;
+      for (const line of inflateSync(Buffer.from(stream.contents)).toString("latin1").split(/\r?\n/)) {
+        const tj = line.match(/^<([0-9A-Fa-f]+)> Tj$/);
+        if (tj) out.push((tj[1].match(/../g) ?? []).map((h) => String.fromCharCode(parseInt(h, 16))).join(""));
+      }
     }
   }
   return out;
@@ -310,11 +315,11 @@ test("D-12: in an issue-set PDF a callout to a sheet in the same issue is a link
   const [x1, y1, x2, y2] = perPage[1][0].rect, r = CALLOUT_RADIUS_MM, h = 297; // A3 landscape
   assert.ok(Math.abs(x1 - (100 - r) * MM_PT) < 0.01 && Math.abs(x2 - (100 + r) * MM_PT) < 0.01, "the link spans the bubble across");
   assert.ok(Math.abs(y1 - (h - 80 - r) * MM_PT) < 0.01 && Math.abs(y2 - (h - 80 + r) * MM_PT) < 0.01, "and from top to bottom");
-  const printed = pdfText(bytes);
+  const printed = await pdfText(bytes);
   assert.ok(printed.includes(s2.layout.number) && printed.includes(s3.layout.number), "both callouts print the sheet they point to; the one to the sheet outside this issue has no link");
   const without = await exportIssueSetPdf(p, review, new Date("2026-05-01T00:00:00Z"));
   assert.deepEqual((await linksPerPage(without)).map((l) => l.length), [0, 0, 0], "with no references given the PDF has no links and no callouts");
-  assert.ok(!pdfText(without).includes("Detail 1"));
+  assert.ok(!(await pdfText(without)).includes("Detail 1"));
 });
 
 test("D-12: a callout pinned to an older issued revision prints that revision and is not a link, because the older sheet is not in this PDF", async () => {
@@ -326,6 +331,7 @@ test("D-12: a callout pinned to an older issued revision prints that revision an
   const refs = addReference([], { label: "Sect 1", fromSheetId: s1.id, toSheetId: s2.id, toIssueId: "issue-a" }, () => "rp", stamp);
   const bytes = await exportIssueSetPdf(p, reviewIssueSet(p, ids(p), "For construction"), new Date("2026-03-01T00:00:00Z"), { references: refs, placements: [{ referenceId: "rp", x: 100, y: 80 }] });
   assert.deepEqual((await linksPerPage(bytes)).map((l) => l.length), [0, 0, 0]);
-  assert.ok(pdfText(bytes).some((t) => /Rev A/.test(t)), "the callout names the revision it points at");
-  assert.ok(pdfText(bytes).some((t) => /superseded/i.test(t)), "and, Rev A being superseded by Rev B, says so");
+  const printed = await pdfText(bytes);
+  assert.ok(printed.some((t) => /Rev A/.test(t)), "the callout names the revision it points at");
+  assert.ok(printed.some((t) => /superseded/i.test(t)), "and, Rev A being superseded by Rev B, says so");
 });

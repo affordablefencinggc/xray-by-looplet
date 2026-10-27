@@ -22,6 +22,9 @@ import { issuedDrawing } from "./issuedDrawing";
 import { exportIssuedDrawingPdf } from "./issuedDrawingPdf";
 import { logExport } from "../exportLogBrowser";
 import { SheetReferences } from "./SheetReferences";
+import { SheetCalloutPlacer } from "./SheetCalloutPlacer";
+import { activeSheetCallouts, placeCalloutOnSheet, savedCalloutData, useSheetCallouts } from "./useSheetCallouts";
+import { calloutGlyph } from "./sheetCallouts";
 
 type ArchitectSheetsScope = { projectId: string; revision: number; generation: number };
 type ProjectScoped<T> = { projectId: string; value: T };
@@ -155,6 +158,8 @@ export function ArchitectSheets({
     [historicalSheetId, setHistoricalSheetId] = useProjectScopedState<string | null>(p.id, () => null),
     [notice, setNotice] = useProjectScopedState(p.id, () => ""),
     [failure, setFailure] = useProjectScopedState(p.id, () => ""),
+    // D-12: the reference whose callout is waiting for a click on the paper.
+    [placing, setPlacing] = useProjectScopedState<string | null>(p.id, () => null),
     drag = useRef<{ id: string; x: number; y: number; oldX: number; oldY: number } | null>(null),
     svg = useRef<SVGSVGElement>(null),
     latest = useRef(p),
@@ -190,6 +195,9 @@ export function ArchitectSheets({
     v = vs.find((v) => v.id === selected);
 
   latest.current = p;
+  // D-12: the placed references of the project, kept current, and the callouts of the sheet on the paper (none on a frozen issued sheet).
+  const calloutData = useSheetCallouts(p);
+  const previewCallouts = inspectingSheet ? [] : activeSheetCallouts(p, calloutData);
 
   function operationIsCurrent(scope: ArchitectSheetsScope) {
     return architectSheetsScopeIsCurrent(
@@ -270,6 +278,11 @@ export function ArchitectSheets({
       svg.current!.getScreenCTM()!.inverse(),
     );
   }
+  /** Open what a reference points at: an issued revision, or the live sheet. The reference list and a callout on the paper both use this. */
+  function openReference(toSheetId: string, toIssueId: string | null) {
+    if (toIssueId) { setInspectingIssueId(toIssueId); setHistoricalSheetId(toSheetId); setNotice("Opened the referenced issued revision."); }
+    else { setInspectingIssueId(null); setHistoricalSheetId(null); change({ type: "select", sheetId: toSheetId }, "Opened the referenced sheet."); }
+  }
   async function exportPdf() {
       const scope = createArchitectSheetsScope(p, ++operationGeneration.current);
       if (!operationIsCurrent(scope)) return;
@@ -284,7 +297,10 @@ export function ArchitectSheets({
           operationIsCurrent,
           async () => {
             if (issueSnapshot && sheetId) return exportIssuedDrawingPdf(issueSnapshot, sheetId);
-            return { bytes: await exportDrawingPdf(projectSnapshot), filename };
+            // D-12: the callouts placed on this sheet print in the PDF. If the saved record cannot be read, the sheet is exported without them and the person is told.
+            const saved = savedCalloutData(projectSnapshot.id);
+            if (saved.problem) setNotice(`${saved.problem} The sheet was exported without callouts.`);
+            return { bytes: await exportDrawingPdf(projectSnapshot, { callouts: activeSheetCallouts(projectSnapshot, saved) }), filename };
           },
           result => { saveDownload(result.bytes, result.filename, "application/pdf"); logExport("sheet-pdf", projectSnapshot.id, result.filename, projectSnapshot.revision, result.bytes as BlobPart); },
           undefined,
@@ -311,10 +327,8 @@ export function ArchitectSheets({
           <button disabled={busy || Boolean(historical.error)} title="The same vector PDF as the Export vector PDF button above the paper preview" onClick={exportPdf}>{busy ? "Preparing vectors…" : "Export sheet as PDF"}</button>
           <span>{live.length} active · {archived.length} archived · {set.sheets.length}/200 sheets</span>
         </div>
-        <SheetReferences project={p} onOpen={(toSheetId, toIssueId) => {
-          if (toIssueId) { setInspectingIssueId(toIssueId); setHistoricalSheetId(toSheetId); setNotice("Opened the referenced issued revision."); }
-          else { setInspectingIssueId(null); setHistoricalSheetId(null); change({ type: "select", sheetId: toSheetId }, "Opened the referenced sheet."); }
-        }} />
+        <SheetReferences project={p} onOpen={openReference} />
+        {!inspectingSheet && <SheetCalloutPlacer projectId={p.id} sheetId={set.activeId} data={calloutData} placing={placing} onPlacing={setPlacing} disabled={disabled} />}
         {notice && <p role="status">{notice}</p>}
         {failure && <p className="arch-sheet-review" role="alert">{failure}</p>}
         {review && <div className="arch-sheet-review" role="region" aria-label="Review drawing sheet archive">
@@ -437,12 +451,18 @@ export function ArchitectSheets({
                     const projectSnapshot = structuredClone(p);
                     const reviewSnapshot = structuredClone(issueReview);
                     const issuedAt = new Date();
+                    // D-12: callouts placed on the issued sheets print in this PDF, and the ones to another sheet of the issue are links. An unreadable saved record means none.
+                    let calloutProblem: string | null = null;
                     setBusy(true); setNotice(""); setFailure("");
                     try {
                       await exportArchitectSheetsInScope(
                         scope,
                         operationIsCurrent,
-                        () => exportIssueSetPdf(projectSnapshot, reviewSnapshot, issuedAt),
+                        () => {
+                          const saved = savedCalloutData(projectSnapshot.id);
+                          calloutProblem = saved.problem;
+                          return exportIssueSetPdf(projectSnapshot, reviewSnapshot, issuedAt, { references: saved.references, placements: saved.placements });
+                        },
                         (pdf) => saveDownload(pdf, issueFileName(reviewSnapshot, issuedAt), "application/pdf"),
                         () => {
                           if (!operationIsCurrent(scope)) return;
@@ -451,7 +471,7 @@ export function ArchitectSheets({
                           onChange(updated);
                         },
                         () => {
-                          setNotice(`Issued ${reviewSnapshot.sheets.length} sheets with an issue register.`);
+                          setNotice(`Issued ${reviewSnapshot.sheets.length} sheets with an issue register.${calloutProblem ? ` ${calloutProblem} The issue was made without callouts.` : ""}`);
                           setIssueReview(null);
                         },
                         (error) => {
@@ -941,6 +961,15 @@ export function ArchitectSheets({
           role="img"
           aria-label="Scaled architectural drawing sheet"
           viewBox={`0 0 ${w} ${h}`}
+          style={placing ? { cursor: "crosshair" } : undefined}
+          data-placing={placing ?? undefined}
+          onClick={(e) => {
+            // D-12: while a callout is armed, a click on the paper puts it there (inside the frame, above the title block).
+            if (!placing || disabled || inspectingSheet) return;
+            const result = placeCalloutOnSheet(p.id, placing, at(e), [w, h]);
+            if (result.ok) { setPlacing(null); setFailure(""); setNotice("Callout placed. It prints on this sheet's PDF."); }
+            else { setNotice(""); setFailure(result.error); }
+          }}
           onPointerMove={(e) => {
             if (disabled || inspectingSheet || !drag.current) return;
             const pt = at(e),
@@ -981,7 +1010,7 @@ export function ArchitectSheets({
                 data-viewport={v.id}
                 transform={`translate(${v.x} ${v.y})`}
                 onPointerDown={(e) => {
-                  if (disabled || inspectingSheet) return;
+                  if (disabled || inspectingSheet || placing) return;
                   e.stopPropagation();
                   setSelected(v.id);
                   const pt = at(e);
@@ -1008,6 +1037,29 @@ export function ArchitectSheets({
                   {v.view.toUpperCase()} / {drawingModel.levels.find((l) => l.id === v.levelId)?.name} / 1:
                   {v.scale}
                 </text>
+              </g>
+            );
+          })}
+          {previewCallouts.map((c) => {
+            const g = calloutGlyph(c);
+            return (
+              <g
+                key={c.referenceId}
+                data-callout={c.referenceId}
+                data-callout-state={c.state}
+                style={{ cursor: placing ? "crosshair" : "pointer" }}
+                onClick={(e) => {
+                  if (placing) return; // armed: the click places a callout, it does not open one
+                  e.stopPropagation();
+                  openReference(c.toSheetId, c.toIssueId);
+                }}
+              >
+                <title>{`${c.label}: opens ${c.sheetNumber}${c.revision ? ` at Rev ${c.revision}` : ""}${c.state === "ok" ? "" : ` (${c.caption.at(-1)?.toLowerCase()})`}`}</title>
+                <circle cx={g.circle.cx} cy={g.circle.cy} r={g.circle.r} fill="#fffefa" stroke={g.circle.dashed ? "#a61f1f" : "#26343d"} strokeWidth=".35" strokeDasharray={g.circle.dashed ? "1.2 1" : undefined} />
+                <line x1={g.divider.x1} y1={g.divider.y1} x2={g.divider.x2} y2={g.divider.y2} stroke={g.circle.dashed ? "#a61f1f" : "#26343d"} strokeWidth=".25" />
+                {g.texts.map((t, i) => (
+                  <text key={i} x={t.x} y={t.y} fontSize={t.size} textAnchor="middle" fill={t.red ? "#a61f1f" : "#26343d"} style={{ pointerEvents: "none" }}>{t.text}</text>
+                ))}
               </g>
             );
           })}

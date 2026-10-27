@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { PDFDocument, StandardFonts } from "pdf-lib";
+import { PDFArray, PDFDocument, PDFRawStream, StandardFonts } from "pdf-lib";
 import { exportDrawingPdf } from "./sheets.ts";
 import { demonstration, validateProject } from "./model.ts";
 
@@ -165,12 +165,23 @@ function twoSheetProject() {
 const liveReference = (a: { id: string }, b: { id: string }, label = "Detail 3", id = "ref-live"): SheetReference[] =>
   addReference([], { label, fromSheetId: a.id, toSheetId: b.id, toIssueId: null }, () => id, AT);
 
+/**
+ * The decoded content of each page, read through pdf-lib. Scanning the bytes for "stream" and "endstream" would cut a stream whose last compressed byte is a
+ * carriage return (that byte is taken for part of the delimiter), and that stream would silently drop out of the result.
+ */
+async function pageContents(bytes: Uint8Array): Promise<string[]> {
+  const doc = await PDFDocument.load(bytes);
+  return doc.getPages().map((page) => {
+    const contents = page.node.Contents();
+    const parts = contents instanceof PDFArray ? contents.asArray() : contents ? [contents] : [];
+    return parts.map((part) => { const stream = doc.context.lookup(part); return stream instanceof PDFRawStream ? inflateSync(Buffer.from(stream.contents)).toString("latin1") : ""; }).join("\n");
+  });
+}
+
 /** Every text run in a PDF with the text position the page sets before it is shown. */
-function textRuns(bytes: Uint8Array) {
-  const text = Buffer.from(bytes).toString("latin1"), out: { text: string; x: number; y: number }[] = [];
-  for (const m of text.matchAll(/stream\r?\n([\s\S]*?)\r?\nendstream/g)) {
-    let content: string;
-    try { content = inflateSync(Buffer.from(m[1], "latin1")).toString("latin1"); } catch { continue; }
+async function textRuns(bytes: Uint8Array) {
+  const out: { text: string; x: number; y: number }[] = [];
+  for (const content of await pageContents(bytes)) {
     let x = 0, y = 0;
     for (const line of content.split(/\r?\n/)) {
       const tm = line.match(/^1 0 0 1 (-?[\d.]+) (-?[\d.]+) Tm$/);
@@ -182,13 +193,8 @@ function textRuns(bytes: Uint8Array) {
   return out;
 }
 /** Bezier curves drawn on a PDF: a circle is four of them. */
-function curveCount(bytes: Uint8Array) {
-  const text = Buffer.from(bytes).toString("latin1");
-  let n = 0;
-  for (const m of text.matchAll(/stream\r?\n([\s\S]*?)\r?\nendstream/g)) {
-    try { n += inflateSync(Buffer.from(m[1], "latin1")).toString("latin1").split(/\r?\n/).filter((l) => / c$/.test(l)).length; } catch { /* not a content stream */ }
-  }
-  return n;
+async function curveCount(bytes: Uint8Array) {
+  return (await pageContents(bytes)).reduce((n, content) => n + content.split(/\r?\n/).filter((l) => / c$/.test(l)).length, 0);
 }
 
 test("D-12: a callout's place on its sheet is saved per project with compare-and-write, replaced when placed again, refused off the sheet, and a damaged record blocks", () => {
@@ -296,11 +302,11 @@ test("D-12: a placed callout is drawn on the exported sheet where it was placed,
   const [, h] = paperSize(p);
   const plain = await exportDrawingPdf(p);
   const drawn = await exportDrawingPdf(p, { callouts });
-  assert.ok(!textRuns(plain).some((r) => r.text === "Detail 3"), "a sheet exported with no callouts carries none");
-  assert.equal(curveCount(drawn) - curveCount(plain), 4, "the bubble is one circle: four curves");
+  assert.ok(!(await textRuns(plain)).some((r) => r.text === "Detail 3"), "a sheet exported with no callouts carries none");
+  assert.equal((await curveCount(drawn)) - (await curveCount(plain)), 4, "the bubble is one circle: four curves");
   const font = await helvetica();
   const glyph = calloutGlyph(callouts[0]);
-  const runs = textRuns(drawn);
+  const runs = await textRuns(drawn);
   for (const g of glyph.texts) {
     const run = runs.find((r) => r.text === g.text);
     assert.ok(run, `${g.text} is on the sheet`);
