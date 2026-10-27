@@ -2,6 +2,7 @@ import { sha256 } from "@noble/hashes/sha2.js";
 import { getCalibrationForSheet, sourceBoundCalibrationIssue } from "./calibration.ts";
 import { sourceDrawingRevisionContext } from "./calibrationRevision.ts";
 import { AREA_DUPLICATE_SHARE, MARKER_DUPLICATE_DISTANCE, takeoffOverlapDisposition } from "./takeoffOverlapReview.ts";
+import { coverShare, prepareArea, type PreparedArea } from "./takeoffAreaOverlap.ts";
 
 export { MARKER_DUPLICATE_DISTANCE };
 import {
@@ -559,42 +560,22 @@ function detectMarkerDuplicatePairs(
 }
 
 /**
- * Share of the smaller outline's area that the other outline covers, estimated on a fixed grid so the answer is
- * deterministic and its cost bounded. Holes are ignored: only the outer outlines are compared.
+ * Share of the smaller area that the other covers, measured exactly (see takeoffAreaOverlap.ts): each area is its outline with its
+ * deductions cut out, and the two regions are clipped against each other. A hole is not space another area can duplicate. An outline that
+ * cannot be measured throws; it never reads as no overlap.
  */
-const AREA_SAMPLE_GRID = 64;
 const MAX_AREA_ENTITIES_PER_GROUP = 60;
+/** Corners in an area's outline and all of its deductions together. */
 const MAX_AREA_VERTICES = 500;
-function ringArea(ring: readonly { x: number; y: number }[]): number {
-  let sum = 0;
-  for (let i = 0; i < ring.length; i += 1) { const a = ring[i], b = ring[(i + 1) % ring.length]; sum += a.x * b.y - b.x * a.y; }
-  return Math.abs(sum) / 2;
-}
-function insideRing(ring: readonly { x: number; y: number }[], x: number, y: number): boolean {
-  let inside = false;
-  for (let i = 0, j = ring.length - 1; i < ring.length; j = i, i += 1) {
-    const a = ring[i], b = ring[j];
-    if ((a.y > y) !== (b.y > y) && x < ((b.x - a.x) * (y - a.y)) / (b.y - a.y) + a.x) inside = !inside;
-  }
-  return inside;
-}
-export function areaCoverShare(left: readonly { x: number; y: number }[], right: readonly { x: number; y: number }[]): number {
-  const [small, large] = ringArea(left) <= ringArea(right) ? [left, right] : [right, left];
-  const xs = small.map((p) => p.x), ys = small.map((p) => p.y);
-  const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
-  if (!(maxX > minX) || !(maxY > minY)) return 0;
-  let inSmall = 0, inBoth = 0;
-  for (let i = 0; i < AREA_SAMPLE_GRID; i += 1) for (let j = 0; j < AREA_SAMPLE_GRID; j += 1) {
-    const x = minX + ((i + 0.5) / AREA_SAMPLE_GRID) * (maxX - minX), y = minY + ((j + 0.5) / AREA_SAMPLE_GRID) * (maxY - minY);
-    if (!insideRing(small, x, y)) continue;
-    inSmall += 1;
-    if (insideRing(large, x, y)) inBoth += 1;
-  }
-  return inSmall === 0 ? 0 : inBoth / inSmall;
+/** A pair at exactly half is held (the rule is "at least half"), so a share that floating point lands a hair under it is held too. */
+const AREA_SHARE_TOLERANCE = 1e-9;
+type AreaRing = readonly { x: number; y: number }[];
+export function areaCoverShare(left: AreaRing, right: AreaRing, leftHoles: readonly AreaRing[] = [], rightHoles: readonly AreaRing[] = []): number {
+  return coverShare(prepareArea({ ring: left, holes: leftHoles }), prepareArea({ ring: right, holes: rightHoles }));
 }
 
 /**
- * T-08: finds area measurements whose outlines cover each other on the same sheet and takeoff item. Like lines and
+ * T-08: finds area measurements whose areas (outline minus deductions) cover each other on the same sheet and takeoff item. Like lines and
  * markers it never decides which one is the duplicate: a pair is held until an operator keeps both or excludes one,
  * and the decision binds to the source hash and to both outlines (holes included in the fingerprint).
  */
@@ -604,7 +585,7 @@ function detectAreaDuplicatePairs(
   document: { id: string; sha256: string },
 ): { pairs: TakeoffOverlapPair[]; issues: TakeoffOverlapAnalysisIssue[] } {
   const items = new Map((job.takeoffItems ?? []).map((item) => [item.id, item]));
-  type AreaCandidate = { measurement: TakeoffMeasurement; ring: { x: number; y: number }[]; fingerprint: string };
+  type AreaCandidate = { measurement: TakeoffMeasurement; ring: { x: number; y: number }[]; holes: { x: number; y: number }[][]; prepared: PreparedArea | null; fingerprint: string };
   const groups = new Map<string, AreaCandidate[]>();
   for (const measurement of measurements) {
     if (
@@ -622,6 +603,8 @@ function detectAreaDuplicatePairs(
     group.push({
       measurement,
       ring: annotation.points.map((p) => ({ x: p.x, y: p.y })),
+      holes: (annotation.measurement?.holes ?? []).map((hole) => hole.map((p) => ({ x: p.x, y: p.y }))),
+      prepared: null,
       fingerprint: sha256Hex([annotation.points.map((p) => [p.x, p.y]), (annotation.measurement?.holes ?? []).map((hole) => hole.map((p) => [p.x, p.y]))]),
     });
     groups.set(key, group);
@@ -631,7 +614,7 @@ function detectAreaDuplicatePairs(
   for (const group of groups.values()) {
     if (group.length < 2) continue;
     const itemId = group[0].measurement.itemId!, sheet = group[0].measurement.sheet;
-    if (group.length > MAX_AREA_ENTITIES_PER_GROUP || group.some((c) => c.ring.length > MAX_AREA_VERTICES)) {
+    if (group.length > MAX_AREA_ENTITIES_PER_GROUP || group.some((c) => c.ring.length + c.holes.reduce((count, hole) => count + hole.length, 0) > MAX_AREA_VERTICES)) {
       issues.push({
         entityKind: "area", itemId, sheet, measurementCount: group.length,
         reason: "The duplicate-area scan limit was reached. Areas in this item and sheet are held until the set or the outlines are reduced.",
@@ -639,14 +622,28 @@ function detectAreaDuplicatePairs(
       });
       continue;
     }
-    const ordered = [...group].sort((a, b) => {
+    // Each area is turned into its net region once. One that cannot be measured is held on its own, like a scan that hit its limit.
+    const measurable: AreaCandidate[] = [];
+    for (const candidate of group) {
+      try {
+        candidate.prepared = prepareArea({ ring: candidate.ring, holes: candidate.holes });
+        measurable.push(candidate);
+      } catch {
+        issues.push({
+          entityKind: "area", itemId, sheet, measurementCount: 1,
+          reason: "The overlap of this area could not be measured, so it is held until its outline is corrected.",
+          entityKeys: [overlapEntityKey("area", candidate.measurement.entityId)],
+        });
+      }
+    }
+    const ordered = [...measurable].sort((a, b) => {
       const left = overlapEntityKey("area", a.measurement.entityId), right = overlapEntityKey("area", b.measurement.entityId);
       return left < right ? -1 : left > right ? 1 : 0;
     });
     for (let leftIndex = 0; leftIndex < ordered.length - 1; leftIndex += 1) {
       for (let rightIndex = leftIndex + 1; rightIndex < ordered.length; rightIndex += 1) {
         const a = ordered[leftIndex], b = ordered[rightIndex];
-        if (areaCoverShare(a.ring, b.ring) < AREA_DUPLICATE_SHARE) continue;
+        if (coverShare(a.prepared!, b.prepared!) < AREA_DUPLICATE_SHARE - AREA_SHARE_TOLERANCE) continue;
         const leftRef = { entityType: "area" as const, entityId: a.measurement.entityId, geometryFingerprint: a.fingerprint };
         const rightRef = { entityType: "area" as const, entityId: b.measurement.entityId, geometryFingerprint: b.fingerprint };
         const scope = { projectId: job.id, documentId: document.id, sourceSha256: document.sha256, sheet, itemId, left: leftRef, right: rightRef };

@@ -1,0 +1,54 @@
+T-08 exact area overlap: gate results on the branch tip (plain text, real numbers)
+
+Branch: feature/editor-area-overlap in C:\repos\xray-engine-w-editor
+Based on: e6fe47a5 (Merge w-plan feature/plan-opening-evidence)
+Code commit when the gates ran: 821f410a
+Machine run: 2026-10-27 evening, Windows 11, node v24.19.0, npm 11.17.0, tsc 5.9.3, polygon-clipping 0.15.7 (already a dependency)
+
+1. node --experimental-strip-types --test src/studio/takeoffAreaDuplicates.test.ts
+   19 tests, 19 pass, 0 fail (9 existed before and are unchanged, 10 are new in "T-08 exact area overlap").
+
+2. node scripts/run-src-tests.mjs
+   exit 0. 13 batches. 4460 tests, 4459 pass, 0 fail, 1 skipped.
+   The manifest was not edited: the tests were added to src/studio/takeoffAreaDuplicates.test.ts, which is already registered.
+   New non-test file: src/studio/takeoffAreaOverlap.ts (nothing to register).
+
+3. npx tsc --noEmit
+   exit 0, no diagnostics.
+
+4. npm run build
+   exit 0. db:migrate: "DATABASE_URL not set - skipping (the PGLite fallback migrates itself)".
+
+5. Planning suites (assessment, audit-crosswalk, audit-reference-lock, evidence-paths, industry-work/coordination)
+   34 tests, 34 pass, 0 fail.
+
+6. node scripts/proof-expiry.mjs
+   15 verified rows: 15 current, 0 expired, 0 unpinned.
+   43 partial rows with a pinned proof: 32 fresh, 11 stale. The only partial row this branch makes newly stale is T-08 itself
+   (changed since 9c8adefc: takeoffAreaDuplicates.test.ts, takeoffItems.ts, takeoffOverlapReview.ts). The other stale rows
+   (X-07, U-05, U-06, Z-09, Z-12, C-12, T-05, R-14, R-08, R-07) were already stale on the integration tip.
+   No verified row expires. No row was re-proved.
+
+7. Python engine suite
+   NOT RUN: no file under engine/python changed.
+
+8. Browser journey (headless Chromium, Playwright, real pointer events for every corner, deduction corner and scale-bar point)
+   Green run at commit 821f410a, no uncommitted change in the source paths it exercises:
+     desktop-1280x800: 20 checks passed. tablet-834x1112: 20 checks passed. 0 browser errors.
+   Red run with the previous takeoffItems.ts put back (git show e6fe47a5:src/studio/takeoffItems.ts):
+     both viewports fail at "the review lists exactly those pairs". The previous code listed Slab 3 + Slab 4 and Slab 5 + Slab 6
+     (an area drawn wholly inside another's deduction) and did not list Slab 1 + Slab 2, which share 50.57 percent.
+   Result files: browser/t08-exact-overlap.json and browser/t08-exact-overlap.red.json.
+
+9. Mutations (tests/red-mutations.mjs, result in tests/red-mutations.json)
+   9 deliberate breaks, including the previous takeoffItems.ts put back; each turns at least one test red (the previous file turns 9 red).
+   The files are restored and the suite is 19/19 afterwards.
+
+10. Old estimator against the exact measure (tests/old-grid-vs-exact.mjs, result in tests/old-grid-vs-exact.json)
+    8 named cases: 5 change decision (4 pairs the old grid held that are not duplicates, 1 pair it let through that is).
+
+11. Cost at the scan limits (tests/timing.mjs, result in tests/timing.json)
+    60 areas of 4 corners, all overlapping (1770 pairs): about 39 ms.
+    60 areas of 500 corners, all overlapping: about 1.6 s for all 1770 pairs, 7 ms to prepare the 60 areas.
+    60 areas of 250 corners with a 250-corner deduction each: about 1.8 s.
+    Per pair on 500-corner areas (sample of 40): old 64 x 64 grid 6.21 ms, exact 0.95 ms.
