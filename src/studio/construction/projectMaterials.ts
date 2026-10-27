@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { storageWriteFailure } from "../../lib/storageFailure.ts";
 import { aiRunSchema } from "./aiMaterials.ts";
 import { materialLineSchema, materialLineTotals, newMaterialLine } from "./materialRegister.ts";
 
@@ -591,7 +592,7 @@ export function saveProjectMaterials(
   } catch (e) {
     return {
       ...session,
-      error: `Inventory was not saved: ${e instanceof Error ? e.message : String(e)}`,
+      error: storageWriteFailure("The material inventory", e),
     };
   }
 }

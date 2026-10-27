@@ -1,4 +1,5 @@
 import { authoredSheets } from "./authoredSheetSet.ts";
+import { storageWriteFailure } from "../../lib/storageFailure.ts";
 import { issueHistory } from "./issueHistory.ts";
 import type { ArchitectProject } from "./model.ts";
 
@@ -48,7 +49,7 @@ export function saveSheetReferences(storage: Store, session: SheetReferenceSessi
     const raw = JSON.stringify({ projectId: session.projectId, references: next });
     storage.setItem(key, raw);
     return { projectId: session.projectId, value: next, raw, blocked: false, error: null };
-  } catch (e) { return { ...session, error: `Sheet references were not saved: ${e instanceof Error ? e.message : String(e)}` }; }
+  } catch (e) { return { ...session, error: storageWriteFailure("Sheet references", e) }; }
 }
 
 export type ReferenceStatus =

@@ -12,6 +12,7 @@ import { clearLastPanes } from "./lastPane";
 import {
   emptyReferencePriceSheet,
   persistReferencePriceSheet,
+  ReferenceRatesNotSavedError,
   readReferencePriceSheet,
   type ReferencePriceSheet,
   type ReferencePriceSheetSession,
@@ -390,8 +391,10 @@ function PriceSheets({ projectId }: { projectId: string }) {
       const saved = persistReferencePriceSheet(localStorage, session, { currency, rows });
       if (useStudio.getState().job.id !== projectId) return;
       setState(previous => !previous || previous.session.projectId !== projectId ? previous : { session: saved, status: "Project reference rates saved on this device." });
-    } catch {
-      setState(previous => !previous || previous.session.projectId !== projectId ? previous : { ...previous, status: "Could not save. Your previous project reference rates are preserved." });
+    } catch (error) {
+      // A full browser and a newer copy in another window are different problems with different next steps: say which one it was.
+      const why = error instanceof ReferenceRatesNotSavedError ? error.message : "Could not save. Your previous project reference rates are preserved.";
+      setState(previous => !previous || previous.session.projectId !== projectId ? previous : { ...previous, status: why });
     }
   };
   return (

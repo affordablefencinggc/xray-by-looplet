@@ -1,4 +1,5 @@
 import {inspectSiteFile} from './siteFile.ts';
+import {isStorageFullFailure,storageWriteFailure} from '../lib/storageFailure.ts';
 
 export const SITE_LIBRARY_DB='xray-project-sites-v1';
 export interface SavedSiteSummary {id:string;projectId:string;name:string;address:string|null;savedAt:string;sha256:string;sizeBytes:number}
@@ -24,7 +25,7 @@ function summary(value:unknown,projectId:string):SavedSiteSummary{
  if(!r||r.projectId!==projectId||typeof r.id!=='string'||!r.id||typeof r.name!=='string'||!r.name.trim()||r.name.length>200||!(r.address===null||typeof r.address==='string')||typeof r.savedAt!=='string'||!Number.isFinite(Date.parse(r.savedAt))||typeof r.sha256!=='string'||!/^[a-f0-9]{64}$/.test(r.sha256)||!Number.isSafeInteger(r.sizeBytes)||r.sizeBytes<20||r.sizeBytes>32*1024*1024)throw Error('Saved site information is invalid or belongs to another project. Original data is preserved.');
  return r;
 }
-function completed(tx:IDBTransaction):Promise<void>{return new Promise((resolve,reject)=>{tx.oncomplete=()=>resolve();tx.onabort=()=>reject(tx.error??Error('Site storage transaction was aborted.'));tx.onerror=()=>reject(tx.error??Error('Site storage transaction failed.'));});}
+function completed(tx:IDBTransaction):Promise<void>{return new Promise((resolve,reject)=>{tx.oncomplete=()=>resolve();const why=(fallback:string)=>isStorageFullFailure(tx.error)?Error(storageWriteFailure('The site',tx.error)):Error(tx.error?.message?.trim()||fallback);tx.onabort=()=>reject(why('Site storage transaction was aborted.'));tx.onerror=()=>reject(why('Site storage transaction failed.'));});}
 
 /** Immutable, device/origin-local snapshot. No project/customer data leaves this device. */
 export async function saveSite(projectId:string,input:{bytes:ArrayBuffer;name:string}):Promise<SavedSiteSummary>{

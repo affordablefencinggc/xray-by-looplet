@@ -1,3 +1,4 @@
+import { storageWriteFailure } from "../../lib/storageFailure.ts";
 import { z } from "zod";
 
 /**
@@ -71,6 +72,11 @@ export function readReferencePriceSheet(storage: Pick<Storage, "getItem">, proje
   }
 }
 
+/** A save that was refused for a reason the person can act on; its message is already in words and is the one to show. */
+export class ReferenceRatesNotSavedError extends Error {
+  constructor(message: string) { super(message); this.name = "ReferenceRatesNotSavedError"; }
+}
+
 /** Performs a compare-and-write at this project address only. */
 export function persistReferencePriceSheet(
   storage: StoragePort,
@@ -81,8 +87,9 @@ export function persistReferencePriceSheet(
   const next = referencePriceSheetSchema.parse(value);
   const key = referencePriceSheetKey(session.projectId);
   if (storage.getItem(key) !== session.raw)
-    throw Error("Project reference rates changed in another window. Reload before saving.");
+    throw new ReferenceRatesNotSavedError("Project reference rates changed in another window. Reload before saving; your previous saved rates are unchanged.");
   const raw = JSON.stringify(next);
-  storage.setItem(key, raw);
+  try { storage.setItem(key, raw); }
+  catch (error) { throw new ReferenceRatesNotSavedError(storageWriteFailure("Project reference rates", error)); }
   return { projectId: session.projectId, value: next, raw, blocked: false, error: null };
 }

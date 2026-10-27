@@ -91,7 +91,7 @@ test("archive write failure prevents restore, and primary write failure preserve
     const { session, storage, data, value } = fixture(), original = session.raw;
     const failing = { ...storage, setItem: (key: string, text: string) => { if (key.includes(":recovery:") === failArchive) throw Error("Quota failure"); data.set(key, text); } };
     const result = applyTakeoffTransfer(failing, session, previewBackupRestore(session, value), "archive-1");
-    assert.match(result.error!, /Quota/); assert.equal(storage.getItem(takeoffKey(value.projectId)), original);
+    assert.match(result.error!, /storage is full/); assert.ok(!/Quota failure/.test(result.error!), "the browser's own words are not quoted"); assert.equal(storage.getItem(takeoffKey(value.projectId)), original);
     if (!failArchive) assert.equal(storage.getItem(takeoffKey(value.projectId) + ":recovery:archive-1"), original);
   }
 });
