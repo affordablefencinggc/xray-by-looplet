@@ -90,6 +90,6 @@ export function persistReferencePriceSheet(
     throw new ReferenceRatesNotSavedError("Project reference rates changed in another window. Reload before saving; your previous saved rates are unchanged.");
   const raw = JSON.stringify(next);
   try { storage.setItem(key, raw); }
-  catch (error) { throw new ReferenceRatesNotSavedError(storageWriteFailure("Project reference rates", error)); }
+  catch (error) { throw new ReferenceRatesNotSavedError(storageWriteFailure("Project reference rates", error, { plural: true })); }
   return { projectId: session.projectId, value: next, raw, blocked: false, error: null };
 }
