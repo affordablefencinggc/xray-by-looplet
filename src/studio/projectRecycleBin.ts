@@ -81,7 +81,8 @@ export type PermanentDeleteResult = { registry: ProjectRegistry; removedKeys: st
 export async function describeProjectDeletion(storage: RecycleStorage, id: string, stores: Pick<PermanentDeleteStores, "photos">, records: ProjectRecordStore[] = []):
   Promise<{ keys: number; plans: number; photos: number; records: { id: string; label: string; count: number }[] }> {
   const shelf = shelfIsIntact(storage, id);
-  const plans = shelf ? new Set(parseFencingJob(JSON.parse(shelf)).documents.map(document => document.id)).size : 0;
+  // The built-in sample drawing is not a stored original, so it is not counted.
+  const plans = shelf ? new Set(parseFencingJob(JSON.parse(shelf)).documents.filter(document => document.source !== "sample").map(document => document.id)).size : 0;
   const photos = new Set((await stores.photos.list(id)).map(photo => photo.id)).size;
   return { keys: projectLocalKeys(storage, id).length, plans, photos, records: await Promise.all(records.map(async store => ({ id: store.id, label: store.label, count: await store.count(id) }))) };
 }
@@ -108,7 +109,7 @@ async function removeBinnedProject(storage: RecycleStorage, id: string, expected
   const next = { ...registry, entries: registry.entries.filter(item => item.id !== id) };
   writeRegistry(storage, next, expectedRegistryRaw, "The delete was not confirmed saved. Refresh the library to check its state.");
   writeTabs(storage, readTabs(storage).filter(tab => tab !== id));
-  return { registry: next, removedKeys: keys, removedPlans: documentIds.length, removedPhotos: photoIds.length, removedRecords };
+  return { registry: next, removedKeys: keys, removedPlans: new Set(job.documents.filter(document => document.source !== "sample").map(document => document.id)).size, removedPhotos: photoIds.length, removedRecords };
 }
 
 /** Irreversible. Needs the project already in the bin and its exact name typed. */

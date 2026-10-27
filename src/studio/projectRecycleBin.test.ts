@@ -178,6 +178,16 @@ test("the delete review counts exactly what would go before anything is deleted"
   assert.deepEqual(records.log, []);
 });
 
+test("the built-in sample drawing is not counted or reported as a stored original", async () => {
+  const w = world(), records = recordStores();
+  const sample = { ...doc, id: "doc-sample", source: "sample" as const };
+  const withSample = { ...job("job-1", "Garden wall"), documents: [doc, sample] };
+  w.store.set(shelfKey("job-1"), JSON.stringify(withSample));
+  assert.equal((await describeProjectDeletion(w.storage, "job-1", w.stores, records.list)).plans, 1);
+  moveProjectToBin(w.storage, "job-1", w.raw(), T);
+  assert.equal((await permanentlyDeleteProject(w.storage, "job-1", w.raw(), "Garden wall", w.stores)).removedPlans, 1);
+});
+
 test("a binned project reports its retention: 30 days from the day it was binned", () => {
   const w = world();
   moveProjectToBin(w.storage, "job-1", w.raw(), "2026-10-01T00:00:00.000Z");
