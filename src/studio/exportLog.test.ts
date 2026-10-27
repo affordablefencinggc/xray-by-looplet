@@ -371,3 +371,11 @@ test("the sign-off lives in the export log record: saving it keeps the entries, 
   assert.equal(readSignOff(s, "job-1")?.checker, "A. Checker", "recording an export did not drop the sign-off");
   assert.deepEqual(Object.keys(s.dump()), [exportLogKey("job-1")], "one key, the export log record");
 });
+
+test("only revisions that could be read are stored with a sign-off; an unreadable one is left out, never guessed", () => {
+  const s = store();
+  assert.equal(saveSignOff(s, "job-1", "A. Checker", "Geometry only", { project: 3, design: null, "price-books": Number.NaN, "electrical-drafts": -1 }, NOW).ok, true);
+  assert.deepEqual(readSignOff(s, "job-1")?.revisions, { project: 3 });
+  assert.equal(saveSignOff(s, "job-1", "A. Checker", "Geometry only", { project: 2.5, design: 0 }, NOW).ok, true);
+  assert.deepEqual(readSignOff(s, "job-1")?.revisions, { design: 0 }, "a fraction is dropped, zero is a real revision");
+});
