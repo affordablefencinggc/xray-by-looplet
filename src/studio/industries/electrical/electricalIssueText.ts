@@ -154,6 +154,48 @@ export function electricalIssueSentence(issue: Issue): string {
       return `Inverter ${num(issue.inverterId)}: the array is ${num(issue.arrayKw)} kW, above its maximum DC input of ${num(issue.maxDcInputKw)} kW.`;
     case "inverter-has-no-strings":
       return `Inverter ${num(issue.inverterId)} has no strings listed, so its array power is unknown.`;
+    case "incomplete-telecom-port": {
+      const fields = Array.isArray(issue.missingFields) ? issue.missingFields.join(", ") : "device, id or source";
+      return `Port ${num(issue.portId) || "(blank)"} needs ${fields} before it can be traced.${typeof issue.sourceReference === "string" && issue.sourceReference ? ` Source: ${issue.sourceReference}.` : ""}`;
+    }
+    case "duplicate-telecom-port": {
+      const sources = Array.isArray(issue.sourceReferences) ? issue.sourceReferences.filter(Boolean).join("; ") : "";
+      return `Port ${num(issue.portId)} appears more than once${sources ? ` in ${sources}` : ""}. Resolve the supplied records before calculating a fibre budget.`;
+    }
+    case "incomplete-telecom-fibre": {
+      const fields = Array.isArray(issue.missingFields) ? issue.missingFields.join(", ") : "fibre id, endpoints or source";
+      return `Fibre ${num(issue.fibreId) || "(blank)"} needs ${fields} before it can be traced.${typeof issue.sourceReference === "string" && issue.sourceReference ? ` Source: ${issue.sourceReference}.` : ""}`;
+    }
+    case "duplicate-telecom-fibre": {
+      const sources = Array.isArray(issue.sourceReferences) ? issue.sourceReferences.filter(Boolean).join("; ") : "";
+      return `Fibre ${num(issue.fibreId)} appears more than once${sources ? ` in ${sources}` : ""}. Resolve the supplied records before calculating a budget.`;
+    }
+    case "unresolved-telecom-fibre-port":
+      return `Fibre ${num(issue.fibreId)} names port ${num(issue.portId)}, which ${issue.reason === "ambiguous" ? "appears more than once" : issue.reason === "incomplete" ? "does not have a complete sourced record" : "is not listed"}.${typeof issue.sourceReference === "string" && issue.sourceReference ? ` Fibre source: ${issue.sourceReference}.` : ""}`;
+    case "invalid-telecom-number":
+      return issue.reason === "missing"
+        ? `Fibre ${num(issue.fibreId)} has no ${num(issue.field)} value.${typeof issue.sourceReference === "string" && issue.sourceReference ? ` Source: ${issue.sourceReference}.` : ""}`
+        : `Fibre ${num(issue.fibreId)} has an unsupported ${num(issue.field)} value of ${num(issue.value)}; enter a positive decimal.${typeof issue.sourceReference === "string" && issue.sourceReference ? ` Source: ${issue.sourceReference}.` : ""}`;
+    case "incomplete-telecom-splice": {
+      const fields = Array.isArray(issue.missingFields) ? issue.missingFields.join(", ") : "splice id, fibre id or source";
+      return `Splice ${num(issue.spliceId) || "(blank)"} needs ${fields} before it can be traced.${typeof issue.sourceReference === "string" && issue.sourceReference ? ` Source: ${issue.sourceReference}.` : ""}`;
+    }
+    case "duplicate-telecom-splice": {
+      const sources = Array.isArray(issue.sourceReferences) ? issue.sourceReferences.filter(Boolean).join("; ") : "";
+      return `Splice ${num(issue.spliceId)} appears more than once${sources ? ` in ${sources}` : ""}. Resolve the supplied records before calculating a budget.`;
+    }
+    case "splice-for-unknown-telecom-fibre":
+      return `Splice ${num(issue.spliceId)} names fibre ${num(issue.fibreId)}, which is not in the fibre list.${typeof issue.sourceReference === "string" && issue.sourceReference ? ` Source: ${issue.sourceReference}.` : ""}`;
+    case "missing-telecom-loss-source":
+      return `Enter the source reference for ${num(issue.field)} before calculating a loss budget.`;
+    case "invalid-telecom-loss-input":
+      return issue.reason === "missing"
+        ? `Enter your supplied ${num(issue.field)} value before calculating a loss budget.`
+        : `${num(issue.field)} has an unsupported value of ${num(issue.value)}; enter a non-negative decimal.${typeof issue.sourceReference === "string" && issue.sourceReference ? ` Source: ${issue.sourceReference}.` : ""}`;
+    case "telecom-loss-overflow": {
+      const sources = Array.isArray(issue.sourceReferences) ? issue.sourceReferences.filter(Boolean).join("; ") : "";
+      return `The loss calculation for fibre ${num(issue.fibreId)} is outside the supported numeric range${sources ? ` using ${sources}` : ""}.`;
+    }
     case "incomplete-control-tag-mapping": {
       const fields = Array.isArray(issue.missingFields) ? issue.missingFields.join(", ") : "device, terminal or channel";
       return `Tag ${num(issue.tag)} needs ${fields} before its mapping is complete.${typeof issue.sourceReference === "string" && issue.sourceReference ? ` Source: ${issue.sourceReference}.` : ""}`;

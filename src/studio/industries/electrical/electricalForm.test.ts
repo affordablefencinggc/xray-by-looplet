@@ -7,6 +7,9 @@ import {
   createEmptyElectricalTestRequirement,
   createEmptyElectricalTestResult,
   createEmptyElectricalControlsIoEntry,
+  createEmptyElectricalTelecomPort,
+  createEmptyElectricalTelecomFibre,
+  createEmptyElectricalTelecomSplice,
   createEmptyElectricalAssignment,
   createEmptyElectricalBoard,
   createEmptyElectricalContainmentRoute,
@@ -171,7 +174,7 @@ test("N-01 voltage-drop refusal names Run 2 when Run 1 is blank", () => {
 });
 test("an empty worksheet reports nothing at all, not a zero", () => {
   const result = calculateElectricalForm(createEmptyElectricalForm());
-  assert.deepEqual(result, { voltageDrop: null, loadSchedule: null, boardSchedule: null, controlsIo: null, lighting: null, protection: null, earthing: null, testHandover: null, energySystem: null, containment: null, circuitBoardJoin: null, circuitIdentity: null, singleLineDiagram: null });
+  assert.deepEqual(result, { voltageDrop: null, loadSchedule: null, boardSchedule: null, controlsIo: null, telecom: null, lighting: null, protection: null, earthing: null, testHandover: null, energySystem: null, containment: null, circuitBoardJoin: null, circuitIdentity: null, singleLineDiagram: null });
 });
 
 test("N-09 controls I/O mappings calculate as exact, sourced, unverified rows", () => {
@@ -185,6 +188,33 @@ test("N-09 controls I/O mappings calculate as exact, sourced, unverified rows", 
   assert.equal(incomplete.controlsIo?.issues[0].kind, "incomplete-control-tag-mapping");
   assert.deepEqual(calculateElectricalForm(form()).controlsIo, null);
 });
+test("N-10 form joins sourced telecom records and supplied loss inputs into an unverified budget", () => {
+  const portA = { ...createEmptyElectricalTelecomPort(), portId: "P-01", deviceId: "SW-1", sourceReference: "Synthetic port list, row 2" };
+  const portB = { ...createEmptyElectricalTelecomPort(), portId: "P-02", deviceId: "SW-2", sourceReference: "Synthetic port list, row 3" };
+  const fibre = {
+    ...createEmptyElectricalTelecomFibre(), fibreId: "F-01", fromPortId: "P-01", toPortId: "P-02",
+    lengthKm: op("2.5", "Synthetic route table, row 4"), sourceReference: "Synthetic fibre register, row 4",
+  };
+  const splice = { ...createEmptyElectricalTelecomSplice(), spliceId: "S-01", fibreId: "F-01", sourceReference: "Synthetic splice list, row 2" };
+  const result = calculateElectricalForm(form({
+    telecomPorts: [portA, portB], telecomFibres: [fibre], telecomSplices: [splice],
+    telecomLossDbPerKm: op("0.2", "Synthetic loss table, per km"),
+    telecomLossDbPerSplice: op("0.05", "Synthetic loss table, per splice"),
+  }));
+  assert.equal(result.telecom?.status, "draft-unverified");
+  assert.equal(result.telecom?.verifiedQuoteEligible, false);
+  assert.equal(result.telecom?.lossBudgets[0].totalLossDb, 2.5 * 0.2 + 1 * 0.05);
+  assert.equal(result.telecom?.lossBudgets[0].spliceSourceReferences[0], splice.sourceReference);
+  assert.equal(result.telecom?.fibres[0].sourceReference, fibre.sourceReference);
+  const unresolved = calculateElectricalForm(form({
+    telecomPorts: [portA], telecomFibres: [fibre], telecomSplices: [splice],
+    telecomLossDbPerKm: op("0.2", "Synthetic loss table, per km"),
+    telecomLossDbPerSplice: op("0.05", "Synthetic loss table, per splice"),
+  }));
+  assert.equal(unresolved.telecom?.lossBudgets.length, 0);
+  assert.ok(unresolved.telecom?.issues.some((issue) => issue.kind === "unresolved-telecom-fibre-port"));
+  assert.deepEqual(calculateElectricalForm(form()).telecom, null);
+});
 test("a blank row is skipped, a half-filled row is an error naming the row and the field", () => {
   assert.equal(calculateElectricalForm(form({ voltageRuns: [createEmptyElectricalVoltageRun()] })).voltageDrop, null);
   assert.throws(() => calculateElectricalForm(form({ voltageRuns: [voltageRun({ routeLengthM: op("") })] })), /Run 1 route length: enter the value\./);
@@ -192,7 +222,7 @@ test("a blank row is skipped, a half-filled row is an error naming the row and t
 
 test("blank load, board and way rows are skipped in every section, not reported", () => {
   const blank = form({ loads: [createEmptyElectricalLoad()], boards: [createEmptyElectricalBoard()], assignments: [createEmptyElectricalAssignment()] });
-  assert.deepEqual(calculateElectricalForm(blank), { voltageDrop: null, loadSchedule: null, boardSchedule: null, controlsIo: null, lighting: null, protection: null, earthing: null, testHandover: null, energySystem: null, containment: null, circuitBoardJoin: null, circuitIdentity: null, singleLineDiagram: null });
+  assert.deepEqual(calculateElectricalForm(blank), { voltageDrop: null, loadSchedule: null, boardSchedule: null, controlsIo: null, telecom: null, lighting: null, protection: null, earthing: null, testHandover: null, energySystem: null, containment: null, circuitBoardJoin: null, circuitIdentity: null, singleLineDiagram: null });
   // A row with anything in it is no longer blank, so it is validated.
   assert.throws(() => calculateElectricalForm(form({ loads: [{ ...createEmptyElectricalLoad(), circuitId: "C1" }] })), /Load 1 board: enter the identifier./);
   assert.throws(() => calculateElectricalForm(form({ boards: [{ ...createEmptyElectricalBoard(), boardId: "DB-1" }] })), /Board 1 total ways:/);
@@ -409,7 +439,7 @@ test("a draft saved before the lighting sections existed still opens, with those
   assert.deepEqual(parsed.fixtureTypes, []);
   assert.equal(parsed.fixtureTable, null);
   assert.deepEqual(parsed.rooms, []);
-  assert.deepEqual(calculateElectricalForm(old), { voltageDrop: null, loadSchedule: null, boardSchedule: null, controlsIo: null, lighting: null, protection: null, earthing: null, testHandover: null, energySystem: null, containment: null, circuitBoardJoin: null, circuitIdentity: null, singleLineDiagram: null });
+  assert.deepEqual(calculateElectricalForm(old), { voltageDrop: null, loadSchedule: null, boardSchedule: null, controlsIo: null, telecom: null, lighting: null, protection: null, earthing: null, testHandover: null, energySystem: null, containment: null, circuitBoardJoin: null, circuitIdentity: null, singleLineDiagram: null });
 });
 
 const protCircuit = (over = {}) => ({

@@ -13,6 +13,7 @@ import { MAX_MENTION_IMPORT_CHARS, MENTION_IMPORT_COLUMNS, parseMentionCsv } fro
 import { CONTAINMENT_IMPORT_COLUMNS, MAX_CONTAINMENT_IMPORT_CHARS, OPTIONAL_CONTAINMENT_IMPORT_COLUMNS, parseContainmentCsv } from "./containmentImport.ts";
 import { BOARD_IMPORT_COLUMNS, MAX_BOARD_IMPORT_CHARS, parseBoardCsv } from "./boardImport.ts";
 import { CONTROLS_IO_IMPORT_COLUMNS, MAX_CONTROLS_IO_IMPORT_CHARS, parseControlsIoCsv } from "./controlsIoImport.ts";
+import { MAX_TELECOM_IMPORT_CHARS, TELECOM_IMPORT_COLUMNS, TELECOM_IMPORT_OPTIONAL_COLUMNS, parseTelecomCsv } from "./telecomImport.ts";
 import { estimateElectricalLoadCurrent } from "./loadSchedule.ts";
 import { containmentPlanRouteBindingFromSource, containmentPlanRouteIssue } from "./containmentRoute.ts";
 import {
@@ -33,6 +34,9 @@ import {
   createEmptyElectricalIdentityDocument,
   createEmptyElectricalIdentityReference,
   createEmptyElectricalControlsIoEntry,
+  createEmptyElectricalTelecomPort,
+  createEmptyElectricalTelecomFibre,
+  createEmptyElectricalTelecomSplice,
   createEmptyElectricalContainmentSegment,
   createEmptyElectricalBoard,
   createEmptyElectricalFixtureType,
@@ -75,6 +79,7 @@ function emptyElectricalFormResult(): ElectricalFormResult {
     loadSchedule: null,
     boardSchedule: null,
     controlsIo: null,
+    telecom: null,
     lighting: null,
     protection: null,
     earthing: null,
@@ -89,7 +94,7 @@ function emptyElectricalFormResult(): ElectricalFormResult {
 
 function hasOtherElectricalResults(result: ElectricalFormResult | null): boolean {
   return Boolean(result && (
-    result.loadSchedule || result.boardSchedule || result.controlsIo || result.lighting || result.protection || result.earthing ||
+    result.loadSchedule || result.boardSchedule || result.controlsIo || result.telecom || result.lighting || result.protection || result.earthing ||
     result.testHandover || result.energySystem || result.containment || result.circuitBoardJoin ||
     result.circuitIdentity || result.singleLineDiagram
   ));
@@ -905,6 +910,66 @@ export function ElectricalDraftPanel({ value, onChange, disabled, projectId = ""
           const imported = parseControlsIoCsv(text, { fileName, existingSources: value.controlsIoEntries.map(row => row.sourceReference) });
           if (!imported.ok) return { ok: false, lines: imported.problems };
           change({ ...value, controlsIoEntries: [...value.controlsIoEntries, ...imported.entries] });
+          return { ok: true, lines: [imported.sentence] };
+        }} />
+    </fieldset>
+
+    <fieldset disabled={disabled} data-electrical-telecom>
+      <legend>Telecommunications and fibre</legend>
+      <p className="industry-note">Record sourced ports, fibres and splices. For each fibre, the draft budget is its supplied length in km multiplied by your supplied dB/km figure, plus the number of listed splices multiplied by your supplied dB/splice figure. Enter a source for each figure. Unresolved records do not get a budget; no standard or typical loss value is applied.</p>
+      {operandFields("telecom-loss-km", "Loss per km (dB/km)", value.telecomLossDbPerKm, next => change({ ...value, telecomLossDbPerKm: next }))}
+      {operandFields("telecom-loss-splice", "Loss per splice (dB/splice)", value.telecomLossDbPerSplice, next => change({ ...value, telecomLossDbPerSplice: next }))}
+      <h4>Ports</h4>
+      {value.telecomPorts.map((entry, index) => <fieldset key={index} data-electrical-telecom-port-row>
+        <legend>Port {index + 1}</legend>
+        <div className="industry-fields">
+          {textField(`telecom-port-${index}-id`, "Port id", entry.portId, next => change({ ...value, telecomPorts: value.telecomPorts.map((row, i) => i === index ? { ...row, portId: next } : row) }))}
+          {textField(`telecom-port-${index}-device`, "Device id", entry.deviceId, next => change({ ...value, telecomPorts: value.telecomPorts.map((row, i) => i === index ? { ...row, deviceId: next } : row) }))}
+          {textField(`telecom-port-${index}-source`, "Source reference", entry.sourceReference, next => change({ ...value, telecomPorts: value.telecomPorts.map((row, i) => i === index ? { ...row, sourceReference: next } : row) }))}
+        </div>
+        <button type="button" onClick={() => change({ ...value, telecomPorts: value.telecomPorts.filter((_, i) => i !== index) })}>Remove port {index + 1}</button>
+      </fieldset>)}
+      <div className="industry-actions"><button type="button" disabled={value.telecomPorts.length >= 500} onClick={() => change({ ...value, telecomPorts: [...value.telecomPorts, createEmptyElectricalTelecomPort()] })}>Add port</button></div>
+      <h4>Fibres</h4>
+      {value.telecomFibres.map((entry, index) => <fieldset key={index} data-electrical-telecom-fibre-row>
+        <legend>Fibre {index + 1}</legend>
+        <div className="industry-fields">
+          {textField(`telecom-fibre-${index}-id`, "Fibre id", entry.fibreId, next => change({ ...value, telecomFibres: value.telecomFibres.map((row, i) => i === index ? { ...row, fibreId: next } : row) }))}
+          {textField(`telecom-fibre-${index}-from`, "From port id", entry.fromPortId, next => change({ ...value, telecomFibres: value.telecomFibres.map((row, i) => i === index ? { ...row, fromPortId: next } : row) }))}
+          {textField(`telecom-fibre-${index}-to`, "To port id", entry.toPortId, next => change({ ...value, telecomFibres: value.telecomFibres.map((row, i) => i === index ? { ...row, toPortId: next } : row) }))}
+          {textField(`telecom-fibre-${index}-length`, "Length (km)", entry.lengthKm.value, next => change({ ...value, telecomFibres: value.telecomFibres.map((row, i) => i === index ? { ...row, lengthKm: { ...row.lengthKm, value: next } } : row) }), "numeric")}
+          {textField(`telecom-fibre-${index}-length-source`, "Length source reference", entry.lengthKm.sourceReference, next => change({ ...value, telecomFibres: value.telecomFibres.map((row, i) => i === index ? { ...row, lengthKm: { ...row.lengthKm, sourceReference: next } } : row) }))}
+          {textField(`telecom-fibre-${index}-source`, "Fibre record source reference", entry.sourceReference, next => change({ ...value, telecomFibres: value.telecomFibres.map((row, i) => i === index ? { ...row, sourceReference: next } : row) }))}
+        </div>
+        <button type="button" onClick={() => change({ ...value, telecomFibres: value.telecomFibres.filter((_, i) => i !== index) })}>Remove fibre {index + 1}</button>
+      </fieldset>)}
+      <div className="industry-actions"><button type="button" disabled={value.telecomFibres.length >= 500} onClick={() => change({ ...value, telecomFibres: [...value.telecomFibres, createEmptyElectricalTelecomFibre()] })}>Add fibre</button></div>
+      <h4>Splices</h4>
+      {value.telecomSplices.map((entry, index) => <fieldset key={index} data-electrical-telecom-splice-row>
+        <legend>Splice {index + 1}</legend>
+        <div className="industry-fields">
+          {textField(`telecom-splice-${index}-id`, "Splice id", entry.spliceId, next => change({ ...value, telecomSplices: value.telecomSplices.map((row, i) => i === index ? { ...row, spliceId: next } : row) }))}
+          {textField(`telecom-splice-${index}-fibre`, "Fibre id", entry.fibreId, next => change({ ...value, telecomSplices: value.telecomSplices.map((row, i) => i === index ? { ...row, fibreId: next } : row) }))}
+          {textField(`telecom-splice-${index}-source`, "Source reference", entry.sourceReference, next => change({ ...value, telecomSplices: value.telecomSplices.map((row, i) => i === index ? { ...row, sourceReference: next } : row) }))}
+        </div>
+        <button type="button" onClick={() => change({ ...value, telecomSplices: value.telecomSplices.filter((_, i) => i !== index) })}>Remove splice {index + 1}</button>
+      </fieldset>)}
+      <div className="industry-actions"><button type="button" disabled={value.telecomSplices.length >= 1000} onClick={() => change({ ...value, telecomSplices: [...value.telecomSplices, createEmptyElectricalTelecomSplice()] })}>Add splice</button></div>
+      <CsvImportBox marker="telecom-import" legend="Import ports, fibres and splices from a CSV" pasteLabel="Telecommunications CSV (paste)" uploadLabel="Or upload a telecommunications CSV file" buttonLabel="Import telecommunications rows" maxChars={MAX_TELECOM_IMPORT_CHARS} existingSources={[...value.telecomPorts, ...value.telecomFibres, ...value.telecomSplices].map(row => row.sourceReference)}
+        note={`Required columns: ${TELECOM_IMPORT_COLUMNS.join(", ")}. Optional columns: ${TELECOM_IMPORT_OPTIONAL_COLUMNS.join(", ")}. recordType is port, fibre or splice; use only the columns for that type. Structural errors refuse the whole file. Each accepted record keeps its file and physical line as its source.`}
+        run={(text, fileName) => {
+          const imported = parseTelecomCsv(text, {
+            fileName,
+            existingSources: [...value.telecomPorts, ...value.telecomFibres, ...value.telecomSplices].map(row => row.sourceReference),
+            existingCounts: { ports: value.telecomPorts.length, fibres: value.telecomFibres.length, splices: value.telecomSplices.length },
+          });
+          if (!imported.ok) return { ok: false, lines: imported.problems };
+          change({
+            ...value,
+            telecomPorts: [...value.telecomPorts, ...imported.ports],
+            telecomFibres: [...value.telecomFibres, ...imported.fibres],
+            telecomSplices: [...value.telecomSplices, ...imported.splices],
+          });
           return { ok: true, lines: [imported.sentence] };
         }} />
     </fieldset>

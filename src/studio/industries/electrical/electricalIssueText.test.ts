@@ -35,6 +35,21 @@ test("controls I/O findings name the supplied identifiers and sources", () => {
   assert.equal(electricalIssueSentence({ kind: "duplicate-control-tag", tag: "AI-101", sourceReferences: ["Schedule A, row 2", "Schedule B, row 8"] }), "Tag AI-101 appears more than once in Schedule A, row 2; Schedule B, row 8. Check which supplied mapping applies.");
   assert.equal(electricalIssueSentence({ kind: "duplicate-control-channel", device: "PLC-1", channel: "AI-1", tags: ["AI-101", "AI-102"], sourceReferences: ["Schedule A, row 2", "Schedule A, row 9"] }), "Device PLC-1 channel AI-1 is assigned more than once to tags AI-101, AI-102 in Schedule A, row 2; Schedule A, row 9. Check the supplied mapping.");
 });
+
+test("telecom findings name the unresolved identifiers and supplied sources", () => {
+  assert.equal(electricalIssueSentence({ kind: "incomplete-telecom-port", portId: "P-1", missingFields: ["deviceId"], sourceReference: "ports.csv, line 3" }), "Port P-1 needs deviceId before it can be traced. Source: ports.csv, line 3.");
+  assert.equal(electricalIssueSentence({ kind: "duplicate-telecom-port", portId: "P-1", sourceReferences: ["ports.csv, line 3", "ports.csv, line 8"] }), "Port P-1 appears more than once in ports.csv, line 3; ports.csv, line 8. Resolve the supplied records before calculating a fibre budget.");
+  assert.equal(electricalIssueSentence({ kind: "incomplete-telecom-fibre", fibreId: "F-1", missingFields: ["toPortId"], sourceReference: "fibres.csv, line 4" }), "Fibre F-1 needs toPortId before it can be traced. Source: fibres.csv, line 4.");
+  assert.equal(electricalIssueSentence({ kind: "duplicate-telecom-fibre", fibreId: "F-1", sourceReferences: ["A, line 1", "B, line 2"] }), "Fibre F-1 appears more than once in A, line 1; B, line 2. Resolve the supplied records before calculating a budget.");
+  assert.equal(electricalIssueSentence({ kind: "unresolved-telecom-fibre-port", fibreId: "F-1", portId: "P-9", reason: "not-listed", sourceReference: "fibres.csv, line 4" }), "Fibre F-1 names port P-9, which is not listed. Fibre source: fibres.csv, line 4.");
+  assert.equal(electricalIssueSentence({ kind: "invalid-telecom-number", fibreId: "F-1", field: "length in km", value: "1e3", reason: "invalid", sourceReference: "route.csv, line 2" }), "Fibre F-1 has an unsupported length in km value of 1e3; enter a positive decimal. Source: route.csv, line 2.");
+  assert.equal(electricalIssueSentence({ kind: "incomplete-telecom-splice", spliceId: "S-1", fibreId: "F-1", missingFields: ["sourceReference"], sourceReference: "" }), "Splice S-1 needs sourceReference before it can be traced.");
+  assert.equal(electricalIssueSentence({ kind: "duplicate-telecom-splice", spliceId: "S-1", sourceReferences: ["splice.csv, line 2", "splice.csv, line 3"] }), "Splice S-1 appears more than once in splice.csv, line 2; splice.csv, line 3. Resolve the supplied records before calculating a budget.");
+  assert.equal(electricalIssueSentence({ kind: "splice-for-unknown-telecom-fibre", spliceId: "S-9", fibreId: "F-9", sourceReference: "splice.csv, line 9" }), "Splice S-9 names fibre F-9, which is not in the fibre list. Source: splice.csv, line 9.");
+  assert.equal(electricalIssueSentence({ kind: "missing-telecom-loss-source", field: "loss per km" }), "Enter the source reference for loss per km before calculating a loss budget.");
+  assert.equal(electricalIssueSentence({ kind: "invalid-telecom-loss-input", field: "loss per km", value: "-1", reason: "invalid", sourceReference: "loss.csv, row 1" }), "loss per km has an unsupported value of -1; enter a non-negative decimal. Source: loss.csv, row 1.");
+  assert.equal(electricalIssueSentence({ kind: "telecom-loss-overflow", fibreId: "F-1", sourceReferences: ["fibre row", "loss row"] }), "The loss calculation for fibre F-1 is outside the supported numeric range using fibre row; loss row.");
+});
 test("the lighting issues read as plain sentences too", () => {
   assert.equal(electricalIssueSentence({ kind: "duplicate-fixture-type-id", fixtureTypeId: "LED-A" }), "Fixture type LED-A is listed more than once. Only the first entry is used.");
   assert.equal(electricalIssueSentence({ kind: "duplicate-room-id", roomId: "R1" }), "Room R1 is listed more than once. Only the first entry is counted.");

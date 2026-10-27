@@ -29,6 +29,7 @@ export function ElectricalDraftResult({ result, otherSectionsArePrevious = false
     return total === null || total === undefined ? "Unknown" : Number(total.toFixed(3));
   };
   const volts = (value: number) => Number(value.toFixed(4)).toString();
+  const lossNumber = (value: number) => value.toString();
   return <section className="industry-result electrical-result" aria-live="polite" aria-label="Electrical draft result" data-electrical-result="true">
     <p><strong>{ELECTRICAL_ESTIMATE_LABEL}</strong></p>
     <p className="industry-note">Draft arithmetic over the values you supplied. Not a cable selection, a protection design, or a compliance statement.</p>
@@ -243,6 +244,51 @@ export function ElectricalDraftResult({ result, otherSectionsArePrevious = false
       <p className="industry-note">This compares only the identifiers you entered. It does not open, validate, compile or test a PLC project, and does not establish that equipment exists or is wired this way.</p>
     </div>}
 
+    {result.telecom && <div data-electrical-section="telecom">
+      <h3>Telecommunications and fibre</h3>
+      <p className="industry-note">{result.telecom.ports.length} port{result.telecom.ports.length === 1 ? "" : "s"}, {result.telecom.fibres.length} fibre{result.telecom.fibres.length === 1 ? "" : "s"} and {result.telecom.splices.length} splice{result.telecom.splices.length === 1 ? "" : "s"}. {result.telecom.consistent ? "No incomplete or duplicate records and no unresolved references were found." : "Review the findings against the supplied records."} Status: draft, unverified.</p>
+      {issueList(result.telecom.issues)}
+      <div className="industry-table-wrap electrical-result-table-wrap" data-electrical-telecom-ports-result role="region" aria-label="Telecommunications ports" tabIndex={0}>
+        <table>
+          <caption>Supplied port records</caption>
+          <thead><tr><th>Port id</th><th>Device id</th><th>Source</th></tr></thead>
+          <tbody>{result.telecom.ports.map((entry, index) => <tr key={`${entry.sourceReference}-${index}`}>
+            <td>{entry.portId || "Not supplied"}</td><td>{entry.deviceId || "Not supplied"}</td><td>{entry.sourceReference || "Not supplied"}</td>
+          </tr>)}</tbody>
+        </table>
+      </div>
+      <div className="industry-table-wrap electrical-result-table-wrap" data-electrical-telecom-fibres-result role="region" aria-label="Fibre records and loss budgets" tabIndex={0}>
+        <table>
+          <caption>Fibre records and supplied loss budgets</caption>
+          <thead><tr><th>Fibre id</th><th>From port</th><th>To port</th><th>Length (km)</th><th>Loss budget from supplied figures</th><th>Sources</th></tr></thead>
+          <tbody>{result.telecom.fibres.map((entry, index) => {
+            const budget = result.telecom?.lossBudgets.find((row) => row.fibreId === entry.fibreId);
+            const sources = budget
+              ? [entry.sourceReference, budget.lengthSourceReference, budget.lossDbPerKmSourceReference, budget.lossDbPerSpliceSourceReference, ...budget.spliceSourceReferences].filter(Boolean).join("; ")
+              : [entry.sourceReference, entry.lengthKm.sourceReference].filter(Boolean).join("; ");
+            return <tr key={`${entry.sourceReference}-${index}`}>
+              <td>{entry.fibreId || "Not supplied"}</td><td>{entry.fromPortId || "Not supplied"}</td><td>{entry.toPortId || "Not supplied"}</td>
+              <td>{entry.lengthKm.value || "Not supplied"} ({entry.lengthKm.sourceReference || "no source"})</td>
+              <td>{budget
+                ? `${lossNumber(budget.lengthKm)} km x ${lossNumber(budget.lossDbPerKm)} dB/km + ${budget.spliceCount} listed splice${budget.spliceCount === 1 ? "" : "s"} x ${lossNumber(budget.lossDbPerSplice)} dB/splice = ${lossNumber(budget.totalLossDb)} dB`
+                : "Not calculated; resolve the findings and supply sourced inputs."}</td>
+              <td>{sources || "Not supplied"}</td>
+            </tr>;
+          })}</tbody>
+        </table>
+      </div>
+      <div className="industry-table-wrap electrical-result-table-wrap" data-electrical-telecom-splices-result role="region" aria-label="Telecommunications splices" tabIndex={0}>
+        <table>
+          <caption>Supplied splice records</caption>
+          <thead><tr><th>Splice id</th><th>Fibre id</th><th>Source</th></tr></thead>
+          <tbody>{result.telecom.splices.map((entry, index) => <tr key={`${entry.sourceReference}-${index}`}>
+            <td>{entry.spliceId || "Not supplied"}</td><td>{entry.fibreId || "Not supplied"}</td><td>{entry.sourceReference || "Not supplied"}</td>
+          </tr>)}</tbody>
+        </table>
+      </div>
+      <p className="industry-note">The displayed arithmetic is length in km times your dB/km input plus the listed splice count times your dB/splice input. Every figure and record keeps its source. This does not validate the route, installed fibre, optical performance or any standard.</p>
+    </div>}
+
     {result.circuitBoardJoin && <div data-electrical-section="circuit-board-join">
       <h3>Circuits against board ways</h3>
       <p>{result.circuitBoardJoin.consistent
@@ -280,6 +326,6 @@ export function ElectricalDraftResult({ result, otherSectionsArePrevious = false
       <p className="industry-note">Circuit names are matched exactly as typed, so C1 and c1 are different circuits and are reported, not merged. This finds disagreement between your records; it cannot say a circuit is correct.</p>
     </div>}
 
-    {!result.voltageDrop && !result.loadSchedule && !result.boardSchedule && !result.controlsIo && !result.lighting && !result.protection && !result.earthing && !result.testHandover && !result.energySystem && !result.containment && !result.circuitBoardJoin && !result.circuitIdentity && !result.singleLineDiagram && <p className="industry-note">Nothing entered yet. Fill in a row above and press Calculate electrical draft.</p>}
+    {!result.voltageDrop && !result.loadSchedule && !result.boardSchedule && !result.controlsIo && !result.telecom && !result.lighting && !result.protection && !result.earthing && !result.testHandover && !result.energySystem && !result.containment && !result.circuitBoardJoin && !result.circuitIdentity && !result.singleLineDiagram && <p className="industry-note">Nothing entered yet. Fill in a row above and press Calculate electrical draft.</p>}
   </section>;
 }
