@@ -33,7 +33,7 @@ State is the register's. "Exists" and "missing" are what I verified in code toda
 | U-10 bulk operations and preview | gap | Takeoff side: Ctrl or Cmd click toggles a group of runs, traces, areas and markers (`IsoCanvas.tsx` 1294, `store.ts` `toggleMultiSelect` 3322); Delete removes the group as one undoable step (`removeSelection`, `store.ts` 519). No preview of what a bulk action will change. Architect side: nothing. | A shared "affected items" preview (list with ids and labels, a count, Apply, Cancel) that C-07, C-08 and T-14 reuse. | a new component (free); mounting in workspace (w-ux) and in the takeoff view (w-storage) |
 | T-06 trade and work-package classification | gap | `TakeoffItem` is `{ id, name, kind, wastePercent, packSize?, note }` and strict (`domain.ts` 478-490): no trade, work package or classification. A free-text `trade` exists only on the run specification of a general takeoff (`domain.ts` 109). Totals are per item and per sheet. | A user-definable hierarchy (trade, work package, cost code), every item bound to a node, reclassification that moves quantity between totals without creating or deleting a measurement. | domain.ts, takeoffItems.ts (free; takeoffItems.ts waits for the NUL fix, see below); the takeoff UI and store (w-storage) |
 | T-15 cost code binding | gap | Defined in `planning/PROPOSED-REGISTER-EXPANSIONS.md` (map every item to an extensible multi-tier classification, "reports with no unclassified residue"). No code. | The same hierarchy as T-06 plus an "unclassified" count that must reach zero, shown in the audit exports. | as T-06 |
-| T-14 bulk edit, undo and recovery | gap | Delete of a group is one undoable step, and removing a takeoff item puts its assignments back on undo (`store.ts` 197). | Bulk edit over quantities (assign many to an item, reclassify many) with the shared preview and one undo that restores quantities and associations (sheet, source link, price-book mapping). | takeoff view, panel, store (w-storage) |
+| T-14 bulk edit, undo and recovery | gap | Deleting measurements, one or a group, is one undoable step, and the item assignments of the deleted measurements come back on undo (`store.ts` 1105 records them, 1052-1057 restores them). Adding, renaming, editing or removing a takeoff item, and assigning or unassigning a measurement, are NOT undoable: each only appends a job revision (`store.ts` 2978-3050, no history entry). | Bulk edit over quantities (assign many to an item, reclassify many) with the shared preview, and an undo for item and assignment changes, which does not exist at all today, that restores quantities and associations (sheet, source link, price-book mapping). | takeoff view, panel, store (w-storage) |
 
 ## What each row would take, in the order I would build it once files are free
 
@@ -45,7 +45,8 @@ State is the register's. "Exists" and "missing" are what I verified in code toda
 4. **C-05** origins (optional `origins`; a pure transform with a stated unit and tolerance, 1e-6 mm, round trip through save and DXF).
 5. **C-01** polyline entity (open or closed, optional bulge per vertex), then **C-02** splines, sharing the DXF work: LWPOLYLINE with bulges and SPLINE in and out.
 6. **C-10** blocks, then **C-11** a narrow parameter case. Both likely stay partial.
-7. **T-06 and T-15** classification, then **T-14** bulk edit on the takeoff side, reusing the U-10 preview.
+7. **T-06 and T-15** classification, then **T-14** bulk edit on the takeoff side, reusing the U-10 preview. Both need item and assignment changes to be undoable first (today
+   they are not), so the takeoff history is part of the work, in `store.ts` (w-storage).
 
 Every schema change stays additive and optional (the `freeDimensions` pattern, `model.ts` 180-181), with an old-project reader test. `calloutPlacements` (D-12) and `plotStyles` (C-13) already follow it.
 
@@ -74,15 +75,31 @@ I have built nothing unwired, because every row ends in a held file. Options:
 - `ArchitectInspector.tsx` 785: the "Design objects" heading counts walls, openings, slabs and roofs only, while the list below it also holds lines, circles, arcs and dimensions.
   The count and the list disagree. It sits in a held file; a one-line fix for whoever holds it next.
 - `takeoffItems.ts` holds a raw NUL byte (the key separator) and git treats it as binary; the fix you asked for waits for T-08 and T-05 to merge.
-- The takeoff side already has more than the register says for U-10, T-14 and C-07 (toggle group selection, one-step delete with assignments restored). None of it is a window or
-  crossing selection, a preview, or a bulk edit; the register states stay right, the text could mention it.
+- The takeoff side already has more than the register says for U-10, T-14 and C-07 (toggle group selection, one-step delete of measurements with their item assignments restored on
+  undo). None of it is a window or crossing selection, a preview, or a bulk edit; the register states stay right, the text could mention it. It also has less than one would
+  assume: item add, edit and removal and every assign or unassign are not undoable at all (T-14 row above), which a bulk edit and a reclassification both depend on.
+- Correction of my first draft (commit 542c027a): it said that removing a takeoff item puts its assignments back on undo. That is wrong. It is the deletion of measurements that does
+  (`store.ts` 1105 and 1052-1057); the comment at `store.ts` 197 is worded about "items" but the code records the assignments of the removed measurements.
+
+## Register-text suggestions (suggestions only; the register is not edited here)
+
+Each is an addition to the row's existing assessment text. States stay as they are (gap).
+
+- **C-07:** "In the architect editor selection is one entity id (`ArchitectWorkspace.tsx`); the canvas has no marquee. In the takeoff plan, Ctrl or Cmd click toggles a group of runs, traces, areas and markers
+  (`IsoCanvas.tsx`, `store.ts` `toggleMultiSelect`), with no window or crossing selection. Neither editor has batch property edits."
+- **U-10:** "The takeoff plan has toggle group selection and Delete removes the group as one undoable step; there is no preview of what a bulk action will change in either editor, and no bulk
+  operation other than that delete."
+- **T-14:** "Deleting measurements, one or a group, is one undoable step and the item assignments of the deleted measurements come back on undo. Adding, editing and removing takeoff items
+  and assigning or unassigning a measurement are not undoable (each only appends a job revision). There is no batch edit over quantities, no preview, and no batch undo for item or assignment
+  changes."
 
 ## How I checked (all read-only, at e6fe47a5)
 
 - `grep -rIn -i spline src --include=*.ts --include=*.tsx | grep -v .test.` : 0 lines.
 - `ArchitectWorkspace.tsx`: `type Tool` (86-100, 13 tools), `useState<string | null>` selection (155), `commit` (234), `editOperation` (594), canvas handlers (1118-1135).
 - `exchange.ts`: export (8-179), import (180-263). `ifc.ts` (whole file). `cadTransport.ts` (whole file). `model.ts` 96-191.
-- `store.ts` 197, 519, 3322-3346; `IsoCanvas.tsx` 1294; `domain.ts` 109, 478-490, 579-580.
+- `store.ts` 186-200 (undo entry shape), 1040-1066 (what undo replays), 1092-1128 (`historyEntryFor`), 2978-3050 (item add, update, remove, assign: no history entry), 3322-3346
+  (toggle group selection), 3347-3392 (`removeSelection`); `IsoCanvas.tsx` 1294; `domain.ts` 109, 478-490, 579-580.
 - `node scripts/coord/board.mjs status` and `C:\repos\xray-coordination\board.json` at 2026-10-28 00:03 for who holds what; `codex-outbox.md` shows no Codex delivery on these twelve rows (the only Topic 1 delivery is codex-b's
   `feature/editing-escape-select`, walk 41 job 1, merged 2026-10-27 01:30), and `codex-work/deliveries/` has none either.
 - Register rows read: C-01, C-02, C-05, C-06, C-07, C-08, C-10, C-11, U-10, T-06, T-14 (register text) and T-15 (`planning/PROPOSED-REGISTER-EXPANSIONS.md`).
