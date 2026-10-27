@@ -4,12 +4,21 @@ import { sourceAnnotationSchema, type FencingJob } from "./domain.ts";
 
 type Point = { x: number; y: number };
 type SourceAnnotation = NonNullable<FencingJob["annotations"]>[number];
+/**
+ * What an area's quantity is. plan: the net plan (projected) area, which is the floor area of a room. sloped-surface: a roof plane's true surface, its plan area
+ * over the cosine of its pitch. not-established: nothing could be measured, or a roof plane has no current pitch evidence, so its plan area is shown but is not
+ * the quantity.
+ */
+export type SourceAreaBasis = "plan" | "sloped-surface" | "not-established";
 export type SourceAreaQuantity = {
   value: number | null;
   projectedAreaM2: number | null;
   unit: "m²";
   formula: string;
   reason: string | null;
+  basis: SourceAreaBasis;
+  /** The pitch a sloped surface rests on; null otherwise. */
+  pitchDegrees: number | null;
 };
 
 const equalPoint = (a: Point, b: Point) => a.x === b.x && a.y === b.y;
@@ -140,7 +149,7 @@ function prepareArea(job: FencingJob, annotation: SourceAnnotation, sourceReady:
 
 export function measureSourceArea(job: FencingJob, annotation: SourceAnnotation, sourceReady: boolean): SourceAreaQuantity {
   const unavailable = (reason: string, projectedAreaM2: number | null = null): SourceAreaQuantity =>
-    ({ value: null, projectedAreaM2, unit: "m²", formula: "", reason });
+    ({ value: null, projectedAreaM2, unit: "m²", formula: "", reason, basis: "not-established", pitchDegrees: null });
   const prepared = prepareArea(job, annotation, sourceReady, true);
   if (!prepared.ok) return unavailable(prepared.reason);
   const { current, measurement, document, calibration, outer, holes } = prepared;
@@ -149,7 +158,7 @@ export function measureSourceArea(job: FencingJob, annotation: SourceAnnotation,
     - holes.reduce((sum, hole) => sum + area(hole, calibration.metresPerUnit), 0);
   if (!Number.isFinite(projectedAreaM2) || projectedAreaM2 <= 0) return unavailable("The net projected area must be positive and finite.");
   const projectedFormula = `(outer ${area(outer)} − holes ${holes.reduce((sum, hole) => sum + area(hole), 0)}) × ${calibration.metresPerUnit}²`;
-  if (measurement.entityType === "room-area") return { value: projectedAreaM2, projectedAreaM2, unit: "m²", formula: projectedFormula, reason: null };
+  if (measurement.entityType === "room-area") return { value: projectedAreaM2, projectedAreaM2, unit: "m²", formula: projectedFormula, reason: null, basis: "plan", pitchDegrees: null };
   const slope = measurement.roofSlope;
   if (!slope) return unavailable("Record an explicit source-linked roof pitch and azimuth before using true surface area.", projectedAreaM2);
   if (slope.source.documentId !== document.id || slope.source.sourceSha256 !== document.sha256 || slope.source.sheet !== current.sheet) {
@@ -157,7 +166,7 @@ export function measureSourceArea(job: FencingJob, annotation: SourceAnnotation,
   }
   const value = projectedAreaM2 / Math.cos(slope.pitchDegrees * Math.PI / 180);
   if (!Number.isFinite(value) || value <= 0) return unavailable("The true roof surface area must be positive and finite.", projectedAreaM2);
-  return { value, projectedAreaM2, unit: "m²", formula: `${projectedFormula} / cos(${slope.pitchDegrees}°)`, reason: null };
+  return { value, projectedAreaM2, unit: "m²", formula: `${projectedFormula} / cos(${slope.pitchDegrees}°)`, reason: null, basis: "sloped-surface", pitchDegrees: slope.pitchDegrees };
 }
 
 export type SourcePerimeterQuantity = {
