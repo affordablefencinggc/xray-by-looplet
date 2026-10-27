@@ -217,18 +217,21 @@ for (const vp of viewports) for (const state of states) {
       await closeOverlay(opener, path, buttonsBefore);
     }
   }
-  /** The labels of the buttons on the screen now, so a Close button that a dialog added can be told from the ones the screen already had. */
-  const visibleButtons = () => page.evaluate(() => [...document.querySelectorAll("button")].filter((b) => b.offsetParent || b.getClientRects().length).map((b) => (b.getAttribute("aria-label") || b.textContent || "").trim().replace(/s+/g, " ")));
+  /** The labels of the buttons inside the window now (a drawer parked off screen does not count), so a Close button that a dialog added can be told from the ones the screen already had. */
+  const visibleButtons = () => page.evaluate(() => [...document.querySelectorAll("button")].filter((b) => { const r = b.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.right > 0 && r.bottom > 0 && r.left < innerWidth && r.top < innerHeight; }).map((b) => (b.getAttribute("aria-label") || b.textContent || "").trim().replace(/\s+/g, " ")));
   async function closeOverlay(opener, path, buttonsBefore) {
     const reachable = async () => page.locator(`[aria-label="${MAIN_NAV}"] button:visible`).first().click({ trial: true, timeout: 3000 }).then(() => true, () => false);
-    if ((await opener.getAttribute("aria-expanded").catch(() => null)) === "true") await opener.click({ timeout: 5000 }).catch(() => {});
-    else await page.keyboard.press("Escape");
-    await page.waitForTimeout(600);
+    // Escape first: a modal covers its own opener, so clicking the opener again would only wait. A bar that toggles (Live assistant, Diagnostics) is still
+    // expanded afterwards, and with the modal gone its opener can be pressed again.
+    await page.keyboard.press("Escape"); await page.waitForTimeout(600);
+    if ((await opener.getAttribute("aria-expanded").catch(() => null)) === "true") { await opener.click({ timeout: 5000 }).catch(() => {}); await page.waitForTimeout(600); }
     // A drawer such as Settings can stay open after Escape without covering the navigation: press the Close button the dialog itself added, if there is one.
+    let settled = false;
     for (let attempt = 0; attempt < 3; attempt++) {
-      const added = (await visibleButtons()).filter((label) => !buttonsBefore.includes(label) && /^(close|done)/i.test(label));
-      if (!added.length) break;
-      const closer = page.locator(`button[aria-label=${JSON.stringify(added[0])}]:visible`).or(page.locator("button:visible", { hasText: new RegExp("^\s*" + added[0] + "\s*$") })).first();
+      const added = (await visibleButtons()).filter((label) => !buttonsBefore.includes(label) && /^(close|done)\b/i.test(label));
+      // The drawer can still be sliding when this runs, so the first empty look is repeated once before it is believed.
+      if (!added.length) { if (attempt === 0 && !settled) { settled = true; await page.waitForTimeout(800); attempt = -1; continue; } break; }
+      const closer = page.locator(`button[aria-label=${JSON.stringify(added[0])}]:visible`).or(page.locator("button:visible", { hasText: looseText(added[0]) })).first();
       await closer.click({ timeout: 5000 }).catch(() => {}); await page.waitForTimeout(600);
     }
     if (!(await reachable())) await cannotOpen([...path, "close"], Error("the dialog could not be closed, so the screens behind it cannot be reached"));
