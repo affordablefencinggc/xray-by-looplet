@@ -23,7 +23,8 @@ import { exportIssuedDrawingPdf } from "./issuedDrawingPdf";
 import { logExport } from "../exportLogBrowser";
 import { SheetReferences } from "./SheetReferences";
 import { SheetCalloutPlacer } from "./SheetCalloutPlacer";
-import { activeSheetCallouts, placeCalloutOnSheet, savedCalloutData, useSheetCallouts } from "./useSheetCallouts";
+import { activeSheetCallouts, savedCalloutData, useSheetCallouts } from "./useSheetCallouts";
+import { placeCallout } from "./sheetCalloutPlacements";
 import { calloutGlyph } from "./sheetCallouts";
 
 type ArchitectSheetsScope = { projectId: string; revision: number; generation: number };
@@ -298,7 +299,7 @@ export function ArchitectSheets({
           async () => {
             if (issueSnapshot && sheetId) return exportIssuedDrawingPdf(issueSnapshot, sheetId);
             // D-12: the callouts placed on this sheet print in the PDF. If the saved record cannot be read, the sheet is exported without them and the person is told.
-            const saved = savedCalloutData(projectSnapshot.id);
+            const saved = savedCalloutData(projectSnapshot);
             if (saved.problem) setNotice(`${saved.problem} The sheet was exported without callouts.`);
             return { bytes: await exportDrawingPdf(projectSnapshot, { callouts: activeSheetCallouts(projectSnapshot, saved) }), filename };
           },
@@ -328,7 +329,7 @@ export function ArchitectSheets({
           <span>{live.length} active · {archived.length} archived · {set.sheets.length}/200 sheets</span>
         </div>
         <SheetReferences project={p} onOpen={openReference} />
-        {!inspectingSheet && <SheetCalloutPlacer projectId={p.id} sheetId={set.activeId} data={calloutData} placing={placing} onPlacing={setPlacing} disabled={disabled} />}
+        {!inspectingSheet && <SheetCalloutPlacer project={p} sheetId={set.activeId} data={calloutData} placing={placing} onPlacing={setPlacing} onChange={onChange} disabled={disabled} />}
         {notice && <p role="status">{notice}</p>}
         {failure && <p className="arch-sheet-review" role="alert">{failure}</p>}
         {review && <div className="arch-sheet-review" role="region" aria-label="Review drawing sheet archive">
@@ -459,7 +460,7 @@ export function ArchitectSheets({
                         scope,
                         operationIsCurrent,
                         () => {
-                          const saved = savedCalloutData(projectSnapshot.id);
+                          const saved = savedCalloutData(projectSnapshot);
                           calloutProblem = saved.problem;
                           return exportIssueSetPdf(projectSnapshot, reviewSnapshot, issuedAt, { references: saved.references, placements: saved.placements });
                         },
@@ -966,9 +967,12 @@ export function ArchitectSheets({
           onClick={(e) => {
             // D-12: while a callout is armed, a click on the paper puts it there (inside the frame, above the title block).
             if (!placing || disabled || inspectingSheet) return;
-            const result = placeCalloutOnSheet(p.id, placing, at(e), [w, h]);
-            if (result.ok) { setPlacing(null); setFailure(""); setNotice("Callout placed. It prints on this sheet's PDF."); }
-            else { setNotice(""); setFailure(result.error); }
+            try {
+              const next = structuredClone(p);
+              next.calloutPlacements = placeCallout(p.calloutPlacements ?? [], placing, at(e), [w, h], new Set(calloutData.references.map((r) => r.id)));
+              if (onChange(next)) { setPlacing(null); setFailure(""); setNotice("Callout placed. It prints on this sheet's PDF."); }
+              else { setNotice(""); setFailure("The callout was not placed. Resolve the design storage error, then retry."); }
+            } catch (error) { setNotice(""); setFailure(error instanceof Error ? error.message : String(error)); }
           }}
           onPointerMove={(e) => {
             if (disabled || inspectingSheet || !drag.current) return;

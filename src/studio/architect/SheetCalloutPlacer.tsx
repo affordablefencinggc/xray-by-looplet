@@ -1,26 +1,29 @@
 import { useState } from "react";
-import { readCalloutPlacements, removeCalloutPlacement, saveCalloutPlacements } from "./sheetCalloutPlacements";
+import type { ArchitectProject } from "./model";
+import { removeCalloutPlacement } from "./sheetCalloutPlacements";
 import type { SheetCalloutData } from "./useSheetCallouts";
 import "./sheetCallouts.css";
 
 /**
  * Drawing sheets > Callouts on this sheet (D-12): each cross-sheet reference made on the active sheet can be placed on the paper, where it prints as a
  * detail callout (a bubble naming the reference and the sheet it points to) in the exported PDF. In an issue-set PDF a callout to another sheet of the
- * same issue opens that sheet's page.
+ * same issue opens that sheet's page. Where a callout is placed is part of the design: it is saved, backed up and undone with it.
  */
 export function SheetCalloutPlacer({
-  projectId,
+  project,
   sheetId,
   data,
   placing,
   onPlacing,
+  onChange,
   disabled = false,
 }: {
-  projectId: string;
+  project: ArchitectProject;
   sheetId: string;
   data: SheetCalloutData;
   placing: string | null;
   onPlacing: (referenceId: string | null) => void;
+  onChange: (p: ArchitectProject) => boolean;
   disabled?: boolean;
 }) {
   const [message, setMessage] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
@@ -28,14 +31,13 @@ export function SheetCalloutPlacer({
   const placeOf = (referenceId: string) => data.placements.find((p) => p.referenceId === referenceId);
 
   function remove(referenceId: string, label: string) {
-    try {
-      const session = readCalloutPlacements(localStorage, projectId);
-      const saved = saveCalloutPlacements(localStorage, session, removeCalloutPlacement(session.value, referenceId));
-      if (saved.error) setMessage({ kind: "error", text: saved.error });
-      else { if (placing === referenceId) onPlacing(null); setMessage({ kind: "ok", text: `${label} is no longer printed on this sheet.` }); }
-    } catch (error) {
-      setMessage({ kind: "error", text: error instanceof Error ? error.message : String(error) });
-    }
+    const next = structuredClone(project), left = removeCalloutPlacement(project.calloutPlacements ?? [], referenceId);
+    if (left.length) next.calloutPlacements = left;
+    else delete next.calloutPlacements;
+    if (onChange(next)) {
+      if (placing === referenceId) onPlacing(null);
+      setMessage({ kind: "ok", text: `${label} is no longer printed on this sheet.` });
+    } else setMessage({ kind: "error", text: "The callout was not removed. Resolve the design storage error, then retry." });
   }
 
   return (

@@ -144,16 +144,12 @@ import { recordDrawingIssue } from "./issueHistory.ts";
 import { issuableSheets, reviewIssueSet } from "./issueSet.ts";
 import { addReference, type SheetReference } from "./sheetReferenceRules.ts";
 import { CALLOUT_RADIUS_MM, calloutGlyph, calloutsForSheet } from "./sheetCallouts.ts";
-import { calloutPlacementsKey, placeCallout, readCalloutPlacements, removeCalloutPlacement, saveCalloutPlacements } from "./sheetCalloutPlacements.ts";
+import { placeCallout, removeCalloutPlacement } from "./sheetCalloutPlacements.ts";
 import { paperSize } from "./sheets.ts";
 
 let d12seq = 0;
 const d12id = () => `d12-${++d12seq}`;
 const AT = () => "2026-01-01T00:00:00.000Z";
-function memoryStore() {
-  const m = new Map<string, string>();
-  return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v) };
-}
 /** Two sheets, the first selected. */
 function twoSheetProject() {
   let p = demonstration("d12-callouts");
@@ -197,30 +193,25 @@ async function curveCount(bytes: Uint8Array) {
   return (await pageContents(bytes)).reduce((n, content) => n + content.split(/\r?\n/).filter((l) => / c$/.test(l)).length, 0);
 }
 
-test("D-12: a callout's place on its sheet is saved per project with compare-and-write, replaced when placed again, refused off the sheet, and a damaged record blocks", () => {
-  const store = memoryStore();
-  let session = readCalloutPlacements(store, "proj-1");
-  assert.deepEqual(session.value, []);
-  assert.equal(session.blocked, false);
-  const first = placeCallout(session.value, "ref-1", { x: 100, y: 80 }, [420, 297]);
-  session = saveCalloutPlacements(store, session, first);
-  assert.deepEqual(readCalloutPlacements(store, "proj-1").value, [{ referenceId: "ref-1", x: 100, y: 80 }]);
-  assert.deepEqual(readCalloutPlacements(store, "proj-2").value, [], "another project sees none");
-  const moved = placeCallout(session.value, "ref-1", { x: 120, y: 90 }, [420, 297]);
-  assert.deepEqual(moved, [{ referenceId: "ref-1", x: 120, y: 90 }], "placed again, it moves; it is not drawn twice");
+test("D-12: a callout's place is part of the design: earlier records stay valid, a place round-trips, is replaced when placed again, is refused off the sheet, and a reference has one place", () => {
+  const base = demonstration("d12-model");
+  assert.equal(validateProject(JSON.parse(JSON.stringify(base))).calloutPlacements, undefined, "an earlier record has no placed callouts");
+  const placed = validateProject({ ...base, calloutPlacements: [{ referenceId: "ref-1", x: 100, y: 80 }] });
+  assert.deepEqual(validateProject(JSON.parse(JSON.stringify(placed))).calloutPlacements, [{ referenceId: "ref-1", x: 100, y: 80 }]);
+  assert.throws(() => validateProject({ ...base, calloutPlacements: [{ referenceId: "r", x: 1, y: 1 }, { referenceId: "r", x: 2, y: 2 }] }), /only once/i, "a reference has one place");
+  assert.throws(() => validateProject({ ...base, calloutPlacements: [{ referenceId: "r", x: -1, y: 1 }] }), Error, "a negative position");
+  assert.throws(() => validateProject({ ...base, calloutPlacements: [{ referenceId: "r", x: 1, y: 1, extra: true }] }), Error, "an unknown field");
+  assert.throws(() => validateProject({ ...base, calloutPlacements: Array.from({ length: 201 }, (_, i) => ({ referenceId: `r${i}`, x: 20, y: 20 })) }), Error, "more than 200");
+
+  const first = placeCallout([], "ref-1", { x: 100, y: 80 }, [420, 297]);
+  assert.deepEqual(first, [{ referenceId: "ref-1", x: 100, y: 80 }]);
+  assert.deepEqual(placeCallout(first, "ref-1", { x: 120, y: 90 }, [420, 297]), [{ referenceId: "ref-1", x: 120, y: 90 }], "placed again, it moves; it is not drawn twice");
+  assert.deepEqual(placeCallout(first, "ref-2", { x: 160, y: 80 }, [420, 297]).map((p) => p.referenceId), ["ref-1", "ref-2"]);
+  assert.deepEqual(placeCallout(first, "ref-2", { x: 160, y: 80 }, [420, 297], new Set(["ref-2"])).map((p) => p.referenceId), ["ref-2"], "a place whose reference has been removed is dropped when another is placed");
   for (const at of [{ x: -5, y: 50 }, { x: 10, y: 50 }, { x: 410, y: 50 }, { x: 100, y: 250 }, { x: 100, y: 295 }, { x: Number.NaN, y: 50 }])
     assert.throws(() => placeCallout([], "ref-1", at, [420, 297]), /inside the sheet/i, JSON.stringify(at));
-  assert.deepEqual(removeCalloutPlacement(moved, "ref-1"), []);
-  store.setItem(calloutPlacementsKey("proj-1"), JSON.stringify({ projectId: "proj-1", placements: [] }));
-  const stale = saveCalloutPlacements(store, session, moved);
-  assert.equal(stale.blocked, true, "another window wrote in between");
-  assert.match(stale.error ?? "", /another window/i);
-  store.setItem(calloutPlacementsKey("proj-9"), "{nope");
-  const damaged = readCalloutPlacements(store, "proj-9");
-  assert.equal(damaged.blocked, true);
-  assert.equal(damaged.raw, "{nope", "the damaged record is kept as it was");
-  assert.equal(saveCalloutPlacements(store, damaged, []).blocked, true);
-  assert.equal(store.getItem(calloutPlacementsKey("proj-9")), "{nope", "nothing was written over it");
+  assert.deepEqual(removeCalloutPlacement(first, "ref-1"), []);
+  assert.deepEqual(removeCalloutPlacement(first, "nope"), first, "removing a callout that was not placed changes nothing");
 });
 
 test("D-12: a reference is drawn only once it is placed, on its own sheet, with the target's printed number, its revision and whether it can be trusted", () => {
