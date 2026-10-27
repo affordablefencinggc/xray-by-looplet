@@ -24,7 +24,7 @@ from xray.plan_trace import (
     symbol_rectangles, trace_plan, traced_openings, validate_trace_scene, wall_bands,
     within_region)
 from xray.dimension_strings import check_dimensions
-from xray.opening_tags import tags_from_lines, tags_from_marks
+from xray.opening_tags import shorthand_tags_from_lines, tags_from_lines, tags_from_marks
 from xray.source_building import BuildingError
 
 
@@ -2159,6 +2159,111 @@ class GlazedWindowTests(unittest.TestCase):
         validate_trace_scene(stacked)
         plain = build_scene(extracted_for(glazed_page([])), 1, 1.0)
         self.assertNotIn('glazingWindows', stack_scenes([plain])['summary'])
+
+
+def shorthand_page(*tags, arcs=()):
+    """door_page's 1000 mm gap, with the shorthand tags read from the given (text, x, y) lines placed on the sheet (a width and its CSD code are two lines)."""
+    page = door_page(list(arcs))
+    page['openingTags'] = shorthand_tags_from_lines([{'text': text, 'box': (x, y, x + 60.0, y + 8.0)} for text, x, y in tags])
+    return page
+
+
+class ShorthandOpeningSceneTests(unittest.TestCase):
+    """A sheet whose openings are tagged in the drawing office's shorthand ("12-10asw", "21-10SD", "1000" then "CSD"): a tag beside a gap of about its width gives the opening its kind and size, and never makes a gap."""
+
+    def read(self, page):
+        scene = build_scene(extracted_for(page), 1, 1.0)
+        validate_trace_scene(scene)
+        return scene
+
+    def test_a_shorthand_window_tag_makes_the_opening_a_window_with_a_sill_and_the_summary_says_how_the_tags_were_read(self):
+        scene = self.read(shorthand_page(('12-10asw', 1400, 400)))
+        summary = scene['summary']
+        self.assertEqual((summary['openings'], summary['windows'], summary['doors'], summary['unclassifiedOpenings']), (1, 1, 0, 0))
+        self.assertEqual(summary['openingTags'], {'found': 1, 'matched': 1, 'recovered': 0, 'shorthand': 1, 'unmatchedWindows': 0, 'unmatchedDoors': 0, 'doorHeadMm': None})
+        info = opening_of(scene)['opening']
+        self.assertEqual((info['kind'], info['source'], info['headMm'], info['sillMm'], info['statedWidthMm'], info['statedHeightMm'], info['tag']),
+                         ('window', 'tag', 2100.0, 900.0, 1000.0, 1200.0, '12-10asw'))
+        self.assertEqual(levels(scene, 'window-1'), (0.9, 2.1))
+        self.assertEqual(levels(scene, 'sill-1'), (0.0, 0.9))
+        note = ' '.join(ref['note'] for ref in opening_of(scene)['sourceRefs'])
+        self.assertIn('"12-10asw"', note)
+        self.assertIn('sliding window', note)
+        self.assertEqual(opening_of(scene)['sourceRefs'][1]['evidenceState'], 'dimensioned')
+        text = ' '.join(scene['assumptions'])
+        self.assertIn("the sheet's shorthand tags", text)
+        self.assertIn('decimetres', text)
+        self.assertIn('1 of the 1 openings take their kind and size from', text)
+
+    def test_a_sectional_door_tag_makes_a_door_of_its_own_height_that_sets_no_head_for_the_sheet(self):
+        scene = self.read(shorthand_page(('21-10SD', 1400, 400)))
+        info = opening_of(scene)['opening']
+        self.assertEqual((info['kind'], info['source'], info['headMm'], info['sillMm'], info['statedWidthMm'], info['statedHeightMm']), ('door', 'tag', 2100.0, 0.0, 1000.0, 2100.0))
+        self.assertIsNone(scene['summary']['openingTags']['doorHeadMm'])
+        self.assertIn('sets no head for the sheet', ' '.join(scene['assumptions']))
+
+    def test_a_roller_or_panelift_door_tag_beside_no_opening_does_not_move_a_window_s_head_but_an_ordinary_door_tag_does(self):
+        window = ('12-10asw', 1400, 400)
+        for far_door in (('30-30roller door', 1400, 900), ('21-48panelift door', 1400, 900), ('21-24SD', 1400, 900)):
+            scene = self.read(shorthand_page(window, far_door))
+            self.assertEqual((opening_of(scene)['opening']['headMm'], opening_of(scene)['opening']['sillMm']), (2100.0, 900.0), far_door[0])
+            self.assertIsNone(scene['summary']['openingTags']['doorHeadMm'])
+            self.assertEqual((scene['summary']['openingTags']['found'], scene['summary']['openingTags']['unmatchedDoors']), (2, 1))
+        ordinary = self.read(shorthand_page(window, ('20-24ASD', 1400, 900)))
+        self.assertEqual((opening_of(ordinary)['opening']['headMm'], opening_of(ordinary)['opening']['sillMm']), (2000.0, 800.0))
+        self.assertEqual(ordinary['summary']['openingTags']['doorHeadMm'], 2000.0)
+
+    def test_a_width_with_a_cavity_sliding_door_code_gives_a_door_that_states_no_height_and_takes_the_default_head(self):
+        scene = self.read(shorthand_page(('1000', 1400, 400), ('CSD', 1400, 410)))
+        summary = scene['summary']
+        self.assertEqual((summary['doors'], summary['unclassifiedOpenings']), (1, 0))
+        info = opening_of(scene)['opening']
+        self.assertEqual((info['kind'], info['source'], info['headMm'], info['sillMm'], info['statedWidthMm'], info['tag']), ('door', 'tag', 2100.0, 0.0, 1000.0, '1000 CSD'))
+        self.assertNotIn('statedHeightMm', info)
+        note = ' '.join(ref['note'] for ref in opening_of(scene)['sourceRefs'])
+        self.assertIn('cavity sliding door', note)
+        self.assertIn('no height stated', note)
+        self.assertIn('the tag states no height', note)
+        self.assertEqual(summary['openingTags']['shorthand'], 1)
+
+    def test_a_shorthand_tag_never_makes_an_opening_where_the_wall_reader_saw_none(self):
+        # the same wall piece and gap that a printed door tag brings back (see TaggedOpeningRecoveryTests)
+        stub = stub_page()
+        stub['openingTags'] = shorthand_tags_from_lines([{'text': '21-09SD', 'box': (1300.0, 400.0, 1360.0, 408.0)}])
+        scene = self.read(stub)
+        self.assertEqual((scene['summary']['openings'], scene['summary']['wallRuns']), (0, 2))
+        self.assertEqual(scene['summary']['openingTags'], {'found': 1, 'matched': 0, 'recovered': 0, 'shorthand': 1, 'unmatchedWindows': 0, 'unmatchedDoors': 1, 'doorHeadMm': None})
+        corner = corner_page()
+        corner['openingTags'] = shorthand_tags_from_lines([{'text': '21-09SD', 'box': (300.0, 400.0, 360.0, 408.0)}])
+        scene = self.read(corner)
+        self.assertEqual((scene['summary']['openings'], scene['summary']['wallRuns']), (0, 3))
+        self.assertEqual(scene['summary']['openingTags']['unmatchedDoors'], 1)
+        self.assertIn('missing from this model', ' '.join(scene['assumptions']))
+
+    def test_a_shorthand_tag_of_another_width_or_far_from_every_opening_is_counted_and_said(self):
+        for tag in (('12-30asw', 1400, 400), ('12-10asw', 1400, 9000)):
+            scene = self.read(shorthand_page(tag))
+            summary = scene['summary']
+            self.assertEqual((summary['openings'], summary['windows'], summary['unclassifiedOpenings'], summary['openingTags']['matched'], summary['openingTags']['unmatchedWindows']), (1, 0, 1, 0, 1))
+            self.assertIn('missing from this model', ' '.join(scene['assumptions']))
+            self.assertNotIn('window-1', [o['id'] for o in scene['objects']])
+
+    def test_a_shorthand_tag_is_the_source_of_an_opening_a_swing_arc_agrees_with_and_a_gap_with_no_tag_stays_not_classified(self):
+        arc = quarter_arc((1000, 100), (1900, 100), (1000, 1000))
+        scene = self.read(shorthand_page(('21-10SD', 1400, 400), arcs=[arc]))
+        self.assertEqual((scene['summary']['doors'], opening_of(scene)['opening']['source']), (1, 'tag'))       # a tag beats an arc, as a printed one does
+        plain = self.read(shorthand_page())
+        self.assertEqual((plain['summary']['doors'], plain['summary']['unclassifiedOpenings']), (0, 1))
+        self.assertNotIn('shorthand', plain['summary']['openingTags'])
+
+    def test_stacked_floors_add_their_shorthand_tags_up(self):
+        extracted = {'source': {'name': 'set.pdf', 'sha256': 'a' * 64, 'pageCount': 2}, 'pages': [dict(shorthand_page(('12-10asw', 1400, 400)), page=1), dict(shorthand_page(('21-10SD', 1400, 400)), page=2)]}
+        stacked = stack_scenes([build_scene(extracted, 1, 1.0), build_scene(extracted, 2, 1.0)])
+        self.assertEqual(stacked['summary']['openingTags']['shorthand'], 2)
+        self.assertEqual((stacked['summary']['windows'], stacked['summary']['doors']), (1, 1))
+        validate_trace_scene(stacked)
+        printed = build_scene(extracted_for(tagged_page(('900H -1000W ASW', 1400, 400))), 1, 1.0)
+        self.assertNotIn('shorthand', stack_scenes([printed])['summary']['openingTags'])
 
 
 if __name__ == '__main__':
