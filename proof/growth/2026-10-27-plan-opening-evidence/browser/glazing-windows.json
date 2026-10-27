@@ -1,0 +1,360 @@
+{
+  "schema": "xray.plan-glazing-windows/v1",
+  "baseUrl": "http://127.0.0.1:8126/",
+  "mode": "green",
+  "startedAt": "2026-10-27T11:13:36.762Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "ruffles": {
+      "path": "public/models/ruffles/source.pdf",
+      "sha256": "7bc2b13848091c42d8601d9acc8d8b8888cff193c32b416c9d61478887864a33"
+    },
+    "house": {
+      "path": "proof/growth/2026-10-27-plan-opening-evidence/fixtures/glazed-house.pdf",
+      "sha256": "46a8ec71fdc0b3811d130303e275772910824a20de0882d7c76f9c85bcad478d"
+    }
+  },
+  "source": {
+    "commit": "e4caf1b4b6b4f8b3f35bd784b1d36008fb36083e",
+    "subject": "proof(plan-coverage): seven glazing cases (94 plans); the 87 earlier plans read exactly as before # checkpoint: plan-glazing-matrix",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "public Ruffles set (public/models/ruffles/source.pdf)",
+          "steps": [
+            {
+              "id": "the-model-was-read",
+              "pass": true,
+              "text": "section.live-wireframe data-live-status is \"automatic-approximate\""
+            },
+            {
+              "id": "the-openings-line-counts-3-doors-5-windows-and-3-not-classified",
+              "pass": true,
+              "text": "Openings: 11 (3 doors, 5 windows, 3 not classified). | the note reads: Openings: 11 (3 doors, 5 windows, 3 not classified). 5 of the windows were read only because several separate lines are drawn across each gap between their jambs, the way a window frame and its glass are drawn; no tag sized them. A sliding glass door drawn the same way would look the same, so check them against the plan. A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+            },
+            {
+              "id": "the-note-says-5-windows-were-read-only-from-their-glazing-lines",
+              "pass": true,
+              "text": "5 of the windows were read only because several separate lines are drawn across each gap between their jambs | the note reads: Openings: 11 (3 doors, 5 windows, 3 not classified). 5 of the windows were read only because several separate lines are drawn across each gap between their jambs, the way a window frame and its glass are drawn; no tag sized them. A sliding glass door drawn the same way would look the same, so check them against the plan. A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+            },
+            {
+              "id": "it-warns-that-a-sliding-glass-door-would-look-the-same",
+              "pass": true,
+              "text": "A sliding glass door drawn the same way would look the same, so check them against the plan. | the note reads: Openings: 11 (3 doors, 5 windows, 3 not classified). 5 of the windows were read only because several separate lines are drawn across each gap between their jambs, the way a window frame and its glass are drawn; no tag sized them. A sliding glass door drawn the same way would look the same, so check them against the plan. A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+            },
+            {
+              "id": "it-still-says-a-bare-gap-is-not-guessed",
+              "pass": true,
+              "text": "a bare gap is not guessed | the note reads: Openings: 11 (3 doors, 5 windows, 3 not classified). 5 of the windows were read only because several separate lines are drawn across each gap between their jambs, the way a window frame and its glass are drawn; no tag sized them. A sliding glass door drawn the same way would look the same, so check them against the plan. A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+            }
+          ]
+        },
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "synthetic house, one 1500 mm gap and one 2822 mm gap, each with four glazing lines",
+          "steps": [
+            {
+              "id": "the-model-was-read",
+              "pass": true,
+              "text": "section.live-wireframe data-live-status is \"automatic-approximate\""
+            },
+            {
+              "id": "the-openings-line-counts-1-window-and-2-not-classified",
+              "pass": true,
+              "text": "Openings: 3 (0 doors, 1 window, 2 not classified). | the note reads: Openings: 3 (0 doors, 1 window, 2 not classified). 1 of the windows was read only because several separate lines are drawn across its gap between its jambs, the way a window frame and its glass are drawn; no tag sized it. A sliding glass door drawn the same way would look the same, so check it against the plan. A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+            },
+            {
+              "id": "the-note-says-1-window-was-read-only-from-its-glazing-lines",
+              "pass": true,
+              "text": "1 of the windows was read only because several separate lines are drawn across its gap between its jambs | the note reads: Openings: 3 (0 doors, 1 window, 2 not classified). 1 of the windows was read only because several separate lines are drawn across its gap between its jambs, the way a window frame and its glass are drawn; no tag sized it. A sliding glass door drawn the same way would look the same, so check it against the plan. A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+            },
+            {
+              "id": "it-warns-that-a-sliding-glass-door-would-look-the-same",
+              "pass": true,
+              "text": "A sliding glass door drawn the same way would look the same, so check it against the plan. | the note reads: Openings: 3 (0 doors, 1 window, 2 not classified). 1 of the windows was read only because several separate lines are drawn across its gap between its jambs, the way a window frame and its glass are drawn; no tag sized it. A sliding glass door drawn the same way would look the same, so check it against the plan. A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "model": "public Ruffles set (public/models/ruffles/source.pdf)",
+          "steps": [
+            {
+              "id": "the-model-was-read",
+              "pass": true,
+              "text": "section.live-wireframe data-live-status is \"automatic-approximate\""
+            },
+            {
+              "id": "the-openings-line-counts-3-doors-5-windows-and-3-not-classified",
+              "pass": true,
+              "text": "Openings: 11 (3 doors, 5 windows, 3 not classified). | the note reads: Openings: 11 (3 doors, 5 windows, 3 not classified). 5 of the windows were read only because several separate lines are drawn across each gap between their jambs, the way a window frame and its glass are drawn; no tag sized them. A sliding glass door drawn the same way would look the same, so check them against the plan. A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+            },
+            {
+              "id": "the-note-says-5-windows-were-read-only-from-their-glazing-lines",
+              "pass": true,
+              "text": "5 of the windows were read only because several separate lines are drawn across each gap between their jambs | the note reads: Openings: 11 (3 doors, 5 windows, 3 not classified). 5 of the windows were read only because several separate lines are drawn across each gap between their jambs, the way a window frame and its glass are drawn; no tag sized them. A sliding glass door drawn the same way would look the same, so check them against the plan. A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+            },
+            {
+              "id": "it-warns-that-a-sliding-glass-door-would-look-the-same",
+              "pass": true,
+              "text": "A sliding glass door drawn the same way would look the same, so check them against the plan. | the note reads: Openings: 11 (3 doors, 5 windows, 3 not classified). 5 of the windows were read only because several separate lines are drawn across each gap between their jambs, the way a window frame and its glass are drawn; no tag sized them. A sliding glass door drawn the same way would look the same, so check them against the plan. A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+            },
+            {
+              "id": "it-still-says-a-bare-gap-is-not-guessed",
+              "pass": true,
+              "text": "a bare gap is not guessed | the note reads: Openings: 11 (3 doors, 5 windows, 3 not classified). 5 of the windows were read only because several separate lines are drawn across each gap between their jambs, the way a window frame and its glass are drawn; no tag sized them. A sliding glass door drawn the same way would look the same, so check them against the plan. A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+            }
+          ]
+        },
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "model": "synthetic house, one 1500 mm gap and one 2822 mm gap, each with four glazing lines",
+          "steps": [
+            {
+              "id": "the-model-was-read",
+              "pass": true,
+              "text": "section.live-wireframe data-live-status is \"automatic-approximate\""
+            },
+            {
+              "id": "the-openings-line-counts-1-window-and-2-not-classified",
+              "pass": true,
+              "text": "Openings: 3 (0 doors, 1 window, 2 not classified). | the note reads: Openings: 3 (0 doors, 1 window, 2 not classified). 1 of the windows was read only because several separate lines are drawn across its gap between its jambs, the way a window frame and its glass are drawn; no tag sized it. A sliding glass door drawn the same way would look the same, so check it against the plan. A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+            },
+            {
+              "id": "the-note-says-1-window-was-read-only-from-its-glazing-lines",
+              "pass": true,
+              "text": "1 of the windows was read only because several separate lines are drawn across its gap between its jambs | the note reads: Openings: 3 (0 doors, 1 window, 2 not classified). 1 of the windows was read only because several separate lines are drawn across its gap between its jambs, the way a window frame and its glass are drawn; no tag sized it. A sliding glass door drawn the same way would look the same, so check it against the plan. A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+            },
+            {
+              "id": "it-warns-that-a-sliding-glass-door-would-look-the-same",
+              "pass": true,
+              "text": "A sliding glass door drawn the same way would look the same, so check it against the plan. | the note reads: Openings: 3 (0 doors, 1 window, 2 not classified). 1 of the windows was read only because several separate lines are drawn across its gap between its jambs, the way a window frame and its glass are drawn; no tag sized it. A sliding glass door drawn the same way would look the same, so check it against the plan. A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "Ruffles, the page the engine picks: 5 of its 8 unclassified openings are windows by their glazing lines",
+      "file": "runs/desktop-1280x800/01-ruffles-openings-note.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 108088,
+      "sha256": "11f89c05678d27fa38575803cb5317c2b5cf353345ddf7b6e0ae5312456ce4be"
+    },
+    {
+      "kind": "The synthetic house: the 1500 mm gap is a window by its lines, the 2822 mm gap with the same lines stays not classified",
+      "file": "runs/desktop-1280x800/02-house-openings-note.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 115622,
+      "sha256": "87407820ff83f1145de5bcf8d065f8942eed834f691c9e8446dbc3776a948868"
+    },
+    {
+      "kind": "Ruffles, the page the engine picks: 5 of its 8 unclassified openings are windows by their glazing lines",
+      "file": "runs/tablet-834x1112/01-ruffles-openings-note.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 129106,
+      "sha256": "79242f1f0a6d50d9345d5b52e785eb497b8ca5f16467e2535680a3d00cde36b5"
+    },
+    {
+      "kind": "The synthetic house: the 1500 mm gap is a window by its lines, the 2822 mm gap with the same lines stays not classified",
+      "file": "runs/tablet-834x1112/02-house-openings-note.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 139143,
+      "sha256": "56a84040dba556d86498fdf000f78e2b7f26172cf98a0658403263e5be2bcff8"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "public Ruffles set (public/models/ruffles/source.pdf)",
+      "steps": [
+        {
+          "id": "the-model-was-read",
+          "pass": true,
+          "text": "section.live-wireframe data-live-status is \"automatic-approximate\""
+        },
+        {
+          "id": "the-openings-line-counts-3-doors-5-windows-and-3-not-classified",
+          "pass": true,
+          "text": "Openings: 11 (3 doors, 5 windows, 3 not classified). | the note reads: Openings: 11 (3 doors, 5 windows, 3 not classified). 5 of the windows were read only because several separate lines are drawn across each gap between their jambs, the way a window frame and its glass are drawn; no tag sized them. A sliding glass door drawn the same way would look the same, so check them against the plan. A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+        },
+        {
+          "id": "the-note-says-5-windows-were-read-only-from-their-glazing-lines",
+          "pass": true,
+          "text": "5 of the windows were read only because several separate lines are drawn across each gap between their jambs | the note reads: Openings: 11 (3 doors, 5 windows, 3 not classified). 5 of the windows were read only because several separate lines are drawn across each gap between their jambs, the way a window frame and its glass are drawn; no tag sized them. A sliding glass door drawn the same way would look the same, so check them against the plan. A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+        },
+        {
+          "id": "it-warns-that-a-sliding-glass-door-would-look-the-same",
+          "pass": true,
+          "text": "A sliding glass door drawn the same way would look the same, so check them against the plan. | the note reads: Openings: 11 (3 doors, 5 windows, 3 not classified). 5 of the windows were read only because several separate lines are drawn across each gap between their jambs, the way a window frame and its glass are drawn; no tag sized them. A sliding glass door drawn the same way would look the same, so check them against the plan. A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+        },
+        {
+          "id": "it-still-says-a-bare-gap-is-not-guessed",
+          "pass": true,
+          "text": "a bare gap is not guessed | the note reads: Openings: 11 (3 doors, 5 windows, 3 not classified). 5 of the windows were read only because several separate lines are drawn across each gap between their jambs, the way a window frame and its glass are drawn; no tag sized them. A sliding glass door drawn the same way would look the same, so check them against the plan. A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+        }
+      ]
+    },
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "synthetic house, one 1500 mm gap and one 2822 mm gap, each with four glazing lines",
+      "steps": [
+        {
+          "id": "the-model-was-read",
+          "pass": true,
+          "text": "section.live-wireframe data-live-status is \"automatic-approximate\""
+        },
+        {
+          "id": "the-openings-line-counts-1-window-and-2-not-classified",
+          "pass": true,
+          "text": "Openings: 3 (0 doors, 1 window, 2 not classified). | the note reads: Openings: 3 (0 doors, 1 window, 2 not classified). 1 of the windows was read only because several separate lines are drawn across its gap between its jambs, the way a window frame and its glass are drawn; no tag sized it. A sliding glass door drawn the same way would look the same, so check it against the plan. A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+        },
+        {
+          "id": "the-note-says-1-window-was-read-only-from-its-glazing-lines",
+          "pass": true,
+          "text": "1 of the windows was read only because several separate lines are drawn across its gap between its jambs | the note reads: Openings: 3 (0 doors, 1 window, 2 not classified). 1 of the windows was read only because several separate lines are drawn across its gap between its jambs, the way a window frame and its glass are drawn; no tag sized it. A sliding glass door drawn the same way would look the same, so check it against the plan. A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+        },
+        {
+          "id": "it-warns-that-a-sliding-glass-door-would-look-the-same",
+          "pass": true,
+          "text": "A sliding glass door drawn the same way would look the same, so check it against the plan. | the note reads: Openings: 3 (0 doors, 1 window, 2 not classified). 1 of the windows was read only because several separate lines are drawn across its gap between its jambs, the way a window frame and its glass are drawn; no tag sized it. A sliding glass door drawn the same way would look the same, so check it against the plan. A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "model": "public Ruffles set (public/models/ruffles/source.pdf)",
+      "steps": [
+        {
+          "id": "the-model-was-read",
+          "pass": true,
+          "text": "section.live-wireframe data-live-status is \"automatic-approximate\""
+        },
+        {
+          "id": "the-openings-line-counts-3-doors-5-windows-and-3-not-classified",
+          "pass": true,
+          "text": "Openings: 11 (3 doors, 5 windows, 3 not classified). | the note reads: Openings: 11 (3 doors, 5 windows, 3 not classified). 5 of the windows were read only because several separate lines are drawn across each gap between their jambs, the way a window frame and its glass are drawn; no tag sized them. A sliding glass door drawn the same way would look the same, so check them against the plan. A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+        },
+        {
+          "id": "the-note-says-5-windows-were-read-only-from-their-glazing-lines",
+          "pass": true,
+          "text": "5 of the windows were read only because several separate lines are drawn across each gap between their jambs | the note reads: Openings: 11 (3 doors, 5 windows, 3 not classified). 5 of the windows were read only because several separate lines are drawn across each gap between their jambs, the way a window frame and its glass are drawn; no tag sized them. A sliding glass door drawn the same way would look the same, so check them against the plan. A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+        },
+        {
+          "id": "it-warns-that-a-sliding-glass-door-would-look-the-same",
+          "pass": true,
+          "text": "A sliding glass door drawn the same way would look the same, so check them against the plan. | the note reads: Openings: 11 (3 doors, 5 windows, 3 not classified). 5 of the windows were read only because several separate lines are drawn across each gap between their jambs, the way a window frame and its glass are drawn; no tag sized them. A sliding glass door drawn the same way would look the same, so check them against the plan. A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+        },
+        {
+          "id": "it-still-says-a-bare-gap-is-not-guessed",
+          "pass": true,
+          "text": "a bare gap is not guessed | the note reads: Openings: 11 (3 doors, 5 windows, 3 not classified). 5 of the windows were read only because several separate lines are drawn across each gap between their jambs, the way a window frame and its glass are drawn; no tag sized them. A sliding glass door drawn the same way would look the same, so check them against the plan. A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "model": "synthetic house, one 1500 mm gap and one 2822 mm gap, each with four glazing lines",
+      "steps": [
+        {
+          "id": "the-model-was-read",
+          "pass": true,
+          "text": "section.live-wireframe data-live-status is \"automatic-approximate\""
+        },
+        {
+          "id": "the-openings-line-counts-1-window-and-2-not-classified",
+          "pass": true,
+          "text": "Openings: 3 (0 doors, 1 window, 2 not classified). | the note reads: Openings: 3 (0 doors, 1 window, 2 not classified). 1 of the windows was read only because several separate lines are drawn across its gap between its jambs, the way a window frame and its glass are drawn; no tag sized it. A sliding glass door drawn the same way would look the same, so check it against the plan. A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+        },
+        {
+          "id": "the-note-says-1-window-was-read-only-from-its-glazing-lines",
+          "pass": true,
+          "text": "1 of the windows was read only because several separate lines are drawn across its gap between its jambs | the note reads: Openings: 3 (0 doors, 1 window, 2 not classified). 1 of the windows was read only because several separate lines are drawn across its gap between its jambs, the way a window frame and its glass are drawn; no tag sized it. A sliding glass door drawn the same way would look the same, so check it against the plan. A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+        },
+        {
+          "id": "it-warns-that-a-sliding-glass-door-would-look-the-same",
+          "pass": true,
+          "text": "A sliding glass door drawn the same way would look the same, so check it against the plan. | the note reads: Openings: 3 (0 doors, 1 window, 2 not classified). 1 of the windows was read only because several separate lines are drawn across its gap between its jambs, the way a window frame and its glass are drawn; no tag sized it. A sliding glass door drawn the same way would look the same, so check it against the plan. A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-10-27T11:15:44.560Z"
+}

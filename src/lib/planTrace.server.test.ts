@@ -145,6 +145,18 @@ test("marks sized by an opening schedule are counted in the tag summary, never a
   assert.throws(() => validatePlanTraceResult(withSchedule(0), input), "none is left out, not written as zero");
 });
 
+test("windows read only from their glazing are counted in the summary, never as zero, and an older result without the count is still accepted", () => {
+  const withGlazing = (glazingWindows: number) => {
+    const result = output();
+    result.scene.summary = { ...result.scene.summary, windows: 2, glazingWindows } as typeof result.scene.summary;
+    return result;
+  };
+  assert.equal(validatePlanTraceResult(withGlazing(2), input).scene.summary.glazingWindows, 2);
+  assert.throws(() => validatePlanTraceResult(withGlazing(0), input), "none is left out, not written as zero");
+  assert.throws(() => validatePlanTraceResult(withGlazing(-1), input));
+  assert.equal(validatePlanTraceResult(output(), input).scene.summary.glazingWindows, undefined, "an older result without it is still accepted");
+});
+
 test("the floors in a request are two to four different pages", () => {
   const base = { pdfBase64: "JVBERi0=", sha256: sha, name: "plan.pdf" };
   assert.equal(planTraceRequestSchema.safeParse({ ...base, storeyPages: [2, 3] }).success, true);

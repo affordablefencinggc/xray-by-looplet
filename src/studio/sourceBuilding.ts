@@ -190,6 +190,8 @@ const sceneSchema = z
         unclassifiedOpenings: z.number().int().nonnegative().optional(),
         /** Openings that are windows, by a tag on the sheet or paired interior lines (`ruleConfirmedWindows` counts only the lines); doors, windows and unclassified add up to `openings`. */
         windows: z.number().int().nonnegative().optional(),
+        /** Of the windows, those read only from separate lines drawn across the gap between its jambs (no tag, no paired-line confirmation): a sliding glass door drawn the same way would look the same. Present only when there are some. */
+        glazingWindows: z.number().int().positive().optional(),
         /** The window and door tags read from the sheet's text, how many sat at an opening of about their size, and the door head the door tags give. */
         openingTags: z.object({
           found: z.number().int().nonnegative(),
