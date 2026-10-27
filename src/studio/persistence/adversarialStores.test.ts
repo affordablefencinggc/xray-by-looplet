@@ -492,8 +492,7 @@ test("plain words: the connection trial, sheet references and project materials 
 });
 
 // The IndexedDB stores (project materials, plan files, photos, sites, backups, the assistant work journal) are under the same contract in adversarialIndexedDb.test.ts, which
-// also holds the census of IndexedDB databases. Importing it here runs it with this standing suite, so one registered file carries both halves of "every store" (Q-12).
-import "./adversarialIndexedDb.test.ts";
+// also holds the census of IndexedDB databases (Q-12). That file must be listed in scripts/src-test-files.json next to this one.
 
 // B-13: an export whose log entry could not be stored (a full browser) used to be invisible: the file downloaded, nothing was logged, and the export list still said "All current".
 // logExport now says so on the window, so the screen that offered the download can tell the person the file came but the list did not take it.
