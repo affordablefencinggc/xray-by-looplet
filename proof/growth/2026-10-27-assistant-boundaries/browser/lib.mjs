@@ -204,7 +204,8 @@ export const RED_INVALID = "RED RUN INVALID: the broken build did not fail at ev
 export function conclude({ name, red, failure, evidence }) {
   if (red) {
     const valid = !!failure && !String(evidence.failure).startsWith(RED_INVALID);
-    console.log(valid ? `${name} red run failed as expected at every viewport: ${evidence.failure}` : `${name} red run is NOT a valid red: ${failure ? evidence.failure : "it passed"}`);
+    const at = (process.argv.find((a) => a.startsWith("--red-at=")) ?? "").slice(9) || "every viewport";
+    console.log(valid ? `${name} red run failed as expected at ${at}: ${evidence.failure}` : `${name} red run is NOT a valid red: ${failure ? evidence.failure : "it passed"}`);
     process.exitCode = valid ? 0 : 1;
   } else if (failure) { console.error(evidence.failure); process.exitCode = 1; }
   else console.log(`${name} PASS: ${evidence.walks.reduce((s, r) => s + r.steps.length, 0)} checks, ${evidence.screenshots.length} captures`);

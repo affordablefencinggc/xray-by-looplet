@@ -17,7 +17,7 @@ const tag = (process.argv.find((a) => a.startsWith("--tag=")) ?? "").slice(6);
 const given = (process.argv.find((a) => a.startsWith("--base=")) ?? "").slice(7);
 const resultPath = join(import.meta.dirname, red ? `x12-human-review-red${tag ? "-" + tag : ""}.json` : "x12-human-review.json");
 const evidence = makeEvidence({ schema: "xray.x12.human-review/v1", baseUrl: given || `http://127.0.0.1:${PORT}/`, mode: red ? "red" : "green", repoRoot,
-  sourcePaths: ["src/studio/assistant/proposalPreview.ts", "src/studio/assistant/ProposalPreviewFigure.tsx", "src/studio/assistant/PermissionControls.tsx", "src/studio/assistant/rejectChange.ts", "src/studio/assistant/ConversationView.tsx", "src/studio/assistant/useAssistantChat.ts", "src/studio/LiveAssistant.tsx"] });
+  sourcePaths: ["src/studio/assistant/proposalPreview.ts", "src/studio/assistant/ProposalPreviewFigure.tsx", "src/studio/assistant/PermissionControls.tsx", "src/studio/assistant/permissionControls.css", "src/studio/assistant/retryNotice.css", "src/studio/assistant/rejectChange.ts", "src/studio/assistant/ConversationView.tsx", "src/studio/assistant/useAssistantChat.ts", "src/studio/LiveAssistant.tsx"] });
 const shot = shotWriter({ packageDir, evidence, red, redDir: tag ? `runs-red-${tag}` : "runs-red" });
 
 const GREEN = "rgb(15, 122, 61)", RED = "rgb(180, 35, 24)";

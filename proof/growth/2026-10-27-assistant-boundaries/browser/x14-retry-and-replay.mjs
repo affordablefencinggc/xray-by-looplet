@@ -194,6 +194,22 @@ try {
     step("the-task-record-holds-no-second-drawing", String(recordF2.events.filter((e) => e.kind === "tool-result" && e.payload.tool === "draw_architect_elements").length), recordF2.events.filter((e) => e.kind === "tool-result" && e.payload.tool === "draw_architect_elements").length === 0);
     await page.locator('[data-tool="draw_architect_elements"][data-failed]').last().evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" })); await page.waitForTimeout(300);
     await shot(page, dir, "06-later-message-replay-refused.png", "a later message made the provider repeat the same drawing again: refused before any prompt, design unchanged");
+    // F3 (review finding 1). Two messages later, after one plain exchange, and after a replay already refused: each new message starts
+    // from a shortened transcript that holds no tool calls, so only the chat's own ledger of what it executed can still recognise the drawing.
+    world.mode = "discuss";
+    let previousF3 = await currentPacketId(page);
+    await send(page, "What is on the plan now?"); await settleTask(page, previousF3); await idle(page, 400);
+    world.mode = "draw"; world.againId = "draw-again-two-messages-later";
+    const walls3 = await wallCount();
+    previousF3 = await currentPacketId(page);
+    await send(page, "Draw that wall once more");
+    const promptsF3 = await answerPrompts(page, (title) => (/Draw design elements/.test(title) ? "Allow once" : "Allow for this chat"));
+    await settleTask(page, previousF3); await idle(page, 600);
+    step("a-replay-two-messages-later-and-after-a-refused-one-is-refused", `walls ${walls3} -> ${await wallCount()}; prompts ${JSON.stringify(promptsF3.map((p) => p.title))}`, (await wallCount()) === walls3 && !promptsF3.some((p) => /Draw design elements/.test(p.title)));
+    const refusal3 = clean(await page.locator('[data-tool="draw_architect_elements"][data-failed]').last().innerText());
+    step("and-says-so-again", refusal3, /Same drawing already applied; not executed/.test(refusal3));
+    await page.locator('[data-tool="draw_architect_elements"][data-failed]').last().evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" })); await page.waitForTimeout(300);
+    await shot(page, dir, "07-replay-two-messages-later-refused.png", "two messages after the drawing, and after one replay was already refused, the provider repeats it again: refused before any prompt, design unchanged");
     step("no-unexpected-browser-errors", errors.slice(0, 3).join(" | "), errors.filter((e) => !/Failed to load resource|status of (401|502|503)/.test(e)).length === 0);
     await context.close();
   }, (vp, page, error) => shot(page, "x14/" + vp.name, "red-at-the-failed-check.png", "what the page showed when the check failed: " + clean(error.message).slice(0, 140)));

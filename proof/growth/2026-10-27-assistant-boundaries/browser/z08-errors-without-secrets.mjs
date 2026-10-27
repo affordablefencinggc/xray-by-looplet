@@ -32,7 +32,7 @@ const PLANTED = {
   random: "hcASkQSb5yDWxoaCXNzB3Jw2ChhrTXd9LNDkGhBt",
   pem: "MIIBVgIBADANBgkqhkiG9w0BAQEFAASCAUAwggE8AgEAAkEA",
 };
-const hostile = (where) => `${where} failed: session ${PLANTED.jwt} for token ${PLANTED.github} and key ${PLANTED.aws}; GET https://svc:${PLANTED.userinfo}@host.example.invalid/v1/items?api_key=${PLANTED.query}&q=pine returned 403 with Cookie: sid=${PLANTED.cookie}; theme=dark and ${PLANTED.random} then -----BEGIN PRIVATE KEY-----\n${PLANTED.pem}\n-----END PRIVATE KEY-----`;
+const hostile = (where) => `${where} failed: session ${PLANTED.jwt} for token ${PLANTED.github} and key ${PLANTED.aws}; trace ${PLANTED.random}; GET https://svc:${PLANTED.userinfo}@host.example.invalid/v1/items?api_key=${PLANTED.query}&q=pine returned 403 with Cookie: sid=${PLANTED.cookie}; theme=dark then -----BEGIN PRIVATE KEY-----\n${PLANTED.pem}\n-----END PRIVATE KEY-----`;
 const findPlanted = (text) => Object.entries(PLANTED).find(([, value]) => text.includes(value))?.[0] ?? null;
 
 let browser = null, failure = null, app = null;
@@ -114,14 +114,15 @@ try {
     // 5. Every place the page keeps or sends anything.
     const storage = await page.evaluate(() => ({ local: JSON.stringify({ ...localStorage }), session: JSON.stringify({ ...sessionStorage }), title: document.title, href: location.href, name: window.name }));
     const dom = await page.content();
-    await page.getByRole("button", { name: /Live assistant/ }).first().click().catch(() => {});
     const checks = [["page DOM", dom], ["localStorage", storage.local], ["sessionStorage", storage.session], ["title, address and window name", [storage.title, storage.href, storage.name].join(" ")],
       ["app console output (the PROBE lines excluded)", consoleLines.filter((l) => !/PROBE/.test(l)).join("\n")], ["every request the page sent", requests.map((r) => r.method + " " + r.url + "\n" + r.body).join("\n")]];
     for (const [name, text] of checks) step("no-credential-in-" + name.replace(/[^a-z]+/gi, "-").toLowerCase(), `${name}: ${Buffer.byteLength(text)} bytes`, findPlanted(text) === null);
     // The saved task record of the failed assistant task, exported with the page's own button.
-    await page.getByRole("button", { name: "Design", exact: true }).first().click().catch(() => {});
+    // At both viewports: the assistant is opened if it is closed, and a missing task record is a failure, not a skipped check.
+    await openAssistant(page);
     const summary = page.locator("details.assistant-work-packet summary");
-    if (await summary.count()) {
+    step("the-task-record-is-there-to-export", String(await summary.count()), (await summary.count()) > 0);
+    {
       const open = await page.locator("details.assistant-work-packet").evaluate((el) => el.open);
       if (!open) await summary.click();
       const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Export task record" }).click()]);
