@@ -1,0 +1,288 @@
+{
+  "schema": "xray.q07.consistency/v1",
+  "baseUrl": "http://127.0.0.1:8125/",
+  "mode": "red",
+  "startedAt": "2026-10-27T11:46:33.564Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "cf281d6ff7d06bc131be1bc76ee95da2325e8512",
+    "subject": "fix(q07): the drawings summary no longer repeats its own note",
+    "changes": "M src/studio/consistency.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "nothing-is-synced-and-it-says-so",
+              "pass": true,
+              "text": "Design and material register None of the design's 9 quantity lines (230.79 m2) is in the material register yet. Nothing is out of step; sync from Design > Architectural workspace > Materials & cost before pricing from the register."
+            },
+            {
+              "id": "nothing-is-issued-and-nothing-is-quoted",
+              "pass": true,
+              "text": "Issued drawings and the model No drawing set has been issued from the saved design yet, so there are no issued drawings to compare with it. || Issued quotes and price books No quote has been issued from this project's price books yet, so there is nothing to compare."
+            },
+            {
+              "id": "the-sync-adds-nine-lines",
+              "pass": true,
+              "text": "9 added, 0 updated, 0 retired. Source PDF saved; review in Components -> Project material takeoff."
+            },
+            {
+              "id": "after-the-sync-design-and-register-agree",
+              "pass": true,
+              "text": "Design and material register Design revision 2 and the material register agree: 9 lines, 230.79 m2 in the design and 230.79 m2 in the register."
+            },
+            {
+              "id": "the-designs-own-sync-calls-the-edited-register-matching",
+              "pass": true,
+              "text": "Material register already matches this design revision."
+            },
+            {
+              "id": "the-check-names-the-edited-line-with-both-numbers",
+              "pass": false,
+              "text": " || Design and material register 1 disagreement between the design and the material register (design 230.79 m2, register 232.71 m2). Register line \"Wall 1 / Brickwo"
+            }
+          ],
+          "failure": "desktop-1280x800: the-check-names-the-edited-line-with-both-numbers:  || Design and material register 1 disagreement between the design and the material register (design 230.79 m2, register 232.71 m2). Register line \"Wall 1 / Brickwo"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "nothing-is-synced-and-it-says-so",
+              "pass": true,
+              "text": "Design and material register None of the design's 9 quantity lines (230.79 m2) is in the material register yet. Nothing is out of step; sync from Design > Architectural workspace > Materials & cost before pricing from the register."
+            },
+            {
+              "id": "nothing-is-issued-and-nothing-is-quoted",
+              "pass": true,
+              "text": "Issued drawings and the model No drawing set has been issued from the saved design yet, so there are no issued drawings to compare with it. || Issued quotes and price books No quote has been issued from this project's price books yet, so there is nothing to compare."
+            },
+            {
+              "id": "the-sync-adds-nine-lines",
+              "pass": true,
+              "text": "9 added, 0 updated, 0 retired. Source PDF saved; review in Components -> Project material takeoff."
+            },
+            {
+              "id": "after-the-sync-design-and-register-agree",
+              "pass": true,
+              "text": "Design and material register Design revision 2 and the material register agree: 9 lines, 230.79 m2 in the design and 230.79 m2 in the register."
+            },
+            {
+              "id": "the-designs-own-sync-calls-the-edited-register-matching",
+              "pass": true,
+              "text": "Material register already matches this design revision."
+            },
+            {
+              "id": "the-check-names-the-edited-line-with-both-numbers",
+              "pass": false,
+              "text": " || Design and material register 1 disagreement between the design and the material register (design 230.79 m2, register 232.71 m2). Register line \"Wall 1 / Brickwo"
+            }
+          ],
+          "failure": "tablet-834x1112: the-check-names-the-edited-line-with-both-numbers:  || Design and material register 1 disagreement between the design and the material register (design 230.79 m2, register 232.71 m2). Register line \"Wall 1 / Brickwo"
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "demonstration design, nothing synced, issued or quoted: each part says there is nothing to compare",
+      "file": "runs-red-hand-edit-not-seen/desktop-1280x800/01-nothing-to-compare.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 39700,
+      "sha256": "66dd3754cd2d6801db1037d8e28407bd5940d4c989f5b526813a7fc0507fe9cd"
+    },
+    {
+      "kind": "after the sync the nine register lines agree with the design to the cent",
+      "file": "runs-red-hand-edit-not-seen/desktop-1280x800/02-register-agrees.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 35658,
+      "sha256": "2a31ad63aa846175d93ca9ccc351353cb05c8b15a67c73ef5f7f20782bafcd49"
+    },
+    {
+      "kind": "the design's own sync button says the register already matches, after one quantity was typed over",
+      "file": "runs-red-hand-edit-not-seen/desktop-1280x800/03-the-sync-says-it-matches.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 88108,
+      "sha256": "547caef2ecf617b23e88e043b236d9c66bd5e4347d524b005ba99be4d9fcaf11"
+    },
+    {
+      "kind": "what the page showed at the check that failed",
+      "file": "runs-red-hand-edit-not-seen/desktop-1280x800/99-state-at-the-failing-check.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 94250,
+      "sha256": "2d0b3f789e92f1e20eaa5d4bf1fb133b5fcfbc4fac04542bc0f6b4f2f9944ee3"
+    },
+    {
+      "kind": "demonstration design, nothing synced, issued or quoted: each part says there is nothing to compare",
+      "file": "runs-red-hand-edit-not-seen/tablet-834x1112/01-nothing-to-compare.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 38865,
+      "sha256": "0f755509c842d162acb72501f3c61190811081082fb04472db498880c65e4d60"
+    },
+    {
+      "kind": "after the sync the nine register lines agree with the design to the cent",
+      "file": "runs-red-hand-edit-not-seen/tablet-834x1112/02-register-agrees.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 34303,
+      "sha256": "3c78109927f81dfdff1d6ee2529be4290894e0578a56131cd60d6e7fe27de748"
+    },
+    {
+      "kind": "the design's own sync button says the register already matches, after one quantity was typed over",
+      "file": "runs-red-hand-edit-not-seen/tablet-834x1112/03-the-sync-says-it-matches.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 114433,
+      "sha256": "f600aecd05350282751e4507f92e188eca6198e16f867978d46f2cb938812e9e"
+    },
+    {
+      "kind": "what the page showed at the check that failed",
+      "file": "runs-red-hand-edit-not-seen/tablet-834x1112/99-state-at-the-failing-check.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 95534,
+      "sha256": "5fb1d810fca16910801ab1dc2044e6c890715424e3ed27082a4e8db590d9068b"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "nothing-is-synced-and-it-says-so",
+          "pass": true,
+          "text": "Design and material register None of the design's 9 quantity lines (230.79 m2) is in the material register yet. Nothing is out of step; sync from Design > Architectural workspace > Materials & cost before pricing from the register."
+        },
+        {
+          "id": "nothing-is-issued-and-nothing-is-quoted",
+          "pass": true,
+          "text": "Issued drawings and the model No drawing set has been issued from the saved design yet, so there are no issued drawings to compare with it. || Issued quotes and price books No quote has been issued from this project's price books yet, so there is nothing to compare."
+        },
+        {
+          "id": "the-sync-adds-nine-lines",
+          "pass": true,
+          "text": "9 added, 0 updated, 0 retired. Source PDF saved; review in Components -> Project material takeoff."
+        },
+        {
+          "id": "after-the-sync-design-and-register-agree",
+          "pass": true,
+          "text": "Design and material register Design revision 2 and the material register agree: 9 lines, 230.79 m2 in the design and 230.79 m2 in the register."
+        },
+        {
+          "id": "the-designs-own-sync-calls-the-edited-register-matching",
+          "pass": true,
+          "text": "Material register already matches this design revision."
+        },
+        {
+          "id": "the-check-names-the-edited-line-with-both-numbers",
+          "pass": false,
+          "text": " || Design and material register 1 disagreement between the design and the material register (design 230.79 m2, register 232.71 m2). Register line \"Wall 1 / Brickwo"
+        }
+      ],
+      "failure": "desktop-1280x800: the-check-names-the-edited-line-with-both-numbers:  || Design and material register 1 disagreement between the design and the material register (design 230.79 m2, register 232.71 m2). Register line \"Wall 1 / Brickwo"
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "nothing-is-synced-and-it-says-so",
+          "pass": true,
+          "text": "Design and material register None of the design's 9 quantity lines (230.79 m2) is in the material register yet. Nothing is out of step; sync from Design > Architectural workspace > Materials & cost before pricing from the register."
+        },
+        {
+          "id": "nothing-is-issued-and-nothing-is-quoted",
+          "pass": true,
+          "text": "Issued drawings and the model No drawing set has been issued from the saved design yet, so there are no issued drawings to compare with it. || Issued quotes and price books No quote has been issued from this project's price books yet, so there is nothing to compare."
+        },
+        {
+          "id": "the-sync-adds-nine-lines",
+          "pass": true,
+          "text": "9 added, 0 updated, 0 retired. Source PDF saved; review in Components -> Project material takeoff."
+        },
+        {
+          "id": "after-the-sync-design-and-register-agree",
+          "pass": true,
+          "text": "Design and material register Design revision 2 and the material register agree: 9 lines, 230.79 m2 in the design and 230.79 m2 in the register."
+        },
+        {
+          "id": "the-designs-own-sync-calls-the-edited-register-matching",
+          "pass": true,
+          "text": "Material register already matches this design revision."
+        },
+        {
+          "id": "the-check-names-the-edited-line-with-both-numbers",
+          "pass": false,
+          "text": " || Design and material register 1 disagreement between the design and the material register (design 230.79 m2, register 232.71 m2). Register line \"Wall 1 / Brickwo"
+        }
+      ],
+      "failure": "tablet-834x1112: the-check-names-the-edited-line-with-both-numbers:  || Design and material register 1 disagreement between the design and the material register (design 230.79 m2, register 232.71 m2). Register line \"Wall 1 / Brickwo"
+    }
+  ],
+  "failure": "desktop-1280x800: the-check-names-the-edited-line-with-both-numbers:  || Design and material register 1 disagreement between the design and the material register (design 230.79 m2, register 232.71 m2). Register line \"Wall 1 / Brickwo || tablet-834x1112: the-check-names-the-edited-line-with-both-numbers:  || Design and material register 1 disagreement between the design and the material register (design 230.79 m2, register 232.71 m2). Register line \"Wall 1 / Brickwo",
+  "finishedAt": "2026-10-27T11:47:49.005Z"
+}

@@ -1,0 +1,388 @@
+{
+  "schema": "xray.q07.consistency/v1",
+  "baseUrl": "http://127.0.0.1:8125/",
+  "mode": "red",
+  "startedAt": "2026-10-27T11:47:51.940Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "cf281d6ff7d06bc131be1bc76ee95da2325e8512",
+    "subject": "fix(q07): the drawings summary no longer repeats its own note",
+    "changes": "M src/studio/consistency.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "nothing-is-synced-and-it-says-so",
+              "pass": true,
+              "text": "Design and material register None of the design's 9 quantity lines (230.79 m2) is in the material register yet. Nothing is out of step; sync from Design > Architectural workspace > Materials & cost before pricing from the register."
+            },
+            {
+              "id": "nothing-is-issued-and-nothing-is-quoted",
+              "pass": true,
+              "text": "Issued drawings and the model No drawing set has been issued from the saved design yet, so there are no issued drawings to compare with it. || Issued quotes and price books No quote has been issued from this project's price books yet, so there is nothing to compare."
+            },
+            {
+              "id": "the-sync-adds-nine-lines",
+              "pass": true,
+              "text": "9 added, 0 updated, 0 retired. Source PDF saved; review in Components -> Project material takeoff."
+            },
+            {
+              "id": "after-the-sync-design-and-register-agree",
+              "pass": true,
+              "text": "Design and material register Design revision 2 and the material register agree: 9 lines, 230.79 m2 in the design and 230.79 m2 in the register."
+            },
+            {
+              "id": "the-designs-own-sync-calls-the-edited-register-matching",
+              "pass": true,
+              "text": "Material register already matches this design revision."
+            },
+            {
+              "id": "the-check-names-the-edited-line-with-both-numbers",
+              "pass": true,
+              "text": "Register line \"Wall 1 / Brickwork\" says 23.00 m2, but its own calculation records 21.07 m2 from design revision 2 and the design still computes 21.07 m2: the quantity was edited by hand after the sync. Syncing will not correct it, because the sync treats a line from the current revision as matching. Put the quantity back, or record why it differs. || Design and material register 1 disagreement between the design and the material register (design 230.79 m2, register 232.71 m2). Register line \"Wall 1 / Brickwo"
+            },
+            {
+              "id": "the-issued-drawings-agree-with-the-model",
+              "pass": true,
+              "text": "Issued drawings and the model The latest issued drawing set still shows the model. Issue \"For tender\" (design revision A, issued 2026-10-27) was made at model revision 2; the model is now revision 3 but its geometry is unchanged, so the sheets still show the model."
+            },
+            {
+              "id": "the-register-lines-are-behind-with-numbers",
+              "pass": true,
+              "text": "Register line \"Wall 1 / Brickwork\" holds 23.00 m2 from design revision 2; the design is now revision 4 and computes 23.79 m2 for it (0.79 m2 more). Sync the register again before pricing from it."
+            },
+            {
+              "id": "the-issued-drawings-no-longer-match-the-model",
+              "pass": false,
+              "text": "Issued drawings and the model The latest issued drawing set still shows the model. Issue \"For tender\" (design revision A, issued 2026-10-27) was made at model revision 2; the model is now revision 4 but its geometry is unchanged, so the sheets still show the model."
+            }
+          ],
+          "failure": "desktop-1280x800: the-issued-drawings-no-longer-match-the-model: Issued drawings and the model The latest issued drawing set still shows the model. Issue \"For tender\" (design revision A, issued 2026-10-27) was made at model revision 2; the model is now revision 4 but its geometry is unchanged, so the sheets still show the model."
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "nothing-is-synced-and-it-says-so",
+              "pass": true,
+              "text": "Design and material register None of the design's 9 quantity lines (230.79 m2) is in the material register yet. Nothing is out of step; sync from Design > Architectural workspace > Materials & cost before pricing from the register."
+            },
+            {
+              "id": "nothing-is-issued-and-nothing-is-quoted",
+              "pass": true,
+              "text": "Issued drawings and the model No drawing set has been issued from the saved design yet, so there are no issued drawings to compare with it. || Issued quotes and price books No quote has been issued from this project's price books yet, so there is nothing to compare."
+            },
+            {
+              "id": "the-sync-adds-nine-lines",
+              "pass": true,
+              "text": "9 added, 0 updated, 0 retired. Source PDF saved; review in Components -> Project material takeoff."
+            },
+            {
+              "id": "after-the-sync-design-and-register-agree",
+              "pass": true,
+              "text": "Design and material register Design revision 2 and the material register agree: 9 lines, 230.79 m2 in the design and 230.79 m2 in the register."
+            },
+            {
+              "id": "the-designs-own-sync-calls-the-edited-register-matching",
+              "pass": true,
+              "text": "Material register already matches this design revision."
+            },
+            {
+              "id": "the-check-names-the-edited-line-with-both-numbers",
+              "pass": true,
+              "text": "Register line \"Wall 1 / Brickwork\" says 23.00 m2, but its own calculation records 21.07 m2 from design revision 2 and the design still computes 21.07 m2: the quantity was edited by hand after the sync. Syncing will not correct it, because the sync treats a line from the current revision as matching. Put the quantity back, or record why it differs. || Design and material register 1 disagreement between the design and the material register (design 230.79 m2, register 232.71 m2). Register line \"Wall 1 / Brickwo"
+            },
+            {
+              "id": "the-issued-drawings-agree-with-the-model",
+              "pass": true,
+              "text": "Issued drawings and the model The latest issued drawing set still shows the model. Issue \"For tender\" (design revision A, issued 2026-10-27) was made at model revision 2; the model is now revision 3 but its geometry is unchanged, so the sheets still show the model."
+            },
+            {
+              "id": "the-register-lines-are-behind-with-numbers",
+              "pass": true,
+              "text": "Register line \"Wall 1 / Brickwork\" holds 23.00 m2 from design revision 2; the design is now revision 4 and computes 23.79 m2 for it (0.79 m2 more). Sync the register again before pricing from it."
+            },
+            {
+              "id": "the-issued-drawings-no-longer-match-the-model",
+              "pass": false,
+              "text": "Issued drawings and the model The latest issued drawing set still shows the model. Issue \"For tender\" (design revision A, issued 2026-10-27) was made at model revision 2; the model is now revision 4 but its geometry is unchanged, so the sheets still show the model."
+            }
+          ],
+          "failure": "tablet-834x1112: the-issued-drawings-no-longer-match-the-model: Issued drawings and the model The latest issued drawing set still shows the model. Issue \"For tender\" (design revision A, issued 2026-10-27) was made at model revision 2; the model is now revision 4 but its geometry is unchanged, so the sheets still show the model."
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "demonstration design, nothing synced, issued or quoted: each part says there is nothing to compare",
+      "file": "runs-red-moved-wall-not-seen/desktop-1280x800/01-nothing-to-compare.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 39700,
+      "sha256": "66dd3754cd2d6801db1037d8e28407bd5940d4c989f5b526813a7fc0507fe9cd"
+    },
+    {
+      "kind": "after the sync the nine register lines agree with the design to the cent",
+      "file": "runs-red-moved-wall-not-seen/desktop-1280x800/02-register-agrees.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 35658,
+      "sha256": "2a31ad63aa846175d93ca9ccc351353cb05c8b15a67c73ef5f7f20782bafcd49"
+    },
+    {
+      "kind": "the design's own sync button says the register already matches, after one quantity was typed over",
+      "file": "runs-red-moved-wall-not-seen/desktop-1280x800/03-the-sync-says-it-matches.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 88108,
+      "sha256": "547caef2ecf617b23e88e043b236d9c66bd5e4347d524b005ba99be4d9fcaf11"
+    },
+    {
+      "kind": "the check names the edited register line with the number typed, the number the sync recorded and the number the design computes",
+      "file": "runs-red-moved-wall-not-seen/desktop-1280x800/04-the-check-names-the-edited-line.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 51695,
+      "sha256": "29ca296cbc64f9adc6363354833f22afbc6f617ebfae59f2a62004cac2ee1991"
+    },
+    {
+      "kind": "the issued drawing set still shows the model: recording the issue moved the revision on, but no element changed",
+      "file": "runs-red-moved-wall-not-seen/desktop-1280x800/05-issued-drawings-agree.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 51800,
+      "sha256": "d30a13b50fe94ed23edeab4e70395903e07d21b48262e424cb48caad201e5658"
+    },
+    {
+      "kind": "what the page showed at the check that failed",
+      "file": "runs-red-moved-wall-not-seen/desktop-1280x800/99-state-at-the-failing-check.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 100922,
+      "sha256": "e0bbc19caf3db328e603ed18677c9027a2af19b477a07930d98964ec300c867d"
+    },
+    {
+      "kind": "demonstration design, nothing synced, issued or quoted: each part says there is nothing to compare",
+      "file": "runs-red-moved-wall-not-seen/tablet-834x1112/01-nothing-to-compare.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 38865,
+      "sha256": "0f755509c842d162acb72501f3c61190811081082fb04472db498880c65e4d60"
+    },
+    {
+      "kind": "after the sync the nine register lines agree with the design to the cent",
+      "file": "runs-red-moved-wall-not-seen/tablet-834x1112/02-register-agrees.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 34303,
+      "sha256": "3c78109927f81dfdff1d6ee2529be4290894e0578a56131cd60d6e7fe27de748"
+    },
+    {
+      "kind": "the design's own sync button says the register already matches, after one quantity was typed over",
+      "file": "runs-red-moved-wall-not-seen/tablet-834x1112/03-the-sync-says-it-matches.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 114433,
+      "sha256": "f600aecd05350282751e4507f92e188eca6198e16f867978d46f2cb938812e9e"
+    },
+    {
+      "kind": "the check names the edited register line with the number typed, the number the sync recorded and the number the design computes",
+      "file": "runs-red-moved-wall-not-seen/tablet-834x1112/04-the-check-names-the-edited-line.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 49841,
+      "sha256": "45506a33a4f398943ab4a51c72b81320582d17599e1b205a63fdb26ae22dcc08"
+    },
+    {
+      "kind": "the issued drawing set still shows the model: recording the issue moved the revision on, but no element changed",
+      "file": "runs-red-moved-wall-not-seen/tablet-834x1112/05-issued-drawings-agree.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 50913,
+      "sha256": "63c2c5cfcfb93389ff162bf35e7f0879f5690859277196da9e7aca8f547ba9c5"
+    },
+    {
+      "kind": "what the page showed at the check that failed",
+      "file": "runs-red-moved-wall-not-seen/tablet-834x1112/99-state-at-the-failing-check.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 95902,
+      "sha256": "872216860338187822a774ed688eae423e2c9318b3ae665fed8e3b417fe3893d"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "nothing-is-synced-and-it-says-so",
+          "pass": true,
+          "text": "Design and material register None of the design's 9 quantity lines (230.79 m2) is in the material register yet. Nothing is out of step; sync from Design > Architectural workspace > Materials & cost before pricing from the register."
+        },
+        {
+          "id": "nothing-is-issued-and-nothing-is-quoted",
+          "pass": true,
+          "text": "Issued drawings and the model No drawing set has been issued from the saved design yet, so there are no issued drawings to compare with it. || Issued quotes and price books No quote has been issued from this project's price books yet, so there is nothing to compare."
+        },
+        {
+          "id": "the-sync-adds-nine-lines",
+          "pass": true,
+          "text": "9 added, 0 updated, 0 retired. Source PDF saved; review in Components -> Project material takeoff."
+        },
+        {
+          "id": "after-the-sync-design-and-register-agree",
+          "pass": true,
+          "text": "Design and material register Design revision 2 and the material register agree: 9 lines, 230.79 m2 in the design and 230.79 m2 in the register."
+        },
+        {
+          "id": "the-designs-own-sync-calls-the-edited-register-matching",
+          "pass": true,
+          "text": "Material register already matches this design revision."
+        },
+        {
+          "id": "the-check-names-the-edited-line-with-both-numbers",
+          "pass": true,
+          "text": "Register line \"Wall 1 / Brickwork\" says 23.00 m2, but its own calculation records 21.07 m2 from design revision 2 and the design still computes 21.07 m2: the quantity was edited by hand after the sync. Syncing will not correct it, because the sync treats a line from the current revision as matching. Put the quantity back, or record why it differs. || Design and material register 1 disagreement between the design and the material register (design 230.79 m2, register 232.71 m2). Register line \"Wall 1 / Brickwo"
+        },
+        {
+          "id": "the-issued-drawings-agree-with-the-model",
+          "pass": true,
+          "text": "Issued drawings and the model The latest issued drawing set still shows the model. Issue \"For tender\" (design revision A, issued 2026-10-27) was made at model revision 2; the model is now revision 3 but its geometry is unchanged, so the sheets still show the model."
+        },
+        {
+          "id": "the-register-lines-are-behind-with-numbers",
+          "pass": true,
+          "text": "Register line \"Wall 1 / Brickwork\" holds 23.00 m2 from design revision 2; the design is now revision 4 and computes 23.79 m2 for it (0.79 m2 more). Sync the register again before pricing from it."
+        },
+        {
+          "id": "the-issued-drawings-no-longer-match-the-model",
+          "pass": false,
+          "text": "Issued drawings and the model The latest issued drawing set still shows the model. Issue \"For tender\" (design revision A, issued 2026-10-27) was made at model revision 2; the model is now revision 4 but its geometry is unchanged, so the sheets still show the model."
+        }
+      ],
+      "failure": "desktop-1280x800: the-issued-drawings-no-longer-match-the-model: Issued drawings and the model The latest issued drawing set still shows the model. Issue \"For tender\" (design revision A, issued 2026-10-27) was made at model revision 2; the model is now revision 4 but its geometry is unchanged, so the sheets still show the model."
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "nothing-is-synced-and-it-says-so",
+          "pass": true,
+          "text": "Design and material register None of the design's 9 quantity lines (230.79 m2) is in the material register yet. Nothing is out of step; sync from Design > Architectural workspace > Materials & cost before pricing from the register."
+        },
+        {
+          "id": "nothing-is-issued-and-nothing-is-quoted",
+          "pass": true,
+          "text": "Issued drawings and the model No drawing set has been issued from the saved design yet, so there are no issued drawings to compare with it. || Issued quotes and price books No quote has been issued from this project's price books yet, so there is nothing to compare."
+        },
+        {
+          "id": "the-sync-adds-nine-lines",
+          "pass": true,
+          "text": "9 added, 0 updated, 0 retired. Source PDF saved; review in Components -> Project material takeoff."
+        },
+        {
+          "id": "after-the-sync-design-and-register-agree",
+          "pass": true,
+          "text": "Design and material register Design revision 2 and the material register agree: 9 lines, 230.79 m2 in the design and 230.79 m2 in the register."
+        },
+        {
+          "id": "the-designs-own-sync-calls-the-edited-register-matching",
+          "pass": true,
+          "text": "Material register already matches this design revision."
+        },
+        {
+          "id": "the-check-names-the-edited-line-with-both-numbers",
+          "pass": true,
+          "text": "Register line \"Wall 1 / Brickwork\" says 23.00 m2, but its own calculation records 21.07 m2 from design revision 2 and the design still computes 21.07 m2: the quantity was edited by hand after the sync. Syncing will not correct it, because the sync treats a line from the current revision as matching. Put the quantity back, or record why it differs. || Design and material register 1 disagreement between the design and the material register (design 230.79 m2, register 232.71 m2). Register line \"Wall 1 / Brickwo"
+        },
+        {
+          "id": "the-issued-drawings-agree-with-the-model",
+          "pass": true,
+          "text": "Issued drawings and the model The latest issued drawing set still shows the model. Issue \"For tender\" (design revision A, issued 2026-10-27) was made at model revision 2; the model is now revision 3 but its geometry is unchanged, so the sheets still show the model."
+        },
+        {
+          "id": "the-register-lines-are-behind-with-numbers",
+          "pass": true,
+          "text": "Register line \"Wall 1 / Brickwork\" holds 23.00 m2 from design revision 2; the design is now revision 4 and computes 23.79 m2 for it (0.79 m2 more). Sync the register again before pricing from it."
+        },
+        {
+          "id": "the-issued-drawings-no-longer-match-the-model",
+          "pass": false,
+          "text": "Issued drawings and the model The latest issued drawing set still shows the model. Issue \"For tender\" (design revision A, issued 2026-10-27) was made at model revision 2; the model is now revision 4 but its geometry is unchanged, so the sheets still show the model."
+        }
+      ],
+      "failure": "tablet-834x1112: the-issued-drawings-no-longer-match-the-model: Issued drawings and the model The latest issued drawing set still shows the model. Issue \"For tender\" (design revision A, issued 2026-10-27) was made at model revision 2; the model is now revision 4 but its geometry is unchanged, so the sheets still show the model."
+    }
+  ],
+  "failure": "desktop-1280x800: the-issued-drawings-no-longer-match-the-model: Issued drawings and the model The latest issued drawing set still shows the model. Issue \"For tender\" (design revision A, issued 2026-10-27) was made at model revision 2; the model is now revision 4 but its geometry is unchanged, so the sheets still show the model. || tablet-834x1112: the-issued-drawings-no-longer-match-the-model: Issued drawings and the model The latest issued drawing set still shows the model. Issue \"For tender\" (design revision A, issued 2026-10-27) was made at model revision 2; the model is now revision 4 but its geometry is unchanged, so the sheets still show the model.",
+  "finishedAt": "2026-10-27T11:49:30.055Z"
+}
