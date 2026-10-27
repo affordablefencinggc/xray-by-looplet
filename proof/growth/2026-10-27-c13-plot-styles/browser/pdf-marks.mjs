@@ -11,7 +11,8 @@ const RG_FILL = new RegExp(`^${NUM} ${NUM} ${NUM} rg$`);
 export function contentStreams(bytes) {
   const text = Buffer.from(bytes).toString("latin1");
   const out = [];
-  for (const m of text.matchAll(/stream\r?\n([\s\S]*?)\r?\nendstream/g)) {
+  // The delimiter before "endstream" is the single LF pdf-lib writes. An optional CR in the pattern would take a data byte 0x0D (a deflate stream can end in one) for part of it and drop that stream.
+  for (const m of text.matchAll(/stream\r?\n([\s\S]*?)\nendstream/g)) {
     try { out.push(inflateSync(Buffer.from(m[1], "latin1")).toString("latin1")); } catch { /* not a deflated content stream */ }
   }
   return out;
