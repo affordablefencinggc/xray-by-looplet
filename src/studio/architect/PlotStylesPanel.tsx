@@ -12,7 +12,7 @@ import {
 import "./plotStyles.css";
 
 type Entry = { colour?: string; weightMm?: number };
-type Message = { kind: "ok" | "error"; text: string };
+type Message = { role: PlotRole | null; kind: "ok" | "error"; text: string };
 const PEN_WEIGHTS = [0.13, 0.18, 0.25, 0.35, 0.5, 0.7, 1];
 
 /** A box that keeps what is typed until Enter or leaving the box commits it, and goes back with Escape. */
@@ -22,14 +22,18 @@ function DraftInput({
   value,
   list,
   disabled,
+  invalid,
   onCommit,
+  onCancel,
 }: {
   label: string;
   caption: string;
   value: string;
   list?: string;
   disabled: boolean;
+  invalid: boolean;
   onCommit: (text: string) => void;
+  onCancel: () => void;
 }) {
   const [draft, setDraft] = useState(value);
   useEffect(() => setDraft(value), [value]);
@@ -43,6 +47,7 @@ function DraftInput({
       {caption}
       <input
         aria-label={label}
+        aria-invalid={invalid || undefined}
         value={draft}
         list={list}
         placeholder="Default"
@@ -55,7 +60,10 @@ function DraftInput({
           if (e.key === "Enter") {
             e.preventDefault();
             commit();
-          } else if (e.key === "Escape") setDraft(value);
+          } else if (e.key === "Escape") {
+            setDraft(value);
+            onCancel();
+          }
         }}
       />
     </label>
@@ -87,7 +95,7 @@ export function PlotStylesPanel({
     }
     const parsed = plotStylesSchema.safeParse(next);
     if (!parsed.success) {
-      setMessage({ kind: "error", text: "That plot style is not valid and was not saved." });
+      setMessage({ role, kind: "error", text: "That plot style is not valid and was not saved." });
       return;
     }
     const draft = structuredClone(project);
@@ -95,8 +103,8 @@ export function PlotStylesPanel({
     else delete draft.plotStyles;
     setMessage(
       onChange(draft)
-        ? { kind: "ok", text: "Saved. The paper preview and the next PDF export use it." }
-        : { kind: "error", text: "The plot style was not saved. Your previous styles are unchanged." },
+        ? { role, kind: "ok", text: "Saved. The paper preview and the next PDF export use it." }
+        : { role, kind: "error", text: "The plot style was not saved. Your previous styles are unchanged." },
     );
   }
   function setColour(role: PlotRole, typed: string) {
@@ -105,7 +113,7 @@ export function PlotStylesPanel({
     else {
       const hex = /^[0-9a-fA-F]{6}$/.test(typed) ? `#${typed}` : typed;
       if (!/^#[0-9a-fA-F]{6}$/.test(hex)) {
-        setMessage({ kind: "error", text: `${PLOT_ROLE_LABELS[role].name}: a colour is six hex digits such as #112233.` });
+        setMessage({ role, kind: "error", text: "A colour is six hex digits such as #112233. Nothing was saved." });
         return;
       }
       entry.colour = hex;
@@ -118,10 +126,7 @@ export function PlotStylesPanel({
     else {
       const mm = Number(typed.replace(",", "."));
       if (!Number.isFinite(mm) || mm < MIN_PLOT_WEIGHT_MM || mm > MAX_PLOT_WEIGHT_MM) {
-        setMessage({
-          kind: "error",
-          text: `${PLOT_ROLE_LABELS[role].name}: a line weight is between ${MIN_PLOT_WEIGHT_MM} and ${MAX_PLOT_WEIGHT_MM} mm on paper.`,
-        });
+        setMessage({ role, kind: "error", text: `A line weight is between ${MIN_PLOT_WEIGHT_MM} and ${MAX_PLOT_WEIGHT_MM} mm on paper. Nothing was saved.` });
         return;
       }
       entry.weightMm = mm;
@@ -136,10 +141,16 @@ export function PlotStylesPanel({
         Choose the pen colour and the line weight, in millimetres on the printed sheet, for each kind of mark. The paper preview and the exported PDF
         both use them. A row left on Default keeps the colour the app gives it and a weight that follows the sheet scale. Text takes a colour only.
       </p>
+      {message && message.role === null && (
+        <p role={message.kind === "error" ? "alert" : "status"} className={`arch-plot-message is-${message.kind}`}>
+          {message.text}
+        </p>
+      )}
       <ul>
         {PLOT_ROLES.map((role) => {
           const label = PLOT_ROLE_LABELS[role],
-            entry: Entry = styles[role] ?? {};
+            entry: Entry = styles[role] ?? {},
+            here = message?.role === role ? message : null;
           return (
             <li key={role} data-plot-role={role}>
               <span className="arch-plot-role">
@@ -156,7 +167,9 @@ export function PlotStylesPanel({
                 caption="Colour"
                 value={entry.colour ?? ""}
                 disabled={disabled}
+                invalid={here?.kind === "error"}
                 onCommit={(typed) => setColour(role, typed)}
+                onCancel={() => setMessage(null)}
               />
               {role !== "text" && (
                 <DraftInput
@@ -165,12 +178,19 @@ export function PlotStylesPanel({
                   value={entry.weightMm === undefined ? "" : String(entry.weightMm)}
                   list="arch-pen-weights"
                   disabled={disabled}
+                  invalid={here?.kind === "error"}
                   onCommit={(typed) => setWeight(role, typed)}
+                  onCancel={() => setMessage(null)}
                 />
               )}
               <button type="button" disabled={disabled || !styles[role]} aria-label={`Reset ${label.name} to default`} onClick={() => save(role, null)}>
                 Reset
               </button>
+              {here && (
+                <p role={here.kind === "error" ? "alert" : "status"} className={`arch-plot-message is-${here.kind}`}>
+                  {here.text}
+                </p>
+              )}
             </li>
           );
         })}
@@ -185,11 +205,6 @@ export function PlotStylesPanel({
           Reset all plot styles
         </button>
       </div>
-      {message && (
-        <p role={message.kind === "error" ? "alert" : "status"} className={`arch-plot-message is-${message.kind}`}>
-          {message.text}
-        </p>
-      )}
     </details>
   );
 }

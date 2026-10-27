@@ -49,9 +49,22 @@
   width: 100%;
   color: #263a34;
 }
+.arch-plot-styles li .arch-plot-message {
+  flex: 1 1 100%;
+  margin: 0;
+}
 .arch-plot-message.is-error {
   color: #8c2f1f;
 }
 .arch-plot-message.is-ok {
   color: #2f5d3a;
+}
+.arch-plot-field input[aria-invalid="true"] {
+  border-color: #8c2f1f;
+}
+/* A narrow sheet panel (a tablet) gives the name its own line so the swatch, colour, weight and Reset share the next one. */
+@media (max-width: 900px) {
+  .arch-plot-role {
+    flex-basis: 100%;
+  }
 }
