@@ -19,7 +19,7 @@ import { referencePriceSheetKey, parseReferencePriceSheet } from "./referencePri
 import { projectFramingDefaultsStorageKey, PROJECT_FRAMING_DEFAULTS_SCHEMA } from "../framingDefaults.ts";
 import { projectWorkspaceSettingsKey } from "../projectWorkspaceSettings.ts";
 import { createSheetLifecycle, parseSheetLifecycle, sheetLifecycleStorageKey, sheetSourceIdentity } from "../sheetLifecycle.ts";
-import { MODULES_NOT_COPIED, copyModuleRecordsToDuplicate, type MaterialsRecordPort } from "../projectDuplicateModules.ts";
+import { MODULES_NOT_COPIED, copyModuleRecordsToDuplicate, describeDuplicate, type MaterialsRecordPort } from "../projectDuplicateModules.ts";
 
 /** Synthetic B-03 fixture: invented rates and ids, no customer data. */
 let counter = 500;
@@ -241,6 +241,18 @@ test("the copy and the source are independent: editing one leaves the other's by
   s.setItem(architectKey(DST), JSON.stringify({ ...JSON.parse(s.store.get(architectKey(DST))!), name: "Changed in the copy" }));
   assert.equal(s.store.get(architectKey(SRC)), sourceBefore);
   assert.equal(JSON.parse(s.store.get(architectKey(DST))!).name, "Changed in the copy");
+});
+
+test("the sentence for the person names what was copied, what could not be, and what is left behind on purpose", async () => {
+  const s = await seeded();
+  s.store.set(takeoffKey(SRC), "{broken");
+  const result = await copyModuleRecordsToDuplicate(s, sourceJob, targetJob, null);
+  const text = describeDuplicate("Garden copy", result.outcomes, true);
+  assert.match(text, /^Created Garden copy with a new project identity/);
+  assert.match(text, /independent copies of its source drawings, evidence photos, supplier price books, architectural design, .* and sheet organisation\./);
+  assert.match(text, /Not copied: Source takeoff could not be read/);
+  assert.match(text, /Not carried over by design: the BOM \(material register\) state; issued quotes/);
+  assert.doesNotMatch(describeDuplicate("Plain copy", [], false), /Not copied:/);
 });
 
 test("a duplicate onto its own identity is refused", async () => {

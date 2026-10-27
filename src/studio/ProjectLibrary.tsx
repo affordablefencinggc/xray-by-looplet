@@ -21,7 +21,8 @@ import {
 } from "./projectRecycleBin";
 import { describeRetention } from "./persistence/retention";
 import { browserMaterialsPort, browserProjectRecordStores } from "./projectDataBrowser";
-import { MODULES_NOT_COPIED, copyModuleRecordsToDuplicate } from "./projectDuplicateModules";
+import { MODULES_NOT_COPIED, copyModuleRecordsToDuplicate, describeDuplicate } from "./projectDuplicateModules";
+import { announceProjectNote } from "./persistence/projectNote";
 import "./projectLibrary.css";
 
 export function ProjectLibrary() {
@@ -127,8 +128,9 @@ function LibraryContents() {
         throw Error(result.error);
       }
       cleanup = null;
-      const copied = modules.outcomes.filter(o => o.status === "copied").map(o => o.label), skipped = modules.outcomes.filter(o => o.status === "not-copied");
-      setNotice(`Created ${result.target.name} with a new project identity and independent copies of its source drawings, evidence photos${copiedPriceBooks ? ", supplier price books" : ""}${copied.length ? ` and ${copied.join(", ").toLowerCase()}` : ""}.${skipped.length ? ` Not copied: ${skipped.map(o => o.detail).join(" ")}` : ""} Not carried over by design: ${MODULES_NOT_COPIED.map(m => m.label).join("; ")}.`);
+      const copySummary = describeDuplicate(result.target.name, modules.outcomes, copiedPriceBooks);
+      announceProjectNote({ title: `Created ${result.target.name}`, body: copySummary });
+      setNotice(copySummary);
       setArchived(false); setFilter("");
       window.dispatchEvent(new Event(PROJECT_LIBRARY_CHANGED)); refresh();
     } catch (failure) {

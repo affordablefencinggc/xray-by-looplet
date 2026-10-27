@@ -18,6 +18,7 @@ import type { InterruptedSave } from "./recoveryJournal.ts";
 import { createDefaultJob } from "../domain.ts";
 import { FENCING_JOB_STORAGE_KEY, LEGACY_FENCING_JOB_STORAGE_KEY } from "../persistence.ts";
 import { describeInterruptedSave, readInterruptedSaveNote, rememberInterruptedSave, forgetInterruptedSave, INTERRUPTED_SAVE_NOTE_KEY } from "./interruptedSave.ts";
+import { PROJECT_NOTE_EVENT, announceProjectNote, noteFromEvent } from "./projectNote.ts";
 
 const PROJECT = "project-1";
 const NOW = new Date("2026-09-22T00:00:00.000Z");
@@ -242,5 +243,25 @@ describe("Z-10 interrupted save notice", () => {
     assert.equal(readInterruptedSaveNote(storage), null);
     storage.setItem(INTERRUPTED_SAVE_NOTE_KEY, JSON.stringify({ title: 5 }));
     assert.equal(readInterruptedSaveNote(storage), null);
+  });
+});
+
+// ---- B-03: a note that is still there after the project switch (the project dialog closes when the copy opens).
+describe("B-03 project note", () => {
+  it("announces a note as an event any page host can listen for", () => {
+    const seen: Event[] = [], target = new EventTarget();
+    target.addEventListener(PROJECT_NOTE_EVENT, event => seen.push(event));
+    announceProjectNote({ title: "Copy created", body: "Created Garden copy." }, target);
+    assert.equal(seen.length, 1);
+    assert.deepEqual(noteFromEvent(seen[0]), { title: "Copy created", body: "Created Garden copy." });
+  });
+  it("ignores an event whose detail is not a title and a body, so a stray event never renders as a note", () => {
+    for (const detail of [null, "text", { title: 5, body: "x" }, { title: "x" }, {}]) assert.equal(noteFromEvent(new CustomEvent(PROJECT_NOTE_EVENT, { detail })), null);
+    assert.equal(noteFromEvent(new Event(PROJECT_NOTE_EVENT)), null);
+  });
+  it("keeps a very long body within a readable size", () => {
+    const body = "x".repeat(5000);
+    const note = noteFromEvent(new CustomEvent(PROJECT_NOTE_EVENT, { detail: { title: "T", body } }));
+    assert.ok(note && note.body.length <= 1200 && note.body.endsWith("..."));
   });
 });

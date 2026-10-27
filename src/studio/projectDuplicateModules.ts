@@ -35,6 +35,13 @@ export const MODULES_NOT_COPIED: readonly { label: string; reason: string }[] = 
   { label: "saved site models, assistant files, saved backups and recovery copies", reason: "They are kept with the source project." },
 ];
 
+/** The sentence the person reads after a copy: what travelled, what could not be read, and what is left behind on purpose. */
+export function describeDuplicate(name: string, outcomes: ModuleCopyOutcome[], copiedPriceBooks: boolean): string {
+  const items = ["source drawings", "evidence photos", ...(copiedPriceBooks ? ["supplier price books"] : []), ...outcomes.filter(o => o.status === "copied").map(o => o.label.toLowerCase())];
+  const skipped = outcomes.filter(o => o.status === "not-copied");
+  return `Created ${name} with a new project identity and independent copies of its ${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}.${skipped.length ? ` Not copied: ${skipped.map(o => o.detail).join(" ")}` : ""} Not carried over by design: ${MODULES_NOT_COPIED.map(m => m.label).join("; ")}.`;
+}
+
 type Adapter = {
   id: string; label: string;
   key: (projectId: string) => string;
