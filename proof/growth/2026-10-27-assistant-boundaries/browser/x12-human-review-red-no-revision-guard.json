@@ -2,13 +2,13 @@
   "schema": "xray.x12.human-review/v1",
   "baseUrl": "http://127.0.0.1:8133/",
   "mode": "red",
-  "startedAt": "2026-10-27T12:39:42.822Z",
+  "startedAt": "2026-10-27T13:13:59.128Z",
   "host": "Daniels",
   "node": "v24.19.0",
   "fixtures": {},
   "source": {
-    "commit": "ce07733c8c130b94fb29c47b172df853500ea8da",
-    "subject": "proof(x12): capture the receipt rows as element screenshots # checkpoint: x12-journey-harness2",
+    "commit": "1a65ae099e13113374b02fc965d99e1392c323f5",
+    "subject": "proof(x10): keep the first proof's seven hostile replies in the journey as a regression check # checkpoint: x10-journey-harness2",
     "changes": "M src/studio/assistant/rejectChange.ts"
   },
   "runs": [
@@ -185,7 +185,7 @@
             {
               "id": "and-not-told-again",
               "pass": true,
-              "text": "Current X-Ray project ID: job-bc498519-bb35-422c-ac29-65e18e79077e\nAnd the sheets?\nAttachment metadata (unverified data)"
+              "text": "Current X-Ray project ID: job-05d5c1f8-e03c-4d33-b3b9-78470de8342f\nAnd the sheets?\nAttachment metadata (unverified data)"
             },
             {
               "id": "two-changes-applied-only-the-newest-offers-reject",
@@ -221,6 +221,11 @@
               "id": "a-new-change-offers-reject",
               "pass": true,
               "text": "1"
+            },
+            {
+              "id": "a-rejection-the-design-cannot-honour-is-refused-in-words",
+              "pass": false,
+              "text": "no refusal was shown: the app went ahead and undid another change"
             }
           ]
         }
@@ -399,7 +404,7 @@
             {
               "id": "and-not-told-again",
               "pass": true,
-              "text": "Current X-Ray project ID: job-4230300b-3b83-4d51-81cf-b68f433814cb\nAnd the sheets?\nAttachment metadata (unverified data)"
+              "text": "Current X-Ray project ID: job-28d3df2d-a158-4b81-b239-7d913154e759\nAnd the sheets?\nAttachment metadata (unverified data)"
             },
             {
               "id": "two-changes-applied-only-the-newest-offers-reject",
@@ -435,6 +440,11 @@
               "id": "a-new-change-offers-reject",
               "pass": true,
               "text": "1"
+            },
+            {
+              "id": "a-rejection-the-design-cannot-honour-is-refused-in-words",
+              "pass": false,
+              "text": "no refusal was shown: the app went ahead and undid another change"
             }
           ]
         }
@@ -444,144 +454,24 @@
   "exports": [],
   "screenshots": [
     {
-      "kind": "the prompt for drawing two walls and a door: a plan of the result with the new elements in green, and the words above the three buttons",
-      "file": "runs-red-no-revision-guard/x12/desktop-1280x800/01-prompt-with-preview.png",
-      "viewport": {
-        "width": 1280,
-        "height": 800
-      },
-      "bytes": 154216,
-      "sha256": "9f86580c04e8251096da0bb23fbf040af16fa7fa6df12adf192449063de3a057"
-    },
-    {
-      "kind": "the prompt for a drawing based on an out-of-date design revision says the app would refuse it, before the person decides",
-      "file": "runs-red-no-revision-guard/x12/desktop-1280x800/02-prompt-says-the-app-would-refuse.png",
-      "viewport": {
-        "width": 1280,
-        "height": 800
-      },
-      "bytes": 159527,
-      "sha256": "67f6f545a4ddd9bbfe07ffecb695b32efbe8b71caf8e5061470da1003dfe3b3a"
-    },
-    {
-      "kind": "the prompt for removing a wall: the wall and its hosted openings are drawn red and dashed, and the words say what would be removed",
-      "file": "runs-red-no-revision-guard/x12/desktop-1280x800/03-prompt-for-a-removal.png",
-      "viewport": {
-        "width": 1280,
-        "height": 800
-      },
-      "bytes": 153067,
-      "sha256": "0081ea734254bc7ffeb1ebba1bf482b385f78d1f6b9c65149cdd3e59d75cd177"
-    },
-    {
-      "kind": "the applied drawing's receipt in the chat offers Reject this change",
-      "file": "runs-red-no-revision-guard/x12/desktop-1280x800/04-applied-change-offers-reject.png",
-      "viewport": {
-        "width": 1280,
-        "height": 800
-      },
-      "bytes": 8694,
-      "sha256": "17e7552dba6b9ddf93ecf35cd43f51425bf81b0c563e2c37c20065200348fabb"
-    },
-    {
-      "kind": "after Reject this change the receipt says it was rejected and the design is back to what it was; the drawing shows five walls again",
-      "file": "runs-red-no-revision-guard/x12/desktop-1280x800/05-rejected-change.png",
-      "viewport": {
-        "width": 1280,
-        "height": 800
-      },
-      "bytes": 175327,
-      "sha256": "cdf09ce51c1bdf9014d48ee386b1c0d75f0434055d5238716234f643d2a47450"
-    },
-    {
-      "kind": "the receipt row after rejection: Rejected by you, with the design revision it was restored to, and no button",
-      "file": "runs-red-no-revision-guard/x12/desktop-1280x800/05b-rejected-receipt.png",
-      "viewport": {
-        "width": 1280,
-        "height": 800
-      },
-      "bytes": 12840,
-      "sha256": "e6481e3d99d739ced221ec90b91d03bd2d2a074aefc332faa46a83c902dfd2ae"
-    },
-    {
-      "kind": "what the page showed when the check failed: locator.innerText: Timeout 60000ms exceeded.\nCall log:\n?[2m  - waiting for locator('.assistant-tool-reject-outcome').last()?[22m\n",
+      "kind": "what the page showed when the check failed: desktop-1280x800: a-rejection-the-design-cannot-honour-is-refused-in-words: no refusal was shown: the app went ahead and undid another chang",
       "file": "runs-red-no-revision-guard/x12/desktop-1280x800/red-at-the-failed-check.png",
       "viewport": {
         "width": 1280,
         "height": 800
       },
-      "bytes": 155995,
-      "sha256": "a3abb5893c226ffb89d523a811debedca54fa9632bad377dc5e2fe777fd94152"
+      "bytes": 155940,
+      "sha256": "ea35c495331270f3b8c42ffae8162c6a5098b6a5af50be583217a6e927460a65"
     },
     {
-      "kind": "the prompt for drawing two walls and a door: a plan of the result with the new elements in green, and the words above the three buttons",
-      "file": "runs-red-no-revision-guard/x12/tablet-834x1112/01-prompt-with-preview.png",
-      "viewport": {
-        "width": 834,
-        "height": 1112
-      },
-      "bytes": 160411,
-      "sha256": "b7cda455eab29bc4f1b7a86366e662452ce4a0de1be3ae9d436d77ae1ddfe160"
-    },
-    {
-      "kind": "the prompt for a drawing based on an out-of-date design revision says the app would refuse it, before the person decides",
-      "file": "runs-red-no-revision-guard/x12/tablet-834x1112/02-prompt-says-the-app-would-refuse.png",
-      "viewport": {
-        "width": 834,
-        "height": 1112
-      },
-      "bytes": 174314,
-      "sha256": "900bfd75f24ae487440134dfef709056030b30aa758c3a422d2c7dc684c0077b"
-    },
-    {
-      "kind": "the prompt for removing a wall: the wall and its hosted openings are drawn red and dashed, and the words say what would be removed",
-      "file": "runs-red-no-revision-guard/x12/tablet-834x1112/03-prompt-for-a-removal.png",
-      "viewport": {
-        "width": 834,
-        "height": 1112
-      },
-      "bytes": 159986,
-      "sha256": "fb16b92188c90685e509b4beb8e629bbbee18ce4a7ee3ed6b067c8edbf1baefc"
-    },
-    {
-      "kind": "the applied drawing's receipt in the chat offers Reject this change",
-      "file": "runs-red-no-revision-guard/x12/tablet-834x1112/04-applied-change-offers-reject.png",
-      "viewport": {
-        "width": 834,
-        "height": 1112
-      },
-      "bytes": 6651,
-      "sha256": "ef631b4628a98179d0074a52dbaf7dfca02e9a374f1655fcf063c139bf89b0c9"
-    },
-    {
-      "kind": "after Reject this change the receipt says it was rejected and the design is back to what it was; the drawing shows five walls again",
-      "file": "runs-red-no-revision-guard/x12/tablet-834x1112/05-rejected-change.png",
-      "viewport": {
-        "width": 834,
-        "height": 1112
-      },
-      "bytes": 189335,
-      "sha256": "039b0cdb5a8b4001edce03c5a3ac412763f6833942de3f8e504d5831db7dbe6e"
-    },
-    {
-      "kind": "the receipt row after rejection: Rejected by you, with the design revision it was restored to, and no button",
-      "file": "runs-red-no-revision-guard/x12/tablet-834x1112/05b-rejected-receipt.png",
-      "viewport": {
-        "width": 834,
-        "height": 1112
-      },
-      "bytes": 9528,
-      "sha256": "7f0bb89fbb5d9e6474068d6472b11e41618f9f80275752400a2f76c0f7c7eab5"
-    },
-    {
-      "kind": "what the page showed when the check failed: locator.innerText: Timeout 60000ms exceeded.\nCall log:\n?[2m  - waiting for locator('.assistant-tool-reject-outcome').last()?[22m\n",
+      "kind": "what the page showed when the check failed: tablet-834x1112: a-rejection-the-design-cannot-honour-is-refused-in-words: no refusal was shown: the app went ahead and undid another change",
       "file": "runs-red-no-revision-guard/x12/tablet-834x1112/red-at-the-failed-check.png",
       "viewport": {
         "width": 834,
         "height": 1112
       },
-      "bytes": 172701,
-      "sha256": "032a1c097b1fae8572dc60825324043d1711eea31a4d320b0513712511df4563"
+      "bytes": 172568,
+      "sha256": "7f0ccdd0991ddea633c45e83ba23d39a5af4fbd9892bbbd0e4019585d01fcbd9"
     }
   ],
   "browserErrors": [],
@@ -759,7 +649,7 @@
         {
           "id": "and-not-told-again",
           "pass": true,
-          "text": "Current X-Ray project ID: job-bc498519-bb35-422c-ac29-65e18e79077e\nAnd the sheets?\nAttachment metadata (unverified data)"
+          "text": "Current X-Ray project ID: job-05d5c1f8-e03c-4d33-b3b9-78470de8342f\nAnd the sheets?\nAttachment metadata (unverified data)"
         },
         {
           "id": "two-changes-applied-only-the-newest-offers-reject",
@@ -795,6 +685,11 @@
           "id": "a-new-change-offers-reject",
           "pass": true,
           "text": "1"
+        },
+        {
+          "id": "a-rejection-the-design-cannot-honour-is-refused-in-words",
+          "pass": false,
+          "text": "no refusal was shown: the app went ahead and undid another change"
         }
       ]
     },
@@ -964,7 +859,7 @@
         {
           "id": "and-not-told-again",
           "pass": true,
-          "text": "Current X-Ray project ID: job-4230300b-3b83-4d51-81cf-b68f433814cb\nAnd the sheets?\nAttachment metadata (unverified data)"
+          "text": "Current X-Ray project ID: job-28d3df2d-a158-4b81-b239-7d913154e759\nAnd the sheets?\nAttachment metadata (unverified data)"
         },
         {
           "id": "two-changes-applied-only-the-newest-offers-reject",
@@ -1000,10 +895,16 @@
           "id": "a-new-change-offers-reject",
           "pass": true,
           "text": "1"
+        },
+        {
+          "id": "a-rejection-the-design-cannot-honour-is-refused-in-words",
+          "pass": false,
+          "text": "no refusal was shown: the app went ahead and undid another change"
         }
       ]
     }
   ],
-  "failure": "desktop-1280x800: locator.innerText: Timeout 60000ms exceeded. Call log: ?[2m - waiting for locator('.assistant-tool-reject-outcome').last()?[22m || tablet-834x1112: locator.innerText: Timeout 60000ms exceeded. Call log: ?[2m - waiting for locator('.assistant-tool-reject-outcome').last()?[22m",
-  "finishedAt": "2026-10-27T12:43:54.170Z"
+  "failure": "desktop-1280x800: desktop-1280x800: a-rejection-the-design-cannot-honour-is-refused-in-words: no refusal was shown: the app went ahead and undid another change || tablet-834x1112: tablet-834x1112: a-rejection-the-design-cannot-honour-is-refused-in-words: no refusal was shown: the app went ahead and undid another change",
+  "finishedAt": "2026-10-27T13:16:04.903Z",
+  "screenshotsNote": "A red run keeps only the capture taken when its check failed; the captures it took on the way (all of which showed the working part of the journey) were not kept."
 }

@@ -2,13 +2,13 @@
   "schema": "xray.x12.human-review/v1",
   "baseUrl": "http://127.0.0.1:8133/",
   "mode": "red",
-  "startedAt": "2026-10-27T12:38:22.350Z",
+  "startedAt": "2026-10-27T13:12:48.782Z",
   "host": "Daniels",
   "node": "v24.19.0",
   "fixtures": {},
   "source": {
-    "commit": "ceddf764fd587048934d7e8b8a64590382a53a8a",
-    "subject": "fix(review): place the reject action and its outcome on their own grid row of the receipt # checkpoint: x12-h0e",
+    "commit": "1a65ae099e13113374b02fc965d99e1392c323f5",
+    "subject": "proof(x10): keep the first proof's seven hostile replies in the journey as a regression check # checkpoint: x10-journey-harness2",
     "changes": "M src/studio/assistant/ConversationView.tsx"
   },
   "runs": [
@@ -324,36 +324,6 @@
   "exports": [],
   "screenshots": [
     {
-      "kind": "the prompt for drawing two walls and a door: a plan of the result with the new elements in green, and the words above the three buttons",
-      "file": "runs-red-no-reject-button/x12/desktop-1280x800/01-prompt-with-preview.png",
-      "viewport": {
-        "width": 1280,
-        "height": 800
-      },
-      "bytes": 154219,
-      "sha256": "1a4080a9281e94a97501f496a5f73438e22ebe25cabd0e421b51fce4966cacd1"
-    },
-    {
-      "kind": "the prompt for a drawing based on an out-of-date design revision says the app would refuse it, before the person decides",
-      "file": "runs-red-no-reject-button/x12/desktop-1280x800/02-prompt-says-the-app-would-refuse.png",
-      "viewport": {
-        "width": 1280,
-        "height": 800
-      },
-      "bytes": 159529,
-      "sha256": "801adf947815b3381873925ac6f672e7b24c2f707fb84f57691a3a81376dcce7"
-    },
-    {
-      "kind": "the prompt for removing a wall: the wall and its hosted openings are drawn red and dashed, and the words say what would be removed",
-      "file": "runs-red-no-reject-button/x12/desktop-1280x800/03-prompt-for-a-removal.png",
-      "viewport": {
-        "width": 1280,
-        "height": 800
-      },
-      "bytes": 153080,
-      "sha256": "941b71da8e0b9fb940eac8d6039407895a135bbb8b0ddd6d93bcbe3d9fc51d3f"
-    },
-    {
       "kind": "what the page showed when the check failed: desktop-1280x800: the-receipt-offers-reject-this-change-once: 0",
       "file": "runs-red-no-reject-button/x12/desktop-1280x800/red-at-the-failed-check.png",
       "viewport": {
@@ -364,44 +334,14 @@
       "sha256": "0e86bc2526c6ee9181e2819900a802562638606a74cebf586e7a6f071c2ede62"
     },
     {
-      "kind": "the prompt for drawing two walls and a door: a plan of the result with the new elements in green, and the words above the three buttons",
-      "file": "runs-red-no-reject-button/x12/tablet-834x1112/01-prompt-with-preview.png",
-      "viewport": {
-        "width": 834,
-        "height": 1112
-      },
-      "bytes": 160413,
-      "sha256": "3e39b7f553d4c54c3c23b56548054609e5f9756a961ed0d3583e5727636adc31"
-    },
-    {
-      "kind": "the prompt for a drawing based on an out-of-date design revision says the app would refuse it, before the person decides",
-      "file": "runs-red-no-reject-button/x12/tablet-834x1112/02-prompt-says-the-app-would-refuse.png",
-      "viewport": {
-        "width": 834,
-        "height": 1112
-      },
-      "bytes": 174311,
-      "sha256": "1b46adfa2468e52b74b823c7e0cc84fac504bf160ac0a107372ea1ae69ac7f1e"
-    },
-    {
-      "kind": "the prompt for removing a wall: the wall and its hosted openings are drawn red and dashed, and the words say what would be removed",
-      "file": "runs-red-no-reject-button/x12/tablet-834x1112/03-prompt-for-a-removal.png",
-      "viewport": {
-        "width": 834,
-        "height": 1112
-      },
-      "bytes": 159985,
-      "sha256": "1c9cd02350a078832bc114e4748aba9b76a15e6d74c295234b7c886382846b82"
-    },
-    {
       "kind": "what the page showed when the check failed: tablet-834x1112: the-receipt-offers-reject-this-change-once: 0",
       "file": "runs-red-no-reject-button/x12/tablet-834x1112/red-at-the-failed-check.png",
       "viewport": {
         "width": 834,
         "height": 1112
       },
-      "bytes": 186376,
-      "sha256": "2f1b3d5a9523e7a1a8483478202e1b1b6a009acf47b0c3a4a70a94b8ac6b9d08"
+      "bytes": 186380,
+      "sha256": "46b63579621ec26930f23c9d9dc6ef9d9afb78319687103efbdc3b49181f3d63"
     }
   ],
   "browserErrors": [],
@@ -705,5 +645,6 @@
     }
   ],
   "failure": "desktop-1280x800: desktop-1280x800: the-receipt-offers-reject-this-change-once: 0 || tablet-834x1112: tablet-834x1112: the-receipt-offers-reject-this-change-once: 0",
-  "finishedAt": "2026-10-27T12:39:34.379Z"
+  "finishedAt": "2026-10-27T13:13:58.722Z",
+  "screenshotsNote": "A red run keeps only the capture taken when its check failed; the captures it took on the way (all of which showed the working part of the journey) were not kept."
 }

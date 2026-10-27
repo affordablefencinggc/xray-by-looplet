@@ -2,13 +2,13 @@
   "schema": "xray.x14.retry-and-replay/v1",
   "baseUrl": "http://127.0.0.1:8133/",
   "mode": "red",
-  "startedAt": "2026-10-27T12:19:01.654Z",
+  "startedAt": "2026-10-27T13:18:51.589Z",
   "host": "Daniels",
   "node": "v24.19.0",
   "fixtures": {},
   "source": {
-    "commit": "c74bc97269e615a42adfbc4746e6dfb2d5cde207",
-    "subject": "proof(x14): the replaying provider re-reads the design first, so only the content guard can stop the second drawing # checkpoint: x14-journey-harness2",
+    "commit": "1a65ae099e13113374b02fc965d99e1392c323f5",
+    "subject": "proof(x10): keep the first proof's seven hostile replies in the journey as a regression check # checkpoint: x10-journey-harness2",
     "changes": "M src/studio/assistant/providerRetry.ts"
   },
   "runs": [
@@ -58,8 +58,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 127634,
-      "sha256": "becbe99bceb5e4d0dceb3d394e759456c56f22b16b10f2ffe995094084052e84"
+      "bytes": 127759,
+      "sha256": "63ccd81a7c6a73f2186f8cbfc8ffb8d9380da54b5a51edfd140c953d9314b07a"
     },
     {
       "kind": "what the page showed when the check failed: locator.waitFor: Timeout 20000ms exceeded.\nCall log:\n?[2m  - waiting for locator('[data-retry-notice]') to be visible?[22m\n",
@@ -68,8 +68,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 130718,
-      "sha256": "c5705ba74b032c1bc91e20ddd59a21fd553be943de4579121331a51e43aed8ee"
+      "bytes": 130740,
+      "sha256": "4f6317afcadcbbd64471fba95a3c1fb8f8a6dc3ff20200b124fa0f8f4a069522"
     }
   ],
   "browserErrors": [],
@@ -100,6 +100,7 @@
       "steps": []
     }
   ],
-  "failure": "desktop-1280x800: locator.waitFor: Timeout 20000ms exceeded.\nCall log:\n?[2m  - waiting for locator('[data-retry-notice]') to be visible?[22m\n || tablet-834x1112: locator.waitFor: Timeout 20000ms exceeded.\nCall log:\n?[2m  - waiting for locator('[data-retry-notice]') to be visible?[22m\n",
-  "finishedAt": "2026-10-27T12:20:07.112Z"
+  "failure": "desktop-1280x800: locator.waitFor: Timeout 20000ms exceeded. Call log: ?[2m - waiting for locator('[data-retry-notice]') to be visible?[22m || tablet-834x1112: locator.waitFor: Timeout 20000ms exceeded. Call log: ?[2m - waiting for locator('[data-retry-notice]') to be visible?[22m",
+  "finishedAt": "2026-10-27T13:19:56.618Z",
+  "screenshotsNote": "A red run keeps only the capture taken when its check failed; the captures it took on the way (all of which showed the working part of the journey) were not kept."
 }

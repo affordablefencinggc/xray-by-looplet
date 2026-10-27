@@ -2,13 +2,13 @@
   "schema": "xray.x12.human-review/v1",
   "baseUrl": "http://127.0.0.1:8133/",
   "mode": "red",
-  "startedAt": "2026-10-27T12:37:41.082Z",
+  "startedAt": "2026-10-27T13:12:07.310Z",
   "host": "Daniels",
   "node": "v24.19.0",
   "fixtures": {},
   "source": {
-    "commit": "ceddf764fd587048934d7e8b8a64590382a53a8a",
-    "subject": "fix(review): place the reject action and its outcome on their own grid row of the receipt # checkpoint: x12-h0e",
+    "commit": "1a65ae099e13113374b02fc965d99e1392c323f5",
+    "subject": "proof(x10): keep the first proof's seven hostile replies in the journey as a regression check # checkpoint: x10-journey-harness2",
     "changes": "M src/studio/assistant/PermissionControls.tsx"
   },
   "runs": [
@@ -110,8 +110,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 158286,
-      "sha256": "11c94637b608d7291f1e1444466aea2fe7813db808c18c6148288bc4e1822595"
+      "bytes": 158188,
+      "sha256": "5d9d4bc6902199f609f4c98fa86ef4bb1a4dd60c012b071bbb13c182f8b4c827"
     },
     {
       "kind": "what the page showed when the check failed: tablet-834x1112: the-prompt-shows-a-ready-preview: null",
@@ -120,8 +120,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 170060,
-      "sha256": "f02e952cead02ab338ce4f982fbde1848994d4742da8c10f6e12936d0f0470ac"
+      "bytes": 170043,
+      "sha256": "6306032c47915b56f6f863a71ef94ea9b447e3aae51bd2b0c321f5d2e85bbd90"
     }
   ],
   "browserErrors": [],
@@ -205,5 +205,6 @@
     }
   ],
   "failure": "desktop-1280x800: desktop-1280x800: the-prompt-shows-a-ready-preview: null || tablet-834x1112: tablet-834x1112: the-prompt-shows-a-ready-preview: null",
-  "finishedAt": "2026-10-27T12:38:21.858Z"
+  "finishedAt": "2026-10-27T13:12:48.391Z",
+  "screenshotsNote": "A red run keeps only the capture taken when its check failed; the captures it took on the way (all of which showed the working part of the journey) were not kept."
 }

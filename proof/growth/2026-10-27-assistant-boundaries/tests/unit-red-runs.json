@@ -1,0 +1,460 @@
+{
+  "schema": "xray.assistant-boundaries.unit-breaks/v1",
+  "commit": "1a65ae099e13113374b02fc965d99e1392c323f5",
+  "breaks": [
+    {
+      "row": "X-10",
+      "what": "the loose match is switched off (spaced, grouped and re-encoded keys pass)",
+      "file": "src/lib/secretBoundary.ts",
+      "testFiles": [
+        "src/lib/secretBoundary.test.ts"
+      ],
+      "tests": 15,
+      "pass": 6,
+      "fail": 9,
+      "redTests": [
+        "a key cut across two fields of a reply is found by reading the fields as one stream",
+        "a key cut into small pieces in order, across tool arguments, is still found",
+        "separators, spacing, case and look-alike letters do not hide a key",
+        "a second layer of encoding does not hide a key",
+        "a digest of the key is treated as a fingerprint of it and refused",
+        "a long enough piece of a key is refused wherever it sits; a short one is not",
+        "a key cut into two pieces and sent in the other order is found by its pieces",
+        "a redacted provider message that still carries disguised key material is replaced whole",
+        "pieces dealt round-robin into the same field of several records are found by field"
+      ],
+      "wentRed": true
+    },
+    {
+      "row": "X-10",
+      "what": "pieces of a key are no longer matched (half a key passes)",
+      "file": "src/lib/secretBoundary.ts",
+      "testFiles": [
+        "src/lib/secretBoundary.test.ts"
+      ],
+      "tests": 15,
+      "pass": 13,
+      "fail": 2,
+      "redTests": [
+        "a long enough piece of a key is refused wherever it sits; a short one is not",
+        "a key cut into two pieces and sent in the other order is found by its pieces"
+      ],
+      "wentRed": true
+    },
+    {
+      "row": "X-10",
+      "what": "the Gemini route checks the JSON text, not the structure (a key dealt into short pieces across parts passes)",
+      "file": "src/lib/assistantAi.server.ts",
+      "testFiles": [
+        "src/lib/assistantAi.server.test.ts"
+      ],
+      "tests": 19,
+      "pass": 18,
+      "fail": 1,
+      "redTests": [
+        "a Gemini reply that cuts the key into short pieces across many parts is refused"
+      ],
+      "wentRed": true
+    },
+    {
+      "row": "X-10",
+      "what": "the MiniMax route checks the JSON text, not the structure",
+      "file": "src/lib/minimaxAi.server.ts",
+      "testFiles": [
+        "src/lib/minimaxAi.server.test.ts"
+      ],
+      "tests": 29,
+      "pass": 28,
+      "fail": 1,
+      "redTests": [
+        "X-10 second pass: a MiniMax reply that cuts the key into short pieces across tool arguments is refused"
+      ],
+      "wentRed": true
+    },
+    {
+      "row": "X-10",
+      "what": "a redacted provider message that still carries disguised key material is kept",
+      "file": "src/lib/secretBoundary.ts",
+      "testFiles": [
+        "src/lib/secretBoundary.test.ts",
+        "src/lib/minimaxAi.server.test.ts"
+      ],
+      "tests": 44,
+      "pass": 42,
+      "fail": 2,
+      "redTests": [
+        "X-10 second pass: a MiniMax reply that spaces out, splits or partly sends the key is refused, in the text and in a tool argument",
+        "a redacted provider message that still carries disguised key material is replaced whole"
+      ],
+      "wentRed": true
+    },
+    {
+      "row": "Z-08",
+      "what": "the JWT shape is no longer recognised",
+      "file": "src/lib/credentialShapes.ts",
+      "testFiles": [
+        "src/lib/credentialShapes.test.ts"
+      ],
+      "tests": 9,
+      "pass": 8,
+      "fail": 1,
+      "redTests": [
+        "a JWT is replaced as a whole, header included, by its own shape rather than piece by piece"
+      ],
+      "wentRed": true
+    },
+    {
+      "row": "Z-08",
+      "what": "the long random token is no longer recognised",
+      "file": "src/lib/credentialShapes.ts",
+      "testFiles": [
+        "src/lib/credentialShapes.test.ts"
+      ],
+      "tests": 9,
+      "pass": 7,
+      "fail": 2,
+      "redTests": [
+        "a long random token with no label is replaced; names, hashes, ids and ordinary words are not",
+        "redaction is idempotent and cheap on a very long message"
+      ],
+      "wentRed": true
+    },
+    {
+      "row": "Z-08",
+      "what": "the diagnostics drawer stores console lines as they are",
+      "file": "src/studio/diagnosticsBuffer.ts",
+      "testFiles": [
+        "src/studio/diagnosticsBuffer.test.ts"
+      ],
+      "tests": 10,
+      "pass": 7,
+      "fail": 3,
+      "redTests": [
+        "a credential in a console line, an error object or a rejection reason is replaced before it is stored",
+        "a credential split across two console arguments, or running past the line limit, is still replaced",
+        "a provider key that starts just before the line limit is replaced whole, not cut first and left in part"
+      ],
+      "wentRed": true
+    },
+    {
+      "row": "Z-08",
+      "what": "redaction happens after the line is cut (a credential straddling the limit survives in part)",
+      "file": "src/studio/diagnosticsBuffer.ts",
+      "testFiles": [
+        "src/studio/diagnosticsBuffer.test.ts"
+      ],
+      "tests": 10,
+      "pass": 9,
+      "fail": 1,
+      "redTests": [
+        "a provider key that starts just before the line limit is replaced whole, not cut first and left in part"
+      ],
+      "wentRed": true
+    },
+    {
+      "row": "X-11",
+      "what": "the provider's input and output split is ignored",
+      "file": "src/studio/assistant/usageCost.ts",
+      "testFiles": [
+        "src/studio/assistant/usageCost.test.ts"
+      ],
+      "tests": 15,
+      "pass": 14,
+      "fail": 1,
+      "redTests": [
+        "a response adds its total, and its input and output only when they add up to that total"
+      ],
+      "wentRed": true
+    },
+    {
+      "row": "X-11",
+      "what": "a split that does not add up to the total is trusted",
+      "file": "src/studio/assistant/usageCost.ts",
+      "testFiles": [
+        "src/studio/assistant/usageCost.test.ts"
+      ],
+      "tests": 15,
+      "pass": 14,
+      "fail": 1,
+      "redTests": [
+        "a response adds its total, and its input and output only when they add up to that total"
+      ],
+      "wentRed": true
+    },
+    {
+      "row": "X-11",
+      "what": "unsplit tokens under a split rate are priced at the lower rate",
+      "file": "src/studio/assistant/usageCost.ts",
+      "testFiles": [
+        "src/studio/assistant/usageCost.test.ts"
+      ],
+      "tests": 15,
+      "pass": 14,
+      "fail": 1,
+      "redTests": [
+        "tokens with no split are priced at the higher of the two rates and the line says so"
+      ],
+      "wentRed": true
+    },
+    {
+      "row": "X-11",
+      "what": "the cap on reported tokens is never reached",
+      "file": "src/studio/assistant/usageCost.ts",
+      "testFiles": [
+        "src/studio/assistant/usageCost.test.ts"
+      ],
+      "tests": 15,
+      "pass": 14,
+      "fail": 1,
+      "redTests": [
+        "the cap on provider-reported tokens is read, saved, removed, and reached at or above the cap"
+      ],
+      "wentRed": true
+    },
+    {
+      "row": "X-11",
+      "what": "the cap's stop is not saved in the task record",
+      "file": "src/studio/assistant/workPacketRuntime.ts",
+      "testFiles": [
+        "src/studio/assistant/usageCost.test.ts"
+      ],
+      "tests": 15,
+      "pass": 14,
+      "fail": 1,
+      "redTests": [
+        "the settings, the runtime and the chat are wired to the split rate and the cap"
+      ],
+      "wentRed": true
+    },
+    {
+      "row": "X-11",
+      "what": "the Gemini route passes on only the total",
+      "file": "src/lib/assistantAi.server.ts",
+      "testFiles": [
+        "src/lib/assistantAi.server.test.ts"
+      ],
+      "tests": 19,
+      "pass": 18,
+      "fail": 1,
+      "redTests": [
+        "a Gemini reply passes on input and output tokens only when they add up to its reported total"
+      ],
+      "wentRed": true
+    },
+    {
+      "row": "X-14",
+      "what": "a drawing replayed under a new call ID is no longer recognised",
+      "file": "src/studio/assistant/conversation.ts",
+      "testFiles": [
+        "src/studio/assistant/conversation.test.ts"
+      ],
+      "tests": 42,
+      "pass": 39,
+      "fail": 3,
+      "redTests": [
+        "a replay is found only when the design has not moved since the drawing it repeats",
+        "a provider that replays a saved drawing under a new call ID after a failed request is refused without running or asking again",
+        "the same drawing a second time in one reply or one task is refused, and a different one still runs"
+      ],
+      "wentRed": true
+    },
+    {
+      "row": "X-14",
+      "what": "the drawing's fingerprint includes the labels of its operations",
+      "file": "src/studio/assistant/conversation.ts",
+      "testFiles": [
+        "src/studio/assistant/conversation.test.ts"
+      ],
+      "tests": 42,
+      "pass": 41,
+      "fail": 1,
+      "redTests": [
+        "a drawing is fingerprinted by what it draws, not by the revision numbers or key order of one attempt"
+      ],
+      "wentRed": true
+    },
+    {
+      "row": "X-14",
+      "what": "a drawing is recognised even after the design has moved on",
+      "file": "src/studio/assistant/conversation.ts",
+      "testFiles": [
+        "src/studio/assistant/conversation.test.ts"
+      ],
+      "tests": 42,
+      "pass": 41,
+      "fail": 1,
+      "redTests": [
+        "a replay is found only when the design has not moved since the drawing it repeats"
+      ],
+      "wentRed": true
+    },
+    {
+      "row": "X-14",
+      "what": "retries are unbounded by the setting",
+      "file": "src/studio/assistant/providerRetry.ts",
+      "testFiles": [
+        "src/studio/assistant/providerRetry.test.ts"
+      ],
+      "tests": 8,
+      "pass": 6,
+      "fail": 2,
+      "redTests": [
+        "retries stop at the limit and the last failure says how many times it was tried",
+        "a refusal, an unknown failure or a policy of zero retries is never tried again"
+      ],
+      "wentRed": true
+    },
+    {
+      "row": "X-14",
+      "what": "a refusal is retried",
+      "file": "src/studio/assistant/transport.ts",
+      "testFiles": [
+        "src/studio/assistant/providerRetry.test.ts"
+      ],
+      "tests": 8,
+      "pass": 7,
+      "fail": 1,
+      "redTests": [
+        "the transport reports an outage as retryable and a refusal as not, from what the route says"
+      ],
+      "wentRed": true
+    },
+    {
+      "row": "X-14",
+      "what": "the MiniMax route never marks an outage retryable",
+      "file": "src/lib/minimaxAi.server.ts",
+      "testFiles": [
+        "src/lib/minimaxAi.server.test.ts"
+      ],
+      "tests": 29,
+      "pass": 28,
+      "fail": 1,
+      "redTests": [
+        "a MiniMax outage or dropped connection is marked retryable; a refusal, a rate limit or a bad answer is not"
+      ],
+      "wentRed": true
+    },
+    {
+      "row": "X-14",
+      "what": "the Gemini route marks a rate limit retryable",
+      "file": "src/lib/assistantAi.server.ts",
+      "testFiles": [
+        "src/lib/assistantAi.server.test.ts"
+      ],
+      "tests": 19,
+      "pass": 18,
+      "fail": 1,
+      "redTests": [
+        "a Gemini outage or dropped connection is marked retryable; a refusal, a rate limit or a bad answer is not"
+      ],
+      "wentRed": true
+    },
+    {
+      "row": "X-12",
+      "what": "the preview does not mark what is new",
+      "file": "src/studio/assistant/proposalPreview.ts",
+      "testFiles": [
+        "src/studio/assistant/humanReview.test.ts"
+      ],
+      "tests": 12,
+      "pass": 10,
+      "fail": 2,
+      "redTests": [
+        "a drawing proposal is previewed on a copy: what it adds, where, and the real design is left alone",
+        "an edit proposal shows what it removes and what it changes"
+      ],
+      "wentRed": true
+    },
+    {
+      "row": "X-12",
+      "what": "a removed element is not drawn in the preview",
+      "file": "src/studio/assistant/proposalPreview.ts",
+      "testFiles": [
+        "src/studio/assistant/humanReview.test.ts"
+      ],
+      "tests": 12,
+      "pass": 11,
+      "fail": 1,
+      "redTests": [
+        "an edit proposal shows what it removes and what it changes"
+      ],
+      "wentRed": true
+    },
+    {
+      "row": "X-12",
+      "what": "a refused proposal is not shown as a refusal",
+      "file": "src/studio/assistant/proposalPreview.ts",
+      "testFiles": [
+        "src/studio/assistant/humanReview.test.ts"
+      ],
+      "tests": 12,
+      "pass": 11,
+      "fail": 1,
+      "redTests": [
+        "a proposal the app would refuse is previewed as a refusal in plain words, with nothing drawn"
+      ],
+      "wentRed": true
+    },
+    {
+      "row": "X-12",
+      "what": "any applied change can be rejected whatever the design revision is",
+      "file": "src/studio/assistant/rejectChange.ts",
+      "testFiles": [
+        "src/studio/assistant/humanReview.test.ts"
+      ],
+      "tests": 12,
+      "pass": 10,
+      "fail": 2,
+      "redTests": [
+        "only the newest applied change can be rejected, and only while the design is exactly as that change left it",
+        "after the newest change is rejected, the one before it becomes the newest, at the revision the rejection left"
+      ],
+      "wentRed": true
+    },
+    {
+      "row": "X-12",
+      "what": "an older change is offered while a newer one is still applied",
+      "file": "src/studio/assistant/rejectChange.ts",
+      "testFiles": [
+        "src/studio/assistant/humanReview.test.ts"
+      ],
+      "tests": 12,
+      "pass": 11,
+      "fail": 1,
+      "redTests": [
+        "only the newest applied change can be rejected, and only while the design is exactly as that change left it"
+      ],
+      "wentRed": true
+    },
+    {
+      "row": "X-12",
+      "what": "the model is not told what the person rejected",
+      "file": "src/studio/assistant/rejectChange.ts",
+      "testFiles": [
+        "src/studio/assistant/humanReview.test.ts"
+      ],
+      "tests": 12,
+      "pass": 11,
+      "fail": 1,
+      "redTests": [
+        "the note for the model names what the person rejected, once"
+      ],
+      "wentRed": true
+    },
+    {
+      "row": "X-12",
+      "what": "the prompt is not lifted above the rail toggle",
+      "file": "src/studio/assistant/permissionControls.css",
+      "testFiles": [
+        "src/studio/assistant/humanReview.test.ts"
+      ],
+      "tests": 12,
+      "pass": 11,
+      "fail": 1,
+      "redTests": [
+        "a pending prompt lifts the assistant panel above the rail toggle, so nothing is drawn over the card"
+      ],
+      "wentRed": true
+    }
+  ]
+}

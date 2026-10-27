@@ -2,13 +2,13 @@
   "schema": "xray.x14.retry-and-replay/v1",
   "baseUrl": "http://127.0.0.1:8133/",
   "mode": "red",
-  "startedAt": "2026-10-27T12:17:51.992Z",
+  "startedAt": "2026-10-27T13:19:57.032Z",
   "host": "Daniels",
   "node": "v24.19.0",
   "fixtures": {},
   "source": {
-    "commit": "c74bc97269e615a42adfbc4746e6dfb2d5cde207",
-    "subject": "proof(x14): the replaying provider re-reads the design first, so only the content guard can stop the second drawing # checkpoint: x14-journey-harness2",
+    "commit": "1a65ae099e13113374b02fc965d99e1392c323f5",
+    "subject": "proof(x10): keep the first proof's seven hostile replies in the journey as a regression check # checkpoint: x10-journey-harness2",
     "changes": "M src/studio/assistant/transport.ts"
   },
   "runs": [
@@ -134,74 +134,14 @@
   "exports": [],
   "screenshots": [
     {
-      "kind": "the provider was unavailable: the chat says why, that the assistant will try again in a moment (attempt 2 of 3) and that Stop cancels",
-      "file": "runs-red-retries-a-refusal/x14/desktop-1280x800/01-retry-notice.png",
-      "viewport": {
-        "width": 1280,
-        "height": 800
-      },
-      "bytes": 130019,
-      "sha256": "a0429ee4dbad358765bd60cac56ce123e720b0775d419a7f9a023c51eea2b3e8"
-    },
-    {
-      "kind": "the second retry is announced (attempt 3 of 3) before the assistant gives up",
-      "file": "runs-red-retries-a-refusal/x14/desktop-1280x800/02-last-retry-notice.png",
-      "viewport": {
-        "width": 1280,
-        "height": 800
-      },
-      "bytes": 124993,
-      "sha256": "f40bb95dfee90d0cb5419c2a632ca7dbde73b329d2f65faf18c77c422d0fadea"
-    },
-    {
-      "kind": "after three attempts the failure is shown with the number of attempts and the statement that the failed attempts changed nothing",
-      "file": "runs-red-retries-a-refusal/x14/desktop-1280x800/03-gave-up-after-three-attempts.png",
-      "viewport": {
-        "width": 1280,
-        "height": 800
-      },
-      "bytes": 132118,
-      "sha256": "c4599c9abbee4882fb142674ecf91bdb0e0c611ed4fa5c1a3f29f53a66e28400"
-    },
-    {
       "kind": "what the page showed when the check failed: desktop-1280x800: a-refusal-makes-exactly-one-request: 3 provider request(s)",
       "file": "runs-red-retries-a-refusal/x14/desktop-1280x800/red-at-the-failed-check.png",
       "viewport": {
         "width": 1280,
         "height": 800
       },
-      "bytes": 131996,
-      "sha256": "504f090e103e043f6f1ac617cf2ba9e8319b0eaae3c6f1ebbc05c2009b9d1f1f"
-    },
-    {
-      "kind": "the provider was unavailable: the chat says why, that the assistant will try again in a moment (attempt 2 of 3) and that Stop cancels",
-      "file": "runs-red-retries-a-refusal/x14/tablet-834x1112/01-retry-notice.png",
-      "viewport": {
-        "width": 834,
-        "height": 1112
-      },
-      "bytes": 134779,
-      "sha256": "45353c037807c1186acbef38686fed98ba4a3ee34f5918acd907b2af79c84767"
-    },
-    {
-      "kind": "the second retry is announced (attempt 3 of 3) before the assistant gives up",
-      "file": "runs-red-retries-a-refusal/x14/tablet-834x1112/02-last-retry-notice.png",
-      "viewport": {
-        "width": 834,
-        "height": 1112
-      },
-      "bytes": 135009,
-      "sha256": "dfc59c32cf1e9e66bec3c7ffc2447349e89caf70aaf76ccb8952a5f537d1c1f1"
-    },
-    {
-      "kind": "after three attempts the failure is shown with the number of attempts and the statement that the failed attempts changed nothing",
-      "file": "runs-red-retries-a-refusal/x14/tablet-834x1112/03-gave-up-after-three-attempts.png",
-      "viewport": {
-        "width": 834,
-        "height": 1112
-      },
-      "bytes": 132159,
-      "sha256": "4fab6bc437af6537a201b49c4df21a00f461a0087ee9a5bbf4c32bd50628fe3b"
+      "bytes": 132027,
+      "sha256": "5b01ab70d43b97d399890ead3997b8ae3afb50c5bbf40d7e66e41e1aeb22459e"
     },
     {
       "kind": "what the page showed when the check failed: tablet-834x1112: a-refusal-makes-exactly-one-request: 3 provider request(s)",
@@ -325,5 +265,6 @@
     }
   ],
   "failure": "desktop-1280x800: desktop-1280x800: a-refusal-makes-exactly-one-request: 3 provider request(s) || tablet-834x1112: tablet-834x1112: a-refusal-makes-exactly-one-request: 3 provider request(s)",
-  "finishedAt": "2026-10-27T12:18:53.953Z"
+  "finishedAt": "2026-10-27T13:20:59.428Z",
+  "screenshotsNote": "A red run keeps only the capture taken when its check failed; the captures it took on the way (all of which showed the working part of the journey) were not kept."
 }
