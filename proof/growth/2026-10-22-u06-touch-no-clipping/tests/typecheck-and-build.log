@@ -1,29 +1,7 @@
-2026-10-22-u06-touch-no-clipping H0 typecheck and build
-captured: 2026-10-25T17:08:49.773Z
-source.commit: c1741321cdd1c3245bae1adb3f3833b8a74a3d6b
-source.subject: proof(r14): pin the proof to its code and proof commits
-source.changes: (clean)
-$ npm run typecheck
-started: 2026-10-25T17:08:04.264Z
-finished: 2026-10-25T17:08:25.474Z
+source.commit: 08eada20ad00e38b3426a6943d04f6546c92e747
+TypeScript: npx tsc --noEmit
 exit: 0
-
-
-
-$ vite build (no db:migrate)
-started: 2026-10-25T17:08:25.474Z
-finished: 2026-10-25T17:08:30.031Z
+Web build: node scripts/with-app-env.mjs vite build
 exit: 0
-
-[90m[[90mnitro[90m][39m [32m✔[39m You can deploy this build using [36mnpx nitro deploy --prebuilt[39m
-[build-resources] Local Windows build: below-normal priority; Rayon workers=6.
-(node:59028) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
-(Use `node --trace-deprecation ...` to show where the warning was created)
-[33m[33m[INEFFECTIVE_DYNAMIC_IMPORT] [0mnode_modules/three/examples/jsm/loaders/GLTFLoader.js is dynamically imported by src/studio/SiteImport.tsx but also statically imported by src/studio/FirstPersonArm.ts, dynamic import will not move module into another chunk.
-[39m
-[33m[plugin builtin:vite-reporter] 
-(!) Some chunks are larger than 500 kB after minification. Consider:
-- Using dynamic import() to code-split the application
-- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
-
+Build evidence: T7 integrated-tree Windows Job Object cap, 20 percent aggregate CPU; cap was read back before resume; build process exited 0.
+Build source commit: 08eada20ad00e38b3426a6943d04f6546c92e747 (recorded in proof/growth/2026-10-27-r08-r07-recorded-view-backup-export/h1/gates/web-build-cap.json).

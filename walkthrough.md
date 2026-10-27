@@ -3961,3 +3961,13 @@ R-01 Orbit, pan, zoom and fit: 48 desktop/tablet captures refreshed on integrate
 The integrated source suite passed 4,454 tests, skipped one and failed zero. TypeScript checking and the local web build exited 0; the build ran under a Windows Job Object CPU cap of 20 percent, read back before resuming the build process. Planning and governance tests passed 78/78. Browser evidence used synthetic fixtures, headless Chromium, desktop 1280x800 and tablet 834x1112, and a pointer-lock guard before every page navigation. No packages were installed.
 
 Proof package: `proof/growth/2026-10-27-r08-r07-recorded-view-backup-export/`. The final commit pins for R-01, R-02, R-07, R-08 and R-14 are recorded by their H2 verifiers. No production, native, hardware or customer-plan claim is made.
+
+## Integrated partial-row reproofs (2026-10-27)
+
+- X-07 AI layout/design proposals: re-ran the deterministic side-by-side review at desktop and tablet; 26 focused tests, 4 inspected captures, expected local auth-session 404 recorded; remains partial.
+- U-05 Accessible focus, contrast and labels: re-ran keyboard focus and contrast checks; 4 focused tests, 6 inspected captures at both viewports; remains partial.
+- U-06 Touch and small-screen field use: re-ran touch emulation and clipping/target checks; 3 focused tests, 4 inspected captures at both viewports; remains partial.
+- Z-09 Performance and resource limits: re-ran oversized-file, malformed-file and storage-quota cases; 84 focused tests, 6 inspected captures at both viewports; remains partial.
+- Z-12 Proof expiry after changes: re-ran the register-wide expiry suite (9/9); initial finding identified seven stale partial rows, all re-proved here; remains partial.
+- C-12 Dimensions, leaders and text: re-ran free-dimension drawing, edit, reload and deletion; 4 focused tests, 4 inspected captures at both viewports; remains partial.
+- T-05 Volumes, slopes and elevations: re-ran pitched and flat roof area-basis checks; 7 focused tests, 4 inspected captures at both viewports; remains partial.
