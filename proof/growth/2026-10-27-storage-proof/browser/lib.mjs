@@ -28,17 +28,19 @@ export function parseArgs(argv) {
   const only = (argv.find((a) => a.startsWith("--only=")) ?? "").slice(7).split(",").filter(Boolean);
   const vpOnly = (argv.find((a) => a.startsWith("--viewport=")) ?? "").slice(11);
   const patchBackups = argv.includes("--serve-backups-patch");
-  return { baseUrl, red, expectFail, tag, only, vpOnly, patchBackups };
+  // --smoke: a short re-run on a merged tip; it writes its own result file and capture folder and never replaces the full evidence.
+  const smoke = argv.includes("--smoke");
+  return { baseUrl, red, expectFail, tag, only, vpOnly, patchBackups, smoke };
 }
 
 export function start({ meta, schema, name, sourcePaths, fixtures = {} }) {
   const args = parseArgs(process.argv.slice(2));
   const packageDir = join(dirname(new URL(meta).pathname.replace(/^\/([A-Za-z]:)/, "$1")), "..");
   const repoRoot = repoRootOf(meta);
-  const resultPath = join(packageDir, "browser", args.red ? `${name}-red${args.tag ? "-" + args.tag : ""}.json` : args.patchBackups ? `${name}-backups-patched.json` : `${name}.json`);
+  const resultPath = join(packageDir, "browser", args.red ? `${name}-red${args.tag ? "-" + args.tag : ""}.json` : args.patchBackups ? `${name}-backups-patched.json` : args.smoke ? `${name}-smoke.json` : `${name}.json`);
   const evidence = makeEvidence({ schema, baseUrl: args.baseUrl, mode: args.red ? "red" : "green", repoRoot, sourcePaths, fixtures });
   evidence.cases = [];
-  const shotDir = args.red ? (args.tag ? `runs-red-${args.tag}` : "runs-red") : args.patchBackups ? "runs-backups-patched" : "runs";
+  const shotDir = args.red ? (args.tag ? `runs-red-${args.tag}` : "runs-red") : args.patchBackups ? "runs-backups-patched" : args.smoke ? "runs-smoke" : "runs";
   return { ...args, packageDir, repoRoot, resultPath, evidence, shotDir };
 }
 
