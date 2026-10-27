@@ -20,7 +20,8 @@ export type InterruptedSaveNote = {
 };
 
 type NoteStorage = Pick<Storage, "getItem" | "setItem" | "removeItem">;
-export const INTERRUPTED_SAVE_NOTE_KEY = "xray:interrupted-save-note:v1";
+// Dotted like the recovery journal keys: a per-tab message marker, not stored work, so it is not a data-store key family.
+export const INTERRUPTED_SAVE_NOTE_KEY = "xray.interrupted-save-note.v1";
 const NOT_KEPT = "The change that was being saved was not kept.";
 
 export function describeInterruptedSave(interrupted: InterruptedSave, hasStored: (key: string) => boolean): InterruptedSaveNote {
