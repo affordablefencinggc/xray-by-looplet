@@ -43,6 +43,15 @@ The register-wide expiry gate reported seven stale partial rows after the integr
 
 ## H2 verification and final expiry
 
-H0 is `b13d9c822ef2d9b1843bd7c1343516c81a8db41f` and the final H1 register/evidence tree used by the commit-pinned verifiers is `a5bece48d695fa14eababd3c5174518cf08e7830`. All 11 row-package verifiers passed: 127/127 checks total, including the seven refreshed partial rows, R-01, R-02, R-07, R-08 and R-14. Each package has its `verify.mjs` and `verification.log`. The exact final pricing-lane expiry result is in `h2/proof-expiry-final.log`: 15 verified current, 0 expired, 0 unpinned, 43 partial fresh and 0 partial stale. The final browserless Z-12 result is in `../2026-10-22-z12-proof-expiry/browser/z12-proof-expiry.json`.
+The row-code snapshot is H0 `b13d9c822ef2d9b1843bd7c1343516c81a8db41f`; the verifier pins use H1 `a5bece48d695fa14eababd3c5174518cf08e7830`. All 11 row-package verifiers passed 127/127 checks. Each verifier and its `verification.log` are listed with SHA-256 values in `h2/delivery-evidence-index.json`.
 
-Z-12 remains partial. Its separate register-wide `--register --json` report counts 42 ticked rows outside the pricing-rows package: 1 current, 16 expired and 25 without a code pin. This delivery refreshes the seven stale partial packages and leaves those wider register findings unchanged. No package was installed.
+Post-H2 verification was rerun at code snapshot `a5218e5d3bd11d81e774e4ef8a934af90d380890`:
+
+- `h2/planning-tests-after-final-pins.log`: the register, catalogue and coordination suites passed 34/34.
+- `h2/proof-expiry-after-h2.log`: direct `node scripts/proof-expiry.mjs` output, 15 verified current, 0 expired, 0 unpinned, 43 partial fresh and 0 partial stale.
+- `h2/z12-harness-after-h2.log` and `../2026-10-22-z12-proof-expiry/browser/z12-proof-expiry.json`: Z-12 passed on the H2 code snapshot; E-02 is expired against historical pin 021f3582 and current against its current pin.
+- `h2/register-wide-after-h2.json`: separate `--register --json` result for 42 ticked rows outside pricing: 1 current, 16 expired and 25 without a code pin.
+- `h2/coverage-regeneration-after-final-pins.log`: planning coverage regenerated successfully after the final row pins.
+- `h2/delivery-evidence-index.json`: direct browser checks, exported-file hashes, suite outputs, all 11 verifier paths and hashes, and the distinct pricing-lane and register-wide expiry results.
+
+Z-12 remains partial. The register-wide report remains incomplete; this delivery does not claim the expired or unpinned rows are current. Every affected row remains at its prior register state. No package or tool was installed.
