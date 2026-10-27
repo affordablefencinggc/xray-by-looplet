@@ -67,3 +67,180 @@ test("line weights do not collapse in the PDF, no stroke has a zero width, and t
   const screen = (await import("node:fs")).readFileSync(new URL("./DrawingPrimitives.tsx", import.meta.url), "utf8");
   assert.ok(screen.includes("(p.width ?? 10)") && screen.includes("p.id === selected ? Math.max(p.width ?? 10, 24)"), "the screen draws a primitive at its declared width, wider only when selected");
 });
+
+// ---------------------------------------------------------------------------------------------------------------------------------------
+// C-13 (second pass): every kind of mark is compared, not only straight lines, and a person can declare a plot style.
+//
+// The reader below follows the PDF graphics state (q/Q, cm, w, RG, rg, d, Tf) so that a filled path drawn through a scale transform, a circle,
+// an arc and a line of text are measured in the units the paper sees: effective stroke width in points, stroke and fill colour, text size.
+// ---------------------------------------------------------------------------------------------------------------------------------------
+import { PDFDocument } from "pdf-lib";
+import { viewportBox } from "./sheets.ts";
+import { PLOT_ROLES, plotStylesSchema, type PlotRole } from "./plotStyles.ts";
+
+type Ink = { paint: "stroke" | "both" | "fill"; width: number; stroke: number[]; fill: number[]; dash: boolean };
+type TextRun = { size: number; fill: number[] };
+const NUM = "(-?[\\d.]+(?:e[+-]?\\d+)?)";
+function readMarks(content: string): { inks: Ink[]; texts: TextRun[] } {
+  const inks: Ink[] = [], texts: TextRun[] = [];
+  type State = { scale: number; w: number; stroke: number[]; fill: number[]; dash: boolean };
+  let st: State = { scale: 1, w: 1, stroke: [0, 0, 0], fill: [0, 0, 0], dash: false };
+  const stack: State[] = [];
+  const cm = new RegExp(`^${[1, 2, 3, 4, 5, 6].map(() => NUM).join(" ")} cm$`);
+  const colour = (op: string) => new RegExp(`^${NUM} ${NUM} ${NUM} ${op}$`);
+  const rgOp = colour("rg"), RGOp = colour("RG");
+  let size = 0;
+  for (const raw of content.split(/\r?\n/)) {
+    const line = raw.trim();
+    let m: RegExpMatchArray | null;
+    if (line === "q") stack.push({ ...st });
+    else if (line === "Q") st = stack.pop() ?? st;
+    else if ((m = line.match(cm))) st = { ...st, scale: st.scale * Math.sqrt(Math.abs(Number(m[1]) * Number(m[4]) - Number(m[2]) * Number(m[3]))) };
+    else if ((m = line.match(new RegExp(`^${NUM} w$`)))) st = { ...st, w: Number(m[1]) };
+    else if ((m = line.match(RGOp))) st = { ...st, stroke: [Number(m[1]), Number(m[2]), Number(m[3])] };
+    else if ((m = line.match(rgOp))) st = { ...st, fill: [Number(m[1]), Number(m[2]), Number(m[3])] };
+    else if ((m = line.match(/^\[(.*)\] [\d.]+ d$/))) st = { ...st, dash: m[1].trim().length > 0 };
+    else if ((m = line.match(/^\/\S+ ([\d.]+) Tf$/))) size = Number(m[1]);
+    else if (/ Tj$/.test(line)) texts.push({ size, fill: st.fill });
+    else if (/^(S|s)$/.test(line)) inks.push({ paint: "stroke", width: st.w * st.scale, stroke: st.stroke, fill: st.fill, dash: st.dash });
+    else if (/^(B|b|B\*|b\*)$/.test(line)) inks.push({ paint: "both", width: st.w * st.scale, stroke: st.stroke, fill: st.fill, dash: st.dash });
+    else if (/^(f|F|f\*)$/.test(line)) inks.push({ paint: "fill", width: 0, stroke: st.stroke, fill: st.fill, dash: st.dash });
+  }
+  return { inks, texts };
+}
+async function marksOf(project: ReturnType<typeof validateProject>) {
+  const parsed = contentOperators(await exportDrawingPdf(project)).map(readMarks);
+  return { inks: parsed.flatMap((p) => p.inks), texts: parsed.flatMap((p) => p.texts) };
+}
+const rgbKey = (c: number[]) => c.map((x) => x.toFixed(3)).join(" ");
+const tally = (keys: string[]) => keys.reduce((m, k) => m.set(k, (m.get(k) ?? 0) + 1), new Map<string, number>());
+/** Keys in `want` that `have` carries fewer times than the screen draws them. */
+function shortfall(want: Map<string, number>, have: Map<string, number>) {
+  const out: string[] = [];
+  for (const [k, n] of want) if ((have.get(k) ?? 0) < n) out.push(`${k} wanted ${n} found ${have.get(k) ?? 0}`);
+  return out;
+}
+const STROKE_KINDS = new Set(["line", "path", "circle", "arc"]);
+const MM = 72 / 25.4;
+const clampPt = (pt: number) => Math.max(MIN_PT, Math.min(MAX_PT, pt));
+const strokedKey = (i: Ink) => `${i.width.toFixed(2)}|${rgbKey(i.stroke)}`;
+
+test("C-13: every mark the screen draws, not only lines, is in the PDF with its width, stroke colour, fill colour and text size", async () => {
+  const project = validateProject(demonstration("job-c13-all"));
+  const { inks, texts } = await marksOf(project);
+  const strokeWant: string[] = [], fillWant: string[] = [], textWant: string[] = [];
+  const kinds = new Set<string>();
+  for (const v of sheetViewports(project)) {
+    const s = MM / Number(v.scale);
+    for (const item of primitives(project, v.levelId, v.view)) {
+      kinds.add(item.kind);
+      if (item.kind === "text") { textWant.push(`${Math.max(5.5, (item.size ?? 150) * s).toFixed(2)}|${rgbKey(hex(item.fill ?? "#333333"))}`); continue; }
+      strokeWant.push(`${clampPt((item.width ?? 10) * s).toFixed(2)}|${rgbKey(hex(item.stroke ?? "#333333"))}`);
+      if (item.fill) fillWant.push(rgbKey(hex(item.fill)));
+    }
+  }
+  assert.deepEqual([...kinds].sort(), ["arc", "circle", "line", "path", "text"], "the demonstration exercises every kind of mark");
+  const strokeHave = tally(inks.filter((i) => i.paint !== "fill").map(strokedKey));
+  const fillHave = tally(inks.filter((i) => i.paint !== "stroke").map((i) => rgbKey(i.fill)));
+  const textHave = tally(texts.map((t) => `${t.size.toFixed(2)}|${rgbKey(t.fill)}`));
+  assert.deepEqual(shortfall(tally(strokeWant), strokeHave), [], "strokes (lines, filled paths, circles, arcs) the screen draws that the PDF does not carry");
+  assert.deepEqual(shortfall(tally(fillWant), fillHave), [], "fill colours the screen draws that the PDF does not carry");
+  assert.deepEqual(shortfall(tally(textWant), textHave), [], "text sizes and colours the screen draws that the PDF does not carry");
+});
+
+test("C-13: every mark the drawing makes names the role a plot style can address", () => {
+  const project = validateProject(demonstration("job-c13-roles"));
+  const seen = new Set<string>();
+  for (const view of ["plan", "section", "north", "east", "schedule"] as const)
+    for (const item of primitives(project, project.levels[0].id, view)) {
+      assert.ok(item.role && (PLOT_ROLES as readonly string[]).includes(item.role), `a ${item.kind} in the ${view} view has no plot role (id ${item.id})`);
+      if (item.kind === "text") assert.equal(item.role, "text", "all text is the text role");
+      seen.add(item.role!);
+    }
+  for (const role of PLOT_ROLES) assert.ok(seen.has(role), `the demonstration draws something in the ${role} role`);
+});
+
+test("C-13: a record with no plot styles stays valid; declared styles validate and round-trip; vague or out-of-range ones are refused", () => {
+  const base = demonstration("job-c13-schema");
+  assert.equal(validateProject(JSON.parse(JSON.stringify(base))).plotStyles, undefined, "an earlier record has no plot styles");
+  const declared = { wall: { colour: "#112233", weightMm: 0.5 }, text: { colour: "#005588" } };
+  const round = validateProject(JSON.parse(JSON.stringify({ ...base, plotStyles: declared })));
+  assert.deepEqual(round.plotStyles, declared);
+  for (const [why, styles] of [
+    ["an unknown role", { bogus: { colour: "#000000" } }],
+    ["a colour that is not six hex digits", { wall: { colour: "red" } }],
+    ["a weight above 2 mm", { wall: { weightMm: 2.5 } }],
+    ["a weight below 0.05 mm", { wall: { weightMm: 0.01 } }],
+    ["an entry that sets nothing", { wall: {} }],
+    ["a weight on text", { text: { weightMm: 0.3 } }],
+    ["an unknown field", { wall: { colour: "#000000", dashed: true } }],
+  ] as const)
+    assert.throws(() => validateProject({ ...base, plotStyles: styles }), undefined, why);
+  assert.ok(plotStylesSchema.safeParse({}).success, "an empty table is the same as none");
+});
+
+test("C-13: declared colour and paper weight reach the PDF for the role they name, in points, without the legible-band clamp", async () => {
+  const declared = {
+    wall: { colour: "#112233", weightMm: 0.5 },
+    hatch: { colour: "#445566", weightMm: 0.09 },
+    opening: { colour: "#665544", weightMm: 0.35 },
+    swing: { colour: "#334455", weightMm: 0.13 },
+    dimension: { colour: "#aa1100", weightMm: 0.18 },
+    grid: { colour: "#007755", weightMm: 0.25 },
+    section: { colour: "#770077", weightMm: 0.7 },
+    text: { colour: "#005588" },
+  } as const;
+  const project = validateProject({ ...demonstration("job-c13-declared"), plotStyles: declared });
+  const { inks, texts } = await marksOf(project);
+  // Unstyled and role-tagged: the expectation comes from the declaration, never from applyPlotStyles.
+  const raw = primitives(project, project.levels[0].id, "plan");
+  for (const [role, style] of Object.entries(declared) as [PlotRole, { colour: string; weightMm?: number }][]) {
+    const members = raw.filter((i) => i.role === role);
+    assert.ok(members.length > 0, `the plan has marks in the ${role} role`);
+    if (role === "text") {
+      const have = texts.filter((t) => rgbKey(t.fill) === rgbKey(hex(style.colour))).length;
+      assert.ok(have >= members.length, `${role}: ${members.length} text runs in ${style.colour}, the PDF has ${have}`);
+      continue;
+    }
+    const strokeMembers = members.filter((i) => STROKE_KINDS.has(i.kind));
+    const want = (style.weightMm! * MM).toFixed(2);
+    const have = inks.filter((i) => i.paint !== "fill" && rgbKey(i.stroke) === rgbKey(hex(style.colour)) && i.width.toFixed(2) === want).length;
+    assert.ok(have >= strokeMembers.length, `${role}: ${strokeMembers.length} strokes should be ${style.weightMm} mm (${want} pt) in ${style.colour}, the PDF has ${have}`);
+  }
+  assert.ok(0.5 * MM > MAX_PT, "a declared 0.5 mm line is wider than the old 0.9 pt ceiling, and it is drawn at its declared width");
+});
+
+test("C-13: roles that are not declared keep the default style, and an empty table changes nothing", async () => {
+  const base = demonstration("job-c13-undeclared");
+  const plain = await marksOf(validateProject(base));
+  const empty = await marksOf(validateProject({ ...base, plotStyles: {} }));
+  assert.deepEqual(empty, plain, "an empty plot-style table plots exactly like no table");
+  const styled = await marksOf(validateProject({ ...base, plotStyles: { wall: { colour: "#112233", weightMm: 0.5 } } }));
+  const WALL_INK = rgbKey(hex("#424952"));
+  const others = (m: Awaited<ReturnType<typeof marksOf>>) =>
+    tally(m.inks.filter((i) => rgbKey(i.stroke) !== WALL_INK).map((i) => `${i.paint}|${i.width.toFixed(3)}|${rgbKey(i.stroke)}|${i.dash}`));
+  assert.deepEqual(shortfall(others(plain), others(styled)), [], "declaring the wall role leaves every other stroke in the PDF as it was");
+  assert.equal(styled.texts.length, plain.texts.length, "no text is added or dropped");
+});
+
+test("C-13: the on-screen paper preview and the PDF draw the same declared style (one path through viewportBox)", () => {
+  const declared = { wall: { colour: "#112233", weightMm: 0.5 }, dimension: { weightMm: 0.18 } } as const;
+  const project = validateProject({ ...demonstration("job-c13-preview"), plotStyles: declared });
+  for (const v of sheetViewports(project)) {
+    const scale = Number(v.scale), { items } = viewportBox(project, v);
+    const walls = items.filter((i) => i.role === "wall"), dims = items.filter((i) => i.role === "dimension");
+    assert.ok(walls.length > 0 && dims.length > 0);
+    for (const w of walls) { assert.equal(w.stroke, "#112233"); assert.ok(Math.abs((w.width ?? 0) - 0.5 * scale) < 1e-9, `preview wall width ${w.width} should be 0.5 mm at 1:${scale}`); }
+    for (const d of dims) { assert.ok(Math.abs((d.width ?? 0) - 0.18 * scale) < 1e-9); assert.equal(d.stroke, "#414952", "a weight-only entry leaves the colour alone"); }
+  }
+});
+
+test("C-13: the declared table travels with the PDF, so a printed sheet can be checked against what was declared", async () => {
+  const declared = { wall: { colour: "#112233", weightMm: 0.5 }, text: { colour: "#005588" } };
+  const styled = await PDFDocument.load(await exportDrawingPdf(validateProject({ ...demonstration("job-c13-meta"), plotStyles: declared })));
+  const keywords = styled.getKeywords() ?? "";
+  assert.ok(keywords.includes("plotstyle:wall:#112233:0.5mm"), keywords);
+  assert.ok(keywords.includes("plotstyle:text:#005588"), keywords);
+  const plain = await PDFDocument.load(await exportDrawingPdf(validateProject(demonstration("job-c13-meta2"))));
+  assert.ok(!(plain.getKeywords() ?? "").includes("plotstyle"), "a sheet with no declared table says nothing about one");
+});

@@ -9,6 +9,7 @@ import {
   endPath,
 } from "pdf-lib";
 import { primitives, arcPath, ringsPath, type Primitive } from "./drawing.ts";
+import { applyPlotStyles, describePlotStyles } from "./plotStyles.ts";
 import { validateProject, type ArchitectProject, type Point } from "./model.ts";
 import { fitTextMeasured } from "./titleBlock.ts";
 import { authoredSheets } from "./authoredSheetSet.ts";
@@ -57,7 +58,8 @@ export function sheetViewports(p: ArchitectProject) {
       ];
 }
 export function viewportBox(p: ArchitectProject, v: ReturnType<typeof sheetViewports>[number]) {
-  const items = primitives(p, v.levelId, v.view),
+  // C-13: the declared plot styles are applied here, once, so the paper preview and the PDF draw from the same marks.
+  const items = applyPlotStyles(primitives(p, v.levelId, v.view), p.plotStyles, Number(v.scale)),
     b = drawingBounds(items),
     width = v.width * Number(v.scale),
     height = (v.height - 8) * Number(v.scale);
@@ -84,6 +86,8 @@ export async function exportDrawingPdf(project: ArchitectProject) {
   doc.setTitle(p.name + " / " + p.sheet.number);
   doc.setSubject("Authored architectural design. Print at 100%. Review required.");
   doc.setCreator("X-Ray architectural sketch");
+  const declaredStyles = describePlotStyles(p.plotStyles);
+  if (declaredStyles.length) doc.setKeywords(declaredStyles);
   const text = (value: string, x: number, y: number, size = 9) =>
     page.drawText(value, { x: x * mm, y: (h - y) * mm, size, font, color: rgb(0.16, 0.19, 0.21) });
   page.drawRectangle({
@@ -107,7 +111,8 @@ export async function exportDrawingPdf(project: ArchitectProject) {
     );
     for (const item of items) {
       const stroke = colour(item.stroke),
-        thickness = Math.max(0.18, Math.min(0.9, (item.width ?? 10) * s));
+        // A declared paper weight is drawn exactly; otherwise the weight follows the sheet scale within a legible band.
+        thickness = item.weightMm !== undefined ? item.weightMm * mm : Math.max(0.18, Math.min(0.9, (item.width ?? 10) * s));
       if (item.kind === "text") {
         const size = Math.max(5.5, (item.size ?? 150) * s),
           value = item.text ?? "",
