@@ -16,11 +16,12 @@ const fy = (y) => H - y;
 const f = (n) => String(Math.round(n * 100) / 100);
 
 /** The 8 wall segments for a wall of thickness t (points), as [x, y, w, h] with the top-left outer corner fixed, so a thicker wall grows inward. */
-function wallRects(t, shortReturn = false, cornerDoor = false) {
+function wallRects(t, shortReturn = false, cornerDoor = false, topGapPt = null) {
   return [
     // shortReturn: the top wall's left piece is a 10 pt (353 mm) return, under the wall reader's 500 mm minimum, and the 80 pt gap sits between it and the rest of the wall.
     // cornerDoor: the top wall has no left piece at all: it starts 26 pt (917 mm) from the face of the left wall, so the door there has wall on one side only along its own line.
-    ...(cornerDoor ? [[X0 + t + 26, Y0, WW - t - 26, t]] : shortReturn ? [[X0, Y0, 10, t], [X0 + 90, Y0, WW - 90, t]] : [[X0, Y0, 80, t], [X0 + 160, Y0, WW - 160, t]]),
+    // topGapPt: the top wall's gap is this wide (points) instead of 80, so a window-sized gap (42.5 pt is 1500 mm) can be drawn.
+    ...(cornerDoor ? [[X0 + t + 26, Y0, WW - t - 26, t]] : shortReturn ? [[X0, Y0, 10, t], [X0 + 90, Y0, WW - 90, t]] : topGapPt ? [[X0, Y0, 80, t], [X0 + 80 + topGapPt, Y0, WW - 80 - topGapPt, t]] : [[X0, Y0, 80, t], [X0 + 160, Y0, WW - 160, t]]),
     [X0, Y0 + HH - t, 300, t], [X0 + 380, Y0 + HH - t, WW - 380, t],
     [X0, Y0, t, HH], [X0 + WW - t, Y0, t, HH],
     [X0 + 360, Y0 + t, t, 150], [X0 + 360, Y0 + 250, t, HH - 250 - t],
@@ -57,10 +58,25 @@ function tagText(tags, stray, t, text) {
   return lines.join("\n");
 }
 
-function drawing({ style, grey = 0, thicknessMm = 212, strokePt = 6, doors = null, shortReturn = false, cornerDoor = false }) {
+/**
+ * Glazing drawn across a gap, the way a CAD export draws a window frame and its glass: `lines` separate strokes between the jambs, 1.7 pt (60 mm) apart across the wall's thickness,
+ * each running `runOn` points past both jambs (0 is jamb to jamb; more is a wall face or facade line carrying on past the opening). On the top wall's gap, and on the bottom wall's
+ * (80 pt, 2822 mm: far wider than a window) when `bottom` is set.
+ */
+function glazingLines(glazing, topGapPt, t) {
+  if (!glazing?.lines) return "";
+  const gaps = [];
+  if (glazing.top !== false) gaps.push({ x0: X0 + 80, x1: X0 + 80 + (topGapPt ?? 80), y: Y0 });
+  if (glazing.bottom) gaps.push({ x0: X0 + 300, x1: X0 + 380, y: Y0 + HH - t });
+  const ops = [];
+  for (const g of gaps) for (let k = 0; k < glazing.lines; k++) { const y = fy(g.y + 0.4 + k * 1.7), run = glazing.runOn ?? 0; ops.push(`${f(g.x0 - run)} ${f(y)} m ${f(g.x1 + run)} ${f(y)} l S`); }
+  return ops.length ? `q 0 G 0.4 w\n${ops.join("\n")}\nQ` : "";
+}
+
+function drawing({ style, grey = 0, thicknessMm = 212, strokePt = 6, doors = null, shortReturn = false, cornerDoor = false, topGapPt = null, glazing = null }) {
   const t = thicknessMm / MM_PER_PT, ops = [];
   let head;
-  for (const [x, y, w, h] of wallRects(t, shortReturn, cornerDoor)) {
+  for (const [x, y, w, h] of wallRects(t, shortReturn, cornerDoor, topGapPt)) {
     const horizontal = w > h;
     if (style === "fill") ops.push(`${f(x)} ${f(fy(y + h))} ${f(w)} ${f(h)} re f`);
     else if (style === "double") {
@@ -81,7 +97,8 @@ function drawing({ style, grey = 0, thicknessMm = 212, strokePt = 6, doors = nul
   else if (style === "stroke") head = `0 G ${strokePt} w`;
   else head = "0 G 0.5 w";
   const swings = doors ? doorSwings(doors, t) : "";
-  return `${head}\n${ops.join("\n")}${swings ? "\nq 0 G 1 w\n" + swings + "\nQ" : ""}`;
+  const glazed = glazingLines(glazing, topGapPt, t);
+  return `${head}\n${ops.join("\n")}${swings ? "\nq 0 G 1 w\n" + swings + "\nQ" : ""}${glazed ? "\n" + glazed : ""}`;
 }
 
 /**
@@ -228,6 +245,16 @@ export function cases() {
   for (const [label, dimensions] of [["the overall dimensions printed beside the house (22580 and 15520)", true], ["two printed dimensions that are not the house's (18000 and 9000)", "wrong"]]) add("dimension strings printed on the sheet", label, { style: "fill", dimensions });
   add("a door against a corner (90 mm walls)", "corner door with its tag", { style: "fill", thicknessMm: 90, cornerDoor: "tag" });
   add("a door against a corner (90 mm walls)", "corner door with no tag", { style: "fill", thicknessMm: 90, cornerDoor: "none" });
+  // A window drawn as glazing: separate lines across the top wall's gap, jamb to jamb. With no tag and no swing arc, four or more across a gap no wider than 1600 mm make it a window;
+  // fewer, lines that run on past the jambs, and a gap as wide as a sliding door leave it not classified; a printed tag wins over the lines. The top gap is 1500 mm (or 3000 mm where said).
+  const glazedGroup = "openings (glazing lines drawn across the gap)";
+  add(glazedGroup, "1500 mm gap, no lines", { style: "fill", topGapPt: 42.5 });
+  add(glazedGroup, "1500 mm gap, 4 lines jamb to jamb", { style: "fill", topGapPt: 42.5, glazing: { lines: 4 } });
+  add(glazedGroup, "1500 mm gap, 3 lines jamb to jamb", { style: "fill", topGapPt: 42.5, glazing: { lines: 3 } });
+  add(glazedGroup, "1500 mm gap, 4 lines that run on 10 pt past both jambs", { style: "fill", topGapPt: 42.5, glazing: { lines: 4, runOn: 10 } });
+  add(glazedGroup, "3000 mm gap, 4 lines jamb to jamb (a sliding door's width)", { style: "fill", topGapPt: 85, glazing: { lines: 4 } });
+  add(glazedGroup, "1500 mm gap, 4 lines and a printed window tag (the tag wins)", { style: "fill", topGapPt: 42.5, glazing: { lines: 4 }, tags: ["900H -1500W ASW", null, null] });
+  add(glazedGroup, "1500 mm gap with 4 lines, and 4 lines across the 2822 mm bottom gap", { style: "fill", topGapPt: 42.5, glazing: { lines: 4, bottom: true } });
   return out;
 }
 

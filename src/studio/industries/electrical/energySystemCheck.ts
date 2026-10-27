@@ -36,6 +36,14 @@ const batterySchema = z.object({
 }).strict();
 
 const chargerSchema = z.object({ chargerId: text, ratedKw: operand }).strict();
+const checkedCalculation = (value: number, label: string, requirePositive = false): number => {
+  if (!Number.isFinite(value) || Math.abs(value) > Number.MAX_SAFE_INTEGER || (requirePositive && value === 0)) {
+    throw new Error(`Energy system: ${label} exceeds the supported calculation range.`);
+  }
+  return value;
+};
+const checkedProduct = (left: number, right: number, label: string, requirePositive = false): number =>
+  checkedCalculation(left * right, label, requirePositive);
 
 export const energySystemInputSchema = z.object({
   inverters: z.array(inverterSchema),
@@ -59,16 +67,15 @@ export type EnergyIssue =
   | { kind: "inverter-has-no-strings"; inverterId: string }
   | { kind: "charger-load-above-supply"; chargerLoadKw: number; chargerSupplyKw: number };
 
-const centi = (value: number) => Math.round(value * 100);
-
 /**
  * Compares supplied energy-system figures. A string's cold open-circuit voltage is modules in series
  * times the supplied per-module figure and must not exceed the inverter's maximum DC input voltage (equal
  * is within it); an inverter's array power (sum of module watts) is compared with its DC input limit and
  * its DC/AC ratio is reported, not judged. Battery usable energy is nominal x the supplied usable
  * fraction. Charger load is the total rating x the supplied simultaneity, compared with the supply; with
- * no simultaneity entered the load is unknown (null), never the full rating and never zero. Power sums
- * are exact in whole watts. Not a design, a yield estimate or a compliance statement.
+ * no simultaneity entered the load is unknown (null), never the full rating and never zero. Comparisons
+ * use supplied fractional values without rounding them to display units. Intermediate values beyond the
+ * supported finite, safe-number range are refused. Not a design, a yield estimate or a compliance statement.
  */
 export function checkEnergySystemDraft(input: unknown) {
   const parsed = energySystemInputSchema.parse(input);
@@ -93,11 +100,13 @@ export function checkEnergySystemDraft(input: unknown) {
       issues.push({ kind: "string-for-unknown-inverter", stringId: string.stringId, inverterId: string.inverterId });
       continue;
     }
-    const stringVocV = string.modulesInSeries * string.moduleVocAtColdestV.value;
-    if (centi(stringVocV) > centi(inverter.maxDcInputV.value)) {
+    const stringVocV = checkedProduct(string.modulesInSeries, string.moduleVocAtColdestV.value, `String ${string.stringId} cold string voltage`, true);
+    if (stringVocV > inverter.maxDcInputV.value) {
       issues.push({ kind: "string-voltage-above-inverter-limit", stringId: string.stringId, stringVocV, maxDcInputV: inverter.maxDcInputV.value });
     }
-    arrayWattsByInverter.set(inverter.inverterId, (arrayWattsByInverter.get(inverter.inverterId) ?? 0) + Math.round(string.modulesInSeries * string.modulePowerW.value));
+    const stringArrayWatts = checkedProduct(string.modulesInSeries, string.modulePowerW.value, `String ${string.stringId} array power`, true);
+    const summedArrayWatts = checkedCalculation((arrayWattsByInverter.get(inverter.inverterId) ?? 0) + stringArrayWatts, `Inverter ${inverter.inverterId} array power`, true);
+    arrayWattsByInverter.set(inverter.inverterId, summedArrayWatts);
   }
 
   const inverterSummary = [...inverters.values()].map((inverter) => {
@@ -107,10 +116,12 @@ export function checkEnergySystemDraft(input: unknown) {
       return { inverterId: inverter.inverterId, arrayKw: null, dcToAcRatio: null };
     }
     const arrayKw = arrayWatts / 1000;
-    if (arrayWatts > Math.round(inverter.maxDcInputKw.value * 1000)) {
+    const maxDcInputW = checkedProduct(inverter.maxDcInputKw.value, 1000, `Inverter ${inverter.inverterId} maximum DC power`, true);
+    if (arrayWatts > maxDcInputW) {
       issues.push({ kind: "array-power-above-inverter-dc-limit", inverterId: inverter.inverterId, arrayKw, maxDcInputKw: inverter.maxDcInputKw.value });
     }
-    return { inverterId: inverter.inverterId, arrayKw, dcToAcRatio: arrayKw / inverter.acRatedKw.value };
+    const dcToAcRatio = checkedCalculation(arrayKw / inverter.acRatedKw.value, `Inverter ${inverter.inverterId} DC/AC ratio`, true);
+    return { inverterId: inverter.inverterId, arrayKw, dcToAcRatio };
   });
 
   const batteryIds = new Set<string>();
@@ -120,22 +131,25 @@ export function checkEnergySystemDraft(input: unknown) {
       return [];
     }
     batteryIds.add(battery.batteryId);
-    return [{ batteryId: battery.batteryId, usableKwh: battery.nominalCapacityKwh.value * battery.usableFraction.value }];
+    const usableKwh = checkedProduct(battery.nominalCapacityKwh.value, battery.usableFraction.value, `Battery ${battery.batteryId} usable energy`, true);
+    return [{ batteryId: battery.batteryId, usableKwh }];
   });
 
   const chargerIds = new Set<string>();
-  let chargerRatedWatts = 0;
+  let chargerRatedKwTotal = 0;
   for (const charger of parsed.chargers) {
     if (chargerIds.has(charger.chargerId)) {
       issues.push({ kind: "duplicate-charger-id", chargerId: charger.chargerId });
       continue;
     }
     chargerIds.add(charger.chargerId);
-    chargerRatedWatts += Math.round(charger.ratedKw.value * 1000);
+    chargerRatedKwTotal = checkedCalculation(chargerRatedKwTotal + charger.ratedKw.value, "total charger rating", true);
   }
-  const chargerRatedKw = chargerIds.size === 0 ? null : chargerRatedWatts / 1000;
-  const chargerLoadKw = chargerRatedKw !== null && parsed.chargerSimultaneity ? (chargerRatedKw * parsed.chargerSimultaneity.value) : null;
-  if (chargerLoadKw !== null && parsed.chargerSupplyKw && Math.round(chargerLoadKw * 1000) > Math.round(parsed.chargerSupplyKw.value * 1000)) {
+  const chargerRatedKw = chargerIds.size === 0 ? null : chargerRatedKwTotal;
+  const chargerLoadKw = chargerRatedKw !== null && parsed.chargerSimultaneity
+    ? checkedProduct(chargerRatedKw, parsed.chargerSimultaneity.value, "charger load", true)
+    : null;
+  if (chargerLoadKw !== null && parsed.chargerSupplyKw && chargerLoadKw > parsed.chargerSupplyKw.value) {
     issues.push({ kind: "charger-load-above-supply", chargerLoadKw, chargerSupplyKw: parsed.chargerSupplyKw.value });
   }
 

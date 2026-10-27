@@ -1,0 +1,20 @@
+N-12 H2 checkpoint pins
+Review: 6ae725d7df36eda02d2f30e1fa6071bdd59c6234
+H0: 3731c4db677a916af7b6642f56228f40069a97f4
+H1: 93f25b3a3734c6a292a72fa86e7fddd015822192
+
+PASS pinned review and H0/H1 checkpoint chain - review 6ae725d7 -> H0 3731c4db -> H1 93f25b3a
+PASS H0 calculation and issue text are unchanged through H1 - 2 implementation files and 2 regression suites pinned
+PASS H0 regression and typecheck receipts - expected-red at review baseline; focused tests 29/29; typecheck exit 0
+PASS expected-red browser proof - 2 required viewports, 2 captures, 0 browser errors
+PASS green browser proof - 2 required viewports, 2 captures, 0 browser errors; all three fractional excesses shown
+PASS H1 step names requirement, exact commits, captures and limits - proof/growth/2026-10-27-electrical-loops/n12/h1/steps/N-12.md
+PASS A-Z and generated coverage keep N-12 partial/unchecked - 57 verified, 109 partial, 188 gaps; generated catalogue unchanged
+PASS H2 source, planning and coverage gates - typecheck; registered source tests 115/115; planning 34/34; generator exit 0
+PASS capped production build - 20 percent hard cap read back before resume; no job processes remained
+PASS gate log receipts - original and normalized hashes retained; trailing whitespace check is clean
+BLOCKED repository delivery gate - proof-expiry exits 1: R-01 and R-02 are expired; nine other pinned partial proofs are stale.
+N-12 remains partial and unchecked. Its H1 evidence is committed; the hot checklist evidence reference awaits a claim that includes PROFESSIONAL-A-Z-CHECKLIST.md.
+The clone-wide proof-expiry gate must be green before publishing a lane delivery.
+
+PASS N-12 H2 artifact verification at 2026-10-27T10:47:40.364Z - 10 grouped checks, 0 verifier failures; repository delivery remains blocked by proof-expiry.
