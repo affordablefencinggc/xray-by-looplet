@@ -162,3 +162,25 @@ test("phase reconciliation issues name the circuit, board, way and phase in one 
     "Circuit C1 on DB-1 way 4 needs a device, a cited rating and a revision together.",
   );
 });
+
+test("instrumentation schedule findings read as actionable sentences", () => {
+  const issues = [
+    { kind: "incomplete-instrumentation-tag", tagId: "LT-101", missingFields: ["device"], sourceReference: "Synthetic list, row 2" },
+    { kind: "missing-instrumentation-tag-source", tagId: "LT-101" },
+    { kind: "duplicate-instrumentation-tag", tagId: "LT-101", sourceReferences: ["Synthetic list, row 2", "Synthetic list, row 3"] },
+    { kind: "incomplete-instrumentation-loop", loopId: "L-101", missingFields: ["to tag"] },
+    { kind: "missing-instrumentation-loop-source", loopId: "L-101" },
+    { kind: "duplicate-instrumentation-loop", loopId: "L-101", sourceReferences: ["Synthetic loop sheet, row 1"] },
+    { kind: "unresolved-instrumentation-loop-tag", loopId: "L-101", tagId: "UNKNOWN-1", endpoint: "to" },
+    { kind: "incomplete-instrumentation-document-reference", tagId: "LT-101", documentId: "PID-01", missingFields: ["revision"] },
+    { kind: "missing-instrumentation-document-source", tagId: "LT-101", documentId: "PID-01" },
+    { kind: "duplicate-instrumentation-document-line", tagId: "LT-101", documentId: "PID-01", revision: "A", lineNumber: "12" },
+    { kind: "unresolved-instrumentation-document-tag", tagId: "LT-101", documentId: "PID-01", revision: "A", lineNumber: "12" },
+    { kind: "instrumentation-document-line-missing-tag", tagId: "LT-101", documentId: "PID-01", revision: "A", lineNumber: "12" },
+  ];
+  for (const issue of issues) {
+    const sentence = electricalIssueSentence(issue);
+    assert.ok(sentence.length > 20, sentence);
+    assert.ok(!sentence.includes(issue.kind) && !sentence.includes("{"), `${issue.kind}: ${sentence}`);
+  }
+});

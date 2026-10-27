@@ -11,6 +11,9 @@ import {
   createEmptyElectricalTelecomPort,
   createEmptyElectricalTelecomFibre,
   createEmptyElectricalTelecomSplice,
+  createEmptyElectricalInstrumentationTag,
+  createEmptyElectricalInstrumentationLoop,
+  createEmptyElectricalInstrumentationDocumentReference,
   createEmptyElectricalAssignment,
   createEmptyElectricalBoard,
   createEmptyElectricalContainmentRoute,
@@ -175,7 +178,32 @@ test("N-01 voltage-drop refusal names Run 2 when Run 1 is blank", () => {
 });
 test("an empty worksheet reports nothing at all, not a zero", () => {
   const result = calculateElectricalForm(createEmptyElectricalForm());
-  assert.deepEqual(result, { voltageDrop: null, loadSchedule: null, boardSchedule: null, controlsIo: null, telecom: null, security: null, lighting: null, protection: null, earthing: null, testHandover: null, energySystem: null, containment: null, circuitBoardJoin: null, circuitIdentity: null, singleLineDiagram: null });
+  assert.deepEqual(result, { voltageDrop: null, loadSchedule: null, boardSchedule: null, controlsIo: null, telecom: null, instrumentationLoop: null, security: null, lighting: null, protection: null, earthing: null, testHandover: null, energySystem: null, containment: null, circuitBoardJoin: null, circuitIdentity: null, singleLineDiagram: null });
+});
+
+test("N-13 form checks sourced tag, loop and document rows as an unverified draft", () => {
+  const tag = (tagId: string, device: string) => ({ ...createEmptyElectricalInstrumentationTag(), tagId, device, area: "Tank A", sourceReference: "Synthetic instrument list, revision A" });
+  const loop = { ...createEmptyElectricalInstrumentationLoop(), loopId: "L-101", fromTag: "LT-101", toTag: "FV-101", description: "Level control", sourceReference: "Synthetic loop sheet, revision A" };
+  const reference = { ...createEmptyElectricalInstrumentationDocumentReference(), tagId: "LT-101", documentId: "PID-SYN-01", revision: "A", lineNumber: "12", lineText: "LT-101 starts the level loop.", sourceReference: "Synthetic P&ID, revision A, line 12" };
+  const result = calculateElectricalForm(form({ instrumentationTags: [tag("LT-101", "Level transmitter"), tag("FV-101", "Control valve")], instrumentationLoops: [loop], instrumentationDocumentReferences: [reference] }));
+  assert.equal(result.instrumentationLoop?.status, "draft-unverified");
+  assert.equal(result.instrumentationLoop?.verifiedQuoteEligible, false);
+  assert.equal(result.instrumentationLoop?.consistent, true);
+  assert.deepEqual(result.instrumentationLoop?.issues, []);
+  const unresolved = calculateElectricalForm(form({ instrumentationTags: [tag("LT-101", "Level transmitter")], instrumentationLoops: [{ ...loop, toTag: "UNKNOWN-1" }], instrumentationDocumentReferences: [reference] }));
+  assert.ok(unresolved.instrumentationLoop?.issues.some(issue => issue.kind === "unresolved-instrumentation-loop-tag"));
+  assert.equal(calculateElectricalForm(form()).instrumentationLoop, null);
+});
+
+test("older electrical drafts default the instrumentation lists to empty", () => {
+  const older = { ...createEmptyElectricalForm() } as unknown as Record<string, unknown>;
+  delete older.instrumentationTags;
+  delete older.instrumentationLoops;
+  delete older.instrumentationDocumentReferences;
+  const parsed = electricalFormSchema.parse(older);
+  assert.deepEqual(parsed.instrumentationTags, []);
+  assert.deepEqual(parsed.instrumentationLoops, []);
+  assert.deepEqual(parsed.instrumentationDocumentReferences, []);
 });
 
 test("N-09 controls I/O mappings calculate as exact, sourced, unverified rows", () => {
@@ -257,7 +285,7 @@ test("a blank row is skipped, a half-filled row is an error naming the row and t
 
 test("blank load, board and way rows are skipped in every section, not reported", () => {
   const blank = form({ loads: [createEmptyElectricalLoad()], boards: [createEmptyElectricalBoard()], assignments: [createEmptyElectricalAssignment()] });
-  assert.deepEqual(calculateElectricalForm(blank), { voltageDrop: null, loadSchedule: null, boardSchedule: null, controlsIo: null, telecom: null, security: null, lighting: null, protection: null, earthing: null, testHandover: null, energySystem: null, containment: null, circuitBoardJoin: null, circuitIdentity: null, singleLineDiagram: null });
+  assert.deepEqual(calculateElectricalForm(blank), { voltageDrop: null, loadSchedule: null, boardSchedule: null, controlsIo: null, telecom: null, instrumentationLoop: null, security: null, lighting: null, protection: null, earthing: null, testHandover: null, energySystem: null, containment: null, circuitBoardJoin: null, circuitIdentity: null, singleLineDiagram: null });
   // A row with anything in it is no longer blank, so it is validated.
   assert.throws(() => calculateElectricalForm(form({ loads: [{ ...createEmptyElectricalLoad(), circuitId: "C1" }] })), /Load 1 board: enter the identifier./);
   assert.throws(() => calculateElectricalForm(form({ boards: [{ ...createEmptyElectricalBoard(), boardId: "DB-1" }] })), /Board 1 total ways:/);
@@ -474,7 +502,7 @@ test("a draft saved before the lighting sections existed still opens, with those
   assert.deepEqual(parsed.fixtureTypes, []);
   assert.equal(parsed.fixtureTable, null);
   assert.deepEqual(parsed.rooms, []);
-  assert.deepEqual(calculateElectricalForm(old), { voltageDrop: null, loadSchedule: null, boardSchedule: null, controlsIo: null, telecom: null, security: null, lighting: null, protection: null, earthing: null, testHandover: null, energySystem: null, containment: null, circuitBoardJoin: null, circuitIdentity: null, singleLineDiagram: null });
+  assert.deepEqual(calculateElectricalForm(old), { voltageDrop: null, loadSchedule: null, boardSchedule: null, controlsIo: null, telecom: null, instrumentationLoop: null, security: null, lighting: null, protection: null, earthing: null, testHandover: null, energySystem: null, containment: null, circuitBoardJoin: null, circuitIdentity: null, singleLineDiagram: null });
 });
 
 const protCircuit = (over = {}) => ({

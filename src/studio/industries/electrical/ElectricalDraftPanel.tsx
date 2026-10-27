@@ -15,6 +15,8 @@ import { BOARD_IMPORT_COLUMNS, MAX_BOARD_IMPORT_CHARS, parseBoardCsv } from "./b
 import { CONTROLS_IO_IMPORT_COLUMNS, MAX_CONTROLS_IO_IMPORT_CHARS, parseControlsIoCsv } from "./controlsIoImport.ts";
 import { MAX_TELECOM_IMPORT_CHARS, TELECOM_IMPORT_COLUMNS, TELECOM_IMPORT_OPTIONAL_COLUMNS, parseTelecomCsv } from "./telecomImport.ts";
 import { MAX_SECURITY_COVERAGE_IMPORT_CHARS, SECURITY_COVERAGE_IMPORT_COLUMNS, parseSecurityCoverageCsv } from "./securityCoverageImport.ts";
+import { INSTRUMENTATION_TAG_IMPORT_COLUMNS, MAX_INSTRUMENTATION_TAG_IMPORT_CHARS, parseInstrumentationTagCsv } from "./instrumentationLoopImport.ts";
+import { previewInstrumentationTagRename, renameInstrumentationTag } from "./instrumentationLoopSchedule.ts";
 import { estimateElectricalLoadCurrent } from "./loadSchedule.ts";
 import { containmentPlanRouteBindingFromSource, containmentPlanRouteIssue } from "./containmentRoute.ts";
 import {
@@ -39,6 +41,9 @@ import {
   createEmptyElectricalTelecomPort,
   createEmptyElectricalTelecomFibre,
   createEmptyElectricalTelecomSplice,
+  createEmptyElectricalInstrumentationTag,
+  createEmptyElectricalInstrumentationLoop,
+  createEmptyElectricalInstrumentationDocumentReference,
   createEmptyElectricalContainmentSegment,
   createEmptyElectricalBoard,
   createEmptyElectricalFixtureType,
@@ -82,6 +87,7 @@ function emptyElectricalFormResult(): ElectricalFormResult {
     boardSchedule: null,
     controlsIo: null,
     telecom: null,
+    instrumentationLoop: null,
     security: null,
     lighting: null,
     protection: null,
@@ -97,7 +103,7 @@ function emptyElectricalFormResult(): ElectricalFormResult {
 
 function hasOtherElectricalResults(result: ElectricalFormResult | null): boolean {
   return Boolean(result && (
-    result.loadSchedule || result.boardSchedule || result.controlsIo || result.telecom || result.security || result.lighting || result.protection || result.earthing ||
+    result.loadSchedule || result.boardSchedule || result.controlsIo || result.telecom || result.instrumentationLoop || result.security || result.lighting || result.protection || result.earthing ||
     result.testHandover || result.energySystem || result.containment || result.circuitBoardJoin ||
     result.circuitIdentity || result.singleLineDiagram
   ));
@@ -183,6 +189,9 @@ export function ElectricalDraftPanel({ value, onChange, disabled, projectId = ""
   const [calculationNotice, setCalculationNotice] = useState<string | null>(null);
   const [voltageDropNotice, setVoltageDropNotice] = useState<string | null>(null);
   const [containmentNotice, setContainmentNotice] = useState<string | null>(null);
+  const [instrumentationRenameFrom, setInstrumentationRenameFrom] = useState("");
+  const [instrumentationRenameTo, setInstrumentationRenameTo] = useState("");
+  const [instrumentationRenameNotice, setInstrumentationRenameNotice] = useState<string | null>(null);
   const [selectedPlanRouteId, setSelectedPlanRouteId] = useState("");
   const [lastCompleteResult, setLastCompleteResult] = useState<ElectricalFormResult | null>(() => value.calculated ? evaluateElectricalForm(value, planRoutes).result : null);
   const [otherSectionsArePrevious, setOtherSectionsArePrevious] = useState(false);
@@ -191,6 +200,9 @@ export function ElectricalDraftPanel({ value, onChange, disabled, projectId = ""
   const circuitEntryRows = useMemo(() => buildElectricalCircuitEntryRows(value), [value]);
   const unlabelledCircuitEntryCount = useMemo(() => countUnlabelledElectricalCircuitEntries(value), [value]);
   const resultToShow = stalePlanRoute ? null : evaluation?.result ?? lastCompleteResult;
+  const instrumentationRenamePreview = instrumentationRenameFrom.trim() && instrumentationRenameTo.trim()
+    ? previewInstrumentationTagRename(value, instrumentationRenameFrom, instrumentationRenameTo)
+    : null;
   const protectionCurveStale = protectionCurveTableIsStale(value.protectionCurveTable, value.protectionCurveLastUsed);
   const summary = useMemo(() => {
     if (!value.calculated || !evaluation?.result || otherSectionsArePrevious) return null;
@@ -915,6 +927,91 @@ export function ElectricalDraftPanel({ value, onChange, disabled, projectId = ""
           change({ ...value, controlsIoEntries: [...value.controlsIoEntries, ...imported.entries] });
           return { ok: true, lines: [imported.sentence] };
         }} />
+    </fieldset>
+
+    <fieldset disabled={disabled} data-electrical-instrumentation-loops>
+      <legend>Instrumentation tags, loops and document lines</legend>
+      <p className="industry-note">Record the tags, loop endpoints and document lines you supply. Checks compare exact identifiers and show missing or repeated links. Renaming a listed tag previews every typed document line that names it and updates only these typed lists after you apply the change. No drawing is read and no instrumentation standard is applied.</p>
+      {value.instrumentationTags.map((entry, index) => {
+        const setTag = (patch: Partial<typeof entry>) => change({ ...value, instrumentationTags: value.instrumentationTags.map((row, i) => i === index ? { ...row, ...patch } : row) });
+        return <fieldset key={index} data-electrical-instrumentation-tag-row>
+          <legend>Instrument tag {index + 1}</legend>
+          <div className="industry-fields">
+            {textField(`instrumentation-tag-${index}-id`, "Tag id", entry.tagId, next => setTag({ tagId: next }))}
+            {textField(`instrumentation-tag-${index}-device`, "Device", entry.device, next => setTag({ device: next }))}
+            {textField(`instrumentation-tag-${index}-area`, "Area", entry.area, next => setTag({ area: next }))}
+            {textField(`instrumentation-tag-${index}-source`, "Tag source reference", entry.sourceReference, next => setTag({ sourceReference: next }))}
+          </div>
+          <button type="button" onClick={() => change({ ...value, instrumentationTags: value.instrumentationTags.filter((_, i) => i !== index) })}>Remove instrument tag {index + 1}</button>
+        </fieldset>;
+      })}
+      <div className="industry-actions"><button type="button" disabled={value.instrumentationTags.length >= 500} onClick={() => change({ ...value, instrumentationTags: [...value.instrumentationTags, createEmptyElectricalInstrumentationTag()] })}>Add instrument tag</button></div>
+      <CsvImportBox marker="instrumentation-tag-import" legend="Import instrument tags from a CSV" pasteLabel="Instrument tag CSV (paste)" uploadLabel="Or upload an instrument tag CSV file" buttonLabel="Import instrument tags" maxChars={MAX_INSTRUMENTATION_TAG_IMPORT_CHARS} existingSources={value.instrumentationTags.map(row => row.sourceReference)}
+        note={`Columns: ${INSTRUMENTATION_TAG_IMPORT_COLUMNS.join(", ")}. Each row keeps the source file and physical line. Headers are fixed; extra columns or malformed rows refuse the whole import.`}
+        run={(text, fileName) => {
+          const imported = parseInstrumentationTagCsv(text, { fileName, existingSources: value.instrumentationTags.map(row => row.sourceReference) });
+          if (!imported.ok) return { ok: false, lines: imported.problems };
+          change({ ...value, instrumentationTags: [...value.instrumentationTags, ...imported.entries] });
+          return { ok: true, lines: [imported.sentence] };
+        }} />
+
+      {value.instrumentationLoops.map((entry, index) => {
+        const setLoop = (patch: Partial<typeof entry>) => change({ ...value, instrumentationLoops: value.instrumentationLoops.map((row, i) => i === index ? { ...row, ...patch } : row) });
+        return <fieldset key={index} data-electrical-instrumentation-loop-row>
+          <legend>Instrumentation loop {index + 1}</legend>
+          <div className="industry-fields">
+            {textField(`instrumentation-loop-${index}-id`, "Loop id", entry.loopId, next => setLoop({ loopId: next }))}
+            {textField(`instrumentation-loop-${index}-from`, "From tag", entry.fromTag, next => setLoop({ fromTag: next }))}
+            {textField(`instrumentation-loop-${index}-to`, "To tag", entry.toTag, next => setLoop({ toTag: next }))}
+            {textField(`instrumentation-loop-${index}-description`, "Description", entry.description, next => setLoop({ description: next }))}
+            {textField(`instrumentation-loop-${index}-source`, "Loop source reference", entry.sourceReference, next => setLoop({ sourceReference: next }))}
+          </div>
+          <button type="button" onClick={() => change({ ...value, instrumentationLoops: value.instrumentationLoops.filter((_, i) => i !== index) })}>Remove instrumentation loop {index + 1}</button>
+        </fieldset>;
+      })}
+      <div className="industry-actions"><button type="button" disabled={value.instrumentationLoops.length >= 500} onClick={() => change({ ...value, instrumentationLoops: [...value.instrumentationLoops, createEmptyElectricalInstrumentationLoop()] })}>Add instrumentation loop</button></div>
+
+      {value.instrumentationDocumentReferences.map((entry, index) => {
+        const setReference = (patch: Partial<typeof entry>) => change({ ...value, instrumentationDocumentReferences: value.instrumentationDocumentReferences.map((row, i) => i === index ? { ...row, ...patch } : row) });
+        return <fieldset key={index} data-electrical-instrumentation-document-row>
+          <legend>Document line {index + 1}</legend>
+          <div className="industry-fields">
+            {textField(`instrumentation-document-${index}-tag`, "Tag id on line", entry.tagId, next => setReference({ tagId: next }))}
+            {textField(`instrumentation-document-${index}-id`, "Document", entry.documentId, next => setReference({ documentId: next }))}
+            {textField(`instrumentation-document-${index}-revision`, "Revision", entry.revision, next => setReference({ revision: next }))}
+            {textField(`instrumentation-document-${index}-line`, "Line number", entry.lineNumber, next => setReference({ lineNumber: next }))}
+            {textField(`instrumentation-document-${index}-text`, "Document line text", entry.lineText, next => setReference({ lineText: next }))}
+            {textField(`instrumentation-document-${index}-source`, "Document source reference", entry.sourceReference, next => setReference({ sourceReference: next }))}
+          </div>
+          <button type="button" onClick={() => change({ ...value, instrumentationDocumentReferences: value.instrumentationDocumentReferences.filter((_, i) => i !== index) })}>Remove document line {index + 1}</button>
+        </fieldset>;
+      })}
+      <div className="industry-actions"><button type="button" disabled={value.instrumentationDocumentReferences.length >= 2000} onClick={() => change({ ...value, instrumentationDocumentReferences: [...value.instrumentationDocumentReferences, createEmptyElectricalInstrumentationDocumentReference()] })}>Add document line</button></div>
+
+      <fieldset data-electrical-instrumentation-tag-rename>
+        <legend>Rename an instrument tag in these records</legend>
+        <div className="industry-fields">
+          <label>Listed tag<select aria-label="Listed tag to rename" value={instrumentationRenameFrom} onChange={event => { setInstrumentationRenameFrom(event.target.value); setInstrumentationRenameNotice(null); }}>
+            <option value="">Choose a listed tag</option>{value.instrumentationTags.filter(row => row.tagId.trim()).map((row, index) => <option key={`${row.tagId}-${index}`} value={row.tagId}>{row.tagId}</option>)}
+          </select></label>
+          {textField("instrumentation-tag-rename-next", "New tag id", instrumentationRenameTo, next => { setInstrumentationRenameTo(next); setInstrumentationRenameNotice(null); })}
+        </div>
+        {instrumentationRenamePreview?.ok && <div role="status" data-electrical-instrumentation-rename-preview>
+          <p className="industry-note">{instrumentationRenamePreview.sentence}</p>
+          <ul>{instrumentationRenamePreview.affectedLines.map((line, index) => <li key={`${line.documentId}-${line.revision}-${line.lineNumber}-${index}`}>
+            {line.documentId}, revision {line.revision}, line {line.lineNumber}: “{line.before}” → “{line.after}” (source: {line.sourceReference || "not supplied"})
+          </li>)}</ul>
+        </div>}
+        {instrumentationRenamePreview && !instrumentationRenamePreview.ok && <p className="industry-note" role="status">{instrumentationRenamePreview.error}</p>}
+        {instrumentationRenameNotice && <p className="industry-error" role="alert">{instrumentationRenameNotice}</p>}
+        <button type="button" disabled={!instrumentationRenamePreview?.ok || instrumentationRenameFrom.trim() === instrumentationRenameTo.trim()} onClick={() => {
+          const renamed = renameInstrumentationTag(value, instrumentationRenameFrom, instrumentationRenameTo);
+          if (!renamed.ok) { setInstrumentationRenameNotice(renamed.error); return; }
+          change({ ...value, instrumentationTags: renamed.value.tags, instrumentationLoops: renamed.value.loops, instrumentationDocumentReferences: renamed.value.documentReferences });
+          setInstrumentationRenameFrom(renamed.nextTag);
+          setInstrumentationRenameNotice("Renamed " + renamed.previousTag + " to " + renamed.nextTag + " in the instrument list, linked loops and typed document lines.");
+        }}>Apply tag rename to listed records</button>
+      </fieldset>
     </fieldset>
 
     <fieldset disabled={disabled} data-electrical-telecom>

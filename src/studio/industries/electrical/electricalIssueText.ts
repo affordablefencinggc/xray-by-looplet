@@ -225,6 +225,42 @@ export function electricalIssueSentence(issue: Issue): string {
       const sources = Array.isArray(issue.sourceReferences) ? issue.sourceReferences.filter(Boolean).join("; ") : "";
       return `Device ${num(issue.device)} channel ${num(issue.channel)} is assigned more than once${tags ? ` to tags ${tags}` : ""}${sources ? ` in ${sources}` : ""}. Check the supplied mapping.`;
     }
+    case "incomplete-instrumentation-tag": {
+      const fields = Array.isArray(issue.missingFields) ? issue.missingFields.join(", ") : "device, area or tag id";
+      return `Instrument tag ${num(issue.tagId) || "(blank)"} needs ${fields} before its supplied record is complete.${typeof issue.sourceReference === "string" && issue.sourceReference ? ` Source: ${issue.sourceReference}.` : ""}`;
+    }
+    case "missing-instrumentation-tag-source":
+      return `Instrument tag ${num(issue.tagId)} has no source reference.`;
+    case "duplicate-instrumentation-tag": {
+      const sources = Array.isArray(issue.sourceReferences) ? issue.sourceReferences.filter(Boolean).join("; ") : "";
+      return `Instrument tag ${num(issue.tagId)} appears more than once${sources ? ` in ${sources}` : ""}. Check which supplied record applies.`;
+    }
+    case "incomplete-instrumentation-loop": {
+      const fields = Array.isArray(issue.missingFields) ? issue.missingFields.join(", ") : "loop id, endpoints or description";
+      return `Loop ${num(issue.loopId) || "(blank)"} needs ${fields} before its supplied record is complete.${typeof issue.sourceReference === "string" && issue.sourceReference ? ` Source: ${issue.sourceReference}.` : ""}`;
+    }
+    case "missing-instrumentation-loop-source":
+      return `Loop ${num(issue.loopId) || "(blank)"} has no source reference.`;
+    case "duplicate-instrumentation-loop": {
+      const sources = Array.isArray(issue.sourceReferences) ? issue.sourceReferences.filter(Boolean).join("; ") : "";
+      return `Loop ${num(issue.loopId)} appears more than once${sources ? ` in ${sources}` : ""}. Check which supplied record applies.`;
+    }
+    case "unresolved-instrumentation-loop-tag":
+      return `Loop ${num(issue.loopId)} names ${issue.endpoint === "from" ? "from tag" : "to tag"} ${num(issue.tagId)}, which is not a complete, uniquely listed instrument tag.${typeof issue.sourceReference === "string" && issue.sourceReference ? ` Source: ${issue.sourceReference}.` : ""}`;
+    case "incomplete-instrumentation-document-reference": {
+      const fields = Array.isArray(issue.missingFields) ? issue.missingFields.join(", ") : "tag, document, revision, line or text";
+      return `Document reference for tag ${num(issue.tagId) || "(blank)"} needs ${fields}.${typeof issue.sourceReference === "string" && issue.sourceReference ? ` Source: ${issue.sourceReference}.` : ""}`;
+    }
+    case "missing-instrumentation-document-source":
+      return `Document reference for tag ${num(issue.tagId) || "(blank)"} in ${num(issue.documentId) || "(blank document)"} has no source reference.`;
+    case "duplicate-instrumentation-document-line": {
+      const sources = Array.isArray(issue.sourceReferences) ? issue.sourceReferences.filter(Boolean).join("; ") : "";
+      return `The document line for tag ${num(issue.tagId)} in ${num(issue.documentId)} revision ${num(issue.revision)} line ${num(issue.lineNumber)} is listed more than once${sources ? ` in ${sources}` : ""}.`;
+    }
+    case "unresolved-instrumentation-document-tag":
+      return `Document ${num(issue.documentId)} revision ${num(issue.revision)} line ${num(issue.lineNumber)} refers to tag ${num(issue.tagId)}, which is not a complete, uniquely listed instrument tag.${typeof issue.sourceReference === "string" && issue.sourceReference ? ` Source: ${issue.sourceReference}.` : ""}`;
+    case "instrumentation-document-line-missing-tag":
+      return `Document ${num(issue.documentId)} revision ${num(issue.revision)} line ${num(issue.lineNumber)} is linked to tag ${num(issue.tagId)}, but that exact tag is not present in the supplied line text.${typeof issue.sourceReference === "string" && issue.sourceReference ? ` Source: ${issue.sourceReference}.` : ""}`;
     case "charger-load-above-supply":
       return `The chargers need ${num(Number(Number(issue.chargerLoadKw).toFixed(3)))} kW at your simultaneity, above the supply of ${num(issue.chargerSupplyKw)} kW.`;
     default: {

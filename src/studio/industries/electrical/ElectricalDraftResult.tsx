@@ -244,6 +244,28 @@ export function ElectricalDraftResult({ result, otherSectionsArePrevious = false
       <p className="industry-note">This compares only the identifiers you entered. It does not open, validate, compile or test a PLC project, and does not establish that equipment exists or is wired this way.</p>
     </div>}
 
+    {result.instrumentationLoop && <div data-electrical-section="instrumentation-loops">
+      <h3>Instrumentation tags, loops and document references</h3>
+      <p className="industry-note">{result.instrumentationLoop.tags.length} tag{result.instrumentationLoop.tags.length === 1 ? "" : "s"}, {result.instrumentationLoop.loops.length} loop{result.instrumentationLoop.loops.length === 1 ? "" : "s"} and {result.instrumentationLoop.documentReferences.length} document line{result.instrumentationLoop.documentReferences.length === 1 ? "" : "s"}. {result.instrumentationLoop.comparisonAvailable ? result.instrumentationLoop.consistent ? "No duplicate or unresolved links were found in the supplied rows." : "Review the findings against the supplied records." : "More than one linked list is needed for a comparison."} Status: draft, unverified.</p>
+      {issueList(result.instrumentationLoop.issues)}
+      <div className="industry-table-wrap electrical-result-table-wrap" data-electrical-instrumentation-tags-result role="region" aria-label="Supplied instrumentation tags" tabIndex={0}>
+        <table><caption>Supplied instrument tags</caption><thead><tr><th>Tag id</th><th>Device</th><th>Area</th><th>Source</th></tr></thead>
+          <tbody>{result.instrumentationLoop.tags.map((tag, index) => <tr key={`${tag.sourceReference}-${index}`}><td>{tag.tagId || "Not supplied"}</td><td>{tag.device || "Not supplied"}</td><td>{tag.area || "Not supplied"}</td><td>{tag.sourceReference || "Not supplied"}</td></tr>)}</tbody>
+        </table>
+      </div>
+      <div className="industry-table-wrap electrical-result-table-wrap" data-electrical-instrumentation-loops-result role="region" aria-label="Supplied instrumentation loops" tabIndex={0}>
+        <table><caption>Supplied loop endpoints</caption><thead><tr><th>Loop id</th><th>From tag</th><th>To tag</th><th>Description</th><th>Source</th></tr></thead>
+          <tbody>{result.instrumentationLoop.loops.map((loop, index) => <tr key={`${loop.sourceReference}-${index}`}><td>{loop.loopId || "Not supplied"}</td><td>{loop.fromTag || "Not supplied"}</td><td>{loop.toTag || "Not supplied"}</td><td>{loop.description || "Not supplied"}</td><td>{loop.sourceReference || "Not supplied"}</td></tr>)}</tbody>
+        </table>
+      </div>
+      <div className="industry-table-wrap electrical-result-table-wrap" data-electrical-instrumentation-documents-result role="region" aria-label="Supplied instrumentation document lines" tabIndex={0}>
+        <table><caption>Typed document lines that mention a tag</caption><thead><tr><th>Tag id</th><th>Document</th><th>Revision</th><th>Line</th><th>Document text as supplied</th><th>Source</th></tr></thead>
+          <tbody>{result.instrumentationLoop.documentReferences.map((reference, index) => <tr key={`${reference.sourceReference}-${index}`}><td>{reference.tagId || "Not supplied"}</td><td>{reference.documentId || "Not supplied"}</td><td>{reference.revision || "Not supplied"}</td><td>{reference.lineNumber || "Not supplied"}</td><td>{reference.lineText || "Not supplied"}</td><td>{reference.sourceReference || "Not supplied"}</td></tr>)}</tbody>
+        </table>
+      </div>
+      <p className="industry-note">These are records you typed or imported. The worksheet does not read or change drawing files and does not establish instrument design, wiring or standards compliance.</p>
+    </div>}
+
     {result.telecom && <div data-electrical-section="telecom">
       <h3>Telecommunications and fibre</h3>
       <p className="industry-note">{result.telecom.ports.length} port{result.telecom.ports.length === 1 ? "" : "s"}, {result.telecom.fibres.length} fibre{result.telecom.fibres.length === 1 ? "" : "s"} and {result.telecom.splices.length} splice{result.telecom.splices.length === 1 ? "" : "s"}. {result.telecom.consistent ? "No incomplete or duplicate records and no unresolved references were found." : "Review the findings against the supplied records."} Status: draft, unverified.</p>
@@ -345,6 +367,6 @@ export function ElectricalDraftResult({ result, otherSectionsArePrevious = false
       <p className="industry-note">Circuit names are matched exactly as typed, so C1 and c1 are different circuits and are reported, not merged. This finds disagreement between your records; it cannot say a circuit is correct.</p>
     </div>}
 
-    {!result.voltageDrop && !result.loadSchedule && !result.boardSchedule && !result.controlsIo && !result.telecom && !result.security && !result.lighting && !result.protection && !result.earthing && !result.testHandover && !result.energySystem && !result.containment && !result.circuitBoardJoin && !result.circuitIdentity && !result.singleLineDiagram && <p className="industry-note">Nothing entered yet. Fill in a row above and press Calculate electrical draft.</p>}
+    {!result.voltageDrop && !result.loadSchedule && !result.boardSchedule && !result.controlsIo && !result.instrumentationLoop && !result.telecom && !result.security && !result.lighting && !result.protection && !result.earthing && !result.testHandover && !result.energySystem && !result.containment && !result.circuitBoardJoin && !result.circuitIdentity && !result.singleLineDiagram && <p className="industry-note">Nothing entered yet. Fill in a row above and press Calculate electrical draft.</p>}
   </section>;
 }
