@@ -149,7 +149,7 @@ export function electricalIssueSentence(issue: Issue): string {
     case "string-for-unknown-inverter":
       return `String ${num(issue.stringId)} is connected to inverter ${num(issue.inverterId)}, which is not in the list of inverters.`;
     case "string-voltage-above-inverter-limit":
-      return `String ${num(issue.stringId)}: ${num(Number(Number(issue.stringVocV).toFixed(2)))} V at the coldest temperature is above the inverter maximum of ${num(issue.maxDcInputV)} V.`;
+      return `String ${num(issue.stringId)}: ${num(issue.stringVocV)} V at the coldest temperature is above the inverter maximum of ${num(issue.maxDcInputV)} V.`;
     case "array-power-above-inverter-dc-limit":
       return `Inverter ${num(issue.inverterId)}: the array is ${num(issue.arrayKw)} kW, above its maximum DC input of ${num(issue.maxDcInputKw)} kW.`;
     case "inverter-has-no-strings":
@@ -262,7 +262,7 @@ export function electricalIssueSentence(issue: Issue): string {
     case "instrumentation-document-line-missing-tag":
       return `Document ${num(issue.documentId)} revision ${num(issue.revision)} line ${num(issue.lineNumber)} is linked to tag ${num(issue.tagId)}, but that exact tag is not present in the supplied line text.${typeof issue.sourceReference === "string" && issue.sourceReference ? ` Source: ${issue.sourceReference}.` : ""}`;
     case "charger-load-above-supply":
-      return `The chargers need ${num(Number(Number(issue.chargerLoadKw).toFixed(3)))} kW at your simultaneity, above the supply of ${num(issue.chargerSupplyKw)} kW.`;
+      return `The chargers need ${num(issue.chargerLoadKw)} kW at your simultaneity, above the supply of ${num(issue.chargerSupplyKw)} kW.`;
     default: {
       const { kind, ...rest } = issue;
       const details = Object.entries(rest).map(([key, value]) => `${key}: ${String(value)}`).join(", ");

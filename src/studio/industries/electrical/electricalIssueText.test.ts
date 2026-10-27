@@ -110,9 +110,12 @@ test("the solar, battery and charging issues read as plain sentences too", () =>
   assert.equal(electricalIssueSentence({ kind: "duplicate-charger-id", chargerId: "EV1" }), "Charger EV1 is listed more than once. Only the first entry is used.");
   assert.equal(electricalIssueSentence({ kind: "string-for-unknown-inverter", stringId: "S1", inverterId: "INV9" }), "String S1 is connected to inverter INV9, which is not in the list of inverters.");
   assert.equal(electricalIssueSentence({ kind: "string-voltage-above-inverter-limit", stringId: "S1", stringVocV: 630, maxDcInputV: 600 }), "String S1: 630 V at the coldest temperature is above the inverter maximum of 600 V.");
+  assert.equal(electricalIssueSentence({ kind: "string-voltage-above-inverter-limit", stringId: "S1", stringVocV: 600.0012, maxDcInputV: 600 }), "String S1: 600.0012 V at the coldest temperature is above the inverter maximum of 600 V.");
   assert.equal(electricalIssueSentence({ kind: "array-power-above-inverter-dc-limit", inverterId: "INV1", arrayKw: 8, maxDcInputKw: 6.6 }), "Inverter INV1: the array is 8 kW, above its maximum DC input of 6.6 kW.");
+  assert.equal(electricalIssueSentence({ kind: "array-power-above-inverter-dc-limit", inverterId: "INV1", arrayKw: 6.0000015, maxDcInputKw: 6 }), "Inverter INV1: the array is 6.0000015 kW, above its maximum DC input of 6 kW.");
   assert.equal(electricalIssueSentence({ kind: "inverter-has-no-strings", inverterId: "INV1" }), "Inverter INV1 has no strings listed, so its array power is unknown.");
   assert.equal(electricalIssueSentence({ kind: "charger-load-above-supply", chargerLoadKw: 7.4, chargerSupplyKw: 6 }), "The chargers need 7.4 kW at your simultaneity, above the supply of 6 kW.");
+  assert.equal(electricalIssueSentence({ kind: "charger-load-above-supply", chargerLoadKw: 7.4001, chargerSupplyKw: 7.4 }), "The chargers need 7.4001 kW at your simultaneity, above the supply of 7.4 kW.");
 });
 
 test("a way used twice still reads sensibly when the circuit list is missing", () => {
