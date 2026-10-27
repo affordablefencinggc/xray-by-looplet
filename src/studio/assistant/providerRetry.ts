@@ -26,7 +26,8 @@ export class AssistantTransportError extends Error {
 
 export const DEFAULT_RETRIES = 2;
 export const MAX_RETRIES = 3;
-export const RETRY_COUNT_KEY = 'xray:assistant-provider-retries:v1';
+/** Stored under the execution-limits family (it is one of those limits), so the persisted-store inventory already classes it as a setting, not data. */
+export const RETRY_COUNT_KEY = 'xray:assistant-execution-budget:provider-retries:v1';
 /** The wait before the first, second and third retry. Short on purpose: an outage that outlasts these is for the person to decide on. */
 export const RETRY_DELAYS_MS: readonly number[] = [1500, 4000, 8000];
 const retryCountSchema = z.number().int().min(0).max(MAX_RETRIES);

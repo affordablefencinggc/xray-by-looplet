@@ -107,7 +107,8 @@ export function describeCost(cost: OperationCost): string {
   return `${reported} | ${cost.status === 'minimum' ? 'at least ' : ''}${cost.currency} ${cost.amount} ${priced}${note}`;
 }
 
-export const REPORTED_TOKEN_CAP_KEY = 'xray:assistant-reported-token-cap:v1';
+/** Stored under the execution-limits family (it is one of those limits), so the persisted-store inventory already classes it as a setting, not data. */
+export const REPORTED_TOKEN_CAP_KEY = 'xray:assistant-execution-budget:reported-token-cap:v1';
 const reportedCapSchema = z.number().int().min(1000).max(1_000_000_000);
 /** The most tokens the provider may have reported for one task before the next provider request is refused; null means no cap. */
 export function readReportedTokenCap(storage?: Pick<Storage, 'getItem'> | null): number | null {
