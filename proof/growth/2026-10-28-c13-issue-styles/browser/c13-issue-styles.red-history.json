@@ -1,0 +1,461 @@
+{
+  "schema": "xray.c13.issue-styles/v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "mode": "expect-red-history",
+  "startedAt": "2026-10-27T20:00:05.923Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "1e2f8bf1da7f1bd142280866c96ecfb95f858966",
+    "subject": "fix(plot-styles): a refusal marks only the box that caused it, the mark can be seen, and a refused text does not stay behind; tests for the text weight and for all ten roles across views (C-13 review)",
+    "changes": "M src/studio/architect/issueHistory.ts\n M src/studio/architect/revisionDelta.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "Cut outlines is declared #112233 at 0.5 mm",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "a colour that is not six hex digits is refused with a reason",
+              "ok": true,
+              "detail": "A colour is six hex digits such as #112233. Nothing was saved."
+            },
+            {
+              "name": "only the colour box is marked invalid, not the weight box beside it",
+              "ok": true,
+              "detail": "colour true, weight null"
+            },
+            {
+              "name": "the refused box is drawn with the refusal border and its neighbour is not",
+              "ok": true,
+              "detail": "refused rgb(140, 47, 31), neighbour rgb(174, 164, 147)"
+            },
+            {
+              "name": "the refused word is still in its box, so it can be corrected",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the refused row is clear of the header for the capture",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "a weight outside 0.05 to 2 mm is refused with a reason",
+              "ok": true,
+              "detail": "A line weight is between 0.05 and 2 mm on paper. Nothing was saved."
+            },
+            {
+              "name": "now only the weight box is marked, and the earlier refused word has gone from the colour box",
+              "ok": true,
+              "detail": "weight true, colour null, colour box \"#112233\""
+            },
+            {
+              "name": "a valid colour saves and the row says so",
+              "ok": true,
+              "detail": "Saved. The paper preview and the next PDF export use it."
+            },
+            {
+              "name": "the refused weight is not left behind beside the Saved note: the box shows the stored 0.5 and nothing is marked",
+              "ok": true,
+              "detail": "weight box \"0.5\""
+            },
+            {
+              "name": "the stored weight is still 0.5 mm",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "three styles are declared for the issue",
+              "ok": true,
+              "detail": "{\"wall\":{\"colour\":\"#112233\",\"weightMm\":0.5},\"dimension\":{\"colour\":\"#aa1100\",\"weightMm\":0.18},\"text\":{\"colour\":\"#005588\"}}"
+            },
+            {
+              "name": "the issued PDF set names the declared styles in its keywords",
+              "ok": true,
+              "detail": "plotstyle:wall:#112233:0.5mm plotstyle:dimension:#aa1100:0.18mm plotstyle:text:#005588"
+            },
+            {
+              "name": "the issued PDF set draws the cut outlines in #112233 at 0.5 mm (1.417 pt), as the live preview did",
+              "ok": true,
+              "detail": "pdf 15, preview 15"
+            },
+            {
+              "name": "the issue is recorded with its styles in the saved design",
+              "ok": false,
+              "detail": ""
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "the issue is recorded with its styles in the saved design",
+          "failure": "the issue is recorded with its styles in the saved design"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "Cut outlines is declared #112233 at 0.5 mm",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "a colour that is not six hex digits is refused with a reason",
+              "ok": true,
+              "detail": "A colour is six hex digits such as #112233. Nothing was saved."
+            },
+            {
+              "name": "only the colour box is marked invalid, not the weight box beside it",
+              "ok": true,
+              "detail": "colour true, weight null"
+            },
+            {
+              "name": "the refused box is drawn with the refusal border and its neighbour is not",
+              "ok": true,
+              "detail": "refused rgb(140, 47, 31), neighbour rgb(174, 164, 147)"
+            },
+            {
+              "name": "the refused word is still in its box, so it can be corrected",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the refused row is clear of the header for the capture",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "a weight outside 0.05 to 2 mm is refused with a reason",
+              "ok": true,
+              "detail": "A line weight is between 0.05 and 2 mm on paper. Nothing was saved."
+            },
+            {
+              "name": "now only the weight box is marked, and the earlier refused word has gone from the colour box",
+              "ok": true,
+              "detail": "weight true, colour null, colour box \"#112233\""
+            },
+            {
+              "name": "a valid colour saves and the row says so",
+              "ok": true,
+              "detail": "Saved. The paper preview and the next PDF export use it."
+            },
+            {
+              "name": "the refused weight is not left behind beside the Saved note: the box shows the stored 0.5 and nothing is marked",
+              "ok": true,
+              "detail": "weight box \"0.5\""
+            },
+            {
+              "name": "the stored weight is still 0.5 mm",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "three styles are declared for the issue",
+              "ok": true,
+              "detail": "{\"wall\":{\"colour\":\"#112233\",\"weightMm\":0.5},\"dimension\":{\"colour\":\"#aa1100\",\"weightMm\":0.18},\"text\":{\"colour\":\"#005588\"}}"
+            },
+            {
+              "name": "the issued PDF set names the declared styles in its keywords",
+              "ok": true,
+              "detail": "plotstyle:wall:#112233:0.5mm plotstyle:dimension:#aa1100:0.18mm plotstyle:text:#005588"
+            },
+            {
+              "name": "the issued PDF set draws the cut outlines in #112233 at 0.5 mm (1.417 pt), as the live preview did",
+              "ok": true,
+              "detail": "pdf 15, preview 15"
+            },
+            {
+              "name": "the issue is recorded with its styles in the saved design",
+              "ok": false,
+              "detail": ""
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "the issue is recorded with its styles in the saved design",
+          "failure": "the issue is recorded with its styles in the saved design"
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "the colour box refused as the word red, drawn with the refusal border; the weight box beside it is not marked",
+      "file": "runs-red-history/desktop-1280x800/01-refused-colour-marked.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 92165,
+      "sha256": "2ae706f4a0ed1ed0310ac1dfa0c073901a78d880ad33dad68ffad8ef3dcd81e8"
+    },
+    {
+      "kind": "after a valid colour is saved the row says Saved, the weight box shows the stored 0.5 and nothing is marked",
+      "file": "runs-red-history/desktop-1280x800/02-saved-after-refusal.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 92067,
+      "sha256": "4b9b8a48ab24c19dac00bb13d875c901bf8002ab0d4392de4bf92e978826c368"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-history/desktop-1280x800/red-state.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 69161,
+      "sha256": "9e6468bb6326d03fe1604bb76fbcb4fe3e95f145807aff936f2dfa1cd1af7067"
+    },
+    {
+      "kind": "the colour box refused as the word red, drawn with the refusal border; the weight box beside it is not marked",
+      "file": "runs-red-history/tablet-834x1112/01-refused-colour-marked.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 84360,
+      "sha256": "db39b9ed399b800e4692700d5a2d3f8f7b672cb4d29a4aca65b2f561669c30c6"
+    },
+    {
+      "kind": "after a valid colour is saved the row says Saved, the weight box shows the stored 0.5 and nothing is marked",
+      "file": "runs-red-history/tablet-834x1112/02-saved-after-refusal.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 84288,
+      "sha256": "acc633ed14821878453e72af0a28d37f44b5bd43789bf341cf25dbd284b16828"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-history/tablet-834x1112/red-state.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 86780,
+      "sha256": "c199a646ac361659fb9aa31d95555d398c58ac2b12a41c0e33c1222423d091e1"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "redFailures": [
+    {
+      "viewport": "desktop-1280x800",
+      "failedAt": "the issue is recorded with its styles in the saved design"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "failedAt": "the issue is recorded with its styles in the saved design"
+    }
+  ],
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "Cut outlines is declared #112233 at 0.5 mm",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "a colour that is not six hex digits is refused with a reason",
+          "ok": true,
+          "detail": "A colour is six hex digits such as #112233. Nothing was saved."
+        },
+        {
+          "name": "only the colour box is marked invalid, not the weight box beside it",
+          "ok": true,
+          "detail": "colour true, weight null"
+        },
+        {
+          "name": "the refused box is drawn with the refusal border and its neighbour is not",
+          "ok": true,
+          "detail": "refused rgb(140, 47, 31), neighbour rgb(174, 164, 147)"
+        },
+        {
+          "name": "the refused word is still in its box, so it can be corrected",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the refused row is clear of the header for the capture",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "a weight outside 0.05 to 2 mm is refused with a reason",
+          "ok": true,
+          "detail": "A line weight is between 0.05 and 2 mm on paper. Nothing was saved."
+        },
+        {
+          "name": "now only the weight box is marked, and the earlier refused word has gone from the colour box",
+          "ok": true,
+          "detail": "weight true, colour null, colour box \"#112233\""
+        },
+        {
+          "name": "a valid colour saves and the row says so",
+          "ok": true,
+          "detail": "Saved. The paper preview and the next PDF export use it."
+        },
+        {
+          "name": "the refused weight is not left behind beside the Saved note: the box shows the stored 0.5 and nothing is marked",
+          "ok": true,
+          "detail": "weight box \"0.5\""
+        },
+        {
+          "name": "the stored weight is still 0.5 mm",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "three styles are declared for the issue",
+          "ok": true,
+          "detail": "{\"wall\":{\"colour\":\"#112233\",\"weightMm\":0.5},\"dimension\":{\"colour\":\"#aa1100\",\"weightMm\":0.18},\"text\":{\"colour\":\"#005588\"}}"
+        },
+        {
+          "name": "the issued PDF set names the declared styles in its keywords",
+          "ok": true,
+          "detail": "plotstyle:wall:#112233:0.5mm plotstyle:dimension:#aa1100:0.18mm plotstyle:text:#005588"
+        },
+        {
+          "name": "the issued PDF set draws the cut outlines in #112233 at 0.5 mm (1.417 pt), as the live preview did",
+          "ok": true,
+          "detail": "pdf 15, preview 15"
+        },
+        {
+          "name": "the issue is recorded with its styles in the saved design",
+          "ok": false,
+          "detail": ""
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "the issue is recorded with its styles in the saved design",
+      "failure": "the issue is recorded with its styles in the saved design"
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "Cut outlines is declared #112233 at 0.5 mm",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "a colour that is not six hex digits is refused with a reason",
+          "ok": true,
+          "detail": "A colour is six hex digits such as #112233. Nothing was saved."
+        },
+        {
+          "name": "only the colour box is marked invalid, not the weight box beside it",
+          "ok": true,
+          "detail": "colour true, weight null"
+        },
+        {
+          "name": "the refused box is drawn with the refusal border and its neighbour is not",
+          "ok": true,
+          "detail": "refused rgb(140, 47, 31), neighbour rgb(174, 164, 147)"
+        },
+        {
+          "name": "the refused word is still in its box, so it can be corrected",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the refused row is clear of the header for the capture",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "a weight outside 0.05 to 2 mm is refused with a reason",
+          "ok": true,
+          "detail": "A line weight is between 0.05 and 2 mm on paper. Nothing was saved."
+        },
+        {
+          "name": "now only the weight box is marked, and the earlier refused word has gone from the colour box",
+          "ok": true,
+          "detail": "weight true, colour null, colour box \"#112233\""
+        },
+        {
+          "name": "a valid colour saves and the row says so",
+          "ok": true,
+          "detail": "Saved. The paper preview and the next PDF export use it."
+        },
+        {
+          "name": "the refused weight is not left behind beside the Saved note: the box shows the stored 0.5 and nothing is marked",
+          "ok": true,
+          "detail": "weight box \"0.5\""
+        },
+        {
+          "name": "the stored weight is still 0.5 mm",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "three styles are declared for the issue",
+          "ok": true,
+          "detail": "{\"wall\":{\"colour\":\"#112233\",\"weightMm\":0.5},\"dimension\":{\"colour\":\"#aa1100\",\"weightMm\":0.18},\"text\":{\"colour\":\"#005588\"}}"
+        },
+        {
+          "name": "the issued PDF set names the declared styles in its keywords",
+          "ok": true,
+          "detail": "plotstyle:wall:#112233:0.5mm plotstyle:dimension:#aa1100:0.18mm plotstyle:text:#005588"
+        },
+        {
+          "name": "the issued PDF set draws the cut outlines in #112233 at 0.5 mm (1.417 pt), as the live preview did",
+          "ok": true,
+          "detail": "pdf 15, preview 15"
+        },
+        {
+          "name": "the issue is recorded with its styles in the saved design",
+          "ok": false,
+          "detail": ""
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "the issue is recorded with its styles in the saved design",
+      "failure": "the issue is recorded with its styles in the saved design"
+    }
+  ],
+  "finishedAt": "2026-10-27T20:00:59.283Z"
+}
