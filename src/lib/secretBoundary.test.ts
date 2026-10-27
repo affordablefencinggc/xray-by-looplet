@@ -135,3 +135,15 @@ test("pieces dealt round-robin into the same field of several records are found 
   // The same records without the pieces are ordinary.
   assert.equal(containsSecret({ results: records.map(r => ({ ...r, title: "Pine 90x45" })) }, env), false);
 });
+
+// Review finding 5: a 12-digit window of hex-of-hex is only three characters of the key, and ordinary dimensions such as 3631 sit
+// in that band. Pieces are taken only from the key and its single-layer spellings, and a piece must hold a letter.
+test("ordinary number lists are not mistaken for a piece of a key", () => {
+  const abcKey = { GEMINI_API_KEY: "AIzaSyD-abcXYZ0123456789_qwertyuiopASDF" };
+  assert.equal(containsSecret("Lengths: 3631, 3632, 3633.", abcKey), false, "hex of hex of 'abc'");
+  assert.equal(containsSecret("Wall lengths (mm): 3631, 3335, 3436, 3765, 3530, 3739, 3462, 3361.", abcKey), false);
+  // The whole key, and a real piece of it, are still found.
+  assert.equal(containsSecret("x " + abcKey.GEMINI_API_KEY.slice(4, 20) + " y", abcKey), true);
+  const hexOfHex = Buffer.from(Buffer.from(abcKey.GEMINI_API_KEY).toString("hex")).toString("hex");
+  assert.equal(containsSecret("x " + hexOfHex + " y", abcKey), true, "the whole key as hex of hex is still refused");
+});

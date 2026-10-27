@@ -75,9 +75,12 @@ function secretMaterial(env: Environment): Material {
   const keys = SECRET_ENV_NAMES.map(name => env[name]).filter((value): value is string => !!value && value.length >= MIN_SECRET_LENGTH);
   const signature = JSON.stringify(keys);
   if (cached?.signature === signature) return cached.material;
-  const spellings = new Set<string>();
+  const spellings = new Set<string>(), pieceSources = new Set<string>();
   for (const key of keys) {
     const layerOne = LAYERS.map(layer => layer(key));
+    // Pieces come only from the key and its single-layer spellings: in a second layer a 12-character window can stand for as few
+    // as three characters of the key (hex of hex is all digits), and ordinary dimensions such as 3631 fall in exactly that band.
+    for (const spelling of [key, ...layerOne]) pieceSources.add(spelling);
     for (const first of [key, ...layerOne]) {
       spellings.add(first);
       for (const layer of LAYERS) spellings.add(layer(first));
@@ -89,8 +92,12 @@ function secretMaterial(env: Environment): Material {
     const reducedSpelling = reduceToAlphanumerics(spelling);
     if (reducedSpelling.length < MIN_LOOSE_LENGTH) continue;
     whole.add(reducedSpelling);
-    if (reducedSpelling.length < FRAGMENT_LENGTH + 4) continue;
-    for (let i = 0; i + FRAGMENT_LENGTH <= reducedSpelling.length; i++) pieces.add(reducedSpelling.slice(i, i + FRAGMENT_LENGTH));
+    if (reducedSpelling.length < FRAGMENT_LENGTH + 4 || !pieceSources.has(spelling)) continue;
+    for (let i = 0; i + FRAGMENT_LENGTH <= reducedSpelling.length; i++) {
+      const piece = reducedSpelling.slice(i, i + FRAGMENT_LENGTH);
+      // A run of digits alone is a number in ordinary text far more often than it is a piece of a key.
+      if (/[a-z]/.test(piece)) pieces.add(piece);
+    }
   }
   const material = { exact: secretForms(env), whole, pieces };
   cached = { signature, material };
