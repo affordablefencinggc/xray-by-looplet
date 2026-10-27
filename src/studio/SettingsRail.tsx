@@ -178,7 +178,7 @@ export function SettingsRail({
             <div className="settings-actions" role="group" aria-label="Role preset">
               {ROLE_PRESETS.map((preset) => (
                 <button key={preset.id} className="pill" aria-pressed={rolePreset === preset.id} title={preset.detail}
-                  onClick={() => { setRolePreset(preset.id); setRoleKept(saveRolePreset(preset.id)); clearLastPanes(localStorage); }}>{preset.label}</button>
+                  onClick={() => { setRolePreset(preset.id); saveRolePreset(preset.id); clearLastPanes(localStorage); setRoleKept(loadRolePreset() === preset.id); }}>{preset.label}</button>
               ))}
             </div>
             <p role="status">{ROLE_PRESETS.find((preset) => preset.id === rolePreset)?.detail} {roleKept
