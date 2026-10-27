@@ -14,6 +14,7 @@ import { CONTAINMENT_IMPORT_COLUMNS, MAX_CONTAINMENT_IMPORT_CHARS, OPTIONAL_CONT
 import { BOARD_IMPORT_COLUMNS, MAX_BOARD_IMPORT_CHARS, parseBoardCsv } from "./boardImport.ts";
 import { CONTROLS_IO_IMPORT_COLUMNS, MAX_CONTROLS_IO_IMPORT_CHARS, parseControlsIoCsv } from "./controlsIoImport.ts";
 import { MAX_TELECOM_IMPORT_CHARS, TELECOM_IMPORT_COLUMNS, TELECOM_IMPORT_OPTIONAL_COLUMNS, parseTelecomCsv } from "./telecomImport.ts";
+import { MAX_SECURITY_COVERAGE_IMPORT_CHARS, SECURITY_COVERAGE_IMPORT_COLUMNS, parseSecurityCoverageCsv } from "./securityCoverageImport.ts";
 import { estimateElectricalLoadCurrent } from "./loadSchedule.ts";
 import { containmentPlanRouteBindingFromSource, containmentPlanRouteIssue } from "./containmentRoute.ts";
 import {
@@ -27,6 +28,7 @@ import {
 } from "./electricalCircuitEntry.ts";
 import {
   createEmptyElectricalAssignment,
+  createEmptyElectricalSecurityCoverageEntry,
   createEmptyElectricalContainmentRoute,
   createEmptyElectricalContainmentClearance,
   createEmptyElectricalContainmentCable,
@@ -80,6 +82,7 @@ function emptyElectricalFormResult(): ElectricalFormResult {
     boardSchedule: null,
     controlsIo: null,
     telecom: null,
+    security: null,
     lighting: null,
     protection: null,
     earthing: null,
@@ -94,7 +97,7 @@ function emptyElectricalFormResult(): ElectricalFormResult {
 
 function hasOtherElectricalResults(result: ElectricalFormResult | null): boolean {
   return Boolean(result && (
-    result.loadSchedule || result.boardSchedule || result.controlsIo || result.telecom || result.lighting || result.protection || result.earthing ||
+    result.loadSchedule || result.boardSchedule || result.controlsIo || result.telecom || result.security || result.lighting || result.protection || result.earthing ||
     result.testHandover || result.energySystem || result.containment || result.circuitBoardJoin ||
     result.circuitIdentity || result.singleLineDiagram
   ));
@@ -970,6 +973,32 @@ export function ElectricalDraftPanel({ value, onChange, disabled, projectId = ""
             telecomFibres: [...value.telecomFibres, ...imported.fibres],
             telecomSplices: [...value.telecomSplices, ...imported.splices],
           });
+          return { ok: true, lines: [imported.sentence] };
+        }} />
+    </fieldset>
+
+    <fieldset disabled={disabled} data-electrical-security-coverage>
+      <legend>Security, CCTV and access records</legend>
+      <p className="industry-note">List device identifiers, their recorded type and area, a coverage description as supplied, and its source. The draft checks only for blank fields and repeated device ids. It does not assess camera views, access control, security effectiveness or compliance. Do not enter passwords, PINs, tokens, keys or other credential values here.</p>
+      {value.securityCoverageEntries.map((entry, index) => <fieldset key={index} data-electrical-security-coverage-row>
+        <legend>Device record {index + 1}</legend>
+        <div className="industry-fields">
+          {textField(`security-${index}-id`, "Device id", entry.deviceId, next => change({ ...value, securityCoverageEntries: value.securityCoverageEntries.map((row, i) => i === index ? { ...row, deviceId: next } : row) }))}
+          {textField(`security-${index}-type`, "Device type", entry.deviceType, next => change({ ...value, securityCoverageEntries: value.securityCoverageEntries.map((row, i) => i === index ? { ...row, deviceType: next } : row) }))}
+          {textField(`security-${index}-area`, "Area", entry.area, next => change({ ...value, securityCoverageEntries: value.securityCoverageEntries.map((row, i) => i === index ? { ...row, area: next } : row) }))}
+          {textField(`security-${index}-coverage`, "Coverage description as supplied", entry.coverageDescription, next => change({ ...value, securityCoverageEntries: value.securityCoverageEntries.map((row, i) => i === index ? { ...row, coverageDescription: next } : row) }))}
+          {textField(`security-${index}-source`, "Source reference", entry.sourceReference, next => change({ ...value, securityCoverageEntries: value.securityCoverageEntries.map((row, i) => i === index ? { ...row, sourceReference: next } : row) }))}
+        </div>
+        <button type="button" onClick={() => change({ ...value, securityCoverageEntries: value.securityCoverageEntries.filter((_, i) => i !== index) })}>Remove device record {index + 1}</button>
+      </fieldset>)}
+      <div className="industry-actions"><button type="button" disabled={value.securityCoverageEntries.length >= 500} onClick={() => change({ ...value, securityCoverageEntries: [...value.securityCoverageEntries, createEmptyElectricalSecurityCoverageEntry()] })}>Add device record</button></div>
+      <label><input type="checkbox" checked={value.restrictedCredentialRecordExistsElsewhere} onChange={event => change({ ...value, restrictedCredentialRecordExistsElsewhere: event.target.checked })} /> A restricted credential record exists elsewhere (existence only; no credential details are stored here)</label>
+      <CsvImportBox marker="security-coverage-import" legend="Import supplied security device records from a CSV" pasteLabel="Security device CSV (paste)" uploadLabel="Or upload a security device CSV file" buttonLabel="Import device records" maxChars={MAX_SECURITY_COVERAGE_IMPORT_CHARS} existingSources={value.securityCoverageEntries.map(row => row.sourceReference)}
+        note={`Columns: ${SECURITY_COVERAGE_IMPORT_COLUMNS.join(", ")}. One row is one supplied device record; source file and physical line are retained. The header is fixed and any extra column, including credential fields, refuses the whole import.`}
+        run={(text, fileName) => {
+          const imported = parseSecurityCoverageCsv(text, { fileName, existingSources: value.securityCoverageEntries.map(row => row.sourceReference) });
+          if (!imported.ok) return { ok: false, lines: imported.problems };
+          change({ ...value, securityCoverageEntries: [...value.securityCoverageEntries, ...imported.entries] });
           return { ok: true, lines: [imported.sentence] };
         }} />
     </fieldset>

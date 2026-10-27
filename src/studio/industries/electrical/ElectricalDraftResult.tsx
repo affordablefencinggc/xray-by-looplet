@@ -289,6 +289,25 @@ export function ElectricalDraftResult({ result, otherSectionsArePrevious = false
       <p className="industry-note">The displayed arithmetic is length in km times your dB/km input plus the listed splice count times your dB/splice input. Every figure and record keeps its source. This does not validate the route, installed fibre, optical performance or any standard.</p>
     </div>}
 
+    {result.security && <div data-electrical-section="security-coverage">
+      <h3>Security, CCTV and access records</h3>
+      <p className="industry-note">{result.security.entries.length} supplied device record{result.security.entries.length === 1 ? "" : "s"}. {result.security.consistent ? "No blank fields or duplicate device ids were found in the rows entered." : "Review the findings against the supplied records."} Status: draft, unverified.</p>
+      {issueList(result.security.issues)}
+      <div className="electrical-schedule-cards" data-electrical-security-coverage-result role="region" aria-label="Supplied security device records">
+        {result.security.entries.map((entry, index) => <article className="electrical-schedule-card" key={`${entry.sourceReference}-${index}`}>
+          <h4>{entry.deviceId || "Device id not supplied"}</h4>
+          <dl>
+            <div><dt>Device type</dt><dd>{entry.deviceType || "Not supplied"}</dd></div>
+            <div><dt>Area</dt><dd>{entry.area || "Not supplied"}</dd></div>
+            <div><dt>Coverage description as supplied</dt><dd>{entry.coverageDescription || "Not supplied"}</dd></div>
+            <div><dt>Source</dt><dd>{entry.sourceReference || "Not supplied"}</dd></div>
+          </dl>
+        </article>)}
+      </div>
+      <p className="industry-note" data-electrical-restricted-credential-record>A restricted credential record exists elsewhere: {result.security.restrictedCredentialRecordExistsElsewhere ? "Yes" : "No"}. No credential values or details are stored in this worksheet.</p>
+      <p className="industry-note">This list records only the descriptions and identifiers you supplied. It does not assess views, access control, security effectiveness or compliance.</p>
+    </div>}
+
     {result.circuitBoardJoin && <div data-electrical-section="circuit-board-join">
       <h3>Circuits against board ways</h3>
       <p>{result.circuitBoardJoin.consistent
@@ -326,6 +345,6 @@ export function ElectricalDraftResult({ result, otherSectionsArePrevious = false
       <p className="industry-note">Circuit names are matched exactly as typed, so C1 and c1 are different circuits and are reported, not merged. This finds disagreement between your records; it cannot say a circuit is correct.</p>
     </div>}
 
-    {!result.voltageDrop && !result.loadSchedule && !result.boardSchedule && !result.controlsIo && !result.telecom && !result.lighting && !result.protection && !result.earthing && !result.testHandover && !result.energySystem && !result.containment && !result.circuitBoardJoin && !result.circuitIdentity && !result.singleLineDiagram && <p className="industry-note">Nothing entered yet. Fill in a row above and press Calculate electrical draft.</p>}
+    {!result.voltageDrop && !result.loadSchedule && !result.boardSchedule && !result.controlsIo && !result.telecom && !result.security && !result.lighting && !result.protection && !result.earthing && !result.testHandover && !result.energySystem && !result.containment && !result.circuitBoardJoin && !result.circuitIdentity && !result.singleLineDiagram && <p className="industry-note">Nothing entered yet. Fill in a row above and press Calculate electrical draft.</p>}
   </section>;
 }

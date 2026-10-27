@@ -184,6 +184,14 @@ export function electricalIssueSentence(issue: Issue): string {
       const sources = Array.isArray(issue.sourceReferences) ? issue.sourceReferences.filter(Boolean).join("; ") : "";
       return `Splice ${num(issue.spliceId)} appears more than once${sources ? ` in ${sources}` : ""}. Resolve the supplied records before calculating a budget.`;
     }
+    case "incomplete-security-coverage": {
+      const fields = Array.isArray(issue.missingFields) ? issue.missingFields.join(", ") : "device id, type, area, description or source";
+      return `Device ${num(issue.deviceId) || "(blank)"} needs ${fields} before its supplied record is complete.${typeof issue.sourceReference === "string" && issue.sourceReference ? ` Source: ${issue.sourceReference}.` : ""}`;
+    }
+    case "duplicate-security-device-id": {
+      const sources = Array.isArray(issue.sourceReferences) ? issue.sourceReferences.filter(Boolean).join("; ") : "";
+      return `Device ${num(issue.deviceId)} appears more than once${sources ? ` in ${sources}` : ""}. Check which supplied record applies.`;
+    }
     case "splice-for-unknown-telecom-fibre":
       return `Splice ${num(issue.spliceId)} names fibre ${num(issue.fibreId)}, which is not in the fibre list.${typeof issue.sourceReference === "string" && issue.sourceReference ? ` Source: ${issue.sourceReference}.` : ""}`;
     case "missing-telecom-loss-source":

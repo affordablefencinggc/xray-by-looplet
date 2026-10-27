@@ -50,6 +50,10 @@ test("telecom findings name the unresolved identifiers and supplied sources", ()
   assert.equal(electricalIssueSentence({ kind: "invalid-telecom-loss-input", field: "loss per km", value: "-1", reason: "invalid", sourceReference: "loss.csv, row 1" }), "loss per km has an unsupported value of -1; enter a non-negative decimal. Source: loss.csv, row 1.");
   assert.equal(electricalIssueSentence({ kind: "telecom-loss-overflow", fibreId: "F-1", sourceReferences: ["fibre row", "loss row"] }), "The loss calculation for fibre F-1 is outside the supported numeric range using fibre row; loss row.");
 });
+test("security schedule findings name supplied device identifiers and sources", () => {
+  assert.equal(electricalIssueSentence({ kind: "incomplete-security-coverage", deviceId: "CAM-01", missingFields: ["area", "sourceReference"], sourceReference: "Plan A, line 4" }), "Device CAM-01 needs area, sourceReference before its supplied record is complete. Source: Plan A, line 4.");
+  assert.equal(electricalIssueSentence({ kind: "duplicate-security-device-id", deviceId: "CAM-01", sourceReferences: ["Plan A, line 4", "Plan B, line 8"] }), "Device CAM-01 appears more than once in Plan A, line 4; Plan B, line 8. Check which supplied record applies.");
+});
 test("the lighting issues read as plain sentences too", () => {
   assert.equal(electricalIssueSentence({ kind: "duplicate-fixture-type-id", fixtureTypeId: "LED-A" }), "Fixture type LED-A is listed more than once. Only the first entry is used.");
   assert.equal(electricalIssueSentence({ kind: "duplicate-room-id", roomId: "R1" }), "Room R1 is listed more than once. Only the first entry is counted.");
