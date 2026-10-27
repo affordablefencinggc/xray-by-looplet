@@ -1,0 +1,150 @@
+TAP version 13
+# Subtest: SC-15 portable archive manifest
+    # Subtest: accepts the current v3 workspace backup as an archive source format
+    ok 1 - accepts the current v3 workspace backup as an archive source format
+      ---
+      duration_ms: 7.8971
+      type: 'test'
+      ...
+    # Subtest: A1 rejects two entries claiming the same path
+    ok 2 - A1 rejects two entries claiming the same path
+      ---
+      duration_ms: 3.2439
+      type: 'test'
+      ...
+    # Subtest: A2 rejects two entries claiming the same file identity
+    ok 3 - A2 rejects two entries claiming the same file identity
+      ---
+      duration_ms: 0.8765
+      type: 'test'
+      ...
+    # Subtest: A3 rejects a recordsPath that names no entry
+    ok 4 - A3 rejects a recordsPath that names no entry
+      ---
+      duration_ms: 0.7065
+      type: 'test'
+      ...
+    # Subtest: A4 rejects an entryCount that disagrees with the entries
+    ok 5 - A4 rejects an entryCount that disagrees with the entries
+      ---
+      duration_ms: 0.8904
+      type: 'test'
+      ...
+    # Subtest: A5 rejects a totalBytes that disagrees with the sum of entry sizes
+    ok 6 - A5 rejects a totalBytes that disagrees with the sum of entry sizes
+      ---
+      duration_ms: 0.9308
+      type: 'test'
+      ...
+    # Subtest: A6 rejects a traversing entry path
+    ok 7 - A6 rejects a traversing entry path
+      ---
+      duration_ms: 1.1972
+      type: 'test'
+      ...
+    # Subtest: A7 rejects an absolute entry path
+    ok 8 - A7 rejects an absolute entry path
+      ---
+      duration_ms: 0.9342
+      type: 'test'
+      ...
+    # Subtest: A8 rejects an unknown key on the manifest
+    ok 9 - A8 rejects an unknown key on the manifest
+      ---
+      duration_ms: 1.3506
+      type: 'test'
+      ...
+    # Subtest: A9 verifies the seal, then every entry, before anything is written
+    ok 10 - A9 verifies the seal, then every entry, before anything is written
+      ---
+      duration_ms: 2.1075
+      type: 'test'
+      ...
+    # Subtest: A10 canonicalJson is order-independent and pinned to an exact byte sequence
+    ok 11 - A10 canonicalJson is order-independent and pinned to an exact byte sequence
+      ---
+      duration_ms: 3.3878
+      type: 'test'
+      ...
+    1..11
+ok 1 - SC-15 portable archive manifest
+  ---
+  duration_ms: 25.4835
+  type: 'suite'
+  ...
+# Subtest: SC-15 portable ZIP container
+    # Subtest: stores original drawing bytes without base64 and round-trips all captured records
+    ok 1 - stores original drawing bytes without base64 and round-trips all captured records
+      ---
+      duration_ms: 49.1232
+      type: 'test'
+      ...
+    # Subtest: keeps an original DWG drawing byte-for-byte through archive export and import
+    ok 2 - keeps an original DWG drawing byte-for-byte through archive export and import
+      ---
+      duration_ms: 23.124
+      type: 'test'
+      ...
+    # Subtest: preserves a project with no original drawing instead of inventing an asset
+    ok 3 - preserves a project with no original drawing instead of inventing an asset
+      ---
+      duration_ms: 11.0163
+      type: 'test'
+      ...
+    # Subtest: preserves legal project-name whitespace and normalizes client input before sealing
+    ok 4 - preserves legal project-name whitespace and normalizes client input before sealing
+      ---
+      duration_ms: 18.1058
+      type: 'test'
+      ...
+    # Subtest: rejects independently tampered manifest and drawing bytes
+    ok 5 - rejects independently tampered manifest and drawing bytes
+      ---
+      duration_ms: 30.8249
+      type: 'test'
+      ...
+    # Subtest: does not accept a resealed manifest that contradicts the workspace identity
+    ok 6 - does not accept a resealed manifest that contradicts the workspace identity
+      ---
+      duration_ms: 15.2561
+      type: 'test'
+      ...
+    # Subtest: rejects missing, unlisted and traversing files before returning a restore candidate
+    ok 7 - rejects missing, unlisted and traversing files before returning a restore candidate
+      ---
+      duration_ms: 51.1954
+      type: 'test'
+      ...
+    # Subtest: rejects a resealed asset path/identity substitution
+    ok 8 - rejects a resealed asset path/identity substitution
+      ---
+      duration_ms: 11.995
+      type: 'test'
+      ...
+    # Subtest: accepts deflated entries but refuses overlapping ZIP metadata and oversized declarations
+    ok 9 - accepts deflated entries but refuses overlapping ZIP metadata and oversized declarations
+      ---
+      duration_ms: 29.3488
+      type: 'test'
+      ...
+    # Subtest: rejects noncanonical duplicate-key JSON even when its outer seal is recomputed
+    ok 10 - rejects noncanonical duplicate-key JSON even when its outer seal is recomputed
+      ---
+      duration_ms: 20.2875
+      type: 'test'
+      ...
+    1..10
+ok 2 - SC-15 portable ZIP container
+  ---
+  duration_ms: 263.6188
+  type: 'suite'
+  ...
+1..2
+# tests 21
+# suites 2
+# pass 21
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 826.9272

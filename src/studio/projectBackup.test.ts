@@ -45,13 +45,44 @@ async function fixture() {
   const value = await captureProjectBackup(job, "Tender issue A", port);
   return { value, job, records, port, first, second, photo };
 }
+function recordedView(projectId: string, documentId: string, sourceSha256: string, annotation = "Check the north corner") {
+  return JSON.stringify({
+    schema: "xray.model-view/v3", projectId, documentId, sourceSha256,
+    sceneId: "synthetic-scene", sceneSha256: "c".repeat(64),
+    view: { wireframe: false, roof: true, cutaway: false, explode: false, plan: false, level: "all" },
+    capturedAt: "2026-10-27T00:00:00.000Z", selection: "wall-a", annotation,
+    camera: { projection: "perspective", position: [1, 2, 3], target: [0, 0, 0], up: [0, 1, 0], zoom: 1, near: 0.05, far: 100,
+      projectionMatrix: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1] },
+  });
+}
 describe("portable main workspace backups", () => {
-  it("keeps v1 packages readable and version-binds new sheet and pricing records", async () => {
+  it("keeps v1 and v2 packages readable and version-binds sheet, pricing and view records", async () => {
     const { value } = await fixture();
     const legacy = structuredClone(value); legacy.format = "xray.workspace-backup/v1";
-    delete legacy.records.sheetMetadata; delete legacy.records.priceBooks; delete legacy.records.industryDrafts;
+    delete legacy.records.sheetMetadata; delete legacy.records.priceBooks; delete legacy.records.industryDrafts; delete legacy.records.modelViews;
     assert.deepEqual(await parseProjectBackup(JSON.stringify(legacy)), legacy);
     await assert.rejects(validateProjectBackup({ ...legacy, records: { ...legacy.records, priceBooks: null } }), /require backup format v2/);
+    const previous = structuredClone(value); previous.format = "xray.workspace-backup/v2"; delete previous.records.modelViews;
+    assert.deepEqual(await parseProjectBackup(JSON.stringify(previous)), previous);
+    await assert.rejects(validateProjectBackup({ ...previous, records: { ...previous.records, modelViews: null } }), /require backup format v3/);
+  });
+  it("captures only validated recorded views bound to the backed-up project's current document hashes", async () => {
+    const { value, first } = await fixture();
+    value.records.modelViews = JSON.stringify([recordedView(value.job.id, first.revision.id, first.revision.sha256!)]);
+    assert.deepEqual(await parseProjectBackup(JSON.stringify(value)), value);
+    assert.ok(backupContents(value).records.includes("modelViews"));
+    const wrongProject = structuredClone(value);
+    wrongProject.records.modelViews = JSON.stringify([recordedView("another-project", first.revision.id, first.revision.sha256!)]);
+    await assert.rejects(validateProjectBackup(wrongProject), /recorded model view/i);
+    const wrongDrawing = structuredClone(value);
+    wrongDrawing.records.modelViews = JSON.stringify([recordedView(value.job.id, "not-in-project", first.revision.sha256!)]);
+    await assert.rejects(validateProjectBackup(wrongDrawing), /recorded model view/i);
+    const wrongHash = structuredClone(value);
+    wrongHash.records.modelViews = JSON.stringify([recordedView(value.job.id, first.revision.id, "d".repeat(64))]);
+    await assert.rejects(validateProjectBackup(wrongHash), /recorded model view/i);
+    const duplicate = structuredClone(value);
+    duplicate.records.modelViews = JSON.stringify([recordedView(value.job.id, first.revision.id, first.revision.sha256!), recordedView(value.job.id, first.revision.id, first.revision.sha256!, "Duplicate")]);
+    await assert.rejects(validateProjectBackup(duplicate), /duplicate recorded view/i);
   });
   it("round-trips source-bound sheet organisation and job-bound pricing without accepting mismatched records", async () => {
     const { value, first } = await fixture();

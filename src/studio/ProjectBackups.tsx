@@ -13,7 +13,8 @@ import "./projectBackups.css";
 const labels: Record<string, string> = { architecture: "Architectural design and sheet layout", bom: "BOM and review state",
   components: "Component inventory", recipes: "Fencing recipes", sourceTakeoff: "Source takeoff and material rates",
   connectionReview: "Connection review", materials: "Project materials and evidence", referenceRates: "Project reference price sheet (unapplied)",
-  sheetMetadata: "Source sheet names, order and archive state", priceBooks: "Supplier price books and priced worksheet" };
+  sheetMetadata: "Source sheet names, order and archive state", priceBooks: "Supplier price books and priced worksheet",
+  modelViews: "Recorded model views (camera, selection and note)" };
 const size = (bytes: number) => bytes < 1024 * 1024 ? `${(bytes / 1024).toFixed(1)} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 type BackupPreview = { projectId: string; value: ProjectBackup; imported: boolean; label: string };
 function problem(error: unknown) {
@@ -125,9 +126,9 @@ function BackupLibrary({ onClose }: { onClose: () => void }) {
         }} />
       </div>
       <details className="backup-scope"><summary>What this package includes</summary>
-        <p>Current job, document workspaces, calibration, measurements, annotations and evidence; saved design, sheet layout, quantities, recipes, reviews, materials and reference rates; every referenced original plan and photo. Missing or corrupt originals block the backup.</p>
+        <p>Current job, document workspaces, calibration, measurements, annotations and evidence; saved design, sheet layout, quantities, recipes, reviews, materials, reference rates and recorded model views; every referenced original plan and photo. Missing or corrupt originals or recorded views block the backup.</p>
         <p>Not included:</p><ul>{BACKUP_EXCLUSIONS.map(item => <li key={item}>{item}</li>)}</ul>
-        <p>New packages also include saved source sheet names, order and archive state, supplier price books and their priced worksheet. Format v2 requires an updated X-Ray reader; older v1 packages can still be inspected and imported.</p>
+        <p>New v3 packages also include saved source sheet names, order and archive state, supplier price books and their priced worksheet, plus each drawing's recorded camera, selection and note. Existing v2 packages can still be reviewed and restored; older v1 packages can be inspected and imported but not restored.</p>
         <p>Import adds a verified package to this library. Review a v2 snapshot before restoring it; restoration preserves a recovery copy and reloads the workspace. Stored backups are not cloud sync or a staff delivery receipt.</p>
       </details>
       {busy && <p role="status">Checking files and saving data…</p>}
