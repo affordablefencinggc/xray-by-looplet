@@ -52,7 +52,9 @@ function tagText(tags, stray, t, text) {
   (tags ?? []).forEach((tag, i) => {
     if (!tag) return;
     const [x, y] = spots[i];
-    if (tag.includes(" @ ")) { const [width, rest] = tag.split(" @ "); lines.push(text(x, y, 9, width), text(x, y + 10, 9, `@ ${rest}`)); } else lines.push(text(x, y, 9, tag));
+    if (tag.includes(" @ ")) { const [width, rest] = tag.split(" @ "); lines.push(text(x, y, 9, width), text(x, y + 10, 9, `@ ${rest}`)); }
+    else if (/^\d+ CSD$/.test(tag)) { const [width] = tag.split(" "); lines.push(text(x, y, 9, width), text(x, y + 10, 9, "CSD")); }     // a width with its type on the next line
+    else lines.push(text(x, y, 9, tag));
   });
   if (stray) lines.push(text(X0 + 150, Y0 + 300, 9, stray));
   return lines.join("\n");
@@ -142,7 +144,9 @@ export function pdfFor(variant) {
   // marks ("D1") beside the openings and an opening schedule table (header, one row per mark) in the bottom-left corner: the other way a sheet says what its openings are.
   const marks = variant.marks ? tagText(variant.marks, variant.strayMark, wallT, text) : "";
   const schedule = variant.schedule ? [text(60, 690, 9, "MARK TYPE HEIGHT WIDTH"), ...variant.schedule.map((row, i) => text(60, 702 + 12 * i, 9, row))].join("\n") : "";
-  const tags = [tagText(variant.tags, variant.stray, wallT, text), cornerTag, marks, schedule].filter(Boolean).join("\n");
+  // shorthand: a drawing office's "<height>-<width><code>" tags in decimetres ("12-28asw"), at the same spots as the size tags; strayShorthand is one far from every opening.
+  const shorthand = variant.shorthand || variant.strayShorthand ? tagText(variant.shorthand, variant.strayShorthand, wallT, text) : "";
+  const tags = [tagText(variant.tags, variant.stray, wallT, text), cornerTag, marks, schedule, shorthand].filter(Boolean).join("\n");
   // dimensions: the overall dimensions a plan prints beside the house, 22580 above it and 15520 to its left (the house is 22,579 x 15,523 mm at 1:100); "wrong" prints two that are not the house's.
   const dimensionText = variant.dimensions ? [text(X0 + WW / 2 - 14, Y0 - 22, 10, variant.dimensions === "wrong" ? "18000" : "22580"), text(X0 - 52, Y0 + HH / 2, 10, variant.dimensions === "wrong" ? "9000" : "15520")].join("\n") : "";
   const wing = variant.wing === undefined ? "" : `${wingBody({ angle: variant.wing, thicknessMm: variant.thicknessMm })}\n`;
@@ -255,6 +259,16 @@ export function cases() {
   add(glazedGroup, "3000 mm gap, 4 lines jamb to jamb (a sliding door's width)", { style: "fill", topGapPt: 85, glazing: { lines: 4 } });
   add(glazedGroup, "1500 mm gap, 4 lines and a printed window tag (the tag wins)", { style: "fill", topGapPt: 42.5, glazing: { lines: 4 }, tags: ["900H -1500W ASW", null, null] });
   add(glazedGroup, "1500 mm gap with 4 lines, and 4 lines across the 2822 mm bottom gap", { style: "fill", topGapPt: 42.5, glazing: { lines: 4, bottom: true } });
+  // A drawing office's shorthand tags, "<height>-<width><code>" in decimetres, beside the three gaps (2822, 2822 and 3316 mm wide): only a code known to mean a door or a window counts, a tag
+  // never makes a gap, a roller, sectional or panelift door sets no head for the sheet, and a sheet that prints size tags keeps only those.
+  const shorthandGroup = "openings (shorthand tags beside the gaps)";
+  add(shorthandGroup, "shorthand on all 3 gaps (12-28asw, 21-28SD, 09-33asw)", { style: "fill", shorthand: ["12-28asw", "21-28SD", "09-33asw"] });
+  add(shorthandGroup, "a roller door and a sliding window, the third gap untagged", { style: "fill", shorthand: ["30-28roller door", "12-28asw", null] });
+  add(shorthandGroup, "a width and CSD on the next line (2800 CSD), a window beside the second gap", { style: "fill", shorthand: ["2800 CSD", "12-28asw", null] });
+  add(shorthandGroup, "codes that map to nothing (21-28R, 12-28xyz, 09-33 R)", { style: "fill", shorthand: ["21-28R", "12-28xyz", "09-33 R"] });
+  add(shorthandGroup, "a printed size tag and shorthand on the same sheet (the printed tag wins)", { style: "fill", tags: ["1200H -2800W ASW", null, null], shorthand: [null, "21-28SD", "09-33asw"] });
+  add(shorthandGroup, "a shorthand tag away from every gap", { style: "fill", strayShorthand: "12-28asw" });
+  add(shorthandGroup, "a shorthand tag beside a gap a short wall piece hides (no gap is made from it)", { style: "fill", thicknessMm: 90, shortReturn: true, shorthand: ["12-28asw", null, null] });
   return out;
 }
 
