@@ -23,7 +23,7 @@ const sha = (b) => createHash("sha256").update(b).digest("hex");
 const evidence = {
   schema: "xray.x07.layout-proposal-review/v1", baseUrl, startedAt: new Date().toISOString(), host: hostname(), node: process.version,
   fixtures: Object.fromEntries(Object.entries(fixtures).map(([k, p]) => [k, { path: p, sha256: sha(readFileSync(join(repoRoot, p))) }])),
-  runs: [], screenshots: [], browserErrors: [], result: "RUNNING",
+  runs: [], screenshots: [], browserErrors: [], expectedEnvironmentResponses: [], result: "RUNNING",
 };
 const clean = (t) => String(t ?? "").replace(/[–—]/g, "-").replace(/·/g, "|").replace(/×/g, "x")
   .replace(/→/g, "->").replace(/…/g, "...").replace(/[^\x09\x0A\x0D\x20-\x7E]/g, "?");
@@ -120,9 +120,16 @@ try {
   evidence.reviews = [];
   for (const vp of viewports) {
     const context = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, deviceScaleFactor: 1 });
-    const page = await context.newPage(), errors = [], requests = [];
+    const page = await context.newPage(), errors = [], requests = [], expectedResponses = [];
+    await context.addInitScript(() => { Element.prototype.requestPointerLock = function () { return Promise.reject(new DOMException("Pointer lock is off in automated runs", "NotSupportedError")); }; });
     page.on("pageerror", (e) => errors.push("pageerror: " + e.message));
-    page.on("console", (m) => { if (m.type() === "error") errors.push("console: " + m.text()); });
+    page.on("response", (response) => {
+      if (response.status() < 400) return;
+      const path = new URL(response.url()).pathname;
+      if (response.status() === 404 && path === "/api/auth/get-session") expectedResponses.push({ status: 404, path });
+      else errors.push("http: " + response.status() + " " + path);
+    });
+    page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) errors.push("console: " + m.text()); });
     await page.route("**/api/material-ai", (route) => route.fulfill({ json: { provider: "Gemini", model: "gemini-test-fixture", configured: true, available: true, message: "Deterministic test fixture" } }));
     await page.route("**/api/architect-ai", async (route) => {
       const raw = route.request().postData(), body = JSON.parse(raw);
@@ -208,6 +215,8 @@ try {
     const undone = await stats();
     assert.equal(undone.walls, authoredStats.walls, "undo restores the authored walls: " + JSON.stringify(undone));
 
+    assert.deepEqual(expectedResponses, [{ status: 404, path: "/api/auth/get-session" }], "only the unauthenticated local session endpoint may return 404");
+    evidence.expectedEnvironmentResponses.push({ viewport: vp.name, responses: expectedResponses });
     evidence.runs.push({ name: vp.name, viewport: { width: vp.width, height: vp.height }, aiRequests: requests.length, browserErrors: errors.map(clean) });
     evidence.browserErrors.push(...errors.map((e) => vp.name + ": " + clean(e)));
     console.log("[" + vp.name + "] preview shown with assumptions; design byte-identical through review and Discard; Apply replaces the level (" + authoredStats.walls + " -> " + applied.walls + " walls); undo restores; errors=" + errors.length);

@@ -58,6 +58,12 @@ export async function sealSync(input: Omit<ArchiveManifest, "sealSha256">): Prom
 }
 
 describe("SC-15 portable archive manifest", () => {
+  it("accepts the current v3 workspace backup as an archive source format", async () => {
+    const { base } = await buildInput();
+    const parsed = archiveManifestSchema.safeParse({ ...base, sourceFormat: "xray.workspace-backup/v3", sealSha256: "a".repeat(64) });
+    assert.equal(parsed.success, true);
+    if (parsed.success) assert.equal(parsed.data.sourceFormat, "xray.workspace-backup/v3");
+  });
   it("A1 rejects two entries claiming the same path", async () => {
     const { base, recordsBytes } = await buildInput();
     const entries = [

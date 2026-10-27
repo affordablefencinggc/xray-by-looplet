@@ -1,0 +1,79 @@
+{
+  "suites": [
+    "src/studio/takeoffMarkerDuplicates.test.ts"
+  ],
+  "baseline": {
+    "pass": 9,
+    "fail": 0,
+    "failed": [],
+    "fileFailed": false
+  },
+  "mutations": [
+    {
+      "mutation": "the separator is a colon",
+      "file": "src/studio/takeoffItems.ts",
+      "mustBeCaught": true,
+      "caught": true,
+      "pass": 8,
+      "fail": 1,
+      "failed": [
+        "is the sheet number, a NUL character and the item id: the value it had when the separator was a raw byte in the source"
+      ],
+      "fileFailed": false
+    },
+    {
+      "mutation": "the separator is left out",
+      "file": "src/studio/takeoffItems.ts",
+      "mustBeCaught": true,
+      "caught": true,
+      "pass": 7,
+      "fail": 2,
+      "failed": [
+        "is the sheet number, a NUL character and the item id: the value it had when the separator was a raw byte in the source",
+        "never gives one key for two different sheet and item pairs that would read alike run together"
+      ],
+      "fileFailed": false
+    },
+    {
+      "mutation": "the separator is the character for code point 1",
+      "file": "src/studio/takeoffItems.ts",
+      "mustBeCaught": true,
+      "caught": true,
+      "pass": 8,
+      "fail": 1,
+      "failed": [
+        "is the sheet number, a NUL character and the item id: the value it had when the separator was a raw byte in the source"
+      ],
+      "fileFailed": false
+    },
+    {
+      "mutation": "a raw NUL byte is put back into the source (in the comment above the helper)",
+      "file": "src/studio/takeoffItems.ts",
+      "mustBeCaught": true,
+      "caught": true,
+      "pass": 8,
+      "fail": 1,
+      "failed": [
+        "takeoffItems.ts holds no raw NUL byte, so grep and other search tools read the file as text"
+      ],
+      "fileFailed": false
+    },
+    {
+      "mutation": "the grouping goes back to a space key instead of calling the helper (survives: every unambiguous separator groups the same)",
+      "file": "src/studio/takeoffItems.ts",
+      "mustBeCaught": false,
+      "caught": false,
+      "pass": 9,
+      "fail": 0,
+      "failed": [],
+      "fileFailed": false
+    }
+  ],
+  "restored": {
+    "pass": 9,
+    "fail": 0,
+    "failed": [],
+    "fileFailed": false
+  },
+  "everyExpectedMutationBehaved": true
+}

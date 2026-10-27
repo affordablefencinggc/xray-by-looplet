@@ -1,0 +1,584 @@
+{
+  "schema": "xray.t05.area-basis/v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "mode": "expect-red",
+  "startedAt": "2026-10-27T14:02:41.111Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "sheet": {
+      "path": "proof/growth/2026-10-22-t08-area-duplicates/fixture/Synthetic-T08-Room.pdf",
+      "sha256": "5754c1ec73db6ce0b820183192717c1c5e5aeefa38e8ddc774427c52026b11e8"
+    }
+  },
+  "source": {
+    "commit": "26e8c5d1cbdeb90980114f587f9e6abe4810dbf0",
+    "subject": "feat(takeoff): the evidence CSV states what each area's quantity is: plan area, sloped roof surface, or not established, with the plan area, pitch and formula (T-05)",
+    "changes": "M src/studio/sourceAreaMeasurement.ts\n M src/studio/takeoffItems.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "Room: the four corner taps were taken as corners",
+              "ok": true,
+              "detail": "4"
+            },
+            {
+              "name": "Roof 22.5: the four corner taps were taken as corners",
+              "ok": true,
+              "detail": "4"
+            },
+            {
+              "name": "Roof no pitch: the four corner taps were taken as corners",
+              "ok": true,
+              "detail": "4"
+            },
+            {
+              "name": "three areas are stored: a room area and two roof planes",
+              "ok": true,
+              "detail": "[\"Room:room-area\",\"Roof 22.5:roof-plane\",\"Roof no pitch:roof-plane\"]"
+            },
+            {
+              "name": "only one roof plane carries pitch evidence: the pitch, the rise direction and its reference",
+              "ok": true,
+              "detail": "[null,{\"pitch\":22.5,\"azimuth\":90,\"reference\":\"Roof plan note 3\"},null]"
+            },
+            {
+              "name": "the editor shows the room's plan area as its quantity",
+              "ok": true,
+              "detail": "{\"Projected net area\":\"25.07 m?\",\"Measured room area\":\"25.07 m?\",\"Source\":\"Synthetic-T08-Room.pdf | sheet 1\",\"Geometry revision\":\"1 | 0 deductions\"}"
+            },
+            {
+              "name": "the editor shows the roof's plan area and a larger true surface, in the ratio of one over the cosine of the pitch",
+              "ok": true,
+              "detail": "{\"Projected net area\":\"19.50 m?\",\"True roof surface\":\"21.10 m?\",\"Source\":\"Synthetic-T08-Room.pdf | sheet 1\",\"Geometry revision\":\"1 | 0 deductions\"}"
+            },
+            {
+              "name": "the editor shows the plan area of the roof without a pitch, no true surface, and what to record",
+              "ok": true,
+              "detail": "{\"rows\":{\"Projected net area\":\"55.70 m?\",\"True roof surface\":\"Unverified\",\"Source\":\"Synthetic-T08-Room.pdf | sheet 1\",\"Geometry revision\":\"1 | 0 deductions\"},\"status\":\"Record an explicit source-linked roof pitch and azimuth before using true surface area.\"}"
+            },
+            {
+              "name": "the evidence CSV has four area basis columns after the existing ones",
+              "ok": false,
+              "detail": "[\"Overlap excluded measurement count\",\"Overlap excluded quantity\",\"Pack size\",\"Packs to buy\",\"Purchased quantity\",\"Surplus quantity\"]"
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "the evidence CSV has four area basis columns after the existing ones",
+          "failure": "the evidence CSV has four area basis columns after the existing ones: [\"Overlap excluded measurement count\",\"Overlap excluded quantity\",\"Pack size\",\"Packs to buy\",\"Purchased quantity\",\"Surplus quantity\"]"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "Room: the four corner taps were taken as corners",
+              "ok": true,
+              "detail": "4"
+            },
+            {
+              "name": "Roof 22.5: the four corner taps were taken as corners",
+              "ok": true,
+              "detail": "4"
+            },
+            {
+              "name": "Roof no pitch: the four corner taps were taken as corners",
+              "ok": true,
+              "detail": "4"
+            },
+            {
+              "name": "three areas are stored: a room area and two roof planes",
+              "ok": true,
+              "detail": "[\"Room:room-area\",\"Roof 22.5:roof-plane\",\"Roof no pitch:roof-plane\"]"
+            },
+            {
+              "name": "only one roof plane carries pitch evidence: the pitch, the rise direction and its reference",
+              "ok": true,
+              "detail": "[null,{\"pitch\":22.5,\"azimuth\":90,\"reference\":\"Roof plan note 3\"},null]"
+            },
+            {
+              "name": "the editor shows the room's plan area as its quantity",
+              "ok": true,
+              "detail": "{\"Projected net area\":\"13.62 m?\",\"Measured room area\":\"13.62 m?\",\"Source\":\"Synthetic-T08-Room.pdf | sheet 1\",\"Geometry revision\":\"1 | 0 deductions\"}"
+            },
+            {
+              "name": "the editor shows the roof's plan area and a larger true surface, in the ratio of one over the cosine of the pitch",
+              "ok": true,
+              "detail": "{\"Projected net area\":\"10.59 m?\",\"True roof surface\":\"11.46 m?\",\"Source\":\"Synthetic-T08-Room.pdf | sheet 1\",\"Geometry revision\":\"1 | 0 deductions\"}"
+            },
+            {
+              "name": "the editor shows the plan area of the roof without a pitch, no true surface, and what to record",
+              "ok": true,
+              "detail": "{\"rows\":{\"Projected net area\":\"30.26 m?\",\"True roof surface\":\"Unverified\",\"Source\":\"Synthetic-T08-Room.pdf | sheet 1\",\"Geometry revision\":\"1 | 0 deductions\"},\"status\":\"Record an explicit source-linked roof pitch and azimuth before using true surface area.\"}"
+            },
+            {
+              "name": "the evidence CSV has four area basis columns after the existing ones",
+              "ok": false,
+              "detail": "[\"Overlap excluded measurement count\",\"Overlap excluded quantity\",\"Pack size\",\"Packs to buy\",\"Purchased quantity\",\"Surplus quantity\"]"
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "the evidence CSV has four area basis columns after the existing ones",
+          "failure": "the evidence CSV has four area basis columns after the existing ones: [\"Overlap excluded measurement count\",\"Overlap excluded quantity\",\"Pack size\",\"Packs to buy\",\"Purchased quantity\",\"Surplus quantity\"]"
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "the area editor for the roof plane with pitch evidence: plan area and the larger true roof surface",
+      "file": "runs-red/desktop-1280x800/01-roof-with-pitch-editor.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 123233,
+      "sha256": "aea050f40e0047fc89da5c6f454d933d53558b4cdcf34108b30db321aeeba4c1"
+    },
+    {
+      "kind": "the area editor for the roof plane without pitch: plan area, true surface unverified, and what to record",
+      "file": "runs-red/desktop-1280x800/02-roof-without-pitch-editor.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 121625,
+      "sha256": "78ec58c612842cf9464e5f7e5d80ecde083f7f75a7340923df8f57219c620b4f"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red/desktop-1280x800/red-state.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 100411,
+      "sha256": "a20ad6c993e9c39bd9fff788864c261cf347bd36cb48e431380777a36a930f41"
+    },
+    {
+      "kind": "the area editor for the roof plane with pitch evidence: plan area and the larger true roof surface",
+      "file": "runs-red/tablet-834x1112/01-roof-with-pitch-editor.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 98963,
+      "sha256": "4af15f35b48ef2f87ef4033a2fe8cbd424930e9a80e7bb181de640cf4d55f97e"
+    },
+    {
+      "kind": "the area editor for the roof plane without pitch: plan area, true surface unverified, and what to record",
+      "file": "runs-red/tablet-834x1112/02-roof-without-pitch-editor.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 97052,
+      "sha256": "d087d8e3dbd241f8364946edc185de4a757eecd5c14826ce25dc8d0790843b2a"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red/tablet-834x1112/red-state.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 68460,
+      "sha256": "58c1b26798a9935468a04d479fb4684a2b2cbcbe6ae967dc17c4c0da83f50e80"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "stored": {
+    "desktop-1280x800": {
+      "planM2": {
+        "Room": 25.066229315147364,
+        "Roof 22.5": 19.495956134003503,
+        "Roof no pitch": 55.70273181143861
+      },
+      "slopeFactor": 1.082392200292394,
+      "areas": [
+        {
+          "label": "Room",
+          "family": "room-area",
+          "points": [
+            [
+              21.117021276595743,
+              42.1442536507407
+            ],
+            [
+              337.8723404255319,
+              42.1442536507407
+            ],
+            [
+              337.8723404255319,
+              168.75922893195528
+            ],
+            [
+              21.117021276595743,
+              168.75922893195528
+            ]
+          ],
+          "slope": null
+        },
+        {
+          "label": "Roof 22.5",
+          "family": "roof-plane",
+          "points": [
+            [
+              21.117021276595743,
+              284.8229562730687
+            ],
+            [
+              316.75531914893617,
+              284.8229562730687
+            ],
+            [
+              316.75531914893617,
+              390.3354356740808
+            ],
+            [
+              21.117021276595743,
+              390.3354356740808
+            ]
+          ],
+          "slope": {
+            "pitch": 22.5,
+            "azimuth": 90,
+            "reference": "Roof plan note 3"
+          }
+        },
+        {
+          "label": "Roof no pitch",
+          "family": "roof-plane",
+          "points": [
+            [
+              549.0425531914893,
+              94.9004933512468
+            ],
+            [
+              971.3829787234042,
+              94.9004933512468
+            ],
+            [
+              971.3829787234042,
+              305.9254521532711
+            ],
+            [
+              549.0425531914893,
+              305.9254521532711
+            ]
+          ],
+          "slope": null
+        }
+      ],
+      "screen": {
+        "Room": {
+          "rows": {
+            "Projected net area": "25.07 m?",
+            "Measured room area": "25.07 m?",
+            "Source": "Synthetic-T08-Room.pdf | sheet 1",
+            "Geometry revision": "1 | 0 deductions"
+          },
+          "measured": "25.066229315147368",
+          "family": "room-area",
+          "status": "Quantity is derived from the current polygon. QS bindings still require explicit review."
+        },
+        "Roof 22.5": {
+          "rows": {
+            "Projected net area": "19.50 m?",
+            "True roof surface": "21.10 m?",
+            "Source": "Synthetic-T08-Room.pdf | sheet 1",
+            "Geometry revision": "1 | 0 deductions"
+          },
+          "measured": "21.10227085668805",
+          "family": "roof-plane",
+          "status": "Quantity is derived from the current polygon. QS bindings still require explicit review."
+        },
+        "Roof no pitch": {
+          "rows": {
+            "Projected net area": "55.70 m?",
+            "True roof surface": "Unverified",
+            "Source": "Synthetic-T08-Room.pdf | sheet 1",
+            "Geometry revision": "1 | 0 deductions"
+          },
+          "measured": "",
+          "family": "roof-plane",
+          "status": "Record an explicit source-linked roof pitch and azimuth before using true surface area."
+        }
+      }
+    },
+    "tablet-834x1112": {
+      "planM2": {
+        "Room": 13.615096105740552,
+        "Roof 22.5": 10.589519193353764,
+        "Roof no pitch": 30.255769123867907
+      },
+      "slopeFactor": 1.082392200292394,
+      "areas": [
+        {
+          "label": "Room",
+          "family": "room-area",
+          "points": [
+            [
+              15.554990757855823,
+              31.08479423008154
+            ],
+            [
+              249.0115526802218,
+              31.08479423008154
+            ],
+            [
+              249.0115526802218,
+              124.39617339974916
+            ],
+            [
+              15.554990757855823,
+              124.39617339974916
+            ]
+          ],
+          "slope": null
+        },
+        {
+          "label": "Roof 22.5",
+          "family": "roof-plane",
+          "points": [
+            [
+              15.554990757855823,
+              209.93160430527786
+            ],
+            [
+              233.4477818853974,
+              209.93160430527786
+            ],
+            [
+              233.4477818853974,
+              287.69108694666755
+            ],
+            [
+              15.554990757855823,
+              287.69108694666755
+            ]
+          ],
+          "slope": {
+            "pitch": 22.5,
+            "azimuth": 90,
+            "reference": "Roof plan note 3"
+          }
+        },
+        {
+          "label": "Roof no pitch",
+          "family": "roof-plane",
+          "points": [
+            [
+              404.6492606284658,
+              69.96453555077639
+            ],
+            [
+              715.9246765249537,
+              69.96453555077639
+            ],
+            [
+              715.9246765249537,
+              225.48350083355578
+            ],
+            [
+              404.6492606284658,
+              225.48350083355578
+            ]
+          ],
+          "slope": null
+        }
+      ],
+      "screen": {
+        "Room": {
+          "rows": {
+            "Projected net area": "13.62 m?",
+            "Measured room area": "13.62 m?",
+            "Source": "Synthetic-T08-Room.pdf | sheet 1",
+            "Geometry revision": "1 | 0 deductions"
+          },
+          "measured": "13.615096105740552",
+          "family": "room-area",
+          "status": "Quantity is derived from the current polygon. QS bindings still require explicit review."
+        },
+        "Roof 22.5": {
+          "rows": {
+            "Projected net area": "10.59 m?",
+            "True roof surface": "11.46 m?",
+            "Source": "Synthetic-T08-Room.pdf | sheet 1",
+            "Geometry revision": "1 | 0 deductions"
+          },
+          "measured": "11.462012979732716",
+          "family": "roof-plane",
+          "status": "Quantity is derived from the current polygon. QS bindings still require explicit review."
+        },
+        "Roof no pitch": {
+          "rows": {
+            "Projected net area": "30.26 m?",
+            "True roof surface": "Unverified",
+            "Source": "Synthetic-T08-Room.pdf | sheet 1",
+            "Geometry revision": "1 | 0 deductions"
+          },
+          "measured": "",
+          "family": "roof-plane",
+          "status": "Record an explicit source-linked roof pitch and azimuth before using true surface area."
+        }
+      }
+    }
+  },
+  "redFailures": [
+    {
+      "viewport": "desktop-1280x800",
+      "failedAt": "the evidence CSV has four area basis columns after the existing ones"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "failedAt": "the evidence CSV has four area basis columns after the existing ones"
+    }
+  ],
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "Room: the four corner taps were taken as corners",
+          "ok": true,
+          "detail": "4"
+        },
+        {
+          "name": "Roof 22.5: the four corner taps were taken as corners",
+          "ok": true,
+          "detail": "4"
+        },
+        {
+          "name": "Roof no pitch: the four corner taps were taken as corners",
+          "ok": true,
+          "detail": "4"
+        },
+        {
+          "name": "three areas are stored: a room area and two roof planes",
+          "ok": true,
+          "detail": "[\"Room:room-area\",\"Roof 22.5:roof-plane\",\"Roof no pitch:roof-plane\"]"
+        },
+        {
+          "name": "only one roof plane carries pitch evidence: the pitch, the rise direction and its reference",
+          "ok": true,
+          "detail": "[null,{\"pitch\":22.5,\"azimuth\":90,\"reference\":\"Roof plan note 3\"},null]"
+        },
+        {
+          "name": "the editor shows the room's plan area as its quantity",
+          "ok": true,
+          "detail": "{\"Projected net area\":\"25.07 m?\",\"Measured room area\":\"25.07 m?\",\"Source\":\"Synthetic-T08-Room.pdf | sheet 1\",\"Geometry revision\":\"1 | 0 deductions\"}"
+        },
+        {
+          "name": "the editor shows the roof's plan area and a larger true surface, in the ratio of one over the cosine of the pitch",
+          "ok": true,
+          "detail": "{\"Projected net area\":\"19.50 m?\",\"True roof surface\":\"21.10 m?\",\"Source\":\"Synthetic-T08-Room.pdf | sheet 1\",\"Geometry revision\":\"1 | 0 deductions\"}"
+        },
+        {
+          "name": "the editor shows the plan area of the roof without a pitch, no true surface, and what to record",
+          "ok": true,
+          "detail": "{\"rows\":{\"Projected net area\":\"55.70 m?\",\"True roof surface\":\"Unverified\",\"Source\":\"Synthetic-T08-Room.pdf | sheet 1\",\"Geometry revision\":\"1 | 0 deductions\"},\"status\":\"Record an explicit source-linked roof pitch and azimuth before using true surface area.\"}"
+        },
+        {
+          "name": "the evidence CSV has four area basis columns after the existing ones",
+          "ok": false,
+          "detail": "[\"Overlap excluded measurement count\",\"Overlap excluded quantity\",\"Pack size\",\"Packs to buy\",\"Purchased quantity\",\"Surplus quantity\"]"
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "the evidence CSV has four area basis columns after the existing ones",
+      "failure": "the evidence CSV has four area basis columns after the existing ones: [\"Overlap excluded measurement count\",\"Overlap excluded quantity\",\"Pack size\",\"Packs to buy\",\"Purchased quantity\",\"Surplus quantity\"]"
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "Room: the four corner taps were taken as corners",
+          "ok": true,
+          "detail": "4"
+        },
+        {
+          "name": "Roof 22.5: the four corner taps were taken as corners",
+          "ok": true,
+          "detail": "4"
+        },
+        {
+          "name": "Roof no pitch: the four corner taps were taken as corners",
+          "ok": true,
+          "detail": "4"
+        },
+        {
+          "name": "three areas are stored: a room area and two roof planes",
+          "ok": true,
+          "detail": "[\"Room:room-area\",\"Roof 22.5:roof-plane\",\"Roof no pitch:roof-plane\"]"
+        },
+        {
+          "name": "only one roof plane carries pitch evidence: the pitch, the rise direction and its reference",
+          "ok": true,
+          "detail": "[null,{\"pitch\":22.5,\"azimuth\":90,\"reference\":\"Roof plan note 3\"},null]"
+        },
+        {
+          "name": "the editor shows the room's plan area as its quantity",
+          "ok": true,
+          "detail": "{\"Projected net area\":\"13.62 m?\",\"Measured room area\":\"13.62 m?\",\"Source\":\"Synthetic-T08-Room.pdf | sheet 1\",\"Geometry revision\":\"1 | 0 deductions\"}"
+        },
+        {
+          "name": "the editor shows the roof's plan area and a larger true surface, in the ratio of one over the cosine of the pitch",
+          "ok": true,
+          "detail": "{\"Projected net area\":\"10.59 m?\",\"True roof surface\":\"11.46 m?\",\"Source\":\"Synthetic-T08-Room.pdf | sheet 1\",\"Geometry revision\":\"1 | 0 deductions\"}"
+        },
+        {
+          "name": "the editor shows the plan area of the roof without a pitch, no true surface, and what to record",
+          "ok": true,
+          "detail": "{\"rows\":{\"Projected net area\":\"30.26 m?\",\"True roof surface\":\"Unverified\",\"Source\":\"Synthetic-T08-Room.pdf | sheet 1\",\"Geometry revision\":\"1 | 0 deductions\"},\"status\":\"Record an explicit source-linked roof pitch and azimuth before using true surface area.\"}"
+        },
+        {
+          "name": "the evidence CSV has four area basis columns after the existing ones",
+          "ok": false,
+          "detail": "[\"Overlap excluded measurement count\",\"Overlap excluded quantity\",\"Pack size\",\"Packs to buy\",\"Purchased quantity\",\"Surplus quantity\"]"
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "the evidence CSV has four area basis columns after the existing ones",
+      "failure": "the evidence CSV has four area basis columns after the existing ones: [\"Overlap excluded measurement count\",\"Overlap excluded quantity\",\"Pack size\",\"Packs to buy\",\"Purchased quantity\",\"Surplus quantity\"]"
+    }
+  ],
+  "finishedAt": "2026-10-27T14:03:21.811Z"
+}

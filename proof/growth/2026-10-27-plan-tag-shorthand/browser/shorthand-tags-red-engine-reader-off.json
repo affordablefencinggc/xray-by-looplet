@@ -1,0 +1,525 @@
+{
+  "schema": "xray.plan-tag-shorthand/v1",
+  "baseUrl": "http://127.0.0.1:8126/",
+  "mode": "red",
+  "startedAt": "2026-10-27T12:16:03.374Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "ruffles": {
+      "path": "public/models/ruffles/source.pdf",
+      "sha256": "7bc2b13848091c42d8601d9acc8d8b8888cff193c32b416c9d61478887864a33"
+    },
+    "house": {
+      "path": "proof/growth/2026-10-27-plan-tag-shorthand/fixtures/shorthand-house.pdf",
+      "sha256": "3f5c0e43791733e218a5e1c303d63bd03d03c6a4c3611150b5536215e06d140a"
+    }
+  },
+  "source": {
+    "commit": "0f7663182c8cd7e23724b718bb8b2404c66ae19b",
+    "subject": "proof(plan-tag-shorthand): green browser run on Ruffles pages 20 and 13 and a synthetic shorthand house, both sizes (28 checks, 6 captures, 0 browser errors) # checkpoint: plan-tag-shorthand-browser-green",
+    "changes": "M engine/python/xray/opening_tags.py"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "public Ruffles set, page 20 (the shed floor plan)",
+          "steps": [
+            {
+              "id": "the-model-was-read",
+              "pass": true,
+              "text": "section.live-wireframe data-live-status is \"automatic-approximate\", data-page 20"
+            },
+            {
+              "id": "the-openings-line-counts-3-doors-1-window-and-0-not-classified",
+              "pass": false,
+              "text": "Openings: 4 (3 doors, 1 window, 0 not classified). | the note reads: Openings: 4 (1 door, 0 windows, 3 not classified). A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+            },
+            {
+              "id": "all-3-shorthand-tags-sit-at-an-opening-and-give-its-size",
+              "pass": false,
+              "text": "3 of the 3 window and door tags on the sheet sit at an opening and give it its size. | the note reads: Openings: 4 (1 door, 0 windows, 3 not classified). A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+            },
+            {
+              "id": "it-says-what-the-shorthand-is-and-that-no-opening-is-made-from-a-tag",
+              "pass": false,
+              "text": "They are the sheet's shorthand: height and width in decimetres, then a type (21-24SD is 2100 high and 2400 wide). A roller, sectional or panelift door sets no head for the other openings, and no opening is made from a tag. | the note reads: Openings: 4 (1 door, 0 windows, 3 not classified). A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+            },
+            {
+              "id": "it-reports-no-tag-away-from-every-opening",
+              "pass": true,
+              "text": "no 'sit away from every opening' | the note reads: Openings: 4 (1 door, 0 windows, 3 not classified). A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+            }
+          ]
+        },
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "public Ruffles set, page 13 (the proposed ground floor plan)",
+          "steps": [
+            {
+              "id": "the-model-was-read",
+              "pass": true,
+              "text": "section.live-wireframe data-live-status is \"automatic-approximate\", data-page 13"
+            },
+            {
+              "id": "the-openings-line-counts-3-doors-5-windows-and-7-not-classified",
+              "pass": true,
+              "text": "Openings: 15 (3 doors, 5 windows, 7 not classified). | the note reads: Openings: 15 (3 doors, 5 windows, 7 not classified). 5 of the windows were read only because several separate lines are drawn across each gap between their jambs, the way a window frame and its glass are drawn; no tag sized them. A sliding glass door drawn the same way would look the same, so check them against the plan. A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+            },
+            {
+              "id": "none-of-the-3-tags-sits-at-an-opening",
+              "pass": false,
+              "text": "0 of the 3 window and door tags on the sheet sit at an opening and give it its size. | the note reads: Openings: 15 (3 doors, 5 windows, 7 not classified). 5 of the windows were read only because several separate lines are drawn across each gap between their jambs, the way a window frame and its glass are drawn; no tag sized them. A sliding glass door drawn the same way would look the same, so check them against the plan. A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+            },
+            {
+              "id": "it-says-3-doors-are-missing-and-makes-none",
+              "pass": false,
+              "text": "3 tags sit away from every opening found, so 3 doors are missing from this model. | the note reads: Openings: 15 (3 doors, 5 windows, 7 not classified). 5 of the windows were read only because several separate lines are drawn across each gap between their jambs, the way a window frame and its glass are drawn; no tag sized them. A sliding glass door drawn the same way would look the same, so check them against the plan. A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+            },
+            {
+              "id": "it-says-what-the-shorthand-is",
+              "pass": false,
+              "text": "They are the sheet's shorthand: height and width in decimetres, then a type (21-24SD is 2100 high and 2400 wide). A roller, sectional or panelift door sets no head for the other openings, and no opening is made from a tag. | the note reads: Openings: 15 (3 doors, 5 windows, 7 not classified). 5 of the windows were read only because several separate lines are drawn across each gap between their jambs, the way a window frame and its glass are drawn; no tag sized them. A sliding glass door drawn the same way would look the same, so check them against the plan. A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+            }
+          ]
+        },
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "synthetic house with a shorthand tag beside each gap",
+          "steps": [
+            {
+              "id": "the-model-was-read",
+              "pass": true,
+              "text": "section.live-wireframe data-live-status is \"automatic-approximate\""
+            },
+            {
+              "id": "the-openings-line-counts-1-door-and-2-windows",
+              "pass": false,
+              "text": "Openings: 3 (1 door, 2 windows, 0 not classified). | the note reads: Openings: 3 (0 doors, 0 windows, 3 not classified). A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+            },
+            {
+              "id": "all-3-shorthand-tags-sit-at-an-opening-and-give-its-size",
+              "pass": false,
+              "text": "3 of the 3 window and door tags on the sheet sit at an opening and give it its size. | the note reads: Openings: 3 (0 doors, 0 windows, 3 not classified). A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+            },
+            {
+              "id": "it-says-what-the-shorthand-is-and-that-no-opening-is-made-from-a-tag",
+              "pass": false,
+              "text": "They are the sheet's shorthand: height and width in decimetres, then a type (21-24SD is 2100 high and 2400 wide). A roller, sectional or panelift door sets no head for the other openings, and no opening is made from a tag. | the note reads: Openings: 3 (0 doors, 0 windows, 3 not classified). A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "model": "public Ruffles set, page 20 (the shed floor plan)",
+          "steps": [
+            {
+              "id": "the-model-was-read",
+              "pass": true,
+              "text": "section.live-wireframe data-live-status is \"automatic-approximate\", data-page 20"
+            },
+            {
+              "id": "the-openings-line-counts-3-doors-1-window-and-0-not-classified",
+              "pass": false,
+              "text": "Openings: 4 (3 doors, 1 window, 0 not classified). | the note reads: Openings: 4 (1 door, 0 windows, 3 not classified). A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+            },
+            {
+              "id": "all-3-shorthand-tags-sit-at-an-opening-and-give-its-size",
+              "pass": false,
+              "text": "3 of the 3 window and door tags on the sheet sit at an opening and give it its size. | the note reads: Openings: 4 (1 door, 0 windows, 3 not classified). A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+            },
+            {
+              "id": "it-says-what-the-shorthand-is-and-that-no-opening-is-made-from-a-tag",
+              "pass": false,
+              "text": "They are the sheet's shorthand: height and width in decimetres, then a type (21-24SD is 2100 high and 2400 wide). A roller, sectional or panelift door sets no head for the other openings, and no opening is made from a tag. | the note reads: Openings: 4 (1 door, 0 windows, 3 not classified). A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+            },
+            {
+              "id": "it-reports-no-tag-away-from-every-opening",
+              "pass": true,
+              "text": "no 'sit away from every opening' | the note reads: Openings: 4 (1 door, 0 windows, 3 not classified). A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+            }
+          ]
+        },
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "model": "public Ruffles set, page 13 (the proposed ground floor plan)",
+          "steps": [
+            {
+              "id": "the-model-was-read",
+              "pass": true,
+              "text": "section.live-wireframe data-live-status is \"automatic-approximate\", data-page 13"
+            },
+            {
+              "id": "the-openings-line-counts-3-doors-5-windows-and-7-not-classified",
+              "pass": true,
+              "text": "Openings: 15 (3 doors, 5 windows, 7 not classified). | the note reads: Openings: 15 (3 doors, 5 windows, 7 not classified). 5 of the windows were read only because several separate lines are drawn across each gap between their jambs, the way a window frame and its glass are drawn; no tag sized them. A sliding glass door drawn the same way would look the same, so check them against the plan. A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+            },
+            {
+              "id": "none-of-the-3-tags-sits-at-an-opening",
+              "pass": false,
+              "text": "0 of the 3 window and door tags on the sheet sit at an opening and give it its size. | the note reads: Openings: 15 (3 doors, 5 windows, 7 not classified). 5 of the windows were read only because several separate lines are drawn across each gap between their jambs, the way a window frame and its glass are drawn; no tag sized them. A sliding glass door drawn the same way would look the same, so check them against the plan. A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+            },
+            {
+              "id": "it-says-3-doors-are-missing-and-makes-none",
+              "pass": false,
+              "text": "3 tags sit away from every opening found, so 3 doors are missing from this model. | the note reads: Openings: 15 (3 doors, 5 windows, 7 not classified). 5 of the windows were read only because several separate lines are drawn across each gap between their jambs, the way a window frame and its glass are drawn; no tag sized them. A sliding glass door drawn the same way would look the same, so check them against the plan. A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+            },
+            {
+              "id": "it-says-what-the-shorthand-is",
+              "pass": false,
+              "text": "They are the sheet's shorthand: height and width in decimetres, then a type (21-24SD is 2100 high and 2400 wide). A roller, sectional or panelift door sets no head for the other openings, and no opening is made from a tag. | the note reads: Openings: 15 (3 doors, 5 windows, 7 not classified). 5 of the windows were read only because several separate lines are drawn across each gap between their jambs, the way a window frame and its glass are drawn; no tag sized them. A sliding glass door drawn the same way would look the same, so check them against the plan. A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+            }
+          ]
+        },
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "model": "synthetic house with a shorthand tag beside each gap",
+          "steps": [
+            {
+              "id": "the-model-was-read",
+              "pass": true,
+              "text": "section.live-wireframe data-live-status is \"automatic-approximate\""
+            },
+            {
+              "id": "the-openings-line-counts-1-door-and-2-windows",
+              "pass": false,
+              "text": "Openings: 3 (1 door, 2 windows, 0 not classified). | the note reads: Openings: 3 (0 doors, 0 windows, 3 not classified). A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+            },
+            {
+              "id": "all-3-shorthand-tags-sit-at-an-opening-and-give-its-size",
+              "pass": false,
+              "text": "3 of the 3 window and door tags on the sheet sit at an opening and give it its size. | the note reads: Openings: 3 (0 doors, 0 windows, 3 not classified). A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+            },
+            {
+              "id": "it-says-what-the-shorthand-is-and-that-no-opening-is-made-from-a-tag",
+              "pass": false,
+              "text": "They are the sheet's shorthand: height and width in decimetres, then a type (21-24SD is 2100 high and 2400 wide). A roller, sectional or panelift door sets no head for the other openings, and no opening is made from a tag. | the note reads: Openings: 3 (0 doors, 0 windows, 3 not classified). A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "Ruffles page 20: a sliding window and two roller doors take their kind and size from their shorthand tags",
+      "file": "runs-red-engine-reader-off/desktop-1280x800/01-ruffles-p20-openings-note.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 112747,
+      "sha256": "69c372634da60d2bdcc492bea3b25a95ba84bd94713324ba6f58fa994fb27d6a"
+    },
+    {
+      "kind": "Ruffles page 13: its three shorthand tags stand at no opening the wall reader found, and the note says those doors are missing",
+      "file": "runs-red-engine-reader-off/desktop-1280x800/02-ruffles-p13-openings-note.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 111909,
+      "sha256": "2bc7d12f93dac935805436b7fa1a913b71c7196c33c3fd4550408a1d3402c05d"
+    },
+    {
+      "kind": "The synthetic house: a sliding window, a sectional door and a window, each sized by its shorthand tag",
+      "file": "runs-red-engine-reader-off/desktop-1280x800/03-house-openings-note.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 112798,
+      "sha256": "e9cfbdfadbec46282a50344063fe099d22ceceefd5e2df1e231c5025ba071f59"
+    },
+    {
+      "kind": "Ruffles page 20: a sliding window and two roller doors take their kind and size from their shorthand tags",
+      "file": "runs-red-engine-reader-off/tablet-834x1112/01-ruffles-p20-openings-note.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 160432,
+      "sha256": "c315a360738119a0039ac194e9039c3c4a12f9bc2692fae5de9282bec566e45d"
+    },
+    {
+      "kind": "Ruffles page 13: its three shorthand tags stand at no opening the wall reader found, and the note says those doors are missing",
+      "file": "runs-red-engine-reader-off/tablet-834x1112/02-ruffles-p13-openings-note.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 144945,
+      "sha256": "53134f7280e8c0b0f473250aa435ee2450b24aee8d2121e890ca98d17c3aa3f9"
+    },
+    {
+      "kind": "The synthetic house: a sliding window, a sectional door and a window, each sized by its shorthand tag",
+      "file": "runs-red-engine-reader-off/tablet-834x1112/03-house-openings-note.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 131190,
+      "sha256": "28284d5afe5d0ea1aae278d7e401ef3eff656842d5d9be65674598cf081b31f9"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "public Ruffles set, page 20 (the shed floor plan)",
+      "steps": [
+        {
+          "id": "the-model-was-read",
+          "pass": true,
+          "text": "section.live-wireframe data-live-status is \"automatic-approximate\", data-page 20"
+        },
+        {
+          "id": "the-openings-line-counts-3-doors-1-window-and-0-not-classified",
+          "pass": false,
+          "text": "Openings: 4 (3 doors, 1 window, 0 not classified). | the note reads: Openings: 4 (1 door, 0 windows, 3 not classified). A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+        },
+        {
+          "id": "all-3-shorthand-tags-sit-at-an-opening-and-give-its-size",
+          "pass": false,
+          "text": "3 of the 3 window and door tags on the sheet sit at an opening and give it its size. | the note reads: Openings: 4 (1 door, 0 windows, 3 not classified). A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+        },
+        {
+          "id": "it-says-what-the-shorthand-is-and-that-no-opening-is-made-from-a-tag",
+          "pass": false,
+          "text": "They are the sheet's shorthand: height and width in decimetres, then a type (21-24SD is 2100 high and 2400 wide). A roller, sectional or panelift door sets no head for the other openings, and no opening is made from a tag. | the note reads: Openings: 4 (1 door, 0 windows, 3 not classified). A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+        },
+        {
+          "id": "it-reports-no-tag-away-from-every-opening",
+          "pass": true,
+          "text": "no 'sit away from every opening' | the note reads: Openings: 4 (1 door, 0 windows, 3 not classified). A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+        }
+      ]
+    },
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "public Ruffles set, page 13 (the proposed ground floor plan)",
+      "steps": [
+        {
+          "id": "the-model-was-read",
+          "pass": true,
+          "text": "section.live-wireframe data-live-status is \"automatic-approximate\", data-page 13"
+        },
+        {
+          "id": "the-openings-line-counts-3-doors-5-windows-and-7-not-classified",
+          "pass": true,
+          "text": "Openings: 15 (3 doors, 5 windows, 7 not classified). | the note reads: Openings: 15 (3 doors, 5 windows, 7 not classified). 5 of the windows were read only because several separate lines are drawn across each gap between their jambs, the way a window frame and its glass are drawn; no tag sized them. A sliding glass door drawn the same way would look the same, so check them against the plan. A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+        },
+        {
+          "id": "none-of-the-3-tags-sits-at-an-opening",
+          "pass": false,
+          "text": "0 of the 3 window and door tags on the sheet sit at an opening and give it its size. | the note reads: Openings: 15 (3 doors, 5 windows, 7 not classified). 5 of the windows were read only because several separate lines are drawn across each gap between their jambs, the way a window frame and its glass are drawn; no tag sized them. A sliding glass door drawn the same way would look the same, so check them against the plan. A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+        },
+        {
+          "id": "it-says-3-doors-are-missing-and-makes-none",
+          "pass": false,
+          "text": "3 tags sit away from every opening found, so 3 doors are missing from this model. | the note reads: Openings: 15 (3 doors, 5 windows, 7 not classified). 5 of the windows were read only because several separate lines are drawn across each gap between their jambs, the way a window frame and its glass are drawn; no tag sized them. A sliding glass door drawn the same way would look the same, so check them against the plan. A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+        },
+        {
+          "id": "it-says-what-the-shorthand-is",
+          "pass": false,
+          "text": "They are the sheet's shorthand: height and width in decimetres, then a type (21-24SD is 2100 high and 2400 wide). A roller, sectional or panelift door sets no head for the other openings, and no opening is made from a tag. | the note reads: Openings: 15 (3 doors, 5 windows, 7 not classified). 5 of the windows were read only because several separate lines are drawn across each gap between their jambs, the way a window frame and its glass are drawn; no tag sized them. A sliding glass door drawn the same way would look the same, so check them against the plan. A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+        }
+      ]
+    },
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "synthetic house with a shorthand tag beside each gap",
+      "steps": [
+        {
+          "id": "the-model-was-read",
+          "pass": true,
+          "text": "section.live-wireframe data-live-status is \"automatic-approximate\""
+        },
+        {
+          "id": "the-openings-line-counts-1-door-and-2-windows",
+          "pass": false,
+          "text": "Openings: 3 (1 door, 2 windows, 0 not classified). | the note reads: Openings: 3 (0 doors, 0 windows, 3 not classified). A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+        },
+        {
+          "id": "all-3-shorthand-tags-sit-at-an-opening-and-give-its-size",
+          "pass": false,
+          "text": "3 of the 3 window and door tags on the sheet sit at an opening and give it its size. | the note reads: Openings: 3 (0 doors, 0 windows, 3 not classified). A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+        },
+        {
+          "id": "it-says-what-the-shorthand-is-and-that-no-opening-is-made-from-a-tag",
+          "pass": false,
+          "text": "They are the sheet's shorthand: height and width in decimetres, then a type (21-24SD is 2100 high and 2400 wide). A roller, sectional or panelift door sets no head for the other openings, and no opening is made from a tag. | the note reads: Openings: 3 (0 doors, 0 windows, 3 not classified). A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "model": "public Ruffles set, page 20 (the shed floor plan)",
+      "steps": [
+        {
+          "id": "the-model-was-read",
+          "pass": true,
+          "text": "section.live-wireframe data-live-status is \"automatic-approximate\", data-page 20"
+        },
+        {
+          "id": "the-openings-line-counts-3-doors-1-window-and-0-not-classified",
+          "pass": false,
+          "text": "Openings: 4 (3 doors, 1 window, 0 not classified). | the note reads: Openings: 4 (1 door, 0 windows, 3 not classified). A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+        },
+        {
+          "id": "all-3-shorthand-tags-sit-at-an-opening-and-give-its-size",
+          "pass": false,
+          "text": "3 of the 3 window and door tags on the sheet sit at an opening and give it its size. | the note reads: Openings: 4 (1 door, 0 windows, 3 not classified). A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+        },
+        {
+          "id": "it-says-what-the-shorthand-is-and-that-no-opening-is-made-from-a-tag",
+          "pass": false,
+          "text": "They are the sheet's shorthand: height and width in decimetres, then a type (21-24SD is 2100 high and 2400 wide). A roller, sectional or panelift door sets no head for the other openings, and no opening is made from a tag. | the note reads: Openings: 4 (1 door, 0 windows, 3 not classified). A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+        },
+        {
+          "id": "it-reports-no-tag-away-from-every-opening",
+          "pass": true,
+          "text": "no 'sit away from every opening' | the note reads: Openings: 4 (1 door, 0 windows, 3 not classified). A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "model": "public Ruffles set, page 13 (the proposed ground floor plan)",
+      "steps": [
+        {
+          "id": "the-model-was-read",
+          "pass": true,
+          "text": "section.live-wireframe data-live-status is \"automatic-approximate\", data-page 13"
+        },
+        {
+          "id": "the-openings-line-counts-3-doors-5-windows-and-7-not-classified",
+          "pass": true,
+          "text": "Openings: 15 (3 doors, 5 windows, 7 not classified). | the note reads: Openings: 15 (3 doors, 5 windows, 7 not classified). 5 of the windows were read only because several separate lines are drawn across each gap between their jambs, the way a window frame and its glass are drawn; no tag sized them. A sliding glass door drawn the same way would look the same, so check them against the plan. A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+        },
+        {
+          "id": "none-of-the-3-tags-sits-at-an-opening",
+          "pass": false,
+          "text": "0 of the 3 window and door tags on the sheet sit at an opening and give it its size. | the note reads: Openings: 15 (3 doors, 5 windows, 7 not classified). 5 of the windows were read only because several separate lines are drawn across each gap between their jambs, the way a window frame and its glass are drawn; no tag sized them. A sliding glass door drawn the same way would look the same, so check them against the plan. A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+        },
+        {
+          "id": "it-says-3-doors-are-missing-and-makes-none",
+          "pass": false,
+          "text": "3 tags sit away from every opening found, so 3 doors are missing from this model. | the note reads: Openings: 15 (3 doors, 5 windows, 7 not classified). 5 of the windows were read only because several separate lines are drawn across each gap between their jambs, the way a window frame and its glass are drawn; no tag sized them. A sliding glass door drawn the same way would look the same, so check them against the plan. A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+        },
+        {
+          "id": "it-says-what-the-shorthand-is",
+          "pass": false,
+          "text": "They are the sheet's shorthand: height and width in decimetres, then a type (21-24SD is 2100 high and 2400 wide). A roller, sectional or panelift door sets no head for the other openings, and no opening is made from a tag. | the note reads: Openings: 15 (3 doors, 5 windows, 7 not classified). 5 of the windows were read only because several separate lines are drawn across each gap between their jambs, the way a window frame and its glass are drawn; no tag sized them. A sliding glass door drawn the same way would look the same, so check them against the plan. A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "model": "synthetic house with a shorthand tag beside each gap",
+      "steps": [
+        {
+          "id": "the-model-was-read",
+          "pass": true,
+          "text": "section.live-wireframe data-live-status is \"automatic-approximate\""
+        },
+        {
+          "id": "the-openings-line-counts-1-door-and-2-windows",
+          "pass": false,
+          "text": "Openings: 3 (1 door, 2 windows, 0 not classified). | the note reads: Openings: 3 (0 doors, 0 windows, 3 not classified). A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+        },
+        {
+          "id": "all-3-shorthand-tags-sit-at-an-opening-and-give-its-size",
+          "pass": false,
+          "text": "3 of the 3 window and door tags on the sheet sit at an opening and give it its size. | the note reads: Openings: 3 (0 doors, 0 windows, 3 not classified). A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+        },
+        {
+          "id": "it-says-what-the-shorthand-is-and-that-no-opening-is-made-from-a-tag",
+          "pass": false,
+          "text": "They are the sheet's shorthand: height and width in decimetres, then a type (21-24SD is 2100 high and 2400 wide). A roller, sectional or panelift door sets no head for the other openings, and no opening is made from a tag. | the note reads: Openings: 3 (0 doors, 0 windows, 3 not classified). A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed."
+        }
+      ]
+    }
+  ],
+  "failure": "18 checks failed, e.g. desktop-1280x800: ruffles20: the-openings-line-counts-3-doors-1-window-and-0-not-classified | desktop-1280x800: ruffles20: all-3-shorthand-tags-sit-at-an-opening-and-give-its-size | desktop-1280x800: ruffles20: it-says-what-the-shorthand-is-and-that-no-opening-is-made-from-a-tag",
+  "finishedAt": "2026-10-27T12:18:50.343Z"
+}

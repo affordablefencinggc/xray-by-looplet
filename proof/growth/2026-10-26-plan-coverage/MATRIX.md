@@ -193,4 +193,16 @@ Regenerate: `node proof/growth/2026-10-26-plan-coverage/matrix.mjs` from the rep
 | 1500 mm gap, 4 lines and a printed window tag (the tag wins) | read | 8 | 3 (0 / 1 / 2) | poche | 212 | 1:100 (verified) | - |  |
 | 1500 mm gap with 4 lines, and 4 lines across the 2822 mm bottom gap | read | 8 | 3 (0 / 1 / 2) | poche | 212 | 1:100 (verified) | - |  |
 
-**Total:** 94 plans; 72 read as drawn, 22 not.
+## openings (shorthand tags beside the gaps)
+
+| Case | Verdict | Walls | Openings (door / window / not classified) | Mode | Thickness read (mm) | Scale | Sheet dimensions | Engine said |
+|---|---|---|---|---|---|---|---|---|
+| shorthand on all 3 gaps (12-28asw, 21-28SD, 09-33asw) | read | 8 | 3 (1 / 2 / 0) | poche | 212 | 1:100 (verified) | - |  |
+| a roller door and a sliding window, the third gap untagged | read | 8 | 3 (1 / 1 / 1) | poche | 212 | 1:100 (verified) | - |  |
+| a width and CSD on the next line (2800 CSD), a window beside the second gap | read | 8 | 3 (1 / 1 / 1) | poche | 212 | 1:100 (verified) | 1 read, none agrees |  |
+| codes that map to nothing (21-28R, 12-28xyz, 09-33 R) | read | 8 | 3 (0 / 0 / 3) | poche | 212 | 1:100 (verified) | - |  |
+| a printed size tag and shorthand on the same sheet (the printed tag wins) | read | 8 | 3 (0 / 1 / 2) | poche | 212 | 1:100 (verified) | - |  |
+| a shorthand tag away from every gap | read | 8 | 3 (0 / 0 / 3) | poche | 212 | 1:100 (verified) | - |  |
+| a shorthand tag beside a gap a short wall piece hides (no gap is made from it) | read with different counts | 7 | 2 (0 / 0 / 2) | poche | 90 | 1:100 (verified) | - |  |
+
+**Total:** 101 plans; 78 read as drawn, 23 not.

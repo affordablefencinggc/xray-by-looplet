@@ -9,6 +9,8 @@ import { FramingSettingsSection } from "./FramingSettings";
 import { AboutBuildSection } from "./AboutBuildSection";
 import { ROLE_PRESETS, loadRolePreset, saveRolePreset, type RolePreset } from "./rolePreset";
 import { clearLastPanes } from "./lastPane";
+import { checkReferenceRows, type ReferenceRowProblem } from "./formChecks";
+import { FormProblems } from "./FormProblems";
 import {
   emptyReferencePriceSheet,
   persistReferencePriceSheet,
@@ -349,6 +351,9 @@ type PriceRow = ReferencePriceSheet["rows"][number];
 type PriceSheetUiState = { session: ReferencePriceSheetSession; status: string };
 function PriceSheets({ projectId }: { projectId: string }) {
   const [state, setState] = useState<PriceSheetUiState | null>(null);
+  // What the last press of Save price sheet refused, by line and box. Typing in any line clears it: a refusal belongs to what was typed when it was shown.
+  const [refused, setRefused] = useState<ReferenceRowProblem[]>([]);
+  const invalid = (row: number, field: ReferenceRowProblem["field"]) => refused.some((p) => p.row === row && p.field === field) || undefined;
   // Rendering is synchronous, while the storage read is an effect. Keep the
   // old state hidden during that handoff rather than momentarily showing A's
   // rates in B's settings panel.
@@ -365,22 +370,16 @@ function PriceSheets({ projectId }: { projectId: string }) {
     return () => { active = false; };
   }, [projectId]);
   const update = (change: (value: ReferencePriceSheet) => ReferencePriceSheet) => {
+    setRefused([]);
     setState(previous => !previous || previous.session.projectId !== projectId ? previous : {
       session: { ...previous.session, value: change(previous.session.value) }, status: "",
     });
   };
   const save = () => {
-    if (
-      rows.some(
-        (r) =>
-          !r.description.trim() ||
-          !r.unit.trim() ||
-          !r.rate.trim() ||
-          !Number.isFinite(Number(r.rate)) ||
-          Number(r.rate) < 0,
-      )
-    ) {
-      setState(previous => !previous || previous.session.projectId !== projectId ? previous : { ...previous, status: "Each line needs a description, unit and non-negative rate." });
+    const found = checkReferenceRows(rows);
+    if (found.length) {
+      setRefused(found);
+      setState(previous => !previous || previous.session.projectId !== projectId ? previous : { ...previous, status: "" });
       return;
     }
     // The global store check protects a click captured on the outgoing panel
@@ -420,6 +419,8 @@ function PriceSheets({ projectId }: { projectId: string }) {
           <div key={r.id}>
             <input
               aria-label={`Description ${i + 1}`}
+              aria-invalid={invalid(i, "description")}
+              aria-describedby={invalid(i, "description") ? "price-sheet-problems" : undefined}
               placeholder="Material or service"
               maxLength={200}
               value={r.description}
@@ -430,6 +431,8 @@ function PriceSheets({ projectId }: { projectId: string }) {
             />
             <input
               aria-label={`Unit ${i + 1}`}
+              aria-invalid={invalid(i, "unit")}
+              aria-describedby={invalid(i, "unit") ? "price-sheet-problems" : undefined}
               placeholder="m, m², each"
               maxLength={30}
               value={r.unit}
@@ -440,6 +443,8 @@ function PriceSheets({ projectId }: { projectId: string }) {
             />
             <input
               aria-label={`Rate ${i + 1}`}
+              aria-invalid={invalid(i, "rate")}
+              aria-describedby={invalid(i, "rate") ? "price-sheet-problems" : undefined}
               type="number"
               min="0"
               step="0.01"
@@ -479,6 +484,7 @@ function PriceSheets({ projectId }: { projectId: string }) {
           Save price sheet
         </button>
       </div>
+      <FormProblems id="price-sheet-problems" headline="Not saved. What you typed is still here." problems={refused.map((p) => p.message)} />
       <p role="status">{status}</p>
     </>
   );

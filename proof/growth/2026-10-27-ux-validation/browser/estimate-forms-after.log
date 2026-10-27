@@ -1,0 +1,9 @@
+prelim add enabled: true
+prelim alerts: ["Not added. What you typed is still here.\nTax % \"abc\" is not a number. Type digits only, for example 10.\nAmount \"12x\" includes letters or a symbol. Type only the number, for example 450.00."]
+prelim kept: 12x Site shed
+scenario rate options: 2
+scenario draft lines after abc: [ 'Adds abc x QA AUD rates | Synthetic AUD item | AUD 100' ]
+scenario alerts: ["Not added. What you typed is still here.\nTax % \"abc\" is not a number. Type digits only, for example 10.\nAmount \"12x\" includes letters or a symbol. Type only the number, for example 450.00.","Invalid string: must match pattern /^\\d{1,10}(?:\\.\\d{1,6})?$/ Invalid input"]
+cost alerts: ["Not added. What you typed is still here.\n\nVariation amount \"two hundred\" is not a number. Type digits only, for example 450.00."]
+propose button y: 611 alert y: 671 viewport h: 800
+kept amount: two hundred

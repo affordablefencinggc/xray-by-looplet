@@ -1,5 +1,5 @@
 import { industryDraftKey, parseIndustryDraftLibrary } from "./industries/draftStorage.ts";
-import { fencingJobSchema } from "./domain.ts";
+import { fencingJobSchema, type FencingJob } from "./domain.ts";
 import { FENCING_JOB_STORAGE_KEY } from "./persistence.ts";
 import { architectKey } from "./architect/persistence.ts";
 import { bomStorageKey } from "./bomPersistence.ts";
@@ -11,13 +11,14 @@ import { priceBookKey } from "./pricing/priceBooks.ts";
 import { referencePriceSheetKey } from "./pricing/referencePriceSheet.ts";
 import { sheetLifecycleStorageKey, sheetSourceIdentity, validateJobSheetMetadata } from "./sheetLifecycle.ts";
 import { PROJECT_REGISTRY_KEY, readRegistryStrict, serializeRegistry, shelfKey, upsertEntry } from "./projectRegistry.ts";
-import { BACKUP_FORMAT, type ProjectBackup } from "./projectBackup.ts";
+import { backedUpModelViewRecords, isRestorableBackupFormat, type ProjectBackup } from "./projectBackup.ts";
+import { modelViewRecordKey } from "./modelViewSnapshot.ts";
 import type { RestoreMutation, RestoreOperation } from "./workspaceRestore.ts";
 
 /** One explicit address list serves preparation and replay validation. No arbitrary storage keys. */
 export async function planRestoreMutations(backup: ProjectBackup, includeRates: boolean,
   read: (storage: RestoreMutation["storage"], key: string) => Promise<string | null>, draftGeneration: string = crypto.randomUUID()): Promise<RestoreMutation[]> {
-  if (backup.format !== BACKUP_FORMAT) throw Error("This older package can be inspected, but restoration requires a v2 package.");
+  if (!isRestorableBackupFormat(backup.format)) throw Error("This older package can be inspected, but restoration requires a v2 or v3 package.");
   const currentRaw = await read("local", FENCING_JOB_STORAGE_KEY);
   if (!currentRaw) throw Error("Save the current workspace before restoring a backup.");
   const current = fencingJobSchema.parse(JSON.parse(currentRaw)), target = backup.job;
@@ -35,6 +36,14 @@ export async function planRestoreMutations(backup: ProjectBackup, includeRates: 
     [priceBookKey(target.id), "Supplier price books", backup.records.priceBooks ?? null],
   ] as const;
   for (const [key, label, after] of modules) await add("local", key, label, after);
+  if (backup.records.modelViews !== undefined) {
+    const views = new Map(backedUpModelViewRecords(backup.records.modelViews, target).map(value => [value.key, value.raw]));
+    const documents = new Map<string, FencingJob["documents"][number]>();
+    for (const job of current.id === target.id ? [current, target] : [target])
+      for (const document of job.documents) if (document.sha256) documents.set(modelViewRecordKey(target.id, document.id, document.sha256), document);
+    for (const [key, document] of [...documents].sort(([left], [right]) => left.localeCompare(right)))
+      await add("local", key, `Recorded model view: ${document.name}`, views.get(key) ?? null);
+  }
   // An omitted record belongs to an older package: preserve, never infer deletion.
   if (backup.records.industryDrafts !== undefined) {
     const draft = backup.records.industryDrafts === null

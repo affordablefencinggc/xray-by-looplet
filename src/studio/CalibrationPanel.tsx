@@ -26,6 +26,36 @@ export type CalibrationPanelState = "uncalibrated" | "needs-resolution" | "ready
 
 const UNITS: readonly CalibrationInputUnit[] = ["m", "cm", "mm", "ft", "in"];
 
+/** The largest known distance, in the chosen unit: the same limit the assistant's own calibration tool applies. */
+export const MAX_KNOWN_DISTANCE = 1_000_000;
+
+export type KnownDistanceCheck = { ok: true; value: number } | { ok: false; message: string | null };
+
+const shown = (text: string) => `"${text.length > 24 ? text.slice(0, 24) + "..." : text}"`;
+
+/**
+ * Reads the Known distance box. A value that cannot be used comes back with a sentence that names what was typed and says what to type
+ * instead; an empty box (or a lone point, on the way to .5) comes back with no sentence because the guide above already says what to do.
+ * Only plain digits with at most one point are accepted, so exponent, hexadecimal and infinite spellings that Number() lets through are refused.
+ */
+export function checkKnownDistance(text: string, unit: CalibrationInputUnit): KnownDistanceCheck {
+  const typed = text.trim();
+  if (typed === "" || typed === ".") return { ok: false, message: null };
+  if (!/^(\d+\.?\d*|\.\d+)$/.test(typed)) {
+    if (/^-\.?\d/.test(typed) && Number.isFinite(Number(typed)) && Number(typed) < 0)
+      return { ok: false, message: `${shown(typed)} is below zero. Type the length as a positive number, for example 5.4.` };
+    if (/,/.test(typed) && /^[\d,.\s]+$/.test(typed))
+      return { ok: false, message: `${shown(typed)} has a comma. Use a point for decimals, for example 5.4, and no commas for thousands.` };
+    if (/^\d*\.?\d+\s*[a-zA-Z'"]+$/.test(typed))
+      return { ok: false, message: `${shown(typed)} includes a unit. Type only the number and choose the unit in the Unit box.` };
+    return { ok: false, message: `${shown(typed)} is not a number. Type the length as digits, for example 5.4.` };
+  }
+  const value = Number(typed);
+  if (value === 0) return { ok: false, message: `${shown(typed)} is not a distance. Type a length greater than zero, for example 5.4.` };
+  if (value > MAX_KNOWN_DISTANCE) return { ok: false, message: `${typed.length > 24 ? typed.slice(0, 24) + "..." : typed} ${unit} is more than the ${MAX_KNOWN_DISTANCE.toLocaleString("en-US")} ${unit} limit. Check the number and the unit.` };
+  return { ok: true, value };
+}
+
 export function deriveCalibrationPanelState(calibration: Calibration | null): CalibrationPanelState {
   if (calibration?.locked) return "locked";
   if (calibration?.conflict && !calibration.selectedCandidateId) return "needs-resolution";
@@ -55,8 +85,9 @@ export function CalibrationPanel({
   const panelState = compatibilityBlocked ? "uncalibrated" : deriveCalibrationPanelState(calibration);
   const selectedCandidateId = calibration?.selectedCandidateId ?? null;
   const candidates = calibration?.candidates ?? [];
-  const distance = Number(distanceValue);
-  const validDistance = Number.isFinite(distance) && distance > 0;
+  const distanceCheck = checkKnownDistance(distanceValue, unit);
+  const validDistance = distanceCheck.ok;
+  const distanceProblem = distanceCheck.ok ? null : distanceCheck.message;
   const canLock = !disabled && !lineage?.issue && lineage?.state !== "conflict" && !captureActive && Boolean(selectedCandidateId) && !calibration?.locked;
   const captured = Math.min(2, Math.max(0, Math.floor(capturedPoints)));
 
@@ -110,7 +141,8 @@ export function CalibrationPanel({
                 inputMode="decimal"
                 value={distanceValue}
                 onChange={(event) => onDistanceValueChange(event.currentTarget.value)}
-                aria-invalid={distanceValue.length > 0 && !validDistance}
+                aria-invalid={distanceProblem !== null}
+                aria-describedby={distanceProblem ? "calibration-distance-problem" : undefined}
                 placeholder="e.g. 5.4"
                 disabled={disabled || captureActive}
               />
@@ -122,6 +154,7 @@ export function CalibrationPanel({
               </select>
             </label>
           </div>
+          {distanceProblem ? <p id="calibration-distance-problem" className="calibration-field-error" role="alert">{distanceProblem}</p> : null}
           {captureActive ? (
             <div className="calibration-capture-active" role="status" aria-live="polite">
               <div>
@@ -138,7 +171,6 @@ export function CalibrationPanel({
               Pick two points
             </button>
           )}
-          {!validDistance && distanceValue.length > 0 ? <span className="calibration-field-error">Enter a distance greater than zero.</span> : null}
         </div>
       ) : null}
 

@@ -14,14 +14,17 @@ import { validateJobSheetMetadata } from "./sheetLifecycle.ts";
 import { parseIndustryDraftLibrary } from "./industries/draftStorage.ts";
 import { parsePriceBookLibrary } from "./pricing/priceBooks.ts";
 import { parseReferencePriceSheet } from "./pricing/referencePriceSheet.ts";
+import { MODEL_VIEW_RECORD_MAX_CHARS, modelViewRecordKey, parseStoredModelViewRecord, type ModelViewSnapshot } from "./modelViewSnapshot.ts";
 
-export const BACKUP_FORMAT = "xray.workspace-backup/v2";
+export const BACKUP_FORMAT = "xray.workspace-backup/v3";
+export const BACKUP_PREVIOUS_FORMAT = "xray.workspace-backup/v2";
 export const BACKUP_LEGACY_FORMAT = "xray.workspace-backup/v1";
+export const isRestorableBackupFormat = (format: string) => format === BACKUP_FORMAT || format === BACKUP_PREVIOUS_FORMAT;
 export const MAX_BACKUP_BYTES = 200 * 1024 * 1024;
 export const BACKUP_EXCLUSIONS = [
   "Assistant conversations and tool history (existing conversations stay on this device)",
   "Separate construction-runtime jobs and their history",
-  "Source-model location notes, camera views and appearance settings",
+  "Source-model location notes and appearance settings",
   "Unsaved form edits, undo history, accounts and credentials",
 ] as const;
 const text = z.string().min(1).max(300);
@@ -29,7 +32,7 @@ const raw = z.string().max(30 * 1024 * 1024).nullable();
 export const backupRecordsSchema = z.object({
   architecture: raw, bom: raw, components: raw, recipes: raw,
   sourceTakeoff: raw, connectionReview: raw, materials: raw, referenceRates: raw,
-  sheetMetadata: raw.optional(), priceBooks: raw.optional(), industryDrafts: raw.optional(),
+  sheetMetadata: raw.optional(), priceBooks: raw.optional(), industryDrafts: raw.optional(), modelViews: raw.optional(),
 }).strict();
 export type BackupRecords = z.infer<typeof backupRecordsSchema>;
 const assetSchema = z.object({
@@ -38,7 +41,7 @@ const assetSchema = z.object({
   bytesBase64: z.string().min(4).max(Math.ceil(100 * 1024 * 1024 / 3) * 4),
 }).strict();
 const payloadSchema = z.object({
-  format: z.enum([BACKUP_FORMAT, BACKUP_LEGACY_FORMAT]), createdAt: z.string().datetime({ offset: true }),
+  format: z.enum([BACKUP_FORMAT, BACKUP_PREVIOUS_FORMAT, BACKUP_LEGACY_FORMAT]), createdAt: z.string().datetime({ offset: true }),
   name: z.string().trim().min(1).max(120), job: fencingJobSchema,
   records: backupRecordsSchema, assets: z.array(assetSchema).max(2000),
 }).strict();
@@ -47,8 +50,36 @@ export type BackupAsset = z.infer<typeof assetSchema>;
 export const emptyBackupRecords = (): BackupRecords => ({
   architecture: null, bom: null, components: null, recipes: null,
   sourceTakeoff: null, connectionReview: null, materials: null, referenceRates: null,
-  sheetMetadata: null, priceBooks: null, industryDrafts: null,
+  sheetMetadata: null, priceBooks: null, industryDrafts: null, modelViews: null,
 });
+
+export type BackedUpModelView = Readonly<{ key: string; raw: string; snapshot: ModelViewSnapshot }>;
+/** Decode and recheck the view list against the package project's current document identities. */
+export function backedUpModelViewRecords(raw: string | null | undefined, job: FencingJob): BackedUpModelView[] {
+  if (raw == null) return [];
+  let values: unknown;
+  try { values = JSON.parse(raw); } catch { throw Error("Recorded model views are not valid JSON."); }
+  if (!Array.isArray(values) || values.length > job.documents.length || !values.every(value => typeof value === "string"))
+    throw Error("Recorded model views must be a bounded list of saved drawing records.");
+  const seen = new Set<string>(), result: BackedUpModelView[] = [];
+  for (const serialized of values as string[]) {
+    if (serialized.length > MODEL_VIEW_RECORD_MAX_CHARS) throw Error("A recorded model view exceeds its storage limit.");
+    let identity: Record<string, unknown>;
+    try {
+      const parsed: unknown = JSON.parse(serialized);
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw Error("not an object");
+      identity = parsed as Record<string, unknown>;
+    } catch { throw Error("A recorded model view is unreadable."); }
+    const document = job.documents.find(item => item.id === identity.documentId && item.sha256 === identity.sourceSha256);
+    if (!document || !document.sha256) throw Error("A recorded model view does not match a source drawing in this project.");
+    const snapshot = parseStoredModelViewRecord(serialized, job.id, document.id, document.sha256);
+    if (!snapshot) throw Error("A recorded model view is invalid or belongs to a different project or source.");
+    const key = modelViewRecordKey(job.id, document.id, document.sha256);
+    if (seen.has(key)) throw Error("A backup contains a duplicate recorded view for one drawing.");
+    seen.add(key); result.push({ key, raw: serialized, snapshot });
+  }
+  return result;
+}
 export function backupPhotos(job: FencingJob): FencingJob["photos"] {
   const photos = new Map<string, FencingJob["photos"][number]>();
   for (const photo of [...job.photos, ...Object.values(job.documentWorkspaces ?? {}).flatMap(w => w.photos)]) {
@@ -111,8 +142,14 @@ export async function validateBackupRecords(records: BackupRecords, jobId: strin
 export async function validateProjectBackup(input: unknown): Promise<ProjectBackup> {
   const value = payloadSchema.parse(input);
   if (value.format === BACKUP_LEGACY_FORMAT && (value.records.sheetMetadata !== undefined || value.records.priceBooks !== undefined || value.records.industryDrafts !== undefined))
-    throw Error("Sheet, price book and industry draft records require backup format v2.");
+    throw Error("Sheet, price book and industry draft records require backup format v2 or v3.");
+  if (value.format === BACKUP_FORMAT && value.records.modelViews === undefined)
+    throw Error("Backup format v3 must explicitly contain its recorded model view list.");
+  if (value.format !== BACKUP_FORMAT && value.records.modelViews !== undefined)
+    throw Error("Recorded model views require backup format v3.");
   await validateBackupRecords(value.records, value.job.id);
+  if (value.records.modelViews !== null && value.records.modelViews !== undefined)
+    backedUpModelViewRecords(value.records.modelViews, value.job);
   validateJobSheetMetadata(value.records.sheetMetadata ?? null, value.job);
   if (value.records.priceBooks != null) parsePriceBookLibrary(value.records.priceBooks, value.job.id);
   const originals = value.job.documents.filter(d => d.source !== "sample");

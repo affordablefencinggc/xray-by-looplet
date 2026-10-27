@@ -1,0 +1,56 @@
+T-05 area basis in the evidence CSV: gate results on the branch tip (plain text, real numbers)
+
+Branch: feature/editor-roof-basis-takeoff in C:\repos\xray-engine-w-editor
+Based on: e6fe47a5 (Merge w-plan feature/plan-opening-evidence)
+Code commit: 26e8c5d1 (src/studio/sourceAreaMeasurement.ts, takeoffItems.ts, takeoffItems.test.ts: 154 insertions, 6 deletions). Tip when the gates ran: 26e8c5d1,
+no uncommitted change under src, planning or scripts.
+Machine run: 2026-10-27 night, Windows 11, node v24.19.0, npm 11.17.0, tsc 5.9.3. No dependency was added.
+
+1. node --experimental-strip-types --test src/studio/takeoffItems.test.ts
+   45 tests, 45 pass, 0 fail. 42 existed before. 3 are new and their names start "T-05:" (in the new suite "T-05 area basis"). One existing test changed:
+   "holds reversed, fully overlapping source lines until the operator confirms intent" asserted that the evidence CSV has 32 columns; it now asserts 36
+   (28 evidence columns, 4 pack columns, 4 area-basis columns). Its other assertions, which read columns by position, are unchanged and pass.
+
+2. node scripts/run-src-tests.mjs
+   exit 0. 13 batches. 4453 tests, 4452 pass, 0 fail, 1 skipped.
+   The manifest was not edited: the tests were appended to src/studio/takeoffItems.test.ts, which is already registered. No new source file.
+
+3. npx tsc --noEmit
+   exit 0, no diagnostics.
+
+4. npm run build
+   exit 0. db:migrate: "DATABASE_URL not set - skipping (the PGLite fallback migrates itself)".
+
+5. Planning suites (assessment, audit-crosswalk, audit-reference-lock, evidence-paths, industry-work/coordination)
+   34 tests, 34 pass, 0 fail.
+
+6. node scripts/proof-expiry.mjs
+   15 verified rows: 15 current, 0 expired, 0 unpinned. No verified row expires.
+   43 partial rows with a pinned proof: 32 fresh, 11 stale.
+   The only partial row this branch makes newly stale is T-08 (takeoffItems.ts changed since 9c8adefc). T-05 itself was already stale on the integration tip
+   (ArchitectWorkspace.tsx changed since f0fca75b); its pin is not refreshed here.
+   Already stale on the integration tip and not changed by this branch: C-12, R-07, R-08, R-14, U-05, U-06, X-07, Z-09, Z-12.
+   No row was re-proved.
+
+7. Python engine suite
+   NOT RUN: no file under engine/python changed.
+
+8. Browser journey (headless Chromium, Playwright, real pointer events for the scale bar and every corner, own dev server on port 8127 from this clone)
+   Green run at commit 26e8c5d1, no uncommitted change in the source paths it exercises:
+     desktop-1280x800: 20 checks passed. tablet-834x1112: 20 checks passed. 0 browser errors.
+   Red run with the previous takeoffItems.ts and sourceAreaMeasurement.ts put back (git show e6fe47a5:<path>):
+     both viewports pass 8 checks (the area editor on screen is unchanged by this work) and fail the 9th, "the evidence CSV has four area basis columns after the
+     existing ones". The old export has 32 columns, the new one 36 (runs-red/<viewport>/takeoff-evidence.csv against runs/<viewport>/takeoff-evidence.csv).
+     Both files were restored afterwards (git status under src is empty).
+   Result files: browser/t05-area-basis.json and browser/t05-area-basis.red.json.
+
+9. Mutations (tests/red-mutations.mjs, result in tests/red-mutations.json)
+   13 deliberate breaks across sourceAreaMeasurement.ts and takeoffItems.ts. Each turns at least one test red (1 to 3 each). The 4 tests that matter (the 3 new
+   ones and the one whose column count changed) are each turned red by at least one break. The files are restored and the suite is 45/45 afterwards.
+
+10. Merge with the other delivered branches, tried with git merge-tree (nothing was merged, nothing written to a working tree)
+    feature/editor-area-overlap (T-08), feature/editor-sheet-callouts (D-12) and feature/editor-plot-styles (C-13): clean against this branch.
+    T-08 and this branch both edit src/studio/takeoffItems.ts, in different places, and git merges them. The combined tree was not built or tested.
+    Note: takeoffItems.ts holds one raw NUL byte at the key separator on line 517, so git ls-files --eol reports it as -text and grep and ripgrep read it as binary.
+    (Correction, 2026-10-28: this note first said that a plain "git diff" prints "Binary files differ". That was wrong: git's own diff and merge treat the file as text,
+    because the byte is at offset 24,648, past the first 8000 bytes git inspects. See proof/growth/2026-10-28-nul-key/.)

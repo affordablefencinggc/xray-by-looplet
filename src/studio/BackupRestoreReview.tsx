@@ -7,7 +7,7 @@ import { restoreMaterialDatabase } from "./projectMaterialsPersistence";
 import { useStudio } from "./store";
 import "./backupRestoreReview.css";
 import { stageWorkspaceRestore } from "./workspaceRestoreStorage";
-import { BACKUP_FORMAT } from "./projectBackup";
+import { isRestorableBackupFormat } from "./projectBackup";
 
 type Assessment = Awaited<ReturnType<typeof assessBackupRestore>>;
 export function BackupRestoreReview({ backup }: { backup: ProjectBackup }) {
@@ -63,7 +63,7 @@ export function BackupRestoreReview({ backup }: { backup: ProjectBackup }) {
       {!!review.warnings.length && <details><summary>Scope and compatibility notes ({review.warnings.length})</summary><ul>{review.warnings.map((warning, index) => <li key={index}>{warning}</li>)}</ul></details>}
       <p>Restoring replaces the listed saved records, preserves a recovery copy and reloads the workspace. Close other X-Ray tabs first. Unsaved edits and assistant chats are not included in the snapshot.</p>
       <p>The restored project becomes active in the project library. If it is a different project, your current saved project remains in the library. Existing assistant conversations stay on this device.</p>
-      <button className="pill" disabled={busy || review.blockingIssues.length > 0 || backup.format !== BACKUP_FORMAT} onClick={() => {
+      <button className="pill" disabled={busy || review.blockingIssues.length > 0 || !isRestorableBackupFormat(backup.format)} onClick={() => {
         setBusy(true); setError("");
         void stageWorkspaceRestore(backup, review.fingerprint, includeRates).then(() => location.reload()).catch(failure => {
           setReview(null); setError(failure instanceof Error ? failure.message : "Restore could not be prepared."); setBusy(false);

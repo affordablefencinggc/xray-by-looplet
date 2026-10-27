@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { beforeEach, describe, it } from "node:test";
 import { createUnverifiedCalibration } from "./calibration.ts";
 import { createDefaultJob, fencingJobSchema } from "./domain.ts";
 import { useStudio } from "./store.ts";
 import { verifiedPlanRuntime } from "./testPlanRuntime.ts";
-import { MARKER_DUPLICATE_DISTANCE, computeTakeoffTotals, listTakeoffMeasurements, takeoffEvidenceCsv, takeoffItemsCsv } from "./takeoffItems.ts";
+import { MARKER_DUPLICATE_DISTANCE, computeTakeoffTotals, listTakeoffMeasurements, markerGroupKey, takeoffEvidenceCsv, takeoffItemsCsv } from "./takeoffItems.ts";
 
 const SHA = "a".repeat(64);
 
@@ -131,5 +132,28 @@ describe("T-08 count-marker duplicate review", () => {
     evidence = takeoffEvidenceCsv(totals, { measurements: listTakeoffMeasurements(job, { sourceReady: true }), sourceLinks: new Map() });
     assert.match(evidence, /Excluded by operator as duplicate/);
     assert.match(evidence, /no · duplicate excluded/);
+  });
+});
+
+// ---- the marker group key and the source file's own bytes -----------------------------------------------------------------------------------------
+
+describe("marker group key", () => {
+  const NUL = String.fromCharCode(0);
+
+  it("is the sheet number, a NUL character and the item id: the value it had when the separator was a raw byte in the source", () => {
+    assert.equal(markerGroupKey(3, "item-1"), "3" + NUL + "item-1");
+    assert.equal(markerGroupKey(0, "a").length, "0".length + 1 + "a".length);
+    assert.equal(markerGroupKey(12, "x").charCodeAt(2), 0, "the separator is the code point 0");
+  });
+
+  it("never gives one key for two different sheet and item pairs that would read alike run together", () => {
+    assert.notEqual(markerGroupKey(1, "2x"), markerGroupKey(12, "x"));
+    assert.notEqual(markerGroupKey(1, "1"), markerGroupKey(11, ""));
+    assert.equal(markerGroupKey(4, "same"), markerGroupKey(4, "same"));
+  });
+
+  it("takeoffItems.ts holds no raw NUL byte, so grep and other search tools read the file as text", () => {
+    const bytes = readFileSync(new URL("./takeoffItems.ts", import.meta.url));
+    assert.equal(bytes.includes(0), false, "a NUL byte in the source makes grep and ripgrep treat the whole file as binary and show no lines, and a tool that rewrites the file can drop it");
   });
 });
