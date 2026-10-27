@@ -29,11 +29,12 @@ export async function assistantTurn(request: AssistantRequest, signal: AbortSign
     // A dropped connection is an outage (trying again can help). A stop is not: it is passed on untouched.
     const response = await fetch(providerEndpoint(provider), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, signal })
       .catch(error => { if (signal.aborted) throw error; throw new AssistantTransportError('Could not reach the assistant service. Check the connection.', { retryable: true }); });
-    let data: { error?: unknown; retryable?: unknown } = {};
-    try { data = await response.json(); } catch { if (response.ok) throw Error('Assistant returned an unreadable response.'); }
+    let data: { error?: unknown; retryable?: unknown } = {}, hadJson = true;
+    try { data = await response.json(); } catch { hadJson = false; if (response.ok) throw Error('Assistant returned an unreadable response.'); }
     if (!response.ok) {
-      // The route says whether the provider was down (true) or refused (false). With no JSON body at all, a gateway error is an outage.
-      const retryable = typeof data.retryable === 'boolean' ? data.retryable : response.status >= 500;
+      // The route says whether the provider was down (true) or refused (false). A JSON answer that does not say is not guessed at. With no JSON body at all
+      // (a proxy or gateway answered instead of the route) a server error is an outage.
+      const retryable = typeof data.retryable === 'boolean' ? data.retryable : !hadJson && response.status >= 500;
       throw new AssistantTransportError(safeErrorText(data.error, `Assistant request failed (${response.status}).`), { retryable, status: response.status });
     }
     result = data;

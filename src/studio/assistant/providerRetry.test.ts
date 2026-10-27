@@ -86,6 +86,7 @@ test('the transport reports an outage as retryable and a refusal as not, from wh
   assert.match(down?.message ?? '', /HTTP 503/);
   assert.equal((await transportOutcome(route(502, { error: 'MiniMax rejected the assistant request (HTTP 401).', retryable: false })))?.retryable, false, 'the route says trying again will not help, even on a 502');
   assert.equal((await transportOutcome(route(429, { error: 'The assistant is busy with three requests.' })))?.retryable, false, 'a rate limit is left to the person');
+  assert.equal((await transportOutcome(route(502, { error: 'Some other service said no.' })))?.retryable, false, 'a JSON answer that does not say is not guessed at');
   assert.equal((await transportOutcome(async () => new Response('<html>Bad gateway</html>', { status: 502 })))?.retryable, true, 'a gateway error with no JSON body is an outage');
   assert.equal((await transportOutcome(async () => new Response('<html>Not found</html>', { status: 404 })))?.retryable, false);
   const dropped = await transportOutcome(async () => { throw new TypeError('Failed to fetch'); });
