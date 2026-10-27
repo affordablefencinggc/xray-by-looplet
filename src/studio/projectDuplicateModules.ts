@@ -29,10 +29,10 @@ export type ModuleCopyResult = { outcomes: ModuleCopyOutcome[]; writtenKeys: str
 
 /** What a duplicate deliberately does not carry, and why. Shown to the person next to what was copied. */
 export const MODULES_NOT_COPIED: readonly { label: string; reason: string }[] = [
-  { label: "BOM (material register) state", reason: "It is a calculation bound to the source project's identity and revision, so the copy rebuilds it. Priced lines that cite a BOM commit show as needing review until it is rebuilt." },
-  { label: "Issued quotes and the last-apply undo record", reason: "They describe the source project and stay with it." },
-  { label: "Assistant conversations and tasks", reason: "They record actions taken in the source project, so the copy starts with none rather than claim history it does not have." },
-  { label: "Saved site models, assistant files, saved backups and recovery copies", reason: "They are kept with the source project." },
+  { label: "the BOM (material register) state", reason: "It is a calculation bound to the source project's identity and revision, so the copy rebuilds it. Priced lines that cite a BOM commit show as needing review until it is rebuilt." },
+  { label: "issued quotes and the last-apply undo record", reason: "They describe the source project and stay with it." },
+  { label: "assistant conversations and tasks", reason: "They record actions taken in the source project, so the copy starts with none rather than claim history it does not have." },
+  { label: "saved site models, assistant files, saved backups and recovery copies", reason: "They are kept with the source project." },
 ];
 
 type Adapter = {
