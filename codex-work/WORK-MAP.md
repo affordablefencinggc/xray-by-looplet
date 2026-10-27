@@ -29,7 +29,7 @@ Rebalancing: if one lane runs dry, or the launch-scope rows to go differ by more
 
 ## Codex A checkpoint (updated 2026-10-27)
 
-Topic 2 wave 6 N-13 now has a partial, unchecked assessment on `feature/electrical-loops`: H0 is pinned at `71bda4aa`; H1 has an expected-red review-parent run and green desktop/tablet proof in `proof/growth/2026-10-27-electrical-loops/h1/steps/N-13.md`. The supplied-data worksheet still does not parse drawings, validate installed wiring or apply an instrument standard. Finish H2 verification and the lane gates before calling the row delivered. N-12 is next in the wave 6 sequence; its existing partial worksheet needs a fresh review.
+Topic 2 wave 6 N-13 remains partial and unchecked on `feature/electrical-loops`: H0 is pinned at `71bda4aa`, H1 at `c4397994`, and the commit-pinned H2 record is in `proof/growth/2026-10-27-electrical-loops/h2/`. Typecheck, source tests, planning suites and the capped production build pass. The clone-wide `proof-expiry` gate still blocks lane delivery: R-01 and R-02 are expired, with nine other pinned partial proofs stale. The supplied-data worksheet still does not parse drawings, validate installed wiring or apply an instrument standard. N-12 is next in the wave 6 sequence; its existing partial worksheet needs a fresh review.
 ## Lane B order (codex-b)
 
 The first screens and the owner's journey come first, because that is what the owner and any stranger meets.
