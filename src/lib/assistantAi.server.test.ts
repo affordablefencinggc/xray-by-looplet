@@ -202,3 +202,9 @@ test("a Gemini outage or dropped connection is marked retryable; a refusal, a ra
   assert.equal((await outcome(async () => Response.json({ candidates: [{ finishReason: "SAFETY" }] })))?.retryable, false, "a blocked answer");
   assert.equal(assistantFailure(new Error("anything else"), env).retryable, false);
 });
+
+test("a Gemini body that is not UTF-8 is not marked retryable; a dropped connection still is", async () => {
+  const outcome = async (fetcher: () => Promise<Response>) => { try { await assistantAiTurn(raw, { env, fetcher }); return null; } catch (error) { return error as InstanceType<typeof AssistantServiceError>; } };
+  assert.equal((await outcome(async () => new Response(new Uint8Array([0x7b, 0xff, 0xfe, 0x7d]), { status: 200 })))?.retryable, false);
+  assert.equal((await outcome(async () => { throw new TypeError("fetch failed"); }))?.retryable, true);
+});

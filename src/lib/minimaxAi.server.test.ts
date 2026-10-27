@@ -315,3 +315,11 @@ test("a MiniMax outage or dropped connection is marked retryable; a refusal, a r
   assert.equal((await outcome(async () => Response.json({ base_resp: { status_code: 1004, status_msg: "login fail" }, choices: [] })))?.retryable, false, "a provider-reported failure");
   assert.equal((await outcome(async () => Response.json({ choices: [{ finish_reason: "length", message: { content: "x" } }] })))?.retryable, false, "a truncated answer");
 });
+
+// Review finding 8 (X-14): only a connection that never got an answer is an outage. A malformed answer is not retried.
+test("a malformed MiniMax answer or a body that is not UTF-8 is not marked retryable; a dropped connection still is", async () => {
+  const outcome = async (fetcher: () => Promise<Response>) => { try { await minimaxAiTurn(raw(), { env, fetcher }); return null; } catch (error) { return error as { retryable?: boolean }; } };
+  assert.equal((await outcome(async () => Response.json({ choices: [{ finish_reason: "tool_calls", message: { tool_calls: [null] } }] })))?.retryable, false, "a tool call that is null");
+  assert.equal((await outcome(async () => new Response(new Uint8Array([0x7b, 0xff, 0xfe, 0x7d]), { status: 200 })))?.retryable, false, "a body that is not UTF-8");
+  assert.equal((await outcome(async () => { throw new TypeError("fetch failed"); }))?.retryable, true, "a dropped connection");
+});

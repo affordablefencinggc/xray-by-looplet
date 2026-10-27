@@ -72,6 +72,10 @@ export async function assistantAiTurn(raw: string, options: { env?: Environment;
       headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY || env.GOOGLE_API_KEY! },
       body: JSON.stringify({ contents: request.contents, systemInstruction: { parts: [{ text: ASSISTANT_SYSTEM_INSTRUCTION }] }, generationConfig: { maxOutputTokens: budget.maxOutputTokens },
         ...(tools.length ? { tools } : {}), ...(!request.webSearch && request.declarations.length ? { toolConfig: { functionCallingConfig: { mode: "AUTO" } } } : {}) }),
+    }).catch(error => {
+      // Only a request that never got an answer is an outage worth trying again (a dropped connection, a refused socket).
+      if (signal.aborted) throw error;
+      throw new AssistantServiceError("Assistant connection failed before the provider answered. No action has been confirmed.", 502, true);
     });
     if (!response.ok) throw new AssistantServiceError(`Gemini rejected the assistant request (HTTP ${response.status}). Check provider access and quota.`, response.status === 429 ? 429 : 502, response.status >= 500);
     const text = await readAssistantBody(response.body, ASSISTANT_LIMITS.responseBytes);
@@ -108,7 +112,8 @@ export async function assistantAiTurn(raw: string, options: { env?: Environment;
   } catch (error) {
     if (signal.aborted) throw new AssistantServiceError("Assistant request cancelled or timed out.");
     if (error instanceof AssistantServiceError) throw error;
-    // Reached only by a failure that is not one of the checks above: a dropped connection or an unreadable body. Trying again can help.
-    throw new AssistantServiceError("Assistant connection failed or returned invalid data. No action has been confirmed.", 502, true);
+    // Anything else is an answer the provider did send but that could not be read (a body that is not UTF-8, a malformed tool call):
+    // sending the same request again is not expected to help, so it is not marked retryable.
+    throw new AssistantServiceError("Assistant returned invalid data. No action has been confirmed.", 502, false);
   } finally { slot.release(); }
 }

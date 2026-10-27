@@ -12,7 +12,7 @@ import { useStudio } from '../store';
 import { assistantTurn } from './transport';
 import { providerSupportsTool, useAssistantProvider } from './provider';
 import { callAssistantTool, getAssistantMcp } from './session';
-import { appendChatEvent, runConversation, callIdsIn, executedDrawsIn, type ChatEvent, type ChatImage } from './conversation';
+import { appendChatEvent, runConversation, recordActions, type ChatEvent, type ChatImage } from './conversation';
 import type { AssistantContent } from './contract';
 import { assistantToolAllowed } from './skills';
 import { safeErrorText } from '../../lib/credentialShapes';
@@ -65,7 +65,7 @@ if (runtime.created && typeof window !== 'undefined') {
     }
   });
 }
-const saved = (value: Conversation): SavedChat => ({id:value.id,startedAt:value.startedAt,updatedAt:new Date().toISOString(),entries:value.entries,contents:value.contents,busy:value.busy,error:value.error,...(value.workPacket?{workPacket:value.workPacket}:{})});
+const saved = (value: Conversation): SavedChat => ({id:value.id,startedAt:value.startedAt,updatedAt:new Date().toISOString(),entries:value.entries,contents:value.contents,busy:value.busy,error:value.error,...(value.workPacket?{workPacket:value.workPacket}:{}),...(value.actions?{actions:value.actions}:{})});
 const restored = (value: SavedChat): Conversation => {
   const thread = restoreChat(value), estimate = measureContext(thread.contents);
   return {...thread,estimate,tokens:estimate.tokens,context:contextState(estimate.tokens,{count:estimate.count,bytes:estimate.bytes})};
@@ -196,7 +196,9 @@ export function useAssistantChat(jobId: string) {
     let finalText = '', finalResponse = false, reviewRequested = false;
     // A failed carried-context read is reported, never silent: the message was still sent, so this
     // is a notice rather than an error that would imply nothing happened.
-    update(jobId, value => ({ ...value, busy: true, error: carried.failed ? CONTEXT_CARRIED_UNAVAILABLE : null, contents:savedContents(contents),
+    // X-14: what the chat has already executed, from the ledger and the transcript as it stands, before the transcript is replaced by its shortened copy.
+    const known = recordActions(initial.actions, initial.contents);
+    update(jobId, value => ({ ...value, busy: true, error: carried.failed ? CONTEXT_CARRIED_UNAVAILABLE : null, contents:savedContents(contents), actions: known,
       entries: [...value.entries.map(entry => rejection?.ids.includes(entry.id) && entry.rejected ? { ...entry, rejected: { ...entry.rejected, told: true } } : entry), { id: crypto.randomUUID(), kind: 'user', text, images }] }));
 
     try {
@@ -206,7 +208,7 @@ export function useAssistantChat(jobId: string) {
       governed = await beginGovernedWork(jobId, text, today, workPacket => update(jobId, value => ({ ...value, workPacket })), initial.contents, reviewOnly, noTools);
       const session = await getAssistantMcp();
       await runConversation({
-        contents, knownCallIds: callIdsIn(initial.contents), executedDraws: executedDrawsIn(initial.contents), currentDesignRevision: () => readLiveProjectSnapshot(jobId).designRevision, signal: controller.signal, execution: readExecutionBudget(localStorage),
+        contents, knownCallIds: known.callIds, executedDraws: known.draws, currentDesignRevision: () => readLiveProjectSnapshot(jobId).designRevision, signal: controller.signal, execution: readExecutionBudget(localStorage),
         declarations: noTools ? [] : session.tools.filter(tool => assistantToolAllowed(tool.name, editsDeclared) && providerSupportsTool(provider, tool.name)).map(tool => ({ name: tool.name, description: tool.description || tool.name, parametersJsonSchema: tool.inputSchema })),
         turn: async (request, signal) => {
           // X-11: the provider's own reported tokens for this task are checked against the operator's cap before every further request.
@@ -246,7 +248,7 @@ export function useAssistantChat(jobId: string) {
         emit: event => update(jobId, value => ({ ...value, entries: appendChatEvent(value.entries, { ...event,
           ...(developerMode && finalResponse && event.kind==='assistant' && !hasDeveloperReview(event.text||'') ? {text:`${event.text||''}\n\n### Developer review\nThe model did not provide its self-review after a reminder. No performance verdict was inferred.`} : {}), id: crypto.randomUUID(),
           ...(event.kind === 'tool' ? { projectName: useStudio.getState().job.name, projectRevision: useStudio.getState().job.revision } : {}) }) })),
-        checkpoint: history => update(jobId, value => ({ ...value, contents: structuredClone(savedContents(history)) })),
+        checkpoint: history => update(jobId, value => ({ ...value, contents: structuredClone(savedContents(history)), actions: recordActions(value.actions, savedContents(history)) })),
       });
       return true;
     } catch (error) {

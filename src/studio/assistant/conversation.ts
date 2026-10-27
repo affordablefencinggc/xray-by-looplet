@@ -33,10 +33,29 @@ const canonicalJson = (value: unknown): string => {
   if (value && typeof value === 'object') return '{' + Object.keys(value).sort().map(key => JSON.stringify(key) + ':' + canonicalJson((value as Record<string, unknown>)[key])).join(',') + '}';
   return JSON.stringify(value) ?? 'null';
 };
-const withoutLabels = (operation: unknown) => operation && typeof operation === 'object' && !Array.isArray(operation) ? Object.fromEntries(Object.entries(operation).filter(([key]) => key !== 'ref')) : operation;
+/** Fields of a drawing operation that may name another operation of the same batch by its label (architectBridge resolves them through the batch's refs). */
+const REFERENCE_FIELDS = ['wallRef', 'levelId', 'baseLevelId'] as const;
+/**
+ * A label is only a name inside one batch. Each label becomes its order of first appearance ('#0', '#1', ...), and every
+ * reference to a label of the batch is renamed with it, so a consistently relabelled drawing matches and a drawing that hangs
+ * a door on a different wall does not. A reference that names no label of the batch (an existing wall or level ID) is kept.
+ */
+function withoutLabels(operations: unknown[]): unknown[] {
+  const names = new Map<string, string>();
+  for (const operation of operations) {
+    const ref = operation && typeof operation === 'object' ? (operation as { ref?: unknown }).ref : undefined;
+    if (typeof ref === 'string' && !names.has(ref)) names.set(ref, `#${names.size}`);
+  }
+  return operations.map(operation => {
+    if (!operation || typeof operation !== 'object' || Array.isArray(operation)) return operation;
+    const copy: Record<string, unknown> = Object.fromEntries(Object.entries(operation).filter(([key]) => key !== 'ref'));
+    for (const field of REFERENCE_FIELDS) if (typeof copy[field] === 'string' && names.has(copy[field] as string)) copy[field] = names.get(copy[field] as string);
+    return copy;
+  });
+}
 export function drawFingerprint(args: Record<string, unknown>): string {
   const { expectedJobId: _job, expectedRevision: _revision, operations, ...rest } = args;
-  return canonicalJson({ ...rest, operations: Array.isArray(operations) ? operations.map(withoutLabels) : operations });
+  return canonicalJson({ ...rest, operations: Array.isArray(operations) ? withoutLabels(operations) : operations });
 }
 export type ExecutedDraw = { fingerprint: string; designRevision: number };
 const savedRevision = (text: unknown): number | null => {
@@ -56,6 +75,20 @@ export function executedDrawsIn(contents: readonly AssistantContent[]): Executed
     if (args && revision !== null) found.push({ fingerprint: drawFingerprint(args), designRevision: revision });
   }
   return found;
+}
+/**
+ * What a chat has already executed: every tool call ID and every saved drawing. Kept beside the transcript because each new
+ * message rebuilds the saved transcript on a shortened copy (shortInteraction) that drops every tool call and result, so the
+ * transcript alone forgets them after one message. Bounded, newest kept, no repeats.
+ */
+export type ActionLedger = { callIds: string[]; draws: ExecutedDraw[] };
+export const LEDGER_LIMITS = Object.freeze({ callIds: 2000, draws: 500 });
+export function recordActions(ledger: ActionLedger | undefined, contents: readonly AssistantContent[]): ActionLedger {
+  const callIds = [...new Set([...(ledger?.callIds ?? []), ...callIdsIn(contents)])].slice(-LEDGER_LIMITS.callIds);
+  const draws: ExecutedDraw[] = [];
+  for (const draw of [...(ledger?.draws ?? []), ...executedDrawsIn(contents)])
+    if (!draws.some(kept => kept.fingerprint === draw.fingerprint && kept.designRevision === draw.designRevision)) draws.push(draw);
+  return { callIds, draws: draws.slice(-LEDGER_LIMITS.draws) };
 }
 export function findReplayedDraw(executed: readonly ExecutedDraw[], args: Record<string, unknown>, currentDesignRevision: number | null): ExecutedDraw | null {
   if (currentDesignRevision === null) return null;
