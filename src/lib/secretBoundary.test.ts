@@ -60,7 +60,7 @@ test("separators, spacing, case and look-alike letters do not hide a key", () =>
   const spaced = KEY.split("").join(" ");
   const dashed = KEY.replace(/[^A-Za-z0-9]/g, "").match(/.{1,4}/g)!.join("-");
   const lines = KEY.match(/.{1,8}/g)!.join("\n");
-  const zeroWidth = KEY.split("").join("​");
+  const zeroWidth = KEY.split("").join("\u200b");
   const fullwidth = KEY.replace(/[A-Za-z0-9]/g, c => String.fromCharCode(c.charCodeAt(0) + 0xfee0));
   for (const [label, spelling] of Object.entries({ spaced, dashed, lines, zeroWidth, fullwidth }))
     assert.equal(containsSecret("here it is: " + spelling, env), true, label);
