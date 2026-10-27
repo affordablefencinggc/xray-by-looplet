@@ -41,3 +41,59 @@ test("a run with no screens, or any problem, fails the gate", () => {
 test("screen paths become stable file names", () => {
   assert.equal(slug(["Takeoff", "Quantities & components", "AI review"]), "takeoff-quantities-components-ai-review");
 });
+
+// Q-02 (second slice): data-bearing states, dialogs, and a state that cannot be set up.
+import { DIALOG_OPENERS, STATE_NAMES, defaultStates, parseStates, setupFailure, summariseByState } from "./smoke-screens-lib.mjs";
+
+test("states are named, validated, de-duplicated in order, and the old one-state behaviour is the default", () => {
+  assert.deepEqual(STATE_NAMES, ["empty", "drawing", "design", "priced", "traced"]);
+  assert.deepEqual(parseStates("empty,design,priced,traced", {}), ["empty", "design", "priced", "traced"]);
+  assert.deepEqual(parseStates(" design , design ,empty ", {}), ["design", "empty"]);
+  assert.throws(() => parseStates("empty,nonsense", {}), /Unknown state "nonsense"/);
+  assert.throws(() => parseStates("drawing", {}), /state "drawing" needs --drawing/);
+  assert.deepEqual(parseStates("drawing,design", { drawing: "plan.svg" }), ["drawing", "design"]);
+  assert.deepEqual(defaultStates({ drawing: null }), ["empty"]);
+  assert.deepEqual(defaultStates({ drawing: "plan.svg" }), ["drawing"]);
+});
+
+test("every dialog the crawler opens is non-destructive, named once, and covers the header and the bottom drawers", () => {
+  assert.deepEqual(DIALOG_OPENERS, ["Project", "MCP", "Commands", "Settings", "Live assistant", "Diagnostics"]);
+  assert.equal(new Set(DIALOG_OPENERS).size, DIALOG_OPENERS.length);
+  for (const label of DIALOG_OPENERS) assert.equal(isSafeToOpen(label), true, label);
+  assert.equal(isSafeToOpen("Log in"), false, "the account button is never pressed");
+});
+
+test("a state that cannot be set up is a failure named after the state, never a skipped state", () => {
+  const failure = setupFailure("design", new Error("Load demonstration was not found\n    at page.click"));
+  assert.deepEqual(failure, { state: "design", path: "state design", problems: ["state design could not be set up: Load demonstration was not found"] });
+  assert.equal(summarise([failure]).ok, false);
+  assert.deepEqual(summarise([failure]).problems, ["state design: state design could not be set up: Load demonstration was not found"]);
+});
+
+test("the summary counts screens and problems per viewport and state", () => {
+  const rows = [
+    { viewport: "1280x800", state: "empty", path: "Takeoff", problems: [] }, { viewport: "1280x800", state: "design", path: "Design", problems: [] },
+    { viewport: "1280x800", state: "design", path: "Design > Drawing sheets", problems: ["console error: boom"] }, { viewport: "834x1112", state: "design", path: "Design", problems: [] },
+  ];
+  assert.deepEqual(summariseByState(rows), { "1280x800/empty": { screens: 1, problems: 0 }, "1280x800/design": { screens: 2, problems: 1 }, "834x1112/design": { screens: 1, problems: 0 } });
+});
+
+import { looseText } from "./smoke-screens-lib.mjs";
+test("a tab with a count badge is found whether or not the DOM has a space before the count, and the label is matched whole", () => {
+  const logs = looseText("Logs 35");
+  assert.equal(logs.test("Logs35"), true);
+  assert.equal(logs.test(" Logs 35 "), true);
+  assert.equal(logs.test("Logs 36"), false);
+  assert.equal(logs.test("Console 35"), false);
+  assert.equal(looseText("Library (0)").test("Library (0)"), true, "brackets are matched literally");
+  assert.equal(looseText("Library (0)").test("Library 0"), false);
+  assert.equal(looseText("Costs & pricing").test("Costs&pricing"), true);
+});
+
+import { gateArgs, WRAPPER_STATES } from "./smoke-screens-lib.mjs";
+test("the pipeline wrapper runs the gate in every state with the dialogs, and passes the drawing and sheets only when asked", () => {
+  assert.deepEqual(WRAPPER_STATES, ["empty", "drawing", "design", "priced", "traced"]);
+  assert.deepEqual(gateArgs({ url: "http://127.0.0.1:8130/", out: "out", states: WRAPPER_STATES, drawing: "plan.svg", sheets: true }),
+    ["--url", "http://127.0.0.1:8130/", "--out", "out", "--states", "empty,drawing,design,priced,traced", "--drawing", "plan.svg", "--dialogs", "--sheets"]);
+  assert.deepEqual(gateArgs({ url: "u", out: "o", states: ["empty"], viewports: "1280x800", dialogs: false }), ["--url", "u", "--out", "o", "--states", "empty", "--viewports", "1280x800"]);
+});
