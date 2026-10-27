@@ -1,0 +1,50 @@
+NUL fix, marker group key: gate results on the branch tip (plain text, real numbers)
+
+Branch: feature/editing-nul-key in C:\repos\xray-engine-w-editor
+Based on: 3847b027 (Merge w-editor Topic 1 review follow-up e7b9e569; integration with C-13, T-08, D-12, T-05 and the review)
+Code commit: cf9f21e5 (src/studio/takeoffItems.ts, src/studio/takeoffMarkerDuplicates.test.ts; amended once, before any delivery, to correct a wrong claim in its message,
+a code comment and a test name). Tip when the gates ran: cf9f21e5, no uncommitted change under src, planning or scripts.
+Machine run: 2026-10-28, Windows 11, node v24.19.0, npm 11.17.0, tsc 5.9.3. No dependency was added.
+
+1. node --experimental-strip-types --test src/studio/takeoffMarkerDuplicates.test.ts
+   9 tests, 9 pass, 0 fail. 6 existed before and are unchanged; 3 are new, in the suite "marker group key". Before the change the file could not even load:
+   "The requested module './takeoffItems.ts' does not provide an export named 'markerGroupKey'" (the red run).
+
+2. node scripts/run-src-tests.mjs
+   exit 0. 13 batches. 4490 tests, 4489 pass, 0 fail, 1 skipped.
+   The manifest was not edited: the tests were added to src/studio/takeoffMarkerDuplicates.test.ts, which is already registered. No new source file.
+
+3. npx tsc --noEmit
+   exit 0, no diagnostics.
+
+4. npm run build
+   exit 0. db:migrate: "DATABASE_URL not set - skipping (the PGLite fallback migrates itself)".
+
+5. Planning suites (assessment, audit-crosswalk, audit-reference-lock, evidence-paths, industry-work/coordination)
+   34 tests, 34 pass, 0 fail.
+
+6. node scripts/proof-expiry.mjs
+   15 verified rows: 15 current, 0 expired, 0 unpinned. No verified row expires.
+   43 partial rows with a pinned proof: 37 fresh, 6 stale: C-12, C-13, D-12, Q-07, Q-10, T-08. All six were already stale at 3847b027 (the merged batch changed what they were proved
+   against); this branch adds one more commit to T-08's list (takeoffItems.ts) and newly stales nothing. No row was re-proved.
+
+7. Python engine suite
+   NOT RUN: no file under engine/python changed.
+
+8. Key identity (tests/key-identity.mjs, result in tests/key-identity.json)
+   The template on the NUL line of 3847b027:src/studio/takeoffItems.ts is evaluated for 117 sheet and item pairs (9 sheets x 13 ids, including an empty id, a space, a tab, a
+   newline, a non-ASCII letter, a 120-character id and an id that itself holds a NUL) and compared with markerGroupKey, as strings and as UTF-8 bytes: 117 of 117 identical.
+   The separator is code point 0 before and after.
+
+9. Mutations (tests/red-mutations.mjs, result in tests/red-mutations.json)
+   5 breaks. 4 turn a named test red: a colon as the separator (1 test), no separator (2), code point 1 (1), a raw NUL byte put back into the source (1). The files are restored
+   byte for byte and the suite is 9/9 afterwards.
+   1 survives, on purpose, and is recorded as such: the call site put back to a space-joined key. Every unambiguous separator groups markers identically, so no behavioural test
+   can tell; the value is pinned at the helper and shown identical by item 8.
+
+10. What git and search tools do with the file (measured; this corrects an earlier claim of mine)
+    Before (at 3847b027): the first NUL is at byte offset 24,648 of 62,333. git ls-files --eol: i/-text w/-text. git diff --numstat e6fe47a5 3847b027 -- src/studio/takeoffItems.ts
+    prints "61 35" and no line starts with "Binary files": git's own diff treated the file as text.
+    Control in a scratch repository: a NUL in the first 8000 bytes gives "-  -" (binary) in git diff --numstat; the same NUL after 8000 bytes gives "1  0" (text).
+    grep and ripgrep (the Grep tool) printed "Binary file src/studio/takeoffItems.ts matches" with no lines.
+    After: git ls-files --eol: i/lf w/lf. NUL bytes in the file: 0. A scan of the 1,758 text-type files under src, scripts, planning, engine/python and contracts finds 0 files with a NUL byte.
