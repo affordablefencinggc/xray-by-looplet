@@ -72,7 +72,8 @@ On pages 11 and 13 (checked by position) the tags are not beside a gap of their 
 1. Door gaps are measured wider than the leaf. "870 CSD" stands at a 1190 mm gap on Ruffles pages 11 and 13 (the door pocket and frame are probably in the gap), so the strict width match refuses it. A tolerance wide enough to take it would also take wrong tags; this needs a decision, not a tweak.
 2. Garage doors wider than 3.6 m ("21-48panelift door", 4800 mm) can never be an opening: the engine's opening limit is 3600 mm. A shorthand or printed tag of such a door is always reported as missing.
 3. The Ruffles garage doors ("21-24SD" and "21-48panelift door") stand where no gap is read. The model has no garage door on those sheets, and says 2 or 3 doors are missing (why no gap is read there was not investigated).
-4. Whole-document extraction (`extract_pdf` without a page) fails on Crown Wharf and Thornton architecture with "Path or segment limit exceeded", so page-by-page is the only way to read those sets (the app already does that).
+4. A tall door's note contradicts its own head. On Ruffles page 20 the roller door's note reads "3000 mm wide and 3000 mm high as stated ... Head 2600 mm, the stated door height": the head is capped at the wall height less 100 mm (2600), so "the stated door height" is wrong for any door taller than that. This was already so for tall doors from a schedule; a public sheet now shows it. Turned labels also lose their space ("30-30rollerdoor" in the note), which is cosmetic.
+5. Whole-document extraction (`extract_pdf` without a page) fails on Crown Wharf and Thornton architecture with "Path or segment limit exceeded", so page-by-page is the only way to read those sets (the app already does that).
 
 ## Proposed wording for the handover (no register row is touched)
 
