@@ -3,7 +3,8 @@
 // code. Changes from the original: the pointer-lock guard from walk-lib.mjs, a
 // --expect-red mode (captures go to runs-red/ and the run passes only if every viewport
 // fails), the base URL default on this worker's port, and the catchment flow is asserted as 0.0015 m3/s in the
-// catchment row (the original asserted "1.5" anywhere in the tables, which was the 1000x error).
+// catchment row (the original asserted "1.5" anywhere in the tables, which was the 1000x error),
+// and after the reload the section is opened only if it is closed (it now reopens itself).
 // H-06 to H-11 worksheet acceptance: the plumbing worksheet opens, takes a pipe run, a fixture
 // with no demand factor, a drainage run, a roof catchment and a gas service whose appliance is
 // rated for a different gas, and reports the draft arithmetic. The fail-closed behaviour is what
@@ -215,7 +216,13 @@ async function runOne(spec) {
   await settle();
   await press(page.getByLabel("Main workflow").getByRole("button", { name: "Estimate", exact: true }));
   const reloaded = page.locator(".industry-workbench");
-  await press(reloaded.locator("> summary"));
+  await reloaded.waitFor({ timeout: 20_000 });
+  // Since 96db0435 the section reopens on the worksheet last used, so after a reload it is
+  // already open on plumbing; the original harness clicked the summary unconditionally,
+  // which now closes it. Record what the reload restored, and open it only if it is closed.
+  const reopenedState = await reloaded.evaluate((e) => ({ open: e.open, worksheet: e.querySelector('select[aria-label="Industry worksheet"]')?.value ?? null }));
+  check("section-reopens-on-last-worksheet", reopenedState);
+  if (!reopenedState.open) await press(reloaded.locator("> summary"));
   await reloaded.getByLabel("Industry worksheet", { exact: true }).selectOption("plumbing");
   const reloadedForm = reloaded.locator("form.industry-form");
   await reloadedForm.waitFor({ timeout: 20_000 });
