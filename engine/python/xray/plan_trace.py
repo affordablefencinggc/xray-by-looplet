@@ -1651,8 +1651,9 @@ def classify_openings(gaps, arcs, mm_per_pt):
 
 
 # A window drawn as glazing, a fallback reached only for a gap that no tag, swing arc or paired-line window has classified. A window frame, its panes and its sill are
-# drawn as several separate parallel strokes across the gap, jamb to jamb: Ruffles (public sample) draws every one of its 29 windows on 7 plan sheets with 4 or 5, the owner's
-# plan with 7. Measured on the public sheets, every gap with fewer than 4 such lines, or with lines that run on past it, was a roller door, a wall piece or a bay between columns.
+# drawn as several separate parallel strokes across the gap, jamb to jamb: Ruffles (public sample) draws every one of its 29 windows on 7 plan sheets with 4 lines between the jambs,
+# the owner's plan with 7. On the public sheets every other gap has fewer (roller doors 2, bays between columns 2 or fewer, one 3 m sliding window 3), and the lines of a wall face,
+# a facade or a louvre strip run on past the jambs; the guards below are what those measurements, not a guess, call for.
 GLAZING_TRACKS = 4
 # A line may begin or end this far outside the gap (jamb strokes are a little proud of the wall); one that runs on further is a wall face or a facade line, not part of the window.
 GLAZING_REACH_PT = 2.0
