@@ -6,6 +6,7 @@ import { readPriceBooks } from "./pricing/priceBooks";
 import { EXPORT_KIND_LABEL, exportStatus, readExportLog, type ExportBasis, type ExportEntry } from "./exportLog";
 import { EXPORT_LOGGED_EVENT } from "./exportLogBrowser";
 import { readIndustryDraftLibrary } from "./industries/draftStorage.ts";
+import { ConsistencyPanel } from "./ConsistencyPanel";
 
 function storage(): Storage | null { try { return typeof localStorage === "undefined" ? null : localStorage; } catch { return null; } }
 
@@ -24,6 +25,7 @@ export function ExportLogPanel() {
   try { if (store) { const drafts = readIndustryDraftLibrary(projectId); revisions["electrical-drafts"] = drafts?.drafts.electrical?.revision ?? 0; } } catch { /* stays unknown */ }
   const stale = entries.filter(e => exportStatus(e, revisions).state === "out-of-date").length;
   return (
+    <>
     <section className="export-log" aria-label="Exports from this project">
       <h2>Exports from this project</h2>
       <p>{entries.length ? `${entries.length} recorded. ${stale ? `${stale} out of date: the source changed after ${stale === 1 ? "it was" : "they were"} made.` : "All current."}` : "Nothing exported yet. Files you export (takeoff CSVs, the evidence manifest, drawing sheet PDFs, the priced worksheet, architectural design files, and electrical summary pages, CSVs and JSON) are listed here with the revision they were made from."}</p>
@@ -35,5 +37,7 @@ export function ExportLogPanel() {
         </li>;
       })}</ul>}
     </section>
+    <ConsistencyPanel />
+    </>
   );
 }
