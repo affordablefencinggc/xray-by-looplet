@@ -1,4 +1,5 @@
 // RE-PROOF (w-services, 2026-10-28): copied from
+// Also added in the re-proof: focused captures centred on the cell each row claims (shotAt).
 // proof/growth/2026-10-22-h06-plumbing-worksheet/browser/plumbing-worksheet.mjs and re-run on the current
 // code. Changes from the original: the pointer-lock guard from walk-lib.mjs, a
 // --expect-red mode (captures go to runs-red/ and the run passes only if every viewport
@@ -61,6 +62,14 @@ async function runOne(spec) {
   const settle = () => page.locator('.workbench[data-hydration-status="ready"]').waitFor({ timeout: 30_000 });
   const shot = async (file, label, target) => {
     if (target) { await target.evaluate((e) => e.scrollIntoView({ block: "start" })); await page.waitForTimeout(250); }
+    const bytes = await page.screenshot({ path: join(runDir, file) });
+    run.screenshots.push({ file: `${runsName}/${spec.name}/${file}`, label, viewport: page.viewportSize(), bytes: bytes.length, sha256: sha(bytes), ...pngInfo(bytes) });
+  };
+  // A capture centred on one cell, scrolled sideways inside its scrolling table if it has
+  // to be, so the figure the row is about is in the picture and not only in the DOM.
+  const shotAt = async (file, label, cell) => {
+    await cell.evaluate((e) => e.scrollIntoView({ block: "center", inline: "center" }));
+    await page.waitForTimeout(300);
     const bytes = await page.screenshot({ path: join(runDir, file) });
     run.screenshots.push({ file: `${runsName}/${spec.name}/${file}`, label, viewport: page.viewportSize(), bytes: bytes.length, sha256: sha(bytes), ...pngInfo(bytes) });
   };
@@ -208,6 +217,10 @@ async function runOne(spec) {
 
   await shot("worksheet-02-result.png", "Plumbing draft result", result);
   await shot("worksheet-03-form.png", "Plumbing worksheet after calculating", form);
+  const rowCell = (rowText, cellText) => result.locator("tr", { hasText: rowText }).first().locator("td", { hasText: cellText }).first();
+  await shotAt("worksheet-05-drainage.png", "Drainage run DR-1: fall 0.5 m, 1 in 60, within the supplied minimum", rowCell("DR-1", "1 in 60"));
+  await shotAt("worksheet-06-catchment.png", "Roof catchment RC-1: 120 m2 at 45 mm/h is 0.0015 m3/s", rowCell("RC-1", "0.0015"));
+  await shotAt("worksheet-07-gas.png", "Gas appliance AP-1 rated for LPG on a natural gas service: Matches service No", result.locator("li", { hasText: "gas-type-mismatch" }).first());
 
   // 7. The draft survives a reload. A screenshot cannot prove persistence, so the
   //    inputs and the calculated result are read back from the project's saved

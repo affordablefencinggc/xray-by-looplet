@@ -1,4 +1,5 @@
 // RE-PROOF (w-services, 2026-10-28): copied from
+// Also added in the re-proof: focused captures centred on the cell each row claims (shotAt).
 // proof/growth/2026-10-22-h06-plumbing-worksheet/browser/plumbing-services.mjs and re-run on the current
 // code. Changes from the original: the pointer-lock guard from walk-lib.mjs, a
 // --expect-red mode (captures go to runs-red/ and the run passes only if every viewport
@@ -62,6 +63,14 @@ async function runOne(spec) {
   const settle = () => page.locator('.workbench[data-hydration-status="ready"]').waitFor({ timeout: 30_000 });
   const shot = async (file, label, target) => {
     if (target) { await target.evaluate((e) => e.scrollIntoView({ block: "start" })); await page.waitForTimeout(250); }
+    const bytes = await page.screenshot({ path: join(runDir, file) });
+    run.screenshots.push({ file: `${runsName}/${spec.name}/${file}`, label, viewport: page.viewportSize(), bytes: bytes.length, sha256: sha(bytes), ...pngInfo(bytes) });
+  };
+  // A capture centred on one cell, scrolled sideways inside its scrolling table if it has
+  // to be, so the figure the row is about is in the picture and not only in the DOM.
+  const shotAt = async (file, label, cell) => {
+    await cell.evaluate((e) => e.scrollIntoView({ block: "center", inline: "center" }));
+    await page.waitForTimeout(300);
     const bytes = await page.screenshot({ path: join(runDir, file) });
     run.screenshots.push({ file: `${runsName}/${spec.name}/${file}`, label, viewport: page.viewportSize(), bytes: bytes.length, sha256: sha(bytes), ...pngInfo(bytes) });
   };
@@ -192,6 +201,10 @@ async function runOne(spec) {
   check("three-separate-quantities", { row: supportRow });
 
   await shot("services-02-result.png", "Plumbing services draft result", result);
+  const cellOf = (rowText, index) => result.locator("tr", { hasText: rowText }).first().locator("td").nth(index);
+  await shotAt("services-03-reference-head.png", "Reference case RC-1: 9.81 kPa of water is a computed head loss of 1 m against a published 1 m", cellOf("QA synthetic published case", 7));
+  await shotAt("services-04-outlet.png", "Outlet OUT-2: 0.0015 m3/s into a stated 0.001 m3/s, 150 per cent, not within capacity", cellOf("OUT-2", 4));
+  await shotAt("services-05-supports.png", "Support run PR-2: 30 m bare pipe, 12 m insulation, 10 supports against a designed 11", cellOf("PR-2", 10));
 
   await context.close();
 }
