@@ -67,6 +67,7 @@ export function describeArchitectChange(before: ArchitectProject, after: Archite
   }
 
   if (!changes.size) {
+    if (JSON.stringify(before.calloutPlacements ?? null) !== JSON.stringify(after.calloutPlacements ?? null)) return "change callouts";
     if (before.name !== after.name) return "rename design";
     return "change design settings";
   }

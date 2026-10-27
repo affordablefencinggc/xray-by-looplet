@@ -146,6 +146,7 @@ import { addReference, type SheetReference } from "./sheetReferenceRules.ts";
 import { CALLOUT_RADIUS_MM, calloutGlyph, calloutsForSheet } from "./sheetCallouts.ts";
 import { placeCallout, removeCalloutPlacement } from "./sheetCalloutPlacements.ts";
 import { paperSize } from "./sheets.ts";
+import { describeArchitectChange } from "./editingFeedback.ts";
 
 let d12seq = 0;
 const d12id = () => `d12-${++d12seq}`;
@@ -305,4 +306,15 @@ test("D-12: a placed callout is drawn on the exported sheet where it was placed,
     assert.ok(Math.abs(run.x + width / 2 - g.x * MM) < 0.25, `${g.text} is centred under the bubble: ${run.x + width / 2} vs ${g.x * MM}`);
     assert.ok(Math.abs(run.y - (h - g.y) * MM) < 0.25, `${g.text} is on the baseline the glyph gives: ${run.y} vs ${(h - g.y) * MM}`);
   }
+});
+
+test("D-12: Undo and Redo name a change to where callouts are placed, not 'change design settings'", () => {
+  const before = demonstration("d12-undo-label");
+  const placed = { ...before, calloutPlacements: [{ referenceId: "ref-1", x: 100, y: 80 }] };
+  const moved = { ...before, calloutPlacements: [{ referenceId: "ref-1", x: 130, y: 90 }] };
+  assert.equal(describeArchitectChange(before, placed), "change callouts", "placing the first one");
+  assert.equal(describeArchitectChange(placed, before), "change callouts", "taking the last one off");
+  assert.equal(describeArchitectChange(placed, moved), "change callouts", "moving one");
+  assert.equal(describeArchitectChange(placed, { ...placed }), "change design settings", "nothing about callouts changed: the general label");
+  assert.equal(describeArchitectChange(before, { ...before, name: "Renamed" }), "rename design", "a rename is still a rename");
 });
