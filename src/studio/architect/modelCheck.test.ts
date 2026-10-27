@@ -27,7 +27,7 @@ test("a wall drawn twice is a duplicate, in either direction, and says what that
     assert.equal(issues.length, 1);
     assert.equal(issues[0].code, "duplicate-wall");
     assert.match(issues[0].message, /hidden duplicate surface/);
-    assert.match(issues[0].message, /adds 27\.00 m2 of wall face where 13\.50 m2 is built/, "the numbers are measured, not assumed");
+    assert.match(issues[0].message, /adds 27\.00 m2 of wall face where 13\.50 m2 is drawn/, "the numbers are measured, not assumed");
     assert.doesNotMatch(issues[0].message, /count twice/, "the design quantities do not count a duplicate twice, so the message must not say they do");
   }
 });
@@ -122,9 +122,9 @@ test("a duplicate wall says what the design quantities take, measured, and that 
   const issues = checkModel(dup);
   assert.deepEqual(codes(issues), ["duplicate-wall"]);
   assert.match(issues[0].message, /The design quantities count 13\.50 m2 for "a" and 0\.00 m2 for "b"/);
-  assert.match(issues[0].message, /a program reading those files adds 27\.00 m2 of wall face where 13\.50 m2 is built/);
+  assert.match(issues[0].message, /a program reading those files adds 27\.00 m2 of wall face where 13\.50 m2 is drawn/);
   assert.doesNotMatch(issues[0].message, /count twice/);
-  assert.deepEqual([issues[0].numbers?.listedM2, issues[0].numbers?.builtM2], [27, 13.5]);
+  assert.deepEqual([issues[0].numbers?.listedM2, issues[0].numbers?.drawnM2], [27, 13.5]);
   // The claim that the exports contain both walls is itself checked against the real exporter.
   assert.equal((exportIfc(dup).match(/IFCWALL\(/g) ?? []).length, 2, "the IFC export lists the wall twice");
   assert.equal((exportIfc(project([wall("a", [0, 0], [5000, 0])])).match(/IFCWALL\(/g) ?? []).length, 1);
@@ -139,8 +139,8 @@ test("overlapping walls report the overlap length, what the design quantities co
   assert.deepEqual(codes(issues), ["overlapping-walls"]);
   assert.match(issues[0].message, /overlap for 2000 mm/);
   assert.match(issues[0].message, /The design quantities count 13\.50 m2 for "a" and 8\.10 m2 for "b"/);
-  assert.match(issues[0].message, /a program reading those files adds 27\.00 m2 of wall face where 21\.60 m2 is built/);
-  assert.deepEqual([issues[0].numbers?.overlapMm, issues[0].numbers?.listedM2, issues[0].numbers?.builtM2], [2000, 27, 21.6]);
+  assert.match(issues[0].message, /a program reading those files adds 27\.00 m2 of wall face where 21\.60 m2 is drawn/);
+  assert.deepEqual([issues[0].numbers?.overlapMm, issues[0].numbers?.listedM2, issues[0].numbers?.drawnM2], [2000, 27, 21.6]);
 });
 
 test("two slabs that overlap are found with the area counted twice; touching slabs, separate heights and replacement pairs are not", () => {
@@ -252,9 +252,9 @@ test("a demolished wall no longer encloses a room, even though the app still dra
   assert.match(issues[0].message, /no wall to its east/);
 });
 
-test("the numbers a finding reports are the numbers the quantities hold: a wall of another height changes the built area", () => {
+test("the numbers a finding reports are the numbers the quantities hold: a wall of another height changes the drawn area", () => {
   const tall = wall("tall", [0, 0], [5000, 0], { height: 3000 }), low = wall("low", [0, 0], [5000, 0], { height: 2400 });
   const issues = checkModel(project([tall, low]));
   assert.equal(issues[0].code, "duplicate-wall");
-  assert.deepEqual([issues[0].numbers?.listedM2, issues[0].numbers?.builtM2], [27, 15], "listed 15.0 + 12.0 m2; the 2400 mm wall lies inside the 3000 mm wall, so 15.0 m2 is built");
+  assert.deepEqual([issues[0].numbers?.listedM2, issues[0].numbers?.drawnM2], [27, 15], "listed 15.0 + 12.0 m2; the 2400 mm wall lies inside the 3000 mm wall, so 15.0 m2 is drawn");
 });

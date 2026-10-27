@@ -86,10 +86,10 @@ export function checkModel(project: ArchitectProject): ModelIssue[] {
         if (hi - lo <= TOL) continue;
         overlapMm = hi - lo;
       }
-      const listed = faceM2(a) + faceM2(b), built = listed - overlapMm * Math.min(a.height, b.height) / 1e6;
+      const listed = faceM2(a) + faceM2(b), drawn = listed - overlapMm * Math.min(a.height, b.height) / 1e6;
       const ca = countedM2(a.id), cb = countedM2(b.id);
-      const effect = ca === null || cb === null ? "" : ` The design quantities count ${m2(ca)} m2 for ${name(a)} and ${m2(cb)} m2 for ${name(b)}, but the DXF and IFC exports contain both walls in full, so a program reading those files adds ${m2(listed)} m2 of wall face where ${m2(built)} m2 is built.`;
-      const numbers = { overlapMm: r4(overlapMm), listedM2: r4(listed), builtM2: r4(built), ...(ca === null || cb === null ? {} : { countedFirstM2: r4(ca), countedSecondM2: r4(cb) }) };
+      const effect = ca === null || cb === null ? "" : ` The design quantities count ${m2(ca)} m2 for ${name(a)} and ${m2(cb)} m2 for ${name(b)}, but the DXF and IFC exports contain both walls in full, so a program reading those files adds ${m2(listed)} m2 of wall face where ${m2(drawn)} m2 is drawn.`;
+      const numbers = { overlapMm: r4(overlapMm), listedM2: r4(listed), drawnM2: r4(drawn), ...(ca === null || cb === null ? {} : { countedFirstM2: r4(ca), countedSecondM2: r4(cb) }) };
       if (same) issues.push({ code: "duplicate-wall", elements: [a.id, b.id], numbers, message: `Walls ${name(a)} and ${name(b)} ${where} are drawn between the same two points, so the model has a hidden duplicate surface.${effect} Delete one.` });
       else issues.push({ code: "overlapping-walls", elements: [a.id, b.id], numbers, message: `Walls ${name(a)} and ${name(b)} ${where} run along the same line and overlap for ${Math.round(overlapMm)} mm. Where they overlap there are two surfaces in the same place.${effect} Shorten one so they only meet at their ends.` });
     }
