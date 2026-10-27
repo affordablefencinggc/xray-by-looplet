@@ -1,0 +1,26 @@
+FAIL source and live-wireframe viewers fail closed during a copied-project source handoff (1.2081ms)
+INFO tests 1
+INFO suites 0
+INFO pass 0
+INFO fail 1
+INFO cancelled 0
+INFO skipped 0
+INFO todo 0
+INFO duration_ms 282.5504
+
+FAIL failing tests:
+
+test at src\studio\SourceBuildingViewer.scope.test.ts:91:1
+FAIL source and live-wireframe viewers fail closed during a copied-project source handoff (1.2081ms)
+  AssertionError [ERR_ASSERTION]: a detached PNG footer uses the WebGL renderer's pixel ratio instead of a zero DOM canvas width
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b/src/studio/SourceBuildingViewer.scope.test.ts:125:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'const exported = recordedView ? withRecordedViewNote(output, recordedView.annotation) : output;',
+    expected: /withRecordedViewNote\(output,\s*recordedView\.annotation,\s*scale\)/,
+    operator: 'match',
+    diff: 'simple'
+  }

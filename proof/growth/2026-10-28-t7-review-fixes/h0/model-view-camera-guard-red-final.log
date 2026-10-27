@@ -1,0 +1,110 @@
+PASS high-rise floor identity survives camera recording and malformed IDs are rejected (2.4656ms)
+PASS records actual structured camera only for the matching document and SHA (0.6357ms)
+PASS published arrays are copied and immutable; recorded view stays separate from later orbit (0.1501ms)
+PASS source replacement clears both views while same-source tab changes preserve them (0.1607ms)
+PASS malformed projection, source or nonfinite camera cannot enter the session (0.1684ms)
+PASS identical view does not republish while scene and options remain immutable (0.2139ms)
+PASS same document and SHA from a copied project never shares a camera or viewer-session key (0.1834ms)
+PASS R-08: a snapshot keeps the selected part and the note typed when it was recorded (0.12ms)
+PASS R-08: a note over the limit and a malformed selection are refused (0.1954ms)
+PASS R-08: the designed scene publishes a view, but recording a camera for a source drawing is refused with the existing message and records nothing (0.2408ms)
+PASS R-08(b): only validated records for the project's current drawing identities enter a backup (0.4295ms)
+PASS R-07(b): the recorded note is exportable only while camera, scene, selection and display options still match (0.2169ms)
+FAIL R-07(b): camera, source and scene changes suppress the old recorded note (1.2568ms)
+PASS R-07(b): a detached pixel-ratio-2 export keeps the note text at the renderer's pixel scale (0.305ms)
+PASS R-08: a recorded view written to storage reads back with its camera, selection, source identity and note (0.2404ms)
+PASS R-08: a stored record is not adopted for another source, another project, a changed schema or a camera out of bounds (0.4344ms)
+PASS R-08: unreadable stored bytes never throw and never change the store; a failed write leaves what was stored (0.2476ms)
+PASS R-08: a restore request is held until the viewer takes it, and a source change cancels it (0.0812ms)
+PASS R-08: the saved record is additive: other stored records are untouched, a store without it loads nothing, and a record at its largest stays far below the read cap (0.3641ms)
+PASS R-08: a view that is oversized or outside the bounds is not written, and what was stored stays (3.7482ms)
+INFO tests 20
+INFO suites 0
+INFO pass 19
+INFO fail 1
+INFO cancelled 0
+INFO skipped 0
+INFO todo 0
+INFO duration_ms 118.3734
+
+FAIL failing tests:
+
+test at src\studio\modelViewSnapshot.test.ts:135:1
+FAIL R-07(b): camera, source and scene changes suppress the old recorded note (1.2568ms)
+  AssertionError [ERR_ASSERTION]: projection matrix change must not retain the old note
+  + actual - expected
+
+  + {
+  +   annotation: 'Check the north corner',
+  +   camera: {
+  +     far: 400,
+  +     near: 0.05,
+  +     position: [
+  +       10,
+  +       20,
+  +       30
+  +     ],
+  +     projection: 'perspective',
+  +     projectionMatrix: [
+  +       1,
+  +       0,
+  +       0,
+  +       0,
+  +       0,
+  +       1,
+  +       0,
+  +       0,
+  +       0,
+  +       0,
+  +       1,
+  +       0,
+  +       0,
+  +       0,
+  +       0,
+  +       1
+  +     ],
+  +     target: [
+  +       0,
+  +       1,
+  +       2
+  +     ],
+  +     up: [
+  +       0,
+  +       1,
+  +       0
+  +     ],
+  +     zoom: 1
+  +   },
+  +   capturedAt: '2026-10-27T23:29:05.410Z',
+  +   documentId: 'plan-a',
+  +   projectId: 'project-alpha',
+  +   sceneId: 'caroline',
+  +   sceneSha256: 'cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc',
+  +   schema: 'xray.model-view/v3',
+  +   selection: null,
+  +   sourceSha256: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+  +   view: {
+  +     cutaway: false,
+  +     explode: false,
+  +     level: 'all',
+  +     plan: false,
+  +     roof: true,
+  +     wireframe: false
+  +   }
+  + }
+  - null
+
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b/src/studio/modelViewSnapshot.test.ts:154:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { schema: 'xray.model-view/v3', projectId: 'project-alpha', documentId: 'plan-a', sourceSha256: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', sceneId: 'caroline', sceneSha256: 'cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc', view: { wireframe: false, roof: true, cutaway: false, explode: false, plan: false, level: 'all' }, capturedAt: '2026-10-27T23:29:05.410Z', selection: null, annotation: 'Check the north corner', camera: { projection: 'perspective', position: [Array], target: [Array], up: [Array], zoom: 1, near: 0.05, far: 400, projectionMatrix: [Array] } },
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

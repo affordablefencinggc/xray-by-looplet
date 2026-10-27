@@ -1,0 +1,28 @@
+PASS high-rise floor identity survives camera recording and malformed IDs are rejected (2.8469ms)
+PASS records actual structured camera only for the matching document and SHA (0.7069ms)
+PASS published arrays are copied and immutable; recorded view stays separate from later orbit (0.1678ms)
+PASS source replacement clears both views while same-source tab changes preserve them (0.1666ms)
+PASS malformed projection, source or nonfinite camera cannot enter the session (0.1822ms)
+PASS identical view does not republish while scene and options remain immutable (0.2204ms)
+PASS same document and SHA from a copied project never shares a camera or viewer-session key (0.1979ms)
+PASS R-08: a snapshot keeps the selected part and the note typed when it was recorded (0.123ms)
+PASS R-08: a note over the limit and a malformed selection are refused (0.1932ms)
+PASS R-08: the designed scene publishes a view, but recording a camera for a source drawing is refused with the existing message and records nothing (0.257ms)
+PASS R-08(b): only validated records for the project's current drawing identities enter a backup (0.4456ms)
+PASS R-07(b): the recorded note is exportable only while camera, scene, selection and display options still match (0.2134ms)
+PASS R-07(b): camera, source and scene changes suppress the old recorded note (0.3935ms)
+PASS R-07(b): a detached pixel-ratio-2 export keeps the note text at the renderer's pixel scale (0.3094ms)
+PASS R-08: a recorded view written to storage reads back with its camera, selection, source identity and note (0.2542ms)
+PASS R-08: a stored record is not adopted for another source, another project, a changed schema or a camera out of bounds (0.4264ms)
+PASS R-08: unreadable stored bytes never throw and never change the store; a failed write leaves what was stored (0.2634ms)
+PASS R-08: a restore request is held until the viewer takes it, and a source change cancels it (0.0817ms)
+PASS R-08: the saved record is additive: other stored records are untouched, a store without it loads nothing, and a record at its largest stays far below the read cap (0.265ms)
+PASS R-08: a view that is oversized or outside the bounds is not written, and what was stored stays (2.9312ms)
+INFO tests 20
+INFO suites 0
+INFO pass 20
+INFO fail 0
+INFO cancelled 0
+INFO skipped 0
+INFO todo 0
+INFO duration_ms 119.3658
