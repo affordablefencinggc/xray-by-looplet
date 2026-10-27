@@ -3,10 +3,11 @@
  * edits is marked out of date instead of looking current. The exported files themselves are not changed (a CSV or PDF that other tools read
  * keeps its format); the log is the stamp: kind, file name, time, the revision of the thing it came from, and the SHA-256 of the exact bytes.
  */
+import { readSignOff, validSignOff, type ExportSignOff } from "./exportSignOff.ts";
 export const EXPORT_LOG_LIMIT = 50;
 export type ExportBasis = "project" | "design" | "price-books" | "electrical-drafts";
 export type ExportKind = "takeoff-summary-csv" | "takeoff-evidence-csv" | "evidence-manifest" | "sheet-pdf" | "priced-worksheet-csv" | "architect-dxf" | "architect-dwg" | "architect-ifc" | "electrical-summary-html" | "electrical-summary-csv" | "electrical-summary-json" | "electrical-summary-manifest";
-export type ExportEntry = { id: string; kind: ExportKind; filename: string; at: string; basis: ExportBasis; revision: number; sha256: string; bytes: number };
+export type ExportEntry = { id: string; kind: ExportKind; filename: string; at: string; basis: ExportBasis; revision: number; sha256: string; bytes: number; signOff?: ExportSignOff };
 export type ExportStorage = Pick<Storage, "getItem" | "setItem">;
 
 export const EXPORT_BASIS: Record<ExportKind, ExportBasis> = {
@@ -38,7 +39,8 @@ function valid(entry: unknown): entry is ExportEntry {
   if (!entry || typeof entry !== "object") return false;
   const e = entry as Record<string, unknown>;
   return typeof e.id === "string" && typeof e.kind === "string" && KINDS.has(e.kind) && typeof e.filename === "string" && typeof e.at === "string"
-    && (e.basis === "project" || e.basis === "design" || e.basis === "price-books" || e.basis === "electrical-drafts") && Number.isInteger(e.revision) && typeof e.sha256 === "string" && /^[0-9a-f]{64}$/.test(e.sha256) && Number.isInteger(e.bytes);
+    && (e.basis === "project" || e.basis === "design" || e.basis === "price-books" || e.basis === "electrical-drafts") && Number.isInteger(e.revision) && typeof e.sha256 === "string" && /^[0-9a-f]{64}$/.test(e.sha256) && Number.isInteger(e.bytes)
+    && (e.signOff === undefined || validSignOff(e.signOff));
 }
 
 /** Newest first. An unreadable log reads as empty and is never rewritten by a read. */
@@ -71,7 +73,8 @@ export async function recordExport(storage: ExportStorage | null, projectId: str
         if (entries.length !== parsed.entries.length) throw Error("some entries unreadable");
       } catch { storage.setItem(`${key}:recovery:${Date.now()}`, raw); }
     }
-    const entry: ExportEntry = { id: input.id ?? crypto.randomUUID(), kind: input.kind, filename: input.filename, at: input.at ?? new Date().toISOString(), basis: EXPORT_BASIS[input.kind], revision: input.revision, sha256, bytes };
+    const signOff = readSignOff(storage, projectId);
+    const entry: ExportEntry = { id: input.id ?? crypto.randomUUID(), kind: input.kind, filename: input.filename, at: input.at ?? new Date().toISOString(), basis: EXPORT_BASIS[input.kind], revision: input.revision, sha256, bytes, ...(signOff ? { signOff } : {}) };
     storage.setItem(key, JSON.stringify({ projectId, entries: [entry, ...entries].slice(0, EXPORT_LOG_LIMIT) }));
     return true;
   } catch { return false; }
@@ -86,4 +89,16 @@ export function exportStatus(entry: ExportEntry, currentRevisions: Partial<Recor
   if (now === entry.revision) return { state: "current", text: `Current: made from ${what} revision ${entry.revision}, which is still the latest.` };
   if (now > entry.revision) return { state: "out-of-date", text: `Out of date: made from ${what} revision ${entry.revision}; it is now revision ${now}. Export again to get a current copy.` };
   return { state: "unknown", text: `Cannot tell: this file says revision ${entry.revision} but the ${what} is at ${now}, which is older (a restored or replaced project).` };
+}
+
+export type SignOffStatus = { state: "signed" | "signed-earlier" | "signed-unknown" | "unsigned"; text: string };
+/** What the entry says about who checked it: signed at a revision, signed but the source moved on after, signed with no revision recorded, or not signed. */
+export function signOffStatus(entry: Pick<ExportEntry, "basis" | "revision" | "signOff">): SignOffStatus {
+  const s = entry.signOff;
+  if (!s) return { state: "unsigned", text: "No professional sign-off recorded for this export." };
+  const what = BASIS_LABEL[entry.basis], who = `Checked by ${s.checker} (typed, not verified), signed ${s.signedAt.slice(0, 10)}`, limits = `Declared limitations: ${s.limitations}`;
+  const covered = s.revisions[entry.basis];
+  if (covered === undefined) return { state: "signed-unknown", text: `${who}; the ${what} revision it covers was not recorded. ${limits}` };
+  if (entry.revision > covered) return { state: "signed-earlier", text: `${who} at ${what} revision ${covered}, but this export was made from revision ${entry.revision}: the sign-off may not cover the changes since. ${limits}` };
+  return { state: "signed", text: `${who} at ${what} revision ${covered}. ${limits}` };
 }

@@ -1,12 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { EXPORT_BASIS, EXPORT_LOG_LIMIT, exportLogKey, exportStatus, readExportLog, recordExport, sha256OfBytes, type ExportEntry } from "./exportLog.ts";
+import { EXPORT_BASIS, EXPORT_LOG_LIMIT, exportLogKey, exportStatus, readExportLog, recordExport, sha256OfBytes, signOffStatus, type ExportEntry } from "./exportLog.ts";
+import { normaliseExportSignOff, readSignOff, saveSignOff, signOffKey } from "./exportSignOff.ts";
 import { defaultLayers, demonstration, emptyProject, newWall, removeEntity, revise, validateProject, type ArchitectProject } from "./architect/model.ts";
 import { designQuantities } from "./architect/geometry.ts";
 import { designSyncSummary, syncDesignMaterials } from "./architect/materialBridge.ts";
 import { authoredSheets } from "./architect/authoredSheetSet.ts";
-import { reviewIssueSet } from "./architect/issueSet.ts";
+import { normaliseSignOff, reviewIssueSet, SIGN_OFF_CHECKER_MAX, SIGN_OFF_LIMITATIONS_MAX } from "./architect/issueSet.ts";
 import { recordDrawingIssue } from "./architect/issueHistory.ts";
 import { createProjectMaterials, type ProjectMaterials } from "./construction/projectMaterials.ts";
 import { addPricedLine, appendPriceBookRevision, emptyPriceBookLibrary, type PriceImport } from "./pricing/priceBooks.ts";
@@ -261,4 +262,87 @@ test("Evidence & exports shows the check beside the export list", () => {
   const panel = readFileSync(new URL("./ExportLogPanel.tsx", import.meta.url), "utf8");
   assert.match(panel, /<ConsistencyPanel \/>/);
   assert.match(readFileSync(new URL("./ConsistencyPanel.tsx", import.meta.url), "utf8"), /aria-label="Drawing, model and quantity check"/);
+});
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+// Q-10 (second slice): the declared checker and limitations are frozen into every logged export, and say when the source moved on afterwards.
+// ---------------------------------------------------------------------------------------------------------------------------------
+const REVS = { project: 3, design: 2, "price-books": 1 };
+const NOW = new Date("2026-10-27T03:00:00Z");
+
+test("the export sign-off follows the same rules as the drawing issue sign-off: both or neither, tidied, limited in length", () => {
+  const table: Array<[string, string]> = [["", ""], ["  ", " "], ["A. Checker", ""], ["", "Geometry only"], ["  A.  Checker ", " Geometry   only "], ["x".repeat(120), "y"], ["x".repeat(121), "y"], ["x", "y".repeat(500)], ["x", "y".repeat(501)]];
+  for (const [checker, limitations] of table) {
+    let issue: ReturnType<typeof normaliseSignOff> | "refused", mine: ReturnType<typeof normaliseExportSignOff> | "refused";
+    try { issue = normaliseSignOff(checker, limitations); } catch { issue = "refused"; }
+    try { mine = normaliseExportSignOff(checker, limitations); } catch { mine = "refused"; }
+    assert.deepEqual(mine, issue, JSON.stringify([checker.slice(0, 12), limitations.slice(0, 12)]));
+  }
+  assert.throws(() => normaliseExportSignOff("A. Checker", ""), /State what this check does not cover, or clear the checker name\./);
+  assert.throws(() => normaliseExportSignOff("", "Geometry only"), /Name who checked, or clear the declared limitations\./);
+  assert.equal(SIGN_OFF_CHECKER_MAX, 120);
+  assert.equal(SIGN_OFF_LIMITATIONS_MAX, 500);
+});
+
+test("a saved sign-off is read back per project; blank clears it; one half is refused and nothing changes; hostile bytes read as none", () => {
+  const s = store();
+  assert.equal(readSignOff(s, "job-1"), null);
+  const refused = saveSignOff(s, "job-1", "A. Checker", "", REVS, NOW);
+  assert.deepEqual(refused, { ok: false, error: "State what this check does not cover, or clear the checker name." });
+  assert.equal(readSignOff(s, "job-1"), null, "nothing was written");
+  const saved = saveSignOff(s, "job-1", "  A.  Checker ", " Geometry only; not structural ", REVS, NOW);
+  assert.equal(saved.ok, true);
+  assert.deepEqual(readSignOff(s, "job-1"), { checker: "A. Checker", limitations: "Geometry only; not structural", signedAt: "2026-10-27T03:00:00.000Z", revisions: REVS });
+  assert.equal(readSignOff(s, "job-2"), null, "another project has none");
+  assert.deepEqual(saveSignOff(s, "job-1", "", "", REVS, NOW), { ok: true, signOff: null });
+  assert.equal(readSignOff(s, "job-1"), null, "blank clears it");
+  const hostile = store({ [signOffKey("job-1")]: "{not json" }), foreign = store({ [signOffKey("job-1")]: JSON.stringify({ projectId: "job-9", signOff: { checker: "x", limitations: "y", signedAt: NOW.toISOString(), revisions: {} } }) });
+  assert.equal(readSignOff(hostile, "job-1"), null);
+  assert.equal(readSignOff(foreign, "job-1"), null, "a sign-off recorded for another project is not used");
+  const full = { getItem: () => null, setItem: () => { throw Error("QuotaExceededError"); } };
+  const failed = saveSignOff(full, "job-1", "A. Checker", "Geometry only", REVS, NOW);
+  assert.equal(failed.ok, false);
+  assert.match(failed.ok ? "" : failed.error, /The sign-off was not saved: this browser's storage is full or unavailable/);
+});
+
+test("an export freezes the sign-off in force when it was made; changing the sign-off later does not rewrite earlier entries", async () => {
+  const s = store();
+  await recordExport(s, "job-1", { kind: "takeoff-summary-csv", filename: "a.csv", revision: 3, data: "a" });
+  saveSignOff(s, "job-1", "A. Checker", "Geometry only", REVS, NOW);
+  await recordExport(s, "job-1", { kind: "architect-dxf", filename: "d.dxf", revision: 2, data: "b" });
+  saveSignOff(s, "job-1", "B. Reviewer", "Quantities only", { ...REVS, design: 4 }, new Date("2026-10-28T03:00:00Z"));
+  await recordExport(s, "job-1", { kind: "architect-dxf", filename: "d.dxf", revision: 4, data: "c" });
+  const log = readExportLog(s, "job-1");
+  assert.deepEqual(log.map(e => e.signOff?.checker ?? null), ["B. Reviewer", "A. Checker", null], "newest first: the unsigned export stays unsigned");
+  assert.equal(log[1].signOff?.limitations, "Geometry only");
+  saveSignOff(s, "job-1", "", "", REVS, NOW);
+  await recordExport(s, "job-1", { kind: "sheet-pdf", filename: "A-101.pdf", revision: 4, data: "d" });
+  assert.equal("signOff" in readExportLog(s, "job-1")[0], false, "a cleared sign-off leaves no key on the new entry");
+  assert.equal(readExportLog(s, "job-1")[1].signOff?.checker, "B. Reviewer", "earlier entries keep what they were made with");
+});
+
+test("an entry with a malformed sign-off is not trusted: the log keeps the raw bytes aside before it replaces them", async () => {
+  const good = { id: "x", kind: "sheet-pdf", filename: "a.pdf", at: "2026-10-24T00:00:00.000Z", basis: "design", revision: 1, sha256: "a".repeat(64), bytes: 1 };
+  const s = store({ [exportLogKey("job-1")]: JSON.stringify({ projectId: "job-1", entries: [{ ...good, signOff: { checker: 7, limitations: "y" } }] }) });
+  assert.deepEqual(readExportLog(s, "job-1"), []);
+  assert.equal(await recordExport(s, "job-1", { kind: "sheet-pdf", filename: "b.pdf", revision: 1, data: "z" }), true);
+  assert.equal(readExportLog(s, "job-1").length, 1);
+});
+
+test("the sign-off status says signed, signed but the source moved on, signed with no revision recorded, or not signed", () => {
+  const base = { id: "x", kind: "architect-dxf" as const, filename: "d.dxf", at: "2026-10-27T03:00:00.000Z", basis: "design" as const, sha256: "a".repeat(64), bytes: 1 };
+  const signOff = { checker: "A. Checker", limitations: "Geometry only", signedAt: "2026-10-27T03:00:00.000Z", revisions: { design: 2 } };
+  assert.deepEqual(signOffStatus({ ...base, revision: 2 }), { state: "unsigned", text: "No professional sign-off recorded for this export." });
+  assert.deepEqual(signOffStatus({ ...base, revision: 2, signOff }), { state: "signed", text: "Checked by A. Checker (typed, not verified), signed 2026-10-27 at architectural design revision 2. Declared limitations: Geometry only" });
+  assert.deepEqual(signOffStatus({ ...base, revision: 5, signOff }), { state: "signed-earlier", text: "Checked by A. Checker (typed, not verified), signed 2026-10-27 at architectural design revision 2, but this export was made from revision 5: the sign-off may not cover the changes since. Declared limitations: Geometry only" });
+  const priced: ExportEntry = { ...base, basis: "price-books", kind: "priced-worksheet-csv", revision: 1, signOff };
+  assert.equal(signOffStatus(priced).state, "signed-unknown");
+  assert.match(signOffStatus(priced).text, /the price books revision it covers was not recorded/);
+});
+
+test("Evidence & exports lists the sign-off with each export and has the form to set it", () => {
+  const panel = readFileSync(new URL("./ExportLogPanel.tsx", import.meta.url), "utf8");
+  assert.match(panel, /aria-label="Sign-off for exports"/);
+  assert.match(panel, /signOffStatus\(entry\)/);
+  assert.match(panel, /saveSignOff\(/);
 });
