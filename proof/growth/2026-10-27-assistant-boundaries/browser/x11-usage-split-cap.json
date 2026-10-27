@@ -2,13 +2,13 @@
   "schema": "xray.x11.usage-split-cap/v1",
   "baseUrl": "http://127.0.0.1:8133/",
   "mode": "green",
-  "startedAt": "2026-10-27T18:49:58.889Z",
+  "startedAt": "2026-10-27T20:02:49.386Z",
   "host": "Daniels",
   "node": "v24.19.0",
   "fixtures": {},
   "source": {
-    "commit": "3ac0c9f94097e89da1770c7897208555cac9bb28",
-    "subject": "Merge origin/codex/automatic-live-plan-trace-20261017 into feature/assistant-boundaries # checkpoint: merge-integration-into-assistant-boundaries",
+    "commit": "9388118deab1528c05f80c11e1402251e71b812c",
+    "subject": "proof: clear the earlier red runs before the final sweep on the review-fixed tip # checkpoint: clear-red-runs",
     "changes": ""
   },
   "runs": [
@@ -75,7 +75,7 @@
             {
               "id": "operation-b-has-its-own-record",
               "pass": true,
-              "text": "3fa02260-d9f3-40af-b559-b55ccf67ffa1"
+              "text": "791071fc-d570-4a7a-9602-4c145a512b1d"
             },
             {
               "id": "the-history-prices-each-operation-on-its-own",
@@ -199,7 +199,7 @@
             {
               "id": "operation-b-has-its-own-record",
               "pass": true,
-              "text": "6498843e-1b13-4d22-acd0-b809a1779746"
+              "text": "346e2de0-0f45-4074-bc59-520e330c1e38"
             },
             {
               "id": "the-history-prices-each-operation-on-its-own",
@@ -270,8 +270,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 157145,
-      "sha256": "238a5fc2cc3f97e34693c7a3ff63697d32c16407366b37bf534c3f4bac8c8006"
+      "bytes": 157165,
+      "sha256": "446e8c9ff52579ee3886f1827a0f99943b09e9f71913b63dd4a06adf99c3e81d"
     },
     {
       "kind": "the settings with an input price and an output price entered, each with its own field, and the source",
@@ -290,8 +290,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 161363,
-      "sha256": "9c71ae05dedcd7b64975a1357b86d5b5a92cbcce9ddf2369bc7b702504f689dd"
+      "bytes": 161378,
+      "sha256": "d62f4aa030228632c70dc1f05d79219a3471ba017038c757a29e0d8610074f7a"
     },
     {
       "kind": "operation B: one response had no split, so 2,000 tokens are priced at the higher rate (AUD 0.0354) and the line says so",
@@ -310,8 +310,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 164648,
-      "sha256": "69d630b1675881fae9f86480ec84b2feed7b8682bee649211dabde7e8efbb47e"
+      "bytes": 164643,
+      "sha256": "96151601659c610753be05480b8c63344ee79041f0555b40934d625a4bef5b03"
     },
     {
       "kind": "the cap on provider-reported tokens set to 5,000 for one task",
@@ -330,8 +330,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 152745,
-      "sha256": "4ddace456e8418fe529c8484b0663efb81b3af8fddfd5014bc8a9f844fba303d"
+      "bytes": 152765,
+      "sha256": "388cd1601bd4bfa7a6d627f7816c60029104871410368dc632da1f48e8c529dd"
     },
     {
       "kind": "the capped task's record: 6,000 tokens reported, blocked, with its next action naming the cap",
@@ -340,8 +340,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 154780,
-      "sha256": "b37f5d90903aaf0a09e5a3a19921d7de695610d0b92467fe2d907579c1e20a3e"
+      "bytes": 154802,
+      "sha256": "3f17493e3d74bce9a3133e23d004e1037f96ed63ddf67e040777054a8239d942"
     },
     {
       "kind": "operation A: 6,500 tokens with the provider's 5,000 input and 1,500 output, and no cost because no rate is entered",
@@ -360,8 +360,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 161284,
-      "sha256": "18be1079c61ed100c17ed90149edf780c745b7aaeab2b015a81ee365b595ae37"
+      "bytes": 161303,
+      "sha256": "f6628824ab0314f3c62ae67f8151da85544a2719661c7f399cec4158925eaf69"
     },
     {
       "kind": "operation A: AUD 0.0375 = 5,000 input at 3.00 plus 1,500 output at 15.00 per million, rounded up once (checked independently)",
@@ -370,8 +370,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 169947,
-      "sha256": "5a3f6e6304aa4d2bcee4ce1e6dffa8b41376135600461524c5b6535fa6dd67fc"
+      "bytes": 169973,
+      "sha256": "579701b39ec4b810e6670dd23cde40b3b861ff8ca36f03659e35d0d053ad8599"
     },
     {
       "kind": "operation B: one response had no split, so 2,000 tokens are priced at the higher rate (AUD 0.0354) and the line says so",
@@ -400,8 +400,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 172170,
-      "sha256": "4164dfc84b67f1a3c639a6e1b9dae83a3c442e59dc305037b39eebd232d40c42"
+      "bytes": 172148,
+      "sha256": "c6b8e5fe19f266a886e1087f6f5328c4b35b5e35a7fdc1eae2428f8886d30681"
     },
     {
       "kind": "the task whose first response reported 6,000 tokens stops before its second request; the chat says which cap was reached",
@@ -489,7 +489,7 @@
         {
           "id": "operation-b-has-its-own-record",
           "pass": true,
-          "text": "3fa02260-d9f3-40af-b559-b55ccf67ffa1"
+          "text": "791071fc-d570-4a7a-9602-4c145a512b1d"
         },
         {
           "id": "the-history-prices-each-operation-on-its-own",
@@ -604,7 +604,7 @@
         {
           "id": "operation-b-has-its-own-record",
           "pass": true,
-          "text": "6498843e-1b13-4d22-acd0-b809a1779746"
+          "text": "346e2de0-0f45-4074-bc59-520e330c1e38"
         },
         {
           "id": "the-history-prices-each-operation-on-its-own",
@@ -664,5 +664,5 @@
       ]
     }
   ],
-  "finishedAt": "2026-10-27T18:51:44.482Z"
+  "finishedAt": "2026-10-27T20:04:19.176Z"
 }

@@ -1,0 +1,210 @@
+{
+  "schema": "xray.x12.human-review/v1",
+  "baseUrl": "http://127.0.0.1:8133/",
+  "mode": "red",
+  "startedAt": "2026-10-27T20:16:01.186Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "9388118deab1528c05f80c11e1402251e71b812c",
+    "subject": "proof: clear the earlier red runs before the final sweep on the review-fixed tip # checkpoint: clear-red-runs",
+    "changes": "M src/studio/assistant/PermissionControls.tsx"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "draw prompt with preview: Allow once is inside the viewport and is what a pointer hits",
+              "pass": true,
+              "text": "{\"name\":\"Allow once\",\"present\":true,\"inside\":true,\"hitSelf\":true}"
+            },
+            {
+              "id": "draw prompt with preview: Allow for this chat is inside the viewport and is what a pointer hits",
+              "pass": true,
+              "text": "{\"name\":\"Allow for this chat\",\"present\":true,\"inside\":true,\"hitSelf\":true}"
+            },
+            {
+              "id": "draw prompt with preview: Deny is inside the viewport and is what a pointer hits",
+              "pass": true,
+              "text": "{\"name\":\"Deny\",\"present\":true,\"inside\":true,\"hitSelf\":true}"
+            },
+            {
+              "id": "draw prompt with preview: nothing is drawn over the card",
+              "pass": true,
+              "text": "[]"
+            },
+            {
+              "id": "the-prompt-shows-a-ready-preview",
+              "pass": false,
+              "text": "null"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "draw prompt with preview: Allow once is inside the viewport and is what a pointer hits",
+              "pass": true,
+              "text": "{\"name\":\"Allow once\",\"present\":true,\"inside\":true,\"hitSelf\":true}"
+            },
+            {
+              "id": "draw prompt with preview: Allow for this chat is inside the viewport and is what a pointer hits",
+              "pass": true,
+              "text": "{\"name\":\"Allow for this chat\",\"present\":true,\"inside\":true,\"hitSelf\":true}"
+            },
+            {
+              "id": "draw prompt with preview: Deny is inside the viewport and is what a pointer hits",
+              "pass": true,
+              "text": "{\"name\":\"Deny\",\"present\":true,\"inside\":true,\"hitSelf\":true}"
+            },
+            {
+              "id": "draw prompt with preview: nothing is drawn over the card",
+              "pass": true,
+              "text": "[]"
+            },
+            {
+              "id": "the-prompt-shows-a-ready-preview",
+              "pass": false,
+              "text": "null"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "what the page showed when the check failed: desktop-1280x800: the-prompt-shows-a-ready-preview: null",
+      "file": "runs-red-no-preview/x12/desktop-1280x800/red-at-the-failed-check.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 158253,
+      "sha256": "8eee2ed8118b2030e2e2d22d4ac093fd58b65012da5a6ba6077dbec436b49057"
+    },
+    {
+      "kind": "what the page showed when the check failed: tablet-834x1112: the-prompt-shows-a-ready-preview: null",
+      "file": "runs-red-no-preview/x12/tablet-834x1112/red-at-the-failed-check.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 170026,
+      "sha256": "483c1614022060562c145cd2ea02ca86747632bd6632eb36ebbada1b25c624cc"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "draw prompt with preview: Allow once is inside the viewport and is what a pointer hits",
+          "pass": true,
+          "text": "{\"name\":\"Allow once\",\"present\":true,\"inside\":true,\"hitSelf\":true}"
+        },
+        {
+          "id": "draw prompt with preview: Allow for this chat is inside the viewport and is what a pointer hits",
+          "pass": true,
+          "text": "{\"name\":\"Allow for this chat\",\"present\":true,\"inside\":true,\"hitSelf\":true}"
+        },
+        {
+          "id": "draw prompt with preview: Deny is inside the viewport and is what a pointer hits",
+          "pass": true,
+          "text": "{\"name\":\"Deny\",\"present\":true,\"inside\":true,\"hitSelf\":true}"
+        },
+        {
+          "id": "draw prompt with preview: nothing is drawn over the card",
+          "pass": true,
+          "text": "[]"
+        },
+        {
+          "id": "the-prompt-shows-a-ready-preview",
+          "pass": false,
+          "text": "null"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "draw prompt with preview: Allow once is inside the viewport and is what a pointer hits",
+          "pass": true,
+          "text": "{\"name\":\"Allow once\",\"present\":true,\"inside\":true,\"hitSelf\":true}"
+        },
+        {
+          "id": "draw prompt with preview: Allow for this chat is inside the viewport and is what a pointer hits",
+          "pass": true,
+          "text": "{\"name\":\"Allow for this chat\",\"present\":true,\"inside\":true,\"hitSelf\":true}"
+        },
+        {
+          "id": "draw prompt with preview: Deny is inside the viewport and is what a pointer hits",
+          "pass": true,
+          "text": "{\"name\":\"Deny\",\"present\":true,\"inside\":true,\"hitSelf\":true}"
+        },
+        {
+          "id": "draw prompt with preview: nothing is drawn over the card",
+          "pass": true,
+          "text": "[]"
+        },
+        {
+          "id": "the-prompt-shows-a-ready-preview",
+          "pass": false,
+          "text": "null"
+        }
+      ]
+    }
+  ],
+  "failure": "desktop-1280x800: desktop-1280x800: the-prompt-shows-a-ready-preview: null || tablet-834x1112: tablet-834x1112: the-prompt-shows-a-ready-preview: null",
+  "finishedAt": "2026-10-27T20:16:49.276Z",
+  "screenshotsNote": "A red run keeps only the capture taken when its check failed; the captures it took on the way, all of the working part of the journey, were not kept."
+}

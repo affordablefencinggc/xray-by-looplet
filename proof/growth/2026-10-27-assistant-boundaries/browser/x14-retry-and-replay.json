@@ -2,13 +2,13 @@
   "schema": "xray.x14.retry-and-replay/v1",
   "baseUrl": "http://127.0.0.1:8133/",
   "mode": "green",
-  "startedAt": "2026-10-27T18:55:11.128Z",
+  "startedAt": "2026-10-27T20:07:15.691Z",
   "host": "Daniels",
   "node": "v24.19.0",
   "fixtures": {},
   "source": {
-    "commit": "3ac0c9f94097e89da1770c7897208555cac9bb28",
-    "subject": "Merge origin/codex/automatic-live-plan-trace-20261017 into feature/assistant-boundaries # checkpoint: merge-integration-into-assistant-boundaries",
+    "commit": "9388118deab1528c05f80c11e1402251e71b812c",
+    "subject": "proof: clear the earlier red runs before the final sweep on the review-fixed tip # checkpoint: clear-red-runs",
     "changes": ""
   },
   "runs": [
@@ -151,6 +151,16 @@
               "id": "the-task-record-holds-no-second-drawing",
               "pass": true,
               "text": "0"
+            },
+            {
+              "id": "a-replay-two-messages-later-and-after-a-refused-one-is-refused",
+              "pass": true,
+              "text": "walls 6 -> 6; prompts []"
+            },
+            {
+              "id": "and-says-so-again",
+              "pass": true,
+              "text": "Drew design elements\nSame drawing already applied; not executed. This exact batch was saved at design revision 3 and the design has not changed since. Read the design to confirm what is there before drawing anything else.\nin New project | revision 2"
             },
             {
               "id": "no-unexpected-browser-errors",
@@ -302,6 +312,16 @@
               "text": "0"
             },
             {
+              "id": "a-replay-two-messages-later-and-after-a-refused-one-is-refused",
+              "pass": true,
+              "text": "walls 6 -> 6; prompts []"
+            },
+            {
+              "id": "and-says-so-again",
+              "pass": true,
+              "text": "Drew design elements\nSame drawing already applied; not executed. This exact batch was saved at design revision 3 and the design has not changed since. Read the design to confirm what is there before drawing anything else.\nin New project | revision 2"
+            },
+            {
               "id": "no-unexpected-browser-errors",
               "pass": true,
               "text": ""
@@ -320,8 +340,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 130052,
-      "sha256": "fe82907e910d426fc11706918f0540e21e3a794388154c756b41499f084deefb"
+      "bytes": 130062,
+      "sha256": "3954594cfbaee8eb618919299b6b2b8cb635ab63cdbf752198143d69e88c782c"
     },
     {
       "kind": "the second retry is announced (attempt 3 of 3) before the assistant gives up",
@@ -330,8 +350,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 124996,
-      "sha256": "9850886695d5906a6edfdb086a6256e0dab32676c6a2f9f553f1a4cd8194674d"
+      "bytes": 125023,
+      "sha256": "281caec27b282b98179e8f7549a5452a32841433dd5e4c85c0151043502753ad"
     },
     {
       "kind": "after three attempts the failure is shown with the number of attempts and the statement that the failed attempts changed nothing",
@@ -340,8 +360,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 132067,
-      "sha256": "b44874ee2cad6a6b24d1f0676f0b86c3afcf281a1408a26248a609a3b4c3d150"
+      "bytes": 132123,
+      "sha256": "f6bcf4f4d7a8765ac041626dc58401ff82f57890238eeda2300870303a8966dd"
     },
     {
       "kind": "the setting for automatic retries set to 0 with its explanation",
@@ -360,8 +380,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 161397,
-      "sha256": "d4baa820c02b5280d092eda5693aeac9727910e48d610fd4127b8b96ce081443"
+      "bytes": 161378,
+      "sha256": "91d9fa8b0576aa0acf89bab5290795e1f63e7e3f60888cb13b7b3badbf0f0b20"
     },
     {
       "kind": "a later message made the provider repeat the same drawing again: refused before any prompt, design unchanged",
@@ -374,14 +394,24 @@
       "sha256": "37fe68a4f22d505060b7668061833e93775fdc6d412d08cef301faddbc19fd2f"
     },
     {
+      "kind": "two messages after the drawing, and after one replay was already refused, the provider repeats it again: refused before any prompt, design unchanged",
+      "file": "runs/x14/desktop-1280x800/07-replay-two-messages-later-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 175247,
+      "sha256": "e0455c862a90c0f3b7bebfaf1624cd272fbda98a45e0593913d1ae6939a9c90b"
+    },
+    {
       "kind": "the provider was unavailable: the chat says why, that the assistant will try again in a moment (attempt 2 of 3) and that Stop cancels",
       "file": "runs/x14/tablet-834x1112/01-retry-notice.png",
       "viewport": {
         "width": 834,
         "height": 1112
       },
-      "bytes": 135002,
-      "sha256": "a83589f3b1388739a8c288ddbaa5f911a9a063021b9dca42ca274f77f2efec89"
+      "bytes": 134852,
+      "sha256": "154cde8769717d8ef95c20d20532b83b40de44f6b95d3aed4f59c671f9ed3f21"
     },
     {
       "kind": "the second retry is announced (attempt 3 of 3) before the assistant gives up",
@@ -390,8 +420,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 135029,
-      "sha256": "42efa75ccac0aed7130fab9f1b5fa0a25ac16822076a4dddc6713130d7c7dfaf"
+      "bytes": 135027,
+      "sha256": "13fb7cb289b8db3870ec09ee7864f76f613230fb29b2ddd273a1f2420203cb41"
     },
     {
       "kind": "after three attempts the failure is shown with the number of attempts and the statement that the failed attempts changed nothing",
@@ -400,8 +430,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 132297,
-      "sha256": "f15305fcd43dd2869b244d0c7a8ea61e698161276ea7426b75ee5720e147506b"
+      "bytes": 132174,
+      "sha256": "9288eac4135c1cfd83dbae345913ca75f02ff05521864eeda3209637f0ad2c8b"
     },
     {
       "kind": "the setting for automatic retries set to 0 with its explanation",
@@ -410,8 +440,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 131025,
-      "sha256": "7d1587412d0c3d38fb2272e13b09941a3df73c6b86b534141bc342cc8b7a0e59"
+      "bytes": 131007,
+      "sha256": "e031ca666f02fc341372995b2ecfbe36e9c07bb967953f0e65bdca50e7f9a990"
     },
     {
       "kind": "a wall was drawn, the provider failed, and its retry repeated the drawing under a new call ID: the app refused it, with no second prompt, and the design has one new wall",
@@ -432,6 +462,16 @@
       },
       "bytes": 188171,
       "sha256": "66b531ebfb06ed1f6805a0c75a0b0c7472b6a68601901c0bcd33b04a7565dc51"
+    },
+    {
+      "kind": "two messages after the drawing, and after one replay was already refused, the provider repeats it again: refused before any prompt, design unchanged",
+      "file": "runs/x14/tablet-834x1112/07-replay-two-messages-later-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 188281,
+      "sha256": "c947f78270a46e578cf5a28102ec2c48495fefaab709450e8ed03ddb649fdfe6"
     }
   ],
   "browserErrors": [],
@@ -577,6 +617,16 @@
           "text": "0"
         },
         {
+          "id": "a-replay-two-messages-later-and-after-a-refused-one-is-refused",
+          "pass": true,
+          "text": "walls 6 -> 6; prompts []"
+        },
+        {
+          "id": "and-says-so-again",
+          "pass": true,
+          "text": "Drew design elements\nSame drawing already applied; not executed. This exact batch was saved at design revision 3 and the design has not changed since. Read the design to confirm what is there before drawing anything else.\nin New project | revision 2"
+        },
+        {
           "id": "no-unexpected-browser-errors",
           "pass": true,
           "text": ""
@@ -717,6 +767,16 @@
           "text": "0"
         },
         {
+          "id": "a-replay-two-messages-later-and-after-a-refused-one-is-refused",
+          "pass": true,
+          "text": "walls 6 -> 6; prompts []"
+        },
+        {
+          "id": "and-says-so-again",
+          "pass": true,
+          "text": "Drew design elements\nSame drawing already applied; not executed. This exact batch was saved at design revision 3 and the design has not changed since. Read the design to confirm what is there before drawing anything else.\nin New project | revision 2"
+        },
+        {
           "id": "no-unexpected-browser-errors",
           "pass": true,
           "text": ""
@@ -724,5 +784,5 @@
       ]
     }
   ],
-  "finishedAt": "2026-10-27T18:57:48.731Z"
+  "finishedAt": "2026-10-27T20:12:37.231Z"
 }

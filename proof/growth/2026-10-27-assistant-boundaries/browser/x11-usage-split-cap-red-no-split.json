@@ -1,0 +1,150 @@
+{
+  "schema": "xray.x11.usage-split-cap/v1",
+  "baseUrl": "http://127.0.0.1:8133/",
+  "mode": "red",
+  "startedAt": "2026-10-27T20:14:15.097Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "9388118deab1528c05f80c11e1402251e71b812c",
+    "subject": "proof: clear the earlier red runs before the final sweep on the review-fixed tip # checkpoint: clear-red-runs",
+    "changes": "M src/studio/assistant/usageCost.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "two-requests-for-operation-a",
+              "pass": true,
+              "text": "operation A made 2 provider requests"
+            },
+            {
+              "id": "tokens-and-split-without-a-rate",
+              "pass": false,
+              "text": "6,500 tokens reported by the provider | cost not shown: no rate entered"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "two-requests-for-operation-a",
+              "pass": true,
+              "text": "operation A made 2 provider requests"
+            },
+            {
+              "id": "tokens-and-split-without-a-rate",
+              "pass": false,
+              "text": "6,500 tokens reported by the provider | cost not shown: no rate entered"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "what the page showed when the check failed: desktop-1280x800: tokens-and-split-without-a-rate: 6,500 tokens reported by the provider | cost not shown: no rate entered",
+      "file": "runs-red-no-split/x11/desktop-1280x800/red-at-the-failed-check.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 155841,
+      "sha256": "1bc0647a796598957def69753194466e4ce97d74a5e8f704663f72d13f8151c1"
+    },
+    {
+      "kind": "what the page showed when the check failed: tablet-834x1112: tokens-and-split-without-a-rate: 6,500 tokens reported by the provider | cost not shown: no rate entered",
+      "file": "runs-red-no-split/x11/tablet-834x1112/red-at-the-failed-check.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 165811,
+      "sha256": "d8fa3f4f450e496bd97ddaf188502554df2f5cece962e2d9b613c2f631201b93"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "two-requests-for-operation-a",
+          "pass": true,
+          "text": "operation A made 2 provider requests"
+        },
+        {
+          "id": "tokens-and-split-without-a-rate",
+          "pass": false,
+          "text": "6,500 tokens reported by the provider | cost not shown: no rate entered"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "two-requests-for-operation-a",
+          "pass": true,
+          "text": "operation A made 2 provider requests"
+        },
+        {
+          "id": "tokens-and-split-without-a-rate",
+          "pass": false,
+          "text": "6,500 tokens reported by the provider | cost not shown: no rate entered"
+        }
+      ]
+    }
+  ],
+  "failure": "desktop-1280x800: desktop-1280x800: tokens-and-split-without-a-rate: 6,500 tokens reported by the provider | cost not shown: no rate entered || tablet-834x1112: tablet-834x1112: tokens-and-split-without-a-rate: 6,500 tokens reported by the provider | cost not shown: no rate entered",
+  "finishedAt": "2026-10-27T20:14:48.889Z",
+  "screenshotsNote": "A red run keeps only the capture taken when its check failed; the captures it took on the way, all of the working part of the journey, were not kept."
+}
