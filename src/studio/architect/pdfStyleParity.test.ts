@@ -175,7 +175,7 @@ test("C-13: a record with no plot styles stays valid; declared styles validate a
     ["a weight on text", { text: { weightMm: 0.3 } }],
     ["an unknown field", { wall: { colour: "#000000", dashed: true } }],
   ] as const)
-    assert.throws(() => validateProject({ ...base, plotStyles: styles }), undefined, why);
+    assert.throws(() => validateProject({ ...base, plotStyles: styles }), Error, why);
   assert.ok(plotStylesSchema.safeParse({}).success, "an empty table is the same as none");
 });
 
