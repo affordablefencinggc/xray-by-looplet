@@ -39,12 +39,13 @@ const cases = [
 ];
 
 let browser = null, failure = null;
+const failedChecks = [];      // a red run keeps going after a failed check, so that both viewports and both sheets show what broke
 try {
   browser = await chromium.launch({ headless: true });
   for (const vp of viewports) {
     for (const c of cases) {
       const errors = [], run = { name: vp.name, viewport: vp, model: c.label, steps: [] }; evidence.runs.push(run);
-      const note = (id, text, pass = true) => { run.steps.push({ id, pass, text }); if (!pass) throw Error(`${vp.name}: ${c.id}: ${id}: ${text}`); };
+      const note = (id, text, pass = true) => { run.steps.push({ id, pass, text }); if (!pass) { failedChecks.push(`${vp.name}: ${c.id}: ${id}`); if (!red) throw Error(`${vp.name}: ${c.id}: ${id}: ${text}`); } };
       const { context, page } = await boot(browser, vp, baseUrl, errors);
       const [chooser] = await Promise.all([page.waitForEvent("filechooser"), page.getByRole("button", { name: "Open drawing", exact: true }).first().click()]);
       await chooser.setFiles(join(repoRoot, fixtures[c.id])); await page.waitForTimeout(5000);
@@ -64,6 +65,7 @@ try {
       evidence.browserErrors.push(...errors.map((e) => `${vp.name}: ${e}`));
     }
   }
+  if (red && failedChecks.length) failure = Error(`${failedChecks.length} checks failed, e.g. ${failedChecks.slice(0, 3).join(" | ")}`);
 } catch (error) { failure = error; }
 finally { await browser?.close(); }
 finish(evidence, resultPath, failure);
