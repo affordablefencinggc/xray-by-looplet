@@ -30,7 +30,7 @@ const buildCase = (over: Overrides = {}) => ({
   },
   reference: {
     flowLps: operand(over.referenceFlow ?? 5.4, SOURCE_CASE),
-    headLossM: operand(over.referenceHead ?? 0.005, SOURCE_CASE),
+    headLossM: operand(over.referenceHead ?? 5, SOURCE_CASE),
     operatingPointLps: operand(over.operatingPoint ?? 5, SOURCE_CASE),
   },
   tolerance: {
@@ -39,8 +39,8 @@ const buildCase = (over: Overrides = {}) => ({
   },
 });
 
-// 49.05 kPa over 1000 kg/m3 and 9.81 m/s2 is 0.005 m of fluid.
-const HEAD_LOSS_M = 49.05 / (1000 * 9.81);
+// 49.05 kPa is 49050 Pa; over 1000 kg/m3 and 9.81 m/s2 that is 5 m of fluid.
+const HEAD_LOSS_M = 5;
 
 test("the worked example reports the case identity, the figures and the verdicts", () => {
   const result = checkReferenceCaseDraft(buildCase());
@@ -59,7 +59,7 @@ test("the worked example reports the case identity, the figures and the verdicts
   // and the flow at the reference operating point.
   assert.equal(result.reference.flowLps, 5.4);
   assert.equal(result.reference.operatingPointLps, 5);
-  assert.equal(result.reference.headLossM, 0.005);
+  assert.equal(result.reference.headLossM, 5);
   assert.equal(result.reference.sourceReferences.headLossM, SOURCE_CASE);
   assert.equal(result.differences.flowDifferenceLps, 0);
   assert.equal(result.differences.headDifferenceM, 0);
@@ -72,10 +72,10 @@ test("the worked example reports the case identity, the figures and the verdicts
   assert.deepEqual(result.issues, []);
 });
 
-test("the head loss is the computed pressure drop over density times gravity", () => {
+test("the head loss is the computed pressure drop in pascals over density times gravity", () => {
   const result = checkReferenceCaseDraft(buildCase({ pressureDrop: 58.86 }));
-  assert.equal(result.computed.headLossM, 58.86 / (1000 * 9.81));
-  assert.equal(result.computed.headLossM, 0.006);
+  assert.equal(result.computed.headLossM, (58.86 * 1000) / (1000 * 9.81));
+  assert.equal(result.computed.headLossM, 6);
 });
 
 test("a flow outside the tolerance is reported and fails the match", () => {
@@ -94,8 +94,8 @@ test("a flow outside the tolerance is reported and fails the match", () => {
 
 test("a head loss outside the tolerance is reported and fails the match", () => {
   const result = checkReferenceCaseDraft(buildCase({ pressureDrop: 58.86 }));
-  assert.equal(result.computed.headLossM, 0.006);
-  assert.equal(result.differences.headDifferenceM, 0.001);
+  assert.equal(result.computed.headLossM, 6);
+  assert.equal(result.differences.headDifferenceM, 1);
   assert.equal(result.differences.headDifferencePercent, 20);
   assert.equal(result.withinHeadTolerance, false);
   assert.equal(result.withinFlowTolerance, true);
@@ -134,7 +134,7 @@ test("a flow just over the tolerance is not within it", () => {
 });
 
 test("a head loss exactly at the tolerance is within it", () => {
-  // A computed head loss of 0.006 m against a published 0.005 m is a 20 percent
+  // A computed head loss of 6 m against a published 5 m is a 20 percent
   // difference.
   const result = checkReferenceCaseDraft(buildCase({ pressureDrop: 58.86, headTolerance: 20 }));
   assert.equal(result.differences.headDifferencePercent, 20);
@@ -170,7 +170,7 @@ test("zero, negative, over-cap and non-finite operands are rejected", () => {
   assert.throws(() => checkReferenceCaseDraft(buildCase({ pressureDrop: -49.05 })));
   assert.throws(() => checkReferenceCaseDraft(buildCase({ referenceFlow: 0 })));
   assert.throws(() => checkReferenceCaseDraft(buildCase({ referenceHead: 0 })));
-  assert.throws(() => checkReferenceCaseDraft(buildCase({ referenceHead: -0.005 })));
+  assert.throws(() => checkReferenceCaseDraft(buildCase({ referenceHead: -5 })));
   assert.throws(() => checkReferenceCaseDraft(buildCase({ operatingPoint: 0 })));
   assert.throws(() => checkReferenceCaseDraft(buildCase({ operatingPoint: -5 })));
   assert.throws(() => checkReferenceCaseDraft(buildCase({ flowTolerance: 0 })));
@@ -188,7 +188,7 @@ test("an operand without a source reference is rejected, as are extra keys", () 
   }));
   assert.throws(() => checkReferenceCaseDraft({
     ...caseInput,
-    reference: { ...caseInput.reference, headLossM: { value: 0.005, sourceReference: "  " } },
+    reference: { ...caseInput.reference, headLossM: { value: 5, sourceReference: "  " } },
   }));
   assert.throws(() => checkReferenceCaseDraft({
     ...caseInput,
@@ -214,7 +214,7 @@ test("a missing reference, a missing tolerance or a missing computed figure is r
     ...caseInput,
     reference: {
       flowLps: operand(5.4, SOURCE_CASE),
-      headLossM: operand(0.005, SOURCE_CASE),
+      headLossM: operand(5, SOURCE_CASE),
     },
   }));
   assert.throws(() => checkReferenceCaseDraft({
@@ -233,7 +233,7 @@ test("a missing reference, a missing tolerance or a missing computed figure is r
 
 test("the formula strings state the units used", () => {
   const result = checkReferenceCaseDraft(buildCase());
-  assert.equal(result.formula.headLossM, "head loss (m of fluid) = pressure drop (kPa) / (fluid density (kg/m3) * gravity (m/s2))");
+  assert.equal(result.formula.headLossM, "head loss (m of fluid) = pressure drop (kPa) x 1000 / (fluid density (kg/m3) * gravity (m/s2))");
   assert.equal(result.formula.differencePercent, "difference percent = |difference| / reference figure * 100");
 });
 
@@ -242,4 +242,16 @@ test("the input is not mutated", () => {
   const snapshot = JSON.stringify(input);
   checkReferenceCaseDraft(input);
   assert.equal(JSON.stringify(input), snapshot);
+});
+
+// Physical anchor: a pressure of 9.81 kPa is 9810 Pa, and water at 1000 kg/m3 under
+// 9.81 m/s2 weighs 9810 N/m3, so 9.81 kPa of water is one metre of head. 98.1 kPa is
+// ten metres. The kilopascals must become pascals before the division.
+test("the head loss converts kilopascals to pascals: 9.81 kPa of water is one metre of head", () => {
+  const one = checkReferenceCaseDraft(buildCase({ pressureDrop: 9.81, referenceHead: 1 }));
+  assert.ok(Math.abs(one.computed.headLossM - 1) < 1e-12, `expected 1 m, got ${one.computed.headLossM} m`);
+  assert.equal(one.withinHeadTolerance, true);
+  const ten = checkReferenceCaseDraft(buildCase({ pressureDrop: 98.1, referenceHead: 10 }));
+  assert.ok(Math.abs(ten.computed.headLossM - 10) < 1e-11, `expected 10 m, got ${ten.computed.headLossM} m`);
+  assert.equal(ten.withinHeadTolerance, true);
 });

@@ -32,14 +32,21 @@ export type RoofCatchmentIssue =
 
 // The one relationship this module computes, with every unit stated.
 export const ROOF_CATCHMENT_FORMULA =
-  "flow (m3/s) = catchment area (m2) x design rainfall intensity (mm/h) / 3600";
+  "flow (m3/s) = catchment area (m2) x design rainfall intensity (mm/h) / 3,600,000 (m2 x mm/h is litres per hour; 1 m3/s is 3,600,000 L/h)";
+
+// One square metre under 1 mm/h of rain collects 1 litre per hour, and one cubic
+// metre per second is 3,600,000 litres per hour.
+const LITRES_PER_HOUR_PER_M3_PER_SECOND = 3_600_000;
+const flowFromArea = (areaM2: number, intensityMmPerHour: number) =>
+  (areaM2 * intensityMmPerHour) / LITRES_PER_HOUR_PER_M3_PER_SECOND;
 
 /**
  * Turns supplied roof catchment areas and one supplied design rainfall intensity into
  * design flow in cubic metres per second, then sums that flow per outlet.
  * The intensity is always the user's: nothing here selects a design storm, a return
  * period or an ARI, and the areas are taken as entered rather than read off a roof
- * plan. The / 3600 converts cubic metres per hour to cubic metres per second.
+ * plan. Square metres times millimetres per hour is litres per hour, so the product
+ * is divided by 3,600,000 to give cubic metres per second.
  * A catchment with no outlet keeps its flow in the total and is reported instead of
  * being dropped, so a missing connection never quietly removes flow.
  * The result is draft arithmetic, not a stormwater design.
@@ -70,20 +77,26 @@ export function calculateRoofCatchmentDraft(input: unknown) {
       catchmentId: catchment.catchmentId,
       outletId: catchment.outletId ?? null,
       areaM2: catchment.areaM2.value,
-      flowM3PerS: (catchment.areaM2.value * intensityMmPerHour) / 3600,
+      flowM3PerS: flowFromArea(catchment.areaM2.value, intensityMmPerHour),
     });
   }
 
-  const outletMap = new Map<string, { outletId: string; catchmentIds: string[]; flowM3PerS: number }>();
+  // An outlet's flow is taken from the summed area it drains, so the sum is not
+  // rounded once per catchment.
+  const outletMap = new Map<string, { outletId: string; catchmentIds: string[]; areaM2: number }>();
   for (const catchment of catchments) {
     // An unassigned catchment keeps its flow in the total but joins no outlet.
     if (catchment.outletId === null) continue;
-    const outlet = outletMap.get(catchment.outletId) ?? { outletId: catchment.outletId, catchmentIds: [], flowM3PerS: 0 };
+    const outlet = outletMap.get(catchment.outletId) ?? { outletId: catchment.outletId, catchmentIds: [], areaM2: 0 };
     outlet.catchmentIds.push(catchment.catchmentId);
-    outlet.flowM3PerS += catchment.flowM3PerS;
+    outlet.areaM2 += catchment.areaM2;
     outletMap.set(catchment.outletId, outlet);
   }
-  const outlets = [...outletMap.values()];
+  const outlets = [...outletMap.values()].map((outlet) => ({
+    outletId: outlet.outletId,
+    catchmentIds: outlet.catchmentIds,
+    flowM3PerS: flowFromArea(outlet.areaM2, intensityMmPerHour),
+  }));
 
   return {
     status: "draft-unverified" as const,
@@ -95,7 +108,7 @@ export function calculateRoofCatchmentDraft(input: unknown) {
     catchments,
     outlets,
     // The total counts every catchment, including the ones with no outlet.
-    totalFlowM3PerS: catchments.reduce((sum, catchment) => sum + catchment.flowM3PerS, 0),
+    totalFlowM3PerS: flowFromArea(catchments.reduce((sum, catchment) => sum + catchment.areaM2, 0), intensityMmPerHour),
     formula: ROOF_CATCHMENT_FORMULA,
     issues,
     exclusions: [
