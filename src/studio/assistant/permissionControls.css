@@ -151,4 +151,5 @@
 /* The decision card lives inside the assistant panel's stacking context, which sits below the rail's own toggle (z-index 36). With a prompt
    pending the panel is lifted above it, so the toggle is never drawn over the preview or the buttons and never takes a pointer meant for them. */
 .live-assistant:has(.assistant-permission-card),
-.live-assistant.is-open:has(.assistant-permission-card) { z-index: 40; }
+.live-assistant.is-open:has(.assistant-permission-card),
+:root[data-assistant-rail="true"] .live-assistant.is-open:has(.assistant-permission-card) { z-index: 40; }
