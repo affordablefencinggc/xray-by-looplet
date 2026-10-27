@@ -1,0 +1,180 @@
+{
+  "suites": [
+    "src/studio/architect/sheetExport.test.ts",
+    "src/studio/architect/issueSet.test.ts"
+  ],
+  "baseline": {
+    "pass": 36,
+    "fail": 0,
+    "failed": []
+  },
+  "mutations": [
+    {
+      "mutation": "a placement is accepted anywhere, even in the title block",
+      "file": "src/studio/architect/sheetCalloutPlacements.ts",
+      "pass": 35,
+      "fail": 1,
+      "failed": [
+        "D-12: a callout's place is part of the design: earlier records stay valid, a place round-trips, is replaced when placed again, is refused off the sheet, and a reference has one place"
+      ]
+    },
+    {
+      "mutation": "placing a reference again adds a second callout instead of moving the first",
+      "file": "src/studio/architect/sheetCalloutPlacements.ts",
+      "pass": 35,
+      "fail": 1,
+      "failed": [
+        "D-12: a callout's place is part of the design: earlier records stay valid, a place round-trips, is replaced when placed again, is refused off the sheet, and a reference has one place"
+      ]
+    },
+    {
+      "mutation": "the places of references that were removed are never dropped",
+      "file": "src/studio/architect/sheetCalloutPlacements.ts",
+      "pass": 35,
+      "fail": 1,
+      "failed": [
+        "D-12: a callout's place is part of the design: earlier records stay valid, a place round-trips, is replaced when placed again, is refused off the sheet, and a reference has one place"
+      ]
+    },
+    {
+      "mutation": "the design accepts two places for one reference",
+      "file": "src/studio/architect/model.ts",
+      "pass": 35,
+      "fail": 1,
+      "failed": [
+        "D-12: a callout's place is part of the design: earlier records stay valid, a place round-trips, is replaced when placed again, is refused off the sheet, and a reference has one place"
+      ]
+    },
+    {
+      "mutation": "the design accepts a position far off any sheet",
+      "file": "src/studio/architect/model.ts",
+      "pass": 35,
+      "fail": 1,
+      "failed": [
+        "D-12: a callout's place is part of the design: earlier records stay valid, a place round-trips, is replaced when placed again, is refused off the sheet, and a reference has one place"
+      ]
+    },
+    {
+      "mutation": "callouts made on other sheets are drawn on this one",
+      "file": "src/studio/architect/sheetCallouts.ts",
+      "pass": 34,
+      "fail": 2,
+      "failed": [
+        "D-12: in an issue-set PDF a callout to a sheet in the same issue is a link to that sheet's page; one to a sheet outside the issue is drawn but goes nowhere",
+        "D-12: a reference is drawn only once it is placed, on its own sheet, with the target's printed number, its revision and whether it can be trusted"
+      ]
+    },
+    {
+      "mutation": "the pinned revision is not printed",
+      "file": "src/studio/architect/sheetCallouts.ts",
+      "pass": 34,
+      "fail": 2,
+      "failed": [
+        "D-12: a callout pinned to an older issued revision prints that revision and is not a link, because the older sheet is not in this PDF",
+        "D-12: a reference is drawn only once it is placed, on its own sheet, with the target's printed number, its revision and whether it can be trusted"
+      ]
+    },
+    {
+      "mutation": "a superseded revision is never flagged",
+      "file": "src/studio/architect/sheetCallouts.ts",
+      "pass": 34,
+      "fail": 2,
+      "failed": [
+        "D-12: a callout pinned to an older issued revision prints that revision and is not a link, because the older sheet is not in this PDF",
+        "D-12: a reference is drawn only once it is placed, on its own sheet, with the target's printed number, its revision and whether it can be trusted"
+      ]
+    },
+    {
+      "mutation": "the issue being made is not taken into account",
+      "file": "src/studio/architect/sheetCallouts.ts",
+      "pass": 34,
+      "fail": 2,
+      "failed": [
+        "D-12: a callout pinned to an older issued revision prints that revision and is not a link, because the older sheet is not in this PDF",
+        "D-12: a reference is drawn only once it is placed, on its own sheet, with the target's printed number, its revision and whether it can be trusted"
+      ]
+    },
+    {
+      "mutation": "an archived or missing target is drawn as if it worked",
+      "file": "src/studio/architect/sheetCallouts.ts",
+      "pass": 34,
+      "fail": 2,
+      "failed": [
+        "D-12: a reference is drawn only once it is placed, on its own sheet, with the target's printed number, its revision and whether it can be trusted",
+        "D-12: the glyph is a bubble split in two with its text shortened to fit, and a target that cannot be trusted is dashed and says so in red"
+      ]
+    },
+    {
+      "mutation": "a long label is not shortened and runs over the drawing",
+      "file": "src/studio/architect/sheetCallouts.ts",
+      "pass": 35,
+      "fail": 1,
+      "failed": [
+        "D-12: the glyph is a bubble split in two with its text shortened to fit, and a target that cannot be trusted is dashed and says so in red"
+      ]
+    },
+    {
+      "mutation": "the sheet PDF ignores the callouts it is given",
+      "file": "src/studio/architect/sheets.ts",
+      "pass": 33,
+      "fail": 3,
+      "failed": [
+        "D-12: in an issue-set PDF a callout to a sheet in the same issue is a link to that sheet's page; one to a sheet outside the issue is drawn but goes nowhere",
+        "D-12: a callout pinned to an older issued revision prints that revision and is not a link, because the older sheet is not in this PDF",
+        "D-12: a placed callout is drawn on the exported sheet where it was placed, with its tag and number; with none placed the sheet is as before"
+      ]
+    },
+    {
+      "mutation": "a link goes to the page it is on instead of the target's page",
+      "file": "src/studio/architect/sheets.ts",
+      "pass": 35,
+      "fail": 1,
+      "failed": [
+        "D-12: in an issue-set PDF a callout to a sheet in the same issue is a link to that sheet's page; one to a sheet outside the issue is drawn but goes nowhere"
+      ]
+    },
+    {
+      "mutation": "callouts pinned to an older revision, or with a missing target, are linked too",
+      "file": "src/studio/architect/sheets.ts",
+      "pass": 35,
+      "fail": 1,
+      "failed": [
+        "D-12: a callout pinned to an older issued revision prints that revision and is not a link, because the older sheet is not in this PDF"
+      ]
+    },
+    {
+      "mutation": "the issue set ignores the references it is given",
+      "file": "src/studio/architect/sheets.ts",
+      "pass": 34,
+      "fail": 2,
+      "failed": [
+        "D-12: in an issue-set PDF a callout to a sheet in the same issue is a link to that sheet's page; one to a sheet outside the issue is drawn but goes nowhere",
+        "D-12: a callout pinned to an older issued revision prints that revision and is not a link, because the older sheet is not in this PDF"
+      ]
+    },
+    {
+      "mutation": "Undo and Redo call a change to the callouts a general design change",
+      "file": "src/studio/architect/editingFeedback.ts",
+      "pass": 35,
+      "fail": 1,
+      "failed": [
+        "D-12: Undo and Redo name a change to where callouts are placed, not 'change design settings'"
+      ]
+    },
+    {
+      "mutation": "the link covers the wrong box",
+      "file": "src/studio/architect/sheets.ts",
+      "pass": 35,
+      "fail": 1,
+      "failed": [
+        "D-12: in an issue-set PDF a callout to a sheet in the same issue is a link to that sheet's page; one to a sheet outside the issue is drawn but goes nowhere"
+      ]
+    }
+  ],
+  "restored": {
+    "pass": 36,
+    "fail": 0,
+    "failed": []
+  },
+  "everyMutationCaught": true
+}

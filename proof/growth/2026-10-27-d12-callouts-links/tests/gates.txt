@@ -1,0 +1,66 @@
+D-12 callouts and PDF links: gate results on the branch tip (plain text, real numbers)
+
+Branch: feature/editor-sheet-callouts in C:\repos\xray-engine-w-editor
+Based on: e6fe47a5 (Merge w-plan feature/plan-opening-evidence)
+Code commits: 431537c8, e599b609, 107e13bc, 73529502. Tip when the gates ran: 73529502, no uncommitted change under src, planning or scripts.
+Machine run: 2026-10-27 evening, Windows 11, node v24.19.0, npm 11.17.0, tsc 5.9.3. No dependency was added (pdf-lib and pdfjs-dist were already dependencies).
+
+1. node --experimental-strip-types --test src/studio/architect/sheetExport.test.ts src/studio/architect/issueSet.test.ts
+   36 tests, 36 pass, 0 fail. 29 existed before and are unchanged (7 + 22 at e6fe47a5). 7 are new and their names start with "D-12:"
+   (5 in sheetExport.test.ts, 2 in issueSet.test.ts). Each of the 7 is turned red by at least one of the 17 deliberate breaks in item 9 (checked from the result file).
+
+2. node scripts/run-src-tests.mjs
+   exit 0. 13 batches. 4457 tests, 4456 pass, 0 fail, 1 skipped.
+   The manifest was not edited: the tests were appended to src/studio/architect/sheetExport.test.ts and issueSet.test.ts, which are already registered.
+   New non-test files (nothing to register): sheetCalloutPlacements.ts, sheetCallouts.ts, useSheetCallouts.ts, SheetCalloutPlacer.tsx, sheetCallouts.css.
+   The guard "every persisted data store has an adversarial adapter" (src/studio/persistence/adversarialStores.test.ts) is part of this run and passes
+   (1 pass, 0 fail). It FAILED on my first design: a new browser record "xray:sheet-callouts" has no adapter, and the adapter file is held by w-storage.
+   Evading the guard would defeat it, so where a callout is placed is stored in the design instead (calloutPlacements in the architect project, optional).
+
+3. npx tsc --noEmit
+   exit 0, no diagnostics.
+
+4. npm run build
+   exit 0. db:migrate: "DATABASE_URL not set - skipping (the PGLite fallback migrates itself)".
+
+5. Planning suites (assessment, audit-crosswalk, audit-reference-lock, evidence-paths, industry-work/coordination)
+   34 tests, 34 pass, 0 fail.
+
+6. node scripts/proof-expiry.mjs
+   15 verified rows: 15 current, 0 expired, 0 unpinned. No verified row expires.
+   43 partial rows with a pinned proof: 29 fresh, 14 stale.
+   Partial rows this branch makes newly stale: D-12 itself (ArchitectSheets.tsx), C-13 (sheets.ts), Q-07 (ArchitectSheets.tsx), Q-10 (ArchitectSheets.tsx, sheets.ts).
+   C-12 was already stale on the integration tip (ArchitectWorkspace.tsx) and now also lists model.ts.
+   Already stale on the integration tip and not changed by this branch: X-07, U-05, U-06, Z-09, Z-12, T-05, R-14, R-08, R-07.
+   The last commit (the Undo label, editingFeedback.ts) changed no row's status: the stale set is the same before and after it.
+   No row was re-proved.
+
+7. Python engine suite
+   NOT RUN: no file under engine/python changed.
+
+8. Browser journey (headless Chromium, Playwright, real pointer and keyboard events, own dev server on port 8127 from this clone)
+   Green run at commit 73529502, no uncommitted change in the source paths it exercises:
+     desktop-1280x800: 34 checks passed. tablet-834x1112: 34 checks passed. 0 browser errors.
+   Red run with the previous sheets.ts put back (git show e6fe47a5:src/studio/architect/sheets.ts), everything else as at the tip:
+     both viewports pass 17 checks (the screen is the same) and fail the 18th, "the sheet PDF prints Detail 3 and S-002": the old export prints no callout,
+     the text found is []. The file was restored afterwards (git status under src is empty).
+   Result files: browser/d12-callouts.json and browser/d12-callouts.red.json.
+
+9. Mutations (tests/red-mutations.mjs, result in tests/red-mutations.json)
+   17 deliberate breaks across sheetCalloutPlacements.ts, model.ts, sheetCallouts.ts, sheets.ts and editingFeedback.ts. Each turns at least one D-12 test red
+   (1 to 3 each). The files are restored and the two suites are 36/36 afterwards.
+
+10. The exported PDFs read back by a second reader (tests/pdfjs-links.mjs, result in tests/pdfjs-links.json)
+    The PDFs the browser run saved (runs/<viewport>/*.pdf) are read with pdfjs-dist 6.3.289, the reader the app itself uses to show a PDF, not with pdf-lib
+    that wrote them. Both viewports: the Rev A set has exactly one link, on the first sheet, a 12 x 12 mm box that pdf.js resolves to the third page (the
+    S-002 sheet); the Rev B set has one link to the same page and prints the pinned callout as Rev A / SUPERSEDED without a link; the single-sheet PDF has no link
+    and prints Detail 3 / S-002 and Section A / S-003.
+    Self-test (tests/pdfjs-links-red.mjs, result in tests/pdfjs-links-red.json): a temporary copy whose Rev A link is pointed at the sheet's own page is rejected
+    (pdf.js resolves it to page index 1, 2 expected). The saved PDFs were not changed.
+    Not done: no PDF reader window was driven to click the link; the destination is read from the file, not followed by a click.
+
+11. Merge with the other two delivered branches, tried with git merge-tree (nothing was merged, nothing written to a working tree)
+    feature/editor-area-overlap (T-08): clean against this branch.
+    feature/editor-plot-styles (C-13): one conflict, in src/studio/architect/ArchitectSheets.tsx, in the import block. Both sides add import lines
+    directly after the SheetReferences import: keep both. sheets.ts, model.ts and editingFeedback.ts merge on their own (editingFeedback.ts reads
+    callouts, rename, plot styles, then the general label). The combined tree was not built or tested.

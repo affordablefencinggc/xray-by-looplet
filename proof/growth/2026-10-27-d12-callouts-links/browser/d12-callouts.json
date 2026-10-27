@@ -1,0 +1,843 @@
+{
+  "schema": "xray.d12.callouts/v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "mode": "green",
+  "startedAt": "2026-10-27T13:39:49.321Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "735295026d07615da11af79c22c6fcdf6341288f",
+    "subject": "fix(design): Undo and Redo name a change to where callouts are placed instead of 'change design settings' (D-12)",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "three sheets exist and the first is active",
+              "ok": true,
+              "detail": "A-101 | A-101"
+            },
+            {
+              "name": "the added sheets are numbered S-002 and S-003",
+              "ok": true,
+              "detail": "A-101 | A-101 | S-002 | Drawing sheet 2 | S-003 | Drawing sheet 3"
+            },
+            {
+              "name": "the placer lists both references as not placed, and the paper has no callout",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "arming a callout says where to click",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the paper shows the placing cursor",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the callout is on the paper",
+              "ok": true,
+              "detail": "[{\"id\":\"e36a3fc1-146c-4e7d-bf04-a011748508d2\",\"state\":\"ok\",\"texts\":[\"Detail 3\",\"S-002\"],\"dashed\":false,\"cx\":99.9,\"cy\":79.6}]"
+            },
+            {
+              "name": "it is trusted: not dashed, no warning",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "it went where the click was, to within a screen pixel of paper",
+              "ok": true,
+              "detail": "99.9, 79.6"
+            },
+            {
+              "name": "the placer now says where it is",
+              "ok": true,
+              "detail": "Detail 3\nPlaced 100 mm across, 80 mm down\nMove Detail 3\nRemove from sheet"
+            },
+            {
+              "name": "a click in the title block is refused with a reason",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the second callout was not placed by that click",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "both callouts are on the paper",
+              "ok": true,
+              "detail": "[[\"Detail 3\",\"S-002\"],[\"Section A\",\"S-003\"]]"
+            },
+            {
+              "name": "the Undo button is named for what it takes back",
+              "ok": true,
+              "detail": "Undo: change callouts"
+            },
+            {
+              "name": "Undo takes the second callout off the sheet and leaves the first",
+              "ok": true,
+              "detail": "[\"Detail 3\"]"
+            },
+            {
+              "name": "the Redo button is named for what it puts back",
+              "ok": true,
+              "detail": "Redo: change callouts"
+            },
+            {
+              "name": "Redo puts it back where it was",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "after a reload both callouts are still on the paper",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the sheet PDF prints Detail 3 and S-002",
+              "ok": true,
+              "detail": "[{\"text\":\"Detail 3\",\"x\":274.05212598425203,\"y\":619.9370078740158},{\"text\":\"S-002\",\"x\":275.6182677165355,\"y\":606.0472440944883},{\"text\":\"Section A\",\"x\":455.3404724409449,\"y\":619.9370078740158},{\"text\":\"S-003\",\"x\":459.3033070866142,\"y\":606.0472440944883}]"
+            },
+            {
+              "name": "Detail 3 is printed above the bubble's divider and S-002 below it, near where it was placed",
+              "ok": true,
+              "detail": "tag 274.1,619.9 num 275.6,606.0 bubble at 99.9,79.6"
+            },
+            {
+              "name": "the sheet PDF prints Section A and S-003",
+              "ok": true,
+              "detail": "[{\"text\":\"Detail 3\",\"x\":274.05212598425203,\"y\":619.9370078740158},{\"text\":\"S-002\",\"x\":275.6182677165355,\"y\":606.0472440944883},{\"text\":\"Section A\",\"x\":455.3404724409449,\"y\":619.9370078740158},{\"text\":\"S-003\",\"x\":459.3033070866142,\"y\":606.0472440944883}]"
+            },
+            {
+              "name": "Section A is printed above the bubble's divider and S-003 below it, near where it was placed",
+              "ok": true,
+              "detail": "tag 455.3,619.9 num 459.3,606.0 bubble at 164.7,79.6"
+            },
+            {
+              "name": "a single-sheet PDF has no links (there is no other page to open)",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the issue PDF has a register page and the two issued sheets",
+              "ok": true,
+              "detail": "3"
+            },
+            {
+              "name": "exactly one link, on the first sheet, to the second sheet's page",
+              "ok": true,
+              "detail": "[[],[{\"rect\":[266.1732283464567,599.244094488189,300.1889763779528,633.2598425196851],\"goesToPage\":2}],[]]"
+            },
+            {
+              "name": "the link covers the bubble where Detail 3 was placed (12 mm across, to a hundredth of a millimetre)",
+              "ok": true,
+              "detail": "[266.1732283464567,599.244094488189,300.1889763779528,633.2598425196851]"
+            },
+            {
+              "name": "the callout to the sheet that is not in the issue is printed and has no link",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "clicking the Detail 3 bubble opened sheet S-002",
+              "ok": true,
+              "detail": "S-002 | Drawing sheet 2"
+            },
+            {
+              "name": "the pinned callout prints the sheet and the revision it points at",
+              "ok": true,
+              "detail": "{\"id\":\"f54387dc-1d75-43a5-be5a-a3c28e1a8bcc\",\"state\":\"ok\",\"texts\":[\"Rev ref\",\"S-002\",\"Rev A\"],\"dashed\":false,\"cx\":229.6,\"cy\":79.9}"
+            },
+            {
+              "name": "clicking it opens the issued revision, with its banner",
+              "ok": true,
+              "detail": "HISTORICAL ISSUE\nViewing issued drawing for Rev A (\"For construction\") issued on 2026-10-27.\nReturn to live design"
+            },
+            {
+              "name": "the Rev B issue prints the pinned callout with Rev A and SUPERSEDED",
+              "ok": true,
+              "detail": "Rev ref | Rev A | SUPERSEDED"
+            },
+            {
+              "name": "the pinned callout is not a link; the live ones still are",
+              "ok": true,
+              "detail": "[0,1,0]"
+            },
+            {
+              "name": "once Rev B is recorded the callout on the paper is superseded too",
+              "ok": true,
+              "detail": "{\"id\":\"f54387dc-1d75-43a5-be5a-a3c28e1a8bcc\",\"state\":\"superseded\",\"texts\":[\"Rev ref\",\"S-002\",\"Rev A\",\"SUPERSEDED\"],\"dashed\":false,\"cx\":229.6,\"cy\":79.9}"
+            },
+            {
+              "name": "the exported sheet PDF was opened in the app's own viewer and the bubbles cropped out",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "three sheets exist and the first is active",
+              "ok": true,
+              "detail": "A-101 | A-101"
+            },
+            {
+              "name": "the added sheets are numbered S-002 and S-003",
+              "ok": true,
+              "detail": "A-101 | A-101 | S-002 | Drawing sheet 2 | S-003 | Drawing sheet 3"
+            },
+            {
+              "name": "the placer lists both references as not placed, and the paper has no callout",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "arming a callout says where to click",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the paper shows the placing cursor",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the callout is on the paper",
+              "ok": true,
+              "detail": "[{\"id\":\"0afdbf9c-c3e8-4377-af8c-f457b2ef1fed\",\"state\":\"ok\",\"texts\":[\"Detail 3\",\"S-002\"],\"dashed\":false,\"cx\":99.6,\"cy\":79.8}]"
+            },
+            {
+              "name": "it is trusted: not dashed, no warning",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "it went where the click was, to within a screen pixel of paper",
+              "ok": true,
+              "detail": "99.6, 79.8"
+            },
+            {
+              "name": "the placer now says where it is",
+              "ok": true,
+              "detail": "Detail 3\nPlaced 100 mm across, 80 mm down\nMove Detail 3\nRemove from sheet"
+            },
+            {
+              "name": "a click in the title block is refused with a reason",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the second callout was not placed by that click",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "both callouts are on the paper",
+              "ok": true,
+              "detail": "[[\"Detail 3\",\"S-002\"],[\"Section A\",\"S-003\"]]"
+            },
+            {
+              "name": "the Undo button is named for what it takes back",
+              "ok": true,
+              "detail": "Undo: change callouts"
+            },
+            {
+              "name": "Undo takes the second callout off the sheet and leaves the first",
+              "ok": true,
+              "detail": "[\"Detail 3\"]"
+            },
+            {
+              "name": "the Redo button is named for what it puts back",
+              "ok": true,
+              "detail": "Redo: change callouts"
+            },
+            {
+              "name": "Redo puts it back where it was",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "after a reload both callouts are still on the paper",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the sheet PDF prints Detail 3 and S-002",
+              "ok": true,
+              "detail": "[{\"text\":\"Detail 3\",\"x\":273.2017322834646,\"y\":619.3700787401575},{\"text\":\"S-002\",\"x\":274.7678740157481,\"y\":605.48031496063},{\"text\":\"Section A\",\"x\":456.19086614173233,\"y\":619.3700787401575},{\"text\":\"S-003\",\"x\":460.15370078740165,\"y\":605.48031496063}]"
+            },
+            {
+              "name": "Detail 3 is printed above the bubble's divider and S-002 below it, near where it was placed",
+              "ok": true,
+              "detail": "tag 273.2,619.4 num 274.8,605.5 bubble at 99.6,79.8"
+            },
+            {
+              "name": "the sheet PDF prints Section A and S-003",
+              "ok": true,
+              "detail": "[{\"text\":\"Detail 3\",\"x\":273.2017322834646,\"y\":619.3700787401575},{\"text\":\"S-002\",\"x\":274.7678740157481,\"y\":605.48031496063},{\"text\":\"Section A\",\"x\":456.19086614173233,\"y\":619.3700787401575},{\"text\":\"S-003\",\"x\":460.15370078740165,\"y\":605.48031496063}]"
+            },
+            {
+              "name": "Section A is printed above the bubble's divider and S-003 below it, near where it was placed",
+              "ok": true,
+              "detail": "tag 456.2,619.4 num 460.2,605.5 bubble at 165,79.8"
+            },
+            {
+              "name": "a single-sheet PDF has no links (there is no other page to open)",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the issue PDF has a register page and the two issued sheets",
+              "ok": true,
+              "detail": "3"
+            },
+            {
+              "name": "exactly one link, on the first sheet, to the second sheet's page",
+              "ok": true,
+              "detail": "[[],[{\"rect\":[265.3228346456693,598.6771653543308,299.3385826771654,632.6929133858268],\"goesToPage\":2}],[]]"
+            },
+            {
+              "name": "the link covers the bubble where Detail 3 was placed (12 mm across, to a hundredth of a millimetre)",
+              "ok": true,
+              "detail": "[265.3228346456693,598.6771653543308,299.3385826771654,632.6929133858268]"
+            },
+            {
+              "name": "the callout to the sheet that is not in the issue is printed and has no link",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "clicking the Detail 3 bubble opened sheet S-002",
+              "ok": true,
+              "detail": "S-002 | Drawing sheet 2"
+            },
+            {
+              "name": "the pinned callout prints the sheet and the revision it points at",
+              "ok": true,
+              "detail": "{\"id\":\"9dc6c86a-78d1-44b7-9e5f-0ed3e10bbba8\",\"state\":\"ok\",\"texts\":[\"Rev ref\",\"S-002\",\"Rev A\"],\"dashed\":false,\"cx\":229.5,\"cy\":79.4}"
+            },
+            {
+              "name": "clicking it opens the issued revision, with its banner",
+              "ok": true,
+              "detail": "HISTORICAL ISSUE\nViewing issued drawing for Rev A (\"For construction\") issued on 2026-10-27.\nReturn to live design"
+            },
+            {
+              "name": "the Rev B issue prints the pinned callout with Rev A and SUPERSEDED",
+              "ok": true,
+              "detail": "Rev ref | Rev A | SUPERSEDED"
+            },
+            {
+              "name": "the pinned callout is not a link; the live ones still are",
+              "ok": true,
+              "detail": "[0,1,0]"
+            },
+            {
+              "name": "once Rev B is recorded the callout on the paper is superseded too",
+              "ok": true,
+              "detail": "{\"id\":\"9dc6c86a-78d1-44b7-9e5f-0ed3e10bbba8\",\"state\":\"superseded\",\"texts\":[\"Rev ref\",\"S-002\",\"Rev A\",\"SUPERSEDED\"],\"dashed\":false,\"cx\":229.5,\"cy\":79.4}"
+            },
+            {
+              "name": "the exported sheet PDF was opened in the app's own viewer and the bubbles cropped out",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "Callouts on this sheet: two references, neither placed, none on the paper",
+      "file": "runs/desktop-1280x800/01-references-not-placed.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 75274,
+      "sha256": "00a7c068beecc6cc04a4c45848e3fb7b3a70cb18134438d54947d98530e4a03a"
+    },
+    {
+      "kind": "the paper preview with both callouts placed",
+      "file": "runs/desktop-1280x800/02-callouts-on-the-paper.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 68706,
+      "sha256": "bfb4982b4cdc809ccd3eff08fb8ac4e576b5310d90b87ccf28f0291f86acdeaa"
+    },
+    {
+      "kind": "the paper preview with a callout pinned to Rev A",
+      "file": "runs/desktop-1280x800/03-pinned-callout-rev-a.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 69867,
+      "sha256": "dc6db5cb04522216d0117b235aa784da5f7d62d1593c2b37bb2970fc1fa18a57"
+    },
+    {
+      "kind": "after Rev B is issued the callout pinned to Rev A says SUPERSEDED",
+      "file": "runs/desktop-1280x800/04-pinned-callout-superseded.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 70099,
+      "sha256": "544512aea635d8263d692b8342c904f34795aa6022e2d73297522a0bdbfa8d10"
+    },
+    {
+      "kind": "Callouts on this sheet: two references, neither placed, none on the paper",
+      "file": "runs/tablet-834x1112/01-references-not-placed.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 90719,
+      "sha256": "ee18f0bb3805c6817e06912b237dbe56411141bbea5bd2e22c3318052938b866"
+    },
+    {
+      "kind": "the paper preview with both callouts placed",
+      "file": "runs/tablet-834x1112/02-callouts-on-the-paper.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 93395,
+      "sha256": "e5df9f5d3bcbe7da61827a34106802d57db109a66a93a232678e05f6e947b70e"
+    },
+    {
+      "kind": "the paper preview with a callout pinned to Rev A",
+      "file": "runs/tablet-834x1112/03-pinned-callout-rev-a.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 107895,
+      "sha256": "7bf211ec469b924d3ed8e09064b86cd7c23944ca68dfff44b6a9b7927339d61c"
+    },
+    {
+      "kind": "after Rev B is issued the callout pinned to Rev A says SUPERSEDED",
+      "file": "runs/tablet-834x1112/04-pinned-callout-superseded.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 107027,
+      "sha256": "0c358ed8cc9fa892a408d065b68c278e538fc0cd2b6b103f1d556f04c39b82a1"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "three sheets exist and the first is active",
+          "ok": true,
+          "detail": "A-101 | A-101"
+        },
+        {
+          "name": "the added sheets are numbered S-002 and S-003",
+          "ok": true,
+          "detail": "A-101 | A-101 | S-002 | Drawing sheet 2 | S-003 | Drawing sheet 3"
+        },
+        {
+          "name": "the placer lists both references as not placed, and the paper has no callout",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "arming a callout says where to click",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the paper shows the placing cursor",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the callout is on the paper",
+          "ok": true,
+          "detail": "[{\"id\":\"e36a3fc1-146c-4e7d-bf04-a011748508d2\",\"state\":\"ok\",\"texts\":[\"Detail 3\",\"S-002\"],\"dashed\":false,\"cx\":99.9,\"cy\":79.6}]"
+        },
+        {
+          "name": "it is trusted: not dashed, no warning",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "it went where the click was, to within a screen pixel of paper",
+          "ok": true,
+          "detail": "99.9, 79.6"
+        },
+        {
+          "name": "the placer now says where it is",
+          "ok": true,
+          "detail": "Detail 3\nPlaced 100 mm across, 80 mm down\nMove Detail 3\nRemove from sheet"
+        },
+        {
+          "name": "a click in the title block is refused with a reason",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the second callout was not placed by that click",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "both callouts are on the paper",
+          "ok": true,
+          "detail": "[[\"Detail 3\",\"S-002\"],[\"Section A\",\"S-003\"]]"
+        },
+        {
+          "name": "the Undo button is named for what it takes back",
+          "ok": true,
+          "detail": "Undo: change callouts"
+        },
+        {
+          "name": "Undo takes the second callout off the sheet and leaves the first",
+          "ok": true,
+          "detail": "[\"Detail 3\"]"
+        },
+        {
+          "name": "the Redo button is named for what it puts back",
+          "ok": true,
+          "detail": "Redo: change callouts"
+        },
+        {
+          "name": "Redo puts it back where it was",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "after a reload both callouts are still on the paper",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the sheet PDF prints Detail 3 and S-002",
+          "ok": true,
+          "detail": "[{\"text\":\"Detail 3\",\"x\":274.05212598425203,\"y\":619.9370078740158},{\"text\":\"S-002\",\"x\":275.6182677165355,\"y\":606.0472440944883},{\"text\":\"Section A\",\"x\":455.3404724409449,\"y\":619.9370078740158},{\"text\":\"S-003\",\"x\":459.3033070866142,\"y\":606.0472440944883}]"
+        },
+        {
+          "name": "Detail 3 is printed above the bubble's divider and S-002 below it, near where it was placed",
+          "ok": true,
+          "detail": "tag 274.1,619.9 num 275.6,606.0 bubble at 99.9,79.6"
+        },
+        {
+          "name": "the sheet PDF prints Section A and S-003",
+          "ok": true,
+          "detail": "[{\"text\":\"Detail 3\",\"x\":274.05212598425203,\"y\":619.9370078740158},{\"text\":\"S-002\",\"x\":275.6182677165355,\"y\":606.0472440944883},{\"text\":\"Section A\",\"x\":455.3404724409449,\"y\":619.9370078740158},{\"text\":\"S-003\",\"x\":459.3033070866142,\"y\":606.0472440944883}]"
+        },
+        {
+          "name": "Section A is printed above the bubble's divider and S-003 below it, near where it was placed",
+          "ok": true,
+          "detail": "tag 455.3,619.9 num 459.3,606.0 bubble at 164.7,79.6"
+        },
+        {
+          "name": "a single-sheet PDF has no links (there is no other page to open)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the issue PDF has a register page and the two issued sheets",
+          "ok": true,
+          "detail": "3"
+        },
+        {
+          "name": "exactly one link, on the first sheet, to the second sheet's page",
+          "ok": true,
+          "detail": "[[],[{\"rect\":[266.1732283464567,599.244094488189,300.1889763779528,633.2598425196851],\"goesToPage\":2}],[]]"
+        },
+        {
+          "name": "the link covers the bubble where Detail 3 was placed (12 mm across, to a hundredth of a millimetre)",
+          "ok": true,
+          "detail": "[266.1732283464567,599.244094488189,300.1889763779528,633.2598425196851]"
+        },
+        {
+          "name": "the callout to the sheet that is not in the issue is printed and has no link",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "clicking the Detail 3 bubble opened sheet S-002",
+          "ok": true,
+          "detail": "S-002 | Drawing sheet 2"
+        },
+        {
+          "name": "the pinned callout prints the sheet and the revision it points at",
+          "ok": true,
+          "detail": "{\"id\":\"f54387dc-1d75-43a5-be5a-a3c28e1a8bcc\",\"state\":\"ok\",\"texts\":[\"Rev ref\",\"S-002\",\"Rev A\"],\"dashed\":false,\"cx\":229.6,\"cy\":79.9}"
+        },
+        {
+          "name": "clicking it opens the issued revision, with its banner",
+          "ok": true,
+          "detail": "HISTORICAL ISSUE\nViewing issued drawing for Rev A (\"For construction\") issued on 2026-10-27.\nReturn to live design"
+        },
+        {
+          "name": "the Rev B issue prints the pinned callout with Rev A and SUPERSEDED",
+          "ok": true,
+          "detail": "Rev ref | Rev A | SUPERSEDED"
+        },
+        {
+          "name": "the pinned callout is not a link; the live ones still are",
+          "ok": true,
+          "detail": "[0,1,0]"
+        },
+        {
+          "name": "once Rev B is recorded the callout on the paper is superseded too",
+          "ok": true,
+          "detail": "{\"id\":\"f54387dc-1d75-43a5-be5a-a3c28e1a8bcc\",\"state\":\"superseded\",\"texts\":[\"Rev ref\",\"S-002\",\"Rev A\",\"SUPERSEDED\"],\"dashed\":false,\"cx\":229.6,\"cy\":79.9}"
+        },
+        {
+          "name": "the exported sheet PDF was opened in the app's own viewer and the bubbles cropped out",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "three sheets exist and the first is active",
+          "ok": true,
+          "detail": "A-101 | A-101"
+        },
+        {
+          "name": "the added sheets are numbered S-002 and S-003",
+          "ok": true,
+          "detail": "A-101 | A-101 | S-002 | Drawing sheet 2 | S-003 | Drawing sheet 3"
+        },
+        {
+          "name": "the placer lists both references as not placed, and the paper has no callout",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "arming a callout says where to click",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the paper shows the placing cursor",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the callout is on the paper",
+          "ok": true,
+          "detail": "[{\"id\":\"0afdbf9c-c3e8-4377-af8c-f457b2ef1fed\",\"state\":\"ok\",\"texts\":[\"Detail 3\",\"S-002\"],\"dashed\":false,\"cx\":99.6,\"cy\":79.8}]"
+        },
+        {
+          "name": "it is trusted: not dashed, no warning",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "it went where the click was, to within a screen pixel of paper",
+          "ok": true,
+          "detail": "99.6, 79.8"
+        },
+        {
+          "name": "the placer now says where it is",
+          "ok": true,
+          "detail": "Detail 3\nPlaced 100 mm across, 80 mm down\nMove Detail 3\nRemove from sheet"
+        },
+        {
+          "name": "a click in the title block is refused with a reason",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the second callout was not placed by that click",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "both callouts are on the paper",
+          "ok": true,
+          "detail": "[[\"Detail 3\",\"S-002\"],[\"Section A\",\"S-003\"]]"
+        },
+        {
+          "name": "the Undo button is named for what it takes back",
+          "ok": true,
+          "detail": "Undo: change callouts"
+        },
+        {
+          "name": "Undo takes the second callout off the sheet and leaves the first",
+          "ok": true,
+          "detail": "[\"Detail 3\"]"
+        },
+        {
+          "name": "the Redo button is named for what it puts back",
+          "ok": true,
+          "detail": "Redo: change callouts"
+        },
+        {
+          "name": "Redo puts it back where it was",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "after a reload both callouts are still on the paper",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the sheet PDF prints Detail 3 and S-002",
+          "ok": true,
+          "detail": "[{\"text\":\"Detail 3\",\"x\":273.2017322834646,\"y\":619.3700787401575},{\"text\":\"S-002\",\"x\":274.7678740157481,\"y\":605.48031496063},{\"text\":\"Section A\",\"x\":456.19086614173233,\"y\":619.3700787401575},{\"text\":\"S-003\",\"x\":460.15370078740165,\"y\":605.48031496063}]"
+        },
+        {
+          "name": "Detail 3 is printed above the bubble's divider and S-002 below it, near where it was placed",
+          "ok": true,
+          "detail": "tag 273.2,619.4 num 274.8,605.5 bubble at 99.6,79.8"
+        },
+        {
+          "name": "the sheet PDF prints Section A and S-003",
+          "ok": true,
+          "detail": "[{\"text\":\"Detail 3\",\"x\":273.2017322834646,\"y\":619.3700787401575},{\"text\":\"S-002\",\"x\":274.7678740157481,\"y\":605.48031496063},{\"text\":\"Section A\",\"x\":456.19086614173233,\"y\":619.3700787401575},{\"text\":\"S-003\",\"x\":460.15370078740165,\"y\":605.48031496063}]"
+        },
+        {
+          "name": "Section A is printed above the bubble's divider and S-003 below it, near where it was placed",
+          "ok": true,
+          "detail": "tag 456.2,619.4 num 460.2,605.5 bubble at 165,79.8"
+        },
+        {
+          "name": "a single-sheet PDF has no links (there is no other page to open)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the issue PDF has a register page and the two issued sheets",
+          "ok": true,
+          "detail": "3"
+        },
+        {
+          "name": "exactly one link, on the first sheet, to the second sheet's page",
+          "ok": true,
+          "detail": "[[],[{\"rect\":[265.3228346456693,598.6771653543308,299.3385826771654,632.6929133858268],\"goesToPage\":2}],[]]"
+        },
+        {
+          "name": "the link covers the bubble where Detail 3 was placed (12 mm across, to a hundredth of a millimetre)",
+          "ok": true,
+          "detail": "[265.3228346456693,598.6771653543308,299.3385826771654,632.6929133858268]"
+        },
+        {
+          "name": "the callout to the sheet that is not in the issue is printed and has no link",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "clicking the Detail 3 bubble opened sheet S-002",
+          "ok": true,
+          "detail": "S-002 | Drawing sheet 2"
+        },
+        {
+          "name": "the pinned callout prints the sheet and the revision it points at",
+          "ok": true,
+          "detail": "{\"id\":\"9dc6c86a-78d1-44b7-9e5f-0ed3e10bbba8\",\"state\":\"ok\",\"texts\":[\"Rev ref\",\"S-002\",\"Rev A\"],\"dashed\":false,\"cx\":229.5,\"cy\":79.4}"
+        },
+        {
+          "name": "clicking it opens the issued revision, with its banner",
+          "ok": true,
+          "detail": "HISTORICAL ISSUE\nViewing issued drawing for Rev A (\"For construction\") issued on 2026-10-27.\nReturn to live design"
+        },
+        {
+          "name": "the Rev B issue prints the pinned callout with Rev A and SUPERSEDED",
+          "ok": true,
+          "detail": "Rev ref | Rev A | SUPERSEDED"
+        },
+        {
+          "name": "the pinned callout is not a link; the live ones still are",
+          "ok": true,
+          "detail": "[0,1,0]"
+        },
+        {
+          "name": "once Rev B is recorded the callout on the paper is superseded too",
+          "ok": true,
+          "detail": "{\"id\":\"9dc6c86a-78d1-44b7-9e5f-0ed3e10bbba8\",\"state\":\"superseded\",\"texts\":[\"Rev ref\",\"S-002\",\"Rev A\",\"SUPERSEDED\"],\"dashed\":false,\"cx\":229.5,\"cy\":79.4}"
+        },
+        {
+          "name": "the exported sheet PDF was opened in the app's own viewer and the bubbles cropped out",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    }
+  ],
+  "finishedAt": "2026-10-27T13:42:13.406Z"
+}
