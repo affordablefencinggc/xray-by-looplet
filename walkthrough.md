@@ -3909,3 +3909,14 @@ Code files: `src/studio/industries/electrical/controlsIoSchedule.ts`, `controlsI
 Commands: `node proof/growth/2026-10-27-electrical-controls-io/h1/browser/run-n09-proof.mjs --expect-red --suffix r5`; `node proof/growth/2026-10-27-electrical-controls-io/h1/browser/run-n09-proof.mjs --suffix r5`. Both exited 0 for desktop and tablet. Expected-red and green receipts: `proof/growth/2026-10-27-electrical-controls-io/h1/browser/N-09-red.json` and `N-09-green.json`.
 
 Desktop capture: `proof/growth/2026-10-27-electrical-controls-io/h1/runs-green-r5/desktop-1280x800/03-calculated-controls-io.png`. Tablet capture: `proof/growth/2026-10-27-electrical-controls-io/h1/runs-green-r5/tablet-834x1112/03-calculated-controls-io.png`. The schedule remains partial and unchecked: no real PLC project, equipment, wiring, control logic, standards or qualified review were tested. No safety or compliance claim is made.
+
+
+## [N-10] Telecommunications and fibre
+
+H0 `f04a118f2fd692dcab6a9f1edf1a96555f5d81e1` adds typed, sourced ports, fibres and splices, a bounded all-or-nothing CSV import, duplicate and unresolved-reference findings, and loss arithmetic from only user-supplied length, per-km and per-splice values. A layout follow-up keeps the telecom result within the worksheet. H0 typecheck passed and the registered source suite passed 4,418 tests, 0 failed and 1 skipped.
+
+H1 expected-red and green Fast-CDP reports pass at desktop 1280x800 and tablet 834x1112 with zero browser errors. The red report switches the exact form and layout files to review commit `cb536986c4137eb01f38643a32e10b5779ad7cc8`; the green report pins `f04a118f2fd692dcab6a9f1edf1a96555f5d81e1`. The 88-operation green journey imports synthetic records, checks 0.6 dB and 0.55 dB from supplied operands, reloads the draft, and withholds the duplicate-splice fibre budget. All twelve final red and green captures were inspected.
+
+Proof: `proof/growth/2026-10-27-electrical-telecom/h1/steps/N-10.md`, `proof/growth/2026-10-27-electrical-telecom/h1/browser/N-10-red-f04a118.json`, and `proof/growth/2026-10-27-electrical-telecom/h1/browser/N-10-green-f04a118.json`.
+
+N-10 moves gap to partial and remains unchecked: actual routes, devices, measurements and figures have not been supplied or confirmed; there is no licensed attenuation table, standard, installed-route validation or qualified engineering review. No safety, compliance, production, native or hardware claim is made. Jev review is pending.
