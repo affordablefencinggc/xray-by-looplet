@@ -608,7 +608,12 @@ export function projectMaterialsExport(value: ProjectMaterials) {
 }
 export function previewMaterialsBackup(text: string, projectId: string): ProjectMaterials {
   if (text.length > 20 * 1024 * 1024) throw Error("Backup exceeds the 20 MB limit.");
-  const parsed = projectMaterialsSchema.parse(JSON.parse(text).inventory);
+  // A wrong file is refused in words, not in the parser's: "Unexpected end of JSON input" or "Cannot read properties of null" tells a builder nothing.
+  let file: unknown;
+  try { file = JSON.parse(text); } catch { throw Error("This file is not a material register backup: it could not be read. Choose a backup file made by Backup & report."); }
+  const inventory = file !== null && typeof file === "object" && !Array.isArray(file) ? (file as { inventory?: unknown }).inventory : undefined;
+  if (inventory === undefined) throw Error("This file is not a material register backup: it has no register in it. Choose a backup file made by Backup & report.");
+  const parsed = projectMaterialsSchema.parse(inventory);
   if (parsed.projectId !== projectId) throw Error("Backup belongs to a different project.");
   return parsed;
 }
