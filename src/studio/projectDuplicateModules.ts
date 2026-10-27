@@ -42,7 +42,7 @@ export const MODULES_NOT_COPIED: readonly { label: string; reason: string }[] = 
 export function describeDuplicate(name: string, outcomes: ModuleCopyOutcome[], copiedPriceBooks: boolean): string {
   const items = ["source drawings", "evidence photos", ...(copiedPriceBooks ? ["supplier price books"] : []), ...outcomes.filter(o => o.status === "copied").map(o => o.label.toLowerCase())];
   const skipped = outcomes.filter(o => o.status === "not-copied");
-  return `Created ${name} with a new project identity and independent copies of its ${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}.${skipped.length ? ` Not copied: ${skipped.map(o => o.detail).join(" ")}` : ""} Not carried over by design: ${MODULES_NOT_COPIED.map(m => m.label).join("; ")}.`;
+  return `Created ${name} with a new project identity and independent copies of its ${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}.${skipped.length ? ` Not copied: ${skipped.map(o => o.detail).join(" ")}` : ""} Not carried over: ${MODULES_NOT_COPIED.map(m => m.label).join("; ")}.`;
 }
 
 type Adapter = {

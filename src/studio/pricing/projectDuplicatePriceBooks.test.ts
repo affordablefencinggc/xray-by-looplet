@@ -251,7 +251,7 @@ test("the sentence for the person names what was copied, what could not be, and 
   assert.match(text, /^Created Garden copy with a new project identity/);
   assert.match(text, /independent copies of its source drawings, evidence photos, supplier price books, architectural design, .* and sheet organisation\./);
   assert.match(text, /Not copied: Source takeoff could not be read/);
-  assert.match(text, /Not carried over by design: the BOM \(material register\) state; issued quotes/);
+  assert.match(text, /Not carried over: the BOM \(material register\) state; issued quotes/);
   assert.doesNotMatch(describeDuplicate("Plain copy", [], false), /Not copied:/);
 });
 
