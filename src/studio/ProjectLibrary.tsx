@@ -16,7 +16,12 @@ import { WorkspaceDialog } from "./WorkspaceDialog";
 import { ProjectPortableArchive } from "./persistence/ProjectPortableArchive";
 import { MigrationAuditPanel } from "./persistence/MigrationAuditPanel";
 import { copyPriceBooksToDuplicate, removeDuplicatedPriceBooks } from "./pricing/projectDuplicatePriceBooks";
-import { libraryEntries, moveProjectToBin, permanentlyDeleteProject, restoreProjectFromBin, type LibraryView } from "./projectRecycleBin";
+import {
+  PURGE_EXPIRED_CONFIRMATION, binRetention, describeProjectDeletion, expiredBinEntries, libraryEntries, moveProjectToBin, permanentlyDeleteProject, purgeExpiredBin, restoreProjectFromBin, type LibraryView,
+} from "./projectRecycleBin";
+import { describeRetention } from "./persistence/retention";
+import { browserMaterialsPort, browserProjectRecordStores } from "./projectDataBrowser";
+import { MODULES_NOT_COPIED, copyModuleRecordsToDuplicate } from "./projectDuplicateModules";
 import "./projectLibrary.css";
 
 export function ProjectLibrary() {
@@ -36,6 +41,9 @@ function LibraryContents() {
   const [review, setReview] = useState<ProjectSummary | null>(null);
   const [reviewRaw, setReviewRaw] = useState<string | null>(null);
   const [quotaNotice, setQuotaNotice] = useState("");
+  // Save As: the copy's name is asked for before it is made. Delete review: the exact counts are read before anything is removed.
+  const [copyOpen, setCopyOpen] = useState(false), [copyName, setCopyName] = useState("");
+  const [deletePlan, setDeletePlan] = useState<Awaited<ReturnType<typeof describeProjectDeletion>> | null>(null), [purgeTyped, setPurgeTyped] = useState("");
   const refresh = () => { try { setRaw(localStorage.getItem(PROJECT_REGISTRY_KEY)); } catch { setError("Project storage is unavailable."); } };
   useEffect(() => {
     refresh();
@@ -78,17 +86,18 @@ function LibraryContents() {
     } catch (failure) { setError(failure instanceof Error ? failure.message : "Project could not be opened."); }
     finally { setBusy(false); }
   }
-  async function duplicateCurrentProject() {
+  async function duplicateCurrentProject(chosenName: string) {
     if (busy) return;
     if (projectActivityBusy) { setError(PROJECT_ACTIVITY_BUSY_MESSAGE); return; }
     if (!ready) { setError("Wait for this project to finish loading before duplicating it."); return; }
     setBusy(true); setError(""); setNotice(""); setReview(null);
     let cleanup: (() => Promise<void>) | null = null;
+    setCopyOpen(false);
     try {
       const source = structuredClone(useStudio.getState().job);
       const sourceText = JSON.stringify(source);
       const id = `job-${crypto.randomUUID()}`;
-      const targetName = `${source.name} copy`.slice(0, 200);
+      const targetName = (chosenName.trim() || `${source.name} copy`).slice(0, 200);
       const duplicate = planProjectDuplicate(source, {
         id,
         name: targetName,
@@ -99,6 +108,11 @@ function LibraryContents() {
       const assetCleanup = cleanup;
       const copiedPriceBooks = copyPriceBooksToDuplicate(localStorage, source.id, id).copied;
       if (copiedPriceBooks) cleanup = async () => { removeDuplicatedPriceBooks(localStorage, id); await assetCleanup(); };
+      // B-03: the module workspaces (design, takeoff, recipes, drafts, settings, sheet organisation, materials...) travel too.
+      // The module copy undoes itself on failure; a later failure also undoes it through the cleanup below.
+      const modules = await copyModuleRecordsToDuplicate(localStorage, source, duplicate.job, browserMaterialsPort());
+      const priceCleanup = cleanup;
+      cleanup = async () => { await modules.undo(); await priceCleanup(); };
       const result = await switchProject(null, {
         store: { getState: useStudio.getState, setState: patch => useStudio.setState(patch) },
         storage: localStorage, saveJob: (value, options) => saveFencingJob(value, undefined, options), busy: false,
@@ -113,7 +127,8 @@ function LibraryContents() {
         throw Error(result.error);
       }
       cleanup = null;
-      setNotice(`Created ${result.target.name} with a new project identity and independent copies of its source drawings, evidence photos${copiedPriceBooks ? " and supplier price books" : ""}.`);
+      const copied = modules.outcomes.filter(o => o.status === "copied").map(o => o.label), skipped = modules.outcomes.filter(o => o.status === "not-copied");
+      setNotice(`Created ${result.target.name} with a new project identity and independent copies of its source drawings, evidence photos${copiedPriceBooks ? ", supplier price books" : ""}${copied.length ? ` and ${copied.join(", ").toLowerCase()}` : ""}.${skipped.length ? ` Not copied: ${skipped.map(o => o.detail).join(" ")}` : ""} Not carried over by design: ${MODULES_NOT_COPIED.map(m => m.label.toLowerCase()).join("; ")}.`);
       setArchived(false); setFilter("");
       window.dispatchEvent(new Event(PROJECT_LIBRARY_CHANGED)); refresh();
     } catch (failure) {
@@ -137,11 +152,24 @@ function LibraryContents() {
     if (projectActivityBusy) { setError(PROJECT_ACTIVITY_BUSY_MESSAGE); return; }
     setBusy(true); setError(""); setNotice("");
     try {
-      const result = await withProjectLifecycle(() => permanentlyDeleteProject(localStorage, entry.id, raw, typedName, { plans: createBrowserPlanStore(), photos: createBrowserPhotoStore() }));
-      setBinReview(null); setTypedName("");
-      setNotice(`${entry.name} was deleted permanently: ${result.removedKeys.length} saved records, ${result.removedPlans} source drawing${result.removedPlans === 1 ? "" : "s"} and ${result.removedPhotos} evidence photo${result.removedPhotos === 1 ? "" : "s"} removed.`);
+      const result = await withProjectLifecycle(() => permanentlyDeleteProject(localStorage, entry.id, raw, typedName, { plans: createBrowserPlanStore(), photos: createBrowserPhotoStore(), records: browserProjectRecordStores() }));
+      setBinReview(null); setTypedName(""); setDeletePlan(null);
+      setNotice(`${entry.name} was deleted permanently: ${result.removedKeys.length} saved records, ${result.removedPlans} source drawing${result.removedPlans === 1 ? "" : "s"} and ${result.removedPhotos} evidence photo${result.removedPhotos === 1 ? "" : "s"} removed${result.removedRecords.some(r => r.count) ? `, plus ${result.removedRecords.filter(r => r.count).map(r => `${r.count} ${r.label.toLowerCase()}`).join(", ")}` : ""}. Saved backups of the project were kept.`);
       window.dispatchEvent(new Event(PROJECT_LIBRARY_CHANGED)); refresh();
     } catch (failure) { setError(failure instanceof Error ? failure.message : "The project could not be deleted."); }
+    finally { setBusy(false); }
+  }
+  async function purgeExpired() {
+    if (busy) return;
+    if (projectActivityBusy) { setError(PROJECT_ACTIVITY_BUSY_MESSAGE); return; }
+    setBusy(true); setError(""); setNotice("");
+    try {
+      const result = await withProjectLifecycle(() => purgeExpiredBin(localStorage, purgeTyped, new Date(), { plans: createBrowserPlanStore(), photos: createBrowserPhotoStore(), records: browserProjectRecordStores() }));
+      setPurgeTyped("");
+      if (result.failed.length) setError(`${result.failed.map(f => `${f.name} could not be deleted and stays in the bin: ${f.error}`).join(" ")}`);
+      setNotice(`${result.deleted.length} expired project${result.deleted.length === 1 ? " was" : "s were"} deleted permanently. Projects that were not past their retention period were kept.`);
+      window.dispatchEvent(new Event(PROJECT_LIBRARY_CHANGED)); refresh();
+    } catch (failure) { setError(failure instanceof Error ? failure.message : "The expired projects could not be deleted."); }
     finally { setBusy(false); }
   }
   async function changeArchive(entry: ProjectSummary, value: boolean) {
@@ -165,16 +193,25 @@ function LibraryContents() {
     <div className="project-library-toolbar"><div role="group" aria-label="Project list"><button className="pill" aria-pressed={view === "active"} onClick={() => { setArchived(false); setReview(null); setBinReview(null); }}>Active</button><button className="pill" aria-pressed={archived} onClick={() => { setArchived(true); setReview(null); setBinReview(null); }}>Archived</button><button className="pill" aria-pressed={inBin} onClick={() => { setView("bin"); setReview(null); setBinReview(null); }}>Recycle bin</button></div>
       <label>Find a project<input aria-label="Find a project" value={filter} onChange={e => setFilter(e.target.value)} placeholder="Name or project ID" /></label><button className="pill" disabled={busy} onClick={() => { refresh(); setReview(null); }}>Refresh</button></div>
     {error && <p role="alert">{error}</p>}{notice && <p role="status">{notice}</p>}
+    {copyOpen && <section className="project-archive-review" aria-label="Save a copy"><h3>Save a copy of {job.name}</h3>
+      <label>Name for the copy<input aria-label="Name for the copy" maxLength={200} value={copyName} onChange={e => setCopyName(e.target.value)} autoComplete="off" /></label>
+      <p>The copy gets a new project identity and its own stored records, so editing one never changes the other. It carries the saved record, exact original drawings, evidence photos, supplier price books (without issued quotes), and the module workspaces: design, component inventory, recipes, source takeoff, connection review, reference rates, industry drafts, framing defaults, workspace settings, sheet organisation and project materials.</p>
+      <p>Not carried over: {MODULES_NOT_COPIED.map(m => m.label.toLowerCase()).join("; ")}.</p>
+      <div><button className="pill" disabled={busy || projectActivityBusy || !ready || !copyName.trim()} onClick={() => void duplicateCurrentProject(copyName)}>Create copy</button><button className="pill" disabled={busy} onClick={() => setCopyOpen(false)}>Cancel</button></div></section>}
     {review && <section className="project-archive-review" aria-label="Archive project review"><h3>Archive {review.name}?</h3><p>This removes it from Active projects and the assistant's project tabs. Its saved records and original files stay intact. Restore it from Archived whenever you need it.</p><p>Project ID: <code>{review.id}</code></p><div><button className="pill" disabled={busy || projectActivityBusy} onClick={() => void changeArchive(review, true)}>Confirm archive</button><button className="pill" disabled={busy} onClick={() => setReview(null)}>Cancel</button></div></section>}
-    {binReview && <section className="project-archive-review" aria-label="Delete project permanently"><h3>Delete {binReview.name} permanently?</h3><p>This cannot be undone. It removes the project's saved record, price books, other module records, original drawings and evidence photos from this device. Export a portable archive first if you might need it.</p><p>Project ID: <code>{binReview.id}</code></p>
+    {binReview && <section className="project-archive-review" aria-label="Delete project permanently"><h3>Delete {binReview.name} permanently?</h3><p>This cannot be undone. It removes everything this device holds for the project: its saved record, price books, module workspaces, original drawings, evidence photos, assistant conversations and files, and saved site models. Saved backups of the project are kept. Export a portable archive first if you might need it.</p>{deletePlan ? <p data-delete-counts>This will remove {deletePlan.keys} saved records, {deletePlan.plans} source drawing{deletePlan.plans === 1 ? "" : "s"}, {deletePlan.photos} evidence photo{deletePlan.photos === 1 ? "" : "s"}{deletePlan.records.filter(r => r.count).map(r => `, ${r.count} ${r.label.toLowerCase()}`).join("")}.</p> : <p>Counting what will be removed...</p>}<p>Project ID: <code>{binReview.id}</code></p>
       <label>Type the project name to confirm<input aria-label="Type the project name to confirm" value={typedName} onChange={e => setTypedName(e.target.value)} autoComplete="off" /></label>
       <div><button className="pill" disabled={busy || projectActivityBusy || typedName !== binReview.name} onClick={() => void deleteForever(binReview)}>Delete permanently</button><button className="pill" disabled={busy} onClick={() => { setBinReview(null); setTypedName(""); }}>Cancel</button></div></section>}
+    {inBin && expiredBinEntries(registry, new Date()).length > 0 && <section className="project-archive-review" aria-label="Delete expired projects"><h3>{expiredBinEntries(registry, new Date()).length} project{expiredBinEntries(registry, new Date()).length === 1 ? " is" : "s are"} past the 30 day retention period</h3>
+      <p>Nothing is deleted automatically. Type the phrase below to delete only these, permanently: {expiredBinEntries(registry, new Date()).map(e => e.name).join(", ")}. Saved backups are kept. Anything younger stays in the bin.</p>
+      <label>Type {PURGE_EXPIRED_CONFIRMATION} to confirm<input aria-label="Delete expired confirmation" value={purgeTyped} onChange={e => setPurgeTyped(e.target.value)} autoComplete="off" /></label>
+      <div><button className="pill" disabled={busy || projectActivityBusy || !ready || purgeTyped !== PURGE_EXPIRED_CONFIRMATION} onClick={() => void purgeExpired()}>Delete expired projects permanently</button></div></section>}
     <ul className="project-library-list" aria-label={inBin ? "Recycle bin" : archived ? "Archived projects" : "Active projects"}>{rows.map(entry => <li key={entry.id} data-project-id={entry.id}>
-      <div><strong>{entry.name}</strong><small>{entry.id === job.id ? "Open now · " : ""}Revision {entry.revision} · {new Date(entry.updatedAt).toLocaleDateString()}{entry.deletedAt ? ` · In bin since ${new Date(entry.deletedAt).toLocaleDateString()}` : ""}</small><code>{entry.id}</code></div>
-      <div className="project-library-actions">{inBin ? <><button className="pill" disabled={busy || projectActivityBusy || !ready} onClick={() => void changeBin(entry, "restore")}>Restore</button><button className="pill" disabled={busy || projectActivityBusy || !ready} onClick={() => { setError(""); setTypedName(""); setBinReview(entry); }}>Delete permanently</button></> : archived ? <><button className="pill" disabled={busy || projectActivityBusy || !ready} onClick={() => void changeArchive(entry, false)}>Restore</button><button className="pill" disabled={busy || projectActivityBusy || !ready} onClick={() => void changeBin(entry, "move")}>Move to bin</button></> : <><button className="pill" disabled={busy || projectActivityBusy || !ready || entry.id === job.id} onClick={() => void openProject(entry.id)}>Open</button>{entry.id === job.id && <button className="pill" disabled={busy || projectActivityBusy || !ready} onClick={() => void duplicateCurrentProject()}>Duplicate</button>}<button className="pill" disabled={busy || projectActivityBusy || !ready || entry.id === job.id} title={entry.id === job.id ? "Open another project before archiving this one" : "Archive project"} onClick={() => { setError(""); setReviewRaw(raw); setReview(entry); }}>Archive</button><button className="pill" disabled={busy || projectActivityBusy || !ready || entry.id === job.id} title={entry.id === job.id ? "Open another project before removing this one" : "Move project to the recycle bin"} onClick={() => void changeBin(entry, "move")}>Move to bin</button></>}</div>
+      <div><strong>{entry.name}</strong><small>{entry.id === job.id ? "Open now · " : ""}Revision {entry.revision} · {new Date(entry.updatedAt).toLocaleDateString()}{entry.deletedAt ? ` · In bin since ${new Date(entry.deletedAt).toLocaleDateString()}` : ""}</small>{entry.deletedAt && <small data-bin-retention={binRetention(entry, new Date()).expired ? "expired" : "kept"}>{describeRetention(binRetention(entry, new Date()))}</small>}<code>{entry.id}</code></div>
+      <div className="project-library-actions">{inBin ? <><button className="pill" disabled={busy || projectActivityBusy || !ready} onClick={() => void changeBin(entry, "restore")}>Restore</button><button className="pill" disabled={busy || projectActivityBusy || !ready} onClick={() => { setError(""); setTypedName(""); setDeletePlan(null); setBinReview(entry); void describeProjectDeletion(localStorage, entry.id, { photos: createBrowserPhotoStore() }, browserProjectRecordStores()).then(setDeletePlan).catch(failure => setError(failure instanceof Error ? failure.message : "The delete review could not count this project's records.")); }}>Delete permanently</button></> : archived ? <><button className="pill" disabled={busy || projectActivityBusy || !ready} onClick={() => void changeArchive(entry, false)}>Restore</button><button className="pill" disabled={busy || projectActivityBusy || !ready} onClick={() => void changeBin(entry, "move")}>Move to bin</button></> : <><button className="pill" disabled={busy || projectActivityBusy || !ready || entry.id === job.id} onClick={() => void openProject(entry.id)}>Open</button>{entry.id === job.id && <button className="pill" disabled={busy || projectActivityBusy || !ready} onClick={() => { setError(""); setNotice(""); setReview(null); setCopyName(`${job.name} copy`.slice(0, 200)); setCopyOpen(true); }}>Duplicate</button>}<button className="pill" disabled={busy || projectActivityBusy || !ready || entry.id === job.id} title={entry.id === job.id ? "Open another project before archiving this one" : "Archive project"} onClick={() => { setError(""); setReviewRaw(raw); setReview(entry); }}>Archive</button><button className="pill" disabled={busy || projectActivityBusy || !ready || entry.id === job.id} title={entry.id === job.id ? "Open another project before removing this one" : "Move project to the recycle bin"} onClick={() => void changeBin(entry, "move")}>Move to bin</button></>}</div>
     </li>)}</ul>
     {!rows.length && <p>{filter ? "No projects match your search." : inBin ? "The recycle bin is empty." : archived ? "No archived projects." : "No active projects."}</p>}
-    {inBin && <p className="project-library-note">A project in the bin is hidden from Active and Archived and from the assistant, but nothing is deleted until you choose Delete permanently. Restore brings it back exactly as it was.</p>}
-    {!archived && <p className="project-library-note">Duplicate copies the open project's saved record, exact original drawings, evidence photos and supplier price books (without issued quotes) under a new identity. Other module workspaces and assistant conversations are not copied. To archive the open project, first open or create another project. Active and Archived lists stay on this device; export a portable archive to keep a separate copy.</p>}
+    {inBin && <p className="project-library-note">A project in the bin is hidden from Active and Archived and from the assistant, and is kept for 30 days. Nothing is deleted until you choose Delete permanently, and nothing is ever deleted automatically. Restore brings it back exactly as it was.</p>}
+    {!archived && <p className="project-library-note">Duplicate asks for a name, then copies the open project's saved record, exact original drawings, evidence photos, supplier price books (without issued quotes) and module workspaces under a new identity. Assistant conversations, the BOM state and saved backups are not copied. To archive the open project, first open or create another project. Active and Archived lists stay on this device; export a portable archive to keep a separate copy.</p>}
   </section>;
 }
