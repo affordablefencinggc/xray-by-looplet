@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { EXPORT_BASIS, EXPORT_LOG_LIMIT, exportLogKey, exportStatus, readExportLog, recordExport, sha256OfBytes, signOffStatus, type ExportEntry } from "./exportLog.ts";
-import { normaliseExportSignOff, readSignOff, saveSignOff, signOffKey, validSignOff } from "./exportSignOff.ts";
+import { EXPORT_BASIS, EXPORT_LOG_LIMIT, exportLogKey, exportStatus, readExportLog, readSignOff, recordExport, saveSignOff, sha256OfBytes, signOffStatus, type ExportEntry } from "./exportLog.ts";
+import { normaliseExportSignOff, validSignOff } from "./exportSignOff.ts";
 import { defaultLayers, demonstration, emptyProject, newWall, removeEntity, revise, validateProject, type ArchitectProject } from "./architect/model.ts";
 import { designQuantities } from "./architect/geometry.ts";
 import { designSyncSummary, syncDesignMaterials } from "./architect/materialBridge.ts";
@@ -296,9 +296,12 @@ test("a saved sign-off is read back per project; blank clears it; one half is re
   assert.equal(readSignOff(s, "job-2"), null, "another project has none");
   assert.deepEqual(saveSignOff(s, "job-1", "", "", REVS, NOW), { ok: true, signOff: null });
   assert.equal(readSignOff(s, "job-1"), null, "blank clears it");
-  const hostile = store({ [signOffKey("job-1")]: "{not json" }), foreign = store({ [signOffKey("job-1")]: JSON.stringify({ projectId: "job-9", signOff: { checker: "x", limitations: "y", signedAt: NOW.toISOString(), revisions: {} } }) });
+  const hostile = store({ [exportLogKey("job-1")]: "{not json" }), foreign = store({ [exportLogKey("job-1")]: JSON.stringify({ projectId: "job-9", entries: [], signOff: { checker: "x", limitations: "y", signedAt: NOW.toISOString(), revisions: {} } }) });
   assert.equal(readSignOff(hostile, "job-1"), null);
   assert.equal(readSignOff(foreign, "job-1"), null, "a sign-off recorded for another project is not used");
+  assert.equal(saveSignOff(hostile, "job-1", "A. Checker", "Geometry only", REVS, NOW).ok, true, "a sign-off can be saved over unreadable log bytes");
+  assert.ok(Object.keys(hostile.dump()).some(k => k.startsWith(exportLogKey("job-1") + ":recovery:")), "the unreadable bytes were kept aside first");
+  assert.equal(readSignOff(hostile, "job-1")?.checker, "A. Checker");
   const full = { getItem: () => null, setItem: () => { throw Error("QuotaExceededError"); } };
   const failed = saveSignOff(full, "job-1", "A. Checker", "Geometry only", REVS, NOW);
   assert.equal(failed.ok, false);
@@ -357,4 +360,14 @@ test("a sign-off record is trusted only when every field is sound", () => {
     ["a revision that is not a whole number", { ...sound, revisions: { design: 2.5 } }], ["a negative revision", { ...sound, revisions: { design: -1 } }], ["nothing at all", null],
   ];
   for (const [what, value] of bad) assert.equal(validSignOff(value), false, what);
+});
+
+test("the sign-off lives in the export log record: saving it keeps the entries, recording an export keeps it, and no key of its own is written", async () => {
+  const s = store();
+  await recordExport(s, "job-1", { kind: "takeoff-summary-csv", filename: "a.csv", revision: 3, data: "a" });
+  assert.equal(saveSignOff(s, "job-1", "A. Checker", "Geometry only", REVS, NOW).ok, true);
+  assert.equal(readExportLog(s, "job-1").length, 1, "saving a sign-off did not drop the entry");
+  await recordExport(s, "job-1", { kind: "sheet-pdf", filename: "A-101.pdf", revision: 2, data: "b" });
+  assert.equal(readSignOff(s, "job-1")?.checker, "A. Checker", "recording an export did not drop the sign-off");
+  assert.deepEqual(Object.keys(s.dump()), [exportLogKey("job-1")], "one key, the export log record");
 });
