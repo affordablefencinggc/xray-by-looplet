@@ -7,7 +7,9 @@ import { assistantTurnGate } from './assistantTurnGate.ts';
 type Environment = Record<string, string | undefined>;
 export class AssistantServiceError extends Error {
   readonly status: number;
-  constructor(message: string, status = 400) { super(message); this.name = "AssistantServiceError"; this.status = status; }
+  /** True only when the same request might succeed if sent again: the provider reported a server error, or the connection dropped (X-14). */
+  readonly retryable: boolean;
+  constructor(message: string, status = 400, retryable = false) { super(message); this.name = "AssistantServiceError"; this.status = status; this.retryable = retryable; }
 }
 export function assistantAiStatus(env: Environment = process.env) {
   const value = materialAiStatus(env);
@@ -44,9 +46,9 @@ export function reportedUsage(total: unknown, input: unknown, output: unknown): 
   const i = wholeCount(input), o = wholeCount(output);
   return i !== undefined && o !== undefined && i + o === t ? { totalTokens: t, inputTokens: i, outputTokens: o } : { totalTokens: t };
 }
-export function assistantFailure(error: unknown, env: Environment = process.env): { error: string; status: number } {
-  return error instanceof AssistantServiceError ? { error: redactSecrets(error.message, env), status: error.status }
-    : { error: "Assistant request failed. No action has been confirmed.", status: 400 };
+export function assistantFailure(error: unknown, env: Environment = process.env): { error: string; status: number; retryable: boolean } {
+  return error instanceof AssistantServiceError ? { error: redactSecrets(error.message, env), status: error.status, retryable: error.retryable }
+    : { error: "Assistant request failed. No action has been confirmed.", status: 400, retryable: false };
 }
 
 // Requests from independent chat sessions share a bounded provider gate.
@@ -71,7 +73,7 @@ export async function assistantAiTurn(raw: string, options: { env?: Environment;
       body: JSON.stringify({ contents: request.contents, systemInstruction: { parts: [{ text: ASSISTANT_SYSTEM_INSTRUCTION }] }, generationConfig: { maxOutputTokens: budget.maxOutputTokens },
         ...(tools.length ? { tools } : {}), ...(!request.webSearch && request.declarations.length ? { toolConfig: { functionCallingConfig: { mode: "AUTO" } } } : {}) }),
     });
-    if (!response.ok) throw new AssistantServiceError(`Gemini rejected the assistant request (HTTP ${response.status}). Check provider access and quota.`, response.status === 429 ? 429 : 502);
+    if (!response.ok) throw new AssistantServiceError(`Gemini rejected the assistant request (HTTP ${response.status}). Check provider access and quota.`, response.status === 429 ? 429 : 502, response.status >= 500);
     const text = await readAssistantBody(response.body, ASSISTANT_LIMITS.responseBytes);
     if (signal.aborted) throw new AssistantServiceError("Assistant request cancelled or timed out.");
     let body;
@@ -106,6 +108,7 @@ export async function assistantAiTurn(raw: string, options: { env?: Environment;
   } catch (error) {
     if (signal.aborted) throw new AssistantServiceError("Assistant request cancelled or timed out.");
     if (error instanceof AssistantServiceError) throw error;
-    throw new AssistantServiceError("Assistant connection failed or returned invalid data. No action has been confirmed.", 502);
+    // Reached only by a failure that is not one of the checks above: a dropped connection or an unreadable body. Trying again can help.
+    throw new AssistantServiceError("Assistant connection failed or returned invalid data. No action has been confirmed.", 502, true);
   } finally { slot.release(); }
 }

@@ -12,11 +12,14 @@ import { ReplyBlocks } from './ReplyBlocks';
 import { describeToolReceipt } from './toolReceipt';
 import { quoteIntoComposer, referenceEntityById } from './referenceById';
 import '../liveAssistant.css';
+import './retryNotice.css';
 
 export type ConversationViewProps = {
   startedAt?: string;
   selectedNcc?: NccMatch[]; onSelectNcc?: (match: NccMatch) => void;
   entries: ChatEntry[]; busy: boolean; error: string | null; loadingHistory?: boolean;
+  /** The wait before an automatic retry after a provider outage (X-14), shown while it lasts. */
+  notice?: string | null;
   /** Sends the clicked pill or inline text immediately (same attachments and permission as the composer). */
   onAction?: (text: string) => void;
   /** Adds a chat image to the pending attachments as a "Reference". */
@@ -81,7 +84,7 @@ function ToolRow({ entry }: { entry: ChatEntry }) {
   </div>;
 }
 
-export function ConversationView({ startedAt, selectedNcc = [], onSelectNcc, entries, busy, error, loadingHistory = false, onAction, onAttachImage, suggestions, disabled = false }: ConversationViewProps) {
+export function ConversationView({ startedAt, selectedNcc = [], onSelectNcc, entries, busy, error, notice = null, loadingHistory = false, onAction, onAttachImage, suggestions, disabled = false }: ConversationViewProps) {
   // The seeded handover note is context, never a set of choices to re-send.
   const parsed = useMemo(() => new Map(entries.filter(entry => entry.kind === 'assistant' && !entry.text.startsWith(HANDOVER_CONTINUED_PREFIX)).map(entry => [entry.id, parseReplyOptions(entry.text)] as const)), [entries]);
   const lastAssistantId = [...entries].reverse().find(entry => entry.kind === 'assistant')?.id;
@@ -127,6 +130,7 @@ export function ConversationView({ startedAt, selectedNcc = [], onSelectNcc, ent
         {entry.kind !== 'tool' && <small className="assistant-message-time">{entry.timestamp ? <time dateTime={entry.timestamp} title={new Date(entry.timestamp).toLocaleString()}>{new Date(entry.timestamp).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}</time> : 'Time not recorded'}</small>}
       </article>;
     })}
+    {notice && <p role="status" className="assistant-retry-notice" data-retry-notice>{notice}</p>}
     {busy && <p role="status" className="assistant-working"><LoaderCircle size={14} className="is-spinning" aria-hidden="true" />Assistant is working…</p>}
     {error && <p className="assistant-chat-error" role="alert">{error}</p>}
   </div>

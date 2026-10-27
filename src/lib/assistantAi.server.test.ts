@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { assistantAiTurn, assistantAiStatus, allowAssistantRequest, assistantFailure, readAssistantBody } from "./assistantAi.server.ts";
+import { AssistantServiceError, assistantAiTurn, assistantAiStatus, allowAssistantRequest, assistantFailure, readAssistantBody } from "./assistantAi.server.ts";
 import { assistantRequestSchema, ASSISTANT_LIMITS } from "../studio/assistant/contract.ts";
 
 const env = { GEMINI_API_KEY: "private-unit-fixture-key-not-live", XRAY_AI_WEB_ENABLED: "true" };
@@ -187,4 +187,18 @@ test("a Gemini reply passes on input and output tokens only when they add up to 
   }
   const noTotal = await turn({ promptTokenCount: 3000, candidatesTokenCount: 1000 });
   assert.deepEqual([noTotal.totalTokens, noTotal.inputTokens, noTotal.outputTokens], [undefined, undefined, undefined]);
+});
+
+// X-14 (second pass): the route tells the browser whether trying the same request again can help.
+test("a Gemini outage or dropped connection is marked retryable; a refusal, a rate limit or a bad answer is not", async () => {
+  const outcome = async (fetcher: () => Promise<Response>) => { try { await assistantAiTurn(raw, { env, fetcher }); return null; } catch (error) { return error as InstanceType<typeof AssistantServiceError>; } };
+  for (const [status, retryable] of [[500, true], [502, true], [503, true], [504, true], [400, false], [401, false], [403, false], [404, false], [429, false]] as const) {
+    const error = await outcome(async () => new Response("provider text", { status }));
+    assert.equal(error?.retryable, retryable, "HTTP " + status);
+    assert.equal(assistantFailure(error, env).retryable, retryable, "HTTP " + status + " as the route reports it");
+  }
+  assert.equal((await outcome(async () => { throw new TypeError("fetch failed"); }))?.retryable, true, "a dropped connection");
+  assert.equal((await outcome(async () => new Response("not json", { status: 200 })))?.retryable, false, "invalid JSON is a bad answer, not an outage");
+  assert.equal((await outcome(async () => Response.json({ candidates: [{ finishReason: "SAFETY" }] })))?.retryable, false, "a blocked answer");
+  assert.equal(assistantFailure(new Error("anything else"), env).retryable, false);
 });

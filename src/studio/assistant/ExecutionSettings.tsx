@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { readRetryCount, saveRetryCount } from './providerRetry';
 import { COST_RATE_EVENT, blendedRateSchema, readCostRate, readReportedTokenCap, saveCostRate, saveReportedTokenCap, splitRateSchema } from './usageCost';
 import { DEFAULT_EXECUTION_BUDGET, EXECUTION_BUDGET_KEY, executionBudgetSchema, readExecutionBudget, type ExecutionBudget } from './executionBudget';
 
@@ -29,6 +30,7 @@ export function ExecutionSettings({ busy }: { busy: boolean }) {
     </label>)}
     <button type="button" className="assistant-text-action" onClick={() => save({ ...DEFAULT_EXECUTION_BUDGET })}>Restore default limits</button>
     <ReportedTokenCapSettings />
+    <RetrySettings />
     <CostRateSettings />
     <p>500 MB per file, 20 files per message. Originals stay in project storage; the assistant reads pages or text sections as needed. Drawing batches support 200 operations.</p>
     {error && <p role="alert">{error}</p>}
@@ -67,6 +69,27 @@ function CostRateSettings() {
     <label style={{ display: 'grid', gap: 4, marginBottom: 8 }}><span>Where this price comes from</span><input aria-label="Cost rate source" value={source} maxLength={300} onChange={event => setSource(event.currentTarget.value)} style={field} /></label>
     <button type="button" className="assistant-text-action" onClick={save}>Save cost rate</button>
     {saved && <button type="button" className="assistant-text-action" onClick={clear}>Remove cost rate</button>}
+    {message && <p role="status">{message}</p>}
+  </div>;
+}
+
+/** X-14: how many times a provider outage is tried again on its own. Zero turns it off. */
+function RetrySettings() {
+  const [count, setCount] = useState(() => String(readRetryCount(typeof localStorage === 'undefined' ? null : localStorage)));
+  const [message, setMessage] = useState('');
+  const field = { minHeight: 36, border: '1px solid #b8c3d1', borderRadius: 6, background: '#fff', color: '#26303c', padding: '4px 8px', width: '100%', minWidth: 0 } as const;
+  const commit = () => {
+    try {
+      const saved = saveRetryCount(localStorage, Number(count.trim()));
+      setMessage(saved === 0 ? 'Automatic retries are off. A failed request stays failed until you send it again.'
+        : `If the provider is unavailable the assistant tries again up to ${saved} time${saved === 1 ? '' : 's'}, waiting a few seconds each time and saying why. Applies to your next message.`);
+    } catch { setMessage('Enter a whole number from 0 to 3.'); }
+  };
+  return <div className="assistant-retry-setting" aria-label="Automatic retries">
+    <label style={{ display: 'grid', gap: 4, marginBottom: 8 }}>
+      <span>Automatic retries after a provider outage<small style={{ display: 'block' }}>Only when the provider reports a server error or the connection drops. A refusal, a rate limit or a stop is never retried. 0 to 3; 0 turns it off.</small></span>
+      <input aria-label="Automatic retries after a provider outage" inputMode="numeric" value={count} onChange={event => setCount(event.currentTarget.value)} onBlur={commit} style={field} />
+    </label>
     {message && <p role="status">{message}</p>}
   </div>;
 }

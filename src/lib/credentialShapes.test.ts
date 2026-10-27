@@ -27,7 +27,7 @@ test("safeErrorText falls back for empty or non-string input and still redacts",
 
 test("every transport that turns a server error into a message goes through safeErrorText", () => {
   const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
-  assert.match(read("../studio/assistant/transport.ts"), /throw Error\(safeErrorText\(data\.error,/);
+  assert.match(read("../studio/assistant/transport.ts"), /throw new AssistantTransportError\(safeErrorText\(data\.error,/);
   assert.match(read("../studio/architect/layoutTransport.ts"), /throw Error\(safeErrorText\(body\.error,/);
   assert.match(read("../studio/materialAiTransport.ts"), /throw Error\(safeErrorText\(data\.error,/);
 });

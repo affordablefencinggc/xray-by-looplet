@@ -192,7 +192,7 @@ export async function minimaxAiTurn(raw: string, options: { env?: Environment; f
         ...(tools.length ? { tools, tool_choice: "auto" } : {}),
       }),
     });
-    if (!response.ok) throw new AssistantServiceError(`MiniMax rejected the assistant request (HTTP ${response.status}). Check provider access, balance and quota.`, response.status === 429 ? 429 : 502);
+    if (!response.ok) throw new AssistantServiceError(`MiniMax rejected the assistant request (HTTP ${response.status}). Check provider access, balance and quota.`, response.status === 429 ? 429 : 502, response.status >= 500);
     const text = await readAssistantBody(response.body, ASSISTANT_LIMITS.responseBytes);
     if (signal.aborted) throw new AssistantServiceError("Assistant request cancelled or timed out.");
     let body;
@@ -222,6 +222,7 @@ export async function minimaxAiTurn(raw: string, options: { env?: Environment; f
   } catch (error) {
     if (signal.aborted) throw new AssistantServiceError("Assistant request cancelled or timed out.");
     if (error instanceof AssistantServiceError) throw error;
-    throw new AssistantServiceError("Assistant connection failed or returned invalid data. No action has been confirmed.", 502);
+    // Reached only by a failure that is not one of the checks above: a dropped connection or an unreadable body. Trying again can help.
+    throw new AssistantServiceError("Assistant connection failed or returned invalid data. No action has been confirmed.", 502, true);
   } finally { slot.release(); }
 }

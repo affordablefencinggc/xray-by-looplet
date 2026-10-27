@@ -151,6 +151,10 @@ export async function beginGovernedWork(projectId: string, objective: string, in
       await write('usage-cap-reached', { cap, reportedTokens: packet.tokenUsage!.total, modelRequestSent: false });
       throw Error(packet.nextAction);
     },
+    /** X-14: an automatic retry after a provider outage is saved in the task record before the wait, so the record shows every attempt. */
+    async noteProviderRetry(notice: { attempt: number; of: number; delayMs: number; reason: string }) {
+      await write('provider-retry', { attempt: notice.attempt, of: notice.of, delayMs: notice.delayMs, reason: notice.reason, modelRequestSent: false });
+    },
     async reviewFinal(): Promise<CompletionRequirement | null> {
       if (noToolStep) return null; // No tools are declared for this message, so no tool step can be satisfied (D3).
       if (packet.pendingAction || uncertain.length) return null; // Existing uncertainty gate owns recovery; never replay edits.

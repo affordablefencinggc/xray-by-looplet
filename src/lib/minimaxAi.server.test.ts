@@ -304,3 +304,14 @@ test("a MiniMax reply passes on prompt and completion tokens only when they add 
     assert.equal(result.outputTokens, undefined, JSON.stringify(odd));
   }
 });
+
+// X-14 (second pass): the route tells the browser whether trying the same request again can help.
+test("a MiniMax outage or dropped connection is marked retryable; a refusal, a rate limit or a bad answer is not", async () => {
+  const outcome = async (fetcher: () => Promise<Response>) => { try { await minimaxAiTurn(raw(), { env, fetcher }); return null; } catch (error) { return error as { retryable?: boolean }; } };
+  for (const [status, retryable] of [[500, true], [502, true], [503, true], [504, true], [400, false], [401, false], [403, false], [429, false]] as const)
+    assert.equal((await outcome(async () => new Response("provider text", { status })))?.retryable, retryable, "HTTP " + status);
+  assert.equal((await outcome(async () => { throw new TypeError("fetch failed"); }))?.retryable, true, "a dropped connection");
+  assert.equal((await outcome(async () => new Response("not json", { status: 200 })))?.retryable, false, "invalid JSON is a bad answer, not an outage");
+  assert.equal((await outcome(async () => Response.json({ base_resp: { status_code: 1004, status_msg: "login fail" }, choices: [] })))?.retryable, false, "a provider-reported failure");
+  assert.equal((await outcome(async () => Response.json({ choices: [{ finish_reason: "length", message: { content: "x" } }] })))?.retryable, false, "a truncated answer");
+});

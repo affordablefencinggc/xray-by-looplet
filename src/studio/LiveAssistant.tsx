@@ -1017,6 +1017,7 @@ export function LiveAssistant() {
                   entries={chat.entries}
                   busy={chat.busy}
                   error={chat.error}
+                  notice={chat.notice}
                   disabled={readingImages}
                   suggestions={dismissedCommands !== draft && suggestSlashCommands(draft).length ? undefined : suggestions}
                   onAction={(text) => void sendText(text)}

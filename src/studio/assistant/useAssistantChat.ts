@@ -1,5 +1,6 @@
 import { readExecutionBudget } from './executionBudget';
 import { readReportedTokenCap } from './usageCost';
+import { readRetryCount, withProviderRetries, type RetryNotice } from './providerRetry';
 import { prohibitsAllTools } from './discussionOnly.ts';
 import { useEffect } from 'react';
 import { create } from 'zustand';
@@ -9,13 +10,14 @@ import { useStudio } from '../store';
 import { assistantTurn } from './transport';
 import { providerSupportsTool, useAssistantProvider } from './provider';
 import { callAssistantTool, getAssistantMcp } from './session';
-import { appendChatEvent, runConversation, callIdsIn, type ChatEvent, type ChatImage } from './conversation';
+import { appendChatEvent, runConversation, callIdsIn, executedDrawsIn, type ChatEvent, type ChatImage } from './conversation';
 import type { AssistantContent } from './contract';
 import { assistantToolAllowed } from './skills';
+import { safeErrorText } from '../../lib/credentialShapes';
 import { gateToolCall, usePermissions } from './permissions';
 import { HANDOVER_CONTINUED_PREFIX, applyContextFloor, buildHandover, contextState, measureContext, readContextFloor, type ContextMeasure, type ContextState } from './contextBudget';
 // [SC-22 context] begin
-import { beginGovernedWork, shortInteraction } from './workPacketRuntime';
+import { beginGovernedWork, readLiveProjectSnapshot, shortInteraction } from './workPacketRuntime';
 import type { WorkPacket } from './workPacket';
 import { assembleTurn, chooseBase, readCarriedContext } from './contextTurn';
 import { readContextLog, readContextProfile } from './contextLogStore';
@@ -37,7 +39,9 @@ export type ChatEntry = Omit<ChatEvent, 'kind'> & { id: string; kind: 'user' | '
   /** [PROVENANCE] The project a tool row acted on, stamped when the row is created. */
   projectName?: string; projectRevision?: number };
 /** `tokens`/`context` are derived from `contents` on every update so the panel can meter the provider transcript. */
-type Conversation = SavedChat & { estimate: ContextMeasure; tokens: number; context: ContextState };
+/** `notice` is the visible wait before an automatic retry after a provider outage (X-14); it is never saved with the chat. */
+type Conversation = SavedChat & { estimate: ContextMeasure; tokens: number; context: ContextState; notice?: string | null };
+export const retryNoticeText = (notice: RetryNotice) => `The provider was unavailable: ${notice.reason} Trying again in ${Math.round(notice.delayMs / 100) / 10} s (attempt ${notice.attempt} of ${notice.of}). Press Stop to cancel.`;
 const empty = (): Conversation => ({ id: crypto.randomUUID(), startedAt: new Date().toISOString(), updatedAt: new Date().toISOString(), entries: [], contents: [], busy: false, error: null, estimate: { tokens: 0, bytes: 0, count: 0 }, tokens: 0, context: contextState(0) });
 const blank = empty();
 // A panel remount or hot module replacement must not create a second, empty chat
@@ -196,13 +200,19 @@ export function useAssistantChat(jobId: string) {
       governed = await beginGovernedWork(jobId, text, today, workPacket => update(jobId, value => ({ ...value, workPacket })), initial.contents, reviewOnly, noTools);
       const session = await getAssistantMcp();
       await runConversation({
-        contents, knownCallIds: callIdsIn(initial.contents), signal: controller.signal, execution: readExecutionBudget(localStorage),
+        contents, knownCallIds: callIdsIn(initial.contents), executedDraws: executedDrawsIn(initial.contents), currentDesignRevision: () => readLiveProjectSnapshot(jobId).designRevision, signal: controller.signal, execution: readExecutionBudget(localStorage),
         declarations: noTools ? [] : session.tools.filter(tool => assistantToolAllowed(tool.name, editsDeclared) && providerSupportsTool(provider, tool.name)).map(tool => ({ name: tool.name, description: tool.description || tool.name, parametersJsonSchema: tool.inputSchema })),
         turn: async (request, signal) => {
           // X-11: the provider's own reported tokens for this task are checked against the operator's cap before every further request.
           await governed!.assertReportedCap(readReportedTokenCap(localStorage));
           const prepared = await governed!.prepare(request);
-          const response = await governed!.dispatchModelRequest(() => assistantTurn(prepared, signal, provider));
+          // X-14: a provider outage is tried again a bounded number of times, each retry announced in the chat and saved in the task record.
+          const response = await withProviderRetries({ retries: readRetryCount(localStorage), signal,
+            send: () => governed!.dispatchModelRequest(() => assistantTurn(prepared, signal, provider)),
+            onWait: async notice => {
+              update(jobId, value => ({ ...value, notice: notice ? retryNoticeText(notice) : null }));
+              if (notice) await governed!.noteProviderRetry(notice);
+            } });
           finalResponse = !response.content.parts.some(part=>part.functionCall);
           finalText = response.content.parts.filter(part=>!part.thought).map(part=>part.text||'').join('\n');
           await governed!.response(response);
@@ -234,8 +244,9 @@ export function useAssistantChat(jobId: string) {
       });
       return true;
     } catch (error) {
-      failure = error instanceof Error ? error.message : 'Assistant failed.';
-      update(jobId, value => ({ ...value, error: controller.signal.aborted ? 'Assistant stopped. Completed tool actions remain in the project; review the activity below before retrying.' : error instanceof Error ? error.message : 'Assistant failed.' }));
+      // Z-08: whatever failed, the line shown and saved in the task record never carries a credential-shaped string.
+      failure = safeErrorText(error instanceof Error ? error.message : '', 'Assistant failed.');
+      update(jobId, value => ({ ...value, error: controller.signal.aborted ? 'Assistant stopped. Completed tool actions remain in the project; review the activity below before retrying.' : failure }));
       return false;
     } finally {
       if (governed) {
