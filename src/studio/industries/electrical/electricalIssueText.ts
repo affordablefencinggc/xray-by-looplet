@@ -149,13 +149,120 @@ export function electricalIssueSentence(issue: Issue): string {
     case "string-for-unknown-inverter":
       return `String ${num(issue.stringId)} is connected to inverter ${num(issue.inverterId)}, which is not in the list of inverters.`;
     case "string-voltage-above-inverter-limit":
-      return `String ${num(issue.stringId)}: ${num(Number(Number(issue.stringVocV).toFixed(2)))} V at the coldest temperature is above the inverter maximum of ${num(issue.maxDcInputV)} V.`;
+      return `String ${num(issue.stringId)}: ${num(issue.stringVocV)} V at the coldest temperature is above the inverter maximum of ${num(issue.maxDcInputV)} V.`;
     case "array-power-above-inverter-dc-limit":
       return `Inverter ${num(issue.inverterId)}: the array is ${num(issue.arrayKw)} kW, above its maximum DC input of ${num(issue.maxDcInputKw)} kW.`;
     case "inverter-has-no-strings":
       return `Inverter ${num(issue.inverterId)} has no strings listed, so its array power is unknown.`;
+    case "incomplete-telecom-port": {
+      const fields = Array.isArray(issue.missingFields) ? issue.missingFields.join(", ") : "device, id or source";
+      return `Port ${num(issue.portId) || "(blank)"} needs ${fields} before it can be traced.${typeof issue.sourceReference === "string" && issue.sourceReference ? ` Source: ${issue.sourceReference}.` : ""}`;
+    }
+    case "duplicate-telecom-port": {
+      const sources = Array.isArray(issue.sourceReferences) ? issue.sourceReferences.filter(Boolean).join("; ") : "";
+      return `Port ${num(issue.portId)} appears more than once${sources ? ` in ${sources}` : ""}. Resolve the supplied records before calculating a fibre budget.`;
+    }
+    case "incomplete-telecom-fibre": {
+      const fields = Array.isArray(issue.missingFields) ? issue.missingFields.join(", ") : "fibre id, endpoints or source";
+      return `Fibre ${num(issue.fibreId) || "(blank)"} needs ${fields} before it can be traced.${typeof issue.sourceReference === "string" && issue.sourceReference ? ` Source: ${issue.sourceReference}.` : ""}`;
+    }
+    case "duplicate-telecom-fibre": {
+      const sources = Array.isArray(issue.sourceReferences) ? issue.sourceReferences.filter(Boolean).join("; ") : "";
+      return `Fibre ${num(issue.fibreId)} appears more than once${sources ? ` in ${sources}` : ""}. Resolve the supplied records before calculating a budget.`;
+    }
+    case "unresolved-telecom-fibre-port":
+      return `Fibre ${num(issue.fibreId)} names port ${num(issue.portId)}, which ${issue.reason === "ambiguous" ? "appears more than once" : issue.reason === "incomplete" ? "does not have a complete sourced record" : "is not listed"}.${typeof issue.sourceReference === "string" && issue.sourceReference ? ` Fibre source: ${issue.sourceReference}.` : ""}`;
+    case "invalid-telecom-number":
+      return issue.reason === "missing"
+        ? `Fibre ${num(issue.fibreId)} has no ${num(issue.field)} value.${typeof issue.sourceReference === "string" && issue.sourceReference ? ` Source: ${issue.sourceReference}.` : ""}`
+        : `Fibre ${num(issue.fibreId)} has an unsupported ${num(issue.field)} value of ${num(issue.value)}; enter a positive decimal.${typeof issue.sourceReference === "string" && issue.sourceReference ? ` Source: ${issue.sourceReference}.` : ""}`;
+    case "incomplete-telecom-splice": {
+      const fields = Array.isArray(issue.missingFields) ? issue.missingFields.join(", ") : "splice id, fibre id or source";
+      return `Splice ${num(issue.spliceId) || "(blank)"} needs ${fields} before it can be traced.${typeof issue.sourceReference === "string" && issue.sourceReference ? ` Source: ${issue.sourceReference}.` : ""}`;
+    }
+    case "duplicate-telecom-splice": {
+      const sources = Array.isArray(issue.sourceReferences) ? issue.sourceReferences.filter(Boolean).join("; ") : "";
+      return `Splice ${num(issue.spliceId)} appears more than once${sources ? ` in ${sources}` : ""}. Resolve the supplied records before calculating a budget.`;
+    }
+    case "incomplete-security-coverage": {
+      const fields = Array.isArray(issue.missingFields) ? issue.missingFields.join(", ") : "device id, type, area, description or source";
+      return `Device ${num(issue.deviceId) || "(blank)"} needs ${fields} before its supplied record is complete.${typeof issue.sourceReference === "string" && issue.sourceReference ? ` Source: ${issue.sourceReference}.` : ""}`;
+    }
+    case "duplicate-security-device-id": {
+      const sources = Array.isArray(issue.sourceReferences) ? issue.sourceReferences.filter(Boolean).join("; ") : "";
+      return `Device ${num(issue.deviceId)} appears more than once${sources ? ` in ${sources}` : ""}. Check which supplied record applies.`;
+    }
+    case "splice-for-unknown-telecom-fibre":
+      return `Splice ${num(issue.spliceId)} names fibre ${num(issue.fibreId)}, which is not in the fibre list.${typeof issue.sourceReference === "string" && issue.sourceReference ? ` Source: ${issue.sourceReference}.` : ""}`;
+    case "missing-telecom-loss-source":
+      return `Enter the source reference for ${num(issue.field)} before calculating a loss budget.`;
+    case "invalid-telecom-loss-input":
+      return issue.reason === "missing"
+        ? `Enter your supplied ${num(issue.field)} value before calculating a loss budget.`
+        : `${num(issue.field)} has an unsupported value of ${num(issue.value)}; enter a non-negative decimal.${typeof issue.sourceReference === "string" && issue.sourceReference ? ` Source: ${issue.sourceReference}.` : ""}`;
+    case "telecom-loss-overflow": {
+      const sources = Array.isArray(issue.sourceReferences) ? issue.sourceReferences.filter(Boolean).join("; ") : "";
+      return `The loss calculation for fibre ${num(issue.fibreId)} is outside the supported numeric range${sources ? ` using ${sources}` : ""}.`;
+    }
+    case "incomplete-control-tag-mapping": {
+      const fields = Array.isArray(issue.missingFields) ? issue.missingFields.join(", ") : "device, terminal or channel";
+      return `Tag ${num(issue.tag)} needs ${fields} before its mapping is complete.${typeof issue.sourceReference === "string" && issue.sourceReference ? ` Source: ${issue.sourceReference}.` : ""}`;
+    }
+    case "unmapped-control-channel":
+      return `Device ${num(issue.device)} terminal ${num(issue.terminal)} channel ${num(issue.channel)} has no tag mapping. Source: ${num(issue.sourceReference)}.`;
+    case "incomplete-control-channel": {
+      const fields = Array.isArray(issue.missingFields) ? issue.missingFields.join(", ") : "device, terminal or channel";
+      return `An untagged controls row is missing ${fields}.${typeof issue.sourceReference === "string" && issue.sourceReference ? ` Source: ${issue.sourceReference}.` : ""}`;
+    }
+    case "missing-control-source":
+      return `The controls row for tag ${num(issue.tag) || "(blank)"}, device ${num(issue.device) || "(blank)"} and channel ${num(issue.channel) || "(blank)"} has no source reference.`;
+    case "duplicate-control-tag": {
+      const sources = Array.isArray(issue.sourceReferences) ? issue.sourceReferences.filter(Boolean).join("; ") : "";
+      return `Tag ${num(issue.tag)} appears more than once${sources ? ` in ${sources}` : ""}. Check which supplied mapping applies.`;
+    }
+    case "duplicate-control-channel": {
+      const tags = Array.isArray(issue.tags) ? issue.tags.filter(Boolean).join(", ") : "";
+      const sources = Array.isArray(issue.sourceReferences) ? issue.sourceReferences.filter(Boolean).join("; ") : "";
+      return `Device ${num(issue.device)} channel ${num(issue.channel)} is assigned more than once${tags ? ` to tags ${tags}` : ""}${sources ? ` in ${sources}` : ""}. Check the supplied mapping.`;
+    }
+    case "incomplete-instrumentation-tag": {
+      const fields = Array.isArray(issue.missingFields) ? issue.missingFields.join(", ") : "device, area or tag id";
+      return `Instrument tag ${num(issue.tagId) || "(blank)"} needs ${fields} before its supplied record is complete.${typeof issue.sourceReference === "string" && issue.sourceReference ? ` Source: ${issue.sourceReference}.` : ""}`;
+    }
+    case "missing-instrumentation-tag-source":
+      return `Instrument tag ${num(issue.tagId)} has no source reference.`;
+    case "duplicate-instrumentation-tag": {
+      const sources = Array.isArray(issue.sourceReferences) ? issue.sourceReferences.filter(Boolean).join("; ") : "";
+      return `Instrument tag ${num(issue.tagId)} appears more than once${sources ? ` in ${sources}` : ""}. Check which supplied record applies.`;
+    }
+    case "incomplete-instrumentation-loop": {
+      const fields = Array.isArray(issue.missingFields) ? issue.missingFields.join(", ") : "loop id, endpoints or description";
+      return `Loop ${num(issue.loopId) || "(blank)"} needs ${fields} before its supplied record is complete.${typeof issue.sourceReference === "string" && issue.sourceReference ? ` Source: ${issue.sourceReference}.` : ""}`;
+    }
+    case "missing-instrumentation-loop-source":
+      return `Loop ${num(issue.loopId) || "(blank)"} has no source reference.`;
+    case "duplicate-instrumentation-loop": {
+      const sources = Array.isArray(issue.sourceReferences) ? issue.sourceReferences.filter(Boolean).join("; ") : "";
+      return `Loop ${num(issue.loopId)} appears more than once${sources ? ` in ${sources}` : ""}. Check which supplied record applies.`;
+    }
+    case "unresolved-instrumentation-loop-tag":
+      return `Loop ${num(issue.loopId)} names ${issue.endpoint === "from" ? "from tag" : "to tag"} ${num(issue.tagId)}, which is not a complete, uniquely listed instrument tag.${typeof issue.sourceReference === "string" && issue.sourceReference ? ` Source: ${issue.sourceReference}.` : ""}`;
+    case "incomplete-instrumentation-document-reference": {
+      const fields = Array.isArray(issue.missingFields) ? issue.missingFields.join(", ") : "tag, document, revision, line or text";
+      return `Document reference for tag ${num(issue.tagId) || "(blank)"} needs ${fields}.${typeof issue.sourceReference === "string" && issue.sourceReference ? ` Source: ${issue.sourceReference}.` : ""}`;
+    }
+    case "missing-instrumentation-document-source":
+      return `Document reference for tag ${num(issue.tagId) || "(blank)"} in ${num(issue.documentId) || "(blank document)"} has no source reference.`;
+    case "duplicate-instrumentation-document-line": {
+      const sources = Array.isArray(issue.sourceReferences) ? issue.sourceReferences.filter(Boolean).join("; ") : "";
+      return `The document line for tag ${num(issue.tagId)} in ${num(issue.documentId)} revision ${num(issue.revision)} line ${num(issue.lineNumber)} is listed more than once${sources ? ` in ${sources}` : ""}.`;
+    }
+    case "unresolved-instrumentation-document-tag":
+      return `Document ${num(issue.documentId)} revision ${num(issue.revision)} line ${num(issue.lineNumber)} refers to tag ${num(issue.tagId)}, which is not a complete, uniquely listed instrument tag.${typeof issue.sourceReference === "string" && issue.sourceReference ? ` Source: ${issue.sourceReference}.` : ""}`;
+    case "instrumentation-document-line-missing-tag":
+      return `Document ${num(issue.documentId)} revision ${num(issue.revision)} line ${num(issue.lineNumber)} is linked to tag ${num(issue.tagId)}, but that exact tag is not present in the supplied line text.${typeof issue.sourceReference === "string" && issue.sourceReference ? ` Source: ${issue.sourceReference}.` : ""}`;
     case "charger-load-above-supply":
-      return `The chargers need ${num(Number(Number(issue.chargerLoadKw).toFixed(3)))} kW at your simultaneity, above the supply of ${num(issue.chargerSupplyKw)} kW.`;
+      return `The chargers need ${num(issue.chargerLoadKw)} kW at your simultaneity, above the supply of ${num(issue.chargerSupplyKw)} kW.`;
     default: {
       const { kind, ...rest } = issue;
       const details = Object.entries(rest).map(([key, value]) => `${key}: ${String(value)}`).join(", ");

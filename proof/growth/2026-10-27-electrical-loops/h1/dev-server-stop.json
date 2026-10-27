@@ -1,0 +1,64 @@
+{
+  "schema": "xray.n13-dev-server-stop/v1",
+  "owner": "danie",
+  "branch": "feature/electrical-loops",
+  "purpose": "N-13 H1 proof complete",
+  "stopStartedAtUtc": "2026-10-27T09:57:27.5517266Z",
+  "completedAtUtc": "2026-10-27T09:57:38.3117085Z",
+  "verifiedListenerPid": 73240,
+  "stopOrder": [
+    73240,
+    80628,
+    2352,
+    75672,
+    45236,
+    72024
+  ],
+  "processes": [
+    {
+      "pid": 72024,
+      "parentPid": 98552,
+      "createdUtc": "2026-10-27T09:42:28.2046690Z",
+      "name": "cmd.exe",
+      "commandLine": "C:\\WINDOWS\\system32\\cmd.exe /c \"\"C:\\Program Files\\nodejs\\npm.cmd\" run dev -- --host 127.0.0.1 --port 8101 --strictPort\""
+    },
+    {
+      "pid": 45236,
+      "parentPid": 72024,
+      "createdUtc": "2026-10-27T09:42:28.7180470Z",
+      "name": "node.exe",
+      "commandLine": "\"C:\\Program Files\\nodejs\\\\node.exe\"  \"C:\\Program Files\\nodejs\\\\node_modules\\npm\\bin\\npm-cli.js\" run dev -- --host 127.0.0.1 --port 8101 --strictPort"
+    },
+    {
+      "pid": 75672,
+      "parentPid": 45236,
+      "createdUtc": "2026-10-27T09:42:28.8490570Z",
+      "name": "cmd.exe",
+      "commandLine": "C:\\WINDOWS\\system32\\cmd.exe /d /s /c node scripts/with-app-env.mjs vite dev --host 0.0.0.0 --port 8080 --host 127.0.0.1 --port 8101 --strictPort"
+    },
+    {
+      "pid": 2352,
+      "parentPid": 75672,
+      "createdUtc": "2026-10-27T09:42:28.8703990Z",
+      "name": "node.exe",
+      "commandLine": "node  scripts/with-app-env.mjs vite dev --host 0.0.0.0 --port 8080 --host 127.0.0.1 --port 8101 --strictPort"
+    },
+    {
+      "pid": 80628,
+      "parentPid": 2352,
+      "createdUtc": "2026-10-27T09:42:28.9139230Z",
+      "name": "cmd.exe",
+      "commandLine": "C:\\WINDOWS\\system32\\cmd.exe /d /s /c \"vite dev --host 0.0.0.0 --port 8080 --host 127.0.0.1 --port 8101 --strictPort\""
+    },
+    {
+      "pid": 73240,
+      "parentPid": 80628,
+      "createdUtc": "2026-10-27T09:42:28.9436360Z",
+      "name": "node.exe",
+      "commandLine": "\"node\"   \"C:\\repos\\xray-engine-codex-t2\\node_modules\\.bin\\\\..\\vite\\bin\\vite.js\" dev --host 0.0.0.0 --port 8080 --host 127.0.0.1 --port 8101 --strictPort"
+    }
+  ],
+  "remainingOwnedProcessIds": [],
+  "remainingListeners": [],
+  "result": "STOPPED"
+}

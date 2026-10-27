@@ -1,0 +1,166 @@
+{
+  "schema": "xray.n12-browser/v1",
+  "mode": "green",
+  "label": "g2",
+  "startedAt": "2026-10-27T10:30:30.214Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "browser": "installed Chrome, headless, isolated per viewport",
+  "baseUrl": "http://127.0.0.1:8101/",
+  "headCommit": "3731c4db677a916af7b6642f56228f40069a97f4",
+  "reviewCommit": "6ae725d7df36eda02d2f30e1fa6071bdd59c6234",
+  "sourcePaths": [
+    "src/studio/industries/electrical/energySystemCheck.ts",
+    "src/studio/industries/electrical/electricalIssueText.ts"
+  ],
+  "sourceBefore": [
+    {
+      "path": "src/studio/industries/electrical/energySystemCheck.ts",
+      "sha256": "8b16e5e67fcf2bacc4303f65933fa6af1acb13c2392caeb271e122146be1fd4c"
+    },
+    {
+      "path": "src/studio/industries/electrical/electricalIssueText.ts",
+      "sha256": "e3fcc42d1579c059613be27c53b4809e9dd25de4eafdcd5fe0c45d35ff08bfba"
+    }
+  ],
+  "input": {
+    "inverter": {
+      "id": "INV-1",
+      "maxDcVoltageV": "600",
+      "maxDcPowerKw": "6",
+      "acRatingKw": "5"
+    },
+    "string": {
+      "id": "S-1",
+      "inverterId": "INV-1",
+      "modulesInSeries": "12",
+      "modulePowerW": "500.001",
+      "moduleVocAtColdestV": "50.0001"
+    },
+    "charger": {
+      "id": "EV-1",
+      "ratedKw": "7.4001",
+      "supplyKw": "7.4",
+      "simultaneity": "1"
+    },
+    "sources": "synthetic QA data entered through the visible form"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "fractional-voltage-power-and-charger-excesses-reported",
+          "pass": true,
+          "messages": [
+            "String S-1: 600.0012 V at the coldest temperature is above the inverter maximum of 600 V.",
+            "Inverter INV-1: the array is 6.000012 kW, above its maximum DC input of 6 kW.",
+            "The chargers need 7.4001 kW at your simultaneity, above the supply of 7.4 kW."
+          ],
+          "resultText": "Solar, battery and EV charging Array power for each inverter Inverter Array (kW) DC to AC ratio INV-1 6.000012 1.2 Chargers: 7.4001 kW rated in total. Load at your simultaneity: 7.4 kW. String S-1: 600.0012 V at the coldest temperature is above the inverter maximum of 600 V. Inverter INV-1: the array is 6.000012 kW, above its maximum DC input of 6 kW. The chargers need 7.4001 kW at your simultaneity, above the supply of 7.4 kW. The DC to AC ratio is shown, not judged. This compares your figures with each other. It is not a design or a yield estimate. Not included: energy yield, shading and orientation, temperature derating, battery cycle life, grid connection requirements, protection and earthing."
+        },
+        {
+          "id": "viewport-size-and-horizontal-overflow",
+          "pass": true,
+          "width": 1280,
+          "height": 800,
+          "documentWidth": 1280,
+          "bodyWidth": 1280
+        },
+        {
+          "id": "result-captured-at-required-viewport",
+          "pass": true,
+          "file": "runs-green-g2/desktop-1280x800/energy-system-result.png",
+          "width": 1280,
+          "height": 800,
+          "bytes": 148826,
+          "sha256": "3d1d3c7ec4540fa2c7a333854c795f4900827d58622be70b7a7a461b02f6d6b0"
+        },
+        {
+          "id": "no-browser-console-or-page-errors",
+          "pass": true,
+          "currentErrorCount": 0
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-green-g2/desktop-1280x800/energy-system-result.png",
+          "width": 1280,
+          "height": 800,
+          "bytes": 148826,
+          "sha256": "3d1d3c7ec4540fa2c7a333854c795f4900827d58622be70b7a7a461b02f6d6b0"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "fractional-voltage-power-and-charger-excesses-reported",
+          "pass": true,
+          "messages": [
+            "String S-1: 600.0012 V at the coldest temperature is above the inverter maximum of 600 V.",
+            "Inverter INV-1: the array is 6.000012 kW, above its maximum DC input of 6 kW.",
+            "The chargers need 7.4001 kW at your simultaneity, above the supply of 7.4 kW."
+          ],
+          "resultText": "Solar, battery and EV charging Array power for each inverter Inverter Array (kW) DC to AC ratio INV-1 6.000012 1.2 Chargers: 7.4001 kW rated in total. Load at your simultaneity: 7.4 kW. String S-1: 600.0012 V at the coldest temperature is above the inverter maximum of 600 V. Inverter INV-1: the array is 6.000012 kW, above its maximum DC input of 6 kW. The chargers need 7.4001 kW at your simultaneity, above the supply of 7.4 kW. The DC to AC ratio is shown, not judged. This compares your figures with each other. It is not a design or a yield estimate. Not included: energy yield, shading and orientation, temperature derating, battery cycle life, grid connection requirements, protection and earthing."
+        },
+        {
+          "id": "viewport-size-and-horizontal-overflow",
+          "pass": true,
+          "width": 834,
+          "height": 1112,
+          "documentWidth": 834,
+          "bodyWidth": 834
+        },
+        {
+          "id": "result-captured-at-required-viewport",
+          "pass": true,
+          "file": "runs-green-g2/tablet-834x1112/energy-system-result.png",
+          "width": 834,
+          "height": 1112,
+          "bytes": 112222,
+          "sha256": "e8bf974b613e57e7533bef5d6eca55b07dd6b36fc448753f69c494df30569754"
+        },
+        {
+          "id": "no-browser-console-or-page-errors",
+          "pass": true,
+          "currentErrorCount": 0
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-green-g2/tablet-834x1112/energy-system-result.png",
+          "width": 834,
+          "height": 1112,
+          "bytes": 112222,
+          "sha256": "e8bf974b613e57e7533bef5d6eca55b07dd6b36fc448753f69c494df30569754"
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "httpFailures": [],
+  "sourceRestoredByteForByte": true,
+  "sourceAfterRestore": [
+    {
+      "path": "src/studio/industries/electrical/energySystemCheck.ts",
+      "sha256": "8b16e5e67fcf2bacc4303f65933fa6af1acb13c2392caeb271e122146be1fd4c"
+    },
+    {
+      "path": "src/studio/industries/electrical/electricalIssueText.ts",
+      "sha256": "e3fcc42d1579c059613be27c53b4809e9dd25de4eafdcd5fe0c45d35ff08bfba"
+    }
+  ],
+  "temporarySourceSwitch": null,
+  "finishedAt": "2026-10-27T10:30:38.995Z",
+  "result": "PASS"
+}
