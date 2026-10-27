@@ -38,7 +38,12 @@ export function diagnosticText(values: readonly unknown[]): string {
       }).join(", ") + text("}");
     } catch { return text("[Unreadable object]"); }
   }
-  return redactCredentialShapes(values.slice(0, 12).map(item => value(item, 0)).join(" ")).slice(0, MESSAGE_LIMIT);
+  const read = values.slice(0, 12).map(item => value(item, 0)).join(" ");
+  let line = redactCredentialShapes(read);
+  // When the read stopped at its own limit, its last word may be the start of a credential too short for its rule to recognise.
+  // Earlier redactions can shorten the line enough to bring that cut inside what is kept, so the cut-off word is dropped.
+  if (remaining <= 0 && line.length <= MESSAGE_LIMIT) line = line.replace(/\S*$/, "[cut]");
+  return line.slice(0, MESSAGE_LIMIT);
 }
 
 export function createDiagnosticBuffer(limit = DIAGNOSTIC_LIMIT) {

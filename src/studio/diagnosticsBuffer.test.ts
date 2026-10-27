@@ -84,3 +84,12 @@ test("the drawer's status values and every client transport that shows server er
   assert.match(read("./pricing/PricingResearchPanel.tsx"), /safeErrorText\(run\.failure\.message/);
   assert.match(read("./pricing/PricingResearchPanel.tsx"), /safeErrorText\(run\.result\.warning/);
 });
+test("a credential cut by the read limit after earlier redactions shortened the line is not stored in part", () => {
+  const jwt = ["ey", "JhbGciOiJIUzI1NiJ9."].join("") + "A".repeat(420) + "." + "B".repeat(420);
+  const key = ["AI", "zaSyD-SYNTHabcdefghij0123456789_klmno"].join("");
+  const head = "request failed Authorization: Bearer " + jwt + " ";
+  const line = head + "x".repeat(2580 - head.length - 5) + " key " + key;
+  const stored = diagnosticText([line]);
+  assert.equal(stored.includes("AIzaSyD"), false, "no part of the key: " + stored.slice(-60));
+  assert.equal(stored.includes("SYNTHabc"), false);
+});
