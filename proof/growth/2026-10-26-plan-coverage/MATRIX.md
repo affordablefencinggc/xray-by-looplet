@@ -181,4 +181,16 @@ Regenerate: `node proof/growth/2026-10-26-plan-coverage/matrix.mjs` from the rep
 | corner door with its tag | read | 7 | 3 (1 / 0 / 2) | poche | 90 | 1:100 (verified) | - |  |
 | corner door with no tag | read with different counts | 7 | 2 (0 / 0 / 2) | poche | 90 | 1:100 (verified) | - |  |
 
-**Total:** 87 plans; 65 read as drawn, 22 not.
+## openings (glazing lines drawn across the gap)
+
+| Case | Verdict | Walls | Openings (door / window / not classified) | Mode | Thickness read (mm) | Scale | Sheet dimensions | Engine said |
+|---|---|---|---|---|---|---|---|---|
+| 1500 mm gap, no lines | read | 8 | 3 (0 / 0 / 3) | poche | 212 | 1:100 (verified) | - |  |
+| 1500 mm gap, 4 lines jamb to jamb | read | 8 | 3 (0 / 1 / 2) | poche | 212 | 1:100 (verified) | - |  |
+| 1500 mm gap, 3 lines jamb to jamb | read | 8 | 3 (0 / 0 / 3) | poche | 212 | 1:100 (verified) | - |  |
+| 1500 mm gap, 4 lines that run on 10 pt past both jambs | read | 8 | 3 (0 / 0 / 3) | poche | 212 | 1:100 (verified) | - |  |
+| 3000 mm gap, 4 lines jamb to jamb (a sliding door's width) | read | 8 | 3 (0 / 0 / 3) | poche | 212 | 1:100 (verified) | - |  |
+| 1500 mm gap, 4 lines and a printed window tag (the tag wins) | read | 8 | 3 (0 / 1 / 2) | poche | 212 | 1:100 (verified) | - |  |
+| 1500 mm gap with 4 lines, and 4 lines across the 2822 mm bottom gap | read | 8 | 3 (0 / 1 / 2) | poche | 212 | 1:100 (verified) | - |  |
+
+**Total:** 94 plans; 72 read as drawn, 22 not.

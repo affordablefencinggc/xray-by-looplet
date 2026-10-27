@@ -1,0 +1,48 @@
+Command: node proof/growth/2026-10-27-electrical-telecom/h2/verify.mjs
+PASS pinned review and H0/H1 commit chain - review cb536986 -> H0 f04a118f -> H1 3c72e911
+PASS N-10 code and registered tests are unchanged from H0 to H1 - 12 pinned paths; both telecom suites are registered
+PASS H0 layout, typecheck and registered source-suite evidence - expected-red overflow; desktop/tablet pass; 4,418 passed, 0 failed, 1 skipped
+PASS expected-red browser proof - 2 runs, 2 hashed captures, 0 browser errors
+PASS green browser proof - 2 runs, 10 hashed captures, 0 browser errors
+PASS register remains partial/unchecked and generated coverage reconciles - 57 verified, 107 partial, 190 gaps; 57 ticked
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: H1 steps omit the production/native/hardware limit
+    at need (file:///C:/repos/xray-engine-codex-t2/proof/growth/2026-10-27-electrical-telecom/h2/verify.mjs:45:45)
+    at file:///C:/repos/xray-engine-codex-t2/proof/growth/2026-10-27-electrical-telecom/h2/verify.mjs:151:1
+    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)
+    at async node:internal/modules/esm/loader:643:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.19.0
+Correction: the first verifier draft required wording that the H1 limit section did not use. The check now verifies the recorded production/native/engineering boundary and hardware statement; the H1 proof text is unchanged.
+Rerun: node proof/growth/2026-10-27-electrical-telecom/h2/verify.mjs
+PASS pinned review and H0/H1 commit chain - review cb536986 -> H0 f04a118f -> H1 3c72e911
+PASS N-10 code and registered tests are unchanged from H0 to H1 - 12 pinned paths; both telecom suites are registered
+PASS H0 layout, typecheck and registered source-suite evidence - expected-red overflow; desktop/tablet pass; 4,418 passed, 0 failed, 1 skipped
+PASS expected-red browser proof - 2 runs, 2 hashed captures, 0 browser errors
+PASS green browser proof - 2 runs, 10 hashed captures, 0 browser errors
+PASS register remains partial/unchecked and generated coverage reconciles - 57 verified, 107 partial, 190 gaps; 57 ticked
+PASS H1 step and walkthrough name the acceptance and remaining boundary - proof/growth/2026-10-27-electrical-telecom/h1/steps/N-10.md
+
+PASS N-10 H2 verification at 2026-10-27T08:32:43.769Z - 8 checks, 0 failures
+Correction: the verifier has seven grouped checks; the final summary was changed from eight to seven.
+Rerun: node proof/growth/2026-10-27-electrical-telecom/h2/verify.mjs
+PASS pinned review and H0/H1 commit chain - review cb536986 -> H0 f04a118f -> H1 3c72e911
+PASS N-10 code and registered tests are unchanged from H0 to H1 - 12 pinned paths; both telecom suites are registered
+PASS H0 layout, typecheck and registered source-suite evidence - expected-red overflow; desktop/tablet pass; 4,418 passed, 0 failed, 1 skipped
+PASS expected-red browser proof - 2 runs, 2 hashed captures, 0 browser errors
+PASS green browser proof - 2 runs, 10 hashed captures, 0 browser errors
+PASS register remains partial/unchecked and generated coverage reconciles - 57 verified, 107 partial, 190 gaps; 57 ticked
+PASS H1 step and walkthrough name the acceptance and remaining boundary - proof/growth/2026-10-27-electrical-telecom/h1/steps/N-10.md
+
+PASS N-10 H2 verification at 2026-10-27T08:33:01.913Z - 7 grouped checks, 0 failures

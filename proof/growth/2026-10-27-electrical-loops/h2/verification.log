@@ -1,0 +1,21 @@
+N-13 H2 checkpoint pins
+Review: 5a929941281d5a9770e71aaad9fa58a7abe50d8b
+H0: 71bda4aa266e38a0a691aced7b44542b66ecdde4
+H1: c43979948ec5ee8065a21faf5822ff54e17b55be
+
+PASS pinned review and H0/H1 checkpoint chain - review 5a929941 -> H0 71bda4aa -> H1 c4397994
+PASS N-13 source and registered tests are unchanged from H0 to H1 - 12 pinned paths; schedule and import suites are registered
+PASS review-parent source switch - 5 shared files switched and hash-pinned
+PASS final H0 source switch - 5 shared files switched and hash-pinned
+PASS expected-red browser proof - 2 viewports, 2 commit-pinned captures, 0 browser errors
+PASS green browser proof - 2 viewports, 14 commit-pinned captures, 0 browser errors
+PASS H1 step names the exact boundary and reviewed captures - proof/growth/2026-10-27-electrical-loops/h1/steps/N-13.md
+PASS A-Z and generated coverage reconcile with N-13 partial/unchecked - 57 verified, 109 partial, 188 gaps; 57 rows ticked
+PASS H0 post-layout source and typecheck receipts - both final H0 gates exited 0
+PASS gate log receipts - command output text retained; trailing whitespace normalization is hash-recorded
+PASS H2 source, planning and generated-coverage gates - typecheck; source tests; planning 34/34; generator exit 0
+PASS capped production build - 20% hard cap read back before resume; PID 42004; no child processes remained
+BLOCKED repository delivery gate - proof-expiry exits 1: R-01 and R-02 are expired; nine pinned partial proofs are stale.
+N-13 remains partial and unchecked. Continue the wave-6 N-12 review; do not publish a lane delivery until the expiry gate is green.
+
+PASS N-13 H2 artifact verification at 2026-10-27T10:12:52.881Z - 12 grouped checks, 0 verifier failures; repository delivery remains blocked by proof-expiry.
