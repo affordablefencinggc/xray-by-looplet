@@ -20,7 +20,7 @@
  */
 import { ASSISTANT_LIMITS, ASSISTANT_SYSTEM_INSTRUCTION, assistantRequestSchema, assistantResponseSchema, type AssistantContent, type AssistantPart, type AssistantResponse } from "../studio/assistant/contract.ts";
 import { DEFAULT_EXECUTION_BUDGET } from "../studio/assistant/executionBudget.ts";
-import { AssistantServiceError, readAssistantBody } from "./assistantAi.server.ts";
+import { AssistantServiceError, readAssistantBody, reportedUsage } from "./assistantAi.server.ts";
 import { assistantTurnGate } from './assistantTurnGate.ts';
 import { containsSecret, redactSecrets } from "./secretBoundary.ts";
 
@@ -209,9 +209,9 @@ export async function minimaxAiTurn(raw: string, options: { env?: Environment; f
     const reason = choice.finish_reason;
     if (reason === "length") throw new AssistantServiceError("MiniMax reached the response length limit. Try a smaller drawing step. This response was not executed; previously completed actions remain.", 502);
     const content = toAssistantContent(choice.message);
-    const totalTokens = body?.usage?.total_tokens;
+    const usage = body?.usage;
     const checked = assistantResponseSchema.safeParse({ requestId: request.requestId, content, sources: [], model: status.model,
-      ...(Number.isSafeInteger(totalTokens) && totalTokens >= 0 ? { totalTokens } : {}) });
+      ...reportedUsage(usage?.total_tokens, usage?.prompt_tokens, usage?.completion_tokens) });
     if (!checked.success) throw new AssistantServiceError("Assistant returned unsupported or malformed content.", 502);
     const known = new Set(request.declarations.map(d => d.name));
     if (checked.data.content.parts.some(p => p.functionResponse || (p.functionCall && !known.has(p.functionCall.name)))) throw new AssistantServiceError("Assistant requested an undeclared tool or returned an invalid tool result.", 502);

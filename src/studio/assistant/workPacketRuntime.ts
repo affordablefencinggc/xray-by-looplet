@@ -17,6 +17,7 @@ import { useAssistantProvider } from './provider';
 import { WORK_PACKET_POLICY } from './workPacket';
 import { WORKFLOW_VERSION, emptyWorkflow, nextToolStep, recordWorkflowResult, completionStep, routingBrief, type RoutingContext } from './workflowRouting';
 import { parseCompletionPreflight, completionStepForObjective, type CompletionRequirement } from './completionPreflight';
+import { addResponseUsage, reportedCapReached } from './usageCost';
 export { shortInteraction } from './shortInteraction.ts';
 
 function routingContext(snapshot: ProjectSnapshot): RoutingContext {
@@ -135,13 +136,20 @@ export async function beginGovernedWork(projectId: string, objective: string, in
         () => blockStalePreparation('model-dispatch'));
     },
     async response(response: AssistantResponse) {
-      const usage = packet.tokenUsage ?? { total: 0, recordedResponses: 0, missingResponses: 0 };
-      packet = { ...packet, tokenUsage: {
-        total: usage.total + (response.totalTokens ?? 0),
-        recordedResponses: usage.recordedResponses + (response.totalTokens === undefined ? 0 : 1),
-        missingResponses: usage.missingResponses + (response.totalTokens === undefined ? 1 : 0),
-      } };
+      packet = { ...packet, tokenUsage: addResponseUsage(packet.tokenUsage, response) };
       await write('model-response-unreviewed', response);
+    },
+    /**
+     * X-11: refuses the next provider request once the provider's own reported tokens for this task reach the operator's cap.
+     * Only reported figures count (nothing estimated), so the first request of a task is never refused here: the working-context
+     * estimate and the output-token limit bound that one. The refusal is saved in the task record before it is thrown.
+     */
+    async assertReportedCap(cap: number | null) {
+      if (!reportedCapReached(packet.tokenUsage, cap)) return;
+      const reported = packet.tokenUsage!.total.toLocaleString('en-US'), limit = cap!.toLocaleString('en-US');
+      packet = { ...packet, state: 'blocked', nextAction: `Stopped before the next provider request: the provider has reported ${reported} tokens for this task, which reaches your cap of ${limit}. Nothing further was sent. Raise the cap in Assistant settings or start a new task.` };
+      await write('usage-cap-reached', { cap, reportedTokens: packet.tokenUsage!.total, modelRequestSent: false });
+      throw Error(packet.nextAction);
     },
     async reviewFinal(): Promise<CompletionRequirement | null> {
       if (noToolStep) return null; // No tools are declared for this message, so no tool step can be satisfied (D3).

@@ -104,7 +104,9 @@ export const workPacketSchema = z.object({
   routing: workflowStateSchema.optional(),
   /** The instructions in force for this task (X-13). Optional so task records saved before it was recorded still parse. */
   provenance: instructionProvenanceSchema.optional(),
-  tokenUsage: z.object({ total: z.number().int().nonnegative().safe(), recordedResponses: z.number().int().nonnegative(), missingResponses: z.number().int().nonnegative() }).strict().optional(),
+  /** inputTokens, outputTokens and splitResponses cover only the responses whose input/output split the provider reported and which added up to its total (X-11). Records saved before the split existed lack them and still parse. */
+  tokenUsage: z.object({ total: z.number().int().nonnegative().safe(), recordedResponses: z.number().int().nonnegative(), missingResponses: z.number().int().nonnegative(),
+    inputTokens: z.number().int().nonnegative().safe().optional(), outputTokens: z.number().int().nonnegative().safe().optional(), splitResponses: z.number().int().nonnegative().optional() }).strict().optional(),
   sequence: z.number().int().nonnegative(), auditHead: z.string().regex(/^[a-f0-9]{64}$/).nullable(),
 }).strict().refine(p => p.projectId === p.snapshot.projectId, 'Packet project identity mismatch.');
 export type WorkPacket = z.infer<typeof workPacketSchema>;

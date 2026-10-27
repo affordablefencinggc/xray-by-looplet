@@ -163,3 +163,28 @@ test("a Gemini reply that cuts the key into short pieces across many parts is re
   const pieces = env.GEMINI_API_KEY.match(/.{1,6}/g)!;
   await assert.rejects(() => assistantAiTurn(raw, { env, fetcher: async () => reply(pieces.map(text => ({ text }))) }), /output validation/);
 });
+
+// X-11 (second pass): the provider's own input and output counts are passed on only when they add up to the total it reported.
+test("a Gemini reply passes on input and output tokens only when they add up to its reported total", async () => {
+  const turn = (usageMetadata: unknown) => assistantAiTurn(raw, { env, fetcher: async () => Response.json({
+    candidates: [{ finishReason: 'STOP', content: { role: 'model', parts: [{ text: 'Result' }] } }], usageMetadata }) });
+  const withThoughts = await turn({ promptTokenCount: 3000, candidatesTokenCount: 800, thoughtsTokenCount: 200, totalTokenCount: 4000 });
+  assert.deepEqual([withThoughts.totalTokens, withThoughts.inputTokens, withThoughts.outputTokens], [4000, 3000, 1000], 'thinking tokens are output');
+  const plain = await turn({ promptTokenCount: 3000, candidatesTokenCount: 1000, totalTokenCount: 4000 });
+  assert.deepEqual([plain.totalTokens, plain.inputTokens, plain.outputTokens], [4000, 3000, 1000]);
+  for (const odd of [
+    { promptTokenCount: 3000, candidatesTokenCount: 800, toolUsePromptTokenCount: 500, totalTokenCount: 4300 },
+    { promptTokenCount: 3000, candidatesTokenCount: 900, totalTokenCount: 4000 },
+    { promptTokenCount: -1, candidatesTokenCount: 4001, totalTokenCount: 4000 },
+    { promptTokenCount: '3000', candidatesTokenCount: 1000, totalTokenCount: 4000 },
+    { promptTokenCount: 1.5, candidatesTokenCount: 3998.5, totalTokenCount: 4000 },
+    { promptTokenCount: 4000, totalTokenCount: 4000 },
+  ]) {
+    const result = await turn(odd);
+    assert.equal(result.totalTokens, 4000 === odd.totalTokenCount ? 4000 : 4300, 'the total is still passed on');
+    assert.equal(result.inputTokens, undefined, JSON.stringify(odd));
+    assert.equal(result.outputTokens, undefined, JSON.stringify(odd));
+  }
+  const noTotal = await turn({ promptTokenCount: 3000, candidatesTokenCount: 1000 });
+  assert.deepEqual([noTotal.totalTokens, noTotal.inputTokens, noTotal.outputTokens], [undefined, undefined, undefined]);
+});

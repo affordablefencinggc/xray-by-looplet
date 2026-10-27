@@ -285,3 +285,22 @@ test("X-10 second pass: a MiniMax reply that cuts the key into short pieces acro
   const result = await outcome(async () => reply({ content: "", tool_calls: [{ id: "c1", type: "function", function: { name: "xray_read_design", arguments: JSON.stringify(Object.fromEntries(pieces.map((p, i) => ["n" + i, p]))) } }] }));
   assert.equal(result.ok, false);
 });
+
+// X-11 (second pass): the provider's own input and output counts are passed on only when they add up to the total it reported.
+test("a MiniMax reply passes on prompt and completion tokens only when they add up to its reported total", async () => {
+  const turn = (usage: unknown) => minimaxAiTurn(raw(), { env, fetcher: async () => Response.json({ choices: [{ finish_reason: "stop", message: { content: "Result" } }], usage }) });
+  const split = await turn({ prompt_tokens: 3000, completion_tokens: 1000, total_tokens: 4000 });
+  assert.deepEqual([split.totalTokens, split.inputTokens, split.outputTokens], [4000, 3000, 1000]);
+  for (const odd of [
+    { prompt_tokens: 3000, completion_tokens: 900, total_tokens: 4000 },
+    { prompt_tokens: -3000, completion_tokens: 7000, total_tokens: 4000 },
+    { prompt_tokens: "3000", completion_tokens: 1000, total_tokens: 4000 },
+    { prompt_tokens: 3000, total_tokens: 4000 },
+    { total_tokens: 4000 },
+  ]) {
+    const result = await turn(odd);
+    assert.equal(result.totalTokens, 4000);
+    assert.equal(result.inputTokens, undefined, JSON.stringify(odd));
+    assert.equal(result.outputTokens, undefined, JSON.stringify(odd));
+  }
+});

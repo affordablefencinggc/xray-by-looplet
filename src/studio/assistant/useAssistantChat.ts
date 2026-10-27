@@ -1,4 +1,5 @@
 import { readExecutionBudget } from './executionBudget';
+import { readReportedTokenCap } from './usageCost';
 import { prohibitsAllTools } from './discussionOnly.ts';
 import { useEffect } from 'react';
 import { create } from 'zustand';
@@ -198,6 +199,8 @@ export function useAssistantChat(jobId: string) {
         contents, knownCallIds: callIdsIn(initial.contents), signal: controller.signal, execution: readExecutionBudget(localStorage),
         declarations: noTools ? [] : session.tools.filter(tool => assistantToolAllowed(tool.name, editsDeclared) && providerSupportsTool(provider, tool.name)).map(tool => ({ name: tool.name, description: tool.description || tool.name, parametersJsonSchema: tool.inputSchema })),
         turn: async (request, signal) => {
+          // X-11: the provider's own reported tokens for this task are checked against the operator's cap before every further request.
+          await governed!.assertReportedCap(readReportedTokenCap(localStorage));
           const prepared = await governed!.prepare(request);
           const response = await governed!.dispatchModelRequest(() => assistantTurn(prepared, signal, provider));
           finalResponse = !response.content.parts.some(part=>part.functionCall);

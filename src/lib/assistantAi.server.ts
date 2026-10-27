@@ -33,6 +33,17 @@ export async function readAssistantBody(body: ReadableStream<Uint8Array> | null,
     return raw + decoder.decode();
   } finally { reader.releaseLock(); }
 }
+const wholeCount = (value: unknown): number | undefined => Number.isSafeInteger(value) && (value as number) >= 0 ? value as number : undefined;
+/**
+ * What a provider reported for one response (X-11). The total is passed on when it is a whole count. The input and output
+ * counts are passed on only when both are whole counts and add up to that total, so a split is never inferred or rounded.
+ */
+export function reportedUsage(total: unknown, input: unknown, output: unknown): { totalTokens?: number; inputTokens?: number; outputTokens?: number } {
+  const t = wholeCount(total);
+  if (t === undefined) return {};
+  const i = wholeCount(input), o = wholeCount(output);
+  return i !== undefined && o !== undefined && i + o === t ? { totalTokens: t, inputTokens: i, outputTokens: o } : { totalTokens: t };
+}
 export function assistantFailure(error: unknown, env: Environment = process.env): { error: string; status: number } {
   return error instanceof AssistantServiceError ? { error: redactSecrets(error.message, env), status: error.status }
     : { error: "Assistant request failed. No action has been confirmed.", status: 400 };
@@ -81,9 +92,11 @@ export async function assistantAiTurn(raw: string, options: { env?: Environment;
         if (parsed.success && !sources.some(s => s.url === parsed.data.url) && sources.length < 50) sources.push(parsed.data);
       }
     }
-    const totalTokens = body.usageMetadata?.totalTokenCount;
+    const meta = body.usageMetadata;
+    // Gemini bills thinking tokens as output, so they are counted with the candidate tokens.
+    const thoughts = meta?.thoughtsTokenCount === undefined ? 0 : wholeCount(meta.thoughtsTokenCount), candidates = wholeCount(meta?.candidatesTokenCount);
     const checked = assistantResponseSchema.safeParse({ requestId: request.requestId, content: candidate.content, sources, model: status.model,
-      ...(Number.isSafeInteger(totalTokens) && totalTokens >= 0 ? { totalTokens } : {}) });
+      ...reportedUsage(meta?.totalTokenCount, meta?.promptTokenCount, candidates !== undefined && thoughts !== undefined ? candidates + thoughts : undefined) });
     if (!checked.success) throw new AssistantServiceError("Assistant returned unsupported or malformed content.", 502);
     const known = new Set(request.declarations.map(d => d.name));
     if (checked.data.content.parts.some(p => p.functionResponse || (p.functionCall && !known.has(p.functionCall.name)))) throw new AssistantServiceError("Assistant requested an undeclared tool or returned an invalid tool result.", 502);

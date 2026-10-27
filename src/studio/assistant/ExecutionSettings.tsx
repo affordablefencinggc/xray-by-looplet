@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { COST_RATE_EVENT, costRateSchema, readCostRate, saveCostRate } from './usageCost';
+import { COST_RATE_EVENT, blendedRateSchema, readCostRate, readReportedTokenCap, saveCostRate, saveReportedTokenCap, splitRateSchema } from './usageCost';
 import { DEFAULT_EXECUTION_BUDGET, EXECUTION_BUDGET_KEY, executionBudgetSchema, readExecutionBudget, type ExecutionBudget } from './executionBudget';
 
 export function ExecutionSettings({ busy }: { busy: boolean }) {
@@ -28,6 +28,7 @@ export function ExecutionSettings({ busy }: { busy: boolean }) {
         onBlur={event => save({ ...budget, [field.key]: Number(event.currentTarget.value) * (field.divisor || 1) })} />
     </label>)}
     <button type="button" className="assistant-text-action" onClick={() => save({ ...DEFAULT_EXECUTION_BUDGET })}>Restore default limits</button>
+    <ReportedTokenCapSettings />
     <CostRateSettings />
     <p>500 MB per file, 20 files per message. Originals stay in project storage; the assistant reads pages or text sections as needed. Drawing batches support 200 operations.</p>
     {error && <p role="alert">{error}</p>}
@@ -37,24 +38,57 @@ export function ExecutionSettings({ busy }: { busy: boolean }) {
 /** X-11: the one price the operator types. The app has no built-in price, so with no rate entered no cost is shown. */
 function CostRateSettings() {
   const saved = readCostRate(typeof localStorage === 'undefined' ? null : localStorage);
-  const [currency, setCurrency] = useState(saved?.currency ?? ''), [amount, setAmount] = useState(saved?.perMillionTokens ?? ''), [source, setSource] = useState(saved?.source ?? '');
+  const [currency, setCurrency] = useState(saved?.currency ?? ''), [source, setSource] = useState(saved?.source ?? '');
+  const [amount, setAmount] = useState(saved && 'perMillionTokens' in saved ? saved.perMillionTokens : '');
+  const [inputAmount, setInputAmount] = useState(saved && 'inputPerMillionTokens' in saved ? saved.inputPerMillionTokens : '');
+  const [outputAmount, setOutputAmount] = useState(saved && 'outputPerMillionTokens' in saved ? saved.outputPerMillionTokens : '');
   const [message, setMessage] = useState('');
   const save = () => {
-    const parsed = costRateSchema.safeParse({ currency: currency.trim().toUpperCase(), perMillionTokens: amount.trim(), source });
+    const blended = amount.trim() !== '', split = inputAmount.trim() !== '' || outputAmount.trim() !== '';
+    if (blended && split) { setMessage('Enter either one price per million tokens, or an input price and an output price, not both.'); return; }
+    if (!blended && !split) { setMessage('Enter a price per million tokens, or an input price and an output price.'); return; }
+    const parsed = blended
+      ? blendedRateSchema.safeParse({ currency: currency.trim().toUpperCase(), perMillionTokens: amount.trim(), source })
+      : splitRateSchema.safeParse({ currency: currency.trim().toUpperCase(), inputPerMillionTokens: inputAmount.trim(), outputPerMillionTokens: outputAmount.trim(), source });
     if (!parsed.success) { setMessage(parsed.error.issues[0]?.message ?? 'Enter a currency, a rate and its source.'); return; }
     try { saveCostRate(localStorage, parsed.data); window.dispatchEvent(new Event(COST_RATE_EVENT)); setMessage('Rate saved on this device.'); }
     catch { setMessage('The rate could not be saved.'); }
   };
-  const clear = () => { try { saveCostRate(localStorage, null); window.dispatchEvent(new Event(COST_RATE_EVENT)); setCurrency(''); setAmount(''); setSource(''); setMessage('Rate removed. Costs are no longer shown.'); } catch { setMessage('The rate could not be removed.'); } };
+  const clear = () => { try { saveCostRate(localStorage, null); window.dispatchEvent(new Event(COST_RATE_EVENT)); setCurrency(''); setAmount(''); setInputAmount(''); setOutputAmount(''); setSource(''); setMessage('Rate removed. Costs are no longer shown.'); } catch { setMessage('The rate could not be removed.'); } };
   const field = { minHeight: 36, border: '1px solid #b8c3d1', borderRadius: 6, background: '#fff', color: '#26303c', padding: '4px 8px', width: '100%', minWidth: 0 } as const;
   return <div className="assistant-cost-rate" aria-label="Cost reporting">
     <h4>Cost reporting</h4>
-    <p>The provider reports tokens for each response. Type your own price and the app shows each task's cost from those reported tokens, rounded up to four decimals. The app has no built-in price, so with none entered it shows tokens only.</p>
+    <p>The provider reports tokens for each response, and some also report how many were input and how many were output. Type your own price and the app shows each task's cost from those reported tokens, rounded up to four decimals. The app has no built-in price, so with none entered it shows tokens only.</p>
     <label style={{ display: 'grid', gap: 4, marginBottom: 8 }}><span>Currency</span><input aria-label="Cost currency" value={currency} maxLength={3} onChange={event => setCurrency(event.currentTarget.value)} style={field} /></label>
     <label style={{ display: 'grid', gap: 4, marginBottom: 8 }}><span>Price per million tokens</span><input aria-label="Cost per million tokens" inputMode="decimal" value={amount} onChange={event => setAmount(event.currentTarget.value)} style={field} /></label>
+    <p><small>Or, if your provider quotes separate prices, leave the line above empty and enter both of these. Tokens a provider did not split are priced at the higher of the two.</small></p>
+    <label style={{ display: 'grid', gap: 4, marginBottom: 8 }}><span>Input price per million tokens</span><input aria-label="Input price per million tokens" inputMode="decimal" value={inputAmount} onChange={event => setInputAmount(event.currentTarget.value)} style={field} /></label>
+    <label style={{ display: 'grid', gap: 4, marginBottom: 8 }}><span>Output price per million tokens</span><input aria-label="Output price per million tokens" inputMode="decimal" value={outputAmount} onChange={event => setOutputAmount(event.currentTarget.value)} style={field} /></label>
     <label style={{ display: 'grid', gap: 4, marginBottom: 8 }}><span>Where this price comes from</span><input aria-label="Cost rate source" value={source} maxLength={300} onChange={event => setSource(event.currentTarget.value)} style={field} /></label>
     <button type="button" className="assistant-text-action" onClick={save}>Save cost rate</button>
     {saved && <button type="button" className="assistant-text-action" onClick={clear}>Remove cost rate</button>}
+    {message && <p role="status">{message}</p>}
+  </div>;
+}
+
+/** X-11: a cap on the tokens the provider has reported for one task, checked before each further provider request. Separate from the estimated working-context limit above. */
+function ReportedTokenCapSettings() {
+  const [cap, setCap] = useState(() => { const saved = readReportedTokenCap(typeof localStorage === 'undefined' ? null : localStorage); return saved === null ? '' : String(saved); });
+  const [message, setMessage] = useState('');
+  const field = { minHeight: 36, border: '1px solid #b8c3d1', borderRadius: 6, background: '#fff', color: '#26303c', padding: '4px 8px', width: '100%', minWidth: 0 } as const;
+  const commit = () => {
+    const text = cap.trim();
+    try {
+      if (!text) { saveReportedTokenCap(localStorage, null); setMessage('No cap. Tasks are limited only by the settings above and your provider.'); return; }
+      const saved = saveReportedTokenCap(localStorage, Number(text));
+      setMessage(`A task stops before its next request once the provider has reported ${saved!.toLocaleString('en-US')} tokens for it. Applies to your next message.`);
+    } catch { setMessage('Enter a whole number from 1,000 to 1,000,000,000, or leave it empty for no cap.'); }
+  };
+  return <div className="assistant-reported-cap" aria-label="Reported token cap">
+    <label style={{ display: 'grid', gap: 4, marginBottom: 8 }}>
+      <span>Stop a task at this many reported tokens<small style={{ display: 'block' }}>Checked before each further request, using the tokens the provider has already reported for the task. Empty means no cap. 1,000 to 1,000,000,000.</small></span>
+      <input aria-label="Reported token cap per task" inputMode="numeric" value={cap} onChange={event => setCap(event.currentTarget.value)} onBlur={commit} style={field} />
+    </label>
     {message && <p role="status">{message}</p>}
   </div>;
 }

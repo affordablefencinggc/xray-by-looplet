@@ -457,3 +457,14 @@ test('audit event hash binds payload, project, predecessor and sequence', async 
   assert.equal(hash.length, 64); assert.equal(hash, await hashEvent(event));
   for (const changed of [{ ...event, payload: { saved: false } }, { ...event, projectId: 'p2' }, { ...event, sequence: 2 }]) assert.notEqual(hash, await hashEvent(changed));
 });
+
+// X-11 (second pass): a saved task record keeps the provider's input and output counts, and a record saved before they existed still reads.
+test('a task record with the input and output split parses, an older one without it still parses, and a negative count does not', async () => {
+  const { workPacketSchema } = await import('./workPacket.ts');
+  const base = createWorkPacket('Check the wall', snapshot);
+  const usage = { total: 4500, recordedResponses: 2, missingResponses: 0, inputTokens: 3000, outputTokens: 1000, splitResponses: 1 };
+  assert.deepEqual(workPacketSchema.parse({ ...base, tokenUsage: usage }).tokenUsage, usage);
+  assert.deepEqual(workPacketSchema.parse({ ...base, tokenUsage: { total: 10, recordedResponses: 1, missingResponses: 0 } }).tokenUsage, { total: 10, recordedResponses: 1, missingResponses: 0 });
+  assert.throws(() => workPacketSchema.parse({ ...base, tokenUsage: { ...usage, inputTokens: -1 } }));
+  assert.throws(() => workPacketSchema.parse({ ...base, tokenUsage: { ...usage, surprise: 1 } }));
+});
