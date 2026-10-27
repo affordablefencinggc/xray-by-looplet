@@ -162,7 +162,8 @@ describe("inventory restore protection through real store actions and autosave",
     const edited = updateDisplayMark(syntheticInventory(), "conn-c1-01", "Pending save");
     useStudio.getState().setComponentInventory(edited);
     assert.equal(data.get(key()), previous);
-    assert.match(useStudio.getState().inventoryPersistenceError!, /write-failed/);
+    assert.match(useStudio.getState().inventoryPersistenceError!, /storage is full/);
+    assert.doesNotMatch(useStudio.getState().inventoryPersistenceError!, /write-failed/);
     failWrites = false;
     assert.equal(useStudio.getState().saveCurrentInventory().ok, true);
     assert.equal(useStudio.getState().inventoryPersistenceError, null);
