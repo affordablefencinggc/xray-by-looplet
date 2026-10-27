@@ -168,6 +168,11 @@ async function runOne(spec) {
   const text = await result.innerText();
   const rows = await result.locator("tr").allInnerTexts();
   const tableText = rows.join(" | ");
+  // Captured before the assertions, so an expected-red run pictures the figures it fails on.
+  const cellOf = (rowText, index) => result.locator("tr", { hasText: rowText }).first().locator("td").nth(index);
+  await shotAt("services-03-reference-head.png", "Reference case RC-1: 9.81 kPa of water against a published 1 m (expected computed head loss 1 m)", cellOf("QA synthetic published case", 7));
+  await shotAt("services-04-outlet.png", "Outlet OUT-2 into a stated 0.001 m3/s (expected 0.0015 m3/s, 150 per cent, not within capacity)", cellOf("OUT-2", 4));
+  await shotAt("services-05-supports.png", "Support run PR-2: 30 m bare pipe, 12 m insulation, 10 supports against a designed 11", cellOf("PR-2", 10));
 
   assert.match(text, /fluid-mismatch/, "the fluid mismatch must be reported");
   assert.match(text, /flow-differs-from-reference/, "the reference case difference must be reported");
@@ -201,10 +206,6 @@ async function runOne(spec) {
   check("three-separate-quantities", { row: supportRow });
 
   await shot("services-02-result.png", "Plumbing services draft result", result);
-  const cellOf = (rowText, index) => result.locator("tr", { hasText: rowText }).first().locator("td").nth(index);
-  await shotAt("services-03-reference-head.png", "Reference case RC-1: 9.81 kPa of water is a computed head loss of 1 m against a published 1 m", cellOf("QA synthetic published case", 7));
-  await shotAt("services-04-outlet.png", "Outlet OUT-2: 0.0015 m3/s into a stated 0.001 m3/s, 150 per cent, not within capacity", cellOf("OUT-2", 4));
-  await shotAt("services-05-supports.png", "Support run PR-2: 30 m bare pipe, 12 m insulation, 10 supports against a designed 11", cellOf("PR-2", 10));
 
   await context.close();
 }

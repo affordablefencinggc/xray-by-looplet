@@ -194,6 +194,8 @@ async function runOne(spec) {
   assert.match(tableText, /\b11\b/, "the 10.01 m run must be ordered as 11 m");
   assert.match(tableText, /1 in 60/, "the drainage gradient must be reported as 1 in N");
   // 120 m2 under 45 mm/h is 5400 L/h = 1.5 L/s = 0.0015 m3/s; the old code showed 1.5 "m3/s".
+  // Captured before the assertion, so an expected-red run pictures the figure it fails on.
+  await shotAt("worksheet-06-catchment.png", "Roof catchment RC-1: 120 m2 at 45 mm/h (expected 0.0015 m3/s)", result.locator("tr", { hasText: "RC-1" }).first().locator("td").nth(3));
   const catchmentRow = rows.find((row) => row.includes("RC-1") && row.includes("OUT-1") && row.includes("120"));
   assert.ok(catchmentRow, "the catchment row is missing");
   assert.match(catchmentRow, /\b0\.0015\b/, "the catchment flow must be 0.0015 m3/s");
@@ -219,7 +221,6 @@ async function runOne(spec) {
   await shot("worksheet-03-form.png", "Plumbing worksheet after calculating", form);
   const rowCell = (rowText, cellText) => result.locator("tr", { hasText: rowText }).first().locator("td", { hasText: cellText }).first();
   await shotAt("worksheet-05-drainage.png", "Drainage run DR-1: fall 0.5 m, 1 in 60, within the supplied minimum", rowCell("DR-1", "1 in 60"));
-  await shotAt("worksheet-06-catchment.png", "Roof catchment RC-1: 120 m2 at 45 mm/h is 0.0015 m3/s", rowCell("RC-1", "0.0015"));
   await shotAt("worksheet-07-gas.png", "Gas appliance AP-1 rated for LPG on a natural gas service: Matches service No", result.locator("li", { hasText: "gas-type-mismatch" }).first());
 
   // 7. The draft survives a reload. A screenshot cannot prove persistence, so the
