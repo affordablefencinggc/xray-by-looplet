@@ -54,4 +54,4 @@ Post-H2 verification was rerun at code snapshot `a5218e5d3bd11d81e774e4ef8a934af
 - `h2/coverage-regeneration-after-final-pins.log`: planning coverage regenerated successfully after the final row pins.
 - `h2/delivery-evidence-index.json`: direct browser checks, exported-file hashes, suite outputs, all 11 verifier paths and hashes, and the distinct pricing-lane and register-wide expiry results.
 
-Z-12 remains partial. The register-wide report remains incomplete; this delivery does not claim the expired or unpinned rows are current. Every affected row remains at its prior register state. No package or tool was installed.
+Z-12 remains partial. The register-wide report remains incomplete; this delivery does not claim the expired or unpinned rows are current. The 12 T7 and refreshed-row entries kept their prior checkbox and state. The branch also carries the separate electrical merge 5650618e, which moved N-09, N-10, N-11 and N-13 from gap to partial; the exact state comparison is recorded in h2/delivery-claims-reconciliation.log. No package or tool was installed.
