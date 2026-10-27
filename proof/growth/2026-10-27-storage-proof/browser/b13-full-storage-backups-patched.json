@@ -1,0 +1,226 @@
+{
+  "schema": "xray.b13.full-storage-modules/v2",
+  "baseUrl": "http://127.0.0.1:8122/",
+  "mode": "green",
+  "startedAt": "2026-10-27T19:07:34.920Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "093448b45419753f71899d31c12367c4158db971",
+    "subject": "fix(storage): the connection review's refusal sits beside Save, and the reference rates sentence agrees with its subject",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "id": "backups",
+      "label": "Saved project backup",
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "backups-patch-served",
+          "pass": true,
+          "text": "ProjectBackups.tsx is served with the proposed wording (the file in the repository is not edited)"
+        },
+        {
+          "id": "opened",
+          "pass": true,
+          "text": "Saved project backup: screen open, 0 stored record(s) before the edit"
+        },
+        {
+          "id": "storage-full",
+          "pass": true,
+          "text": "IndexedDB origin quota reached (browser-enforced), took 30 s"
+        },
+        {
+          "id": "stored-bytes-unchanged",
+          "pass": true,
+          "text": "stored records after the refused edit: byte for byte as they were"
+        },
+        {
+          "id": "says-so-in-words",
+          "pass": true,
+          "text": "the person reads: \"The backup was not saved. This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.\""
+        },
+        {
+          "id": "no-raw-exception",
+          "pass": true,
+          "text": "no browser exception text, no empty reason, no bare colon in: \"The backup was not saved. This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.\""
+        },
+        {
+          "id": "storage-freed",
+          "pass": true,
+          "text": "IndexedDB limit lifted, took 0 s"
+        },
+        {
+          "id": "retry-stores-it",
+          "pass": true,
+          "text": "after the space is freed the same edit is stored: true"
+        },
+        {
+          "id": "failure-notice-cleared",
+          "pass": true,
+          "text": "the refusal notice is gone after the save worked: \"?full-backups-1280? saved and verified on this device. Download a copy to keep it outside this app.\""
+        },
+        {
+          "id": "survives-reload",
+          "pass": true,
+          "text": "after a reload the stored records still hold the edit: true"
+        }
+      ],
+      "shots": [
+        "runs-backups-patched/desktop-1280x800/01-backups-full-refused.png",
+        "runs-backups-patched/desktop-1280x800/03-backups-after-retry.png"
+      ],
+      "browserErrors": [],
+      "seconds": 43,
+      "result": "PASS"
+    },
+    {
+      "id": "backups",
+      "label": "Saved project backup",
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "backups-patch-served",
+          "pass": true,
+          "text": "ProjectBackups.tsx is served with the proposed wording (the file in the repository is not edited)"
+        },
+        {
+          "id": "opened",
+          "pass": true,
+          "text": "Saved project backup: screen open, 0 stored record(s) before the edit"
+        },
+        {
+          "id": "storage-full",
+          "pass": true,
+          "text": "IndexedDB origin quota reached (browser-enforced), took 30 s"
+        },
+        {
+          "id": "stored-bytes-unchanged",
+          "pass": true,
+          "text": "stored records after the refused edit: byte for byte as they were"
+        },
+        {
+          "id": "says-so-in-words",
+          "pass": true,
+          "text": "the person reads: \"The backup was not saved. This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.\""
+        },
+        {
+          "id": "no-raw-exception",
+          "pass": true,
+          "text": "no browser exception text, no empty reason, no bare colon in: \"The backup was not saved. This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.\""
+        },
+        {
+          "id": "storage-freed",
+          "pass": true,
+          "text": "IndexedDB limit lifted, took 0 s"
+        },
+        {
+          "id": "retry-stores-it",
+          "pass": true,
+          "text": "after the space is freed the same edit is stored: true"
+        },
+        {
+          "id": "failure-notice-cleared",
+          "pass": true,
+          "text": "the refusal notice is gone after the save worked: \"?full-backups-834? saved and verified on this device. Download a copy to keep it outside this app.\""
+        },
+        {
+          "id": "survives-reload",
+          "pass": true,
+          "text": "after a reload the stored records still hold the edit: true"
+        }
+      ],
+      "shots": [
+        "runs-backups-patched/tablet-834x1112/01-backups-full-refused.png",
+        "runs-backups-patched/tablet-834x1112/03-backups-after-retry.png"
+      ],
+      "browserErrors": [],
+      "seconds": 43,
+      "result": "PASS"
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "Saved project backup: the browser is full, the edit is refused",
+      "file": "runs-backups-patched/desktop-1280x800/01-backups-full-refused.png",
+      "case": "backups",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 101038,
+      "sha256": "4f9df772a527f96f7a17287540116bde2ae2c2cecadae03060686312086f67ab"
+    },
+    {
+      "kind": "Saved project backup: space freed, the retry is stored",
+      "file": "runs-backups-patched/desktop-1280x800/03-backups-after-retry.png",
+      "case": "backups",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 103759,
+      "sha256": "004f47e99998e59aa44c0ad96543e58f60a6cda6212b9b69bd729f95d27b429e"
+    },
+    {
+      "kind": "Saved project backup: the browser is full, the edit is refused",
+      "file": "runs-backups-patched/tablet-834x1112/01-backups-full-refused.png",
+      "case": "backups",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 94907,
+      "sha256": "5cb4dc48b6ab831e15dc171185244011b8fa6774b0f5ba1398b133ad784ba75c"
+    },
+    {
+      "kind": "Saved project backup: space freed, the retry is stored",
+      "file": "runs-backups-patched/tablet-834x1112/03-backups-after-retry.png",
+      "case": "backups",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 89343,
+      "sha256": "1914cb0bd9b52f02961d822bb0c5db087b618dc4f405d89ac865c24492897548"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "cases": [],
+  "summary": [
+    {
+      "viewport": "desktop-1280x800",
+      "id": "backups",
+      "result": "PASS",
+      "steps": 10,
+      "failed": []
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "id": "backups",
+      "result": "PASS",
+      "steps": 10,
+      "failed": []
+    }
+  ],
+  "finishedAt": "2026-10-27T19:09:01.503Z"
+}

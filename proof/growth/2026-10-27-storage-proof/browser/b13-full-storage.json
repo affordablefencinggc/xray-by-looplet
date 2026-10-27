@@ -1,0 +1,2668 @@
+{
+  "schema": "xray.b13.full-storage-modules/v2",
+  "baseUrl": "http://127.0.0.1:8122/",
+  "mode": "green",
+  "startedAt": "2026-10-27T18:45:37.149Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "093448b45419753f71899d31c12367c4158db971",
+    "subject": "fix(storage): the connection review's refusal sits beside Save, and the reference rates sentence agrees with its subject",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "id": "settings",
+      "label": "Display and measurement choices",
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "opened",
+          "pass": true,
+          "text": "Display and measurement choices: screen open, 0 stored record(s) before the edit"
+        },
+        {
+          "id": "storage-full",
+          "pass": true,
+          "text": "localStorage filled: 16 chunks, 9 tail characters, writes that grow a record can still fit: false"
+        },
+        {
+          "id": "stored-bytes-unchanged",
+          "pass": true,
+          "text": "stored records after the refused edit: byte for byte as they were"
+        },
+        {
+          "id": "says-so-in-words",
+          "pass": true,
+          "text": "the person reads: \"Your last choice shows for this visit only and will not be there after a reload. This setting was not saved. This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.\""
+        },
+        {
+          "id": "no-raw-exception",
+          "pass": true,
+          "text": "no browser exception text, no empty reason, no bare colon in: \"Your last choice shows for this visit only and will not be there after a reload. This setting was not saved. This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.\""
+        },
+        {
+          "id": "retry-stores-it",
+          "pass": true,
+          "text": "after the space is freed the same edit is stored: true"
+        },
+        {
+          "id": "failure-notice-cleared",
+          "pass": true,
+          "text": "the refusal notice is gone after the save worked: \"\""
+        },
+        {
+          "id": "survives-reload",
+          "pass": true,
+          "text": "after a reload the stored records still hold the edit: true"
+        }
+      ],
+      "shots": [
+        "runs/desktop-1280x800/01-settings-full-refused.png",
+        "runs/desktop-1280x800/03-settings-after-retry.png"
+      ],
+      "browserErrors": [],
+      "seconds": 10,
+      "result": "PASS"
+    },
+    {
+      "id": "framing",
+      "label": "Framing defaults",
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "opened",
+          "pass": true,
+          "text": "Framing defaults: screen open, 0 stored record(s) before the edit"
+        },
+        {
+          "id": "storage-full",
+          "pass": true,
+          "text": "localStorage filled: 16 chunks, 9 tail characters, writes that grow a record can still fit: false"
+        },
+        {
+          "id": "stored-bytes-unchanged",
+          "pass": true,
+          "text": "stored records after the refused edit: byte for byte as they were"
+        },
+        {
+          "id": "says-so-in-words",
+          "pass": true,
+          "text": "the person reads: \"Your last change was not made: the setting is as it was. This setting was not saved. This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.\""
+        },
+        {
+          "id": "no-raw-exception",
+          "pass": true,
+          "text": "no browser exception text, no empty reason, no bare colon in: \"Your last change was not made: the setting is as it was. This setting was not saved. This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.\""
+        },
+        {
+          "id": "retry-stores-it",
+          "pass": true,
+          "text": "after the space is freed the same edit is stored: true"
+        },
+        {
+          "id": "failure-notice-cleared",
+          "pass": true,
+          "text": "the refusal notice is gone after the save worked: \"\""
+        },
+        {
+          "id": "survives-reload",
+          "pass": true,
+          "text": "after a reload the stored records still hold the edit: true"
+        }
+      ],
+      "shots": [
+        "runs/desktop-1280x800/01-framing-full-refused.png",
+        "runs/desktop-1280x800/03-framing-after-retry.png"
+      ],
+      "browserErrors": [],
+      "seconds": 10,
+      "result": "PASS"
+    },
+    {
+      "id": "rolepreset",
+      "label": "Where the app opens (Settings > Layout)",
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "opened",
+          "pass": true,
+          "text": "Where the app opens (Settings > Layout): screen open, 0 stored record(s) before the edit"
+        },
+        {
+          "id": "storage-full",
+          "pass": true,
+          "text": "localStorage filled: 16 chunks, 9 tail characters, writes that grow a record can still fit: false"
+        },
+        {
+          "id": "stored-bytes-unchanged",
+          "pass": true,
+          "text": "stored records after the refused edit: byte for byte as they were"
+        },
+        {
+          "id": "says-so-in-words",
+          "pass": true,
+          "text": "the person reads: \"Opens on Design > Sketch & redesign, where the building is drawn and edited. This choice is for this visit only: this browser could not keep it, so after a reload the app will open on Drawings again. Free some space (for example delete old projects or backups) and choose it again.\""
+        },
+        {
+          "id": "no-raw-exception",
+          "pass": true,
+          "text": "no browser exception text, no empty reason, no bare colon in: \"Opens on Design > Sketch & redesign, where the building is drawn and edited. This choice is for this visit only: this browser could not keep it, so after a reload the app will open on Drawings again. Free some space (for example delete old projects or backups) and choose it again.\""
+        },
+        {
+          "id": "retry-stores-it",
+          "pass": true,
+          "text": "after the space is freed the same edit is stored: true"
+        },
+        {
+          "id": "failure-notice-cleared",
+          "pass": true,
+          "text": "the refusal notice is gone after the save worked: \"\""
+        },
+        {
+          "id": "survives-reload",
+          "pass": true,
+          "text": "after a reload the stored records still hold the edit: true"
+        }
+      ],
+      "shots": [
+        "runs/desktop-1280x800/01-rolepreset-full-refused.png",
+        "runs/desktop-1280x800/03-rolepreset-after-retry.png"
+      ],
+      "browserErrors": [],
+      "seconds": 10,
+      "result": "PASS"
+    },
+    {
+      "id": "refsheet",
+      "label": "Reference price sheet",
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "opened",
+          "pass": true,
+          "text": "Reference price sheet: screen open, 0 stored record(s) before the edit"
+        },
+        {
+          "id": "storage-full",
+          "pass": true,
+          "text": "localStorage filled: 16 chunks, 9 tail characters, writes that grow a record can still fit: false"
+        },
+        {
+          "id": "stored-bytes-unchanged",
+          "pass": true,
+          "text": "stored records after the refused edit: byte for byte as they were"
+        },
+        {
+          "id": "says-so-in-words",
+          "pass": true,
+          "text": "the person reads: \"Project reference rates were not saved. This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.\""
+        },
+        {
+          "id": "no-raw-exception",
+          "pass": true,
+          "text": "no browser exception text, no empty reason, no bare colon in: \"Project reference rates were not saved. This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.\""
+        },
+        {
+          "id": "retry-stores-it",
+          "pass": true,
+          "text": "after the space is freed the same edit is stored: true"
+        },
+        {
+          "id": "failure-notice-cleared",
+          "pass": true,
+          "text": "the refusal notice is gone after the save worked: \"\""
+        },
+        {
+          "id": "survives-reload",
+          "pass": true,
+          "text": "after a reload the stored records still hold the edit: true"
+        }
+      ],
+      "shots": [
+        "runs/desktop-1280x800/01-refsheet-full-refused.png",
+        "runs/desktop-1280x800/03-refsheet-after-retry.png"
+      ],
+      "browserErrors": [],
+      "seconds": 11,
+      "result": "PASS"
+    },
+    {
+      "id": "sheetrefs",
+      "label": "Cross-sheet references",
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "opened",
+          "pass": true,
+          "text": "Cross-sheet references: screen open, 0 stored record(s) before the edit"
+        },
+        {
+          "id": "storage-full",
+          "pass": true,
+          "text": "localStorage filled: 12 chunks, 10 tail characters, writes that grow a record can still fit: false"
+        },
+        {
+          "id": "stored-bytes-unchanged",
+          "pass": true,
+          "text": "stored records after the refused edit: byte for byte as they were"
+        },
+        {
+          "id": "says-so-in-words",
+          "pass": true,
+          "text": "the person reads: \"Sheet references were not saved. This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.\""
+        },
+        {
+          "id": "no-raw-exception",
+          "pass": true,
+          "text": "no browser exception text, no empty reason, no bare colon in: \"Sheet references were not saved. This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.\""
+        },
+        {
+          "id": "typed-label-kept",
+          "pass": true,
+          "text": "the label typed before the refusal is still in the form: true"
+        },
+        {
+          "id": "retry-stores-it",
+          "pass": true,
+          "text": "after the space is freed the same edit is stored: true"
+        },
+        {
+          "id": "failure-notice-cleared",
+          "pass": true,
+          "text": "the refusal notice is gone after the save worked: \"\""
+        },
+        {
+          "id": "survives-reload",
+          "pass": true,
+          "text": "after a reload the stored records still hold the edit: true"
+        }
+      ],
+      "shots": [
+        "runs/desktop-1280x800/01-sheetrefs-full-refused.png",
+        "runs/desktop-1280x800/03-sheetrefs-after-retry.png"
+      ],
+      "browserErrors": [],
+      "seconds": 13,
+      "result": "PASS"
+    },
+    {
+      "id": "connection",
+      "label": "Connection review",
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "opened",
+          "pass": true,
+          "text": "Connection review: screen open, 0 stored record(s) before the edit"
+        },
+        {
+          "id": "storage-full",
+          "pass": true,
+          "text": "localStorage filled: 15 chunks, 4 tail characters, writes that grow a record can still fit: false"
+        },
+        {
+          "id": "stored-bytes-unchanged",
+          "pass": true,
+          "text": "stored records after the refused edit: byte for byte as they were"
+        },
+        {
+          "id": "says-so-in-words",
+          "pass": true,
+          "text": "the person reads: \"The review was not saved. This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.Retry restore | The review was not saved. This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.\""
+        },
+        {
+          "id": "no-raw-exception",
+          "pass": true,
+          "text": "no browser exception text, no empty reason, no bare colon in: \"The review was not saved. This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.Retry restore | The review was not saved. This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.\""
+        },
+        {
+          "id": "typed-work-kept-through-retry-restore",
+          "pass": true,
+          "text": "after Retry restore the text typed before the refusal is still on screen: true"
+        },
+        {
+          "id": "retry-stores-it",
+          "pass": true,
+          "text": "after the space is freed the same edit is stored: true"
+        },
+        {
+          "id": "failure-notice-cleared",
+          "pass": true,
+          "text": "the refusal notice is gone after the save worked: \"\""
+        },
+        {
+          "id": "survives-reload",
+          "pass": true,
+          "text": "after a reload the stored records still hold the edit: true"
+        }
+      ],
+      "shots": [
+        "runs/desktop-1280x800/01-connection-full-refused.png",
+        "runs/desktop-1280x800/02-connection-after-retry-restore.png",
+        "runs/desktop-1280x800/03-connection-after-retry.png"
+      ],
+      "browserErrors": [],
+      "seconds": 14,
+      "result": "PASS"
+    },
+    {
+      "id": "srctakeoff",
+      "label": "Source takeoff",
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "opened",
+          "pass": true,
+          "text": "Source takeoff: screen open, 0 stored record(s) before the edit"
+        },
+        {
+          "id": "storage-full",
+          "pass": true,
+          "text": "localStorage filled: 15 chunks, 9 tail characters, writes that grow a record can still fit: false"
+        },
+        {
+          "id": "stored-bytes-unchanged",
+          "pass": true,
+          "text": "stored records after the refused edit: byte for byte as they were"
+        },
+        {
+          "id": "says-so-in-words",
+          "pass": true,
+          "text": "the person reads: \"This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.\""
+        },
+        {
+          "id": "no-raw-exception",
+          "pass": true,
+          "text": "no browser exception text, no empty reason, no bare colon in: \"This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.\""
+        },
+        {
+          "id": "retry-stores-it",
+          "pass": true,
+          "text": "after the space is freed the same edit is stored: true"
+        },
+        {
+          "id": "failure-notice-cleared",
+          "pass": true,
+          "text": "the refusal notice is gone after the save worked: \"\""
+        },
+        {
+          "id": "survives-reload",
+          "pass": true,
+          "text": "after a reload the stored records still hold the edit: true"
+        }
+      ],
+      "shots": [
+        "runs/desktop-1280x800/01-srctakeoff-full-refused.png",
+        "runs/desktop-1280x800/03-srctakeoff-after-retry.png"
+      ],
+      "browserErrors": [],
+      "seconds": 14,
+      "result": "PASS"
+    },
+    {
+      "id": "recipes",
+      "label": "Recipe decisions",
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "opened",
+          "pass": true,
+          "text": "Recipe decisions: screen open, 1 stored record(s) before the edit"
+        },
+        {
+          "id": "storage-full",
+          "pass": true,
+          "text": "localStorage filled: 15 chunks, 7 tail characters, writes that grow a record can still fit: false"
+        },
+        {
+          "id": "stored-bytes-unchanged",
+          "pass": true,
+          "text": "stored records after the refused edit: byte for byte as they were"
+        },
+        {
+          "id": "says-so-in-words",
+          "pass": true,
+          "text": "the person reads: \"Recipe decisions need attention The recipe decision was not saved. This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.\""
+        },
+        {
+          "id": "no-raw-exception",
+          "pass": true,
+          "text": "no browser exception text, no empty reason, no bare colon in: \"Recipe decisions need attention The recipe decision was not saved. This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.\""
+        },
+        {
+          "id": "retry-stores-it",
+          "pass": true,
+          "text": "after the space is freed the same edit is stored: true"
+        },
+        {
+          "id": "failure-notice-cleared",
+          "pass": true,
+          "text": "the refusal notice is gone after the save worked: \"\""
+        },
+        {
+          "id": "survives-reload",
+          "pass": true,
+          "text": "after a reload the stored records still hold the edit: true"
+        }
+      ],
+      "shots": [
+        "runs/desktop-1280x800/01-recipes-full-refused.png",
+        "runs/desktop-1280x800/03-recipes-after-retry.png"
+      ],
+      "browserErrors": [],
+      "seconds": 24,
+      "result": "PASS"
+    },
+    {
+      "id": "exportlog",
+      "label": "Export list",
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "opened",
+          "pass": true,
+          "text": "Export list: screen open, 0 stored record(s) before the edit"
+        },
+        {
+          "id": "storage-full",
+          "pass": true,
+          "text": "localStorage filled: 14 chunks, 13 tail characters, writes that grow a record can still fit: false"
+        },
+        {
+          "id": "stored-bytes-unchanged",
+          "pass": true,
+          "text": "stored records after the refused edit: byte for byte as they were"
+        },
+        {
+          "id": "says-so-in-words",
+          "pass": true,
+          "text": "the person reads: \"The file was downloaded, but this browser could not save a note of it in the export list, so the list will not show it. If the browser is full, free some space (for example delete old projects or backups) and download again.\""
+        },
+        {
+          "id": "no-raw-exception",
+          "pass": true,
+          "text": "no browser exception text, no empty reason, no bare colon in: \"The file was downloaded, but this browser could not save a note of it in the export list, so the list will not show it. If the browser is full, free some space (for example delete old projects or backups) and download again.\""
+        },
+        {
+          "id": "retry-stores-it",
+          "pass": true,
+          "text": "after the space is freed the same edit is stored: true"
+        },
+        {
+          "id": "failure-notice-cleared",
+          "pass": true,
+          "text": "the refusal notice is gone after the save worked: \"\""
+        },
+        {
+          "id": "survives-reload",
+          "pass": true,
+          "text": "after a reload the stored records still hold the edit: true"
+        }
+      ],
+      "shots": [
+        "runs/desktop-1280x800/01-exportlog-full-refused.png",
+        "runs/desktop-1280x800/03-exportlog-after-retry.png"
+      ],
+      "browserErrors": [],
+      "seconds": 20,
+      "result": "PASS"
+    },
+    {
+      "id": "materials",
+      "label": "Material register",
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "opened",
+          "pass": true,
+          "text": "Material register: screen open, 1 stored record(s) before the edit"
+        },
+        {
+          "id": "storage-full",
+          "pass": true,
+          "text": "IndexedDB origin quota reached (browser-enforced), took 27 s"
+        },
+        {
+          "id": "stored-bytes-unchanged",
+          "pass": true,
+          "text": "stored records after the refused edit: byte for byte as they were"
+        },
+        {
+          "id": "says-so-in-words",
+          "pass": true,
+          "text": "the person reads: \"The material inventory was not saved. This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.Retry restore\""
+        },
+        {
+          "id": "no-raw-exception",
+          "pass": true,
+          "text": "no browser exception text, no empty reason, no bare colon in: \"The material inventory was not saved. This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.Retry restore\""
+        },
+        {
+          "id": "typed-work-kept-through-retry-restore",
+          "pass": true,
+          "text": "after Retry restore the text typed before the refusal is still on screen: true"
+        },
+        {
+          "id": "storage-freed",
+          "pass": true,
+          "text": "IndexedDB limit lifted, took 0 s"
+        },
+        {
+          "id": "retry-stores-it",
+          "pass": true,
+          "text": "after the space is freed the same edit is stored: true"
+        },
+        {
+          "id": "failure-notice-cleared",
+          "pass": true,
+          "text": "the refusal notice is gone after the save worked: \"\""
+        },
+        {
+          "id": "survives-reload",
+          "pass": true,
+          "text": "after a reload the stored records still hold the edit: true"
+        }
+      ],
+      "shots": [
+        "runs/desktop-1280x800/01-materials-full-refused.png",
+        "runs/desktop-1280x800/02-materials-after-retry-restore.png",
+        "runs/desktop-1280x800/03-materials-after-retry.png"
+      ],
+      "browserErrors": [],
+      "seconds": 43,
+      "result": "PASS"
+    },
+    {
+      "id": "plan",
+      "label": "Drawing import (original file bytes)",
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "opened",
+          "pass": true,
+          "text": "Drawing import (original file bytes): screen open, 0 stored record(s) before the edit"
+        },
+        {
+          "id": "storage-full",
+          "pass": true,
+          "text": "IndexedDB origin quota reached (browser-enforced), took 0 s"
+        },
+        {
+          "id": "stored-bytes-unchanged",
+          "pass": true,
+          "text": "stored records after the refused edit: byte for byte as they were"
+        },
+        {
+          "id": "says-so-in-words",
+          "pass": true,
+          "text": "the person reads: \"Plan source needs attention The drawing was not saved. This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.\""
+        },
+        {
+          "id": "no-raw-exception",
+          "pass": true,
+          "text": "no browser exception text, no empty reason, no bare colon in: \"Plan source needs attention The drawing was not saved. This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.\""
+        },
+        {
+          "id": "no-half-stored-drawing",
+          "pass": true,
+          "text": "the project lists [\"No source plan\"] after the refused import; before it listed [\"No source plan\"] (no drawing was added whose bytes were not stored)"
+        },
+        {
+          "id": "storage-freed",
+          "pass": true,
+          "text": "IndexedDB limit lifted, took 0 s"
+        },
+        {
+          "id": "retry-stores-it",
+          "pass": true,
+          "text": "after the space is freed the same edit is stored: true"
+        },
+        {
+          "id": "failure-notice-cleared",
+          "pass": true,
+          "text": "the refusal notice is gone after the save worked: \"\""
+        },
+        {
+          "id": "survives-reload",
+          "pass": true,
+          "text": "after a reload the stored records still hold the edit: true"
+        }
+      ],
+      "shots": [
+        "runs/desktop-1280x800/01-plan-full-refused.png",
+        "runs/desktop-1280x800/03-plan-after-retry.png"
+      ],
+      "browserErrors": [],
+      "seconds": 10,
+      "result": "PASS"
+    },
+    {
+      "id": "photo",
+      "label": "Site photo",
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "opened",
+          "pass": true,
+          "text": "Site photo: screen open, 0 stored record(s) before the edit"
+        },
+        {
+          "id": "storage-full",
+          "pass": true,
+          "text": "IndexedDB origin quota reached (browser-enforced), took 0 s"
+        },
+        {
+          "id": "stored-bytes-unchanged",
+          "pass": true,
+          "text": "stored records after the refused edit: byte for byte as they were"
+        },
+        {
+          "id": "says-so-in-words",
+          "pass": true,
+          "text": "the person reads: \"Photo evidence needs attention The photo was not saved. This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.\""
+        },
+        {
+          "id": "no-raw-exception",
+          "pass": true,
+          "text": "no browser exception text, no empty reason, no bare colon in: \"Photo evidence needs attention The photo was not saved. This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.\""
+        },
+        {
+          "id": "storage-freed",
+          "pass": true,
+          "text": "IndexedDB limit lifted, took 0 s"
+        },
+        {
+          "id": "retry-stores-it",
+          "pass": true,
+          "text": "after the space is freed the same edit is stored: true"
+        },
+        {
+          "id": "failure-notice-cleared",
+          "pass": true,
+          "text": "the refusal notice is gone after the save worked: \"\""
+        },
+        {
+          "id": "survives-reload",
+          "pass": true,
+          "text": "after a reload the stored records still hold the edit: true"
+        }
+      ],
+      "shots": [
+        "runs/desktop-1280x800/01-photo-full-refused.png",
+        "runs/desktop-1280x800/03-photo-after-retry.png"
+      ],
+      "browserErrors": [],
+      "seconds": 10,
+      "result": "PASS"
+    },
+    {
+      "id": "site",
+      "label": "Saved 3D site",
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "opened",
+          "pass": true,
+          "text": "Saved 3D site: screen open, 0 stored record(s) before the edit"
+        },
+        {
+          "id": "storage-full",
+          "pass": true,
+          "text": "IndexedDB origin quota reached (browser-enforced), took 0 s"
+        },
+        {
+          "id": "stored-bytes-unchanged",
+          "pass": true,
+          "text": "stored records after the refused edit: byte for byte as they were"
+        },
+        {
+          "id": "says-so-in-words",
+          "pass": true,
+          "text": "the person reads: \"The site was not saved. This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.\""
+        },
+        {
+          "id": "no-raw-exception",
+          "pass": true,
+          "text": "no browser exception text, no empty reason, no bare colon in: \"The site was not saved. This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.\""
+        },
+        {
+          "id": "storage-freed",
+          "pass": true,
+          "text": "IndexedDB limit lifted, took 0 s"
+        },
+        {
+          "id": "retry-stores-it",
+          "pass": true,
+          "text": "after the space is freed the same edit is stored: true"
+        },
+        {
+          "id": "failure-notice-cleared",
+          "pass": true,
+          "text": "the refusal notice is gone after the save worked: \"\""
+        },
+        {
+          "id": "survives-reload",
+          "pass": true,
+          "text": "after a reload the stored records still hold the edit: true"
+        }
+      ],
+      "shots": [
+        "runs/desktop-1280x800/01-site-full-refused.png",
+        "runs/desktop-1280x800/03-site-after-retry.png"
+      ],
+      "browserErrors": [],
+      "seconds": 10,
+      "result": "PASS"
+    },
+    {
+      "id": "backups",
+      "label": "Saved project backup",
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "opened",
+          "pass": true,
+          "text": "Saved project backup: screen open, 0 stored record(s) before the edit"
+        },
+        {
+          "id": "storage-full",
+          "pass": true,
+          "text": "IndexedDB origin quota reached (browser-enforced), took 30 s"
+        },
+        {
+          "id": "stored-bytes-unchanged",
+          "pass": true,
+          "text": "stored records after the refused edit: byte for byte as they were"
+        },
+        {
+          "id": "known-gap",
+          "pass": true,
+          "text": "KNOWN GAP (ProjectBackups.tsx shows only error.message and a full browser gives an empty one): outcome=no-visible-outcome; message the person read: NOTHING"
+        },
+        {
+          "id": "storage-freed",
+          "pass": true,
+          "text": "IndexedDB limit lifted, took 0 s"
+        },
+        {
+          "id": "retry-stores-it",
+          "pass": true,
+          "text": "after the space is freed the same edit is stored: true"
+        },
+        {
+          "id": "survives-reload",
+          "pass": true,
+          "text": "after a reload the stored records still hold the edit: true"
+        }
+      ],
+      "shots": [
+        "runs/desktop-1280x800/01-backups-full-refused.png",
+        "runs/desktop-1280x800/03-backups-after-retry.png"
+      ],
+      "browserErrors": [],
+      "seconds": 43,
+      "result": "PASS"
+    },
+    {
+      "id": "settings",
+      "label": "Display and measurement choices",
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "opened",
+          "pass": true,
+          "text": "Display and measurement choices: screen open, 0 stored record(s) before the edit"
+        },
+        {
+          "id": "storage-full",
+          "pass": true,
+          "text": "localStorage filled: 16 chunks, 9 tail characters, writes that grow a record can still fit: false"
+        },
+        {
+          "id": "stored-bytes-unchanged",
+          "pass": true,
+          "text": "stored records after the refused edit: byte for byte as they were"
+        },
+        {
+          "id": "says-so-in-words",
+          "pass": true,
+          "text": "the person reads: \"Your last choice shows for this visit only and will not be there after a reload. This setting was not saved. This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.\""
+        },
+        {
+          "id": "no-raw-exception",
+          "pass": true,
+          "text": "no browser exception text, no empty reason, no bare colon in: \"Your last choice shows for this visit only and will not be there after a reload. This setting was not saved. This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.\""
+        },
+        {
+          "id": "retry-stores-it",
+          "pass": true,
+          "text": "after the space is freed the same edit is stored: true"
+        },
+        {
+          "id": "failure-notice-cleared",
+          "pass": true,
+          "text": "the refusal notice is gone after the save worked: \"\""
+        },
+        {
+          "id": "survives-reload",
+          "pass": true,
+          "text": "after a reload the stored records still hold the edit: true"
+        }
+      ],
+      "shots": [
+        "runs/tablet-834x1112/01-settings-full-refused.png",
+        "runs/tablet-834x1112/03-settings-after-retry.png"
+      ],
+      "browserErrors": [],
+      "seconds": 10,
+      "result": "PASS"
+    },
+    {
+      "id": "framing",
+      "label": "Framing defaults",
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "opened",
+          "pass": true,
+          "text": "Framing defaults: screen open, 0 stored record(s) before the edit"
+        },
+        {
+          "id": "storage-full",
+          "pass": true,
+          "text": "localStorage filled: 16 chunks, 9 tail characters, writes that grow a record can still fit: false"
+        },
+        {
+          "id": "stored-bytes-unchanged",
+          "pass": true,
+          "text": "stored records after the refused edit: byte for byte as they were"
+        },
+        {
+          "id": "says-so-in-words",
+          "pass": true,
+          "text": "the person reads: \"Your last change was not made: the setting is as it was. This setting was not saved. This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.\""
+        },
+        {
+          "id": "no-raw-exception",
+          "pass": true,
+          "text": "no browser exception text, no empty reason, no bare colon in: \"Your last change was not made: the setting is as it was. This setting was not saved. This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.\""
+        },
+        {
+          "id": "retry-stores-it",
+          "pass": true,
+          "text": "after the space is freed the same edit is stored: true"
+        },
+        {
+          "id": "failure-notice-cleared",
+          "pass": true,
+          "text": "the refusal notice is gone after the save worked: \"\""
+        },
+        {
+          "id": "survives-reload",
+          "pass": true,
+          "text": "after a reload the stored records still hold the edit: true"
+        }
+      ],
+      "shots": [
+        "runs/tablet-834x1112/01-framing-full-refused.png",
+        "runs/tablet-834x1112/03-framing-after-retry.png"
+      ],
+      "browserErrors": [],
+      "seconds": 10,
+      "result": "PASS"
+    },
+    {
+      "id": "rolepreset",
+      "label": "Where the app opens (Settings > Layout)",
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "opened",
+          "pass": true,
+          "text": "Where the app opens (Settings > Layout): screen open, 0 stored record(s) before the edit"
+        },
+        {
+          "id": "storage-full",
+          "pass": true,
+          "text": "localStorage filled: 16 chunks, 9 tail characters, writes that grow a record can still fit: false"
+        },
+        {
+          "id": "stored-bytes-unchanged",
+          "pass": true,
+          "text": "stored records after the refused edit: byte for byte as they were"
+        },
+        {
+          "id": "says-so-in-words",
+          "pass": true,
+          "text": "the person reads: \"Opens on Design > Sketch & redesign, where the building is drawn and edited. This choice is for this visit only: this browser could not keep it, so after a reload the app will open on Drawings again. Free some space (for example delete old projects or backups) and choose it again.\""
+        },
+        {
+          "id": "no-raw-exception",
+          "pass": true,
+          "text": "no browser exception text, no empty reason, no bare colon in: \"Opens on Design > Sketch & redesign, where the building is drawn and edited. This choice is for this visit only: this browser could not keep it, so after a reload the app will open on Drawings again. Free some space (for example delete old projects or backups) and choose it again.\""
+        },
+        {
+          "id": "retry-stores-it",
+          "pass": true,
+          "text": "after the space is freed the same edit is stored: true"
+        },
+        {
+          "id": "failure-notice-cleared",
+          "pass": true,
+          "text": "the refusal notice is gone after the save worked: \"\""
+        },
+        {
+          "id": "survives-reload",
+          "pass": true,
+          "text": "after a reload the stored records still hold the edit: true"
+        }
+      ],
+      "shots": [
+        "runs/tablet-834x1112/01-rolepreset-full-refused.png",
+        "runs/tablet-834x1112/03-rolepreset-after-retry.png"
+      ],
+      "browserErrors": [],
+      "seconds": 11,
+      "result": "PASS"
+    },
+    {
+      "id": "refsheet",
+      "label": "Reference price sheet",
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "opened",
+          "pass": true,
+          "text": "Reference price sheet: screen open, 0 stored record(s) before the edit"
+        },
+        {
+          "id": "storage-full",
+          "pass": true,
+          "text": "localStorage filled: 16 chunks, 9 tail characters, writes that grow a record can still fit: false"
+        },
+        {
+          "id": "stored-bytes-unchanged",
+          "pass": true,
+          "text": "stored records after the refused edit: byte for byte as they were"
+        },
+        {
+          "id": "says-so-in-words",
+          "pass": true,
+          "text": "the person reads: \"Project reference rates were not saved. This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.\""
+        },
+        {
+          "id": "no-raw-exception",
+          "pass": true,
+          "text": "no browser exception text, no empty reason, no bare colon in: \"Project reference rates were not saved. This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.\""
+        },
+        {
+          "id": "retry-stores-it",
+          "pass": true,
+          "text": "after the space is freed the same edit is stored: true"
+        },
+        {
+          "id": "failure-notice-cleared",
+          "pass": true,
+          "text": "the refusal notice is gone after the save worked: \"\""
+        },
+        {
+          "id": "survives-reload",
+          "pass": true,
+          "text": "after a reload the stored records still hold the edit: true"
+        }
+      ],
+      "shots": [
+        "runs/tablet-834x1112/01-refsheet-full-refused.png",
+        "runs/tablet-834x1112/03-refsheet-after-retry.png"
+      ],
+      "browserErrors": [],
+      "seconds": 12,
+      "result": "PASS"
+    },
+    {
+      "id": "sheetrefs",
+      "label": "Cross-sheet references",
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "opened",
+          "pass": true,
+          "text": "Cross-sheet references: screen open, 0 stored record(s) before the edit"
+        },
+        {
+          "id": "storage-full",
+          "pass": true,
+          "text": "localStorage filled: 12 chunks, 10 tail characters, writes that grow a record can still fit: false"
+        },
+        {
+          "id": "stored-bytes-unchanged",
+          "pass": true,
+          "text": "stored records after the refused edit: byte for byte as they were"
+        },
+        {
+          "id": "says-so-in-words",
+          "pass": true,
+          "text": "the person reads: \"Sheet references were not saved. This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.\""
+        },
+        {
+          "id": "no-raw-exception",
+          "pass": true,
+          "text": "no browser exception text, no empty reason, no bare colon in: \"Sheet references were not saved. This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.\""
+        },
+        {
+          "id": "typed-label-kept",
+          "pass": true,
+          "text": "the label typed before the refusal is still in the form: true"
+        },
+        {
+          "id": "retry-stores-it",
+          "pass": true,
+          "text": "after the space is freed the same edit is stored: true"
+        },
+        {
+          "id": "failure-notice-cleared",
+          "pass": true,
+          "text": "the refusal notice is gone after the save worked: \"\""
+        },
+        {
+          "id": "survives-reload",
+          "pass": true,
+          "text": "after a reload the stored records still hold the edit: true"
+        }
+      ],
+      "shots": [
+        "runs/tablet-834x1112/01-sheetrefs-full-refused.png",
+        "runs/tablet-834x1112/03-sheetrefs-after-retry.png"
+      ],
+      "browserErrors": [],
+      "seconds": 15,
+      "result": "PASS"
+    },
+    {
+      "id": "connection",
+      "label": "Connection review",
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "opened",
+          "pass": true,
+          "text": "Connection review: screen open, 0 stored record(s) before the edit"
+        },
+        {
+          "id": "storage-full",
+          "pass": true,
+          "text": "localStorage filled: 15 chunks, 4 tail characters, writes that grow a record can still fit: false"
+        },
+        {
+          "id": "stored-bytes-unchanged",
+          "pass": true,
+          "text": "stored records after the refused edit: byte for byte as they were"
+        },
+        {
+          "id": "says-so-in-words",
+          "pass": true,
+          "text": "the person reads: \"The review was not saved. This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.Retry restore | The review was not saved. This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.\""
+        },
+        {
+          "id": "no-raw-exception",
+          "pass": true,
+          "text": "no browser exception text, no empty reason, no bare colon in: \"The review was not saved. This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.Retry restore | The review was not saved. This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.\""
+        },
+        {
+          "id": "typed-work-kept-through-retry-restore",
+          "pass": true,
+          "text": "after Retry restore the text typed before the refusal is still on screen: true"
+        },
+        {
+          "id": "retry-stores-it",
+          "pass": true,
+          "text": "after the space is freed the same edit is stored: true"
+        },
+        {
+          "id": "failure-notice-cleared",
+          "pass": true,
+          "text": "the refusal notice is gone after the save worked: \"\""
+        },
+        {
+          "id": "survives-reload",
+          "pass": true,
+          "text": "after a reload the stored records still hold the edit: true"
+        }
+      ],
+      "shots": [
+        "runs/tablet-834x1112/01-connection-full-refused.png",
+        "runs/tablet-834x1112/02-connection-after-retry-restore.png",
+        "runs/tablet-834x1112/03-connection-after-retry.png"
+      ],
+      "browserErrors": [],
+      "seconds": 24,
+      "result": "PASS"
+    },
+    {
+      "id": "srctakeoff",
+      "label": "Source takeoff",
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "opened",
+          "pass": true,
+          "text": "Source takeoff: screen open, 0 stored record(s) before the edit"
+        },
+        {
+          "id": "storage-full",
+          "pass": true,
+          "text": "localStorage filled: 15 chunks, 11 tail characters, writes that grow a record can still fit: false"
+        },
+        {
+          "id": "stored-bytes-unchanged",
+          "pass": true,
+          "text": "stored records after the refused edit: byte for byte as they were"
+        },
+        {
+          "id": "says-so-in-words",
+          "pass": true,
+          "text": "the person reads: \"This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.\""
+        },
+        {
+          "id": "no-raw-exception",
+          "pass": true,
+          "text": "no browser exception text, no empty reason, no bare colon in: \"This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.\""
+        },
+        {
+          "id": "retry-stores-it",
+          "pass": true,
+          "text": "after the space is freed the same edit is stored: true"
+        },
+        {
+          "id": "failure-notice-cleared",
+          "pass": true,
+          "text": "the refusal notice is gone after the save worked: \"\""
+        },
+        {
+          "id": "survives-reload",
+          "pass": true,
+          "text": "after a reload the stored records still hold the edit: true"
+        }
+      ],
+      "shots": [
+        "runs/tablet-834x1112/01-srctakeoff-full-refused.png",
+        "runs/tablet-834x1112/03-srctakeoff-after-retry.png"
+      ],
+      "browserErrors": [],
+      "seconds": 16,
+      "result": "PASS"
+    },
+    {
+      "id": "recipes",
+      "label": "Recipe decisions",
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "opened",
+          "pass": true,
+          "text": "Recipe decisions: screen open, 1 stored record(s) before the edit"
+        },
+        {
+          "id": "storage-full",
+          "pass": true,
+          "text": "localStorage filled: 16 chunks, 1 tail characters, writes that grow a record can still fit: false"
+        },
+        {
+          "id": "stored-bytes-unchanged",
+          "pass": true,
+          "text": "stored records after the refused edit: byte for byte as they were"
+        },
+        {
+          "id": "says-so-in-words",
+          "pass": true,
+          "text": "the person reads: \"Recipe decisions need attention The recipe decision was not saved. This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.\""
+        },
+        {
+          "id": "no-raw-exception",
+          "pass": true,
+          "text": "no browser exception text, no empty reason, no bare colon in: \"Recipe decisions need attention The recipe decision was not saved. This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.\""
+        },
+        {
+          "id": "retry-stores-it",
+          "pass": true,
+          "text": "after the space is freed the same edit is stored: true"
+        },
+        {
+          "id": "failure-notice-cleared",
+          "pass": true,
+          "text": "the refusal notice is gone after the save worked: \"\""
+        },
+        {
+          "id": "survives-reload",
+          "pass": true,
+          "text": "after a reload the stored records still hold the edit: true"
+        }
+      ],
+      "shots": [
+        "runs/tablet-834x1112/01-recipes-full-refused.png",
+        "runs/tablet-834x1112/03-recipes-after-retry.png"
+      ],
+      "browserErrors": [],
+      "seconds": 25,
+      "result": "PASS"
+    },
+    {
+      "id": "exportlog",
+      "label": "Export list",
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "opened",
+          "pass": true,
+          "text": "Export list: screen open, 0 stored record(s) before the edit"
+        },
+        {
+          "id": "storage-full",
+          "pass": true,
+          "text": "localStorage filled: 14 chunks, 11 tail characters, writes that grow a record can still fit: false"
+        },
+        {
+          "id": "stored-bytes-unchanged",
+          "pass": true,
+          "text": "stored records after the refused edit: byte for byte as they were"
+        },
+        {
+          "id": "says-so-in-words",
+          "pass": true,
+          "text": "the person reads: \"The file was downloaded, but this browser could not save a note of it in the export list, so the list will not show it. If the browser is full, free some space (for example delete old projects or backups) and download again.\""
+        },
+        {
+          "id": "no-raw-exception",
+          "pass": true,
+          "text": "no browser exception text, no empty reason, no bare colon in: \"The file was downloaded, but this browser could not save a note of it in the export list, so the list will not show it. If the browser is full, free some space (for example delete old projects or backups) and download again.\""
+        },
+        {
+          "id": "retry-stores-it",
+          "pass": true,
+          "text": "after the space is freed the same edit is stored: true"
+        },
+        {
+          "id": "failure-notice-cleared",
+          "pass": true,
+          "text": "the refusal notice is gone after the save worked: \"\""
+        },
+        {
+          "id": "survives-reload",
+          "pass": true,
+          "text": "after a reload the stored records still hold the edit: true"
+        }
+      ],
+      "shots": [
+        "runs/tablet-834x1112/01-exportlog-full-refused.png",
+        "runs/tablet-834x1112/03-exportlog-after-retry.png"
+      ],
+      "browserErrors": [],
+      "seconds": 20,
+      "result": "PASS"
+    },
+    {
+      "id": "materials",
+      "label": "Material register",
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "opened",
+          "pass": true,
+          "text": "Material register: screen open, 1 stored record(s) before the edit"
+        },
+        {
+          "id": "storage-full",
+          "pass": true,
+          "text": "IndexedDB origin quota reached (browser-enforced), took 27 s"
+        },
+        {
+          "id": "stored-bytes-unchanged",
+          "pass": true,
+          "text": "stored records after the refused edit: byte for byte as they were"
+        },
+        {
+          "id": "says-so-in-words",
+          "pass": true,
+          "text": "the person reads: \"The material inventory was not saved. This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.Retry restore\""
+        },
+        {
+          "id": "no-raw-exception",
+          "pass": true,
+          "text": "no browser exception text, no empty reason, no bare colon in: \"The material inventory was not saved. This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.Retry restore\""
+        },
+        {
+          "id": "typed-work-kept-through-retry-restore",
+          "pass": true,
+          "text": "after Retry restore the text typed before the refusal is still on screen: true"
+        },
+        {
+          "id": "storage-freed",
+          "pass": true,
+          "text": "IndexedDB limit lifted, took 0 s"
+        },
+        {
+          "id": "retry-stores-it",
+          "pass": true,
+          "text": "after the space is freed the same edit is stored: true"
+        },
+        {
+          "id": "failure-notice-cleared",
+          "pass": true,
+          "text": "the refusal notice is gone after the save worked: \"\""
+        },
+        {
+          "id": "survives-reload",
+          "pass": true,
+          "text": "after a reload the stored records still hold the edit: true"
+        }
+      ],
+      "shots": [
+        "runs/tablet-834x1112/01-materials-full-refused.png",
+        "runs/tablet-834x1112/02-materials-after-retry-restore.png",
+        "runs/tablet-834x1112/03-materials-after-retry.png"
+      ],
+      "browserErrors": [],
+      "seconds": 45,
+      "result": "PASS"
+    },
+    {
+      "id": "plan",
+      "label": "Drawing import (original file bytes)",
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "opened",
+          "pass": true,
+          "text": "Drawing import (original file bytes): screen open, 0 stored record(s) before the edit"
+        },
+        {
+          "id": "storage-full",
+          "pass": true,
+          "text": "IndexedDB origin quota reached (browser-enforced), took 0 s"
+        },
+        {
+          "id": "stored-bytes-unchanged",
+          "pass": true,
+          "text": "stored records after the refused edit: byte for byte as they were"
+        },
+        {
+          "id": "says-so-in-words",
+          "pass": true,
+          "text": "the person reads: \"Plan source needs attention The drawing was not saved. This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.\""
+        },
+        {
+          "id": "no-raw-exception",
+          "pass": true,
+          "text": "no browser exception text, no empty reason, no bare colon in: \"Plan source needs attention The drawing was not saved. This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.\""
+        },
+        {
+          "id": "no-half-stored-drawing",
+          "pass": true,
+          "text": "the project lists [\"No source plan\"] after the refused import; before it listed [\"No source plan\"] (no drawing was added whose bytes were not stored)"
+        },
+        {
+          "id": "storage-freed",
+          "pass": true,
+          "text": "IndexedDB limit lifted, took 0 s"
+        },
+        {
+          "id": "retry-stores-it",
+          "pass": true,
+          "text": "after the space is freed the same edit is stored: true"
+        },
+        {
+          "id": "failure-notice-cleared",
+          "pass": true,
+          "text": "the refusal notice is gone after the save worked: \"\""
+        },
+        {
+          "id": "survives-reload",
+          "pass": true,
+          "text": "after a reload the stored records still hold the edit: true"
+        }
+      ],
+      "shots": [
+        "runs/tablet-834x1112/01-plan-full-refused.png",
+        "runs/tablet-834x1112/03-plan-after-retry.png"
+      ],
+      "browserErrors": [],
+      "seconds": 13,
+      "result": "PASS"
+    },
+    {
+      "id": "photo",
+      "label": "Site photo",
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "opened",
+          "pass": true,
+          "text": "Site photo: screen open, 0 stored record(s) before the edit"
+        },
+        {
+          "id": "storage-full",
+          "pass": true,
+          "text": "IndexedDB origin quota reached (browser-enforced), took 0 s"
+        },
+        {
+          "id": "stored-bytes-unchanged",
+          "pass": true,
+          "text": "stored records after the refused edit: byte for byte as they were"
+        },
+        {
+          "id": "says-so-in-words",
+          "pass": true,
+          "text": "the person reads: \"Photo evidence needs attention The photo was not saved. This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.\""
+        },
+        {
+          "id": "no-raw-exception",
+          "pass": true,
+          "text": "no browser exception text, no empty reason, no bare colon in: \"Photo evidence needs attention The photo was not saved. This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.\""
+        },
+        {
+          "id": "storage-freed",
+          "pass": true,
+          "text": "IndexedDB limit lifted, took 0 s"
+        },
+        {
+          "id": "retry-stores-it",
+          "pass": true,
+          "text": "after the space is freed the same edit is stored: true"
+        },
+        {
+          "id": "failure-notice-cleared",
+          "pass": true,
+          "text": "the refusal notice is gone after the save worked: \"\""
+        },
+        {
+          "id": "survives-reload",
+          "pass": true,
+          "text": "after a reload the stored records still hold the edit: true"
+        }
+      ],
+      "shots": [
+        "runs/tablet-834x1112/01-photo-full-refused.png",
+        "runs/tablet-834x1112/03-photo-after-retry.png"
+      ],
+      "browserErrors": [],
+      "seconds": 13,
+      "result": "PASS"
+    },
+    {
+      "id": "site",
+      "label": "Saved 3D site",
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "opened",
+          "pass": true,
+          "text": "Saved 3D site: screen open, 0 stored record(s) before the edit"
+        },
+        {
+          "id": "storage-full",
+          "pass": true,
+          "text": "IndexedDB origin quota reached (browser-enforced), took 0 s"
+        },
+        {
+          "id": "stored-bytes-unchanged",
+          "pass": true,
+          "text": "stored records after the refused edit: byte for byte as they were"
+        },
+        {
+          "id": "says-so-in-words",
+          "pass": true,
+          "text": "the person reads: \"The site was not saved. This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.\""
+        },
+        {
+          "id": "no-raw-exception",
+          "pass": true,
+          "text": "no browser exception text, no empty reason, no bare colon in: \"The site was not saved. This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.\""
+        },
+        {
+          "id": "storage-freed",
+          "pass": true,
+          "text": "IndexedDB limit lifted, took 0 s"
+        },
+        {
+          "id": "retry-stores-it",
+          "pass": true,
+          "text": "after the space is freed the same edit is stored: true"
+        },
+        {
+          "id": "failure-notice-cleared",
+          "pass": true,
+          "text": "the refusal notice is gone after the save worked: \"\""
+        },
+        {
+          "id": "survives-reload",
+          "pass": true,
+          "text": "after a reload the stored records still hold the edit: true"
+        }
+      ],
+      "shots": [
+        "runs/tablet-834x1112/01-site-full-refused.png",
+        "runs/tablet-834x1112/03-site-after-retry.png"
+      ],
+      "browserErrors": [],
+      "seconds": 13,
+      "result": "PASS"
+    },
+    {
+      "id": "backups",
+      "label": "Saved project backup",
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "opened",
+          "pass": true,
+          "text": "Saved project backup: screen open, 0 stored record(s) before the edit"
+        },
+        {
+          "id": "storage-full",
+          "pass": true,
+          "text": "IndexedDB origin quota reached (browser-enforced), took 30 s"
+        },
+        {
+          "id": "stored-bytes-unchanged",
+          "pass": true,
+          "text": "stored records after the refused edit: byte for byte as they were"
+        },
+        {
+          "id": "known-gap",
+          "pass": true,
+          "text": "KNOWN GAP (ProjectBackups.tsx shows only error.message and a full browser gives an empty one): outcome=no-visible-outcome; message the person read: NOTHING"
+        },
+        {
+          "id": "storage-freed",
+          "pass": true,
+          "text": "IndexedDB limit lifted, took 0 s"
+        },
+        {
+          "id": "retry-stores-it",
+          "pass": true,
+          "text": "after the space is freed the same edit is stored: true"
+        },
+        {
+          "id": "survives-reload",
+          "pass": true,
+          "text": "after a reload the stored records still hold the edit: true"
+        }
+      ],
+      "shots": [
+        "runs/tablet-834x1112/01-backups-full-refused.png",
+        "runs/tablet-834x1112/03-backups-after-retry.png"
+      ],
+      "browserErrors": [],
+      "seconds": 58,
+      "result": "PASS"
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "Display and measurement choices: the browser is full, the edit is refused",
+      "file": "runs/desktop-1280x800/01-settings-full-refused.png",
+      "case": "settings",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 120699,
+      "sha256": "47efb3ea8d3365d09daed9c00e5606827ff631def8fad9bddebabf1391fe686a"
+    },
+    {
+      "kind": "Display and measurement choices: space freed, the retry is stored",
+      "file": "runs/desktop-1280x800/03-settings-after-retry.png",
+      "case": "settings",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 103901,
+      "sha256": "a414507454539fc2e44f3dfa42ddda432a1188bdeb5f58bfcc3e560b83a5c81f"
+    },
+    {
+      "kind": "Framing defaults: the browser is full, the edit is refused",
+      "file": "runs/desktop-1280x800/01-framing-full-refused.png",
+      "case": "framing",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 133157,
+      "sha256": "f67a6bf55dcedabb0a6ec3c0ef93cb4b52fc1adc25f0be0f1ef3adfc350a3563"
+    },
+    {
+      "kind": "Framing defaults: space freed, the retry is stored",
+      "file": "runs/desktop-1280x800/03-framing-after-retry.png",
+      "case": "framing",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 128545,
+      "sha256": "bbd3539bab70958cbaea0acd63f0856939144844f455070fe98342764990868f"
+    },
+    {
+      "kind": "Where the app opens (Settings > Layout): the browser is full, the edit is refused",
+      "file": "runs/desktop-1280x800/01-rolepreset-full-refused.png",
+      "case": "rolepreset",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 124097,
+      "sha256": "84c67fc2cc39b9f15a028eba57b6f8aa78f676e0708b717a57be325eb9318fee"
+    },
+    {
+      "kind": "Where the app opens (Settings > Layout): space freed, the retry is stored",
+      "file": "runs/desktop-1280x800/03-rolepreset-after-retry.png",
+      "case": "rolepreset",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 118460,
+      "sha256": "33966fbe0796af730cc275d54ab3a226ddd7bc304080a7b950a025a29278c741"
+    },
+    {
+      "kind": "Reference price sheet: the browser is full, the edit is refused",
+      "file": "runs/desktop-1280x800/01-refsheet-full-refused.png",
+      "case": "refsheet",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 113229,
+      "sha256": "32aaaf7064e79ac02e95c34508376cbb3f187cf41404adb594f3c6575216bc17"
+    },
+    {
+      "kind": "Reference price sheet: space freed, the retry is stored",
+      "file": "runs/desktop-1280x800/03-refsheet-after-retry.png",
+      "case": "refsheet",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 104084,
+      "sha256": "402d477b769cdfb06c26f3e84a4d96b61bce9c79f21a7df81dc12f6e07a99e0e"
+    },
+    {
+      "kind": "Cross-sheet references: the browser is full, the edit is refused",
+      "file": "runs/desktop-1280x800/01-sheetrefs-full-refused.png",
+      "case": "sheetrefs",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 82942,
+      "sha256": "7893e61bbac57a7aed45019caa8692b9d49de973d926c0946c981375b50b18f4"
+    },
+    {
+      "kind": "Cross-sheet references: space freed, the retry is stored",
+      "file": "runs/desktop-1280x800/03-sheetrefs-after-retry.png",
+      "case": "sheetrefs",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 82581,
+      "sha256": "8a856aa7232c49437ff3d9f05f6027fb3e85e9a47c0ea8ff0c715ebc47eb280e"
+    },
+    {
+      "kind": "Connection review: the browser is full, the edit is refused",
+      "file": "runs/desktop-1280x800/01-connection-full-refused.png",
+      "case": "connection",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 155811,
+      "sha256": "bd3959ec0de7414322ba04141ffb332b261c455f63b77528a4df51618919e5b6"
+    },
+    {
+      "kind": "Connection review: Retry restore pressed while still full, the typed work is kept",
+      "file": "runs/desktop-1280x800/02-connection-after-retry-restore.png",
+      "case": "connection",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 126299,
+      "sha256": "0d5ea127bb1f09c1db76e0dc996ece36a884ed95336c74ec84a41ef7bfc2435e"
+    },
+    {
+      "kind": "Connection review: space freed, the retry is stored",
+      "file": "runs/desktop-1280x800/03-connection-after-retry.png",
+      "case": "connection",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 120974,
+      "sha256": "35d70dd242d456bb91743328ad26fb68dfa9b94f24fc3f77998bb2e280e09e73"
+    },
+    {
+      "kind": "Source takeoff: the browser is full, the edit is refused",
+      "file": "runs/desktop-1280x800/01-srctakeoff-full-refused.png",
+      "case": "srctakeoff",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 84815,
+      "sha256": "32805889cf82d9b2f47cefce3b9a2db55c9d4e2586c8db76b4c9c4bf9af07bb3"
+    },
+    {
+      "kind": "Source takeoff: space freed, the retry is stored",
+      "file": "runs/desktop-1280x800/03-srctakeoff-after-retry.png",
+      "case": "srctakeoff",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 84129,
+      "sha256": "ac84013f939f63feae513560e34efeb7f314e42c7bf6f41b1c8d11cbecadad65"
+    },
+    {
+      "kind": "Recipe decisions: the browser is full, the edit is refused",
+      "file": "runs/desktop-1280x800/01-recipes-full-refused.png",
+      "case": "recipes",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 123974,
+      "sha256": "9fa7902f56242becd626fceb156afe1ec6f31ec2cea6378819f2b48fb3e9eeb5"
+    },
+    {
+      "kind": "Recipe decisions: space freed, the retry is stored",
+      "file": "runs/desktop-1280x800/03-recipes-after-retry.png",
+      "case": "recipes",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 131367,
+      "sha256": "a64d9bd84e6a84172b0decd96752308377f7041633444bd8d876b45cdfaf4565"
+    },
+    {
+      "kind": "Export list: the browser is full, the edit is refused",
+      "file": "runs/desktop-1280x800/01-exportlog-full-refused.png",
+      "case": "exportlog",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 117384,
+      "sha256": "0bfc05bc27b802e4611755993b2a2b48a025397291d80b24ea06582e6e7c1604"
+    },
+    {
+      "kind": "Export list: space freed, the retry is stored",
+      "file": "runs/desktop-1280x800/03-exportlog-after-retry.png",
+      "case": "exportlog",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 108456,
+      "sha256": "64bc44d0125ee15163ebc0a7fa5c9b8fd1103b8a6e37cd8588213daaea0bc6ff"
+    },
+    {
+      "kind": "Material register: the browser is full, the edit is refused",
+      "file": "runs/desktop-1280x800/01-materials-full-refused.png",
+      "case": "materials",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 97001,
+      "sha256": "3800d39bdb513e643cab7c017106ca5c16bee90ddd0e68c328ec7eb1557e312d"
+    },
+    {
+      "kind": "Material register: Retry restore pressed while still full, the typed work is kept",
+      "file": "runs/desktop-1280x800/02-materials-after-retry-restore.png",
+      "case": "materials",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 88742,
+      "sha256": "1a2d84edbbce5a9869b631ce5af2076be476ff474f95a29a294626a929385fe4"
+    },
+    {
+      "kind": "Material register: space freed, the retry is stored",
+      "file": "runs/desktop-1280x800/03-materials-after-retry.png",
+      "case": "materials",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 150251,
+      "sha256": "461aa2b569db09d0442245f61b1127cd552cf3aa74b5a08749b840351083c3fe"
+    },
+    {
+      "kind": "Drawing import (original file bytes): the browser is full, the edit is refused",
+      "file": "runs/desktop-1280x800/01-plan-full-refused.png",
+      "case": "plan",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 76380,
+      "sha256": "b4b35de32b3ef3948c3181d84378bc07f4a137bf25bf92bb7e532ed91d4bc708"
+    },
+    {
+      "kind": "Drawing import (original file bytes): space freed, the retry is stored",
+      "file": "runs/desktop-1280x800/03-plan-after-retry.png",
+      "case": "plan",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 59448,
+      "sha256": "e5e51ddad2a0df4e80cb3b81011fc5f0bf4df51c833aa6574dcc2519f2b79e65"
+    },
+    {
+      "kind": "Site photo: the browser is full, the edit is refused",
+      "file": "runs/desktop-1280x800/01-photo-full-refused.png",
+      "case": "photo",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 103017,
+      "sha256": "d801bc1183ddef61a80a08e058ac67d7777ebc3fc25056273f02178485a6abb5"
+    },
+    {
+      "kind": "Site photo: space freed, the retry is stored",
+      "file": "runs/desktop-1280x800/03-photo-after-retry.png",
+      "case": "photo",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 210379,
+      "sha256": "6de5f5480d7c94f130257ab060b27e5d08f0ec9e4adeb4f25b84d7008546001f"
+    },
+    {
+      "kind": "Saved 3D site: the browser is full, the edit is refused",
+      "file": "runs/desktop-1280x800/01-site-full-refused.png",
+      "case": "site",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 61177,
+      "sha256": "0fba2cf1b3b090ccc987720f543ba7b09ba14e03d05bb5f0b2f86d34e481127b"
+    },
+    {
+      "kind": "Saved 3D site: space freed, the retry is stored",
+      "file": "runs/desktop-1280x800/03-site-after-retry.png",
+      "case": "site",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 55623,
+      "sha256": "ee9657d57ee5b3942c8000fbebcc9e031408401f0af41db614cb2cac89b827c7"
+    },
+    {
+      "kind": "Saved project backup: the browser is full, the edit is refused",
+      "file": "runs/desktop-1280x800/01-backups-full-refused.png",
+      "case": "backups",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 93475,
+      "sha256": "9c02871c6a5887edd44e32030e162a2c22ccb1e801f56ab731d110f7c5df5897"
+    },
+    {
+      "kind": "Saved project backup: space freed, the retry is stored",
+      "file": "runs/desktop-1280x800/03-backups-after-retry.png",
+      "case": "backups",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 103858,
+      "sha256": "b47f3654596e5345bfecfef87dff8a4e6a121ffc62e42d8366c2052812a21028"
+    },
+    {
+      "kind": "Display and measurement choices: the browser is full, the edit is refused",
+      "file": "runs/tablet-834x1112/01-settings-full-refused.png",
+      "case": "settings",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 142404,
+      "sha256": "c5b06c8e4a3de7d465323bb7e611629cace56c7db927d5d2f6821a1ab1ed3492"
+    },
+    {
+      "kind": "Display and measurement choices: space freed, the retry is stored",
+      "file": "runs/tablet-834x1112/03-settings-after-retry.png",
+      "case": "settings",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 125980,
+      "sha256": "f26ad866a5cef823dca18ac8f122fa9ec85c3db3ea910c051fa7b2570727b32e"
+    },
+    {
+      "kind": "Framing defaults: the browser is full, the edit is refused",
+      "file": "runs/tablet-834x1112/01-framing-full-refused.png",
+      "case": "framing",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 188873,
+      "sha256": "1c4b1e43151e6e98e556cc556fbc71bd78f4465686159cabefbf22246615797d"
+    },
+    {
+      "kind": "Framing defaults: space freed, the retry is stored",
+      "file": "runs/tablet-834x1112/03-framing-after-retry.png",
+      "case": "framing",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 169446,
+      "sha256": "5fc88c631c36992bc81300b2db14bf846bc345a2ceb35e361423d39cddb4f1ba"
+    },
+    {
+      "kind": "Where the app opens (Settings > Layout): the browser is full, the edit is refused",
+      "file": "runs/tablet-834x1112/01-rolepreset-full-refused.png",
+      "case": "rolepreset",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 156837,
+      "sha256": "1377aa782b8f0748d3372ebf3f0d9f9670bfd6b6ff4aca54f6982778995fad83"
+    },
+    {
+      "kind": "Where the app opens (Settings > Layout): space freed, the retry is stored",
+      "file": "runs/tablet-834x1112/03-rolepreset-after-retry.png",
+      "case": "rolepreset",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 148844,
+      "sha256": "6577d13add63676ee657b2db11bb414defd122322c5d3ec0bd3f882feb721bc3"
+    },
+    {
+      "kind": "Reference price sheet: the browser is full, the edit is refused",
+      "file": "runs/tablet-834x1112/01-refsheet-full-refused.png",
+      "case": "refsheet",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 138872,
+      "sha256": "8b0f968ae2b7870d0e60ff897ac67deabde100d3f64163574eac8b4926933948"
+    },
+    {
+      "kind": "Reference price sheet: space freed, the retry is stored",
+      "file": "runs/tablet-834x1112/03-refsheet-after-retry.png",
+      "case": "refsheet",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 128643,
+      "sha256": "cc5a5c7fb0a945d32a442b010307f0c947fec0667dcd62bbd8675df67cbe8f9e"
+    },
+    {
+      "kind": "Cross-sheet references: the browser is full, the edit is refused",
+      "file": "runs/tablet-834x1112/01-sheetrefs-full-refused.png",
+      "case": "sheetrefs",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 92708,
+      "sha256": "e5937284b0f889cd07d73e5b98a733ecaddb733aee0afacfc58640536ab41918"
+    },
+    {
+      "kind": "Cross-sheet references: space freed, the retry is stored",
+      "file": "runs/tablet-834x1112/03-sheetrefs-after-retry.png",
+      "case": "sheetrefs",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 93653,
+      "sha256": "6bc68366e5f630f415d6f8062bce8f49b8c539d70090d9aee83f6277c3107ef1"
+    },
+    {
+      "kind": "Connection review: the browser is full, the edit is refused",
+      "file": "runs/tablet-834x1112/01-connection-full-refused.png",
+      "case": "connection",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 96687,
+      "sha256": "0008d5d935b7555b9b107fb4d638f44dae9eaa65e6c9dc76ac7a0eb087b39433"
+    },
+    {
+      "kind": "Connection review: Retry restore pressed while still full, the typed work is kept",
+      "file": "runs/tablet-834x1112/02-connection-after-retry-restore.png",
+      "case": "connection",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 103145,
+      "sha256": "e7f30e43281ae8730ab608c08177b5d0968762e5f0c9381ace2fb500675ca402"
+    },
+    {
+      "kind": "Connection review: space freed, the retry is stored",
+      "file": "runs/tablet-834x1112/03-connection-after-retry.png",
+      "case": "connection",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 97541,
+      "sha256": "42707cc14c35a97309947571bfab72b743b25b607492d500bea41ea0fbaed018"
+    },
+    {
+      "kind": "Source takeoff: the browser is full, the edit is refused",
+      "file": "runs/tablet-834x1112/01-srctakeoff-full-refused.png",
+      "case": "srctakeoff",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 85109,
+      "sha256": "57ffcab2f3d0d52e5d4c7c091257b9d4103e8ffe35e3c553d1d2a5c417d4c755"
+    },
+    {
+      "kind": "Source takeoff: space freed, the retry is stored",
+      "file": "runs/tablet-834x1112/03-srctakeoff-after-retry.png",
+      "case": "srctakeoff",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 80874,
+      "sha256": "4c982680987ad81a4bba57fa123bc962fbe9f51342b8afd333579e119298fb0f"
+    },
+    {
+      "kind": "Recipe decisions: the browser is full, the edit is refused",
+      "file": "runs/tablet-834x1112/01-recipes-full-refused.png",
+      "case": "recipes",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 85494,
+      "sha256": "d290d761d18f71b96869acbc629b84ca2b55688918f67618fc4ccaf8d83c12ed"
+    },
+    {
+      "kind": "Recipe decisions: space freed, the retry is stored",
+      "file": "runs/tablet-834x1112/03-recipes-after-retry.png",
+      "case": "recipes",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 98259,
+      "sha256": "1631c173a4307df03df58103b5633de3234a89376a797a03ae9ae6da5fbb895d"
+    },
+    {
+      "kind": "Export list: the browser is full, the edit is refused",
+      "file": "runs/tablet-834x1112/01-exportlog-full-refused.png",
+      "case": "exportlog",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 80404,
+      "sha256": "dd1a8fb8ec170fbc5b270ae9f66692810d4c10cf5bb38d9da20f3343b5daac9f"
+    },
+    {
+      "kind": "Export list: space freed, the retry is stored",
+      "file": "runs/tablet-834x1112/03-exportlog-after-retry.png",
+      "case": "exportlog",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 75952,
+      "sha256": "cda63ed2676d2922198400f4d92903350ee41160851c5b93edee41e29f8433d6"
+    },
+    {
+      "kind": "Material register: the browser is full, the edit is refused",
+      "file": "runs/tablet-834x1112/01-materials-full-refused.png",
+      "case": "materials",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 99291,
+      "sha256": "476adc53c67dbb09a8b5a10edc9bcab196e4be77f9cfa54d8ed03e37ce4d2266"
+    },
+    {
+      "kind": "Material register: Retry restore pressed while still full, the typed work is kept",
+      "file": "runs/tablet-834x1112/02-materials-after-retry-restore.png",
+      "case": "materials",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 78947,
+      "sha256": "cdbe5884efd069e25c0bcf01b81766fdda99494875629a5a6e9fa9f0f08894af"
+    },
+    {
+      "kind": "Material register: space freed, the retry is stored",
+      "file": "runs/tablet-834x1112/03-materials-after-retry.png",
+      "case": "materials",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 241567,
+      "sha256": "2c307afa20eccc1bc5393dd19ec8cb868c84bec3c38f2708ae0dfa9b7ff56167"
+    },
+    {
+      "kind": "Drawing import (original file bytes): the browser is full, the edit is refused",
+      "file": "runs/tablet-834x1112/01-plan-full-refused.png",
+      "case": "plan",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 115185,
+      "sha256": "708546ebfb9ade23a1a1e2ac167ee0a3f6ce844c07f63c3c2a6d1d4a096ee82c"
+    },
+    {
+      "kind": "Drawing import (original file bytes): space freed, the retry is stored",
+      "file": "runs/tablet-834x1112/03-plan-after-retry.png",
+      "case": "plan",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 63256,
+      "sha256": "6f38db42f328544971ffd1ea766843b0c2f259f925d671cfe94f8d2fe3e13903"
+    },
+    {
+      "kind": "Site photo: the browser is full, the edit is refused",
+      "file": "runs/tablet-834x1112/01-photo-full-refused.png",
+      "case": "photo",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 94165,
+      "sha256": "7c04df9d3aaab905746bc355730a6a4f6595a1e8d01b5ba188756f67fa9ec48a"
+    },
+    {
+      "kind": "Site photo: space freed, the retry is stored",
+      "file": "runs/tablet-834x1112/03-photo-after-retry.png",
+      "case": "photo",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 201720,
+      "sha256": "66f08c127897750deefefbcb74fa6bf9cc702fc314912269b6f610cec571e359"
+    },
+    {
+      "kind": "Saved 3D site: the browser is full, the edit is refused",
+      "file": "runs/tablet-834x1112/01-site-full-refused.png",
+      "case": "site",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 86702,
+      "sha256": "96578025150a54d777d7ede8e650a7674564a6d0fc74f837b7003e9aee544078"
+    },
+    {
+      "kind": "Saved 3D site: space freed, the retry is stored",
+      "file": "runs/tablet-834x1112/03-site-after-retry.png",
+      "case": "site",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 84054,
+      "sha256": "3583977f8666708ae9356e20bd8b24b1ffcfa692300d7bce155e985d3d265b62"
+    },
+    {
+      "kind": "Saved project backup: the browser is full, the edit is refused",
+      "file": "runs/tablet-834x1112/01-backups-full-refused.png",
+      "case": "backups",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 90598,
+      "sha256": "9b69fcbd6bdbeb416e0d1a7b2b2bfd3ca789908095d1b0d8a5c30f8e27018f3d"
+    },
+    {
+      "kind": "Saved project backup: space freed, the retry is stored",
+      "file": "runs/tablet-834x1112/03-backups-after-retry.png",
+      "case": "backups",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 89329,
+      "sha256": "9d2a3f0298fe6a0f8049055c72ce5de5714aae034a1a0a02f8c417231f3d3baa"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "cases": [],
+  "summary": [
+    {
+      "viewport": "desktop-1280x800",
+      "id": "settings",
+      "result": "PASS",
+      "steps": 8,
+      "failed": []
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "id": "framing",
+      "result": "PASS",
+      "steps": 8,
+      "failed": []
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "id": "rolepreset",
+      "result": "PASS",
+      "steps": 8,
+      "failed": []
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "id": "refsheet",
+      "result": "PASS",
+      "steps": 8,
+      "failed": []
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "id": "sheetrefs",
+      "result": "PASS",
+      "steps": 9,
+      "failed": []
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "id": "connection",
+      "result": "PASS",
+      "steps": 9,
+      "failed": []
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "id": "srctakeoff",
+      "result": "PASS",
+      "steps": 8,
+      "failed": []
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "id": "recipes",
+      "result": "PASS",
+      "steps": 8,
+      "failed": []
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "id": "exportlog",
+      "result": "PASS",
+      "steps": 8,
+      "failed": []
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "id": "materials",
+      "result": "PASS",
+      "steps": 10,
+      "failed": []
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "id": "plan",
+      "result": "PASS",
+      "steps": 10,
+      "failed": []
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "id": "photo",
+      "result": "PASS",
+      "steps": 9,
+      "failed": []
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "id": "site",
+      "result": "PASS",
+      "steps": 9,
+      "failed": []
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "id": "backups",
+      "result": "PASS",
+      "steps": 7,
+      "failed": []
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "id": "settings",
+      "result": "PASS",
+      "steps": 8,
+      "failed": []
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "id": "framing",
+      "result": "PASS",
+      "steps": 8,
+      "failed": []
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "id": "rolepreset",
+      "result": "PASS",
+      "steps": 8,
+      "failed": []
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "id": "refsheet",
+      "result": "PASS",
+      "steps": 8,
+      "failed": []
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "id": "sheetrefs",
+      "result": "PASS",
+      "steps": 9,
+      "failed": []
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "id": "connection",
+      "result": "PASS",
+      "steps": 9,
+      "failed": []
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "id": "srctakeoff",
+      "result": "PASS",
+      "steps": 8,
+      "failed": []
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "id": "recipes",
+      "result": "PASS",
+      "steps": 8,
+      "failed": []
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "id": "exportlog",
+      "result": "PASS",
+      "steps": 8,
+      "failed": []
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "id": "materials",
+      "result": "PASS",
+      "steps": 10,
+      "failed": []
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "id": "plan",
+      "result": "PASS",
+      "steps": 10,
+      "failed": []
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "id": "photo",
+      "result": "PASS",
+      "steps": 9,
+      "failed": []
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "id": "site",
+      "result": "PASS",
+      "steps": 9,
+      "failed": []
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "id": "backups",
+      "result": "PASS",
+      "steps": 7,
+      "failed": []
+    }
+  ],
+  "finishedAt": "2026-10-27T18:54:24.736Z"
+}

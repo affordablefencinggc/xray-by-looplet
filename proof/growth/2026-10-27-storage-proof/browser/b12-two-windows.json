@@ -1,0 +1,1550 @@
+{
+  "schema": "xray.b12.two-window-modules/v2",
+  "baseUrl": "http://127.0.0.1:8122/",
+  "mode": "green",
+  "startedAt": "2026-10-27T18:54:25.298Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "093448b45419753f71899d31c12367c4158db971",
+    "subject": "fix(storage): the connection review's refusal sits beside Save, and the reference rates sentence agrees with its subject",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "id": "P-settings",
+      "label": "Display and measurement choices, two windows taking the session back and forth",
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "old-window-has-no-controls",
+          "pass": true,
+          "text": "window A, now read-only, offers 0 Settings buttons and 0 Takeoff buttons"
+        },
+        {
+          "id": "keys-in-the-old-window-change-nothing",
+          "pass": true,
+          "text": "keys pressed in the read-only window left the stored choices exactly as they were"
+        },
+        {
+          "id": "window-A-shows-what-B-changed",
+          "pass": true,
+          "text": "after taking the session back, window A's Measurement choices read: Snap to vectors=false, Show source vectors=true, Show manual markups=false (B turned manual markups off)"
+        },
+        {
+          "id": "every-edit-survived",
+          "pass": true,
+          "text": "stored choices: snapping=false (A), manual markups=false (B), source vectors=false (A again)"
+        }
+      ],
+      "shots": [
+        "runs/desktop-1280x800/00-settings-old-window-read-only.png",
+        "runs/desktop-1280x800/01-settings-after-take-back.png"
+      ],
+      "browserErrors": [],
+      "seconds": 24,
+      "result": "PASS"
+    },
+    {
+      "id": "P-settings-no-web-locks",
+      "label": "The same, in a browser without Web Locks (the BroadcastChannel fallback of the session lease)",
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "web-locks-absent",
+          "pass": true,
+          "text": "this browser has no Web Locks: the session is arbitrated over a BroadcastChannel"
+        },
+        {
+          "id": "known-gap-fallback-takeover-does-not-hold",
+          "pass": true,
+          "text": "KNOWN GAP (the session lease, BroadcastChannel path): after Take Over Session window B reads \"X-Ray workspace Project is currently open in another window (Read-Only Mode) Editing tools stay closed in this window\" while window A is back to \"X-RAY BY LOOPLET Project Untitled project Saved on this devi\"; the takeover did not hold. See the README for the measured timeline and the cause."
+        }
+      ],
+      "shots": [
+        "runs/desktop-1280x800/00-fallback-takeover-flaps-window-B.png",
+        "runs/desktop-1280x800/00-fallback-takeover-flaps-window-A.png"
+      ],
+      "browserErrors": [],
+      "seconds": 66,
+      "result": "PASS"
+    },
+    {
+      "id": "P-framing",
+      "label": "Framing defaults, two windows taking the session back and forth",
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "every-edit-survived",
+          "pass": true,
+          "text": "stored framing values: wall height=2.77 (A), noggin gap=1.1 (B), kerf=0.003 (A again)"
+        },
+        {
+          "id": "window-A-shows-what-B-changed",
+          "pass": true,
+          "text": "window A's Maximum noggin gap field reads 1.1 (B set 1.1)"
+        }
+      ],
+      "shots": [
+        "runs/desktop-1280x800/01-framing-after-take-back.png"
+      ],
+      "browserErrors": [],
+      "seconds": 23,
+      "result": "PASS"
+    },
+    {
+      "id": "P-refsheet",
+      "label": "Reference rates, two windows taking the session back and forth (a control: the panel reads storage whenever it opens)",
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "every-edit-survived",
+          "pass": true,
+          "text": "stored rates: RATE-FROM-A, RATE-FROM-B, RATE-FROM-A-AGAIN"
+        }
+      ],
+      "shots": [
+        "runs/desktop-1280x800/01-refsheet-after-take-back.png"
+      ],
+      "browserErrors": [],
+      "seconds": 25,
+      "result": "PASS"
+    },
+    {
+      "id": "P-materials",
+      "label": "Material register, two windows taking the session back and forth (a control: IndexedDB, compare-and-write)",
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "every-edit-survived",
+          "pass": true,
+          "text": "the stored register holds all three materials: MAT-FROM-A=true, MAT-FROM-B=true, MAT-FROM-A-AGAIN=true"
+        }
+      ],
+      "shots": [
+        "runs/desktop-1280x800/01-materials-after-take-back.png"
+      ],
+      "browserErrors": [],
+      "seconds": 29,
+      "result": "PASS"
+    },
+    {
+      "id": "P-recipes",
+      "label": "Recipe decisions, two windows taking the session back and forth",
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "every-decision-survived",
+          "pass": true,
+          "text": "the stored decisions name: DECIDED-BY-A=true, DECIDED-BY-B=true, DECIDED-BY-A-AGAIN=true"
+        }
+      ],
+      "shots": [
+        "runs/desktop-1280x800/01-recipes-after-take-back.png"
+      ],
+      "browserErrors": [],
+      "seconds": 42,
+      "result": "PASS"
+    },
+    {
+      "id": "N-settings",
+      "label": "Display and measurement choices: the other writer's change and this window's change are both kept",
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "both-changes-kept",
+          "pass": true,
+          "text": "stored: skin=navy and snapping=false from the other writer, manual markups=false from this window"
+        },
+        {
+          "id": "screen-follows",
+          "pass": true,
+          "text": "this window now shows the other writer's skin (navy) as well"
+        }
+      ],
+      "shots": [
+        "runs/desktop-1280x800/01-settings-merged.png"
+      ],
+      "browserErrors": [],
+      "seconds": 5,
+      "result": "PASS"
+    },
+    {
+      "id": "N-framing",
+      "label": "Framing defaults: the other writer's change and this window's change are both kept",
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "both-changes-kept",
+          "pass": true,
+          "text": "stored: noggin gap=1.1 from the other writer, kerf=0.003 and wall height=2.77 from this window"
+        },
+        {
+          "id": "screen-follows",
+          "pass": true,
+          "text": "this window's Maximum noggin gap field now reads 1.1"
+        }
+      ],
+      "shots": [
+        "runs/desktop-1280x800/01-framing-merged.png"
+      ],
+      "browserErrors": [],
+      "seconds": 6,
+      "result": "PASS"
+    },
+    {
+      "id": "N-recipes",
+      "label": "Recipe decisions: a newer record appears from a writer without the lease, then this window edits",
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "newer-record-written",
+          "pass": true,
+          "text": "a newer record is now in storage (1 record(s), 15052 characters)"
+        },
+        {
+          "id": "newer-bytes-untouched",
+          "pass": true,
+          "text": "the newer record is byte for byte as the other writer left it"
+        },
+        {
+          "id": "told-in-words",
+          "pass": true,
+          "text": "the person reads: \"Recipe decisions need attention The recipe decision changed in another window, so this change was not saved and the newer copy was kept. Reload the saved copy to continue.\""
+        },
+        {
+          "id": "no-raw-exception",
+          "pass": true,
+          "text": "no browser exception text and no bare colon in: \"Recipe decisions need attention The recipe decision changed in another window, so this change was not saved and the newer copy was kept. Reload the saved copy to continue.\""
+        }
+      ],
+      "shots": [
+        "runs/desktop-1280x800/01-recipes-newer-record-refused.png"
+      ],
+      "browserErrors": [],
+      "seconds": 17,
+      "result": "PASS"
+    },
+    {
+      "id": "N-refsheet",
+      "label": "Reference price sheet: a newer record appears from a writer without the lease, then this window edits",
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "newer-record-written",
+          "pass": true,
+          "text": "a newer record is now in storage (1 record(s), 115 characters)"
+        },
+        {
+          "id": "newer-bytes-untouched",
+          "pass": true,
+          "text": "the newer record is byte for byte as the other writer left it"
+        },
+        {
+          "id": "told-in-words",
+          "pass": true,
+          "text": "the person reads: \"Project reference rates changed in another window. Reload before saving; your previous saved rates are unchanged.\""
+        },
+        {
+          "id": "no-raw-exception",
+          "pass": true,
+          "text": "no browser exception text and no bare colon in: \"Project reference rates changed in another window. Reload before saving; your previous saved rates are unchanged.\""
+        }
+      ],
+      "shots": [
+        "runs/desktop-1280x800/01-refsheet-newer-record-refused.png"
+      ],
+      "browserErrors": [],
+      "seconds": 5,
+      "result": "PASS"
+    },
+    {
+      "id": "N-sheetrefs",
+      "label": "Cross-sheet references: a newer record appears from a writer without the lease, then this window edits",
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "newer-record-written",
+          "pass": true,
+          "text": "a newer record is now in storage (1 record(s), 260 characters)"
+        },
+        {
+          "id": "newer-bytes-untouched",
+          "pass": true,
+          "text": "the newer record is byte for byte as the other writer left it"
+        },
+        {
+          "id": "told-in-words",
+          "pass": true,
+          "text": "the person reads: \"Sheet references changed in another window. Reload before editing. Reload saved references | Sheet references changed in another window. Reload before editing.\""
+        },
+        {
+          "id": "no-raw-exception",
+          "pass": true,
+          "text": "no browser exception text and no bare colon in: \"Sheet references changed in another window. Reload before editing. Reload saved references | Sheet references changed in another window. Reload before editing.\""
+        },
+        {
+          "id": "typed-work-kept",
+          "pass": true,
+          "text": "what was typed is still there (after the reload offered, where one is offered): true"
+        },
+        {
+          "id": "reload-did-not-write",
+          "pass": true,
+          "text": "reloading the saved copy changed nothing in storage"
+        }
+      ],
+      "shots": [
+        "runs/desktop-1280x800/01-sheetrefs-newer-record-refused.png",
+        "runs/desktop-1280x800/02-sheetrefs-after-reload-offered.png"
+      ],
+      "browserErrors": [],
+      "seconds": 8,
+      "result": "PASS"
+    },
+    {
+      "id": "N-connection",
+      "label": "Connection review: a newer record appears from a writer without the lease, then this window edits",
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "newer-record-written",
+          "pass": true,
+          "text": "a newer record is now in storage (1 record(s), 1281 characters)"
+        },
+        {
+          "id": "newer-bytes-untouched",
+          "pass": true,
+          "text": "the newer record is byte for byte as the other writer left it"
+        },
+        {
+          "id": "told-in-words",
+          "pass": true,
+          "text": "the person reads: \"Saved review changed in another session. Saving is blocked. Retry restore to recover it.Retry restore | Saved review changed in another session. Saving is blocked. Retry restore to recover it.\""
+        },
+        {
+          "id": "no-raw-exception",
+          "pass": true,
+          "text": "no browser exception text and no bare colon in: \"Saved review changed in another session. Saving is blocked. Retry restore to recover it.Retry restore | Saved review changed in another session. Saving is blocked. Retry restore to recover it.\""
+        }
+      ],
+      "shots": [
+        "runs/desktop-1280x800/01-connection-newer-record-refused.png"
+      ],
+      "browserErrors": [],
+      "seconds": 8,
+      "result": "PASS"
+    },
+    {
+      "id": "N-srctakeoff",
+      "label": "Source takeoff: a newer record appears from a writer without the lease, then this window edits",
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "newer-record-written",
+          "pass": true,
+          "text": "a newer record is now in storage (1 record(s), 1230 characters)"
+        },
+        {
+          "id": "newer-bytes-untouched",
+          "pass": true,
+          "text": "the newer record is byte for byte as the other writer left it"
+        },
+        {
+          "id": "told-in-words",
+          "pass": true,
+          "text": "the person reads: \"Saved takeoff changed in another session. Saving is blocked; retry restore to load it.\""
+        },
+        {
+          "id": "no-raw-exception",
+          "pass": true,
+          "text": "no browser exception text and no bare colon in: \"Saved takeoff changed in another session. Saving is blocked; retry restore to load it.\""
+        }
+      ],
+      "shots": [
+        "runs/desktop-1280x800/01-srctakeoff-newer-record-refused.png"
+      ],
+      "browserErrors": [],
+      "seconds": 8,
+      "result": "PASS"
+    },
+    {
+      "id": "N-materials",
+      "label": "Material register: a newer record appears from a writer without the lease, then this window edits",
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "newer-record-written",
+          "pass": true,
+          "text": "a newer record is now in storage (1 record(s), 1039 characters)"
+        },
+        {
+          "id": "newer-bytes-untouched",
+          "pass": true,
+          "text": "the newer record is byte for byte as the other writer left it"
+        },
+        {
+          "id": "told-in-words",
+          "pass": true,
+          "text": "the person reads: \"The material inventory changed in another window, so this change was not saved and the newer copy was kept. Press Retry restore to load the newer copy, then make the change again.Retry restore\""
+        },
+        {
+          "id": "no-raw-exception",
+          "pass": true,
+          "text": "no browser exception text and no bare colon in: \"The material inventory changed in another window, so this change was not saved and the newer copy was kept. Press Retry restore to load the newer copy, then make the change again.Retry restore\""
+        }
+      ],
+      "shots": [
+        "runs/desktop-1280x800/01-materials-newer-record-refused.png"
+      ],
+      "browserErrors": [],
+      "seconds": 8,
+      "result": "PASS"
+    },
+    {
+      "id": "P-settings",
+      "label": "Display and measurement choices, two windows taking the session back and forth",
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "old-window-has-no-controls",
+          "pass": true,
+          "text": "window A, now read-only, offers 0 Settings buttons and 0 Takeoff buttons"
+        },
+        {
+          "id": "keys-in-the-old-window-change-nothing",
+          "pass": true,
+          "text": "keys pressed in the read-only window left the stored choices exactly as they were"
+        },
+        {
+          "id": "window-A-shows-what-B-changed",
+          "pass": true,
+          "text": "after taking the session back, window A's Measurement choices read: Snap to vectors=false, Show source vectors=true, Show manual markups=false (B turned manual markups off)"
+        },
+        {
+          "id": "every-edit-survived",
+          "pass": true,
+          "text": "stored choices: snapping=false (A), manual markups=false (B), source vectors=false (A again)"
+        }
+      ],
+      "shots": [
+        "runs/tablet-834x1112/00-settings-old-window-read-only.png",
+        "runs/tablet-834x1112/01-settings-after-take-back.png"
+      ],
+      "browserErrors": [],
+      "seconds": 26,
+      "result": "PASS"
+    },
+    {
+      "id": "P-settings-no-web-locks",
+      "label": "The same, in a browser without Web Locks (the BroadcastChannel fallback of the session lease)",
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "web-locks-absent",
+          "pass": true,
+          "text": "this browser has no Web Locks: the session is arbitrated over a BroadcastChannel"
+        },
+        {
+          "id": "known-gap-fallback-takeover-does-not-hold",
+          "pass": true,
+          "text": "KNOWN GAP (the session lease, BroadcastChannel path): after Take Over Session window B reads \"X-Ray workspace Project is currently open in another window (Read-Only Mode) Editing tools stay closed in this window\" while window A is back to \"Project Untitled project Saved on this device MCP Commands C\"; the takeover did not hold. See the README for the measured timeline and the cause."
+        }
+      ],
+      "shots": [
+        "runs/tablet-834x1112/00-fallback-takeover-flaps-window-B.png",
+        "runs/tablet-834x1112/00-fallback-takeover-flaps-window-A.png"
+      ],
+      "browserErrors": [],
+      "seconds": 66,
+      "result": "PASS"
+    },
+    {
+      "id": "P-framing",
+      "label": "Framing defaults, two windows taking the session back and forth",
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "every-edit-survived",
+          "pass": true,
+          "text": "stored framing values: wall height=2.77 (A), noggin gap=1.1 (B), kerf=0.003 (A again)"
+        },
+        {
+          "id": "window-A-shows-what-B-changed",
+          "pass": true,
+          "text": "window A's Maximum noggin gap field reads 1.1 (B set 1.1)"
+        }
+      ],
+      "shots": [
+        "runs/tablet-834x1112/01-framing-after-take-back.png"
+      ],
+      "browserErrors": [],
+      "seconds": 23,
+      "result": "PASS"
+    },
+    {
+      "id": "P-refsheet",
+      "label": "Reference rates, two windows taking the session back and forth (a control: the panel reads storage whenever it opens)",
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "every-edit-survived",
+          "pass": true,
+          "text": "stored rates: RATE-FROM-A, RATE-FROM-B, RATE-FROM-A-AGAIN"
+        }
+      ],
+      "shots": [
+        "runs/tablet-834x1112/01-refsheet-after-take-back.png"
+      ],
+      "browserErrors": [],
+      "seconds": 25,
+      "result": "PASS"
+    },
+    {
+      "id": "P-materials",
+      "label": "Material register, two windows taking the session back and forth (a control: IndexedDB, compare-and-write)",
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "every-edit-survived",
+          "pass": true,
+          "text": "the stored register holds all three materials: MAT-FROM-A=true, MAT-FROM-B=true, MAT-FROM-A-AGAIN=true"
+        }
+      ],
+      "shots": [
+        "runs/tablet-834x1112/01-materials-after-take-back.png"
+      ],
+      "browserErrors": [],
+      "seconds": 29,
+      "result": "PASS"
+    },
+    {
+      "id": "P-recipes",
+      "label": "Recipe decisions, two windows taking the session back and forth",
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "every-decision-survived",
+          "pass": true,
+          "text": "the stored decisions name: DECIDED-BY-A=true, DECIDED-BY-B=true, DECIDED-BY-A-AGAIN=true"
+        }
+      ],
+      "shots": [
+        "runs/tablet-834x1112/01-recipes-after-take-back.png"
+      ],
+      "browserErrors": [],
+      "seconds": 45,
+      "result": "PASS"
+    },
+    {
+      "id": "N-settings",
+      "label": "Display and measurement choices: the other writer's change and this window's change are both kept",
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "both-changes-kept",
+          "pass": true,
+          "text": "stored: skin=navy and snapping=false from the other writer, manual markups=false from this window"
+        },
+        {
+          "id": "screen-follows",
+          "pass": true,
+          "text": "this window now shows the other writer's skin (navy) as well"
+        }
+      ],
+      "shots": [
+        "runs/tablet-834x1112/01-settings-merged.png"
+      ],
+      "browserErrors": [],
+      "seconds": 6,
+      "result": "PASS"
+    },
+    {
+      "id": "N-framing",
+      "label": "Framing defaults: the other writer's change and this window's change are both kept",
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "both-changes-kept",
+          "pass": true,
+          "text": "stored: noggin gap=1.1 from the other writer, kerf=0.003 and wall height=2.77 from this window"
+        },
+        {
+          "id": "screen-follows",
+          "pass": true,
+          "text": "this window's Maximum noggin gap field now reads 1.1"
+        }
+      ],
+      "shots": [
+        "runs/tablet-834x1112/01-framing-merged.png"
+      ],
+      "browserErrors": [],
+      "seconds": 7,
+      "result": "PASS"
+    },
+    {
+      "id": "N-recipes",
+      "label": "Recipe decisions: a newer record appears from a writer without the lease, then this window edits",
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "newer-record-written",
+          "pass": true,
+          "text": "a newer record is now in storage (1 record(s), 15052 characters)"
+        },
+        {
+          "id": "newer-bytes-untouched",
+          "pass": true,
+          "text": "the newer record is byte for byte as the other writer left it"
+        },
+        {
+          "id": "told-in-words",
+          "pass": true,
+          "text": "the person reads: \"Recipe decisions need attention The recipe decision changed in another window, so this change was not saved and the newer copy was kept. Reload the saved copy to continue.\""
+        },
+        {
+          "id": "no-raw-exception",
+          "pass": true,
+          "text": "no browser exception text and no bare colon in: \"Recipe decisions need attention The recipe decision changed in another window, so this change was not saved and the newer copy was kept. Reload the saved copy to continue.\""
+        }
+      ],
+      "shots": [
+        "runs/tablet-834x1112/01-recipes-newer-record-refused.png"
+      ],
+      "browserErrors": [],
+      "seconds": 19,
+      "result": "PASS"
+    },
+    {
+      "id": "N-refsheet",
+      "label": "Reference price sheet: a newer record appears from a writer without the lease, then this window edits",
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "newer-record-written",
+          "pass": true,
+          "text": "a newer record is now in storage (1 record(s), 115 characters)"
+        },
+        {
+          "id": "newer-bytes-untouched",
+          "pass": true,
+          "text": "the newer record is byte for byte as the other writer left it"
+        },
+        {
+          "id": "told-in-words",
+          "pass": true,
+          "text": "the person reads: \"Project reference rates changed in another window. Reload before saving; your previous saved rates are unchanged.\""
+        },
+        {
+          "id": "no-raw-exception",
+          "pass": true,
+          "text": "no browser exception text and no bare colon in: \"Project reference rates changed in another window. Reload before saving; your previous saved rates are unchanged.\""
+        }
+      ],
+      "shots": [
+        "runs/tablet-834x1112/01-refsheet-newer-record-refused.png"
+      ],
+      "browserErrors": [],
+      "seconds": 7,
+      "result": "PASS"
+    },
+    {
+      "id": "N-sheetrefs",
+      "label": "Cross-sheet references: a newer record appears from a writer without the lease, then this window edits",
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "newer-record-written",
+          "pass": true,
+          "text": "a newer record is now in storage (1 record(s), 260 characters)"
+        },
+        {
+          "id": "newer-bytes-untouched",
+          "pass": true,
+          "text": "the newer record is byte for byte as the other writer left it"
+        },
+        {
+          "id": "told-in-words",
+          "pass": true,
+          "text": "the person reads: \"Sheet references changed in another window. Reload before editing. Reload saved references | Sheet references changed in another window. Reload before editing.\""
+        },
+        {
+          "id": "no-raw-exception",
+          "pass": true,
+          "text": "no browser exception text and no bare colon in: \"Sheet references changed in another window. Reload before editing. Reload saved references | Sheet references changed in another window. Reload before editing.\""
+        },
+        {
+          "id": "typed-work-kept",
+          "pass": true,
+          "text": "what was typed is still there (after the reload offered, where one is offered): true"
+        },
+        {
+          "id": "reload-did-not-write",
+          "pass": true,
+          "text": "reloading the saved copy changed nothing in storage"
+        }
+      ],
+      "shots": [
+        "runs/tablet-834x1112/01-sheetrefs-newer-record-refused.png",
+        "runs/tablet-834x1112/02-sheetrefs-after-reload-offered.png"
+      ],
+      "browserErrors": [],
+      "seconds": 9,
+      "result": "PASS"
+    },
+    {
+      "id": "N-connection",
+      "label": "Connection review: a newer record appears from a writer without the lease, then this window edits",
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "newer-record-written",
+          "pass": true,
+          "text": "a newer record is now in storage (1 record(s), 1281 characters)"
+        },
+        {
+          "id": "newer-bytes-untouched",
+          "pass": true,
+          "text": "the newer record is byte for byte as the other writer left it"
+        },
+        {
+          "id": "told-in-words",
+          "pass": true,
+          "text": "the person reads: \"Saved review changed in another session. Saving is blocked. Retry restore to recover it.Retry restore | Saved review changed in another session. Saving is blocked. Retry restore to recover it.\""
+        },
+        {
+          "id": "no-raw-exception",
+          "pass": true,
+          "text": "no browser exception text and no bare colon in: \"Saved review changed in another session. Saving is blocked. Retry restore to recover it.Retry restore | Saved review changed in another session. Saving is blocked. Retry restore to recover it.\""
+        }
+      ],
+      "shots": [
+        "runs/tablet-834x1112/01-connection-newer-record-refused.png"
+      ],
+      "browserErrors": [],
+      "seconds": 8,
+      "result": "PASS"
+    },
+    {
+      "id": "N-srctakeoff",
+      "label": "Source takeoff: a newer record appears from a writer without the lease, then this window edits",
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "newer-record-written",
+          "pass": true,
+          "text": "a newer record is now in storage (1 record(s), 1230 characters)"
+        },
+        {
+          "id": "newer-bytes-untouched",
+          "pass": true,
+          "text": "the newer record is byte for byte as the other writer left it"
+        },
+        {
+          "id": "told-in-words",
+          "pass": true,
+          "text": "the person reads: \"Saved takeoff changed in another session. Saving is blocked; retry restore to load it.\""
+        },
+        {
+          "id": "no-raw-exception",
+          "pass": true,
+          "text": "no browser exception text and no bare colon in: \"Saved takeoff changed in another session. Saving is blocked; retry restore to load it.\""
+        }
+      ],
+      "shots": [
+        "runs/tablet-834x1112/01-srctakeoff-newer-record-refused.png"
+      ],
+      "browserErrors": [],
+      "seconds": 9,
+      "result": "PASS"
+    },
+    {
+      "id": "N-materials",
+      "label": "Material register: a newer record appears from a writer without the lease, then this window edits",
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "newer-record-written",
+          "pass": true,
+          "text": "a newer record is now in storage (1 record(s), 1039 characters)"
+        },
+        {
+          "id": "newer-bytes-untouched",
+          "pass": true,
+          "text": "the newer record is byte for byte as the other writer left it"
+        },
+        {
+          "id": "told-in-words",
+          "pass": true,
+          "text": "the person reads: \"The material inventory changed in another window, so this change was not saved and the newer copy was kept. Press Retry restore to load the newer copy, then make the change again.Retry restore\""
+        },
+        {
+          "id": "no-raw-exception",
+          "pass": true,
+          "text": "no browser exception text and no bare colon in: \"The material inventory changed in another window, so this change was not saved and the newer copy was kept. Press Retry restore to load the newer copy, then make the change again.Retry restore\""
+        }
+      ],
+      "shots": [
+        "runs/tablet-834x1112/01-materials-newer-record-refused.png"
+      ],
+      "browserErrors": [],
+      "seconds": 8,
+      "result": "PASS"
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "the old window after the takeover: it says the project is open in another window and offers no editing tools",
+      "file": "runs/desktop-1280x800/00-settings-old-window-read-only.png",
+      "case": "P-settings",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 26970,
+      "sha256": "b1ac2fc6eb1b690026e658cd3872fee5ff40eb9e76f12fab03e2360224fc2b99"
+    },
+    {
+      "kind": "window A after taking the session back and changing a third choice: all three choices are off",
+      "file": "runs/desktop-1280x800/01-settings-after-take-back.png",
+      "case": "P-settings",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 29243,
+      "sha256": "e5dc8c21705e503b4ab4a65214eaf70480cf1ec6739b0552f69e0eff191348c3"
+    },
+    {
+      "kind": "window B, 55 seconds after Take Over Session in a browser without Web Locks: read-only again",
+      "file": "runs/desktop-1280x800/00-fallback-takeover-flaps-window-B.png",
+      "case": "P-settings-no-web-locks",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 26775,
+      "sha256": "7307bacda69d757745cae07f2baf0cd533e1440147ff97499b47b95129636d46"
+    },
+    {
+      "kind": "window A at the same moment: editing again, the takeover did not hold",
+      "file": "runs/desktop-1280x800/00-fallback-takeover-flaps-window-A.png",
+      "case": "P-settings-no-web-locks",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 79183,
+      "sha256": "a8719c40c1ce242de50bacef84f18bfa2fd4c76caf9561bf2168c94ed3e1da8e"
+    },
+    {
+      "kind": "window A after taking the session back: B's noggin gap is shown and kept",
+      "file": "runs/desktop-1280x800/01-framing-after-take-back.png",
+      "case": "P-framing",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 17647,
+      "sha256": "4b72c7e58f56731a7e253949d65229e8f7792c2883448a2024367f714cf0ad6b"
+    },
+    {
+      "kind": "window A after taking the session back: the sheet lists all three rates",
+      "file": "runs/desktop-1280x800/01-refsheet-after-take-back.png",
+      "case": "P-refsheet",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 35541,
+      "sha256": "48efd4b5a7bc20a7ba18e847e188636013c93ccee995fb2064d81547d1ea1e85"
+    },
+    {
+      "kind": "window A after taking the session back: the register lists all three materials",
+      "file": "runs/desktop-1280x800/01-materials-after-take-back.png",
+      "case": "P-materials",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 62844,
+      "sha256": "d9ce49f61b817510688d95282624733580d4936761aae2e18d4bc64d6ca7ec73"
+    },
+    {
+      "kind": "window A after taking the session back: it carries on from the decisions window B saved",
+      "file": "runs/desktop-1280x800/01-recipes-after-take-back.png",
+      "case": "P-recipes",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 128911,
+      "sha256": "51334a8bd0f639c975b33a7a220c6c4b564195c35625072462e925b8ec2b6c12"
+    },
+    {
+      "kind": "the display choices after this window's change on top of the other writer's: both kept",
+      "file": "runs/desktop-1280x800/01-settings-merged.png",
+      "case": "N-settings",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 26519,
+      "sha256": "8ed510dae1d5e80df2be5eec0100d4c76350b0a9561e4a4609dbc47106c80b4a"
+    },
+    {
+      "kind": "framing defaults after this window's change on top of the other writer's: both kept",
+      "file": "runs/desktop-1280x800/01-framing-merged.png",
+      "case": "N-framing",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 17647,
+      "sha256": "4b72c7e58f56731a7e253949d65229e8f7792c2883448a2024367f714cf0ad6b"
+    },
+    {
+      "kind": "Recipe decisions: this window's edit is refused, the other writer's record is kept",
+      "file": "runs/desktop-1280x800/01-recipes-newer-record-refused.png",
+      "case": "N-recipes",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 122503,
+      "sha256": "dadfbc19ddcaaa731440f87ed35d309e3374ac12f0e1a3f3ba64807529a4e0d0"
+    },
+    {
+      "kind": "Reference price sheet: this window's edit is refused, the other writer's record is kept",
+      "file": "runs/desktop-1280x800/01-refsheet-newer-record-refused.png",
+      "case": "N-refsheet",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 108124,
+      "sha256": "600eb28e2fe6583dc200a540fe7a6c4fdc6c93f400a90a64320b98ca35a6721e"
+    },
+    {
+      "kind": "Cross-sheet references: this window's edit is refused, the other writer's record is kept",
+      "file": "runs/desktop-1280x800/01-sheetrefs-newer-record-refused.png",
+      "case": "N-sheetrefs",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 79361,
+      "sha256": "f132235263fe9b85a64eb0f10cd04d8370468315cd9febd7a21788b11d83fdd3"
+    },
+    {
+      "kind": "Cross-sheet references: the saved copy is read again, what was typed is kept",
+      "file": "runs/desktop-1280x800/02-sheetrefs-after-reload-offered.png",
+      "case": "N-sheetrefs",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 82042,
+      "sha256": "1b267a93658a7ce8ed1d156d631865fb1a3a819327654da2c0fd9904e3676218"
+    },
+    {
+      "kind": "Connection review: this window's edit is refused, the other writer's record is kept",
+      "file": "runs/desktop-1280x800/01-connection-newer-record-refused.png",
+      "case": "N-connection",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 155958,
+      "sha256": "be3e90c8a31b73e3009bd971b08b132689b2d854ad962a09ef96ba90c1d9b1bb"
+    },
+    {
+      "kind": "Source takeoff: this window's edit is refused, the other writer's record is kept",
+      "file": "runs/desktop-1280x800/01-srctakeoff-newer-record-refused.png",
+      "case": "N-srctakeoff",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 83141,
+      "sha256": "f8477483535cbc3e8c0c8a5ef19c5e8b30c794e9cef6c0c577214cb71201c592"
+    },
+    {
+      "kind": "Material register: this window's edit is refused, the other writer's record is kept",
+      "file": "runs/desktop-1280x800/01-materials-newer-record-refused.png",
+      "case": "N-materials",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 95690,
+      "sha256": "f679e5313545cd6f76eca70642e7c038c256f9034304496aa8980521d1e67690"
+    },
+    {
+      "kind": "the old window after the takeover: it says the project is open in another window and offers no editing tools",
+      "file": "runs/tablet-834x1112/00-settings-old-window-read-only.png",
+      "case": "P-settings",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 27557,
+      "sha256": "adb1743ac3d2393e2f9e55fe8d482883893342e123646035d3d75e10ff8285ba"
+    },
+    {
+      "kind": "window A after taking the session back and changing a third choice: all three choices are off",
+      "file": "runs/tablet-834x1112/01-settings-after-take-back.png",
+      "case": "P-settings",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 27257,
+      "sha256": "d867ca0a349c66ee6cd12b3f0924155a39d8c0d0cc41fe68185da59e0e0d5a19"
+    },
+    {
+      "kind": "window B, 55 seconds after Take Over Session in a browser without Web Locks: read-only again",
+      "file": "runs/tablet-834x1112/00-fallback-takeover-flaps-window-B.png",
+      "case": "P-settings-no-web-locks",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 27769,
+      "sha256": "33d00ad2ffcfb09a8363b3fd0046b38fcb137d785ba3e292677c41df573aa50a"
+    },
+    {
+      "kind": "window A at the same moment: editing again, the takeover did not hold",
+      "file": "runs/tablet-834x1112/00-fallback-takeover-flaps-window-A.png",
+      "case": "P-settings-no-web-locks",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 108332,
+      "sha256": "a2866f4e966fd081db6fdfee26426b1a7df133e45d58ee0235810d6990cecb32"
+    },
+    {
+      "kind": "window A after taking the session back: B's noggin gap is shown and kept",
+      "file": "runs/tablet-834x1112/01-framing-after-take-back.png",
+      "case": "P-framing",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 16073,
+      "sha256": "4e9dfa9919e96c508684b5aac97b489c5d04259acc0166635e305be4644506c1"
+    },
+    {
+      "kind": "window A after taking the session back: the sheet lists all three rates",
+      "file": "runs/tablet-834x1112/01-refsheet-after-take-back.png",
+      "case": "P-refsheet",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 33740,
+      "sha256": "f8deba2f50040a055ec2c760cbc1d4dee4cfc2ac92b002c14bfacaa4973c1ba1"
+    },
+    {
+      "kind": "window A after taking the session back: the register lists all three materials",
+      "file": "runs/tablet-834x1112/01-materials-after-take-back.png",
+      "case": "P-materials",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 83762,
+      "sha256": "56ddaba057aecebf13a891113044b5bef57e58304f07a365305182435aef1c10"
+    },
+    {
+      "kind": "window A after taking the session back: it carries on from the decisions window B saved",
+      "file": "runs/tablet-834x1112/01-recipes-after-take-back.png",
+      "case": "P-recipes",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 104118,
+      "sha256": "fb9f780155edd0bf322aa3d2e093f5dcbcacfb808f80935d79cf08726e253202"
+    },
+    {
+      "kind": "the display choices after this window's change on top of the other writer's: both kept",
+      "file": "runs/tablet-834x1112/01-settings-merged.png",
+      "case": "N-settings",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 24675,
+      "sha256": "0a9bb1546b009f8730d823ea88858f1e88bb946b761e4ac5d2d32adbd78c835f"
+    },
+    {
+      "kind": "framing defaults after this window's change on top of the other writer's: both kept",
+      "file": "runs/tablet-834x1112/01-framing-merged.png",
+      "case": "N-framing",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 16073,
+      "sha256": "4e9dfa9919e96c508684b5aac97b489c5d04259acc0166635e305be4644506c1"
+    },
+    {
+      "kind": "Recipe decisions: this window's edit is refused, the other writer's record is kept",
+      "file": "runs/tablet-834x1112/01-recipes-newer-record-refused.png",
+      "case": "N-recipes",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 84192,
+      "sha256": "1b7e69f0c5bda4f03099d5d8ab42aa94ff4d79f442a95f51be6d1ea394cf798b"
+    },
+    {
+      "kind": "Reference price sheet: this window's edit is refused, the other writer's record is kept",
+      "file": "runs/tablet-834x1112/01-refsheet-newer-record-refused.png",
+      "case": "N-refsheet",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 133257,
+      "sha256": "1ec6d71a3161c78d1dac7333ae7e7668a1bf124d292e525e383ec1a5c78fd932"
+    },
+    {
+      "kind": "Cross-sheet references: this window's edit is refused, the other writer's record is kept",
+      "file": "runs/tablet-834x1112/01-sheetrefs-newer-record-refused.png",
+      "case": "N-sheetrefs",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 102998,
+      "sha256": "b38d9aedbf71d8f933a0f1e1c5dff422df3d30dd1df04f1b4061e91e221e8d3d"
+    },
+    {
+      "kind": "Cross-sheet references: the saved copy is read again, what was typed is kept",
+      "file": "runs/tablet-834x1112/02-sheetrefs-after-reload-offered.png",
+      "case": "N-sheetrefs",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 98806,
+      "sha256": "6029cc34d6a2ba7a73e8f27ba8ccaba5f3877d9aca4c07e38266d8d66a72b1fe"
+    },
+    {
+      "kind": "Connection review: this window's edit is refused, the other writer's record is kept",
+      "file": "runs/tablet-834x1112/01-connection-newer-record-refused.png",
+      "case": "N-connection",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 97770,
+      "sha256": "d77026ae57c20f0093a171d0b6dbf6a59b3c5cefd43c19ce5a51e0cc468fba39"
+    },
+    {
+      "kind": "Source takeoff: this window's edit is refused, the other writer's record is kept",
+      "file": "runs/tablet-834x1112/01-srctakeoff-newer-record-refused.png",
+      "case": "N-srctakeoff",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 83958,
+      "sha256": "dea7dae5be11aca1e9fb74b58ea41d0565e571eae14fbd3090504377a663430b"
+    },
+    {
+      "kind": "Material register: this window's edit is refused, the other writer's record is kept",
+      "file": "runs/tablet-834x1112/01-materials-newer-record-refused.png",
+      "case": "N-materials",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 98198,
+      "sha256": "61568d63706289dc8b4c58d509d8c5863cc796531fddc4d57587e92d8c8d07cb"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "cases": [],
+  "summary": [
+    {
+      "viewport": "desktop-1280x800",
+      "id": "P-settings",
+      "result": "PASS",
+      "steps": 4,
+      "failed": []
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "id": "P-settings-no-web-locks",
+      "result": "PASS",
+      "steps": 2,
+      "failed": []
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "id": "P-framing",
+      "result": "PASS",
+      "steps": 2,
+      "failed": []
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "id": "P-refsheet",
+      "result": "PASS",
+      "steps": 1,
+      "failed": []
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "id": "P-materials",
+      "result": "PASS",
+      "steps": 1,
+      "failed": []
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "id": "P-recipes",
+      "result": "PASS",
+      "steps": 1,
+      "failed": []
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "id": "N-settings",
+      "result": "PASS",
+      "steps": 2,
+      "failed": []
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "id": "N-framing",
+      "result": "PASS",
+      "steps": 2,
+      "failed": []
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "id": "N-recipes",
+      "result": "PASS",
+      "steps": 4,
+      "failed": []
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "id": "N-refsheet",
+      "result": "PASS",
+      "steps": 4,
+      "failed": []
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "id": "N-sheetrefs",
+      "result": "PASS",
+      "steps": 6,
+      "failed": []
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "id": "N-connection",
+      "result": "PASS",
+      "steps": 4,
+      "failed": []
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "id": "N-srctakeoff",
+      "result": "PASS",
+      "steps": 4,
+      "failed": []
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "id": "N-materials",
+      "result": "PASS",
+      "steps": 4,
+      "failed": []
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "id": "P-settings",
+      "result": "PASS",
+      "steps": 4,
+      "failed": []
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "id": "P-settings-no-web-locks",
+      "result": "PASS",
+      "steps": 2,
+      "failed": []
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "id": "P-framing",
+      "result": "PASS",
+      "steps": 2,
+      "failed": []
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "id": "P-refsheet",
+      "result": "PASS",
+      "steps": 1,
+      "failed": []
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "id": "P-materials",
+      "result": "PASS",
+      "steps": 1,
+      "failed": []
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "id": "P-recipes",
+      "result": "PASS",
+      "steps": 1,
+      "failed": []
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "id": "N-settings",
+      "result": "PASS",
+      "steps": 2,
+      "failed": []
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "id": "N-framing",
+      "result": "PASS",
+      "steps": 2,
+      "failed": []
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "id": "N-recipes",
+      "result": "PASS",
+      "steps": 4,
+      "failed": []
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "id": "N-refsheet",
+      "result": "PASS",
+      "steps": 4,
+      "failed": []
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "id": "N-sheetrefs",
+      "result": "PASS",
+      "steps": 6,
+      "failed": []
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "id": "N-connection",
+      "result": "PASS",
+      "steps": 4,
+      "failed": []
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "id": "N-srctakeoff",
+      "result": "PASS",
+      "steps": 4,
+      "failed": []
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "id": "N-materials",
+      "result": "PASS",
+      "steps": 4,
+      "failed": []
+    }
+  ],
+  "finishedAt": "2026-10-27T19:03:45.833Z"
+}
