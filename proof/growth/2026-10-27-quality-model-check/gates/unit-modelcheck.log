@@ -1,0 +1,32 @@
+✔ a sound closed room reports nothing (7.6859ms)
+✔ a wall drawn twice is a duplicate, in either direction, and says what that costs (2.6678ms)
+✔ walls overlapping along one line are reported with the length; walls that only meet at an end are not (1.2435ms)
+✔ a demolished wall and the new wall that replaces it may share a line (0.2135ms)
+✔ a room with a wall missing on one side is open and names the side; a room with no walls says so (0.339ms)
+✔ a room on another level is not judged by this level's walls (0.1589ms)
+✔ a room that looks closed to the four-direction test but is open at a corner is found, with the break named in mm (1.0305ms)
+✔ a gap smaller than half the wall thickness is closed by the walls themselves, and so is a corner that overshoots (1.9639ms)
+✔ a wall that stops short of the BODY of another wall (a T junction that does not touch) is measured against that wall (2.0391ms)
+✔ the demonstration design reports nothing (11.9563ms)
+✔ a room tag placed inside a wall is named, not reported as an open room (0.2835ms)
+✔ a duplicate wall says what the design quantities take, measured, and that the plan and the exports contain both (15.6555ms)
+✔ overlapping walls report the overlap length, what the design quantities count for each, and what the exports add up to (1.2774ms)
+✔ two slabs that overlap are found with the area counted twice; touching slabs, separate heights and replacement pairs are not (1.2906ms)
+✔ two roofs on one level and one height that overlap in plan are found with the shared plan area (0.607ms)
+✔ a room outside every floor slab is named when slabs exist; a design with no slabs at all is not nagged (1.4412ms)
+✔ a wall whose layers are all voids has no material to count and says so (0.2729ms)
+✔ a slab that crosses itself is refused by the loader and explained by edge, with the crossing point (6.2758ms)
+✔ an opening that does not fit its wall is explained with where it runs and how long the wall is (1.2825ms)
+✔ several problems are listed together, where the loader would name only the first (3.3411ms)
+✔ a value the loader rejects by type is named by element and field, not as a bare list of numbers (1.5656ms)
+✔ text that is not JSON, and a record that is not an object, are said plainly; a sound design needs no explanation (0.942ms)
+✔ a demolished wall no longer encloses a room, even though the app still draws it (0.444ms)
+✔ the numbers a finding reports are the numbers the quantities hold: a wall of another height changes the drawn area (0.9095ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 24
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 416.7244

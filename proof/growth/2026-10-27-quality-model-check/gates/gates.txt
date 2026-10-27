@@ -1,0 +1,11 @@
+Gates for branch feature/quality-model-check at code commit 6c3f2283 (plus test-only commits afterwards), measured 2026-10-27 in C:\repos\xray-engine-w-quality
+
+node scripts/run-src-tests.mjs         exit 0; 13 batches; 4417 tests, 4416 pass, 1 skipped (already skipped before this work), 0 fail
+npx tsc --noEmit                       exit 0 (also re-run after the last test edit: exit 0)
+npm run build                          exit 0 (vite build, 1.11 s; the db:migrate step printed "DATABASE_URL not set - skipping")
+planning suites (5 files, tap)         34 tests, 34 pass, 0 fail
+node scripts/proof-expiry.mjs          15 verified rows: 15 current, 0 expired, 0 unpinned. 43 partial rows with a pinned proof: 33 fresh, 10 stale.
+                                       Q-04 is one of the 10 stale (it changed since 1d2f3f20: ModelCheckPanel.tsx, modelCheck.test.ts, modelCheck.ts); that is this work.
+src/studio/architect/modelCheck.test.ts  24 tests, 24 pass (gates/unit-modelcheck.log); 14 deliberate breaks of modelCheck.ts each turn at least one test red (gates/mutations.json)
+browser (headless Chromium, real clicks)  green: browser/model-check.json PASS, 2 viewports, 24 checks, 6 captures, 0 browser errors, source commit 6c3f2283, source.changes empty
+                                          red:   three runs, each failing at both viewports (browser/model-check-red-*.json)

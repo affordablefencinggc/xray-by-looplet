@@ -1,0 +1,118 @@
+{
+  "schema": "xray.q04.mutations/v1",
+  "file": "src/studio/architect/modelCheck.ts",
+  "suite": "src/studio/architect/modelCheck.test.ts",
+  "note": "each mutation is one edit to the code under test; failing lists the tests that went red; the file was restored with git checkout after each",
+  "mutations": [
+    {
+      "name": "closed-loop test switched off",
+      "failCount": 2,
+      "failing": [
+        "a room that looks closed to the four-direction test but is open at a corner is found, with the break named in mm",
+        "a wall that stops short of the BODY of another wall (a T junction that does not touch) is measured against that wall"
+      ]
+    },
+    {
+      "name": "gap reported as centre distance only (clear gap dropped)",
+      "failCount": 2,
+      "failing": [
+        "a room that looks closed to the four-direction test but is open at a corner is found, with the break named in mm",
+        "a wall that stops short of the BODY of another wall (a T junction that does not touch) is measured against that wall"
+      ]
+    },
+    {
+      "name": "old claim restored: the area counts twice",
+      "failCount": 3,
+      "failing": [
+        "a wall drawn twice is a duplicate, in either direction, and says what that costs",
+        "a duplicate wall says what the design quantities take, measured, and that the plan and the exports contain both",
+        "overlapping walls report the overlap length, what the design quantities count for each, and what the exports add up to"
+      ]
+    },
+    {
+      "name": "slab overlap test switched off",
+      "failCount": 1,
+      "failing": [
+        "two slabs that overlap are found with the area counted twice; touching slabs, separate heights and replacement pairs are not"
+      ]
+    },
+    {
+      "name": "slab separate-height rule dropped",
+      "failCount": 1,
+      "failing": [
+        "two slabs that overlap are found with the area counted twice; touching slabs, separate heights and replacement pairs are not"
+      ]
+    },
+    {
+      "name": "roof overlap switched off",
+      "failCount": 1,
+      "failing": [
+        "two roofs on one level and one height that overlap in plan are found with the shared plan area"
+      ]
+    },
+    {
+      "name": "room-no-floor switched off",
+      "failCount": 1,
+      "failing": [
+        "a room outside every floor slab is named when slabs exist; a design with no slabs at all is not nagged"
+      ]
+    },
+    {
+      "name": "room-no-floor nags a design with no slabs",
+      "failCount": 7,
+      "failing": [
+        "a sound closed room reports nothing",
+        "a room with a wall missing on one side is open and names the side; a room with no walls says so",
+        "a room that looks closed to the four-direction test but is open at a corner is found, with the break named in mm",
+        "a gap smaller than half the wall thickness is closed by the walls themselves, and so is a corner that overshoots",
+        "a wall that stops short of the BODY of another wall (a T junction that does not touch) is measured against that wall",
+        "a room outside every floor slab is named when slabs exist; a design with no slabs at all is not nagged",
+        "a demolished wall no longer encloses a room, even though the app still draws it"
+      ]
+    },
+    {
+      "name": "tag in wall switched off",
+      "failCount": 1,
+      "failing": [
+        "a room tag placed inside a wall is named, not reported as an open room"
+      ]
+    },
+    {
+      "name": "wall with only voids switched off",
+      "failCount": 1,
+      "failing": [
+        "a wall whose layers are all voids has no material to count and says so"
+      ]
+    },
+    {
+      "name": "refusal: crossing edges not reported",
+      "failCount": 2,
+      "failing": [
+        "a slab that crosses itself is refused by the loader and explained by edge, with the crossing point",
+        "several problems are listed together, where the loader would name only the first"
+      ]
+    },
+    {
+      "name": "refusal: opening outside wall not reported",
+      "failCount": 2,
+      "failing": [
+        "an opening that does not fit its wall is explained with where it runs and how long the wall is",
+        "several problems are listed together, where the loader would name only the first"
+      ]
+    },
+    {
+      "name": "refusal: loader rule path not named",
+      "failCount": 1,
+      "failing": [
+        "a value the loader rejects by type is named by element and field, not as a bare list of numbers"
+      ]
+    },
+    {
+      "name": "demolished walls count as walls of a room",
+      "failCount": 1,
+      "failing": [
+        "a demolished wall no longer encloses a room, even though the app still draws it"
+      ]
+    }
+  ]
+}
