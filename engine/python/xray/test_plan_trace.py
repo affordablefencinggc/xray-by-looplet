@@ -19,7 +19,7 @@ import pikepdf
 from xray.plan_trace import (
     COLLINEAR_TOL_MM, OPENING_MIN_MM, PlanTraceError, WALL_MAX_MM, WALL_MIN_MM,
     band_region, build_scene, build_scene_straightened, other_angles, stack_scenes, with_angled_walls, build_scene_with_stroked_walls, classify_openings, dominant_tilt, door_arcs, jamb_pieces, drop_regular_arrays, second_chance_wall_bands, export_wireframe, main, merge_bands, merge_gaps,
-    open_wall_bands, plan_region, rectangles, rectangles_with_paint,
+    glazing_windows, open_wall_bands, plan_region, rectangles, rectangles_with_paint,
     rule_confirmed_window_openings, stroked_wall_runs, subpaths,
     symbol_rectangles, trace_plan, traced_openings, validate_trace_scene, wall_bands,
     within_region)
@@ -2004,6 +2004,161 @@ class ContainedBandTests(unittest.TestCase):
         summary = self.read([(204, 500, t, 200)])     # beside the left wall's line, from inside it (it ends at 590) down past its end
         self.assertEqual(summary['wallRuns'], 9)
 
+
+# A window symbol drawn as glazing: parallel lines across the gap, between the jambs. Four lines, 40 mm apart, in a 150 mm wall, at 1 mm per point. The gap is 1500 mm
+# (wider than the 1200 mm the older paired-line window reader looks at), so that reader has nothing to say and the new one is what is tested.
+GLAZING_LINES = [(10, 1000, 2500), (50, 1000, 2500), (90, 1000, 2500), (130, 1000, 2500)]
+STROKE = {'fill': False, 'stroke': True}
+BLACK = {'fill': True, 'fillColor': [0, 0, 0, 255]}
+GLAZED_GAP = {'axis': 'h', 'perp': 75.0, 'a': 1000.0, 'b': 2500.0, 'thicknessMm': 150.0, 'widthMm': 1500.0}
+
+
+def glazed_page(lines=GLAZING_LINES, gap_end=2500, number=1, extra=(), extra_paint=()):
+    """A 150 mm wall (y 0 to 150) with a gap from x 1000 to `gap_end` (1500 mm by default) and the given (y, from, to) stroked lines drawn across it, plus any extra paths with their paint."""
+    paths = [rect_path(0, 0, 1000, 150), rect_path(gap_end, 0, gap_end + 1000, 150)] + [[['M', x0, y], ['L', x1, y]] for y, x0, x1 in lines] + list(extra)
+    paint = [BLACK] * 2 + [STROKE] * len(lines) + list(extra_paint)
+    return page_with(paths, width=gap_end + 1200, height=1400, number=number, paint=paint)
+
+
+def opening_info(scene):
+    return next(o for o in scene['objects'] if o['category'] == 'opening')['opening']
+
+
+def widen(lines, end):
+    return [(y, x0, end) for y, x0, _ in lines]
+
+
+class GlazedWindowTests(unittest.TestCase):
+    """A gap that no tag and no swing arc speaks for is a window when at least four separate lines are drawn across it, between its jambs, and nothing in it is wall-coloured. Anything less stays not classified."""
+
+    def read(self, page):
+        scene = build_scene(extracted_for(page), 1, 1.0)
+        validate_trace_scene(scene)
+        return scene
+
+    def test_four_glazing_lines_between_the_jambs_make_the_gap_a_window_and_the_scene_says_so(self):
+        scene = self.read(glazed_page())
+        summary = scene['summary']
+        self.assertEqual((summary['openings'], summary['windows'], summary['doors'], summary['unclassifiedOpenings']), (1, 1, 0, 0))
+        self.assertEqual(summary['glazingWindows'], 1)
+        self.assertEqual(summary['ruleConfirmedWindows'], 0)      # the paired-line reader did not confirm it: the new reader did
+        info = opening_info(scene)
+        self.assertEqual((info['kind'], info['source'], info['widthMm'], info['sillMm']), ('window', 'rule', 1500.0, 0.0))      # no tag: no sill is invented
+        note = next(o for o in scene['objects'] if o['category'] == 'opening')['sourceRefs'][0]['note']
+        self.assertIn('Classified as a window', note)
+        self.assertIn('4 separate lines', note)
+        self.assertIn('sliding glass door', note)       # what else would look the same
+        self.assertIn('1 of the 1 openings is classified as a window only because', ' '.join(scene['assumptions']))
+        self.assertEqual(summary['openings'], summary['doors'] + summary['windows'] + summary['unclassifiedOpenings'])
+
+    def test_fewer_than_four_lines_leave_the_gap_not_classified(self):
+        for lines in (GLAZING_LINES[:3], GLAZING_LINES[:2], []):
+            scene = self.read(glazed_page(lines))
+            self.assertEqual((scene['summary']['windows'], scene['summary']['unclassifiedOpenings']), (0, 1), len(lines))
+            self.assertNotIn('glazingWindows', scene['summary'])
+            self.assertEqual(opening_info(scene)['source'], 'none')
+            self.assertNotIn('classified as a window only because', ' '.join(scene['assumptions']))
+
+    def test_lines_that_run_on_past_the_gap_are_wall_faces_not_glazing(self):
+        # a wall face or a facade line passes straight over the opening and carries on past its jambs: it says nothing about what is in the gap
+        for lines in ([(y, x0 - 400, x1 + 400) for y, x0, x1 in GLAZING_LINES], [(y, x0, x1 + 300) for y, x0, x1 in GLAZING_LINES], [(y, x0 - 300, x1) for y, x0, x1 in GLAZING_LINES]):
+            self.assertEqual(self.read(glazed_page(lines))['summary']['windows'], 0)
+        # one run-on line leaves three glazing lines, which is not enough
+        mixed = GLAZING_LINES[:3] + [(130, 600, 2900)]
+        self.assertEqual(self.read(glazed_page(mixed))['summary']['windows'], 0)
+        # a jamb stroke a little proud of the wall (under 2 points) is still the window's own
+        self.assertEqual(self.read(glazed_page([(y, x0 - 1.5, x1 + 1.5) for y, x0, x1 in GLAZING_LINES]))['summary']['windows'], 1)
+
+    def test_a_line_must_cover_most_of_the_gap_and_lines_a_few_millimetres_apart_are_one_track(self):
+        short = GLAZING_LINES[:3] + [(130, 1000, 1500)]                                  # 500 of 1500 mm
+        self.assertEqual(self.read(glazed_page(short))['summary']['windows'], 0)
+        mostly = GLAZING_LINES[:3] + [(130, 1000, 2250)]                                 # 1250 of 1500 mm: 83 percent
+        self.assertEqual(self.read(glazed_page(mostly))['summary']['windows'], 1)
+        # two doubled strokes (10 and 18, 90 and 98 mm) are two tracks, not four
+        self.assertEqual(self.read(glazed_page([(y, 1000, 2500) for y in (10, 18, 90, 98)]))['summary']['windows'], 0)
+        self.assertEqual(self.read(glazed_page([(y, 1000, 2500) for y in (10, 18, 50, 90, 98)]))['summary']['windows'], 0)       # three tracks
+        self.assertEqual(self.read(glazed_page([(y, 1000, 2500) for y in (10, 18, 50, 90, 98, 130)]))['summary']['windows'], 1)  # four
+
+    def test_a_swing_arc_or_a_tag_decides_before_glazing_does(self):
+        arc = quarter_arc((1000, 150), (2400, 150), (1000, 1550))
+        door = self.read(glazed_page(extra=[arc], extra_paint=[STROKE]))
+        self.assertEqual((door['summary']['doors'], door['summary']['windows']), (1, 0))
+        self.assertNotIn('glazingWindows', door['summary'])
+        self.assertEqual(opening_info(door)['source'], 'arc')
+        tagged = glazed_page()
+        tagged['openingTags'] = tags_from_lines([{'text': '1500 @ 2040', 'box': (1700.0, 400.0, 1760.0, 408.0)}])
+        scene = self.read(tagged)
+        self.assertEqual((scene['summary']['doors'], scene['summary']['windows']), (1, 0))
+        self.assertEqual(opening_info(scene)['source'], 'tag')
+        self.assertNotIn('glazingWindows', scene['summary'])
+
+    def test_a_gap_wider_than_the_widest_window_seen_is_never_classified(self):
+        # a sliding glass door is drawn with the same glazing lines as a window: width is the only difference the drawing gives, so the limit is the widest window met (1510 mm) with a margin
+        for width, windows in ((1500, 1), (1600, 1), (1700, 0), (2400, 0)):
+            end = 1000 + width
+            self.assertEqual(self.read(glazed_page(widen(GLAZING_LINES, end), gap_end=end))['summary']['windows'], windows, width)
+        gap = dict(GLAZED_GAP, b=1400.0)       # 400 mm is under the narrowest opening the readers report
+        self.assertEqual(glazing_windows(glazed_page(widen(GLAZING_LINES, 1400), gap_end=1400), [gap], 1.0), {})
+
+    def test_wall_coloured_fill_over_the_gap_means_a_wall_piece_not_a_window(self):
+        # the lines of a window frame can run on behind a wall pier read as a gap: a gap that is mostly black or grey is wall
+        for colour in ([0, 0, 0, 255], [128, 128, 128, 255], [150, 150, 150, 255]):
+            page = glazed_page(extra=[rect_path(1000, 0, 2500, 150)], extra_paint=[{'fill': True, 'fillColor': colour}])
+            self.assertEqual(glazing_windows(page, [GLAZED_GAP], 1.0), {}, colour)
+        # a pier drawn as two stacked rectangles is one pier
+        stacked = glazed_page(extra=[rect_path(1000, 0, 2500, 70), rect_path(1000, 70, 2500, 150)], extra_paint=[BLACK, BLACK])
+        self.assertEqual(glazing_windows(stacked, [GLAZED_GAP], 1.0), {})
+        for colour in ([255, 255, 255, 255], [210, 235, 240, 255]):          # white or pale blue glass is not wall
+            page = glazed_page(extra=[rect_path(1000, 10, 2500, 130)], extra_paint=[{'fill': True, 'fillColor': colour}])
+            self.assertEqual(glazing_windows(page, [GLAZED_GAP], 1.0), {0: 4}, colour)
+        thin = glazed_page(extra=[rect_path(1000, 70, 2500, 72)], extra_paint=[BLACK])      # a line drawn as a thin black rectangle is not a wall piece
+        self.assertEqual(glazing_windows(thin, [GLAZED_GAP], 1.0), {0: 4})
+
+    def test_lines_that_belong_to_a_dark_filled_shape_are_not_glazing(self):
+        bars = [[['M', 1000, y], ['L', 2500, y], ['L', 2500, y + 36], ['L', 1000, y + 36], ['Z']] for y in (10, 90)]      # two outlined bars: four edges in the gap, at 10, 46, 90 and 126
+        walls = [rect_path(0, 0, 1000, 150), rect_path(2500, 0, 3500, 150)]
+        for colour, expected in (([0, 0, 0, 255], {}), ([128, 128, 128, 255], {}), ([255, 255, 255, 255], {0: 4})):      # filled white they are glass panes: every edge is a line
+            page = page_with(walls + bars, width=3700, height=1400, paint=[BLACK, BLACK] + [{'fill': True, 'fillColor': colour, 'stroke': True}] * 2)
+            self.assertEqual(glazing_windows(page, [GLAZED_GAP], 1.0), expected, colour)
+
+    def test_a_curve_is_never_taken_for_a_straight_glazing_line(self):
+        # a half circle written as a curve has an axis-aligned chord across the gap; the chord is not a line anyone drew
+        halves = [[['M', 1000, y], ['C', 1000, y + 400, 2500, y + 400, 2500, y]] for y in (10, 50, 90, 130)]
+        page = page_with([rect_path(0, 0, 1000, 150), rect_path(2500, 0, 3500, 150)] + halves, width=3700, height=1400, paint=[BLACK, BLACK] + [STROKE] * 4)
+        self.assertEqual(glazing_windows(page, [GLAZED_GAP], 1.0), {})
+
+    def test_a_page_that_records_no_paint_gives_no_glazing_evidence(self):
+        page = glazed_page()
+        self.assertEqual(glazing_windows(page, [GLAZED_GAP], 1.0), {0: 4})
+        for record in page['paths']:
+            record.pop('fill', None), record.pop('fillColor', None), record.pop('stroke', None)
+        self.assertEqual(glazing_windows(page, [GLAZED_GAP], 1.0), {})
+
+    def test_only_sheets_with_dark_poche_walls_are_read_this_way(self):
+        # Glazing lines on a sheet whose walls are outlines or tints are themselves read as paired wall lines, so no real sheet reaches the reader; the gate is checked by offering
+        # evidence anyway (a stand-in reader that always finds four tracks) and seeing that only the dark poche sheet takes it.
+        def sheet(paint, lines=()):
+            return page_with([rect_path(0, 0, 1000, 150), rect_path(2500, 0, 6500, 150), rect_path(0, 1200, 6500, 1350), rect_path(0, 0, 150, 1350), rect_path(6350, 0, 6500, 1350)]
+                             + [[['M', x0, y], ['L', x1, y]] for y, x0, x1 in lines], width=7000, height=1600, paint=[paint] * 5 + [STROKE] * len(lines))
+        offered = lambda page, gaps, mm_per_pt: {index: 4 for index in range(len(gaps))}
+        with patch('xray.plan_trace.glazing_windows', side_effect=offered):
+            dark = build_scene(extracted_for(sheet(BLACK)), 1, 1.0)
+            tinted = build_scene(extracted_for(sheet({'fill': True, 'fillColor': [190, 190, 190, 255]})), 1, 1.0)
+            outline = build_scene(extracted_for(sheet(STROKE)), 1, 1.0)
+        self.assertEqual((dark['summary']['readMode'], dark['summary']['openings'], dark['summary']['windows']), ('poche', 1, 1))
+        self.assertEqual((tinted['summary']['readMode'], tinted['summary']['openings'], tinted['summary']['windows']), ('tinted', 1, 0))
+        self.assertEqual((outline['summary']['readMode'], outline['summary']['openings'], outline['summary']['windows']), ('outline', 1, 0))
+        # and on the real reader the same dark sheet reads the window from its lines
+        real = build_scene(extracted_for(sheet(BLACK, GLAZING_LINES)), 1, 1.0)
+        self.assertEqual((real['summary']['readMode'], real['summary']['openings'], real['summary']['windows']), ('poche', 1, 1))
+
+    def test_stacked_floors_add_their_glazing_windows_up(self):
+        extracted = {'source': {'name': 'set.pdf', 'sha256': 'a' * 64, 'pageCount': 2}, 'pages': [glazed_page(number=1), glazed_page(number=2)]}
+        stacked = stack_scenes([build_scene(extracted, 1, 1.0), build_scene(extracted, 2, 1.0)])
+        self.assertEqual((stacked['summary']['windows'], stacked['summary']['glazingWindows']), (2, 2))
+        validate_trace_scene(stacked)
+        plain = build_scene(extracted_for(glazed_page([])), 1, 1.0)
+        self.assertNotIn('glazingWindows', stack_scenes([plain])['summary'])
 
 
 if __name__ == '__main__':

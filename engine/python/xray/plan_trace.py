@@ -1650,6 +1650,172 @@ def classify_openings(gaps, arcs, mm_per_pt):
     return kinds
 
 
+# A window drawn as glazing, a fallback reached only for a gap that no tag, swing arc or paired-line window has classified. A window frame, its panes and its sill are
+# drawn as several separate parallel strokes across the gap, jamb to jamb: Ruffles (public sample) draws every one of its 29 windows on 7 plan sheets with 4 or 5, the owner's
+# plan with 7. Measured on the public sheets, every gap with fewer than 4 such lines, or with lines that run on past it, was a roller door, a wall piece or a bay between columns.
+GLAZING_TRACKS = 4
+# A line may begin or end this far outside the gap (jamb strokes are a little proud of the wall); one that runs on further is a wall face or a facade line, not part of the window.
+GLAZING_REACH_PT = 2.0
+# Lines count when they lie within the wall's thickness widened by this on each side (a frame stands a little proud of the wall face), measured in points.
+GLAZING_BAND_PT = 3.0
+GLAZING_MIN_BAND_PT = 3.0
+# The widest window the drawing evidence has shown is 1510 mm. A glass door slides on the same lines (the owner's 2400 mm sliding door has five), so width is the only thing
+# that separates them: nothing wider than this is called a window by its glazing.
+GLAZING_MAX_MM = 1600.0
+# Fills darker than this are wall (black, dark or mid grey); white, pale blue and tinted glass are lighter. A gap that is mostly wall-coloured is a wall piece, never a window.
+WALL_FILL_LUMINANCE = 0.6
+WALL_FILL_COVERAGE = 0.5
+
+
+def _glazing_lines(page):
+    """The straight axis-aligned strokes of a page as {'h': [(perp, low, high)], 'v': [...]} sorted by perp, plus the sorted perps ('hkeys', 'vkeys'), in page points.
+
+    Only stroked paths count, and of a filled one only a path painted light (glass); a dark or mid-grey filled shape is wall or a fixture, so its edges are not lines
+    of a window. Collinear segments of one subpath are joined, so a long face line cut at its corners is one long line, not a run of short ones. A curve breaks the run: its
+    chord is never taken for a straight line. A page that records no paint gives no lines at all.
+    """
+    allowed = math.cos(math.radians(AXIS_TOL_DEG))
+    lines = {'h': [], 'v': []}
+    for path in page.get('paths') or []:
+        if path.get('stroke') is not True:
+            continue
+        if path.get('fill') is True:
+            level = _luminance(path.get('fillColor'))
+            if level is None or level < WALL_FILL_LUMINANCE:
+                continue
+        runs, points = [], []
+        for command in path.get('commands') or []:
+            op = command[0]
+            if op == 'M':
+                if len(points) >= 2:
+                    runs.append((points, False))
+                points = [(_fin(command[1]), _fin(command[2]))]
+            elif op == 'L':
+                if points:
+                    points.append((_fin(command[1]), _fin(command[2])))
+            elif op == 'C':
+                if len(points) >= 2:
+                    runs.append((points, False))
+                points = [(_fin(command[5]), _fin(command[6]))]
+            elif op == 'Z':
+                if len(points) >= 2:
+                    runs.append((points, True))
+                points = []
+        if len(points) >= 2:
+            runs.append((points, False))
+        for points, closed in runs:
+            points = _dedupe(points) if len(points) > 1 else points
+            pairs = list(zip(points, points[1:])) + ([(points[-1], points[0])] if closed and len(points) > 2 else [])
+            pending = None
+            for a, b in pairs:
+                dx, dy = b[0] - a[0], b[1] - a[1]
+                length = math.hypot(dx, dy)
+                if length <= 0:
+                    continue
+                horizontal, vertical = abs(dx) / length >= allowed, abs(dy) / length >= allowed
+                if not (horizontal or vertical):
+                    if pending is not None:
+                        lines[pending[0]].append(pending[1:])
+                        pending = None
+                    continue
+                axis = 'h' if horizontal else 'v'
+                perp, low, high = ((a[1] + b[1]) / 2.0, min(a[0], b[0]), max(a[0], b[0])) if horizontal else ((a[0] + b[0]) / 2.0, min(a[1], b[1]), max(a[1], b[1]))
+                if pending is not None and pending[0] == axis and abs(pending[1] - perp) <= 0.75 and low <= pending[3] + 0.75 and high >= pending[2] - 0.75:
+                    pending = (axis, pending[1], min(pending[2], low), max(pending[3], high))
+                else:
+                    if pending is not None:
+                        lines[pending[0]].append(pending[1:])
+                    pending = (axis, perp, low, high)
+            if pending is not None:
+                lines[pending[0]].append(pending[1:])
+        if len(lines['h']) + len(lines['v']) > MAX_SHAPES:
+            raise PlanTraceError('Line limit exceeded.')
+    for axis in ('h', 'v'):
+        lines[axis].sort()
+        lines[axis + 'keys'] = [entry[0] for entry in lines[axis]]
+    return lines
+
+
+def _glazing_track_count(lines, gap, mm_per_pt):
+    """How many separate tracks of glazing lines run across a gap: lines inside the wall's thickness (widened a little), each lying within the gap's jambs (not running on past
+    them), and together covering most of its width. Lines closer than the collinear tolerance are one track (a doubled stroke)."""
+    axis, perp, low, high = gap['axis'], gap['perp'], gap['a'], gap['b']
+    width = high - low
+    reach = (max(gap.get('thicknessMm', 0.0) / mm_per_pt, GLAZING_MIN_BAND_PT) / 2.0) + GLAZING_BAND_PT
+    keys = lines[axis + 'keys']
+    tolerance = COLLINEAR_TOL_MM / mm_per_pt
+    tracks = []
+    for line_perp, line_low, line_high in lines[axis][bisect_left(keys, perp - reach):bisect_right(keys, perp + reach)]:
+        if line_low < low - GLAZING_REACH_PT or line_high > high + GLAZING_REACH_PT:
+            continue
+        span = (max(line_low, low), min(line_high, high))
+        if span[1] <= span[0]:
+            continue
+        if tracks and line_perp - tracks[-1][0] <= tolerance:
+            tracks[-1][1].append(span)
+        else:
+            tracks.append([line_perp, [span]])
+    count = 0
+    for _, spans in tracks:
+        covered, end = 0.0, None
+        for start, stop in sorted(spans):
+            covered += (stop - start) if end is None or start > end else max(0.0, stop - end)
+            end = stop if end is None else max(end, stop)
+        if covered >= WINDOW_RULE_COVERAGE * width:
+            count += 1
+    return count
+
+
+def _wall_coloured_cover(gap, mm_per_pt, fills):
+    """The share (0 to 1) of a gap's own rectangle covered by wall-coloured fill, sampled along five lines through its thickness so that a pier drawn as two stacked
+    rectangles counts as one and a line drawn as a thin black rectangle does not count at all."""
+    axis, perp, low, high = gap['axis'], gap['perp'], gap['a'], gap['b']
+    thickness = max(gap.get('thicknessMm', 0.0) / mm_per_pt, GLAZING_MIN_BAND_PT)
+    shares = []
+    for step in range(1, 6):
+        at = perp - thickness / 2.0 + thickness * step / 6.0
+        spans = []
+        for x0, y0, x1, y1 in fills:
+            (plow, phigh, along_low, along_high) = (y0, y1, x0, x1) if axis == 'h' else (x0, x1, y0, y1)
+            if plow <= at <= phigh and min(along_high, high) > max(along_low, low):
+                spans.append((max(along_low, low), min(along_high, high)))
+        covered, end = 0.0, None
+        for start, stop in sorted(spans):
+            covered += (stop - start) if end is None or start > end else max(0.0, stop - end)
+            end = stop if end is None else max(end, stop)
+        shares.append(covered / (high - low))
+    return sum(shares) / len(shares)
+
+
+def glazing_windows(page, gaps, mm_per_pt):
+    """{index in `gaps`: number of glazing tracks} for each gap that is a window by its glazing lines alone.
+
+    The caller offers only gaps nothing else has classified (no tag, no swing arc, no paired-line window). A gap is a window when it is 500 to 1600 mm wide, at least GLAZING_TRACKS
+    separate stroked lines run across it between its jambs and cover most of its width, and the gap is not mostly wall-coloured. A bare gap, a gap with a few lines, lines that run on past
+    the jambs and anything wider than a window are left alone: a wrong window is worse than not classified.
+    """
+    if not (0 < mm_per_pt < 1000):
+        raise PlanTraceError('Unusable calibration.')
+    candidates = [(index, gap) for index, gap in enumerate(gaps) if WINDOW_RULE_MIN_MM <= (gap['b'] - gap['a']) * mm_per_pt <= GLAZING_MAX_MM]
+    found = {}
+    if not candidates:
+        return found
+    lines = _glazing_lines(page)
+    fills = None
+    for index, gap in candidates:
+        tracks = _glazing_track_count(lines, gap, mm_per_pt)
+        if tracks < GLAZING_TRACKS:
+            continue
+        if fills is None:
+            records, _ = rectangles_with_paint(page)
+            fills = [rect for rect, evidence in records
+                     if evidence['filled'] is True and (_luminance(evidence['fillColor']) or 0.0) < WALL_FILL_LUMINANCE]
+        if _wall_coloured_cover(gap, mm_per_pt, fills) >= WALL_FILL_COVERAGE:
+            continue
+        found[index] = tracks
+    return found
+
+
 # A wall piece beside a door is often its short return, under the wall reader's minimum length, so the door is no gap between two wall bands and goes unseen.
 # A window or door tag that no opening was found for can bring such a gap back, within the same reach a tag has to an ordinary opening.
 STUB_SQUARE_RATIO = 1.2
@@ -2036,6 +2202,12 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
         at_wall = len(corner)
     if stroked_thickness_mm is None and gaps:
         bands = bands + jamb_pieces(gaps, bands, short_wall_pieces(page, mm_per_pt, read_mode), mm_per_pt)
+    # A gap nothing else has classified (no tag, no swing arc, no paired-line window) is a window when glazing lines are drawn across it: only on a sheet whose walls are dark poche
+    # (a tinted or thick fill, a straightened sheet and single-line walls get no such reading) and never a gap wider than a window.
+    if read_mode == 'poche' and second is None and stroked_thickness_mm is None and not frame:
+        pending = [index for index, gap in enumerate(gaps) if gap['kind'] == 'unclassified' and index not in tagged]
+        for offered, tracks in glazing_windows(page, [gaps[index] for index in pending], mm_per_pt).items():
+            gaps[pending[offered]].update(kind='window', glazingTracks=tracks)
     sheet_door_head = door_head_mm(tags)
     default_head_mm = (float(wall_height_m) - min(float(head_depth_m), float(wall_height_m))) * 1000.0
     for index, gap in enumerate(gaps):
@@ -2121,6 +2293,10 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
                          + (f'sill {gap["sillMm"]:.0f} mm, the head less the stated height.' if gap['sillMm'] else 'as tall as the head, so it starts at the floor.'))
         elif gap['kind'] == 'door':
             note += ('Classified as a door: a swing arc of about its width sits on this gap. The head height '
+                     'shown is inferred, not measured.')
+        elif gap.get('glazingTracks'):
+            note += (f'Classified as a window: {gap["glazingTracks"]} separate lines are drawn across this gap between its jambs, the way a window frame and its glass are drawn, '
+                     'and nothing in it is filled like wall. A sliding glass door drawn the same way would look the same, so check it. No tag sized it, and the head height '
                      'shown is inferred, not measured.')
         elif gap['kind'] == 'window':
             note += 'Classified as a window.'
@@ -2282,6 +2458,7 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
 
     thicknesses = sorted(band['thicknessMm'] for band in bands)
     median = thicknesses[len(thicknesses) // 2] if thicknesses else 0.0
+    glazed_windows = sum(1 for gap in gaps if gap.get('glazingTracks'))
     positions = [o['positions'] for o in objects]
     if positions:
         mins = [min(p[k] for p in positions for k in range(d, len(p), 3)) for d in range(3)]
@@ -2363,6 +2540,10 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
                f'walls to put {"them" if len(tags) != 1 else "it"} in: {"those windows and doors are" if len(tags) != 1 else "that window or door is"} missing from this model. '
                'A mark never makes an opening by itself, because the schedule gives a size, not a position.']
               if scheduled and not gaps else []),
+            *([f'{glazed_windows} of the {len(gaps)} openings {"is" if glazed_windows == 1 else "are"} classified as {"a window" if glazed_windows == 1 else "windows"} only because several separate lines are drawn across '
+               f'{"it" if glazed_windows == 1 else "each"} between {"its" if glazed_windows == 1 else "their"} jambs (a window frame and its glass) and nothing in {"it" if glazed_windows == 1 else "them"} is filled like wall: no tag or schedule sized '
+               f'{"it" if glazed_windows == 1 else "them"}. A sliding glass door drawn the same way would look the same (nothing wider than {GLAZING_MAX_MM:g} mm is read this way), and the sill and head are not measured.']
+              if glazed_windows else []),
             'A traced opening is a gap between collinear wall bands inside the '
             f'{OPENING_MIN_MM:g}-{OPENING_MAX_MM:g} mm band. Short window-like gaps '
             'also require short wall fragments plus multiple paired interior rules. '
@@ -2383,6 +2564,7 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
             'doors': sum(1 for gap in gaps if gap['kind'] == 'door'),
             'windows': sum(1 for gap in gaps if gap['kind'] == 'window'),
             'unclassifiedOpenings': sum(1 for gap in gaps if gap['kind'] == 'unclassified'),
+            **({'glazingWindows': glazed_windows} if glazed_windows else {}),
             'openingTags': {'found': len(tags), 'matched': len(tagged), 'recovered': recovered + at_wall, **({'atWall': at_wall} if at_wall else {}),
                             **({'fromSchedule': len(tags)} if scheduled else {}),
                             'unmatchedWindows': sum(1 for tag in unmatched_tags if tag['kind'] == 'window'),
@@ -2481,6 +2663,9 @@ def stack_scenes(scenes, level_height_m=LEVEL_HEIGHT_M):
                                 'max': max(s['max'] for s in thicknesses if s['max'] is not None)} if thicknesses else ground['summary'].get('thicknessMm'))
     summary.pop('angledWalls', None)
     summary.pop('angles', None)
+    summary.pop('glazingWindows', None)
+    if add('glazingWindows'):
+        summary['glazingWindows'] = add('glazingWindows')
     if add('angledWalls'):
         summary['angledWalls'] = add('angledWalls')
         summary['angles'] = sorted({angle for scene in scenes for angle in scene['summary'].get('angles', [])})[:3]
