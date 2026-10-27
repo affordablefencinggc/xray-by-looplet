@@ -243,3 +243,18 @@ test("text that is not JSON, and a record that is not an object, are said plainl
   assert.deepEqual(explainRefusedDesign(null), []);
   assert.deepEqual(explainRefusedDesign(JSON.stringify(demonstration("job-sound"))), []);
 });
+
+test("a demolished wall no longer encloses a room, even though the app still draws it", () => {
+  const lifecycle = { status: "demolished", reference: "demolition notice" } as unknown as Wall["lifecycle"];
+  const walls = box().map(w => (w.id === "e" ? { ...w, lifecycle } : w));
+  const issues = checkModel(project(walls, [room("r", "Studio", [2500, 2000])]));
+  assert.deepEqual(codes(issues), ["open-room"]);
+  assert.match(issues[0].message, /no wall to its east/);
+});
+
+test("the numbers a finding reports are the numbers the quantities hold: a wall of another height changes the built area", () => {
+  const tall = wall("tall", [0, 0], [5000, 0], { height: 3000 }), low = wall("low", [0, 0], [5000, 0], { height: 2400 });
+  const issues = checkModel(project([tall, low]));
+  assert.equal(issues[0].code, "duplicate-wall");
+  assert.deepEqual([issues[0].numbers?.listedM2, issues[0].numbers?.builtM2], [27, 15], "listed 15.0 + 12.0 m2; the 2400 mm wall lies inside the 3000 mm wall, so 15.0 m2 is built");
+});
