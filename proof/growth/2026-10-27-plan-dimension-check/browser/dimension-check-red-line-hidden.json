@@ -1,0 +1,66 @@
+{
+  "schema": "xray.plan-dimension-check/v1",
+  "baseUrl": "http://127.0.0.1:8084/",
+  "mode": "red",
+  "startedAt": "2026-10-26T15:45:42.144Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "2c30102181f7765478ec2ba6e76e956e04799b3b",
+    "subject": "proof(coverage): the matrix generator can print overall dimensions on the sheet; 83 plans, 61 read, no earlier row changed # checkpoint: plan-dimension-check-matrix",
+    "changes": "M src/studio/LiveWireframeViewer.tsx"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "synthetic house printing its overall dimensions, wrong ones, and none",
+          "steps": [
+            {
+              "id": "a-sheet-printing-the-houses-dimensions-says-they-agree",
+              "pass": false,
+              "text": "lines shown: 0"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "synthetic house printing its overall dimensions, wrong ones, and none",
+      "steps": [
+        {
+          "id": "a-sheet-printing-the-houses-dimensions-says-they-agree",
+          "pass": false,
+          "text": "lines shown: 0"
+        }
+      ]
+    }
+  ],
+  "failure": "desktop-1280x800: a-sheet-printing-the-houses-dimensions-says-they-agree: lines shown: 0",
+  "finishedAt": "2026-10-26T15:45:53.688Z"
+}

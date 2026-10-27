@@ -24,6 +24,13 @@ export function planTraceReadNotes(summary: SourceBuilding["summary"]): string[]
   return notes;
 }
 
+/** What the person should know about an outline that was thinned to fit: how many shapes the sheet has, how many were left out and how far the longest of those reaches on the page. */
+export function thinnedOutlineNote(thinned: { pathsKept: number; pathsDropped: number; largestDroppedPt: number }): string {
+  const { pathsKept, pathsDropped } = thinned, one = pathsDropped === 1;
+  const reach = Math.round(thinned.largestDroppedPt * 10) / 10;
+  return `This sheet has ${(pathsKept + pathsDropped).toLocaleString("en-US")} drawing shapes, more than one answer can carry, so the ${pathsDropped.toLocaleString("en-US")} shortest ${one ? "is" : "are"} left out: ${one ? "it does not" : "none of them"} reach${one ? "" : "es"} further than ${reach} points on the page (text outlines, hatching and small symbols go first). The ${pathsKept.toLocaleString("en-US")} longest ${pathsKept === 1 ? "is" : "are"} drawn.`;
+}
+
 /** "4 walls drawn about 30 degrees off the rest of the plan were read by turning the sheet back ...": what the person should know about walls at another angle than the plan's own. */
 export function angledWallsNote(walls: number, angles: readonly number[]): string {
   const where = angles.length ? ` about ${angles.map((angle) => Math.abs(Math.round(angle))).join(" and ")}` : "";
@@ -34,10 +41,21 @@ export function angledWallsNote(walls: number, angles: readonly number[]): strin
  * What the model is NOT of: "3 of the 14 sheets have no verified scale and were not read", or null when every sheet was read (or an older result does not say).
  * A person who sees one plan sheet should know that other sheets were left out, because one of them may be another storey.
  */
-export function sheetsNotReadText(selection: { sheets?: number; withoutScale?: number }): string | null {
-  const { sheets, withoutScale } = selection;
-  if (sheets === undefined || withoutScale === undefined || withoutScale <= 0) return null;
-  return `${withoutScale} of the ${sheets} sheets ${withoutScale === 1 ? "has" : "have"} no verified scale and ${withoutScale === 1 ? "was" : "were"} not read`;
+export function sheetsNotReadText(selection: { sheets?: number; withoutScale?: number; notChecked?: number }): string | null {
+  const { sheets, withoutScale = 0, notChecked = 0 } = selection;
+  const noScale = sheets !== undefined && withoutScale > 0
+    ? `${withoutScale} of the ${sheets} sheets ${withoutScale === 1 ? "has" : "have"} no verified scale and ${withoutScale === 1 ? "was" : "were"} not read` : null;
+  const unchecked = notChecked > 0
+    ? `${notChecked} more sheet${notChecked === 1 ? " that has" : "s that have"} a scale ${notChecked === 1 ? "was" : "were"} not checked because the set was too big to read in one go` : null;
+  return noScale && unchecked ? `${noScale}, and ${unchecked}` : noScale ?? unchecked;
+}
+
+/** What to do about the sheets that were not read: set a scale for those without one, choose the page of those that were not checked. */
+export function sheetsNotReadAdvice(selection: { withoutScale?: number; notChecked?: number }): string {
+  const noScale = (selection.withoutScale ?? 0) > 0, unchecked = (selection.notChecked ?? 0) > 0;
+  if (noScale && unchecked) return "If one of them is another floor or the plan you want, set its scale in Takeoff or choose its page in Source page, and regenerate.";
+  if (unchecked) return "If one of them is the plan you want, choose its page in Source page.";
+  return "If one of them is another floor, set its scale in Takeoff and regenerate.";
 }
 
 /**
@@ -59,6 +77,21 @@ function openingsBreakdown(summary: SourceBuilding["summary"]): string | null {
 }
 
 /**
+ * The line shown with the model when the sheet's own overall dimensions agree with it, or null: a sheet that prints none, or whose strings do not match, says nothing here, because
+ * that is not evidence of a wrong scale. Two agreeing dimensions confirm the drawing scale along both directions; one supports it along that direction only. Heights are not checked.
+ */
+export function dimensionCheckNote(summary: SourceBuilding["summary"]): string | null {
+  const check = summary.dimensionCheck;
+  if (!check || check.agree.length === 0) return null;
+  const metres = (mm: number) => `${(mm / 1000).toFixed(2)} m`;
+  const says = (item: (typeof check.agree)[number]) => `${item.axis === "width" ? "wide" : "deep"} (the sheet prints ${item.text})`;
+  const found = check.agree.map((item) => `${metres(item.modelMm)} ${says(item)}`).join(" and ");
+  if (check.agree.length === 2) return `The sheet's own dimensions agree with the model: it is ${found}. That confirms the drawing scale across the sheet and down it. Heights are not checked.`;
+  const other = check.agree[0]!.axis === "width" ? "depth" : "width";
+  return `The sheet's own dimensions agree with the model's ${check.agree[0]!.axis}: it is ${found}. That supports the drawing scale in that direction. No printed dimension matched its ${other}, which does not by itself mean the ${other} is wrong. Heights are not checked.`;
+}
+
+/**
  * The line shown with the model about its openings, or null for an older scene that was never classified. A bare gap is never guessed to be a door or a
  * window. When the sheet carries window and door tags, it says how many openings they sized and how many tags found no opening (those windows and doors are
  * missing from the model).
@@ -71,9 +104,11 @@ export function openingsNote(summary: SourceBuilding["summary"]): string | null 
   const tags = summary.openingTags;
   if (!tags || tags.found === 0) return `${head} A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed.`;
   const lost = tags.unmatchedWindows + tags.unmatchedDoors;
+  const atWall = tags.atWall ?? 0, shortBeside = (tags.recovered ?? 0) - atWall;
   const what = [tags.unmatchedWindows ? `${tags.unmatchedWindows} window${tags.unmatchedWindows === 1 ? "" : "s"}` : "", tags.unmatchedDoors ? `${tags.unmatchedDoors} door${tags.unmatchedDoors === 1 ? "" : "s"}` : ""].filter(Boolean).join(" and ");
   return `${head} ${tags.matched} of the ${tags.found} window and door tags on the sheet sit at an opening and give it its size.` +
-    ((tags.recovered ?? 0) > 0 ? ` ${tags.recovered} of those ${tags.recovered === 1 ? "openings was" : "openings were"} found only because a tag pointed to ${tags.recovered === 1 ? "it" : "them"}: a wall piece beside ${tags.recovered === 1 ? "it was" : "them was"} too short for the usual reading.` : "") +
+    (shortBeside > 0 ? ` ${shortBeside} of those ${shortBeside === 1 ? "openings was" : "openings were"} found only because a tag pointed to ${shortBeside === 1 ? "it" : "them"}: a wall piece beside ${shortBeside === 1 ? "it was" : "them was"} too short for the usual reading.` : "") +
+    (atWall > 0 ? ` ${atWall} of those ${atWall === 1 ? "openings stands" : "openings stand"} against the side of a wall that crosses ${atWall === 1 ? "its" : "their"} line, with wall on one side only along ${atWall === 1 ? "it" : "them"}: found only because a tag pointed to ${atWall === 1 ? "it" : "them"}.` : "") +
     (lost > 0 ? ` ${lost} tag${lost === 1 ? " sits" : "s sit"} away from every opening found, so ${what} ${lost === 1 ? "is" : "are"} missing from this model.` : "") +
     ` Without a tag, ${rules}`;
 }

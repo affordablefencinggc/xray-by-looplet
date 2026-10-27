@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { PDFDocument } from "pdf-lib";
-import { sourceGeometry, geometryRequestSchema } from "./sourceGeometry.server.ts";
+import { sourceGeometry, geometryRequestSchema, sourceExtractionFailure } from "./sourceGeometry.server.ts";
 
 test("wireframe output is explicit and unknown output modes are refused", () => {
   const input = { pdfBase64: "JVBERg==", sha256: "a".repeat(64), page: 1 };
@@ -32,4 +32,12 @@ test("real Python bridge emits source-bound paths, preserves assistant mode and 
   const replacement = await sourceGeometry({ ...request, output: "wireframe" });
   assert.equal(replacement.schema, "xray.source-wireframe/v1");
   await assert.rejects(sourceGeometry({ ...request, output: "wireframe", sha256: "0".repeat(64) }), /extraction failed/);
+});
+
+test("a sheet with more shapes than the source lines can show says so, and any other failure keeps the general words", () => {
+  const heavy = sourceExtractionFailure("Result too large; choose a smaller region.");
+  assert.equal(heavy, "This sheet has more drawing shapes than the source lines can show in one piece (Result too large; choose a smaller region). The drawing itself still opens in Drawings.");
+  assert.match(sourceExtractionFailure("Path or segment limit exceeded."), /more drawing shapes than the source lines can show/);
+  for (const other of ["Source extraction failed.", "PDF bytes do not match the active source identity.", undefined, 7])
+    assert.equal(sourceExtractionFailure(other), "Unsupported or invalid source; Python extraction failed.", String(other));
 });

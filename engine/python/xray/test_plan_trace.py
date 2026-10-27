@@ -23,6 +23,7 @@ from xray.plan_trace import (
     rule_confirmed_window_openings, stroked_wall_runs, subpaths,
     symbol_rectangles, trace_plan, traced_openings, validate_trace_scene, wall_bands,
     within_region)
+from xray.dimension_strings import check_dimensions
 from xray.opening_tags import tags_from_lines
 from xray.source_building import BuildingError
 
@@ -543,6 +544,108 @@ class OpenWallPairTests(unittest.TestCase):
         self.assertEqual(scene['summary']['fromOpenPairs'], 1)
         self.assertEqual(scene['summary']['fromClosedBands'], 0)
         self.assertEqual(scene['summary']['wallHeightM'], 2.70)
+
+
+def reference_open_wall_bands(page, mm_per_pt):
+    """open_wall_bands as it was written before the pairing was indexed: every stroke is compared with every other. Kept here so the indexed version can be held to its exact answers."""
+    from xray import plan_trace as engine
+    runs = [engine._normalised_run(*run) for run in engine.open_runs(page, collinear_pt=engine.COLLINEAR_TOL_MM / mm_per_pt)]
+    viable = [run for run in runs if (run[3] - run[2]) * mm_per_pt >= engine.MIN_WALL_LENGTH_MM]
+    stats = {'runs': len(runs), 'viableRuns': len(viable), 'paired': 0, 'faces': 0}
+    bands, gaps, used_face, used_partner = [], [], set(), set()
+    for index in sorted(range(len(viable)), key=lambda i: -(viable[i][3] - viable[i][2])):
+        if index in used_face or index in used_partner:
+            continue
+        run = viable[index]
+        for side in (-1, 1):
+            candidates = []
+            for other_index, other in enumerate(viable):
+                if other_index == index or other_index in used_partner or other_index in used_face or other[0] != run[0]:
+                    continue
+                delta = other[1] - run[1]
+                if delta == 0 or (delta > 0) != (side > 0):
+                    continue
+                gap_mm = abs(delta) * mm_per_pt
+                if gap_mm < engine.WALL_MIN_MM or gap_mm > engine.WALL_MAX_MM:
+                    continue
+                low, high = max(run[2], other[2]), min(run[3], other[3])
+                overlap_mm = (high - low) * mm_per_pt
+                shorter_mm = min(run[3] - run[2], other[3] - other[2]) * mm_per_pt
+                if overlap_mm < engine.MIN_WALL_LENGTH_MM or overlap_mm < shorter_mm * engine.PAIR_OVERLAP_RATIO:
+                    continue
+                candidates.append((overlap_mm, other_index, other, low, high, gap_mm))
+            candidates.sort(key=lambda item: -item[0])
+            accepted = []
+            for candidate in candidates:
+                if any(not (candidate[4] <= taken[3] or candidate[3] >= taken[4]) for taken in accepted):
+                    continue
+                accepted.append(candidate)
+            if not accepted:
+                continue
+            by_position = sorted(accepted, key=lambda item: item[3])
+            for previous, following in zip(by_position, by_position[1:]):
+                width_mm = (following[3] - previous[4]) * mm_per_pt
+                if not engine.OPENING_MIN_MM <= width_mm <= engine.OPENING_MAX_MM:
+                    continue
+                mean_gap = (previous[5] + following[5]) / 2.0
+                gaps.append({'axis': run[0], 'perp': run[1] + side * (mean_gap / mm_per_pt) / 2.0, 'a': previous[4], 'b': following[3],
+                             'thicknessMm': max(previous[5], following[5]), 'widthMm': width_mm})
+            used_face.add(index)
+            stats['faces'] += 1
+            for overlap_mm, other_index, other, low, high, gap_mm in accepted:
+                used_partner.add(other_index)
+                perp = (run[1] + other[1]) / 2.0
+                half = gap_mm / mm_per_pt / 2.0
+                rect = ((low, perp - half, high, perp + half) if run[0] == 'h' else (perp - half, low, perp + half, high))
+                bands.append({'axis': run[0], 'perp': perp, 'a': low, 'b': high, 'thicknessMm': gap_mm, 'lengthMm': overlap_mm, 'rect': rect, 'paired': True})
+                stats['paired'] += 1
+    return bands, gaps, stats
+
+
+class IndexedPairingTests(unittest.TestCase):
+    """Pairing the open strokes of a page looks only at the strokes a wall's width away, and gives exactly the answers comparing every stroke with every other gave."""
+
+    @staticmethod
+    def random_page(seed, strokes):
+        import random
+        rng = random.Random(seed)
+        paths = []
+        for _ in range(strokes):
+            horizontal = rng.random() < 0.6
+            start, length, across = rng.uniform(0, 1500), rng.uniform(100, 1400), rng.choice([rng.uniform(0, 1200), rng.randrange(0, 12) * 100.0, rng.randrange(0, 12) * 100.0 + 90.0 + rng.choice([0.0, 0.01, 0.2])])
+            paths.append([['M', start, across], ['L', start + length, across]] if horizontal else [['M', across, start], ['L', across, start + length]])
+        return page_with(paths, width=2000, height=2000)
+
+    def test_the_indexed_pairing_gives_the_exact_answers_of_the_plain_one(self):
+        for seed in range(40):
+            page = self.random_page(seed, 60 + 7 * seed)
+            for mm_per_pt in (1.0, 2.5, 0.4):
+                self.assertEqual(open_wall_bands(page, mm_per_pt), reference_open_wall_bands(page, mm_per_pt), (seed, mm_per_pt))
+
+    def test_two_partners_that_overlap_equally_are_taken_in_the_order_the_strokes_came(self):
+        page = page_with([[['M', x0, y0], ['L', x1, y1]] for x0, y0, x1, y1 in [(100, 200, 1100, 200), (100, 300, 1100, 300), (100, 320, 1100, 320)]])
+        bands, _, _ = open_wall_bands(page, 1.0)
+        self.assertEqual([round(band['thicknessMm']) for band in bands], [100])         # the 300 line, not the 320 one that overlaps the same stretch just as much
+        self.assertEqual(open_wall_bands(page, 1.0), reference_open_wall_bands(page, 1.0))
+
+    def test_pages_with_pairs_in_them_are_among_those_compared(self):
+        paired = sum(len(open_wall_bands(self.random_page(seed, 60 + 7 * seed), 1.0)[0]) for seed in range(40))
+        self.assertGreater(paired, 200)            # the comparison above is of pages that pair a lot, not of empty answers
+
+    def test_a_page_of_many_strokes_far_apart_is_paired_in_a_blink_not_minutes(self):
+        import random
+        import time
+        rng = random.Random(3)
+        paths = []
+        for _ in range(8000):
+            start, length, across = rng.uniform(0, 1500), rng.uniform(600, 1400), rng.uniform(0, 4_000_000)
+            paths.append([['M', start, across], ['L', start + length, across]] if rng.random() < 0.5 else [['M', across, start], ['L', across, start + length]])
+        page = page_with(paths, width=2000, height=2000)
+        started = time.time()
+        bands, _, stats = open_wall_bands(page, 1.0)
+        self.assertLess(time.time() - started, 3.0)        # comparing every stroke with every other took 21 seconds for this page
+        self.assertGreater(stats['viableRuns'], 7000)      # the strokes are long enough to be walls; they are simply far from one another
+        self.assertLess(len(bands), stats['viableRuns'] // 2)
 
 
 class RegularArrayTests(unittest.TestCase):
@@ -1551,6 +1654,290 @@ class AngledWingTests(unittest.TestCase):
         stacked = stack_scenes([scene, scene])
         self.assertEqual(stacked['summary']['angledWalls'], 16)
         validate_trace_scene(stacked)
+
+
+def corner_page(*tags, side='left', gap=870.0, crossing=(0, 0, 100, 2000), between=None, with_crossing=True):
+    """A 100 mm wall that crosses the line of another and, `gap` mm from its face, the start of that other wall (`side` 'left'), or the end of it (`side` 'right'): a door beside a wall that
+    crosses its line, with wall on one side only along that line. A long wall far below keeps the plan a plan."""
+    if side == 'left':
+        crossing_rect, piece = crossing, (crossing[2] + gap, 800, 3000, 900)
+    else:
+        piece = (200, 800, 2000, 900)
+        crossing_rect = (2000 + gap, 0, 2100 + gap, 2000)
+    shapes = ([crossing_rect] if with_crossing else []) + [piece, (0, 3000, 3000, 3100)] + ([between] if between else [])
+    page = page_with([rect_path(*shape) for shape in shapes], width=3200, height=3300, paint=[{'fill': True, 'fillColor': [0, 0, 0, 255]}] * len(shapes))
+    page['openingTags'] = tags_from_lines([{'text': text, 'box': (x, y, x + 60.0, y + 8.0)} for text, x, y in tags])
+    return page
+
+
+class CornerOpeningRecoveryTests(unittest.TestCase):
+    """A door beside a wall that crosses its line has wall on one side only along that line, so the ordinary reader sees no gap; a tag of the gap's width beside it brings it back."""
+
+    def test_without_a_tag_the_gap_beside_a_crossing_wall_is_not_an_opening(self):
+        summary = build_scene(extracted_for(corner_page()), 1, 1.0)['summary']
+        self.assertEqual((summary['openings'], summary['wallRuns']), (0, 3))
+
+    def test_a_tag_of_the_gap_s_width_beside_it_finds_the_opening_at_the_wall_s_face(self):
+        scene = build_scene(extracted_for(corner_page(('870 @ 2040', 300, 400))), 1, 1.0)
+        summary = scene['summary']
+        self.assertEqual((summary['openings'], summary['doors'], summary['wallRuns']), (1, 1, 3))
+        self.assertEqual(summary['openingTags'], {'found': 1, 'matched': 1, 'recovered': 1, 'atWall': 1, 'unmatchedWindows': 0, 'unmatchedDoors': 0, 'doorHeadMm': 2040.0})
+        opening = opening_of(scene)
+        self.assertEqual((opening['opening']['kind'], opening['opening']['source'], opening['opening']['widthMm'], opening['opening']['headMm']), ('door', 'tag', 870.0, 2040.0))
+        xs = opening['positions'][0::3]
+        self.assertEqual((round(min(xs) * 1000), round(max(xs) * 1000)), (100, 970))                  # from the crossing wall's face to the start of the wall
+        note = ' '.join(ref['note'] for ref in opening['sourceRefs'])
+        self.assertIn('the side of a wall that crosses its line', note)
+        self.assertIn('found only because', note)
+        text = ' '.join(scene['assumptions'])
+        self.assertIn('1 of those openings stands against the side of a wall that crosses its line', text)
+        self.assertNotIn('shorter than the wall reader', text)
+        validate_trace_scene(scene)
+
+    def test_the_gap_at_the_other_end_of_a_wall_is_found_the_same_way(self):
+        scene = build_scene(extracted_for(corner_page(('870 @ 2040', 2100, 400), side='right')), 1, 1.0)
+        self.assertEqual((scene['summary']['openings'], scene['summary']['openingTags']['atWall']), (1, 1))
+        xs = opening_of(scene)['positions'][0::3]
+        self.assertEqual((round(min(xs) * 1000), round(max(xs) * 1000)), (2000, 2870))
+
+    def test_a_window_tag_finds_a_window_with_its_sill(self):
+        scene = build_scene(extracted_for(corner_page(('1200H -870W ASW', 300, 400))), 1, 1.0)
+        self.assertEqual((scene['summary']['openings'], scene['summary']['windows']), (1, 1))
+        self.assertGreater(opening_of(scene)['opening']['sillMm'], 0)
+
+    def test_nothing_is_found_for_a_tag_of_another_width_or_far_away_or_with_no_crossing_wall(self):
+        for page in (corner_page(('1500 @ 2040', 300, 400)), corner_page(('870 @ 2040', 300, 9000)), corner_page(('870 @ 2040', 300, 2600)), corner_page(('870 @ 2040', 300, 400), with_crossing=False),
+                     corner_page(('870 @ 2040', 300, 400), crossing=(0, 0, 100, 700))):          # the last crossing wall ends before it reaches the line
+            summary = build_scene(extracted_for(page), 1, 1.0)['summary']
+            self.assertEqual(summary['openings'], 0)
+            self.assertEqual(summary['openingTags']['recovered'], 0)
+            self.assertNotIn('atWall', summary['openingTags'])
+
+    def test_something_standing_in_the_gap_is_not_a_gap(self):
+        scene = build_scene(extracted_for(corner_page(('870 @ 2040', 300, 400), between=(500, 800, 600, 900))), 1, 1.0)
+        self.assertEqual(scene['summary']['openings'], 0)
+
+    def test_a_gap_the_ordinary_reader_found_is_never_found_again_and_a_tag_is_used_once(self):
+        # two collinear bands with a 1000 mm gap, and a crossing wall 870 mm from the start of the left one: the one tag fits both gaps and is taken by the gap the ordinary reader found
+        shapes = [(1000, 500, 2000, 600), (3000, 500, 4000, 600), (30, 0, 130, 1100)]
+        page = page_with([rect_path(*shape) for shape in shapes], width=4200, height=3300, paint=[{'fill': True, 'fillColor': [0, 0, 0, 255]}] * 3)
+        page['openingTags'] = tags_from_lines([{'text': '900 @ 2040', 'box': (1500, 300, 1560, 308)}])
+        summary = build_scene(extracted_for(page), 1, 1.0)['summary']
+        self.assertEqual((summary['openings'], summary['openingTags']['matched']), (1, 1))
+        self.assertNotIn('atWall', summary['openingTags'])
+
+    def test_a_crossing_wall_standing_inside_a_gap_that_was_found_makes_no_second_opening_over_it(self):
+        # bands 1000-2000 and 3000-4000 leave a 1000 mm gap the ordinary reader finds; a crossing wall stands in it, 500 mm from the right band; a 500 mm tag points at the space between them
+        shapes = [(1000, 500, 2000, 600), (3000, 500, 4000, 600), (2400, 0, 2500, 1100)]
+        page = page_with([rect_path(*shape) for shape in shapes], width=4200, height=3300, paint=[{'fill': True, 'fillColor': [0, 0, 0, 255]}] * 3)
+        page['openingTags'] = tags_from_lines([{'text': '500 @ 2040', 'box': (2600, 300, 2660, 308)}])
+        summary = build_scene(extracted_for(page), 1, 1.0)['summary']
+        self.assertEqual((summary['openings'], summary['openingTags']['recovered'], summary['openingTags']['unmatchedDoors']), (1, 0, 1))
+
+    def test_one_tag_makes_one_opening_even_when_two_gaps_fit_it(self):
+        # the wall piece between two crossing walls, each 870 mm from one end of it, and one tag between them
+        shapes = [(0, 0, 100, 2000), (970, 800, 2000, 900), (2870, 0, 2970, 2000), (0, 3000, 3000, 3100)]
+        page = page_with([rect_path(*shape) for shape in shapes], width=3200, height=3300, paint=[{'fill': True, 'fillColor': [0, 0, 0, 255]}] * 4)
+        page['openingTags'] = tags_from_lines([{'text': '870 @ 2040', 'box': (1400, 400, 1460, 408)}])
+        summary = build_scene(extracted_for(page), 1, 1.0)['summary']
+        self.assertEqual((summary['openings'], summary['openingTags']['atWall'], summary['openingTags']['matched']), (1, 1, 1))
+
+    def test_a_sheet_with_no_tags_reads_exactly_as_before(self):
+        page = corner_page()
+        self.assertEqual(build_scene(extracted_for(page), 1, 1.0), build_scene(extracted_for(dict(page, openingTags=[])), 1, 1.0))
+
+
+def dimension_string(text, x, y):
+    return {'text': text, 'valueMm': float(text.replace(',', '')), 'x': x, 'y': y, 'box': [x - 20.0, y - 4.0, x + 20.0, y + 4.0]}
+
+
+def house_with_dimensions(*strings, thickness_mm=212):
+    page = filled_house(thickness_mm)
+    page['dimensionStrings'] = list(strings)
+    return page
+
+
+class DimensionCheckSceneTests(unittest.TestCase):
+    """The sheet's own overall dimensions, when it prints any, are checked against the walls' overall size, and agreement is reported on the scene."""
+
+    ABOVE = dimension_string('22580', 520, 120)      # the house is 640 x 440 points, 22,579 x 15,523 mm at 1:100
+    BESIDE = dimension_string('15520', 170, 370)
+
+    def test_strings_beside_the_house_that_match_its_size_are_reported_on_the_scene(self):
+        scene = build_scene(extracted_for(house_with_dimensions(self.ABOVE, self.BESIDE)), 1, MM_PER_PT)
+        self.assertEqual(scene['summary']['dimensionCheck'], {
+            'checked': 2, 'page': 1,
+            'agree': [{'axis': 'width', 'modelMm': 22578, 'sheetMm': 22580, 'text': '22580'}, {'axis': 'depth', 'modelMm': 15522, 'sheetMm': 15520, 'text': '15520'}]})
+        validate_trace_scene(scene)
+
+    def test_a_sheet_that_prints_no_dimension_strings_has_no_check_and_the_scene_is_as_it_was(self):
+        plain = build_scene(extracted_for(filled_house(212)), 1, MM_PER_PT)
+        empty = build_scene(extracted_for(house_with_dimensions()), 1, MM_PER_PT)
+        self.assertNotIn('dimensionCheck', plain['summary'])
+        self.assertEqual(plain, empty)
+
+    def test_strings_that_do_not_match_are_counted_and_confirm_nothing(self):
+        scene = build_scene(extracted_for(house_with_dimensions(dimension_string('18000', 520, 120))), 1, MM_PER_PT)
+        self.assertEqual(scene['summary']['dimensionCheck'], {'checked': 1, 'page': 1, 'agree': []})
+
+    def test_a_scale_that_is_wrong_by_a_factor_does_not_agree_with_the_strings(self):
+        scene = build_scene(extracted_for(house_with_dimensions(self.ABOVE, self.BESIDE)), 1, MM_PER_PT / 2)
+        self.assertEqual(scene['summary']['dimensionCheck']['agree'], [])
+
+    def test_the_check_does_not_change_what_was_read(self):
+        with_strings = build_scene(extracted_for(house_with_dimensions(self.ABOVE, self.BESIDE)), 1, MM_PER_PT)
+        without = build_scene(extracted_for(filled_house(212)), 1, MM_PER_PT)
+        for scene in (with_strings, without):
+            scene['summary'].pop('dimensionCheck', None)
+        self.assertEqual(with_strings, without)
+
+    def test_stacked_floors_keep_the_ground_floor_s_check(self):
+        ground = house_with_dimensions(self.ABOVE, self.BESIDE)
+        first = page_with([rect_path(x, y, x + w, y + h) for x, y, w, h in [(260, 200, 300, 6), (260, 500, 300, 6), (260, 200, 6, 300), (554, 200, 6, 306)]],
+                          number=2, paint=[{'fill': True, 'fillColor': [0, 0, 0, 255]}] * 4)
+        extracted = {'source': {'name': 'set.pdf', 'sha256': 'a' * 64, 'pageCount': 2}, 'pages': [ground, first]}
+        stacked = stack_scenes([build_scene(extracted, 1, MM_PER_PT), build_scene(extracted, 2, MM_PER_PT)])
+        self.assertEqual(stacked['summary']['dimensionCheck']['page'], 1)
+        self.assertEqual([item['axis'] for item in stacked['summary']['dimensionCheck']['agree']], ['width', 'depth'])
+
+    @staticmethod
+    def many_walls(count):
+        """`count` irregular horizontal wall bands, read as that many wall runs, and the two strings that match their overall size."""
+        rects = []
+        for i in range(count):
+            x0, length, y = 100 + (i * 37) % 200, 300 + (i * 53) % 400, 80 + i * 13 + (i % 5)
+            rects.append((x0, y, x0 + length, y + 6))
+        page = page_with([rect_path(*r) for r in rects], height=3000.0, paint=[{'fill': True, 'fillColor': [0, 0, 0, 255]}] * len(rects))
+        left, right = min(r[0] for r in rects), max(r[2] for r in rects)
+        top, bottom = min(r[1] for r in rects), max(r[3] for r in rects)
+        width_mm, depth_mm = round((right - left) * MM_PER_PT), round((bottom - top) * MM_PER_PT)
+        strings = [dimension_string(str(width_mm), (left + right) / 2.0, top - 40), dimension_string(str(depth_mm), left - 40, (top + bottom) / 2.0)]
+        page['dimensionStrings'] = strings
+        return build_scene(extracted_for(page), 1, MM_PER_PT), strings, (float(left), float(top), float(right), float(bottom))
+
+    def test_a_sheet_read_as_more_walls_than_a_plan_has_is_not_checked(self):
+        # Roof sheeting read as 170 "walls": two strings that happen to match its extent would be a coincidence, and a plan is never confirmed by one. The strings do agree on their own.
+        scene, strings, rect = self.many_walls(170)
+        self.assertGreater(scene['summary']['wallRuns'], 150)
+        self.assertEqual(len(check_dimensions(strings, rect, MM_PER_PT)['agree']), 2)
+        self.assertNotIn('dimensionCheck', scene['summary'])
+
+    def test_a_sheet_read_as_exactly_the_most_a_plan_has_is_still_checked(self):
+        scene, _, _ = self.many_walls(150)
+        self.assertEqual(scene['summary']['wallRuns'], 150)
+        self.assertEqual([item['axis'] for item in scene['summary']['dimensionCheck']['agree']], ['width', 'depth'])
+
+    def test_strings_on_a_tilted_sheet_turn_with_it_and_still_agree(self):
+        degrees = 20.0
+        page = tilted(filled_house(212), degrees)
+        cx, cy = page['widthPt'] / 2.0, page['heightPt'] / 2.0
+        c, s = math.cos(math.radians(degrees)), math.sin(math.radians(degrees))
+        turned = []
+        for item in (self.ABOVE, self.BESIDE):
+            x, y = cx + (item['x'] - cx) * c - (item['y'] - cy) * s, cy + (item['x'] - cx) * s + (item['y'] - cy) * c
+            turned.append(dict(item, x=x, y=y, box=[x - 20.0, y - 4.0, x + 20.0, y + 4.0]))
+        page['dimensionStrings'] = turned
+        scene = build_scene_straightened(extracted_for(page), 1, MM_PER_PT)
+        self.assertEqual([item['axis'] for item in scene['summary']['dimensionCheck']['agree']], ['width', 'depth'])
+
+
+def house_with_dashes(count, length_pt=17.0, pitch_pt=22.7, thickness_pt=2.0, x=420.0, top=210.0, lengths=None, pitches=None):
+    """The filled 212 mm house with a dashed line inside it: `count` filled bands drawn end to end down the page at x (a centre line or a portal drawn as dashes)."""
+    page = filled_house(212)
+    y = top
+    for i in range(count):
+        length = lengths[i] if lengths else length_pt
+        page['paths'].append({'commands': rect_path(x, y, x + thickness_pt, y + length), 'fill': True, 'fillColor': [0, 0, 0, 255]})
+        y += length + ((pitches[i] if pitches else pitch_pt - length_pt))
+    return page
+
+
+class DashedLineTests(unittest.TestCase):
+    """A dashed line (a centre line, a portal or a hidden line) is a row of equal short thin bands on one line; it is not a run of walls."""
+
+    HOUSE_WALLS = 8
+
+    def read(self, page):
+        scene = build_scene(extracted_for(page), 1, MM_PER_PT)
+        return scene['summary']
+
+    def test_a_dashed_line_of_equal_thin_pieces_is_not_read_as_walls(self):
+        summary = self.read(house_with_dashes(8))
+        self.assertEqual(summary['wallRuns'], self.HOUSE_WALLS)
+        self.assertEqual(summary['excludedRegularArray'], 8)
+
+    def test_the_house_alone_reads_as_it_did(self):
+        summary = self.read(filled_house(212))
+        self.assertEqual((summary['wallRuns'], summary['excludedRegularArray']), (self.HOUSE_WALLS, 0))
+
+    def test_pieces_as_thick_as_the_walls_are_wall_piers_and_are_kept(self):
+        summary = self.read(house_with_dashes(8, thickness_pt=212 / MM_PER_PT))
+        self.assertEqual(summary['wallRuns'], self.HOUSE_WALLS + 8)
+
+    def test_three_dashes_are_too_few_to_be_a_dashed_line(self):
+        self.assertEqual(self.read(house_with_dashes(3))['wallRuns'], self.HOUSE_WALLS + 3)
+
+    def test_pieces_at_an_uneven_pitch_are_kept(self):
+        pitches = [5.7, 20.0, 5.7, 31.0, 5.7, 12.0, 5.7, 25.0]
+        summary = self.read(house_with_dashes(8, pitches=pitches))
+        self.assertEqual(summary['wallRuns'], self.HOUSE_WALLS + 8)
+
+    def test_pieces_of_uneven_length_are_kept(self):
+        summary = self.read(house_with_dashes(8, lengths=[17, 30, 17, 44, 17, 25, 17, 36], pitch_pt=0, pitches=[5.7] * 8))
+        self.assertEqual(summary['wallRuns'], self.HOUSE_WALLS + 8)
+
+    def test_long_pieces_are_walls_not_dashes(self):
+        # 2.4 m pieces (68 pt) with 200 mm between: a row of wall panels, not dashes.
+        summary = self.read(house_with_dashes(4, length_pt=68.0, pitch_pt=73.7, top=160.0))
+        self.assertEqual(summary['wallRuns'], self.HOUSE_WALLS + 4)
+
+
+class ContainedBandTests(unittest.TestCase):
+    """A band lying wholly inside a longer wall band is the same wall drawn twice (a centre line, a second outline, a run of dashes as thick as the wall), not another wall."""
+
+    def read(self, extra):
+        page = filled_house(212)
+        for x, y, w, h in extra:
+            page['paths'].append({'commands': rect_path(x, y, x + w, y + h), 'fill': True, 'fillColor': [0, 0, 0, 255]})
+        return build_scene(extracted_for(page), 1, MM_PER_PT)['summary']
+
+    def test_a_piece_inside_a_wall_is_dropped_and_counted(self):
+        # The left wall is 200..206 wide and 150..590 down the page; a piece of the same thickness, 1 pt off its line (not merged with it), lies inside it.
+        t = 212 / MM_PER_PT
+        summary = self.read([(201.0, 300, t, 40)])
+        self.assertEqual((summary['wallRuns'], summary['excludedRegularArray']), (8, 1))
+
+    def test_a_row_of_pieces_as_thick_as_the_wall_inside_it_is_dropped_too(self):
+        t = 212 / MM_PER_PT
+        summary = self.read([(201.0, 200 + 30 * i, t, 20) for i in range(8)])
+        self.assertEqual((summary['wallRuns'], summary['excludedRegularArray']), (8, 8))
+
+    def test_a_piece_beside_the_far_end_of_a_wall_made_of_several_pieces_is_inside_it(self):
+        # Three abutting pieces are one wall (a merged band keeps its first piece's rectangle, so the whole wall, not that rectangle, is what the piece is judged against); the piece is 1 pt off the wall's line, so it is not merged.
+        t = 212 / MM_PER_PT
+        summary = self.read([(230, 300, 100, t), (330, 300, 100, t), (430, 300, 100, t), (460, 301.0, 40, t)])
+        self.assertEqual((summary['wallRuns'], summary['excludedRegularArray']), (9, 1))
+
+    def test_a_wall_that_only_touches_another_is_kept(self):
+        # A partition from the middle of the top wall down to the middle of the bottom wall touches both and is inside neither.
+        summary = self.read([(500, 150 + 212 / MM_PER_PT, 212 / MM_PER_PT, 200)])
+        self.assertEqual(summary['wallRuns'], 9)
+
+    def test_a_piece_that_sticks_out_sideways_by_more_than_the_tolerance_is_kept(self):
+        t = 212 / MM_PER_PT
+        summary = self.read([(204, 300, t, 40)])      # inside the left wall's length, but 4 pt (141 mm) off its line
+        self.assertEqual(summary['wallRuns'], 9)
+
+    def test_two_equal_pieces_over_each_other_are_not_both_dropped(self):
+        t = 212 / MM_PER_PT
+        summary = self.read([(300, 250, 100, t), (300, 251, 100, t)])     # each lies inside the other: neither is longer, so both stay
+        self.assertEqual(summary['wallRuns'], 10)
+
+    def test_a_wall_that_sticks_out_past_the_end_of_another_is_kept(self):
+        t = 212 / MM_PER_PT
+        summary = self.read([(204, 500, t, 200)])     # beside the left wall's line, from inside it (it ends at 590) down past its end
+        self.assertEqual(summary['wallRuns'], 9)
+
 
 
 if __name__ == '__main__':

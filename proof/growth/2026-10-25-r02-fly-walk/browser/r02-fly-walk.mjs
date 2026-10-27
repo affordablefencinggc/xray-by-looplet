@@ -6,7 +6,7 @@
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import { chromium } from "playwright";
-import { boot, clean, finish, makeEvidence, modelPixels, openDesignInVisualise, openDesignWorkspace, openRuffles, repoRootOf, scrollCanvasIntoView, shotWriter, viewports } from "../../2026-10-25-r01-orbit-pan-zoom-fit/browser/walk-lib.mjs";
+import { boot, clean, finish, makeEvidence, modelPixels, openDesignInVisualise, openDesignWorkspace, repoRootOf, scrollCanvasIntoView, shotWriter, viewports } from "../../2026-10-25-r01-orbit-pan-zoom-fit/browser/walk-lib.mjs";
 
 const repoRoot = repoRootOf(import.meta.url), packageDir = join(import.meta.dirname, "..");
 const baseUrl = process.argv.find((a) => a.startsWith("http")) ?? "http://127.0.0.1:8080/";
@@ -14,7 +14,7 @@ const red = process.argv.includes("--expect-red");
 const tag = (process.argv.find((a) => a.startsWith("--tag=")) ?? "").slice(6);
 const resultPath = join(import.meta.dirname, red ? `r02-fly-walk-red${tag ? "-" + tag : ""}.json` : "r02-fly-walk.json");
 const evidence = makeEvidence({ schema: "xray.r02.fly-walk/v1", baseUrl, mode: red ? "red" : "green", repoRoot,
-  sourcePaths: ["src/studio/FirstPersonNavigation.ts", "src/studio/architect/Architect3D.tsx", "src/studio/architect/ArchitectWalkStart.tsx", "src/studio/architect/walkLevels.ts", "src/studio/architect/architect.css", "src/studio/SourceBuildingViewer.tsx", "src/studio/walkCollision.ts", "src/studio/navigationMovement.ts"] });
+  sourcePaths: ["src/studio/FirstPersonNavigation.ts", "src/studio/architect/Architect3D.tsx", "src/studio/architect/ArchitectWalkStart.tsx", "src/studio/architect/walkLevels.ts", "src/studio/architect/architect.css", "src/studio/walkStartPlacement.css", "src/studio/SourceBuildingViewer.tsx", "src/studio/walkCollision.ts", "src/studio/navigationMovement.ts"] });
 const shot = shotWriter({ packageDir, evidence, red, redDir: tag ? `runs-red-${tag}` : "runs-red" });
 const round = (n, d = 3) => Math.round(n * 10 ** d) / 10 ** d;
 const area = (m) => (m?.box ? m.box.bw * m.box.bh : 0);
@@ -35,7 +35,7 @@ try {
       const hold = async (code, ms) => { await canvas.focus(); await page.keyboard.down(code); await page.waitForTimeout(ms); await page.keyboard.up(code); await page.waitForTimeout(400); };
       const settled = async () => { await page.waitForFunction((s) => { const c = document.querySelector(s); return c && c.dataset.navigationTransition === "idle"; }, sel, { timeout: 15000 }); await page.waitForTimeout(300); };
       const levelText = await page.locator("select").filter({ hasText: /FFL/ }).first().innerText().catch(() => "");
-      note("the-visible-floor-control-reads-ground-ffl-0", `level control text: ${levelText.replace(/\s+/g, " ").trim()}`, /Ground/.test(levelText) && /0\.000/.test(levelText));
+      note("the-visible-floor-control-reads-ground-ffl-0", `level control text: ${clean(levelText).replace(/\s+/g, " ").trim()}`, /Ground/.test(levelText) && /0\.000/.test(levelText));
 
       // ---- Fly ----
       const t0 = await tele();
@@ -180,7 +180,7 @@ try {
 
       // A second level: add it with the Level button, draw its slab with the Slab tool, and walk it at its own floor.
       { await page.getByRole("button", { name: /Level/ }).filter({ hasText: /^\s*Level\s*$/ }).first().click(); await page.waitForTimeout(800);
-        const levelSelect = page.locator('select[aria-label="Design level"]'), chosen = () => levelSelect.evaluate((s) => s.options[s.selectedIndex].text.replace(/\s+/g, " "));
+        const levelSelect = page.locator('select[aria-label="Design level"]'), chosen = async () => clean(await levelSelect.evaluate((s) => s.options[s.selectedIndex].text)).replace(/\s+/g, " ");
         note("the-visible-level-control-reads-level-1-ffl-3-000", `level control: ${await chosen()}`, /Level 1/.test(await chosen()) && /3\.000/.test(await chosen()));
         await page.getByRole("button", { name: "Slab", exact: true }).click(); await page.waitForTimeout(300);
         const svg = page.locator("svg.architect-plan"); await svg.evaluate((el) => el.scrollIntoView({ block: "center" })); await page.waitForTimeout(400);
@@ -197,6 +197,13 @@ try {
         const p = await openPicker(), dlg = page.getByRole("dialog"), railButtons = await dlg.locator(".walk-floor-rail button").allInnerTexts(), dialogText = (await dlg.innerText()).replace(/\s+/g, " ");
         note("the-floor-rail-offers-only-the-floors-in-the-3d-view", `rail: ${railButtons.map((t) => t.replace(/\s+/g, " ")).join(" ; ")}`, railButtons.length === 1 && /Level 1/.test(railButtons[0]) && /3\.00 m/.test(railButtons[0]));
         note("the-picker-says-how-to-bring-the-other-floor-in", `note: ${/Ground is not in the 3D view\. Turn on All levels in 3D to walk it\./.exec(dialogText)?.[0] ?? "missing"}`, /Ground is not in the 3D view\. Turn on All levels in 3D to walk it\./.test(dialogText));
+        const guidanceFit = await dlg.evaluate((dialog) => {
+          const guidance = dialog.querySelector(".walk-start-main > p:last-child");
+          if (!guidance) return null;
+          const d = dialog.getBoundingClientRect(), g = guidance.getBoundingClientRect();
+          return { guidanceBottom: Math.round(g.bottom), dialogBottom: Math.round(d.bottom), fits: g.bottom <= d.bottom - 8 };
+        });
+        note("the-walk-picker-final-guidance-fits-within-the-dialog", guidanceFit ? `guidance bottom ${guidanceFit.guidanceBottom}px, dialog bottom ${guidanceFit.dialogBottom}px` : "guidance missing", !!guidanceFit && guidanceFit.fits);
         const contrast = await dlg.locator(".walk-floor-rail button[aria-pressed=true]").first().evaluate((button) => {
           const parse = (c) => { const m = /rgba?\(([^)]+)\)/.exec(c).slice(1)[0].split(",").map((v) => parseFloat(v)); return { r: m[0], g: m[1], b: m[2], a: m[3] ?? 1 }; };
           const lum = ({ r, g, b }) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
@@ -211,7 +218,7 @@ try {
         const l1 = await tele();
         note("walking-on-level-1-puts-the-feet-at-its-floor", `feet y ${round(l1.feet[1], 3)} m; the level control reads ${await chosen()}`, Math.abs(l1.feet[1] - 3) < 0.01 && /3\.000/.test(await chosen()));
         const l1Label = (await page.locator(".architect-3d-floor").allInnerTexts()).join(" | ");
-        note("the-walk-strip-names-the-floor-the-feet-are-on", `strip: ${l1Label}`, /Walking on Level 1 \| floor at 3\.000 m/.test(clean(l1Label)));
+        note("the-walk-strip-names-the-floor-the-feet-are-on", `strip: ${clean(l1Label)}`, /Walking on Level 1 \| floor at 3\.000 m/.test(clean(l1Label)));
         const edge = await walkUntilBlocked(); await shot(page, vp.name, "13-level-1-slab-edge.png", "Walking to the edge of the Level 1 slab: the feet stop on the slab, still at 3.000 m"); await edge.release();
         note("the-slab-edge-stops-the-feet-on-level-1", `blocked at z ${edge.at ? round(edge.at.feet[2], 3) : "never"}; feet y ${edge.at ? round(edge.at.feet[1], 3) : "-"} (the slab edge is on z 0.500)`, !!edge.at && edge.at.feet[2] > 0.5 && edge.at.feet[2] < 1.2 && Math.abs(edge.at.feet[1] - 3) < 0.01);
         await leaveWalk();
@@ -237,7 +244,8 @@ try {
     }
 
     // ---- Fly and walk in the catalogued viewer (Visualise > Existing building visualisation) ----
-    for (const model of [{ label: "Authored design (the demonstration design shown in Visualise)", open: (p) => openDesignInVisualise(p), walkable: true }, { label: "Prepared reconstruction (the bundled Ruffles sample)", open: (p) => openRuffles(p, repoRoot), walkable: false }]) {
+    // The refreshed proof uses the authored demonstration only. The bundled reconstruction is not an approved synthetic fixture for this run.
+    for (const model of [{ label: "Authored design (the demonstration design shown in Visualise)", open: (p) => openDesignInVisualise(p), walkable: true }]) {
       const errors2 = [], run2 = { name: vp.name, viewport: vp, model: model.label, steps: [] }; evidence.runs.push(run2);
       const note2 = (id, text, pass = true) => { run2.steps.push({ id, pass, text }); if (!pass) throw Error(`${vp.name}: ${model.label}: ${id}: ${text}`); };
       const tag = model.walkable ? "authored-in-visualise" : "ruffles-reconstruction";

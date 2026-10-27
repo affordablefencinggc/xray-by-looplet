@@ -38,8 +38,10 @@ import hashlib
 import json
 import math
 import sys
+from bisect import bisect_left, bisect_right
 from pathlib import Path
 
+from xray.dimension_strings import DIMENSION_CHECK_MAX_WALLS, check_dimensions, clean_dimension_strings
 from xray.opening_tags import MAX_DISTANCE_MM as MAX_TAG_DISTANCE_MM
 from xray.opening_tags import MIN_SILL_MM, clean_tags, distance_to_gap_mm, door_head_mm, match_tags, opening_levels, width_fits
 from xray.source_building import SCHEMA
@@ -571,7 +573,12 @@ def straighten_page(page, degrees):
         corners = [_turn(frame, tag['box'][a], tag['box'][b], False) for a in (0, 2) for b in (1, 3)]
         x, y = _turn(frame, tag['x'], tag['y'], False)
         tags.append(dict(tag, x=x, y=y, box=[min(c[0] for c in corners), min(c[1] for c in corners), max(c[0] for c in corners), max(c[1] for c in corners)], pageBox=list(tag['box'])))
-    return dict(page, paths=paths, openingTags=tags, frame=frame,
+    strings = []
+    for item in page.get('dimensionStrings') or []:
+        corners = [_turn(frame, item['box'][a], item['box'][b], False) for a in (0, 2) for b in (1, 3)]
+        x, y = _turn(frame, item['x'], item['y'], False)
+        strings.append(dict(item, x=x, y=y, box=[min(c[0] for c in corners), min(c[1] for c in corners), max(c[0] for c in corners), max(c[1] for c in corners)]))
+    return dict(page, paths=paths, openingTags=tags, dimensionStrings=strings, frame=frame,
                 widthPt=turned_width, heightPt=turned_height)
 
 
@@ -1094,6 +1101,15 @@ def open_wall_bands(page, mm_per_pt):
     gaps = []
     used_face = set()
     used_partner = set()
+    # A partner lies a wall's width away: only the strokes of the same direction whose centre line is between WALL_MIN_MM and WALL_MAX_MM from this one are looked at (found by
+    # position, not by comparing with every stroke on the page), and in the order they came, so the answers are exactly those of comparing every stroke with every other.
+    by_direction = {}
+    for position, run in enumerate(viable):
+        by_direction.setdefault(run[0], []).append((run[1], position))
+    for items in by_direction.values():
+        items.sort()
+    centre_lines = {direction: [centre for centre, _ in items] for direction, items in by_direction.items()}
+    nearest_pt, farthest_pt = WALL_MIN_MM / mm_per_pt - 1.0, WALL_MAX_MM / mm_per_pt + 1.0
     # Longest stroke first, so a wall's outer face claims its own facing pieces
     # before a shorter stroke can claim them as part of something else.
     for index in sorted(range(len(viable)), key=lambda i: -(viable[i][3] - viable[i][2])):
@@ -1102,7 +1118,11 @@ def open_wall_bands(page, mm_per_pt):
         run = viable[index]
         for side in (-1, 1):
             candidates = []
-            for other_index, other in enumerate(viable):
+            centres, items = centre_lines[run[0]], by_direction[run[0]]
+            first = bisect_left(centres, run[1] + nearest_pt) if side > 0 else bisect_left(centres, run[1] - farthest_pt)
+            last = bisect_right(centres, run[1] + farthest_pt) if side > 0 else bisect_right(centres, run[1] - nearest_pt)
+            for other_index in sorted(position for _, position in items[first:last]):
+                other = viable[other_index]
                 if other_index == index or other_index in used_partner \
                         or other_index in used_face or other[0] != run[0]:
                     continue
@@ -1331,6 +1351,90 @@ def drop_regular_arrays(bands, mm_per_pt, min_members=4, max_spacing_mm=450.0,
             keep.append(group[index])
             index += 1
     return keep, {'dropped': dropped}
+
+
+# A dashed line (a centre line, a portal frame, a hidden edge) is a row of equal short bands on one line. It is dropped only when its pieces are thinner than the plan's walls: a row of
+# equal wall piers between identical windows is as thick as the wall and stays.
+DASH_MIN_PIECES = 4
+DASH_MAX_LENGTH_MM = 1500.0
+DASH_THIN_RATIO = 0.6
+DASH_LENGTH_TOL = 0.2
+DASH_PITCH_TOL = 0.25
+DASH_LINE_TOL_PT = 0.5
+
+
+def drop_dashed_lines(bands, mm_per_pt):
+    """Discard dashed lines read as walls: DASH_MIN_PIECES or more short bands end to end on one line, of near-equal length and pitch, all thinner than the plan's walls.
+
+    The plan's wall thickness is the median thickness of the bands longer than a dash. A sheet with no such band keeps everything (nothing says what a wall is there).
+    """
+    if not bands:
+        return bands, {'dropped': 0}
+    long_bands = sorted(b['thicknessMm'] for b in bands if b['lengthMm'] > DASH_MAX_LENGTH_MM)
+    if not long_bands:
+        return bands, {'dropped': 0}
+    wall_mm = long_bands[len(long_bands) // 2]
+    candidates = [b for b in bands if b['lengthMm'] <= DASH_MAX_LENGTH_MM and b['thicknessMm'] < DASH_THIN_RATIO * wall_mm]
+    lines = {}
+    for band in candidates:
+        lines.setdefault((band['axis'], round(band['perp'] / DASH_LINE_TOL_PT)), []).append(band)
+    dashes = set()
+    for line in lines.values():
+        line.sort(key=lambda b: b['a'])
+        start = 0
+        while start < len(line):
+            run = [line[start]]
+            length, pitch = line[start]['lengthMm'], None
+            for band in line[start + 1:]:
+                gap = (band['a'] - run[-1]['b']) * mm_per_pt
+                if gap <= 0 or gap > DASH_MAX_LENGTH_MM or abs(band['lengthMm'] - length) > DASH_LENGTH_TOL * length:
+                    break
+                if pitch is not None and abs(gap - pitch) > DASH_PITCH_TOL * pitch:
+                    break
+                pitch = gap if pitch is None else pitch
+                run.append(band)
+            if len(run) >= DASH_MIN_PIECES:
+                dashes.update(id(band) for band in run)
+                start += len(run)
+            else:
+                start += 1
+    kept = [b for b in bands if id(b) not in dashes]
+    return kept, {'dropped': len(bands) - len(kept)}
+
+
+# A band wholly inside a longer wall band (to this tolerance) is the same wall drawn again: a centre line, a second outline, a row of dashes as thick as the wall.
+CONTAINED_TOL_MM = 60.0
+CONTAINED_BUCKET_PT = 40.0
+
+
+def drop_contained_bands(bands, mm_per_pt):
+    """Discard bands lying wholly inside a longer band (within CONTAINED_TOL_MM), which are the same wall drawn again rather than another wall."""
+    if len(bands) < 2:
+        return bands, {'dropped': 0}
+    tol = CONTAINED_TOL_MM / mm_per_pt
+    # A merged band's `rect` is its first piece's, so the box is rebuilt from its line, its ends and its thickness.
+    boxes = {}
+    for band in bands:
+        x0, x1, y0, y1 = _extents(band['axis'], band['perp'], band['a'], band['b'], band['thicknessMm'] / mm_per_pt)
+        boxes[id(band)] = (x0, y0, x1, y1)
+    buckets = {}
+    for band in bands:
+        x0, y0, x1, y1 = boxes[id(band)]
+        for bx in range(int(x0 // CONTAINED_BUCKET_PT), int(x1 // CONTAINED_BUCKET_PT) + 1):
+            for by in range(int(y0 // CONTAINED_BUCKET_PT), int(y1 // CONTAINED_BUCKET_PT) + 1):
+                buckets.setdefault((bx, by), []).append(band)
+    inside = set()
+    for band in bands:
+        x0, y0, x1, y1 = boxes[id(band)]
+        for other in buckets.get((int(x0 // CONTAINED_BUCKET_PT), int(y0 // CONTAINED_BUCKET_PT)), []):
+            if other is band or other['lengthMm'] <= band['lengthMm']:
+                continue
+            ox0, oy0, ox1, oy1 = boxes[id(other)]
+            if ox0 - tol <= x0 and oy0 - tol <= y0 and x1 <= ox1 + tol and y1 <= oy1 + tol:
+                inside.add(id(band))
+                break
+    kept = [band for band in bands if id(band) not in inside]
+    return kept, {'dropped': len(bands) - len(kept)}
 
 
 # --- window and door symbols ------------------------------------------------
@@ -1660,6 +1764,54 @@ def recover_tagged_openings(tags, bands, stubs, gaps, mm_per_pt):
     return found
 
 
+def recover_corner_openings(tags, bands, stubs, gaps, mm_per_pt):
+    """Openings that a tag points to beside the side of a wall that crosses their line, as [(index into tags, gap)].
+
+    A door or window drawn against a corner has wall on one side only along its own line: the other side is the face of the wall that crosses it. The ordinary reader needs two collinear
+    wall pieces to see a gap, so it misses these. For a tag nothing was found for: the space between the face of a crossing wall and the start (or end) of a wall piece on a line the
+    crossing wall reaches, when its width fits the tag's stated width, it lies within the tag's reach, nothing stands in it, and it overlaps no opening already found. The nearest is
+    settled first, one gap per tag and one tag per gap. Nothing is recovered without a tag, so a sheet with none reads exactly as before. `stubs` are the short wall pieces the wall
+    reader drops: they only count as something standing in the space.
+    """
+    tolerance_pt = STUB_COLLINEAR_TOL_MM / mm_per_pt
+    reach_mm = MAX_TAG_DISTANCE_MM + OPENING_MAX_MM
+    candidates = []
+    for tag_index, tag in enumerate(tags):
+        near = [piece for piece in bands if _rect_gap_mm(tag['box'], piece['rect'], mm_per_pt) <= reach_mm]
+        for axis, across in (('h', 'v'), ('v', 'h')):
+            for piece in (item for item in near if item['axis'] == axis):
+                for wall in (item for item in near if item['axis'] == across):
+                    if not wall['a'] - tolerance_pt <= piece['perp'] <= wall['b'] + tolerance_pt:
+                        continue                                    # the crossing wall does not reach this line
+                    half = wall['thicknessMm'] / mm_per_pt / 2.0
+                    for start, end in ((wall['perp'] + half, piece['a']), (piece['b'], wall['perp'] - half)):
+                        width_mm = (end - start) * mm_per_pt
+                        if not WINDOW_RULE_MIN_MM <= width_mm <= OPENING_MAX_MM:
+                            continue
+                        gap = {'axis': axis, 'perp': piece['perp'], 'a': start, 'b': end, 'thicknessMm': piece['thicknessMm'], 'widthMm': width_mm}
+                        distance = distance_to_gap_mm(tag, gap, mm_per_pt)
+                        if distance > MAX_TAG_DISTANCE_MM or not width_fits(tag, gap):
+                            continue
+                        half_thick = piece['thicknessMm'] / mm_per_pt / 2.0
+                        space = (start, gap['perp'] - half_thick, end, gap['perp'] + half_thick) if axis == 'h' else (gap['perp'] - half_thick, start, gap['perp'] + half_thick, end)
+                        if any(other is not wall and other is not piece and min(space[2], other['rect'][2]) - max(space[0], other['rect'][0]) > tolerance_pt
+                               and min(space[3], other['rect'][3]) - max(space[1], other['rect'][1]) > tolerance_pt for other in bands + stubs):
+                            continue                                # something stands in the space
+                        candidates.append((distance, abs(width_mm - tag['widthMm']), tag_index, len(candidates), gap))
+    taken, used, found = [], set(), []
+
+    def overlaps(gap, others):
+        return any(gap['axis'] == other['axis'] and abs(gap['perp'] - other['perp']) <= tolerance_pt and not (gap['b'] <= other['a'] or gap['a'] >= other['b']) for other in others)
+
+    for _, _, tag_index, _, gap in sorted(candidates, key=lambda item: item[:4]):
+        if tag_index in used or overlaps(gap, gaps) or overlaps(gap, taken):
+            continue
+        used.add(tag_index)
+        taken.append(gap)
+        found.append((tag_index, gap))
+    return found
+
+
 MATERIALS = {
     'wall': {'color': '#e4ddcc', 'roughness': 0.88},
     'opening': {'color': '#65a5b0', 'opacity': 0.45, 'roughness': 0.25},
@@ -1841,6 +1993,9 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
               if within_region(region, band['axis'], band['perp'], band['a'], band['b'])]
     outside = len(candidates) - len(inside)
     bands, array_stats = drop_regular_arrays(merge_bands(inside, mm_per_pt), mm_per_pt)
+    bands, dashed_stats = drop_dashed_lines(bands, mm_per_pt)
+    bands, contained_stats = drop_contained_bands(bands, mm_per_pt)
+    array_stats = {'dropped': array_stats['dropped'] + dashed_stats['dropped'] + contained_stats['dropped']}
     kept_gaps = [gap for gap in face_gaps
                  if within_region(region, gap['axis'], gap['perp'], gap['a'], gap['b'])]
     symbol_gaps = [{key: symbol[key] for key in
@@ -1866,6 +2021,15 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
             bands = bands + [dict(stub) for stub in stubs if not any(stub['rect'] == band['rect'] for band in bands)]
         unmatched_tags = [tag for index, tag in enumerate(unmatched_tags) if index not in {item[0] for item in found}]
         recovered = len(found)
+    # What is still unmatched may stand beside the side of a wall that crosses its line (a door or window against a corner): wall on one side only along its own line.
+    at_wall = 0
+    if unmatched_tags and stroked_thickness_mm is None:
+        corner = recover_corner_openings(unmatched_tags, bands, short_wall_pieces(page, mm_per_pt, read_mode), gaps, mm_per_pt)
+        for tag_index, gap in corner:
+            gaps.append(dict(gap, kind=unmatched_tags[tag_index]['kind'], atWall=True))
+            tagged[len(gaps) - 1] = unmatched_tags[tag_index]
+        unmatched_tags = [tag for index, tag in enumerate(unmatched_tags) if index not in {item[0] for item in corner}]
+        at_wall = len(corner)
     if stroked_thickness_mm is None and gaps:
         bands = bands + jamb_pieces(gaps, bands, short_wall_pieces(page, mm_per_pt, read_mode), mm_per_pt)
     sheet_door_head = door_head_mm(tags)
@@ -1932,7 +2096,10 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
                 'fragments; the assembly and head/sill heights remain inferred. '
                 if gap.get('windowRules') else
                 f'Traced {gap["widthMm"]:.0f} mm gap between collinear wall bands. ')
-        if gap.get('recovered'):
+        if gap.get('atWall'):
+            note = (f'Traced {gap["widthMm"]:.0f} mm gap between the end of a wall piece and the side of a wall that crosses its line: found only because the tag printed on the sheet points to it '
+                    '(the wall reader needs wall on both sides along one line, so it saw no gap). ')
+        elif gap.get('recovered'):
             note = (f'Traced {gap["widthMm"]:.0f} mm gap beside a wall piece shorter than the wall reader\'s minimum: found only because the sheet\'s tag points to it '
                     '(the wall reader had dropped that piece, so it saw no gap). ')
         if tag:
@@ -1987,6 +2154,7 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
                 })
 
     roof_rect, roof_mesh = None, None
+    dimension_check = None
     roof_pitch, roof_form = DEFAULT_ROOF_PITCH_DEG, 'hip'
     roof_pitch_ratio = DEFAULT_ROOF_PITCH_RATIO
     roof_pitch_state, roof_form_state = 'inferred', 'inferred'
@@ -1997,6 +2165,11 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
                      min(band['rect'][1] for band in bands),
                      max(band['rect'][2] for band in bands),
                      max(band['rect'][3] for band in bands))
+        # The sheet's own overall dimensions, when it prints any, against the walls' overall size: agreement confirms the scale. Nothing is added for a sheet that prints none.
+        checked = (check_dimensions(clean_dimension_strings(page.get('dimensionStrings')), roof_rect, mm_per_pt)
+                   if len(bands) <= DIMENSION_CHECK_MAX_WALLS else None)
+        if checked:
+            dimension_check = dict(checked, page=number)
         if roof_spec:
             try:
                 roof_pitch = float(roof_spec.get('pitchDeg', DEFAULT_ROOF_PITCH_DEG))
@@ -2170,6 +2343,8 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
                + ' and its sill is the head less its stated height. Openings are measured from the walls, not from the tags.'
                + (f' {recovered} of those openings {"was" if recovered == 1 else "were"} found only because a tag pointed to {"it" if recovered == 1 else "them"} '
                   '(a wall piece beside it is shorter than the wall reader\'s minimum, so the wall reader saw no gap); that short piece is kept as wall.' if recovered else '')
+               + (f' {at_wall} of those openings {"stands" if at_wall == 1 else "stand"} against the side of a wall that crosses its line, with wall on one side only along it: '
+                  f'found only because a tag pointed to {"it" if at_wall == 1 else "them"}.' if at_wall else '')
                + (f' {len(unmatched_tags)} tag{"s sit" if len(unmatched_tags) != 1 else " sits"} away from every opening the engine found: '
                   f'{"those windows and doors are" if len(unmatched_tags) != 1 else "that window or door is"} missing from this model.' if unmatched_tags else '')]
               if tags else []),
@@ -2193,10 +2368,11 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
             'doors': sum(1 for gap in gaps if gap['kind'] == 'door'),
             'windows': sum(1 for gap in gaps if gap['kind'] == 'window'),
             'unclassifiedOpenings': sum(1 for gap in gaps if gap['kind'] == 'unclassified'),
-            'openingTags': {'found': len(tags), 'matched': len(tagged), 'recovered': recovered,
+            'openingTags': {'found': len(tags), 'matched': len(tagged), 'recovered': recovered + at_wall, **({'atWall': at_wall} if at_wall else {}),
                             'unmatchedWindows': sum(1 for tag in unmatched_tags if tag['kind'] == 'window'),
                             'unmatchedDoors': sum(1 for tag in unmatched_tags if tag['kind'] == 'door'),
                             'doorHeadMm': sheet_door_head},
+            **({'dimensionCheck': dimension_check} if dimension_check else {}),
             'roofFaces': roof_mesh['faces'] if roof_mesh else 0,
             'roofForm': roof_form if roof_mesh else None,
             'roofFormEvidence': roof_form_state if roof_mesh else None,

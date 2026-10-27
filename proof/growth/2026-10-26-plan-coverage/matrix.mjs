@@ -16,10 +16,11 @@ const fy = (y) => H - y;
 const f = (n) => String(Math.round(n * 100) / 100);
 
 /** The 8 wall segments for a wall of thickness t (points), as [x, y, w, h] with the top-left outer corner fixed, so a thicker wall grows inward. */
-function wallRects(t, shortReturn = false) {
+function wallRects(t, shortReturn = false, cornerDoor = false) {
   return [
     // shortReturn: the top wall's left piece is a 10 pt (353 mm) return, under the wall reader's 500 mm minimum, and the 80 pt gap sits between it and the rest of the wall.
-    ...(shortReturn ? [[X0, Y0, 10, t], [X0 + 90, Y0, WW - 90, t]] : [[X0, Y0, 80, t], [X0 + 160, Y0, WW - 160, t]]),
+    // cornerDoor: the top wall has no left piece at all: it starts 26 pt (917 mm) from the face of the left wall, so the door there has wall on one side only along its own line.
+    ...(cornerDoor ? [[X0 + t + 26, Y0, WW - t - 26, t]] : shortReturn ? [[X0, Y0, 10, t], [X0 + 90, Y0, WW - 90, t]] : [[X0, Y0, 80, t], [X0 + 160, Y0, WW - 160, t]]),
     [X0, Y0 + HH - t, 300, t], [X0 + 380, Y0 + HH - t, WW - 380, t],
     [X0, Y0, t, HH], [X0 + WW - t, Y0, t, HH],
     [X0 + 360, Y0 + t, t, 150], [X0 + 360, Y0 + 250, t, HH - 250 - t],
@@ -56,10 +57,10 @@ function tagText(tags, stray, t, text) {
   return lines.join("\n");
 }
 
-function drawing({ style, grey = 0, thicknessMm = 212, strokePt = 6, doors = null, shortReturn = false }) {
+function drawing({ style, grey = 0, thicknessMm = 212, strokePt = 6, doors = null, shortReturn = false, cornerDoor = false }) {
   const t = thicknessMm / MM_PER_PT, ops = [];
   let head;
-  for (const [x, y, w, h] of wallRects(t, shortReturn)) {
+  for (const [x, y, w, h] of wallRects(t, shortReturn, cornerDoor)) {
     const horizontal = w > h;
     if (style === "fill") ops.push(`${f(x)} ${f(fy(y + h))} ${f(w)} ${f(h)} re f`);
     else if (style === "double") {
@@ -93,6 +94,23 @@ function wingBody({ angle, thicknessMm = 212 }) {
   return `q ${f(c * 1000) / 1000} ${f(s * 1000) / 1000} ${f(-s * 1000) / 1000} ${f(c * 1000) / 1000} 950 ${f(fy(300))} cm\n0 g\n${rects.map(([x, y, w, h]) => `${f(x)} ${f(y)} ${f(w)} ${f(h)} re f`).join("\n")}\nQ`;
 }
 
+/**
+ * A busy sheet: `count` tiny hollow squares (0.6 pt, 21 mm at 1:100, no wall) on a 2 pt grid around the house and the title, the way hatching, terrain symbols, furniture and
+ * dimension ticks fill a real CAD export. Written once per sheet; they are drawing shapes the trace has to sort through and none of them is a wall.
+ */
+function noiseBody(count) {
+  const ops = [];
+  for (let row = 0; ops.length < count && row < 420; row++) {
+    for (let column = 0; ops.length < count && column < 595; column++) {
+      const x = 4 + column * 2, y = 4 + row * 2;
+      if (x > 190 && x < 850 && y > 140 && y < 600) continue;       // the house
+      if (x > 880 && y > 760 && y < 815) continue;                  // the title and the printed scale
+      ops.push(`${f(x)} ${f(fy(y))} 0.6 0.6 re S`);
+    }
+  }
+  return `q 0 G 0.1 w\n${ops.join("\n")}\nQ\n`;
+}
+
 /** The whole page as a raw PDF: the drawing (optionally rotated about the house centre), then the title and the printed scale, never rotated. */
 export function pdfFor(variant) {
   const angle = variant.angle ?? 0, cx = X0 + WW / 2, cy = fy(Y0 + HH / 2);
@@ -102,9 +120,14 @@ export function pdfFor(variant) {
     ? `q ${f(c * 1000) / 1000} ${f(s * 1000) / 1000} ${f(-s * 1000) / 1000} ${f(c * 1000) / 1000} ${f(cx - c * cx + s * cy)} ${f(cy - s * cx - c * cy)} cm\n${body}\nQ`
     : body;
   const text = (x, y, size, label) => `BT /F1 ${size} Tf ${x} ${fy(y)} Td (${label}) Tj ET`;
-  const tags = tagText(variant.tags, variant.stray, (variant.thicknessMm ?? 212) / MM_PER_PT, text);
+  const wallT = (variant.thicknessMm ?? 212) / MM_PER_PT;
+  const cornerTag = variant.cornerDoor === "tag" ? `${text(X0 + wallT + 2, Y0 + wallT + 24, 9, "870")}\n${text(X0 + wallT + 2, Y0 + wallT + 34, 9, "@ 2040")}` : "";
+  const tags = [tagText(variant.tags, variant.stray, wallT, text), cornerTag].filter(Boolean).join("\n");
+  // dimensions: the overall dimensions a plan prints beside the house, 22580 above it and 15520 to its left (the house is 22,579 x 15,523 mm at 1:100); "wrong" prints two that are not the house's.
+  const dimensionText = variant.dimensions ? [text(X0 + WW / 2 - 14, Y0 - 22, 10, variant.dimensions === "wrong" ? "18000" : "22580"), text(X0 - 52, Y0 + HH / 2, 10, variant.dimensions === "wrong" ? "9000" : "15520")].join("\n") : "";
   const wing = variant.wing === undefined ? "" : `${wingBody({ angle: variant.wing, thicknessMm: variant.thicknessMm })}\n`;
-  const content = `${placed}\n${wing}0 g\n${text(900, 780, 14, "GROUND FLOOR PLAN")}\n${text(900, 800, 12, "SCALE 1:100 @ A3")}\n${tags ? tags + "\n" : ""}`;
+  const busy = variant.noiseShapes ? noiseBody(variant.noiseShapes) : "";
+  const content = `${placed}\n${wing}${busy}0 g\n${text(900, 780, 14, "GROUND FLOOR PLAN")}\n${text(900, 800, 12, "SCALE 1:100 @ A3")}\n${tags ? tags + "\n" : ""}${dimensionText ? dimensionText + "\n" : ""}`;
   const objs = [
     "<< /Type /Catalog /Pages 2 0 R >>",
     "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
@@ -126,10 +149,31 @@ export function pdfFor(variant) {
   for (let k = 0; k < (variant.upperFloors ?? 0); k++) {
     const tt = (variant.thicknessMm ?? 212) / MM_PER_PT;
     const outer = [[X0, Y0, WW, tt], [X0, Y0 + HH - tt, WW, tt], [X0, Y0, tt, HH], [X0 + WW - tt, Y0, tt, HH]];
-    const body = `0 g\n${outer.map(([x, y, w, h]) => `${f(x)} ${f(fy(y + h))} ${f(w)} ${f(h)} re f`).join("\n")}\n${text(900, 780, 14, floorNames[k % floorNames.length])}\n${text(900, 800, 12, "SCALE 1:100 @ A3")}\n`;
+    const body = `${busy}0 g\n${outer.map(([x, y, w, h]) => `${f(x)} ${f(fy(y + h))} ${f(w)} ${f(h)} re f`).join("\n")}\n${text(900, 780, 14, floorNames[k % floorNames.length])}\n${text(900, 800, 12, "SCALE 1:100 @ A3")}\n`;
     const pageNumber = objs.length + 1;
     kids.push(pageNumber);
     objs.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Contents ${pageNumber + 1} 0 R /Resources << /Font << /F1 5 0 R >> >> >>`, `<< /Length ${body.length} >>\nstream\n${body}endstream`);
+  }
+  // roofSheet: one more plan-sized page titled PROPOSED ROOF PLAN and scaled like the others, whose roof sheeting is `roofSheet` long parallel strokes 120 mm apart in blocks of 60: the paired-line
+  // reader pairs them into hundreds of 'walls', the way a real roof plan reads.
+  if (variant.roofSheet) {
+    const strokes = [];
+    for (let i = 0; i < variant.roofSheet; i++) {
+      const block = Math.floor(i / 60), within = i % 60, x = 8 + (block % 5) * 215 + within * 3.4, y = 8 + Math.floor(block / 5) * 45;
+      strokes.push(`${f(x)} ${f(fy(y))} m ${f(x)} ${f(fy(y + 40))} l S`);
+    }
+    const body = `q 0 G 0.3 w
+${strokes.join(" ")}
+Q
+0 g
+${text(900, 780, 14, "PROPOSED ROOF PLAN")}
+${text(900, 800, 12, "SCALE 1:100 @ A3")}
+`;
+    const pageNumber = objs.length + 1;
+    kids.push(pageNumber);
+    objs.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Contents ${pageNumber + 1} 0 R /Resources << /Font << /F1 5 0 R >> >> >>`, `<< /Length ${body.length} >>
+stream
+${body}endstream`);
   }
   if (kids.length > 1) objs[1] = `<< /Type /Pages /Kids [${kids.map((n) => `${n} 0 R`).join(" ")}] /Count ${kids.length} >>`;
   let pdf = "%PDF-1.4\n"; const offsets = [];
@@ -169,6 +213,12 @@ export function cases() {
   for (const angle of [15, 45, 90]) add("orientation (single stroke, 6 pt)", `stroke rotated ${angle} deg`, { style: "stroke", angle });
   // Wave 3: a separate block beside the house, turned about its own corner (4 more walls, 12 in all); read by turning the sheet back by the block's angle.
   for (const wing of [0, 15, 30, 45, 60, -20]) add("a block at another angle beside the house (black fill, 212 mm)", `house and block turned ${wing} deg`, { style: "fill", wing });
+  // A door against a corner: no wall piece on the corner side along its own line. Found only when a tag of its width points to it (7 walls and 3 openings are drawn).
+  // Which sheet is the plan: a second page titled PROPOSED ROOF PLAN whose roof sheeting is hundreds of parallel strokes reads, as paired lines, as 240 or 600 "walls"; the model must be of the plan (page 1).
+  for (const strokes of [1200, 2400]) add("a roof plan of parallel strokes after the plan (90 mm walls)", `floor plan and a roof plan of ${strokes} strokes`, { style: "fill", thicknessMm: 90, roofSheet: strokes });
+  for (const [label, dimensions] of [["the overall dimensions printed beside the house (22580 and 15520)", true], ["two printed dimensions that are not the house's (18000 and 9000)", "wrong"]]) add("dimension strings printed on the sheet", label, { style: "fill", dimensions });
+  add("a door against a corner (90 mm walls)", "corner door with its tag", { style: "fill", thicknessMm: 90, cornerDoor: "tag" });
+  add("a door against a corner (90 mm walls)", "corner door with no tag", { style: "fill", thicknessMm: 90, cornerDoor: "none" });
   return out;
 }
 
@@ -182,9 +232,9 @@ export function runCase(variant, name, wallThicknessMm = null) {
   if (json?.scene) {
     const s = json.scene.summary;
     const walls = s.wallRuns, openings = s.openings;
-    const drawnWalls = TRUTH.walls + (variant.wing === undefined ? 0 : 4);
+    const drawnWalls = TRUTH.walls + (variant.wing === undefined ? 0 : 4) - (variant.cornerDoor ? 1 : 0);
     const verdict = walls === drawnWalls && openings === TRUTH.openings ? "read" : walls > 0 ? "read with different counts" : "walls not found";
-    return { verdict, walls, openings, doors: s.doors ?? null, windows: s.windows ?? s.ruleConfirmedWindows ?? null, tags: s.openingTags ?? null, unclassifiedOpenings: s.unclassifiedOpenings ?? null, readMode: s.readMode ?? null, thicknessMedianMm: s.thicknessMm?.median ?? null, scale: s.calibration?.value ?? null, scaleVerified: s.calibration?.verified ?? null, seconds, message: null };
+    return { verdict, walls, openings, doors: s.doors ?? null, windows: s.windows ?? s.ruleConfirmedWindows ?? null, tags: s.openingTags ?? null, dimensionCheck: s.dimensionCheck ? { checked: s.dimensionCheck.checked, agree: s.dimensionCheck.agree.map((a) => a.axis) } : null, unclassifiedOpenings: s.unclassifiedOpenings ?? null, readMode: s.readMode ?? null, thicknessMedianMm: s.thicknessMm?.median ?? null, scale: s.calibration?.value ?? null, scaleVerified: s.calibration?.verified ?? null, seconds, message: null };
   }
   const message = String(json?.error ?? json?.message ?? r.stderr ?? "no answer").replace(/\s+/g, " ").slice(0, 220);
   if (json?.code === "needs-wall-thickness") {
@@ -201,10 +251,10 @@ function markdown(results) {
   const groups = [...new Set(results.map((r) => r.group))];
   const counts = { read: 0, other: 0 };
   for (const group of groups) {
-    lines.push(`## ${group}`, "", "| Case | Verdict | Walls | Openings (door / window / not classified) | Mode | Thickness read (mm) | Scale | Engine said |", "|---|---|---|---|---|---|---|---|");
+    lines.push(`## ${group}`, "", "| Case | Verdict | Walls | Openings (door / window / not classified) | Mode | Thickness read (mm) | Scale | Sheet dimensions | Engine said |", "|---|---|---|---|---|---|---|---|---|");
     for (const r of results.filter((x) => x.group === group)) {
       r.verdict === "read" ? counts.read++ : counts.other++;
-      lines.push(`| ${r.name} | ${r.verdict} | ${r.walls ?? "-"} | ${r.openings ?? "-"}${r.doors === null || r.doors === undefined ? "" : ` (${r.doors} / ${r.windows} / ${r.unclassifiedOpenings})`} | ${r.readMode ?? "-"} | ${r.thicknessMedianMm ?? "-"} | ${r.scale ?? "-"}${r.scaleVerified ? " (verified)" : ""} | ${r.message ? r.message.replace(/\|/g, "/") : ""} |`);
+      lines.push(`| ${r.name} | ${r.verdict} | ${r.walls ?? "-"} | ${r.openings ?? "-"}${r.doors === null || r.doors === undefined ? "" : ` (${r.doors} / ${r.windows} / ${r.unclassifiedOpenings})`} | ${r.readMode ?? "-"} | ${r.thicknessMedianMm ?? "-"} | ${r.scale ?? "-"}${r.scaleVerified ? " (verified)" : ""} | ${r.dimensionCheck ? (r.dimensionCheck.agree.length ? `agrees: ${r.dimensionCheck.agree.join(", ")}` : `${r.dimensionCheck.checked} read, none agrees`) : "-"} | ${r.message ? r.message.replace(/\|/g, "/") : ""} |`);
     }
     lines.push("");
   }

@@ -1,0 +1,187 @@
+{
+  "schema": "xray.viewer-material-refresh/v1",
+  "baseUrl": "http://127.0.0.1:8084/",
+  "mode": "variant",
+  "startedAt": "2026-10-26T15:22:55.906Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "598c78ca8cc172ca53e3966865b4daad8847845e",
+    "subject": "fix(viewer): a material that stops being transparent is rebuilt, so the back of a double-sided face is lit by the flipped normal (the black roof slope) # checkpoint: viewer-material-refresh-h0",
+    "changes": "M src/studio/planTrace.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "synthetic three-storey set, third sheet",
+          "steps": [
+            {
+              "id": "the-roof-is-lit-as-the-view-opens",
+              "pass": true,
+              "text": "0 near-black pixels in a 1278x480 canvas (a lit roof leaves fewer than 300)"
+            },
+            {
+              "id": "wireframe-draws-no-black-either",
+              "pass": true,
+              "text": "0 near-black pixels in wireframe"
+            },
+            {
+              "id": "the-roof-is-lit-again-after-wireframe-and-back-to-solid",
+              "pass": true,
+              "text": "0 near-black pixels after Wireframe and back to Solid"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "model": "synthetic three-storey set, third sheet",
+          "steps": [
+            {
+              "id": "the-roof-is-lit-as-the-view-opens",
+              "pass": true,
+              "text": "0 near-black pixels in a 832x667 canvas (a lit roof leaves fewer than 300)"
+            },
+            {
+              "id": "wireframe-draws-no-black-either",
+              "pass": true,
+              "text": "0 near-black pixels in wireframe"
+            },
+            {
+              "id": "the-roof-is-lit-again-after-wireframe-and-back-to-solid",
+              "pass": true,
+              "text": "0 near-black pixels after Wireframe and back to Solid"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "The framing view of the third sheet as it opens: the roof is lit",
+      "file": "runs-winding-off-rebuild-on/desktop-1280x800/01-roof-as-the-view-opens.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 50264,
+      "sha256": "a0d24629f7c418fb0c34785022364f539537217723918d4daf5e408727585063"
+    },
+    {
+      "kind": "The same view after Wireframe and back to Solid: the roof is lit on both slopes",
+      "file": "runs-winding-off-rebuild-on/desktop-1280x800/02-roof-after-wireframe-and-back-to-solid.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 50264,
+      "sha256": "a0d24629f7c418fb0c34785022364f539537217723918d4daf5e408727585063"
+    },
+    {
+      "kind": "The framing view of the third sheet as it opens: the roof is lit",
+      "file": "runs-winding-off-rebuild-on/tablet-834x1112/01-roof-as-the-view-opens.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 66821,
+      "sha256": "0879ec780f779849f661f5ca551649c14a767892e70bd236cf5e20b4ab3152ca"
+    },
+    {
+      "kind": "The same view after Wireframe and back to Solid: the roof is lit on both slopes",
+      "file": "runs-winding-off-rebuild-on/tablet-834x1112/02-roof-after-wireframe-and-back-to-solid.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 66821,
+      "sha256": "0879ec780f779849f661f5ca551649c14a767892e70bd236cf5e20b4ab3152ca"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "synthetic three-storey set, third sheet",
+      "steps": [
+        {
+          "id": "the-roof-is-lit-as-the-view-opens",
+          "pass": true,
+          "text": "0 near-black pixels in a 1278x480 canvas (a lit roof leaves fewer than 300)"
+        },
+        {
+          "id": "wireframe-draws-no-black-either",
+          "pass": true,
+          "text": "0 near-black pixels in wireframe"
+        },
+        {
+          "id": "the-roof-is-lit-again-after-wireframe-and-back-to-solid",
+          "pass": true,
+          "text": "0 near-black pixels after Wireframe and back to Solid"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "model": "synthetic three-storey set, third sheet",
+      "steps": [
+        {
+          "id": "the-roof-is-lit-as-the-view-opens",
+          "pass": true,
+          "text": "0 near-black pixels in a 832x667 canvas (a lit roof leaves fewer than 300)"
+        },
+        {
+          "id": "wireframe-draws-no-black-either",
+          "pass": true,
+          "text": "0 near-black pixels in wireframe"
+        },
+        {
+          "id": "the-roof-is-lit-again-after-wireframe-and-back-to-solid",
+          "pass": true,
+          "text": "0 near-black pixels after Wireframe and back to Solid"
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-10-26T15:23:34.126Z"
+}

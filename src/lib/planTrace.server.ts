@@ -44,6 +44,8 @@ const outputSchema = z
         /** How many sheets the drawing has and how many of them were not read for want of a verified or locked scale (absent in an older result). */
         sheets: z.number().int().positive().max(100).optional(),
         withoutScale: z.number().int().nonnegative().max(100).optional(),
+        /** Sheets that have a scale but were not checked, because the set was too big to read in one go (absent when every one was checked). */
+        notChecked: z.number().int().positive().max(100).optional(),
         /** The sheets that read as plans, in page order (absent in an older result): the ones the person can say are floors. */
         planSheets: z.array(z.object({ page: z.number().int().min(1).max(100), wallRuns: z.number().int().nonnegative() }).strict()).max(8).optional(),
         /** Set for a stacked result: the pages the person said are the floors, ground floor first. */
@@ -124,6 +126,8 @@ export function planTraceAccess(
   return null;
 }
 
+/** What the person is told when the tracer is still working after the time allowed (the tracer itself stops checking more sheets after 70 seconds, so this means one sheet alone took longer). */
+export const PLAN_TRACE_TIMEOUT_MESSAGE = "Plan tracing took longer than the time allowed, and the drawing and takeoff were not changed. A very detailed sheet can take this long: choose one plan sheet in Source page to read just that sheet, or measure it in Takeoff.";
 let busy = false;
 export async function runPlanTrace(
   raw: unknown,
@@ -189,7 +193,7 @@ export async function runPlanTrace(
         () =>
           finish(
             new AssistantServiceError(
-              "Plan tracing timed out. The drawing and takeoff were not changed.",
+              PLAN_TRACE_TIMEOUT_MESSAGE,
               504,
             ),
           ),

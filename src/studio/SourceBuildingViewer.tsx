@@ -46,7 +46,7 @@ import { createMagicPencilDraftsman, type DraftsmanStatus } from "./MagicPencilD
 import { DraftsmanControlDock } from "./DraftsmanControlDock";
 import { registerDraftsmanController, type DraftsmanScope } from "./assistant/draftsmanBridge";
 import { LiveWireframeViewer } from "./LiveWireframeViewer";
-import { currentModelKind, supportsLiveTraceSource } from "./liveWireframe";
+import { currentModelKind, MAX_LIVE_TRACE_SOURCE_BYTES, pdfTooBigForTracingText, supportsLiveTraceSource } from "./liveWireframe";
 import { AdjustableTopRow } from "./AdjustableTopRow";
 import { isDesignedBuildingCurrent } from "./designedBuildingScope";
 import { isAuthoredDesignExportName } from "./authoredExport";
@@ -833,7 +833,7 @@ export function SourceBuildingViewer() {
         {authoredExport && <span className="text-sm text-muted" role="status" data-testid="authored-export-notice">This sheet is X-Ray's own export of your design, so Visualise shows the design itself, not a trace of it.</span>}
         {!authoredExport && canBuildFromActiveDrawing
           ? <button type="button" className="pill" aria-pressed={kind === "live"} onClick={() => setSelection({ key: viewKey, kind: "live" })}>Current drawing · automatic 3D trace</button>
-          : !authoredExport && <span className="text-sm text-muted" role="status" data-testid="live-trace-source-unavailable">Live model generation needs a matching PDF up to 30 MB in the local preview.</span>}
+          : !authoredExport && <span className="text-sm text-muted" role="status" data-testid="live-trace-source-unavailable">{binary?.kind === "pdf" && binary.sizeBytes > MAX_LIVE_TRACE_SOURCE_BYTES ? pdfTooBigForTracingText(binary.sizeBytes) : "Live model generation needs a matching PDF up to 30 MB in the local preview."}</span>}
         {catalog && <button type="button" className="pill" aria-pressed={kind === "catalog"} onClick={() => setSelection({ key: viewKey, kind: "catalog" })}>Prepared reconstruction · not a live engine run</button>}
         {boundDesign && <button type="button" className="pill" aria-pressed={showDesign} onClick={() => setSelection({ key: viewKey, kind: "designed" })}>Authored design · not measured from PDF</button>}
       </div>
@@ -856,7 +856,7 @@ export function SourceBuildingViewer() {
             >
               Build from active drawing
             </button>
-          : <span className="text-sm text-muted">Automatic rebuild requires a matching PDF up to 30 MB in the local preview.</span>}
+          : <span className="text-sm text-muted">{binary?.kind === "pdf" && binary.sizeBytes > MAX_LIVE_TRACE_SOURCE_BYTES ? pdfTooBigForTracingText(binary.sizeBytes) : "Automatic rebuild requires a matching PDF up to 30 MB in the local preview."}</span>}
       </div>
     )}
     <div className="min-h-0 flex-1">{content}</div>

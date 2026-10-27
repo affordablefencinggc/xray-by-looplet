@@ -1,0 +1,122 @@
+import type { ArchitectProject } from "./model.ts";
+
+type EntityRecord = { id: string; revision?: number; kind?: string };
+type EntityBucket = { key: keyof ArchitectProject; singular: string; plural: string };
+
+const ENTITY_BUCKETS: EntityBucket[] = [
+  { key: "levels", singular: "level", plural: "levels" },
+  { key: "walls", singular: "wall", plural: "walls" },
+  { key: "openings", singular: "opening", plural: "openings" },
+  { key: "slabs", singular: "slab", plural: "slabs" },
+  { key: "roofs", singular: "roof", plural: "roofs" },
+  { key: "lines", singular: "line", plural: "lines" },
+  { key: "circles", singular: "circle", plural: "circles" },
+  { key: "arcs", singular: "arc", plural: "arcs" },
+  { key: "grids", singular: "grid", plural: "grids" },
+  { key: "roomTags", singular: "room tag", plural: "room tags" },
+  { key: "dimensions", singular: "dimension", plural: "dimensions" },
+  { key: "freeDimensions", singular: "free dimension", plural: "free dimensions" },
+];
+
+function entities(project: ArchitectProject, key: keyof ArchitectProject): EntityRecord[] {
+  const value = (project as unknown as Record<string, unknown>)[key];
+  return Array.isArray(value) ? value as EntityRecord[] : [];
+}
+
+function stableValue(record: EntityRecord) {
+  const { revision: _revision, ...value } = record;
+  return JSON.stringify(value);
+}
+
+function list(items: string[]) {
+  if (items.length < 2) return items[0] ?? "";
+  if (items.length === 2) return `${items[0]} and ${items[1]}`;
+  return `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
+}
+
+/** Names the saved design change represented by the edge between two history snapshots. */
+export function describeArchitectChange(before: ArchitectProject, after: ArchitectProject): string {
+  const changes = new Map<string, { verb: "add" | "remove" | "edit"; singular: string; plural: string; count: number }>();
+  const add = (verb: "add" | "remove" | "edit", singular: string, plural: string) => {
+    const key = `${verb}:${singular}`;
+    const current = changes.get(key);
+    if (current) current.count++;
+    else changes.set(key, { verb, singular, plural, count: 1 });
+  };
+
+  for (const bucket of ENTITY_BUCKETS) {
+    const oldRecords = new Map(entities(before, bucket.key).map(record => [record.id, record]));
+    const newRecords = new Map(entities(after, bucket.key).map(record => [record.id, record]));
+    for (const [id, record] of oldRecords) {
+      const next = newRecords.get(id);
+      const kind = bucket.key === "openings" && (record.kind === "door" || record.kind === "window")
+        ? record.kind
+        : bucket.singular;
+      const plural = kind === "door" ? "doors" : kind === "window" ? "windows" : bucket.plural;
+      if (!next) add("remove", kind, plural);
+      else if (stableValue(record) !== stableValue(next)) add("edit", kind, plural);
+    }
+    for (const [id, record] of newRecords) {
+      if (oldRecords.has(id)) continue;
+      const kind = bucket.key === "openings" && (record.kind === "door" || record.kind === "window")
+        ? record.kind
+        : bucket.singular;
+      const plural = kind === "door" ? "doors" : kind === "window" ? "windows" : bucket.plural;
+      add("add", kind, plural);
+    }
+  }
+
+  if (!changes.size) {
+    if (before.name !== after.name) return "rename design";
+    return "change design settings";
+  }
+
+  if (changes.size > 4) {
+    return changes.has("add:level") && changes.has("remove:level")
+      ? "replace design"
+      : "edit multiple objects";
+  }
+
+  return (["add", "remove", "edit"] as const)
+    .flatMap(verb => {
+      const items = [...changes.values()]
+        .filter(change => change.verb === verb)
+        .map(change => `${change.count === 1 ? "" : `${change.count} `}${change.count === 1 ? change.singular : change.plural}`);
+      return items.length ? [`${verb} ${list(items)}`] : [];
+    })
+    .join("; ");
+}
+
+export function wallDeletionEffects(project: ArchitectProject, wallId: string) {
+  const wall = project.walls.find(item => item.id === wallId);
+  if (!wall) return null;
+  const openings = project.openings.filter(item => item.wallId === wallId);
+  return {
+    wallName: wall.name?.trim() || "this wall",
+    doors: openings.filter(item => item.kind === "door").length,
+    windows: openings.filter(item => item.kind === "window").length,
+    dimensions: project.dimensions.filter(item => item.wallId === wallId).length,
+    levelId: wall.levelId,
+  };
+}
+
+type RoomBoundary = { ring: Array<readonly [number, number]> };
+
+function pointKey(point: readonly [number, number]) {
+  return point.map(value => Number(value.toFixed(3))).join(",");
+}
+
+function roomBoundaryKey(room: RoomBoundary) {
+  const points = room.ring.map(pointKey);
+  const edges = points.map((point, index) => {
+    const next = points[(index + 1) % points.length];
+    return point < next ? `${point}|${next}` : `${next}|${point}`;
+  });
+  return edges.sort().join(";");
+}
+
+/** Compares boundary geometry independently of room IDs, ring start and winding direction. */
+export function roomBoundariesChanged(before: RoomBoundary[], after: RoomBoundary[]) {
+  const signature = (rooms: RoomBoundary[]) => rooms.map(roomBoundaryKey).sort().join("||");
+  return signature(before) !== signature(after);
+}

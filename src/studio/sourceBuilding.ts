@@ -196,9 +196,22 @@ const sceneSchema = z
           matched: z.number().int().nonnegative(),
           /** Of the matched ones, openings found only because the tag pointed to them (a wall piece beside them was too short for the wall reader). */
           recovered: z.number().int().nonnegative().optional(),
+          /** Of the recovered ones, openings against the side of a wall that crosses their line (wall on one side only along it). */
+          atWall: z.number().int().positive().optional(),
           unmatchedWindows: z.number().int().nonnegative(),
           unmatchedDoors: z.number().int().nonnegative(),
           doorHeadMm: z.number().positive().nullable(),
+        }).strict().optional(),
+        /** The sheet's own overall dimension strings checked against the walls' overall size: how many strings were read and which agree. Only agreement confirms the scale; none agreeing says nothing. */
+        dimensionCheck: z.object({
+          page: z.number().int().min(1).max(100),
+          checked: z.number().int().positive().max(200),
+          agree: z.array(z.object({
+            axis: z.enum(["width", "depth"]),
+            modelMm: z.number().int().positive(),
+            sheetMm: z.number().int().positive(),
+            text: z.string().min(1).max(40),
+          }).strict()).max(2),
         }).strict().optional(),
         excludedRegularArray: z.number().int().nonnegative().optional(),
         wallHeightM: z.number().positive().optional(),

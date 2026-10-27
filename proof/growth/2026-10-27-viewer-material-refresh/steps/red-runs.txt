@@ -1,0 +1,9 @@
+Each rule undone alone (src/studio/materialTransparency.test.ts, 3 tests; the count is the failing tests):
+the helper never asks for a rebuild: 1 fail
+the helper rebuilds on every call: 1 fail
+the helper does not take the new value: 1 fail
+the instanced groups assign transparent directly: 1 fail
+the direct groups assign transparent directly: 1 fail
+Browser (browser/material-refresh.mjs), outward winding switched off in src/studio/planTrace.ts so the roof has a slope that must be lit from its back:
+with the rebuild on (browser/material-refresh-winding-off-rebuild-on.json): passes, 0 near-black pixels at every point, both sizes
+with the rebuild off too (browser/material-refresh-red-winding-off-rebuild-off.json): fails at desktop-1280x800 on the-roof-is-lit-as-the-view-opens (7117 near-black pixels in a 1278x480 canvas)

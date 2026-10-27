@@ -11,9 +11,15 @@ export const MAX_RECORDED_FAR = 1e12;
 export const traceSceneId = (mode: TraceMode) => (mode === "framing" ? "trace-framing" : "plan-trace");
 export const isTraceSceneId = (id: string) => id === "plan-trace" || id === "trace-framing";
 
-/** SHA-256 of the drawing's own hash, the trace revision (page and framing) and the mode: the same digest means the same trace. */
+/**
+ * The way the model's axes are laid out in the viewer. A camera recorded before the model was turned to match the drawing (page down is plan south) points at the other side of the
+ * building, so the revision is part of every digest and such a record is stale instead of restored to the wrong place. Change it whenever the mapping from the drawing to the viewer changes.
+ */
+export const TRACE_AXES_REVISION = "north-up-1";
+
+/** SHA-256 of the drawing's own hash, the trace revision (page and framing), the mode and the axes revision: the same digest means the same trace seen from the same side. */
 export async function traceSceneDigest(sourceSha256: string, modelRevision: string | number | undefined, mode: TraceMode): Promise<string> {
-  const bytes = new TextEncoder().encode(`${sourceSha256}:${modelRevision ?? ""}:${mode}`);
+  const bytes = new TextEncoder().encode(`${TRACE_AXES_REVISION}:${sourceSha256}:${modelRevision ?? ""}:${mode}`);
   return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)), (n) => n.toString(16).padStart(2, "0")).join("");
 }
 
@@ -52,4 +58,4 @@ export function traceRestoreAction(pending: ModelViewSnapshot | null, binding: T
   return pending.sceneSha256 === digest ? "apply" : "stale";
 }
 
-export const TRACE_RESTORE_STALE = "The saved view was taken of an earlier trace of this drawing (its page or scale has changed since), so it cannot be put back exactly. The view was not changed.";
+export const TRACE_RESTORE_STALE = "The saved view was taken of an earlier trace of this drawing (its page or scale has changed since, or it was saved before the model was turned to match the drawing), so it cannot be put back exactly. The view was not changed.";

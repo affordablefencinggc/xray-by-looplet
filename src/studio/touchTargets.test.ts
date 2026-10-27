@@ -14,6 +14,12 @@ test("the architectural view toggles are at least 24 px tall", () => {
   assert.match(rule(css("./architect/architect.css"), ".arch-viewbar label"), /min-height: 24px;/);
 });
 
+test("the Drawings next-step controls meet the 44 px touch target", () => {
+  const link = rule(css("./nextSteps.css"), ".next-steps-link");
+  assert.match(link, /min-height: 44px;/);
+  assert.match(link, /min-width: 44px;/);
+});
+
 test("the floating plan toolbar wraps and stays inside its pane", () => {
   const toolbar = rule(css("./workspacePanels.css"), ".workbench .canvas-toolbar");
   assert.match(toolbar, /max-width: calc\(100% - 16px\);/);

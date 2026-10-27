@@ -5,6 +5,7 @@ import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
+import { describeArchitectChange, roomBoundariesChanged, wallDeletionEffects } from "./editingFeedback.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const workspacePath = join(here, "ArchitectWorkspace.tsx");
@@ -106,4 +107,109 @@ test("ArchitectWorkspace gates rendering, resets outgoing gestures, and rejects 
   assert.match(source, /currentJobId !== jobId/);
   assert.match(source, /currentSession !== session/);
   assert.match(source, /draft\.id !== currentJobId/);
+});
+
+test("the current drawing tool is named on screen", () => {
+  assert.ok(/Active tool: \{toolNames\[tool\]\}/.test(source));
+});
+
+test("Escape returns to Select before text-field filtering", () => {
+  const escape = source.indexOf('if (e.key === "Escape")');
+  const ignoredKeys = source.indexOf("if (!allowed) return;");
+  assert.ok(escape >= 0 && ignoredKeys >= 0 && escape < ignoredKeys);
+});
+
+test("Undo names the action it will reverse", () => {
+  assert.ok(/Undo: \{undoLabel\}/.test(source));
+});
+
+test("Redo names the action it will repeat", () => {
+  assert.ok(/Redo: \{redoLabel\}/.test(source));
+});
+
+test("dependent wall deletion asks before it is saved", () => {
+  assert.ok(/async function deleteSelected[\s\S]*?await confirmDesign\(/.test(source));
+  assert.ok(/wallDeletionEffects\(p, id\)/.test(source));
+});
+
+function historyProject(
+  walls: unknown[] = [],
+  openings: unknown[] = [],
+  dimensions: unknown[] = [],
+  levels: unknown[] = [],
+) {
+  return {
+    id: "synthetic-history-project",
+    name: "Synthetic design",
+    levels,
+    walls,
+    openings,
+    slabs: [],
+    roofs: [],
+    lines: [],
+    circles: [],
+    arcs: [],
+    grids: [],
+    roomTags: [],
+    dimensions,
+  } as unknown as Parameters<typeof describeArchitectChange>[0];
+}
+
+test("history labels identify one added wall", () => {
+  const before = historyProject();
+  const after = historyProject([{ id: "wall-1", a: [0, 0], b: [6000, 0] }]);
+  assert.equal(describeArchitectChange(before, after), "add wall");
+});
+
+test("history labels include dependent objects removed with a wall", () => {
+  const before = historyProject(
+    [{ id: "wall-1" }],
+    [{ id: "window-1", kind: "window", wallId: "wall-1" }],
+    [{ id: "dimension-1", wallId: "wall-1" }],
+  );
+  const after = historyProject();
+  assert.equal(describeArchitectChange(after, before), "add wall, window and dimension");
+  assert.equal(describeArchitectChange(before, after), "remove wall, window and dimension");
+});
+
+test("history labels summarize a whole-design replacement", () => {
+  const before = historyProject([], [], [], [{ id: "level-old" }]);
+  const after = historyProject(
+    [{ id: "wall-1" }, { id: "wall-2" }],
+    [{ id: "window-1", kind: "window" }],
+    [{ id: "dimension-1" }],
+    [{ id: "level-new" }],
+  );
+  assert.equal(describeArchitectChange(before, after), "replace design");
+});
+
+test("wall deletion feedback counts the hosted openings and dimensions", () => {
+  const project = historyProject(
+    [{ id: "wall-1", name: "North wall", levelId: "level-1" }],
+    [
+      { id: "window-1", kind: "window", wallId: "wall-1" },
+      { id: "window-2", kind: "window", wallId: "wall-1" },
+      { id: "door-1", kind: "door", wallId: "wall-1" },
+    ],
+    [{ id: "dimension-1", wallId: "wall-1" }],
+  );
+  assert.deepEqual(wallDeletionEffects(project, "wall-1"), {
+    wallName: "North wall",
+    doors: 1,
+    windows: 2,
+    dimensions: 1,
+    levelId: "level-1",
+  });
+});
+
+test("room boundary changes are detected when a tagged room keeps its id", () => {
+  const before = [{ id: "room-tag-1", ring: [[0, 0], [6000, 0], [6000, 4000], [0, 4000]] as [number, number][] }];
+  const after = [{ id: "room-tag-1", ring: [[0, 0], [6000, 0], [6000, 3800], [0, 3800]] as [number, number][] }];
+  assert.equal(roomBoundariesChanged(before, after), true);
+});
+
+test("room boundary comparison ignores ring start and winding direction", () => {
+  const before = [{ id: "room-tag-1", ring: [[0, 0], [6000, 0], [6000, 4000], [0, 4000]] as [number, number][] }];
+  const after = [{ id: "room-tag-1", ring: [[6000, 4000], [6000, 0], [0, 0], [0, 4000]] as [number, number][] }];
+  assert.equal(roomBoundariesChanged(before, after), false);
 });

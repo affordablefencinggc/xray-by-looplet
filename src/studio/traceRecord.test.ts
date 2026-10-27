@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { MAX_RECORDED_FAR, TRACE_RESTORE_STALE, isTraceSceneId, traceRestoreAction, traceSceneDigest, traceSceneId, traceViewInput } from "./traceRecord.ts";
+import { MAX_RECORDED_FAR, TRACE_AXES_REVISION, TRACE_RESTORE_STALE, isTraceSceneId, traceRestoreAction, traceSceneDigest, traceSceneId, traceViewInput } from "./traceRecord.ts";
 import { assertValidModelViewInput } from "./modelViewSnapshot.ts";
 import type { ModelViewSnapshot } from "./modelViewSnapshot.ts";
 
@@ -61,4 +61,18 @@ test("the trace viewer publishes its camera and applies a saved view; the Model 
   assert.match(read("./SourceBuildingViewer.tsx"), /isTraceSceneId\(pending\.sceneId\) \? "live" : "catalog"/);
   const store = read("./modelViewSnapshot.ts");
   assert.doesNotMatch(store, /automatic plan trace and of the source-linked/);
+});
+
+
+test("a view recorded before the model was turned to match the drawing is stale, not restored to the other side of the building", async () => {
+  const sha256 = async (text: string) => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text))), (n) => n.toString(16).padStart(2, "0")).join("");
+  const before = await sha256(`${SHA}:6:0:trace:plan-trace`);                      // the digest as it was formed when the model was still mirrored
+  const now = await traceSceneDigest(SHA, "6:0:trace", "plan-trace");
+  assert.equal(now, await sha256(`${TRACE_AXES_REVISION}:${SHA}:6:0:trace:plan-trace`));
+  assert.notEqual(now, before);
+  assert.match(TRACE_AXES_REVISION, /^north-up-\d+$/, "a named revision, so a later change of the mapping bumps a number");
+  const recorded = { sceneId: "plan-trace", projectId: binding.projectId, documentId: binding.documentId, sourceSha256: SHA, sceneSha256: before } as Parameters<typeof traceRestoreAction>[0];
+  assert.equal(traceRestoreAction(recorded, binding, "plan-trace", now), "stale");
+  assert.equal(traceRestoreAction({ ...recorded!, sceneSha256: now } as Parameters<typeof traceRestoreAction>[0], binding, "plan-trace", now), "apply");
+  assert.match(TRACE_RESTORE_STALE, /saved before the model was turned to match the drawing/);
 });

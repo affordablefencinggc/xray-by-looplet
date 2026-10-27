@@ -1,0 +1,137 @@
+{
+  "schema": "xray.plan-orientation/v1",
+  "baseUrl": "http://127.0.0.1:8084/",
+  "mode": "red",
+  "startedAt": "2026-10-26T15:02:08.392Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "fecff7d872f0c4930d4a94c7d92f7b116d87c9fd",
+    "subject": "test(plan-trace): a roof of one plane is judged from below too (red run: judged from its own centre fails it) # checkpoint: plan-orientation-h0b",
+    "changes": "M src/studio/planTrace.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "synthetic house (door gaps at known places) and a three-storey set",
+          "steps": [
+            {
+              "id": "the-sheet-is-read-as-8-walls-and-3-openings",
+              "pass": true,
+              "text": "section says: Untitled project House.pdf | Plan sheet 1 of 1 Source page 1 No wall could be framed Interactive 3D 2D source lines Regenerate from current PDF Openin"
+            },
+            {
+              "id": "three-openings-are-drawn-in-the-plan-view",
+              "pass": true,
+              "text": "3 teal clusters: (569,165 29x4) (653,234 3x34) (646,315 28x4)"
+            },
+            {
+              "id": "the-opening-in-the-top-wall-is-at-the-top-and-left",
+              "pass": true,
+              "text": "top opening centre x 569, bottom opening centre x 646, 150 px apart"
+            },
+            {
+              "id": "the-opening-in-the-inner-wall-is-between-them-and-runs-up-and-down",
+              "pass": true,
+              "text": "middle opening 3x34 at y 234"
+            },
+            {
+              "id": "no-roof-slope-draws-black",
+              "pass": false,
+              "text": "7117 near-black pixels in a 1278x480 canvas (a lit roof leaves fewer than 300)"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "The 2D source lines of the house: the door in the top wall is at the left, the gap in the bottom wall is right of centre",
+      "file": "runs-red-no-winding/desktop-1280x800/01-2d-source-lines-the-drawing-as-drawn.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 77293,
+      "sha256": "b5d84ca067f5c092f7710428fded3b3a2c3f0075596a02d2e6ec92c1ebb407eb"
+    },
+    {
+      "kind": "Plan view with walls and roof hidden: the openings as drawn, top opening at the top and left like the 2D lines",
+      "file": "runs-red-no-winding/desktop-1280x800/02-plan-view-openings-only.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 10590,
+      "sha256": "e329c556d95d1327409c2deb6fd33a2c690f4f11ccdbd8704434ed481dc98549"
+    },
+    {
+      "kind": "Plan view of the whole house, north at the top like the drawing",
+      "file": "runs-red-no-winding/desktop-1280x800/03-plan-view-whole-model.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 14657,
+      "sha256": "60c1d1e2c1b6ec9925d8d4431dcde729e1b0531a83b9d7a96555c728e8d4fe90"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "synthetic house (door gaps at known places) and a three-storey set",
+      "steps": [
+        {
+          "id": "the-sheet-is-read-as-8-walls-and-3-openings",
+          "pass": true,
+          "text": "section says: Untitled project House.pdf | Plan sheet 1 of 1 Source page 1 No wall could be framed Interactive 3D 2D source lines Regenerate from current PDF Openin"
+        },
+        {
+          "id": "three-openings-are-drawn-in-the-plan-view",
+          "pass": true,
+          "text": "3 teal clusters: (569,165 29x4) (653,234 3x34) (646,315 28x4)"
+        },
+        {
+          "id": "the-opening-in-the-top-wall-is-at-the-top-and-left",
+          "pass": true,
+          "text": "top opening centre x 569, bottom opening centre x 646, 150 px apart"
+        },
+        {
+          "id": "the-opening-in-the-inner-wall-is-between-them-and-runs-up-and-down",
+          "pass": true,
+          "text": "middle opening 3x34 at y 234"
+        },
+        {
+          "id": "no-roof-slope-draws-black",
+          "pass": false,
+          "text": "7117 near-black pixels in a 1278x480 canvas (a lit roof leaves fewer than 300)"
+        }
+      ]
+    }
+  ],
+  "failure": "desktop-1280x800: no-roof-slope-draws-black: 7117 near-black pixels in a 1278x480 canvas (a lit roof leaves fewer than 300)",
+  "finishedAt": "2026-10-26T15:02:46.949Z"
+}

@@ -12,6 +12,7 @@ import { BLANK_VIEW_MESSAGE, canvasIsBlank } from "./canvasBlank.ts";
 import { clearViewRestore, pendingViewRestore, publishModelView } from "./modelViewSnapshot.ts";
 import { TRACE_RESTORE_STALE, traceRestoreAction, traceSceneDigest, traceViewInput, type TraceBinding } from "./traceRecord.ts";
 import { GLOSSARY } from "./glossary.ts";
+import { setMaterialTransparency } from "./materialTransparency.ts";
 
 type Props = {
   model: PresentationModel | null;
@@ -421,7 +422,7 @@ export function SourceModelViewer({ model, planName, message, mode = "components
     const setWireframeMode = (enabled: boolean) => {
       for (const group of instanceGroups) {
         if (group.mesh.material instanceof THREE.MeshStandardMaterial) {
-          group.mesh.material.transparent = enabled;
+          setMaterialTransparency(group.mesh.material, enabled);
           group.mesh.material.opacity = enabled ? 0 : 1;
           group.mesh.material.colorWrite = !enabled;
           group.mesh.material.depthWrite = !enabled;
@@ -432,7 +433,7 @@ export function SourceModelViewer({ model, planName, message, mode = "components
         group.meshes.forEach((mesh, index) => {
           const material = mesh.material as THREE.MeshBasicMaterial | THREE.MeshStandardMaterial;
           const isGhostWall = isFraming && group.parts[index]?.type === "wall";
-          material.transparent = enabled || isGhostWall;
+          setMaterialTransparency(material, enabled || isGhostWall);
           material.opacity = enabled ? 0 : isGhostWall ? 0.12 : 1;
           material.colorWrite = !enabled;
           material.depthWrite = !enabled && !isGhostWall;

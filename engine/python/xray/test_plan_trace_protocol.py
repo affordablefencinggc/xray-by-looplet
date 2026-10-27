@@ -6,6 +6,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from xray.plan_trace import PlanTraceError
+from xray.source_wireframe import WireframeError
 from xray.plan_trace_protocol import (NeedsScaleError, NeedsWallThicknessError, ProtocolError, _decode_request, _roof_spec, _scene_for_page, _single_line_walls,
                                       _with_tilted_pages_straightened, describe_no_walls, main, trace_request)
 from xray.test_plan_trace import MM_PER_PT, centrelines, extracted_for, filled_house, stroked_page, tilted
@@ -171,6 +172,186 @@ class NoWallExplanationTests(unittest.TestCase):
         text = str(caught.exception)
         self.assertIn("Wall band limit exceeded", text)
         self.assertNotIn("stroked-line shapes", text)
+
+
+class TooDetailedRefusalTests(unittest.TestCase):
+    """A sheet with more shapes than the trace can sort through is refused in words that say how many it has, what the limit is and what to do, never as a bare engine limit."""
+
+    def refuse(self, error, pages, scales=(1,)):
+        engine = {"document": {"sha256": DIGEST, "pages": [{"n": n, "scale": {"verified": True, "mmPerPt": 1, "value": "1:100"}} for n in scales]}}
+        text = {n: "ground floor plan" for n in scales}
+        with patch("xray.plan_trace_protocol.extract_pdf", return_value={"pages": pages}), patch("xray.plan_trace_protocol._page_text", return_value=text), \
+             patch("xray.plan_trace_protocol.build_scene", side_effect=error):
+            with self.assertRaises(ProtocolError) as caught:
+                trace_request(request(), engine_runner=lambda path: engine)
+        return str(caught.exception)
+
+    def test_too_many_shapes_says_how_many_the_sheet_has_and_the_most_the_trace_reads(self):
+        text = self.refuse(PlanTraceError("Shape limit exceeded."), [dict(page_with(1, dark=10), paths=[{"commands": [["M", 0, 0], ["L", 1, 1]], "stroke": True}] * 61234)])
+        self.assertIn("Page 1 is too detailed to read as a plan", text)
+        self.assertIn("61,234 drawing shapes", text)
+        self.assertIn("at most 60,000", text)
+        self.assertIn("No 3D model was made and nothing was guessed", text)
+        for what_to_do in ("on its own from the CAD program", "measure it in Takeoff", "Design > Architectural workspace", "The drawing itself still opens in Drawings"):
+            self.assertIn(what_to_do, text)
+        self.assertTrue(text.rstrip().endswith("(Shape limit exceeded.)"), "the engine's own reason is kept at the end")
+        self.assertNotIn("2D source lines", text, "a sheet this heavy may not show as source lines either, so they are not promised")
+        self.assertLessEqual(len(text), 1000)
+        self.assertNotIn("scale", text.lower().replace("set the scale", ""), "the scale is not what is wrong")
+
+    def test_a_sheet_that_reads_as_thousands_of_wall_bands_is_called_hatching_or_a_grid(self):
+        text = self.refuse(PlanTraceError("Wall band limit exceeded."), [page_with(1, dark=900)])
+        self.assertIn("Page 1 reads as more than 6,000 wall-like bands, which no floor plan has", text)
+        self.assertIn("hatching, a grid or a pattern of parallel lines", text)
+        self.assertNotIn("drawing shapes", text)
+        self.assertNotIn("stroked-line shapes", text)
+
+    def test_the_sheet_named_is_the_one_that_was_too_detailed_and_the_others_are_counted(self):
+        pages = [page_with(1, dark=10), dict(page_with(2, dark=10), paths=[{"commands": [["M", 0, 0], ["L", 1, 1]], "stroke": True}] * 70000), dict(page_with(3, dark=10), paths=[{"commands": [["M", 0, 0], ["L", 1, 1]], "stroke": True}] * 65000)]
+        text = self.refuse(PlanTraceError("Line limit exceeded."), pages, scales=(2, 3))
+        self.assertIn("Page 2 is too detailed", text)
+        self.assertIn("70,000 drawing shapes", text)
+        self.assertIn("1 other sheet that was checked was too detailed too", text)
+
+    def test_a_refusal_that_is_not_a_limit_is_left_in_its_own_words(self):
+        text = self.refuse(PlanTraceError("Roof pitch note is invalid."), [page_with(1, dark=10)])
+        self.assertIn("Roof pitch note is invalid", text)
+        self.assertNotIn("too detailed", text)
+
+
+class SheetChoiceTests(unittest.TestCase):
+    """Which sheet of a set is the plan: a sheet that reads as hundreds of 'walls' in paired lines (roof sheeting, hatching) must not beat a floor plan, and sheets the set is too big to check are counted."""
+
+    def scene(self, page, walls, openings, mode="poche"):
+        scene = fake_scene(page, walls, openings)
+        scene["summary"]["readMode"] = mode
+        return scene
+
+    def trace(self, texts, scenes, scales=(1, 2, 3), **patches):
+        engine = {"document": {"sha256": DIGEST, "pages": [{"n": n, "scale": {"verified": True, "mmPerPt": 1, "value": "1:100"}} for n in scales]}}
+        with patch("xray.plan_trace_protocol.extract_pdf", return_value={"pages": []}), patch("xray.plan_trace_protocol._page_text", return_value=texts), \
+             patch("xray.plan_trace_protocol.build_scene", side_effect=lambda extracted, page, mm, scale: scenes[page]):
+            return trace_request(request(), engine_runner=lambda path: engine)
+
+    def test_a_roof_sheet_read_as_hundreds_of_paired_line_walls_loses_to_the_floor_plan(self):
+        result = self.trace({1: "demolition ground floor plan", 2: "proposed roof plan elevations", 3: "notes"},
+                            {1: self.scene(1, 54, 11), 2: self.scene(2, 722, 43, "outline"), 3: self.scene(3, 2, 0)})
+        self.assertEqual(result["selection"]["page"], 1)
+
+    def test_a_plan_like_title_ranks_a_sheet_above_any_count_of_walls_on_a_sheet_without_one(self):
+        result = self.trace({1: "ground floor plan", 2: "details", 3: "notes"}, {1: self.scene(1, 12, 2), 2: self.scene(2, 5000, 400), 3: self.scene(3, 40, 3)})
+        self.assertEqual(result["selection"]["page"], 1)
+
+    def test_without_a_plan_like_title_the_counts_still_decide_and_filled_walls_outweigh_paired_lines(self):
+        texts = {1: "notes", 2: "notes", 3: "notes"}                # none of them reads like a plan, and none like anything else
+        self.assertEqual(self.trace(texts, {1: self.scene(1, 30, 4), 2: self.scene(2, 20, 2), 3: self.scene(3, 5, 0)})["selection"]["page"], 1)
+        self.assertEqual(self.trace(texts, {1: self.scene(1, 30, 0, "outline"), 2: self.scene(2, 20, 0), 3: self.scene(3, 5, 0)})["selection"]["page"], 2)
+
+    def test_the_counts_a_sheet_scores_for_are_capped_at_what_a_floor_plan_can_hold(self):
+        from xray.plan_trace_protocol import _scene_score
+        self.assertEqual(_scene_score(self.scene(1, 150, 40), 0), _scene_score(self.scene(1, 9000, 9000), 0))
+        self.assertGreater(_scene_score(self.scene(1, 40, 3), 252), _scene_score(self.scene(1, 9000, 9000, "outline"), -103))
+        self.assertEqual(_scene_score(self.scene(1, 40, 3, "outline"), 0) * 2, _scene_score(self.scene(1, 40, 3), 0) - _scene_score(self.scene(1, 40, 3), 0) % 2)
+
+    def test_every_sheet_with_a_scale_that_was_not_checked_is_counted_including_those_beyond_the_candidate_cap(self):
+        scales = (1, 2, 3, 4, 5)
+        with patch("xray.plan_trace_protocol.MAX_AUTO_CANDIDATES", 2):
+            result = self.trace({n: "ground floor plan" for n in scales}, {n: self.scene(n, 10 + n, 2) for n in scales}, scales=scales)
+        self.assertEqual((result["selection"]["checkedPages"], result["selection"]["notChecked"]), (2, 3))
+
+    def test_a_page_the_person_chose_never_reports_sheets_not_checked(self):
+        engine = {"document": {"sha256": DIGEST, "pages": [{"n": n, "scale": {"verified": True, "mmPerPt": 1, "value": "1:100"}} for n in (1, 2, 3)]}}
+        with patch("xray.plan_trace_protocol.extract_pdf", return_value={"pages": []}), patch("xray.plan_trace_protocol._page_text", return_value={1: "plan", 2: "plan", 3: "plan"}), \
+             patch("xray.plan_trace_protocol.build_scene", side_effect=lambda extracted, page, mm, scale: self.scene(page, 9, 1)):
+            result = trace_request(request(page=2), engine_runner=lambda path: engine)
+        self.assertNotIn("notChecked", result["selection"])
+
+
+class LargeSetTests(unittest.TestCase):
+    """A drawing set too big to read at once is read as far as it can be: the most plan-like sheets first, the rest counted, and the person told which were not checked and why."""
+
+    def setUp(self):
+        from xray.test_plan_trace import page_with as walls_page, rect_path
+        house = filled_house(212)
+        self.pages = {n: dict(house, page=n) for n in (1, 2, 3, 4)}
+        self.blank = walls_page([rect_path(100, 100, 130, 106)], number=5)
+        self.pages[5] = self.blank
+        self.engine = {"document": {"sha256": DIGEST, "pages": [{"n": n, "scale": {"verified": True, "mmPerPt": MM_PER_PT, "value": "1:100"}} for n in self.pages]}}
+        self.texts = {1: "ground floor plan", 2: "first floor plan", 3: "floor plan", 4: "proposed plan", 5: "notes"}
+        self.asked = []
+
+    def extract(self, limit_pages):
+        def fake(path, pages):
+            self.asked.append(list(pages))
+            if len(pages) > limit_pages:
+                raise WireframeError("Path or segment limit exceeded.")
+            return {"source": {"name": "set.pdf", "sha256": "a" * 64, "pageCount": 5}, "pages": [self.pages[n] for n in pages]}
+        return fake
+
+    def trace(self, limit_pages=99, **changes):
+        with patch("xray.plan_trace_protocol.extract_pdf", side_effect=self.extract(limit_pages)), patch("xray.plan_trace_protocol._page_text", return_value=self.texts):
+            return trace_request(request(**changes), engine_runner=lambda path: self.engine)
+
+    def test_a_set_the_extractor_cannot_hold_is_read_from_its_most_plan_like_sheets(self):
+        result = self.trace(limit_pages=2)
+        self.assertEqual(self.asked, [[1, 2, 3, 4, 5], [1, 2]])           # best first, halved until it fits
+        self.assertEqual((result["selection"]["checkedPages"], result["selection"]["notChecked"]), (2, 3))
+        self.assertEqual(result["selection"]["page"], 1)
+
+    def test_a_set_that_only_one_sheet_fits_is_halved_down_to_that_sheet(self):
+        result = self.trace(limit_pages=1)
+        self.assertEqual(self.asked, [[1, 2, 3, 4, 5], [1, 2], [1]])
+        self.assertEqual((result["selection"]["checkedPages"], result["selection"]["notChecked"]), (1, 4))
+
+    def test_a_set_that_fits_says_nothing_about_sheets_not_checked(self):
+        result = self.trace()
+        self.assertNotIn("notChecked", result["selection"])
+        self.assertEqual(self.asked, [[1, 2, 3, 4, 5]])
+
+    def test_a_chosen_page_that_is_too_heavy_is_refused_in_words_and_not_retried(self):
+        with self.assertRaises(ProtocolError) as caught:
+            self.trace(limit_pages=0, page=2)
+        text = str(caught.exception)
+        self.assertEqual(self.asked, [[2]])
+        self.assertIn("Page 2 is too detailed to read as a plan", text)
+        self.assertIn("more than 200,000 drawing shapes", text)
+        self.assertIn("measure it in Takeoff", text)
+        self.assertNotIn("WireframeError", text)
+        self.assertNotIn("2D source lines", text)
+
+    def test_the_floors_asked_for_are_all_needed_so_a_heavy_set_of_floors_is_refused_naming_them(self):
+        with self.assertRaises(ProtocolError) as caught:
+            self.trace(limit_pages=1, storeyPages=[1, 2])
+        self.assertIn("Pages 1 and 2 are too detailed to read as plans together", str(caught.exception))
+        self.assertEqual(self.asked, [[1, 2]])
+
+    def test_a_single_best_sheet_that_is_still_too_heavy_is_refused_in_words(self):
+        with self.assertRaises(ProtocolError) as caught:
+            self.trace(limit_pages=0)
+        self.assertEqual(self.asked[-1], [1])
+        self.assertIn("Page 1 is too detailed to read as a plan", str(caught.exception))
+
+    def test_sheets_left_when_the_time_is_up_are_counted_and_the_ones_read_are_kept(self):
+        with patch("xray.plan_trace_protocol.TRACE_BUDGET_SECONDS", 0.0):
+            result = self.trace()
+        self.assertEqual((result["selection"]["checkedPages"], result["selection"]["notChecked"]), (1, 4))
+        self.assertEqual(result["scene"]["summary"]["wallRuns"], 8)
+
+    def test_the_time_budget_never_applies_to_floors_the_person_asked_for(self):
+        with patch("xray.plan_trace_protocol.TRACE_BUDGET_SECONDS", 0.0):
+            result = self.trace(storeyPages=[1, 2])
+        self.assertEqual(result["selection"]["mode"], "stacked")
+        self.assertNotIn("notChecked", result["selection"])
+
+    def test_a_pdf_with_more_pages_than_the_limit_says_what_to_do(self):
+        with patch("xray.plan_trace_protocol.MAX_PAGES", 3), patch("xray.plan_trace_protocol.extract_pdf", side_effect=self.extract(99)):
+            with patch("pypdfium2.PdfDocument") as document:
+                document.return_value.__enter__.return_value = [None] * 4
+                with self.assertRaises(ProtocolError) as caught:
+                    from xray.plan_trace_protocol import _page_text
+                    _page_text(Path("x.pdf"))
+        self.assertIn("more than 3 pages", str(caught.exception))
+        self.assertIn("plan sheets", str(caught.exception))
 
 
 class DiscoveryTests(unittest.TestCase):

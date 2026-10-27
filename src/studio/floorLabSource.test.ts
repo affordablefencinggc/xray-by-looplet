@@ -63,7 +63,9 @@ test("Floor Lab waits for project hydration and rejects unsupported or out-of-ra
   assert.equal(resolveFloorLabSource(readyState({ sheet: 100 })).status, "unsupported");
   assert.equal(resolveFloorLabSource(readyState({ activePlanBinary: { ...binary, sizeBytes: binary.sizeBytes + 1 } })).status, "unavailable");
   const oversizedBytes = new Uint8Array(30 * 1024 * 1024 + 1);
-  assert.equal(resolveFloorLabSource(readyState({ activePlanBinary: { ...binary, bytes: oversizedBytes, sizeBytes: oversizedBytes.byteLength } })).status, "unsupported");
+  const oversized = resolveFloorLabSource(readyState({ activePlanBinary: { ...binary, bytes: oversizedBytes, sizeBytes: oversizedBytes.byteLength } }));
+  assert.equal(oversized.status, "unsupported");
+  assert.match(oversized.message ?? "", /^This PDF is 30 MB, and automatic 3D tracing reads PDFs up to 30 MB\. .* The active source remains selected; no sample model was substituted\.$/);
 });
 
 test("model scopes cannot leak across projects, drawings, or sheets", () => {

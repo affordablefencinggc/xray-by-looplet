@@ -1,0 +1,66 @@
+{
+  "schema": "xray.plan-trace.corner-doors/v1",
+  "baseUrl": "http://127.0.0.1:8084/",
+  "mode": "red",
+  "startedAt": "2026-10-26T13:12:57.311Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "a1567ddd85f69b42f3712732ba353d9f83c3af9c",
+    "subject": "feat(plan-trace): a door or window against a corner is found when a tag of its width points to it; the view says so # checkpoint: plan-corner-doors-h0",
+    "changes": "M engine/python/xray/plan_trace.py"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "synthetic house with a door against a corner",
+          "steps": [
+            {
+              "id": "the-door-against-the-corner-is-an-opening-of-the-model",
+              "pass": false,
+              "text": "status: Plan sheet 1 | 7 wall runs | 2 openings (0 doors, 0 windows, 2 not classified) | 10 source-linked objects | 1:100 verified calibra"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "synthetic house with a door against a corner",
+      "steps": [
+        {
+          "id": "the-door-against-the-corner-is-an-opening-of-the-model",
+          "pass": false,
+          "text": "status: Plan sheet 1 | 7 wall runs | 2 openings (0 doors, 0 windows, 2 not classified) | 10 source-linked objects | 1:100 verified calibra"
+        }
+      ]
+    }
+  ],
+  "failure": "desktop-1280x800: the-door-against-the-corner-is-an-opening-of-the-model: status: Plan sheet 1 | 7 wall runs | 2 openings (0 doors, 0 windows, 2 not classified) | 10 source-linked objects | 1:100 verified calibra",
+  "finishedAt": "2026-10-26T13:13:07.024Z"
+}

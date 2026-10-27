@@ -23,6 +23,7 @@ from pathlib import Path
 import sys
 from xml.sax.saxutils import escape
 
+from xray.dimension_strings import read_page_dimension_strings
 from xray.opening_tags import read_page_tags
 
 MAX_BYTES = 30 * 1024 * 1024
@@ -194,14 +195,21 @@ def extract_pdf(path, pages=None):
                 walk(page, IDENTITY)
                 # The window and door tags in the page's text (text is otherwise left out): small, and only read for a page that has paths to trace.
                 opening_tags = []
+                dimension_strings = []
                 if records:
                     try:
-                        opening_tags = read_page_tags(page.get_textpage(), view, transform)
+                        text_page = page.get_textpage()
+                        opening_tags = read_page_tags(text_page, view, transform)
+                        # The numbers on the sheet that state a length in millimetres, with their position: the model's overall size is checked against them. Losing them loses only that check.
+                        try:
+                            dimension_strings = read_page_dimension_strings(text_page, view, transform)
+                        except Exception:
+                            dimension_strings = []
                     except Exception:
                         omissions['textUnreadable'] = 1
                 result_pages.append({'page': page_number, 'widthPt': width, 'heightPt': height, 'cropBox': crop, 'rotation': rotation, 'coordinateSystem': 'display-page-top-left-points',
                     'status': 'partial' if records else 'unsupported', 'pathCount': len(records), 'counts': page_counts, 'omissions': omissions, 'paths': records,
-                    'openingTags': opening_tags})
+                    'openingTags': opening_tags, 'dimensionStrings': dimension_strings})
             finally:
                 page.close()
         source_pages = len(doc)

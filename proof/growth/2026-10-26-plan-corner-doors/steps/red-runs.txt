@@ -1,0 +1,14 @@
+Python and TypeScript tests, each rule undone alone (the new tests fail; the count is the failing tests):
+no corner opening is looked for: 4 fail
+any width of gap takes the tag: 1 fail
+a tag any distance away takes the gap: 1 fail (first run: 0 fail, the far tag was out of the search range anyway; a tag 1700 mm from the gap was added to the test)
+a wall that does not reach the line counts as crossing it: 1 fail
+something standing in the space is ignored: 1 fail
+short pieces do not count as standing in the space: 1 fail
+an opening already found can be covered again: 1 fail
+one tag makes several openings: 1 fail
+the corner opening is not counted as against a wall: 3 fail
+the view does not say an opening stands against a crossing wall: 1 fail
+the short-piece sentence counts corner openings too: 1 fail
+the scene schema does not know atWall: 1 fail
+Browser, corner recovery switched off (browser/plan-corner-doors-red-no-corner.json): fails at desktop-1280x800 on the-door-against-the-corner-is-an-opening-of-the-model (the model has 2 openings, not 3).

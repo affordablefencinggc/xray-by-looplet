@@ -1,0 +1,17 @@
+Python and TypeScript tests, each rule undone alone (the new tests fail; the count is the failing tests):
+the shortest shapes are kept instead of the longest: 2 fail
+the kept shapes lose their drawing order: 1 fail
+the count is of what was extracted, not what is sent: 2 fail
+the segment count is of what was extracted: 1 fail
+the page does not say how many were left out: 3 fail
+a path too big stops all the shorter ones: 1 fail
+the rest of the answer is not allowed for: 3 fail
+an empty page is sent when nothing fits: 1 fail
+the wireframe answer is never thinned: 1 fail
+the budget is over the server's cap: 1 fail
+the page schema does not know thinned: 1 fail
+the note is not worded for one shape: 1 fail
+the view does not show the note: 0 fail in the unit tests (the test pins the source text, not the condition); caught by the browser run below
+Browser (the limits journey, expecting the thinned outline):
+the note switched off (../../2026-10-26-plan-limits/browser/plan-limits-red-no-thinned-note.json): fails at desktop-1280x800 on the-2d-source-lines-show-the-longest-shapes-and-say-how-many-were-left-out (38,249 path elements drawn, no note).
+the thinning switched off (../../2026-10-26-plan-limits/browser/plan-limits-red-no-thinning.json): fails on the same check (1 path element drawn: the outline could not be made).

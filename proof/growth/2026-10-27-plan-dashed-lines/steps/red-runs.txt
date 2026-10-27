@@ -1,0 +1,15 @@
+Each rule undone alone (DashedLineTests and ContainedBandTests in engine/python/xray/test_plan_trace.py; the count is the failing tests):
+dashed lines are not dropped: 1 fail
+contained bands are not dropped: 3 fail
+a dash may be as thick as the wall: 1 fail
+three pieces make a dashed line: 1 fail
+pieces may differ a lot in length: 1 fail
+the pitch may be uneven: 1 fail
+a dash may be 5 m long: 1 fail
+containment allows no offset: 3 fail
+containment allows half a metre: 1 fail (0 fail before the sideways test was added)
+containment uses the stale rectangle of a merged band: 1 fail
+a band inside an equal or longer one is dropped (no length guard): 1 fail (0 fail before the equal-pieces test was added)
+Browser (browser/dashed-lines.mjs), against the broken build:
+dashed lines kept (browser/dashed-lines-red-dashes-kept.json): fails at desktop-1280x800 on the-shed-reads-as-its-few-real-walls-not-dozens-of-dashes (29 wall runs)
+contained bands kept (browser/dashed-lines-red-contained-kept.json): fails at desktop-1280x800 on the-shed-reads-as-its-few-real-walls-not-dozens-of-dashes (15 wall runs)
