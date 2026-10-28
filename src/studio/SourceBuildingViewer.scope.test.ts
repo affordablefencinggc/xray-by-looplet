@@ -138,3 +138,23 @@ test("source and live-wireframe viewers fail closed during a copied-project sour
     "an outgoing source must render only a project-transition status, never its trace",
   );
 });
+
+test("source reconstruction visibility controls sit outside the canvas stacking layer", () => {
+  const ast = ts.createSourceFile(sourceViewerPath, sourceViewer, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  let insideBuildingStage = false;
+  const visit = (node: ts.Node, inStage: boolean) => {
+    let nestedInStage = inStage;
+    const opening = ts.isJsxElement(node) ? node.openingElement : ts.isJsxSelfClosingElement(node) ? node : null;
+    if (opening) {
+      const tag = opening.tagName.getText(ast);
+      const className = opening.attributes.properties.find((attribute): attribute is ts.JsxAttribute =>
+        ts.isJsxAttribute(attribute) && attribute.name.getText(ast) === "className",
+      );
+      if (tag === "div" && className?.initializer && ts.isStringLiteral(className.initializer) && className.initializer.text === "building-stage") nestedInStage = true;
+      if (tag === "ModelVisibilityControls" && nestedInStage) insideBuildingStage = true;
+    }
+    ts.forEachChild(node, (child) => visit(child, nestedInStage));
+  };
+  visit(ast, false);
+  assert.equal(insideBuildingStage, false, "the absolutely positioned WebGL canvas must not paint over visibility buttons");
+});

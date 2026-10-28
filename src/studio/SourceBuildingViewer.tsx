@@ -1575,6 +1575,7 @@ function CatalogBuildingViewer({ useDesigned }: { useDesigned: boolean }) {
             <button type="button" className="pill min-h-11" disabled aria-describedby="building-measurement-scale-reason">Measure distance</button>
             <p id="building-measurement-scale-reason" role="status" className="min-w-0 flex-1">{SCALE_NEEDED_MESSAGE}</p>
           </div>}
+          {isDisplayable && model && <ModelVisibilityControls facets={visibilityFacets} value={options.visibility} onChange={(visibility) => setOptions((current) => ({ ...current, visibility }))} />}
           <div className={`building-comparison${compareSource && binary ? ' is-comparing' : ''}`}>
           {compareSource && binary && <section className="building-source-comparison" aria-label="Source sheet beside model">
             <header><strong>Original sheet</strong><label>Sheet <select aria-label="Comparison source sheet" value={pageIndex} onChange={event => useStudio.getState().setSheet(Number(event.target.value))}>{Array.from({length: activeDocument?.pageCount ?? 1}, (_, index) => <option key={index} value={index}>{index + 1}</option>)}</select></label></header>
@@ -1591,7 +1592,6 @@ function CatalogBuildingViewer({ useDesigned }: { useDesigned: boolean }) {
               onScopeChange={setScopeOptions}
             />
           )}
-          {isDisplayable && model && <ModelVisibilityControls facets={visibilityFacets} value={options.visibility} onChange={(visibility) => setOptions((current) => ({ ...current, visibility }))} />}
           {isDisplayable ? (
             <>
               <div className="building-canvas" ref={host} />
