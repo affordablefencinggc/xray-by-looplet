@@ -1,0 +1,40 @@
+✔ 3D scope requires the current project, revision, generation, and mounted viewer (0.4728ms)
+✔ Project B hides Project A scene, walkthrough picker, navigation state, and selected point (0.1167ms)
+✔ a deferred Project A walk failure cannot display its error under Project B (0.1851ms)
+✔ a deferred Project A walk completion stays unavailable after Project B becomes active (0.1202ms)
+✔ the current project can complete a walk without a false error (0.1055ms)
+✔ Architect3D hides stale canvas state and guards pointer, picker, and delayed navigation boundaries (0.2364ms)
+✔ R-04: Architect3D applies lifecycle visibility filters and publishes visible entity identities (0.1702ms)
+✔ high-rise floor identity survives camera recording and malformed IDs are rejected (2.256ms)
+✔ records actual structured camera only for the matching document and SHA (0.8661ms)
+✔ published arrays are copied and immutable; recorded view stays separate from later orbit (0.2183ms)
+✔ source replacement clears both views while same-source tab changes preserve them (0.2067ms)
+✔ malformed projection, source or nonfinite camera cannot enter the session (0.2206ms)
+✔ identical view does not republish while scene and options remain immutable (0.2656ms)
+✔ same document and SHA from a copied project never shares a camera or viewer-session key (0.1882ms)
+✔ R-08: a snapshot keeps the selected part and the note typed when it was recorded (0.1344ms)
+✔ R-08: a note over the limit and a malformed selection are refused (0.1993ms)
+✔ R-08: the designed scene publishes a view, but recording a camera for a source drawing is refused with the existing message and records nothing (0.2768ms)
+✔ R-08(b): only validated records for the project's current drawing identities enter a backup (0.5055ms)
+✔ R-07(b): the recorded note is exportable only while camera, scene, selection and display options still match (0.2997ms)
+✔ R-07(b): camera, source and scene changes suppress the old recorded note (0.4204ms)
+✔ R-07(b): a detached pixel-ratio-2 export keeps the note text at the renderer's pixel scale (0.337ms)
+✔ R-08: a recorded view written to storage reads back with its camera, selection, source identity and note (0.2717ms)
+✔ R-08: a stored record is not adopted for another source, another project, a changed schema or a camera out of bounds (0.494ms)
+✔ R-08: unreadable stored bytes never throw and never change the store; a failed write leaves what was stored (0.2362ms)
+✔ R-08: a restore request is held until the viewer takes it, and a source change cancels it (0.0993ms)
+✔ R-08: the saved record is additive: other stored records are untouched, a store without it loads nothing, and a record at its largest stays far below the read cap (0.3075ms)
+✔ R-08: a view that is oversized or outside the bounds is not written, and what was stored stays (3.5016ms)
+✔ R-04: hidden layer and phase filters reproduce the exact visible identity set (0.553ms)
+✔ R-04: visibility controls list unique filters in stable kind, layer, phase order (0.2129ms)
+✔ R-04: lifecycle phases keep shared elements visible until both stages are hidden (0.1028ms)
+✔ R-04: Architect3D visibility settings persist by project and authored revision (0.1852ms)
+✔ R-04: a stored visibility set round-trips and the old v3 view shape reads as no hidden facets (0.1962ms)
+ℹ tests 32
+ℹ suites 0
+ℹ pass 32
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 374.961

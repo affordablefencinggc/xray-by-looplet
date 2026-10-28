@@ -1,0 +1,264 @@
+✔ 3D scope requires the current project, revision, generation, and mounted viewer (0.4134ms)
+✔ Project B hides Project A scene, walkthrough picker, navigation state, and selected point (0.1093ms)
+✔ a deferred Project A walk failure cannot display its error under Project B (0.1706ms)
+✔ a deferred Project A walk completion stays unavailable after Project B becomes active (0.117ms)
+✔ the current project can complete a walk without a false error (0.1059ms)
+✔ Architect3D hides stale canvas state and guards pointer, picker, and delayed navigation boundaries (0.211ms)
+✖ R-04: Architect3D applies lifecycle visibility filters and publishes visible entity identities (0.9817ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 6
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 405.4208
+
+✖ failing tests:
+
+test at src\studio\architect\Architect3D.scope.test.ts:222:1
+✖ R-04: Architect3D applies lifecycle visibility filters and publishes visible entity identities (0.9817ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /ModelVisibilityControls/. Input:
+  
+  '﻿import { useEffect, useRef } from "react";\n' +
+    'import * as T from "three";\n' +
+    "import { SURFACE_APPEARANCES, surfaceMaterialKey } from './surfaceAppearance';\n" +
+    'import { useState } from "react";\n' +
+    'import { useStudio } from "../store";\n' +
+    'import { createFirstPersonNavigation } from "../FirstPersonNavigation";\n' +
+    'import { attachOrbitKeyboard } from "../orbitKeyboard";\n' +
+    'import { composeDesignPng, designImageFooter, designImageName } from "./designImage";\n' +
+    'import { BLANK_VIEW_MESSAGE, canvasIsBlank } from "../canvasBlank";\n' +
+    'import type { NavigationMode } from "../navigationMovement";\n' +
+    'import type { WalkStart } from "../WalkStartDialog";\n' +
+    'import { ArchitectWalkStart } from "./ArchitectWalkStart";\n' +
+    'import { createWalkCollisionWorld, type WalkCollisionWorld } from "../walkCollision";\n' +
+    'import { ROOF_BLOCKS_START_MESSAGE, ROOF_KIND, roofBlocksWalkStart } from "./walkLevels";\n' +
+    'import { createWalkDoors, type WalkDoorState } from "../WalkDoors";\n' +
+    'import { WalkDoorPrompt } from "../WalkDoorPrompt";\n' +
+    'import { createFirstPersonArm } from "../FirstPersonArm";\n' +
+    'import { OrbitControls } from "three/addons/controls/OrbitControls.js";\n' +
+    'import { wallSolids, roofFaces, roofTrims, type Polygon } from "./geometry";\n' +
+    'import { unit, add, mul, wallThickness, type ArchitectProject, type Point } from "./model";\n' +
+    'import { LIFECYCLE_APPEARANCE, LIFECYCLE_STATUSES, lifecycleElementCounts } from "./lifecycleAppearance.ts";\n' +
+    'import type { LifecycleStatus } from "./lifecycle.ts";\n' +
+    '\n' +
+    'type Architect3DScope = { projectId: string; revision: number; generation: number };\n' +
+    'type ProjectScoped<T> = { projectId: string; value: T };\n' +
+    '\n' +
+    '/** Capture the exact project scene that owns a WebGL interaction or delayed result. */\n' +
+    'export function createArchitect3DScope(\n' +
+    '  project: Pick<ArchitectProject, "id" | "revision">,\n' +
+    '  generation: number,\n' +
+    '): Architect3DScope {\n' +
+    '  return { projectId: project.id, revision: project.revision, generation };\n' +
+    '}\n' +
+    '\n' +
+    '/** Never render a project-local 3D control state in a different project. */\n' +
+    'export function architect3DScopedStateForProject<T extends { projectId: string }>(\n' +
+    '  value: T | null,\n' +
+    '  projectId: string,\n' +
+    '): T | null {\n' +
+    '  return value?.projectId === projectId ? value : null;\n' +
+    '}\n' +
+    '\n' +
+    '/** Reject outgoing-project callbacks before React has necessarily received the new props. */\n' +
+    'export function architect3DScopeIsCurrent(\n' +
+    '  scope: Architect3DScope,\n' +
+    '  currentProject: Pick<ArchitectProject, "id" | "revision">,\n' +
+    '  activeProjectId: string,\n' +
+    '  generation: number,\n' +
+    '  mounted: boolean,\n' +
+    '): boolean {\n' +
+    '  return (\n' +
+    '    mounted &&\n' +
+    '    scope.projectId === activeProjectId &&\n' +
+    '    scope.projectId === currentProject.id &&\n' +
+    '    scope.revision === currentProject.revision &&\n' +
+    '    scope.generation === generation\n' +
+    '  );\n' +
+    '}\n' +
+    '\n' +
+    '/**\n' +
+    ' * A first-person navigation promise can finish after its source project has\n' +
+    ' * changed. Keep its result and error outside the incoming project.\n' +
+    ' */\n' +
+    'export async function navigateArchitect3DInScope(\n' +
+    '  scope: Architect3DScope,\n' +
+    '  isCurrent: (scope: Architect3DScope) => boolean,\n' +
+    '  navigate: () => Promise<void>,\n' +
+    '  writeError: (error: unknown) => void,\n' +
+    '): Promise<boolean> {\n' +
+    '  try {\n' +
+    '    await navigate();\n' +
+    '    return isCurrent(scope);\n' +
+    '  } catch (error) {\n' +
+    '    if (!isCurrent(scope)) return false;\n' +
+    '    writeError(error);\n' +
+    '    return false;\n' +
+    '  }\n' +
+    '}\n' +
+    '\n' +
+    'function extrude(poly: Polygon, bottom: number, top: number) {\n' +
+    '  const shape = new T.Shape(poly[0].map(([x, y]) => new T.Vector2(x / 1000, -y / 1000)));\n' +
+    '  for (const h of poly.slice(1))\n' +
+    '    shape.holes.push(new T.Path(h.map(([x, y]) => new T.Vector2(x / 1000, -y / 1000))));\n' +
+    '  const g = new T.ExtrudeGeometry(shape, { depth: (top - bottom) / 1000, bevelEnabled: false });\n' +
+    '  g.rotateX(-Math.PI / 2);\n' +
+    '  g.translate(0, bottom / 1000, 0);\n' +
+    '  return g;\n' +
+    '}\n' +
+    'export function Architect3D({\n' +
+    '  project,\n' +
+    '  levelId,\n' +
+    '  selected,\n' +
+    '  onSelect,\n' +
+    '  roofVisible,\n' +
+    '  fitToken,\n' +
+    '}: {\n' +
+    '  project: ArchitectProject;\n' +
+    '  levelId: string;\n' +
+    '  selected: string | null;\n' +
+    '  onSelect: (id: string) => void;\n' +
+    '  roofVisible: boolean;\n' +
+    '  fitToken: number;\n' +
+    '}) {\n' +
+    '  const [sceneScope, setSceneScope] = useState<Architect3DScope | null>(null);\n' +
+    '  const [modeState, setModeState] = useState<ProjectScoped<NavigationMode> | null>(null);\n' +
+    '  const [captureState, setCaptureState] = useState<ProjectScoped<"locked" | "drag" | null> | null>(null);\n' +
+    '  const [walkPickerState, setWalkPickerState] = useState<Architect3DScope | null>(null);\n' +
+    '  const [navigationErrorState, setNavigationErrorState] = useState<ProjectScoped<string> | null>(null);\n' +
+    '  const [walkFloorState, setWalkFloorState] = useState<ProjectScoped<string> | null>(null);\n' +
+    '  const [doorState, setDoorState] = useState<ProjectScoped<WalkDoorState | null> | null>(null);\n' +
+    '  const [lifecycleColorsState, setLifecycleColorsState] = useState<ProjectScoped<boolean> | null>(null);\n' +
+    '  const latest = useRef(project);\n' +
+    '  const mounted = useRef(true);\n' +
+    '  const scopeGeneration = useRef(0);\n' +
+    '  const scopeIsCurrentRef = useRef<(scope: Architect3DScope) => boolean>(() => false);\n' +
+    '  latest.current = project;\n' +
+    '  scopeIsCurrentRef.current = (scope) =>\n' +
+    '    architect3DScopeIsCurrent(\n' +
+    '      scope,\n' +
+    '      latest.current,\n' +
+    '      useStudio.getState().job.id,\n' +
+    '      scopeGeneration.current,\n' +
+    '      mounted.current,\n' +
+    '    );\n' +
+    '  const host = useRef<HTMLDivElement>(null),\n' +
+    '    api = useRef<{\n' +
+    '      update: (scope: Architect3DScope, p: ArchitectProject, l: string, s: string | null, r: boolean, lifecycleColors: boolean) => boolean;\n' +
+    '      fit: (scope: Architect3DScope) => boolean;\n' +
+    '      navigate: (scope: Architect3DScope, mode: "fly" | "walk", start?: WalkStart) => Promise<void>;\n' +
+    '      capture: (scope: Architect3DScope) => Promise<boolean>;\n' +
+    '      stop: (scope: Architect3DScope) => boolean;\n' +
+    '      interactDoor: (scope: Architect3DScope) => boolean;\n' +
+    '      png: (scope: Architect3DScope) => string | null;\n' +
+    '    } | null>(null),\n' +
+    '    pick = useRef({ projectId: project.id, onSelect });\n' +
+    '  pick.current = { projectId: project.id, onSelect };\n' +
+    '  useEffect(() => {\n' +
+    '    mounted.current = true;\n' +
+    '    return () => {\n' +
+    '      mounted.current = false;\n' +
+    '      scopeGeneration.current += 1;\n' +
+    '    };\n' +
+    '  }, []);\n' +
+    '  useEffect(() => {\n' +
+    '    const el = host.current!;\n' +
+    '    const renderer = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });\n' +
+    '    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));\n' +
+    '    renderer.outputColorSpace = T.SRGBColorSpace;\n' +
+    '    renderer.toneMapping = T.ACESFilmicToneMapping;\n' +
+    '    renderer.shadowMap.enabled = true;\n' +
+    '    renderer.shadowMap.type = T.PCFSoftShadowMap;\n' +
+    '    renderer.domElement.setAttribute("aria-label", "Live architectural 3D model");\n' +
+    '    renderer.domElement.setAttribute("role", "application");\n' +
+    '    el.appendChild(renderer.domElement);\n' +
+    '    const scene = new T.Scene();\n' +
+    '    scene.background = new T.Color("#e4e6e9");\n' +
+    '    const camera = new T.PerspectiveCamera(38, 1, 0.05, 2000),\n' +
+    '      controls = new OrbitControls(camera, renderer.domElement),\n' +
+    '      group = new T.Group();\n' +
+    '    scene.add(group);\n' +
+    '    controls.enableDamping = true;\n' +
+    '    controls.dampingFactor = 0.1;\n' +
+    '    controls.maxPolarAngle = Math.PI * 0.49;\n' +
+    '    const hemi = new T.HemisphereLight("#ffffff", "#96968c", 2.2),\n' +
+    '      sun = new T.DirectionalLight("#fff7e7", 3);\n' +
+    '    sun.position.set(-12, 22, 15);\n' +
+    '    sun.castShadow = true;\n' +
+    '    sun.shadow.mapSize.set(2048, 2048);\n' +
+    '    Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30, far: 100 });\n' +
+    '    sun.shadow.normalBias = 0.025;\n' +
+    '    scene.add(hemi, sun, sun.target);\n' +
+    '    const ground = new T.Mesh(\n' +
+    '      new T.PlaneGeometry(2000, 2000),\n' +
+    '      new T.MeshStandardMaterial({ color: "#e3e4df", roughness: 1 }),\n' +
+    '    );\n' +
+    '    ground.rotation.x = -Math.PI / 2;\n' +
+    '    ground.position.y = -0.3;\n' +
+    '    ground.receiveShadow = true;\n' +
+    '    scene.add(ground);\n' +
+    '    let frame = 0,\n' +
+    '      disposed = false,\n' +
+    '      initial = true;\n' +
+    '    let navigation: ReturnType<typeof createFirstPersonNavigation> | null = null;\n' +
+    '    let syncKeyHint = () => {};\n' +
+    '    let shownLevel = "all", shownRoof = true;\n' +
+    '    let walkWorld: WalkCollisionWorld | null = null;\n' +
+    '    let roofBlocksStart: ((start: WalkStart) => boolean) | null = null;\n' +
+    '    let doors: ReturnType<typeof createWalkDoors> | null = null;\n' +
+    '    let arm: ReturnType<typeof createFirstPersonArm> | null = null;\n' +
+    '    let currentDoorState: WalkDoorState | null = null;\n' +
+    '    let currentSceneScope: Architect3DScope | null = null;\n' +
+    '    const navigationBounds = new T.Box3();\n' +
+    '    let floorElevation = 0;\n' +
+    '    const sceneIsCurrent = (scope: Architect3DScope) =>\n' +
+    '      currentSceneScope?.projectId === scope.projectId &&\n' +
+    '      currentSceneScope.revision === scope.revision &&\n' +
+    '      currentSceneScope.generation === scope.generation &&\n' +
+    '      scopeIsCurrentRef.current(scope);\n' +
+    '    const render = () => {\n' +
+    '        frame = 0;\n' +
+    '        if (disposed) return;\n' +
+    '        if (!currentSceneScope || !scopeIsCurrentRef.current(currentSceneScope)) return;\n' +
+    '        const moving = navigation && navigation.mode !== "orbit" ? navigation.tick() : controls.update();\n' +
+    '        const doorMoving = doors?.tick(navigation?.mode === "walk" && renderer.domElement.dataset.navigationTransition === "idle");\n' +
+    '        arm?.tick(navigation?.mode === "walk" ? currentDoorState : null);\n' +
+    '        renderer.render(scene, camera);\n' +
+    '        renderer.domElement.dataset.cameraPosition = camera.position.toArray().join(",");\n' +
+    '        renderer.domElement.dataset.frameCount = String(\n' +
+    '          Number(renderer.domElement.dataset.frameCount ?? 0) + 1,\n' +
+    '        );\n' +
+    '        if (moving || doorMoving) invalidate();\n' +
+    '      },\n' +
+    '      invalidate = () => {\n' +
+    '        if (\n' +
+    '          currentSceneScope &&\n' +
+    '          scopeIsCurrentRef.current(currentSceneScope) &&\n' +
+    '          !frame &&\n' +
+    '          !disposed\n' +
+    '        )\n' +
+    '          frame = requestAnimationFrame(render);\n' +
+    '      };\n' +
+    '    controls.addEventListener("change", invalidate);\n' +
+    '    arm = createFirstPersonArm({ scene, camera, canvas: renderer.domElement, invalidate });\n' +
+    '    navigation = createFirstPersonNavigation({\n' +
+    '      canvas: renderer.domElement, camera, bounds: navigationBounds,\n' +
+    '      floor: () => floorElevation, invalidate,\n' +
+    '      onCaptureChange(next) {\n' +
+    '        const scope = currentSceneScope;\n' +
+    '        if (!scope || !sceneIsCurrent(scope)) return;\n' +
+    '        se'... 22111 more characters
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b/src/studio/architect/Architect3D.scope.test.ts:223:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: `﻿import { useEffect, useRef } from "react";\nimport * as T from "three";\nimport { SURFACE_APPEARANCES, surfaceMaterialKey } from './surfaceAppearance';\nimport { useState } from "react";\nimport { useStudio } from "../store";\nimport { createFirstPersonNavigation } from "../FirstPersonNavigation";\nimport { attachOrbitKeyboard } from "../orbitKeyboard";\nimport { composeDesignPng, designImageFooter, designImageName } from "./designImage";\nimport { BLANK_VIEW_MESSAGE, canvasIsBlank } from "../canvasBlank";\nimport type { NavigationMode } from "../navigationMovement";\nimport type { WalkStart } from "../WalkStartDialog";\nimport { ArchitectWalkStart } from "./ArchitectWalkStart";\nimport { createWalkCollisionWorld, type WalkCollisionWorld } from "../walkCollision";\nimport { ROOF_BLOCKS_START_MESSAGE, ROOF_KIND, roofBlocksWalkStart } from "./walkLevels";\nimport { createWalkDoors, type WalkDoorState } from "../WalkDoors";\nimport { WalkDoorPrompt } from "../WalkDoorPrompt";\nimport { createFirstPersonArm } from "../FirstPersonArm";\nimport { OrbitControls } from "three/addons/controls/OrbitControls.js";\nimport { wallSolids, roofFaces, roofTrims, type Polygon } from "./geometry";\nimport { unit, add, mul, wallThickness, type ArchitectProject, type Point } from "./model";\nimport { LIFECYCLE_APPEARANCE, LIFECYCLE_STATUSES, lifecycleElementCounts } from "./lifecycleAppearance.ts";\nimport type { LifecycleStatus } from "./lifecycle.ts";\n\ntype Architect3DScope = { projectId: string; revision: number; generation: number };\ntype ProjectScoped<T> = { projectId: string; value: T };\n\n/** Capture the exact project scene that owns a WebGL interaction or delayed result. */\nexport function createArchitect3DScope(\n  project: Pick<ArchitectProject, "id" | "revision">,\n  generation: number,\n): Architect3DScope {\n  return { projectId: project.id, revision: project.revision, generation };\n}\n\n/** Never render a project-local 3D control state in a different project. */\nexport function architect3DScopedStateForProject<T extends { projectId: string }>(\n  value: T | null,\n  projectId: string,\n): T | null {\n  return value?.projectId === projectId ? value : null;\n}\n\n/** Reject outgoing-project callbacks before React has necessarily received the new props. */\nexport function architect3DScopeIsCurrent(\n  scope: Architect3DScope,\n  currentProject: Pick<ArchitectProject, "id" | "revision">,\n  activeProjectId: string,\n  generation: number,\n  mounted: boolean,\n): boolean {\n  return (\n    mounted &&\n    scope.projectId === activeProjectId &&\n    scope.projectId === currentProject.id &&\n    scope.revision === currentProject.revision &&\n    scope.generation === generation\n  );\n}\n\n/**\n * A first-person navigation promise can finish after its source project has\n * changed. Keep its result and error outside the incoming project.\n */\nexport async function navigateArchitect3DInScope(\n  scope: Architect3DScope,\n  isCurrent: (scope: Architect3DScope) => boolean,\n  navigate: () => Promise<void>,\n  writeError: (error: unknown) => void,\n): Promise<boolean> {\n  try {\n    await navigate();\n    return isCurrent(scope);\n  } catch (error) {\n    if (!isCurrent(scope)) return false;\n    writeError(error);\n    return false;\n  }\n}\n\nfunction extrude(poly: Polygon, bottom: number, top: number) {\n  const shape = new T.Shape(poly[0].map(([x, y]) => new T.Vector2(x / 1000, -y / 1000)));\n  for (const h of poly.slice(1))\n    shape.holes.push(new T.Path(h.map(([x, y]) => new T.Vector2(x / 1000, -y / 1000))));\n  const g = new T.ExtrudeGeometry(shape, { depth: (top - bottom) / 1000, bevelEnabled: false });\n  g.rotateX(-Math.PI / 2);\n  g.translate(0, bottom / 1000, 0);\n  return g;\n}\nexport function Architect3D({\n  project,\n  levelId,\n  selected,\n  onSelect,\n  roofVisible,\n  fitToken,\n}: {\n  project: ArchitectProject;\n  levelId: string;\n  selected: string | null;\n  onSelect: (id: string) => void;\n  roofVisible: boolean;\n  fitToken: number;\n}) {\n  const [sceneScope, setSceneScope] = useState<Architect3DScope | null>(null);\n  const [modeState, setModeState] = useState<ProjectScoped<NavigationMode> | null>(null);\n  const [captureState, setCaptureState] = useState<ProjectScoped<"locked" | "drag" | null> | null>(null);\n  const [walkPickerState, setWalkPickerState] = useState<Architect3DScope | null>(null);\n  const [navigationErrorState, setNavigationErrorState] = useState<ProjectScoped<string> | null>(null);\n  const [walkFloorState, setWalkFloorState] = useState<ProjectScoped<string> | null>(null);\n  const [doorState, setDoorState] = useState<ProjectScoped<WalkDoorState | null> | null>(null);\n  const [lifecycleColorsState, setLifecycleColorsState] = useState<ProjectScoped<boolean> | null>(null);\n  const latest = useRef(project);\n  const mounted = useRef(true);\n  const scopeGeneration = useRef(0);\n  const scopeIsCurrentRef = useRef<(scope: Architect3DScope) => boolean>(() => false);\n  latest.current = project;\n  scopeIsCurrentRef.current = (scope) =>\n    architect3DScopeIsCurrent(\n      scope,\n      latest.current,\n      useStudio.getState().job.id,\n      scopeGeneration.current,\n      mounted.current,\n    );\n  const host = useRef<HTMLDivElement>(null),\n    api = useRef<{\n      update: (scope: Architect3DScope, p: ArchitectProject, l: string, s: string | null, r: boolean, lifecycleColors: boolean) => boolean;\n      fit: (scope: Architect3DScope) => boolean;\n      navigate: (scope: Architect3DScope, mode: "fly" | "walk", start?: WalkStart) => Promise<void>;\n      capture: (scope: Architect3DScope) => Promise<boolean>;\n      stop: (scope: Architect3DScope) => boolean;\n      interactDoor: (scope: Architect3DScope) => boolean;\n      png: (scope: Architect3DScope) => string | null;\n    } | null>(null),\n    pick = useRef({ projectId: project.id, onSelect });\n  pick.current = { projectId: project.id, onSelect };\n  useEffect(() => {\n    mounted.current = true;\n    return () => {\n      mounted.current = false;\n      scopeGeneration.current += 1;\n    };\n  }, []);\n  useEffect(() => {\n    const el = host.current!;\n    const renderer = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });\n    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));\n    renderer.outputColorSpace = T.SRGBColorSpace;\n    renderer.toneMapping = T.ACESFilmicToneMapping;\n    renderer.shadowMap.enabled = true;\n    renderer.shadowMap.type = T.PCFSoftShadowMap;\n    renderer.domElement.setAttribute("aria-label", "Live architectural 3D model");\n    renderer.domElement.setAttribute("role", "application");\n    el.appendChild(renderer.domElement);\n    const scene = new T.Scene();\n    scene.background = new T.Color("#e4e6e9");\n    const camera = new T.PerspectiveCamera(38, 1, 0.05, 2000),\n      controls = new OrbitControls(camera, renderer.domElement),\n      group = new T.Group();\n    scene.add(group);\n    controls.enableDamping = true;\n    controls.dampingFactor = 0.1;\n    controls.maxPolarAngle = Math.PI * 0.49;\n    const hemi = new T.HemisphereLight("#ffffff", "#96968c", 2.2),\n      sun = new T.DirectionalLight("#fff7e7", 3);\n    sun.position.set(-12, 22, 15);\n    sun.castShadow = true;\n    sun.shadow.mapSize.set(2048, 2048);\n    Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30, far: 100 });\n    sun.shadow.normalBias = 0.025;\n    scene.add(hemi, sun, sun.target);\n    const ground = new T.Mesh(\n      new T.PlaneGeometry(2000, 2000),\n      new T.MeshStandardMaterial({ color: "#e3e4df", roughness: 1 }),\n    );\n    ground.rotation.x = -Math.PI / 2;\n    ground.position.y = -0.3;\n    ground.receiveShadow = true;\n    scene.add(ground);\n    let frame = 0,\n      disposed = false,\n      initial = true;\n    let navigation: ReturnType<typeof createFirstPersonNavigation> | null = null;\n    let syncKeyHint = () => {};\n    let shownLevel = "all", shownRoof = true;\n    let walkWorld: WalkCollisionWorld | null = null;\n    let roofBlocksStart: ((start: WalkStart) => boolean) | null = null;\n    let doors: ReturnType<typeof createWalkDoors> | null = null;\n    let arm: ReturnType<typeof createFirstPersonArm> | null = null;\n    let currentDoorState: WalkDoorState | null = null;\n    let currentSceneScope: Architect3DScope | null = null;\n    const navigationBounds = new T.Box3();\n    let floorElevation = 0;\n    const sceneIsCurrent = (scope: Architect3DScope) =>\n      currentSceneScope?.projectId === scope.projectId &&\n      currentSceneScope.revision === scope.revision &&\n      currentSceneScope.generation === scope.generation &&\n      scopeIsCurrentRef.current(scope);\n    const render = () => {\n        frame = 0;\n        if (disposed) return;\n        if (!currentSceneScope || !scopeIsCurrentRef.current(currentSceneScope)) return;\n        const moving = navigation && navigation.mode !== "orbit" ? navigation.tick() : controls.update();\n        const doorMoving = doors?.tick(navigation?.mode === "walk" && renderer.domElement.dataset.navigationTransition === "idle");\n        arm?.tick(navigation?.mode === "walk" ? currentDoorState : null);\n        renderer.render(scene, camera);\n        renderer.domElement.dataset.cameraPosition = camera.position.toArray().join(",");\n        renderer.domElement.dataset.frameCount = String(\n          Number(renderer.domElement.dataset.frameCount ?? 0) + 1,\n        );\n        if (moving || doorMoving) invalidate();\n      },\n      invalidate = () => {\n        if (\n          currentSceneScope &&\n          scopeIsCurrentRef.current(currentSceneScope) &&\n          !frame &&\n          !disposed\n        )\n          frame = requestAnimationFrame(render);\n      };\n    controls.addEventListener("change", invalidate);\n    arm = createFirstPersonArm({ scene, camera, canvas: renderer.domElement, invalidate });\n    navigation = createFirstPersonNavigation({\n      canvas: renderer.domElement, camera, bounds: navigationBounds,\n      floor: () => floorElevation, invalidate,\n      onCaptureChange(next) {\n        const scope = currentSceneScope;\n        if (!scope || !sceneIsCurrent(scope)) return;\n        se`... 22111 more characters,
+    expected: /ModelVisibilityControls/,
+    operator: 'match',
+    diff: 'simple'
+  }
