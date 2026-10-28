@@ -7,6 +7,7 @@ import { spawnSync } from "node:child_process";
 const root = process.cwd();
 const sourcePath = join(root, "src/studio/SourceBuildingViewer.tsx");
 const runPath = join(root, "proof/growth/2026-10-28-r07-current-reproof/browser/r07-current-high-dpi.mjs");
+const logPath = join(root, "proof/growth/2026-10-28-r07-current-reproof/process/r07-expected-red-control.log");
 const original = readFileSync(sourcePath);
 const needle = "visibility: options.visibility, section: options.section ?? createModelSection(model.bounds), selection: selected,";
 const source = original.toString("utf8");
@@ -19,8 +20,7 @@ try {
   const tag = "section-omitted";
   const result = spawnSync(process.execPath, [runPath, "http://127.0.0.1:8214/", "--expect-red", "--tag=" + tag], { cwd: root, encoding: "utf8", timeout: 1200000 });
   const report = join(root, "proof/growth/2026-10-28-r07-current-reproof/browser/r07-current-red-" + tag + ".json");
-  const log = join(root, "proof/growth/2026-10-28-r07-current-reproof/process/r07-expected-red-control.log");
-  writeFileSync(log, (result.stdout ?? "") + (result.stderr ?? ""));
+  writeFileSync(logPath, (result.stdout ?? "") + (result.stderr ?? ""));
   assert.equal(result.error, undefined, "browser runner started");
   assert.equal(result.status, 0, "red run must detect the removed-section export");
   const evidence = JSON.parse(readFileSync(report, "utf8"));
@@ -37,4 +37,5 @@ try {
 
 const restored = readFileSync(sourcePath);
 assert.equal(digest(restored), digest(original), "source was restored byte for byte");
+writeFileSync(logPath, readFileSync(logPath, "utf8") + "SourceBuildingViewer.tsx restored byte for byte: " + digest(restored) + "\n");
 console.log("SourceBuildingViewer.tsx restored byte for byte: " + digest(restored));

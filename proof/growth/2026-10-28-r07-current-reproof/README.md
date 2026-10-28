@@ -1,6 +1,6 @@
 # R-07 current high-density PNG proof
 
-Code under reproof: `e96d7d04efdf2418c5488b4683381859ffb0d844`.
+Application-source baseline: `e96d7d04efdf2418c5488b4683381859ffb0d844`. The green report is pinned at H1 with no application-source changes. The expected-red report is also pinned at H1 and records the deliberate `SourceBuildingViewer.tsx` section omission; its control restores the file byte-for-byte. The application code remains unchanged from the baseline.
 
 The green browser journey uses the bundled public Ruffles reconstruction at desktop 1280x800 and tablet 834x1112 with device scale factor 2. It records the camera and note, changes the live camera with a real pointer drag, restores the saved camera, and downloads the model PNG. All 16 checks pass. The restored camera is within 0.001 model units of the saved position after the live camera moved by more than 0.5 units.
 

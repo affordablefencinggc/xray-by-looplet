@@ -20,13 +20,15 @@ const red = readJson("browser/r07-current-red-section-omitted.json");
 const fixtureSha = "7bc2b13848091c42d8601d9acc8d8b8888cff193c32b416c9d61478887864a33";
 assert.equal(createHash("sha256").update(readFileSync(join(repoRoot, "public/models/ruffles/source.pdf"))).digest("hex"), fixtureSha);
 for (const [name, report, mode] of [["green", green, "green"], ["red", red, "red"]]) {
-  assert.equal(report.source.commit, codePin, `${name} source pin`);
+  assert.equal(report.source.commit, h1, `${name} current H1 source pin`);
   assert.equal(report.mode, mode, `${name} mode`);
   assert.equal(report.browserErrors.length, 0, `${name} browser errors`);
   assert.equal(report.runs.length, 2, `${name} viewport count`);
   assert.equal(report.screenshots.length, 10, `${name} screenshot count`);
   assert.equal(report.exports.length, 2, `${name} export count`);
 }
+assert.equal(green.source.changes, "", "green application source has no working-tree diff");
+assert.match(red.source.changes, /M src\/studio\/SourceBuildingViewer\.tsx/, "expected-red records its deliberate source mutation");
 assert.equal(green.result, "PASS");
 assert.equal(green.expectation, "green");
 assert.equal(red.result, "FAIL");
@@ -97,7 +99,10 @@ assert.ok(green.exports.every((item) => item.noteText === "Recorded view note: H
 assert.ok(red.exports.every((item) => item.noteText === null && item.noteFont === "missing"));
 
 const redControl = readFileSync(join(packageDir, "process/r07-expected-red-control.log"), "utf8");
-assert.match(redControl, /section state was omitted from PNG publication/);
+assert.match(redControl, /R-07 high-DPI expected red at both viewports/);
+const redControlScript = readFileSync(join(packageDir, "process/r07-expected-red-control.mjs"), "utf8");
+assert.match(redControlScript, /section: options\.section \?\? createModelSection\(model\.bounds\)/);
+assert.match(redControlScript, /visibility: options\.visibility, selection: selected/);
 const restoredSourceHash = sha256(readFileSync(join(repoRoot, "src/studio/SourceBuildingViewer.tsx")));
 assert.equal(restoredSourceHash, "c03857120a949d8f17e26d5ffa631505fb2cd6539125eea8504191fa23e278d5");
 assert.match(redControl, new RegExp(`restored byte for byte: ${restoredSourceHash}`));
@@ -109,8 +114,8 @@ assert.match(readFileSync(join(packageDir, "h1-typecheck.log"), "utf8"), /tsc --
 
 const log = [
   "PASS R-07 current saved-view PNG proof",
-  `code ${codePin}`,
-  `H1 ${h1}`,
+  `app-source baseline ${codePin}`,
+  `green and red reports pinned to H1 ${h1}`,
   "green: 2 viewport walks, 16 checks, 10 screenshots, 2 PNG exports, zero browser errors",
   "expected red: section omitted; the note-match check fails at desktop and tablet, while both downloads remain valid PNGs",
   "camera moved after recording and restored within 0.001 model units at both viewports",
