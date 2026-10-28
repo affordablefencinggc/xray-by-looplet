@@ -123,6 +123,7 @@ test("the blank preliminary form has no tax basis chosen, and the form is not co
   assert.equal(EMPTY_PRELIMINARY_FORM.taxBasis, "", "no tax basis is preselected");
   const filled = { ...EMPTY_PRELIMINARY_FORM, label: "Scaffold", currency: "AUD", source: "Synthetic quote", declared: true, amount: "500" };
   assert.equal(preliminaryFormComplete(filled), false, "every other field typed, tax basis still unchosen: not complete");
+  assert.equal(preliminaryFormComplete({ ...filled, taxPercent: "10" }), false, "a percentage without a chosen basis is not a basis");
   assert.equal(preliminaryFormComplete({ ...filled, taxBasis: "inclusive" }), true);
   assert.equal(preliminaryFormComplete({ ...filled, taxBasis: "exclusive" }), false, "tax excluded still needs its percentage");
   assert.equal(preliminaryFormComplete({ ...filled, taxBasis: "exclusive", taxPercent: "10" }), true);
