@@ -5,7 +5,7 @@ import {
   type QsCostInput, type QsCostSnapshot,
 } from "./qsRateBook.ts";
 import { compareQsCostPlans } from "./qsDeltaComparison.ts";
-import { qsAssemblyRateMinor } from "./qsRateBook.ts";
+import { priceQsComponents, qsAssemblyRateMinor } from "./qsRateBook.ts";
 
 /** Synthetic E-08/E-09 fixture: invented supplier rows, no customer data. */
 const BOOK = "11111111-1111-4111-8111-111111111111";
@@ -154,6 +154,9 @@ test("E-08: a rate without components keeps its exact shape, and components are 
   assert.equal(qsRateRevisionSchema.safeParse({ ...rate, components: [{ ...COMPONENTS[0], quantityPerUnit: "0" }] }).success, false);
   assert.equal(qsRateRevisionSchema.safeParse({ ...rate, components: [COMPONENTS[0], { ...COMPONENTS[1], label: "rails" }] }).success, false, "two components with one name are refused");
   assert.ok(blockedCodes(fixture({ components: [{ ...COMPONENTS[0], pin: { bookId: BOOK, bookRevision: 1, sourceLine: 99 } }] })).includes("source"));
+  // Pricing a component rate without the component's resolved source is refused, never priced as zero.
+  const assembly = snap(fixture({ ...FULL, components: COMPONENTS }, "5")).items[0];
+  assert.throws(() => priceQsComponents("5", assembly.rate, assembly.materialSource, assembly.labourSource, assembly.plantSource ?? null), /pinned supplier source/);
 });
 
 test("E-08: editing one component changes only that component, and the revision comparison stays exact", () => {
