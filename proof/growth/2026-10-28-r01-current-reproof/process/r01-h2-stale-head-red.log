@@ -1,0 +1,24 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: run H2 with the H1 proof commit at HEAD
++ actual - expected
+
++ '012c405c0126b4b448a2b15796021000493726cd'
+- '35490f9413a90c35dd5d1532e75a48c00de17815'
+
+    at file:///C:/repos/xray-engine-codex-b/proof/growth/2026-10-28-r01-current-reproof/verify.mjs:12:8
+    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)
+    at async node:internal/modules/esm/loader:643:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: '012c405c0126b4b448a2b15796021000493726cd',
+  expected: '35490f9413a90c35dd5d1532e75a48c00de17815',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.19.0
+exit code: 1

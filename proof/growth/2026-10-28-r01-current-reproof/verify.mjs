@@ -9,8 +9,18 @@ const repoRoot = join(packageDir, "..", "..", "..");
 const h0 = "006b19edc6de9f0427574385adebaa573a90bd64";
 const h1 = "35490f9413a90c35dd5d1532e75a48c00de17815";
 const head = execFileSync("git", ["rev-parse", "HEAD"], { cwd: repoRoot, encoding: "utf8" }).trim();
-assert.equal(head, h1, "run H2 with the H1 proof commit at HEAD");
-execFileSync("git", ["merge-base", "--is-ancestor", h0, h1], { cwd: repoRoot, stdio: "ignore" });
+execFileSync("git", ["merge-base", "--is-ancestor", h0, head], { cwd: repoRoot, stdio: "ignore" });
+execFileSync("git", ["merge-base", "--is-ancestor", h1, head], { cwd: repoRoot, stdio: "ignore" });
+const sourcePaths = [
+  "src/studio/SourceModelViewer.tsx",
+  "src/studio/SourceBuildingViewer.tsx",
+  "src/studio/LiveWireframeViewer.tsx",
+  "src/studio/FirstPersonNavigation.ts",
+  "src/studio/traceRecord.ts",
+  "src/studio/modelViewSnapshot.ts",
+  "src/studio/recordedViewPng.ts",
+];
+execFileSync("git", ["diff", "--exit-code", h0, head, "--", ...sourcePaths], { cwd: repoRoot, stdio: "ignore" });
 
 const read = (name) => JSON.parse(readFileSync(join(packageDir, "browser", name), "utf8"));
 const green = read("r01-current-green.json");
@@ -48,6 +58,7 @@ const log = [
   "PASS R-01 current-code browser evidence",
   "H0 code " + h0,
   "H1 proof " + h1,
+  "application source paths unchanged from H0 through checked HEAD",
   "green: 8 walks, 138 checks, 48 screenshots, zero browser errors",
   "expected red: desktop and tablet fail at fit-restores-the-opening-view",
   "verified screenshots: " + screenshots.length + " hashes and PNG dimensions",
