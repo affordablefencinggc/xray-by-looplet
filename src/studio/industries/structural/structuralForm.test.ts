@@ -258,3 +258,40 @@ test("blank model rows are skipped and an older saved draft without model fields
   const parsed = structuralFormSchema.parse(older);
   assert.deepEqual([parsed.modelNodes, parsed.modelMembers], [[], []]);
 });
+
+// S-14: a calculation record keeps the inputs, the equations with their units, the worksheet
+// and ruleset versions, and a typed reviewer bound to exactly those inputs.
+import { buildStructuralCalculationRecord, recordStructuralReview, structuralFingerprint, structuralReportText, STRUCTURAL_WORKSHEET_VERSION } from "./structuralReport.ts";
+const reportForm = () => form({ sections: [section()], members: [member(), member({ memberId: "M2", length: op("4.8", "Synthetic frame drawing") })] });
+test("S-14: the record lists the inputs with sources, the equations with units, the versions and the results", () => {
+  const f = reportForm();
+  const record = buildStructuralCalculationRecord(f, calculateStructuralForm(f));
+  assert.equal(record.worksheetVersion, STRUCTURAL_WORKSHEET_VERSION);
+  assert.equal(record.fingerprint, structuralFingerprint(f));
+  assert.deepEqual(record.calculations.map(c => c.ruleset), ["structural-member-schedule-v1"]);
+  const calc = record.calculations[0];
+  assert.ok(calc.equations.some(line => line === "mass (kg) = total length (m) x mass per metre (kg/m)"));
+  assert.deepEqual(calc.units, ["length: m", "mass per metre: kg/m", "mass: kg"]);
+  assert.ok(calc.inputs.includes("Section UC (Universal column): mass per metre 23.4 kg/m [Synthetic section table, revision A]"));
+  assert.ok(calc.inputs.includes("Member M2: section UC, length 4.8 m [Synthetic frame drawing]"));
+  assert.ok(calc.results.includes("UC: 2 members, total 8 m, order 8 m, mass 187.2 kg"));
+  assert.deepEqual(record.review, { status: "not-reviewed", reviewer: null, reviewedAt: null });
+});
+test("S-14: a review is bound to the inputs: any change puts it out of date, and undoing the change restores it", () => {
+  const reviewed = recordStructuralReview(reportForm(), "QA Checker (typed, not verified)", "2026-10-28");
+  const ok = buildStructuralCalculationRecord(reviewed, calculateStructuralForm(reviewed));
+  assert.deepEqual(ok.review, { status: "reviewed", reviewer: "QA Checker (typed, not verified)", reviewedAt: "2026-10-28" });
+  const changed = { ...reviewed, members: reviewed.members.map((m, i) => i === 1 ? { ...m, length: op("4.9", "Synthetic frame drawing") } : m) };
+  assert.equal(buildStructuralCalculationRecord(changed, calculateStructuralForm(changed)).review.status, "review-out-of-date");
+  assert.equal(buildStructuralCalculationRecord({ ...reviewed, calculated: !reviewed.calculated }, calculateStructuralForm(reviewed)).review.status, "reviewed");
+  assert.throws(() => recordStructuralReview(reportForm(), " ", "2026-10-28"), /reviewer/);
+  assert.throws(() => recordStructuralReview(reportForm(), "QA Checker", ""), /date/);
+  assert.throws(() => recordStructuralReview(createEmptyStructuralForm(), "QA Checker", "2026-10-28"), /Enter the figures/);
+  assert.equal(structuralFormSchema.safeParse({ ...reportForm(), review: undefined }).success, true);
+});
+test("S-14: the report text carries every part, in plain ASCII", () => {
+  const reviewed = recordStructuralReview(reportForm(), "QA Checker (typed, not verified)", "2026-10-28");
+  const text = structuralReportText(buildStructuralCalculationRecord(reviewed, calculateStructuralForm(reviewed)));
+  for (const part of ["Structural calculation record", `Worksheet version: ${STRUCTURAL_WORKSHEET_VERSION}`, "Ruleset: structural-member-schedule-v1", "Inputs", "Equations", "Units", "Results", "Reviewed by QA Checker (typed, not verified) on 2026-10-28", "Not a design, a member check or a compliance statement"]) assert.ok(text.includes(part), part);
+  assert.ok([...text].every(ch => ch.charCodeAt(0) < 128), "ASCII only");
+});

@@ -1,0 +1,142 @@
+{
+  "schema": "xray.structural.report/v1",
+  "baseUrl": "http://127.0.0.1:8131/",
+  "expectRed": true,
+  "startedAt": "2026-10-28T05:08:28.630Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "f1a2d287ce4ff5fded1c9f00d9436d26787e32dd",
+    "subject": "proof(structural): S-14 browser journey and unit red logs",
+    "srcChanges": "M src/studio/industries/structural/structuralReport.ts"
+  },
+  "input": "Playwright locator clicks (trusted mouse events at the control) and keyboard fill; headless installed Chrome; fresh on-disk profile per viewport",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "record-shown",
+          "pass": true,
+          "record": "Calculation record Worksheet version x-ray-structural-worksheet-1 (2026-10-28). Input fingerprint 08f44b07b5901a25. Not checked. Member schedule (ruleset structural-member-schedule-v1) Equations: total length (m) = sum of member lengths (m) for each section; order length (m) = total length rounded up to a whole metre; mass (kg) = total length (m) x mass per metre (kg/m). Units: length: m; mass per metre: kg/m; mass: kg. 3 inputs and 1 results are listed in the report. Download calculation report"
+        },
+        {
+          "id": "checked",
+          "pass": true,
+          "status": "Checked by QA Checker (typed, not verified) on 2026-10-28, against these exact inputs."
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-red/desktop-1280x800/report-01-record.png",
+          "label": "Calculation record: worksheet version, member schedule ruleset, equations, units, Not checked",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 141234,
+          "sha256": "b937cac50779bd73e4ed14d05429891a6f7f71db994eb988b3655053865575e4",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-red/desktop-1280x800/report-02-checked.png",
+          "label": "Expected: Checked by QA Checker on 2026-10-28, against these exact inputs",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 147156,
+          "sha256": "b8e72b173e74db21fd348c679ad4c667c500530017b63e32cc82738303a853ad",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-red/desktop-1280x800/report-03-out-of-date.png",
+          "label": "Expected: M2 changed to 4.9 m, check out of date",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 147298,
+          "sha256": "0ab9f0ba12331dc756d4d017dd13b0a8b82da2abeb1edbb09a2a2cba88b1d74d",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "record-shown",
+          "pass": true,
+          "record": "Calculation record Worksheet version x-ray-structural-worksheet-1 (2026-10-28). Input fingerprint 08f44b07b5901a25. Not checked. Member schedule (ruleset structural-member-schedule-v1) Equations: total length (m) = sum of member lengths (m) for each section; order length (m) = total length rounded up to a whole metre; mass (kg) = total length (m) x mass per metre (kg/m). Units: length: m; mass per metre: kg/m; mass: kg. 3 inputs and 1 results are listed in the report. Download calculation report"
+        },
+        {
+          "id": "checked",
+          "pass": true,
+          "status": "Checked by QA Checker (typed, not verified) on 2026-10-28, against these exact inputs."
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-red/tablet-834x1112/report-01-record.png",
+          "label": "Calculation record: worksheet version, member schedule ruleset, equations, units, Not checked",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 99579,
+          "sha256": "32b168c82106438c35122bb14cda24871f196059aec603a6011126fcab438d14",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-red/tablet-834x1112/report-02-checked.png",
+          "label": "Expected: Checked by QA Checker on 2026-10-28, against these exact inputs",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 106507,
+          "sha256": "8cf89844505cf05a94d1b5171d69970b273c2195587416095c4b6da49f6b35f4",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-red/tablet-834x1112/report-03-out-of-date.png",
+          "label": "Expected: M2 changed to 4.9 m, check out of date",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 106849,
+          "sha256": "b132d6a550affb552a32f3875d22e4193668c17a28923fe0b862824d301d09bc",
+          "width": 834,
+          "height": 1112
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "failures": [
+    {
+      "run": "desktop-1280x800",
+      "error": "The input did not match the regular expression /Check out of date: QA Checker \\(typed, not verified\\) on 2026-10-28 checked different inputs\\. Check again\\./. Input:  'Checked by QA Checker (typed, not verified) on 2026-10-28, against these exact inputs.' "
+    },
+    {
+      "run": "tablet-834x1112",
+      "error": "The input did not match the regular expression /Check out of date: QA Checker \\(typed, not verified\\) on 2026-10-28 checked different inputs\\. Check again\\./. Input:  'Checked by QA Checker (typed, not verified) on 2026-10-28, against these exact inputs.' "
+    }
+  ],
+  "result": "RED-AS-EXPECTED"
+}

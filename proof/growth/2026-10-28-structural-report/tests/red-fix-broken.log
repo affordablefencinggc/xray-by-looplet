@@ -1,0 +1,34 @@
+Break at 6c69464d1: the review fingerprint ignores the inputs
+ src/studio/industries/structural/structuralReport.ts | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+ok 1 - an empty worksheet reports nothing at all, not a zero
+ok 2 - members total per section with the order length rounded up and the mass from the supplied mass per metre
+ok 3 - a blank mass per metre leaves the mass unknown, never zero; a reference with no value is refused
+ok 4 - a value of 1.005 is read exactly, not as 1.004999
+ok 5 - bad values are refused in plain words naming the row and the field
+ok 6 - members need a section and sections need members; blank rows are skipped
+ok 7 - a member using an unknown section is reported by the engine and not counted
+ok 8 - the stored form schema is strict, and the screen helper never throws
+ok 9 - calculating does not change the form it is given
+ok 10 - bars total per diameter, order length rounds up, mass comes from the bar size list
+ok 11 - a bar diameter with no bar size entry has unknown mass, not zero
+ok 12 - bad bar values are refused in plain words naming the row and field
+ok 13 - blank bar rows are skipped and an older saved draft without bar fields still opens
+ok 14 - a bar cut length of 1.005 is read exactly
+ok 15 - a combination is the sum of factor times load, including an opposing negative load
+ok 16 - a mass with a supplied gravity becomes a weight in kN
+ok 17 - a load of 0.29 is read exactly
+ok 18 - a combination that names an unknown case, mixes units, or repeats a case shows no total
+ok 19 - bad load values are refused in plain words naming the row and field
+ok 20 - blank load rows are skipped and an older saved draft without load fields still opens
+ok 21 - a joined-up model reports its node, member and part counts and the straight-line member lengths
+ok 22 - negative and zero coordinates are accepted and compared exactly as typed
+ok 23 - separate parts, unknown nodes, unused nodes and repeated ids are reported and not hidden
+ok 24 - bad model values are refused in plain words naming the row and field
+ok 25 - blank model rows are skipped and an older saved draft without model fields still opens
+ok 26 - S-14: the record lists the inputs with sources, the equations with units, the versions and the results
+not ok 27 - S-14: a review is bound to the inputs: any change puts it out of date, and undoing the change restores it
+ok 28 - S-14: the report text carries every part, in plain ASCII
+# tests 28
+# pass 27
+# fail 1
