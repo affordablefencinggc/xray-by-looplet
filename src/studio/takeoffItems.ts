@@ -237,6 +237,9 @@ export function listTakeoffMeasurements(job: FencingJob, options: { sourceReady:
       quantity: null,
       reason,
       itemId: itemFor(entityType, entityId),
+      // An area on a sample drawing, or with no single drawing active, is not measured either: it says so, like an area that could not be measured on an imported drawing, so its CSV row does not
+      // read like a run's with four blank basis cells.
+      ...(entityType === "area" ? { areaBasis: { basis: "not-established" as const, projectedAreaM2: null, pitchDegrees: null, formula: "" } } : {}),
     });
     for (const run of job.runs) out.push(unavailable("run", run.id, run.label, run.sheet));
     for (const gate of job.gates) out.push(unavailable("gate", gate.id, gate.label, gate.sheet));

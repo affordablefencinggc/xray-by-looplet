@@ -1,0 +1,49 @@
+T-05 review fixes: gate results on the branch tip (plain text, real numbers)
+
+Branch: feature/editor-t05-fixes in C:\repos\xray-engine-w-editor
+Based on: 3c9f2d913 (the integration tip when the branch was made; it already holds the T-05 code of 26e8c5d1).
+Code commit: f9c4ec8d7. Tip when the gates ran: f9c4ec8d7, no uncommitted change under src, planning or scripts (the uncommitted files were this change's proof files).
+Machine run: 2026-10-29, Windows 11, node v24.19.0, npm 11.17.0, tsc 5.9.3. No dependency was added.
+
+1. node --experimental-strip-types --test src/studio/takeoffItems.test.ts
+   47 tests, 47 pass, 0 fail (takeoffItems.test.ts: 45 before, 2 new). exit 0.
+   The 2 new tests are in "T-05 area basis". Written first: both red against the code at 3c9f2d913 (tests/prior-code-check.json, run C: 47 tests, 45 pass, 2 fail), green after the fix.
+
+2. node scripts/run-src-tests.mjs
+   exit 0. 13 batches. 4861 tests, 4860 pass, 0 fail, 1 skipped.
+   The manifest was not edited: the tests were added to src/studio/takeoffItems.test.ts, which is already registered. No new source file.
+
+3. npx tsc --noEmit
+   exit 0, no diagnostics.
+
+4. npm run build
+   exit 0. db:migrate: "DATABASE_URL not set - skipping (the PGLite fallback migrates itself)".
+
+5. Planning suites (assessment, audit-crosswalk, audit-reference-lock, evidence-paths, industry-work/coordination)
+   34 tests, 34 pass, 0 fail.
+
+6. node scripts/proof-expiry.mjs --register
+   15 verified rows: 15 current, 0 expired, 0 unpinned. 43 partial rows with a pinned proof: 16 fresh, 27 stale (they still say partial; what they were proved against has moved).
+   44 ticked rows outside the pricing-rows package: 26 current, 18 expired (a file they list changed since their proof: the behaviour may be fine, the proof is not current), 0 name no code commit, 0 list no files, 0 name a commit this repository does not have.
+   exit 0.
+   Which of those this branch newly expires (tests/newly-expired.mjs, result in tests/newly-expired.txt, run as if 3c9f2d913 were HEAD): T-03, T-09, T-11 and T-13, all pinned at 6bdf2f33 and all because
+   src/studio/takeoffItems.ts changed (T-13 also lists takeoffItems.test.ts). The other 14 expired rows were already expired at 3c9f2d913 (the D-12 merge and the H rows). They need the harness re-run and
+   verify.mjs re-pinned; the behaviour they prove is not touched by this change (a sample drawing and an unmeasured area), but I did not re-run them.
+
+7. Python engine suite
+   NOT RUN: no file under engine/python changed.
+
+8. Browser journey (headless Chromium, Playwright, own dev server on port 8127 from this clone)
+   No new journey: the changed behaviour is that of a job whose active drawing is a sample or ambiguous, and no browser run of mine drives that state; it is proved in unit tests and by the breaks in item 9.
+   The T-05 journey of 2026-10-27 (proof/growth/2026-10-27-t05-area-basis-csv/browser/t05-area-basis.mjs) was re-run on the fixed tree at f9c4ec8d7: desktop-1280x800 20 checks passed, tablet-834x1112 20 checks passed,
+   0 browser errors, no uncommitted change in the source paths. Its six saved CSV files equal the previous ones apart from the random entity ids (tests/rerun-exports-compare.txt).
+
+9. Mutations (runner proof/growth/2026-10-27-t05-area-basis-csv/tests/red-mutations.mjs, result in tests/red-mutations.json)
+   16 of 16 deliberate breaks in sourceAreaMeasurement.ts and takeoffItems.ts each turn at least one T-05 test red (13 are the original breaks, 3 are new: no basis on a sample drawing,
+   a basis on a row that is not an area, the long roof wording for an area that could not be measured). The files are restored and the suite is 47/47 afterwards.
+
+10. The previous code, measured (tests/prior-code-check.mjs, result in tests/prior-code-check.json)
+    A  previous takeoffItems.ts and test file (3c9f2d913): 45/45 pass.
+    B  previous code with the short "not established" wording removed, previous tests: 45/45 pass (finding 41: no test noticed).
+    C  previous takeoffItems.ts with this branch's tests: 47 tests, 45 pass, 2 fail: the two new tests (finding 40).
+    git status --short -- src after the run: clean.

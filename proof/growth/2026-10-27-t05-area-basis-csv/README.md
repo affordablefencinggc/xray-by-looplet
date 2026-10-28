@@ -7,6 +7,36 @@ Chromium at desktop 1280x800 and tablet 834x1112, real pointer events. No produc
 Branch `feature/editor-roof-basis-takeoff` (clone `C:\repos\xray-engine-w-editor`), based on e6fe47a5. Code commit 26e8c5d1. Gates and every number below are in
 `tests/gates.txt`.
 
+## Corrections (2026-10-28, independent review)
+
+The review found things in this note, and in the code it describes, that were wrong. Each is named here with where it is resolved. The code fix is in `proof/growth/2026-10-28-t05-fixes/README.md`
+(branch `feature/editor-t05-fixes`). The text below is left as it was written except where it says "corrected".
+
+- **"`areaBasis` on every area measurement" was false** (finding 40). When the active drawing is a sample, or no single drawing is active, `listTakeoffMeasurements` returns early and builds its area rows
+  with a helper that never set `areaBasis`, so their four CSV basis cells were blank and the row looked like a run's. The same unmeasurable state on an imported drawing read "not established". Fixed in code:
+  those rows now say "not established" too, with a test over all three ways an area can be unmeasured and one over the CSV.
+- **The short label "not established" was never tested** (finding 41): removing its branch left every unit test green (measured: 45 of 45 pass on the previous code with the branch removed,
+  `proof/growth/2026-10-28-t05-fixes/tests/prior-code-check.json`), and the journey could not see it because it exports no area on an uncalibrated sheet, so a room on an uncalibrated sheet could have been
+  exported as "roof surface not established (the plan area is not the quantity)". It is tested now and has a deliberate break.
+- **The counts in the Evidence table below are those of 2026-10-27**: 45 tests, 13 deliberate breaks, the green journey at 26e8c5d1. After the review fixes the suite is 47 tests, the runner
+  `tests/red-mutations.mjs` carries 16 breaks (the 13 and 3 new; the result is `proof/growth/2026-10-28-t05-fixes/tests/red-mutations.json`, this folder's `tests/red-mutations.json` is the original 13),
+  and `browser/t05-area-basis.json` and the saved exports under `runs/` are from a re-run on the fixed code at f9c4ec8d7 (20 checks at each viewport, 0 browser errors). In that re-run the stored quantities
+  and CSV columns are the same as before (25.066, 21.102 m2, no quantity for the unpitched roof); only the random entity ids and the times differ. The red journey JSON is from 2026-10-27 and was not re-run.
+- **Capture 01 shows a sentence the note left out** (finding 9). The area editor says "Unknown slope permits a projected footprint only. The true roof surface remains unverified." for every roof plane,
+  also one with pitch evidence, directly above "True roof surface 21.10 m2" (desktop) or "11.46 m2" (tablet). The sentence is older than this branch (`SourceAreaEditor.tsx` line 66, unchanged from e6fe47a5)
+  but it is in the capture the proof relies on, and it contradicts the figure beside it. It is not changed here: that file is listed by T-04, a verified row, so a change would expire T-04's proof.
+- **"Captures 01 to 03 below show it" cited new-code captures as proof of old behaviour** (finding 42). The red run produced only 01 and 02 (the same git blobs as the green ones: the editor is unchanged)
+  and stopped at check 9, before the Takeoff items step, so there is no red capture 03 and no red check of the "Assigned but not counted" part. That part holds by reading the base code (at e6fe47a5
+  `measureSourceArea` returned value null for a roof plane without pitch), and capture 03 was made on 26e8c5d1.
+- **Capture 02's description named fields the desktop capture does not show** (finding 43): there the pitch and rise-direction fields are under the sticky toolbar. Corrected below.
+- **The list of places that use the construction quantity functions was incomplete** (finding 44): `calculateQuantity`, `parseQuantityResult` and `validateQuantityAgainstJob` also appear in
+  `proof/audit/IW-VERIFY-01/adversarial.test.mjs` and `proof/audit/IW-SC02/code-attempt-02.patch`, and `contracts/construction/generate.mjs` is a script, not a document. The conclusion that nothing in
+  the app calls them holds.
+- **The note did not say what the fixture is** (finding 45): the synthetic sheet is a room with two openings and a scale bar. It has no roof and no "Roof plan note 3". The three areas are rectangles placed to
+  keep the taps apart, not traced over anything drawn (the "Room" lies over the title and scale-bar text, not over the drawn room), and the harness ticks "I checked the pitch and rise direction against this
+  source sheet" for a reference that is not on the sheet; the app links the slope to the document hash and sheet, but the reference is free text that nothing checks. The mechanics the proof shows (export
+  columns, ratios, reload) are not affected.
+
 ## The boundary this works on
 
 The register says (Remaining): "Partial and deliberately narrow: only the architectural roof states projected versus actual. The row's wording points at the
@@ -22,13 +52,14 @@ basis; ramps, sloped slabs and terrain are not modelled and have no basis."
    using true surface area." The roof plane's outline is not exported as an edge length either ("A roof plane's edges slope, so its plan outline is not an edge
    length"). The area editor lists "Projected net area" and "True roof surface" ("Unverified" when there is none), and the Takeoff items list says "Assigned but not
    counted" and leaves the area out of the total. Proof that this is old behaviour: the red run (previous source) passes the three editor checks, 6 to 8
-   (`browser/t05-area-basis.red.json`), and captures 01 to 03 below show it. So the register's sentence that the measured takeoff "still do[es] not distinguish the
+   (`browser/t05-area-basis.red.json`), and captures 01 and 02 below show the editor (they are the same git blobs in `runs-red/`; there is no red capture 03, and capture 03 was made on the new code,
+   corrected 2026-10-28). So the register's sentence that the measured takeoff "still do[es] not distinguish the
    two" is out of date for areas.
 2. **The gap is in what leaves the app.** The evidence CSV (the reconciliation export, "Download evidence CSV") gives one bare Quantity per area, and its "Entity type"
    says only "area": a reader of the file cannot tell a floor area from a sloped roof surface and never sees the pitch or the plan area. The old export has 32
    columns and none of them says it (`runs-red/<viewport>/takeoff-evidence.csv`).
 3. **The construction library is not wired in.** `calculateQuantity`, `parseQuantityResult` and `validateQuantityAgainstJob` in `src/studio/construction/quantity.ts`
-   have no caller in the app: they appear only in that module, its `index.ts` re-export, its own test, and documents under `contracts/` and `planning/`. Its `area`
+   have no caller in the app: they appear only in that module, its `index.ts` re-export, its own test, `contracts/` and `planning/`, and two files under `proof/audit/` (corrected 2026-10-28: an adversarial test and a patch; see the Corrections section). Its `area`
    measurement is a plan polygon with no pitch input. I did not change it (a change there would reach no screen and no file a person gets).
 
 ## What changed
@@ -38,7 +69,8 @@ basis; ramps, sloped slabs and terrain are not modelled and have no basis."
 - `takeoffItems.ts`: an area measurement carries `areaBasis` (basis, plan area, pitch, formula). The evidence CSV gets four columns after the existing 32, which have
   not moved: **Area basis**, **Plan (projected) area m2**, **Roof pitch degrees**, **Area formula**. The Area basis cell reads "plan area (this is the quantity)",
   "sloped roof surface (this is the quantity)", "roof surface not established (the plan area is not the quantity)", or "not established" when nothing could be
-  measured. The plan area is at full precision, like the quantity. Every other kind of row leaves the four cells blank. No quantity, total or other column changes.
+  measured (corrected 2026-10-28: on a sample drawing or with no single drawing active the cell was blank; see the Corrections section). The plan area is at full precision, like the quantity. Every other
+  kind of row leaves the four cells blank. No quantity, total or other column changes.
 - Real rows from the saved desktop CSV (`runs/desktop-1280x800/takeoff-evidence.csv`):
 
   | Measurement | Quantity | Area basis | Plan area | Pitch | Formula |
@@ -63,7 +95,7 @@ basis; ramps, sloped slabs and terrain are not modelled and have no basis."
 
 The browser journey, in order: open the synthetic sheet; take a scale from its bar (two real taps) and lock it; add an area item "Roofing"; draw three areas with real
 taps (a room, a roof plane, a second roof plane); classify each in the area editor; give the first roof plane pitch 22.5, rise direction 90, the reference "Roof
-plan note 3" and tick "I checked the pitch and rise direction against this source sheet"; leave the second roof plane without pitch. Then, by arithmetic on the
+plan note 3" and tick "I checked the pitch and rise direction against this source sheet" (the sheet has no roof and no such note: see the Corrections section); leave the second roof plane without pitch. Then, by arithmetic on the
 stored corners (shoelace formula) and on the entered pitch, never on the app's area code: the editor shows the room's plan area as its quantity; shows the pitched
 roof's true surface larger than its plan area in the ratio 1 / cos(22.5 deg); shows the unpitched roof's plan area with "Unverified" and what to record. Assign all
 three to the item and download the evidence CSV: four basis columns after the existing ones; no ragged row; the room is a plan area equal to its quantity; the
@@ -77,8 +109,11 @@ one uncounted measurement (not counted at its plan area). Reload: the same basis
 - `01-roof-with-pitch-editor.png`: the area editor for the pitched roof. Desktop: the pitch and rise direction fields are under the plan's sticky toolbar, the reference
   "Roof plan note 3" and the ticked "I checked the pitch and rise direction against this source sheet" are visible, then "Apply area basis", and below them "Projected net area 19.50 m2",
   "True roof surface 21.10 m2", the source and "Quantity is derived from the current polygon. QS bindings still require explicit review." Tablet: the whole form is
-  visible (Roof plane, pitch 22.5, rise direction 90, the reference, the ticked box) over "Projected net area 10.59 m2" and "True roof surface 11.46 m2".
-- `02-roof-without-pitch-editor.png`: the same editor for the second roof plane: empty pitch, rise direction and reference, the box not ticked, "Projected net area
+  visible (Roof plane, pitch 22.5, rise direction 90, the reference, the ticked box) over "Projected net area 10.59 m2" and "True roof surface 11.46 m2". In both captures the sentence "Unknown slope
+  permits a projected footprint only. The true roof surface remains unverified." is visible to the left of "Apply area basis" (desktop) or under "Rise direction 90" (tablet), directly above the true roof surface
+  figure: it is shown for every roof plane, with or without pitch evidence (corrected 2026-10-28).
+- `02-roof-without-pitch-editor.png`: the same editor for the second roof plane. Tablet: empty pitch, rise direction and reference and the box not ticked. Desktop: the pitch and rise-direction fields are under
+  the sticky toolbar, so only the empty reference box and the unticked box show (corrected 2026-10-28). Both: "Projected net area
   55.70 m2" (desktop) or "30.26 m2" (tablet), "True roof surface Unverified" and "Record an explicit source-linked roof pitch and azimuth before using true surface area."
 - `03-roofing-item-total.png`: the Takeoff items row for Roofing: "Sheet 1: 46.17 m2" (desktop) or "25.08 m2" (tablet), "1 not counted yet (see below)"; the notice
   "Assigned but not counted: Roof no pitch: Record an explicit source-linked roof pitch and azimuth before using true surface area."; the first row of "Measurements on
@@ -120,11 +155,11 @@ area. A roof plane is its plan area over the cosine of a typed, source-linked pi
 quantity, and its outline is not exported as an edge length. The area editor shows "Projected net area" and "True roof surface" (or "Unverified"). The evidence CSV
 ("Download evidence CSV") now carries four columns after the existing 32: Area basis ("plan area", "sloped roof surface" or "roof surface not established", each with
 "(this is the quantity)" or "(the plan area is not the quantity)"), Plan (projected) area m2, Roof pitch degrees and Area formula; other rows leave them blank. In the
-browser at both viewports (20 checks each) a room, a pitched roof plane and an unpitched roof plane were drawn with real taps and the export read back against
+browser at both viewports (20 checks each) a room, a pitched roof plane and an unpitched roof plane were drawn with real taps on a synthetic sheet that has no roof and the export read back against
 arithmetic on the stored corners: the sloped quantity over the plan area is 1 / cos(22.5 deg) to 1e-9, the unpitched roof has no quantity, the CSV and the editor agree to
 the cent, and the same file comes out after a reload; 13 deliberate breaks each turn a test red. Code commit 26e8c5d1 (replace with the merge commit). Proof:
 `proof/growth/2026-10-27-t05-area-basis-csv/README.md`.
-Remaining: Partial: the on-screen Takeoff items row and measurement lists do not print the basis next to a counted area (the area editor does); an item that mixes plan areas
+Remaining: Partial: the area editor says "The true roof surface remains unverified" beside a true roof surface that has pitch evidence (the sentence is shown for every roof plane); the on-screen Takeoff items row and measurement lists do not print the basis next to a counted area (the area editor does); an item that mixes plan areas
 and sloped surfaces is not flagged; `src/studio/construction/quantity.ts` has no caller in the app and its area is a plan polygon without a pitch input, so it was not
 changed; slabs and walls state no basis (flat and vertical by construction); volumes, elevations, ramps, sloped slabs and terrain are not modelled and have no basis; the
 architect's roof line states both areas as before.

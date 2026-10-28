@@ -1021,4 +1021,45 @@ describe("T-05 area basis", () => {
     for (const row of rows.slice(1).filter((r) => !(r[0] === "measurement" && col(r, "Entity type") === "area")))
       assert.deepEqual(row.slice(32), ["", "", "", ""], `a ${row[0]} row states no area basis`);
   });
+
+  it("T-05: every area row states a basis, on a sample drawing and when no single drawing is active as well as on an imported one, and no other row does", () => {
+    const cases: [string, (job: FencingJob) => void][] = [
+      ["a sample drawing", (job) => { job.documents[0].source = "sample"; }],
+      ["no single active drawing", (job) => { job.activeDocumentId = "no-such-document"; }],
+      ["an imported drawing with no calibration", (job) => { job.calibrations = []; }],
+    ];
+    for (const [name, edit] of cases) {
+      const job = areaBasisJob();
+      edit(job);
+      const all = measurementsOf(job);
+      const areas = all.filter((m) => m.entityType === "area");
+      assert.equal(areas.length, 3, name);
+      for (const area of areas) {
+        assert.equal(area.quantity, null, `${name}: ${area.label} has no quantity`);
+        assert.equal(area.areaBasis?.basis, "not-established", `${name}: ${area.label} says its basis is not established`);
+        assert.equal(area.areaBasis?.projectedAreaM2, null, `${name}: ${area.label} has no plan area`);
+      }
+      assert.ok(all.filter((m) => m.entityType !== "area").every((m) => m.areaBasis === undefined), `${name}: no other row states a basis`);
+    }
+  });
+
+  it("T-05: the evidence CSV says 'not established' for an area that could not be measured at all, and the long roof wording only for a roof that has a plan area", () => {
+    const columns = (job: FencingJob) => {
+      const measurements = measurementsOf(job), rows = parseCsv(takeoffEvidenceCsv(computeTakeoffTotals(job, measurements), { measurements, sourceLinks: new Map() }));
+      const header = rows[0]!, col = (row: string[], name: string) => row[header.indexOf(name)]!;
+      return rows.filter((row) => row[0] === "measurement" && col(row, "Entity type") === "area").map((row) => ({
+        name: col(row, "Measurement"), basis: col(row, "Area basis"), plan: col(row, "Plan (projected) area m2"), pitch: col(row, "Roof pitch degrees"), formula: col(row, "Area formula"),
+      }));
+    };
+    for (const [name, edit] of [["a sample drawing", (job: FencingJob) => { job.documents[0].source = "sample"; }], ["no calibration", (job: FencingJob) => { job.calibrations = []; }]] as const) {
+      const job = areaBasisJob();
+      edit(job);
+      const rows = columns(job);
+      assert.equal(rows.length, 3, name);
+      for (const row of rows) assert.deepEqual([row.basis, row.plan, row.pitch, row.formula], ["not established", "", "", ""], `${name}: ${row.name} is a room or a roof that could not be measured, not 'roof surface not established'`);
+    }
+    const measured = columns(areaBasisJob());
+    assert.equal(measured.find((row) => row.name === "Roof no pitch")?.basis, "roof surface not established (the plan area is not the quantity)", "an unpitched roof that has a plan area keeps the long wording");
+    assert.equal(measured.find((row) => row.name === "Room")?.basis, "plan area (this is the quantity)");
+  });
 });
