@@ -273,11 +273,14 @@ test("R-04: hidden layer and phase filters reproduce the exact visible identity 
     { id: "wall-1", facets: [visibilityFacet("kind", "wall", "Walls")!, visibilityFacet("layer", "brick")!, visibilityFacet("phase", "proposed")!] },
     { id: "wall-2", facets: [visibilityFacet("kind", "wall", "Walls")!, visibilityFacet("layer", "timber")!, visibilityFacet("phase", "before")!] },
     { id: "door-1", facets: [visibilityFacet("kind", "opening", "Openings")!, visibilityFacet("layer", "timber")!, visibilityFacet("phase", "proposed")!] },
+    { id: "retained-1", facets: [visibilityFacet("kind", "slab", "Slabs")!, visibilityFacet("layer", "timber")!, visibilityFacet("phase", "before")!, visibilityFacet("phase", "proposed")!] },
   ];
   const untouched = { hidden: [] as string[] };
   const layerHidden = toggleHiddenFacet(untouched, "layer:brick");
   const layerAndPhaseHidden = toggleHiddenFacet(layerHidden, "phase:before");
-  assert.deepEqual([...visibleObjectIds(objects, layerAndPhaseHidden)], ["door-1"]);
+  assert.deepEqual([...visibleObjectIds(objects, layerAndPhaseHidden)], ["door-1", "retained-1"]);
+  const bothPhasesHidden = toggleHiddenFacet(layerAndPhaseHidden, "phase:proposed");
+  assert.deepEqual([...visibleObjectIds(objects, bothPhasesHidden)], []);
   assert.deepEqual(untouched.hidden, [], "toggles do not mutate the saved set");
   assert.equal(hiddenVisibilitySummary(layerAndPhaseHidden), "hidden: 2 kinds");
   assert.deepEqual(toggleHiddenFacet(layerAndPhaseHidden, "layer:brick").hidden, ["phase:before"]);

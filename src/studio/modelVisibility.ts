@@ -36,7 +36,12 @@ export function visibleObjectIds(objects: readonly VisibilityObject[], state: Mo
   const hidden = new Set(state.hidden);
   const visible = new Set<string>();
   for (const object of objects) {
-    if (!object.id || object.facets.some((facet) => hidden.has(facet.key))) continue;
+    const nonPhaseHidden = object.facets.some((facet) => facet.group !== "phase" && hidden.has(facet.key));
+    const phases = object.facets.filter((facet) => facet.group === "phase");
+    // Existing/repaired geometry can belong to both alteration stages. Hiding
+    // one stage removes only stage-exclusive objects; hiding both removes the shared object.
+    const phaseHidden = phases.length > 0 && phases.every((facet) => hidden.has(facet.key));
+    if (!object.id || nonPhaseHidden || phaseHidden) continue;
     visible.add(object.id);
   }
   return visible;
