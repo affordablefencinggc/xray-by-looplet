@@ -14,6 +14,16 @@ import { withRecordedViewNote } from "./recordedViewPng.ts";
 import { TRACE_RESTORE_STALE, traceRestoreAction, traceSceneDigest, traceViewInput, type TraceBinding } from "./traceRecord.ts";
 import { GLOSSARY } from "./glossary.ts";
 import { setMaterialTransparency } from "./materialTransparency.ts";
+import { SCALE_NEEDED_MESSAGE } from "./planTraceGate.ts";
+import {
+  measureModelSegment,
+  measurementCalibrationIdentity,
+  measurementScaleForModel,
+  modelMeshPrecisionMm,
+  type MeasurementPoint,
+  type ModelMeasurementCalibration,
+  type ModelMeasurementResult,
+} from "./modelMeasurement.ts";
 
 type Props = {
   model: PresentationModel | null;
@@ -30,6 +40,8 @@ type Props = {
   onSelectedChange?: (id: string | null) => void;
   /** The plan trace only: the project, drawing and source this trace belongs to. With it the viewer publishes its camera, so the Render page can record it and put it back. */
   recordBinding?: TraceBinding;
+  /** Only a verified printed or locked Takeoff scale can authorize 3D measurement. */
+  measurementCalibration?: ModelMeasurementCalibration | null;
 };
 
 type InstanceGroup = { mesh: THREE.InstancedMesh; edges: THREE.LineSegments; parts: PresentationPart[]; edgePositions: Float32Array; color: string; selectedColor: string };
@@ -45,7 +57,7 @@ type SceneControls = {
 const TYPE_COLOR_TOKENS = ["--color-model-part-one", "--color-model-part-two", "--color-model-part-three"];
 
 /** Interactive, source-bound CAD component view; it does not invent missing parts. */
-export function SourceModelViewer({ model, planName, message, mode = "components", modelRevision, visibleNodeIds, onShowOnPlan, initialSelectedId = null, onSelectedChange, recordBinding }: Props) {
+export function SourceModelViewer({ model, planName, message, mode = "components", modelRevision, visibleNodeIds, onShowOnPlan, initialSelectedId = null, onSelectedChange, recordBinding, measurementCalibration }: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
   const { publish: publishSourceModelParts, clear: clearSourceModelParts } = useSourceModelParts();
   const controlsRef = useRef<SceneControls | null>(null);
@@ -72,6 +84,43 @@ export function SourceModelViewer({ model, planName, message, mode = "components
   const recordRef = useRef<{ binding: TraceBinding | undefined; digest: string | null; mode: "plan-trace" | "framing" }>({ binding: recordBinding, digest: null, mode: "plan-trace" });
   const [sceneVersion, setSceneVersion] = useState(0);
   const [restoreNote, setRestoreNote] = useState<string | null>(null);
+  const [measuring, setMeasuring] = useState(false);
+  const [measurementPoints, setMeasurementPoints] = useState<MeasurementPoint[]>([]);
+  const [measurementResult, setMeasurementResult] = useState<ModelMeasurementResult | null>(null);
+  const [measurementStatus, setMeasurementStatus] = useState<string | null>(null);
+  const measurementCalibrationKey = measurementCalibrationIdentity(measurementCalibration);
+  const measurementScale = useMemo(
+    () => measurementScaleForModel(measurementCalibration, model?.source.units ?? ""),
+    [measurementCalibrationKey, model?.source.units],
+  );
+  const measurementPrecisionMm = useMemo(() => {
+    if (!measurementScale || !model) return null;
+    const meshes = model.objects.flatMap((part) => part.mesh ? [{ positions: part.mesh.positions }] : []);
+    return modelMeshPrecisionMm(meshes, measurementScale.millimetresPerModelUnit);
+  }, [measurementScale, model]);
+  const measurementStateRef = useRef({
+    active: false,
+    points: [] as MeasurementPoint[],
+    scale: measurementScale,
+    accuracyMm: measurementPrecisionMm,
+  });
+  measurementStateRef.current = {
+    active: measuring,
+    points: measurementPoints,
+    scale: measurementScale,
+    accuracyMm: measurementPrecisionMm,
+  };
+  useEffect(() => {
+    const cancelOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || !measurementStateRef.current.active) return;
+      event.preventDefault();
+      setMeasuring(false);
+      setMeasurementPoints([]);
+      setMeasurementStatus("Measurement cancelled.");
+    };
+    window.addEventListener("keydown", cancelOnEscape);
+    return () => window.removeEventListener("keydown", cancelOnEscape);
+  }, []);
   const visibleIdSet = useMemo(
     () => visibleIdentities(model?.objects ?? [], visibleNodeIds === undefined ? null : new Set(visibleNodeIds), isPlanTrace ? hiddenKinds : new Set()),
     [visibleNodeIds, hiddenKinds, model, isPlanTrace],
@@ -86,6 +135,22 @@ export function SourceModelViewer({ model, planName, message, mode = "components
     () => visibleObjects.find((part) => part.nodeId === selectedId) ?? null,
     [visibleObjects, selectedId],
   );
+  const startMeasurement = () => {
+    setMeasurementResult(null);
+    setMeasurementPoints([]);
+    if (!measurementScale) {
+      setMeasuring(false);
+      setMeasurementStatus(SCALE_NEEDED_MESSAGE);
+      return;
+    }
+    if (measurementPrecisionMm === null) {
+      setMeasuring(false);
+      setMeasurementStatus("Measurement is unavailable because this model has no readable mesh coordinates for a precision bound.");
+      return;
+    }
+    setMeasurementStatus("Click two points on visible model surfaces. Coordinates use the model's X/Y plan axes and Z vertical axis.");
+    setMeasuring(true);
+  };
   const planTarget = useMemo(() => {
     if (!selectedPart || !onShowOnPlan) return null;
     const label = typeof selectedPart.source.attributes.sourceLabel === "string" ? selectedPart.source.attributes.sourceLabel : selectedPart.type;
@@ -177,8 +242,12 @@ export function SourceModelViewer({ model, planName, message, mode = "components
     setSelectedId(null);
     setSearch("");
     setHiddenKinds(new Set());
+    setMeasuring(false);
+    setMeasurementPoints([]);
+    setMeasurementResult(null);
+    setMeasurementStatus(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [model?.source.sha256, modelRevision]);
+  }, [model?.source.sha256, modelRevision, measurementCalibrationKey]);
   useEffect(() => {
     if (model) publishSourceModelParts(model, mode, modelRevision);
     else clearSourceModelParts();
@@ -479,25 +548,45 @@ export function SourceModelViewer({ model, planName, message, mode = "components
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
     // The id of the nearest VISIBLE part a ray through this client point hits, or null. Hidden parts are passed over: a hidden roof still sits above the walls and openings.
-    const partAt = (clientX: number, clientY: number): string | null => {
+    const meshObjects = [
+      ...instanceGroups.map((group) => group.mesh),
+      ...directGroups.flatMap((group) => group.meshes),
+    ];
+    const nodeIdForHit = (hit: THREE.Intersection): string | null => {
+      if (hit.instanceId === undefined) {
+        const nodeId = hit.object.userData.sourceNodeId;
+        return typeof nodeId === "string" ? nodeId : null;
+      }
+      return instanceGroups.find((entry) => entry.mesh === hit.object)?.parts[hit.instanceId]?.nodeId ?? null;
+    };
+    const setRay = (clientX: number, clientY: number): boolean => {
       const rect = renderer.domElement.getBoundingClientRect();
-      if (!rect.width || !rect.height) return null;
+      if (!rect.width || !rect.height) return false;
       pointer.set(
         ((clientX - rect.left) / rect.width) * 2 - 1,
         -((clientY - rect.top) / rect.height) * 2 + 1,
       );
       raycaster.setFromCamera(pointer, camera);
-      const hits = raycaster.intersectObjects([
-        ...instanceGroups.map((group) => group.mesh),
-        ...directGroups.flatMap((group) => group.meshes),
-      ], false);
-      return firstVisible(hits, (hit) => {
-        if (hit.instanceId === undefined) {
-          const nodeId = hit.object.userData.sourceNodeId;
-          return typeof nodeId === "string" ? nodeId : null;
-        }
-        return instanceGroups.find((entry) => entry.mesh === hit.object)?.parts[hit.instanceId]?.nodeId ?? null;
-      }, (nodeId) => !visibleNodeIdsRef.current || visibleNodeIdsRef.current.has(nodeId));
+      return true;
+    };
+    const partAt = (clientX: number, clientY: number): string | null => {
+      if (!setRay(clientX, clientY)) return null;
+      const hits = raycaster.intersectObjects(meshObjects, false);
+      return firstVisible(hits, nodeIdForHit, (nodeId) => !visibleNodeIdsRef.current || visibleNodeIdsRef.current.has(nodeId));
+    };
+    const pointAt = (clientX: number, clientY: number): { nodeId: string; point: MeasurementPoint } | null => {
+      if (!setRay(clientX, clientY)) return null;
+      const hits = raycaster.intersectObjects(meshObjects, false);
+      const hit = hits.find((entry) => {
+        const nodeId = nodeIdForHit(entry);
+        return nodeId !== null && (!visibleNodeIdsRef.current || visibleNodeIdsRef.current.has(nodeId));
+      });
+      if (!hit) return null;
+      const nodeId = nodeIdForHit(hit);
+      if (!nodeId) return null;
+      // The viewer maps model (X,Y,Z-up) to Three.js (X,Z-up,-Y). Convert the
+      // hit back into the model's project coordinates before measuring.
+      return { nodeId, point: [hit.point.x, -hit.point.z, hit.point.y] };
     };
     // A click that just misses (an opening is a box about 25 x 8 px) picks the nearest object within a few pixels; a click that hits is never changed.
     // An orbit or pan drag ends with a click on the canvas too: a press that travelled further than a click is not a pick.
@@ -507,6 +596,37 @@ export function SourceModelViewer({ model, planName, message, mode = "components
       const dragged = movedLikeADrag(pressedAt, { x: event.clientX, y: event.clientY });
       pressedAt = null;
       if (dragged) return;
+      const measurement = measurementStateRef.current;
+      if (measurement.active) {
+        const hit = pointAt(event.clientX, event.clientY);
+        if (!hit) {
+          setMeasurementStatus("No visible model surface was hit. Click a visible wall, opening or roof face.");
+          return;
+        }
+        setSelectedId(hit.nodeId);
+        const points = measurement.points;
+        if (points.length === 0) {
+          setMeasurementPoints([hit.point]);
+          const pointLabel = model.objects.find((part) => part.nodeId === hit.nodeId)?.type ?? "model surface";
+          setMeasurementStatus(`First point picked on ${pointLabel} at ${formatPoint(hit.point, measurement.scale?.units ?? "m")}. Pick the second point.`);
+          return;
+        }
+        const scale = measurement.scale;
+        const accuracyMm = measurement.accuracyMm;
+        const result = scale && accuracyMm !== null
+          ? measureModelSegment(points[0]!, hit.point, scale, accuracyMm)
+          : null;
+        if (!result) {
+          setMeasuring(false);
+          setMeasurementStatus(SCALE_NEEDED_MESSAGE);
+          return;
+        }
+        setMeasurementPoints([points[0]!, hit.point]);
+        setMeasurementResult(result);
+        setMeasuring(false);
+        setMeasurementStatus("Measurement complete. This describes the displayed mesh only.");
+        return;
+      }
       const id = pickWithAssist((dx, dy) => partAt(event.clientX + dx, event.clientY + dy));
       if (id) setSelectedId(id);
     };
@@ -674,6 +794,24 @@ export function SourceModelViewer({ model, planName, message, mode = "components
         {isPlanTrace ? "Wall/opening heights and any estimated roof form or pitch are display assumptions." : isFraming ? "Timber members are inferred from traced walls and saved framing rules; the drawing does not show these parts. This is not an engineered design." : `Height: ${selectedPart.heightTier === "given" ? "supplied by the drawing" : "display assumption"}.`} Geometry is for viewing and does not change takeoff quantities.
       </p>}
       {selectedPart && typeof selectedPart.source.attributes.note === "string" && <p className="text-muted sm:col-span-2">{selectedPart.source.attributes.note}</p>}
+      <div className="sm:col-span-2 rounded-panel border border-line bg-card/50 p-2" data-testid="model-measurement">
+        <div className="flex flex-wrap items-center gap-2">
+          <button type="button" className="pill" data-testid="model-measurement-start" aria-pressed={measuring} onClick={startMeasurement}>
+            {measuring ? "Picking measurement points…" : "Measure distance"}
+          </button>
+          {measuring && <button type="button" className="pill" data-testid="model-measurement-cancel" onClick={() => { setMeasuring(false); setMeasurementPoints([]); setMeasurementStatus("Measurement cancelled."); }}>Cancel measurement</button>}
+          {measurementStatus && <p role="status" data-testid="model-measurement-status" className="min-w-0 flex-1">{measurementStatus}</p>}
+        </div>
+        {measurementResult && <div className="mt-2 grid gap-x-4 gap-y-1 text-xs sm:grid-cols-2" data-testid="model-measurement-result" aria-label="Measured distance result">
+          <p><strong>Point A</strong> · X/Y/Z {formatPoint(measurementResult.start, measurementResult.units)} {measurementResult.units}</p>
+          <p><strong>Point B</strong> · X/Y/Z {formatPoint(measurementResult.end, measurementResult.units)} {measurementResult.units}</p>
+          <p><strong>Components</strong> · ΔX {formatCoordinate(measurementResult.components[0], measurementResult.units)} · ΔY {formatCoordinate(measurementResult.components[1], measurementResult.units)} · ΔZ {formatCoordinate(measurementResult.components[2], measurementResult.units)} {measurementResult.units}</p>
+          <p><strong>Distance</strong> · {formatCoordinate(measurementResult.distance, measurementResult.units)} {measurementResult.units}</p>
+          <p className="sm:col-span-2" data-testid="model-measurement-accuracy">
+            <strong>Accuracy basis</strong> · Float32 mesh rounding bound ±{formatAccuracyMm(measurementResult.accuracyMm)} mm. Scale {measurementResult.scaleLabel} from {measurementScaleSourceLabel(measurementResult.scaleSource)} applied ({measurementScale?.mmPerPt.toPrecision(6)} mm/PDF point). {measurementResult.scaleAccuracyEvidence} Source drawing and calibration uncertainty are not included in the mesh bound.
+          </p>
+        </div>}
+      </div>
       {planTarget && onShowOnPlan && <div className="sm:col-span-2"><button type="button" className="pill" data-testid="show-on-plan" onClick={() => onShowOnPlan(planTarget)}>Show on the plan · sheet {planTarget.page}</button></div>}
       <div className="sm:col-span-2">
         <label className="flex flex-wrap items-center gap-2">
@@ -694,6 +832,29 @@ export function SourceModelViewer({ model, planName, message, mode = "components
 
 function colorToken(element: HTMLElement, name: string): string {
   return getComputedStyle(element).getPropertyValue(name).trim() || "white";
+}
+
+function formatPoint(point: MeasurementPoint, units: string): string {
+  return point.map((value) => formatCoordinate(value, units)).join(", ");
+}
+
+function formatCoordinate(value: number, units: string): string {
+  const digits = units === "m" ? 6 : units === "cm" ? 4 : 3;
+  return value.toFixed(digits);
+}
+
+function formatAccuracyMm(value: number): string {
+  if (value > 0 && value < 0.0001) return "<0.0001";
+  return value < 0.01 ? value.toFixed(4) : value.toFixed(2);
+}
+
+function measurementScaleSourceLabel(source: ModelMeasurementResult["scaleSource"]): string {
+  switch (source) {
+    case "xray-engine": return "engine-verified printed scale";
+    case "takeoff-locked": return "locked Takeoff scale";
+    case "calibration": return "verified calibration";
+    case "manual-calibration": return "user calibration";
+  }
 }
 
 function framingPartLabel(type: string): string {

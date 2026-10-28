@@ -55,6 +55,8 @@ import { projectNameLabel } from "./projectIdentity";
 import { loadArchitect } from "./architect/persistence";
 import { buildDesignedScene } from "./architect/designedScene";
 import { isTraceSceneId } from "./traceRecord";
+import { SCALE_NEEDED_MESSAGE } from "./planTraceGate.ts";
+import { measurementScaleForModel } from "./modelMeasurement.ts";
 
 type ViewOptions = {
   wireframe: boolean;
@@ -1412,6 +1414,12 @@ function CatalogBuildingViewer({ useDesigned }: { useDesigned: boolean }) {
       model.source.sha256 === binary?.sha256 &&
       model.source.sha256 === config.sha256,
     isDisplayable = (ready || previewMode || designed) && !!model; // [SC-21 designed model]
+  const hasMeasurementScale = Boolean(measurementScaleForModel(
+    model?.summary.calibration
+      ? { ...model.summary.calibration, dimensionCheck: model.summary.dimensionCheck }
+      : null,
+    model?.units ?? "",
+  ));
   useEffect(() => {
     const dock = controlDock.current;
     if (!isDisplayable || !dock) return;
@@ -1539,6 +1547,10 @@ function CatalogBuildingViewer({ useDesigned }: { useDesigned: boolean }) {
               </button>
             </div>
           )}
+          {isDisplayable && !hasMeasurementScale && <div className="flex flex-wrap items-center gap-2 border-b border-line px-3 py-2 text-xs" data-testid="building-measurement-needs-scale">
+            <button type="button" className="pill min-h-11" disabled aria-describedby="building-measurement-scale-reason">Measure distance</button>
+            <p id="building-measurement-scale-reason" role="status" className="min-w-0 flex-1">{SCALE_NEEDED_MESSAGE}</p>
+          </div>}
           <div className={`building-comparison${compareSource && binary ? ' is-comparing' : ''}`}>
           {compareSource && binary && <section className="building-source-comparison" aria-label="Source sheet beside model">
             <header><strong>Original sheet</strong><label>Sheet <select aria-label="Comparison source sheet" value={pageIndex} onChange={event => useStudio.getState().setSheet(Number(event.target.value))}>{Array.from({length: activeDocument?.pageCount ?? 1}, (_, index) => <option key={index} value={index}>{index + 1}</option>)}</select></label></header>
