@@ -202,3 +202,33 @@ test("the cost control panel shows the parts of an original budget made of sever
   const panel = readFileSync(new URL("./CostControlSection.tsx", import.meta.url), "utf8");
   assert.match(panel, /r\.originalParts\.map\(p => `\$\{p\.total\} \$\{p\.taxLabel\}`\)\.join\(" \+ "\)/);
 });
+
+// J-09 (change events and approvals): a proposed variation can never enter the approved total early, by any path the stored record offers.
+test("J-09: a proposed variation is outside the approved total until a named decision; a rejected one never enters", () => {
+  let { lib, quoteId } = sealedLibrary();
+  const before = reconcileCosts(lib, quoteId).approvedTotal;
+  lib = proposeVariation(lib, quoteId, { label: "Extra gate", amount: "200.00", reason: "Added", source: "Synthetic VO-7" }, makeId, NOW);
+  let r = reconcileCosts(lib, quoteId);
+  assert.equal(r.approvedTotal, before, "proposed: not counted");
+  assert.equal(r.proposedTotal, "200.00");
+  const id = r.variations[0].id;
+  const rejected = decideVariation(lib, quoteId, id, { decision: "rejected", ...who() }, makeId, NOW);
+  assert.equal(reconcileCosts(rejected, quoteId).approvedTotal, before, "rejected: never counted");
+  lib = decideVariation(lib, quoteId, id, { decision: "approved", ...who() }, makeId, NOW);
+  r = reconcileCosts(lib, quoteId);
+  assert.notEqual(r.approvedTotal, before, "approved: counted");
+  assert.equal(r.variations[0].decidedBy, "QA approver");
+});
+
+test("J-09: a stored record cannot smuggle an approval in: a decision without its proposal, a decision before its proposal, a second decision, or a decision citing another quote's hash is refused when the library is read", () => {
+  const { lib, quoteId, hash } = sealedLibrary();
+  const proposed = proposeVariation(lib, quoteId, { label: "Extra gate", amount: "200.00", reason: "Added", source: "Synthetic VO-8" }, makeId, NOW);
+  const proposal = proposed.costControl!.at(-1)!;
+  const decision = { type: "variation-decided", id: "00000000-0000-4000-8000-0000000000d1", quoteId, quoteSha256: hash, currency: "AUD", at: NOW, variationId: proposal.id, decision: "approved", decidedBy: "Forged", source: "Forged" };
+  const raw = (events: unknown[]) => JSON.stringify({ ...proposed, revision: proposed.revision + 1, costControl: events });
+  assert.throws(() => parsePriceBookLibrary(raw([decision]), proposed.jobId), /must follow its proposal/i, "a decision with no proposal");
+  assert.throws(() => parsePriceBookLibrary(raw([decision, proposal]), proposed.jobId), /must follow its proposal/i, "a decision stored before its proposal");
+  assert.throws(() => parsePriceBookLibrary(raw([proposal, decision, { ...decision, id: "00000000-0000-4000-8000-0000000000d2" }]), proposed.jobId), /decided once/i, "a second decision");
+  assert.throws(() => parsePriceBookLibrary(raw([proposal, { ...decision, quoteSha256: "b".repeat(64) }]), proposed.jobId), /cite a sealed issued quote and its exact hash/i, "a decision citing another hash");
+  assert.doesNotThrow(() => parsePriceBookLibrary(raw([proposal, decision]), proposed.jobId), "the proper order is accepted");
+});
