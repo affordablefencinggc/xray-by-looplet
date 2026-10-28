@@ -301,6 +301,12 @@ async function pdf<T extends Record<string, unknown>>(value: QsVerifiedPackage<T
       paragraphs.push({ text: source ? `${kind}: ${source.supplier}; ${source.sourceReference}; book ${source.bookId} revision ${source.bookRevision} line ${source.sourceLine}; source SHA-256 ${source.sourceSha256}; rate ${source.rate} ${source.currency}/${source.unit}; tax ${source.taxBasis} ${source.taxPercent}%.` : `Labour excluded: ${item.rate.labourAssumption}`, size: 8, strong: false });
       if (source?.exchangeRate) paragraphs.push({ text: `Reviewed FX: ${canonicalQsJson(source.exchangeRate)}`, size: 8, strong: false });
     }
+    // E-08: each assembly component is listed with its own source and its own net, so the assembly rate can be traced line by line.
+    for (const [index, component] of (item.rate.components ?? []).entries()) {
+      const source = item.componentSources?.[index], line = item.buildUp?.find(entry => entry.label === component.label);
+      paragraphs.push({ text: `Assembly component ${component.label} (${component.kind}): ${component.quantityPerUnit} ${source?.unit ?? ""} per measured unit; basis: ${component.basis}${source ? `; ${source.supplier}; ${source.sourceReference}; book ${source.bookId} revision ${source.bookRevision} line ${source.sourceLine}; rate ${source.rate} ${source.currency}/${source.unit}; tax ${source.taxBasis} ${source.taxPercent}%` : ""}${line ? `; quantity ${line.quantity} ${line.unit}; net ${money(line.netMinor)}; markup ${money(line.markupMinor)}` : ""}.`, size: 8, strong: false });
+      if (source?.exchangeRate) paragraphs.push({ text: `Reviewed FX: ${canonicalQsJson(source.exchangeRate)}`, size: 8, strong: false });
+    }
     paragraphs.push({ text: `Contractor rate ${item.rate.id} revision ${item.rate.revision}; wastage ${item.rate.wastagePercent}%; markup ${item.rate.markupPercent}%; labour basis: ${item.rate.labourAssumption}${item.rate.yieldFactor !== undefined ? `; supplier units used per measured unit ${item.rate.yieldFactor}` : ""}${item.rate.labourHoursPerUnit !== undefined ? `; labour hours per measured unit ${item.rate.labourHoursPerUnit}` : ""}${item.rate.plant ? `; plant ${item.rate.plant.hoursPerUnit} h per measured unit, basis: ${item.rate.plant.assumption}` : ""}`, size: 8, strong: false });
     const blockHeight = paragraphs.reduce((sum, entry) => sum + wrap(entry.text, entry.strong ? bold : regular, entry.size, usable).length * (entry.size + 5) + 5, 0);
     const headingHeight = wrap(paragraphs[0].text, bold, 11, usable).length * 16 + 5;

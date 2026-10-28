@@ -60,7 +60,7 @@ export function compareQsCostPlans(rawPrevious: unknown, rawCurrent: unknown): Q
       && before.binding.entityId === after.binding.entityId && before.included === after.included;
     if (!sameScope) scopeMinor = newAmount - oldAmount;
     else if (before.included && after.included) {
-      const counterfactual = BigInt(priceQsComponents(after.quantity, before.rate, before.materialSource, before.labourSource, before.plantSource ?? null).totalMinor);
+      const counterfactual = BigInt(priceQsComponents(after.quantity, before.rate, before.materialSource, before.labourSource, before.plantSource ?? null, before.componentSources ?? []).totalMinor);
       quantityMinor = counterfactual - oldAmount;
       rateMinor = newAmount - counterfactual;
     }
