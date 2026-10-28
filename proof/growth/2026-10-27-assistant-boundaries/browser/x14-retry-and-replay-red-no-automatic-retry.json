@@ -2,13 +2,13 @@
   "schema": "xray.x14.retry-and-replay/v1",
   "baseUrl": "http://127.0.0.1:8133/",
   "mode": "red",
-  "startedAt": "2026-10-27T20:27:43.150Z",
+  "startedAt": "2026-10-28T04:31:27.852Z",
   "host": "Daniels",
   "node": "v24.19.0",
   "fixtures": {},
   "source": {
-    "commit": "9388118deab1528c05f80c11e1402251e71b812c",
-    "subject": "proof: clear the earlier red runs before the final sweep on the review-fixed tip # checkpoint: clear-red-runs",
+    "commit": "4cb911cebc93d21c5d463038caccf274a5d8f749",
+    "subject": "Merge integration 6bdf2f33 into feature/assistant-boundaries; X-06 package conflicts take integration's re-proof, rerun below",
     "changes": "M src/studio/assistant/providerRetry.ts"
   },
   "runs": [
@@ -58,8 +58,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 127766,
-      "sha256": "13e29eb3c9e3627247e8d415b3ce2b6945b5b26bbd7e76a70a1827b6c11590f4"
+      "bytes": 127635,
+      "sha256": "203fd3697ef6eb2a317a559b4d415dd7128f89eb38c4964efda2eb5fa47fa51f"
     },
     {
       "kind": "what the page showed when the check failed: locator.waitFor: Timeout 20000ms exceeded.\nCall log:\n?[2m  - waiting for locator('[data-retry-notice]') to be visible?[22m\n",
@@ -68,8 +68,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 130788,
-      "sha256": "87560b920bb020875cad2fe31649238a33631381ac9faea2806b0ce98006123f"
+      "bytes": 130739,
+      "sha256": "04870fa292547778adff1dbafe63c7cb666c9c30307593efe8ca71a3e213e851"
     }
   ],
   "browserErrors": [],
@@ -101,6 +101,5 @@
     }
   ],
   "failure": "desktop-1280x800: locator.waitFor: Timeout 20000ms exceeded. Call log: ?[2m - waiting for locator('[data-retry-notice]') to be visible?[22m || tablet-834x1112: locator.waitFor: Timeout 20000ms exceeded. Call log: ?[2m - waiting for locator('[data-retry-notice]') to be visible?[22m",
-  "finishedAt": "2026-10-27T20:28:54.225Z",
-  "screenshotsNote": "A red run keeps only the capture taken when its check failed; the captures it took on the way, all of the working part of the journey, were not kept."
+  "finishedAt": "2026-10-28T04:32:34.522Z"
 }

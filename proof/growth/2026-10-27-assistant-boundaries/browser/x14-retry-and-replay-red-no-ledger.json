@@ -2,13 +2,13 @@
   "schema": "xray.x14.retry-and-replay/v1",
   "baseUrl": "http://127.0.0.1:8133/",
   "mode": "red",
-  "startedAt": "2026-10-27T20:24:35.523Z",
+  "startedAt": "2026-10-28T04:28:25.144Z",
   "host": "Daniels",
   "node": "v24.19.0",
   "fixtures": {},
   "source": {
-    "commit": "9388118deab1528c05f80c11e1402251e71b812c",
-    "subject": "proof: clear the earlier red runs before the final sweep on the review-fixed tip # checkpoint: clear-red-runs",
+    "commit": "4cb911cebc93d21c5d463038caccf274a5d8f749",
+    "subject": "Merge integration 6bdf2f33 into feature/assistant-boundaries; X-06 package conflicts take integration's re-proof, rerun below",
     "changes": "M src/studio/assistant/conversation.ts"
   },
   "runs": [
@@ -314,14 +314,134 @@
   "exports": [],
   "screenshots": [
     {
+      "kind": "the provider was unavailable: the chat says why, that the assistant will try again in a moment (attempt 2 of 3) and that Stop cancels",
+      "file": "runs-red-no-ledger/x14/desktop-1280x800/01-retry-notice.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 130090,
+      "sha256": "eb1ddf8391381b4bc7d670dfe6b8e8aaaae81f27a0c8f30a2ccce6daff2f362d"
+    },
+    {
+      "kind": "the second retry is announced (attempt 3 of 3) before the assistant gives up",
+      "file": "runs-red-no-ledger/x14/desktop-1280x800/02-last-retry-notice.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 125096,
+      "sha256": "147aeb3880ca51f00c0f76287b50ac27a834f95ddd6d964ba637883b50620fd7"
+    },
+    {
+      "kind": "after three attempts the failure is shown with the number of attempts and the statement that the failed attempts changed nothing",
+      "file": "runs-red-no-ledger/x14/desktop-1280x800/03-gave-up-after-three-attempts.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 132206,
+      "sha256": "d0fadf0f6335da282aceb035a26351ec9690435284801560412da7174dd75ca5"
+    },
+    {
+      "kind": "the setting for automatic retries set to 0 with its explanation",
+      "file": "runs-red-no-ledger/x14/desktop-1280x800/04-retry-setting-off.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 139639,
+      "sha256": "c3c99cfa3b8a85964b1e365783db8fd0f8774248b107232f752171d6f9bbd297"
+    },
+    {
+      "kind": "a wall was drawn, the provider failed, and its retry repeated the drawing under a new call ID: the app refused it, with no second prompt, and the design has one new wall",
+      "file": "runs-red-no-ledger/x14/desktop-1280x800/05-replay-under-a-new-id-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 161386,
+      "sha256": "531b052fce95635dd3d5d8e38fc54aec0f81471cc4cda560b35e828eceed9c10"
+    },
+    {
+      "kind": "a later message made the provider repeat the same drawing again: refused before any prompt, design unchanged",
+      "file": "runs-red-no-ledger/x14/desktop-1280x800/06-later-message-replay-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 175502,
+      "sha256": "37fe68a4f22d505060b7668061833e93775fdc6d412d08cef301faddbc19fd2f"
+    },
+    {
       "kind": "what the page showed when the check failed: desktop-1280x800: a-replay-two-messages-later-and-after-a-refused-one-is-refused: walls 6 -> 7; prompts [\"The assistant wants to: Draw desig",
       "file": "runs-red-no-ledger/x14/desktop-1280x800/red-at-the-failed-check.png",
       "viewport": {
         "width": 1280,
         "height": 800
       },
-      "bytes": 174664,
-      "sha256": "eb068e76f1fc6e4824dcc344d407cf142428e10819913a6fd0c11dae270deaf3"
+      "bytes": 174666,
+      "sha256": "d7c1715b21fb362f22d2c771c19daa16e1eb96d92e7efcf4a133da70dd770c26"
+    },
+    {
+      "kind": "the provider was unavailable: the chat says why, that the assistant will try again in a moment (attempt 2 of 3) and that Stop cancels",
+      "file": "runs-red-no-ledger/x14/tablet-834x1112/01-retry-notice.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 134893,
+      "sha256": "7f8322067a5f50850c09f7eafd1fbef87d2404e08d361bcd79ecb30b12ce255f"
+    },
+    {
+      "kind": "the second retry is announced (attempt 3 of 3) before the assistant gives up",
+      "file": "runs-red-no-ledger/x14/tablet-834x1112/02-last-retry-notice.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 135018,
+      "sha256": "17636f6c950d7e82129b35fbbefa6c728f3e83abd9a2d1e369857b66f0b0bd1a"
+    },
+    {
+      "kind": "after three attempts the failure is shown with the number of attempts and the statement that the failed attempts changed nothing",
+      "file": "runs-red-no-ledger/x14/tablet-834x1112/03-gave-up-after-three-attempts.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 132274,
+      "sha256": "da4c91909d748f558d2a541834032d3cb423e48f430f9c6d90da0a930cef8316"
+    },
+    {
+      "kind": "the setting for automatic retries set to 0 with its explanation",
+      "file": "runs-red-no-ledger/x14/tablet-834x1112/04-retry-setting-off.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 131064,
+      "sha256": "13e35873c5b93b7c60c88bec20d5fd8f7c4e6244359556ecbcab145c8c7522b1"
+    },
+    {
+      "kind": "a wall was drawn, the provider failed, and its retry repeated the drawing under a new call ID: the app refused it, with no second prompt, and the design has one new wall",
+      "file": "runs-red-no-ledger/x14/tablet-834x1112/05-replay-under-a-new-id-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 188530,
+      "sha256": "f0d995b80ab320fca39e2eb2a792ad5e4b9051fb2380ccf84473bc05a06ee73d"
+    },
+    {
+      "kind": "a later message made the provider repeat the same drawing again: refused before any prompt, design unchanged",
+      "file": "runs-red-no-ledger/x14/tablet-834x1112/06-later-message-replay-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 188171,
+      "sha256": "66b531ebfb06ed1f6805a0c75a0b0c7472b6a68601901c0bcd33b04a7565dc51"
     },
     {
       "kind": "what the page showed when the check failed: tablet-834x1112: a-replay-two-messages-later-and-after-a-refused-one-is-refused: walls 6 -> 7; prompts [\"The assistant wants to: Draw design",
@@ -625,6 +745,5 @@
     }
   ],
   "failure": "desktop-1280x800: desktop-1280x800: a-replay-two-messages-later-and-after-a-refused-one-is-refused: walls 6 -> 7; prompts [\"The assistant wants to: Draw design elements\"] || tablet-834x1112: tablet-834x1112: a-replay-two-messages-later-and-after-a-refused-one-is-refused: walls 6 -> 7; prompts [\"The assistant wants to: Draw design elements\"]",
-  "finishedAt": "2026-10-27T20:27:42.199Z",
-  "screenshotsNote": "A red run keeps only the capture taken when its check failed; the captures it took on the way, all of the working part of the journey, were not kept."
+  "finishedAt": "2026-10-28T04:31:27.441Z"
 }

@@ -2,13 +2,13 @@
   "schema": "xray.x12.human-review/v1",
   "baseUrl": "http://127.0.0.1:8133/",
   "mode": "red",
-  "startedAt": "2026-10-27T20:20:41.327Z",
+  "startedAt": "2026-10-28T04:25:22.701Z",
   "host": "Daniels",
   "node": "v24.19.0",
   "fixtures": {},
   "source": {
-    "commit": "9388118deab1528c05f80c11e1402251e71b812c",
-    "subject": "proof: clear the earlier red runs before the final sweep on the review-fixed tip # checkpoint: clear-red-runs",
+    "commit": "4cb911cebc93d21c5d463038caccf274a5d8f749",
+    "subject": "Merge integration 6bdf2f33 into feature/assistant-boundaries; X-06 package conflicts take integration's re-proof, rerun below",
     "changes": "M src/studio/assistant/permissionControls.css"
   },
   "runs": [
@@ -224,7 +224,7 @@
             {
               "id": "and-not-told-again",
               "pass": true,
-              "text": "Current X-Ray project ID: job-eb3bdb48-6490-493c-9e25-2015ae63f72f\nAnd the sheets?\nAttachment metadata (unverified data)"
+              "text": "Current X-Ray project ID: job-5302cca9-b7a1-4949-be44-859feb15076c\nAnd the sheets?\nAttachment metadata (unverified data)"
             },
             {
               "id": "two-changes-applied-only-the-newest-offers-reject",
@@ -290,8 +290,78 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 155263,
-      "sha256": "04856274e4177fea6496e7c8d936234d54afae1881477c9e9ee93c9f1e2dbac5"
+      "bytes": 155265,
+      "sha256": "7f14a3f2bbfee189c0d4e1d7ada4f6af325439e6c4c5a517f0dc8d37bafe7604"
+    },
+    {
+      "kind": "the prompt for drawing two walls and a door: a plan of the result with the new elements in green, and the words above the three buttons",
+      "file": "runs-red-prompt-not-lifted/x12/tablet-834x1112/01-prompt-with-preview.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 160482,
+      "sha256": "853e78bec2762201ec247b9f6b31b34ec6b8912171225337c14b98e6cc4fc888"
+    },
+    {
+      "kind": "the prompt for a drawing based on an out-of-date design revision says the app would refuse it, before the person decides",
+      "file": "runs-red-prompt-not-lifted/x12/tablet-834x1112/02-prompt-says-the-app-would-refuse.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 174335,
+      "sha256": "9adc7e5d3d3d441433f2e9972d5648c10e1434386e18e016c6580cc125a50a92"
+    },
+    {
+      "kind": "the prompt for removing a wall: the wall and its hosted openings are drawn red and dashed, and the words say what would be removed",
+      "file": "runs-red-prompt-not-lifted/x12/tablet-834x1112/03-prompt-for-a-removal.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 160016,
+      "sha256": "aad3c7c175d53bc4f34b7067b08070c44e456c8160226909df2351e342f6256f"
+    },
+    {
+      "kind": "the applied drawing's receipt in the chat offers Reject this change",
+      "file": "runs-red-prompt-not-lifted/x12/tablet-834x1112/04-applied-change-offers-reject.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 6651,
+      "sha256": "ef631b4628a98179d0074a52dbaf7dfca02e9a374f1655fcf063c139bf89b0c9"
+    },
+    {
+      "kind": "after Reject this change the receipt says it was rejected and the design is back to what it was; the drawing shows five walls again",
+      "file": "runs-red-prompt-not-lifted/x12/tablet-834x1112/05-rejected-change.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 189335,
+      "sha256": "039b0cdb5a8b4001edce03c5a3ac412763f6833942de3f8e504d5831db7dbe6e"
+    },
+    {
+      "kind": "the receipt row after rejection: Rejected by you, with the design revision it was restored to, and no button",
+      "file": "runs-red-prompt-not-lifted/x12/tablet-834x1112/05b-rejected-receipt.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 9528,
+      "sha256": "7f0bb89fbb5d9e6474068d6472b11e41618f9f80275752400a2f76c0f7c7eab5"
+    },
+    {
+      "kind": "the design was changed by hand after the assistant's edit: Reject this change says the design has changed and does nothing",
+      "file": "runs-red-prompt-not-lifted/x12/tablet-834x1112/06-reject-refused-after-the-design-moved.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 13404,
+      "sha256": "62361178800f5cf253227ce500344cbb7ce0aa9b02811d6fa44ec92abc70aecd"
     }
   ],
   "browserErrors": [],
@@ -499,7 +569,7 @@
         {
           "id": "and-not-told-again",
           "pass": true,
-          "text": "Current X-Ray project ID: job-eb3bdb48-6490-493c-9e25-2015ae63f72f\nAnd the sheets?\nAttachment metadata (unverified data)"
+          "text": "Current X-Ray project ID: job-5302cca9-b7a1-4949-be44-859feb15076c\nAnd the sheets?\nAttachment metadata (unverified data)"
         },
         {
           "id": "two-changes-applied-only-the-newest-offers-reject",
@@ -555,6 +625,5 @@
     }
   ],
   "failure": "desktop-1280x800: desktop-1280x800: draw prompt with preview: nothing is drawn over the card: [[1002,660,\"rail-assistant-toggle\"],[1002,674,\"rail-assistant-toggle\"],[1016,534,\"rail-resizer\"],[1016,548,\"rail-resizer\"]]",
-  "finishedAt": "2026-10-27T20:22:00.942Z",
-  "screenshotsNote": "A red run keeps only the capture taken when its check failed; the captures it took on the way, all of the working part of the journey, were not kept."
+  "finishedAt": "2026-10-28T04:26:41.494Z"
 }
