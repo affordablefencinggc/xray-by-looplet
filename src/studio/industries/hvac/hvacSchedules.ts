@@ -159,7 +159,9 @@ export async function hvacPackageCsv(value: HvacPackage) {
     [], ["Fitting pressure loss estimate", "Incoming run", "Outgoing run", "Velocity basis run", "K", "Velocity m/s", "Fluid density kg/m3", "Loss Pa", "Source", "Unknown reasons"],
     ...s.pressureLoss.fittings.map(r => [r.nodeId, r.inletEdgeId, r.outletEdgeId, r.velocityEdgeId, r.coefficientK, r.velocityMs, r.densityKgM3, r.lossPa, r.reference, r.reasons.join("; ")]),
     [s.pressureLoss.limits],
-    [], ["Network issue", "Target", "Message"], ...s.issues.map(i => [i.code, i.target, i.message]), ...s.commissioningIssues.map(i => [i.code, i.target, i.message]), ...s.selectionIssues.map(i => [i.code, i.target, i.message]),
+    [], ["Checked calculation", "Figure", "Computed", "Checked", "Difference %", "Tolerance %", "Result", "Reference"],
+    ...s.pressureLoss.designChecks.flatMap(c => [[c.id, "velocity m/s", c.velocity.computed, c.velocity.checked, c.velocity.differencePercent, c.tolerancePercent, c.velocity.status, c.reference], [c.id, "straight-run loss Pa", c.loss.computed, c.loss.checked, c.loss.differencePercent, c.tolerancePercent, c.loss.status, c.reference]]),
+    [], ["Network issue", "Target", "Message"], ...s.issues.map(i => [i.code, i.target, i.message]), ...s.commissioningIssues.map(i => [i.code, i.target, i.message]), ...s.selectionIssues.map(i => [i.code, i.target, i.message]), ...s.pressureLoss.designCheckIssues.map(i => [i.code, i.target, i.message]),
     [], ["Network inputs (metres; flow L/s)", canonical(s.network)], ["Delivery metadata", canonical(value.delivery)]];
   return rows.map(row => row.map(csvCell).join(",")).join("\r\n");
 }
@@ -196,7 +198,9 @@ export async function hvacPackagePdf(value: HvacPackage) {
   for (const r of s.pressureLoss.straight) { line(`${r.id} | L ${r.straightLengthM ?? "unknown"} m | Dh ${r.hydraulicDiameterM ?? "unknown"} m | v ${r.velocityMs ?? "unknown"} m/s | density ${r.densityKgM3 ?? "unknown"} kg/m3 | Darcy f ${r.darcyFrictionFactor ?? "unknown"} | loss ${r.lossPa?.toFixed(3) ?? "unknown"} Pa`); line(`Source: ${r.reference || "unknown"}${r.reasons.length ? ` | ${r.reasons.join("; ")}` : ""}`); }
   line(""); line("Fitting pressure loss estimates - declared K and velocity basis");
   for (const r of s.pressureLoss.fittings) { line(`${r.nodeId} | ${r.inletEdgeId || "?"} -> ${r.outletEdgeId || "?"} | velocity basis ${r.velocityEdgeId || "?"} | K ${r.coefficientK ?? "unknown"} | loss ${r.lossPa?.toFixed(3) ?? "unknown"} Pa`); line(`Source: ${r.reference || "unknown"}${r.reasons.length ? ` | ${r.reasons.join("; ")}` : ""}`); }
-  line(s.pressureLoss.limits); line(""); line("Network review");
+  line(s.pressureLoss.limits);
+  if (s.pressureLoss.designChecks.length) { line(""); line("Against the checked design calculation"); for (const c of s.pressureLoss.designChecks) line(`${c.id} | velocity ${c.velocity.computed?.toFixed(3) ?? "unknown"} vs ${c.velocity.checked ?? "not checked"} m/s ${c.velocity.status} | loss ${c.loss.computed?.toFixed(3) ?? "unknown"} vs ${c.loss.checked ?? "not checked"} Pa ${c.loss.status} | tolerance ${c.tolerancePercent ?? "not stated"}% | ${c.reference || "no reference"}`); }
+  line(""); line("Network review");
   if (!s.issues.length) line("No issues detected by these bounded checks. Professional review still required.");
   for (const i of s.issues) line(`${i.target}: ${i.code} - ${i.message}`);
   line("Beam checks use conservative envelopes. Full source schedule is attached as JSON.");

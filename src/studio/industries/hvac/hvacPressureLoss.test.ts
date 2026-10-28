@@ -69,3 +69,47 @@ test("pressure inputs, results, labels and sources survive the sealed exports an
   for (const expected of ["Estimate - not engineering sign-off", "14.700 Pa", "17.640 Pa", "declared Darcy", "velocity basis AB"]) assert.ok(text.includes(expected), expected);
   const tampered = structuredClone(pack); tampered.content.network.nodes[1].lossPaths![0].coefficientK = 1; await assert.rejects(verifyHvacPackage(tampered));
 });
+
+// H-03: the computed velocity and straight-run loss of each run against a checked design
+// calculation's own figures, within the tolerance the designer states.
+const checkedRun = (over: Record<string, unknown>) => { const n = fixture(); Object.assign(n.edges[0], { checkedTolerancePercent: 1, checkedReference: "QA synthetic checked calculation, sheet 2", ...over }); return n; };
+test("a run whose computed figures agree with the checked calculation matches", () => {
+  const checks = pressure(checkedRun({ checkedVelocityMs: 7, checkedLossPa: 22.05 })).designChecks;
+  assert.equal(checks.length, 1);
+  const c = checks[0];
+  assert.equal(c.id, "AB"); assert.equal(c.status, "matches"); assert.equal(c.reference, "QA synthetic checked calculation, sheet 2");
+  assert.equal(c.velocity.status, "matches"); near(c.velocity.computed, 7); assert.equal(c.velocity.checked, 7);
+  assert.equal(c.loss.status, "matches"); near(c.loss.computed, 22.05); assert.equal(c.loss.checked, 22.05);
+  assert.deepEqual(pressure(checkedRun({ checkedVelocityMs: 7, checkedLossPa: 22.05 })).designCheckIssues, []);
+});
+test("a run that differs from the checked calculation by more than the tolerance is reported with the difference", () => {
+  const result = pressure(checkedRun({ checkedLossPa: 20 }));
+  const c = result.designChecks[0];
+  assert.equal(c.status, "differs"); assert.equal(c.loss.status, "differs"); near(c.loss.differencePercent, 10.25);
+  assert.equal(c.velocity.status, "not-checked");
+  assert.equal(result.designCheckIssues.length, 1);
+  assert.equal(result.designCheckIssues[0].code, "differs-from-checked-calculation"); assert.equal(result.designCheckIssues[0].target, "AB");
+  assert.match(result.designCheckIssues[0].message, /computed straight-run loss 22\.05 Pa differs from the checked 20 Pa by 10\.25%, outside the 1% tolerance/);
+  // A difference equal to the tolerance is within it: 22.05 against 22.05 / 1.01 is not exact in binary, so use 2.05 / 20 = 10.25%.
+  assert.equal(pressure(checkedRun({ checkedLossPa: 20, checkedTolerancePercent: 10.25 })).designChecks[0].loss.status, "matches");
+});
+test("a computed figure that is unknown, or a check with no tolerance or reference, is not comparable, never a match", () => {
+  const unknownLoss = checkedRun({ checkedVelocityMs: 7, checkedLossPa: 22.05 }); unknownLoss.edges[0].darcyFrictionFactor = null;
+  const c = pressure(unknownLoss).designChecks[0];
+  assert.equal(c.loss.status, "not-comparable"); assert.equal(c.velocity.status, "matches"); assert.equal(c.status, "incomplete");
+  for (const over of [{ checkedTolerancePercent: null }, { checkedReference: "" }]) {
+    const d = pressure(checkedRun({ checkedVelocityMs: 7, ...over })).designChecks[0];
+    assert.equal(d.status, "incomplete"); assert.equal(d.velocity.status, "not-comparable");
+    assert.match(d.reason!, /tolerance and the checked calculation's reference/);
+  }
+  assert.deepEqual(pressure(fixture()).designChecks, []);
+});
+test("the checked figures travel in the sealed package and its CSV, and tampering is refused", async () => {
+  const p = await createHvacPackage(checkedRun({ checkedLossPa: 20 }), "project-test", null);
+  const csv = await hvacPackageCsv(p);
+  assert.ok(csv.includes('"Checked calculation","Figure","Computed","Checked","Difference %","Tolerance %","Result","Reference"'));
+  const lossRow = csv.split(String.fromCharCode(13, 10)).find(line => line.startsWith('"AB","straight-run loss Pa",'));
+  assert.ok(lossRow, "the CSV has the straight-run loss check row");
+  assert.match(lossRow!, /^"AB","straight-run loss Pa","22\.0\d*","20","10\.2\d*","1","differs","QA synthetic checked calculation, sheet 2"$/);
+  const copy = structuredClone(p); copy.content.network.edges[0].checkedLossPa = 22; await assert.rejects(verifyHvacPackage(copy));
+});

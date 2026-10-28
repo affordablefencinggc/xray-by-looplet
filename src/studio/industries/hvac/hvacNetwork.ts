@@ -23,7 +23,10 @@ export const hvacNodeSchema = z.object({ id, zone: id, kind: z.enum(["equipment"
 export const hvacEdgeSchema = z.object({ id, from: id, to: id, shape: z.enum(["rectangular", "round"]), widthM: positive, heightM: positive,
   service: z.enum(["duct", "pipe"]).optional(), innerDiameterM: positive.nullable().optional(), pipeFlowLs: positive.nullable().optional(),
   fluidDensityKgM3: positive.nullable().optional(), darcyFrictionFactor: z.number().finite().positive().max(1).nullable().optional(), pressureSourceReference: z.string().trim().max(1000).optional(),
-  insulationM: z.number().finite().nonnegative().max(10), availablePlenumM: positive.nullable(), airflowLs: positive.nullable(), pressureAllowancePaPerM: positive.nullable() }).strict().superRefine((edge, ctx) => {
+  insulationM: z.number().finite().nonnegative().max(10), availablePlenumM: positive.nullable(), airflowLs: positive.nullable(), pressureAllowancePaPerM: positive.nullable(),
+  // H-03: a checked design calculation's own figures for this run, the tolerance the designer
+  // allows and the calculation's reference. Blank means not checked.
+  checkedVelocityMs: positive.nullable().optional(), checkedLossPa: positive.nullable().optional(), checkedTolerancePercent: positive.nullable().optional(), checkedReference: z.string().trim().max(1000).optional() }).strict().superRefine((edge, ctx) => {
     if (edge.service !== "pipe") return;
     if (edge.shape !== "round") ctx.addIssue({ code: "custom", path: ["shape"], message: "Pipe runs require a round outside diameter." });
     if (edge.innerDiameterM != null && edge.innerDiameterM > edge.widthM) ctx.addIssue({ code: "custom", path: ["innerDiameterM"], message: "Inside diameter cannot exceed outside diameter." });
