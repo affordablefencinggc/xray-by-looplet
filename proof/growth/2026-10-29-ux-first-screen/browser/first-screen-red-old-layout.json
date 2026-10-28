@@ -1,0 +1,151 @@
+{
+  "schema": "xray.ux.first-screen/v1",
+  "baseUrl": "http://127.0.0.1:8131/",
+  "expectRed": true,
+  "startedAt": "2026-10-28T16:13:36.922Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixture": {
+    "path": "proof/growth/2026-10-25-plan-trace-always-ask/fixture/Synthetic-Printed-Scale-Plan.pdf",
+    "sha256": "c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198"
+  },
+  "source": {
+    "commit": "7fc08fe79f547dab242e6bd0a8813e5b3920fb22",
+    "subject": "proof(first-screen): wait for the reloaded plan to render before the page-key step",
+    "srcChanges": "M src/studio/assistantPanel.css\n M src/studio/gettingStarted.css\n M src/studio/workspace-shell.css"
+  },
+  "input": "Playwright locator clicks and page.keyboard presses; headless installed Chrome; fresh on-disk profile per viewport",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [],
+      "screenshots": [
+        {
+          "file": "runs-red/desktop-1280x800/ux-01-first-screen.png",
+          "label": "Empty project: open card and the six-step job guide",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 79582,
+          "sha256": "bcecd60ee857bbec3938fa77e7d77ced8959fc943c390fbd95283948a6018af0",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "six-steps-above-the-fold",
+          "pass": true,
+          "steps": [
+            {
+              "text": "Open a drawing",
+              "bottom": 658
+            },
+            {
+              "text": "See it in 3D",
+              "bottom": 704
+            },
+            {
+              "text": "Set the scale",
+              "bottom": 749
+            },
+            {
+              "text": "Measure",
+              "bottom": 814
+            },
+            {
+              "text": "Price it",
+              "bottom": 878
+            },
+            {
+              "text": "Check and export",
+              "bottom": 924
+            }
+          ],
+          "barTop": 1067
+        },
+        {
+          "id": "page-keys-move-the-panel",
+          "pass": true,
+          "start": {
+            "scrollTop": 0,
+            "max": 120,
+            "active": "body"
+          },
+          "down": {
+            "scrollTop": 120,
+            "max": 120,
+            "active": "body"
+          },
+          "end": {
+            "scrollTop": 120,
+            "max": 120,
+            "active": "body"
+          }
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-red/tablet-834x1112/ux-01-first-screen.png",
+          "label": "Empty project: open card and the six-step job guide",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 109451,
+          "sha256": "29c7524c8a127078acc7f31dd1917e504bcfc94b2f94057ee50bdd941b331e69",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-red/tablet-834x1112/ux-02-after-pagedown.png",
+          "label": "Plan view after PageDown with nothing focused",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 62420,
+          "sha256": "397e15393a04c49e9f3fc799f998b3cd3558d73b18f3ca1c674ea1a115a6357c",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-red/tablet-834x1112/ux-03-plan-bottom.png",
+          "label": "Plan panel scrolled to its end: last content above the bottom row; Diagnostics and Live assistant side by side",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 62420,
+          "sha256": "397e15393a04c49e9f3fc799f998b3cd3558d73b18f3ca1c674ea1a115a6357c",
+          "width": 834,
+          "height": 1112
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "failures": [
+    {
+      "run": "desktop-1280x800",
+      "error": "Measure ends at 814, below the bottom bar at 755"
+    },
+    {
+      "run": "tablet-834x1112",
+      "error": "the last content ends at 1067, under the Live assistant bar at 1043"
+    }
+  ],
+  "result": "RED-AS-EXPECTED"
+}

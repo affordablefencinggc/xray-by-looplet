@@ -1,0 +1,285 @@
+{
+  "schema": "xray.ux.first-screen/v1",
+  "baseUrl": "http://127.0.0.1:8131/",
+  "expectRed": false,
+  "startedAt": "2026-10-28T16:12:45.638Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixture": {
+    "path": "proof/growth/2026-10-25-plan-trace-always-ask/fixture/Synthetic-Printed-Scale-Plan.pdf",
+    "sha256": "c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198"
+  },
+  "source": {
+    "commit": "7fc08fe79f547dab242e6bd0a8813e5b3920fb22",
+    "subject": "proof(first-screen): wait for the reloaded plan to render before the page-key step",
+    "srcChanges": ""
+  },
+  "input": "Playwright locator clicks and page.keyboard presses; headless installed Chrome; fresh on-disk profile per viewport",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "six-steps-above-the-fold",
+          "pass": true,
+          "steps": [
+            {
+              "text": "Open a drawing",
+              "bottom": 330
+            },
+            {
+              "text": "See it in 3D",
+              "bottom": 376
+            },
+            {
+              "text": "Set the scale",
+              "bottom": 422
+            },
+            {
+              "text": "Measure",
+              "bottom": 486
+            },
+            {
+              "text": "Price it",
+              "bottom": 551
+            },
+            {
+              "text": "Check and export",
+              "bottom": 596
+            }
+          ],
+          "barTop": 755
+        },
+        {
+          "id": "page-keys-move-the-panel",
+          "pass": true,
+          "start": {
+            "scrollTop": 0,
+            "max": 404,
+            "active": "body"
+          },
+          "down": {
+            "scrollTop": 404,
+            "max": 404,
+            "active": "body"
+          },
+          "end": {
+            "scrollTop": 404,
+            "max": 404,
+            "active": "body"
+          }
+        },
+        {
+          "id": "bottom-row-shared",
+          "pass": true,
+          "lastContent": 755,
+          "launcher": {
+            "top": 755,
+            "bottom": 800,
+            "left": 880,
+            "right": 1280
+          },
+          "diagnostics": {
+            "top": 755,
+            "bottom": 800,
+            "left": 272,
+            "right": 1268
+          },
+          "diagnosticsLabel": 369
+        },
+        {
+          "id": "assistant-opens",
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800/ux-01-first-screen.png",
+          "label": "Empty project: open card and the six-step job guide",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 113303,
+          "sha256": "ccdc0dfd40568fa3802dd8649deecdc70d45ccc025bb8d7fb5cc030df9ff1298",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/ux-02-after-pagedown.png",
+          "label": "Plan view after PageDown with nothing focused",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 53232,
+          "sha256": "ecf1d874755f61c13db47cfbcd10d0aa4b443ed227ab9bf91e14d7949c308c97",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/ux-03-plan-bottom.png",
+          "label": "Plan panel scrolled to its end: last content above the bottom row; Diagnostics and Live assistant side by side",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 53232,
+          "sha256": "ecf1d874755f61c13db47cfbcd10d0aa4b443ed227ab9bf91e14d7949c308c97",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/ux-04-assistant-open.png",
+          "label": "The Live assistant opened from the launcher",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 123320,
+          "sha256": "38b7f96fc86470718563ec60e5bb10c397461f3c7d9cd4af71b201ad196d68dd",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "six-steps-above-the-fold",
+          "pass": true,
+          "steps": [
+            {
+              "text": "Open a drawing",
+              "bottom": 670
+            },
+            {
+              "text": "See it in 3D",
+              "bottom": 716
+            },
+            {
+              "text": "Set the scale",
+              "bottom": 761
+            },
+            {
+              "text": "Measure",
+              "bottom": 826
+            },
+            {
+              "text": "Price it",
+              "bottom": 890
+            },
+            {
+              "text": "Check and export",
+              "bottom": 936
+            }
+          ],
+          "barTop": 1067
+        },
+        {
+          "id": "page-keys-move-the-panel",
+          "pass": true,
+          "start": {
+            "scrollTop": 0,
+            "max": 120,
+            "active": "body"
+          },
+          "down": {
+            "scrollTop": 120,
+            "max": 120,
+            "active": "body"
+          },
+          "end": {
+            "scrollTop": 120,
+            "max": 120,
+            "active": "body"
+          }
+        },
+        {
+          "id": "bottom-row-shared",
+          "pass": true,
+          "lastContent": 1067,
+          "launcher": {
+            "top": 1067,
+            "bottom": 1112,
+            "left": 417,
+            "right": 834
+          },
+          "diagnostics": {
+            "top": 1067,
+            "bottom": 1112,
+            "left": 12,
+            "right": 822
+          },
+          "diagnosticsLabel": 109
+        },
+        {
+          "id": "assistant-opens",
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112/ux-01-first-screen.png",
+          "label": "Empty project: open card and the six-step job guide",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 109223,
+          "sha256": "87cb8fb81c973958c407b6ca6f2db9ab6849bc8dff1dc7649753a39cc2294324",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/ux-02-after-pagedown.png",
+          "label": "Plan view after PageDown with nothing focused",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 62409,
+          "sha256": "44275ad1e1bf7e0f7c27ba3af9f279d1f0e2a60f481224d7bc9b427692b241bc",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/ux-03-plan-bottom.png",
+          "label": "Plan panel scrolled to its end: last content above the bottom row; Diagnostics and Live assistant side by side",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 62409,
+          "sha256": "44275ad1e1bf7e0f7c27ba3af9f279d1f0e2a60f481224d7bc9b427692b241bc",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/ux-04-assistant-open.png",
+          "label": "The Live assistant opened from the launcher",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 124772,
+          "sha256": "215be1c8ac42d9659508084fbb1e4156199e1d6640c147fad734c55e60da0829",
+          "width": 834,
+          "height": 1112
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "failures": [],
+  "result": "PASS"
+}

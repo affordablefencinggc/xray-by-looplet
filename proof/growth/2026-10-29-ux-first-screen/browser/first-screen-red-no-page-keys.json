@@ -1,0 +1,164 @@
+{
+  "schema": "xray.ux.first-screen/v1",
+  "baseUrl": "http://127.0.0.1:8131/",
+  "expectRed": true,
+  "startedAt": "2026-10-28T16:14:10.708Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixture": {
+    "path": "proof/growth/2026-10-25-plan-trace-always-ask/fixture/Synthetic-Printed-Scale-Plan.pdf",
+    "sha256": "c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198"
+  },
+  "source": {
+    "commit": "7fc08fe79f547dab242e6bd0a8813e5b3920fb22",
+    "subject": "proof(first-screen): wait for the reloaded plan to render before the page-key step",
+    "srcChanges": "M src/studio/Studio.tsx"
+  },
+  "input": "Playwright locator clicks and page.keyboard presses; headless installed Chrome; fresh on-disk profile per viewport",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "six-steps-above-the-fold",
+          "pass": true,
+          "steps": [
+            {
+              "text": "Open a drawing",
+              "bottom": 330
+            },
+            {
+              "text": "See it in 3D",
+              "bottom": 376
+            },
+            {
+              "text": "Set the scale",
+              "bottom": 422
+            },
+            {
+              "text": "Measure",
+              "bottom": 486
+            },
+            {
+              "text": "Price it",
+              "bottom": 551
+            },
+            {
+              "text": "Check and export",
+              "bottom": 596
+            }
+          ],
+          "barTop": 755
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-red/desktop-1280x800/ux-01-first-screen.png",
+          "label": "Empty project: open card and the six-step job guide",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 113303,
+          "sha256": "ccdc0dfd40568fa3802dd8649deecdc70d45ccc025bb8d7fb5cc030df9ff1298",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-red/desktop-1280x800/ux-02-after-pagedown.png",
+          "label": "Plan view after PageDown with nothing focused",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 62777,
+          "sha256": "90b3294ad87bf4d9cc0d675b11b16feee2ef17993307b20a6b83077dfae02060",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "six-steps-above-the-fold",
+          "pass": true,
+          "steps": [
+            {
+              "text": "Open a drawing",
+              "bottom": 670
+            },
+            {
+              "text": "See it in 3D",
+              "bottom": 716
+            },
+            {
+              "text": "Set the scale",
+              "bottom": 761
+            },
+            {
+              "text": "Measure",
+              "bottom": 826
+            },
+            {
+              "text": "Price it",
+              "bottom": 890
+            },
+            {
+              "text": "Check and export",
+              "bottom": 936
+            }
+          ],
+          "barTop": 1067
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-red/tablet-834x1112/ux-01-first-screen.png",
+          "label": "Empty project: open card and the six-step job guide",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 109223,
+          "sha256": "87cb8fb81c973958c407b6ca6f2db9ab6849bc8dff1dc7649753a39cc2294324",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-red/tablet-834x1112/ux-02-after-pagedown.png",
+          "label": "Plan view after PageDown with nothing focused",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 59843,
+          "sha256": "dc694d73da74789c5dfb53edf3c73774c4b748c2ed7ecc606ae46e8376255971",
+          "width": 834,
+          "height": 1112
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "failures": [
+    {
+      "run": "desktop-1280x800",
+      "error": "PageDown must move the panel (from 0 to 0)"
+    },
+    {
+      "run": "tablet-834x1112",
+      "error": "PageDown must move the panel (from 0 to 0)"
+    }
+  ],
+  "result": "RED-AS-EXPECTED"
+}
