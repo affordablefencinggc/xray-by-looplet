@@ -1,0 +1,46 @@
+{
+  "files": [
+    "src/studio/pricing/costControl.ts",
+    "src/studio/pricing/priceBooks.ts (mutated locally only, restored; not changed by this branch)"
+  ],
+  "suite": "src/studio/pricing/costControl.test.ts",
+  "mutations": [
+    {
+      "name": "proposed variations counted in the approved total",
+      "failCount": 2,
+      "failing": [
+        "approved variations and costs reconcile: cost-to-complete is the approved total minus cost to date",
+        "J-09: a proposed variation is outside the approved total until a named decision; a rejected one never enters"
+      ]
+    },
+    {
+      "name": "rejected variations counted",
+      "failCount": 2,
+      "failing": [
+        "approved variations and costs reconcile: cost-to-complete is the approved total minus cost to date",
+        "J-09: a proposed variation is outside the approved total until a named decision; a rejected one never enters"
+      ]
+    },
+    {
+      "name": "a decision need not follow its proposal (stored record)",
+      "failCount": 1,
+      "failing": [
+        "J-09: a stored record cannot smuggle an approval in: a decision without its proposal, a decision before its proposal, a second decision, or a decision citing another quote's hash is refused when the library is read"
+      ]
+    },
+    {
+      "name": "a variation may be decided twice (stored record)",
+      "failCount": 1,
+      "failing": [
+        "J-09: a stored record cannot smuggle an approval in: a decision without its proposal, a decision before its proposal, a second decision, or a decision citing another quote's hash is refused when the library is read"
+      ]
+    },
+    {
+      "name": "an event need not cite the quote hash (stored record)",
+      "failCount": 1,
+      "failing": [
+        "J-09: a stored record cannot smuggle an approval in: a decision without its proposal, a decision before its proposal, a second decision, or a decision citing another quote's hash is refused when the library is read"
+      ]
+    }
+  ]
+}
