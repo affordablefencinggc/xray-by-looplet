@@ -260,6 +260,36 @@ describe("project switch planner", () => {
   });
 });
 
+describe("project duplication of a project that has been worked on", () => {
+  // Found by the B-03 browser journey: Duplicate failed for any project whose revision history had events (that is, any project
+  // with real edits), because the copy restarts at revision 1 but kept events numbered up to the source's revision.
+  const NOW = "2026-10-27T00:00:00.000Z";
+  const worked = () => {
+    const job = createDefaultJob(NOW);
+    job.id = "job-worked-source"; job.name = "Worked project"; job.revision = 4;
+    job.revisionHistory = [1, 2, 3].map(sequence => ({ id: `event-${sequence}`, sequence, occurredAt: NOW, entityType: "job" as const, entityId: job.id, action: "update" as const, summary: `Edit ${sequence}` }));
+    return job;
+  };
+  it("copies a project with revision history: the copy starts its own history at revision 1 and records where it came from", () => {
+    const source = parseFencingJob(worked()), before = JSON.stringify(source);
+    const duplicate = planProjectDuplicate(source, { id: "job-worked-copy", name: "Worked copy", createdAt: NOW, createPhotoId: () => "photo-x" }, emptyRegistry());
+    assert.equal(duplicate.job.revision, 1);
+    assert.equal(duplicate.job.revisionHistory.length, 1);
+    const [event] = duplicate.job.revisionHistory;
+    assert.deepEqual({ sequence: event.sequence, entityType: event.entityType, entityId: event.entityId, action: event.action }, { sequence: 1, entityType: "job", entityId: "job-worked-copy", action: "create" });
+    assert.match(event.summary, /Duplicated from "Worked project" at revision 4/);
+    assert.notEqual(event.id, "event-1", "the copy does not reuse the source's event ids");
+    assert.equal(JSON.stringify(source), before, "the source is untouched");
+    assert.equal(parseFencingJob(duplicate.job).id, "job-worked-copy", "the copy is a valid project record");
+  });
+  it("a project with no history still copies, and its copy also records where it came from", () => {
+    const source = parseFencingJob({ ...createDefaultJob(NOW), id: "job-plain-source", name: "Plain" });
+    const duplicate = planProjectDuplicate(source, { id: "job-plain-copy", name: "Plain copy", createdAt: NOW, createPhotoId: () => "photo-y" }, emptyRegistry());
+    assert.equal(duplicate.job.revisionHistory.length, 1);
+    assert.match(duplicate.job.revisionHistory[0].summary, /Duplicated from "Plain" at revision 1/);
+  });
+});
+
 describe("project duplication and source isolation", () => {
   it("duplicates a same-document project under a fresh identity and keeps edits, saved records and source bytes independent", async () => {
     const now = "2026-10-19T00:00:00.000Z";

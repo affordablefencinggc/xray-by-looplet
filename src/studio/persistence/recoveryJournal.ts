@@ -61,9 +61,12 @@ export type JournalBeforeImage = z.infer<typeof beforeImageSchema>;
 
 export type JournalStorage = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 
+/** Z-10: the save that was in flight when the app stopped, and the bytes startup put back (null when the record did not exist before that save). */
+export type InterruptedSave = { entry: JournalEntry; restoredText: string | null };
+
 export type PlaybackResult =
   | { status: "clean"; journal: RecoveryJournal }
-  | { status: "rolled-back"; journal: RecoveryJournal; writes: Array<{ key: string; text: string | null }> }
+  | { status: "rolled-back"; journal: RecoveryJournal; writes: Array<{ key: string; text: string | null }>; interrupted: InterruptedSave }
   | { status: "quarantined"; reason: string };
 
 const encoder = new TextEncoder();
@@ -117,10 +120,11 @@ export function playbackRecoveryJournal(
     return { status: "quarantined", reason: "Recovery journal before-image does not match its recorded SHA-256. Editing is paused and stored data was not changed." };
   const current = read(entry.targetKey);
   const currentSha = current === null ? null : digestText(current);
+  const interrupted: InterruptedSave = { entry, restoredText: before.text };
   if (currentSha === entry.beforeSha256)
-    return { status: "rolled-back", journal: withoutInFlight(journal), writes: [] };
+    return { status: "rolled-back", journal: withoutInFlight(journal), writes: [], interrupted };
   if (currentSha === entry.afterSha256)
-    return { status: "rolled-back", journal: withoutInFlight(journal), writes: [{ key: entry.targetKey, text: before.text }] };
+    return { status: "rolled-back", journal: withoutInFlight(journal), writes: [{ key: entry.targetKey, text: before.text }], interrupted };
   return { status: "quarantined", reason: "Recovery journal in-flight save does not match the stored bytes or the previous bytes. Editing is paused and stored data was not changed." };
 }
 
