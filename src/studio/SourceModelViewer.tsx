@@ -960,7 +960,16 @@ export function SourceModelViewer({ model, planName, message, mode = "components
       {model && recordBinding && sceneDigest && <ModelReviewControls projectId={recordBinding.projectId}
         identity={{ projectId: recordBinding.projectId, documentId: recordBinding.documentId, sourceSha256: recordBinding.sourceSha256,
           sceneId: traceSceneId(traceMode), sceneSha256: sceneDigest }}
-        objectIds={model.objects.map(part => part.nodeId)} selectedObjectId={selectedId} />}
+        objectIds={model.objects.map(part => part.nodeId)}
+        modelObjects={model.objects.map(part => ({
+          id: part.nodeId,
+          label: `${part.type} · ${part.source.layer || part.source.id}`,
+          role: part.type,
+          properties: [part.trade, part.heightTier, part.source.id, part.source.layer, part.box.map(String).join(",")],
+          vertices: part.mesh?.positions,
+          indices: part.mesh?.indices,
+        }))}
+        selectedObjectId={selectedId} onSelectObject={id => setSelectedId(id)} />}
       {model && <ModelIntegrityControls meshes={integrityMeshes} units={model.source.units} isolated={!!integrityIsolationIds}
         onIsolate={isolateIntegrityFinding} onClearIsolation={() => setIntegrityIsolationIds(null)} />}
       {message && <p role="status" className="text-muted sm:col-span-2">{message}</p>}

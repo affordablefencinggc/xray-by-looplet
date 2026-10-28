@@ -63,6 +63,7 @@ import { collectVisibilityFacets, EMPTY_MODEL_VISIBILITY, visibilityFacet, visib
 import { createModelSection, modelSectionPlanes, sectionCapSurfaces, sectionForModelBounds, threeSectionPlanes, type ModelSection } from "./modelSection.ts";
 import { ModelSectionControls } from "./ModelSectionControls.tsx";
 import { ModelIntegrityControls } from "./ModelIntegrityControls.tsx";
+import { ModelFederationControls } from "./ModelFederationControls.tsx";
 import type { ModelIntegrityFinding } from "./modelIntegrity.ts";
 
 type ViewOptions = {
@@ -2113,10 +2114,14 @@ function CatalogBuildingViewer({ useDesigned }: { useDesigned: boolean }) {
           {isDisplayable && model && sceneDigest && <ModelReviewControls projectId={job.id}
             identity={{ projectId: job.id, documentId: designed ? "designed" : binary?.documentId ?? config.id,
               sourceSha256: model.source.sha256, sceneId: designed ? "designed" : config.id, sceneSha256: sceneDigest }}
-            objectIds={model.objects.map(item => item.id)} selectedObjectId={selected} />}
+            objectIds={model.objects.map(item => item.id)}
+            modelObjects={model.objects.map(item => ({ id: item.id, label: item.label, role: item.category,
+              properties: [item.material, item.evidenceState, item.note ?? ""], vertices: item.positions, indices: item.indices }))}
+            selectedObjectId={selected} onSelectObject={id => { setSelected(id); api.current?.select(id); }} />}
           {isDisplayable && model && <ModelIntegrityControls meshes={model.objects.map(part => ({ id: part.id, label: part.label, positions: part.positions, indices: part.indices }))}
             units={model.units} isolated={!!integrityIsolationIds}
             onIsolate={isolateIntegrityFinding} onClearIsolation={() => setIntegrityIsolationIds(null)} />}
+          {isDisplayable && model && <ModelFederationControls projectId={job.id} currentId={designed ? "designed" : config.id} current={model} />}
         </aside>
       </div>
     </div>

@@ -5,6 +5,14 @@ import {
   type ModelIssue, type ModelIssueStatus,
 } from "./modelIssues.ts";
 import { latestModelView, requestViewRestore, subscribeModelViews } from "./modelViewSnapshot.ts";
+import {
+  createModelRevision, diffModelRevisions, readModelRevisions, writeModelRevisions,
+  type ModelComparisonObjectInput, type ModelRevision, type ModelRevisionDiff,
+} from "./modelComparison.ts";
+import {
+  addPresentationComment, createModelPresentation, readModelPresentation, recordPresentationDecision, writeModelPresentation,
+  type ModelPresentation,
+} from "./modelPresentation.ts";
 
 export type ModelReviewIdentity = Readonly<{
   projectId: string; documentId: string; sourceSha256: string; sceneId: string; sceneSha256: string;
@@ -13,7 +21,9 @@ type Props = {
   projectId: string;
   identity: ModelReviewIdentity | null;
   objectIds: readonly string[];
+  modelObjects: readonly ModelComparisonObjectInput[];
   selectedObjectId: string | null;
+  onSelectObject?: (id: string) => void;
 };
 
 const deviceStorage = (): Storage | null => {
@@ -31,7 +41,7 @@ function sameModel(a: ModelReviewIdentity | null, b: ModelReviewIdentity | null)
     a.sceneId === b.sceneId && a.sceneSha256 === b.sceneSha256);
 }
 
-export function ModelReviewControls({ projectId, identity, objectIds, selectedObjectId }: Props) {
+export function ModelReviewControls({ projectId, identity, objectIds, modelObjects, selectedObjectId, onSelectObject }: Props) {
   const liveView = useSyncExternalStore(subscribeModelViews, latestModelView, () => null);
   const currentView = useMemo(() => {
     if (!identity || !liveView || liveView.projectId !== identity.projectId || liveView.documentId !== identity.documentId ||
@@ -48,11 +58,39 @@ export function ModelReviewControls({ projectId, identity, objectIds, selectedOb
   const [statusFilter, setStatusFilter] = useState<ModelIssueStatus | "all">("all");
   const [sort, setSort] = useState<"recent-first" | "oldest-first" | "due-ascending">("recent-first");
   const [commentDrafts, setCommentDrafts] = useState<Record<string, { author: string; text: string }>>({});
+  const [revisions, setRevisions] = useState<ModelRevision[]>([]);
+  const [revisionLabel, setRevisionLabel] = useState("");
+  const [baselineRevisionId, setBaselineRevisionId] = useState("");
+  const [revisionDiff, setRevisionDiff] = useState<{ baselineId: string; diff: ModelRevisionDiff } | null>(null);
+  const [revisionError, setRevisionError] = useState<string | null>(null);
+  const [presentation, setPresentation] = useState<ModelPresentation | null>(null);
+  const [presentationError, setPresentationError] = useState<string | null>(null);
+  const [presentationCommentAuthor, setPresentationCommentAuthor] = useState("");
+  const [presentationCommentText, setPresentationCommentText] = useState("");
+  const [decisionName, setDecisionName] = useState("");
+  const [decisionDate, setDecisionDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [decisionKind, setDecisionKind] = useState<"approved" | "changes-requested">("approved");
 
   useEffect(() => {
     try { setIssues(readModelIssues(deviceStorage(), projectId)); setStorageProblem(null); }
     catch (error) { setIssues([]); setStorageProblem(error instanceof Error ? error.message : "Saved issues could not be read."); }
   }, [projectId]);
+  useEffect(() => {
+    if (!identity) { setRevisions([]); setRevisionError(null); return; }
+    try {
+      const stored = readModelRevisions(deviceStorage(), projectId, identity.sceneId);
+      setRevisions(stored); setRevisionError(null);
+      setBaselineRevisionId(current => stored.some(revision => revision.id === current) ? current : stored[0]?.id ?? "");
+    } catch (error) { setRevisions([]); setRevisionError(error instanceof Error ? error.message : "Saved model revisions could not be read."); }
+  }, [projectId, identity?.sceneId]);
+  useEffect(() => {
+    setRevisionDiff(null);
+  }, [identity?.sceneSha256]);
+  useEffect(() => {
+    if (!identity) { setPresentation(null); setPresentationError(null); return; }
+    try { setPresentation(readModelPresentation(deviceStorage(), identity)); setPresentationError(null); }
+    catch (error) { setPresentation(null); setPresentationError(error instanceof Error ? error.message : "This revision's presentation could not be read."); }
+  }, [identity?.projectId, identity?.documentId, identity?.sourceSha256, identity?.sceneId, identity?.sceneSha256]);
   useEffect(() => { setReferences(selectedObjectId ?? ""); }, [selectedObjectId]);
 
   const visibleIssues = useMemo(() => filterModelIssues(issues, { query: filter, status: statusFilter, sort }), [issues, filter, statusFilter, sort]);
@@ -98,9 +136,114 @@ export function ModelReviewControls({ projectId, identity, objectIds, selectedOb
     try { requestViewRestore(savedViewForIssue(issue)); }
     catch (error) { setStorageProblem(error instanceof Error ? error.message : "The saved issue view could not be opened."); }
   }
+  function saveRevision() {
+    if (!identity) return;
+    try {
+      const revision = createModelRevision({ identity, label: revisionLabel.trim() || `Revision ${revisions.length + 1}`, objects: modelObjects },
+        { id: crypto.randomUUID(), now: new Date().toISOString() });
+      const next = [revision, ...revisions.filter(item => item.id !== revision.id)].slice(0, 20);
+      if (!writeModelRevisions(deviceStorage(), projectId, identity.sceneId, next)) throw Error("This browser could not save the model revision.");
+      setRevisions(next); setBaselineRevisionId(current => current || revision.id); setRevisionLabel(""); setRevisionError(null); setRevisionDiff(null);
+    } catch (error) { setRevisionError(error instanceof Error ? error.message : "The model revision could not be saved."); }
+  }
+  function compareWithCurrent() {
+    if (!identity) return;
+    const baseline = revisions.find(revision => revision.id === baselineRevisionId);
+    if (!baseline) { setRevisionError("Choose a saved baseline revision first."); return; }
+    try {
+      const current = createModelRevision({ identity, label: "Current model", objects: modelObjects },
+        { id: `current-${identity.sceneSha256.slice(0, 16)}`, now: new Date().toISOString() });
+      setRevisionDiff({ baselineId: baseline.id, diff: diffModelRevisions(baseline, current) }); setRevisionError(null);
+    } catch (error) { setRevisionError(error instanceof Error ? error.message : "These revisions could not be compared."); setRevisionDiff(null); }
+  }
+  function savePresentation(next: ModelPresentation) {
+    if (!writeModelPresentation(deviceStorage(), next)) { setPresentationError("This browser could not save the presentation record."); return false; }
+    setPresentation(next); setPresentationError(null); return true;
+  }
+  function startPresentation() {
+    if (!identity || !currentView) { setPresentationError("Wait for the current model camera and revision to load before starting a presentation."); return; }
+    try { savePresentation(createModelPresentation(identity, currentView, { id: crypto.randomUUID(), now: new Date().toISOString() })); }
+    catch (error) { setPresentationError(error instanceof Error ? error.message : "The presentation view could not be saved."); }
+  }
+  function addPresentationNote() {
+    if (!presentation) return;
+    try {
+      const next = addPresentationComment(presentation, { author: presentationCommentAuthor, text: presentationCommentText }, { id: crypto.randomUUID(), now: new Date().toISOString() });
+      if (savePresentation(next)) setPresentationCommentText("");
+    } catch (error) { setPresentationError(error instanceof Error ? error.message : "The presentation comment could not be saved."); }
+  }
+  function saveDecision() {
+    if (!presentation) return;
+    try { savePresentation(recordPresentationDecision(presentation, { decision: decisionKind, name: decisionName, date: decisionDate }, new Date().toISOString())); }
+    catch (error) { setPresentationError(error instanceof Error ? error.message : "The review decision could not be recorded."); }
+  }
   const filename = `model-issues-${projectId.replace(/[^a-zA-Z0-9_-]/g, "-").slice(0, 60) || "project"}`;
 
   return <section className="sm:col-span-2 rounded-panel border border-line bg-card/60 p-3" data-testid="model-review-issues" data-issue-count={issues.length}>
+    <details data-testid="model-revision-comparison">
+      <summary className="cursor-pointer font-semibold">Model revision comparison · {revisions.length} saved</summary>
+      <div className="mt-3 grid gap-3">
+        <p className="text-xs text-muted">Save a baseline, change or rebuild the model, then compare the current model by stable object ID. Revision snapshots keep object labels and compact geometry signatures on this device; removed objects are listed, while added and changed current objects can be highlighted.</p>
+        {!identity && <p role="status">A model identity is not available for comparison.</p>}
+        <label className="grid gap-1 text-sm">Revision label<input className="rounded-panel border border-line bg-field px-2 py-2 text-field-ink" maxLength={80} value={revisionLabel} onChange={event => setRevisionLabel(event.target.value)} placeholder={`Revision ${revisions.length + 1}`} data-testid="model-revision-label" /></label>
+        <button className="pill w-fit" type="button" disabled={!identity || !modelObjects.length} onClick={saveRevision} data-testid="model-revision-save">Save current revision</button>
+        {revisions.length > 0 && <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
+          <label className="grid gap-1 text-sm">Baseline revision<select className="rounded-panel border border-line bg-field px-2 py-2 text-field-ink" value={baselineRevisionId} onChange={event => setBaselineRevisionId(event.target.value)} data-testid="model-revision-baseline">
+            {revisions.map(revision => <option key={revision.id} value={revision.id}>{revision.label} · {revision.identity.sceneSha256.slice(0, 12)} · {revision.capturedAt}</option>)}
+          </select></label>
+          <button className="pill self-end" type="button" disabled={!identity || !baselineRevisionId} onClick={compareWithCurrent} data-testid="model-revision-compare">Compare with current</button>
+        </div>}
+        {revisionError && <p role="alert" data-testid="model-revision-error">{revisionError}</p>}
+        {revisionDiff && (() => {
+          const baseline = revisions.find(revision => revision.id === revisionDiff.baselineId);
+          return <div className="grid gap-2 rounded border border-line p-2" data-testid="model-revision-diff" data-added-count={revisionDiff.diff.added.length} data-removed-count={revisionDiff.diff.removed.length} data-changed-count={revisionDiff.diff.changed.length}>
+            <p className="text-sm font-semibold">Compared with {baseline?.label ?? "saved baseline"}: {revisionDiff.diff.added.length} added · {revisionDiff.diff.removed.length} removed · {revisionDiff.diff.changed.length} changed · {revisionDiff.diff.unchangedCount} unchanged</p>
+            <ul className="grid gap-1 text-sm" aria-label="Added model objects">
+              {revisionDiff.diff.added.map(object => <li key={`added:${object.id}`} data-change-kind="added" className="rounded border border-green-700/30 p-2"><b>Added</b> · {object.label} · {object.id} {onSelectObject && <button className="pill ml-2" type="button" onClick={() => onSelectObject(object.id)}>Highlight in model</button>}</li>)}
+            </ul>
+            <ul className="grid gap-1 text-sm" aria-label="Removed model objects">
+              {revisionDiff.diff.removed.map(object => <li key={`removed:${object.id}`} data-change-kind="removed" className="rounded border border-red-700/30 p-2"><b>Removed</b> · {object.label} · {object.id} <span className="text-xs text-muted">This object is not in the current model to highlight.</span></li>)}
+            </ul>
+            <ul className="grid gap-1 text-sm" aria-label="Changed model objects">
+              {revisionDiff.diff.changed.map(change => <li key={`changed:${change.id}`} data-change-kind="changed" className="rounded border border-amber-700/30 p-2"><b>Changed</b> · {change.current.label} · {change.id} {onSelectObject && <button className="pill ml-2" type="button" onClick={() => onSelectObject(change.id)}>Highlight in model</button>}</li>)}
+            </ul>
+            {!revisionDiff.diff.added.length && !revisionDiff.diff.removed.length && !revisionDiff.diff.changed.length && <p role="status">No object changes were found by identity.</p>}
+          </div>;
+        })()}
+        <p className="text-xs text-muted">Revision history is local to this browser, limited to 20 records and 4 MB. Signatures are comparison hints; they are not a cryptographic model-integrity guarantee.</p>
+      </div>
+    </details>
+    <details data-testid="model-presentation-controls">
+      <summary className="cursor-pointer font-semibold">Client presentation · {presentation ? "revision bound" : "not started"}</summary>
+      <div className="mt-3 grid gap-3">
+        <p className="text-xs text-muted">A presentation saves the current camera to one exact model revision. Viewer comments and typed decisions stay attached to that revision. A typed approval is a recorded review decision, not a signature or legal acceptance.</p>
+        {identity && <p className="break-all text-xs">Presented revision: {identity.sceneSha256}</p>}
+        {!presentation && <button className="pill w-fit" type="button" disabled={!identity || !currentView} onClick={startPresentation} data-testid="model-presentation-start">Start presentation from this view</button>}
+        {presentation && <div className="grid gap-3" data-testid="model-presentation-record" data-revision={presentation.sceneSha256}>
+          <p className="text-xs">Presentation created {presentation.createdAt} · view selection {JSON.parse(presentation.view).selection ?? "none"}. Comments and decisions bind to revision {presentation.sceneSha256.slice(0, 16)}.</p>
+          <div className="grid gap-2 rounded border border-line p-2" aria-label="Presentation comments">
+            <strong className="text-sm">Viewer comments · {presentation.comments.length}</strong>
+            {presentation.comments.map(comment => <p key={comment.id} className="text-sm"><b>{comment.author}</b> · {comment.createdAt}<br />{comment.text}</p>)}
+            <div className="grid gap-2 sm:grid-cols-2">
+              <label className="grid gap-1 text-xs">Comment name<input className="rounded border border-line bg-field px-2 py-1.5 text-field-ink" maxLength={100} value={presentationCommentAuthor} onChange={event => setPresentationCommentAuthor(event.target.value)} data-testid="presentation-comment-author" /></label>
+              <label className="grid gap-1 text-xs">Comment<input className="rounded border border-line bg-field px-2 py-1.5 text-field-ink" maxLength={2000} value={presentationCommentText} onChange={event => setPresentationCommentText(event.target.value)} data-testid="presentation-comment-text" /></label>
+            </div>
+            <button className="pill w-fit" type="button" disabled={!presentationCommentAuthor.trim() || !presentationCommentText.trim()} onClick={addPresentationNote} data-testid="presentation-comment-add">Add viewer comment</button>
+          </div>
+          <div className="grid gap-2 rounded border border-line p-2" aria-label="Presentation review decisions">
+            <strong className="text-sm">Typed review decisions · {presentation.decisions.length}</strong>
+            {presentation.decisions.map((decision, index) => <p key={`${decision.recordedAt}:${index}`} className="text-sm"><b>{decision.decision === "approved" ? "Approved for this review" : "Changes requested"}</b> · {decision.name} · {decision.date}</p>)}
+            <label className="grid gap-1 text-xs">Decision<select className="rounded border border-line bg-field px-2 py-1.5 text-field-ink" value={decisionKind} onChange={event => setDecisionKind(event.target.value as typeof decisionKind)}><option value="approved">Approve this revision</option><option value="changes-requested">Request changes</option></select></label>
+            <div className="grid gap-2 sm:grid-cols-2">
+              <label className="grid gap-1 text-xs">Typed name<input className="rounded border border-line bg-field px-2 py-1.5 text-field-ink" maxLength={100} value={decisionName} onChange={event => setDecisionName(event.target.value)} data-testid="presentation-decision-name" /></label>
+              <label className="grid gap-1 text-xs">Decision date<input className="rounded border border-line bg-field px-2 py-1.5 text-field-ink" type="date" value={decisionDate} onChange={event => setDecisionDate(event.target.value)} data-testid="presentation-decision-date" /></label>
+            </div>
+            <button className="pill w-fit" type="button" disabled={!decisionName.trim() || !decisionDate} onClick={saveDecision} data-testid="presentation-decision-save">Record typed decision</button>
+          </div>
+        </div>}
+        {presentationError && <p role="alert" data-testid="model-presentation-error">{presentationError}</p>}
+      </div>
+    </details>
     <details>
       <summary className="cursor-pointer font-semibold">3D issues · {issues.length}</summary>
       <div className="mt-3 grid gap-3">

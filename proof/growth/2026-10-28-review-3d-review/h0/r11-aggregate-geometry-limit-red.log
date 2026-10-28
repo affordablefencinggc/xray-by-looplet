@@ -1,0 +1,46 @@
+✔ revision comparison classifies added, removed and changed objects by stable identity (10.2978ms)
+✔ revision comparison does not treat input order as object identity (1.0001ms)
+✖ revision creation refuses aggregate geometry above the local hashing bound (0.8634ms)
+✔ revision archives validate their project and scene boundary (0.8924ms)
+✔ revision comparison refuses a different project, document or scene (1.0854ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 4
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 161.662
+
+✖ failing tests:
+
+test at src\studio\modelComparison.test.ts:28:1
+✖ revision creation refuses aggregate geometry above the local hashing bound (0.8634ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /at most 2,000,000 geometry values/i. Input:
+
+  'Error: Model object part-a has a non-finite value and cannot be compared.'
+
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b/src/studio/modelComparison.test.ts:30:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: Error: Model object part-a has a non-finite value and cannot be compared.
+        at fingerprintObject (file:///C:/repos/xray-engine-codex-b/src/studio/modelComparison.ts:79:42)
+        at file:///C:/repos/xray-engine-codex-b/src/studio/modelComparison.ts:101:38
+        at Array.map (<anonymous>)
+        at createModelRevision (file:///C:/repos/xray-engine-codex-b/src/studio/modelComparison.ts:99:33)
+        at file:///C:/repos/xray-engine-codex-b/src/studio/modelComparison.test.ts:30:23
+        at getActual (node:assert:611:5)
+        at strict.throws (node:assert:759:24)
+        at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b/src/studio/modelComparison.test.ts:30:10)
+        at Test.runInAsyncScope (node:async_hooks:227:14)
+        at Test.run (node:internal/test_runner/test:1382:25),
+    expected: /at most 2,000,000 geometry values/i,
+    operator: 'throws',
+    diff: 'simple'
+  }
