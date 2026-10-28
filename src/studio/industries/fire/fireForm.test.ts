@@ -190,3 +190,35 @@ test("a review needs a stated basis and a reviewer name, and an old draft withou
   assert.equal(fireFormSchema.safeParse(old).success, true);
   assert.equal(calculateFireForm(old).demand!.basis, null);
 });
+
+// Q-09: every compliance claim must identify its published criteria. The service worksheets
+// (HVAC, plumbing, fire, structural) make none: every compliance, certification or conformance
+// word in their source is negated ("Nothing here ... certifies", "not a compliance statement") or
+// sits in an exclusions list. The one place a standard is named is the fire design basis, which
+// counts only with its edition and jurisdiction (tested above).
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+test("Q-09: no service worksheet claims compliance, certification or conformance", () => {
+  const root = join(import.meta.dirname, "..");
+  const claim = /\b(compl(?:y|ies|iant|iance)|certif(?:y|ies|ied|ication|icate)|conform(?:s|ance)?|meets the requirements|approved for)\b/gi;
+  const negation = /\b(no|not|nothing|never|nor|without|neither|excluded|exclusions)\b/i;
+  const offenders: string[] = [];
+  let scanned = 0;
+  for (const folder of ["hvac", "plumbing", "fire", "structural"]) for (const name of readdirSync(join(root, folder))) {
+    if (!/\.(ts|tsx)$/.test(name) || /\.test\.ts$/.test(name)) continue;
+    scanned += 1;
+    // A comment that runs over several lines is read as one sentence.
+    const text = readFileSync(join(root, folder, name), "utf8").replace(/\r?\n\s*(\*|\/\/)\s?/g, " ");
+    for (const match of text.matchAll(claim)) {
+      const before = text.slice(0, match.index);
+      const listStart = before.lastIndexOf("exclusions");
+      const inExclusions = listStart >= 0 && !text.slice(listStart, match.index).includes("]");
+      const start = Math.max(...[".", "\n", "\""].map(mark => before.lastIndexOf(mark))) + 1;
+      const ends = [".", "\n", "\""].map(mark => text.indexOf(mark, match.index)).filter(index => index >= 0);
+      const sentence = text.slice(start, Math.min(...ends)).trim();
+      if (!inExclusions && !negation.test(sentence)) offenders.push(`${folder}/${name}: ${sentence}`);
+    }
+  }
+  assert.ok(scanned > 40, `expected to scan the service worksheet sources, scanned ${scanned}`);
+  assert.deepEqual(offenders, [], "a service worksheet states a compliance claim without its published criteria");
+});
