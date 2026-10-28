@@ -1,0 +1,146 @@
+{
+  "schema": "xray.r08.record-restore/v1",
+  "baseUrl": "http://127.0.0.1:8214/",
+  "mode": "red",
+  "startedAt": "2026-10-28T06:12:56.506Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "ruffles source.pdf (bundled sample)": {
+      "path": "public/models/ruffles/source.pdf",
+      "sha256": "7bc2b13848091c42d8601d9acc8d8b8888cff193c32b416c9d61478887864a33"
+    },
+    "Synthetic-Printed-Scale-Plan.pdf": {
+      "path": "proof/growth/2026-10-25-plan-trace-always-ask/fixture/Synthetic-Printed-Scale-Plan.pdf",
+      "sha256": "c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198"
+    }
+  },
+  "source": {
+    "commit": "a4e6ae8e46f3615eb0ebc70033324078fd6dcd2b",
+    "subject": "verify(R-05-R-06): pin current integrity proof # checkpoint: R56-h2",
+    "changes": "M src/studio/modelViewSnapshot.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "Ruffles sample reconstruction (Visualise > Prepared reconstruction)",
+          "steps": [
+            {
+              "id": "a-click-on-the-canvas-selects-a-part",
+              "pass": true,
+              "text": "selected part: roof-main-east"
+            },
+            {
+              "id": "a-visual-preset-was-changed-before-recording",
+              "pass": true,
+              "text": "canvas background 228,230,233 -> 115,122,132"
+            },
+            {
+              "id": "the-model-is-in-a-changed-state-before-recording",
+              "pass": true,
+              "text": "wireframe wireframe, roof false, selected roof-main-east, camera 18.65, 38.53, -4.99"
+            },
+            {
+              "id": "the-record-keeps-the-selection-and-the-collapsed-note",
+              "pass": true,
+              "text": "Selected part: roof-main-east · Note: Check the north corner"
+            },
+            {
+              "id": "the-record-keeps-the-camera-the-viewer-had",
+              "pass": true,
+              "text": "shown: 18.65, 38.53, -4.99; viewer: 18.65, 38.53, -4.99"
+            },
+            {
+              "id": "the-record-names-its-model-revision",
+              "pass": true,
+              "text": "Scene ruffles"
+            },
+            {
+              "id": "the-page-says-where-the-record-is-kept",
+              "pass": false,
+              "text": "session snapshot, not saved"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "Model before recording: a part selected, wireframe on, roof off, orbited and zoomed",
+      "file": "runs-red-desktop-1280x800/desktop-1280x800/01-recorded-state-in-model.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 177162,
+      "sha256": "9defa383932eee846d3c257ffea0652b05cb92762eec7297ba07f04ebd9438a3"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "Ruffles sample reconstruction (Visualise > Prepared reconstruction)",
+      "steps": [
+        {
+          "id": "a-click-on-the-canvas-selects-a-part",
+          "pass": true,
+          "text": "selected part: roof-main-east"
+        },
+        {
+          "id": "a-visual-preset-was-changed-before-recording",
+          "pass": true,
+          "text": "canvas background 228,230,233 -> 115,122,132"
+        },
+        {
+          "id": "the-model-is-in-a-changed-state-before-recording",
+          "pass": true,
+          "text": "wireframe wireframe, roof false, selected roof-main-east, camera 18.65, 38.53, -4.99"
+        },
+        {
+          "id": "the-record-keeps-the-selection-and-the-collapsed-note",
+          "pass": true,
+          "text": "Selected part: roof-main-east · Note: Check the north corner"
+        },
+        {
+          "id": "the-record-keeps-the-camera-the-viewer-had",
+          "pass": true,
+          "text": "shown: 18.65, 38.53, -4.99; viewer: 18.65, 38.53, -4.99"
+        },
+        {
+          "id": "the-record-names-its-model-revision",
+          "pass": true,
+          "text": "Scene ruffles"
+        },
+        {
+          "id": "the-page-says-where-the-record-is-kept",
+          "pass": false,
+          "text": "session snapshot, not saved"
+        }
+      ]
+    }
+  ],
+  "failure": "desktop-1280x800: the-page-says-where-the-record-is-kept: session snapshot, not saved",
+  "finishedAt": "2026-10-28T06:13:24.935Z"
+}
