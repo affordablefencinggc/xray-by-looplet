@@ -1,0 +1,288 @@
+{
+  "schema": "xray.e06.remove-book/v1",
+  "baseUrl": "http://127.0.0.1:8125/",
+  "mode": "red",
+  "startedAt": "2026-10-28T16:07:09.443Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "2f91fa0154d89f27eb4d967e41ab8ede6202b196",
+    "subject": "feat(e06): remove a whole price book from the priced lines, with a preview that keeps chosen lines, and undo",
+    "changes": "M src/studio/pricing/priceBookApply.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "three-priced-lines",
+              "pass": true,
+              "text": "{\"lines\":[[\"cd408321-7730-4c60-8cbe-126bfbd267be\",\"3\"],[\"88ce8a84-ffe7-4e34-931d-c62fc7a4ffad\",\"4\"],[\"b92b3f50-6945-4fe4-ba29-e242962af0ae\",\"5\"]],\"lastRemoval\":0}"
+            },
+            {
+              "id": "preview-lists-both-post-lines-and-not-the-rail",
+              "pass": true,
+              "text": "2 will be removed | 0 kept by you | 0 kept (material register)"
+            },
+            {
+              "id": "the-second-card-is-the-quantity-5-line",
+              "pass": true,
+              "text": "No stock code | Will be removed\n\n5 at 20.00\n\nKeep this line"
+            },
+            {
+              "id": "keeping-one-leaves-one-to-remove",
+              "pass": true,
+              "text": "1 will be removed | 1 kept by you | 0 kept (material register)"
+            },
+            {
+              "id": "one-line-removed-the-rail-and-the-kept-post-stay",
+              "pass": true,
+              "text": "{\"lines\":[[\"88ce8a84-ffe7-4e34-931d-c62fc7a4ffad\",\"4\"],[\"b92b3f50-6945-4fe4-ba29-e242962af0ae\",\"5\"]],\"lastRemoval\":1}"
+            },
+            {
+              "id": "after-a-reload-the-undo-is-still-offered",
+              "pass": true,
+              "text": "Last removal: Typed rate: Synthetic post (each), 1 line."
+            },
+            {
+              "id": "undo-puts-the-line-back-in-its-original-place",
+              "pass": false,
+              "text": "{\"lines\":[[\"88ce8a84-ffe7-4e34-931d-c62fc7a4ffad\",\"4\"],[\"b92b3f50-6945-4fe4-ba29-e242962af0ae\",\"5\"],[\"cd408321-7730-4c60-8cbe-126bfbd267be\",\"3\"]],\"lastRemoval\":0}"
+            }
+          ],
+          "failure": "desktop-1280x800: undo-puts-the-line-back-in-its-original-place: {\"lines\":[[\"88ce8a84-ffe7-4e34-931d-c62fc7a4ffad\",\"4\"],[\"b92b3f50-6945-4fe4-ba29-e242962af0ae\",\"5\"],[\"cd408321-7730-4c60-8cbe-126bfbd267be\",\"3\"]],\"lastRemoval\":0}"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "three-priced-lines",
+              "pass": true,
+              "text": "{\"lines\":[[\"ecfb1523-92ab-444f-9d77-2bd673573aec\",\"3\"],[\"a97f92f0-645a-4ba7-a481-701fd7aa47ac\",\"4\"],[\"ec499ad7-6780-477c-9397-7f782b271830\",\"5\"]],\"lastRemoval\":0}"
+            },
+            {
+              "id": "preview-lists-both-post-lines-and-not-the-rail",
+              "pass": true,
+              "text": "2 will be removed | 0 kept by you | 0 kept (material register)"
+            },
+            {
+              "id": "the-second-card-is-the-quantity-5-line",
+              "pass": true,
+              "text": "No stock code | Will be removed\n\n5 at 20.00\n\nKeep this line"
+            },
+            {
+              "id": "keeping-one-leaves-one-to-remove",
+              "pass": true,
+              "text": "1 will be removed | 1 kept by you | 0 kept (material register)"
+            },
+            {
+              "id": "one-line-removed-the-rail-and-the-kept-post-stay",
+              "pass": true,
+              "text": "{\"lines\":[[\"a97f92f0-645a-4ba7-a481-701fd7aa47ac\",\"4\"],[\"ec499ad7-6780-477c-9397-7f782b271830\",\"5\"]],\"lastRemoval\":1}"
+            },
+            {
+              "id": "after-a-reload-the-undo-is-still-offered",
+              "pass": true,
+              "text": "Last removal: Typed rate: Synthetic post (each), 1 line."
+            },
+            {
+              "id": "undo-puts-the-line-back-in-its-original-place",
+              "pass": false,
+              "text": "{\"lines\":[[\"a97f92f0-645a-4ba7-a481-701fd7aa47ac\",\"4\"],[\"ec499ad7-6780-477c-9397-7f782b271830\",\"5\"],[\"ecfb1523-92ab-444f-9d77-2bd673573aec\",\"3\"]],\"lastRemoval\":0}"
+            }
+          ],
+          "failure": "tablet-834x1112: undo-puts-the-line-back-in-its-original-place: {\"lines\":[[\"a97f92f0-645a-4ba7-a481-701fd7aa47ac\",\"4\"],[\"ec499ad7-6780-477c-9397-7f782b271830\",\"5\"],[\"ecfb1523-92ab-444f-9d77-2bd673573aec\",\"3\"]],\"lastRemoval\":0}"
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "removal preview for the Synthetic post book: two lines, the quantity-5 line kept",
+      "file": "runs-red-undo-appends/desktop-1280x800/01-removal-preview-one-kept.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 118182,
+      "sha256": "728677b533fa9ff6ae23cbaf6b61168386140f98e74f820e3fbaaf90e51a8ab2"
+    },
+    {
+      "kind": "after the removal and a reload: Last removal, 1 line, with Undo last removal",
+      "file": "runs-red-undo-appends/desktop-1280x800/02-after-removal-and-reload.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 139299,
+      "sha256": "899009fdd4f361654a46bf5ba46bcb4e55099c1d19a46560b1e7c7823d669976"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-undo-appends/desktop-1280x800/99-state-at-the-failing-check.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 138511,
+      "sha256": "7331088f4d0f72f0ce6469b9be76ff28600ecb2975122c9bc1482f732680ee06"
+    },
+    {
+      "kind": "removal preview for the Synthetic post book: two lines, the quantity-5 line kept",
+      "file": "runs-red-undo-appends/tablet-834x1112/01-removal-preview-one-kept.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 81490,
+      "sha256": "6d6086f2d11f3d389c1088f6ba290ba4318d3a90e6c9d8085b46bd1c9762a3c8"
+    },
+    {
+      "kind": "after the removal and a reload: Last removal, 1 line, with Undo last removal",
+      "file": "runs-red-undo-appends/tablet-834x1112/02-after-removal-and-reload.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 93641,
+      "sha256": "676e1171a9b63515277a1a8091784853ae117e3df1859e0cc0c657d667412cd2"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-undo-appends/tablet-834x1112/99-state-at-the-failing-check.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 91323,
+      "sha256": "ed32f55778658805a12c3125747dd6064c3ff77797974f4fb5fab3651baaad31"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "three-priced-lines",
+          "pass": true,
+          "text": "{\"lines\":[[\"cd408321-7730-4c60-8cbe-126bfbd267be\",\"3\"],[\"88ce8a84-ffe7-4e34-931d-c62fc7a4ffad\",\"4\"],[\"b92b3f50-6945-4fe4-ba29-e242962af0ae\",\"5\"]],\"lastRemoval\":0}"
+        },
+        {
+          "id": "preview-lists-both-post-lines-and-not-the-rail",
+          "pass": true,
+          "text": "2 will be removed | 0 kept by you | 0 kept (material register)"
+        },
+        {
+          "id": "the-second-card-is-the-quantity-5-line",
+          "pass": true,
+          "text": "No stock code | Will be removed\n\n5 at 20.00\n\nKeep this line"
+        },
+        {
+          "id": "keeping-one-leaves-one-to-remove",
+          "pass": true,
+          "text": "1 will be removed | 1 kept by you | 0 kept (material register)"
+        },
+        {
+          "id": "one-line-removed-the-rail-and-the-kept-post-stay",
+          "pass": true,
+          "text": "{\"lines\":[[\"88ce8a84-ffe7-4e34-931d-c62fc7a4ffad\",\"4\"],[\"b92b3f50-6945-4fe4-ba29-e242962af0ae\",\"5\"]],\"lastRemoval\":1}"
+        },
+        {
+          "id": "after-a-reload-the-undo-is-still-offered",
+          "pass": true,
+          "text": "Last removal: Typed rate: Synthetic post (each), 1 line."
+        },
+        {
+          "id": "undo-puts-the-line-back-in-its-original-place",
+          "pass": false,
+          "text": "{\"lines\":[[\"88ce8a84-ffe7-4e34-931d-c62fc7a4ffad\",\"4\"],[\"b92b3f50-6945-4fe4-ba29-e242962af0ae\",\"5\"],[\"cd408321-7730-4c60-8cbe-126bfbd267be\",\"3\"]],\"lastRemoval\":0}"
+        }
+      ],
+      "failure": "desktop-1280x800: undo-puts-the-line-back-in-its-original-place: {\"lines\":[[\"88ce8a84-ffe7-4e34-931d-c62fc7a4ffad\",\"4\"],[\"b92b3f50-6945-4fe4-ba29-e242962af0ae\",\"5\"],[\"cd408321-7730-4c60-8cbe-126bfbd267be\",\"3\"]],\"lastRemoval\":0}"
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "three-priced-lines",
+          "pass": true,
+          "text": "{\"lines\":[[\"ecfb1523-92ab-444f-9d77-2bd673573aec\",\"3\"],[\"a97f92f0-645a-4ba7-a481-701fd7aa47ac\",\"4\"],[\"ec499ad7-6780-477c-9397-7f782b271830\",\"5\"]],\"lastRemoval\":0}"
+        },
+        {
+          "id": "preview-lists-both-post-lines-and-not-the-rail",
+          "pass": true,
+          "text": "2 will be removed | 0 kept by you | 0 kept (material register)"
+        },
+        {
+          "id": "the-second-card-is-the-quantity-5-line",
+          "pass": true,
+          "text": "No stock code | Will be removed\n\n5 at 20.00\n\nKeep this line"
+        },
+        {
+          "id": "keeping-one-leaves-one-to-remove",
+          "pass": true,
+          "text": "1 will be removed | 1 kept by you | 0 kept (material register)"
+        },
+        {
+          "id": "one-line-removed-the-rail-and-the-kept-post-stay",
+          "pass": true,
+          "text": "{\"lines\":[[\"a97f92f0-645a-4ba7-a481-701fd7aa47ac\",\"4\"],[\"ec499ad7-6780-477c-9397-7f782b271830\",\"5\"]],\"lastRemoval\":1}"
+        },
+        {
+          "id": "after-a-reload-the-undo-is-still-offered",
+          "pass": true,
+          "text": "Last removal: Typed rate: Synthetic post (each), 1 line."
+        },
+        {
+          "id": "undo-puts-the-line-back-in-its-original-place",
+          "pass": false,
+          "text": "{\"lines\":[[\"a97f92f0-645a-4ba7-a481-701fd7aa47ac\",\"4\"],[\"ec499ad7-6780-477c-9397-7f782b271830\",\"5\"],[\"ecfb1523-92ab-444f-9d77-2bd673573aec\",\"3\"]],\"lastRemoval\":0}"
+        }
+      ],
+      "failure": "tablet-834x1112: undo-puts-the-line-back-in-its-original-place: {\"lines\":[[\"a97f92f0-645a-4ba7-a481-701fd7aa47ac\",\"4\"],[\"ec499ad7-6780-477c-9397-7f782b271830\",\"5\"],[\"ecfb1523-92ab-444f-9d77-2bd673573aec\",\"3\"]],\"lastRemoval\":0}"
+    }
+  ],
+  "failure": "desktop-1280x800: undo-puts-the-line-back-in-its-original-place: {\"lines\":[[\"88ce8a84-ffe7-4e34-931d-c62fc7a4ffad\",\"4\"],[\"b92b3f50-6945-4fe4-ba29-e242962af0ae\",\"5\"],[\"cd408321-7730-4c60-8cbe-126bfbd267be\",\"3\"]],\"lastRemoval\":0} || tablet-834x1112: undo-puts-the-line-back-in-its-original-place: {\"lines\":[[\"a97f92f0-645a-4ba7-a481-701fd7aa47ac\",\"4\"],[\"ec499ad7-6780-477c-9397-7f782b271830\",\"5\"],[\"ecfb1523-92ab-444f-9d77-2bd673573aec\",\"3\"]],\"lastRemoval\":0}",
+  "finishedAt": "2026-10-28T16:08:03.641Z"
+}

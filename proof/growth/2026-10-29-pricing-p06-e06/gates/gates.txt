@@ -1,0 +1,16 @@
+Gates for feature/pricing-p06-e06 at 2f91fa015 (P-06 code eb1446fd2, E-06 code 2f91fa015; branched from integration 3c9f2d91), 2026-10-29, clone C:\repos\xray-engine-w-quality
+
+node scripts/run-src-tests.mjs   exit 0; 4864 tests, 0 fail
+npx tsc --noEmit                 exit 0
+npm run build                    exit 0
+planning suites                  assessment, audit-crosswalk, audit-reference-lock, evidence-paths, coordination: 34 tests, 0 fail
+node scripts/proof-expiry.mjs    EXPECTED EXPIRY under the chief's option (b); the chief re-pins these at merge.
+                                 15 verified rows checked: 6 current, 9 expired: E-01 E-02 E-04 E-05 E-07 E-10 E-11 E-12 E-13.
+                                 Cause: this branch changes priceBooks.ts, PriceBookPanel.tsx, bomPricing.ts, quoteRecord.ts and quotePdf.ts, which those rows name.
+                                 The register text also names priceBooks.ts in the ticked rows E-03 and T-13, but proof-expiry does not flag them. Check both at the re-pin.
+unit                             bomPricing.test.ts and priceBookApply.test.ts: 18/18 (gates/unit.log).
+                                 10 break-on-purpose mutations, all red (gates/mutations.json).
+browser                          browser/p06.json PASS (8 checks, 4 captures) and browser/e06.json PASS (14 checks, 4 captures).
+                                 Both sizes, 0 browser errors, source 2f91fa015.
+red runs                         browser/p06-red-reported-as-no-rate.json and browser/e06-red-undo-appends.json fail at both sizes, as expected.
+new test files                   none (the tests were added to existing registered files)

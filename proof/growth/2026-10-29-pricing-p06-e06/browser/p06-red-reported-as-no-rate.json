@@ -1,0 +1,157 @@
+{
+  "schema": "xray.p06.quoted-only/v1",
+  "baseUrl": "http://127.0.0.1:8125/",
+  "mode": "red",
+  "startedAt": "2026-10-28T16:06:33.987Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "bomRequest": {
+      "path": "engine/fixtures/bom-contract/colorbond.request.json",
+      "sha256": "0cf6d6eb3d917ad106f36991a88e1bb894d8b445eaa5390ff80a05fde0102c04"
+    },
+    "bomResponse": {
+      "path": "engine/fixtures/bom-contract/colorbond.response.json",
+      "sha256": "4c3cfed76a696f6b6cb93d49184a1ec6344b24d2da5fd6bb9b98e97aea3dddf4"
+    }
+  },
+  "source": {
+    "commit": "2f91fa0154d89f27eb4d967e41ab8ede6202b196",
+    "subject": "feat(e06): remove a whole price book from the priced lines, with a preview that keeps chosen lines, and undo",
+    "changes": "M src/studio/pricing/bomPricing.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "the-synthetic-material-register-is-committed",
+              "pass": true,
+              "text": "{\"ok\":true,\"jobId\":\"job-colorbond\"}"
+            },
+            {
+              "id": "the-summary-counts-quoted-only-apart-from-no-price",
+              "pass": false,
+              "text": "0 priced | 2 with a no-rate reason | 0 priced only on a supplier quote | 9 need review. No-rate materials are excluded from the total and listed in the quote."
+            }
+          ],
+          "failure": "desktop-1280x800: the-summary-counts-quoted-only-apart-from-no-price: 0 priced | 2 with a no-rate reason | 0 priced only on a supplier quote | 9 need review. No-rate materials are excluded from the total and listed in the quote."
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "the-synthetic-material-register-is-committed",
+              "pass": true,
+              "text": "{\"ok\":true,\"jobId\":\"job-colorbond\"}"
+            },
+            {
+              "id": "the-summary-counts-quoted-only-apart-from-no-price",
+              "pass": false,
+              "text": "0 priced | 2 with a no-rate reason | 0 priced only on a supplier quote | 9 need review. No-rate materials are excluded from the total and listed in the quote."
+            }
+          ],
+          "failure": "tablet-834x1112: the-summary-counts-quoted-only-apart-from-no-price: 0 priced | 2 with a no-rate reason | 0 priced only on a supplier quote | 9 need review. No-rate materials are excluded from the total and listed in the quote."
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-reported-as-no-rate/desktop-1280x800/99-state-at-the-failing-check.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 123603,
+      "sha256": "5e3223c0537862b2fdd920afba4f9364bd8aec7585f3a56f8e55794f0432b987"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-reported-as-no-rate/tablet-834x1112/99-state-at-the-failing-check.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 89389,
+      "sha256": "019de50cd6de94e0abb73a7ddffa9b95ad078bbc2b7962f3da58cc71ba5c3676"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "the-synthetic-material-register-is-committed",
+          "pass": true,
+          "text": "{\"ok\":true,\"jobId\":\"job-colorbond\"}"
+        },
+        {
+          "id": "the-summary-counts-quoted-only-apart-from-no-price",
+          "pass": false,
+          "text": "0 priced | 2 with a no-rate reason | 0 priced only on a supplier quote | 9 need review. No-rate materials are excluded from the total and listed in the quote."
+        }
+      ],
+      "failure": "desktop-1280x800: the-summary-counts-quoted-only-apart-from-no-price: 0 priced | 2 with a no-rate reason | 0 priced only on a supplier quote | 9 need review. No-rate materials are excluded from the total and listed in the quote."
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "the-synthetic-material-register-is-committed",
+          "pass": true,
+          "text": "{\"ok\":true,\"jobId\":\"job-colorbond\"}"
+        },
+        {
+          "id": "the-summary-counts-quoted-only-apart-from-no-price",
+          "pass": false,
+          "text": "0 priced | 2 with a no-rate reason | 0 priced only on a supplier quote | 9 need review. No-rate materials are excluded from the total and listed in the quote."
+        }
+      ],
+      "failure": "tablet-834x1112: the-summary-counts-quoted-only-apart-from-no-price: 0 priced | 2 with a no-rate reason | 0 priced only on a supplier quote | 9 need review. No-rate materials are excluded from the total and listed in the quote."
+    }
+  ],
+  "failure": "desktop-1280x800: the-summary-counts-quoted-only-apart-from-no-price: 0 priced | 2 with a no-rate reason | 0 priced only on a supplier quote | 9 need review. No-rate materials are excluded from the total and listed in the quote. || tablet-834x1112: the-summary-counts-quoted-only-apart-from-no-price: 0 priced | 2 with a no-rate reason | 0 priced only on a supplier quote | 9 need review. No-rate materials are excluded from the total and listed in the quote.",
+  "finishedAt": "2026-10-28T16:07:04.612Z"
+}
