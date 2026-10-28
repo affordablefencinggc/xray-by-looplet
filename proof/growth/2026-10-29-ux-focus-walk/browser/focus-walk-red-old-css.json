@@ -1,0 +1,168 @@
+{
+  "schema": "xray.ux.focus-walk/v1",
+  "baseUrl": "http://127.0.0.1:8131/",
+  "expectRed": true,
+  "startedAt": "2026-10-28T16:59:57.882Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixture": {
+    "path": "proof/growth/2026-10-18-audit-to-az/fixtures/rotation-calibration-two-sheet-synthetic.pdf",
+    "sha256": "f598ba9a34bff3081413c576a092d95349090f31f161634b203a79d0c2b2e6e2"
+  },
+  "source": {
+    "commit": "192ef46b5981a532daecea43d37689069a041912",
+    "subject": "proof(a11y): the focus-stripping stylesheet is its own flag, so an expected-red run tests one break at a time",
+    "srcChanges": "M src/studio/assistantPanel.css"
+  },
+  "input": "real Tab presses (page.keyboard) after a click on the page edge; headless installed Chrome; fresh on-disk profile per viewport",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "screens": [
+        {
+          "screen": "Drawings",
+          "stops": 56,
+          "problems": [
+            {
+              "tag": "BUTTON",
+              "name": "Live assistant",
+              "hits": 25,
+              "samples": 25,
+              "visibleFocus": false,
+              "problem": "no visible focus"
+            }
+          ],
+          "sample": [
+            {
+              "tag": "BUTTON",
+              "name": "Open plans",
+              "hits": 25,
+              "samples": 25,
+              "visibleFocus": true
+            },
+            {
+              "tag": "BUTTON",
+              "name": "Fit sheet",
+              "hits": 25,
+              "samples": 25,
+              "visibleFocus": true
+            },
+            {
+              "tag": "BUTTON",
+              "name": "Open source page 1",
+              "hits": 25,
+              "samples": 25,
+              "visibleFocus": true
+            },
+            {
+              "tag": "BUTTON",
+              "name": "Open source page 2",
+              "hits": 25,
+              "samples": 25,
+              "visibleFocus": true
+            },
+            {
+              "tag": "BUTTON",
+              "name": "Add another drawing or plan set to this project",
+              "hits": 25,
+              "samples": 25,
+              "visibleFocus": true
+            }
+          ]
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-red/desktop-1280x800/focus-01-drawings.png",
+          "label": "Drawings: focus at the last stop",
+          "bytes": 75915,
+          "sha256": "662e5210da371b777eafb73529306f78064ed2ea9aaab2fe5cf2666674823956"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "screens": [
+        {
+          "screen": "Drawings",
+          "stops": 50,
+          "problems": [
+            {
+              "tag": "BUTTON",
+              "name": "Live assistant",
+              "hits": 25,
+              "samples": 25,
+              "visibleFocus": false,
+              "problem": "no visible focus"
+            }
+          ],
+          "sample": [
+            {
+              "tag": "BUTTON",
+              "name": "Add another drawing or plan set to this project",
+              "hits": 25,
+              "samples": 25,
+              "visibleFocus": true
+            },
+            {
+              "tag": "BUTTON",
+              "name": "Jump to Manage sheets: rename, archive, recover, group",
+              "hits": 25,
+              "samples": 25,
+              "visibleFocus": true
+            },
+            {
+              "tag": "BUTTON",
+              "name": "Hide",
+              "hits": 25,
+              "samples": 25,
+              "visibleFocus": true
+            },
+            {
+              "tag": "BUTTON",
+              "name": "See it in 3D",
+              "hits": 25,
+              "samples": 25,
+              "visibleFocus": true
+            },
+            {
+              "tag": "BUTTON",
+              "name": "Measure it",
+              "hits": 25,
+              "samples": 25,
+              "visibleFocus": true
+            }
+          ]
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-red/tablet-834x1112/focus-01-drawings.png",
+          "label": "Drawings: focus at the last stop",
+          "bytes": 65076,
+          "sha256": "bcf75636bf368ea97ddfbad8b911f977818afa68690503a76a1e0c666b390094"
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "failures": [
+    {
+      "run": "desktop-1280x800",
+      "error": "Drawings has focus problems + actual - expected  + [ +   'no visible focus: BUTTON \"Live assistant\"' + ] - [] "
+    },
+    {
+      "run": "tablet-834x1112",
+      "error": "Drawings has focus problems + actual - expected  + [ +   'no visible focus: BUTTON \"Live assistant\"' + ] - [] "
+    }
+  ],
+  "result": "RED-AS-EXPECTED"
+}
