@@ -20,3 +20,5 @@ All timings are observations from these synthetic fixtures and this local browse
 - `verify.mjs` checks the code pin, source and fixture hashes, results, expected failures, capture hashes/dimensions and the honest multi-view status.
 
 The chief owns the register, coverage and test manifest. This package does not change them.
+
+The final `node scripts/proof-expiry.mjs` output is saved under `steps/`. U-04 is fresh. Its R-01/R-02 rows still read expired against the old chief-owned register pins, while the current-reproof packages test code pin `006b19edc6de9f0427574385adebaa573a90bd64`; no R-01/R-02 viewer source changed from that code pin to U-04 H1. The chief must repin the register after re-gating. Other stale rows reported by the script remain outside this package's register ownership.

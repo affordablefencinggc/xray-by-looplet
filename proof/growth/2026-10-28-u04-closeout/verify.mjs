@@ -6,7 +6,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const packageDir = dirname(fileURLToPath(import.meta.url));
-const repoRoot = resolve(packageDir, "..", "..", "..", "..");
+const repoRoot = resolve(packageDir, "..", "..", "..");
 const codePin = "6fa7908016ad2228d15cf5cbebb8e3c436fe5ec4";
 const expectedPlanSha = "5f727dc0a296d8c277248803e466cfd1ad01c7ae6ee53d82dba3d6d436788eb3";
 const expectedModelSha = "a0f9599211ab89e0f1f48b09e3b97965285ae8d91c9a91c45b75187cc3290dd5";
@@ -133,5 +133,12 @@ const contactSheets = [
   "inspection/final/u04-model-tablet.png",
 ];
 for (const path of contactSheets) assert.ok(existsSync(join(packageDir, path)), `inspected contact sheet exists: ${path}`);
+const expiryLog = readFileSync(join(packageDir, "steps/proof-expiry.log"), "utf8");
+assert.match(expiryLog, /U-04\s+fresh\s+/);
+assert.match(expiryLog, /R-01\s+expired\s+/);
+assert.match(expiryLog, /R-02\s+expired\s+/);
+assert.match(expiryLog, /exit_code=1/);
+assert.ok(isAncestor("35490f9413a90c35dd5d1532e75a48c00de17815", git(["rev-parse", "HEAD"])), "R-01 current-reproof H1 remains in this branch");
+assert.ok(isAncestor("e776796f4b7a448e854a2362dc7b08c0ce915768", git(["rev-parse", "HEAD"])), "R-02 current-reproof H1 remains in this branch");
 
 console.log(`U-04 verifier PASS: code ${codePin}; H1 ${h1}; green/red/model journeys checked; 18 captures hashed; multi-view limitation recorded`);
