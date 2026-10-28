@@ -1,0 +1,751 @@
+{
+  "schema": "xray.t08.fixes/v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "mode": "green",
+  "startedAt": "2026-10-28T15:49:11.244Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "sheet": {
+      "path": "proof/growth/2026-10-22-t08-area-duplicates/fixture/Synthetic-T08-Room.pdf",
+      "sha256": "5754c1ec73db6ce0b820183192717c1c5e5aeefa38e8ddc774427c52026b11e8"
+    }
+  },
+  "source": {
+    "commit": "97c9fa3a0bba4ede26bbafa3e2cc11b2034c9324",
+    "subject": "fix(T-08): the exact area scan is bounded, fails closed on a clip that throws, and a saved Exclude on a pair it no longer holds keeps applying",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "scenario": "carried",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "the two areas are stored and share between 40 and 49.9 percent of the smaller one (plain arithmetic on the stored corners)",
+              "ok": true,
+              "detail": "0.48888888888888865"
+            },
+            {
+              "name": "the exact measure holds nothing: no Overlaps to review section",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "both areas are in the item total (the screen's summary CSV), none held, none excluded",
+              "ok": true,
+              "detail": "{\"Drawing\":\"Synthetic-T08-Room.pdf\",\"Item\":\"Slabs\",\"Measures\":\"area\",\"Unit\":\"m2\",\"Sheet\":\"all\",\"Measurements\":\"2\",\"Quantity\":\"50.132\",\"WastePercent\":\"0\",\"OrderQuantity\":\"50.132\",\"Uncounted\":\"0\",\"OverlapHeldMeasurements\":\"0\",\"OverlapHeldQuantity\":\"0\",\"OverlapExcludedMeasurements\":\"0\",\"OverlapExcludedQuantity\":\"0\",\"PackSize\":\"\",\"PacksToBuy\":\"\",\"PurchasedQuantity\":\"\",\"SurplusQuantity\":\"\"}"
+            },
+            {
+              "name": "the earlier decision is listed, with the share now measured and the reason it is not held",
+              "ok": true,
+              "detail": "OVERLAP AND DUPLICATE REVIEW Potentially shared run or trace lines, count markers placed on top of each other, and areas that cover each other, on the same sheet and takeoff item. X-Ray does not guess which mark is a duplicate; unresolved measurements stay out of the total. Slabs | Sheet 1 Reviewed | duplicate excluded Slab 1 (25.07 m?) and Slab 2 (25.07 m?) now cover each other by 48.8% of the sm"
+            },
+            {
+              "name": "the card says the duplicate was excluded, with a way back",
+              "ok": true,
+              "detail": "OVERLAP AND DUPLICATE REVIEW Potentially shared run or trace lines, count markers placed on top of each other, and areas that cover each other, on the same sheet and takeoff item. X-Ray does not guess which mark is a duplicate; unresolved measurements stay out of the total. Slabs | Sheet 1 Reviewed "
+            },
+            {
+              "name": "the item row says one duplicate measurement was excluded by operator review",
+              "ok": true,
+              "detail": "Area (m?) | 2 measurements Sheet 1: 25.07 m? 1 duplicate measurement excluded by operator review 25.07 m? 25.07 m? Waste percent for Slabs % Stock length or pack size for Slabs m? Remove"
+            },
+            {
+              "name": "the item total is one slab again, as it was under the estimate that held the pair",
+              "ok": true,
+              "detail": "{\"Drawing\":\"Synthetic-T08-Room.pdf\",\"Item\":\"Slabs\",\"Measures\":\"area\",\"Unit\":\"m2\",\"Sheet\":\"all\",\"Measurements\":\"1\",\"Quantity\":\"25.066\",\"WastePercent\":\"0\",\"OrderQuantity\":\"25.066\",\"Uncounted\":\"0\",\"OverlapHeldMeasurements\":\"0\",\"OverlapHeldQuantity\":\"0\",\"OverlapExcludedMeasurements\":\"1\",\"OverlapExcludedQuantity\":\"25.066\",\"PackSize\":\"\",\"PacksToBuy\":\"\",\"PurchasedQuantity\":\"\",\"SurplusQuantity\":\"\"} one slab 25.066"
+            },
+            {
+              "name": "the evidence CSV still says Slab 2 was excluded by the operator as a duplicate and Slab 1 was not",
+              "ok": true,
+              "detail": "[[\"Slab 1\",\"Reviewed | included as distinct\",\"yes\"],[\"Slab 2\",\"Excluded by operator as duplicate\",\"no | duplicate excluded\"]]"
+            },
+            {
+              "name": "Reopen review removes the decision: no card, the saved reviews are empty, both areas count again",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the item total is both slabs",
+              "ok": true,
+              "detail": "{\"Drawing\":\"Synthetic-T08-Room.pdf\",\"Item\":\"Slabs\",\"Measures\":\"area\",\"Unit\":\"m2\",\"Sheet\":\"all\",\"Measurements\":\"2\",\"Quantity\":\"50.132\",\"WastePercent\":\"0\",\"OrderQuantity\":\"50.132\",\"Uncounted\":\"0\",\"OverlapHeldMeasurements\":\"0\",\"OverlapHeldQuantity\":\"0\",\"OverlapExcludedMeasurements\":\"0\",\"OverlapExcludedQuantity\":\"0\",\"PackSize\":\"\",\"PacksToBuy\":\"\",\"PurchasedQuantity\":\"\",\"SurplusQuantity\":\"\"}"
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800",
+          "scenario": "budget",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "four 498-corner outlines were added and given to the item",
+              "ok": true,
+              "detail": "[true,true,true,true]"
+            },
+            {
+              "name": "the screen says the totals are held and why: the calculation budget",
+              "ok": true,
+              "detail": "OVERLAP AND DUPLICATE REVIEW Potentially shared run or trace lines, count markers placed on top of each other, and areas that cover each other, on the same sheet and takeoff item. X-Ray does not guess which mark is a duplicate; unresolved measurements stay out of the total. Totals held | complete scan needed Slabs | Sheet 1 | 4 areas. The complete overlap scan exceeded its calculation budget. Area"
+            },
+            {
+              "name": "it was held without clipping: the screen answered in well under the seconds one such clip takes",
+              "ok": true,
+              "detail": "378 ms from the add to the banner (one such pair takes about 2 s to clip, six pairs about 12 s)"
+            },
+            {
+              "name": "the item row says four measurements are held and withholds the total",
+              "ok": true,
+              "detail": "Area (m?) | 4 measurements Nothing counted yet 4 held pending overlap review; sheet quantities below are partial 0.00 m? Partial | overlap review required Withheld Waste percent for Slabs % Stock length or pack size for Slabs m? Remove"
+            },
+            {
+              "name": "the evidence CSV names it as an area scan, not a line scan",
+              "ok": true,
+              "detail": "{\"Record type\":\"overlap-scan-issue\",\"Drawing\":\"Active drawing\",\"Item\":\"Slabs\",\"Measurement\":\"Duplicate area scan incomplete\",\"Entity type\":\"area\",\"Entity ID\":\"area:injected-1; area:injected-2; area:injected-3; area:injected-4\",\"Unit\":\"m2\",\"Sheet\":\"1\",\"Measurement count\":\"4\",\"Quantity\":\"\",\"Waste percent\":\"\",\"Order quantity\":\"\",\"Uncounted\":\"\",\"Evidence status\":\"source-linked areas held\",\"Source page\":\"\",\"Source region\":\"\",\"Related part ID\":\"\",\"Related part status\":\"not applicable\",\"Review reason\":\"The complete overlap scan exceeded its calculation budget. Areas in this item and sheet are held until the set or the outlines are reduced.\",\"Rounding rule\":\"No total is relied upon while the overlap scan is incomplete.\",\"Quantity origin\":\"\",\"Overlap review\":\"Review required\",\"Overlap partners\":\"\",\"Included in total\":\"no | scan incomplete\",\"Overlap held measurement count\":\"4\",\"Overlap held quantity\":\"\",\"Overlap excluded measurement count\":\"\",\"Overlap excluded quantity\":\"\",\"Pack size\":\"\",\"Packs to buy\":\"\",\"Purchased quantity\":\"\",\"Surplus quantity\":\"\",\"Area basis\":\"\",\"Plan (projected) area m2\":\"\",\"Roof pitch degrees\":\"\",\"Area formula\":\"\"}"
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800",
+          "scenario": "clipfail",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "four thin triangles were added and given to the item",
+              "ok": true,
+              "detail": "[true,true,true,true]"
+            },
+            {
+              "name": "the Takeoff screen still renders, and each pair whose clip fails is held as a pair: two banners",
+              "ok": true,
+              "detail": "2"
+            },
+            {
+              "name": "each says the overlap of these two areas could not be measured",
+              "ok": true,
+              "detail": "OVERLAP AND DUPLICATE REVIEW Potentially shared run or trace lines, count markers placed on top of each other, and areas that cover each other, on the same sheet and takeoff item. X-Ray does not guess which mark is a duplicate; unresolved measurements stay out of the total. Totals held | complete scan needed Slabs | Sheet 1 | 2 areas. The overlap of these two areas could not be measured, so they are held until an outline is corrected. Totals held | complete scan needed Slabs | Sheet 1 | 2 areas."
+            },
+            {
+              "name": "the item row says all four are held",
+              "ok": true,
+              "detail": "Area (m?) | 4 measurements Nothing counted yet 4 held pending overlap review; sheet quantities below are partial 0.00 m? Partial | overlap review required Withheld Waste percent for Slabs % Stock length or pack size for Slabs m? Remove"
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "scenario": "carried",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "the two areas are stored and share between 40 and 49.9 percent of the smaller one (plain arithmetic on the stored corners)",
+              "ok": true,
+              "detail": "0.4888888888888888"
+            },
+            {
+              "name": "the exact measure holds nothing: no Overlaps to review section",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "both areas are in the item total (the screen's summary CSV), none held, none excluded",
+              "ok": true,
+              "detail": "{\"Drawing\":\"Synthetic-T08-Room.pdf\",\"Item\":\"Slabs\",\"Measures\":\"area\",\"Unit\":\"m2\",\"Sheet\":\"all\",\"Measurements\":\"2\",\"Quantity\":\"27.23\",\"WastePercent\":\"0\",\"OrderQuantity\":\"27.23\",\"Uncounted\":\"0\",\"OverlapHeldMeasurements\":\"0\",\"OverlapHeldQuantity\":\"0\",\"OverlapExcludedMeasurements\":\"0\",\"OverlapExcludedQuantity\":\"0\",\"PackSize\":\"\",\"PacksToBuy\":\"\",\"PurchasedQuantity\":\"\",\"SurplusQuantity\":\"\"}"
+            },
+            {
+              "name": "the earlier decision is listed, with the share now measured and the reason it is not held",
+              "ok": true,
+              "detail": "OVERLAP AND DUPLICATE REVIEW Potentially shared run or trace lines, count markers placed on top of each other, and areas that cover each other, on the same sheet and takeoff item. X-Ray does not guess which mark is a duplicate; unresolved measurements stay out of the total. Slabs | Sheet 1 Reviewed | duplicate excluded Slab 1 (13.62 m?) and Slab 2 (13.62 m?) now cover each other by 48.8% of the sm"
+            },
+            {
+              "name": "the card says the duplicate was excluded, with a way back",
+              "ok": true,
+              "detail": "OVERLAP AND DUPLICATE REVIEW Potentially shared run or trace lines, count markers placed on top of each other, and areas that cover each other, on the same sheet and takeoff item. X-Ray does not guess which mark is a duplicate; unresolved measurements stay out of the total. Slabs | Sheet 1 Reviewed "
+            },
+            {
+              "name": "the item row says one duplicate measurement was excluded by operator review",
+              "ok": true,
+              "detail": "Area (m?) | 2 measurements Sheet 1: 13.62 m? 1 duplicate measurement excluded by operator review 13.62 m? 13.62 m? Waste percent for Slabs % Stock length or pack size for Slabs m? Remove"
+            },
+            {
+              "name": "the item total is one slab again, as it was under the estimate that held the pair",
+              "ok": true,
+              "detail": "{\"Drawing\":\"Synthetic-T08-Room.pdf\",\"Item\":\"Slabs\",\"Measures\":\"area\",\"Unit\":\"m2\",\"Sheet\":\"all\",\"Measurements\":\"1\",\"Quantity\":\"13.615\",\"WastePercent\":\"0\",\"OrderQuantity\":\"13.615\",\"Uncounted\":\"0\",\"OverlapHeldMeasurements\":\"0\",\"OverlapHeldQuantity\":\"0\",\"OverlapExcludedMeasurements\":\"1\",\"OverlapExcludedQuantity\":\"13.615\",\"PackSize\":\"\",\"PacksToBuy\":\"\",\"PurchasedQuantity\":\"\",\"SurplusQuantity\":\"\"} one slab 13.615"
+            },
+            {
+              "name": "the evidence CSV still says Slab 2 was excluded by the operator as a duplicate and Slab 1 was not",
+              "ok": true,
+              "detail": "[[\"Slab 1\",\"Reviewed | included as distinct\",\"yes\"],[\"Slab 2\",\"Excluded by operator as duplicate\",\"no | duplicate excluded\"]]"
+            },
+            {
+              "name": "Reopen review removes the decision: no card, the saved reviews are empty, both areas count again",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the item total is both slabs",
+              "ok": true,
+              "detail": "{\"Drawing\":\"Synthetic-T08-Room.pdf\",\"Item\":\"Slabs\",\"Measures\":\"area\",\"Unit\":\"m2\",\"Sheet\":\"all\",\"Measurements\":\"2\",\"Quantity\":\"27.23\",\"WastePercent\":\"0\",\"OrderQuantity\":\"27.23\",\"Uncounted\":\"0\",\"OverlapHeldMeasurements\":\"0\",\"OverlapHeldQuantity\":\"0\",\"OverlapExcludedMeasurements\":\"0\",\"OverlapExcludedQuantity\":\"0\",\"PackSize\":\"\",\"PacksToBuy\":\"\",\"PurchasedQuantity\":\"\",\"SurplusQuantity\":\"\"}"
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "tablet-834x1112",
+          "scenario": "budget",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "four 498-corner outlines were added and given to the item",
+              "ok": true,
+              "detail": "[true,true,true,true]"
+            },
+            {
+              "name": "the screen says the totals are held and why: the calculation budget",
+              "ok": true,
+              "detail": "OVERLAP AND DUPLICATE REVIEW Potentially shared run or trace lines, count markers placed on top of each other, and areas that cover each other, on the same sheet and takeoff item. X-Ray does not guess which mark is a duplicate; unresolved measurements stay out of the total. Totals held | complete scan needed Slabs | Sheet 1 | 4 areas. The complete overlap scan exceeded its calculation budget. Area"
+            },
+            {
+              "name": "it was held without clipping: the screen answered in well under the seconds one such clip takes",
+              "ok": true,
+              "detail": "490 ms from the add to the banner (one such pair takes about 2 s to clip, six pairs about 12 s)"
+            },
+            {
+              "name": "the item row says four measurements are held and withholds the total",
+              "ok": true,
+              "detail": "Area (m?) | 4 measurements Nothing counted yet 4 held pending overlap review; sheet quantities below are partial 0.00 m? Partial | overlap review required Withheld Waste percent for Slabs % Stock length or pack size for Slabs m? Remove"
+            },
+            {
+              "name": "the evidence CSV names it as an area scan, not a line scan",
+              "ok": true,
+              "detail": "{\"Record type\":\"overlap-scan-issue\",\"Drawing\":\"Active drawing\",\"Item\":\"Slabs\",\"Measurement\":\"Duplicate area scan incomplete\",\"Entity type\":\"area\",\"Entity ID\":\"area:injected-1; area:injected-2; area:injected-3; area:injected-4\",\"Unit\":\"m2\",\"Sheet\":\"1\",\"Measurement count\":\"4\",\"Quantity\":\"\",\"Waste percent\":\"\",\"Order quantity\":\"\",\"Uncounted\":\"\",\"Evidence status\":\"source-linked areas held\",\"Source page\":\"\",\"Source region\":\"\",\"Related part ID\":\"\",\"Related part status\":\"not applicable\",\"Review reason\":\"The complete overlap scan exceeded its calculation budget. Areas in this item and sheet are held until the set or the outlines are reduced.\",\"Rounding rule\":\"No total is relied upon while the overlap scan is incomplete.\",\"Quantity origin\":\"\",\"Overlap review\":\"Review required\",\"Overlap partners\":\"\",\"Included in total\":\"no | scan incomplete\",\"Overlap held measurement count\":\"4\",\"Overlap held quantity\":\"\",\"Overlap excluded measurement count\":\"\",\"Overlap excluded quantity\":\"\",\"Pack size\":\"\",\"Packs to buy\":\"\",\"Purchased quantity\":\"\",\"Surplus quantity\":\"\",\"Area basis\":\"\",\"Plan (projected) area m2\":\"\",\"Roof pitch degrees\":\"\",\"Area formula\":\"\"}"
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "tablet-834x1112",
+          "scenario": "clipfail",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "four thin triangles were added and given to the item",
+              "ok": true,
+              "detail": "[true,true,true,true]"
+            },
+            {
+              "name": "the Takeoff screen still renders, and each pair whose clip fails is held as a pair: two banners",
+              "ok": true,
+              "detail": "2"
+            },
+            {
+              "name": "each says the overlap of these two areas could not be measured",
+              "ok": true,
+              "detail": "OVERLAP AND DUPLICATE REVIEW Potentially shared run or trace lines, count markers placed on top of each other, and areas that cover each other, on the same sheet and takeoff item. X-Ray does not guess which mark is a duplicate; unresolved measurements stay out of the total. Totals held | complete scan needed Slabs | Sheet 1 | 2 areas. The overlap of these two areas could not be measured, so they are held until an outline is corrected. Totals held | complete scan needed Slabs | Sheet 1 | 2 areas."
+            },
+            {
+              "name": "the item row says all four are held",
+              "ok": true,
+              "detail": "Area (m?) | 4 measurements Nothing counted yet 4 held pending overlap review; sheet quantities below are partial 0.00 m? Partial | overlap review required Withheld Waste percent for Slabs % Stock length or pack size for Slabs m? Remove"
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    }
+  ],
+  "exports": [
+    {
+      "kind": "CSV Download summary CSV",
+      "file": "runs/desktop-1280x800/summary-before.csv",
+      "viewport": "desktop-1280x800",
+      "bytes": 695,
+      "sha256": "b0be092e750d3d60ceb976fd4ea3aec5b6530eea5142ae7060a2e06cb68cc450"
+    },
+    {
+      "kind": "CSV Download summary CSV",
+      "file": "runs/desktop-1280x800/summary-carried.csv",
+      "viewport": "desktop-1280x800",
+      "bytes": 700,
+      "sha256": "e39889b33e39942a1a2cc12bfc44e1867733b7f7c4de98a38892adbf6e687758"
+    },
+    {
+      "kind": "CSV Download evidence CSV",
+      "file": "runs/desktop-1280x800/evidence-carried.csv",
+      "viewport": "desktop-1280x800",
+      "bytes": 3665,
+      "sha256": "133ec1cb16f648aaa424585e45ba9b96623d62076dd295e06d78b58f4eb6bc53"
+    },
+    {
+      "kind": "CSV Download summary CSV",
+      "file": "runs/desktop-1280x800/summary-reopened.csv",
+      "viewport": "desktop-1280x800",
+      "bytes": 695,
+      "sha256": "b0be092e750d3d60ceb976fd4ea3aec5b6530eea5142ae7060a2e06cb68cc450"
+    },
+    {
+      "kind": "CSV Download evidence CSV",
+      "file": "runs/desktop-1280x800/evidence-budget.csv",
+      "viewport": "desktop-1280x800",
+      "bytes": 5616,
+      "sha256": "3602dde81c7a8b9dfdef13ec34149431d24a470eb7b65962b4e7cdffb1166fed"
+    },
+    {
+      "kind": "CSV Download summary CSV",
+      "file": "runs/tablet-834x1112/summary-before.csv",
+      "viewport": "tablet-834x1112",
+      "bytes": 692,
+      "sha256": "0f6a2a33e8a366571487a4330e96e0a177b61b4e4fbf8e6805fd28b1c5dd3451"
+    },
+    {
+      "kind": "CSV Download summary CSV",
+      "file": "runs/tablet-834x1112/summary-carried.csv",
+      "viewport": "tablet-834x1112",
+      "bytes": 700,
+      "sha256": "2f5c0c0e3557be59feb7ed8e90046c196d6873fce5bae1ecda2fbd25c9538d95"
+    },
+    {
+      "kind": "CSV Download evidence CSV",
+      "file": "runs/tablet-834x1112/evidence-carried.csv",
+      "viewport": "tablet-834x1112",
+      "bytes": 3664,
+      "sha256": "d35b3d1e58aaee50982eba7a03addd936b0be0b917d2eb13604b7d2258842628"
+    },
+    {
+      "kind": "CSV Download summary CSV",
+      "file": "runs/tablet-834x1112/summary-reopened.csv",
+      "viewport": "tablet-834x1112",
+      "bytes": 692,
+      "sha256": "0f6a2a33e8a366571487a4330e96e0a177b61b4e4fbf8e6805fd28b1c5dd3451"
+    },
+    {
+      "kind": "CSV Download evidence CSV",
+      "file": "runs/tablet-834x1112/evidence-budget.csv",
+      "viewport": "tablet-834x1112",
+      "bytes": 5616,
+      "sha256": "3602dde81c7a8b9dfdef13ec34149431d24a470eb7b65962b4e7cdffb1166fed"
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "the Overlaps to review card for a decision that is carried over: both slabs' areas, the share now measured, the reason it is not held, Reopen review",
+      "file": "runs/desktop-1280x800/01-carried-decision-listed.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 115303,
+      "sha256": "aaac3216d6f2fbeb67f1c7bd1e003a577cf4888a1bcc122f1682ddb7f76268a3"
+    },
+    {
+      "kind": "the Overlaps to review section for four 498-corner outlines: Totals held, complete scan needed, the calculation budget sentence",
+      "file": "runs/desktop-1280x800/02-budget-held.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 111100,
+      "sha256": "ae309851325c2a60c42e4b8f757f96e713ea2f15c6637826f4c76591406d23a8"
+    },
+    {
+      "kind": "two banners, one for each pair of thin triangles whose clip failed: the overlap of these two areas could not be measured",
+      "file": "runs/desktop-1280x800/03-clip-failures-held.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 106554,
+      "sha256": "71069cc0bc9d4306d2cf95279b5aff35158c7aef17a506642883732beba33b8d"
+    },
+    {
+      "kind": "the Overlaps to review card for a decision that is carried over: both slabs' areas, the share now measured, the reason it is not held, Reopen review",
+      "file": "runs/tablet-834x1112/01-carried-decision-listed.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 75744,
+      "sha256": "93e6cdd5b8a4b06a47e919e8dfdb6ed8071a4c94bd827b2a05e096eb15e8359c"
+    },
+    {
+      "kind": "the Overlaps to review section for four 498-corner outlines: Totals held, complete scan needed, the calculation budget sentence",
+      "file": "runs/tablet-834x1112/02-budget-held.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 68228,
+      "sha256": "d87ce3dba41603a46a949d6a178b8a6253d5f0788a4507242368799ca68ef5ca"
+    },
+    {
+      "kind": "two banners, one for each pair of thin triangles whose clip failed: the overlap of these two areas could not be measured",
+      "file": "runs/tablet-834x1112/03-clip-failures-held.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 73182,
+      "sha256": "84e2538ee16518cb51c05988b66f37a2e66f2ae1978b7b5e114372370fe75a6e"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "scenario": "carried",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "the two areas are stored and share between 40 and 49.9 percent of the smaller one (plain arithmetic on the stored corners)",
+          "ok": true,
+          "detail": "0.48888888888888865"
+        },
+        {
+          "name": "the exact measure holds nothing: no Overlaps to review section",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "both areas are in the item total (the screen's summary CSV), none held, none excluded",
+          "ok": true,
+          "detail": "{\"Drawing\":\"Synthetic-T08-Room.pdf\",\"Item\":\"Slabs\",\"Measures\":\"area\",\"Unit\":\"m2\",\"Sheet\":\"all\",\"Measurements\":\"2\",\"Quantity\":\"50.132\",\"WastePercent\":\"0\",\"OrderQuantity\":\"50.132\",\"Uncounted\":\"0\",\"OverlapHeldMeasurements\":\"0\",\"OverlapHeldQuantity\":\"0\",\"OverlapExcludedMeasurements\":\"0\",\"OverlapExcludedQuantity\":\"0\",\"PackSize\":\"\",\"PacksToBuy\":\"\",\"PurchasedQuantity\":\"\",\"SurplusQuantity\":\"\"}"
+        },
+        {
+          "name": "the earlier decision is listed, with the share now measured and the reason it is not held",
+          "ok": true,
+          "detail": "OVERLAP AND DUPLICATE REVIEW Potentially shared run or trace lines, count markers placed on top of each other, and areas that cover each other, on the same sheet and takeoff item. X-Ray does not guess which mark is a duplicate; unresolved measurements stay out of the total. Slabs | Sheet 1 Reviewed | duplicate excluded Slab 1 (25.07 m?) and Slab 2 (25.07 m?) now cover each other by 48.8% of the sm"
+        },
+        {
+          "name": "the card says the duplicate was excluded, with a way back",
+          "ok": true,
+          "detail": "OVERLAP AND DUPLICATE REVIEW Potentially shared run or trace lines, count markers placed on top of each other, and areas that cover each other, on the same sheet and takeoff item. X-Ray does not guess which mark is a duplicate; unresolved measurements stay out of the total. Slabs | Sheet 1 Reviewed "
+        },
+        {
+          "name": "the item row says one duplicate measurement was excluded by operator review",
+          "ok": true,
+          "detail": "Area (m?) | 2 measurements Sheet 1: 25.07 m? 1 duplicate measurement excluded by operator review 25.07 m? 25.07 m? Waste percent for Slabs % Stock length or pack size for Slabs m? Remove"
+        },
+        {
+          "name": "the item total is one slab again, as it was under the estimate that held the pair",
+          "ok": true,
+          "detail": "{\"Drawing\":\"Synthetic-T08-Room.pdf\",\"Item\":\"Slabs\",\"Measures\":\"area\",\"Unit\":\"m2\",\"Sheet\":\"all\",\"Measurements\":\"1\",\"Quantity\":\"25.066\",\"WastePercent\":\"0\",\"OrderQuantity\":\"25.066\",\"Uncounted\":\"0\",\"OverlapHeldMeasurements\":\"0\",\"OverlapHeldQuantity\":\"0\",\"OverlapExcludedMeasurements\":\"1\",\"OverlapExcludedQuantity\":\"25.066\",\"PackSize\":\"\",\"PacksToBuy\":\"\",\"PurchasedQuantity\":\"\",\"SurplusQuantity\":\"\"} one slab 25.066"
+        },
+        {
+          "name": "the evidence CSV still says Slab 2 was excluded by the operator as a duplicate and Slab 1 was not",
+          "ok": true,
+          "detail": "[[\"Slab 1\",\"Reviewed | included as distinct\",\"yes\"],[\"Slab 2\",\"Excluded by operator as duplicate\",\"no | duplicate excluded\"]]"
+        },
+        {
+          "name": "Reopen review removes the decision: no card, the saved reviews are empty, both areas count again",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the item total is both slabs",
+          "ok": true,
+          "detail": "{\"Drawing\":\"Synthetic-T08-Room.pdf\",\"Item\":\"Slabs\",\"Measures\":\"area\",\"Unit\":\"m2\",\"Sheet\":\"all\",\"Measurements\":\"2\",\"Quantity\":\"50.132\",\"WastePercent\":\"0\",\"OrderQuantity\":\"50.132\",\"Uncounted\":\"0\",\"OverlapHeldMeasurements\":\"0\",\"OverlapHeldQuantity\":\"0\",\"OverlapExcludedMeasurements\":\"0\",\"OverlapExcludedQuantity\":\"0\",\"PackSize\":\"\",\"PacksToBuy\":\"\",\"PurchasedQuantity\":\"\",\"SurplusQuantity\":\"\"}"
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800",
+      "scenario": "budget",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "four 498-corner outlines were added and given to the item",
+          "ok": true,
+          "detail": "[true,true,true,true]"
+        },
+        {
+          "name": "the screen says the totals are held and why: the calculation budget",
+          "ok": true,
+          "detail": "OVERLAP AND DUPLICATE REVIEW Potentially shared run or trace lines, count markers placed on top of each other, and areas that cover each other, on the same sheet and takeoff item. X-Ray does not guess which mark is a duplicate; unresolved measurements stay out of the total. Totals held | complete scan needed Slabs | Sheet 1 | 4 areas. The complete overlap scan exceeded its calculation budget. Area"
+        },
+        {
+          "name": "it was held without clipping: the screen answered in well under the seconds one such clip takes",
+          "ok": true,
+          "detail": "378 ms from the add to the banner (one such pair takes about 2 s to clip, six pairs about 12 s)"
+        },
+        {
+          "name": "the item row says four measurements are held and withholds the total",
+          "ok": true,
+          "detail": "Area (m?) | 4 measurements Nothing counted yet 4 held pending overlap review; sheet quantities below are partial 0.00 m? Partial | overlap review required Withheld Waste percent for Slabs % Stock length or pack size for Slabs m? Remove"
+        },
+        {
+          "name": "the evidence CSV names it as an area scan, not a line scan",
+          "ok": true,
+          "detail": "{\"Record type\":\"overlap-scan-issue\",\"Drawing\":\"Active drawing\",\"Item\":\"Slabs\",\"Measurement\":\"Duplicate area scan incomplete\",\"Entity type\":\"area\",\"Entity ID\":\"area:injected-1; area:injected-2; area:injected-3; area:injected-4\",\"Unit\":\"m2\",\"Sheet\":\"1\",\"Measurement count\":\"4\",\"Quantity\":\"\",\"Waste percent\":\"\",\"Order quantity\":\"\",\"Uncounted\":\"\",\"Evidence status\":\"source-linked areas held\",\"Source page\":\"\",\"Source region\":\"\",\"Related part ID\":\"\",\"Related part status\":\"not applicable\",\"Review reason\":\"The complete overlap scan exceeded its calculation budget. Areas in this item and sheet are held until the set or the outlines are reduced.\",\"Rounding rule\":\"No total is relied upon while the overlap scan is incomplete.\",\"Quantity origin\":\"\",\"Overlap review\":\"Review required\",\"Overlap partners\":\"\",\"Included in total\":\"no | scan incomplete\",\"Overlap held measurement count\":\"4\",\"Overlap held quantity\":\"\",\"Overlap excluded measurement count\":\"\",\"Overlap excluded quantity\":\"\",\"Pack size\":\"\",\"Packs to buy\":\"\",\"Purchased quantity\":\"\",\"Surplus quantity\":\"\",\"Area basis\":\"\",\"Plan (projected) area m2\":\"\",\"Roof pitch degrees\":\"\",\"Area formula\":\"\"}"
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800",
+      "scenario": "clipfail",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "four thin triangles were added and given to the item",
+          "ok": true,
+          "detail": "[true,true,true,true]"
+        },
+        {
+          "name": "the Takeoff screen still renders, and each pair whose clip fails is held as a pair: two banners",
+          "ok": true,
+          "detail": "2"
+        },
+        {
+          "name": "each says the overlap of these two areas could not be measured",
+          "ok": true,
+          "detail": "OVERLAP AND DUPLICATE REVIEW Potentially shared run or trace lines, count markers placed on top of each other, and areas that cover each other, on the same sheet and takeoff item. X-Ray does not guess which mark is a duplicate; unresolved measurements stay out of the total. Totals held | complete scan needed Slabs | Sheet 1 | 2 areas. The overlap of these two areas could not be measured, so they are held until an outline is corrected. Totals held | complete scan needed Slabs | Sheet 1 | 2 areas."
+        },
+        {
+          "name": "the item row says all four are held",
+          "ok": true,
+          "detail": "Area (m?) | 4 measurements Nothing counted yet 4 held pending overlap review; sheet quantities below are partial 0.00 m? Partial | overlap review required Withheld Waste percent for Slabs % Stock length or pack size for Slabs m? Remove"
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "scenario": "carried",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "the two areas are stored and share between 40 and 49.9 percent of the smaller one (plain arithmetic on the stored corners)",
+          "ok": true,
+          "detail": "0.4888888888888888"
+        },
+        {
+          "name": "the exact measure holds nothing: no Overlaps to review section",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "both areas are in the item total (the screen's summary CSV), none held, none excluded",
+          "ok": true,
+          "detail": "{\"Drawing\":\"Synthetic-T08-Room.pdf\",\"Item\":\"Slabs\",\"Measures\":\"area\",\"Unit\":\"m2\",\"Sheet\":\"all\",\"Measurements\":\"2\",\"Quantity\":\"27.23\",\"WastePercent\":\"0\",\"OrderQuantity\":\"27.23\",\"Uncounted\":\"0\",\"OverlapHeldMeasurements\":\"0\",\"OverlapHeldQuantity\":\"0\",\"OverlapExcludedMeasurements\":\"0\",\"OverlapExcludedQuantity\":\"0\",\"PackSize\":\"\",\"PacksToBuy\":\"\",\"PurchasedQuantity\":\"\",\"SurplusQuantity\":\"\"}"
+        },
+        {
+          "name": "the earlier decision is listed, with the share now measured and the reason it is not held",
+          "ok": true,
+          "detail": "OVERLAP AND DUPLICATE REVIEW Potentially shared run or trace lines, count markers placed on top of each other, and areas that cover each other, on the same sheet and takeoff item. X-Ray does not guess which mark is a duplicate; unresolved measurements stay out of the total. Slabs | Sheet 1 Reviewed | duplicate excluded Slab 1 (13.62 m?) and Slab 2 (13.62 m?) now cover each other by 48.8% of the sm"
+        },
+        {
+          "name": "the card says the duplicate was excluded, with a way back",
+          "ok": true,
+          "detail": "OVERLAP AND DUPLICATE REVIEW Potentially shared run or trace lines, count markers placed on top of each other, and areas that cover each other, on the same sheet and takeoff item. X-Ray does not guess which mark is a duplicate; unresolved measurements stay out of the total. Slabs | Sheet 1 Reviewed "
+        },
+        {
+          "name": "the item row says one duplicate measurement was excluded by operator review",
+          "ok": true,
+          "detail": "Area (m?) | 2 measurements Sheet 1: 13.62 m? 1 duplicate measurement excluded by operator review 13.62 m? 13.62 m? Waste percent for Slabs % Stock length or pack size for Slabs m? Remove"
+        },
+        {
+          "name": "the item total is one slab again, as it was under the estimate that held the pair",
+          "ok": true,
+          "detail": "{\"Drawing\":\"Synthetic-T08-Room.pdf\",\"Item\":\"Slabs\",\"Measures\":\"area\",\"Unit\":\"m2\",\"Sheet\":\"all\",\"Measurements\":\"1\",\"Quantity\":\"13.615\",\"WastePercent\":\"0\",\"OrderQuantity\":\"13.615\",\"Uncounted\":\"0\",\"OverlapHeldMeasurements\":\"0\",\"OverlapHeldQuantity\":\"0\",\"OverlapExcludedMeasurements\":\"1\",\"OverlapExcludedQuantity\":\"13.615\",\"PackSize\":\"\",\"PacksToBuy\":\"\",\"PurchasedQuantity\":\"\",\"SurplusQuantity\":\"\"} one slab 13.615"
+        },
+        {
+          "name": "the evidence CSV still says Slab 2 was excluded by the operator as a duplicate and Slab 1 was not",
+          "ok": true,
+          "detail": "[[\"Slab 1\",\"Reviewed | included as distinct\",\"yes\"],[\"Slab 2\",\"Excluded by operator as duplicate\",\"no | duplicate excluded\"]]"
+        },
+        {
+          "name": "Reopen review removes the decision: no card, the saved reviews are empty, both areas count again",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the item total is both slabs",
+          "ok": true,
+          "detail": "{\"Drawing\":\"Synthetic-T08-Room.pdf\",\"Item\":\"Slabs\",\"Measures\":\"area\",\"Unit\":\"m2\",\"Sheet\":\"all\",\"Measurements\":\"2\",\"Quantity\":\"27.23\",\"WastePercent\":\"0\",\"OrderQuantity\":\"27.23\",\"Uncounted\":\"0\",\"OverlapHeldMeasurements\":\"0\",\"OverlapHeldQuantity\":\"0\",\"OverlapExcludedMeasurements\":\"0\",\"OverlapExcludedQuantity\":\"0\",\"PackSize\":\"\",\"PacksToBuy\":\"\",\"PurchasedQuantity\":\"\",\"SurplusQuantity\":\"\"}"
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "scenario": "budget",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "four 498-corner outlines were added and given to the item",
+          "ok": true,
+          "detail": "[true,true,true,true]"
+        },
+        {
+          "name": "the screen says the totals are held and why: the calculation budget",
+          "ok": true,
+          "detail": "OVERLAP AND DUPLICATE REVIEW Potentially shared run or trace lines, count markers placed on top of each other, and areas that cover each other, on the same sheet and takeoff item. X-Ray does not guess which mark is a duplicate; unresolved measurements stay out of the total. Totals held | complete scan needed Slabs | Sheet 1 | 4 areas. The complete overlap scan exceeded its calculation budget. Area"
+        },
+        {
+          "name": "it was held without clipping: the screen answered in well under the seconds one such clip takes",
+          "ok": true,
+          "detail": "490 ms from the add to the banner (one such pair takes about 2 s to clip, six pairs about 12 s)"
+        },
+        {
+          "name": "the item row says four measurements are held and withholds the total",
+          "ok": true,
+          "detail": "Area (m?) | 4 measurements Nothing counted yet 4 held pending overlap review; sheet quantities below are partial 0.00 m? Partial | overlap review required Withheld Waste percent for Slabs % Stock length or pack size for Slabs m? Remove"
+        },
+        {
+          "name": "the evidence CSV names it as an area scan, not a line scan",
+          "ok": true,
+          "detail": "{\"Record type\":\"overlap-scan-issue\",\"Drawing\":\"Active drawing\",\"Item\":\"Slabs\",\"Measurement\":\"Duplicate area scan incomplete\",\"Entity type\":\"area\",\"Entity ID\":\"area:injected-1; area:injected-2; area:injected-3; area:injected-4\",\"Unit\":\"m2\",\"Sheet\":\"1\",\"Measurement count\":\"4\",\"Quantity\":\"\",\"Waste percent\":\"\",\"Order quantity\":\"\",\"Uncounted\":\"\",\"Evidence status\":\"source-linked areas held\",\"Source page\":\"\",\"Source region\":\"\",\"Related part ID\":\"\",\"Related part status\":\"not applicable\",\"Review reason\":\"The complete overlap scan exceeded its calculation budget. Areas in this item and sheet are held until the set or the outlines are reduced.\",\"Rounding rule\":\"No total is relied upon while the overlap scan is incomplete.\",\"Quantity origin\":\"\",\"Overlap review\":\"Review required\",\"Overlap partners\":\"\",\"Included in total\":\"no | scan incomplete\",\"Overlap held measurement count\":\"4\",\"Overlap held quantity\":\"\",\"Overlap excluded measurement count\":\"\",\"Overlap excluded quantity\":\"\",\"Pack size\":\"\",\"Packs to buy\":\"\",\"Purchased quantity\":\"\",\"Surplus quantity\":\"\",\"Area basis\":\"\",\"Plan (projected) area m2\":\"\",\"Roof pitch degrees\":\"\",\"Area formula\":\"\"}"
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "scenario": "clipfail",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "four thin triangles were added and given to the item",
+          "ok": true,
+          "detail": "[true,true,true,true]"
+        },
+        {
+          "name": "the Takeoff screen still renders, and each pair whose clip fails is held as a pair: two banners",
+          "ok": true,
+          "detail": "2"
+        },
+        {
+          "name": "each says the overlap of these two areas could not be measured",
+          "ok": true,
+          "detail": "OVERLAP AND DUPLICATE REVIEW Potentially shared run or trace lines, count markers placed on top of each other, and areas that cover each other, on the same sheet and takeoff item. X-Ray does not guess which mark is a duplicate; unresolved measurements stay out of the total. Totals held | complete scan needed Slabs | Sheet 1 | 2 areas. The overlap of these two areas could not be measured, so they are held until an outline is corrected. Totals held | complete scan needed Slabs | Sheet 1 | 2 areas."
+        },
+        {
+          "name": "the item row says all four are held",
+          "ok": true,
+          "detail": "Area (m?) | 4 measurements Nothing counted yet 4 held pending overlap review; sheet quantities below are partial 0.00 m? Partial | overlap review required Withheld Waste percent for Slabs % Stock length or pack size for Slabs m? Remove"
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    }
+  ],
+  "finishedAt": "2026-10-28T15:50:26.695Z"
+}

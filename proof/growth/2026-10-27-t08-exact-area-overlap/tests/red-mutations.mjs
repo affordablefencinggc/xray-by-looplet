@@ -1,3 +1,5 @@
+// HISTORICAL since 2026-10-28: two of the nine target texts below (the half line check, the share return) changed with the review fixes, so this runner now stops at "expected exactly 1
+// match". The same breaks, with current text, are the first block of proof/growth/2026-10-28-t08-fixes/tests/red-mutations.mjs. tests/red-mutations.json is the result of this runner at commit 821f410a.
 // T-08 red runs: break one thing at a time (and, once, put the previous takeoffItems.ts back with git show), run the T-08 suite, record which tests
 // go red, restore the file. Usage: node proof/growth/2026-10-27-t08-exact-area-overlap/tests/red-mutations.mjs [out.json]
 // Every mutation must match its target text exactly once and turn at least one test red. The files are restored afterwards.
