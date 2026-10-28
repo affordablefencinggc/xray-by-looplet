@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { withRecordedViewNote } from "./recordedViewPng.ts";
 import { modelViewScopeKey, publishModelView, latestModelView, recordedModelView, recordedViewForExport, matchingModelView, recordModelView, invalidateModelViews, viewerSessionOptionsKey, MODEL_VIEW_RECORD_KEY, modelViewRecordKey, captureStoredModelViewRecords, readStoredModelView, writeStoredModelView, requestViewRestore, pendingViewRestore, clearViewRestore } from "./modelViewSnapshot.ts";
-import { hiddenVisibilitySummary, toggleHiddenFacet, visibilityFacet, visibleObjectIds } from "./modelVisibility.ts";
+import { collectVisibilityFacets, hiddenVisibilitySummary, toggleHiddenFacet, visibilityFacet, visibleObjectIds } from "./modelVisibility.ts";
 const source = "a".repeat(64);
 const project = "project-alpha";
 const input = () => ({ projectId: project, documentId: "plan-a", sourceSha256: source, sceneId: "caroline", sceneSha256: "c".repeat(64), selection: null as string | null, view: { wireframe: false, roof: true, cutaway: false, explode: false, plan: false, level: "all" as const }, visibility: { hidden: [] as string[] }, camera: { projection: "perspective" as const, position: [10, 20, 30] as [number, number, number], target: [0, 1, 2] as [number, number, number], up: [0, 1, 0] as [number, number, number], zoom: 1, near: .05, far: 400, projectionMatrix: [1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1] } });
@@ -284,6 +284,13 @@ test("R-04: hidden layer and phase filters reproduce the exact visible identity 
   assert.deepEqual(untouched.hidden, [], "toggles do not mutate the saved set");
   assert.equal(hiddenVisibilitySummary(layerAndPhaseHidden), "hidden: 2 kinds");
   assert.deepEqual(toggleHiddenFacet(layerAndPhaseHidden, "layer:brick").hidden, ["phase:before"]);
+});
+test("R-04: visibility controls list unique filters in stable kind, layer, phase order", () => {
+  const objects = [
+    { id: "wall-1", facets: [visibilityFacet("phase", "proposed", "Proposed")!, visibilityFacet("kind", "wall", "Walls")!, visibilityFacet("layer", "brick")!] },
+    { id: "wall-2", facets: [visibilityFacet("kind", "wall", "Walls")!, visibilityFacet("layer", "brick")!] },
+  ];
+  assert.deepEqual(collectVisibilityFacets(objects).map(({ key }) => key), ["kind:wall", "layer:brick", "phase:proposed"]);
 });
 test("R-04: a stored visibility set round-trips and the old v3 view shape reads as no hidden facets", () => {
   invalidateModelViews(null, null, null);

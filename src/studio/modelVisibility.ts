@@ -15,6 +15,16 @@ export function visibilityFacet(group: VisibilityGroup, value: string, label = v
   return Object.freeze({ key: `${group}:${cleanValue}`, group, label: cleanLabel });
 }
 
+export function collectVisibilityFacets(objects: readonly VisibilityObject[]): VisibilityFacet[] {
+  const unique = new Map<string, VisibilityFacet>();
+  for (const object of objects) for (const facet of object.facets) {
+    if (!validFacetKey(facet.key) || !facet.label.trim() || facet.key.slice(0, facet.key.indexOf(":")) !== facet.group) continue;
+    if (!unique.has(facet.key)) unique.set(facet.key, facet);
+  }
+  const order: Record<VisibilityGroup, number> = { kind: 0, layer: 1, phase: 2 };
+  return [...unique.values()].sort((a, b) => order[a.group] - order[b.group] || a.label.localeCompare(b.label) || a.key.localeCompare(b.key));
+}
+
 /** Validate and canonicalize the small filter set persisted with a model view. */
 export function normaliseModelVisibility(value: unknown): ModelVisibility {
   if (!value || typeof value !== "object" || Array.isArray(value)) throw Error("Invalid model visibility");
