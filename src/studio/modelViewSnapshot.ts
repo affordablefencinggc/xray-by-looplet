@@ -1,6 +1,7 @@
 type Vector3 = readonly [number, number, number];
+import { EMPTY_MODEL_VISIBILITY, normaliseModelVisibility, type ModelVisibility } from "./modelVisibility.ts";
 export type ModelViewSnapshot = Readonly<{
-  schema: "xray.model-view/v3";
+  schema: "xray.model-view/v4";
   /** A camera is meaningful only inside the project that published it. */
   projectId: string;
   documentId: string;
@@ -9,6 +10,8 @@ export type ModelViewSnapshot = Readonly<{
   sceneSha256: string;
   /** `plan` describes the camera arrangement requested by the viewer; projection remains the actual camera type. */
   view: Readonly<{ wireframe: boolean; roof: boolean; cutaway: boolean; explode: boolean; plan: boolean; level: string }>;
+  /** R-04: filters by model kind, assigned layer and explicit alteration phase. */
+  visibility: ModelVisibility;
   capturedAt: string;
   /** R-08: the part selected in Model when the view was published, or null. */
   selection: string | null;
@@ -88,6 +91,7 @@ export function assertValidModelViewInput(input: ModelViewInput): void {
   if (!validId(input.projectId) || !validId(input.documentId) || !validSha(input.sourceSha256) || !validSha(input.sceneSha256) || !/^[a-z0-9-]{1,100}$/.test(input.sceneId)) throw Error("Invalid model view source identity");
   if (!(input.selection === null || (validId(input.selection) && [...(input.selection as string)].every(ch => ch.charCodeAt(0) > 31)))) throw Error("Invalid model view selection");
   if (![input.view.wireframe, input.view.roof, input.view.cutaway, input.view.explode, input.view.plan].every(value => typeof value === "boolean") || !(typeof input.view.level === "string" && /^[a-zA-Z0-9_-]{1,80}$/.test(input.view.level))) throw Error("Invalid model view options");
+  normaliseModelVisibility(input.visibility);
   if (!["perspective", "orthographic"].includes(camera.projection) || ![camera.position, camera.target, camera.up].every(vector => vector.length === 3 && vector.every(finite)) || camera.up.every(value => value === 0) || !(camera.zoom > 0) || !finite(camera.zoom) || !(camera.near > 0) || !(camera.far > camera.near) || !finite(camera.far) || camera.projectionMatrix.length !== 16 || !camera.projectionMatrix.every(finite)) throw Error("Invalid model view camera");
 }
 /** Only the verified Three.js Model scene publishes this bounded session value. */
@@ -97,7 +101,7 @@ export function publishModelView(input: ModelViewInput): ModelViewSnapshot {
   const key = JSON.stringify(input);
   if (latest && key === latestInputKey) return latest;
   const vector = (value: Vector3): Vector3 => Object.freeze([...value]) as unknown as Vector3;
-  latest = Object.freeze({ schema: "xray.model-view/v3", projectId: input.projectId, documentId: input.documentId, sourceSha256: input.sourceSha256, sceneId: input.sceneId, sceneSha256: input.sceneSha256, view: Object.freeze({ ...input.view }), capturedAt: new Date().toISOString(), selection: input.selection, annotation: "", camera: Object.freeze({ ...camera, position: vector(camera.position), target: vector(camera.target), up: vector(camera.up), projectionMatrix: Object.freeze([...camera.projectionMatrix]) }) });
+  latest = Object.freeze({ schema: "xray.model-view/v4", projectId: input.projectId, documentId: input.documentId, sourceSha256: input.sourceSha256, sceneId: input.sceneId, sceneSha256: input.sceneSha256, view: Object.freeze({ ...input.view }), visibility: normaliseModelVisibility(input.visibility), capturedAt: new Date().toISOString(), selection: input.selection, annotation: "", camera: Object.freeze({ ...camera, position: vector(camera.position), target: vector(camera.target), up: vector(camera.up), projectionMatrix: Object.freeze([...camera.projectionMatrix]) }) });
   latestInputKey = key; shownRecordable = true; notify(); return latest;
 }
 export const subscribeModelViews = (listener: () => void) => { listeners.add(listener); return () => { listeners.delete(listener); }; };
@@ -166,13 +170,14 @@ function parseRecord(raw: string | null, projectId: string, documentId: string |
   try { value = JSON.parse(raw); } catch { return null; }
   try {
     const v = value as Record<string, unknown> & { camera: ModelViewSnapshot["camera"]; view: ModelViewSnapshot["view"] };
-    if (!v || typeof v !== "object" || Array.isArray(v) || v.schema !== "xray.model-view/v3" || v.projectId !== projectId || typeof v.capturedAt !== "string" || Number.isNaN(Date.parse(v.capturedAt))) return null;
-    const input = { projectId: v.projectId as string, documentId: v.documentId as string, sourceSha256: v.sourceSha256 as string, sceneId: v.sceneId as string, sceneSha256: v.sceneSha256 as string, view: v.view, selection: (v.selection ?? null) as string | null, camera: v.camera } as ModelViewInput;
+    const legacyV3 = v?.schema === "xray.model-view/v3";
+    if (!v || typeof v !== "object" || Array.isArray(v) || (!legacyV3 && v.schema !== "xray.model-view/v4") || v.projectId !== projectId || typeof v.capturedAt !== "string" || Number.isNaN(Date.parse(v.capturedAt))) return null;
+    const input = { projectId: v.projectId as string, documentId: v.documentId as string, sourceSha256: v.sourceSha256 as string, sceneId: v.sceneId as string, sceneSha256: v.sceneSha256 as string, view: v.view, visibility: legacyV3 ? EMPTY_MODEL_VISIBILITY : v.visibility, selection: (v.selection ?? null) as string | null, camera: v.camera } as ModelViewInput;
     assertValidModelViewInput(input);
     if (!matches(input as unknown as ModelViewSnapshot, projectId, documentId, sourceSha256)) return null;
     const note = normaliseAnnotation(typeof v.annotation === "string" ? v.annotation : "");
     const vector = (a: Vector3): Vector3 => Object.freeze([...a]) as unknown as Vector3;
-    return Object.freeze({ schema: "xray.model-view/v3", projectId: input.projectId, documentId: input.documentId, sourceSha256: input.sourceSha256, sceneId: input.sceneId, sceneSha256: input.sceneSha256, view: Object.freeze({ ...input.view }), capturedAt: v.capturedAt, selection: input.selection, annotation: note, camera: Object.freeze({ ...input.camera, position: vector(input.camera.position), target: vector(input.camera.target), up: vector(input.camera.up), projectionMatrix: Object.freeze([...input.camera.projectionMatrix]) }) });
+    return Object.freeze({ schema: "xray.model-view/v4", projectId: input.projectId, documentId: input.documentId, sourceSha256: input.sourceSha256, sceneId: input.sceneId, sceneSha256: input.sceneSha256, view: Object.freeze({ ...input.view }), visibility: normaliseModelVisibility(input.visibility), capturedAt: v.capturedAt, selection: input.selection, annotation: note, camera: Object.freeze({ ...input.camera, position: vector(input.camera.position), target: vector(input.camera.target), up: vector(input.camera.up), projectionMatrix: Object.freeze([...input.camera.projectionMatrix]) }) });
   } catch { return null; }
 }
 /** Parse one exact source-bound local record. Returns null on damaged, oversized, mismatched or out-of-bounds bytes. */

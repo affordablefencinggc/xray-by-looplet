@@ -2,9 +2,10 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { withRecordedViewNote } from "./recordedViewPng.ts";
 import { modelViewScopeKey, publishModelView, latestModelView, recordedModelView, recordedViewForExport, matchingModelView, recordModelView, invalidateModelViews, viewerSessionOptionsKey, MODEL_VIEW_RECORD_KEY, modelViewRecordKey, captureStoredModelViewRecords, readStoredModelView, writeStoredModelView, requestViewRestore, pendingViewRestore, clearViewRestore } from "./modelViewSnapshot.ts";
+import { hiddenVisibilitySummary, toggleHiddenFacet, visibilityFacet, visibleObjectIds } from "./modelVisibility.ts";
 const source = "a".repeat(64);
 const project = "project-alpha";
-const input = () => ({ projectId: project, documentId: "plan-a", sourceSha256: source, sceneId: "caroline", sceneSha256: "c".repeat(64), selection: null as string | null, view: { wireframe: false, roof: true, cutaway: false, explode: false, plan: false, level: "all" as const }, camera: { projection: "perspective" as const, position: [10, 20, 30] as [number, number, number], target: [0, 1, 2] as [number, number, number], up: [0, 1, 0] as [number, number, number], zoom: 1, near: .05, far: 400, projectionMatrix: [1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1] } });
+const input = () => ({ projectId: project, documentId: "plan-a", sourceSha256: source, sceneId: "caroline", sceneSha256: "c".repeat(64), selection: null as string | null, view: { wireframe: false, roof: true, cutaway: false, explode: false, plan: false, level: "all" as const }, visibility: { hidden: [] as string[] }, camera: { projection: "perspective" as const, position: [10, 20, 30] as [number, number, number], target: [0, 1, 2] as [number, number, number], up: [0, 1, 0] as [number, number, number], zoom: 1, near: .05, far: 400, projectionMatrix: [1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1] } });
 const RECORD_KEY_FOR_PROJECT = modelViewRecordKey(project, "plan-a", source);
 test("high-rise floor identity survives camera recording and malformed IDs are rejected", () => {
   const data = input();
@@ -266,4 +267,33 @@ test("R-08: a view that is oversized or outside the bounds is not written, and w
   assert.equal(writeStoredModelView(storage, { ...record, selection: "s".repeat(301) } as typeof record), false, "a selection over the limit");
   assert.deepEqual(storage.dump(), before, "none of them changed the stored record");
   assert.throws(() => publishModelView({ ...input(), camera: { ...input().camera, position: [1, 2, Number.NaN] as [number, number, number] } }), /Invalid model view camera/);
+});
+test("R-04: hidden layer and phase filters reproduce the exact visible identity set", () => {
+  const objects = [
+    { id: "wall-1", facets: [visibilityFacet("kind", "wall", "Walls")!, visibilityFacet("layer", "brick")!, visibilityFacet("phase", "proposed")!] },
+    { id: "wall-2", facets: [visibilityFacet("kind", "wall", "Walls")!, visibilityFacet("layer", "timber")!, visibilityFacet("phase", "before")!] },
+    { id: "door-1", facets: [visibilityFacet("kind", "opening", "Openings")!, visibilityFacet("layer", "timber")!, visibilityFacet("phase", "proposed")!] },
+  ];
+  const untouched = { hidden: [] as string[] };
+  const layerHidden = toggleHiddenFacet(untouched, "layer:brick");
+  const layerAndPhaseHidden = toggleHiddenFacet(layerHidden, "phase:before");
+  assert.deepEqual([...visibleObjectIds(objects, layerAndPhaseHidden)], ["door-1"]);
+  assert.deepEqual(untouched.hidden, [], "toggles do not mutate the saved set");
+  assert.equal(hiddenVisibilitySummary(layerAndPhaseHidden), "hidden: 2 kinds");
+  assert.deepEqual(toggleHiddenFacet(layerAndPhaseHidden, "layer:brick").hidden, ["phase:before"]);
+});
+test("R-04: a stored visibility set round-trips and the old v3 view shape reads as no hidden facets", () => {
+  invalidateModelViews(null, null, null);
+  const hidden = { hidden: ["layer:brick", "phase:proposed"] };
+  publishModelView({ ...input(), visibility: hidden });
+  const record = recordModelView(project, "plan-a", source);
+  assert.equal(record.schema, "xray.model-view/v4");
+  assert.deepEqual(record.visibility, hidden);
+  const storage = fakeStorage();
+  assert.equal(writeStoredModelView(storage, record), true);
+  assert.deepEqual(readStoredModelView(storage, project, "plan-a", source)?.visibility, hidden);
+  const legacy = { ...record, schema: "xray.model-view/v3" } as Record<string, unknown>;
+  delete legacy.visibility;
+  storage.setItem(RECORD_KEY_FOR_PROJECT, JSON.stringify(legacy));
+  assert.deepEqual(readStoredModelView(storage, project, "plan-a", source)?.visibility, { hidden: [] });
 });
