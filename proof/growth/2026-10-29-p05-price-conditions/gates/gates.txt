@@ -1,0 +1,19 @@
+Gates for feature/pricing-p05-conditions at 293b06a10 (code a25bb3991 plus test 293b06a10; branched from integration 3c9f2d91), 2026-10-29, clone C:\repos\xray-engine-w-quality
+
+node scripts/run-src-tests.mjs   exit 0; 13 batches, 4862 tests, 0 fail (full log not kept in the package)
+npx tsc --noEmit                 exit 0 (tsc.log is empty)
+npm run build                    exit 0 (build.log keeps the tail)
+planning suites                  assessment, audit-crosswalk, audit-reference-lock, evidence-paths, coordination: 34 tests, 0 fail (planning.log)
+node scripts/proof-expiry.mjs    EXPECTED EXPIRY under the chief's option (b); the chief re-pins these at merge.
+                                 15 verified rows checked: 6 current, 9 expired: E-01 E-02 E-04 E-05 E-07 E-10 E-11 E-12 E-13.
+                                 This is the same set the P-06/E-06 branch expires. Cause: PriceBookPanel.tsx and priceBooks.ts changed (and priceBooks.test.ts, for E-02).
+                                 The register also names priceBooks.ts in E-03 and T-13, but proof-expiry does not flag them.
+                                 The stale B rows in proof-expiry.log come from other branches.
+unit                             priceBooks.test.ts, priceWorkbook.test.ts and priceImportTool.test.ts: 30/30 (unit.log).
+                                 8 break-on-purpose mutations of priceBooks.ts, all red (mutations.json).
+browser                          browser/p05.json: PASS, 2 runs, 12 checks, 6 captures, 0 browser errors.
+                                 Source 293b06a10, no uncommitted changes.
+red runs                         browser/p05-red-conditions-not-read.json and browser/p05-red-priced-line-hides-conditions.json fail at both sizes, as expected.
+new test files                   none (the tests were added to priceBooks.test.ts, which is already registered)
+merge note                       This branch and feature/pricing-p06-e06 both edit priceBooks.ts, PriceBookPanel.tsx and priceBooks.test.ts, in different places.
+                                 The second merge may need a small manual join.

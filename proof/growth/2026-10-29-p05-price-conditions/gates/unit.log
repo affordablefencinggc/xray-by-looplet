@@ -1,0 +1,38 @@
+✔ creates a new price book from CSV text with the panel's provenance and a verified readback (19.597ms)
+✔ appends a new revision to an existing book by id, keeps its name and rejects archived or unknown targets (14.0933ms)
+✔ a single bad row fails the whole import closed with the line errors and writes nothing (2.7717ms)
+✔ oversized CSV text is refused before hashing or parsing (6.0568ms)
+✔ mapping defaults from the headers and an explicit mapping override is honoured and echoed (7.3465ms)
+✔ metadata is validated as the panel does and never defaulted from sample text (3.5591ms)
+✔ stale, blocked or foreign sessions and a failed readback are refused without writing (7.0137ms)
+✔ sha256 matches Node's digest and the change notification is dispatched only when a window exists (1.1321ms)
+✔ CSV handles BOM, quoted commas, escaped quotes and physical multiline provenance (6.351ms)
+✔ separator is explicit; malformed CSV and ambiguous mapping are blocked (1.5476ms)
+✔ invalid prices, missing units, duplicate SKU and irregular row lengths fail without partial save (1.2393ms)
+✔ provenance metadata and source mapping are validated, including leap dates (4.3816ms)
+✔ revisions preserve original rates and applied worksheet references (8.6374ms)
+✔ money calculation uses exact decimal arithmetic and explicit half-up rounding (0.3211ms)
+✔ storage is job-scoped, preserves legacy rates and rejects stale writes (0.8569ms)
+✔ corrupt and quota-failed storage is preserved; no phantom saved revision (1.0062ms)
+✔ export records provenance and escapes spreadsheet formulas (0.8507ms)
+✔ worksheet totals sum rounded lines and keep currencies and tax bases separate (3.7176ms)
+✔ E-02: each bad row is reported once by its physical line in plain words, with no schema jargon (0.6651ms)
+✔ P-05: pack size, stock and delivery are read in the supplier's own words, and a blank cell stays not stated (2.1852ms)
+✔ P-05: sheets without condition columns import and export exactly as before (0.6786ms)
+✔ P-05: conditions are validated and never inferred (1.6954ms)
+✔ real XLSX selects the requested worksheet and header row with physical row provenance (36.2686ms)
+✔ formula, shared/array formula, cached-result and spreadsheet errors never become mapped rates (19.444ms)
+✔ formula in an unmapped note column is never used, while mapped constants can be reviewed (5.2984ms)
+✔ numeric SKU display padding is retained while price uses raw unrounded numeric value (8.628ms)
+✔ merged mapped cells, date-formatted rates and header formulas block with cell-level explanation (25.3125ms)
+✔ truncated, non-workbook, CRC-corrupted and macro archives fail before price parsing (13.6838ms)
+✔ ZIP expansion limit rejects oversized content and worksheets exceeding supported dimensions (215.5588ms)
+✔ CSV header-row selection remains explicit and old CSV snapshots still validate unchanged (9.7432ms)
+ℹ tests 30
+ℹ suites 0
+ℹ pass 30
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 660.9701

@@ -1,0 +1,173 @@
+{
+  "schema": "xray.p05.price-conditions/v1",
+  "baseUrl": "http://127.0.0.1:8125/",
+  "mode": "red",
+  "startedAt": "2026-10-28T16:43:44.863Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "csv": {
+      "path": "proof/growth/2026-10-29-p05-price-conditions/fixture/p05-synthetic-supplier.csv",
+      "sha256": "caa4f8f3ddfb1231f8c22121d3f15012ef01a7be1123d16ab853604eda66607b"
+    }
+  },
+  "source": {
+    "commit": "293b06a10fa5c2fad053912580aa30596c56427e",
+    "subject": "test(p05): a heading taken by a required field is not also suggested as a condition",
+    "changes": "M src/studio/pricing/priceBooks.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "effective-date-typed",
+              "pass": true,
+              "text": "2026-10-29"
+            },
+            {
+              "id": "condition-columns-are-suggested-from-their-headings",
+              "pass": true,
+              "text": "{\"pack\":\"4\",\"stock\":\"5\",\"delivery\":\"6\"}"
+            },
+            {
+              "id": "the-preview-shows-each-rate-s-conditions",
+              "pass": false,
+              "text": "[\"Pack: not stated | Stock: not stated | Delivery: not stated\",\"Pack: not stated | Stock: not stated | Delivery: not stated\",\"Pack: not stated | Stock: not stated | Delivery: not stated\"]"
+            }
+          ],
+          "failure": "desktop-1280x800: the-preview-shows-each-rate-s-conditions: [\"Pack: not stated | Stock: not stated | Delivery: not stated\",\"Pack: not stated | Stock: not stated | Delivery: not stated\",\"Pack: not stated | Stock: not stated | Delivery: not stated\"]"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "effective-date-typed",
+              "pass": true,
+              "text": "2026-10-29"
+            },
+            {
+              "id": "condition-columns-are-suggested-from-their-headings",
+              "pass": true,
+              "text": "{\"pack\":\"4\",\"stock\":\"5\",\"delivery\":\"6\"}"
+            },
+            {
+              "id": "the-preview-shows-each-rate-s-conditions",
+              "pass": false,
+              "text": "[\"Pack: not stated | Stock: not stated | Delivery: not stated\",\"Pack: not stated | Stock: not stated | Delivery: not stated\",\"Pack: not stated | Stock: not stated | Delivery: not stated\"]"
+            }
+          ],
+          "failure": "tablet-834x1112: the-preview-shows-each-rate-s-conditions: [\"Pack: not stated | Stock: not stated | Delivery: not stated\",\"Pack: not stated | Stock: not stated | Delivery: not stated\",\"Pack: not stated | Stock: not stated | Delivery: not stated\"]"
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-conditions-not-read/desktop-1280x800/99-state-at-the-failing-check.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 114202,
+      "sha256": "f514b521e9694d5a08e1130929279f3d067dd4c203dd8e6ca8fe9a4d2c3df301"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-conditions-not-read/tablet-834x1112/99-state-at-the-failing-check.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 72421,
+      "sha256": "3a22d489d215406028e7b089a568082895ed12b807db1b489fcfbd2bace3b3fc"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "effective-date-typed",
+          "pass": true,
+          "text": "2026-10-29"
+        },
+        {
+          "id": "condition-columns-are-suggested-from-their-headings",
+          "pass": true,
+          "text": "{\"pack\":\"4\",\"stock\":\"5\",\"delivery\":\"6\"}"
+        },
+        {
+          "id": "the-preview-shows-each-rate-s-conditions",
+          "pass": false,
+          "text": "[\"Pack: not stated | Stock: not stated | Delivery: not stated\",\"Pack: not stated | Stock: not stated | Delivery: not stated\",\"Pack: not stated | Stock: not stated | Delivery: not stated\"]"
+        }
+      ],
+      "failure": "desktop-1280x800: the-preview-shows-each-rate-s-conditions: [\"Pack: not stated | Stock: not stated | Delivery: not stated\",\"Pack: not stated | Stock: not stated | Delivery: not stated\",\"Pack: not stated | Stock: not stated | Delivery: not stated\"]"
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "effective-date-typed",
+          "pass": true,
+          "text": "2026-10-29"
+        },
+        {
+          "id": "condition-columns-are-suggested-from-their-headings",
+          "pass": true,
+          "text": "{\"pack\":\"4\",\"stock\":\"5\",\"delivery\":\"6\"}"
+        },
+        {
+          "id": "the-preview-shows-each-rate-s-conditions",
+          "pass": false,
+          "text": "[\"Pack: not stated | Stock: not stated | Delivery: not stated\",\"Pack: not stated | Stock: not stated | Delivery: not stated\",\"Pack: not stated | Stock: not stated | Delivery: not stated\"]"
+        }
+      ],
+      "failure": "tablet-834x1112: the-preview-shows-each-rate-s-conditions: [\"Pack: not stated | Stock: not stated | Delivery: not stated\",\"Pack: not stated | Stock: not stated | Delivery: not stated\",\"Pack: not stated | Stock: not stated | Delivery: not stated\"]"
+    }
+  ],
+  "failure": "desktop-1280x800: the-preview-shows-each-rate-s-conditions: [\"Pack: not stated | Stock: not stated | Delivery: not stated\",\"Pack: not stated | Stock: not stated | Delivery: not stated\",\"Pack: not stated | Stock: not stated | Delivery: not stated\"] || tablet-834x1112: the-preview-shows-each-rate-s-conditions: [\"Pack: not stated | Stock: not stated | Delivery: not stated\",\"Pack: not stated | Stock: not stated | Delivery: not stated\",\"Pack: not stated | Stock: not stated | Delivery: not stated\"]",
+  "finishedAt": "2026-10-28T16:44:01.573Z"
+}
