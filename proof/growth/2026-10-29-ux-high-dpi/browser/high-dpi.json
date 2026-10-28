@@ -1,0 +1,748 @@
+{
+  "schema": "xray.ux.high-dpi/v1",
+  "baseUrl": "http://127.0.0.1:8131/",
+  "expectRed": false,
+  "startedAt": "2026-10-28T16:27:19.681Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixture": {
+    "path": "proof/growth/2026-10-18-audit-to-az/fixtures/rotation-calibration-two-sheet-synthetic.pdf",
+    "sha256": "f598ba9a34bff3081413c576a092d95349090f31f161634b203a79d0c2b2e6e2"
+  },
+  "source": {
+    "commit": "81db097580c758a28cc70242c062809431064f12",
+    "subject": "proof(ux): U-07 declared display scaling levels journey (1, 1.25, 1.5 and 2 at desktop, 2 at tablet)",
+    "srcChanges": ""
+  },
+  "input": "Playwright locator clicks and page.keyboard presses; headless installed Chrome with deviceScaleFactor per level; fresh on-disk profile per level",
+  "runs": [
+    {
+      "name": "desktop-1280x800-at-1x",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "dpr": 1,
+      "checks": [
+        {
+          "id": "six-steps-visible",
+          "pass": true,
+          "lastStep": 596,
+          "barTop": 755
+        },
+        {
+          "id": "02-commands-fits",
+          "pass": true,
+          "rect": [
+            38,
+            88,
+            1242,
+            712
+          ],
+          "inside": true,
+          "clipped": [],
+          "closeHit": true,
+          "heading": "Commands",
+          "headingVisible": true
+        },
+        {
+          "id": "03-shortcuts-fits",
+          "pass": true,
+          "rect": [
+            38,
+            76,
+            1242,
+            724
+          ],
+          "inside": true,
+          "clipped": [],
+          "closeHit": true,
+          "heading": "Keyboard shortcuts",
+          "headingVisible": true
+        },
+        {
+          "id": "04-settings-fits",
+          "pass": true,
+          "rect": [
+            880,
+            167,
+            1280,
+            800
+          ],
+          "inside": true,
+          "clipped": [],
+          "closeHit": true,
+          "heading": "Settings",
+          "headingVisible": true
+        },
+        {
+          "id": "05-project-fits",
+          "pass": true,
+          "rect": [
+            50,
+            32,
+            1230,
+            768
+          ],
+          "inside": true,
+          "clipped": [],
+          "closeHit": true,
+          "heading": "Project",
+          "headingVisible": true
+        },
+        {
+          "id": "plan-sharp",
+          "pass": true,
+          "imagePerDevicePx": 3.79,
+          "canvasPerDevicePx": 1,
+          "dpr": 1
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800-at-1x/dpi-01-first-screen.png",
+          "label": "Empty project",
+          "devicePixels": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 113303,
+          "sha256": "ccdc0dfd40568fa3802dd8649deecdc70d45ccc025bb8d7fb5cc030df9ff1298"
+        },
+        {
+          "file": "runs/desktop-1280x800-at-1x/dpi-02-commands.png",
+          "label": "02-commands",
+          "devicePixels": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 81163,
+          "sha256": "50e6fe34bf65e63f7bd3d4623a6a43df05da2187f8e8ee69104696ca80679ffe"
+        },
+        {
+          "file": "runs/desktop-1280x800-at-1x/dpi-03-shortcuts.png",
+          "label": "03-shortcuts",
+          "devicePixels": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 89245,
+          "sha256": "820ad7a27310c393f7dcc66a386f4f733ee56abf0a83281d88c5383bc11f38e1"
+        },
+        {
+          "file": "runs/desktop-1280x800-at-1x/dpi-04-settings.png",
+          "label": "04-settings",
+          "devicePixels": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 94831,
+          "sha256": "d480b16f7f483cbf4e99991f7f6496ade9a411c1c55758deee2785269b092495"
+        },
+        {
+          "file": "runs/desktop-1280x800-at-1x/dpi-05-project.png",
+          "label": "05-project",
+          "devicePixels": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 79142,
+          "sha256": "893f688a2f620e302af2d60ce18519b5ffde01ae519eba0a761e8f6e27ac10e6"
+        },
+        {
+          "file": "runs/desktop-1280x800-at-1x/dpi-06-measure.png",
+          "label": "Takeoff > Measure with the plan",
+          "devicePixels": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 133118,
+          "sha256": "457cedfbb9f5e6fabb86f361d0a541361ffa1eea63d0f53ec0a5f40f54f55a80"
+        }
+      ]
+    },
+    {
+      "name": "desktop-1280x800-at-1.25x",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "dpr": 1.25,
+      "checks": [
+        {
+          "id": "six-steps-visible",
+          "pass": true,
+          "lastStep": 596,
+          "barTop": 755
+        },
+        {
+          "id": "02-commands-fits",
+          "pass": true,
+          "rect": [
+            38,
+            88,
+            1242,
+            712
+          ],
+          "inside": true,
+          "clipped": [],
+          "closeHit": true,
+          "heading": "Commands",
+          "headingVisible": true
+        },
+        {
+          "id": "03-shortcuts-fits",
+          "pass": true,
+          "rect": [
+            38,
+            76,
+            1242,
+            724
+          ],
+          "inside": true,
+          "clipped": [],
+          "closeHit": true,
+          "heading": "Keyboard shortcuts",
+          "headingVisible": true
+        },
+        {
+          "id": "04-settings-fits",
+          "pass": true,
+          "rect": [
+            880,
+            167,
+            1280,
+            800
+          ],
+          "inside": true,
+          "clipped": [],
+          "closeHit": true,
+          "heading": "Settings",
+          "headingVisible": true
+        },
+        {
+          "id": "05-project-fits",
+          "pass": true,
+          "rect": [
+            50,
+            32,
+            1230,
+            768
+          ],
+          "inside": true,
+          "clipped": [],
+          "closeHit": true,
+          "heading": "Project",
+          "headingVisible": true
+        },
+        {
+          "id": "plan-sharp",
+          "pass": true,
+          "imagePerDevicePx": 3.03,
+          "canvasPerDevicePx": 1,
+          "dpr": 1.25
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800-at-1.25x/dpi-01-first-screen.png",
+          "label": "Empty project",
+          "devicePixels": {
+            "width": 1600,
+            "height": 1000
+          },
+          "bytes": 148926,
+          "sha256": "d4d986a0d89cc56ad920582ae1ab46a94d20bc42ebe24e98c45b5cbef54a4216"
+        },
+        {
+          "file": "runs/desktop-1280x800-at-1.25x/dpi-02-commands.png",
+          "label": "02-commands",
+          "devicePixels": {
+            "width": 1600,
+            "height": 1000
+          },
+          "bytes": 113536,
+          "sha256": "1e435938f381ae73c571d8ab05e60caa61549371c88d7f5c91d82edf16b24084"
+        },
+        {
+          "file": "runs/desktop-1280x800-at-1.25x/dpi-03-shortcuts.png",
+          "label": "03-shortcuts",
+          "devicePixels": {
+            "width": 1600,
+            "height": 1000
+          },
+          "bytes": 118580,
+          "sha256": "4536946eb25cccf4b7b1fe8bedfe3b7df67da3d09100dbbc39cea7332158aebc"
+        },
+        {
+          "file": "runs/desktop-1280x800-at-1.25x/dpi-04-settings.png",
+          "label": "04-settings",
+          "devicePixels": {
+            "width": 1600,
+            "height": 1000
+          },
+          "bytes": 132562,
+          "sha256": "4d4d007e7047ca167e3c55cf1a423648f50bad2c52ff59ad68f0cdf537c5b845"
+        },
+        {
+          "file": "runs/desktop-1280x800-at-1.25x/dpi-05-project.png",
+          "label": "05-project",
+          "devicePixels": {
+            "width": 1600,
+            "height": 1000
+          },
+          "bytes": 108308,
+          "sha256": "304a26560563998c1d4592e154ebdbe8119f42d36ac4d98893d27e9ef2f46bdd"
+        },
+        {
+          "file": "runs/desktop-1280x800-at-1.25x/dpi-06-measure.png",
+          "label": "Takeoff > Measure with the plan",
+          "devicePixels": {
+            "width": 1600,
+            "height": 1000
+          },
+          "bytes": 190336,
+          "sha256": "7b0c1a78ba8261ea059da3780979dbb507cbb264a0e98ebff242455dbdd12fb0"
+        }
+      ]
+    },
+    {
+      "name": "desktop-1280x800-at-1.5x",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "dpr": 1.5,
+      "checks": [
+        {
+          "id": "six-steps-visible",
+          "pass": true,
+          "lastStep": 596,
+          "barTop": 755
+        },
+        {
+          "id": "02-commands-fits",
+          "pass": true,
+          "rect": [
+            38,
+            88,
+            1242,
+            712
+          ],
+          "inside": true,
+          "clipped": [],
+          "closeHit": true,
+          "heading": "Commands",
+          "headingVisible": true
+        },
+        {
+          "id": "03-shortcuts-fits",
+          "pass": true,
+          "rect": [
+            38,
+            76,
+            1242,
+            724
+          ],
+          "inside": true,
+          "clipped": [],
+          "closeHit": true,
+          "heading": "Keyboard shortcuts",
+          "headingVisible": true
+        },
+        {
+          "id": "04-settings-fits",
+          "pass": true,
+          "rect": [
+            880,
+            167,
+            1280,
+            800
+          ],
+          "inside": true,
+          "clipped": [],
+          "closeHit": true,
+          "heading": "Settings",
+          "headingVisible": true
+        },
+        {
+          "id": "05-project-fits",
+          "pass": true,
+          "rect": [
+            50,
+            32,
+            1230,
+            768
+          ],
+          "inside": true,
+          "clipped": [],
+          "closeHit": true,
+          "heading": "Project",
+          "headingVisible": true
+        },
+        {
+          "id": "plan-sharp",
+          "pass": true,
+          "imagePerDevicePx": 2.53,
+          "canvasPerDevicePx": 1,
+          "dpr": 1.5
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800-at-1.5x/dpi-01-first-screen.png",
+          "label": "Empty project",
+          "devicePixels": {
+            "width": 1920,
+            "height": 1200
+          },
+          "bytes": 194369,
+          "sha256": "d9a93cbfa78ca94b405e71750c8d0e617812cd4f5b718100846852323e54f5e3"
+        },
+        {
+          "file": "runs/desktop-1280x800-at-1.5x/dpi-02-commands.png",
+          "label": "02-commands",
+          "devicePixels": {
+            "width": 1920,
+            "height": 1200
+          },
+          "bytes": 142422,
+          "sha256": "4d26b1120cd4800833e9e465682562a2697e0584bdfd8149cef3b725959d4d5a"
+        },
+        {
+          "file": "runs/desktop-1280x800-at-1.5x/dpi-03-shortcuts.png",
+          "label": "03-shortcuts",
+          "devicePixels": {
+            "width": 1920,
+            "height": 1200
+          },
+          "bytes": 155320,
+          "sha256": "1b6d45306adf06363277c0d4ddd707ffdde284dfc4c5e7bd0399a60cadc80547"
+        },
+        {
+          "file": "runs/desktop-1280x800-at-1.5x/dpi-04-settings.png",
+          "label": "04-settings",
+          "devicePixels": {
+            "width": 1920,
+            "height": 1200
+          },
+          "bytes": 171235,
+          "sha256": "54e72e9a393e46cdb636eda48374a462ac7170a5f978ba85c17904120283f12d"
+        },
+        {
+          "file": "runs/desktop-1280x800-at-1.5x/dpi-05-project.png",
+          "label": "05-project",
+          "devicePixels": {
+            "width": 1920,
+            "height": 1200
+          },
+          "bytes": 134490,
+          "sha256": "e1c3ed522ba96a1b01bf96f117ec7c360aa289611a9256271f2aa079403e88fc"
+        },
+        {
+          "file": "runs/desktop-1280x800-at-1.5x/dpi-06-measure.png",
+          "label": "Takeoff > Measure with the plan",
+          "devicePixels": {
+            "width": 1920,
+            "height": 1200
+          },
+          "bytes": 240710,
+          "sha256": "07933ef5bac95504398c7ded317a63b495513b4f0daa8643c6459cfb3de89914"
+        }
+      ]
+    },
+    {
+      "name": "desktop-1280x800-at-2x",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "dpr": 2,
+      "checks": [
+        {
+          "id": "six-steps-visible",
+          "pass": true,
+          "lastStep": 596,
+          "barTop": 755
+        },
+        {
+          "id": "02-commands-fits",
+          "pass": true,
+          "rect": [
+            38,
+            88,
+            1242,
+            712
+          ],
+          "inside": true,
+          "clipped": [],
+          "closeHit": true,
+          "heading": "Commands",
+          "headingVisible": true
+        },
+        {
+          "id": "03-shortcuts-fits",
+          "pass": true,
+          "rect": [
+            38,
+            76,
+            1242,
+            724
+          ],
+          "inside": true,
+          "clipped": [],
+          "closeHit": true,
+          "heading": "Keyboard shortcuts",
+          "headingVisible": true
+        },
+        {
+          "id": "04-settings-fits",
+          "pass": true,
+          "rect": [
+            880,
+            167,
+            1280,
+            800
+          ],
+          "inside": true,
+          "clipped": [],
+          "closeHit": true,
+          "heading": "Settings",
+          "headingVisible": true
+        },
+        {
+          "id": "05-project-fits",
+          "pass": true,
+          "rect": [
+            50,
+            32,
+            1230,
+            768
+          ],
+          "inside": true,
+          "clipped": [],
+          "closeHit": true,
+          "heading": "Project",
+          "headingVisible": true
+        },
+        {
+          "id": "plan-sharp",
+          "pass": true,
+          "imagePerDevicePx": 1.9,
+          "canvasPerDevicePx": 1,
+          "dpr": 2
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800-at-2x/dpi-01-first-screen.png",
+          "label": "Empty project",
+          "devicePixels": {
+            "width": 2560,
+            "height": 1600
+          },
+          "bytes": 267777,
+          "sha256": "44f8e6fc2385203ab62b534b174347c4fec228d4003a4703cb1e6549980c9ce5"
+        },
+        {
+          "file": "runs/desktop-1280x800-at-2x/dpi-02-commands.png",
+          "label": "02-commands",
+          "devicePixels": {
+            "width": 2560,
+            "height": 1600
+          },
+          "bytes": 198766,
+          "sha256": "99bb47e98cdb4cf59a9dee04d1fd39e39b682796f936ef9b6b18c1945b6b5323"
+        },
+        {
+          "file": "runs/desktop-1280x800-at-2x/dpi-03-shortcuts.png",
+          "label": "03-shortcuts",
+          "devicePixels": {
+            "width": 2560,
+            "height": 1600
+          },
+          "bytes": 209322,
+          "sha256": "0dbcbc97c7e55f3ce9d6d16e030d473b2db6a1321b653268c0cd3b7bc7c86c30"
+        },
+        {
+          "file": "runs/desktop-1280x800-at-2x/dpi-04-settings.png",
+          "label": "04-settings",
+          "devicePixels": {
+            "width": 2560,
+            "height": 1600
+          },
+          "bytes": 237871,
+          "sha256": "7e3dd4ffbdf7788beadaa0fa4ec6f6410a8964c29f040d358708447ecc638623"
+        },
+        {
+          "file": "runs/desktop-1280x800-at-2x/dpi-05-project.png",
+          "label": "05-project",
+          "devicePixels": {
+            "width": 2560,
+            "height": 1600
+          },
+          "bytes": 192183,
+          "sha256": "ca1565bf8a42bc1e084e0af568d7fd099294626f497b88a024ddd9888425703a"
+        },
+        {
+          "file": "runs/desktop-1280x800-at-2x/dpi-06-measure.png",
+          "label": "Takeoff > Measure with the plan",
+          "devicePixels": {
+            "width": 2560,
+            "height": 1600
+          },
+          "bytes": 350318,
+          "sha256": "34cf36baae612f3e53aa88b370aa40ed78576371147436184f59fa2639cf5843"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112-at-2x",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "dpr": 2,
+      "checks": [
+        {
+          "id": "six-steps-visible",
+          "pass": true,
+          "lastStep": 936,
+          "barTop": 1067
+        },
+        {
+          "id": "02-commands-fits",
+          "pass": true,
+          "rect": [
+            17,
+            177,
+            817,
+            935
+          ],
+          "inside": true,
+          "clipped": [],
+          "closeHit": true,
+          "heading": "Commands",
+          "headingVisible": true
+        },
+        {
+          "id": "03-shortcuts-fits",
+          "pass": true,
+          "rect": [
+            17,
+            231,
+            817,
+            881
+          ],
+          "inside": true,
+          "clipped": [],
+          "closeHit": true,
+          "heading": "Keyboard shortcuts",
+          "headingVisible": true
+        },
+        {
+          "id": "04-settings-fits",
+          "pass": true,
+          "rect": [
+            514,
+            167,
+            834,
+            1112
+          ],
+          "inside": true,
+          "clipped": [],
+          "closeHit": true,
+          "heading": "Settings",
+          "headingVisible": true
+        },
+        {
+          "id": "05-project-fits",
+          "pass": true,
+          "rect": [
+            24,
+            33,
+            810,
+            1079
+          ],
+          "inside": true,
+          "clipped": [],
+          "closeHit": true,
+          "heading": "Project",
+          "headingVisible": true
+        },
+        {
+          "id": "plan-sharp",
+          "pass": true,
+          "imagePerDevicePx": 1.5,
+          "canvasPerDevicePx": 1,
+          "dpr": 2
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112-at-2x/dpi-01-first-screen.png",
+          "label": "Empty project",
+          "devicePixels": {
+            "width": 1668,
+            "height": 2224
+          },
+          "bytes": 257864,
+          "sha256": "f823cec2268e2a3b33a29dab5a1435eb6b567e84c280f8ef7b66e8cf55441316"
+        },
+        {
+          "file": "runs/tablet-834x1112-at-2x/dpi-02-commands.png",
+          "label": "02-commands",
+          "devicePixels": {
+            "width": 1668,
+            "height": 2224
+          },
+          "bytes": 228686,
+          "sha256": "adf4a492c400b057a3bdb83cd26e1ea4beb3b6fdb56abe7f7b7295f8eef0ab2e"
+        },
+        {
+          "file": "runs/tablet-834x1112-at-2x/dpi-03-shortcuts.png",
+          "label": "03-shortcuts",
+          "devicePixels": {
+            "width": 1668,
+            "height": 2224
+          },
+          "bytes": 222813,
+          "sha256": "93c3ccbda303cd21c0b19b47fbf31fdcc0b12128af297cfffd651d9e658f8e03"
+        },
+        {
+          "file": "runs/tablet-834x1112-at-2x/dpi-04-settings.png",
+          "label": "04-settings",
+          "devicePixels": {
+            "width": 1668,
+            "height": 2224
+          },
+          "bytes": 219354,
+          "sha256": "95bc0db1818cf3ed43ba6125d789592ab4bc2e25ceb607e6afdb2539a09690e0"
+        },
+        {
+          "file": "runs/tablet-834x1112-at-2x/dpi-05-project.png",
+          "label": "05-project",
+          "devicePixels": {
+            "width": 1668,
+            "height": 2224
+          },
+          "bytes": 226898,
+          "sha256": "5488fa8aa4ec07834cea724b713af76aea4dfb4dd31d05e26e75a17e3753382e"
+        },
+        {
+          "file": "runs/tablet-834x1112-at-2x/dpi-06-measure.png",
+          "label": "Takeoff > Measure with the plan",
+          "devicePixels": {
+            "width": 1668,
+            "height": 2224
+          },
+          "bytes": 211649,
+          "sha256": "943a005b4204750e95a9ba99fbb0946f2f8d7585f992b86f82fe3fdea3a33a6b"
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "failures": [],
+  "result": "PASS"
+}
