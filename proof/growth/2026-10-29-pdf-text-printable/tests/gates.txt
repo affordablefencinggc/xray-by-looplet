@@ -1,0 +1,48 @@
+PDF text fix: gate results on the branch tip (plain text, real numbers)
+
+Branch: feature/editor-pdf-text-printable in C:\repos\xray-engine-w-editor
+Based on: 3c9f2d913 (the integration tip when the branch was made).
+Code commits: 2d557888b (printable moves to pdfText.ts and composes; every free-text string in sheets.ts), d461e795a (the odd characters of the tests written as code points), bac010422 (the recreated issued sheet).
+Tip when the gates ran: bac010422, no uncommitted change under src, planning or scripts (the uncommitted files were this change's proof files).
+Machine run: 2026-10-29, Windows 11, node v24.19.0, npm 11.17.0, tsc 5.9.3. No dependency was added.
+
+1. node --experimental-strip-types --test src/studio/architect/sheetExport.test.ts src/studio/architect/issuedDrawingPdf.test.ts src/studio/architect/issueSignOff.test.ts src/studio/architect/titleBlock.test.ts
+   53 tests, 53 pass, 0 fail. exit 0.
+   New: 8 "PDF text:" tests in sheetExport.test.ts and 1 in issuedDrawingPdf.test.ts; the D-12 test that checks printable against the font was changed to judge what a character composes to. Written first: all of them red against the code at 3c9f2d913
+   (tests/prior-code-check.json, run B: 35 tests, 25 pass, 10 fail), green after the fix.
+
+2. node scripts/run-src-tests.mjs
+   exit 0. 13 batches. 4868 tests, 4867 pass, 0 fail, 1 skipped.
+   The manifest was not edited: the tests were added to files that are already registered. One new source file (pdfText.ts), no new test file.
+
+3. npx tsc --noEmit
+   exit 0, no diagnostics.
+
+4. npm run build
+   exit 0. db:migrate: "DATABASE_URL not set - skipping (the PGLite fallback migrates itself)".
+
+5. Planning suites (assessment, audit-crosswalk, audit-reference-lock, evidence-paths, industry-work/coordination)
+   34 tests, 34 pass, 0 fail.
+
+6. node scripts/proof-expiry.mjs --register
+   15 verified rows: 15 current, 0 expired, 0 unpinned. 43 partial rows with a pinned proof: 16 fresh, 27 stale (they still say partial; what they were proved against has moved).
+   44 ticked rows outside the pricing-rows package: 30 current, 14 expired (a file they list changed since their proof: the behaviour may be fine, the proof is not current), 0 name no code commit, 0 list no files, 0 name a commit this repository does not have.
+   exit 0.
+   Which of those this branch newly expires (tests/newly-expired.mjs, result in tests/newly-expired.txt, run as if 3c9f2d913 were HEAD): none (expired at the branch tip: 14 rows; already expired at 3c9f2d913: 14; newly expired by this branch: 0).
+   D-07 and D-08, which the chief expected this change to expire, are already expired at 3c9f2d913: the D-12 merge changed ArchitectSheets.tsx (D-07) and sheets.ts and sheetExport.test.ts (D-08) after their pin at 6bdf2f33. They need their harness
+   re-run and verify.mjs re-pinned at the merge tip either way; I did not re-run them.
+
+7. Python engine suite
+   NOT RUN: no file under engine/python changed.
+
+8. Browser journey (headless Chromium, Playwright, own dev server on port 8127 from this clone)
+   Green, commit bac010422, no uncommitted change in the source paths it exercises: desktop-1280x800 title 10 checks, desktop-1280x800 issue 7 checks, tablet-834x1112 title 10 checks, tablet-834x1112 issue 7 checks; every check passed; 0 browser errors (browser/pdf-text.json). Every capture was opened and described in README.md.
+   Red, with the previous sheets.ts and sheetCallouts.ts put back (git show 3c9f2d913:<path>, restored with git show HEAD:<path>; git status under src was empty after): 4 of 4 scenario runs fail at the export check, one per scenario at each viewport (browser/pdf-text.red.json). The recreated issued sheet and the material snapshot are not driven in a browser.
+
+9. Mutations (runner tests/red-mutations.mjs, result in tests/red-mutations.json)
+   17 of 17 deliberate breaks (6 in pdfText.ts, 8 in sheets.ts, 3 in issuedDrawingPdf.ts) each turn at least one test red. The files are restored and the suites are 35/35 afterwards.
+
+10. The previous code, measured (tests/prior-code-check.mjs, result in tests/prior-code-check.json)
+    A  previous sheets.ts, sheetCallouts.ts and issuedDrawingPdf.ts with the previous test files: 26/26 pass.
+    B  the same previous code with this branch's test files: 35 tests, 25 pass, 10 fail (the changed D-12 test, 8 new in sheetExport.test.ts, 1 new in issuedDrawingPdf.test.ts); 2 distinct thrown errors, both "WinAnsi cannot encode" (a tick, a macron); the tests that do not throw fail an assertion about composing or the shared function.
+    git status --short -- src after the run: clean.
