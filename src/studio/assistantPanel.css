@@ -871,6 +871,12 @@
 @media (pointer: coarse) {
   .live-assistant:not(.is-open) .live-assistant-launcher { height: var(--workspace-bottom-bar-height); }
 }
+/* U-05: the closed launcher sits in a bar with overflow hidden, so an outline drawn outside it was
+   clipped and keyboard focus could not be seen. Draw it inside, in the assistant's dark ink. */
+.live-assistant:not(.is-open) .live-assistant-launcher:focus-visible {
+  outline: 2px solid var(--assistant-ink);
+  outline-offset: -4px;
+}
 .live-assistant.is-open .live-assistant-launcher {
   width: 170px;
 }

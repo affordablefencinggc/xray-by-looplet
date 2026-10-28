@@ -65,3 +65,11 @@ test("on a narrow screen the closed Live assistant shares the bottom row with Di
   assert.match(css, /@media \(max-width: 940px\) \{\s*\.live-assistant:not\(\.is-open\) \{[^}]*left: 50% !important;[^}]*bottom: 0 !important;/);
   assert.match(read("./workspace-shell.css"), /@media \(max-width: 940px\) \{[^}]*\.workspace-diagnostics-bar \{[^}]*padding-right: 50%/);
 });
+
+// U-05 (focus walk 2026-10-29): the closed Live assistant launcher drew its focus outline 2px outside
+// itself, inside a bar with overflow hidden, so keyboard focus on it could not be seen. It is drawn
+// inside, in the assistant's dark ink (contrast well over 3:1 on the bar).
+test("the closed Live assistant launcher draws its keyboard focus inside itself, in dark ink", () => {
+  const css = read("./assistantPanel.css");
+  assert.match(css, /\.live-assistant:not\(\.is-open\) \.live-assistant-launcher:focus-visible \{[^}]*outline: 2px solid var\(--assistant-ink\);[^}]*outline-offset: -4px;/);
+});
