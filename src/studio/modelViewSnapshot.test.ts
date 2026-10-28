@@ -1,9 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { modelViewScopeKey, publishModelView, latestModelView, recordedModelView, matchingModelView, recordModelView, invalidateModelViews, viewerSessionOptionsKey, MODEL_VIEW_RECORD_KEY, modelViewRecordKey, readStoredModelView, writeStoredModelView, requestViewRestore, pendingViewRestore, clearViewRestore } from "./modelViewSnapshot.ts";
+import { withRecordedViewNote } from "./recordedViewPng.ts";
+import { modelViewScopeKey, publishModelView, latestModelView, recordedModelView, recordedViewForExport, matchingModelView, recordModelView, invalidateModelViews, viewerSessionOptionsKey, MODEL_VIEW_RECORD_KEY, modelViewRecordKey, captureStoredModelViewRecords, readStoredModelView, writeStoredModelView, requestViewRestore, pendingViewRestore, clearViewRestore } from "./modelViewSnapshot.ts";
 const source = "a".repeat(64);
 const project = "project-alpha";
-const input = () => ({ projectId: project, documentId: "plan-a", sourceSha256: source, sceneId: "caroline", sceneSha256: "c".repeat(64), selection: null as string | null, view: { wireframe: false, roof: true, cutaway: false, explode: false, plan: false, level: "all" as const }, camera: { projection: "perspective" as const, position: [10, 20, 30] as [number, number, number], target: [0, 1, 2] as [number, number, number], up: [0, 1, 0] as [number, number, number], zoom: 1, near: .05, far: 400, projectionMatrix: [1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1] } });
+const input = () => ({ projectId: project, documentId: "plan-a", sourceSha256: source, sceneId: "caroline", sceneSha256: "c".repeat(64), selection: null as string | null, view: { wireframe: false, roof: true, cutaway: false, explode: false, plan: false, level: "all" as const }, camera: { projection: "perspective" as "perspective" | "orthographic", position: [10, 20, 30] as [number, number, number], target: [0, 1, 2] as [number, number, number], up: [0, 1, 0] as [number, number, number], zoom: 1, near: .05, far: 400, projectionMatrix: [1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1] } });
 const RECORD_KEY_FOR_PROJECT = modelViewRecordKey(project, "plan-a", source);
 test("high-rise floor identity survives camera recording and malformed IDs are rejected", () => {
   const data = input();
@@ -41,7 +42,7 @@ test("identical view does not republish while scene and options remain immutable
   assert.notEqual(second, first); assert.equal(first.view.roof, true); assert.equal(second.view.roof, false);
   assert.equal(second.sceneSha256, "c".repeat(64));
   assert.throws(() => publishModelView({ ...data, sceneSha256: "wrong" }));
-  assert.throws(() => publishModelView({ ...data, view: { ...data.view, plan: true } }));
+  assert.doesNotThrow(() => publishModelView({ ...data, view: { ...data.view, plan: true } }), "Plan mode is independent of projection type");
 });
 
 test("same document and SHA from a copied project never shares a camera or viewer-session key", () => {
@@ -104,6 +105,85 @@ const recordOne = (note = "Check the north corner", selection: string | null = "
   publishModelView({ ...input(), selection });
   return recordModelView(project, "plan-a", source, note);
 };
+test("R-08(b): only validated records for the project's current drawing identities enter a backup", () => {
+  invalidateModelViews(null, null, null);
+  const record = recordOne();
+  const storage = fakeStorage();
+  assert.equal(writeStoredModelView(storage, record), true);
+  storage.setItem(modelViewRecordKey("other-project", "plan-a", source), JSON.stringify({ ...record, projectId: "other-project" }));
+  const packed = captureStoredModelViewRecords(project, [
+    { id: "plan-a", sha256: source, name: "Synthetic A.svg" },
+    { id: "plan-b", sha256: "b".repeat(64), name: "Synthetic B.svg" },
+    { id: "plan-c", sha256: null, name: "No hash.svg" },
+  ], storage);
+  assert.deepEqual(JSON.parse(packed!), [storage.getItem(RECORD_KEY_FOR_PROJECT)]);
+  const damaged = fakeStorage({ [RECORD_KEY_FOR_PROJECT]: "{" });
+  assert.throws(() => captureStoredModelViewRecords(project, [{ id: "plan-a", sha256: source, name: "Synthetic A.svg" }], damaged), /unreadable/);
+  assert.equal(damaged.getItem(RECORD_KEY_FOR_PROJECT), "{", "a backup read leaves unreadable bytes untouched");
+});
+test("R-07(b): the recorded note is exportable only while camera, scene, selection and display options still match", () => {
+  invalidateModelViews(null, null, null);
+  publishModelView({ ...input(), selection: "wall-3" });
+  const record = recordModelView(project, "plan-a", source, "Check the north corner");
+  assert.equal(recordedViewForExport()?.annotation, "Check the north corner");
+  publishModelView({ ...input(), selection: null });
+  assert.equal(recordedViewForExport(), null, "a later selection does not export with the old note");
+  publishModelView({ ...input(), selection: "wall-3", view: { ...input().view, roof: false } });
+  assert.equal(recordedViewForExport(), null, "changed display options do not keep the old note");
+  assert.equal(record.annotation, "Check the north corner");
+});
+test("R-07(b): camera, source and scene changes suppress the old recorded note", () => {
+  const changes: Array<[string, (base: ReturnType<typeof input>) => ReturnType<typeof input>]> = [
+    ["position", base => ({ ...base, camera: { ...base.camera, position: [10.01, 20, 30] } })],
+    ["target", base => ({ ...base, camera: { ...base.camera, target: [0, 1.01, 2] } })],
+    ["up vector", base => ({ ...base, camera: { ...base.camera, up: [0, 0, 1] } })],
+    ["projection", base => ({ ...base, camera: { ...base.camera, projection: "orthographic" } })],
+    ["projection matrix", base => ({ ...base, camera: { ...base.camera, projectionMatrix: [2,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1] } })],
+    ["zoom", base => ({ ...base, camera: { ...base.camera, zoom: 1.01 } })],
+    ["near plane", base => ({ ...base, camera: { ...base.camera, near: 0.06 } })],
+    ["far plane", base => ({ ...base, camera: { ...base.camera, far: 401 } })],
+    ["source", base => ({ ...base, sourceSha256: "d".repeat(64) })],
+    ["scene identity", base => ({ ...base, sceneId: "another-scene" })],
+    ["scene revision", base => ({ ...base, sceneSha256: "e".repeat(64) })],
+  ];
+  for (const [name, change] of changes) {
+    invalidateModelViews(null, null, null);
+    publishModelView(input());
+    recordModelView(project, "plan-a", source, "Check the north corner");
+    publishModelView(change(input()));
+    assert.equal(recordedViewForExport(), null, `${name} change must not retain the old note`);
+  }
+});
+test("R-07(b): a detached pixel-ratio-2 export keeps the note text at the renderer's pixel scale", () => {
+  const fonts: string[] = [];
+  const makeCanvas = () => {
+    const context = {
+      font: "",
+      fillStyle: "",
+      textBaseline: "",
+      measureText: (value: string) => ({ width: value.length }),
+      drawImage: () => undefined,
+      fillRect: () => undefined,
+      fillText: () => undefined,
+    };
+    const canvas = { width: 0, height: 0, getContext: () => { fonts.push(context.font); return context; } };
+    return { canvas, context };
+  };
+  const created: ReturnType<typeof makeCanvas>[] = [];
+  const previousDocument = globalThis.document;
+  Object.defineProperty(globalThis, "document", { configurable: true, value: { createElement: () => { const item = makeCanvas(); created.push(item); return item.canvas; } } });
+  try {
+    const source = { width: 100, height: 50, getBoundingClientRect: () => ({ width: 0 }) } as unknown as HTMLCanvasElement;
+    const output = withRecordedViewNote(source, "Check the north corner", 2);
+    assert.ok(output);
+    assert.equal(output.width, 100);
+    assert.equal(output.height, 114);
+    assert.deepEqual(created.map(item => item.context.font), ["22px sans-serif", "22px sans-serif"]);
+  } finally {
+    if (previousDocument) Object.defineProperty(globalThis, "document", { configurable: true, value: previousDocument });
+    else Reflect.deleteProperty(globalThis, "document");
+  }
+});
 test("R-08: a recorded view written to storage reads back with its camera, selection, source identity and note", () => {
   const record = recordOne();
   const storage = fakeStorage();
@@ -126,7 +206,8 @@ test("R-08: a stored record is not adopted for another source, another project, 
   assert.equal(bad(v => { v.schema = "xray.model-view/v2"; }), null);
   assert.equal(bad(v => { v.camera.position = [1, 2, Number.NaN]; v.camera.position[2] = null; }), null);
   assert.equal(bad(v => { v.camera.zoom = -1; }), null);
-  assert.equal(bad(v => { v.view.plan = true; }), null, "the plan flag must agree with an orthographic camera");
+  assert.notEqual(bad(v => { v.view.plan = true; }), null, "a top-down trace view may use its perspective camera");
+  assert.equal(bad(v => { v.camera.projection = "parallel"; }), null, "the stored projection must still name a supported camera type");
   assert.equal(bad(v => { v.annotation = "x".repeat(301); }), null, "a note over the limit");
   assert.equal(bad(v => { v.capturedAt = "not a date"; }), null);
   assert.equal(bad(v => { v.selection = 7; }), null);

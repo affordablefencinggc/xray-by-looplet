@@ -1,0 +1,112 @@
+{
+  "schema": "xray.u09.validation-walk/v1",
+  "baseUrl": "http://127.0.0.1:8124/",
+  "mode": "red",
+  "startedAt": "2026-10-27T19:00:13.077Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "aud": {
+      "path": "proof/growth/2026-10-22-e14-cost-control/fixtures/e14-aud.csv",
+      "sha256": "4a3bc663ec0730a70cc028b1e34e5c8ac4d7a28dcc2f8dd1766aeba1169eaecc"
+    }
+  },
+  "source": {
+    "commit": "c04a9a326bd9fbee476c14a0bccbce1d313f9dcc",
+    "subject": "proof(U-09): a red run keeps going to the next size so it shows the break at both viewports",
+    "changes": "M  src/studio/CalibrationPanel.tsx"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "known-distance",
+          "steps": [
+            {
+              "id": "known-distance-abc-is-named",
+              "pass": false,
+              "text": "typed \"abc\"; the screen says: (no message here; the page's alerts and status lines read: Saved on this device || Set the scale to start measuring In Calibration, enter a known distance, pick its two endpoints on the plan, then lock the scale (or apply the scale printed on the PDF). Run and Area will become available. Drawing lineage needs attention: Lock a calibration tied to the active source drawing and sheet. Review drawing register || Enter a distance greater than zero. || Select a run or gate Choose geometry on the plan to inspect and edit it.)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "model": "known-distance",
+          "steps": [
+            {
+              "id": "known-distance-abc-is-named",
+              "pass": false,
+              "text": "typed \"abc\"; the screen says: (no message here; the page's alerts and status lines read: Saved on this device || Set the scale to start measuring In Calibration, enter a known distance, pick its two endpoints on the plan, then lock the scale (or apply the scale printed on the PDF). Run and Area will become available. Drawing lineage needs attention: Lock a calibration tied to the active source drawing and sheet. Review drawing register || Enter a distance greater than zero. || Select a run or gate Choose geometry on the plan to inspect and edit it.)"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "known-distance",
+      "steps": [
+        {
+          "id": "known-distance-abc-is-named",
+          "pass": false,
+          "text": "typed \"abc\"; the screen says: (no message here; the page's alerts and status lines read: Saved on this device || Set the scale to start measuring In Calibration, enter a known distance, pick its two endpoints on the plan, then lock the scale (or apply the scale printed on the PDF). Run and Area will become available. Drawing lineage needs attention: Lock a calibration tied to the active source drawing and sheet. Review drawing register || Enter a distance greater than zero. || Select a run or gate Choose geometry on the plan to inspect and edit it.)"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "model": "known-distance",
+      "steps": [
+        {
+          "id": "known-distance-abc-is-named",
+          "pass": false,
+          "text": "typed \"abc\"; the screen says: (no message here; the page's alerts and status lines read: Saved on this device || Set the scale to start measuring In Calibration, enter a known distance, pick its two endpoints on the plan, then lock the scale (or apply the scale printed on the PDF). Run and Area will become available. Drawing lineage needs attention: Lock a calibration tied to the active source drawing and sheet. Review drawing register || Enter a distance greater than zero. || Select a run or gate Choose geometry on the plan to inspect and edit it.)"
+        }
+      ]
+    }
+  ],
+  "failure": "desktop-1280x800: known-distance: known-distance-abc-is-named: typed \"abc\"; the screen says: (no message here; the page's alerts and status lines read: Saved on this device || Set the scale to start measuring In Calibration, enter a known distance, pick its two endpoints on the plan, then lock the scale (or apply the scale printed on the PDF). Run and Area will become available. Drawing lineage needs attention: Lock a calibration tied to the active source drawing and sheet. Review drawing register || Enter a distance greater than zero. || Select a run or gate Choose geometry on the plan to inspect and edit it.) || tablet-834x1112: known-distance: known-distance-abc-is-named: typed \"abc\"; the screen says: (no message here; the page's alerts and status lines read: Saved on this device || Set the scale to start measuring In Calibration, enter a known distance, pick its two endpoints on the plan, then lock the scale (or apply the scale printed on the PDF). Run and Area will become available. Drawing lineage needs attention: Lock a calibration tied to the active source drawing and sheet. Review drawing register || Enter a distance greater than zero. || Select a run or gate Choose geometry on the plan to inspect and edit it.)",
+  "finishedAt": "2026-10-27T19:00:39.393Z"
+}

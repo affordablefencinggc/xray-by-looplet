@@ -202,6 +202,8 @@ const sceneSchema = z
           atWall: z.number().int().positive().optional(),
           /** Present when the sheet prints no size tags and its marks ("D1") are sized by an opening schedule: how many marks were read (every tag counted here is one). */
           fromSchedule: z.number().int().positive().optional(),
+          /** Present when the sheet's tags are a drawing office's shorthand ("21-24SD": height and width in decimetres, then a type): how many were read (every tag counted here is one). No opening is made from such a tag. */
+          shorthand: z.number().int().positive().optional(),
           unmatchedWindows: z.number().int().nonnegative(),
           unmatchedDoors: z.number().int().nonnegative(),
           doorHeadMm: z.number().positive().nullable(),

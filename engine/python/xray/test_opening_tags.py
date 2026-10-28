@@ -3,7 +3,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from xray.opening_tags import door_head_mm, match_tags, opening_levels, read_page_tags, schedule_marks, tags_from_lines, tags_from_marks
+from xray.opening_tags import clean_tags, door_head_mm, match_tags, opening_levels, read_page_tags, schedule_marks, shorthand_tags_from_lines, tags_from_lines, tags_from_marks
 from xray.source_wireframe import extract_pdf
 
 
@@ -252,6 +252,184 @@ class OpeningHeightTests(unittest.TestCase):
         self.assertEqual(opening_levels(tall, 2040.0, 2100.0), (2040.0, 0.0))
         self.assertEqual(opening_levels(None, 2040.0, 2100.0), (2040.0, 0.0))
         self.assertEqual(opening_levels(None, None, 2100.0), (2100.0, 0.0))
+
+
+class ShorthandTextpage:
+    """A fake pdfium text page: the text as given, one character box per character laid out along x (1 wide, 8 tall) from `x0`, or down y when `vertical`."""
+
+    def __init__(self, text, x0=0.0, y0=10.0, vertical=False, step=1.0, jumps=()):
+        self.text, self.x0, self.y0, self.vertical, self.step, self.jumps = text, x0, y0, vertical, step, jumps
+
+    def get_text_range(self):
+        return self.text
+
+    def get_charbox(self, index, loose=False):
+        along = index * self.step + sum(amount for at, amount in self.jumps if index >= at)       # a jump moves every later character along the line
+        if self.vertical:
+            return (self.x0, self.y0 + along, self.x0 + 8.0, self.y0 + along + 1.0)
+        return (self.x0 + along, self.y0, self.x0 + along + 1.0, self.y0 + 8.0)
+
+
+def read_shorthand(text, **options):
+    return read_page_tags(ShorthandTextpage(text, **options), (1, 0, 0, 1, 0, 0), lambda matrix, x, y: (x, y))
+
+
+class ShorthandTagTests(unittest.TestCase):
+    """Some drawing offices tag an opening "<height>-<width><code>" in decimetres ("12-30asw" is 1200 high and 3000 wide). Only a code that is known to mean a door or a window is read; every other code stays unmapped."""
+
+    def test_height_then_width_in_decimetres_and_a_known_code_give_the_kind_and_size(self):
+        tags = read_shorthand('ROBE\r\n12-30asw\r\n21-24SD\r\n30-30roller door\r\n21-48panelift door\r\n')
+        self.assertEqual([(t['kind'], t['widthMm'], t['heightMm'], t['code'], t['type'], t.get('overhead')) for t in tags],
+                         [('window', 3000.0, 1200.0, 'ASW', 'sliding window', None), ('door', 2400.0, 2100.0, 'SD', 'sectional door', True),
+                          ('door', 3000.0, 3000.0, 'ROLLER DOOR', 'roller door', True), ('door', 4800.0, 2100.0, 'PANELIFT DOOR', 'panelift door', True)])
+        self.assertTrue(all(t['shorthand'] is True for t in tags))
+        self.assertEqual([t['text'] for t in tags], ['12-30asw', '21-24SD', '30-30roller door', '21-48panelift door'])
+
+    def test_a_space_before_the_code_and_the_other_sliding_code_are_read_too(self):
+        tags = read_shorthand('12-18 ASW\r\n21-09 ASD\r\n30-30rollerdoor\r\n')
+        self.assertEqual([(t['kind'], t['widthMm'], t['heightMm'], t['type']) for t in tags],
+                         [('window', 1800.0, 1200.0, 'sliding window'), ('door', 900.0, 2100.0, 'sliding door'), ('door', 3000.0, 3000.0, 'roller door')])
+
+    def test_two_labels_on_one_line_are_two_tags_each_with_its_own_place(self):
+        tags = read_shorthand('30-30roller door 30-30roller door\r\n')
+        self.assertEqual(len(tags), 2)
+        self.assertLess(tags[0]['x'], tags[1]['x'])
+        self.assertAlmostEqual(tags[1]['x'] - tags[0]['x'], 17.0, delta=0.01)        # the second starts 17 characters after the first
+
+    def test_a_width_with_a_cavity_sliding_door_code_on_the_next_line_is_a_door_with_no_stated_height(self):
+        (tag,) = read_shorthand('SKL\r\n870\r\nCSD\r\nREF.\r\n', x0=100.0)
+        self.assertEqual((tag['kind'], tag['widthMm'], tag['heightMm'], tag['code'], tag['type'], tag['text'], tag.get('overhead')), ('door', 870.0, None, 'CSD', 'cavity sliding door', '870 CSD', None))
+        self.assertTrue(tag['shorthand'])
+        # a width alone, a code alone, a width that is no door's, or the two far apart, are not a tag
+        for text in ('870\r\nREF.\r\n', 'CSD\r\n', '60\r\nCSD\r\n', '9000\r\nCSD\r\n', '820\r\nSKL\r\n', '282\r\nSUB\r\n', '1883\r\nTOW\r\n'):      # the last three are on the public sheets: not doors
+            self.assertEqual(read_shorthand(text), [], text)
+        self.assertEqual(shorthand_tags_from_lines([line('870', 100, 100, 20), line('CSD', 5000, 4000, 20)]), [])
+        self.assertEqual(len(shorthand_tags_from_lines([line('870', 100, 100, 20), line('CSD', 125, 100, 20)])), 1)
+
+    def test_text_with_codes_that_are_not_openings_is_not_read(self):
+        text = '\r\n'.join(['14-30 R RECEPTACLES', '03-10 Layouts', '04-07 Main Slab', '34-38 INCHES', '30-60 DEG', '24-30', '12-30', '12-30xyz', '12-30 asx', '12-30aswx', '12-30as', 'A12-30asw',
+                           '7-04-2026', '121-30asw', '12-300asw', '12.-30asw', '58-28 asphalt binder', '21-24SDA', '21-24 sd1', '00-30asw', '99-99asw', '12-99SD', '03-30SD', '60-60roller door'])
+        self.assertEqual(read_shorthand(text + '\r\n'), [])
+
+    def test_sizes_that_are_not_an_opening_s_are_left_out(self):
+        # a window 3 to 30 dm high and 3 to 60 wide; a door 18 to 45 high and 5 to 60 wide
+        self.assertEqual([t['kind'] for t in read_shorthand('03-03asw\r\n30-60asw\r\n')], ['window', 'window'])
+        for text in ('02-30asw', '31-30asw', '12-02asw', '12-61asw', '17-24SD', '46-24SD', '21-04SD', '21-61SD'):
+            self.assertEqual(read_shorthand(text + '\r\n'), [], text)
+        self.assertEqual([t['kind'] for t in read_shorthand('18-05SD\r\n45-60SD\r\n')], ['door', 'door'])
+
+    def test_a_sheet_that_prints_size_tags_keeps_only_those(self):
+        tags = read_shorthand('900H -600W ASW\r\n21-24SD\r\n')
+        self.assertEqual([(t['kind'], t.get('shorthand')) for t in tags], [('window', None)])
+        # and the shorthand is read before an opening schedule is
+        tags = read_shorthand('D1\r\n21-24SD\r\nMARK TYPE HEIGHT WIDTH\r\nD1 PA DOOR 2040 820\r\n')
+        self.assertEqual([(t['code'], t.get('scheduled'), t['shorthand']) for t in tags], [('SD', None, True)])
+
+    def test_one_character_per_line_text_is_read_when_the_characters_run_along_a_line(self):
+        # some exports break turned text into one line per character
+        text = '\r\n'.join('21-24SD') + '\r\n'
+        for vertical in (False, True):
+            (tag,) = read_shorthand(text, vertical=vertical, step=3.0)
+            self.assertEqual((tag['kind'], tag['widthMm'], tag['heightMm'], tag['text']), ('door', 2400.0, 2100.0, '21-24SD'), vertical)
+        # two labels one after the other in the text but far apart on the sheet (the second starts at character 45) are two tags, not one run
+        both = '\r\n'.join('30-30rollerdoor') + '\r\n' + '\r\n'.join('30-30rollerdoor') + '\r\n'
+        tags = read_shorthand(both, vertical=True, step=3.0, jumps=((45, 400.0),))
+        self.assertEqual([(t['code'], t['widthMm']) for t in tags], [('ROLLER DOOR', 3000.0), ('ROLLER DOOR', 3000.0)])
+        self.assertGreater(tags[1]['y'] - tags[0]['y'], 400.0)
+        # the tag's place is the middle of its characters
+        (tag,) = read_shorthand('\r\n'.join('12-30asw') + '\r\n', x0=100.0, vertical=True, y0=50.0, step=3.0)
+        self.assertAlmostEqual(tag['y'], 50.0 + (9.0 * 7 + 1.0) / 2.0, delta=0.01)        # eight characters, each line three text characters long at 3 points a character
+
+    def test_one_character_lines_that_do_not_lie_along_a_line_are_not_one_tag(self):
+        class Scattered(ShorthandTextpage):
+            def get_charbox(self, index, loose=False):
+                left, bottom = (index * 1000.0 % 4000.0) / 4.0, (index * 337.0 % 900.0)
+                return (left, bottom, left + 1.0, bottom + 8.0)
+
+        text = '\r\n'.join('21-24SD') + '\r\n'
+        self.assertEqual(read_page_tags(Scattered(text), (1, 0, 0, 1, 0, 0), lambda matrix, x, y: (x, y)), [])
+
+    def test_one_character_lines_that_zigzag_or_run_back_are_not_one_tag(self):
+        class Zigzag(ShorthandTextpage):
+            def get_charbox(self, index, loose=False):
+                character = index // 3
+                left, bottom = character * 9.0, (12.0 if character % 2 else 0.0)          # close enough together, but every other character is a line's width off
+                return (left, bottom, left + 1.0, bottom + 8.0)
+
+        class Backwards(ShorthandTextpage):
+            def get_charbox(self, index, loose=False):
+                character = index // 3
+                character = {2: 3, 3: 2}.get(character, character)                         # the third and fourth characters trade places along the line
+                return (character * 9.0, 10.0, character * 9.0 + 1.0, 18.0)
+
+        text = '\r\n'.join('21-24SD') + '\r\n'
+        for textpage in (Zigzag(text), Backwards(text)):
+            self.assertEqual(read_page_tags(textpage, (1, 0, 0, 1, 0, 0), lambda matrix, x, y: (x, y)), [], type(textpage).__name__)
+        self.assertEqual(len(read_page_tags(ShorthandTextpage(text, step=3.0), (1, 0, 0, 1, 0, 0), lambda matrix, x, y: (x, y))), 1)
+
+    def test_a_real_pdf_gives_its_shorthand_tags_with_their_place_on_the_page(self):
+        content = ('0 g 100 100 300 10 re f BT /F1 10 Tf 200 400 Td (21-24SD) Tj ET BT /F1 10 Tf 300 300 Td (12-30asw) Tj ET BT /F1 10 Tf 0 1 -1 0 500 100 Tm (30-30roller door) Tj ET '
+                   'BT /F1 10 Tf 50 50 Td (03-10 Layouts) Tj ET')
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'shorthand.pdf'
+            path.write_bytes(raw_pdf(content))
+            page = extract_pdf(path)['pages'][0]
+        by_code = {tag['code']: tag for tag in page['openingTags']}
+        self.assertEqual(sorted(by_code), ['ASW', 'ROLLER DOOR', 'SD'])
+        self.assertEqual((by_code['SD']['kind'], by_code['SD']['widthMm'], by_code['SD']['heightMm']), ('door', 2400.0, 2100.0))
+        self.assertAlmostEqual(by_code['SD']['y'], 595 - 400 - 4, delta=8)
+        self.assertEqual((by_code['ASW']['kind'], by_code['ASW']['widthMm'], by_code['ASW']['heightMm']), ('window', 3000.0, 1200.0))
+        self.assertEqual((by_code['ROLLER DOOR']['kind'], by_code['ROLLER DOOR']['widthMm']), ('door', 3000.0))
+        self.assertAlmostEqual(by_code['ROLLER DOOR']['x'], 500 - 4, delta=8)        # turned a quarter: the text runs up the page at x 500
+
+    def test_roller_sectional_and_panelift_doors_never_set_the_sheet_s_door_head_and_other_doors_do(self):
+        overhead = read_shorthand('21-24SD\r\n30-30roller door\r\n21-48panelift door\r\n')
+        self.assertEqual(len(overhead), 3)
+        self.assertIsNone(door_head_mm(overhead))
+        ordinary = tags_from_lines([line('870 @ 2040', 100, 100)])
+        self.assertEqual(door_head_mm(overhead + ordinary), 2040.0)
+        sliding = read_shorthand('20-09ASD\r\n')           # an ordinary sliding door, 2000 high
+        self.assertEqual(door_head_mm(sliding), 2000.0)
+        # a door with no stated height says nothing about the head
+        self.assertIsNone(door_head_mm(read_shorthand('870\r\nCSD\r\n', x0=100.0)))
+
+    def test_a_door_with_no_stated_height_takes_the_sheet_s_head_and_a_stated_height_is_its_own(self):
+        (cavity,) = read_shorthand('870\r\nCSD\r\n', x0=100.0)
+        self.assertEqual(opening_levels(cavity, 2040.0, 2100.0), (2040.0, 0.0))
+        self.assertEqual(opening_levels(cavity, None, 2100.0), (2100.0, 0.0))
+        (sectional,) = read_shorthand('21-24SD\r\n')
+        self.assertEqual(opening_levels(sectional, 2040.0, 2100.0), (2100.0, 0.0))
+
+    def test_a_shorthand_tag_matches_an_opening_of_about_its_width_and_no_other(self):
+        tag = shorthand_tags_from_lines([line('21-09SD', 1400, 600, 60)])[0]
+        self.assertEqual(match_tags([tag], [GAP], 1.0), ({0: tag}, []))                      # 900 mm against the 870 mm gap
+        far = shorthand_tags_from_lines([line('21-24SD', 1400, 600, 60)])[0]
+        self.assertEqual(match_tags([far], [GAP], 1.0), ({}, [far]))                         # 2400 mm against 870
+
+    def test_cleaned_tags_keep_what_makes_them_shorthand_and_a_missing_height_only_for_a_shorthand_door(self):
+        tags = read_shorthand('21-24SD\r\n12-30asw\r\n870\r\nCSD\r\n', x0=100.0)
+        again = clean_tags(tags)
+        self.assertEqual(again, tags)
+        door = dict(tags[0], heightMm=None)
+        window = dict(tags[1], heightMm=None)
+        plain = dict(tags_from_lines([line('870 @ 2040', 100, 100)])[0], heightMm=None)
+        self.assertEqual(clean_tags([door, window, plain]), [dict(door, heightMm=None)])
+        self.assertEqual(clean_tags([dict(tags[0], overhead='yes', type=5)])[0].get('overhead'), None)
+        self.assertEqual(len(clean_tags([dict(tags[0], type='x' * 200)])[0]['type']), 40)
+
+    def test_the_reader_does_not_read_a_digit_line_for_every_number_on_a_page(self):
+        # only a width followed at once by a code line has its characters measured
+        class Counting(ShorthandTextpage):
+            calls = 0
+
+            def get_charbox(self, index, loose=False):
+                Counting.calls += 1
+                return super().get_charbox(index, loose)
+
+        text = '\r\n'.join(['1200', '3000', '4500', '870', '2040', 'ROOM 1', '21-24SD']) + '\r\n'
+        Counting.calls = 0
+        read_page_tags(Counting(text), (1, 0, 0, 1, 0, 0), lambda matrix, x, y: (x, y))
+        self.assertLess(Counting.calls, 40)
 
 
 if __name__ == '__main__':

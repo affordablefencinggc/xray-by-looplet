@@ -1,0 +1,415 @@
+{
+  "schema": "xray.delivery-evidence-index/v1",
+  "date": "2026-10-27",
+  "branch": "feature/t7-recorded-views",
+  "codeSnapshot": "a5218e5d3bd11d81e774e4ef8a934af90d380890",
+  "commits": {
+    "t7CodeH0": "59cab5345a2773c6bbde3acad28cc31c9390fa27",
+    "integratedCodeH0": "b13d9c822ef2d9b1843bd7c1343516c81a8db41f",
+    "browserSource": "08eada20ad00e38b3426a6943d04f6546c92e747",
+    "finalH1": "a5bece48d695fa14eababd3c5174518cf08e7830"
+  },
+  "t7BrowserEvidence": [
+    {
+      "row": "R-07(b)",
+      "result": "PASS",
+      "sourceCommit": "08eada20ad00e38b3426a6943d04f6546c92e747",
+      "passingChecks": 10,
+      "screenshots": 4,
+      "browserErrors": 0,
+      "checkIds": [
+        "record-has-the-note",
+        "restore-shows-the-recorded-trace",
+        "download-is-a-png",
+        "png-includes-the-recorded-note",
+        "png-preserves-the-canvas-and-adds-a-note-footer"
+      ],
+      "json": "proof/growth/2026-10-27-r08-r07-recorded-view-backup-export/browser/r07-recorded-png.json",
+      "jsonSha256": "d37191c9bb57397bf1c8f93052637712922734d36b36e8d44d8421d743401d95",
+      "exports": [
+        {
+          "viewport": "desktop-1280x800",
+          "path": "exports/desktop-1280x800-recorded-view.png",
+          "sha256": "383a7f7bd4c8440b5be3e8242c9f9fee22b1741547b223da54d03ae0aae6a697",
+          "dimensions": {
+            "width": 1278,
+            "height": 512
+          },
+          "canvasSize": {
+            "width": 1278,
+            "height": 480
+          },
+          "footerText": "Recorded view note: T7 synthetic view note: north corner"
+        },
+        {
+          "viewport": "tablet-834x1112",
+          "path": "exports/tablet-834x1112-recorded-view.png",
+          "sha256": "77ceba2458483102bf399d5d0f2123f0f93111f8716969916f0e94b33a3f390a",
+          "dimensions": {
+            "width": 832,
+            "height": 699
+          },
+          "canvasSize": {
+            "width": 832,
+            "height": 667
+          },
+          "footerText": "Recorded view note: T7 synthetic view note: north corner"
+        }
+      ],
+      "superseded": true,
+      "supersededBy": "proof/growth/2026-10-28-t7-review-fixes/browser/r07-high-dpi-building-viewer.json and browser/r07-plan-view.json",
+      "supersededReason": "The later plan-view and 2x pixel-density checks close findings not covered by this earlier run."
+    },
+    {
+      "row": "R-08(b)",
+      "result": "PASS",
+      "sourceCommit": "08eada20ad00e38b3426a6943d04f6546c92e747",
+      "passingChecks": 28,
+      "screenshots": 16,
+      "browserErrors": 0,
+      "checkIds": [
+        "synthetic-plan-trace-is-visible",
+        "view-and-note-are-recorded",
+        "one-source-bound-view-is-saved",
+        "record-key-matches-project-document-and-source",
+        "backup-contains-the-exact-record",
+        "backup-view-retains-the-note-and-source-identity",
+        "view-record-is-absent-before-restore",
+        "removed-view-is-not-shown-before-restore",
+        "impact-review-shows-view-as-add",
+        "restore-writes-back-the-exact-view-record",
+        "restored-workspace-is-ready",
+        "visualise-navigation-is-available-after-restore",
+        "restored-project-shows-the-recorded-note",
+        "restored-camera-matches-the-recorded-camera-and-source"
+      ],
+      "json": "proof/growth/2026-10-27-r08-r07-recorded-view-backup-export/browser/r08-backup-restore.json",
+      "jsonSha256": "454995a12bf772aa651db66b35596b042f86950b6d6570e563b16fa493e6832d",
+      "exports": [
+        {
+          "viewport": "desktop-1280x800",
+          "path": "exports/desktop-1280x800-project-backup.json",
+          "sha256": "8b79b03233cd6c53106056aa1635d39a65764138d5da5e7dd144bf7b6ac3353b",
+          "format": "xray.workspace-backup/v3",
+          "modelViewCount": 1,
+          "recordKey": [
+            "job-f8db1ef8-643b-43dc-a4f2-f1ff7a7c8fdb",
+            "document-6632990b-aa39-447b-99c3-334812ea67be",
+            "c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198"
+          ]
+        },
+        {
+          "viewport": "tablet-834x1112",
+          "path": "exports/tablet-834x1112-project-backup.json",
+          "sha256": "92f5adcbc385d18c50d9dcefe08cfb13f2730919fc1bb79edcf7a7301d1d81f6",
+          "format": "xray.workspace-backup/v3",
+          "modelViewCount": 1,
+          "recordKey": [
+            "job-e9597b5e-02ac-4180-8e7c-24f89a44bcdd",
+            "document-fbf3f9d9-6c6c-4646-a580-8b23ec747995",
+            "c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198"
+          ]
+        }
+      ],
+      "superseded": true,
+      "supersededBy": "proof/growth/2026-10-28-t7-backup-restore-review/browser/r08-cross-project-omitted-records.json",
+      "supersededReason": "The earlier capture 07 duplicated capture 06 and did not show the restored note."
+    }
+  ],
+  "t7FocusedSuite": {
+    "passed": 194,
+    "failed": 0,
+    "source": "proof/growth/2026-10-25-r08-record-restore/tests/viewpoint-record-suite.log",
+    "sha256": "dc59637611ef85beb3314eea6096f3c417bcfc4c7a6f78e10543f3986e0d8316"
+  },
+  "integratedSourceSuite": {
+    "passed": 4454,
+    "skipped": 1,
+    "failed": 0,
+    "source": "proof/growth/2026-10-27-r08-r07-recorded-view-backup-export/h1/source-tests-after-integration.log",
+    "sha256": "ac39e2382f0c06e854e1fb97b9b8ff872de082624c2c85388c54dd7bcecf4276"
+  },
+  "refreshedPartialRowSuites": [
+    {
+      "row": "X-07",
+      "passed": 26,
+      "source": "proof/growth/2026-10-22-x07-layout-proposal-review/tests/layout-ai-suite.log",
+      "sha256": "65bb0e44e748d03fa23b95853d4b2244760c1920d0328134311f2f125c4bda61"
+    },
+    {
+      "row": "U-05",
+      "passed": 4,
+      "source": "proof/growth/2026-10-22-u05-focus-contrast-labels/tests/focus-contrast-suite.log",
+      "sha256": "e568834ad5a083b54878c13879f3f5da62f43b2bc1a753a2cde08752e7faca7e"
+    },
+    {
+      "row": "U-06",
+      "passed": 3,
+      "source": "proof/growth/2026-10-22-u06-touch-no-clipping/tests/touch-targets-suite.log",
+      "sha256": "98dc47e60e9e10be95e97d0b889c238fddfcf76a5c76daffc3e10013239e2dcb"
+    },
+    {
+      "row": "Z-09",
+      "passed": 84,
+      "source": "proof/growth/2026-10-22-z09-resource-limits/tests/z09-storage-suites.log",
+      "sha256": "9662fab7c45f50c502bff92d5cc2685ba89ad2e194567a2873a8eb10a0899aa2"
+    },
+    {
+      "row": "Z-12",
+      "passed": 9,
+      "source": "proof/growth/2026-10-22-z12-proof-expiry/tests/proof-expiry-suite.log",
+      "sha256": "d8353e4781c575899d16ffc60bb86749e56b96d091fef663ee39a4a2949aa8ba"
+    },
+    {
+      "row": "C-12",
+      "passed": 4,
+      "source": "proof/growth/2026-10-22-c12-free-dimensions/tests/free-dimensions-suite.log",
+      "sha256": "68cbcd13dd2dcb7cb8252985370927305076de8a8db65167afed0294def2348c"
+    },
+    {
+      "row": "T-05",
+      "passed": 7,
+      "source": "proof/growth/2026-10-22-t05-roof-basis/tests/roof-basis-suite.log",
+      "sha256": "b03cc52b728023c55b815fb2bb92a02220ca5b80cf96951700d6000fe8d3a283"
+    }
+  ],
+  "refreshedPartialTotals": {
+    "passed": 137,
+    "screenshotsInspected": 28
+  },
+  "integratedViewerReplays": {
+    "R01": 48,
+    "R02": 38,
+    "R14": 24,
+    "source": "proof/growth/2026-10-27-r08-r07-recorded-view-backup-export/h1/dependent-row-refresh.log",
+    "sha256": "b51baab89c994aa6d5e33abd4f5b20f471c4520010f2889fb7b0957468493737"
+  },
+  "h2RowVerifiers": {
+    "packages": 11,
+    "passed": 127,
+    "failed": 0,
+    "h0": "b13d9c822ef2d9b1843bd7c1343516c81a8db41f",
+    "h1": "a5bece48d695fa14eababd3c5174518cf08e7830",
+    "packageEvidence": [
+      {
+        "row": "C-12",
+        "checks": 11,
+        "verifier": "proof/growth/2026-10-22-c12-free-dimensions/verify.mjs",
+        "verifierSha256": "3714478798153d8183ce8071975d415dbc315fbab2e3bdea4c2bb2dbe1781c54",
+        "log": "proof/growth/2026-10-22-c12-free-dimensions/verification.log",
+        "logSha256": "d0ac5e1a7451071678cf2bc3dd63fc77fb3001ed0551c68abef9fc9b317a46f6",
+        "h0": "b13d9c822ef2d9b1843bd7c1343516c81a8db41f",
+        "h1": "a5bece48d695fa14eababd3c5174518cf08e7830"
+      },
+      {
+        "row": "T-05",
+        "checks": 11,
+        "verifier": "proof/growth/2026-10-22-t05-roof-basis/verify.mjs",
+        "verifierSha256": "09cb66c833139a96306484da65900f0e583cbd6840acd483e6b2dd7485403040",
+        "log": "proof/growth/2026-10-22-t05-roof-basis/verification.log",
+        "logSha256": "1c7f7c78678254053d980e883eaa672c8b722f584e59baaa83c5264a889d76f6",
+        "h0": "b13d9c822ef2d9b1843bd7c1343516c81a8db41f",
+        "h1": "a5bece48d695fa14eababd3c5174518cf08e7830"
+      },
+      {
+        "row": "U-05",
+        "checks": 11,
+        "verifier": "proof/growth/2026-10-22-u05-focus-contrast-labels/verify.mjs",
+        "verifierSha256": "ae3c3400eba9bb1169153ae6758ca3886acf9eb9a47afd3b3ee51cf34afa4304",
+        "log": "proof/growth/2026-10-22-u05-focus-contrast-labels/verification.log",
+        "logSha256": "0174393fccc280142d3d006312e941345a3f5ba03632b99504881fae4a38ec69",
+        "h0": "b13d9c822ef2d9b1843bd7c1343516c81a8db41f",
+        "h1": "a5bece48d695fa14eababd3c5174518cf08e7830"
+      },
+      {
+        "row": "U-06",
+        "checks": 11,
+        "verifier": "proof/growth/2026-10-22-u06-touch-no-clipping/verify.mjs",
+        "verifierSha256": "f29ba63afad7bebe8b4be01537cbc92dc9d4e0e14b6e6ee29f575a730cafb22a",
+        "log": "proof/growth/2026-10-22-u06-touch-no-clipping/verification.log",
+        "logSha256": "5f0aa0d9cc02916f1ad73cc57035aa8e192f3a3e8a36d093bf1c7d06203d690d",
+        "h0": "b13d9c822ef2d9b1843bd7c1343516c81a8db41f",
+        "h1": "a5bece48d695fa14eababd3c5174518cf08e7830"
+      },
+      {
+        "row": "X-07",
+        "checks": 11,
+        "verifier": "proof/growth/2026-10-22-x07-layout-proposal-review/verify.mjs",
+        "verifierSha256": "b7b56b49c6f591dde5620e4ff4a2ce33a87a544725ab9d9e5a87e1c92efc21d0",
+        "log": "proof/growth/2026-10-22-x07-layout-proposal-review/verification.log",
+        "logSha256": "edaabfed31c94cf61d9f2c24c8f90607672affec4d46d79d9c79740a2de50f17",
+        "h0": "b13d9c822ef2d9b1843bd7c1343516c81a8db41f",
+        "h1": "a5bece48d695fa14eababd3c5174518cf08e7830"
+      },
+      {
+        "row": "Z-09",
+        "checks": 11,
+        "verifier": "proof/growth/2026-10-22-z09-resource-limits/verify.mjs",
+        "verifierSha256": "6f790cba8ef9ee592cb9ebe6dcfef9365f5123c61d3dec6e2fea631a44fdeae7",
+        "log": "proof/growth/2026-10-22-z09-resource-limits/verification.log",
+        "logSha256": "6fdcfb8a7e6d96679842edd6fba37dc123313e36a1d13d8cefd1bf0a1dae38d7",
+        "h0": "b13d9c822ef2d9b1843bd7c1343516c81a8db41f",
+        "h1": "a5bece48d695fa14eababd3c5174518cf08e7830"
+      },
+      {
+        "row": "Z-12",
+        "checks": 11,
+        "verifier": "proof/growth/2026-10-22-z12-proof-expiry/verify.mjs",
+        "verifierSha256": "9379d27fde7d29a6dc7409d74e3f43ebe8a68a90d0366df9eb29c5c73d6db3a2",
+        "log": "proof/growth/2026-10-22-z12-proof-expiry/verification.log",
+        "logSha256": "dedafa4e551bc8513f8f5d177c291fde6e7f5cc6298b395dc4e78b237d0e4501",
+        "h0": "b13d9c822ef2d9b1843bd7c1343516c81a8db41f",
+        "h1": "a5bece48d695fa14eababd3c5174518cf08e7830"
+      },
+      {
+        "row": "R-01",
+        "checks": 11,
+        "verifier": "proof/growth/2026-10-25-r01-orbit-pan-zoom-fit/verify.mjs",
+        "verifierSha256": "bf275305eb1f382275e08fced93ae8581d21912031f59254bdb8710dca714e98",
+        "log": "proof/growth/2026-10-25-r01-orbit-pan-zoom-fit/verification.log",
+        "logSha256": "67ce6a5298e7b13bcba8e4bdc5ab127b65cc2a8f8a37bf61db19d675bd71abf5",
+        "h0": "b13d9c822ef2d9b1843bd7c1343516c81a8db41f",
+        "h1": "a5bece48d695fa14eababd3c5174518cf08e7830"
+      },
+      {
+        "row": "R-02",
+        "checks": 11,
+        "verifier": "proof/growth/2026-10-25-r02-fly-walk/verify.mjs",
+        "verifierSha256": "90b9e5860785ed5d99fb3dd67fb8e5cae53e3cb66a12b36fb071497b9c684752",
+        "log": "proof/growth/2026-10-25-r02-fly-walk/verification.log",
+        "logSha256": "1c8e439212a79a468aa09d869abbe791ac3e420ca98865a9864db8dfa514cdc4",
+        "h0": "b13d9c822ef2d9b1843bd7c1343516c81a8db41f",
+        "h1": "a5bece48d695fa14eababd3c5174518cf08e7830"
+      },
+      {
+        "row": "R-07+R-08",
+        "checks": 17,
+        "verifier": "proof/growth/2026-10-25-r08-record-restore/verify.mjs",
+        "verifierSha256": "b70929d22b396b22e10a43fd346189cfed1e2ca293afe4908842fcaa0a6f8535",
+        "log": "proof/growth/2026-10-25-r08-record-restore/verification.log",
+        "logSha256": "3defa3f0f0e01a5a51f5c5036701709cffc65730fbb22b0c2e07eb3b9db6d6eb",
+        "h0": "b13d9c822ef2d9b1843bd7c1343516c81a8db41f",
+        "h1": "a5bece48d695fa14eababd3c5174518cf08e7830"
+      },
+      {
+        "row": "R-14",
+        "checks": 11,
+        "verifier": "proof/growth/2026-10-25-r14-3d-keyboard-export/verify.mjs",
+        "verifierSha256": "0333e7fa32efd18fa5529c01cb6d88f961a7c8afb4fa00017962448ca1f2b011",
+        "log": "proof/growth/2026-10-25-r14-3d-keyboard-export/verification.log",
+        "logSha256": "c15c04af9460602749356397818815e930686b189bf5ff0b1f35bc2a666fc120",
+        "h0": "b13d9c822ef2d9b1843bd7c1343516c81a8db41f",
+        "h1": "a5bece48d695fa14eababd3c5174518cf08e7830"
+      }
+    ]
+  },
+  "postH2": {
+    "planningTests": {
+      "passed": 34,
+      "failed": 0,
+      "command": "node --test --test-reporter=tap planning/professional-coverage/assessment.test.mjs planning/professional-coverage/audit-crosswalk.test.mjs planning/professional-coverage/audit-reference-lock.test.mjs planning/professional-coverage/evidence-paths.test.mjs planning/industry-work/coordination.test.mjs",
+      "source": "proof/growth/2026-10-27-r08-r07-recorded-view-backup-export/h2/planning-tests-after-final-pins.log",
+      "sha256": "28e9ed6a06cc2e3d92c9f1d02fc5676c6f1cb3c1a8e64bb46b50e91b1450594f"
+    },
+    "proofExpiry": {
+      "verifiedCurrent": 15,
+      "verifiedExpired": 0,
+      "verifiedUnpinned": 0,
+      "partialFresh": 43,
+      "partialStale": 0,
+      "source": "proof/growth/2026-10-27-r08-r07-recorded-view-backup-export/h2/proof-expiry-after-h2.log",
+      "sha256": "5178d8bb99494de2c8d25b326ffdd9e214954e7324642afdec2621e99348651d"
+    },
+    "z12": {
+      "result": "PASS",
+      "sourceCommit": "a5218e5d3bd11d81e774e4ef8a934af90d380890",
+      "summary": {
+        "verified": 15,
+        "current": 15,
+        "expired": 0,
+        "unpinned": 0,
+        "partialFresh": 43,
+        "partialStale": 0
+      },
+      "source": "proof/growth/2026-10-22-z12-proof-expiry/browser/z12-proof-expiry.json",
+      "sourceSha256": "7d8b171926567dec42a6d23bd704b082ef5191c188a5f8eb393a266cfb027db4",
+      "harnessLog": "proof/growth/2026-10-27-r08-r07-recorded-view-backup-export/h2/z12-harness-after-h2.log"
+    },
+    "registerWide": {
+      "tickedOutsidePricing": 42,
+      "current": 1,
+      "expired": 16,
+      "noPin": 25,
+      "noDeps": 0,
+      "source": "proof/growth/2026-10-27-r08-r07-recorded-view-backup-export/h2/register-wide-after-h2.json",
+      "sha256": "04a0ed719f53edb06ca6adf9bc1bfde4db0aea3e42fdb03c6787a7c7b082d713"
+    },
+    "coverageRegeneration": "proof/growth/2026-10-27-r08-r07-recorded-view-backup-export/h2/coverage-regeneration-after-final-pins.log"
+  },
+  "scope": {
+    "syntheticOnly": false,
+    "pixelEqualityClaimed": false,
+    "packagesInstalled": 0,
+    "preservedR02UnopenedUnstagedUnmodified": 12,
+    "t7AndReproofRowStatesChanged": false,
+    "separateElectricalMergeStateChanges": 4,
+    "fixtures": {
+      "backupRestore": "synthetic plan trace and one synthetic document",
+      "highDensityRecordedPng": "bundled public Ruffles reconstruction from public/models/ruffles/source.pdf",
+      "customerPlanUsed": false
+    }
+  },
+  "registerReconciliation": {
+    "source": "proof/growth/2026-10-27-r08-r07-recorded-view-backup-export/h2/delivery-claims-reconciliation.log",
+    "sha256": "e519871e9737d44eec32a29a4ec0e0fa3fd8b74e9d0cc64662140d16421647e1",
+    "t7H0": "59cab5345a2773c6bbde3acad28cc31c9390fa27",
+    "h1": "a5bece48d695fa14eababd3c5174518cf08e7830",
+    "tipAtAudit": "f3ee88f6f5dc02c3e57748c8c89080faff4443cd",
+    "parsedStateRows": 367,
+    "changedFromT7H0": 4,
+    "changedFromH1": 0,
+    "t7AndReproofRowsCompared": 12,
+    "t7AndReproofRowsChanged": 0,
+    "separateMerge": "5650618e4700b009e4d29454550dd2df7d272101",
+    "separateMergeRows": [
+      {
+        "before": "unchecked/gap",
+        "id": "N-09",
+        "after": "unchecked/partial"
+      },
+      {
+        "before": "unchecked/gap",
+        "id": "N-10",
+        "after": "unchecked/partial"
+      },
+      {
+        "before": "unchecked/gap",
+        "id": "N-11",
+        "after": "unchecked/partial"
+      },
+      {
+        "before": "unchecked/gap",
+        "id": "N-13",
+        "after": "unchecked/partial"
+      }
+    ],
+    "productSourceChangesFromIntegratedCodeToH2": 0,
+    "productSourceChangesFromH2ToTip": 0
+  },
+  "supersededExpectedRedRuns": [
+    {
+      "json": "proof/growth/2026-10-27-r08-r07-recorded-view-backup-export/browser/r07-recorded-png-red-without-note.json",
+      "exportsRemoved": true,
+      "current": "proof/growth/2026-10-28-t7-review-fixes/browser/r07-plan-view-red-final-plan-validator.json and browser/r07-high-dpi-red-missing-pixel-scale.json"
+    },
+    {
+      "json": "proof/growth/2026-10-27-r08-r07-recorded-view-backup-export/browser/r08-backup-restore-red-without-view-backup.json",
+      "exportsRemoved": true,
+      "current": "proof/growth/2026-10-28-t7-backup-restore-review/browser/r08-cross-project-red-pre-review-fixes.json"
+    }
+  ],
+  "reviewFixEvidence": [
+    "proof/growth/2026-10-28-t7-review-fixes/h2/delivery-evidence-index.json",
+    "proof/growth/2026-10-28-t7-backup-restore-review/h2/delivery-evidence-index.json"
+  ]
+}

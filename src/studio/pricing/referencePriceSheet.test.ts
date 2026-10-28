@@ -6,6 +6,7 @@ import {
   persistReferencePriceSheet,
   readReferencePriceSheet,
   referencePriceSheetKey,
+  ReferenceRatesNotSavedError,
 } from "./referencePriceSheet.ts";
 
 function storageFixture() {
@@ -57,4 +58,25 @@ test("stale saves are rejected before they can overwrite a changed project sheet
   const session = readReferencePriceSheet(storage, "project-a");
   storage.setItem(referencePriceSheetKey("project-a"), JSON.stringify({ currency: "AUD", rows: [] }));
   assert.throws(() => persistReferencePriceSheet(storage, session, emptyReferencePriceSheet()), /another window/);
+});
+
+test("a full browser and a newer copy are told apart: the thrown reason is the one to show, in words (B-13, B-12)", () => {
+  const key = referencePriceSheetKey("project-a");
+  const data = new Map<string, string>();
+  let full = false;
+  const storage = {
+    getItem: (k: string) => data.get(k) ?? null,
+    setItem: (k: string, v: string) => { if (full) throw new DOMException("Failed to execute 'setItem' on 'Storage': Setting the value of '" + k + "' exceeded the quota.", "QuotaExceededError"); data.set(k, v); },
+  };
+  const session = readReferencePriceSheet(storage, "project-a");
+  full = true;
+  let reason = "";
+  try { persistReferencePriceSheet(storage, session, { currency: "AUD", rows: [{ id: "r", description: "Post", unit: "each", rate: "5" }] }); } catch (e) { assert.ok(e instanceof ReferenceRatesNotSavedError); reason = e.message; }
+  assert.match(reason, /This browser's storage is full/);
+  assert.ok(!/setItem|Failed to execute|exceeded the quota/.test(reason), reason);
+  assert.equal(data.get(key) ?? null, null, "nothing was written");
+  full = false;
+  data.set(key, JSON.stringify({ currency: "NZD", rows: [] }));
+  try { persistReferencePriceSheet(storage, session, emptyReferencePriceSheet()); assert.fail("a stale save must be refused"); } catch (e) { assert.ok(e instanceof ReferenceRatesNotSavedError); assert.match(e.message, /changed in another window\. Reload before saving/); assert.ok(!/storage is full/.test(e.message)); }
+  assert.equal(data.get(key), JSON.stringify({ currency: "NZD", rows: [] }), "the newer bytes survive");
 });

@@ -1,3 +1,4 @@
+import { isStorageFullFailure, storageWriteFailure } from "../lib/storageFailure.ts";
 import {
   MAX_PLAN_BYTES,
   MAX_PLAN_BATCH_BYTES,
@@ -506,7 +507,7 @@ export function createBrowserPlanStore(): PlanContentStore {
       const fail = () => {
         if (failed) return;
         failed = true;
-        reject(abortReason ?? new Error(`Could not ${operation} plan content: ${transaction.error?.message ?? "the browser storage transaction failed"}`));
+        reject(abortReason ?? (isStorageFullFailure(transaction.error) ? new Error(storageWriteFailure("The drawing", transaction.error)) : new Error(`Could not ${operation} plan content: ${transaction.error?.message?.trim() || "the browser storage transaction failed"}`)));
       };
       transaction.onabort = fail;
       transaction.onerror = fail;

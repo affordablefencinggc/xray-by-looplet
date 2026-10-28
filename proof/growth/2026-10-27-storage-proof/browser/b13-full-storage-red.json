@@ -1,0 +1,2679 @@
+{
+  "schema": "xray.b13.full-storage-modules/v2",
+  "baseUrl": "http://127.0.0.1:8122/",
+  "mode": "red",
+  "startedAt": "2026-10-27T19:10:12.660Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "093448b45419753f71899d31c12367c4158db971",
+    "subject": "fix(storage): the connection review's refusal sits beside Save, and the reference rates sentence agrees with its subject",
+    "changes": "M src/studio/ConnectionTrialPanel.tsx\n M src/studio/FramingSettings.tsx\n M src/studio/ProjectMaterialsPanel.tsx\n M src/studio/SettingsRail.tsx\n M src/studio/SiteImport.tsx\n M src/studio/SourceTakeoffPanel.tsx\n M src/studio/Studio.tsx\n M src/studio/TakeoffItemsPanel.tsx\n M src/studio/architect/sheetReferenceRules.ts\n M src/studio/construction/connectionTrial.ts\n M src/studio/construction/takeoffTransfer.ts\n M src/studio/documents.ts\n M src/studio/evidence.ts\n M src/studio/exportLogBrowser.ts\n M src/studio/framingDefaults.ts\n M src/studio/framingDefaultsStore.ts\n M src/studio/pricing/referencePriceSheet.ts\n M src/studio/projectMaterialsPersistence.ts\n M src/studio/siteLibrary.ts\n M src/studio/store.ts"
+  },
+  "runs": [
+    {
+      "id": "settings",
+      "label": "Display and measurement choices",
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "opened",
+          "pass": true,
+          "text": "Display and measurement choices: screen open, 0 stored record(s) before the edit"
+        },
+        {
+          "id": "storage-full",
+          "pass": true,
+          "text": "localStorage filled: 16 chunks, 9 tail characters, writes that grow a record can still fit: false"
+        },
+        {
+          "id": "stored-bytes-unchanged",
+          "pass": true,
+          "text": "stored records after the refused edit: byte for byte as they were"
+        },
+        {
+          "id": "says-so-in-words",
+          "pass": false,
+          "text": "the person reads: \"\""
+        },
+        {
+          "id": "no-raw-exception",
+          "pass": true,
+          "text": "no browser exception text, no empty reason, no bare colon in: \"\""
+        },
+        {
+          "id": "retry-stores-it",
+          "pass": true,
+          "text": "after the space is freed the same edit is stored: true"
+        },
+        {
+          "id": "failure-notice-cleared",
+          "pass": true,
+          "text": "the refusal notice is gone after the save worked: \"\""
+        },
+        {
+          "id": "survives-reload",
+          "pass": true,
+          "text": "after a reload the stored records still hold the edit: true"
+        }
+      ],
+      "shots": [
+        "runs-red/desktop-1280x800/01-settings-full-refused.png",
+        "runs-red/desktop-1280x800/03-settings-after-retry.png"
+      ],
+      "browserErrors": [],
+      "seconds": 15,
+      "result": "FAIL"
+    },
+    {
+      "id": "framing",
+      "label": "Framing defaults",
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "opened",
+          "pass": true,
+          "text": "Framing defaults: screen open, 0 stored record(s) before the edit"
+        },
+        {
+          "id": "storage-full",
+          "pass": true,
+          "text": "localStorage filled: 16 chunks, 9 tail characters, writes that grow a record can still fit: false"
+        },
+        {
+          "id": "stored-bytes-unchanged",
+          "pass": true,
+          "text": "stored records after the refused edit: byte for byte as they were"
+        },
+        {
+          "id": "says-so-in-words",
+          "pass": false,
+          "text": "the person reads: \"\""
+        },
+        {
+          "id": "no-raw-exception",
+          "pass": true,
+          "text": "no browser exception text, no empty reason, no bare colon in: \"\""
+        },
+        {
+          "id": "retry-stores-it",
+          "pass": true,
+          "text": "after the space is freed the same edit is stored: true"
+        },
+        {
+          "id": "failure-notice-cleared",
+          "pass": true,
+          "text": "the refusal notice is gone after the save worked: \"\""
+        },
+        {
+          "id": "survives-reload",
+          "pass": true,
+          "text": "after a reload the stored records still hold the edit: true"
+        }
+      ],
+      "shots": [
+        "runs-red/desktop-1280x800/01-framing-full-refused.png",
+        "runs-red/desktop-1280x800/03-framing-after-retry.png"
+      ],
+      "browserErrors": [],
+      "seconds": 11,
+      "result": "FAIL"
+    },
+    {
+      "id": "rolepreset",
+      "label": "Where the app opens (Settings > Layout)",
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "opened",
+          "pass": true,
+          "text": "Where the app opens (Settings > Layout): screen open, 0 stored record(s) before the edit"
+        },
+        {
+          "id": "storage-full",
+          "pass": true,
+          "text": "localStorage filled: 16 chunks, 9 tail characters, writes that grow a record can still fit: false"
+        },
+        {
+          "id": "stored-bytes-unchanged",
+          "pass": true,
+          "text": "stored records after the refused edit: byte for byte as they were"
+        },
+        {
+          "id": "says-so-in-words",
+          "pass": false,
+          "text": "the person reads: \"\""
+        },
+        {
+          "id": "no-raw-exception",
+          "pass": true,
+          "text": "no browser exception text, no empty reason, no bare colon in: \"\""
+        },
+        {
+          "id": "retry-stores-it",
+          "pass": true,
+          "text": "after the space is freed the same edit is stored: true"
+        },
+        {
+          "id": "failure-notice-cleared",
+          "pass": true,
+          "text": "the refusal notice is gone after the save worked: \"\""
+        },
+        {
+          "id": "survives-reload",
+          "pass": true,
+          "text": "after a reload the stored records still hold the edit: true"
+        }
+      ],
+      "shots": [
+        "runs-red/desktop-1280x800/01-rolepreset-full-refused.png",
+        "runs-red/desktop-1280x800/03-rolepreset-after-retry.png"
+      ],
+      "browserErrors": [],
+      "seconds": 11,
+      "result": "FAIL"
+    },
+    {
+      "id": "refsheet",
+      "label": "Reference price sheet",
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "opened",
+          "pass": true,
+          "text": "Reference price sheet: screen open, 0 stored record(s) before the edit"
+        },
+        {
+          "id": "storage-full",
+          "pass": true,
+          "text": "localStorage filled: 16 chunks, 9 tail characters, writes that grow a record can still fit: false"
+        },
+        {
+          "id": "stored-bytes-unchanged",
+          "pass": true,
+          "text": "stored records after the refused edit: byte for byte as they were"
+        },
+        {
+          "id": "says-so-in-words",
+          "pass": false,
+          "text": "the person reads: \"Could not save. Your previous project reference rates are preserved.\""
+        },
+        {
+          "id": "no-raw-exception",
+          "pass": true,
+          "text": "no browser exception text, no empty reason, no bare colon in: \"Could not save. Your previous project reference rates are preserved.\""
+        },
+        {
+          "id": "retry-stores-it",
+          "pass": true,
+          "text": "after the space is freed the same edit is stored: true"
+        },
+        {
+          "id": "failure-notice-cleared",
+          "pass": true,
+          "text": "the refusal notice is gone after the save worked: \"\""
+        },
+        {
+          "id": "survives-reload",
+          "pass": true,
+          "text": "after a reload the stored records still hold the edit: true"
+        }
+      ],
+      "shots": [
+        "runs-red/desktop-1280x800/01-refsheet-full-refused.png",
+        "runs-red/desktop-1280x800/03-refsheet-after-retry.png"
+      ],
+      "browserErrors": [],
+      "seconds": 12,
+      "result": "FAIL"
+    },
+    {
+      "id": "sheetrefs",
+      "label": "Cross-sheet references",
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "opened",
+          "pass": true,
+          "text": "Cross-sheet references: screen open, 0 stored record(s) before the edit"
+        },
+        {
+          "id": "storage-full",
+          "pass": true,
+          "text": "localStorage filled: 12 chunks, 10 tail characters, writes that grow a record can still fit: false"
+        },
+        {
+          "id": "stored-bytes-unchanged",
+          "pass": true,
+          "text": "stored records after the refused edit: byte for byte as they were"
+        },
+        {
+          "id": "says-so-in-words",
+          "pass": false,
+          "text": "the person reads: \"Sheet references were not saved: Failed to execute 'setItem' on 'Storage': Setting the value of 'xray:sheet-references:v1:job-6848552b-48af-4409-a8e9-2dcbff77dad6' exceeded the quota.\""
+        },
+        {
+          "id": "no-raw-exception",
+          "pass": false,
+          "text": "no browser exception text, no empty reason, no bare colon in: \"Sheet references were not saved: Failed to execute 'setItem' on 'Storage': Setting the value of 'xray:sheet-references:v1:job-6848552b-48af-4409-a8e9-2dcbff77dad6' exceeded the quota.\""
+        },
+        {
+          "id": "typed-label-kept",
+          "pass": false,
+          "text": "the label typed before the refusal is still in the form: false"
+        },
+        {
+          "id": "retry-stores-it",
+          "pass": true,
+          "text": "after the space is freed the same edit is stored: true"
+        },
+        {
+          "id": "failure-notice-cleared",
+          "pass": true,
+          "text": "the refusal notice is gone after the save worked: \"\""
+        },
+        {
+          "id": "survives-reload",
+          "pass": true,
+          "text": "after a reload the stored records still hold the edit: true"
+        }
+      ],
+      "shots": [
+        "runs-red/desktop-1280x800/01-sheetrefs-full-refused.png",
+        "runs-red/desktop-1280x800/03-sheetrefs-after-retry.png"
+      ],
+      "browserErrors": [],
+      "seconds": 14,
+      "result": "FAIL"
+    },
+    {
+      "id": "connection",
+      "label": "Connection review",
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "opened",
+          "pass": true,
+          "text": "Connection review: screen open, 0 stored record(s) before the edit"
+        },
+        {
+          "id": "storage-full",
+          "pass": true,
+          "text": "localStorage filled: 15 chunks, 4 tail characters, writes that grow a record can still fit: false"
+        },
+        {
+          "id": "stored-bytes-unchanged",
+          "pass": true,
+          "text": "stored records after the refused edit: byte for byte as they were"
+        },
+        {
+          "id": "says-so-in-words",
+          "pass": false,
+          "text": "the person reads: \"Review was not saved: Failed to execute 'setItem' on 'Storage': Setting the value of 'xray:connection-trial:job-da9e6a90-9ccd-45ee-863f-c1282c9aa437:28fe1e51d38cbb1347e5875870b60bcd4ed9a9a0b9dc66e1bf5a611ce3f693f6' exceeded the quota.Retry restore\""
+        },
+        {
+          "id": "no-raw-exception",
+          "pass": false,
+          "text": "no browser exception text, no empty reason, no bare colon in: \"Review was not saved: Failed to execute 'setItem' on 'Storage': Setting the value of 'xray:connection-trial:job-da9e6a90-9ccd-45ee-863f-c1282c9aa437:28fe1e51d38cbb1347e5875870b60bcd4ed9a9a0b9dc66e1bf5a611ce3f693f6' exceeded the quota.Retry restore\""
+        },
+        {
+          "id": "typed-work-kept-through-retry-restore",
+          "pass": false,
+          "text": "after Retry restore the text typed before the refusal is still on screen: false"
+        },
+        {
+          "id": "case-error",
+          "pass": false,
+          "text": "locator.click: Timeout 60000ms exceeded. Call log: ?[2m - waiting for getByRole('region', { name: 'Structural connection counting trial' }).getByRole('button', { name: 'Save connection review' })?[22m ?[2m - locator resolved to <button disabled class=\"pill\">Save connection review</button>?[22m ?[2m - attempting click action?[22m ?[2m 2 x waiting for element to be visible, enabled and stable?[22m ?[2m - element is not enabled?[22m ?[2m - retrying click action?[22m ?[2m - waiting 20ms?[22m ?[2m 2 x waiting for element to be visible, enabled and stable?[22m ?[2m - element is not enabled?[22m ?[2m - retrying click action?[22m ?[2m - waiting 100ms?[22m ?[2m 115 x waiting for element to be visible"
+        }
+      ],
+      "shots": [
+        "runs-red/desktop-1280x800/01-connection-full-refused.png",
+        "runs-red/desktop-1280x800/02-connection-after-retry-restore.png"
+      ],
+      "browserErrors": [],
+      "seconds": 69,
+      "result": "FAIL"
+    },
+    {
+      "id": "srctakeoff",
+      "label": "Source takeoff",
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "opened",
+          "pass": true,
+          "text": "Source takeoff: screen open, 0 stored record(s) before the edit"
+        },
+        {
+          "id": "storage-full",
+          "pass": true,
+          "text": "localStorage filled: 15 chunks, 9 tail characters, writes that grow a record can still fit: false"
+        },
+        {
+          "id": "stored-bytes-unchanged",
+          "pass": true,
+          "text": "stored records after the refused edit: byte for byte as they were"
+        },
+        {
+          "id": "says-so-in-words",
+          "pass": false,
+          "text": "the person reads: \"\""
+        },
+        {
+          "id": "no-raw-exception",
+          "pass": true,
+          "text": "no browser exception text, no empty reason, no bare colon in: \"\""
+        },
+        {
+          "id": "retry-stores-it",
+          "pass": true,
+          "text": "after the space is freed the same edit is stored: true"
+        },
+        {
+          "id": "failure-notice-cleared",
+          "pass": true,
+          "text": "the refusal notice is gone after the save worked: \"\""
+        },
+        {
+          "id": "survives-reload",
+          "pass": true,
+          "text": "after a reload the stored records still hold the edit: true"
+        }
+      ],
+      "shots": [
+        "runs-red/desktop-1280x800/01-srctakeoff-full-refused.png",
+        "runs-red/desktop-1280x800/03-srctakeoff-after-retry.png"
+      ],
+      "browserErrors": [],
+      "seconds": 14,
+      "result": "FAIL"
+    },
+    {
+      "id": "recipes",
+      "label": "Recipe decisions",
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "opened",
+          "pass": true,
+          "text": "Recipe decisions: screen open, 1 stored record(s) before the edit"
+        },
+        {
+          "id": "storage-full",
+          "pass": true,
+          "text": "localStorage filled: 15 chunks, 7 tail characters, writes that grow a record can still fit: false"
+        },
+        {
+          "id": "stored-bytes-unchanged",
+          "pass": true,
+          "text": "stored records after the refused edit: byte for byte as they were"
+        },
+        {
+          "id": "says-so-in-words",
+          "pass": false,
+          "text": "the person reads: \"\""
+        },
+        {
+          "id": "no-raw-exception",
+          "pass": true,
+          "text": "no browser exception text, no empty reason, no bare colon in: \"\""
+        },
+        {
+          "id": "retry-stores-it",
+          "pass": true,
+          "text": "after the space is freed the same edit is stored: true"
+        },
+        {
+          "id": "failure-notice-cleared",
+          "pass": true,
+          "text": "the refusal notice is gone after the save worked: \"\""
+        },
+        {
+          "id": "survives-reload",
+          "pass": true,
+          "text": "after a reload the stored records still hold the edit: true"
+        }
+      ],
+      "shots": [
+        "runs-red/desktop-1280x800/01-recipes-full-refused.png",
+        "runs-red/desktop-1280x800/03-recipes-after-retry.png"
+      ],
+      "browserErrors": [],
+      "seconds": 24,
+      "result": "FAIL"
+    },
+    {
+      "id": "exportlog",
+      "label": "Export list",
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "opened",
+          "pass": true,
+          "text": "Export list: screen open, 0 stored record(s) before the edit"
+        },
+        {
+          "id": "storage-full",
+          "pass": true,
+          "text": "localStorage filled: 14 chunks, 13 tail characters, writes that grow a record can still fit: false"
+        },
+        {
+          "id": "stored-bytes-unchanged",
+          "pass": true,
+          "text": "stored records after the refused edit: byte for byte as they were"
+        },
+        {
+          "id": "says-so-in-words",
+          "pass": false,
+          "text": "the person reads: \"\""
+        },
+        {
+          "id": "no-raw-exception",
+          "pass": true,
+          "text": "no browser exception text, no empty reason, no bare colon in: \"\""
+        },
+        {
+          "id": "retry-stores-it",
+          "pass": true,
+          "text": "after the space is freed the same edit is stored: true"
+        },
+        {
+          "id": "failure-notice-cleared",
+          "pass": true,
+          "text": "the refusal notice is gone after the save worked: \"\""
+        },
+        {
+          "id": "survives-reload",
+          "pass": true,
+          "text": "after a reload the stored records still hold the edit: true"
+        }
+      ],
+      "shots": [
+        "runs-red/desktop-1280x800/01-exportlog-full-refused.png",
+        "runs-red/desktop-1280x800/03-exportlog-after-retry.png"
+      ],
+      "browserErrors": [],
+      "seconds": 18,
+      "result": "FAIL"
+    },
+    {
+      "id": "materials",
+      "label": "Material register",
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "opened",
+          "pass": true,
+          "text": "Material register: screen open, 1 stored record(s) before the edit"
+        },
+        {
+          "id": "storage-full",
+          "pass": true,
+          "text": "IndexedDB origin quota reached (browser-enforced), took 27 s"
+        },
+        {
+          "id": "stored-bytes-unchanged",
+          "pass": true,
+          "text": "stored records after the refused edit: byte for byte as they were"
+        },
+        {
+          "id": "says-so-in-words",
+          "pass": false,
+          "text": "the person reads: \"Inventory was not saved: Retry restore\""
+        },
+        {
+          "id": "no-raw-exception",
+          "pass": true,
+          "text": "no browser exception text, no empty reason, no bare colon in: \"Inventory was not saved: Retry restore\""
+        },
+        {
+          "id": "typed-work-kept-through-retry-restore",
+          "pass": false,
+          "text": "after Retry restore the text typed before the refusal is still on screen: false"
+        },
+        {
+          "id": "storage-freed",
+          "pass": true,
+          "text": "IndexedDB limit lifted, took 0 s"
+        },
+        {
+          "id": "case-error",
+          "pass": false,
+          "text": "locator.click: Timeout 60000ms exceeded. Call log: ?[2m - waiting for locator('section[aria-label=\"Project material takeoff\"]').getByRole('button', { name: 'Save physical material', exact: true })?[22m"
+        }
+      ],
+      "shots": [
+        "runs-red/desktop-1280x800/01-materials-full-refused.png",
+        "runs-red/desktop-1280x800/02-materials-after-retry-restore.png"
+      ],
+      "browserErrors": [],
+      "seconds": 157,
+      "result": "FAIL"
+    },
+    {
+      "id": "plan",
+      "label": "Drawing import (original file bytes)",
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "opened",
+          "pass": true,
+          "text": "Drawing import (original file bytes): screen open, 0 stored record(s) before the edit"
+        },
+        {
+          "id": "storage-full",
+          "pass": true,
+          "text": "IndexedDB origin quota reached (browser-enforced), took 0 s"
+        },
+        {
+          "id": "stored-bytes-unchanged",
+          "pass": true,
+          "text": "stored records after the refused edit: byte for byte as they were"
+        },
+        {
+          "id": "says-so-in-words",
+          "pass": false,
+          "text": "the person reads: \"Plan source needs attention Could not save drawing batch plan content:\""
+        },
+        {
+          "id": "no-raw-exception",
+          "pass": false,
+          "text": "no browser exception text, no empty reason, no bare colon in: \"Plan source needs attention Could not save drawing batch plan content:\""
+        },
+        {
+          "id": "no-half-stored-drawing",
+          "pass": true,
+          "text": "the project lists [\"No source plan\"] after the refused import; before it listed [\"No source plan\"] (no drawing was added whose bytes were not stored)"
+        },
+        {
+          "id": "storage-freed",
+          "pass": true,
+          "text": "IndexedDB limit lifted, took 0 s"
+        },
+        {
+          "id": "retry-stores-it",
+          "pass": true,
+          "text": "after the space is freed the same edit is stored: true"
+        },
+        {
+          "id": "failure-notice-cleared",
+          "pass": true,
+          "text": "the refusal notice is gone after the save worked: \"\""
+        },
+        {
+          "id": "survives-reload",
+          "pass": true,
+          "text": "after a reload the stored records still hold the edit: true"
+        }
+      ],
+      "shots": [
+        "runs-red/desktop-1280x800/01-plan-full-refused.png",
+        "runs-red/desktop-1280x800/03-plan-after-retry.png"
+      ],
+      "browserErrors": [],
+      "seconds": 10,
+      "result": "FAIL"
+    },
+    {
+      "id": "photo",
+      "label": "Site photo",
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "opened",
+          "pass": true,
+          "text": "Site photo: screen open, 0 stored record(s) before the edit"
+        },
+        {
+          "id": "storage-full",
+          "pass": true,
+          "text": "IndexedDB origin quota reached (browser-enforced), took 0 s"
+        },
+        {
+          "id": "stored-bytes-unchanged",
+          "pass": true,
+          "text": "stored records after the refused edit: byte for byte as they were"
+        },
+        {
+          "id": "says-so-in-words",
+          "pass": false,
+          "text": "the person reads: \"Photo evidence needs attention Could not save photo content:\""
+        },
+        {
+          "id": "no-raw-exception",
+          "pass": false,
+          "text": "no browser exception text, no empty reason, no bare colon in: \"Photo evidence needs attention Could not save photo content:\""
+        },
+        {
+          "id": "storage-freed",
+          "pass": true,
+          "text": "IndexedDB limit lifted, took 0 s"
+        },
+        {
+          "id": "retry-stores-it",
+          "pass": true,
+          "text": "after the space is freed the same edit is stored: true"
+        },
+        {
+          "id": "failure-notice-cleared",
+          "pass": true,
+          "text": "the refusal notice is gone after the save worked: \"\""
+        },
+        {
+          "id": "survives-reload",
+          "pass": true,
+          "text": "after a reload the stored records still hold the edit: true"
+        }
+      ],
+      "shots": [
+        "runs-red/desktop-1280x800/01-photo-full-refused.png",
+        "runs-red/desktop-1280x800/03-photo-after-retry.png"
+      ],
+      "browserErrors": [],
+      "seconds": 10,
+      "result": "FAIL"
+    },
+    {
+      "id": "site",
+      "label": "Saved 3D site",
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "opened",
+          "pass": true,
+          "text": "Saved 3D site: screen open, 0 stored record(s) before the edit"
+        },
+        {
+          "id": "storage-full",
+          "pass": true,
+          "text": "IndexedDB origin quota reached (browser-enforced), took 0 s"
+        },
+        {
+          "id": "stored-bytes-unchanged",
+          "pass": true,
+          "text": "stored records after the refused edit: byte for byte as they were"
+        },
+        {
+          "id": "says-so-in-words",
+          "pass": false,
+          "text": "the person reads: \"\""
+        },
+        {
+          "id": "no-raw-exception",
+          "pass": true,
+          "text": "no browser exception text, no empty reason, no bare colon in: \"\""
+        },
+        {
+          "id": "storage-freed",
+          "pass": true,
+          "text": "IndexedDB limit lifted, took 0 s"
+        },
+        {
+          "id": "retry-stores-it",
+          "pass": true,
+          "text": "after the space is freed the same edit is stored: true"
+        },
+        {
+          "id": "failure-notice-cleared",
+          "pass": true,
+          "text": "the refusal notice is gone after the save worked: \"\""
+        },
+        {
+          "id": "survives-reload",
+          "pass": true,
+          "text": "after a reload the stored records still hold the edit: true"
+        }
+      ],
+      "shots": [
+        "runs-red/desktop-1280x800/01-site-full-refused.png",
+        "runs-red/desktop-1280x800/03-site-after-retry.png"
+      ],
+      "browserErrors": [],
+      "seconds": 16,
+      "result": "FAIL"
+    },
+    {
+      "id": "backups",
+      "label": "Saved project backup",
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "opened",
+          "pass": true,
+          "text": "Saved project backup: screen open, 0 stored record(s) before the edit"
+        },
+        {
+          "id": "storage-full",
+          "pass": true,
+          "text": "IndexedDB origin quota reached (browser-enforced), took 30 s"
+        },
+        {
+          "id": "stored-bytes-unchanged",
+          "pass": true,
+          "text": "stored records after the refused edit: byte for byte as they were"
+        },
+        {
+          "id": "known-gap",
+          "pass": true,
+          "text": "KNOWN GAP (ProjectBackups.tsx shows only error.message and a full browser gives an empty one): outcome=no-visible-outcome; message the person read: NOTHING"
+        },
+        {
+          "id": "storage-freed",
+          "pass": true,
+          "text": "IndexedDB limit lifted, took 0 s"
+        },
+        {
+          "id": "retry-stores-it",
+          "pass": true,
+          "text": "after the space is freed the same edit is stored: true"
+        },
+        {
+          "id": "survives-reload",
+          "pass": true,
+          "text": "after a reload the stored records still hold the edit: true"
+        }
+      ],
+      "shots": [
+        "runs-red/desktop-1280x800/01-backups-full-refused.png",
+        "runs-red/desktop-1280x800/03-backups-after-retry.png"
+      ],
+      "browserErrors": [],
+      "seconds": 43,
+      "result": "PASS"
+    },
+    {
+      "id": "settings",
+      "label": "Display and measurement choices",
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "opened",
+          "pass": true,
+          "text": "Display and measurement choices: screen open, 0 stored record(s) before the edit"
+        },
+        {
+          "id": "storage-full",
+          "pass": true,
+          "text": "localStorage filled: 16 chunks, 9 tail characters, writes that grow a record can still fit: false"
+        },
+        {
+          "id": "stored-bytes-unchanged",
+          "pass": true,
+          "text": "stored records after the refused edit: byte for byte as they were"
+        },
+        {
+          "id": "says-so-in-words",
+          "pass": false,
+          "text": "the person reads: \"\""
+        },
+        {
+          "id": "no-raw-exception",
+          "pass": true,
+          "text": "no browser exception text, no empty reason, no bare colon in: \"\""
+        },
+        {
+          "id": "retry-stores-it",
+          "pass": true,
+          "text": "after the space is freed the same edit is stored: true"
+        },
+        {
+          "id": "failure-notice-cleared",
+          "pass": true,
+          "text": "the refusal notice is gone after the save worked: \"\""
+        },
+        {
+          "id": "survives-reload",
+          "pass": true,
+          "text": "after a reload the stored records still hold the edit: true"
+        }
+      ],
+      "shots": [
+        "runs-red/tablet-834x1112/01-settings-full-refused.png",
+        "runs-red/tablet-834x1112/03-settings-after-retry.png"
+      ],
+      "browserErrors": [],
+      "seconds": 10,
+      "result": "FAIL"
+    },
+    {
+      "id": "framing",
+      "label": "Framing defaults",
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "opened",
+          "pass": true,
+          "text": "Framing defaults: screen open, 0 stored record(s) before the edit"
+        },
+        {
+          "id": "storage-full",
+          "pass": true,
+          "text": "localStorage filled: 16 chunks, 9 tail characters, writes that grow a record can still fit: false"
+        },
+        {
+          "id": "stored-bytes-unchanged",
+          "pass": true,
+          "text": "stored records after the refused edit: byte for byte as they were"
+        },
+        {
+          "id": "says-so-in-words",
+          "pass": false,
+          "text": "the person reads: \"\""
+        },
+        {
+          "id": "no-raw-exception",
+          "pass": true,
+          "text": "no browser exception text, no empty reason, no bare colon in: \"\""
+        },
+        {
+          "id": "retry-stores-it",
+          "pass": true,
+          "text": "after the space is freed the same edit is stored: true"
+        },
+        {
+          "id": "failure-notice-cleared",
+          "pass": true,
+          "text": "the refusal notice is gone after the save worked: \"\""
+        },
+        {
+          "id": "survives-reload",
+          "pass": true,
+          "text": "after a reload the stored records still hold the edit: true"
+        }
+      ],
+      "shots": [
+        "runs-red/tablet-834x1112/01-framing-full-refused.png",
+        "runs-red/tablet-834x1112/03-framing-after-retry.png"
+      ],
+      "browserErrors": [],
+      "seconds": 10,
+      "result": "FAIL"
+    },
+    {
+      "id": "rolepreset",
+      "label": "Where the app opens (Settings > Layout)",
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "opened",
+          "pass": true,
+          "text": "Where the app opens (Settings > Layout): screen open, 0 stored record(s) before the edit"
+        },
+        {
+          "id": "storage-full",
+          "pass": true,
+          "text": "localStorage filled: 16 chunks, 9 tail characters, writes that grow a record can still fit: false"
+        },
+        {
+          "id": "stored-bytes-unchanged",
+          "pass": true,
+          "text": "stored records after the refused edit: byte for byte as they were"
+        },
+        {
+          "id": "says-so-in-words",
+          "pass": false,
+          "text": "the person reads: \"\""
+        },
+        {
+          "id": "no-raw-exception",
+          "pass": true,
+          "text": "no browser exception text, no empty reason, no bare colon in: \"\""
+        },
+        {
+          "id": "retry-stores-it",
+          "pass": true,
+          "text": "after the space is freed the same edit is stored: true"
+        },
+        {
+          "id": "failure-notice-cleared",
+          "pass": true,
+          "text": "the refusal notice is gone after the save worked: \"\""
+        },
+        {
+          "id": "survives-reload",
+          "pass": true,
+          "text": "after a reload the stored records still hold the edit: true"
+        }
+      ],
+      "shots": [
+        "runs-red/tablet-834x1112/01-rolepreset-full-refused.png",
+        "runs-red/tablet-834x1112/03-rolepreset-after-retry.png"
+      ],
+      "browserErrors": [],
+      "seconds": 10,
+      "result": "FAIL"
+    },
+    {
+      "id": "refsheet",
+      "label": "Reference price sheet",
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "opened",
+          "pass": true,
+          "text": "Reference price sheet: screen open, 0 stored record(s) before the edit"
+        },
+        {
+          "id": "storage-full",
+          "pass": true,
+          "text": "localStorage filled: 16 chunks, 9 tail characters, writes that grow a record can still fit: false"
+        },
+        {
+          "id": "stored-bytes-unchanged",
+          "pass": true,
+          "text": "stored records after the refused edit: byte for byte as they were"
+        },
+        {
+          "id": "says-so-in-words",
+          "pass": false,
+          "text": "the person reads: \"Could not save. Your previous project reference rates are preserved.\""
+        },
+        {
+          "id": "no-raw-exception",
+          "pass": true,
+          "text": "no browser exception text, no empty reason, no bare colon in: \"Could not save. Your previous project reference rates are preserved.\""
+        },
+        {
+          "id": "retry-stores-it",
+          "pass": true,
+          "text": "after the space is freed the same edit is stored: true"
+        },
+        {
+          "id": "failure-notice-cleared",
+          "pass": true,
+          "text": "the refusal notice is gone after the save worked: \"\""
+        },
+        {
+          "id": "survives-reload",
+          "pass": true,
+          "text": "after a reload the stored records still hold the edit: true"
+        }
+      ],
+      "shots": [
+        "runs-red/tablet-834x1112/01-refsheet-full-refused.png",
+        "runs-red/tablet-834x1112/03-refsheet-after-retry.png"
+      ],
+      "browserErrors": [],
+      "seconds": 13,
+      "result": "FAIL"
+    },
+    {
+      "id": "sheetrefs",
+      "label": "Cross-sheet references",
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "opened",
+          "pass": true,
+          "text": "Cross-sheet references: screen open, 0 stored record(s) before the edit"
+        },
+        {
+          "id": "storage-full",
+          "pass": true,
+          "text": "localStorage filled: 12 chunks, 10 tail characters, writes that grow a record can still fit: false"
+        },
+        {
+          "id": "stored-bytes-unchanged",
+          "pass": true,
+          "text": "stored records after the refused edit: byte for byte as they were"
+        },
+        {
+          "id": "says-so-in-words",
+          "pass": false,
+          "text": "the person reads: \"Sheet references were not saved: Failed to execute 'setItem' on 'Storage': Setting the value of 'xray:sheet-references:v1:job-8c21ad6b-ac81-4ae4-8033-a18d3e564867' exceeded the quota.\""
+        },
+        {
+          "id": "no-raw-exception",
+          "pass": false,
+          "text": "no browser exception text, no empty reason, no bare colon in: \"Sheet references were not saved: Failed to execute 'setItem' on 'Storage': Setting the value of 'xray:sheet-references:v1:job-8c21ad6b-ac81-4ae4-8033-a18d3e564867' exceeded the quota.\""
+        },
+        {
+          "id": "typed-label-kept",
+          "pass": false,
+          "text": "the label typed before the refusal is still in the form: false"
+        },
+        {
+          "id": "retry-stores-it",
+          "pass": true,
+          "text": "after the space is freed the same edit is stored: true"
+        },
+        {
+          "id": "failure-notice-cleared",
+          "pass": true,
+          "text": "the refusal notice is gone after the save worked: \"\""
+        },
+        {
+          "id": "survives-reload",
+          "pass": true,
+          "text": "after a reload the stored records still hold the edit: true"
+        }
+      ],
+      "shots": [
+        "runs-red/tablet-834x1112/01-sheetrefs-full-refused.png",
+        "runs-red/tablet-834x1112/03-sheetrefs-after-retry.png"
+      ],
+      "browserErrors": [],
+      "seconds": 17,
+      "result": "FAIL"
+    },
+    {
+      "id": "connection",
+      "label": "Connection review",
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "opened",
+          "pass": true,
+          "text": "Connection review: screen open, 0 stored record(s) before the edit"
+        },
+        {
+          "id": "storage-full",
+          "pass": true,
+          "text": "localStorage filled: 15 chunks, 4 tail characters, writes that grow a record can still fit: false"
+        },
+        {
+          "id": "stored-bytes-unchanged",
+          "pass": true,
+          "text": "stored records after the refused edit: byte for byte as they were"
+        },
+        {
+          "id": "says-so-in-words",
+          "pass": false,
+          "text": "the person reads: \"Review was not saved: Failed to execute 'setItem' on 'Storage': Setting the value of 'xray:connection-trial:job-ded3c361-6305-421e-be64-e396a9319715:28fe1e51d38cbb1347e5875870b60bcd4ed9a9a0b9dc66e1bf5a611ce3f693f6' exceeded the quota.Retry restore\""
+        },
+        {
+          "id": "no-raw-exception",
+          "pass": false,
+          "text": "no browser exception text, no empty reason, no bare colon in: \"Review was not saved: Failed to execute 'setItem' on 'Storage': Setting the value of 'xray:connection-trial:job-ded3c361-6305-421e-be64-e396a9319715:28fe1e51d38cbb1347e5875870b60bcd4ed9a9a0b9dc66e1bf5a611ce3f693f6' exceeded the quota.Retry restore\""
+        },
+        {
+          "id": "typed-work-kept-through-retry-restore",
+          "pass": false,
+          "text": "after Retry restore the text typed before the refusal is still on screen: false"
+        },
+        {
+          "id": "case-error",
+          "pass": false,
+          "text": "locator.click: Timeout 60000ms exceeded. Call log: ?[2m - waiting for getByRole('region', { name: 'Structural connection counting trial' }).getByRole('button', { name: 'Save connection review' })?[22m ?[2m - locator resolved to <button disabled class=\"pill\">Save connection review</button>?[22m ?[2m - attempting click action?[22m ?[2m 2 x waiting for element to be visible, enabled and stable?[22m ?[2m - element is not enabled?[22m ?[2m - retrying click action?[22m ?[2m - waiting 20ms?[22m ?[2m 2 x waiting for element to be visible, enabled and stable?[22m ?[2m - element is not enabled?[22m ?[2m - retrying click action?[22m ?[2m - waiting 100ms?[22m ?[2m 111 x waiting for element to be visible"
+        }
+      ],
+      "shots": [
+        "runs-red/tablet-834x1112/01-connection-full-refused.png",
+        "runs-red/tablet-834x1112/02-connection-after-retry-restore.png"
+      ],
+      "browserErrors": [],
+      "seconds": 71,
+      "result": "FAIL"
+    },
+    {
+      "id": "srctakeoff",
+      "label": "Source takeoff",
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "opened",
+          "pass": true,
+          "text": "Source takeoff: screen open, 0 stored record(s) before the edit"
+        },
+        {
+          "id": "storage-full",
+          "pass": true,
+          "text": "localStorage filled: 15 chunks, 11 tail characters, writes that grow a record can still fit: false"
+        },
+        {
+          "id": "stored-bytes-unchanged",
+          "pass": true,
+          "text": "stored records after the refused edit: byte for byte as they were"
+        },
+        {
+          "id": "says-so-in-words",
+          "pass": false,
+          "text": "the person reads: \"\""
+        },
+        {
+          "id": "no-raw-exception",
+          "pass": true,
+          "text": "no browser exception text, no empty reason, no bare colon in: \"\""
+        },
+        {
+          "id": "retry-stores-it",
+          "pass": true,
+          "text": "after the space is freed the same edit is stored: true"
+        },
+        {
+          "id": "failure-notice-cleared",
+          "pass": true,
+          "text": "the refusal notice is gone after the save worked: \"\""
+        },
+        {
+          "id": "survives-reload",
+          "pass": true,
+          "text": "after a reload the stored records still hold the edit: true"
+        }
+      ],
+      "shots": [
+        "runs-red/tablet-834x1112/01-srctakeoff-full-refused.png",
+        "runs-red/tablet-834x1112/03-srctakeoff-after-retry.png"
+      ],
+      "browserErrors": [],
+      "seconds": 16,
+      "result": "FAIL"
+    },
+    {
+      "id": "recipes",
+      "label": "Recipe decisions",
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "opened",
+          "pass": true,
+          "text": "Recipe decisions: screen open, 1 stored record(s) before the edit"
+        },
+        {
+          "id": "storage-full",
+          "pass": true,
+          "text": "localStorage filled: 16 chunks, 1 tail characters, writes that grow a record can still fit: false"
+        },
+        {
+          "id": "stored-bytes-unchanged",
+          "pass": true,
+          "text": "stored records after the refused edit: byte for byte as they were"
+        },
+        {
+          "id": "says-so-in-words",
+          "pass": false,
+          "text": "the person reads: \"\""
+        },
+        {
+          "id": "no-raw-exception",
+          "pass": true,
+          "text": "no browser exception text, no empty reason, no bare colon in: \"\""
+        },
+        {
+          "id": "retry-stores-it",
+          "pass": true,
+          "text": "after the space is freed the same edit is stored: true"
+        },
+        {
+          "id": "failure-notice-cleared",
+          "pass": true,
+          "text": "the refusal notice is gone after the save worked: \"\""
+        },
+        {
+          "id": "survives-reload",
+          "pass": true,
+          "text": "after a reload the stored records still hold the edit: true"
+        }
+      ],
+      "shots": [
+        "runs-red/tablet-834x1112/01-recipes-full-refused.png",
+        "runs-red/tablet-834x1112/03-recipes-after-retry.png"
+      ],
+      "browserErrors": [],
+      "seconds": 25,
+      "result": "FAIL"
+    },
+    {
+      "id": "exportlog",
+      "label": "Export list",
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "opened",
+          "pass": true,
+          "text": "Export list: screen open, 0 stored record(s) before the edit"
+        },
+        {
+          "id": "storage-full",
+          "pass": true,
+          "text": "localStorage filled: 14 chunks, 11 tail characters, writes that grow a record can still fit: false"
+        },
+        {
+          "id": "stored-bytes-unchanged",
+          "pass": true,
+          "text": "stored records after the refused edit: byte for byte as they were"
+        },
+        {
+          "id": "says-so-in-words",
+          "pass": false,
+          "text": "the person reads: \"\""
+        },
+        {
+          "id": "no-raw-exception",
+          "pass": true,
+          "text": "no browser exception text, no empty reason, no bare colon in: \"\""
+        },
+        {
+          "id": "retry-stores-it",
+          "pass": true,
+          "text": "after the space is freed the same edit is stored: true"
+        },
+        {
+          "id": "failure-notice-cleared",
+          "pass": true,
+          "text": "the refusal notice is gone after the save worked: \"\""
+        },
+        {
+          "id": "survives-reload",
+          "pass": true,
+          "text": "after a reload the stored records still hold the edit: true"
+        }
+      ],
+      "shots": [
+        "runs-red/tablet-834x1112/01-exportlog-full-refused.png",
+        "runs-red/tablet-834x1112/03-exportlog-after-retry.png"
+      ],
+      "browserErrors": [],
+      "seconds": 19,
+      "result": "FAIL"
+    },
+    {
+      "id": "materials",
+      "label": "Material register",
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "opened",
+          "pass": true,
+          "text": "Material register: screen open, 1 stored record(s) before the edit"
+        },
+        {
+          "id": "storage-full",
+          "pass": true,
+          "text": "IndexedDB origin quota reached (browser-enforced), took 27 s"
+        },
+        {
+          "id": "stored-bytes-unchanged",
+          "pass": true,
+          "text": "stored records after the refused edit: byte for byte as they were"
+        },
+        {
+          "id": "says-so-in-words",
+          "pass": false,
+          "text": "the person reads: \"Inventory was not saved: Retry restore\""
+        },
+        {
+          "id": "no-raw-exception",
+          "pass": true,
+          "text": "no browser exception text, no empty reason, no bare colon in: \"Inventory was not saved: Retry restore\""
+        },
+        {
+          "id": "typed-work-kept-through-retry-restore",
+          "pass": false,
+          "text": "after Retry restore the text typed before the refusal is still on screen: false"
+        },
+        {
+          "id": "storage-freed",
+          "pass": true,
+          "text": "IndexedDB limit lifted, took 0 s"
+        },
+        {
+          "id": "case-error",
+          "pass": false,
+          "text": "locator.click: Timeout 60000ms exceeded. Call log: ?[2m - waiting for locator('section[aria-label=\"Project material takeoff\"]').getByRole('button', { name: 'Save physical material', exact: true })?[22m"
+        }
+      ],
+      "shots": [
+        "runs-red/tablet-834x1112/01-materials-full-refused.png",
+        "runs-red/tablet-834x1112/02-materials-after-retry-restore.png"
+      ],
+      "browserErrors": [],
+      "seconds": 158,
+      "result": "FAIL"
+    },
+    {
+      "id": "plan",
+      "label": "Drawing import (original file bytes)",
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "opened",
+          "pass": true,
+          "text": "Drawing import (original file bytes): screen open, 0 stored record(s) before the edit"
+        },
+        {
+          "id": "storage-full",
+          "pass": true,
+          "text": "IndexedDB origin quota reached (browser-enforced), took 0 s"
+        },
+        {
+          "id": "stored-bytes-unchanged",
+          "pass": true,
+          "text": "stored records after the refused edit: byte for byte as they were"
+        },
+        {
+          "id": "says-so-in-words",
+          "pass": false,
+          "text": "the person reads: \"Plan source needs attention Could not save drawing batch plan content:\""
+        },
+        {
+          "id": "no-raw-exception",
+          "pass": false,
+          "text": "no browser exception text, no empty reason, no bare colon in: \"Plan source needs attention Could not save drawing batch plan content:\""
+        },
+        {
+          "id": "no-half-stored-drawing",
+          "pass": true,
+          "text": "the project lists [\"No source plan\"] after the refused import; before it listed [\"No source plan\"] (no drawing was added whose bytes were not stored)"
+        },
+        {
+          "id": "storage-freed",
+          "pass": true,
+          "text": "IndexedDB limit lifted, took 0 s"
+        },
+        {
+          "id": "retry-stores-it",
+          "pass": true,
+          "text": "after the space is freed the same edit is stored: true"
+        },
+        {
+          "id": "failure-notice-cleared",
+          "pass": true,
+          "text": "the refusal notice is gone after the save worked: \"\""
+        },
+        {
+          "id": "survives-reload",
+          "pass": true,
+          "text": "after a reload the stored records still hold the edit: true"
+        }
+      ],
+      "shots": [
+        "runs-red/tablet-834x1112/01-plan-full-refused.png",
+        "runs-red/tablet-834x1112/03-plan-after-retry.png"
+      ],
+      "browserErrors": [],
+      "seconds": 12,
+      "result": "FAIL"
+    },
+    {
+      "id": "photo",
+      "label": "Site photo",
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "opened",
+          "pass": true,
+          "text": "Site photo: screen open, 0 stored record(s) before the edit"
+        },
+        {
+          "id": "storage-full",
+          "pass": true,
+          "text": "IndexedDB origin quota reached (browser-enforced), took 0 s"
+        },
+        {
+          "id": "stored-bytes-unchanged",
+          "pass": true,
+          "text": "stored records after the refused edit: byte for byte as they were"
+        },
+        {
+          "id": "says-so-in-words",
+          "pass": false,
+          "text": "the person reads: \"Photo evidence needs attention Could not save photo content:\""
+        },
+        {
+          "id": "no-raw-exception",
+          "pass": false,
+          "text": "no browser exception text, no empty reason, no bare colon in: \"Photo evidence needs attention Could not save photo content:\""
+        },
+        {
+          "id": "storage-freed",
+          "pass": true,
+          "text": "IndexedDB limit lifted, took 0 s"
+        },
+        {
+          "id": "retry-stores-it",
+          "pass": true,
+          "text": "after the space is freed the same edit is stored: true"
+        },
+        {
+          "id": "failure-notice-cleared",
+          "pass": true,
+          "text": "the refusal notice is gone after the save worked: \"\""
+        },
+        {
+          "id": "survives-reload",
+          "pass": true,
+          "text": "after a reload the stored records still hold the edit: true"
+        }
+      ],
+      "shots": [
+        "runs-red/tablet-834x1112/01-photo-full-refused.png",
+        "runs-red/tablet-834x1112/03-photo-after-retry.png"
+      ],
+      "browserErrors": [],
+      "seconds": 13,
+      "result": "FAIL"
+    },
+    {
+      "id": "site",
+      "label": "Saved 3D site",
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "opened",
+          "pass": true,
+          "text": "Saved 3D site: screen open, 0 stored record(s) before the edit"
+        },
+        {
+          "id": "storage-full",
+          "pass": true,
+          "text": "IndexedDB origin quota reached (browser-enforced), took 0 s"
+        },
+        {
+          "id": "stored-bytes-unchanged",
+          "pass": true,
+          "text": "stored records after the refused edit: byte for byte as they were"
+        },
+        {
+          "id": "says-so-in-words",
+          "pass": false,
+          "text": "the person reads: \"\""
+        },
+        {
+          "id": "no-raw-exception",
+          "pass": true,
+          "text": "no browser exception text, no empty reason, no bare colon in: \"\""
+        },
+        {
+          "id": "storage-freed",
+          "pass": true,
+          "text": "IndexedDB limit lifted, took 0 s"
+        },
+        {
+          "id": "retry-stores-it",
+          "pass": true,
+          "text": "after the space is freed the same edit is stored: true"
+        },
+        {
+          "id": "failure-notice-cleared",
+          "pass": true,
+          "text": "the refusal notice is gone after the save worked: \"\""
+        },
+        {
+          "id": "survives-reload",
+          "pass": true,
+          "text": "after a reload the stored records still hold the edit: true"
+        }
+      ],
+      "shots": [
+        "runs-red/tablet-834x1112/01-site-full-refused.png",
+        "runs-red/tablet-834x1112/03-site-after-retry.png"
+      ],
+      "browserErrors": [],
+      "seconds": 18,
+      "result": "FAIL"
+    },
+    {
+      "id": "backups",
+      "label": "Saved project backup",
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "opened",
+          "pass": true,
+          "text": "Saved project backup: screen open, 0 stored record(s) before the edit"
+        },
+        {
+          "id": "storage-full",
+          "pass": true,
+          "text": "IndexedDB origin quota reached (browser-enforced), took 30 s"
+        },
+        {
+          "id": "stored-bytes-unchanged",
+          "pass": true,
+          "text": "stored records after the refused edit: byte for byte as they were"
+        },
+        {
+          "id": "known-gap",
+          "pass": true,
+          "text": "KNOWN GAP (ProjectBackups.tsx shows only error.message and a full browser gives an empty one): outcome=no-visible-outcome; message the person read: NOTHING"
+        },
+        {
+          "id": "storage-freed",
+          "pass": true,
+          "text": "IndexedDB limit lifted, took 0 s"
+        },
+        {
+          "id": "retry-stores-it",
+          "pass": true,
+          "text": "after the space is freed the same edit is stored: true"
+        },
+        {
+          "id": "survives-reload",
+          "pass": true,
+          "text": "after a reload the stored records still hold the edit: true"
+        }
+      ],
+      "shots": [
+        "runs-red/tablet-834x1112/01-backups-full-refused.png",
+        "runs-red/tablet-834x1112/03-backups-after-retry.png"
+      ],
+      "browserErrors": [],
+      "seconds": 45,
+      "result": "PASS"
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "Display and measurement choices: the browser is full, the edit is refused",
+      "file": "runs-red/desktop-1280x800/01-settings-full-refused.png",
+      "case": "settings",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 104061,
+      "sha256": "8bd0443fbfc92d8c53f63bfb090e2aa7bded2040bb5db531ed3cb0ba17f49b09"
+    },
+    {
+      "kind": "Display and measurement choices: space freed, the retry is stored",
+      "file": "runs-red/desktop-1280x800/03-settings-after-retry.png",
+      "case": "settings",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 103954,
+      "sha256": "f66bac3510d12f46ead8c56e40ce32272d582b5180ec4cbe0586901fddb8a026"
+    },
+    {
+      "kind": "Framing defaults: the browser is full, the edit is refused",
+      "file": "runs-red/desktop-1280x800/01-framing-full-refused.png",
+      "case": "framing",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 126886,
+      "sha256": "8a3f9cb553fa264992841bf3b760f90a69a73867f1f08d2c090129804357ab35"
+    },
+    {
+      "kind": "Framing defaults: space freed, the retry is stored",
+      "file": "runs-red/desktop-1280x800/03-framing-after-retry.png",
+      "case": "framing",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 128545,
+      "sha256": "bbd3539bab70958cbaea0acd63f0856939144844f455070fe98342764990868f"
+    },
+    {
+      "kind": "Where the app opens (Settings > Layout): the browser is full, the edit is refused",
+      "file": "runs-red/desktop-1280x800/01-rolepreset-full-refused.png",
+      "case": "rolepreset",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 118225,
+      "sha256": "a63245b556dc74ae39c1063017df4294ca0c29c0811e122eb4c44fc481ac53a4"
+    },
+    {
+      "kind": "Where the app opens (Settings > Layout): space freed, the retry is stored",
+      "file": "runs-red/desktop-1280x800/03-rolepreset-after-retry.png",
+      "case": "rolepreset",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 118225,
+      "sha256": "a63245b556dc74ae39c1063017df4294ca0c29c0811e122eb4c44fc481ac53a4"
+    },
+    {
+      "kind": "Reference price sheet: the browser is full, the edit is refused",
+      "file": "runs-red/desktop-1280x800/01-refsheet-full-refused.png",
+      "case": "refsheet",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 105013,
+      "sha256": "6d1d700581090ac70899362e7b457cbeb5a1531ca3404dcb439611639d9bade4"
+    },
+    {
+      "kind": "Reference price sheet: space freed, the retry is stored",
+      "file": "runs-red/desktop-1280x800/03-refsheet-after-retry.png",
+      "case": "refsheet",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 104084,
+      "sha256": "402d477b769cdfb06c26f3e84a4d96b61bce9c79f21a7df81dc12f6e07a99e0e"
+    },
+    {
+      "kind": "Cross-sheet references: the browser is full, the edit is refused",
+      "file": "runs-red/desktop-1280x800/01-sheetrefs-full-refused.png",
+      "case": "sheetrefs",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 83952,
+      "sha256": "c6b8bce3bc91a7eadd2ec16493a76308b24aa45dd000c311e101f74e7f23dcf6"
+    },
+    {
+      "kind": "Cross-sheet references: space freed, the retry is stored",
+      "file": "runs-red/desktop-1280x800/03-sheetrefs-after-retry.png",
+      "case": "sheetrefs",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 82581,
+      "sha256": "8a856aa7232c49437ff3d9f05f6027fb3e85e9a47c0ea8ff0c715ebc47eb280e"
+    },
+    {
+      "kind": "Connection review: the browser is full, the edit is refused",
+      "file": "runs-red/desktop-1280x800/01-connection-full-refused.png",
+      "case": "connection",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 149747,
+      "sha256": "b3c3e11304287141017fc36e64118ecfbd0a5ff616d0dba825038fe237af8470"
+    },
+    {
+      "kind": "Connection review: Retry restore pressed while still full, the typed work is kept",
+      "file": "runs-red/desktop-1280x800/02-connection-after-retry-restore.png",
+      "case": "connection",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 125572,
+      "sha256": "f9509a87928b16bf48e6b0e5f732aa39c1011ba72841deb81aba3c32570d7f79"
+    },
+    {
+      "kind": "Source takeoff: the browser is full, the edit is refused",
+      "file": "runs-red/desktop-1280x800/01-srctakeoff-full-refused.png",
+      "case": "srctakeoff",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 84207,
+      "sha256": "7aaef890dfd2b17d676cbcace776085404ef668ac325f508683b2c0331ec8dd2"
+    },
+    {
+      "kind": "Source takeoff: space freed, the retry is stored",
+      "file": "runs-red/desktop-1280x800/03-srctakeoff-after-retry.png",
+      "case": "srctakeoff",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 84142,
+      "sha256": "499983d4716e52806fd17338fc1141c156681b1b917e5b574586a68ab1823bc5"
+    },
+    {
+      "kind": "Recipe decisions: the browser is full, the edit is refused",
+      "file": "runs-red/desktop-1280x800/01-recipes-full-refused.png",
+      "case": "recipes",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 136523,
+      "sha256": "c8a4dcda5c9e23eb61b274fe2e588cb94b27b16ea35782fe9b436b2f1377cf9d"
+    },
+    {
+      "kind": "Recipe decisions: space freed, the retry is stored",
+      "file": "runs-red/desktop-1280x800/03-recipes-after-retry.png",
+      "case": "recipes",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 129147,
+      "sha256": "90f549043e9eca41c30db7ba3dddf90ec0d08bb0caee715b7205e2aa73e532a7"
+    },
+    {
+      "kind": "Export list: the browser is full, the edit is refused",
+      "file": "runs-red/desktop-1280x800/01-exportlog-full-refused.png",
+      "case": "exportlog",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 108445,
+      "sha256": "cea59892fc492acf47d822866582601c74e681075129172ad6cf3922b51b1f78"
+    },
+    {
+      "kind": "Export list: space freed, the retry is stored",
+      "file": "runs-red/desktop-1280x800/03-exportlog-after-retry.png",
+      "case": "exportlog",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 108445,
+      "sha256": "cea59892fc492acf47d822866582601c74e681075129172ad6cf3922b51b1f78"
+    },
+    {
+      "kind": "Material register: the browser is full, the edit is refused",
+      "file": "runs-red/desktop-1280x800/01-materials-full-refused.png",
+      "case": "materials",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 98702,
+      "sha256": "92a1ef0151853769394dc38b4c09907003eafcbb9d03e6a55a0c12700a3aa5c3"
+    },
+    {
+      "kind": "Material register: Retry restore pressed while still full, the typed work is kept",
+      "file": "runs-red/desktop-1280x800/02-materials-after-retry-restore.png",
+      "case": "materials",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 102055,
+      "sha256": "c39d2438bbfed73afb9feb2acd4dfeecc0795bf429f30a7bbc484d76ebb2b3e1"
+    },
+    {
+      "kind": "Drawing import (original file bytes): the browser is full, the edit is refused",
+      "file": "runs-red/desktop-1280x800/01-plan-full-refused.png",
+      "case": "plan",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 71664,
+      "sha256": "204f3e67877dc9abe0a05447c361731e683c7320ab44495db1dbdfa3bfc85bf2"
+    },
+    {
+      "kind": "Drawing import (original file bytes): space freed, the retry is stored",
+      "file": "runs-red/desktop-1280x800/03-plan-after-retry.png",
+      "case": "plan",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 59448,
+      "sha256": "e5e51ddad2a0df4e80cb3b81011fc5f0bf4df51c833aa6574dcc2519f2b79e65"
+    },
+    {
+      "kind": "Site photo: the browser is full, the edit is refused",
+      "file": "runs-red/desktop-1280x800/01-photo-full-refused.png",
+      "case": "photo",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 96008,
+      "sha256": "59285a3733cec4d8fdbea7a51d3f86a68e1879b49dd2283786a5ed1a0d90d934"
+    },
+    {
+      "kind": "Site photo: space freed, the retry is stored",
+      "file": "runs-red/desktop-1280x800/03-photo-after-retry.png",
+      "case": "photo",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 208178,
+      "sha256": "90272aefa7977723902f582e05dfdf1c5e33288338b5cede91ee69714d688751"
+    },
+    {
+      "kind": "Saved 3D site: the browser is full, the edit is refused",
+      "file": "runs-red/desktop-1280x800/01-site-full-refused.png",
+      "case": "site",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 53383,
+      "sha256": "ba25f5071f3185f32b4461b7d2102aef163125dd776d588c03ede8bbc0aa429a"
+    },
+    {
+      "kind": "Saved 3D site: space freed, the retry is stored",
+      "file": "runs-red/desktop-1280x800/03-site-after-retry.png",
+      "case": "site",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 55543,
+      "sha256": "aa9f07cd42a341af6255ec17ddfc24d1d3a8e2af5fecd8c27c1422fc3eef650c"
+    },
+    {
+      "kind": "Saved project backup: the browser is full, the edit is refused",
+      "file": "runs-red/desktop-1280x800/01-backups-full-refused.png",
+      "case": "backups",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 93468,
+      "sha256": "9651e501512749a9edf4ae8ed4424ec9fa34443991900428accb7f37816a6f42"
+    },
+    {
+      "kind": "Saved project backup: space freed, the retry is stored",
+      "file": "runs-red/desktop-1280x800/03-backups-after-retry.png",
+      "case": "backups",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 103708,
+      "sha256": "1bff790de04ff683d2f1aebd704317a787c227676e2d48eba2ab6d145251f04a"
+    },
+    {
+      "kind": "Display and measurement choices: the browser is full, the edit is refused",
+      "file": "runs-red/tablet-834x1112/01-settings-full-refused.png",
+      "case": "settings",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 126100,
+      "sha256": "50eeb919a14bbcc9c10503cf826adec2a6285e3cd58e5ccf70b619ef0bfac98c"
+    },
+    {
+      "kind": "Display and measurement choices: space freed, the retry is stored",
+      "file": "runs-red/tablet-834x1112/03-settings-after-retry.png",
+      "case": "settings",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 125979,
+      "sha256": "d37035217940f82da76330d295e0fa341cc5df4305a639aeaf16f8b2a15b5874"
+    },
+    {
+      "kind": "Framing defaults: the browser is full, the edit is refused",
+      "file": "runs-red/tablet-834x1112/01-framing-full-refused.png",
+      "case": "framing",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 183657,
+      "sha256": "0a38d72afab0636e7efa8ff976e50e5a61cff07f75fd45bebf5621a7cd728cde"
+    },
+    {
+      "kind": "Framing defaults: space freed, the retry is stored",
+      "file": "runs-red/tablet-834x1112/03-framing-after-retry.png",
+      "case": "framing",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 182069,
+      "sha256": "7a475fd2189bcd0f2cb11dd4fb6ecdcd09d04f50c20f6f46819566aac0359a85"
+    },
+    {
+      "kind": "Where the app opens (Settings > Layout): the browser is full, the edit is refused",
+      "file": "runs-red/tablet-834x1112/01-rolepreset-full-refused.png",
+      "case": "rolepreset",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 148844,
+      "sha256": "6577d13add63676ee657b2db11bb414defd122322c5d3ec0bd3f882feb721bc3"
+    },
+    {
+      "kind": "Where the app opens (Settings > Layout): space freed, the retry is stored",
+      "file": "runs-red/tablet-834x1112/03-rolepreset-after-retry.png",
+      "case": "rolepreset",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 148844,
+      "sha256": "6577d13add63676ee657b2db11bb414defd122322c5d3ec0bd3f882feb721bc3"
+    },
+    {
+      "kind": "Reference price sheet: the browser is full, the edit is refused",
+      "file": "runs-red/tablet-834x1112/01-refsheet-full-refused.png",
+      "case": "refsheet",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 129923,
+      "sha256": "9eec84aaff21ed8112b75d2fd587b138780290c3e7dd3dae88a20ec6ab9a43d2"
+    },
+    {
+      "kind": "Reference price sheet: space freed, the retry is stored",
+      "file": "runs-red/tablet-834x1112/03-refsheet-after-retry.png",
+      "case": "refsheet",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 128601,
+      "sha256": "3bbb8b5d3bf91e89ca3a1c53616fd8819d7ad8eb2e144badf6b0f1294be81259"
+    },
+    {
+      "kind": "Cross-sheet references: the browser is full, the edit is refused",
+      "file": "runs-red/tablet-834x1112/01-sheetrefs-full-refused.png",
+      "case": "sheetrefs",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 93119,
+      "sha256": "0d5468c8f82280fa794a1599a72a66bb4485d5ef1c84dab154daaa1d65b9f20d"
+    },
+    {
+      "kind": "Cross-sheet references: space freed, the retry is stored",
+      "file": "runs-red/tablet-834x1112/03-sheetrefs-after-retry.png",
+      "case": "sheetrefs",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 93653,
+      "sha256": "6bc68366e5f630f415d6f8062bce8f49b8c539d70090d9aee83f6277c3107ef1"
+    },
+    {
+      "kind": "Connection review: the browser is full, the edit is refused",
+      "file": "runs-red/tablet-834x1112/01-connection-full-refused.png",
+      "case": "connection",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 103145,
+      "sha256": "bf6c5c1c472ee8e73b6b39f669d9a0c69c74bec81a7dac3a015924a8ddc19885"
+    },
+    {
+      "kind": "Connection review: Retry restore pressed while still full, the typed work is kept",
+      "file": "runs-red/tablet-834x1112/02-connection-after-retry-restore.png",
+      "case": "connection",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 103037,
+      "sha256": "2b1831845033d05ce40cfaa2703a9e283991a7b5ef40de2d1e8eedb74b235189"
+    },
+    {
+      "kind": "Source takeoff: the browser is full, the edit is refused",
+      "file": "runs-red/tablet-834x1112/01-srctakeoff-full-refused.png",
+      "case": "srctakeoff",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 80826,
+      "sha256": "458db9b43e88e73c725ddcef0b126f2966d4c1ea1518c2ca39d701d32819ce3e"
+    },
+    {
+      "kind": "Source takeoff: space freed, the retry is stored",
+      "file": "runs-red/tablet-834x1112/03-srctakeoff-after-retry.png",
+      "case": "srctakeoff",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 80874,
+      "sha256": "4c982680987ad81a4bba57fa123bc962fbe9f51342b8afd333579e119298fb0f"
+    },
+    {
+      "kind": "Recipe decisions: the browser is full, the edit is refused",
+      "file": "runs-red/tablet-834x1112/01-recipes-full-refused.png",
+      "case": "recipes",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 105859,
+      "sha256": "9815379e40a2ed31fa79650b453d4ecd42da9fe00140d880a1a725af0dd2d9b4"
+    },
+    {
+      "kind": "Recipe decisions: space freed, the retry is stored",
+      "file": "runs-red/tablet-834x1112/03-recipes-after-retry.png",
+      "case": "recipes",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 101775,
+      "sha256": "b335fcad25ce22701858a6c40617a705ddbb788d234a982b430f274617c50bfd"
+    },
+    {
+      "kind": "Export list: the browser is full, the edit is refused",
+      "file": "runs-red/tablet-834x1112/01-exportlog-full-refused.png",
+      "case": "exportlog",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 74303,
+      "sha256": "8e384f0a0275f78df7d1ba1fb58f2dcf243f9f4c420a3871da7234134fbc97c0"
+    },
+    {
+      "kind": "Export list: space freed, the retry is stored",
+      "file": "runs-red/tablet-834x1112/03-exportlog-after-retry.png",
+      "case": "exportlog",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 74303,
+      "sha256": "8e384f0a0275f78df7d1ba1fb58f2dcf243f9f4c420a3871da7234134fbc97c0"
+    },
+    {
+      "kind": "Material register: the browser is full, the edit is refused",
+      "file": "runs-red/tablet-834x1112/01-materials-full-refused.png",
+      "case": "materials",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 95646,
+      "sha256": "46fb37232c93cb92f3e04079562d5396179bccc7771c57c95c76c9523444fa16"
+    },
+    {
+      "kind": "Material register: Retry restore pressed while still full, the typed work is kept",
+      "file": "runs-red/tablet-834x1112/02-materials-after-retry-restore.png",
+      "case": "materials",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 96628,
+      "sha256": "520694e6cd223e6851304a989d4cca5f0f52384799bae9eb63813969dc95e519"
+    },
+    {
+      "kind": "Drawing import (original file bytes): the browser is full, the edit is refused",
+      "file": "runs-red/tablet-834x1112/01-plan-full-refused.png",
+      "case": "plan",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 108717,
+      "sha256": "4240511a2ec0ae666a0f851a28ed6a09dfa014cdb5bc18c6e0b14596e9168378"
+    },
+    {
+      "kind": "Drawing import (original file bytes): space freed, the retry is stored",
+      "file": "runs-red/tablet-834x1112/03-plan-after-retry.png",
+      "case": "plan",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 63256,
+      "sha256": "6f38db42f328544971ffd1ea766843b0c2f259f925d671cfe94f8d2fe3e13903"
+    },
+    {
+      "kind": "Site photo: the browser is full, the edit is refused",
+      "file": "runs-red/tablet-834x1112/01-photo-full-refused.png",
+      "case": "photo",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 87772,
+      "sha256": "fcfb2af1aa44cf80c7a422d5e0e1b1573b9bcdb5a51521289bd6228818d4a261"
+    },
+    {
+      "kind": "Site photo: space freed, the retry is stored",
+      "file": "runs-red/tablet-834x1112/03-photo-after-retry.png",
+      "case": "photo",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 201720,
+      "sha256": "66f08c127897750deefefbcb74fa6bf9cc702fc314912269b6f610cec571e359"
+    },
+    {
+      "kind": "Saved 3D site: the browser is full, the edit is refused",
+      "file": "runs-red/tablet-834x1112/01-site-full-refused.png",
+      "case": "site",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 86372,
+      "sha256": "6dc85d85695f0594e3db9f7b8fde0659f09b6f12516bdf18510d795bb30c14cd"
+    },
+    {
+      "kind": "Saved 3D site: space freed, the retry is stored",
+      "file": "runs-red/tablet-834x1112/03-site-after-retry.png",
+      "case": "site",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 84036,
+      "sha256": "5e9b1d77660b4ef890a467c5ea315b095a96412222d2cbe117adbf690b8f5ca5"
+    },
+    {
+      "kind": "Saved project backup: the browser is full, the edit is refused",
+      "file": "runs-red/tablet-834x1112/01-backups-full-refused.png",
+      "case": "backups",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 90607,
+      "sha256": "e1d77d781b248d11a837be75e87335216d4af7fb40a2490fe10c35e86be849cf"
+    },
+    {
+      "kind": "Saved project backup: space freed, the retry is stored",
+      "file": "runs-red/tablet-834x1112/03-backups-after-retry.png",
+      "case": "backups",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 89380,
+      "sha256": "08c445a720a00311fac4e1e0cb787573cb1334e89ccd6546aa770120d6302885"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "RED-AS-EXPECTED",
+  "cases": [],
+  "summary": [
+    {
+      "viewport": "desktop-1280x800",
+      "id": "settings",
+      "result": "FAIL",
+      "steps": 8,
+      "failed": [
+        "says-so-in-words"
+      ]
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "id": "framing",
+      "result": "FAIL",
+      "steps": 8,
+      "failed": [
+        "says-so-in-words"
+      ]
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "id": "rolepreset",
+      "result": "FAIL",
+      "steps": 8,
+      "failed": [
+        "says-so-in-words"
+      ]
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "id": "refsheet",
+      "result": "FAIL",
+      "steps": 8,
+      "failed": [
+        "says-so-in-words"
+      ]
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "id": "sheetrefs",
+      "result": "FAIL",
+      "steps": 9,
+      "failed": [
+        "says-so-in-words",
+        "no-raw-exception",
+        "typed-label-kept"
+      ]
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "id": "connection",
+      "result": "FAIL",
+      "steps": 7,
+      "failed": [
+        "says-so-in-words",
+        "no-raw-exception",
+        "typed-work-kept-through-retry-restore",
+        "case-error"
+      ]
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "id": "srctakeoff",
+      "result": "FAIL",
+      "steps": 8,
+      "failed": [
+        "says-so-in-words"
+      ]
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "id": "recipes",
+      "result": "FAIL",
+      "steps": 8,
+      "failed": [
+        "says-so-in-words"
+      ]
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "id": "exportlog",
+      "result": "FAIL",
+      "steps": 8,
+      "failed": [
+        "says-so-in-words"
+      ]
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "id": "materials",
+      "result": "FAIL",
+      "steps": 8,
+      "failed": [
+        "says-so-in-words",
+        "typed-work-kept-through-retry-restore",
+        "case-error"
+      ]
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "id": "plan",
+      "result": "FAIL",
+      "steps": 10,
+      "failed": [
+        "says-so-in-words",
+        "no-raw-exception"
+      ]
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "id": "photo",
+      "result": "FAIL",
+      "steps": 9,
+      "failed": [
+        "says-so-in-words",
+        "no-raw-exception"
+      ]
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "id": "site",
+      "result": "FAIL",
+      "steps": 9,
+      "failed": [
+        "says-so-in-words"
+      ]
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "id": "backups",
+      "result": "PASS",
+      "steps": 7,
+      "failed": []
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "id": "settings",
+      "result": "FAIL",
+      "steps": 8,
+      "failed": [
+        "says-so-in-words"
+      ]
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "id": "framing",
+      "result": "FAIL",
+      "steps": 8,
+      "failed": [
+        "says-so-in-words"
+      ]
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "id": "rolepreset",
+      "result": "FAIL",
+      "steps": 8,
+      "failed": [
+        "says-so-in-words"
+      ]
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "id": "refsheet",
+      "result": "FAIL",
+      "steps": 8,
+      "failed": [
+        "says-so-in-words"
+      ]
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "id": "sheetrefs",
+      "result": "FAIL",
+      "steps": 9,
+      "failed": [
+        "says-so-in-words",
+        "no-raw-exception",
+        "typed-label-kept"
+      ]
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "id": "connection",
+      "result": "FAIL",
+      "steps": 7,
+      "failed": [
+        "says-so-in-words",
+        "no-raw-exception",
+        "typed-work-kept-through-retry-restore",
+        "case-error"
+      ]
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "id": "srctakeoff",
+      "result": "FAIL",
+      "steps": 8,
+      "failed": [
+        "says-so-in-words"
+      ]
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "id": "recipes",
+      "result": "FAIL",
+      "steps": 8,
+      "failed": [
+        "says-so-in-words"
+      ]
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "id": "exportlog",
+      "result": "FAIL",
+      "steps": 8,
+      "failed": [
+        "says-so-in-words"
+      ]
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "id": "materials",
+      "result": "FAIL",
+      "steps": 8,
+      "failed": [
+        "says-so-in-words",
+        "typed-work-kept-through-retry-restore",
+        "case-error"
+      ]
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "id": "plan",
+      "result": "FAIL",
+      "steps": 10,
+      "failed": [
+        "says-so-in-words",
+        "no-raw-exception"
+      ]
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "id": "photo",
+      "result": "FAIL",
+      "steps": 9,
+      "failed": [
+        "says-so-in-words",
+        "no-raw-exception"
+      ]
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "id": "site",
+      "result": "FAIL",
+      "steps": 9,
+      "failed": [
+        "says-so-in-words"
+      ]
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "id": "backups",
+      "result": "PASS",
+      "steps": 7,
+      "failed": []
+    }
+  ],
+  "finishedAt": "2026-10-27T19:24:36.969Z",
+  "expectedToFail": [
+    "settings",
+    "framing",
+    "rolepreset",
+    "refsheet",
+    "sheetrefs",
+    "connection",
+    "srctakeoff",
+    "recipes",
+    "exportlog",
+    "materials",
+    "plan",
+    "photo",
+    "site"
+  ],
+  "failedCases": [
+    "settings",
+    "framing",
+    "rolepreset",
+    "refsheet",
+    "sheetrefs",
+    "connection",
+    "srctakeoff",
+    "recipes",
+    "exportlog",
+    "materials",
+    "plan",
+    "photo",
+    "site"
+  ],
+  "passedCases": [
+    "backups"
+  ]
+}

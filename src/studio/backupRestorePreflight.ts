@@ -13,7 +13,8 @@ import { referencePriceSheetKey } from "./pricing/referencePriceSheet.ts";
 import { sheetLifecycleStorageKey, sheetSourceIdentity, validateJobSheetMetadata } from "./sheetLifecycle.ts";
 import { PLAN_CONTENT_DB, PLAN_CONTENT_STORE, MAX_PLAN_BYTES, type ProjectStoredPlanContent } from "./documentContract.ts";
 import { PHOTO_CONTENT_DB, PHOTO_CONTENT_STORE, MAX_PHOTO_BYTES, type StoredPhotoContent } from "./evidence.ts";
-import { backupDigest, backupPhotos, emptyBackupRecords, parseProjectBackup, validateBackupRecords, type BackupRecords, type ProjectBackup } from "./projectBackup.ts";
+import { backedUpModelViewRecords, backupDigest, backupPhotos, emptyBackupRecords, parseProjectBackup, validateBackupRecords, type BackupRecords, type ProjectBackup } from "./projectBackup.ts";
+import { modelViewRecordKey, parseStoredModelViewRecord } from "./modelViewSnapshot.ts";
 
 export type BackupRestoreReadPorts = {
   currentJob(): FencingJob;
@@ -37,6 +38,7 @@ export type BackupRestorePreflight = {
 export type BackupRestoreOptions = { expectedFingerprint?: string; restoreReferenceRates?: boolean };
 type Target = Omit<RestoreImpactRow, "action" | "existing" | "incoming" | "message"> & {
   record?: keyof BackupRecords; owner?: FencingJob; next?: string | null; policy: "compare" | "preserve" | "unsupported";
+  modelViewIdentity?: { projectId: string; documentId: string; sourceSha256: string };
 };
 type RawRead = { raw: string | null; digest: string | null; error: boolean };
 type AssetRead = { present: boolean; digest: string | null; metadata: string | null; error: boolean; currentMismatch: boolean };
@@ -94,11 +96,26 @@ export async function assessBackupRestore(
   }
   if (capturedSheets === undefined) warnings.push("This package did not capture sheet organisation. Existing names, order and archive state cannot be reconstructed from it and would need to be explicitly preserved.");
   if (target.records.priceBooks === undefined) warnings.push("This package did not capture supplier price books or its priced worksheet. Those records are unsupported by this package and must not be silently cleared.");
+  const viewRecords = new Map(backedUpModelViewRecords(target.records.modelViews, target.job).map(value => [value.key, value.raw]));
+  const viewDocuments = new Map<string, { job: FencingJob; document: FencingJob["documents"][number]; targetProject: boolean }>();
+  for (const job of current.id === target.job.id ? [current, target.job] : [target.job, current]) for (const document of job.documents) {
+    if (!document.sha256) continue;
+    const key = modelViewRecordKey(job.id, document.id, document.sha256);
+    viewDocuments.set(key, { job, document, targetProject: job.id === target.job.id });
+  }
+  for (const [key, { job, document, targetProject }] of viewDocuments) {
+    const viewKey = modelViewRecordKey(job.id, document.id, document.sha256!);
+    const supported = target.records.modelViews !== undefined;
+    put({ id: local(viewKey), label: `Recorded model view: ${document.name}`, storage: "localStorage", key: viewKey,
+      scope: targetProject ? "target-project" : "current-project", owner: job, modelViewIdentity: { projectId: job.id, documentId: document.id, sourceSha256: document.sha256! },
+      policy: !targetProject ? "preserve" : !supported ? "unsupported" : "compare", next: targetProject && supported ? viewRecords.get(viewKey) ?? null : undefined });
+  }
   const referenceRatesKey = referencePriceSheetKey(target.job.id);
   put({ id: local(referenceRatesKey), label: "Project reference rates", storage: "localStorage", key: referenceRatesKey, scope: "target-project", record: "referenceRates", owner: target.job,
     policy: options.restoreReferenceRates ? "compare" : "preserve", next: target.records.referenceRates });
   warnings.push(options.restoreReferenceRates ? "Project reference-rate replacement is selected for this impact review. It writes only the snapshot's project address." : "Project reference rates are preserved by default, even when the backup contains different rates.");
-  warnings.push("Only supported per-project stores and source identities listed here are inspected. Separate construction-runtime jobs, model preferences and unknown/orphaned source records are outside this package.");
+  if (target.records.modelViews === undefined) warnings.push("This package did not capture recorded model views. Existing views are unsupported by this package and will be preserved.");
+  warnings.push("Only supported per-project stores and source identities listed here are inspected. Separate construction-runtime jobs, viewer preferences and unknown/orphaned source records are outside this package.");
 
   const originals = new Map<string, { kind: "plan" | "photo"; id: string; name: string; incoming: boolean; expected: string | null;
     projectId?: string; planRevision?: DocumentRevision; photoRevision?: FencingJob["photos"][number];
@@ -178,6 +195,12 @@ export async function assessBackupRestore(
       : action === "replace" ? "Different saved target data exists; a recovery before-image and explicit replacement review would be required."
       : action === "add" ? "No saved value exists at this exact target address." : "Saved value matches the package exactly.";
     if (before.error) { action = "conflict"; message = "Existing storage could not be read safely; no absence or replacement assumption is valid."; blockingIssues.push(`${entry.label}: existing storage is unreadable.`); }
+    else if (before.raw !== null && entry.modelViewIdentity) {
+      if (!parseStoredModelViewRecord(before.raw, entry.modelViewIdentity.projectId, entry.modelViewIdentity.documentId, entry.modelViewIdentity.sourceSha256)) {
+        action = "conflict"; message = "Existing recorded-view bytes are unreadable or belong to a different source. They have been preserved.";
+        blockingIssues.push(`${entry.label}: existing recorded view failed source validation.`);
+      }
+    }
     else if (before.raw !== null && entry.record && entry.scope !== "global") {
       try {
         if (entry.record === "priceBooks") parsePriceBookLibrary(before.raw, entry.owner!.id);

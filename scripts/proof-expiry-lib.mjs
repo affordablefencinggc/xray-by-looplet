@@ -36,15 +36,17 @@ export function summarise(results) {
  * Z-12, register-wide. The rows the register ticks, read from its own text: the title, the LAST `Code commit` the row names (a row that was re-proved names several; the newest
  * is the one its claim rests on) and the files in the `Code:` list that follows it. { [id]: { title, h0 | null, code: string[] } }.
  */
-export function registerRows(markdown) {
+export function registerRows(markdown, newest = (shas) => shas.at(-1)) {
   const rows = {};
   for (const line of markdown.split(/\r?\n/)) {
     const head = line.match(/^- \[x\] \*\*([A-Z]{1,2}-\d{2}) ([^*]+)\*\*/);
     if (!head) continue;
-    const last = [...line.matchAll(/Code commit `([0-9a-f]{7,40})`/g)].at(-1);
+    // "Code commit `a`", "Code commits `a` and `b`" or "Code commits: a, b, c": the last citation is the one the claim rests on; `newest` picks among its commits.
+    const last = [...line.matchAll(/Code commits?:? ((?:`?[0-9a-f]{7,40}`?(?:,\s*|\s+and\s+)?)+)/g)].at(-1);
+    const h0s = last ? [...last[1].matchAll(/[0-9a-f]{7,40}/g)].map((m) => m[0]) : [];
     const list = last ? line.slice(last.index).match(/Code: ((?:`[^`]+`(?:; )?)+)/) : null;
     const code = list ? [...list[1].matchAll(/`([^`]+)`/g)].map((m) => m[1]).filter((p) => /[/.]/.test(p)) : [];
-    rows[head[1]] = { title: head[2].trim(), h0: last ? last[1] : null, code };
+    rows[head[1]] = { title: head[2].trim(), h0: h0s.length ? newest(h0s) : null, h0s, code };
   }
   return rows;
 }

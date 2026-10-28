@@ -10,7 +10,7 @@ import {
   loadFramingDefaults,
   projectFramingDefaultsStorageKey,
   researchedFramingDefaults,
-  saveFramingDefaults,
+  saveFramingDefaultsDetailed,
   type FramingDefaults,
   type LegacyFramingDefaultsCopyResult,
 } from "./framingDefaults.ts";
@@ -46,14 +46,37 @@ function read(projectId: string | null): FramingDefaults {
   return values;
 }
 
+// Why the last change was refused, per project, in words. Cleared by the next change that is stored.
+const saveErrors = new Map<string, string | null>();
+
+/** The stored choices, read again now: the copy kept in this window may be older than what another window saved. */
+function refresh(projectId: string): FramingDefaults {
+  const values = loadFramingDefaults(projectId).values;
+  currentByProject.set(projectId, values);
+  return values;
+}
+
 function publish(projectId: string, next: FramingDefaults): boolean {
   // Keep the hard rules true in live state as well as in storage, even if an
   // older caller has a stale object in memory.
   const normalized: FramingDefaults = { ...next, doubleTopPlate: true, staggerStuds: true, staggerNoggings: true };
-  if (!saveFramingDefaults(projectId, normalized)) return false;
+  const saved = saveFramingDefaultsDetailed(projectId, normalized);
+  if (!saved.ok) {
+    // The choice is not applied: generated framing never runs on a value that would be gone after a reload.
+    saveErrors.set(projectId, saved.error);
+    notify(projectId);
+    return false;
+  }
+  saveErrors.set(projectId, null);
   currentByProject.set(projectId, normalized);
   notify(projectId);
   return true;
+}
+
+/** Words for why the last framing change was not kept, or null. */
+export function getFramingSaveError(): string | null {
+  const projectId = activeProjectId();
+  return projectId ? saveErrors.get(projectId) ?? null : null;
 }
 
 export function getFramingDefaults(): FramingDefaults {
@@ -64,13 +87,13 @@ export function getFramingDefaults(): FramingDefaults {
 export function setFramingDefault<K extends keyof FramingDefaults>(key: K, value: FramingDefaults[K]): boolean {
   const projectId = activeProjectId();
   if (!projectId || !fieldAccepts(key, value)) return false;
-  return publish(projectId, { ...read(projectId), [key]: value } as FramingDefaults);
+  return publish(projectId, { ...refresh(projectId), [key]: value } as FramingDefaults);
 }
 
 export function resetFramingDefault(key: keyof FramingDefaults): void {
   const projectId = activeProjectId();
   if (!projectId) return;
-  void publish(projectId, { ...read(projectId), [key]: RESEARCHED[key] } as FramingDefaults);
+  void publish(projectId, { ...refresh(projectId), [key]: RESEARCHED[key] } as FramingDefaults);
 }
 
 export function resetAllFramingDefaults(): void {
@@ -115,6 +138,17 @@ export function copyLegacyFramingDefaultsForCurrentProject(): LegacyFramingDefau
   return result;
 }
 
+// Another window's save invalidates this window's copy even while the Framing settings are closed, so reopening them shows what was saved (B-12).
+if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
+  window.addEventListener("storage", (event: StorageEvent) => {
+    for (const projectId of [...currentByProject.keys()]) {
+      if (event.key !== null && event.key !== projectFramingDefaultsStorageKey(projectId)) continue;
+      currentByProject.delete(projectId);
+      notify(projectId);
+    }
+  });
+}
+
 function subscribe(projectId: string, listener: () => void): () => void {
   const listeners = listenersFor(projectId);
   listeners.add(listener);
@@ -140,4 +174,12 @@ export function useFramingDefaults(): FramingDefaults {
   const subscribeForProject = useCallback((listener: () => void) => subscribe(projectId, listener), [projectId]);
   const readProject = useCallback(() => read(projectId), [projectId]);
   return useSyncExternalStore(subscribeForProject, readProject, () => RESEARCHED);
+}
+
+/** Why the last change in Settings > Framing was not kept, or null. */
+export function useFramingSaveError(): string | null {
+  const projectId = useStudio((state) => state.job.id);
+  const subscribeForProject = useCallback((listener: () => void) => subscribe(projectId, listener), [projectId]);
+  const readError = useCallback(() => saveErrors.get(projectId) ?? null, [projectId]);
+  return useSyncExternalStore(subscribeForProject, readError, () => null);
 }

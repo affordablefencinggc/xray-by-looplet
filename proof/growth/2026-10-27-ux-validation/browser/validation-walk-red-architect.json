@@ -1,0 +1,112 @@
+{
+  "schema": "xray.u09.validation-walk/v1",
+  "baseUrl": "http://127.0.0.1:8124/",
+  "mode": "red",
+  "startedAt": "2026-10-27T19:01:52.547Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "aud": {
+      "path": "proof/growth/2026-10-22-e14-cost-control/fixtures/e14-aud.csv",
+      "sha256": "4a3bc663ec0730a70cc028b1e34e5c8ac4d7a28dcc2f8dd1766aeba1169eaecc"
+    }
+  },
+  "source": {
+    "commit": "c04a9a326bd9fbee476c14a0bccbce1d313f9dcc",
+    "subject": "proof(U-09): a red run keeps going to the next size so it shows the break at both viewports",
+    "changes": "M  src/studio/architect/ArchitectInspector.tsx\nM  src/studio/architect/ArchitectWorkspace.tsx"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "architect",
+          "steps": [
+            {
+              "id": "ceiling-height-is-named-under-the-field",
+              "pass": false,
+              "text": "(no message here; the page's alerts and status lines read: Saved on this device || [ { \"origin\": \"number\", \"code\": \"too_small\", \"minimum\": 0, \"inclusive\": false, \"path\": [ \"levels\", 0, \"height\" ], \"message\": \"Too small: expected number to be >0\" } ] x || Active tool: Select)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "model": "architect",
+          "steps": [
+            {
+              "id": "ceiling-height-is-named-under-the-field",
+              "pass": false,
+              "text": "(no message here; the page's alerts and status lines read: Saved on this device || [ { \"origin\": \"number\", \"code\": \"too_small\", \"minimum\": 0, \"inclusive\": false, \"path\": [ \"levels\", 0, \"height\" ], \"message\": \"Too small: expected number to be >0\" } ] x || Active tool: Select)"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "architect",
+      "steps": [
+        {
+          "id": "ceiling-height-is-named-under-the-field",
+          "pass": false,
+          "text": "(no message here; the page's alerts and status lines read: Saved on this device || [ { \"origin\": \"number\", \"code\": \"too_small\", \"minimum\": 0, \"inclusive\": false, \"path\": [ \"levels\", 0, \"height\" ], \"message\": \"Too small: expected number to be >0\" } ] x || Active tool: Select)"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "model": "architect",
+      "steps": [
+        {
+          "id": "ceiling-height-is-named-under-the-field",
+          "pass": false,
+          "text": "(no message here; the page's alerts and status lines read: Saved on this device || [ { \"origin\": \"number\", \"code\": \"too_small\", \"minimum\": 0, \"inclusive\": false, \"path\": [ \"levels\", 0, \"height\" ], \"message\": \"Too small: expected number to be >0\" } ] x || Active tool: Select)"
+        }
+      ]
+    }
+  ],
+  "failure": "desktop-1280x800: architect: ceiling-height-is-named-under-the-field: (no message here; the page's alerts and status lines read: Saved on this device || [ { \"origin\": \"number\", \"code\": \"too_small\", \"minimum\": 0, \"inclusive\": false, \"path\": [ \"levels\", 0, \"height\" ], \"message\": \"Too small: expected number to be >0\" } ] x || Active tool: Select) || tablet-834x1112: architect: ceiling-height-is-named-under-the-field: (no message here; the page's alerts and status lines read: Saved on this device || [ { \"origin\": \"number\", \"code\": \"too_small\", \"minimum\": 0, \"inclusive\": false, \"path\": [ \"levels\", 0, \"height\" ], \"message\": \"Too small: expected number to be >0\" } ] x || Active tool: Select)",
+  "finishedAt": "2026-10-27T19:02:25.631Z"
+}

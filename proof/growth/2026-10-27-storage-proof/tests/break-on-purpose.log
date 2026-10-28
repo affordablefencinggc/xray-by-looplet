@@ -1,0 +1,30 @@
+Break-on-purpose, unit level. Each line puts the pre-fix file (git show 532cc6a4:<file>) back, runs the tests that guard it, prints the result, and restores the fixed file.
+A failing count above zero means the new tests go red without the fix. 'pass 0 fail 1' is a suite that no longer loads (the old file lacks an export the test imports).
+
+src/studio/projectMaterialsPersistence.ts => # pass 8 # fail 2 
+src/studio/documents.ts => # pass 9 # fail 1 
+src/studio/evidence.ts => # pass 9 # fail 1 
+src/studio/siteLibrary.ts => # pass 9 # fail 1 
+src/studio/fencingRecipePersistence.ts => # pass 80 # fail 3 
+src/studio/bomPersistence.ts => # pass 86 # fail 3 
+src/studio/framingDefaultsStore.ts => # pass 11 # fail 1 
+src/studio/projectWorkspaceSettings.ts => # pass 0 # fail 1 
+src/studio/store.ts => # pass 13 # fail 4 
+src/studio/scaleRecovery.ts => # pass 0 # fail 1 
+src/studio/construction/connectionTrial.ts => # pass 76 # fail 1 
+src/studio/architect/sheetReferenceRules.ts => # pass 76 # fail 1 
+src/studio/construction/projectMaterials.ts => # pass 76 # fail 1 
+src/studio/pricing/referencePriceSheet.ts => # pass 0 # fail 1 
+src/studio/construction/takeoffTransfer.ts => # pass 12 # fail 1 
+src/studio/construction/inventoryPersistence.ts => # pass 8 # fail 1 
+src/studio/exportLogBrowser.ts => # pass 76 # fail 1 
+ M scripts/src-test-files.json
+?? proof/growth/2026-10-27-storage-proof/
+
+Census checks: a new unclassified cancellable file, file chooser or IndexedDB database must fail the registers.
+src/studio/architect/exchange.ts (pre-fix) with adversarialCancelFiles.test.ts => # pass 9 # fail 1 
+src/studio/construction/projectMaterials.ts (pre-fix) with adversarialCancelFiles.test.ts => # pass 9 # fail 1 
+a new file that uses AbortController => # pass 9 # fail 1 
+a new IndexedDB database name => # pass 9 # fail 1 
+a new localStorage key family => # pass 76 # fail 1 
+a new file with a file chooser => # pass 9 # fail 1 

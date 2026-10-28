@@ -206,8 +206,10 @@ export async function importDxf(text: string, jobId: string) {
       /* External edits invalidate metadata; parse actual geometry below. */
     }
   }
-  const doc = new DxfParser().parseSync(text);
-  if (!doc) throw Error("DXF could not be read.");
+  // The parser's own sentence for a file that is not a DXF is "Empty file", which is false for a file with content: say what is true.
+  let doc: ReturnType<DxfParser["parseSync"]>;
+  try { doc = new DxfParser().parseSync(text); } catch { throw Error("This file could not be read as a DXF drawing. Export an ASCII DXF from your CAD application and choose that."); }
+  if (!doc) throw Error("This file could not be read as a DXF drawing. Export an ASCII DXF from your CAD application and choose that.");
   const units = Number(doc.header?.$INSUNITS),
     factor = ({ 1: 25.4, 2: 304.8, 4: 1, 5: 10, 6: 1000 } as Record<number, number>)[units];
   if (!factor)

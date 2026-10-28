@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { materialLinesSchema } from "./materialRegister.ts";
+import { beginModuleUpgradeAudit, markMigrationApplied } from "../persistence/migrationAudit.ts";
 
 export const ALTITUDE_SHA = "0136bfd4e943f648a74ce0877e5c20ea835b045a679483f465f0a1738a6805a7";
 const residentialFloors = [...Array.from({ length: 23 }, (_, i) => i + 8), 44, 45, 46, 47, 48];
@@ -109,6 +110,10 @@ export function restoreTakeoff(storage: StoragePort, projectId: string): Takeoff
     return { value: createAltitudeTakeoff(projectId), raw, blocked: true, error: "Saved takeoff could not be restored. Original data is preserved; saving is blocked. Retry restore after recovery." };
   }
 }
+function isLegacyTakeoffText(raw: string | null): boolean {
+  if (raw === null) return false;
+  try { return (JSON.parse(raw) as { schema?: unknown })?.schema === "xray.source-takeoff/v1"; } catch { return false; }
+}
 export function persistTakeoff(storage: StoragePort, session: TakeoffSession, value: SourceTakeoff): TakeoffSession {
   if (session.blocked) return session;
   try {
@@ -118,7 +123,19 @@ export function persistTakeoff(storage: StoragePort, session: TakeoffSession, va
       return { ...session, blocked: true, error: "Saved takeoff changed in another session. Saving is blocked; retry restore to load it." };
     }
     const raw = JSON.stringify(parsed);
+    // B-14: a v1 takeoff is rewritten as v2 under the same key, which would destroy the v1 bytes. Archive them and write the
+    // audit entry first; if either cannot be stored the takeoff is not rewritten.
+    let auditId: string | null = null;
+    if (isLegacyTakeoffText(session.raw)) {
+      try {
+        auditId = beginModuleUpgradeAudit(storage, { projectId: parsed.projectId, module: "source-takeoff", mainKey: takeoffKey(parsed.projectId), originalRaw: session.raw!, resultRaw: raw,
+          fromVersion: 1, toVersion: 2, resultRevision: parsed.revision, now: new Date().toISOString() });
+      } catch (e) {
+        return { ...session, error: `Takeoff was not saved: the upgrade could not be recorded, so your older takeoff is untouched. ${e instanceof Error ? e.message : String(e)}` };
+      }
+    }
     storage.setItem(takeoffKey(parsed.projectId), raw);
+    if (auditId) { try { markMigrationApplied(storage, parsed.projectId, auditId); } catch { /* the pending entry already names the original and result hashes */ } }
     return { value: parsed, raw, blocked: false, error: null };
   } catch (e) {
     return { ...session, error: `Takeoff was not saved: ${e instanceof Error ? e.message : String(e)}` };

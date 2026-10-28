@@ -11,6 +11,17 @@ import { emptyPriceBookLibrary, priceBookKey } from "./pricing/priceBooks.ts";
 import { LEGACY_REFERENCE_PRICE_SHEET_KEY, referencePriceSheetKey } from "./pricing/referencePriceSheet.ts";
 import { BACKUP_FORMAT, backupDigest, encodeBackupBytes, emptyBackupRecords, type ProjectBackup } from "./projectBackup.ts";
 import { assessBackupRestore, type BackupRestoreReadPorts } from "./backupRestorePreflight.ts";
+import { modelViewRecordKey } from "./modelViewSnapshot.ts";
+
+function recordedView(projectId: string, documentId: string, sourceSha256: string, annotation: string) {
+  return JSON.stringify({ schema: "xray.model-view/v3", projectId, documentId, sourceSha256,
+    sceneId: "synthetic-scene", sceneSha256: "c".repeat(64),
+    view: { wireframe: false, roof: true, cutaway: false, explode: false, plan: false, level: "all" },
+    capturedAt: "2026-10-27T00:00:00.000Z", selection: "wall-a", annotation,
+    camera: { projection: "perspective", position: [1, 2, 3], target: [0, 0, 0], up: [0, 1, 0], zoom: 1, near: 0.05, far: 100,
+      projectionMatrix: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1] },
+  });
+}
 
 async function fixture() {
   const plan = await inspectPlanBytes({ name: "Review.svg", bytes: new TextEncoder().encode('<svg xmlns="http://www.w3.org/2000/svg"><path d="M0 0L10 0"/></svg>'), source: "web" });
@@ -45,6 +56,19 @@ describe("read-only backup restore impact", () => {
     assert.equal(JSON.stringify([...f.raw]), before); assert.equal(await backupDigest(f.plans.get(`${f.target.id}:${f.plan.revision.id}`)!.bytes), planHash);
     assert(!f.reads.includes("unrelated-secret-key")); assert.match(result.fingerprint, /^[a-f0-9]{64}$/);
   });
+  it("blocks cross-project restore review when a current-project recorded view is corrupt", async () => {
+    const f = await fixture();
+    const current = { ...f.current, documents: [f.plan.revision], activeDocumentId: f.plan.revision.id };
+    f.ports.currentJob = () => structuredClone(current);
+    f.raw.set(FENCING_JOB_STORAGE_KEY, JSON.stringify(current));
+    f.plans.set(`${current.id}:${f.plan.binary.documentId}`, { ...f.plan.binary, projectId: current.id, bytes: f.plan.binary.bytes.slice().buffer });
+    const key = modelViewRecordKey(current.id, f.plan.revision.id, f.plan.revision.sha256!);
+    f.raw.set(key, JSON.stringify({ schema: "xray.model-view/v3", projectId: current.id, documentId: "wrong-document" }));
+    const result = await assessBackupRestore(f.backup, f.ports);
+    assert.ok(result.blockingIssues.some(issue => issue.includes("existing recorded view failed source validation")));
+    assert.equal(result.rows.find(row => row.key === key)?.scope, "current-project");
+    assert.equal(result.rows.find(row => row.key === key)?.action, "conflict");
+  });
   it("preserves legacy global bytes and scopes explicitly requested reference rates to the snapshot project", async () => {
     const f = await fixture();
     const legacy = JSON.stringify({ currency: "AUD", rows: [{ id: "legacy", description: "Legacy global", unit: "each", rate: "1" }] });
@@ -74,9 +98,33 @@ describe("read-only backup restore impact", () => {
     assert.equal(result.rows.find(r => r.key === architectKey(f.current.id))?.action, "preserve");
     assert.equal(result.rows.find(r => r.key === priceBookKey(f.target.id))?.action, "remove");
   });
+  it("shows recorded-view replacement and removal at exact project, drawing and source keys", async () => {
+    const f = await fixture(), document = f.plan.revision, key = modelViewRecordKey(f.target.id, document.id, document.sha256!);
+    const previous = recordedView(f.target.id, document.id, document.sha256!, "Current note");
+    const incoming = recordedView(f.target.id, document.id, document.sha256!, "Backup note");
+    f.raw.set(key, previous); f.backup.records.modelViews = JSON.stringify([incoming]);
+    const replace = await assessBackupRestore(f.backup, f.ports);
+    const viewRow = replace.rows.find(row => row.key === key);
+    assert.equal(viewRow?.action, "replace"); assert.equal(viewRow?.scope, "target-project");
+    assert.match(viewRow?.label ?? "", /recorded model view/i);
+    assert.ok(f.reads.includes(key), "the review reads the exact source-bound record key");
+    assert.equal(f.raw.get(key), previous, "impact review does not write a record");
+    f.backup.records.modelViews = null;
+    const remove = await assessBackupRestore(f.backup, f.ports);
+    assert.equal(remove.rows.find(row => row.key === key)?.action, "remove");
+    assert.equal(f.raw.get(key), previous, "previewing removal leaves the record in place");
+  });
+  it("treats omitted view lists in v2 packages as unsupported and preserves existing view records", async () => {
+    const f = await fixture(), document = f.plan.revision, key = modelViewRecordKey(f.target.id, document.id, document.sha256!);
+    const previous = recordedView(f.target.id, document.id, document.sha256!, "Keep this note");
+    f.raw.set(key, previous); f.backup.format = "xray.workspace-backup/v2"; delete f.backup.records.modelViews;
+    const result = await assessBackupRestore(f.backup, f.ports);
+    assert.equal(result.rows.find(row => row.key === key)?.action, "unsupported");
+    assert.equal(f.raw.get(key), previous);
+  });
   it("marks legacy omitted sheet/pricing records unsupported instead of assuming deletion", async () => {
     const f = await fixture(); f.backup.format = "xray.workspace-backup/v1";
-    delete f.backup.records.sheetMetadata; delete f.backup.records.priceBooks; delete f.backup.records.industryDrafts;
+    delete f.backup.records.sheetMetadata; delete f.backup.records.priceBooks; delete f.backup.records.industryDrafts; delete f.backup.records.modelViews;
     const result = await assessBackupRestore(f.backup, f.ports);
     assert.equal(result.rows.find(r => r.key === priceBookKey(f.target.id))?.action, "unsupported");
     assert.equal(result.rows.find(r => r.key === sheetLifecycleStorageKey(sheetSourceIdentity(f.target.id, f.plan.revision)!))?.action, "unsupported");

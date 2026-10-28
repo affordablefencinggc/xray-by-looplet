@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isStorageFullFailure } from "../lib/storageFailure.ts";
 import { bomRecipeSetSchema, type BomRecipeSet } from "./bomContract.ts";
 import { verifyRecipeSetDigest } from "./fencingRecipes.ts";
 
@@ -45,11 +46,20 @@ export async function loadFencingRecipeSet(
   return { ok: true, recipeSet: parsed.recipeSet };
 }
 
+export type RecipeSaveOptions = {
+  /**
+   * The revision of the stored decisions this window started from (the set it loaded or last saved). When the stored decisions are at a different revision,
+   * another window has saved since: the write is refused with reason "stale" and the stored bytes stay as they are (B-12). Omit for a first save.
+   */
+  baseRevision?: number;
+};
+
 export async function saveFencingRecipeSet(
   jobId: string,
   recipeSet: BomRecipeSet,
   storageInput?: RecipeStorageLike | null,
-): Promise<{ ok: true } | { ok: false; reason: "unavailable" | "invalid" | "digest-mismatch" | "write-failed" }> {
+  options: RecipeSaveOptions = {},
+): Promise<{ ok: true } | { ok: false; reason: "unavailable" | "invalid" | "digest-mismatch" | "write-failed" | "stale"; full?: boolean }> {
   const storage = resolveStorage(storageInput);
   if (!storage) return { ok: false, reason: "unavailable" };
   const parsed = bomRecipeSetSchema.safeParse(recipeSet);
@@ -60,16 +70,21 @@ export async function saveFencingRecipeSet(
   // Bytes that cannot be read as this job's recipe state are copied aside before they are replaced, so nothing unreadable is silently destroyed.
   try {
     const previous = storage.getItem(key);
-    if (previous !== null && previous !== bytes && !(await loadFencingRecipeSet(jobId, storage)).ok) storage.setItem(`${key}:recovery:${Date.now()}`, previous);
-  } catch {
-    return { ok: false, reason: "write-failed" };
+    if (previous !== null && previous !== bytes) {
+      const stored = await loadFencingRecipeSet(jobId, storage);
+      if (stored.ok) {
+        if (options.baseRevision !== undefined && stored.recipeSet.revision !== options.baseRevision) return { ok: false, reason: "stale" };
+      } else storage.setItem(`${key}:recovery:${Date.now()}`, previous);
+    }
+  } catch (error) {
+    return { ok: false, reason: "write-failed", ...(isStorageFullFailure(error) ? { full: true } : {}) };
   }
   try {
     storage.setItem(key, bytes);
     if (storage.getItem(key) !== bytes) return { ok: false, reason: "write-failed" };
     return { ok: true };
-  } catch {
-    return { ok: false, reason: "write-failed" };
+  } catch (error) {
+    return { ok: false, reason: "write-failed", ...(isStorageFullFailure(error) ? { full: true } : {}) };
   }
 }
 

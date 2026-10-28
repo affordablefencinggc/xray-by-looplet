@@ -1,0 +1,115 @@
+{
+  "baseline": {
+    "pass": 10,
+    "fail": 0,
+    "failed": []
+  },
+  "mutations": [
+    {
+      "mutation": "applyPlotStyles ignores the declared weight",
+      "file": "src/studio/architect/plotStyles.ts",
+      "pass": 8,
+      "fail": 2,
+      "failed": [
+        "C-13: declared colour and paper weight reach the PDF for the role they name, in points, without the legible-band clamp",
+        "C-13: the on-screen paper preview and the PDF draw the same declared style (one path through viewportBox)"
+      ]
+    },
+    {
+      "mutation": "the legible-band clamp is put back over a declared weight",
+      "file": "src/studio/architect/sheets.ts",
+      "pass": 9,
+      "fail": 1,
+      "failed": [
+        "C-13: declared colour and paper weight reach the PDF for the role they name, in points, without the legible-band clamp"
+      ]
+    },
+    {
+      "mutation": "viewportBox draws the raw marks and ignores the table",
+      "file": "src/studio/architect/sheets.ts",
+      "pass": 8,
+      "fail": 2,
+      "failed": [
+        "C-13: declared colour and paper weight reach the PDF for the role they name, in points, without the legible-band clamp",
+        "C-13: the on-screen paper preview and the PDF draw the same declared style (one path through viewportBox)"
+      ]
+    },
+    {
+      "mutation": "PDF text size drifts by 10 percent",
+      "file": "src/studio/architect/sheets.ts",
+      "pass": 9,
+      "fail": 1,
+      "failed": [
+        "C-13: every mark the screen draws, not only lines, is in the PDF with its width, stroke colour, fill colour and text size"
+      ],
+      "originalLinesOnlyTests": {
+        "ran": 2,
+        "failed": 0,
+        "sawTheDrift": false
+      }
+    },
+    {
+      "mutation": "PDF filled-path and arc stroke width drifts by 50 percent",
+      "file": "src/studio/architect/sheets.ts",
+      "pass": 8,
+      "fail": 2,
+      "failed": [
+        "C-13: every mark the screen draws, not only lines, is in the PDF with its width, stroke colour, fill colour and text size",
+        "C-13: declared colour and paper weight reach the PDF for the role they name, in points, without the legible-band clamp"
+      ],
+      "originalLinesOnlyTests": {
+        "ran": 2,
+        "failed": 0,
+        "sawTheDrift": false
+      }
+    },
+    {
+      "mutation": "PDF circle stroke width is halved",
+      "file": "src/studio/architect/sheets.ts",
+      "pass": 8,
+      "fail": 2,
+      "failed": [
+        "C-13: every mark the screen draws, not only lines, is in the PDF with its width, stroke colour, fill colour and text size",
+        "C-13: declared colour and paper weight reach the PDF for the role they name, in points, without the legible-band clamp"
+      ],
+      "originalLinesOnlyTests": {
+        "ran": 2,
+        "failed": 0,
+        "sawTheDrift": false
+      }
+    },
+    {
+      "mutation": "a mark loses its role (the grid bubble)",
+      "file": "src/studio/architect/drawing.ts",
+      "pass": 9,
+      "fail": 1,
+      "failed": [
+        "C-13: every mark the drawing makes names the role a plot style can address"
+      ]
+    },
+    {
+      "mutation": "a declared text colour is ignored",
+      "file": "src/studio/architect/plotStyles.ts",
+      "pass": 9,
+      "fail": 1,
+      "failed": [
+        "C-13: declared colour and paper weight reach the PDF for the role they name, in points, without the legible-band clamp"
+      ]
+    },
+    {
+      "mutation": "the declared table is not written into the PDF",
+      "file": "src/studio/architect/sheets.ts",
+      "pass": 9,
+      "fail": 1,
+      "failed": [
+        "C-13: the declared table travels with the PDF, so a printed sheet can be checked against what was declared"
+      ]
+    }
+  ],
+  "restored": {
+    "pass": 10,
+    "fail": 0,
+    "failed": []
+  },
+  "everyMutationCaught": true
+}

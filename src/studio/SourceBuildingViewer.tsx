@@ -31,7 +31,8 @@ import { createWalkDoors, type WalkDoorState } from "./WalkDoors";
 import { WalkDoorPrompt } from "./WalkDoorPrompt";
 import { prepareSourceWalkDoors } from "./sourceWalkDoors";
 import { createFirstPersonArm } from "./FirstPersonArm";
-import { clearViewRestore, markModelShown, pendingViewRestore, publishModelView, viewerSessionOptionsKey, type ModelViewSnapshot } from "./modelViewSnapshot";
+import { clearViewRestore, markModelShown, pendingViewRestore, publishModelView, recordedViewForExport, viewerSessionOptionsKey, type ModelViewSnapshot } from "./modelViewSnapshot";
+import { withRecordedViewNote } from "./recordedViewPng";
 import {
   DEFAULT_APPEARANCE,
   MODEL_PALETTES,
@@ -609,9 +610,15 @@ function createBuildingScene(
     },
     png() {
       renderer.render(scene, camera);
+      publishModelView({ ...binding, sourceSha256: model.source.sha256, view: { ...options }, selection: selected,
+        camera: { projection: camera instanceof THREE.PerspectiveCamera ? "perspective" : "orthographic",
+          position: camera.position.toArray() as [number, number, number], target: controls.target.toArray() as [number, number, number],
+          up: camera.up.toArray() as [number, number, number], zoom: camera.zoom, near: camera.near, far: camera.far,
+          projectionMatrix: camera.projectionMatrix.toArray() } });
       if (canvasIsBlank(renderer.domElement)) { onError(BLANK_VIEW_MESSAGE); return; }
+      const recordedView = recordedViewForExport();
       const anchor = document.createElement("a");
-      anchor.download = model.source.name.replace(/\.pdf$/i, "") + "-reconstruction.png";
+      anchor.download = model.source.name.replace(/\.pdf$/i, "") + (recordedView ? "-recorded-view.png" : "-reconstruction.png");
       const output = document.createElement("canvas"),
         source = renderer.domElement;
       const scale = renderer.getPixelRatio(),
@@ -653,7 +660,9 @@ function createBuildingScene(
         source.height + 54 * scale,
         output.width - 32 * scale,
       );
-      anchor.href = output.toDataURL("image/png");
+      const exported = recordedView ? withRecordedViewNote(output, recordedView.annotation, scale) : output;
+      if (!exported) { onError("The recorded-view note could not be added to this image export."); return; }
+      anchor.href = exported.toDataURL("image/png");
       anchor.click();
     },
     startDraftsman() {

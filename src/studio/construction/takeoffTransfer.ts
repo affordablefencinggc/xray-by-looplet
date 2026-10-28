@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { ALTITUDE_SHA, persistTakeoff, takeoffKey, takeoffSchema, type SourceTakeoff, type TakeoffSession } from "./altitudeTakeoff.ts";
+import { isStorageFullFailure, storageWriteFailure } from "../../lib/storageFailure.ts";
 import { materialErrorMessage, materialLineSchema, materialLinesSchema, type MaterialLine } from "./materialRegister.ts";
 
 export const TRANSFER_LIMIT_BYTES = 5 * 1024 * 1024;
@@ -122,5 +123,5 @@ export function applyTakeoffTransfer(storage: StoragePort, session: TakeoffSessi
     }
     const raw = JSON.stringify(next); storage.setItem(key, raw);
     return { value: next, raw, blocked: false, error: null, archiveKey };
-  } catch (error) { return { ...session, error: `Import was not applied: ${materialErrorMessage(error)}` }; }
+  } catch (error) { return { ...session, error: isStorageFullFailure(error) ? storageWriteFailure("The import", error) : `Import was not applied: ${materialErrorMessage(error)}` }; }
 }

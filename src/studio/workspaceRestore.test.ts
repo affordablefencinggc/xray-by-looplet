@@ -3,10 +3,15 @@ import assert from "node:assert/strict";
 import { executeWorkspaceRestore, type RestoreOperation, type RestorePorts, type RestoreMutation } from "./workspaceRestore.ts";
 import { planRestoreMutations, validateRestorePlan } from "./workspaceRestorePlan.ts";
 import { createDefaultJob } from "./domain.ts";
-import { BACKUP_FORMAT, emptyBackupRecords, type ProjectBackup } from "./projectBackup.ts";
+import { BACKUP_FORMAT, BACKUP_PREVIOUS_FORMAT, emptyBackupRecords, type ProjectBackup } from "./projectBackup.ts";
 import { FENCING_JOB_STORAGE_KEY } from "./persistence.ts";
 import { shelfKey } from "./projectRegistry.ts";
 import { LEGACY_REFERENCE_PRICE_SHEET_KEY, referencePriceSheetKey } from "./pricing/referencePriceSheet.ts";
+import { modelViewRecordKey } from "./modelViewSnapshot.ts";
+import { inspectPlanBytes } from "./documents.ts";
+import { encodeBackupBytes } from "./projectBackup.ts";
+import { priceBookKey } from "./pricing/priceBooks.ts";
+import { sheetLifecycleStorageKey, sheetSourceIdentity } from "./sheetLifecycle.ts";
 
 function harness() {
   const mutations: RestoreMutation[] = [
@@ -103,6 +108,53 @@ test("planner shelves the previous project, restores absent records and validate
   await validateRestorePlan(operation, backup);
   operation.plan!.mutations.push({ storage: "local", key: "credentials", label: "Injected", before: null, after: "bad" });
   await assert.rejects(validateRestorePlan(operation, backup), /allowed storage/);
+});
+
+for (const format of [BACKUP_PREVIOUS_FORMAT, BACKUP_FORMAT] as const) test(`planner preserves omitted price books and sheet organisation in ${format}`, async () => {
+  const plan = await inspectPlanBytes({ name: "Synthetic sheet.svg", bytes: new TextEncoder().encode('<svg xmlns="http://www.w3.org/2000/svg"><path d="M0 0L10 0"/></svg>'), source: "web" });
+  const target = { ...createDefaultJob(), documents: [plan.revision], activeDocumentId: plan.revision.id };
+  const current = createDefaultJob();
+  const backup: ProjectBackup = { format, createdAt: new Date().toISOString(), name: "Old snapshot", job: target, records: emptyBackupRecords(), assets: [] };
+  delete backup.records.priceBooks;
+  delete backup.records.sheetMetadata;
+  if (format === BACKUP_PREVIOUS_FORMAT) delete backup.records.modelViews;
+  const priceKey = priceBookKey(target.id);
+  const sheetKey = sheetLifecycleStorageKey(sheetSourceIdentity(target.id, plan.revision)!);
+  const saved = new Map([[priceKey, "saved price books"], [sheetKey, "saved sheet order and bookmarks"]]);
+  const read = async (_storage: string, key: string) => key === FENCING_JOB_STORAGE_KEY ? JSON.stringify(current) : saved.get(key) ?? null;
+  const mutations = await planRestoreMutations(backup, false, read);
+  assert.equal(mutations.some(item => item.key === priceKey), false, "an omitted price-book record has no address mutation");
+  assert.equal(mutations.some(item => item.key === sheetKey), false, "an omitted sheet-metadata record has no address mutation");
+});
+
+test("planner restores saved views and removes same-project document views omitted by a complete snapshot", async () => {
+  const first = await inspectPlanBytes({ name: "Synthetic A.svg", bytes: new TextEncoder().encode('<svg xmlns="http://www.w3.org/2000/svg"><path d="M0 0L10 0"/></svg>'), source: "web" });
+  const removed = await inspectPlanBytes({ name: "Synthetic B.svg", bytes: new TextEncoder().encode('<svg xmlns="http://www.w3.org/2000/svg"><circle r="3"/></svg>'), source: "web" });
+  const target = { ...createDefaultJob(), documents: [first.revision], activeDocumentId: first.revision.id };
+  const current = { ...target, revision: target.revision + 1, documents: [first.revision, removed.revision] };
+  const keyA = modelViewRecordKey(target.id, first.revision.id, first.revision.sha256!);
+  const keyB = modelViewRecordKey(target.id, removed.revision.id, removed.revision.sha256!);
+  const incoming = JSON.stringify({ schema: "xray.model-view/v3", projectId: target.id, documentId: first.revision.id, sourceSha256: first.revision.sha256,
+    sceneId: "synthetic-scene", sceneSha256: "c".repeat(64), view: { wireframe: false, roof: true, cutaway: false, explode: false, plan: false, level: "all" },
+    capturedAt: "2026-10-27T00:00:00.000Z", selection: "wall-a", annotation: "Backup note",
+    camera: { projection: "perspective", position: [1, 2, 3], target: [0, 0, 0], up: [0, 1, 0], zoom: 1, near: 0.05, far: 100,
+      projectionMatrix: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1] } });
+  const backup: ProjectBackup = { format: BACKUP_FORMAT, createdAt: new Date().toISOString(), name: "Snapshot", job: target,
+    records: { ...emptyBackupRecords(), modelViews: JSON.stringify([incoming]) },
+    assets: [{ id: first.binary.documentId, kind: "plan", name: first.binary.name, mimeType: first.binary.mimeType, sha256: first.binary.sha256,
+      bytesBase64: encodeBackupBytes(first.binary.bytes.slice().buffer) }] };
+  const currentView = JSON.stringify({ ...JSON.parse(incoming), annotation: "Current note" });
+  const removedView = JSON.stringify({ ...JSON.parse(incoming), documentId: removed.revision.id, sourceSha256: removed.revision.sha256, annotation: "Dropped drawing" });
+  const before = new Map([[keyA, currentView], [keyB, removedView]]);
+  const read = async (_storage: string, key: string) => key === FENCING_JOB_STORAGE_KEY ? JSON.stringify(current) : before.get(key) ?? null;
+  const mutations = await planRestoreMutations(backup, false, read);
+  assert.equal(mutations.find(item => item.key === keyA)?.before, currentView);
+  assert.equal(mutations.find(item => item.key === keyA)?.after, incoming);
+  assert.equal(mutations.find(item => item.key === keyB)?.before, removedView);
+  assert.equal(mutations.find(item => item.key === keyB)?.after, null);
+  const operation: RestoreOperation = { ...harness().saved(), phase: "prepared", backup: JSON.stringify(backup),
+    plan: { mutations, recoveryBackupId: crypto.randomUUID(), targetId: target.id, targetName: target.name } };
+  await validateRestorePlan(operation, backup);
 });
 
 test("industry restore distinguishes missing snapshots from explicit absence and exact saved inputs", async () => {

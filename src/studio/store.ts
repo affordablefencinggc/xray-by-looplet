@@ -59,8 +59,9 @@ import { printedScaleMetresPerPoint } from './printedScale.ts';
 import {
   browserProjectWorkspaceSettingsStorage,
   projectWorkspaceSettingsDefaults,
+  projectWorkspaceSettingsKey,
   readProjectWorkspaceSettings,
-  saveProjectWorkspaceSettings,
+  updateProjectWorkspaceSettings,
   type ProjectWorkspaceSettingsValue,
 } from "./projectWorkspaceSettings.ts";
 import { applySourceDrawingRegisterCommand, type SourceDrawingRegisterCommand } from "./sourceDrawingRegisterModel.ts";
@@ -119,7 +120,9 @@ import {
   type BomStateEnvelope,
   type BomStateTransition,
 } from "./bomState.ts";
-import { loadBomState, saveBomState } from "./bomPersistence.ts";
+import { bomStorageKey, loadBomState, saveBomState } from "./bomPersistence.ts";
+import { storeFailureText } from "../lib/storageFailure.ts";
+import { readScaleRecovery } from "./scaleRecovery.ts";
 import {
   createEmptyInventory,
   componentInventorySchema,
@@ -332,6 +335,10 @@ type StudioState = {
   skin: "navy" | "paper";
   /** Project that owns the device-local skin and drawing-display settings currently in memory. */
   workspaceSettingsProjectId: string | null;
+  /** Words for a display or measurement choice that applies on screen but could not be stored; null when stored. */
+  workspaceSettingsSaveError: string | null;
+  /** Choices made while the browser could not store them: they show on screen and are written with the next change that can be stored. */
+  workspaceSettingsUnsaved: Partial<ProjectWorkspaceSettingsValue>;
   lifted: boolean;
   chromeHidden: boolean;
   showSrc: boolean;
@@ -1320,16 +1327,8 @@ type ProjectWorkspaceSettingKey = "skin" | "snappingEnabled" | "showSrc" | "show
 
 function workspaceSettingsPatch(projectId: string) {
   const preferences = readProjectWorkspaceSettings(projectId, browserProjectWorkspaceSettingsStorage());
-  return { ...preferences, workspaceSettingsProjectId: projectId };
-}
-
-function workspaceSettingsValue(state: Pick<StudioState, ProjectWorkspaceSettingKey>): ProjectWorkspaceSettingsValue {
-  return {
-    skin: state.skin,
-    snappingEnabled: state.snappingEnabled,
-    showSrc: state.showSrc,
-    showMan: state.showMan,
-  };
+  // A choice that could not be stored belongs to the project it was made in: it never follows the person into another one.
+  return { ...preferences, workspaceSettingsProjectId: projectId, workspaceSettingsSaveError: null, workspaceSettingsUnsaved: {} };
 }
 
 /**
@@ -1337,6 +1336,13 @@ function workspaceSettingsValue(state: Pick<StudioState, ProjectWorkspaceSetting
  * captured from a departing settings panel, and it also refuses writes while a project reload is
  * between identities.
  */
+/** Applies one display or measurement choice: written on top of what is stored now plus any earlier choice that could not be stored; a refusal is kept to try again with the next change. */
+function changeWorkspaceSetting(state: Pick<StudioState, "job" | "workspaceSettingsUnsaved">, patch: Partial<ProjectWorkspaceSettingsValue>) {
+  const carried = { ...state.workspaceSettingsUnsaved, ...patch };
+  const update = updateProjectWorkspaceSettings(state.job.id, carried, browserProjectWorkspaceSettingsStorage());
+  return { ...update.value, workspaceSettingsSaveError: update.error, workspaceSettingsUnsaved: update.saved ? {} : carried };
+}
+
 function canChangeProjectWorkspaceSettings(
   state: Pick<StudioState, "job" | "workspaceSettingsProjectId" | "persistenceHydrated" | "persistenceRecoveryBlocked" | "hydrationStatus">,
   expectedProjectId?: string,
@@ -1416,6 +1422,8 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
   sheet: 0,
   skin: "paper",
   workspaceSettingsProjectId: null,
+  workspaceSettingsSaveError: null,
+  workspaceSettingsUnsaved: {},
   lifted: false,
   chromeHidden: false,
   showSrc: true,
@@ -1519,9 +1527,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
   toggleSnapping: (expectedProjectId) => {
     const state = get();
     if (!canChangeProjectWorkspaceSettings(state, expectedProjectId)) return;
-    const next = { ...workspaceSettingsValue(state), snappingEnabled: !state.snappingEnabled };
-    set(next);
-    try { saveProjectWorkspaceSettings(state.job.id, next, browserProjectWorkspaceSettingsStorage()); } catch { /* Keep the scoped session choice when browser storage is unavailable. */ }
+    set(changeWorkspaceSetting(state, { snappingEnabled: !state.snappingEnabled }));
   },
   cycleAngleLock: () => set({ angleLock: ({ off: "ortho", ortho: "polar", polar: "off" } as const)[get().angleLock] }),
   setAngleLock: (angleLock) => set({ angleLock }),
@@ -1629,9 +1635,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
     const state = get();
     if (k === "showSrc" || k === "showMan" || k === "snappingEnabled") {
       if (!canChangeProjectWorkspaceSettings(state, expectedProjectId)) return;
-      const next = { ...workspaceSettingsValue(state), [k]: !state[k] } as ProjectWorkspaceSettingsValue;
-      set(next);
-      try { saveProjectWorkspaceSettings(state.job.id, next, browserProjectWorkspaceSettingsStorage()); } catch { /* Keep the scoped session choice when browser storage is unavailable. */ }
+      set(changeWorkspaceSetting(state, { [k]: !state[k] } as Partial<ProjectWorkspaceSettingsValue>));
       return;
     }
     set({ [k]: !state[k] } as Partial<StudioState>);
@@ -1639,9 +1643,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
   setSkin: (skin, expectedProjectId) => {
     const state = get();
     if (!canChangeProjectWorkspaceSettings(state, expectedProjectId)) return;
-    const next = { ...workspaceSettingsValue(state), skin };
-    set(next);
-    try { saveProjectWorkspaceSettings(state.job.id, next, browserProjectWorkspaceSettingsStorage()); } catch { /* Keep the scoped session choice when browser storage is unavailable. */ }
+    set(changeWorkspaceSetting(state, { skin }));
   },
   lift: () =>
     set((s) => {
@@ -1680,7 +1682,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       if (!document || document.source === 'sample' || document.kind !== 'pdf' || !document.sha256 || !loadedRef || loadedRef.documentId !== document.id || loadedRef.sourceSha256 !== document.sha256) throw Error('Open the original PDF before applying its printed scale.');
       if (calibrationHasGeometry(state.job, state.sheet)) throw Error('This sheet already has measurements. They are preserved; a new scale cannot silently change them.');
       const prior = activeCalibration(state.job, state.sheet);
-      const archive = JSON.parse(localStorage.getItem(recoveryKey) || 'null');
+      const archive = readScaleRecovery(localStorage, recoveryKey) as { projectId?: unknown; revision?: unknown; sha256?: unknown; calibration?: unknown } | null;
       if (archive?.projectId !== state.job.id || archive?.revision !== expectedRevision || archive?.sha256 !== document.sha256 || JSON.stringify(archive?.calibration) !== JSON.stringify(prior)) throw Error('The previous calibration must be saved before applying a new scale.');
       const candidate = createScaleCalibrationCandidate({ id: `printed-${state.sheet}-${denominator}`, pageRotationDeg: prior.pageRotationDeg, source: 'declared', metresPerUnit: printedScaleMetresPerPoint(denominator), confidence: 0.95, provenance: { method: 'printed PDF scale', evidence, documentId: document.id, sourceSha256: document.sha256 } });
       const fresh = { ...createUnverifiedCalibration(state.sheet), pageRotationDeg: prior.pageRotationDeg, coordinateSpace: 'source-page-v1' as const };
@@ -1701,7 +1703,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       if (state.sheet !== 0) throw Error("A CAD drawing has a single sheet.");
       if (calibrationHasGeometry(state.job, state.sheet)) throw Error("This sheet already has measurements. They are preserved; a new scale cannot silently change them.");
       const prior = activeCalibration(state.job, state.sheet);
-      const archive = JSON.parse(localStorage.getItem(recoveryKey) || "null");
+      const archive = readScaleRecovery(localStorage, recoveryKey) as { projectId?: unknown; revision?: unknown; sha256?: unknown; calibration?: unknown } | null;
       if (archive?.projectId !== state.job.id || archive?.revision !== expectedRevision || archive?.sha256 !== document.sha256 || JSON.stringify(archive?.calibration) !== JSON.stringify(prior))
         throw Error("The previous calibration must be saved before applying a new scale.");
       const basis = view.unitVerified
@@ -2924,7 +2926,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
     if (result.ok) {
       if (state.inventoryPersistenceError) set({ inventoryPersistenceError: null });
     } else {
-      const error = `Component inventory could not be saved (${result.reason}${result.preservedPrevious ? "; previous snapshot preserved" : ""}).`;
+      const error = storeFailureText("The component inventory", result);
       if (state.inventoryPersistenceError !== error) set({ inventoryPersistenceError: error });
     }
     return result;
@@ -3619,6 +3621,8 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       designedBuildingScope: null,
       ...projectWorkspaceSettingsDefaults(),
       workspaceSettingsProjectId: null,
+      workspaceSettingsSaveError: null,
+      workspaceSettingsUnsaved: {},
       planName: null,
       takeoff: null,
     });
@@ -3944,13 +3948,35 @@ if (typeof window !== "undefined") {
       useStudio.getState().noteExternalProjectWrite(event.newValue);
     });
   }
+  // The same for the display and measurement choices: another window's save is adopted when it happens, so this window's next change starts from it.
+  if (typeof window.addEventListener === "function") {
+    window.addEventListener("storage", (event: StorageEvent) => {
+      const state = useStudio.getState();
+      if (!state.persistenceHydrated || state.workspaceSettingsProjectId !== state.job.id) return;
+      if (event.key !== projectWorkspaceSettingsKey(state.job.id)) return;
+      if (event.storageArea && event.storageArea !== window.localStorage) return;
+      useStudio.setState({ ...readProjectWorkspaceSettings(state.job.id, browserProjectWorkspaceSettingsStorage()), workspaceSettingsSaveError: null, workspaceSettingsUnsaved: {} });
+    });
+  }
+  // The bill of materials state is shared the same way: a newer state saved by another window is adopted when it happens (B-12), so this window does not later
+  // try to put an older one over it. Only a state that reads cleanly and is newer than this window's is taken.
+  if (typeof window.addEventListener === "function") {
+    window.addEventListener("storage", (event: StorageEvent) => {
+      const state = useStudio.getState();
+      if (!state.persistenceHydrated || state.persistenceRecoveryBlocked) return;
+      if (event.key !== bomStorageKey(state.job.id)) return;
+      if (event.storageArea && event.storageArea !== window.localStorage) return;
+      const loaded = loadBomState(state.job.id);
+      if (loaded.ok && loaded.state.stateRevision > state.bomState.stateRevision) useStudio.setState({ bomState: loaded.state, bomPersistenceError: null });
+    });
+  }
   useStudio.subscribe((state, previous) => {
     if (!state.persistenceHydrated || state.persistenceRecoveryBlocked) return;
     if (state.bomState === previous.bomState && previous.persistenceHydrated) return;
     const result = saveBomState(state.bomState);
     const error = result.ok
       ? null
-      : `BOM state could not be saved (${result.reason}${result.preservedPrevious ? "; previous snapshot preserved" : ""}).`;
+      : storeFailureText("The bill of materials state", result);
     if (state.bomPersistenceError !== error) useStudio.setState({ bomPersistenceError: error });
   });
   useStudio.subscribe((state, previous) => {

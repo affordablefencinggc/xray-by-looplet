@@ -233,3 +233,47 @@ test("a damaged store, missing store or throwing store never stops the app or fa
 function storageValue(storage: StorageLike, key: string): string | null {
   return storage.getItem(key);
 }
+
+// B-12 / B-13: the live framing store used to keep its own copy of the project's choices and write all of them from it, so a window whose copy was stale put its older
+// values over the other window's change (the storage listener only exists while the Framing settings are open), and a refused write was swallowed so the field
+// snapped back with no explanation.
+test("the framing store re-reads before it writes, and says in words why a change was refused", async () => {
+  const values = new Map<string, string>();
+  let full = false;
+  const storage = {
+    getItem: (key: string) => values.get(key) ?? null,
+    setItem: (key: string, value: string) => { if (full) throw new DOMException("Failed to execute 'setItem' on 'Storage': Setting the value of '" + key + "' exceeded the quota.", "QuotaExceededError"); values.set(key, value); },
+    removeItem: (key: string) => { values.delete(key); },
+  };
+  Object.defineProperty(globalThis, "window", { configurable: true, value: { localStorage: storage, addEventListener() {}, removeEventListener() {} } });
+  const { useStudio } = await import("./store.ts");
+  const store = await import("./framingDefaultsStore.ts");
+  const projectId = useStudio.getState().job.id;
+  const key = projectFramingDefaultsStorageKey(projectId);
+  const baseline = researchedFramingDefaults();
+
+  assert.equal(store.setFramingDefault("wallHeightM", 2.7), true);
+  assert.equal(JSON.parse(values.get(key)!).values.wallHeightM, 2.7);
+  // Another window saves a different choice. This window never heard (no event): its next change must still keep it.
+  const theirs = JSON.parse(values.get(key)!);
+  theirs.values.maxNoggingGapM = 1.1;
+  values.set(key, JSON.stringify(theirs));
+  assert.equal(store.setFramingDefault("studSize", (baseline.studSize === "90x45" ? "70x35" : "90x45") as never), true);
+  const stored = JSON.parse(values.get(key)!).values;
+  assert.equal(stored.maxNoggingGapM, 1.1, "the other window's choice survives this window's change");
+  assert.equal(stored.wallHeightM, 2.7);
+  assert.equal(store.getFramingDefaults().maxNoggingGapM, 1.1, "and this window now shows it");
+
+  // A full browser refuses the change; the control keeps the stored value and the person is told why.
+  const before = values.get(key);
+  full = true;
+  assert.equal(store.setFramingDefault("wallHeightM", 3.1), false);
+  assert.equal(values.get(key), before, "the stored choices are exactly as they were");
+  assert.equal(store.getFramingDefaults().wallHeightM, 2.7);
+  const message = store.getFramingSaveError();
+  assert.ok(message && message.includes("This browser's storage is full"), String(message));
+  assert.ok(!/setItem|Failed to execute|exceeded the quota/.test(message!), message!);
+  full = false;
+  assert.equal(store.setFramingDefault("wallHeightM", 3.1), true);
+  assert.equal(store.getFramingSaveError(), null, "a change that is stored clears the message");
+});

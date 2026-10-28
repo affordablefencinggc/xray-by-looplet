@@ -1,0 +1,20 @@
+R-08 browser red run against committed pre-T7 backup files
+baseline src/studio/projectBackup.ts: 4a09e0f4da8c00882b6c9d9d47ad739d06d53d5743c990e6c8c0f50f42b1a334
+baseline src/studio/projectBackupStorage.ts: 47f6de90d9da876b05148e661e2ca2fb24824b517d06ecbe73c8057fc1af39bd
+baseline src/studio/ProjectBackups.tsx: c8d26a71ad20cd35a29937e50f4c2a700f0988997d66343e3076189fc781c6e6
+baseline src/studio/BackupRestoreReview.tsx: cbe4c18cbb0ddd61ee90576ecf5ceb4d0bf87a28fd0c5af739579daa3a914f46
+baseline src/studio/backupRestorePreflight.ts: 453dc1f3c0d26536910edc8461745b22809621e85a348cd98655b4affc486ebe
+baseline src/studio/workspaceRestorePlan.ts: cd0a052d647cbb220745986104a6a8b4357dbc09c01b21987c22a12f7336d32c
+harness exit: 0
+--- stdout ---
+R-08 backup/restore red run failed as expected at both viewports: desktop-1280x800: backup-contains-the-exact-record: xray.workspace-backup/v2; 0 source-bound view(s)
+
+--- stderr ---
+
+--- source restores ---
+src/studio/projectBackup.ts: byte-identical yes; sha256 ed3f49431a413c3593a02c180fae9374019271d721e9d07439645fc7a9466b08
+src/studio/projectBackupStorage.ts: byte-identical yes; sha256 5277ee7a9d50d43c604608c592d1758f379f6c3bc61b235f9e9ea1b3b99edbd0
+src/studio/ProjectBackups.tsx: byte-identical yes; sha256 cb43d11c0f3f404263130aa00484718552b8f1029038cef9b62985e2c34b4d89
+src/studio/BackupRestoreReview.tsx: byte-identical yes; sha256 15c69ee5e00fcd9fd05a03e2fbb0d517c874e9f59d8eb349bab8ecd1b8ab6a78
+src/studio/backupRestorePreflight.ts: byte-identical yes; sha256 f44d2678e7733e6a5953e20ddb48c220d452c3cd496f902613edf8654ba08d4c
+src/studio/workspaceRestorePlan.ts: byte-identical yes; sha256 cb8efc9244bd375227a0292f6fa8ff833828906bcb530221f8e98411d2ac017f

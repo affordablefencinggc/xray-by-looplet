@@ -104,6 +104,7 @@ import { acceptRecipeAssumption, changeRecipeBayLayout, createCandidateFencingRe
 import { createTauriBomAdapter } from "./bomTauriAdapter";
 import { runBomTransport, sameBomSourceBinding } from "./bomTransport";
 import { loadFencingRecipeSet, saveFencingRecipeSet } from "./fencingRecipePersistence";
+import { storeFailureText } from "../lib/storageFailure";
 // [PROVENANCE] Header "New" button: starts a genuinely empty project.
 import { switchProject } from "./assistant/projectSwitch";
 import { saveFencingJob } from "./persistence";
@@ -2012,6 +2013,8 @@ function CostPane() {
   const [compileIssues, setCompileIssues] = useState<readonly BomIssue[]>([]);
   const [transportStatus, setTransportStatus] = useState<BomTransportStatus>({ phase: "idle" });
   const [recipePersistenceError, setRecipePersistenceError] = useState<string | null>(null);
+  /** True when the last refusal was because another window saved newer decisions: the notice then offers to reload them. */
+  const [recipeStale, setRecipeStale] = useState(false);
   const [reviewer, setReviewer] = useState("");
   const [layoutSaving, setLayoutSaving] = useState(false);
   const [stockRequest, setStockRequest] = useState<BomBuildRequest | null>(null);
@@ -2036,7 +2039,7 @@ function CostPane() {
       }
       if (!loaded.ok) {
         const saved = await saveFencingRecipeSet(s.job.id, value);
-        if (!saved.ok && current) setRecipePersistenceError(`Recipe decisions could not be saved (${saved.reason}).`);
+        if (!saved.ok && current) setRecipePersistenceError(storeFailureText("The recipe decisions", saved));
       }
       if (current) {
         setRecipeSet(value);
@@ -2073,14 +2076,16 @@ function CostPane() {
       const next = await changeRecipeBayLayout(recipeSet, { recipeId, layout,
         expectedSetRevision: recipeSet.revision, expectedRecipeRevision: recipe.revision,
         actor: reviewer, at: new Date().toISOString() });
-      const saved = await saveFencingRecipeSet(jobId, next);
-      if (!saved.ok) throw new Error(`Bay layout could not be saved (${saved.reason}).`);
+      const saved = await saveFencingRecipeSet(jobId, next, undefined, { baseRevision: recipeSet.revision });
+      if (!saved.ok) throw new RecipeNotSaved("The bay layout", saved);
       if (useStudio.getState().job.id !== jobId) return;
       setRecipeSet(next);
       useStudio.getState().reconcileBomRecipeSet(next);
       setRecipePersistenceError(null);
+      setRecipeStale(false);
     } catch (error) {
       setRecipePersistenceError(error instanceof Error ? error.message : "Bay layout could not be saved.");
+      setRecipeStale(error instanceof RecipeNotSaved && error.stale);
     } finally { setLayoutSaving(false); }
   }
 
@@ -2163,14 +2168,17 @@ function CostPane() {
         actor,
         at: new Date().toISOString(),
       });
-      const saved = await saveFencingRecipeSet(s.job.id, transition.recipeSet);
-      if (!saved.ok) throw new Error(`Recipe decision could not be saved (${saved.reason}).`);
+      const saved = await saveFencingRecipeSet(s.job.id, transition.recipeSet, undefined, { baseRevision: recipeSet.revision });
+      if (!saved.ok) throw new RecipeNotSaved("The recipe decision", saved);
       setRecipeSet(transition.recipeSet);
       useStudio.getState().reconcileBomRecipeSet(transition.recipeSet);
       setRecipePersistenceError(null);
+      setRecipeStale(false);
       setTransportStatus({ phase: "idle" });
     } catch (error) {
-      setTransportStatus({ phase: "failed", message: error instanceof Error ? error.message : "The assumption decision could not be recorded." });
+      // A decision that could not be stored is a storage problem, not a failed quantity build: it belongs in the recipe notice, with its own way forward.
+      if (error instanceof RecipeNotSaved) { setRecipePersistenceError(error.message); setRecipeStale(error.stale); }
+      else setTransportStatus({ phase: "failed", message: error instanceof Error ? error.message : "The assumption decision could not be recorded." });
     }
   }
 
@@ -2192,14 +2200,28 @@ function CostPane() {
         actor,
         at: new Date().toISOString(),
       });
-      const saved = await saveFencingRecipeSet(s.job.id, transition.recipeSet);
-      if (!saved.ok) throw new Error(`Recipe decision could not be saved (${saved.reason}).`);
+      const saved = await saveFencingRecipeSet(s.job.id, transition.recipeSet, undefined, { baseRevision: recipeSet.revision });
+      if (!saved.ok) throw new RecipeNotSaved("The recipe decision", saved);
       setRecipeSet(transition.recipeSet);
       useStudio.getState().reconcileBomRecipeSet(transition.recipeSet);
       setRecipePersistenceError(null);
+      setRecipeStale(false);
     } catch (error) {
       setRecipePersistenceError(error instanceof Error ? error.message : "The assumption decision could not be reopened.");
+      setRecipeStale(error instanceof RecipeNotSaved && error.stale);
     }
+  }
+
+  /** After another window saved newer decisions: read the saved ones again so this window carries on from them. */
+  async function reloadRecipeDecisions() {
+    const jobId = s.job.id;
+    const loaded = await loadFencingRecipeSet(jobId);
+    if (!loaded.ok) { setRecipePersistenceError(`Saved recipe decisions could not be restored (${loaded.reason}).`); return; }
+    if (useStudio.getState().job.id !== jobId) return;
+    setRecipeSet(loaded.recipeSet);
+    useStudio.getState().reconcileBomRecipeSet(loaded.recipeSet);
+    setRecipePersistenceError(null);
+    setRecipeStale(false);
   }
 
   function cancelBom() {
@@ -2275,6 +2297,8 @@ function CostPane() {
         })}
       </section> : null}
       {recipePersistenceError ? <IntegrityNotice title="Recipe decisions need attention" message={recipePersistenceError} /> : null}
+      {s.bomPersistenceError ? <IntegrityNotice title="Quantity state needs attention" message={s.bomPersistenceError} /> : null}
+      {recipePersistenceError && recipeStale ? <button type="button" className="pill" onClick={() => void reloadRecipeDecisions()}>Reload saved recipe decisions</button> : null}
       {recipeAssumptions?.length ? (
         <div className="cost-controlbar">
           <span className="kicker">Recipe review</span>
@@ -2315,6 +2339,16 @@ function CostPane() {
       /> : null}
     </div>
   );
+}
+
+/** A recipe decision the store refused, already in words; `stale` means another window saved newer decisions. */
+class RecipeNotSaved extends Error {
+  readonly stale: boolean;
+  constructor(what: string, saved: { reason: string; full?: boolean }) {
+    super(storeFailureText(what, saved));
+    this.name = "RecipeNotSaved";
+    this.stale = saved.reason === "stale";
+  }
 }
 
 function ProofPane() {

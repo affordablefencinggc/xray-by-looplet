@@ -1,3 +1,4 @@
+import { isStorageFullFailure } from "../lib/storageFailure.ts";
 import {
   BOM_STATE_SCHEMA,
   bomStateEnvelopeSchema,
@@ -20,7 +21,7 @@ export type BomPersistenceLoadResult =
 
 export type BomPersistenceWriteResult =
   | { ok: true; key: string }
-  | { ok: false; reason: "storage-unavailable" | "invalid-state" | "read-failed" | "write-failed"; preservedPrevious: boolean };
+  | { ok: false; reason: "storage-unavailable" | "invalid-state" | "read-failed" | "write-failed" | "stale"; preservedPrevious: boolean; /** The browser has no room left. */ full?: boolean };
 
 const STORAGE_PREFIX = "xray:bom-state:v1:";
 
@@ -58,7 +59,12 @@ export function saveBomState(
   // Bytes that cannot be read as this job's state are copied aside before they are replaced, so nothing unreadable is silently destroyed.
   if (previous !== null && previous !== serialized) {
     let readable = false;
-    try { const existing = deserializeBomState(previous); readable = existing.ok && existing.state.jobId === state.jobId; } catch { readable = false; }
+    try {
+      const existing = deserializeBomState(previous);
+      readable = existing.ok && existing.state.jobId === state.jobId;
+      // A window that has been away must not put its older state over a newer one another window saved (B-12). Equal revisions still save.
+      if (existing.ok && readable && existing.state.stateRevision > state.stateRevision) return { ok: false, reason: "stale", preservedPrevious: true };
+    } catch { readable = false; }
     if (!readable) {
       try { storage.setItem(`${key}:recovery:${Date.now()}`, previous); } catch { return { ok: false, reason: "write-failed", preservedPrevious: true }; }
     }
@@ -68,11 +74,12 @@ export function saveBomState(
     storage.setItem(key, serialized);
     if (storage.getItem(key) !== serialized) throw new Error("BOM state storage did not retain the exact validated bytes.");
     return { ok: true, key };
-  } catch {
+  } catch (error) {
     return {
       ok: false,
       reason: "write-failed",
       preservedPrevious: restorePrevious(storage, key, previous),
+      ...(isStorageFullFailure(error) ? { full: true } : {}),
     };
   }
 }

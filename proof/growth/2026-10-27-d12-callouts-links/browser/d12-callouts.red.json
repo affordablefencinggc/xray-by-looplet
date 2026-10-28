@@ -1,0 +1,521 @@
+{
+  "schema": "xray.d12.callouts/v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "mode": "expect-red",
+  "startedAt": "2026-10-27T13:42:21.033Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "735295026d07615da11af79c22c6fcdf6341288f",
+    "subject": "fix(design): Undo and Redo name a change to where callouts are placed instead of 'change design settings' (D-12)",
+    "changes": "M src/studio/architect/sheets.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "three sheets exist and the first is active",
+              "ok": true,
+              "detail": "A-101 | A-101"
+            },
+            {
+              "name": "the added sheets are numbered S-002 and S-003",
+              "ok": true,
+              "detail": "A-101 | A-101 | S-002 | Drawing sheet 2 | S-003 | Drawing sheet 3"
+            },
+            {
+              "name": "the placer lists both references as not placed, and the paper has no callout",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "arming a callout says where to click",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the paper shows the placing cursor",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the callout is on the paper",
+              "ok": true,
+              "detail": "[{\"id\":\"4e97dcf7-bcfe-4b06-9574-10a3defe721c\",\"state\":\"ok\",\"texts\":[\"Detail 3\",\"S-002\"],\"dashed\":false,\"cx\":99.9,\"cy\":79.6}]"
+            },
+            {
+              "name": "it is trusted: not dashed, no warning",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "it went where the click was, to within a screen pixel of paper",
+              "ok": true,
+              "detail": "99.9, 79.6"
+            },
+            {
+              "name": "the placer now says where it is",
+              "ok": true,
+              "detail": "Detail 3\nPlaced 100 mm across, 80 mm down\nMove Detail 3\nRemove from sheet"
+            },
+            {
+              "name": "a click in the title block is refused with a reason",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the second callout was not placed by that click",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "both callouts are on the paper",
+              "ok": true,
+              "detail": "[[\"Detail 3\",\"S-002\"],[\"Section A\",\"S-003\"]]"
+            },
+            {
+              "name": "the Undo button is named for what it takes back",
+              "ok": true,
+              "detail": "Undo: change callouts"
+            },
+            {
+              "name": "Undo takes the second callout off the sheet and leaves the first",
+              "ok": true,
+              "detail": "[\"Detail 3\"]"
+            },
+            {
+              "name": "the Redo button is named for what it puts back",
+              "ok": true,
+              "detail": "Redo: change callouts"
+            },
+            {
+              "name": "Redo puts it back where it was",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "after a reload both callouts are still on the paper",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the sheet PDF prints Detail 3 and S-002",
+              "ok": false,
+              "detail": "[]"
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "the sheet PDF prints Detail 3 and S-002",
+          "failure": "the sheet PDF prints Detail 3 and S-002: []"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "three sheets exist and the first is active",
+              "ok": true,
+              "detail": "A-101 | A-101"
+            },
+            {
+              "name": "the added sheets are numbered S-002 and S-003",
+              "ok": true,
+              "detail": "A-101 | A-101 | S-002 | Drawing sheet 2 | S-003 | Drawing sheet 3"
+            },
+            {
+              "name": "the placer lists both references as not placed, and the paper has no callout",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "arming a callout says where to click",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the paper shows the placing cursor",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the callout is on the paper",
+              "ok": true,
+              "detail": "[{\"id\":\"fe80fac6-a72f-4282-a0f1-77bf4963458d\",\"state\":\"ok\",\"texts\":[\"Detail 3\",\"S-002\"],\"dashed\":false,\"cx\":99.6,\"cy\":79.8}]"
+            },
+            {
+              "name": "it is trusted: not dashed, no warning",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "it went where the click was, to within a screen pixel of paper",
+              "ok": true,
+              "detail": "99.6, 79.8"
+            },
+            {
+              "name": "the placer now says where it is",
+              "ok": true,
+              "detail": "Detail 3\nPlaced 100 mm across, 80 mm down\nMove Detail 3\nRemove from sheet"
+            },
+            {
+              "name": "a click in the title block is refused with a reason",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the second callout was not placed by that click",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "both callouts are on the paper",
+              "ok": true,
+              "detail": "[[\"Detail 3\",\"S-002\"],[\"Section A\",\"S-003\"]]"
+            },
+            {
+              "name": "the Undo button is named for what it takes back",
+              "ok": true,
+              "detail": "Undo: change callouts"
+            },
+            {
+              "name": "Undo takes the second callout off the sheet and leaves the first",
+              "ok": true,
+              "detail": "[\"Detail 3\"]"
+            },
+            {
+              "name": "the Redo button is named for what it puts back",
+              "ok": true,
+              "detail": "Redo: change callouts"
+            },
+            {
+              "name": "Redo puts it back where it was",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "after a reload both callouts are still on the paper",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the sheet PDF prints Detail 3 and S-002",
+              "ok": false,
+              "detail": "[]"
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "the sheet PDF prints Detail 3 and S-002",
+          "failure": "the sheet PDF prints Detail 3 and S-002: []"
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "Callouts on this sheet: two references, neither placed, none on the paper",
+      "file": "runs-red/desktop-1280x800/01-references-not-placed.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 75274,
+      "sha256": "00a7c068beecc6cc04a4c45848e3fb7b3a70cb18134438d54947d98530e4a03a"
+    },
+    {
+      "kind": "the paper preview with both callouts placed",
+      "file": "runs-red/desktop-1280x800/02-callouts-on-the-paper.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 68706,
+      "sha256": "bfb4982b4cdc809ccd3eff08fb8ac4e576b5310d90b87ccf28f0291f86acdeaa"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red/desktop-1280x800/red-state.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 95771,
+      "sha256": "3157460b78dc43d7e7749c7f1a0b8245d3ae1872e50a0eb9c1f36522b5f175a3"
+    },
+    {
+      "kind": "Callouts on this sheet: two references, neither placed, none on the paper",
+      "file": "runs-red/tablet-834x1112/01-references-not-placed.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 90719,
+      "sha256": "ee18f0bb3805c6817e06912b237dbe56411141bbea5bd2e22c3318052938b866"
+    },
+    {
+      "kind": "the paper preview with both callouts placed",
+      "file": "runs-red/tablet-834x1112/02-callouts-on-the-paper.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 93395,
+      "sha256": "e5df9f5d3bcbe7da61827a34106802d57db109a66a93a232678e05f6e947b70e"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red/tablet-834x1112/red-state.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 113431,
+      "sha256": "6aebcabe281473532ddb226909ac7ea5c749bf0496c1322b0573c8474d252d1f"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "redFailures": [
+    {
+      "viewport": "desktop-1280x800",
+      "failedAt": "the sheet PDF prints Detail 3 and S-002"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "failedAt": "the sheet PDF prints Detail 3 and S-002"
+    }
+  ],
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "three sheets exist and the first is active",
+          "ok": true,
+          "detail": "A-101 | A-101"
+        },
+        {
+          "name": "the added sheets are numbered S-002 and S-003",
+          "ok": true,
+          "detail": "A-101 | A-101 | S-002 | Drawing sheet 2 | S-003 | Drawing sheet 3"
+        },
+        {
+          "name": "the placer lists both references as not placed, and the paper has no callout",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "arming a callout says where to click",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the paper shows the placing cursor",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the callout is on the paper",
+          "ok": true,
+          "detail": "[{\"id\":\"4e97dcf7-bcfe-4b06-9574-10a3defe721c\",\"state\":\"ok\",\"texts\":[\"Detail 3\",\"S-002\"],\"dashed\":false,\"cx\":99.9,\"cy\":79.6}]"
+        },
+        {
+          "name": "it is trusted: not dashed, no warning",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "it went where the click was, to within a screen pixel of paper",
+          "ok": true,
+          "detail": "99.9, 79.6"
+        },
+        {
+          "name": "the placer now says where it is",
+          "ok": true,
+          "detail": "Detail 3\nPlaced 100 mm across, 80 mm down\nMove Detail 3\nRemove from sheet"
+        },
+        {
+          "name": "a click in the title block is refused with a reason",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the second callout was not placed by that click",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "both callouts are on the paper",
+          "ok": true,
+          "detail": "[[\"Detail 3\",\"S-002\"],[\"Section A\",\"S-003\"]]"
+        },
+        {
+          "name": "the Undo button is named for what it takes back",
+          "ok": true,
+          "detail": "Undo: change callouts"
+        },
+        {
+          "name": "Undo takes the second callout off the sheet and leaves the first",
+          "ok": true,
+          "detail": "[\"Detail 3\"]"
+        },
+        {
+          "name": "the Redo button is named for what it puts back",
+          "ok": true,
+          "detail": "Redo: change callouts"
+        },
+        {
+          "name": "Redo puts it back where it was",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "after a reload both callouts are still on the paper",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the sheet PDF prints Detail 3 and S-002",
+          "ok": false,
+          "detail": "[]"
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "the sheet PDF prints Detail 3 and S-002",
+      "failure": "the sheet PDF prints Detail 3 and S-002: []"
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "three sheets exist and the first is active",
+          "ok": true,
+          "detail": "A-101 | A-101"
+        },
+        {
+          "name": "the added sheets are numbered S-002 and S-003",
+          "ok": true,
+          "detail": "A-101 | A-101 | S-002 | Drawing sheet 2 | S-003 | Drawing sheet 3"
+        },
+        {
+          "name": "the placer lists both references as not placed, and the paper has no callout",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "arming a callout says where to click",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the paper shows the placing cursor",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the callout is on the paper",
+          "ok": true,
+          "detail": "[{\"id\":\"fe80fac6-a72f-4282-a0f1-77bf4963458d\",\"state\":\"ok\",\"texts\":[\"Detail 3\",\"S-002\"],\"dashed\":false,\"cx\":99.6,\"cy\":79.8}]"
+        },
+        {
+          "name": "it is trusted: not dashed, no warning",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "it went where the click was, to within a screen pixel of paper",
+          "ok": true,
+          "detail": "99.6, 79.8"
+        },
+        {
+          "name": "the placer now says where it is",
+          "ok": true,
+          "detail": "Detail 3\nPlaced 100 mm across, 80 mm down\nMove Detail 3\nRemove from sheet"
+        },
+        {
+          "name": "a click in the title block is refused with a reason",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the second callout was not placed by that click",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "both callouts are on the paper",
+          "ok": true,
+          "detail": "[[\"Detail 3\",\"S-002\"],[\"Section A\",\"S-003\"]]"
+        },
+        {
+          "name": "the Undo button is named for what it takes back",
+          "ok": true,
+          "detail": "Undo: change callouts"
+        },
+        {
+          "name": "Undo takes the second callout off the sheet and leaves the first",
+          "ok": true,
+          "detail": "[\"Detail 3\"]"
+        },
+        {
+          "name": "the Redo button is named for what it puts back",
+          "ok": true,
+          "detail": "Redo: change callouts"
+        },
+        {
+          "name": "Redo puts it back where it was",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "after a reload both callouts are still on the paper",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the sheet PDF prints Detail 3 and S-002",
+          "ok": false,
+          "detail": "[]"
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "the sheet PDF prints Detail 3 and S-002",
+      "failure": "the sheet PDF prints Detail 3 and S-002: []"
+    }
+  ],
+  "finishedAt": "2026-10-27T13:43:45.379Z"
+}

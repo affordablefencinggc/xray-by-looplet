@@ -1,3 +1,4 @@
+import { storageWriteFailure } from "../lib/storageFailure.ts";
 import {
   createProjectMaterials,
   projectMaterialsSchema,
@@ -49,6 +50,14 @@ export async function restoreMaterialDatabase(projectId: string): Promise<Projec
     db?.close();
   }
 }
+/** Raw values are JSON text; a hostile database can hold other things, which are compared by content so the explicit recovery path still works on them. */
+function sameStored(a: unknown, b: unknown): boolean {
+  if (a === b) return true;
+  if (typeof a === "string" || typeof b === "string") return false;
+  try { return JSON.stringify(a) === JSON.stringify(b); } catch { return false; }
+}
+export const STALE_INVENTORY_MESSAGE =
+  "The material inventory changed in another window, so this change was not saved and the newer copy was kept. Press Retry restore to load the newer copy, then make the change again.";
 export async function saveMaterialDatabase(
   session: ProjectMaterialsSession,
   value: ProjectMaterials,
@@ -69,7 +78,7 @@ export async function saveMaterialDatabase(
       let writeError: unknown;
       request.onsuccess = () => {
         try {
-          if ((request.result ?? null) !== session.raw) {
+          if (!sameStored(request.result ?? null, session.raw)) {
             conflict = true;
             tx.abort();
             return;
@@ -100,7 +109,7 @@ export async function saveMaterialDatabase(
     return {
       ...session,
       blocked: session.blocked || conflict,
-      error: `Inventory was not saved: ${e instanceof Error ? e.message : String(e)}`,
+      error: conflict ? STALE_INVENTORY_MESSAGE : storageWriteFailure("The material inventory", e),
     };
   } finally {
     db?.close();

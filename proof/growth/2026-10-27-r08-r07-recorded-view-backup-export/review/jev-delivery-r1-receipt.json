@@ -1,0 +1,221 @@
+{
+  "utc": "2026-10-27T13:04:15.966934+00:00",
+  "request_sha256": "9507e7f9c3b25cb33af734674b14f73c61503f8c7254352eaf34b6bda2c3d527",
+  "request": {
+    "model": "jev-latest",
+    "state": {
+      "proposed_reply": [
+        "# Delivery: T7 recorded-view backup and export\n\nDate: 2026-10-27\nBranch: `feature/t7-recorded-views`\nVerified work tip before this handoff note: `a5218e5d3bd11d81e774e4ef8a934af90d380890`\nT7 code H0: `59cab5345a2773c6bbde3acad28cc31c9390fa27`\nIntegrated row-code pin: `b13d9c822ef2d9b1843bd7c1343516c81a8db41f`\nFinal row-evidence H1: `55d42e94b5177d855a9e352bd2d5684675d65e1d`\nFinal register/H1 verifier tree: `a5bece48d695fa14eababd3c5174518cf08e7830`\nH2 verification checkpoint: `a5218e5d3bd11d81e774e4ef8a934af90d380890`\n\n## Scope delivered\n\nT7 adds source-bound recorded views to workspace backup format v3. A backup contains a complete explicit list of the current project's recorded views. Version 1 and 2 backups remain readable; a version 2 backup without a view list preserves existing records, and version 3 requires the explicit list. Restore impact review identifies add, replace or remove operations at each exact record key; the workspace recovery journal restores the view record bytes with the workspace.\n\nFor R-07(b), the exported Model PNG includes the saved note footer only while the displayed source, camera, selection and display options still match the record. The Render page tells the person to restore the view in Model before using PNG export.\n\nThe recorded view remains a camera, selection, display-options and note snapshot. It does not add drawing markup, geometry, calibration, takeoff or construction-readiness claims.\n\n## Row states\n\nNo register state or checkbox changed. Each row remains at its prior state:\n\n| Row | Before | After | Evidence |\n|---|---|---|---|\n| R-01 | verified | verified | Integrated orbit, pan, zoom and fit reproof; 48 captures |\n| R-02 | verified | verified | Integrated fly and walk reproof; 38 captures |\n| R-07 | partial | partial | T7 PNG note export plus integrated viewer reproof |\n| R-08 | partial | partial | T7 backup and restore plus integrated viewer reproof |\n| R-14 | partial | partial | Integrated keyboard and export reproof; 24 captures |\n| X-07 | partial | partial | Refreshed proposal review evidence |\n| U-05 | partial | partial | Refreshed focus and contrast evidence |\n| U-06 | partial | partial | Refreshed touch and clipping evidence |\n| Z-09 | partial | partial | Refreshed resource-limit evidence |\n| Z-12 | partial | partial | Refreshed proof-expiry evidence; broader register findings remain open |\n| C-12 | partial | partial | Refreshed free-dimension evidence |\n| T-05 | partial | partial | Refreshed roof-area-basis evidence |\n\n## Verification\n\n- T7 focused recorded-view, render-tool, backup-validation, portable-archive and workspace-restore suites: 194/194 passed (`proof/growth/2026-10-25-r08-record-restore/tests/viewpoint-record-suite.log`).\n- Seven refreshed row suites: 137/137 passed (X-07 26, U-05 4, U-06 3, Z-09 84, Z-12 9, C-12 4, T-05 7).\n- Full source suite on the integrated T7 tree: 4,454 passed, 1 skipped, 0 failed (`proof/growth/2026-10-27-r08-r07-recorded-view-backup-export/h1/source-tests-after-integration.log`). The row code paths used for H0 and H2 are unchanged from that tested tree.\n- TypeScript check: exit 0. `node scripts/with-app-env.mjs vite build`: exit 0 under a 20 percent Windows Job Object CPU cap, read back before resume. Gate summary: `proof/growth/2026-10-25-r08-record-restore/tests/typecheck-and-build.log`.\n- Planning and governance tests: 78/78 passed at T7 H1; the register, catalogue and coordination suites passed 34/34 after final row-pin regeneration.\n- Commit-pinned H2 verifiers: 127/127 checks passed across 11 row packages. Each verifier pins H0 `b13d9c82` and H1 `a5bece48`.\n- Final `node scripts/proof-expiry.mjs`: 15 verified rows current, 0 expired, 0 unpinned; 43 partial rows fresh, 0 stale.\n- Z-12 browserless harness: 15 verified current and 43 partial fresh; E-02 is correctly reported expired against its historical pin and current against its current pin.\n\nThe separate `--register --json` report remains incomplete: among 42 ticked rows outside the pricing-rows package, 1 is current, 16 are expired and 25 have no code pin. Z-12 stays partial and unticked; this delivery does not claim full register-wide expiry coverage.\n\n## Proof paths\n\n- T7 browser runs and exports: `proof/growth/2026-10-27-r08-r07-recorded-view-backup-export/`\n- Integrated R-01/R-02/R-14 proofs: `proof/growth/2026-10-25-r01-orbit-pan-zoom-fit/`, `proof/growth/2026-10-25-r02-fly-walk/`, `proof/growth/2026-10-25-r14-3d-keyboard-export/`\n- Seven refreshed partial rows and H2 verifiers:\n  - `proof/growth/2026-10-22-x07-layout-proposal-review/`\n  - `proof/growth/2026-10-22-u05-focus-contrast-labels/`\n  - `proof/growth/2026-10-22-u06-touch-no-clipping/`\n  - `proof/growth/2026-10-22-z09-resource-limits/`\n  - `proof/growth/2026-10-22-z12-proof-expiry/`\n  - `proof/growth/2026-10-22-c12-free-dimensions/`\n  - `proof/growth/2026-10-22-t05-roof-basis/`\n- Final expiry and Z-12 register-wide report: `proof/growth/2026-10-27-r08-r07-recorded-view-backup-export/h2/`\n- Row ledger: `walkthrough.md`\n\nAll 28 screenshots from the seven refreshed rows were opened and inspected. The T7 captures and both generated synthetic PNG exports, plus all dependent R-01/R-02/R-14 captures, were inspected. The 12 existing R-02 clipped red-picker captures were preserved, not opened, staged or committed.\n\n## Changed source files\n\nT7 source and test changes are in H0 `59cab534`:\n\n- `src/studio/BackupRestoreReview.tsx`\n- `src/studio/ProjectBackups.tsx`\n- `src/studio/RenderStudio.tsx`\n- `src/studio/SourceBuildingViewer.tsx`\n- `src/studio/SourceModelViewer.tsx`\n- `src/studio/backupRestorePreflight.test.ts`\n- `src/studio/backupRestorePreflight.ts`\n- `src/studio/modelViewSnapshot.test.ts`\n- `src/studio/modelViewSnapshot.ts`\n- `src/studio/persistence/portableArchive.test.ts`\n- `src/studio/persistence/portableArchive.ts`\n- `src/studio/persistence/projectArchive.test.ts`\n- `src/studio/persistence/projectArchive.ts`\n- `src/studio/projectBackup.test.ts`\n- `src/studio/projectBackup.ts`\n- `src/studio/projectBackupStorage.ts`\n- `src/studio/recordedViewPng.ts`\n- `src/studio/workspaceRestore.test.ts`\n- `src/studio/workspaceRestorePlan.ts`\n\nShared register and generated files touched: `PROFESSIONAL-A-Z-CHECKLIST.md`, `public/industry-coverage/catalogue.json`, `public/industry-coverage/index.html`, `public/industry-coverage/requirements.csv`, and `walkthrough.md`. No product source changed during the seven row reproofs.\n\n## Decisions and limits\n\n- Refreshed the seven stale partial proof packages discovered by the expiry gate because stale proof blocks delivery. Kept each row partial and unticked; no acceptance boundary was broadened.\n- X-07's local unauthenticated `GET /api/auth/get-session` returned one expected 404 per viewport. The harness records these expected environment responses; all other HTTP 400+ responses and browser errors are zero.\n- The T7 browser proof covers one synthetic plan trace and one document at desktop 1280x800 and tablet 834x1112. It does not establish a clean-profile, multi-document or multi-view backup, source-change-after-backup, every legacy restore combination, production, native or hardware behavior.\n- Camera and source values matched within 0.001 on restore. Cross-page re-rendered pixel hashes differed, so pixel equality is not claimed.\n- The 12 preserved R-02 red captures remain uncommitted. No packages were installed.\n- This branch is handed to the chief for merge; it was not merged into the integration branch here.\n\nJev review receipt: `proof/growth/2026-10-27-r08-r07-recorded-view-backup-export/review/jev-delivery-r1-receipt.json`\n"
+      ],
+      "evidence": {
+        "commits": {
+          "T7_code_H0": "59cab5345a2773c6bbde3acad28cc31c9390fa27",
+          "integrated_row_H0": "b13d9c822ef2d9b1843bd7c1343516c81a8db41f",
+          "evidence_H1": "55d42e94b5177d855a9e352bd2d5684675d65e1d",
+          "register_H1": "a5bece48d695fa14eababd3c5174518cf08e7830",
+          "H2": "a5218e5d3bd11d81e774e4ef8a934af90d380890"
+        },
+        "direct_gate_results": {
+          "full_source_suite": {
+            "passed": 4454,
+            "skipped": 1,
+            "failed": 0,
+            "source": "proof/growth/2026-10-27-r08-r07-recorded-view-backup-export/h1/source-tests-after-integration.log"
+          },
+          "typescript_check": {
+            "command": "npx tsc --noEmit",
+            "exit": 0,
+            "source": "proof/growth/2026-10-27-r08-r07-recorded-view-backup-export/h1/typecheck-after-integration.log (empty diagnostics; exit 0 is recorded in proof/growth/2026-10-25-r08-record-restore/tests/typecheck-and-build.log)"
+          },
+          "web_build": {
+            "command": "node scripts/with-app-env.mjs vite build",
+            "exit": 0,
+            "cpu_cap_percent": 20,
+            "cap_read_back_before_resume": true,
+            "source": "proof/growth/2026-10-27-r08-r07-recorded-view-backup-export/h1/gates/web-build-cap.json"
+          },
+          "T7_focused_suites": {
+            "passed": 194,
+            "failed": 0,
+            "source": "proof/growth/2026-10-25-r08-record-restore/tests/viewpoint-record-suite.log"
+          },
+          "seven_refreshed_row_suites": {
+            "passed": 137,
+            "failed": 0,
+            "breakdown": {
+              "X-07": 26,
+              "U-05": 4,
+              "U-06": 3,
+              "Z-09": 84,
+              "Z-12": 9,
+              "C-12": 4,
+              "T-05": 7
+            }
+          },
+          "planning_after_final_pin_regeneration": {
+            "passed": 34,
+            "failed": 0,
+            "command": "node --test planning/professional-coverage/assessment.test.mjs planning/professional-coverage/audit-crosswalk.test.mjs planning/professional-coverage/audit-reference-lock.test.mjs planning/professional-coverage/evidence-paths.test.mjs planning/industry-work/coordination.test.mjs"
+          },
+          "T7_H1_planning_and_governance": {
+            "passed": 78,
+            "failed": 0,
+            "source": "proof/growth/2026-10-27-r08-r07-recorded-view-backup-export/h1/gates/planning-and-governance-tests-after-pin-refresh.log"
+          },
+          "H2_row_verifiers": {
+            "passed": 127,
+            "failed": 0,
+            "packages": 11,
+            "source": "per-row verify.mjs and verification.log files"
+          },
+          "default_proof_expiry": {
+            "verified_current": 15,
+            "verified_expired": 0,
+            "verified_unpinned": 0,
+            "partial_fresh": 43,
+            "partial_stale": 0,
+            "source": "proof/growth/2026-10-27-r08-r07-recorded-view-backup-export/h2/proof-expiry-final.log"
+          },
+          "register_wide_expiry": {
+            "ticked_outside_pricing_rows": 42,
+            "current": 1,
+            "expired": 16,
+            "no_pin": 25,
+            "source": "proof/growth/2026-10-27-r08-r07-recorded-view-backup-export/h2/z12-register-wide-report.json"
+          }
+        },
+        "browser_evidence": {
+          "T7_R07b": {
+            "result": "PASS",
+            "checks": 10,
+            "screenshots": 4,
+            "errors": 0,
+            "source": "proof/growth/2026-10-27-r08-r07-recorded-view-backup-export/browser/r07-recorded-png.json"
+          },
+          "T7_R08b": {
+            "result": "PASS",
+            "checks": 28,
+            "screenshots": 16,
+            "errors": 0,
+            "source": "proof/growth/2026-10-27-r08-r07-recorded-view-backup-export/browser/r08-backup-restore.json"
+          },
+          "dependent_replays": {
+            "R-01": 48,
+            "R-02": 38,
+            "R-14": 24,
+            "source": "proof/growth/2026-10-27-r08-r07-recorded-view-backup-export/h1/dependent-row-refresh.log"
+          },
+          "seven_reproof_screenshots": {
+            "count": 28,
+            "inspected": true,
+            "viewports": [
+              "1280x800",
+              "834x1112"
+            ]
+          },
+          "X-07_expected_environment_response": "One unauthenticated local GET /api/auth/get-session 404 per viewport is recorded as expectedEnvironmentResponses; all other HTTP 400+ responses and browserErrors are zero.",
+          "synthetic_only": true
+        },
+        "row_state_check": "R-01 and R-02 remain verified; R-07, R-08, R-14, X-07, U-05, U-06, Z-09, Z-12, C-12 and T-05 remain partial and unticked. No checkbox changed.",
+        "unreviewed_capture_preservation": "The existing 12 R-02 clipped red-picker screenshots remain untracked, unstaged and unopened.",
+        "package_installation": "No package or tool was installed during this continuation.",
+        "delivery_note_path": "codex-work\\deliveries\\feature-t7-recorded-views.md"
+      },
+      "limits": [
+        "T7 browser proof covers one synthetic plan trace and one document at desktop and tablet viewports; it does not establish all backup shapes or multi-document behavior.",
+        "Restored camera and source values match within 0.001; cross-page re-render pixel hashes differ, so pixel equality is not claimed.",
+        "The register-wide expiry scan remains incomplete: among 42 ticked rows outside the pricing-rows package, 16 are expired and 25 have no code pin.",
+        "No production, native, hardware or customer-data acceptance is claimed."
+      ]
+    },
+    "questions": {
+      "accuracy": {
+        "type": "choice",
+        "instructions": "Check the delivery note numerical results, commit pins, row states and stated outcomes against the supplied gate results and proof paths. Are the factual claims accurate?",
+        "criteria": {
+          "approve": "The claims match the supplied evidence and do not mix the pricing-lane expiry output with the separate register-wide report.",
+          "revise": "A commit, count, row state or outcome claim is incorrect or misleading.",
+          "insufficient_evidence": "The provided evidence does not establish one or more material factual claims."
+        }
+      },
+      "requirement_coverage": {
+        "type": "choice",
+        "instructions": "Review whether the note covers T7 backup and PNG export behavior, the seven stale partial-row refreshes, unchanged row states, and the remaining limits without implying broader acceptance.",
+        "criteria": {
+          "approve": "The work and its boundaries are represented completely enough for this handoff, and no partial row is implied verified.",
+          "revise": "A material scope boundary or row-state distinction is missing or misstated.",
+          "insufficient_evidence": "The supplied run results do not establish the described acceptance coverage."
+        }
+      },
+      "actionability": {
+        "type": "choice",
+        "instructions": "Assess whether a receiving engineer can identify the branch tip, proof packages, gates and remaining chief action from the note.",
+        "criteria": {
+          "approve": "Branch, work tip, evidence paths, state table and merge responsibility are clear and actionable.",
+          "revise": "A required handoff pointer, status or next action is ambiguous or missing.",
+          "insufficient_evidence": "The supplied handoff evidence is insufficient to identify the branch or proof."
+        }
+      },
+      "evidence_match": {
+        "type": "choice",
+        "instructions": "Check whether all acceptance and gate claims are supported by the listed artifacts and whether the note preserves the synthetic-only, no-production/native and R-02 capture boundaries.",
+        "criteria": {
+          "approve": "The artifacts directly support the claims and the known limitations and preserved captures are stated accurately.",
+          "revise": "A claim exceeds or conflicts with the listed evidence, or a material exception is omitted.",
+          "insufficient_evidence": "The listed artifacts are not enough to verify the key claims."
+        }
+      }
+    }
+  },
+  "status": "response_received",
+  "approved": false,
+  "response": {
+    "model": "jev-1.14.0",
+    "answers": {
+      "accuracy": {
+        "type": "choice",
+        "choice": "approve",
+        "confidence": 0.27,
+        "probabilities": {
+          "approve": 0.51,
+          "revise": 0.38,
+          "insufficient_evidence": 0.11
+        }
+      },
+      "requirement_coverage": {
+        "type": "choice",
+        "choice": "approve",
+        "confidence": 0.91,
+        "probabilities": {
+          "approve": 0.94,
+          "revise": 0.05,
+          "insufficient_evidence": 0.01
+        }
+      },
+      "actionability": {
+        "type": "choice",
+        "choice": "approve",
+        "confidence": 0.97,
+        "probabilities": {
+          "approve": 0.98,
+          "revise": 0.02,
+          "insufficient_evidence": 0.0
+        }
+      },
+      "evidence_match": {
+        "type": "choice",
+        "choice": "revise",
+        "confidence": 0.23,
+        "probabilities": {
+          "approve": 0.47,
+          "revise": 0.49,
+          "insufficient_evidence": 0.04
+        }
+      }
+    },
+    "usage": {
+      "input_tokens": 5084,
+      "output_tokens": 183
+    }
+  }
+}
