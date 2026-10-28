@@ -12,6 +12,12 @@ test("each fire services issue reads as one plain sentence", () => {
   assert.equal(fireIssueSentence({ kind: "zone-coverage-below-area", zoneId: "Z1", coveredM2: 90, areaM2: 100 }), "Zone Z1: the heads cover 90 m2 but the zone is 100 m2.");
 });
 
+test("the demand, basis and review issues read as plain sentences (H-09)", () => {
+  assert.equal(fireIssueSentence({ kind: "basis-not-stated" }), "No standard, edition and jurisdiction is stated, so these figures are not tied to a design basis.");
+  assert.equal(fireIssueSentence({ kind: "supply-below-demand", demandLs: 8, supplyLs: 7.99 }), "The available flow of 7.99 L/s is less than the demand of 8 L/s.");
+  assert.equal(fireIssueSentence({ kind: "review-out-of-date", reviewer: "QA Reviewer", reviewedAt: "2026-10-28" }), "The review by QA Reviewer on 2026-10-28 was of different figures or a different basis. Review again.");
+});
+
 test("an issue this does not know is still shown by its kind and fields, never hidden or blank", () => {
   assert.equal(fireIssueSentence({ kind: "something-new", zoneId: "Z9", value: 3 }), "something-new (zoneId: Z9, value: 3)");
   assert.equal(fireIssueSentence({ kind: "something-bare" }), "something-bare");
