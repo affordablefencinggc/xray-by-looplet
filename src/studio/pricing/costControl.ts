@@ -14,7 +14,7 @@ export type CostInput = { label: string; amount: string; incurredOn: string; sou
 export type ReconciledVariation = { id: string; label: string; amount: string; amountMinor: number; reason: string; source: string; status: "proposed" | "approved" | "rejected"; decidedBy: string | null; decisionSource: string | null };
 export type Reconciliation = {
   quoteId: string; reference: string; quoteSha256: string; currency: string;
-  original: string; originalMinor: number; variations: ReconciledVariation[];
+  original: string; originalMinor: number; originalParts: { taxLabel: string; total: string; totalMinor: number }[]; variations: ReconciledVariation[];
   approvedVariationsTotal: string; approvedVariationsMinor: number; proposedTotal: string; proposedMinor: number; rejectedTotal: string; rejectedMinor: number;
   approvedTotal: string; approvedTotalMinor: number;
   costs: { id: string; label: string; amount: string; amountMinor: number; incurredOn: string; source: string }[];
@@ -33,13 +33,19 @@ function sealedQuote(library: PriceBookLibrary, quoteId: string) {
   return quote;
 }
 
+/**
+ * The baseline in one currency is EVERY sealed group in that currency (a quote can hold tax-excluded and tax-included lines in the same
+ * currency, each its own group). Chrome QA 2026-10-28: only the first group was taken, so a second AUD group was silently left out.
+ */
 function chooseCurrency(quote: ReturnType<typeof sealedQuote>, currency?: string) {
-  const groups = quote.seal!.composed.groups;
-  const group = currency ? groups.find(g => g.currency === currency) : groups.length === 1 ? groups[0] : undefined;
-  if (!currency && groups.length !== 1) throw Error(`Choose the currency to measure against: ${groups.map(g => g.currency).join(", ")}.`);
-  if (!group) throw Error(`This quote has no sealed total in ${currency}.`);
-  if (group.decimals !== 2) throw Error("Cost control supports two-decimal currencies only.");
-  return group;
+  const groups = quote.seal!.composed.groups, currencies = [...new Set(groups.map(g => g.currency))];
+  if (!currency && currencies.length !== 1) throw Error(`Choose the currency to measure against: ${currencies.join(", ")}.`);
+  const chosen = currency ?? currencies[0], mine = groups.filter(g => g.currency === chosen);
+  if (!mine.length) throw Error(`This quote has no sealed total in ${chosen}.`);
+  if (mine.some(g => g.decimals !== 2)) throw Error("Cost control supports two-decimal currencies only.");
+  const parts = mine.map(g => ({ taxLabel: g.taxBasis === "exclusive" ? (g.taxPercent === null ? "tax excluded" : `tax excluded (${g.taxPercent}%)`) : g.taxBasis === "inclusive" ? "tax included" : "tax basis not stated",
+    total: g.total, totalMinor: g.totalMinor }));
+  return { currency: chosen, totalMinor: parts.reduce((s, p) => s + p.totalMinor, 0), parts };
 }
 
 function append(library: PriceBookLibrary, event: unknown): PriceBookLibrary {
@@ -78,7 +84,7 @@ export function reconcileCosts(library: PriceBookLibrary, quoteId: string, curre
   const costs = events.flatMap(e => e.type === "cost-recorded" ? [{ id: e.id, label: e.label, amount: e.amount, amountMinor: Number(toMinor(e.amount)), incurredOn: e.incurredOn, source: e.source }] : []);
   const sum = (items: { amountMinor: number }[]) => items.reduce((s, i) => s + BigInt(i.amountMinor), 0n);
   const original = BigInt(group.totalMinor), approved = sum(variations.filter(v => v.status === "approved")), total = original + approved, spent = sum(costs), toComplete = total - spent;
-  return { quoteId, reference: quote.reference, quoteSha256: quote.seal!.delivery.contentSha256, currency: group.currency, original: toText(original), originalMinor: Number(original), variations,
+  return { quoteId, reference: quote.reference, quoteSha256: quote.seal!.delivery.contentSha256, currency: group.currency, original: toText(original), originalMinor: Number(original), originalParts: group.parts, variations,
     approvedVariationsTotal: toText(approved), approvedVariationsMinor: Number(approved), proposedTotal: toText(sum(variations.filter(v => v.status === "proposed"))), proposedMinor: Number(sum(variations.filter(v => v.status === "proposed"))),
     rejectedTotal: toText(sum(variations.filter(v => v.status === "rejected"))), rejectedMinor: Number(sum(variations.filter(v => v.status === "rejected"))),
     approvedTotal: toText(total), approvedTotalMinor: Number(total), costs, costToDate: toText(spent), costToDateMinor: Number(spent), costToComplete: toText(toComplete), costToCompleteMinor: Number(toComplete), overrun: toComplete < 0n };
@@ -89,7 +95,7 @@ export function verifyReconciliation(r: Reconciliation): boolean {
   const sum = (items: { amountMinor: number }[]) => items.reduce((s, i) => s + i.amountMinor, 0);
   const approved = sum(r.variations.filter(v => v.status === "approved")), spent = sum(r.costs);
   const total = r.originalMinor + approved;
-  return r.approvedVariationsMinor === approved && r.approvedTotalMinor === total && r.costToDateMinor === spent && r.costToCompleteMinor === total - spent
+  return r.originalParts.length > 0 && r.originalParts.reduce((s, p) => s + p.totalMinor, 0) === r.originalMinor && r.approvedVariationsMinor === approved && r.approvedTotalMinor === total && r.costToDateMinor === spent && r.costToCompleteMinor === total - spent
     && r.overrun === (total - spent < 0) && r.proposedMinor === sum(r.variations.filter(v => v.status === "proposed")) && r.rejectedMinor === sum(r.variations.filter(v => v.status === "rejected"))
     && r.approvedTotal === toText(BigInt(total)) && r.costToComplete === toText(BigInt(total - spent)) && r.costToDate === toText(BigInt(spent));
 }
