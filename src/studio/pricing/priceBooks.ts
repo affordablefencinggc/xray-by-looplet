@@ -24,11 +24,18 @@ export const priceRowSchema = z.object({
   sourceLine: z.number().int().positive(),
   stockCode: z.string().trim().max(100), description: z.string().trim().min(1).max(300),
   unit: z.string().max(40).refine(value => value.trim().length > 0, "Supplier unit is required."), rate: z.number().finite().nonnegative().max(1e9).refine(v => Number(v.toFixed(6)) === v, "Rate supports up to six decimal places."),
+  /** P-05: the supplier's own words for pack size, stock or lead time, and delivery, kept as written. Absent means the supplier did not state it; nothing is inferred. */
+  conditions: z.object({ pack: shortText.optional(), stock: shortText.optional(), delivery: shortText.optional() }).strict()
+    .refine(v => v.pack !== undefined || v.stock !== undefined || v.delivery !== undefined, "Leave conditions out when the supplier states none.").optional(),
 }).strict();
 export type PriceRow = z.infer<typeof priceRowSchema>;
+export type PriceConditions = NonNullable<PriceRow["conditions"]>;
+export const PRICE_CONDITION_FIELDS = ["pack", "stock", "delivery"] as const;
 const column = z.number().int().min(0).max(39);
-export const priceMappingSchema = z.object({ stockCode: column.nullable(), description: column, unit: column, rate: column }).strict()
-  .refine(v => { const columns = Object.values(v).filter(n => n !== null); return new Set(columns).size === columns.length; }, "Map each field to a different column.");
+export const priceMappingSchema = z.object({ stockCode: column.nullable(), description: column, unit: column, rate: column,
+  /** P-05: optional condition columns. Absent or null means the sheet has no such column. */
+  pack: column.nullable().optional(), stock: column.nullable().optional(), delivery: column.nullable().optional() }).strict()
+  .refine(v => { const columns = Object.values(v).filter(n => typeof n === "number"); return new Set(columns).size === columns.length; }, "Map each field to a different column.");
 export type PriceMapping = z.infer<typeof priceMappingSchema>;
 export const priceImportSchema = z.object({
   metadata: priceMetadataSchema,
@@ -42,7 +49,7 @@ export const priceImportSchema = z.object({
     }),
   rows: z.array(priceRowSchema).min(1).max(5000),
 }).strict().superRefine((v, ctx) => {
-  for (const index of Object.values(v.source.mapping)) if (index !== null && index >= v.source.headers.length)
+  for (const index of Object.values(v.source.mapping)) if (typeof index === "number" && index >= v.source.headers.length)
     ctx.addIssue({ code: "custom", message: "Mapped column is outside the source header." });
   const lines = new Set<number>(), codes = new Set<string>();
   for (const row of v.rows) {
@@ -301,23 +308,40 @@ export function suggestPriceMapping(headers: string[]): PriceMapping {
   const normalized = headers.map(h => h.trim().toLowerCase());
   const find = (aliases: string[], fallback: number) => { const index = normalized.findIndex(h => aliases.includes(h)); return index < 0 ? fallback : index; };
   const code = find(["sku", "stock code", "code", "product code"], -1);
-  return { stockCode: code < 0 ? null : code, description: find(["description", "item", "product", "name"], 0),
+  const base: PriceMapping = { stockCode: code < 0 ? null : code, description: find(["description", "item", "product", "name"], 0),
     unit: find(["unit", "uom", "units"], Math.min(1, headers.length - 1)), rate: find(["rate", "price", "unit price", "unit rate"], Math.min(2, headers.length - 1)) };
+  // P-05: a condition column is suggested only when its heading says so, and only when that column is not already used.
+  const used = new Set(Object.values(base).filter(n => typeof n === "number"));
+  const optional = (aliases: string[]) => { const index = find(aliases, -1); return index < 0 || used.has(index) ? null : (used.add(index), index); };
+  const pack = optional(["pack", "pack size", "pack qty", "pack quantity", "sold in"]), stock = optional(["stock", "availability", "lead time", "stock status"]),
+    delivery = optional(["delivery", "freight", "delivery terms", "delivery conditions"]);
+  return { ...base, ...(pack !== null ? { pack } : {}), ...(stock !== null ? { stock } : {}), ...(delivery !== null ? { delivery } : {}) };
+}
+/** P-05: the conditions read from a row's mapped condition cells; blank cells are "not stated". */
+function rowConditions(cells: string[], mapping: PriceMapping): PriceConditions | undefined {
+  const entries = PRICE_CONDITION_FIELDS.flatMap(field => { const index = mapping[field]; const text = typeof index === "number" ? (cells[index] ?? "").trim() : ""; return text ? [[field, text] as const] : []; });
+  return entries.length ? Object.fromEntries(entries) as PriceConditions : undefined;
+}
+/** P-05: one line for the price basis beyond tax, naming what the supplier did not state. */
+export function priceConditionsText(conditions: PriceConditions | undefined): string {
+  const part = (label: string, value: string | undefined) => `${label}: ${value ?? "not stated"}`;
+  return [part("Pack", conditions?.pack), part("Stock", conditions?.stock), part("Delivery", conditions?.delivery)].join(" · ");
 }
 export function previewPriceRows(table: CsvTable, mapping: PriceMapping): { rows: PriceRow[]; errors: string[] } {
   const checked = priceMappingSchema.safeParse(mapping);
   if (!checked.success) return { rows: [], errors: checked.error.issues.map(i => i.message) };
-  if (Object.values(mapping).some(i => i !== null && i >= table.headers.length)) return { rows: [], errors: ["Choose an existing source column for every required field."] };
+  if (Object.values(mapping).some(i => typeof i === "number" && i >= table.headers.length)) return { rows: [], errors: ["Choose an existing source column for every required field."] };
   const rows: PriceRow[] = [], errors: string[] = [], codes = new Set<string>();
   for (const record of table.records) {
     try {
       if (record.cells.length !== table.headers.length) throw Error("Column count does not match the header.");
-      const mappedError = Object.values(mapping).filter((n): n is number => n !== null).map(n => record.cellErrors?.[n]).find(Boolean);
+      const mappedError = Object.values(mapping).filter((n): n is number => typeof n === "number").map(n => record.cellErrors?.[n]).find(Boolean);
       if (mappedError) throw Error(mappedError);
       const rate = (record.numericValues?.[mapping.rate] ?? record.cells[mapping.rate]).trim();
       if (!/^(?:\d+(?:\.\d{1,6})?|\.\d{1,6})$/.test(rate)) throw Error("Rate needs a non-negative decimal (up to 6 decimal places), with no currency symbol or thousands separators.");
       const row = priceRowSchema.parse({ sourceLine: record.line, stockCode: mapping.stockCode === null ? "" : record.cells[mapping.stockCode],
-        description: record.cells[mapping.description], unit: record.cells[mapping.unit], rate: Number(rate) });
+        description: record.cells[mapping.description], unit: record.cells[mapping.unit], rate: Number(rate),
+        ...(rowConditions(record.cells, mapping) ? { conditions: rowConditions(record.cells, mapping) } : {}) });
       const code = row.stockCode.toLocaleLowerCase();
       if (code && codes.has(code)) throw Error(`Duplicate stock code ${row.stockCode}; distinguish variants before importing.`);
       if (code) codes.add(code);
@@ -369,21 +393,31 @@ export function pricedWorksheetTotals(library: PriceBookLibrary) {
 }
 export function pricedWorksheetCsv(library: PriceBookLibrary) {
   const cell = (value: unknown) => { let text = value === null ? "" : String(value); if (/^[\s]*[=+@'-]/.test(text)) text = `'${text}`; return `"${text.replaceAll('"', '""')}"`; };
-  return "\uFEFF" + [["Description", "Stock code", "Quantity", "Unit", "Unit rate", "Line amount", "Currency", "Tax basis", "Tax percent", "Amount decimals", "Supplier", "Effective date", "Book", "Revision", "Newer revision available", "Source reference", "Source file", "Source SHA-256", "Source line", "Project", "Added at", "Source worksheet", "Header row", "Quantity source"],
+  // P-05: the supplier's pack, stock and delivery words are appended only when a priced line's rate states one, so earlier exports keep their exact columns.
+  const conditions = library.worksheet.some(line => resolvePricedLine(library, line).row.conditions);
+  return "\uFEFF" + [["Description", "Stock code", "Quantity", "Unit", "Unit rate", "Line amount", "Currency", "Tax basis", "Tax percent", "Amount decimals", "Supplier", "Effective date", "Book", "Revision", "Newer revision available", "Source reference", "Source file", "Source SHA-256", "Source line", "Project", "Added at", "Source worksheet", "Header row", "Quantity source",
+    ...(conditions ? ["Pack size", "Stock or lead time", "Delivery"] : [])],
     ...library.worksheet.map(line => { const r = resolvePricedLine(library, line), m = r.revision.metadata;
+      return [...pricedLineCells(library, line, r, m), ...(conditions ? PRICE_CONDITION_FIELDS.map(field => r.row.conditions?.[field] ?? "not stated") : [])]; })].map(row => row.map(cell).join(",")).join("\r\n") + "\r\n";
+}
+function pricedLineCells(library: PriceBookLibrary, line: PriceBookLibrary["worksheet"][number], r: ReturnType<typeof resolvePricedLine>, m: ReturnType<typeof resolvePricedLine>["revision"]["metadata"]): unknown[] {
       return [r.row.description, r.row.stockCode, line.quantity, r.row.unit, quoteRate(r.row.rate), r.amount, m.currency, m.taxBasis, m.taxPercent, m.amountDecimals, m.supplier, m.effectiveDate,
         r.book.name, line.bookRevision, r.outdated ? "yes" : "no", m.sourceReference, r.revision.source.fileName, r.revision.source.sha256, line.sourceLine, library.jobId, line.addedAt, r.revision.source.worksheet ?? "", r.revision.source.headerRow ?? "",
         line.bom ? line.bom.normalization ? (() => {
           const basis = normalizeMaterialQuantity({ quantity: line.bom!.bomQuantity, materialUnit: line.bom!.unit, supplierUnit: r.row.unit,
             normalization: line.bom!.normalization!, rounding: line.bom!.rounding });
           return `material register ${line.bom!.commitRevision}: ${line.bom!.key}; ${basis.basis}`;
-        })() : `material register ${line.bom.commitRevision}: ${line.bom.key} ${line.bom.bomQuantity} ${line.bom.unit} x ${line.bom.factor ?? "?"}${line.bom.rounding === "up" ? " rounded up" : ""} (legacy factor; dimensional basis not recorded)` : "entered"]; })].map(row => row.map(cell).join(",")).join("\r\n") + "\r\n";
+        })() : `material register ${line.bom.commitRevision}: ${line.bom.key} ${line.bom.bomQuantity} ${line.bom.unit} x ${line.bom.factor ?? "?"}${line.bom.rounding === "up" ? " rounded up" : ""} (legacy factor; dimensional basis not recorded)` : "entered"];
 }
 export function priceRevisionCsv(book: PriceBook, revisionNumber: number) {
   const r = book.revisions.find(v => v.revision === revisionNumber);
   if (!r) throw Error("Price book revision not found.");
   const cell = (v: unknown) => { let text = v === null ? "" : String(v); if (/^[\s]*[=+@'-]/.test(text)) text = `'${text}`; return `"${text.replaceAll('"', '""')}"`; };
-  return "\uFEFF" + [["Stock code", "Description", "Unit", "Rate", "Currency", "Tax basis", "Tax percent", "Supplier", "Effective date", "Source reference", "Source file", "Source SHA-256", "Source line", "Book", "Revision", "Imported at", "Source worksheet", "Header row"],
+  // P-05: condition columns are appended only when a row states one, so earlier exports keep their exact columns.
+  const conditions = r.rows.some(row => row.conditions);
+  return "\uFEFF" + [["Stock code", "Description", "Unit", "Rate", "Currency", "Tax basis", "Tax percent", "Supplier", "Effective date", "Source reference", "Source file", "Source SHA-256", "Source line", "Book", "Revision", "Imported at", "Source worksheet", "Header row",
+    ...(conditions ? ["Pack size", "Stock or lead time", "Delivery"] : [])],
     ...r.rows.map(row => [row.stockCode, row.description, row.unit, quoteRate(row.rate), r.metadata.currency, r.metadata.taxBasis, r.metadata.taxPercent, r.metadata.supplier,
-      r.metadata.effectiveDate, r.metadata.sourceReference, r.source.fileName, r.source.sha256, row.sourceLine, book.name, r.revision, r.importedAt, r.source.worksheet ?? "", r.source.headerRow ?? ""])].map(row => row.map(cell).join(",")).join("\r\n") + "\r\n";
+      r.metadata.effectiveDate, r.metadata.sourceReference, r.source.fileName, r.source.sha256, row.sourceLine, book.name, r.revision, r.importedAt, r.source.worksheet ?? "", r.source.headerRow ?? "",
+      ...(conditions ? PRICE_CONDITION_FIELDS.map(field => row.conditions?.[field] ?? "not stated") : [])])].map(row => row.map(cell).join(",")).join("\r\n") + "\r\n";
 }

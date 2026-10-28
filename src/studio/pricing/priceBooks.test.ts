@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { addPricedLine, appendPriceBookRevision, editPriceBook, emptyPriceBookLibrary, parsePriceBookLibrary,
   parsePriceCsv, persistPriceBooks, previewPriceRows, priceBookKey, priceImportSchema, priceLineAmount,
-  priceRevisionCsv, pricedWorksheetCsv, pricedWorksheetTotals, readPriceBooks, removePricedLine, resolvePricedLine, suggestPriceMapping, type PriceImport } from "./priceBooks.ts";
+  priceConditionsText, priceRevisionCsv, pricedWorksheetCsv, pricedWorksheetTotals, readPriceBooks, removePricedLine, resolvePricedLine, suggestPriceMapping, type PriceImport } from "./priceBooks.ts";
 
 const bookId = "00000000-0000-4000-8000-000000000001", lineId = "00000000-0000-4000-8000-000000000002";
 const now = "2026-09-07T10:00:00.000Z";
@@ -112,4 +112,53 @@ test("E-02: each bad row is reported once by its physical line in plain words, w
   assert.deepEqual(result.errors.map(e => e.split(":")[0]), ["Line 3", "Line 4", "Line 5"]);
   assert.equal(result.errors[0], "Line 3: Supplier unit is required.");
   assert.ok(result.errors.every(e => !/Too small|expected string/.test(e)));
+});
+
+test("P-05: pack size, stock and delivery are read in the supplier's own words, and a blank cell stays not stated", () => {
+  const csv = "Code,Description,Unit,Rate,Pack size,Lead time,Delivery\r\nP-1,Synthetic post,ea,20,Bundle of 10,In stock,Included within 20 km\r\nR-1,Synthetic rail,m,7.5,,5 working days,\r\nS-1,Synthetic screw,ea,0.12,,,\r\n";
+  const table = parsePriceCsv(csv);
+  const mapping = suggestPriceMapping(table.headers);
+  assert.deepEqual(mapping, { stockCode: 0, description: 1, unit: 2, rate: 3, pack: 4, stock: 5, delivery: 6 });
+  const result = previewPriceRows(table, mapping);
+  assert.deepEqual(result.errors, []);
+  assert.deepEqual(result.rows.map(row => row.conditions ?? null), [
+    { pack: "Bundle of 10", stock: "In stock", delivery: "Included within 20 km" }, { stock: "5 working days" }, null]);
+  assert.equal("conditions" in result.rows[2], false, "a row with no stated condition carries no conditions field");
+  assert.equal(priceConditionsText(result.rows[1].conditions), "Pack: not stated · Stock: 5 working days · Delivery: not stated");
+  assert.equal(priceConditionsText(undefined), "Pack: not stated · Stock: not stated · Delivery: not stated");
+  // Saved through the import boundary and read back from storage unchanged.
+  const imported = priceImportSchema.parse({ ...source, source: { ...source.source, headers: table.headers, mapping }, rows: result.rows });
+  const library = appendPriceBookRevision(emptyPriceBookLibrary("job-1"), imported, "Synthetic supplier", null, () => bookId, now);
+  const reread = parsePriceBookLibrary(JSON.stringify(library), "job-1");
+  assert.deepEqual(reread.books[0].revisions[0].rows.map(row => row.conditions ?? null), result.rows.map(row => row.conditions ?? null));
+  const exported = priceRevisionCsv(reread.books[0], 1).split("\r\n");
+  assert.ok(exported[0].endsWith('"Pack size","Stock or lead time","Delivery"'));
+  assert.ok(exported[2].endsWith('"not stated","5 working days","not stated"'));
+  // The priced worksheet export carries the rate's conditions with the line.
+  const priced = pricedWorksheetCsv(addPricedLine(reread, bookId, 1, 2, "12", () => lineId, now)).split("\r\n");
+  assert.ok(priced[0].endsWith('"Quantity source","Pack size","Stock or lead time","Delivery"'));
+  assert.ok(priced[1].endsWith('"entered","Bundle of 10","In stock","Included within 20 km"'));
+});
+
+test("P-05: sheets without condition columns import and export exactly as before", () => {
+  const table = parsePriceCsv("Code,Description,Unit,Rate\r\nP-1,Synthetic post,ea,20\r\n");
+  const mapping = suggestPriceMapping(table.headers);
+  assert.deepEqual(mapping, { stockCode: 0, description: 1, unit: 2, rate: 3 });
+  const rows = previewPriceRows(table, mapping).rows;
+  assert.deepEqual(rows, [{ sourceLine: 2, stockCode: "P-1", description: "Synthetic post", unit: "ea", rate: 20 }]);
+  const library = appendPriceBookRevision(emptyPriceBookLibrary("job-1"), priceImportSchema.parse({ ...source, source: { ...source.source, headers: table.headers, mapping }, rows }), "Synthetic supplier", null, () => bookId, now);
+  assert.ok(priceRevisionCsv(library.books[0], 1).split("\r\n")[0].endsWith('"Source worksheet","Header row"'));
+});
+
+test("P-05: conditions are validated and never inferred", () => {
+  const row = { sourceLine: 2, stockCode: "P-1", description: "Synthetic post", unit: "ea", rate: 20 };
+  const parse = (conditions: unknown) => priceImportSchema.safeParse({ ...source, rows: [{ ...row, conditions }] }).success;
+  assert.equal(parse({ pack: "Bundle of 10" }), true);
+  assert.equal(parse({}), false, "an empty conditions object is refused; leave it out instead");
+  assert.equal(parse({ pack: "   " }), false);
+  assert.equal(parse({ colour: "red" }), false);
+  assert.equal(parse({ pack: "x".repeat(201) }), false);
+  // A condition column mapped onto a field that is already used is refused, and an unused heading is not guessed.
+  assert.equal(previewPriceRows(parsePriceCsv("Code,Description,Unit,Rate\r\nP-1,Post,ea,20\r\n"), { stockCode: 0, description: 1, unit: 2, rate: 3, pack: 3 }).errors.length > 0, true);
+  assert.deepEqual(suggestPriceMapping(["Description", "Unit", "Rate", "Notes"]), { stockCode: null, description: 0, unit: 1, rate: 2 });
 });
