@@ -3,9 +3,64 @@ import assert from "node:assert/strict";
 import { withRecordedViewNote } from "./recordedViewPng.ts";
 import { modelViewScopeKey, publishModelView, latestModelView, recordedModelView, recordedViewForExport, matchingModelView, recordModelView, invalidateModelViews, viewerSessionOptionsKey, MODEL_VIEW_RECORD_KEY, modelViewRecordKey, captureStoredModelViewRecords, readStoredModelView, writeStoredModelView, requestViewRestore, pendingViewRestore, clearViewRestore } from "./modelViewSnapshot.ts";
 import { EMPTY_MODEL_VISIBILITY, alterationStageFacets, collectVisibilityFacets, hiddenVisibilitySummary, readStoredModelVisibility, toggleHiddenFacet, visibilityFacet, visibleObjectIds, writeStoredModelVisibility } from "./modelVisibility.ts";
+import { createModelSection, modelSectionPlanes, normaliseModelSection, readStoredModelSection, sectionCapSurfaces, sectionForModelBounds, writeStoredModelSection } from "./modelSection.ts";
 const source = "a".repeat(64);
 const project = "project-alpha";
 const input = () => ({ projectId: project, documentId: "plan-a", sourceSha256: source, sceneId: "caroline", sceneSha256: "c".repeat(64), selection: null as string | null, view: { wireframe: false, roof: true, cutaway: false, explode: false, plan: false, level: "all" as const }, visibility: { hidden: [] as string[] }, camera: { projection: "perspective" as "perspective" | "orthographic", position: [10, 20, 30] as [number, number, number], target: [0, 1, 2] as [number, number, number], up: [0, 1, 0] as [number, number, number], zoom: 1, near: .05, far: 400, projectionMatrix: [1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1] } });
+
+test("R-03: section boxes emit six inward clipping planes and an optional independent section plane", () => {
+  const section = createModelSection({ min: [0, 0, 0], max: [10, 8, 6] });
+  assert.equal(modelSectionPlanes(section).length, 0);
+  const box = normaliseModelSection({ ...section, box: { ...section.box, enabled: true }, plane: { ...section.plane, enabled: true, axis: "y", offset: 3, keep: "positive" } });
+  assert.deepEqual(modelSectionPlanes(box), [
+    { normal: [1, 0, 0], constant: 0 }, { normal: [-1, 0, 0], constant: 10 },
+    { normal: [0, 1, 0], constant: 0 }, { normal: [0, -1, 0], constant: 8 },
+    { normal: [0, 0, 1], constant: 0 }, { normal: [0, 0, -1], constant: 6 },
+    { normal: [0, 1, 0], constant: -3 },
+  ]);
+  assert.throws(() => normaliseModelSection({ ...section, box: { enabled: true, min: [2, 0, 0], max: [2, 8, 6] } }), /bounds/);
+});
+
+test("R-03: a synthetic closed cube receives a triangulated cap on a section plane", () => {
+  const positions = [
+    0,0,0, 1,0,0, 1,1,0, 0,1,0, 0,0,1, 1,0,1, 1,1,1, 0,1,1,
+  ];
+  const indices = [0,2,1,0,3,2,4,5,6,4,6,7,0,1,5,0,5,4,1,2,6,1,6,5,2,3,7,2,7,6,3,0,4,3,4,7];
+  const section = normaliseModelSection({ ...createModelSection({ min: [0,0,0], max: [1,1,1] }), plane: { enabled: true, axis: "x", offset: 0.5, keep: "positive" } });
+  const caps = sectionCapSurfaces(positions, indices, modelSectionPlanes(section));
+  assert.equal(caps.length, 1);
+  assert.ok(caps[0]!.indices.length >= 6 && caps[0]!.indices.length % 3 === 0);
+  const area = caps[0]!.indices.reduce((sum, index, i) => {
+    if (i % 3 !== 0) return sum;
+    const a = index * 3, b = caps[0]!.indices[i + 1]! * 3, c = caps[0]!.indices[i + 2]! * 3;
+    const p = caps[0]!.positions;
+    const ab = [p[b]! - p[a]!, p[b + 1]! - p[a + 1]!, p[b + 2]! - p[a + 2]!];
+    const ac = [p[c]! - p[a]!, p[c + 1]! - p[a + 1]!, p[c + 2]! - p[a + 2]!];
+    return sum + Math.hypot(ab[1]! * ac[2]! - ab[2]! * ac[1]!, ab[2]! * ac[0]! - ab[0]! * ac[2]!, ab[0]! * ac[1]! - ab[1]! * ac[0]!) / 2;
+  }, 0);
+  assert.ok(Math.abs(area - 1) < 1e-6, `cap covers the cut face: ${area}`);
+  const boxSection = normaliseModelSection({ ...createModelSection({ min: [0,0,0], max: [1,1,1] }), box: { enabled: true, min: [0.2,0.2,0.2], max: [0.8,0.8,0.8] } });
+  assert.equal(sectionCapSurfaces(positions, indices, modelSectionPlanes(boxSection)).length, 6, "all six section-box faces receive a cap surface");
+  assert.equal(sectionCapSurfaces([0,0,0, 1,0,0, 0,1,0], [0,1,2], [{ normal: [1,0,0], constant: -0.5 }]).length, 0, "an open triangle cut is left uncapped instead of guessed closed");
+});
+
+test("R-03: authored section settings are stored only for the exact project revision", () => {
+  const storage = fakeStorage();
+  const bounds = { min: [0, 0, 0] as const, max: [12, 8, 6] as const };
+  const section = normaliseModelSection({ ...createModelSection(bounds), box: { enabled: true, min: [1, 1, 1], max: [11, 7, 5] } });
+  assert.equal(writeStoredModelSection(storage, "project-alpha", 7, section), true);
+  assert.deepEqual(readStoredModelSection(storage, "project-alpha", 7, bounds), section);
+  assert.deepEqual(readStoredModelSection(storage, "project-alpha", 8, bounds), createModelSection(bounds));
+  assert.deepEqual(readStoredModelSection(storage, "project-beta", 7, bounds), createModelSection(bounds));
+});
+
+test("R-03: a migrated disabled placeholder section restores to the displayed model bounds", () => {
+  const bounds = { min: [-12, -3, 4] as const, max: [18, 9, 26] as const };
+  const legacy = createModelSection({ min: [0, 0, 0], max: [1, 1, 1] });
+  assert.deepEqual(sectionForModelBounds(legacy, bounds), createModelSection(bounds));
+  const active = normaliseModelSection({ ...legacy, box: { enabled: true, min: [0.2, 0.2, 0.2], max: [0.8, 0.8, 0.8] } });
+  assert.deepEqual(sectionForModelBounds(active, bounds), active, "an actual saved cut is preserved");
+});
 const RECORD_KEY_FOR_PROJECT = modelViewRecordKey(project, "plan-a", source);
 test("high-rise floor identity survives camera recording and malformed IDs are rejected", () => {
   const data = input();
@@ -124,7 +179,9 @@ test("R-08(b): only validated records for the project's current drawing identiti
 });
 test("R-07(b): the recorded note is exportable only while camera, scene, selection and display options still match", () => {
   invalidateModelViews(null, null, null);
-  publishModelView({ ...input(), selection: "wall-3" });
+  const bounds = { min: [0, 0, 0] as const, max: [10, 8, 6] as const };
+  const section = normaliseModelSection({ ...createModelSection(bounds), plane: { enabled: true, axis: "x", offset: 5, keep: "positive" } });
+  publishModelView({ ...input(), selection: "wall-3", section });
   const record = recordModelView(project, "plan-a", source, "Check the north corner");
   assert.equal(recordedViewForExport()?.annotation, "Check the north corner");
   publishModelView({ ...input(), selection: null });
@@ -133,6 +190,10 @@ test("R-07(b): the recorded note is exportable only while camera, scene, selecti
   assert.equal(recordedViewForExport(), null, "changed display options do not keep the old note");
   publishModelView({ ...input(), selection: "wall-3", visibility: { hidden: ["layer:brick"] } });
   assert.equal(recordedViewForExport(), null, "changed visibility filters do not keep the old note");
+  publishModelView({ ...input(), selection: "wall-3", section });
+  assert.equal(recordedViewForExport()?.annotation, "Check the north corner", "restoring the recorded section makes the note eligible again");
+  publishModelView({ ...input(), selection: "wall-3", section: createModelSection(bounds) });
+  assert.equal(recordedViewForExport(), null, "changed section cuts do not keep the old note");
   assert.equal(record.annotation, "Check the north corner");
 });
 test("R-07(b): camera, source and scene changes suppress the old recorded note", () => {
@@ -319,15 +380,24 @@ test("R-04: Architect3D visibility settings persist by project and authored revi
 test("R-04: a stored visibility set round-trips and the old v3 view shape reads as no hidden facets", () => {
   invalidateModelViews(null, null, null);
   const hidden = { hidden: ["layer:brick", "phase:proposed"] };
-  publishModelView({ ...input(), visibility: hidden });
+  const bounds = { min: [0, 0, 0] as const, max: [12, 8, 6] as const };
+  const section = normaliseModelSection({ ...createModelSection(bounds), box: { enabled: true, min: [1, 1, 1], max: [11, 7, 5] }, plane: { enabled: true, axis: "y", offset: 3, keep: "positive" } });
+  publishModelView({ ...input(), visibility: hidden, section });
   const record = recordModelView(project, "plan-a", source);
-  assert.equal(record.schema, "xray.model-view/v4");
+  assert.equal(record.schema, "xray.model-view/v5");
   assert.deepEqual(record.visibility, hidden);
+  assert.deepEqual(record.section, section);
   const storage = fakeStorage();
   assert.equal(writeStoredModelView(storage, record), true);
   assert.deepEqual(readStoredModelView(storage, project, "plan-a", source)?.visibility, hidden);
-  const legacy = { ...record, schema: "xray.model-view/v3" } as Record<string, unknown>;
-  delete legacy.visibility;
-  storage.setItem(RECORD_KEY_FOR_PROJECT, JSON.stringify(legacy));
+  assert.deepEqual(readStoredModelView(storage, project, "plan-a", source)?.section, section);
+  const legacyV4 = { ...record, schema: "xray.model-view/v4" } as Record<string, unknown>;
+  delete legacyV4.section;
+  storage.setItem(RECORD_KEY_FOR_PROJECT, JSON.stringify(legacyV4));
+  assert.deepEqual(readStoredModelView(storage, project, "plan-a", source)?.visibility, hidden, "the prior v4 shape keeps its visibility facets");
+  assert.equal(readStoredModelView(storage, project, "plan-a", source)?.section?.box.enabled, false, "older views migrate with sectioning disabled");
+  const legacyV3 = { ...record, schema: "xray.model-view/v3" } as Record<string, unknown>;
+  delete legacyV3.visibility; delete legacyV3.section;
+  storage.setItem(RECORD_KEY_FOR_PROJECT, JSON.stringify(legacyV3));
   assert.deepEqual(readStoredModelView(storage, project, "plan-a", source)?.visibility, { hidden: [] });
 });

@@ -1,5 +1,6 @@
 import type { ModelViewSnapshot } from "./modelViewSnapshot.ts";
 import type { ModelVisibility } from "./modelVisibility.ts";
+import type { ModelSection } from "./modelSection.ts";
 
 /**
  * Recording a camera on the automatic plan trace (and on its framed version): which scene the view belongs to, the digest that says the trace is the same one, and what
@@ -26,7 +27,7 @@ export async function traceSceneDigest(sourceSha256: string, modelRevision: stri
 
 type Vector = readonly [number, number, number];
 export type TraceViewState = Readonly<{
-  binding: TraceBinding; mode: TraceMode; sceneSha256: string; wireframe: boolean; roofVisible: boolean; plan: boolean; selection: string | null; visibility: ModelVisibility;
+  binding: TraceBinding; mode: TraceMode; sceneSha256: string; wireframe: boolean; roofVisible: boolean; plan: boolean; selection: string | null; visibility: ModelVisibility; section?: ModelSection;
   camera: Readonly<{ position: Vector; target: Vector; up: Vector; zoom: number; near: number; far: number; projectionMatrix: readonly number[] }>;
 }>;
 
@@ -40,6 +41,7 @@ export function traceViewInput(state: TraceViewState) {
     sceneSha256: state.sceneSha256,
     view: { wireframe: state.wireframe, roof: state.roofVisible, cutaway: false, explode: false, plan: state.plan, level: "all" },
     visibility: state.visibility,
+    section: state.section,
     selection: state.selection,
     // The trace viewer's far plane is huge (1e14, so any drawing fits); a record keeps it within the bounds the store accepts, and a restore leaves the viewer's own near and far alone.
     camera: { projection: "perspective" as const, ...state.camera, far: Math.min(state.camera.far, MAX_RECORDED_FAR) },

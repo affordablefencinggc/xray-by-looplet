@@ -59,6 +59,8 @@ import { SCALE_NEEDED_MESSAGE } from "./planTraceGate.ts";
 import { measurementScaleForModel } from "./modelMeasurement.ts";
 import { ModelVisibilityControls } from "./ModelVisibilityControls.tsx";
 import { collectVisibilityFacets, EMPTY_MODEL_VISIBILITY, visibilityFacet, visibleObjectIds, type ModelVisibility, type VisibilityFacet, type VisibilityObject } from "./modelVisibility.ts";
+import { createModelSection, modelSectionPlanes, sectionCapSurfaces, sectionForModelBounds, threeSectionPlanes, type ModelSection } from "./modelSection.ts";
+import { ModelSectionControls } from "./ModelSectionControls.tsx";
 
 type ViewOptions = {
   wireframe: boolean;
@@ -68,6 +70,8 @@ type ViewOptions = {
   plan: boolean;
   level: string;
   visibility: ModelVisibility;
+  section?: ModelSection;
+  sectionScope?: string;
 };
 type SceneApi = {
   navigate: (mode: "fly" | "walk", start?: WalkStart) => Promise<void>;
@@ -103,6 +107,7 @@ type SceneApi = {
   dispose: () => void;
 };
 const sessionViewOptions = new Map<string, ViewOptions>();
+const sessionSectionOptions = new Map<string, ModelSection>();
 
 const categoryLabel = (category: string) => category.replace(/[-_]+/g, " ").replace(/\b[a-z]/g, (letter) => letter.toUpperCase());
 function sourceBuildingVisibilityObjects(model: SourceBuilding | null): VisibilityObject[] {
@@ -202,6 +207,7 @@ function createBuildingScene(
       sourceSha256: model.source.sha256,
       view: { wireframe: options.wireframe, roof: options.roof, cutaway: options.cutaway, explode: options.explode, plan: options.plan, level: options.level },
       visibility: options.visibility,
+      section: options.section ?? createModelSection(model.bounds),
       selection: selected,
       camera: {
         projection: camera instanceof THREE.PerspectiveCamera ? "perspective" : "orthographic",
@@ -329,6 +335,15 @@ function createBuildingScene(
   let selected: string | null = null;
   const modelVisibilityObjects = sourceBuildingVisibilityObjects(model);
   let visibleIdentityIds = visibleObjectIds(modelVisibilityObjects, options.visibility);
+  const sectionCaps: THREE.Mesh[] = [];
+  const clearSectionCaps = () => {
+    for (const cap of sectionCaps) {
+      scene.remove(cap);
+      cap.geometry.dispose();
+      for (const material of Array.isArray(cap.material) ? cap.material : [cap.material]) material.dispose();
+    }
+    sectionCaps.length = 0;
+  };
   const doorGeometry = prepareSourceWalkDoors(model, meshMap);
   const collisionMeshes = [...meshMap.values(), ...doorGeometry.extraMeshes];
   const supportMeshes = model.objects.filter((part) => ["room", "slab", "stair"].includes(part.category))
@@ -419,12 +434,17 @@ function createBuildingScene(
   observer.observe(host);
   resize();
   const apply = () => {
+    const section = options.section ?? createModelSection(model.bounds);
+    const activeSectionPlanes = threeSectionPlanes(section);
+    const sectionPlaneData = modelSectionPlanes(section);
+    const cutawayPlanes = options.cutaway ? [plane] : [];
     plane.constant =
       (options.level === "upper" ? cutHeight : 0) + 1.2 + (options.explode ? 1.5 : 0);
     ground.visible = !options.wireframe;
     highlight.visible = !options.wireframe;
-    clippedWireMaterial.clippingPlanes = options.cutaway ? [plane] : [];
-    selectedClippedWireMaterial.clippingPlanes = options.cutaway ? [plane] : [];
+    clippedWireMaterial.clippingPlanes = [...cutawayPlanes, ...activeSectionPlanes];
+    selectedClippedWireMaterial.clippingPlanes = [...cutawayPlanes, ...activeSectionPlanes];
+    clearSectionCaps();
     for (const [id, mesh] of [...meshMap, ...doorGeometry.extraMeshes.map((mesh) => [mesh.userData.partId as string, mesh] as const)]) {
       const part = parts.get(id)!;
       mesh.visible = visiblePart(part);
@@ -441,7 +461,8 @@ function createBuildingScene(
       base.visible = !options.wireframe;
       mesh.castShadow = !options.wireframe && (model.materials[part.material].opacity ?? 1) > 0.9;
       base.clipShadows = true;
-      base.clippingPlanes = options.cutaway && WALL_CATEGORIES.has(part.category) ? [plane] : [];
+      const cutawayForPart = options.cutaway && WALL_CATEGORIES.has(part.category) ? [plane] : [];
+      base.clippingPlanes = [...cutawayForPart, ...activeSectionPlanes];
       mesh.material = selected === id ? highlight : base;
       if (selected === id) highlight.clippingPlanes = base.clippingPlanes;
       for (const child of mesh.children) {
@@ -455,9 +476,33 @@ function createBuildingScene(
               ? clippedWireMaterial
               : wireMaterial
           : edgeMaterial;
+        (line.material as THREE.LineBasicMaterial).clippingPlanes = [...cutawayForPart, ...activeSectionPlanes];
         line.visible =
           options.wireframe ||
           (line.userData.solidEdge && (!options.cutaway || !WALL_CATEGORIES.has(part.category)));
+      }
+      if (mesh.visible && !options.wireframe && sectionPlaneData.length) {
+        const positions = mesh.geometry.getAttribute("position").array as ArrayLike<number>;
+        const indices = mesh.geometry.index?.array ? Array.from(mesh.geometry.index.array) : Array.from({ length: mesh.geometry.getAttribute("position").count }, (_, index) => index);
+        for (const surface of sectionCapSurfaces(Array.from(positions), indices, sectionPlaneData)) {
+          const geometry = new THREE.BufferGeometry();
+          geometry.setAttribute("position", new THREE.Float32BufferAttribute(surface.positions, 3));
+          geometry.setIndex(surface.indices);
+          geometry.computeVertexNormals();
+          const capMaterial = base.clone();
+          capMaterial.side = THREE.DoubleSide;
+          capMaterial.depthWrite = true;
+          capMaterial.colorWrite = true;
+          capMaterial.polygonOffset = true;
+          capMaterial.polygonOffsetFactor = -1;
+          capMaterial.clippingPlanes = [...cutawayForPart, ...activeSectionPlanes.filter((_, index) => index !== surface.planeIndex)];
+          const cap = new THREE.Mesh(geometry, capMaterial);
+          cap.name = `section-cap-${id}`;
+          cap.userData.sectionCapFor = id;
+          cap.frustumCulled = false;
+          scene.add(cap);
+          sectionCaps.push(cap);
+        }
       }
     }
     renderer.domElement.dataset.displayMode = options.wireframe ? "wireframe" : "solid";
@@ -470,6 +515,7 @@ function createBuildingScene(
     renderer.domElement.dataset.visibleMeshCount = String(
       [...meshMap.values()].filter((m) => m.visible).length,
     );
+    renderer.domElement.dataset.sectionCapCount = String(sectionCaps.length);
     renderer.domElement.dataset.visibleObjectIds = JSON.stringify(model.objects.filter(visiblePart).map((part) => part.id).sort());
     invalidate();
   };
@@ -1146,9 +1192,9 @@ function CatalogBuildingViewer({ useDesigned }: { useDesigned: boolean }) {
   // and camera are put back, in that order (changing the options can refit the camera), and the request is taken.
   useEffect(() => {
     const pending = pendingViewRestore();
-    if (!pending || !api.current || !sceneDigest || (!matched && !previewMode && !designed)) return;
+    if (!pending || !api.current || !model || !sceneDigest || (!matched && !previewMode && !designed)) return;
     if (pending.projectId !== job.id || pending.sceneSha256 !== sceneDigest || pending.documentId !== (designed ? "designed" : binary?.documentId ?? config.id)) return;
-    const restoredOptions: ViewOptions = { ...pending.view, visibility: pending.visibility ?? EMPTY_MODEL_VISIBILITY };
+    const restoredOptions: ViewOptions = { ...pending.view, visibility: pending.visibility ?? EMPTY_MODEL_VISIBILITY, section: pending.section ? sectionForModelBounds(pending.section, model.bounds) : createModelSection(model.bounds), sectionScope: optionsScope };
     api.current.options(restoredOptions);
     setOptions(restoredOptions);
     setSelected(pending.selection);
@@ -1160,6 +1206,17 @@ function CatalogBuildingViewer({ useDesigned }: { useDesigned: boolean }) {
   useEffect(() => api.current?.options(options), [options, matched, previewMode, model]);
   useEffect(() => api.current?.appearance(appearance), [appearance, matched, previewMode, model]);
   useEffect(() => api.current?.scope(scopeOptions), [scopeOptions, matched, previewMode, model]);
+  useEffect(() => {
+    if (!model) return;
+    setOptions((current) => current.sectionScope === optionsScope ? current : {
+      ...current,
+      section: sessionSectionOptions.get(optionsScope) ?? createModelSection(model.bounds),
+      sectionScope: optionsScope,
+    });
+  }, [model, optionsScope]);
+  useEffect(() => {
+    if (options.section && options.sectionScope === optionsScope) sessionSectionOptions.set(optionsScope, options.section);
+  }, [options.section, options.sectionScope, optionsScope]);
   // [SC-21 designed model] end
 
   useEffect(() => {
@@ -1576,6 +1633,7 @@ function CatalogBuildingViewer({ useDesigned }: { useDesigned: boolean }) {
             <p id="building-measurement-scale-reason" role="status" className="min-w-0 flex-1">{SCALE_NEEDED_MESSAGE}</p>
           </div>}
           {isDisplayable && model && <ModelVisibilityControls facets={visibilityFacets} value={options.visibility} onChange={(visibility) => setOptions((current) => ({ ...current, visibility }))} />}
+          {isDisplayable && model && <ModelSectionControls value={options.section ?? createModelSection(model.bounds)} bounds={model.bounds} units={model.units} disabled={!isDisplayable} onChange={(section) => setOptions((current) => ({ ...current, section, sectionScope: optionsScope }))} />}
           <div className={`building-comparison${compareSource && binary ? ' is-comparing' : ''}`}>
           {compareSource && binary && <section className="building-source-comparison" aria-label="Source sheet beside model">
             <header><strong>Original sheet</strong><label>Sheet <select aria-label="Comparison source sheet" value={pageIndex} onChange={event => useStudio.getState().setSheet(Number(event.target.value))}>{Array.from({length: activeDocument?.pageCount ?? 1}, (_, index) => <option key={index} value={index}>{index + 1}</option>)}</select></label></header>

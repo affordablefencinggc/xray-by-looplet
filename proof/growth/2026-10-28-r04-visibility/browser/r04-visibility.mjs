@@ -103,7 +103,7 @@ try {
         await recordButton.click();
         const record = await page.evaluate(() => Object.entries(localStorage).filter(([key]) => key.startsWith("xray:model-view-record")));
         assert.equal(record.length, 1, "one model-view record is saved for the synthetic plan");
-        assert.ok(record[0][1].includes('"schema":"xray.model-view/v4"') && record[0][1].includes('"hidden":["kind:roof","kind:wall"]'), "the saved record includes the exact hidden visibility facets");
+        assert.ok(record[0][1].includes('"schema":"xray.model-view/v5"') && record[0][1].includes('"hidden":["kind:roof","kind:wall"]'), "the saved record includes the exact hidden visibility facets");
         await page.getByRole("button", { name: "Adjust Model camera", exact: true }).click();
         await page.locator(canvasSelector).first().waitFor({ timeout: 90000 });
         await page.getByRole("button", { name: "Hide Roof", exact: true }).click();

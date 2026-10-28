@@ -26,6 +26,8 @@ import {
 } from "./modelMeasurement.ts";
 import { ModelVisibilityControls } from "./ModelVisibilityControls.tsx";
 import { collectVisibilityFacets, EMPTY_MODEL_VISIBILITY, visibilityFacet, visibleObjectIds, type ModelVisibility, type VisibilityFacet, type VisibilityObject } from "./modelVisibility.ts";
+import { createModelSection, modelSectionPlanes, sectionCapSurfaces, sectionForModelBounds, threeSectionPlanes, type ModelSection } from "./modelSection.ts";
+import { ModelSectionControls } from "./ModelSectionControls.tsx";
 
 type Props = {
   model: PresentationModel | null;
@@ -52,6 +54,7 @@ type SceneControls = {
   setView: (view: "plan" | "iso") => void;
   fit: () => void;
   setWireframe: (enabled: boolean) => void;
+  setSection: (section: ModelSection) => void;
   render: () => void;
   restoreCamera: (camera: { position: readonly number[]; target: readonly number[]; up: readonly number[]; zoom: number; near: number; far: number }) => void;
 };
@@ -78,6 +81,14 @@ export function SourceModelViewer({ model, planName, message, mode = "components
   const isPlanTrace = mode === "plan-trace";
   const isFraming = mode === "framing";
   const [visibility, setVisibility] = useState<ModelVisibility>(EMPTY_MODEL_VISIBILITY);
+  const sectionBounds = useMemo(() => model ? {
+    min: [model.bounds.min[0], model.bounds.min[2], -model.bounds.max[1]] as const,
+    max: [model.bounds.max[0], model.bounds.max[2], -model.bounds.min[1]] as const,
+  } : null, [model]);
+  const [section, setSection] = useState<ModelSection | null>(null);
+  const sectionRef = useRef<ModelSection | null>(section);
+  sectionRef.current = section;
+  useEffect(() => { if (section) controlsRef.current?.setSection(section); }, [section]);
   // R-08: the plan trace publishes its camera. The scene effect reads these, so a draw always publishes the options on screen.
   const visibilityRef = useRef<ModelVisibility>(visibility);
   visibilityRef.current = visibility;
@@ -260,6 +271,7 @@ export function SourceModelViewer({ model, planName, message, mode = "components
     setSelectedId(null);
     setSearch("");
     setVisibility(EMPTY_MODEL_VISIBILITY);
+    setSection(model && sectionBounds ? createModelSection(sectionBounds) : null);
     setMeasuring(false);
     setMeasurementPoints([]);
     setMeasurementResult(null);
@@ -301,6 +313,7 @@ export function SourceModelViewer({ model, planName, message, mode = "components
     setRendererError(null);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(Math.max(host.clientWidth, 1), Math.max(host.clientHeight, 1));
+    renderer.localClippingEnabled = true;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.05;
@@ -529,6 +542,87 @@ export function SourceModelViewer({ model, planName, message, mode = "components
         for (const [index, edge] of group.edges.entries()) edge.visible = enabled && Boolean(visibleNodeIdsRef.current?.has(group.parts[index]!.nodeId) ?? true);
       }
     };
+    const sectionCaps: THREE.Mesh[] = [];
+    const clearSectionCaps = () => {
+      for (const cap of sectionCaps) {
+        scene.remove(cap);
+        cap.geometry.dispose();
+        const materials = Array.isArray(cap.material) ? cap.material : [cap.material];
+        materials.forEach((material) => material.dispose());
+      }
+      sectionCaps.length = 0;
+    };
+    let sectionSignature = "";
+    const applySections = (next = sectionRef.current ?? (sectionBounds ? createModelSection(sectionBounds) : null)) => {
+      if (!next) return;
+      const sectionData = modelSectionPlanes(next);
+      const clipping = threeSectionPlanes(next);
+      const visibleIds = [...(visibleNodeIdsRef.current ?? [])].sort();
+      const signature = JSON.stringify([next, visibleIds, wireframeRef.current]);
+      if (signature === sectionSignature) return;
+      sectionSignature = signature;
+      const setPlanes = (material: THREE.Material) => { material.clippingPlanes = clipping; material.needsUpdate = true; };
+      for (const group of instanceGroups) {
+        for (const material of Array.isArray(group.mesh.material) ? group.mesh.material : [group.mesh.material]) setPlanes(material);
+        for (const material of Array.isArray(group.edges.material) ? group.edges.material : [group.edges.material]) setPlanes(material);
+      }
+      for (const group of directGroups) {
+        for (const mesh of group.meshes) for (const material of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) setPlanes(material);
+        for (const edge of group.edges) for (const material of Array.isArray(edge.material) ? edge.material : [edge.material]) setPlanes(material);
+      }
+      clearSectionCaps();
+      renderer.domElement.dataset.sectionCapCount = "0";
+      if (!sectionData.length || wireframeRef.current) return;
+      const addCaps = (positions: number[], indices: number[], sourceMaterial: THREE.Material, ownerId: string) => {
+        for (const surface of sectionCapSurfaces(positions, indices, sectionData)) {
+          const geometry = new THREE.BufferGeometry();
+          geometry.setAttribute("position", new THREE.Float32BufferAttribute(surface.positions, 3));
+          geometry.setIndex(surface.indices);
+          geometry.computeVertexNormals();
+          const material = sourceMaterial.clone();
+          material.side = THREE.DoubleSide;
+          material.clippingPlanes = clipping.filter((_, index) => index !== surface.planeIndex);
+          material.needsUpdate = true;
+          const cap = new THREE.Mesh(geometry, material);
+          cap.userData.sectionCapFor = ownerId;
+          cap.frustumCulled = false;
+          cap.renderOrder = 1;
+          scene.add(cap);
+          sectionCaps.push(cap);
+        }
+      };
+      for (const group of directGroups) group.parts.forEach((part, index) => {
+        const mesh = group.meshes[index]!;
+        if (!mesh.visible) return;
+        const position = mesh.geometry.getAttribute("position");
+        const positions = Array.from(position.array as ArrayLike<number>);
+        const indices = mesh.geometry.index?.array ? Array.from(mesh.geometry.index.array) : Array.from({ length: position.count }, (_, vertex) => vertex);
+        const material = Array.isArray(mesh.material) ? mesh.material[0]! : mesh.material;
+        addCaps(positions, indices, material, part.nodeId);
+      });
+      for (const group of instanceGroups) {
+        const position = group.mesh.geometry.getAttribute("position");
+        const sourcePositions = Array.from(position.array as ArrayLike<number>);
+        const indices = group.mesh.geometry.index?.array ? Array.from(group.mesh.geometry.index.array) : Array.from({ length: position.count }, (_, vertex) => vertex);
+        const matrix = new THREE.Matrix4();
+        group.mesh.updateMatrixWorld(true);
+        group.parts.forEach((part, index) => {
+          if (!visibleNodeIdsRef.current?.has(part.nodeId)) return;
+          group.mesh.getMatrixAt(index, matrix);
+          matrix.premultiply(group.mesh.matrixWorld);
+          const transformed = sourcePositions.slice();
+          const point = new THREE.Vector3();
+          for (let offset = 0; offset < transformed.length; offset += 3) {
+            point.set(transformed[offset]!, transformed[offset + 1]!, transformed[offset + 2]!).applyMatrix4(matrix);
+            transformed[offset] = point.x; transformed[offset + 1] = point.y; transformed[offset + 2] = point.z;
+          }
+          addCaps(transformed, indices, Array.isArray(group.mesh.material) ? group.mesh.material[0]! : group.mesh.material, part.nodeId);
+        });
+      }
+      renderer.domElement.dataset.sectionCapCount = String(sectionCaps.length);
+    };
+    let requestDraw: () => void = () => {};
+    const setSection = (next: ModelSection) => { sectionRef.current = next; applySections(next); requestDraw(); };
     // The plan trace publishes the camera it is showing, so Record camera on the Render page can keep it (and Restore camera put it back).
     const publishTraceView = () => {
       const record = recordRef.current;
@@ -536,6 +630,7 @@ export function SourceModelViewer({ model, planName, message, mode = "components
       try {
         publishModelView(traceViewInput({
           binding: record.binding, mode: record.mode, sceneSha256: record.digest, wireframe: wireframeRef.current, roofVisible: !visibilityRef.current.hidden.includes("kind:roof"), plan: viewRef.current === "plan", visibility: visibilityRef.current,
+          section: sectionRef.current ?? (sectionBounds ? createModelSection(sectionBounds) : undefined),
           selection: selectedRef.current,
           camera: { position: camera.position.toArray() as [number, number, number], target: orbit.target.toArray() as [number, number, number], up: camera.up.toArray() as [number, number, number], zoom: camera.zoom, near: camera.near, far: camera.far, projectionMatrix: camera.projectionMatrix.toArray() },
         }));
@@ -547,17 +642,19 @@ export function SourceModelViewer({ model, planName, message, mode = "components
       pendingFrame = requestAnimationFrame(() => {
         pendingFrame = 0;
         const moving = orbit.update();
+        applySections();
         renderer.render(scene, camera);
         publishTraceView();
         if (moving) draw();
       });
     };
+    requestDraw = draw;
     orbit.addEventListener("change", draw);
     const restoreCamera: SceneControls["restoreCamera"] = (c) => {
       camera.position.fromArray([...c.position]); orbit.target.fromArray([...c.target]); camera.up.fromArray([...c.up]);
       camera.zoom = c.zoom; camera.updateProjectionMatrix(); camera.lookAt(orbit.target); orbit.update(); draw();
     };
-    controlsRef.current = { setView, fit, setWireframe: setWireframeMode, render: draw, restoreCamera };
+    controlsRef.current = { setView, fit, setWireframe: setWireframeMode, setSection, render: draw, restoreCamera };
     setSceneVersion((n) => n + 1);
     // R-14: the canvas takes focus and the orbit, pan, zoom and fit controls work from the keyboard as well as the pointer.
     const detachKeyboard = attachOrbitKeyboard({ canvas: renderer.domElement, camera: () => camera, controls: () => orbit, fit: () => { fit(); orbit.update(); draw(); }, invalidate: draw });
@@ -702,6 +799,8 @@ export function SourceModelViewer({ model, planName, message, mode = "components
     controlsRef.current.setWireframe(pending.view.wireframe);
     const restoredVisibility = pending.visibility ?? EMPTY_MODEL_VISIBILITY;
     setVisibility(restoredVisibility.hidden.length || pending.view.roof ? restoredVisibility : { hidden: ["kind:roof"] });
+    const restoredSection = pending.section && sectionBounds ? sectionForModelBounds(pending.section, sectionBounds) : (sectionBounds ? createModelSection(sectionBounds) : null);
+    if (restoredSection) { setSection(restoredSection); controlsRef.current.setSection(restoredSection); }
     changeView(pending.view.plan ? "plan" : "iso");
     setSelectedId(pending.selection);
     controlsRef.current.restoreCamera(pending.camera);
@@ -797,6 +896,7 @@ export function SourceModelViewer({ model, planName, message, mode = "components
       </ul>}
     </header>
     {model && <ModelVisibilityControls facets={visibilityFacets} value={visibility} onChange={setVisibility} />}
+    {model && section && sectionBounds && <ModelSectionControls value={section} bounds={sectionBounds} units={model.source.units} disabled={!controlsRef.current} onChange={(next) => { setSection(next); controlsRef.current?.setSection(next); }} />}
     <div className="relative min-h-[clamp(20rem,60vh,48rem)] flex-1">
       <div ref={hostRef} className="absolute inset-0" />
       {rendererError && <p role="status" className="absolute inset-x-3 top-3 rounded-panel bg-card/95 p-3 text-sm">{rendererError}</p>}
