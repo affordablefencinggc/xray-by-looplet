@@ -31,6 +31,7 @@ import { inspectPlanBytes } from "./documents";
 import { useStudio, type Pane } from "./store";
 import { GettingStarted } from "./GettingStarted";
 import { NextSteps } from "./NextStepsCard";
+import { installPageKeyScroll } from "./pageKeyScroll";
 import { readLastPane, writeLastPane } from "./lastPane";
 import { requestWorksheet } from "./industries/industryChoice";
 import { EVIDENCE_LAYERS_HINT, GLOSSARY, MODEL_VIEWS_HINT } from "./glossary";
@@ -140,6 +141,8 @@ function StudioContent() {
   const busy = useAnyBusy() || projectActivityBusy || hydrating;
   const [projectMenuOpen, setProjectMenuOpen] = useState(false);
   const [renameOnOpen, setRenameOnOpen] = useState(false);
+  // U-13: the page never scrolls, the main panel does, so page keys with nothing focused go to it.
+  useEffect(() => installPageKeyScroll(document, () => document.querySelector(".workspace-central-content")), []);
   // The screen the person was on is remembered per project, so reopening the app lands there and not on Drawings.
   // The first run after loading only lets the opening screen be chosen (below); every later change of screen is remembered.
   const paneOpened = useRef(false);
@@ -542,7 +545,7 @@ function SheetsPane({ onOpenPlan }: { onOpenPlan: () => void }) {
         <details className="drawing-sheet-manager" open={(activeDocument?.pageCount ?? 1) > 1}><summary>Manage sheets: rename, archive, recover, group</summary><SheetManager /></details>
         </>
       ) : (
-        <>
+        <div className="first-screen-pair">
         <section className="source-ingest" aria-labelledby="source-ingest-title">
           <div className="source-ingest-content">
             <span className="source-ingest-icon"><FileUp aria-hidden="true" /></span>
@@ -554,7 +557,7 @@ function SheetsPane({ onOpenPlan }: { onOpenPlan: () => void }) {
           </div>
         </section>
         <GettingStarted onGo={s.setPane} />
-        </>
+        </div>
       )}
       {source ? <dl className="source-metadata">
         <div><dt>File</dt><dd>{activeDocument?.name ?? "No source imported"}</dd></div>

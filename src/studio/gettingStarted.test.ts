@@ -23,3 +23,45 @@ test("the card says the project starts empty, and Studio shows it only in the no
   const branch = studio.lastIndexOf(") : (", at);
   assert.ok(studio.slice(branch, at).includes("source-ingest"), "the card sits in the branch that shows the empty ingest");
 });
+
+// U-13 (Chrome checker, 2026-10-28): at 1280x800 only steps 1, 2 and part of 3 were above the fold,
+// PageDown with nothing focused did not move the guide, and on a tablet the Live assistant bar
+// covered the bottom of the plan. One layout fixes each, with no new mode.
+import { pageKeyScrollTop, installPageKeyScroll } from "./pageKeyScroll.ts";
+test("PageUp, PageDown, Home and End move the main panel by a screen, to the top and to the end, within its bounds", () => {
+  const box = { scrollTop: 100, clientHeight: 600, scrollHeight: 2000 };
+  assert.equal(pageKeyScrollTop("PageDown", box), 100 + 540);
+  assert.equal(pageKeyScrollTop("PageUp", box), 0);
+  assert.equal(pageKeyScrollTop("Home", box), 0);
+  assert.equal(pageKeyScrollTop("End", box), 1400);
+  assert.equal(pageKeyScrollTop("PageDown", { ...box, scrollTop: 1300 }), 1400);
+  assert.equal(pageKeyScrollTop("ArrowDown", box), null);
+});
+test("the keys act only when nothing has focus, and never when a modifier is held or the event was handled", () => {
+  const listeners: ((event: unknown) => void)[] = [];
+  const panel = { scrollTop: 0, clientHeight: 500, scrollHeight: 1500 };
+  const doc = { body: {}, activeElement: null as unknown, addEventListener: (_: string, listener: (event: unknown) => void) => listeners.push(listener), removeEventListener: () => {} };
+  doc.activeElement = doc.body;
+  const remove = installPageKeyScroll(doc as never, () => panel as never);
+  const press = (over: Record<string, unknown> = {}) => { let prevented = false; listeners[0]({ key: "PageDown", altKey: false, ctrlKey: false, metaKey: false, shiftKey: false, defaultPrevented: false, preventDefault: () => { prevented = true; }, ...over }); return prevented; };
+  assert.equal(press(), true); assert.equal(panel.scrollTop, 450);
+  assert.equal(press({ ctrlKey: true }), false); assert.equal(panel.scrollTop, 450);
+  assert.equal(press({ defaultPrevented: true }), false); assert.equal(panel.scrollTop, 450);
+  doc.activeElement = { tagName: "INPUT" };
+  assert.equal(press(), false); assert.equal(panel.scrollTop, 450);
+  assert.equal(typeof remove, "function");
+});
+test("Studio installs the page keys, pairs the open card with the guide, and the guide sits beside it on a wide screen", () => {
+  const studio = read("./Studio.tsx");
+  assert.match(studio, /installPageKeyScroll\(document, \(\) => document\.querySelector\("\.workspace-central-content"\)\)/);
+  const pair = studio.indexOf('<div className="first-screen-pair">');
+  assert.ok(pair > 0 && studio.indexOf('className="source-ingest"', pair) > pair && studio.indexOf("<GettingStarted onGo={s.setPane} />", pair) > pair, "the open card and the guide share one container");
+  const css = read("./gettingStarted.css");
+  assert.match(css, /@media \(min-width: 1180px\)[^}]*\.first-screen-pair:has\(> \.getting-started\) \{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
+});
+test("on a narrow screen the closed Live assistant shares the bottom row with Diagnostics instead of floating over the plan", () => {
+  const css = read("./assistantPanel.css");
+  assert.doesNotMatch(css, /bottom: 24px !important/);
+  assert.match(css, /@media \(max-width: 940px\) \{\s*\.live-assistant:not\(\.is-open\) \{[^}]*left: 50% !important;[^}]*bottom: 0 !important;/);
+  assert.match(read("./workspace-shell.css"), /@media \(max-width: 940px\) \{[^}]*\.workspace-diagnostics-bar \{[^}]*padding-right: 50%/);
+});
