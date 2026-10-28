@@ -1,0 +1,120 @@
+start 2026-10-28 14:36 at e60c8ef0d
+{
+  "result": "PASS",
+  "source": {
+    "commit": "e60c8ef0d01c911ae3fcc3104233885c4c057b68",
+    "srcChanges": ""
+  },
+  "fixture": {
+    "name": "Synthetic-B04-Source.svg",
+    "path": "proof/growth/2026-10-21-b04-browser-restart/fixture/Synthetic-B04-Source.svg",
+    "bytes": 274,
+    "sha256": "c0bfbc2aeda5d1b4d4b29d068680b4c5e10d1db449b96d3c542af1615ed13c08"
+  },
+  "phases": [
+    {
+      "phase": "seed",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "pid": 107556,
+      "browserVersion": "155.0.8059.82",
+      "pidSource": "os"
+    },
+    {
+      "phase": "desktop-restart",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "pid": 13564,
+      "browserVersion": "155.0.8059.82",
+      "pidSource": "os"
+    },
+    {
+      "phase": "tablet-restart",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "pid": 44120,
+      "browserVersion": "155.0.8059.82",
+      "pidSource": "os"
+    }
+  ],
+  "restart": {
+    "seedPid": 107556,
+    "desktopPid": 13564,
+    "tabletPid": 44120,
+    "sameProfile": true,
+    "browserClosedBetweenPhases": true,
+    "pidEvidence": "distinct OS browser PIDs"
+  },
+  "checks": [
+    "seed-synthetic-project-with-source",
+    "seed-sibling-project",
+    "desktop-restart-reopens-latest-revision-and-source",
+    "tablet-restart-reopens-latest-revision-and-source",
+    "browser-errors"
+  ],
+  "screenshots": [
+    {
+      "file": "desktop-seeded.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 74347,
+      "sha256": "72a35e41f39d34bd069012aa748c3e4dbba91e2f72fc719c45046c83e1c7bb3e",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "file": "desktop-project-library.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 72546,
+      "sha256": "372f6e2900aa539205b93e392389dbdcce9ff7bd7866d8c500df506c1f22116b",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "file": "desktop-reopened-project.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 74347,
+      "sha256": "72a35e41f39d34bd069012aa748c3e4dbba91e2f72fc719c45046c83e1c7bb3e",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "file": "tablet-reopened-project.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 74965,
+      "sha256": "06f00a7ea592980283ac05c80b901e935e331bb1e68c13c36f2ad419ec4c563e",
+      "width": 834,
+      "height": 1112
+    },
+    {
+      "file": "tablet-project-library.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 103921,
+      "sha256": "1abcdf230e97f93a1baf6a14901544a1e70e109e25290e5eb0c3407ef28b3a3e",
+      "width": 834,
+      "height": 1112
+    }
+  ],
+  "profileRemoved": true
+}
+exit=0 2026-10-28 14:36

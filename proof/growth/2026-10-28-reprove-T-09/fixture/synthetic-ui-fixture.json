@@ -1,0 +1,955 @@
+{
+  "job": {
+    "schemaVersion": 2,
+    "id": "synthetic-revision-ui-project",
+    "revision": 6,
+    "name": "Synthetic revision comparison",
+    "trade": "general",
+    "status": "draft",
+    "createdAt": "2026-10-19T00:00:00.000Z",
+    "updatedAt": "2026-10-19T00:00:00.000Z",
+    "disciplineId": "auto",
+    "site": {
+      "address": "",
+      "estimator": "",
+      "inspectionDate": "",
+      "notes": ""
+    },
+    "documents": [
+      {
+        "id": "doc-sample",
+        "name": "No source plan",
+        "kind": "pdf",
+        "importedAt": "2026-10-19T00:00:00.000Z",
+        "pageCount": 1,
+        "sha256": null,
+        "source": "sample"
+      },
+      {
+        "id": "synthetic-plan-p1",
+        "name": "synthetic-plan-p1.svg",
+        "kind": "svg",
+        "importedAt": "2026-10-19T00:00:00.000Z",
+        "pageCount": 1,
+        "sha256": "e177c2a54ab7e1aa6673841cb6b9b62800f2e7ac16109176ff9c3d0210a4651f",
+        "source": "web"
+      },
+      {
+        "id": "synthetic-plan-p2",
+        "name": "synthetic-plan-p2.svg",
+        "kind": "svg",
+        "importedAt": "2026-10-19T00:00:00.000Z",
+        "pageCount": 1,
+        "sha256": "79eb34ad51e16bc2e936f9dc02d5048d95a31b0ce315b7b90e4f103a5147845f",
+        "source": "web"
+      }
+    ],
+    "sourceDrawingRegister": {
+      "schemaVersion": 1,
+      "drawings": [
+        {
+          "id": "drawing-65368ba7-1ba3-48bd-8a23-0c20a5c45630",
+          "title": "Synthetic floor plan",
+          "drawingNumber": "A-101",
+          "discipline": "Architectural",
+          "revisions": [
+            {
+              "documentId": "synthetic-plan-p1",
+              "sourceSha256": "e177c2a54ab7e1aa6673841cb6b9b62800f2e7ac16109176ff9c3d0210a4651f",
+              "revisionLabel": "P1",
+              "issueDateText": "2026-01-01",
+              "metadataConfirmed": true,
+              "supersedesDocumentId": null
+            },
+            {
+              "documentId": "synthetic-plan-p2",
+              "sourceSha256": "79eb34ad51e16bc2e936f9dc02d5048d95a31b0ce315b7b90e4f103a5147845f",
+              "revisionLabel": "P2",
+              "issueDateText": "2026-02-01",
+              "metadataConfirmed": true,
+              "supersedesDocumentId": "synthetic-plan-p1"
+            }
+          ],
+          "currentDocumentId": "synthetic-plan-p2"
+        }
+      ]
+    },
+    "activeDocumentId": "synthetic-plan-p2",
+    "calibrations": [
+      {
+        "sheet": 0,
+        "pageRotationDeg": 0,
+        "coordinateSpace": "source-page-v1",
+        "metresPerUnit": 1,
+        "source": "declared",
+        "confidence": 1,
+        "locked": true,
+        "knownDistanceM": null,
+        "points": null,
+        "transform": {
+          "a": 1,
+          "b": 0,
+          "c": 0,
+          "d": 1,
+          "e": 0,
+          "f": 0
+        },
+        "inputDistance": null,
+        "candidates": [
+          {
+            "id": "scale-synthetic-plan-p2",
+            "pageRotationDeg": 0,
+            "source": "declared",
+            "metresPerUnit": 1,
+            "confidence": 1,
+            "inputDistance": null,
+            "knownDistanceM": null,
+            "points": null,
+            "provenance": {
+              "method": "synthetic source scale",
+              "evidence": "Known dimension in generated UI fixture SVG",
+              "documentId": "synthetic-plan-p2",
+              "sourceSha256": "79eb34ad51e16bc2e936f9dc02d5048d95a31b0ce315b7b90e4f103a5147845f"
+            }
+          }
+        ],
+        "selectedCandidateId": "scale-synthetic-plan-p2",
+        "conflict": null
+      }
+    ],
+    "runs": [
+      {
+        "id": "synthetic-boundary-p2",
+        "revision": 1,
+        "quantityOrigin": "manual",
+        "sourceRef": {
+          "documentId": "synthetic-plan-p2",
+          "sourceSha256": "79eb34ad51e16bc2e936f9dc02d5048d95a31b0ce315b7b90e4f103a5147845f"
+        },
+        "sheet": 0,
+        "label": "synthetic-boundary-p2",
+        "points": [
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 12,
+            "y": 0
+          }
+        ],
+        "lengthM": 12,
+        "specification": {
+          "system": "unselected",
+          "customSystem": "",
+          "profile": "",
+          "heightM": null,
+          "bayWidthM": null,
+          "ground": "unselected",
+          "slope": "unselected",
+          "removalRequired": false,
+          "removalMaterial": "",
+          "removalLengthM": null,
+          "disposalRequired": false,
+          "access": "unselected",
+          "sleepers": "unselected",
+          "retainingRequired": false,
+          "retainingType": "unselected",
+          "retainingHeightM": null,
+          "retainingCondition": "",
+          "corners": [],
+          "postOverrides": [],
+          "notes": ""
+        },
+        "photoIds": [],
+        "review": {
+          "status": "needs-review",
+          "decidedAt": null,
+          "decidedBy": "",
+          "note": ""
+        }
+      },
+      {
+        "id": "synthetic-added-p2",
+        "revision": 1,
+        "quantityOrigin": "manual",
+        "sourceRef": {
+          "documentId": "synthetic-plan-p2",
+          "sourceSha256": "79eb34ad51e16bc2e936f9dc02d5048d95a31b0ce315b7b90e4f103a5147845f"
+        },
+        "sheet": 0,
+        "label": "synthetic-added-p2",
+        "points": [
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 3,
+            "y": 0
+          }
+        ],
+        "lengthM": 3,
+        "specification": {
+          "system": "unselected",
+          "customSystem": "",
+          "profile": "",
+          "heightM": null,
+          "bayWidthM": null,
+          "ground": "unselected",
+          "slope": "unselected",
+          "removalRequired": false,
+          "removalMaterial": "",
+          "removalLengthM": null,
+          "disposalRequired": false,
+          "access": "unselected",
+          "sleepers": "unselected",
+          "retainingRequired": false,
+          "retainingType": "unselected",
+          "retainingHeightM": null,
+          "retainingCondition": "",
+          "corners": [],
+          "postOverrides": [],
+          "notes": ""
+        },
+        "photoIds": [],
+        "review": {
+          "status": "needs-review",
+          "decidedAt": null,
+          "decidedBy": "",
+          "note": ""
+        }
+      },
+      {
+        "id": "synthetic-stable-p2",
+        "revision": 1,
+        "quantityOrigin": "manual",
+        "sourceRef": {
+          "documentId": "synthetic-plan-p2",
+          "sourceSha256": "79eb34ad51e16bc2e936f9dc02d5048d95a31b0ce315b7b90e4f103a5147845f"
+        },
+        "sheet": 0,
+        "label": "synthetic-stable-p2",
+        "points": [
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 5,
+            "y": 0
+          }
+        ],
+        "lengthM": 5,
+        "specification": {
+          "system": "unselected",
+          "customSystem": "",
+          "profile": "",
+          "heightM": null,
+          "bayWidthM": null,
+          "ground": "unselected",
+          "slope": "unselected",
+          "removalRequired": false,
+          "removalMaterial": "",
+          "removalLengthM": null,
+          "disposalRequired": false,
+          "access": "unselected",
+          "sleepers": "unselected",
+          "retainingRequired": false,
+          "retainingType": "unselected",
+          "retainingHeightM": null,
+          "retainingCondition": "",
+          "corners": [],
+          "postOverrides": [],
+          "notes": ""
+        },
+        "photoIds": [],
+        "review": {
+          "status": "needs-review",
+          "decidedAt": null,
+          "decidedBy": "",
+          "note": ""
+        }
+      }
+    ],
+    "gates": [],
+    "photos": [],
+    "bom": [],
+    "quoteDraft": null,
+    "revisionHistory": [
+      {
+        "id": "revision-2-job-synthetic-revision-ui-project-update",
+        "sequence": 2,
+        "occurredAt": "2026-10-19T00:00:00.000Z",
+        "entityType": "job",
+        "entityId": "synthetic-revision-ui-project",
+        "action": "update",
+        "summary": "Registered source drawing “Synthetic floor plan”."
+      },
+      {
+        "id": "revision-3-job-synthetic-revision-ui-project-update",
+        "sequence": 3,
+        "occurredAt": "2026-10-19T00:00:00.000Z",
+        "entityType": "job",
+        "entityId": "synthetic-revision-ui-project",
+        "action": "update",
+        "summary": "Confirmed drawing-source details in “Synthetic floor plan”."
+      },
+      {
+        "id": "revision-4-job-synthetic-revision-ui-project-update",
+        "sequence": 4,
+        "occurredAt": "2026-10-19T00:00:00.000Z",
+        "entityType": "job",
+        "entityId": "synthetic-revision-ui-project",
+        "action": "update",
+        "summary": "Added an explicitly linked revision to “Synthetic floor plan”."
+      },
+      {
+        "id": "revision-5-job-synthetic-revision-ui-project-update",
+        "sequence": 5,
+        "occurredAt": "2026-10-19T00:00:00.000Z",
+        "entityType": "job",
+        "entityId": "synthetic-revision-ui-project",
+        "action": "update",
+        "summary": "Confirmed drawing-source details in “Synthetic floor plan”."
+      },
+      {
+        "id": "revision-6-job-synthetic-revision-ui-project-update",
+        "sequence": 6,
+        "occurredAt": "2026-10-19T00:00:00.000Z",
+        "entityType": "job",
+        "entityId": "synthetic-revision-ui-project",
+        "action": "update",
+        "summary": "Selected a current source issue for “Synthetic floor plan”."
+      }
+    ],
+    "annotations": [
+      {
+        "id": "synthetic-yard-area-p2",
+        "kind": "area",
+        "label": "synthetic-yard-area-p2",
+        "value": 999999,
+        "unit": "m²",
+        "sheet": 0,
+        "points": [
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 4,
+            "y": 0
+          },
+          {
+            "x": 4,
+            "y": 6
+          },
+          {
+            "x": 0,
+            "y": 6
+          }
+        ],
+        "documentId": "synthetic-plan-p2",
+        "sourceSha256": "79eb34ad51e16bc2e936f9dc02d5048d95a31b0ce315b7b90e4f103a5147845f",
+        "coordinateSpace": "source-page-v1",
+        "measurement": {
+          "entityType": "room-area",
+          "revision": 1,
+          "holes": [],
+          "roofSlope": null
+        }
+      },
+      {
+        "id": "synthetic-new-fixture-p2-1",
+        "kind": "marker",
+        "label": "synthetic-new-fixture-p2-1",
+        "value": 1,
+        "unit": "ea",
+        "sheet": 0,
+        "points": [
+          {
+            "x": 100,
+            "y": 300
+          }
+        ],
+        "documentId": "synthetic-plan-p2",
+        "sourceSha256": "79eb34ad51e16bc2e936f9dc02d5048d95a31b0ce315b7b90e4f103a5147845f",
+        "coordinateSpace": "source-page-v1"
+      },
+      {
+        "id": "synthetic-new-fixture-p2-2",
+        "kind": "marker",
+        "label": "synthetic-new-fixture-p2-2",
+        "value": 1,
+        "unit": "ea",
+        "sheet": 0,
+        "points": [
+          {
+            "x": 200,
+            "y": 300
+          }
+        ],
+        "documentId": "synthetic-plan-p2",
+        "sourceSha256": "79eb34ad51e16bc2e936f9dc02d5048d95a31b0ce315b7b90e4f103a5147845f",
+        "coordinateSpace": "source-page-v1"
+      },
+      {
+        "id": "synthetic-stable-fixture-p2-3",
+        "kind": "marker",
+        "label": "synthetic-stable-fixture-p2-3",
+        "value": 1,
+        "unit": "ea",
+        "sheet": 0,
+        "points": [
+          {
+            "x": 300,
+            "y": 300
+          }
+        ],
+        "documentId": "synthetic-plan-p2",
+        "sourceSha256": "79eb34ad51e16bc2e936f9dc02d5048d95a31b0ce315b7b90e4f103a5147845f",
+        "coordinateSpace": "source-page-v1"
+      },
+      {
+        "id": "synthetic-stable-fixture-p2-4",
+        "kind": "marker",
+        "label": "synthetic-stable-fixture-p2-4",
+        "value": 1,
+        "unit": "ea",
+        "sheet": 0,
+        "points": [
+          {
+            "x": 400,
+            "y": 300
+          }
+        ],
+        "documentId": "synthetic-plan-p2",
+        "sourceSha256": "79eb34ad51e16bc2e936f9dc02d5048d95a31b0ce315b7b90e4f103a5147845f",
+        "coordinateSpace": "source-page-v1"
+      }
+    ],
+    "takeoffItems": [
+      {
+        "id": "synthetic-boundary",
+        "name": "Boundary fence",
+        "kind": "length",
+        "wastePercent": 0,
+        "note": ""
+      },
+      {
+        "id": "synthetic-added",
+        "name": "New divider",
+        "kind": "length",
+        "wastePercent": 0,
+        "note": ""
+      },
+      {
+        "id": "synthetic-removed",
+        "name": "Removed return",
+        "kind": "length",
+        "wastePercent": 0,
+        "note": ""
+      },
+      {
+        "id": "synthetic-stable-run",
+        "name": "Unchanged run",
+        "kind": "length",
+        "wastePercent": 0,
+        "note": ""
+      },
+      {
+        "id": "synthetic-yard-perimeter",
+        "name": "Yard perimeter",
+        "kind": "length",
+        "wastePercent": 0,
+        "note": ""
+      },
+      {
+        "id": "synthetic-yard-area",
+        "name": "Yard area",
+        "kind": "area",
+        "wastePercent": 0,
+        "note": ""
+      },
+      {
+        "id": "synthetic-new-fixtures",
+        "name": "New fixtures",
+        "kind": "count",
+        "wastePercent": 0,
+        "note": ""
+      },
+      {
+        "id": "synthetic-removed-fixtures",
+        "name": "Removed fixtures",
+        "kind": "count",
+        "wastePercent": 0,
+        "note": ""
+      },
+      {
+        "id": "synthetic-stable-fixtures",
+        "name": "Unchanged fixtures",
+        "kind": "count",
+        "wastePercent": 0,
+        "note": ""
+      }
+    ],
+    "takeoffAssignments": [
+      {
+        "entityType": "run",
+        "entityId": "synthetic-boundary-p1",
+        "itemId": "synthetic-boundary"
+      },
+      {
+        "entityType": "run",
+        "entityId": "synthetic-removed-p1",
+        "itemId": "synthetic-removed"
+      },
+      {
+        "entityType": "run",
+        "entityId": "synthetic-stable-p1",
+        "itemId": "synthetic-stable-run"
+      },
+      {
+        "entityType": "run",
+        "entityId": "synthetic-boundary-p2",
+        "itemId": "synthetic-boundary"
+      },
+      {
+        "entityType": "run",
+        "entityId": "synthetic-added-p2",
+        "itemId": "synthetic-added"
+      },
+      {
+        "entityType": "run",
+        "entityId": "synthetic-stable-p2",
+        "itemId": "synthetic-stable-run"
+      },
+      {
+        "entityType": "area",
+        "entityId": "synthetic-yard-area-p1",
+        "itemId": "synthetic-yard-area"
+      },
+      {
+        "entityType": "area",
+        "entityId": "synthetic-yard-area-p2",
+        "itemId": "synthetic-yard-area"
+      },
+      {
+        "entityType": "perimeter",
+        "entityId": "synthetic-yard-area-p1",
+        "itemId": "synthetic-yard-perimeter"
+      },
+      {
+        "entityType": "perimeter",
+        "entityId": "synthetic-yard-area-p2",
+        "itemId": "synthetic-yard-perimeter"
+      },
+      {
+        "entityType": "marker",
+        "entityId": "synthetic-removed-fixture-p1-1",
+        "itemId": "synthetic-removed-fixtures"
+      },
+      {
+        "entityType": "marker",
+        "entityId": "synthetic-removed-fixture-p1-2",
+        "itemId": "synthetic-removed-fixtures"
+      },
+      {
+        "entityType": "marker",
+        "entityId": "synthetic-removed-fixture-p1-3",
+        "itemId": "synthetic-removed-fixtures"
+      },
+      {
+        "entityType": "marker",
+        "entityId": "synthetic-stable-fixture-p1-4",
+        "itemId": "synthetic-stable-fixtures"
+      },
+      {
+        "entityType": "marker",
+        "entityId": "synthetic-stable-fixture-p1-5",
+        "itemId": "synthetic-stable-fixtures"
+      },
+      {
+        "entityType": "marker",
+        "entityId": "synthetic-new-fixture-p2-1",
+        "itemId": "synthetic-new-fixtures"
+      },
+      {
+        "entityType": "marker",
+        "entityId": "synthetic-new-fixture-p2-2",
+        "itemId": "synthetic-new-fixtures"
+      },
+      {
+        "entityType": "marker",
+        "entityId": "synthetic-stable-fixture-p2-3",
+        "itemId": "synthetic-stable-fixtures"
+      },
+      {
+        "entityType": "marker",
+        "entityId": "synthetic-stable-fixture-p2-4",
+        "itemId": "synthetic-stable-fixtures"
+      }
+    ],
+    "documentWorkspaces": {
+      "synthetic-plan-p1": {
+        "documentId": "synthetic-plan-p1",
+        "sourceSha256": "e177c2a54ab7e1aa6673841cb6b9b62800f2e7ac16109176ff9c3d0210a4651f",
+        "sheet": 0,
+        "calibrations": [
+          {
+            "sheet": 0,
+            "pageRotationDeg": 0,
+            "coordinateSpace": "source-page-v1",
+            "metresPerUnit": 1,
+            "source": "declared",
+            "confidence": 1,
+            "locked": true,
+            "knownDistanceM": null,
+            "points": null,
+            "transform": {
+              "a": 1,
+              "b": 0,
+              "c": 0,
+              "d": 1,
+              "e": 0,
+              "f": 0
+            },
+            "inputDistance": null,
+            "candidates": [
+              {
+                "id": "scale-synthetic-plan-p1",
+                "pageRotationDeg": 0,
+                "source": "declared",
+                "metresPerUnit": 1,
+                "confidence": 1,
+                "inputDistance": null,
+                "knownDistanceM": null,
+                "points": null,
+                "provenance": {
+                  "method": "synthetic source scale",
+                  "evidence": "Known dimension in generated UI fixture SVG",
+                  "documentId": "synthetic-plan-p1",
+                  "sourceSha256": "e177c2a54ab7e1aa6673841cb6b9b62800f2e7ac16109176ff9c3d0210a4651f"
+                }
+              }
+            ],
+            "selectedCandidateId": "scale-synthetic-plan-p1",
+            "conflict": null
+          }
+        ],
+        "runs": [
+          {
+            "id": "synthetic-boundary-p1",
+            "revision": 1,
+            "quantityOrigin": "manual",
+            "sourceRef": {
+              "documentId": "synthetic-plan-p1",
+              "sourceSha256": "e177c2a54ab7e1aa6673841cb6b9b62800f2e7ac16109176ff9c3d0210a4651f"
+            },
+            "sheet": 0,
+            "label": "synthetic-boundary-p1",
+            "points": [
+              {
+                "x": 0,
+                "y": 0
+              },
+              {
+                "x": 10,
+                "y": 0
+              }
+            ],
+            "lengthM": 10,
+            "specification": {
+              "system": "unselected",
+              "customSystem": "",
+              "profile": "",
+              "heightM": null,
+              "bayWidthM": null,
+              "ground": "unselected",
+              "slope": "unselected",
+              "removalRequired": false,
+              "removalMaterial": "",
+              "removalLengthM": null,
+              "disposalRequired": false,
+              "access": "unselected",
+              "sleepers": "unselected",
+              "retainingRequired": false,
+              "retainingType": "unselected",
+              "retainingHeightM": null,
+              "retainingCondition": "",
+              "corners": [],
+              "postOverrides": [],
+              "notes": ""
+            },
+            "photoIds": [],
+            "review": {
+              "status": "needs-review",
+              "decidedAt": null,
+              "decidedBy": "",
+              "note": ""
+            }
+          },
+          {
+            "id": "synthetic-removed-p1",
+            "revision": 1,
+            "quantityOrigin": "manual",
+            "sourceRef": {
+              "documentId": "synthetic-plan-p1",
+              "sourceSha256": "e177c2a54ab7e1aa6673841cb6b9b62800f2e7ac16109176ff9c3d0210a4651f"
+            },
+            "sheet": 0,
+            "label": "synthetic-removed-p1",
+            "points": [
+              {
+                "x": 0,
+                "y": 0
+              },
+              {
+                "x": 4,
+                "y": 0
+              }
+            ],
+            "lengthM": 4,
+            "specification": {
+              "system": "unselected",
+              "customSystem": "",
+              "profile": "",
+              "heightM": null,
+              "bayWidthM": null,
+              "ground": "unselected",
+              "slope": "unselected",
+              "removalRequired": false,
+              "removalMaterial": "",
+              "removalLengthM": null,
+              "disposalRequired": false,
+              "access": "unselected",
+              "sleepers": "unselected",
+              "retainingRequired": false,
+              "retainingType": "unselected",
+              "retainingHeightM": null,
+              "retainingCondition": "",
+              "corners": [],
+              "postOverrides": [],
+              "notes": ""
+            },
+            "photoIds": [],
+            "review": {
+              "status": "needs-review",
+              "decidedAt": null,
+              "decidedBy": "",
+              "note": ""
+            }
+          },
+          {
+            "id": "synthetic-stable-p1",
+            "revision": 1,
+            "quantityOrigin": "manual",
+            "sourceRef": {
+              "documentId": "synthetic-plan-p1",
+              "sourceSha256": "e177c2a54ab7e1aa6673841cb6b9b62800f2e7ac16109176ff9c3d0210a4651f"
+            },
+            "sheet": 0,
+            "label": "synthetic-stable-p1",
+            "points": [
+              {
+                "x": 0,
+                "y": 0
+              },
+              {
+                "x": 5,
+                "y": 0
+              }
+            ],
+            "lengthM": 5,
+            "specification": {
+              "system": "unselected",
+              "customSystem": "",
+              "profile": "",
+              "heightM": null,
+              "bayWidthM": null,
+              "ground": "unselected",
+              "slope": "unselected",
+              "removalRequired": false,
+              "removalMaterial": "",
+              "removalLengthM": null,
+              "disposalRequired": false,
+              "access": "unselected",
+              "sleepers": "unselected",
+              "retainingRequired": false,
+              "retainingType": "unselected",
+              "retainingHeightM": null,
+              "retainingCondition": "",
+              "corners": [],
+              "postOverrides": [],
+              "notes": ""
+            },
+            "photoIds": [],
+            "review": {
+              "status": "needs-review",
+              "decidedAt": null,
+              "decidedBy": "",
+              "note": ""
+            }
+          }
+        ],
+        "gates": [],
+        "annotations": [
+          {
+            "id": "synthetic-yard-area-p1",
+            "kind": "area",
+            "label": "synthetic-yard-area-p1",
+            "value": 999999,
+            "unit": "m²",
+            "sheet": 0,
+            "points": [
+              {
+                "x": 0,
+                "y": 0
+              },
+              {
+                "x": 4,
+                "y": 0
+              },
+              {
+                "x": 4,
+                "y": 5
+              },
+              {
+                "x": 0,
+                "y": 5
+              }
+            ],
+            "documentId": "synthetic-plan-p1",
+            "sourceSha256": "e177c2a54ab7e1aa6673841cb6b9b62800f2e7ac16109176ff9c3d0210a4651f",
+            "coordinateSpace": "source-page-v1",
+            "measurement": {
+              "entityType": "room-area",
+              "revision": 1,
+              "holes": [],
+              "roofSlope": null
+            }
+          },
+          {
+            "id": "synthetic-removed-fixture-p1-1",
+            "kind": "marker",
+            "label": "synthetic-removed-fixture-p1-1",
+            "value": 1,
+            "unit": "ea",
+            "sheet": 0,
+            "points": [
+              {
+                "x": 100,
+                "y": 300
+              }
+            ],
+            "documentId": "synthetic-plan-p1",
+            "sourceSha256": "e177c2a54ab7e1aa6673841cb6b9b62800f2e7ac16109176ff9c3d0210a4651f",
+            "coordinateSpace": "source-page-v1"
+          },
+          {
+            "id": "synthetic-removed-fixture-p1-2",
+            "kind": "marker",
+            "label": "synthetic-removed-fixture-p1-2",
+            "value": 1,
+            "unit": "ea",
+            "sheet": 0,
+            "points": [
+              {
+                "x": 200,
+                "y": 300
+              }
+            ],
+            "documentId": "synthetic-plan-p1",
+            "sourceSha256": "e177c2a54ab7e1aa6673841cb6b9b62800f2e7ac16109176ff9c3d0210a4651f",
+            "coordinateSpace": "source-page-v1"
+          },
+          {
+            "id": "synthetic-removed-fixture-p1-3",
+            "kind": "marker",
+            "label": "synthetic-removed-fixture-p1-3",
+            "value": 1,
+            "unit": "ea",
+            "sheet": 0,
+            "points": [
+              {
+                "x": 300,
+                "y": 300
+              }
+            ],
+            "documentId": "synthetic-plan-p1",
+            "sourceSha256": "e177c2a54ab7e1aa6673841cb6b9b62800f2e7ac16109176ff9c3d0210a4651f",
+            "coordinateSpace": "source-page-v1"
+          },
+          {
+            "id": "synthetic-stable-fixture-p1-4",
+            "kind": "marker",
+            "label": "synthetic-stable-fixture-p1-4",
+            "value": 1,
+            "unit": "ea",
+            "sheet": 0,
+            "points": [
+              {
+                "x": 400,
+                "y": 300
+              }
+            ],
+            "documentId": "synthetic-plan-p1",
+            "sourceSha256": "e177c2a54ab7e1aa6673841cb6b9b62800f2e7ac16109176ff9c3d0210a4651f",
+            "coordinateSpace": "source-page-v1"
+          },
+          {
+            "id": "synthetic-stable-fixture-p1-5",
+            "kind": "marker",
+            "label": "synthetic-stable-fixture-p1-5",
+            "value": 1,
+            "unit": "ea",
+            "sheet": 0,
+            "points": [
+              {
+                "x": 500,
+                "y": 300
+              }
+            ],
+            "documentId": "synthetic-plan-p1",
+            "sourceSha256": "e177c2a54ab7e1aa6673841cb6b9b62800f2e7ac16109176ff9c3d0210a4651f",
+            "coordinateSpace": "source-page-v1"
+          }
+        ],
+        "photos": [],
+        "bom": [],
+        "quoteDraft": null,
+        "status": "draft",
+        "revisionHistory": []
+      }
+    },
+    "activeSheet": 0
+  },
+  "sources": [
+    {
+      "projectId": "synthetic-revision-ui-project",
+      "documentId": "synthetic-plan-p1",
+      "name": "synthetic-plan-p1.svg",
+      "kind": "svg",
+      "mimeType": "image/svg+xml",
+      "sizeBytes": 116,
+      "sha256": "e177c2a54ab7e1aa6673841cb6b9b62800f2e7ac16109176ff9c3d0210a4651f",
+      "bytesBase64": "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIj48bWV0YWRhdGE+UDE8L21ldGFkYXRhPjxwYXRoIGQ9Ik0wIDBMMTAwIDAiLz48L3N2Zz4="
+    },
+    {
+      "projectId": "synthetic-revision-ui-project",
+      "documentId": "synthetic-plan-p2",
+      "name": "synthetic-plan-p2.svg",
+      "kind": "svg",
+      "mimeType": "image/svg+xml",
+      "sizeBytes": 116,
+      "sha256": "79eb34ad51e16bc2e936f9dc02d5048d95a31b0ce315b7b90e4f103a5147845f",
+      "bytesBase64": "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIj48bWV0YWRhdGE+UDI8L21ldGFkYXRhPjxwYXRoIGQ9Ik0wIDBMMTAwIDAiLz48L3N2Zz4="
+    }
+  ],
+  "expected": {
+    "projectId": "synthetic-revision-ui-project",
+    "drawingId": "drawing-65368ba7-1ba3-48bd-8a23-0c20a5c45630",
+    "baseDocumentId": "synthetic-plan-p1",
+    "revisedDocumentId": "synthetic-plan-p2"
+  }
+}
