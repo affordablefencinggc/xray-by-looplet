@@ -161,4 +161,6 @@ test("P-05: conditions are validated and never inferred", () => {
   // A condition column mapped onto a field that is already used is refused, and an unused heading is not guessed.
   assert.equal(previewPriceRows(parsePriceCsv("Code,Description,Unit,Rate\r\nP-1,Post,ea,20\r\n"), { stockCode: 0, description: 1, unit: 2, rate: 3, pack: 3 }).errors.length > 0, true);
   assert.deepEqual(suggestPriceMapping(["Description", "Unit", "Rate", "Notes"]), { stockCode: null, description: 0, unit: 1, rate: 2 });
+  // A heading already taken by a required field (here the description fallback) is never also suggested as a condition.
+  assert.deepEqual(suggestPriceMapping(["Stock", "Unit", "Rate"]), { stockCode: null, description: 0, unit: 1, rate: 2 });
 });
