@@ -1,0 +1,295 @@
+{
+  "suites": [
+    "src/studio/takeoffAreaDuplicates.test.ts"
+  ],
+  "baseline": {
+    "pass": 31,
+    "fail": 0,
+    "failed": [],
+    "fileFailed": false
+  },
+  "mutations": [
+    {
+      "mutation": "deductions are dropped before the overlap is measured",
+      "file": "src/studio/takeoffItems.ts",
+      "caught": true,
+      "pass": 26,
+      "fail": 5,
+      "failed": [
+        "an area measured inside another area's deduction is not the same space, whatever its outline overlaps",
+        "an area straddling a deduction is judged on the part that is left: 25 percent is not held, exactly half is",
+        "deduction corners count toward the scan limit: an area with too many corners in all fails closed",
+        "an area with a deduction that is not a duplicate is still counted at its net quantity, and a real duplicate is still held",
+        "an area whose deduction the overlap code cannot clip is held, never counted, and says why"
+      ],
+      "fileFailed": false
+    },
+    {
+      "mutation": "the module ignores deductions",
+      "file": "src/studio/takeoffAreaOverlap.ts",
+      "caught": true,
+      "pass": 27,
+      "fail": 4,
+      "failed": [
+        "an area measured inside another area's deduction is not the same space, whatever its outline overlaps",
+        "an area straddling a deduction is judged on the part that is left: 25 percent is not held, exactly half is",
+        "the smaller one is the smaller NET area: a large outline with a large deduction is the smaller of the two",
+        "an area with a deduction that is not a duplicate is still counted at its net quantity, and a real duplicate is still held"
+      ],
+      "fileFailed": false
+    },
+    {
+      "mutation": "the smaller one is judged on the outline, not on the net area",
+      "file": "src/studio/takeoffAreaOverlap.ts",
+      "caught": true,
+      "pass": 30,
+      "fail": 1,
+      "failed": [
+        "the smaller one is the smaller NET area: a large outline with a large deduction is the smaller of the two"
+      ],
+      "fileFailed": false
+    },
+    {
+      "mutation": "the half line is strict: a pair at exactly half is not held",
+      "file": "src/studio/takeoffItems.ts",
+      "caught": true,
+      "pass": 28,
+      "fail": 3,
+      "failed": [
+        "the share is exact, so 49.5 percent is not held, 50.5 percent is, and exactly half is (a 64 by 64 grid held all three)",
+        "an area straddling a deduction is judged on the part that is left: 25 percent is not held, exactly half is",
+        "an overlap that is exactly half in mathematics but a hair under in floating point is still held"
+      ],
+      "fileFailed": false
+    },
+    {
+      "mutation": "no tolerance for floating point at the half line",
+      "file": "src/studio/takeoffItems.ts",
+      "caught": true,
+      "pass": 30,
+      "fail": 1,
+      "failed": [
+        "an overlap that is exactly half in mathematics but a hair under in floating point is still held"
+      ],
+      "fileFailed": false
+    },
+    {
+      "mutation": "deduction corners do not count toward the scan limit",
+      "file": "src/studio/takeoffItems.ts",
+      "caught": true,
+      "pass": 30,
+      "fail": 1,
+      "failed": [
+        "deduction corners count toward the scan limit: an area with too many corners in all fails closed"
+      ],
+      "fileFailed": false
+    },
+    {
+      "mutation": "an outline with fewer than three corners reads as no overlap instead of throwing",
+      "file": "src/studio/takeoffAreaOverlap.ts",
+      "caught": true,
+      "pass": 30,
+      "fail": 1,
+      "failed": [
+        "an outline that cannot be measured throws; it is never reported as zero overlap"
+      ],
+      "fileFailed": false
+    },
+    {
+      "mutation": "the share is rounded to the nearest 1/64, as coarse as the old grid",
+      "file": "src/studio/takeoffAreaOverlap.ts",
+      "caught": true,
+      "pass": 24,
+      "fail": 7,
+      "failed": [
+        "the share is exact, so 49.5 percent is not held, 50.5 percent is, and exactly half is (a 64 by 64 grid held all three)",
+        "the smaller one is the smaller NET area: a large outline with a large deduction is the smaller of the two",
+        "near the half line the grid erred both ways: it let a 50.44 percent pair through and held a 49.98 percent one",
+        "an overlap that is exactly half in mathematics but a hair under in floating point is still held",
+        "a saved Exclude on a pair the exact measure no longer detects keeps applying, and the pair is listed with the share now measured",
+        "reopening a decision that is carried over removes it, and both areas count",
+        "a decision that is carried over is dropped when an outline changes, when it only said both are distinct, and while the group is held"
+      ],
+      "fileFailed": false
+    },
+    {
+      "mutation": "an area that cannot be measured is silently left out of the scan (the hold is removed)",
+      "file": "src/studio/takeoffItems.ts",
+      "caught": true,
+      "pass": 30,
+      "fail": 1,
+      "failed": [
+        "an area whose deduction the overlap code cannot clip is held, never counted, and says why"
+      ],
+      "fileFailed": false
+    },
+    {
+      "mutation": "the clip is outside the fail-closed path: an exception escapes",
+      "file": "src/studio/takeoffItems.ts",
+      "caught": true,
+      "pass": 30,
+      "fail": 1,
+      "failed": [
+        "a pair whose exact overlap makes the clip fail is held as a pair: the clip is inside the fail-closed path, and the totals still render"
+      ],
+      "fileFailed": false
+    },
+    {
+      "mutation": "a pair whose clip fails is dropped without a hold",
+      "file": "src/studio/takeoffItems.ts",
+      "caught": true,
+      "pass": 30,
+      "fail": 1,
+      "failed": [
+        "a pair whose exact overlap makes the clip fail is held as a pair: the clip is inside the fail-closed path, and the totals still render"
+      ],
+      "fileFailed": false
+    },
+    {
+      "mutation": "there is no calculation budget",
+      "file": "src/studio/takeoffItems.ts",
+      "caught": true,
+      "pass": 28,
+      "fail": 3,
+      "failed": [
+        "a group whose exact measure would exceed the calculation budget is held without being clipped",
+        "the calculation budget is spent across the pairs of a group, not pair by pair",
+        "a group held by the calculation budget lists no pair and applies no decision, even for a pair found before the budget ran out"
+      ],
+      "fileFailed": false
+    },
+    {
+      "mutation": "the calculation budget is never used up",
+      "file": "src/studio/takeoffItems.ts",
+      "caught": true,
+      "pass": 30,
+      "fail": 1,
+      "failed": [
+        "the calculation budget is spent across the pairs of a group, not pair by pair"
+      ],
+      "fileFailed": false
+    },
+    {
+      "mutation": "the calculation budget is a hundred times larger",
+      "file": "src/studio/takeoffItems.ts",
+      "caught": true,
+      "pass": 28,
+      "fail": 3,
+      "failed": [
+        "a group whose exact measure would exceed the calculation budget is held without being clipped",
+        "the calculation budget is spent across the pairs of a group, not pair by pair",
+        "a group held by the calculation budget lists no pair and applies no decision, even for a pair found before the budget ran out"
+      ],
+      "fileFailed": false
+    },
+    {
+      "mutation": "an area's edge count is taken as one",
+      "file": "src/studio/takeoffAreaOverlap.ts",
+      "caught": true,
+      "pass": 28,
+      "fail": 3,
+      "failed": [
+        "a group whose exact measure would exceed the calculation budget is held without being clipped",
+        "the calculation budget is spent across the pairs of a group, not pair by pair",
+        "a group held by the calculation budget lists no pair and applies no decision, even for a pair found before the budget ran out"
+      ],
+      "fileFailed": false
+    },
+    {
+      "mutation": "areas whose bounding boxes do not overlap use up the budget (they are clipped)",
+      "file": "src/studio/takeoffAreaOverlap.ts",
+      "caught": true,
+      "pass": 30,
+      "fail": 1,
+      "failed": [
+        "areas whose bounding boxes do not overlap are never clipped and use none of the budget"
+      ],
+      "fileFailed": false
+    },
+    {
+      "mutation": "a group over its budget still reports the pairs it found, and carries decisions",
+      "file": "src/studio/takeoffItems.ts",
+      "caught": true,
+      "pass": 30,
+      "fail": 1,
+      "failed": [
+        "a group held by the calculation budget lists no pair and applies no decision, even for a pair found before the budget ran out"
+      ],
+      "fileFailed": false
+    },
+    {
+      "mutation": "a saved Exclude on a pair that is not detected stops applying (nothing is carried)",
+      "file": "src/studio/takeoffItems.ts",
+      "caught": true,
+      "pass": 29,
+      "fail": 2,
+      "failed": [
+        "a saved Exclude on a pair the exact measure no longer detects keeps applying, and the pair is listed with the share now measured",
+        "reopening a decision that is carried over removes it, and both areas count"
+      ],
+      "fileFailed": false
+    },
+    {
+      "mutation": "a saved 'both are distinct' is carried as well",
+      "file": "src/studio/takeoffItems.ts",
+      "caught": true,
+      "pass": 30,
+      "fail": 1,
+      "failed": [
+        "a decision that is carried over is dropped when an outline changes, when it only said both are distinct, and while the group is held"
+      ],
+      "fileFailed": false
+    },
+    {
+      "mutation": "a carried decision survives an edited outline",
+      "file": "src/studio/takeoffItems.ts",
+      "caught": true,
+      "pass": 30,
+      "fail": 1,
+      "failed": [
+        "a decision that is carried over is dropped when an outline changes, when it only said both are distinct, and while the group is held"
+      ],
+      "fileFailed": false
+    },
+    {
+      "mutation": "a carried pair is listed without the share measured now",
+      "file": "src/studio/takeoffItems.ts",
+      "caught": true,
+      "pass": 30,
+      "fail": 1,
+      "failed": [
+        "a saved Exclude on a pair the exact measure no longer detects keeps applying, and the pair is listed with the share now measured"
+      ],
+      "fileFailed": false
+    },
+    {
+      "mutation": "the evidence CSV calls an area scan issue a line scan",
+      "file": "src/studio/takeoffItems.ts",
+      "caught": true,
+      "pass": 30,
+      "fail": 1,
+      "failed": [
+        "the evidence CSV names an area scan issue as an area scan, not a line scan"
+      ],
+      "fileFailed": false
+    },
+    {
+      "mutation": "the evidence CSV says an area scan issue holds source-linked lines",
+      "file": "src/studio/takeoffItems.ts",
+      "caught": true,
+      "pass": 30,
+      "fail": 1,
+      "failed": [
+        "the evidence CSV names an area scan issue as an area scan, not a line scan"
+      ],
+      "fileFailed": false
+    }
+  ],
+  "restored": {
+    "pass": 31,
+    "fail": 0,
+    "failed": [],
+    "fileFailed": false
+  },
+  "everyMutationCaught": true
+}

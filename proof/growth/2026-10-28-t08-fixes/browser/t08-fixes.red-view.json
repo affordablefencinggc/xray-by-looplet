@@ -1,0 +1,437 @@
+{
+  "schema": "xray.t08.fixes/v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "mode": "expect-red-view",
+  "startedAt": "2026-10-28T15:50:51.411Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "sheet": {
+      "path": "proof/growth/2026-10-22-t08-area-duplicates/fixture/Synthetic-T08-Room.pdf",
+      "sha256": "5754c1ec73db6ce0b820183192717c1c5e5aeefa38e8ddc774427c52026b11e8"
+    }
+  },
+  "source": {
+    "commit": "97c9fa3a0bba4ede26bbafa3e2cc11b2034c9324",
+    "subject": "fix(T-08): the exact area scan is bounded, fails closed on a clip that throws, and a saved Exclude on a pair it no longer holds keeps applying",
+    "changes": "M src/studio/TakeoffItemsView.tsx"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "scenario": "carried",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "the two areas are stored and share between 40 and 49.9 percent of the smaller one (plain arithmetic on the stored corners)",
+              "ok": true,
+              "detail": "0.48888888888888865"
+            },
+            {
+              "name": "the exact measure holds nothing: no Overlaps to review section",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "both areas are in the item total (the screen's summary CSV), none held, none excluded",
+              "ok": true,
+              "detail": "{\"Drawing\":\"Synthetic-T08-Room.pdf\",\"Item\":\"Slabs\",\"Measures\":\"area\",\"Unit\":\"m2\",\"Sheet\":\"all\",\"Measurements\":\"2\",\"Quantity\":\"50.132\",\"WastePercent\":\"0\",\"OrderQuantity\":\"50.132\",\"Uncounted\":\"0\",\"OverlapHeldMeasurements\":\"0\",\"OverlapHeldQuantity\":\"0\",\"OverlapExcludedMeasurements\":\"0\",\"OverlapExcludedQuantity\":\"0\",\"PackSize\":\"\",\"PacksToBuy\":\"\",\"PurchasedQuantity\":\"\",\"SurplusQuantity\":\"\"}"
+            },
+            {
+              "name": "the earlier decision is listed, with the share now measured and the reason it is not held",
+              "ok": false,
+              "detail": "OVERLAP AND DUPLICATE REVIEW Potentially shared run or trace lines, count markers placed on top of each other, and areas that cover each other, on the same sheet and takeoff item. X-Ray does not guess which mark is a duplicate; unresolved measurements stay out of the total. Slabs | Sheet 1 Reviewed | duplicate excluded Slab 2 (25.07 m?) and Slab 1 (25.07 m?) cover each other by at least half of th"
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "the earlier decision is listed, with the share now measured and the reason it is not held",
+          "failure": "the earlier decision is listed, with the share now measured and the reason it is not held: OVERLAP AND DUPLICATE REVIEW Potentially shared run or trace lines, count markers placed on top of each other, and areas that cover each other, on the same sheet and takeoff item. X-Ray does not guess which mark is a duplicate; unresolved measurements stay out of the total. Slabs | Sheet 1 Reviewed | duplicate excluded Slab 2 (25.07 m?) and Slab 1 (25.07 m?) cover each other by at least half of th"
+        },
+        {
+          "name": "desktop-1280x800",
+          "scenario": "clipfail",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "four thin triangles were added and given to the item",
+              "ok": true,
+              "detail": "[true,true,true,true]"
+            },
+            {
+              "name": "the Takeoff screen still renders, and each pair whose clip fails is held as a pair: two banners",
+              "ok": true,
+              "detail": "2"
+            },
+            {
+              "name": "each says the overlap of these two areas could not be measured",
+              "ok": true,
+              "detail": "OVERLAP AND DUPLICATE REVIEW Potentially shared run or trace lines, count markers placed on top of each other, and areas that cover each other, on the same sheet and takeoff item. X-Ray does not guess which mark is a duplicate; unresolved measurements stay out of the total. Totals held | complete scan needed Slabs | Sheet 1 | 2 areas. The overlap of these two areas could not be measured, so they are held until an outline is corrected. Totals held | complete scan needed Slabs | Sheet 1 | 2 areas."
+            },
+            {
+              "name": "the item row says all four are held",
+              "ok": true,
+              "detail": "Area (m?) | 4 measurements Nothing counted yet 4 held pending overlap review; sheet quantities below are partial 0.00 m? Partial | overlap review required Withheld Waste percent for Slabs % Stock length or pack size for Slabs m? Remove"
+            },
+            {
+              "name": "no browser errors",
+              "ok": false,
+              "detail": "console: Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted - the behavior is unsupported and could change in a future version. item-934f603b-d36b-4696-a6ff-91e1684a0848:0"
+            }
+          ],
+          "browserErrors": [
+            "console: Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. item-934f603b-d36b-4696-a6ff-91e1684a0848:0"
+          ],
+          "failedAt": "no browser errors",
+          "failure": "no browser errors: console: Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted - the behavior is unsupported and could change in a future version. item-934f603b-d36b-4696-a6ff-91e1684a0848:0"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "scenario": "carried",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "the two areas are stored and share between 40 and 49.9 percent of the smaller one (plain arithmetic on the stored corners)",
+              "ok": true,
+              "detail": "0.4888888888888888"
+            },
+            {
+              "name": "the exact measure holds nothing: no Overlaps to review section",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "both areas are in the item total (the screen's summary CSV), none held, none excluded",
+              "ok": true,
+              "detail": "{\"Drawing\":\"Synthetic-T08-Room.pdf\",\"Item\":\"Slabs\",\"Measures\":\"area\",\"Unit\":\"m2\",\"Sheet\":\"all\",\"Measurements\":\"2\",\"Quantity\":\"27.23\",\"WastePercent\":\"0\",\"OrderQuantity\":\"27.23\",\"Uncounted\":\"0\",\"OverlapHeldMeasurements\":\"0\",\"OverlapHeldQuantity\":\"0\",\"OverlapExcludedMeasurements\":\"0\",\"OverlapExcludedQuantity\":\"0\",\"PackSize\":\"\",\"PacksToBuy\":\"\",\"PurchasedQuantity\":\"\",\"SurplusQuantity\":\"\"}"
+            },
+            {
+              "name": "the earlier decision is listed, with the share now measured and the reason it is not held",
+              "ok": false,
+              "detail": "OVERLAP AND DUPLICATE REVIEW Potentially shared run or trace lines, count markers placed on top of each other, and areas that cover each other, on the same sheet and takeoff item. X-Ray does not guess which mark is a duplicate; unresolved measurements stay out of the total. Slabs | Sheet 1 Reviewed | duplicate excluded Slab 1 (13.62 m?) and Slab 2 (13.62 m?) cover each other by at least half of th"
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "the earlier decision is listed, with the share now measured and the reason it is not held",
+          "failure": "the earlier decision is listed, with the share now measured and the reason it is not held: OVERLAP AND DUPLICATE REVIEW Potentially shared run or trace lines, count markers placed on top of each other, and areas that cover each other, on the same sheet and takeoff item. X-Ray does not guess which mark is a duplicate; unresolved measurements stay out of the total. Slabs | Sheet 1 Reviewed | duplicate excluded Slab 1 (13.62 m?) and Slab 2 (13.62 m?) cover each other by at least half of th"
+        },
+        {
+          "name": "tablet-834x1112",
+          "scenario": "clipfail",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "four thin triangles were added and given to the item",
+              "ok": true,
+              "detail": "[true,true,true,true]"
+            },
+            {
+              "name": "the Takeoff screen still renders, and each pair whose clip fails is held as a pair: two banners",
+              "ok": true,
+              "detail": "2"
+            },
+            {
+              "name": "each says the overlap of these two areas could not be measured",
+              "ok": true,
+              "detail": "OVERLAP AND DUPLICATE REVIEW Potentially shared run or trace lines, count markers placed on top of each other, and areas that cover each other, on the same sheet and takeoff item. X-Ray does not guess which mark is a duplicate; unresolved measurements stay out of the total. Totals held | complete scan needed Slabs | Sheet 1 | 2 areas. The overlap of these two areas could not be measured, so they are held until an outline is corrected. Totals held | complete scan needed Slabs | Sheet 1 | 2 areas."
+            },
+            {
+              "name": "the item row says all four are held",
+              "ok": true,
+              "detail": "Area (m?) | 4 measurements Nothing counted yet 4 held pending overlap review; sheet quantities below are partial 0.00 m? Partial | overlap review required Withheld Waste percent for Slabs % Stock length or pack size for Slabs m? Remove"
+            },
+            {
+              "name": "no browser errors",
+              "ok": false,
+              "detail": "console: Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted - the behavior is unsupported and could change in a future version. item-4b97a34b-ceb1-4554-b031-fb7f90f39f58:0"
+            }
+          ],
+          "browserErrors": [
+            "console: Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. item-4b97a34b-ceb1-4554-b031-fb7f90f39f58:0"
+          ],
+          "failedAt": "no browser errors",
+          "failure": "no browser errors: console: Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted - the behavior is unsupported and could change in a future version. item-4b97a34b-ceb1-4554-b031-fb7f90f39f58:0"
+        }
+      ]
+    }
+  ],
+  "exports": [
+    {
+      "kind": "CSV Download summary CSV",
+      "file": "runs-red-view/desktop-1280x800/summary-before.csv",
+      "viewport": "desktop-1280x800",
+      "bytes": 695,
+      "sha256": "b0be092e750d3d60ceb976fd4ea3aec5b6530eea5142ae7060a2e06cb68cc450"
+    },
+    {
+      "kind": "CSV Download summary CSV",
+      "file": "runs-red-view/tablet-834x1112/summary-before.csv",
+      "viewport": "tablet-834x1112",
+      "bytes": 692,
+      "sha256": "0f6a2a33e8a366571487a4330e96e0a177b61b4e4fbf8e6805fd28b1c5dd3451"
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-view/desktop-1280x800/red-state-carried.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 100416,
+      "sha256": "c0cf6e6957746d84f8607a1a003c1eb38605cc8bb9b9a7d0d78cbac32cce70e3"
+    },
+    {
+      "kind": "two banners, one for each pair of thin triangles whose clip failed: the overlap of these two areas could not be measured",
+      "file": "runs-red-view/desktop-1280x800/03-clip-failures-held.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 106554,
+      "sha256": "71069cc0bc9d4306d2cf95279b5aff35158c7aef17a506642883732beba33b8d"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-view/desktop-1280x800/red-state-clipfail.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 106554,
+      "sha256": "71069cc0bc9d4306d2cf95279b5aff35158c7aef17a506642883732beba33b8d"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-view/tablet-834x1112/red-state-carried.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 68644,
+      "sha256": "9c97c9214b4fc05135be690a2a16835def9c0ec87f3eb0a329010c5f92b1f498"
+    },
+    {
+      "kind": "two banners, one for each pair of thin triangles whose clip failed: the overlap of these two areas could not be measured",
+      "file": "runs-red-view/tablet-834x1112/03-clip-failures-held.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 73182,
+      "sha256": "84e2538ee16518cb51c05988b66f37a2e66f2ae1978b7b5e114372370fe75a6e"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-view/tablet-834x1112/red-state-clipfail.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 73204,
+      "sha256": "863c5023ffebbf7a91b6edb058737c858da4b9f3dbbac0f74f3cce505a4507c9"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "redFailures": [
+    {
+      "vp": "desktop-1280x800",
+      "name": "carried",
+      "failedAt": "the earlier decision is listed, with the share now measured and the reason it is not held"
+    },
+    {
+      "vp": "desktop-1280x800",
+      "name": "clipfail",
+      "failedAt": "no browser errors"
+    },
+    {
+      "vp": "tablet-834x1112",
+      "name": "carried",
+      "failedAt": "the earlier decision is listed, with the share now measured and the reason it is not held"
+    },
+    {
+      "vp": "tablet-834x1112",
+      "name": "clipfail",
+      "failedAt": "no browser errors"
+    }
+  ],
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "scenario": "carried",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "the two areas are stored and share between 40 and 49.9 percent of the smaller one (plain arithmetic on the stored corners)",
+          "ok": true,
+          "detail": "0.48888888888888865"
+        },
+        {
+          "name": "the exact measure holds nothing: no Overlaps to review section",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "both areas are in the item total (the screen's summary CSV), none held, none excluded",
+          "ok": true,
+          "detail": "{\"Drawing\":\"Synthetic-T08-Room.pdf\",\"Item\":\"Slabs\",\"Measures\":\"area\",\"Unit\":\"m2\",\"Sheet\":\"all\",\"Measurements\":\"2\",\"Quantity\":\"50.132\",\"WastePercent\":\"0\",\"OrderQuantity\":\"50.132\",\"Uncounted\":\"0\",\"OverlapHeldMeasurements\":\"0\",\"OverlapHeldQuantity\":\"0\",\"OverlapExcludedMeasurements\":\"0\",\"OverlapExcludedQuantity\":\"0\",\"PackSize\":\"\",\"PacksToBuy\":\"\",\"PurchasedQuantity\":\"\",\"SurplusQuantity\":\"\"}"
+        },
+        {
+          "name": "the earlier decision is listed, with the share now measured and the reason it is not held",
+          "ok": false,
+          "detail": "OVERLAP AND DUPLICATE REVIEW Potentially shared run or trace lines, count markers placed on top of each other, and areas that cover each other, on the same sheet and takeoff item. X-Ray does not guess which mark is a duplicate; unresolved measurements stay out of the total. Slabs | Sheet 1 Reviewed | duplicate excluded Slab 2 (25.07 m?) and Slab 1 (25.07 m?) cover each other by at least half of th"
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "the earlier decision is listed, with the share now measured and the reason it is not held",
+      "failure": "the earlier decision is listed, with the share now measured and the reason it is not held: OVERLAP AND DUPLICATE REVIEW Potentially shared run or trace lines, count markers placed on top of each other, and areas that cover each other, on the same sheet and takeoff item. X-Ray does not guess which mark is a duplicate; unresolved measurements stay out of the total. Slabs | Sheet 1 Reviewed | duplicate excluded Slab 2 (25.07 m?) and Slab 1 (25.07 m?) cover each other by at least half of th"
+    },
+    {
+      "name": "desktop-1280x800",
+      "scenario": "clipfail",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "four thin triangles were added and given to the item",
+          "ok": true,
+          "detail": "[true,true,true,true]"
+        },
+        {
+          "name": "the Takeoff screen still renders, and each pair whose clip fails is held as a pair: two banners",
+          "ok": true,
+          "detail": "2"
+        },
+        {
+          "name": "each says the overlap of these two areas could not be measured",
+          "ok": true,
+          "detail": "OVERLAP AND DUPLICATE REVIEW Potentially shared run or trace lines, count markers placed on top of each other, and areas that cover each other, on the same sheet and takeoff item. X-Ray does not guess which mark is a duplicate; unresolved measurements stay out of the total. Totals held | complete scan needed Slabs | Sheet 1 | 2 areas. The overlap of these two areas could not be measured, so they are held until an outline is corrected. Totals held | complete scan needed Slabs | Sheet 1 | 2 areas."
+        },
+        {
+          "name": "the item row says all four are held",
+          "ok": true,
+          "detail": "Area (m?) | 4 measurements Nothing counted yet 4 held pending overlap review; sheet quantities below are partial 0.00 m? Partial | overlap review required Withheld Waste percent for Slabs % Stock length or pack size for Slabs m? Remove"
+        },
+        {
+          "name": "no browser errors",
+          "ok": false,
+          "detail": "console: Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted - the behavior is unsupported and could change in a future version. item-934f603b-d36b-4696-a6ff-91e1684a0848:0"
+        }
+      ],
+      "browserErrors": [
+        "console: Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. item-934f603b-d36b-4696-a6ff-91e1684a0848:0"
+      ],
+      "failedAt": "no browser errors",
+      "failure": "no browser errors: console: Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted - the behavior is unsupported and could change in a future version. item-934f603b-d36b-4696-a6ff-91e1684a0848:0"
+    },
+    {
+      "name": "tablet-834x1112",
+      "scenario": "carried",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "the two areas are stored and share between 40 and 49.9 percent of the smaller one (plain arithmetic on the stored corners)",
+          "ok": true,
+          "detail": "0.4888888888888888"
+        },
+        {
+          "name": "the exact measure holds nothing: no Overlaps to review section",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "both areas are in the item total (the screen's summary CSV), none held, none excluded",
+          "ok": true,
+          "detail": "{\"Drawing\":\"Synthetic-T08-Room.pdf\",\"Item\":\"Slabs\",\"Measures\":\"area\",\"Unit\":\"m2\",\"Sheet\":\"all\",\"Measurements\":\"2\",\"Quantity\":\"27.23\",\"WastePercent\":\"0\",\"OrderQuantity\":\"27.23\",\"Uncounted\":\"0\",\"OverlapHeldMeasurements\":\"0\",\"OverlapHeldQuantity\":\"0\",\"OverlapExcludedMeasurements\":\"0\",\"OverlapExcludedQuantity\":\"0\",\"PackSize\":\"\",\"PacksToBuy\":\"\",\"PurchasedQuantity\":\"\",\"SurplusQuantity\":\"\"}"
+        },
+        {
+          "name": "the earlier decision is listed, with the share now measured and the reason it is not held",
+          "ok": false,
+          "detail": "OVERLAP AND DUPLICATE REVIEW Potentially shared run or trace lines, count markers placed on top of each other, and areas that cover each other, on the same sheet and takeoff item. X-Ray does not guess which mark is a duplicate; unresolved measurements stay out of the total. Slabs | Sheet 1 Reviewed | duplicate excluded Slab 1 (13.62 m?) and Slab 2 (13.62 m?) cover each other by at least half of th"
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "the earlier decision is listed, with the share now measured and the reason it is not held",
+      "failure": "the earlier decision is listed, with the share now measured and the reason it is not held: OVERLAP AND DUPLICATE REVIEW Potentially shared run or trace lines, count markers placed on top of each other, and areas that cover each other, on the same sheet and takeoff item. X-Ray does not guess which mark is a duplicate; unresolved measurements stay out of the total. Slabs | Sheet 1 Reviewed | duplicate excluded Slab 1 (13.62 m?) and Slab 2 (13.62 m?) cover each other by at least half of th"
+    },
+    {
+      "name": "tablet-834x1112",
+      "scenario": "clipfail",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "four thin triangles were added and given to the item",
+          "ok": true,
+          "detail": "[true,true,true,true]"
+        },
+        {
+          "name": "the Takeoff screen still renders, and each pair whose clip fails is held as a pair: two banners",
+          "ok": true,
+          "detail": "2"
+        },
+        {
+          "name": "each says the overlap of these two areas could not be measured",
+          "ok": true,
+          "detail": "OVERLAP AND DUPLICATE REVIEW Potentially shared run or trace lines, count markers placed on top of each other, and areas that cover each other, on the same sheet and takeoff item. X-Ray does not guess which mark is a duplicate; unresolved measurements stay out of the total. Totals held | complete scan needed Slabs | Sheet 1 | 2 areas. The overlap of these two areas could not be measured, so they are held until an outline is corrected. Totals held | complete scan needed Slabs | Sheet 1 | 2 areas."
+        },
+        {
+          "name": "the item row says all four are held",
+          "ok": true,
+          "detail": "Area (m?) | 4 measurements Nothing counted yet 4 held pending overlap review; sheet quantities below are partial 0.00 m? Partial | overlap review required Withheld Waste percent for Slabs % Stock length or pack size for Slabs m? Remove"
+        },
+        {
+          "name": "no browser errors",
+          "ok": false,
+          "detail": "console: Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted - the behavior is unsupported and could change in a future version. item-4b97a34b-ceb1-4554-b031-fb7f90f39f58:0"
+        }
+      ],
+      "browserErrors": [
+        "console: Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. item-4b97a34b-ceb1-4554-b031-fb7f90f39f58:0"
+      ],
+      "failedAt": "no browser errors",
+      "failure": "no browser errors: console: Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted - the behavior is unsupported and could change in a future version. item-4b97a34b-ceb1-4554-b031-fb7f90f39f58:0"
+    }
+  ],
+  "finishedAt": "2026-10-28T15:51:57.771Z"
+}

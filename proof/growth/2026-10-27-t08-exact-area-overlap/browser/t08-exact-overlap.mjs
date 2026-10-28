@@ -1,5 +1,5 @@
 // T-08 browser journey (second pass): areas are held for review by their exact overlap, with deductions taken out.
-// A person draws eight areas with real pointer events (the scale bar, every corner, every deduction corner), assigns them to one takeoff item, and the
+// A person draws six areas with real pointer events (the scale bar, every corner, every deduction corner), assigns them to one takeoff item, and the
 // Overlaps to review list must show exactly the pairs whose true shared area is at least half of the smaller one. The expectation is computed here from the
 // STORED corners by plain rectangle arithmetic (inclusion and exclusion for the deduction), never from the app's own overlap code.
 //
@@ -26,7 +26,7 @@ const HALF = 0.5, TOLERANCE = 1e-9;
 
 // Every corner is an INTEGER number of screen pixels from the image's own top-left corner, so the stored geometry carries no rounding of its own.
 // A tap within 12 px of an existing corner or edge selects that geometry instead of adding a corner, so every second shape's corners are 16 px or more
-// from the first's edges. The plan's own floating controls cover its lowest 55 px (zoom bar) and its top-right corner (Scope), so everything stays above 245 px and left of 500. Pair B shares 50.6 percent: a
+// from the first's edges. The plan's own floating controls cover its lowest 55 px (zoom bar) and its top-right corner (Scope), so the shapes stay above 245 px. Slab 5 reaches x = 550 and its deduction x = 515, which can be under the Scope control at some sizes: every tap is checked with onPlan (what the browser would deliver the press to) and the plan is moved until it is the plan's own canvas. Pair B shares 50.6 percent: a
 // 64 x 64 grid called it 49.5 percent and let it through. Pair C is a clear control. D has a deduction and E is drawn wholly inside that deduction:
 // the old check compared outlines only, so it held E against D.
 const rect = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];

@@ -1,5 +1,10 @@
 T-08 exact area overlap: gate results on the branch tip (plain text, real numbers)
 
+NOTE 2026-10-28: these are the numbers as they stood at commit 821f410a. The independent review corrected the note and the code; the current numbers, with the fixes, are in
+../../2026-10-28-t08-fixes/tests/gates.txt. Corrections to what this file says: item 11 "60 areas of 500 corners, all overlapping: about 1.6 s" is not a worst case (item 11's own next line, 1.8 s, is
+bigger, and two sawtooth outlines of 498 corners take about 2.2 s for one pair); item 6's "no verified row expires" rests on the default run of the proof-expiry tool, which judges only the pricing-rows
+package; item 9's "the previous takeoffItems.ts put back" turns 9 tests red, not the count of breaks.
+
 Branch: feature/editor-area-overlap in C:\repos\xray-engine-w-editor
 Based on: e6fe47a5 (Merge w-plan feature/plan-opening-evidence)
 Code commit when the gates ran: 821f410a

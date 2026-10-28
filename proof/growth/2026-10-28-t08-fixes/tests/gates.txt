@@ -1,0 +1,51 @@
+T-08 review fixes: gate results on the branch tip (plain text, real numbers)
+
+Branch: feature/editor-t08-fixes in C:\repos\xray-engine-w-editor
+Based on: 6bdf2f330 (Merge feature/register-lifecycle-wording), the integration tip when the branch was made. None of the files changed here differ between 6bdf2f330 and 3c9f2d913.
+Code commit: 97c9fa3a0. Tip when the gates ran: 97c9fa3a0, no uncommitted change under src, planning or scripts.
+Machine run: 2026-10-29, Windows 11, node v24.19.0, npm 11.17.0, tsc 5.9.3, polygon-clipping 0.15.7 (already a dependency). No dependency was added.
+
+1. node --experimental-strip-types --test src/studio/takeoffAreaDuplicates.test.ts src/studio/takeoffItems.test.ts
+   76 tests, 76 pass, 0 fail (takeoffAreaDuplicates.test.ts 31: 19 before, 12 new; takeoffItems.test.ts 45). exit 0.
+   The 12 new tests are in "T-08 scan limits, unmeasurable areas and saved decisions". Written first: 5 of them went red against the code at 6bdf2f330 (the clip failure, the budget, the carried
+   decision, its reopening, the CSV wording); the other 7 pin behaviour that was already true (the hold for a record that disagrees with itself, the unmeasurable area that never reaches the scan, a group
+   just under the budget, disjoint boxes, the budget across pairs, a held group lists nothing, a carried decision dropped when an outline changes) and are shown red by the deliberate breaks in item 9.
+
+2. node scripts/run-src-tests.mjs
+   exit 0. 13 batches. 4770 tests, 4769 pass, 0 fail, 1 skipped.
+   The manifest was not edited: the tests were added to src/studio/takeoffAreaDuplicates.test.ts, which is already registered. No new source file.
+
+3. npx tsc --noEmit
+   exit 0, no diagnostics.
+
+4. npm run build
+   exit 0. db:migrate: "DATABASE_URL not set - skipping (the PGLite fallback migrates itself)".
+
+5. Planning suites (assessment, audit-crosswalk, audit-reference-lock, evidence-paths, industry-work/coordination)
+   34 tests, 34 pass, 0 fail.
+
+6. node scripts/proof-expiry.mjs --register
+   15 verified rows: 15 current, 0 expired, 0 unpinned. 43 partial rows with a pinned proof: 17 fresh, 26 stale (they still say partial; what they were proved against has moved).
+   At this tip the register-wide check (node scripts/proof-expiry.mjs --register) reports: T-03 expired changed since 6837d02e: src/studio/SourceAreaEditor.tsx, src/studio/TakeoffItemsView.tsx, src/studio/takeoffItems.ts; T-11 expired changed since d1727422: src/studio/TakeoffItemsView.tsx, src/studio/domain.ts, src/studio/store.ts, src/studio/takeoffItems.ts; T-13 no -pin    the row names no code commit: nothing can expire it. (That tool reads "Code commits" in the plural since 289a807e.)
+   exit 0. I took no baseline, so I do not say which stale rows this branch newly makes stale.
+
+7. Python engine suite
+   NOT RUN: no file under engine/python changed.
+
+8. Browser journey (headless Chromium, Playwright, own dev server on port 8127 from this clone)
+   Green, commit 97c9fa3a0, no uncommitted change in the source paths it exercises: three scenarios, desktop-1280x800 22 checks passed, tablet-834x1112 22 checks passed, 0 browser errors
+   (browser/t08-fixes.json). Every capture was opened and described in README.md.
+   Red, one file group put back each time (git show 6bdf2f330:<path>, restored with git show HEAD:<path>; git status under src was empty after each):
+     previous TakeoffItemsView.tsx: carried and clipfail each fail at both viewports (4 of 4)   browser/t08-fixes.red-view.json
+     previous takeoffItems.ts and takeoffAreaOverlap.ts: carried, budget and clipfail each fail at both viewports (6 of 6)   browser/t08-fixes.red-scan.json
+   The older journey (proof/growth/2026-10-27-t08-exact-area-overlap/browser/t08-exact-overlap.mjs) was re-run on the fixed tree at 97c9fa3a0: desktop-1280x800 20 checks passed, tablet-834x1112 20 checks
+   passed, 0 browser errors, no uncommitted change in the source paths.
+
+9. Mutations (tests/red-mutations.mjs, result in tests/red-mutations.json)
+   23 deliberate breaks in takeoffAreaOverlap.ts and takeoffItems.ts (8 are the original T-08 breaks with current target text, 15 are new: the hold removed, the clip outside the fail-closed path, the pair
+   dropped without a hold, no budget, a budget never used up, a budget a hundred times larger, an edge count of one, disjoint boxes using budget, a held group still reporting pairs, nothing carried, "both are
+   distinct" carried, a decision surviving an edited outline, a carried pair without its share, two CSV wordings). Each turns at least one test red. The files are restored and the suite is 31/31 afterwards.
+
+10. Cost and inputs (tests/timing.mjs, tests/clip-search.mjs, tests/clip-failures.mjs; results in tests/timing.json and tests/clip-failures.json)
+    Two sawtooth outlines of 498 corners: one pair 2.2 s (248,004 edge pairs); four such areas, all six pairs: 9.2 s. The most the budget lets through, one pair of 387 corners: 1.0 s.
+    12-corner rooms that all overlap: 40 areas 43 ms and measured, 50 areas held by the budget (they would take 67 ms). Both thin-triangle pairs make the clip throw at the shifts the tests use.

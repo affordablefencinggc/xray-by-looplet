@@ -1,0 +1,439 @@
+{
+  "schema": "xray.t08.fixes/v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "mode": "expect-red-scan",
+  "startedAt": "2026-10-28T15:52:05.841Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "sheet": {
+      "path": "proof/growth/2026-10-22-t08-area-duplicates/fixture/Synthetic-T08-Room.pdf",
+      "sha256": "5754c1ec73db6ce0b820183192717c1c5e5aeefa38e8ddc774427c52026b11e8"
+    }
+  },
+  "source": {
+    "commit": "97c9fa3a0bba4ede26bbafa3e2cc11b2034c9324",
+    "subject": "fix(T-08): the exact area scan is bounded, fails closed on a clip that throws, and a saved Exclude on a pair it no longer holds keeps applying",
+    "changes": "M src/studio/takeoffAreaOverlap.ts\n M src/studio/takeoffItems.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "scenario": "carried",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "the two areas are stored and share between 40 and 49.9 percent of the smaller one (plain arithmetic on the stored corners)",
+              "ok": true,
+              "detail": "0.48888888888888865"
+            },
+            {
+              "name": "the exact measure holds nothing: no Overlaps to review section",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "both areas are in the item total (the screen's summary CSV), none held, none excluded",
+              "ok": true,
+              "detail": "{\"Drawing\":\"Synthetic-T08-Room.pdf\",\"Item\":\"Slabs\",\"Measures\":\"area\",\"Unit\":\"m2\",\"Sheet\":\"all\",\"Measurements\":\"2\",\"Quantity\":\"50.132\",\"WastePercent\":\"0\",\"OrderQuantity\":\"50.132\",\"Uncounted\":\"0\",\"OverlapHeldMeasurements\":\"0\",\"OverlapHeldQuantity\":\"0\",\"OverlapExcludedMeasurements\":\"0\",\"OverlapExcludedQuantity\":\"0\",\"PackSize\":\"\",\"PacksToBuy\":\"\",\"PurchasedQuantity\":\"\",\"SurplusQuantity\":\"\"}"
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "a step before the next check",
+          "failure": "locator.waitFor: Timeout 60000ms exceeded.\nCall log:\n?[2m  - waiting for locator('section.takeoff-overlap-review') to be visible?[22m\n"
+        },
+        {
+          "name": "desktop-1280x800",
+          "scenario": "budget",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "four 498-corner outlines were added and given to the item",
+              "ok": true,
+              "detail": "[true,true,true,true]"
+            },
+            {
+              "name": "the screen says the totals are held and why: the calculation budget",
+              "ok": false,
+              "detail": "OVERLAP AND DUPLICATE REVIEW Potentially shared run or trace lines, count markers placed on top of each other, and areas that cover each other, on the same sheet and takeoff item. X-Ray does not guess which mark is a duplicate; unresolved measurements stay out of the total. Slabs | Sheet 1 Review required Slab 1 (81.25 m?) and Slab 3 (81.25 m?) cover each other by at least half of the smaller one,"
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "the screen says the totals are held and why: the calculation budget",
+          "failure": "the screen says the totals are held and why: the calculation budget: OVERLAP AND DUPLICATE REVIEW Potentially shared run or trace lines, count markers placed on top of each other, and areas that cover each other, on the same sheet and takeoff item. X-Ray does not guess which mark is a duplicate; unresolved measurements stay out of the total. Slabs | Sheet 1 Review required Slab 1 (81.25 m?) and Slab 3 (81.25 m?) cover each other by at least half of the smaller one,"
+        },
+        {
+          "name": "desktop-1280x800",
+          "scenario": "clipfail",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "four thin triangles were added and given to the item",
+              "ok": true,
+              "detail": "[true,true,true,true]"
+            }
+          ],
+          "browserErrors": [
+            "console: %o\n\n%s\n\n%s\n Error: Unable to complete output ring starting at [30.000000000442377, 39.999990300417586]. Last matching segment found ends at [30.000001261076854, 40].\n    at RingOut.factory (http://127.0.0.1:8127/node_modules/.vite/deps/polygon-clipping.js?v=09fbb93e:1630:15)\n    at Operation.run (http://127.0.0.1:8127/node_modules/.vite/deps/polygon-clipping.js?v=09fbb93e:1925:30)\n    at Object.intersection (http://127.0.0.1:8127/node_modules/.vite/deps/polygon-clipping.js?v=09fbb93e:1936:21)\n    at coverShare (http://127.0.0.1:8127/src/studio/takeoffAreaOverlap.ts?t=1793202721214:43:37)\n    at detectAreaDuplicatePairs (http://127.0.0.1:8127/src/studio/takeoffItems.ts?t=1793202721214:585:9)\n    at detectTakeoffOverlapPairs (http://127.0.0.1:8127/src/studio/takeoffItems.ts?t=1793202721214:761:16)\n    at computeTakeoffTotals (http://127.0.0.1:8127/src/studio/takeoffItems.ts?t=1793202721214:791:18)\n    at http://127.0.0.1:8127/src/studio/TakeoffItemsPanel.tsx?t=1793202721214:60:31\n    at updateMemo (http://127.0.0.1:8127/node_modules/.vite/deps/react-dom_client.js?v=09fbb93e:4948:16)\n    at Object.useMemo (http://127.0.0.1:8127/node_modules/.vite/deps/react-dom_client.js?v=09fbb93e:13274:13) The above error occurred in the <TakeoffItemsPanel> component. React will try to recreate this component tree from scratch using the error boundary you provided, CatchBoundary."
+          ],
+          "failedAt": "a step before the next check",
+          "failure": "locator.waitFor: Timeout 60000ms exceeded.\nCall log:\n?[2m  - waiting for locator('section.takeoff-overlap-review') to be visible?[22m\n"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "scenario": "carried",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "the two areas are stored and share between 40 and 49.9 percent of the smaller one (plain arithmetic on the stored corners)",
+              "ok": true,
+              "detail": "0.4888888888888888"
+            },
+            {
+              "name": "the exact measure holds nothing: no Overlaps to review section",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "both areas are in the item total (the screen's summary CSV), none held, none excluded",
+              "ok": true,
+              "detail": "{\"Drawing\":\"Synthetic-T08-Room.pdf\",\"Item\":\"Slabs\",\"Measures\":\"area\",\"Unit\":\"m2\",\"Sheet\":\"all\",\"Measurements\":\"2\",\"Quantity\":\"27.23\",\"WastePercent\":\"0\",\"OrderQuantity\":\"27.23\",\"Uncounted\":\"0\",\"OverlapHeldMeasurements\":\"0\",\"OverlapHeldQuantity\":\"0\",\"OverlapExcludedMeasurements\":\"0\",\"OverlapExcludedQuantity\":\"0\",\"PackSize\":\"\",\"PacksToBuy\":\"\",\"PurchasedQuantity\":\"\",\"SurplusQuantity\":\"\"}"
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "a step before the next check",
+          "failure": "locator.waitFor: Timeout 60000ms exceeded.\nCall log:\n?[2m  - waiting for locator('section.takeoff-overlap-review') to be visible?[22m\n"
+        },
+        {
+          "name": "tablet-834x1112",
+          "scenario": "budget",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "four 498-corner outlines were added and given to the item",
+              "ok": true,
+              "detail": "[true,true,true,true]"
+            },
+            {
+              "name": "the screen says the totals are held and why: the calculation budget",
+              "ok": false,
+              "detail": "OVERLAP AND DUPLICATE REVIEW Potentially shared run or trace lines, count markers placed on top of each other, and areas that cover each other, on the same sheet and takeoff item. X-Ray does not guess which mark is a duplicate; unresolved measurements stay out of the total. Slabs | Sheet 1 Review required Slab 1 (81.25 m?) and Slab 3 (81.25 m?) cover each other by at least half of the smaller one,"
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "the screen says the totals are held and why: the calculation budget",
+          "failure": "the screen says the totals are held and why: the calculation budget: OVERLAP AND DUPLICATE REVIEW Potentially shared run or trace lines, count markers placed on top of each other, and areas that cover each other, on the same sheet and takeoff item. X-Ray does not guess which mark is a duplicate; unresolved measurements stay out of the total. Slabs | Sheet 1 Review required Slab 1 (81.25 m?) and Slab 3 (81.25 m?) cover each other by at least half of the smaller one,"
+        },
+        {
+          "name": "tablet-834x1112",
+          "scenario": "clipfail",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "four thin triangles were added and given to the item",
+              "ok": true,
+              "detail": "[true,true,true,true]"
+            }
+          ],
+          "browserErrors": [
+            "console: %o\n\n%s\n\n%s\n Error: Unable to complete output ring starting at [30.000000000442377, 39.999990300417586]. Last matching segment found ends at [30.000001261076854, 40].\n    at RingOut.factory (http://127.0.0.1:8127/node_modules/.vite/deps/polygon-clipping.js?v=09fbb93e:1630:15)\n    at Operation.run (http://127.0.0.1:8127/node_modules/.vite/deps/polygon-clipping.js?v=09fbb93e:1925:30)\n    at Object.intersection (http://127.0.0.1:8127/node_modules/.vite/deps/polygon-clipping.js?v=09fbb93e:1936:21)\n    at coverShare (http://127.0.0.1:8127/src/studio/takeoffAreaOverlap.ts?t=1793202721214:43:37)\n    at detectAreaDuplicatePairs (http://127.0.0.1:8127/src/studio/takeoffItems.ts?t=1793202721214:585:9)\n    at detectTakeoffOverlapPairs (http://127.0.0.1:8127/src/studio/takeoffItems.ts?t=1793202721214:761:16)\n    at computeTakeoffTotals (http://127.0.0.1:8127/src/studio/takeoffItems.ts?t=1793202721214:791:18)\n    at http://127.0.0.1:8127/src/studio/TakeoffItemsPanel.tsx?t=1793202721214:60:31\n    at updateMemo (http://127.0.0.1:8127/node_modules/.vite/deps/react-dom_client.js?v=09fbb93e:4948:16)\n    at Object.useMemo (http://127.0.0.1:8127/node_modules/.vite/deps/react-dom_client.js?v=09fbb93e:13274:13) The above error occurred in the <TakeoffItemsPanel> component. React will try to recreate this component tree from scratch using the error boundary you provided, CatchBoundary."
+          ],
+          "failedAt": "a step before the next check",
+          "failure": "locator.waitFor: Timeout 60000ms exceeded.\nCall log:\n?[2m  - waiting for locator('section.takeoff-overlap-review') to be visible?[22m\n"
+        }
+      ]
+    }
+  ],
+  "exports": [
+    {
+      "kind": "CSV Download summary CSV",
+      "file": "runs-red-scan/desktop-1280x800/summary-before.csv",
+      "viewport": "desktop-1280x800",
+      "bytes": 695,
+      "sha256": "b0be092e750d3d60ceb976fd4ea3aec5b6530eea5142ae7060a2e06cb68cc450"
+    },
+    {
+      "kind": "CSV Download summary CSV",
+      "file": "runs-red-scan/tablet-834x1112/summary-before.csv",
+      "viewport": "tablet-834x1112",
+      "bytes": 692,
+      "sha256": "0f6a2a33e8a366571487a4330e96e0a177b61b4e4fbf8e6805fd28b1c5dd3451"
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-scan/desktop-1280x800/red-state-carried.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 100458,
+      "sha256": "dd0684ef1742b2f9bf61eb010646e3e845b24f6586b2b8d2ebf539f0274ab290"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-scan/desktop-1280x800/red-state-budget.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 110561,
+      "sha256": "f13cdb7c6da0dd9e44e76e30379681866bf28cf56056d54c82bd70c0457052c8"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-scan/desktop-1280x800/red-state-clipfail.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 21279,
+      "sha256": "7adc65ab09580f1e89fbf7ceeee2a05238d1581a80abe239858189ce7a41716b"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-scan/tablet-834x1112/red-state-carried.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 68472,
+      "sha256": "f019798d2aa325e3810d6b577f39c1ea7e8237665e95497a38bdfa08b3638390"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-scan/tablet-834x1112/red-state-budget.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 81942,
+      "sha256": "f7bf515d9fd8e50d0f9673dd083f17e2516350faa023eefc52a60ebcd3f2eda1"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-scan/tablet-834x1112/red-state-clipfail.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 21647,
+      "sha256": "dd893ae890b4fd80559efa59161d4086333d47020fe4492a53e17fa6a3b69be1"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "redFailures": [
+    {
+      "vp": "desktop-1280x800",
+      "name": "carried",
+      "failedAt": "a step before the next check"
+    },
+    {
+      "vp": "desktop-1280x800",
+      "name": "budget",
+      "failedAt": "the screen says the totals are held and why: the calculation budget"
+    },
+    {
+      "vp": "desktop-1280x800",
+      "name": "clipfail",
+      "failedAt": "a step before the next check"
+    },
+    {
+      "vp": "tablet-834x1112",
+      "name": "carried",
+      "failedAt": "a step before the next check"
+    },
+    {
+      "vp": "tablet-834x1112",
+      "name": "budget",
+      "failedAt": "the screen says the totals are held and why: the calculation budget"
+    },
+    {
+      "vp": "tablet-834x1112",
+      "name": "clipfail",
+      "failedAt": "a step before the next check"
+    }
+  ],
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "scenario": "carried",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "the two areas are stored and share between 40 and 49.9 percent of the smaller one (plain arithmetic on the stored corners)",
+          "ok": true,
+          "detail": "0.48888888888888865"
+        },
+        {
+          "name": "the exact measure holds nothing: no Overlaps to review section",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "both areas are in the item total (the screen's summary CSV), none held, none excluded",
+          "ok": true,
+          "detail": "{\"Drawing\":\"Synthetic-T08-Room.pdf\",\"Item\":\"Slabs\",\"Measures\":\"area\",\"Unit\":\"m2\",\"Sheet\":\"all\",\"Measurements\":\"2\",\"Quantity\":\"50.132\",\"WastePercent\":\"0\",\"OrderQuantity\":\"50.132\",\"Uncounted\":\"0\",\"OverlapHeldMeasurements\":\"0\",\"OverlapHeldQuantity\":\"0\",\"OverlapExcludedMeasurements\":\"0\",\"OverlapExcludedQuantity\":\"0\",\"PackSize\":\"\",\"PacksToBuy\":\"\",\"PurchasedQuantity\":\"\",\"SurplusQuantity\":\"\"}"
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "a step before the next check",
+      "failure": "locator.waitFor: Timeout 60000ms exceeded.\nCall log:\n?[2m  - waiting for locator('section.takeoff-overlap-review') to be visible?[22m\n"
+    },
+    {
+      "name": "desktop-1280x800",
+      "scenario": "budget",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "four 498-corner outlines were added and given to the item",
+          "ok": true,
+          "detail": "[true,true,true,true]"
+        },
+        {
+          "name": "the screen says the totals are held and why: the calculation budget",
+          "ok": false,
+          "detail": "OVERLAP AND DUPLICATE REVIEW Potentially shared run or trace lines, count markers placed on top of each other, and areas that cover each other, on the same sheet and takeoff item. X-Ray does not guess which mark is a duplicate; unresolved measurements stay out of the total. Slabs | Sheet 1 Review required Slab 1 (81.25 m?) and Slab 3 (81.25 m?) cover each other by at least half of the smaller one,"
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "the screen says the totals are held and why: the calculation budget",
+      "failure": "the screen says the totals are held and why: the calculation budget: OVERLAP AND DUPLICATE REVIEW Potentially shared run or trace lines, count markers placed on top of each other, and areas that cover each other, on the same sheet and takeoff item. X-Ray does not guess which mark is a duplicate; unresolved measurements stay out of the total. Slabs | Sheet 1 Review required Slab 1 (81.25 m?) and Slab 3 (81.25 m?) cover each other by at least half of the smaller one,"
+    },
+    {
+      "name": "desktop-1280x800",
+      "scenario": "clipfail",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "four thin triangles were added and given to the item",
+          "ok": true,
+          "detail": "[true,true,true,true]"
+        }
+      ],
+      "browserErrors": [
+        "console: %o\n\n%s\n\n%s\n Error: Unable to complete output ring starting at [30.000000000442377, 39.999990300417586]. Last matching segment found ends at [30.000001261076854, 40].\n    at RingOut.factory (http://127.0.0.1:8127/node_modules/.vite/deps/polygon-clipping.js?v=09fbb93e:1630:15)\n    at Operation.run (http://127.0.0.1:8127/node_modules/.vite/deps/polygon-clipping.js?v=09fbb93e:1925:30)\n    at Object.intersection (http://127.0.0.1:8127/node_modules/.vite/deps/polygon-clipping.js?v=09fbb93e:1936:21)\n    at coverShare (http://127.0.0.1:8127/src/studio/takeoffAreaOverlap.ts?t=1793202721214:43:37)\n    at detectAreaDuplicatePairs (http://127.0.0.1:8127/src/studio/takeoffItems.ts?t=1793202721214:585:9)\n    at detectTakeoffOverlapPairs (http://127.0.0.1:8127/src/studio/takeoffItems.ts?t=1793202721214:761:16)\n    at computeTakeoffTotals (http://127.0.0.1:8127/src/studio/takeoffItems.ts?t=1793202721214:791:18)\n    at http://127.0.0.1:8127/src/studio/TakeoffItemsPanel.tsx?t=1793202721214:60:31\n    at updateMemo (http://127.0.0.1:8127/node_modules/.vite/deps/react-dom_client.js?v=09fbb93e:4948:16)\n    at Object.useMemo (http://127.0.0.1:8127/node_modules/.vite/deps/react-dom_client.js?v=09fbb93e:13274:13) The above error occurred in the <TakeoffItemsPanel> component. React will try to recreate this component tree from scratch using the error boundary you provided, CatchBoundary."
+      ],
+      "failedAt": "a step before the next check",
+      "failure": "locator.waitFor: Timeout 60000ms exceeded.\nCall log:\n?[2m  - waiting for locator('section.takeoff-overlap-review') to be visible?[22m\n"
+    },
+    {
+      "name": "tablet-834x1112",
+      "scenario": "carried",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "the two areas are stored and share between 40 and 49.9 percent of the smaller one (plain arithmetic on the stored corners)",
+          "ok": true,
+          "detail": "0.4888888888888888"
+        },
+        {
+          "name": "the exact measure holds nothing: no Overlaps to review section",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "both areas are in the item total (the screen's summary CSV), none held, none excluded",
+          "ok": true,
+          "detail": "{\"Drawing\":\"Synthetic-T08-Room.pdf\",\"Item\":\"Slabs\",\"Measures\":\"area\",\"Unit\":\"m2\",\"Sheet\":\"all\",\"Measurements\":\"2\",\"Quantity\":\"27.23\",\"WastePercent\":\"0\",\"OrderQuantity\":\"27.23\",\"Uncounted\":\"0\",\"OverlapHeldMeasurements\":\"0\",\"OverlapHeldQuantity\":\"0\",\"OverlapExcludedMeasurements\":\"0\",\"OverlapExcludedQuantity\":\"0\",\"PackSize\":\"\",\"PacksToBuy\":\"\",\"PurchasedQuantity\":\"\",\"SurplusQuantity\":\"\"}"
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "a step before the next check",
+      "failure": "locator.waitFor: Timeout 60000ms exceeded.\nCall log:\n?[2m  - waiting for locator('section.takeoff-overlap-review') to be visible?[22m\n"
+    },
+    {
+      "name": "tablet-834x1112",
+      "scenario": "budget",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "four 498-corner outlines were added and given to the item",
+          "ok": true,
+          "detail": "[true,true,true,true]"
+        },
+        {
+          "name": "the screen says the totals are held and why: the calculation budget",
+          "ok": false,
+          "detail": "OVERLAP AND DUPLICATE REVIEW Potentially shared run or trace lines, count markers placed on top of each other, and areas that cover each other, on the same sheet and takeoff item. X-Ray does not guess which mark is a duplicate; unresolved measurements stay out of the total. Slabs | Sheet 1 Review required Slab 1 (81.25 m?) and Slab 3 (81.25 m?) cover each other by at least half of the smaller one,"
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "the screen says the totals are held and why: the calculation budget",
+      "failure": "the screen says the totals are held and why: the calculation budget: OVERLAP AND DUPLICATE REVIEW Potentially shared run or trace lines, count markers placed on top of each other, and areas that cover each other, on the same sheet and takeoff item. X-Ray does not guess which mark is a duplicate; unresolved measurements stay out of the total. Slabs | Sheet 1 Review required Slab 1 (81.25 m?) and Slab 3 (81.25 m?) cover each other by at least half of the smaller one,"
+    },
+    {
+      "name": "tablet-834x1112",
+      "scenario": "clipfail",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "four thin triangles were added and given to the item",
+          "ok": true,
+          "detail": "[true,true,true,true]"
+        }
+      ],
+      "browserErrors": [
+        "console: %o\n\n%s\n\n%s\n Error: Unable to complete output ring starting at [30.000000000442377, 39.999990300417586]. Last matching segment found ends at [30.000001261076854, 40].\n    at RingOut.factory (http://127.0.0.1:8127/node_modules/.vite/deps/polygon-clipping.js?v=09fbb93e:1630:15)\n    at Operation.run (http://127.0.0.1:8127/node_modules/.vite/deps/polygon-clipping.js?v=09fbb93e:1925:30)\n    at Object.intersection (http://127.0.0.1:8127/node_modules/.vite/deps/polygon-clipping.js?v=09fbb93e:1936:21)\n    at coverShare (http://127.0.0.1:8127/src/studio/takeoffAreaOverlap.ts?t=1793202721214:43:37)\n    at detectAreaDuplicatePairs (http://127.0.0.1:8127/src/studio/takeoffItems.ts?t=1793202721214:585:9)\n    at detectTakeoffOverlapPairs (http://127.0.0.1:8127/src/studio/takeoffItems.ts?t=1793202721214:761:16)\n    at computeTakeoffTotals (http://127.0.0.1:8127/src/studio/takeoffItems.ts?t=1793202721214:791:18)\n    at http://127.0.0.1:8127/src/studio/TakeoffItemsPanel.tsx?t=1793202721214:60:31\n    at updateMemo (http://127.0.0.1:8127/node_modules/.vite/deps/react-dom_client.js?v=09fbb93e:4948:16)\n    at Object.useMemo (http://127.0.0.1:8127/node_modules/.vite/deps/react-dom_client.js?v=09fbb93e:13274:13) The above error occurred in the <TakeoffItemsPanel> component. React will try to recreate this component tree from scratch using the error boundary you provided, CatchBoundary."
+      ],
+      "failedAt": "a step before the next check",
+      "failure": "locator.waitFor: Timeout 60000ms exceeded.\nCall log:\n?[2m  - waiting for locator('section.takeoff-overlap-review') to be visible?[22m\n"
+    }
+  ],
+  "finishedAt": "2026-10-28T15:57:49.297Z"
+}

@@ -2,7 +2,7 @@
   "schema": "xray.t08.exact-overlap/v1",
   "baseUrl": "http://127.0.0.1:8127/",
   "mode": "green",
-  "startedAt": "2026-10-27T12:41:38.386Z",
+  "startedAt": "2026-10-28T16:00:38.630Z",
   "host": "Daniels",
   "node": "v24.19.0",
   "fixtures": {
@@ -12,8 +12,8 @@
     }
   },
   "source": {
-    "commit": "821f410a2804b1c67adafbcac04e771a0a947d75",
-    "subject": "feat(takeoff): the overlap of two areas is measured exactly, with deductions taken out (T-08)",
+    "commit": "97c9fa3a0bba4ede26bbafa3e2cc11b2034c9324",
+    "subject": "fix(T-08): the exact area scan is bounded, fails closed on a clip that throws, and a saved Exclude on a pair it no longer holds keeps applying",
     "changes": ""
   },
   "runs": [
@@ -266,7 +266,7 @@
         "height": 800
       },
       "bytes": 100682,
-      "sha256": "f100fd333d7c2a2866ae5a4ba9e3dc9273c6ec5a1b9656ff886695b0686d7228"
+      "sha256": "ba1b08803e719d33ea67af8e7197a2647aba040acc64eb592b8b72937bcd7adb"
     },
     {
       "kind": "the Overlaps to review list: pairs B and C only",
@@ -275,8 +275,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 107355,
-      "sha256": "9a7d81c1933deaf6b9aa363d5d180b66857640913a086b2d31f3106c5de51420"
+      "bytes": 107360,
+      "sha256": "85ae685d1be3b327d6c897867dad6e78c1c976b7a9236fbe9d79d2a8b5082420"
     },
     {
       "kind": "after a reload the same pairs are held",
@@ -285,8 +285,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 103925,
-      "sha256": "30b7801b5f707e3d3b0ff1167bc7b4bfd8b59147502533bbc6104e901534f396"
+      "bytes": 103913,
+      "sha256": "8f4851825ce30fcd60cd86eaa5a1e8b6caee761a3ca30df72dbaadc92c394e85"
     },
     {
       "kind": "the six areas as drawn on the synthetic sheet",
@@ -305,8 +305,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 89621,
-      "sha256": "fad14244fd29f5bf7a905a4193c6e4358e63f3c63310c412cc1631b7b9b51133"
+      "bytes": 89611,
+      "sha256": "2e5352c3c385bc6ba8ac33d334da5da512f560357f0dffb92880187893f35f70"
     },
     {
       "kind": "after a reload the same pairs are held",
@@ -315,8 +315,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 89625,
-      "sha256": "83ee70c68c200a996b850fe6c17ed83dcd5da92e70c5a2f4b90cd4a4930b7784"
+      "bytes": 89616,
+      "sha256": "86721fe770719d6aabebbbe55305963aba7bf579c30a75d94da624935d7656bc"
     }
   ],
   "browserErrors": [],
@@ -706,5 +706,5 @@
       "browserErrors": []
     }
   ],
-  "finishedAt": "2026-10-27T12:42:43.787Z"
+  "finishedAt": "2026-10-28T16:02:03.967Z"
 }
