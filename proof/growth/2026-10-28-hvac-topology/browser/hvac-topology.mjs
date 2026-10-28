@@ -12,7 +12,8 @@
 //  3. Persistence: reload; the same inputs and the same review come back. Prepare and save a
 //     sealed record; after another reload the saved record is listed.
 //
-// --expect-red: the run passes only if every viewport fails (used with a rule broken).
+// --expect-red: the run passes only if every viewport fails (used with a rule broken). Each
+// capture is taken before its assertion, so a red run pictures what it failed on.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -90,9 +91,9 @@ async function runOne(spec) {
 
   // 0. The sample's own faults.
   const start = await issuesOf(panel);
+  await shotAt("topology-00-sample-review.png", "Sample review: S-1 beam, S-1 plenum, J-1 transition", panel.locator("ul.hvac-issues"));
   assert.deepEqual(start, ["S-1: beam", "S-1: plenum", "J-1: transition"], "the sample network must report its beam clash, its ceiling void and its unreduced size change");
   check("sample-faults", { issues: start });
-  await shotAt("topology-00-sample-review.png", "Sample review: S-1 beam, S-1 plenum, J-1 transition", panel.locator("ul.hvac-issues"));
 
   // 1. H-01: a terminal with no run is disconnected; a run connects it; a pipe run is the wrong service.
   const nodes = await openDetails(panel, "Equipment and terminals");
@@ -100,9 +101,9 @@ async function runOne(spec) {
   const newId = await nodes.getByLabel("nodes 4 id").inputValue();
   assert.match(newId, /^node-/);
   const island = await issuesOf(panel);
+  await shotAt("topology-01-disconnected.png", `Terminal ${newId} added with no run: disconnected`, panel.locator("ul.hvac-issues"));
   assert.ok(island.includes(`${newId}: disconnected`), `the new terminal must be reported disconnected: ${island.join(" | ")}`);
   check("terminal-disconnected", { node: newId, issues: island });
-  await shotAt("topology-01-disconnected.png", `Terminal ${newId} added with no run: disconnected`, panel.locator("ul.hvac-issues > li", { hasText: newId }).first());
 
   const runs = await openDetails(panel, "Duct and pipe runs");
   await press(runs.getByRole("button", { name: "Add sample run" }));
