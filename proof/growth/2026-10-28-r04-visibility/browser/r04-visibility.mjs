@@ -10,7 +10,7 @@ const baseUrl = process.argv.find((value) => value.startsWith("http")) ?? "http:
 const model = process.argv.find((value) => value.startsWith("--model="))?.slice(8) ?? "plan";
 const red = process.argv.includes("--expect-red");
 const allowedModels = ["plan", "reconstruction", "design"];
-assert.ok(red ? model === "plan" : allowedModels.includes(model), "use --model=plan|reconstruction|design; expected-red uses plan controls");
+assert.ok(allowedModels.includes(model), "use --model=plan|reconstruction|design");
 const canvasSelector = {
   plan: "section.live-wireframe canvas",
   reconstruction: ".building-canvas canvas",
@@ -50,13 +50,34 @@ try {
     const { context, page } = await boot(browser, viewport, baseUrl, errors);
     try {
       if (red) {
-        await openPlanTrace(page, repoRoot);
-        await page.addStyleTag({ content: '[data-testid="model-visibility"] { display: none !important; }' });
-        const visibleControls = await page.locator('[data-testid="model-visibility"]').evaluateAll((nodes) => nodes.filter((node) => node.getClientRects().length > 0).length);
-        assert.equal(visibleControls, 0, "the deliberate old-viewer mutation hides the visibility controls");
-        await page.screenshot({ path: join(outputDir, `plan-controls-missing-${viewport.name}.png`) });
+        if (model === "plan") {
+          await openPlanTrace(page, repoRoot);
+          await page.addStyleTag({ content: '[data-testid="model-visibility"] { display: none !important; }' });
+          const visibleControls = await page.locator('[data-testid="model-visibility"]').evaluateAll((nodes) => nodes.filter((node) => node.getClientRects().length > 0).length);
+          let expectedFailure = false;
+          try { assert.equal(visibleControls, 1, "visibility controls should be visible"); } catch { expectedFailure = true; }
+          assert.equal(expectedFailure, true, "the browser assertion fails when the old-viewer control gap is simulated");
+          await page.screenshot({ path: join(outputDir, `plan-controls-missing-${viewport.name}.png`) });
+          console.log(`${viewport.name} expected-red: visibility assertion failed as expected; controls visible=${visibleControls}.`);
+        } else if (model === "reconstruction") {
+          await openRuffles(page, repoRoot);
+          await page.locator('[data-testid="model-visibility"]').evaluate((section) => section.scrollIntoView({ block: "start", behavior: "instant" }));
+          const before = await visibleIds(page);
+          const button = page.locator('[data-testid="model-visibility"] button[aria-pressed="true"]').first();
+          const box = await button.boundingBox();
+          assert.ok(box, "a visible category control is present before the pointer-interception mutation");
+          await page.addStyleTag({ content: '[data-testid="model-visibility"] button { pointer-events: none !important; }' });
+          await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+          const after = await visibleIds(page);
+          let expectedFailure = false;
+          try { assert.notDeepEqual(after, before, "a pointer click should change the visible object identities"); } catch { expectedFailure = true; }
+          assert.equal(expectedFailure, true, "the browser assertion fails when the filter hit target is deliberately disabled");
+          await page.screenshot({ path: join(outputDir, `reconstruction-controls-unresponsive-${viewport.name}.png`) });
+          console.log(`${viewport.name} expected-red: pointer-filter assertion failed as expected; visible IDs stayed at ${after.length}.`);
+        } else {
+          throw Error("expected-red is prepared for the plan trace and catalogued reconstruction");
+        }
         expectedRedObserved++;
-        console.log(`${viewport.name} expected-red: controls visible=${visibleControls}; deliberately hidden control matches the pre-R04 viewer.`);
         continue;
       }
 
@@ -100,6 +121,7 @@ try {
         console.log(`${viewport.name} green plan: ${initial.length} initial IDs, ${noRoof.length} after hiding roof, ${onlyOpenings.length} after hiding walls; exact set restored after reload.`);
       } else if (model === "reconstruction") {
         await openRuffles(page, repoRoot);
+        await page.locator('[data-testid="model-visibility"]').evaluate((section) => section.scrollIntoView({ block: "start", behavior: "instant" }));
         const initial = await visibleIds(page);
         assert.ok(initial.length > 1, `public sample reconstruction has visible stable identities: ${initial.length}`);
         assert.equal(await page.locator('[data-testid="model-visibility-no-phase"]').count(), 1, "catalogued reconstruction reports phase tags are unavailable");
@@ -116,6 +138,8 @@ try {
         const saved = await page.evaluate(() => Object.entries(localStorage).filter(([key]) => key.startsWith("xray:model-view-record")));
         assert.ok(saved.length === 1 && saved[0][1].includes(facetKey), "the recorded view includes the selected category facet");
         await page.getByRole("button", { name: "Adjust Model camera", exact: true }).click();
+        await page.getByRole("button", { name: /Prepared reconstruction/ }).click().catch(() => {});
+        await page.locator(canvasSelector).first().waitFor({ timeout: 90000 });
         await page.locator(`[data-visibility-facet="${facetKey}"]`).click();
         await goRenders(page);
         await restoreRecordedView(page, hiddenSet);
@@ -125,7 +149,20 @@ try {
         await goRenders(page);
         await restoreRecordedView(page, hiddenSet);
         assert.equal((await visibleIds(page)).join("|"), hiddenSet.join("|"), "after reload, reconstruction view restores the exact visible identity set");
+        const layout = await page.evaluate(() => Object.fromEntries(["[data-testid='model-visibility']", ".building-stage", ".building-canvas"].map((selector) => {
+          const rect = document.querySelector(selector)?.getBoundingClientRect();
+          return [selector, rect ? { top: Math.round(rect.top), bottom: Math.round(rect.bottom), height: Math.round(rect.height) } : null];
+        })));
+        console.log(`${viewport.name} reconstruction layout before capture: ${JSON.stringify(layout)}`);
         await page.screenshot({ path: join(outputDir, `reconstruction-saved-set-restored-${viewport.name}.png`) });
+        await page.locator(".building-stage").evaluate((stage) => stage.scrollIntoView({ block: "end", behavior: "instant" }));
+        await page.waitForTimeout(200);
+        const finalLayout = await page.evaluate(() => Object.fromEntries(["[data-testid='model-visibility']", ".building-stage", ".building-canvas"].map((selector) => {
+          const rect = document.querySelector(selector)?.getBoundingClientRect();
+          return [selector, rect ? { top: Math.round(rect.top), bottom: Math.round(rect.bottom), height: Math.round(rect.height) } : null];
+        })));
+        console.log(`${viewport.name} reconstruction layout for model capture: ${JSON.stringify(finalLayout)}`);
+        await page.screenshot({ path: join(outputDir, `reconstruction-model-visible-${viewport.name}.png`) });
         console.log(`${viewport.name} green reconstruction: ${initial.length} initial IDs, ${hiddenSet.length} after ${facetKey}; exact set restored after reload.`);
       } else {
         await openDesignWorkspace(page);
