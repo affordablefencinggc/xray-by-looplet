@@ -24,7 +24,7 @@ Result: **PASS** (after a harness fix).
   new page. Assertions unchanged. (Whether the zoom should carry across pages
   is a product question; the row's claim is about restoring saved views.)
 - Command: `node proof/growth/2026-10-28-reprove-D-14/browser/d14-saved-views.mjs http://127.0.0.1:8137/`
-  exit 0 at 2026-10-28 14:55; evidence `browser/d14-saved-views.json`
+  exit 0 at 2026-10-28 14:56; evidence `browser/d14-saved-views.json`
   ("result": "PASS").
 
 ## Results (both sizes)
