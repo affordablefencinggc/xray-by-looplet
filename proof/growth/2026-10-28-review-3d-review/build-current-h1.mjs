@@ -167,7 +167,7 @@ const u04Manifest = {
   observedHead,
   applicationCodePin: sourcePin,
   applicationSourcePaths: sourcePathsU04,
-  h0: ["6fa790a7a8b6214c926d5efb7918a62e798c8156", sourcePin],
+  h0: [sourcePin],
   summary: {
     viewports: ["desktop-1280x800", "tablet-834x1112"],
     model: { objects: 1180, result: "PASS", captures: 6 },
