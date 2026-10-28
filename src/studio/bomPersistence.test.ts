@@ -171,3 +171,33 @@ describe("SC-07F BOM persistence adapter", () => {
     assert.deepEqual(loadBomState(state.jobId, storage), { ok: false, reason: "read-failed" });
   });
 });
+
+// B-12 / B-13: the bill of materials state is rewritten by whichever window changes it; an older window must not put its older state over a newer one, and a full
+// browser is told apart from a newer copy.
+describe("bill of materials state against a second writer and a full browser", () => {
+  it("refuses to replace a state with a newer revision, and keeps the newer bytes", () => {
+    const storage = new MemoryStorage();
+    const newer = serializeBomState({ ...createBomState("job-1"), stateRevision: 7 });
+    storage.values.set(bomStorageKey("job-1"), newer);
+    const result = saveBomState({ ...createBomState("job-1"), stateRevision: 3 }, storage);
+    assert.equal(result.ok, false);
+    if (!result.ok) { assert.equal(result.reason, "stale"); assert.equal(result.preservedPrevious, true); }
+    assert.equal(storage.values.get(bomStorageKey("job-1")), newer);
+  });
+  it("still saves the same or a newer revision, and a first save", () => {
+    const storage = new MemoryStorage();
+    assert.equal(saveBomState({ ...createBomState("job-1"), stateRevision: 2 }, storage).ok, true);
+    assert.equal(saveBomState({ ...createBomState("job-1"), stateRevision: 2 }, storage).ok, true);
+    assert.equal(saveBomState({ ...createBomState("job-1"), stateRevision: 4 }, storage).ok, true);
+  });
+  it("marks a full browser as full and leaves the stored state as it was", () => {
+    const storage = new MemoryStorage();
+    saveBomState({ ...createBomState("job-1"), stateRevision: 1 }, storage);
+    const before = storage.values.get(bomStorageKey("job-1"));
+    const failing: BomStorageLike = { getItem: key => storage.getItem(key), removeItem: key => storage.removeItem(key), setItem: () => { throw new DOMException("Failed to execute 'setItem' on 'Storage': exceeded the quota.", "QuotaExceededError"); } };
+    const result = saveBomState({ ...createBomState("job-1"), stateRevision: 2 }, failing);
+    assert.equal(result.ok, false);
+    if (!result.ok) { assert.equal(result.reason, "write-failed"); assert.equal(result.full, true); }
+    assert.equal(storage.values.get(bomStorageKey("job-1")), before);
+  });
+});

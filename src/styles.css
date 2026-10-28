@@ -378,6 +378,9 @@
   button:disabled { cursor: not-allowed; opacity: .45; }
   .calibration-distance-field { grid-column: span 1; }
   .calibration-unit-field { width: 72px; }
+  /* A known distance that cannot be used: named in words under the box, in the danger ink, never off to the side of the button. */
+  .calibration-field-error { margin: 8px 0 0; color: var(--color-danger); font-size: 12px; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+  .calibration-distance-field input[aria-invalid="true"] { border-color: var(--color-danger); }
   .calibration-capture-active,
   .calibration-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .calibration-capture-active > div,

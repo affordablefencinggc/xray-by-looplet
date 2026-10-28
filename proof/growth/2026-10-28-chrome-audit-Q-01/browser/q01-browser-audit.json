@@ -1,0 +1,44 @@
+{
+  "result": "PASS",
+  "target": "Q-01",
+  "scope": "headless Chrome search and rendering of the public coverage register row",
+  "baseUrl": "http://127.0.0.1:8135/industry-coverage/index.html",
+  "browser": {
+    "channel": "chrome",
+    "headless": true,
+    "version": "155.0.8059.82"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "state": "verified",
+      "checked": "true",
+      "rowText": "✓Q-01\nRequirement-to-evidence traceability\n\nPass when: Each acceptance item points to exact fixture and output.\n\nState: verified (reviewed by Codex 2026-10-21, register tooling executed against this working tree; Jev review pending). Every assessed row in this register names its code path and its executed test or inspected evidence, and slice records carry commands, results, screenshot paths and fixture digests (walkthrough.md; proof/growth/). Traceability is now enforced by a tool that fails closed: `planning/professional-coverage/evidence-paths.mjs` checks that every path a register row names resolves on disk and that every checked row names both code and evidence, the report generator calls it before it publishes, and `planning/professional-coverage/evidence-paths.test.mjs` (now part of `npm test`) proves the gate passes a complete register and refuses a missing path, a checked row without evidence, and a checked row naming an untracked path. The gate found and the same change corrected 22 unresolved pointers: 6 pricing source paths that had moved to `src/studio/pricing/`, 13 proof paths that do not exist in this repository, and 3 native paths the old extractor truncated by dropping the native prefix, which now resolve to `src-tauri/src/cad.rs`. Code commit `6bac7b47`. Code: `planning/professional-coverage/evidence-paths.mjs`; `planning/professional-coverage/evidence-paths.test.mjs`; `planning/professional-coverage/generate.mjs`; `planning/professional-coverage/assessment.mjs`; `package.json`. Proof: `proof/growth/2026-10-21-q01-traceability/steps/Q-01.md`. No production, native or customer-data claim. [section 06]\nverified",
+      "screenshot": {
+        "file": "runs/desktop-1280x800/q01-register-row.png",
+        "bytes": 96591,
+        "sha256": "d9266e24b29fb2258135c6c87435e0884807e916ac11ba66257aba911bff3540"
+      }
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "state": "verified",
+      "checked": "true",
+      "rowText": "✓Q-01\nRequirement-to-evidence traceability\n\nPass when: Each acceptance item points to exact fixture and output.\n\nState: verified (reviewed by Codex 2026-10-21, register tooling executed against this working tree; Jev review pending). Every assessed row in this register names its code path and its executed test or inspected evidence, and slice records carry commands, results, screenshot paths and fixture digests (walkthrough.md; proof/growth/). Traceability is now enforced by a tool that fails closed: `planning/professional-coverage/evidence-paths.mjs` checks that every path a register row names resolves on disk and that every checked row names both code and evidence, the report generator calls it before it publishes, and `planning/professional-coverage/evidence-paths.test.mjs` (now part of `npm test`) proves the gate passes a complete register and refuses a missing path, a checked row without evidence, and a checked row naming an untracked path. The gate found and the same change corrected 22 unresolved pointers: 6 pricing source paths that had moved to `src/studio/pricing/`, 13 proof paths that do not exist in this repository, and 3 native paths the old extractor truncated by dropping the native prefix, which now resolve to `src-tauri/src/cad.rs`. Code commit `6bac7b47`. Code: `planning/professional-coverage/evidence-paths.mjs`; `planning/professional-coverage/evidence-paths.test.mjs`; `planning/professional-coverage/generate.mjs`; `planning/professional-coverage/assessment.mjs`; `package.json`. Proof: `proof/growth/2026-10-21-q01-traceability/steps/Q-01.md`. No production, native or customer-data claim. [section 06]\nverified",
+      "screenshot": {
+        "file": "runs/tablet-834x1112/q01-register-row.png",
+        "bytes": 110840,
+        "sha256": "4b0650b34418ceb8cf5c7376c25752adac19d94a5425c357e6cc088eebbb7312"
+      }
+    }
+  ],
+  "browserErrors": []
+}

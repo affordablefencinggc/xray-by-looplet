@@ -17,25 +17,28 @@ export function SheetReferences({ project, onOpen }: { project: ArchitectProject
   const chosen = target || (targets[0]?.id ?? "");
   const revisions = issues.filter(i => i.sheets.some(x => x.sheetId === chosen));
   const mine = (session?.value ?? []).filter(r => r.fromSheetId === active.id);
-  function mutate(next: ReturnType<typeof addReference>) {
+  /** True when the references were written. A refused save leaves the form as it is, so what was typed is not lost. */
+  function mutate(next: ReturnType<typeof addReference>): boolean {
     const s = store();
-    if (!s || !session) return;
+    if (!s || !session) return false;
     const saved = saveSheetReferences(s, session, next);
     setSession(saved);
     setMessage(saved.error ?? "Saved.");
+    return saved.error === null;
   }
+  /** After another window changed the references: read the saved copy again so the form comes back. */
+  function reload() { const s = store(); setSession(s ? readSheetReferences(s, project.id) : null); setMessage(""); }
   function add() {
     if (!session) return;
     try {
-      mutate(addReference(session.value, { label, fromSheetId: active.id, toSheetId: chosen, toIssueId: revision === "live" ? null : revision }));
-      setLabel("");
+      if (mutate(addReference(session.value, { label, fromSheetId: active.id, toSheetId: chosen, toIssueId: revision === "live" ? null : revision }))) setLabel("");
     } catch (error) { setMessage(error instanceof Error ? error.message : String(error)); }
   }
   return (
     <section className="arch-sheet-references" aria-label="Cross-sheet references">
       <h3>Cross-sheet references</h3>
       <p>References from <strong>{active.name}</strong> to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. These are records in the sheet register, not links inside the exported PDF.</p>
-      {session?.blocked && <p role="alert">{session.error}</p>}
+      {session?.blocked && <p role="alert">{session.error} <button onClick={reload}>Reload saved references</button></p>}
       {mine.length === 0 && !session?.blocked && <p>No references from this sheet yet.</p>}
       {mine.length > 0 && <ul>{mine.map(ref => {
         const status = referenceStatus(project, ref);
@@ -55,7 +58,7 @@ export function SheetReferences({ project, onOpen }: { project: ArchitectProject
         <label>Revision<select aria-label="Reference target revision" value={revision} onChange={e => setRevision(e.target.value)}><option value="live">Live sheet</option>{revisions.map(i => <option key={i.id} value={i.id}>Rev {i.designRevision} - {i.purpose}{i.sheets.find(x => x.sheetId === chosen)?.status === "superseded" ? " (superseded)" : ""}</option>)}</select></label>
         <button disabled={!targets.length} onClick={add}>Add reference</button>
       </div>}
-      {message && <p role="status">{message}</p>}
+      {message && (session?.error && !session.blocked ? <p role="alert">{message}</p> : <p role="status">{message}</p>)}
     </section>
   );
 }

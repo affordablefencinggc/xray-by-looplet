@@ -1,3 +1,4 @@
+import { isStorageFullFailure, storageWriteFailure } from "../lib/storageFailure.ts";
 import type { PhotoEvidence } from "./domain.ts";
 
 export const MAX_PHOTO_BYTES = 25 * 1024 * 1024;
@@ -291,9 +292,9 @@ export function createBrowserPhotoStore(): PhotoContentStore {
         if (failed) return;
         failed = true;
         reject(
-          new Error(
-            `Could not ${operation} photo content: ${transaction.error?.message ?? "the browser storage transaction failed"}`,
-          ),
+          isStorageFullFailure(transaction.error)
+            ? new Error(storageWriteFailure("The photo", transaction.error))
+            : new Error(`Could not ${operation} photo content: ${transaction.error?.message?.trim() || "the browser storage transaction failed"}`),
         );
       };
       transaction.onabort = fail;

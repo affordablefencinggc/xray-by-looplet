@@ -1,0 +1,394 @@
+{
+  "schema": "xray.b12.two-window-modules/v2",
+  "baseUrl": "http://127.0.0.1:8122/",
+  "mode": "green",
+  "startedAt": "2026-10-27T19:46:48.000Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "7865144ac9d6e66a3235a285a79c87999c523c56",
+    "subject": "Merge remote-tracking branch 'origin/codex/automatic-live-plan-trace-20261017' into feature/storage-concurrent-failure-adversarial",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "id": "P-settings",
+      "label": "Display and measurement choices, two windows taking the session back and forth",
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "old-window-has-no-controls",
+          "pass": true,
+          "text": "window A, now read-only, offers 0 Settings buttons and 0 Takeoff buttons"
+        },
+        {
+          "id": "keys-in-the-old-window-change-nothing",
+          "pass": true,
+          "text": "keys pressed in the read-only window left the stored choices exactly as they were"
+        },
+        {
+          "id": "window-A-shows-what-B-changed",
+          "pass": true,
+          "text": "after taking the session back, window A's Measurement choices read: Snap to vectors=false, Show source vectors=true, Show manual markups=false (B turned manual markups off)"
+        },
+        {
+          "id": "every-edit-survived",
+          "pass": true,
+          "text": "stored choices: snapping=false (A), manual markups=false (B), source vectors=false (A again)"
+        }
+      ],
+      "shots": [
+        "runs-smoke/desktop-1280x800/00-settings-old-window-read-only.png",
+        "runs-smoke/desktop-1280x800/01-settings-after-take-back.png"
+      ],
+      "browserErrors": [],
+      "seconds": 29,
+      "result": "PASS"
+    },
+    {
+      "id": "N-recipes",
+      "label": "Recipe decisions: a newer record appears from a writer without the lease, then this window edits",
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "newer-record-written",
+          "pass": true,
+          "text": "a newer record is now in storage (1 record(s), 15052 characters)"
+        },
+        {
+          "id": "newer-bytes-untouched",
+          "pass": true,
+          "text": "the newer record is byte for byte as the other writer left it"
+        },
+        {
+          "id": "told-in-words",
+          "pass": true,
+          "text": "the person reads: \"Recipe decisions need attention The recipe decision changed in another window, so this change was not saved and the newer copy was kept. Reload the saved copy to continue.\""
+        },
+        {
+          "id": "no-raw-exception",
+          "pass": true,
+          "text": "no browser exception text and no bare colon in: \"Recipe decisions need attention The recipe decision changed in another window, so this change was not saved and the newer copy was kept. Reload the saved copy to continue.\""
+        }
+      ],
+      "shots": [
+        "runs-smoke/desktop-1280x800/01-recipes-newer-record-refused.png"
+      ],
+      "browserErrors": [],
+      "seconds": 17,
+      "result": "PASS"
+    },
+    {
+      "id": "N-materials",
+      "label": "Material register: a newer record appears from a writer without the lease, then this window edits",
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "newer-record-written",
+          "pass": true,
+          "text": "a newer record is now in storage (1 record(s), 1039 characters)"
+        },
+        {
+          "id": "newer-bytes-untouched",
+          "pass": true,
+          "text": "the newer record is byte for byte as the other writer left it"
+        },
+        {
+          "id": "told-in-words",
+          "pass": true,
+          "text": "the person reads: \"The material inventory changed in another window, so this change was not saved and the newer copy was kept. Press Retry restore to load the newer copy, then make the change again.Retry restore\""
+        },
+        {
+          "id": "no-raw-exception",
+          "pass": true,
+          "text": "no browser exception text and no bare colon in: \"The material inventory changed in another window, so this change was not saved and the newer copy was kept. Press Retry restore to load the newer copy, then make the change again.Retry restore\""
+        }
+      ],
+      "shots": [
+        "runs-smoke/desktop-1280x800/01-materials-newer-record-refused.png"
+      ],
+      "browserErrors": [],
+      "seconds": 8,
+      "result": "PASS"
+    },
+    {
+      "id": "P-settings",
+      "label": "Display and measurement choices, two windows taking the session back and forth",
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "old-window-has-no-controls",
+          "pass": true,
+          "text": "window A, now read-only, offers 0 Settings buttons and 0 Takeoff buttons"
+        },
+        {
+          "id": "keys-in-the-old-window-change-nothing",
+          "pass": true,
+          "text": "keys pressed in the read-only window left the stored choices exactly as they were"
+        },
+        {
+          "id": "window-A-shows-what-B-changed",
+          "pass": true,
+          "text": "after taking the session back, window A's Measurement choices read: Snap to vectors=false, Show source vectors=true, Show manual markups=false (B turned manual markups off)"
+        },
+        {
+          "id": "every-edit-survived",
+          "pass": true,
+          "text": "stored choices: snapping=false (A), manual markups=false (B), source vectors=false (A again)"
+        }
+      ],
+      "shots": [
+        "runs-smoke/tablet-834x1112/00-settings-old-window-read-only.png",
+        "runs-smoke/tablet-834x1112/01-settings-after-take-back.png"
+      ],
+      "browserErrors": [],
+      "seconds": 25,
+      "result": "PASS"
+    },
+    {
+      "id": "N-recipes",
+      "label": "Recipe decisions: a newer record appears from a writer without the lease, then this window edits",
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "newer-record-written",
+          "pass": true,
+          "text": "a newer record is now in storage (1 record(s), 15052 characters)"
+        },
+        {
+          "id": "newer-bytes-untouched",
+          "pass": true,
+          "text": "the newer record is byte for byte as the other writer left it"
+        },
+        {
+          "id": "told-in-words",
+          "pass": true,
+          "text": "the person reads: \"Recipe decisions need attention The recipe decision changed in another window, so this change was not saved and the newer copy was kept. Reload the saved copy to continue.\""
+        },
+        {
+          "id": "no-raw-exception",
+          "pass": true,
+          "text": "no browser exception text and no bare colon in: \"Recipe decisions need attention The recipe decision changed in another window, so this change was not saved and the newer copy was kept. Reload the saved copy to continue.\""
+        }
+      ],
+      "shots": [
+        "runs-smoke/tablet-834x1112/01-recipes-newer-record-refused.png"
+      ],
+      "browserErrors": [],
+      "seconds": 17,
+      "result": "PASS"
+    },
+    {
+      "id": "N-materials",
+      "label": "Material register: a newer record appears from a writer without the lease, then this window edits",
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "newer-record-written",
+          "pass": true,
+          "text": "a newer record is now in storage (1 record(s), 1039 characters)"
+        },
+        {
+          "id": "newer-bytes-untouched",
+          "pass": true,
+          "text": "the newer record is byte for byte as the other writer left it"
+        },
+        {
+          "id": "told-in-words",
+          "pass": true,
+          "text": "the person reads: \"The material inventory changed in another window, so this change was not saved and the newer copy was kept. Press Retry restore to load the newer copy, then make the change again.Retry restore\""
+        },
+        {
+          "id": "no-raw-exception",
+          "pass": true,
+          "text": "no browser exception text and no bare colon in: \"The material inventory changed in another window, so this change was not saved and the newer copy was kept. Press Retry restore to load the newer copy, then make the change again.Retry restore\""
+        }
+      ],
+      "shots": [
+        "runs-smoke/tablet-834x1112/01-materials-newer-record-refused.png"
+      ],
+      "browserErrors": [],
+      "seconds": 8,
+      "result": "PASS"
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "the old window after the takeover: it says the project is open in another window and offers no editing tools",
+      "file": "runs-smoke/desktop-1280x800/00-settings-old-window-read-only.png",
+      "case": "P-settings",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 27184,
+      "sha256": "d6e9b79a2023781a280d7708fe381427530037f7436cad42c3038bbbdbc2706a"
+    },
+    {
+      "kind": "window A after taking the session back and changing a third choice: all three choices are off",
+      "file": "runs-smoke/desktop-1280x800/01-settings-after-take-back.png",
+      "case": "P-settings",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 29243,
+      "sha256": "e5dc8c21705e503b4ab4a65214eaf70480cf1ec6739b0552f69e0eff191348c3"
+    },
+    {
+      "kind": "Recipe decisions: this window's edit is refused, the other writer's record is kept",
+      "file": "runs-smoke/desktop-1280x800/01-recipes-newer-record-refused.png",
+      "case": "N-recipes",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 122503,
+      "sha256": "dadfbc19ddcaaa731440f87ed35d309e3374ac12f0e1a3f3ba64807529a4e0d0"
+    },
+    {
+      "kind": "Material register: this window's edit is refused, the other writer's record is kept",
+      "file": "runs-smoke/desktop-1280x800/01-materials-newer-record-refused.png",
+      "case": "N-materials",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 95690,
+      "sha256": "f679e5313545cd6f76eca70642e7c038c256f9034304496aa8980521d1e67690"
+    },
+    {
+      "kind": "the old window after the takeover: it says the project is open in another window and offers no editing tools",
+      "file": "runs-smoke/tablet-834x1112/00-settings-old-window-read-only.png",
+      "case": "P-settings",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 27806,
+      "sha256": "d93db44c6f61275a34afdc90293dd5929ba8ef1ff4d3dd25cff3950507c1f19f"
+    },
+    {
+      "kind": "window A after taking the session back and changing a third choice: all three choices are off",
+      "file": "runs-smoke/tablet-834x1112/01-settings-after-take-back.png",
+      "case": "P-settings",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 27257,
+      "sha256": "d867ca0a349c66ee6cd12b3f0924155a39d8c0d0cc41fe68185da59e0e0d5a19"
+    },
+    {
+      "kind": "Recipe decisions: this window's edit is refused, the other writer's record is kept",
+      "file": "runs-smoke/tablet-834x1112/01-recipes-newer-record-refused.png",
+      "case": "N-recipes",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 84192,
+      "sha256": "1b7e69f0c5bda4f03099d5d8ab42aa94ff4d79f442a95f51be6d1ea394cf798b"
+    },
+    {
+      "kind": "Material register: this window's edit is refused, the other writer's record is kept",
+      "file": "runs-smoke/tablet-834x1112/01-materials-newer-record-refused.png",
+      "case": "N-materials",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 98198,
+      "sha256": "61568d63706289dc8b4c58d509d8c5863cc796531fddc4d57587e92d8c8d07cb"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "cases": [],
+  "summary": [
+    {
+      "viewport": "desktop-1280x800",
+      "id": "P-settings",
+      "result": "PASS",
+      "steps": 4,
+      "failed": []
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "id": "N-recipes",
+      "result": "PASS",
+      "steps": 4,
+      "failed": []
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "id": "N-materials",
+      "result": "PASS",
+      "steps": 4,
+      "failed": []
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "id": "P-settings",
+      "result": "PASS",
+      "steps": 4,
+      "failed": []
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "id": "N-recipes",
+      "result": "PASS",
+      "steps": 4,
+      "failed": []
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "id": "N-materials",
+      "result": "PASS",
+      "steps": 4,
+      "failed": []
+    }
+  ],
+  "finishedAt": "2026-10-27T19:48:32.781Z"
+}

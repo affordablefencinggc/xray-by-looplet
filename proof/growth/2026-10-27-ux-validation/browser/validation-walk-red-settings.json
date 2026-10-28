@@ -1,0 +1,112 @@
+{
+  "schema": "xray.u09.validation-walk/v1",
+  "baseUrl": "http://127.0.0.1:8124/",
+  "mode": "red",
+  "startedAt": "2026-10-27T19:02:31.504Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "aud": {
+      "path": "proof/growth/2026-10-22-e14-cost-control/fixtures/e14-aud.csv",
+      "sha256": "4a3bc663ec0730a70cc028b1e34e5c8ac4d7a28dcc2f8dd1766aeba1169eaecc"
+    }
+  },
+  "source": {
+    "commit": "c04a9a326bd9fbee476c14a0bccbce1d313f9dcc",
+    "subject": "proof(U-09): a red run keeps going to the next size so it shows the break at both viewports",
+    "changes": "M  src/studio/SettingsRail.tsx"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "settings",
+          "steps": [
+            {
+              "id": "price-sheet-names-each-bad-line",
+              "pass": false,
+              "text": "(no message here; the page's alerts and status lines read: Saved on this device || Each line needs a description, unit and non-negative rate.)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "model": "settings",
+          "steps": [
+            {
+              "id": "price-sheet-names-each-bad-line",
+              "pass": false,
+              "text": "(no message here; the page's alerts and status lines read: Saved on this device || Each line needs a description, unit and non-negative rate.)"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "settings",
+      "steps": [
+        {
+          "id": "price-sheet-names-each-bad-line",
+          "pass": false,
+          "text": "(no message here; the page's alerts and status lines read: Saved on this device || Each line needs a description, unit and non-negative rate.)"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "model": "settings",
+      "steps": [
+        {
+          "id": "price-sheet-names-each-bad-line",
+          "pass": false,
+          "text": "(no message here; the page's alerts and status lines read: Saved on this device || Each line needs a description, unit and non-negative rate.)"
+        }
+      ]
+    }
+  ],
+  "failure": "desktop-1280x800: settings: price-sheet-names-each-bad-line: (no message here; the page's alerts and status lines read: Saved on this device || Each line needs a description, unit and non-negative rate.) || tablet-834x1112: settings: price-sheet-names-each-bad-line: (no message here; the page's alerts and status lines read: Saved on this device || Each line needs a description, unit and non-negative rate.)",
+  "finishedAt": "2026-10-27T19:03:12.239Z"
+}

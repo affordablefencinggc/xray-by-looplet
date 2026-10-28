@@ -200,6 +200,10 @@ export function planProjectDuplicate(
   job.createdAt = input.createdAt;
   job.updatedAt = input.createdAt;
   job.revision = 1;
+  // The copy restarts at revision 1, so the source's events (numbered up to its own revision, naming its own photos) cannot travel:
+  // they made the copy an invalid record for any project that had been edited. The copy's history starts with where it came from.
+  job.revisionHistory = [{ id: `${input.id}:duplicate-created`, sequence: 1, occurredAt: input.createdAt, entityType: "job", entityId: input.id, action: "create",
+    summary: `Duplicated from "${sourceJob.name}" at revision ${sourceJob.revision}`.slice(0, 500) }];
   const rewritePhotos = <T extends { id: string }>(photos: T[]) => photos.map(photo => {
     const id = photoIds.get(photo.id);
     if (!id) throw Error("A photo reference is missing its duplicate identity.");

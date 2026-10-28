@@ -407,7 +407,9 @@ export function ProjectMaterialsPanel() {
               const restored = await restoreMaterialDatabase(projectId);
               if (useStudio.getState().job.id !== projectId) return;
               setSession(restored);
-              setDraft(null);
+              // The material being typed is the person's unsaved work: reloading the saved copy must not throw it away. Saving it again is safe because
+              // putProjectMaterial refuses a line that changed in the meantime ("Reopen the latest revision"). Only the restore preview, which was
+              // built from the copy that has just been replaced, is dropped.
               setBackup(null);
             }}
           >

@@ -107,9 +107,10 @@ one uncounted measurement (not counted at its plan area). Reload: the same basis
 
 - **The register's T-05 text is stale in one place** (point 1 above): the measured takeoff has told plan area from sloped surface since a765a0b9. Suggested: replace
   "any slope or elevation quantity in the measured takeoff still do not distinguish the two" by what the proposed wording below says.
-- **git treats `src/studio/takeoffItems.ts` as binary.** It holds one raw NUL byte, the separator in `const key = ...` on line 517. A plain `git diff` prints "Binary files
-  differ" and review tools may skip it; `git diff --text` shows the change. Writing the separator as an escape (`\u0000` in the template) would make it a text file again;
-  I left it because T-08 edits the same file.
+- **`src/studio/takeoffItems.ts` holds one raw NUL byte**, the separator in `const key = ...` on line 517. `git ls-files --eol` reports the file as `-text`, and grep and ripgrep
+  read it as binary ("Binary file matches", no lines). Writing the separator as an escape (`\u0000` in the template) would make it a plain text file again; I left it because
+  T-08 edits the same file. (Correction, 2026-10-28: this bullet first said that a plain `git diff` prints "Binary files differ" and that review tools may skip the file. That was
+  wrong: git's own diff and merge treat the file as text, because the byte sits at offset 24,648, past the first 8000 bytes git inspects. See `proof/growth/2026-10-28-nul-key/`.)
 - A `git merge-tree` trial shows this branch merges cleanly with T-08, D-12 and C-13 (T-08 also edits `takeoffItems.ts`, in other places). The combined tree was not built.
 
 ## Proposed register wording (T-05, not applied; the row stays partial)

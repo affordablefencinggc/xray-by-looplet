@@ -1,0 +1,95 @@
+design objects: 14
+
+== Wall 1: 6 visible number fields
+  Start X mm [0] <- -5: after=-5 alert=(none)
+  Start X mm [0] <- 0: after=0 alert=(none)
+  Start X mm [0] <- 99999999: after=99999999 alert=[ { "origin": "number", "code": "too_big", "maximum": 1000000, "inclusive": true, "path": [ "walls", 0, "a", 0 ], "message": "Too big: expected number to be <=1000000" } ] x
+  Start Y mm [0] <- -5: after=-5 alert=(none)
+  Start Y mm [0] <- 0: after=0 alert=(none)
+  Start Y mm [0] <- 99999999: after=99999999 alert=[ { "origin": "number", "code": "too_big", "maximum": 1000000, "inclusive": true, "path": [ "walls", 0, "a", 1 ], "message": "Too big: expected number to be <=1000000" } ] x
+  End X mm [9000] <- -5: after=-5 alert=Opening must fit within its host wall. x
+  End X mm [9000] <- 0: after=0 alert=A wall must be at least 1 mm long. x
+  End X mm [9000] <- 99999999: after=99999999 alert=[ { "origin": "number", "code": "too_big", "maximum": 1000000, "inclusive": true, "path": [ "walls", 0, "b", 0 ], "message": "Too big: expected number to be <=1000000" } ] x
+  End Y mm [0] <- -5: after=-5 alert=(none)
+  End Y mm [0] <- 0: after=0 alert=(none)
+  End Y mm [0] <- 99999999: after=99999999 alert=[ { "origin": "number", "code": "too_big", "maximum": 1000000, "inclusive": true, "path": [ "walls", 0, "b", 1 ], "message": "Too big: expected number to be <=1000000" } ] x
+  Wall length mm [9000] <- -5: after=-5 alert=Opening must fit within its host wall. x
+  Wall length mm [9000] <- 0: after=0 alert=A wall must be at least 1 mm long. x
+  Wall length mm [9000] <- 99999999: after=99999999 alert=[ { "origin": "number", "code": "too_big", "maximum": 1000000, "inclusive": true, "path": [ "walls", 0, "b", 0 ], "message": "Too big: expected number to be <=1000000" } ] x
+  Wall height mm [2700] <- -5: after=-5 alert=[ { "origin": "number", "code": "too_small", "minimum": 0, "inclusive": false, "path": [ "walls", 0, "height" ], "message": "Too small: expected number to be >0" } ] x
+  Wall height mm [2700] <- 0: after=0 alert=[ { "origin": "number", "code": "too_small", "minimum": 0, "inclusive": false, "path": [ "walls", 0, "height" ], "message": "Too small: expected number to be >0" } ] x
+  Wall height mm [2700] <- 99999999: after=99999999 alert=[ { "origin": "number", "code": "too_big", "maximum": 1000000, "inclusive": true, "path": [ "walls", 0, "height" ], "message": "Too big: expected number to be <=1000000" } ] x
+
+== D01: 3 visible number fields
+  Opening centre along wall mm [4500] <- -5: after=-5 alert=Opening must fit within its host wall. x
+  Opening centre along wall mm [4500] <- 0: after=0 alert=Opening must fit within its host wall. x
+  Opening centre along wall mm [4500] <- 99999999: after=99999999 alert=[ { "origin": "number", "code": "too_big", "maximum": 1000000, "inclusive": true, "path": [ "openings", 0, "offset" ], "message": "Too big: expected number to be <=1000000" } ] x
+  Opening width mm [1800] <- -5: after=-5 alert=[ { "origin": "number", "code": "too_small", "minimum": 0, "inclusive": false, "path": [ "openings", 0, "width" ], "message": "Too small: expected number to be >0" } ] x
+  Opening width mm [1800] <- 0: after=0 alert=[ { "origin": "number", "code": "too_small", "minimum": 0, "inclusive": false, "path": [ "openings", 0, "width" ], "message": "Too small: expected number to be >0" } ] x
+  Opening width mm [1800] <- 99999999: after=99999999 alert=[ { "origin": "number", "code": "too_big", "maximum": 1000000, "inclusive": true, "path": [ "openings", 0, "width" ], "message": "Too big: expected number to be <=1000000" } ] x
+  Opening height mm [2400] <- -5: after=-5 alert=[ { "origin": "number", "code": "too_small", "minimum": 0, "inclusive": false, "path": [ "openings", 0, "height" ], "message": "Too small: expected number to be >0" } ] x
+  Opening height mm [2400] <- 0: after=0 alert=[ { "origin": "number", "code": "too_small", "minimum": 0, "inclusive": false, "path": [ "openings", 0, "height" ], "message": "Too small: expected number to be >0" } ] x
+  Opening height mm [2400] <- 99999999: after=99999999 alert=[ { "origin": "number", "code": "too_big", "maximum": 1000000, "inclusive": true, "path": [ "openings", 0, "height" ], "message": "Too big: expected number to be <=1000000" } ] x
+
+== W01: 4 visible number fields
+  Opening centre along wall mm [3000] <- -5: after=-5 alert=Opening must fit within its host wall. x
+  Opening centre along wall mm [3000] <- 0: after=0 alert=Opening must fit within its host wall. x
+  Opening centre along wall mm [3000] <- 99999999: after=99999999 alert=[ { "origin": "number", "code": "too_big", "maximum": 1000000, "inclusive": true, "path": [ "openings", 1, "offset" ], "message": "Too big: expected number to be <=1000000" } ] x
+  Opening width mm [2400] <- -5: after=-5 alert=[ { "origin": "number", "code": "too_small", "minimum": 0, "inclusive": false, "path": [ "openings", 1, "width" ], "message": "Too small: expected number to be >0" } ] x
+  Opening width mm [2400] <- 0: after=0 alert=[ { "origin": "number", "code": "too_small", "minimum": 0, "inclusive": false, "path": [ "openings", 1, "width" ], "message": "Too small: expected number to be >0" } ] x
+  Opening width mm [2400] <- 99999999: after=99999999 alert=[ { "origin": "number", "code": "too_big", "maximum": 1000000, "inclusive": true, "path": [ "openings", 1, "width" ], "message": "Too big: expected number to be <=1000000" } ] x
+  Opening height mm [1400] <- -5: after=-5 alert=[ { "origin": "number", "code": "too_small", "minimum": 0, "inclusive": false, "path": [ "openings", 1, "height" ], "message": "Too small: expected number to be >0" } ] x
+  Opening height mm [1400] <- 0: after=0 alert=[ { "origin": "number", "code": "too_small", "minimum": 0, "inclusive": false, "path": [ "openings", 1, "height" ], "message": "Too small: expected number to be >0" } ] x
+  Opening height mm [1400] <- 99999999: after=99999999 alert=[ { "origin": "number", "code": "too_big", "maximum": 1000000, "inclusive": true, "path": [ "openings", 1, "height" ], "message": "Too big: expected number to be <=1000000" } ] x
+  Sill height mm [1000] <- -5: after=-5 alert=[ { "origin": "number", "code": "too_small", "minimum": 0, "inclusive": true, "path": [ "openings", 1, "sill" ], "message": "Too small: expected number to be >=0" } ] x
+  Sill height mm [1000] <- 0: after=0 alert=(none)
+  Sill height mm [1000] <- 99999999: after=99999999 alert=[ { "origin": "number", "code": "too_big", "maximum": 1000000, "inclusive": true, "path": [ "openings", 1, "sill" ], "message": "Too big: expected number to be <=1000000" } ] x
+
+== Ground slab: 2 visible number fields
+  Slab thickness mm [150] <- -5: after=-5 alert=[ { "origin": "number", "code": "too_small", "minimum": 0, "inclusive": false, "path": [ "slabs", 0, "thickness" ], "message": "Too small: expected number to be >0" } ] x
+  Slab thickness mm [150] <- 0: after=0 alert=[ { "origin": "number", "code": "too_small", "minimum": 0, "inclusive": false, "path": [ "slabs", 0, "thickness" ], "message": "Too small: expected number to be >0" } ] x
+  Slab thickness mm [150] <- 99999999: after=99999999 alert=[ { "origin": "number", "code": "too_big", "maximum": 1000000, "inclusive": true, "path": [ "slabs", 0, "thickness" ], "message": "Too big: expected number to be <=1000000" } ] x
+  Slab step / level offset mm [0] <- -5: after=-5 alert=(none)
+  Slab step / level offset mm [0] <- 0: after=0 alert=(none)
+  Slab step / level offset mm [0] <- 99999999: after=99999999 alert=[ { "origin": "number", "code": "too_big", "maximum": 1000000, "inclusive": true, "path": [ "slabs", 0, "offset" ], "message": "Too big: expected number to be <=1000000" } ] x
+
+== Main roof: 6 visible number fields
+  Roof bearing above level mm [2700] <- -5: after=-5 alert=(none)
+  Roof bearing above level mm [2700] <- 0: after=0 alert=(none)
+  Roof bearing above level mm [2700] <- 99999999: after=99999999 alert=[ { "origin": "number", "code": "too_big", "maximum": 1000000, "inclusive": true, "path": [ "roofs", 0, "offset" ], "message": "Too big: expected number to be <=1000000" } ] x
+  Eave overhang mm [450] <- -5: after=-5 alert=[ { "origin": "number", "code": "too_small", "minimum": 0, "inclusive": true, "path": [ "roofs", 0, "eaves" ], "message": "Too small: expected number to be >=0" } ] x
+  Eave overhang mm [450] <- 0: after=0 alert=(none)
+  Eave overhang mm [450] <- 99999999: after=99999999 alert=[ { "origin": "number", "code": "too_big", "maximum": 3000, "inclusive": true, "path": [ "roofs", 0, "eaves" ], "message": "Too big: expected number to be <=3000" } ] x
+  Edge 1 pitch degrees [22.5] <- -5: after=-5 alert=[ { "origin": "number", "code": "too_small", "minimum": 0, "inclusive": true, "path": [ "roofs", 0, "edges", 0, "pitch" ], "message": "Too small: expected number to be >=0" } ] x
+  Edge 1 pitch degrees [22.5] <- 0: after=0 alert=(none)
+  Edge 1 pitch degrees [22.5] <- 99999999: after=99999999 alert=[ { "origin": "number", "code": "too_big", "maximum": 89.9, "inclusive": true, "path": [ "roofs", 0, "edges", 0, "pitch" ], "message": "Too big: expected number to be <=89.9" } ] x
+  Edge 2 pitch degrees [22.5] <- -5: after=-5 alert=[ { "origin": "number", "code": "too_small", "minimum": 0, "inclusive": true, "path": [ "roofs", 0, "edges", 1, "pitch" ], "message": "Too small: expected number to be >=0" } ] x
+  Edge 2 pitch degrees [22.5] <- 0: after=0 alert=(none)
+  Edge 2 pitch degrees [22.5] <- 99999999: after=99999999 alert=[ { "origin": "number", "code": "too_big", "maximum": 89.9, "inclusive": true, "path": [ "roofs", 0, "edges", 1, "pitch" ], "message": "Too big: expected number to be <=89.9" } ] x
+  Edge 3 pitch degrees [22.5] <- -5: after=-5 alert=[ { "origin": "number", "code": "too_small", "minimum": 0, "inclusive": true, "path": [ "roofs", 0, "edges", 2, "pitch" ], "message": "Too small: expected number to be >=0" } ] x
+  Edge 3 pitch degrees [22.5] <- 0: after=0 alert=(none)
+  Edge 3 pitch degrees [22.5] <- 99999999: after=99999999 alert=[ { "origin": "number", "code": "too_big", "maximum": 89.9, "inclusive": true, "path": [ "roofs", 0, "edges", 2, "pitch" ], "message": "Too big: expected number to be <=89.9" } ] x
+  Edge 4 pitch degrees [22.5] <- -5: after=-5 alert=[ { "origin": "number", "code": "too_small", "minimum": 0, "inclusive": true, "path": [ "roofs", 0, "edges", 3, "pitch" ], "message": "Too small: expected number to be >=0" } ] x
+  Edge 4 pitch degrees [22.5] <- 0: after=0 alert=(none)
+  Edge 4 pitch degrees [22.5] <- 99999999: after=99999999 alert=[ { "origin": "number", "code": "too_big", "maximum": 89.9, "inclusive": true, "path": [ "roofs", 0, "edges", 3, "pitch" ], "message": "Too big: expected number to be <=89.9" } ] x
+
+== Dimension 175774: 1 visible number fields
+  Dimension offset mm [-650] <- -5: after=-5 alert=(none)
+  Dimension offset mm [-650] <- 0: after=0 alert=(none)
+  Dimension offset mm [-650] <- 99999999: after=99999999 alert=[ { "origin": "number", "code": "too_big", "maximum": 1000000, "inclusive": true, "path": [ "dimensions", 0, "offset" ], "message": "Too big: expected number to be <=1000000" } ] x
+
+== Dimension 8ba96c: 1 visible number fields
+  Dimension offset mm [-650] <- -5: after=-5 alert=(none)
+  Dimension offset mm [-650] <- 0: after=0 alert=(none)
+  Dimension offset mm [-650] <- 99999999: after=99999999 alert=[ { "origin": "number", "code": "too_big", "maximum": 1000000, "inclusive": true, "path": [ "dimensions", 1, "offset" ], "message": "Too big: expected number to be <=1000000" } ] x
+
+== Dimension a6babf: 1 visible number fields
+  Dimension offset mm [-650] <- -5: after=-5 alert=(none)
+  Dimension offset mm [-650] <- 0: after=0 alert=(none)
+  Dimension offset mm [-650] <- 99999999: after=99999999 alert=[ { "origin": "number", "code": "too_big", "maximum": 1000000, "inclusive": true, "path": [ "dimensions", 2, "offset" ], "message": "Too big: expected number to be <=1000000" } ] x
+
+== Dimension cdba4d: 1 visible number fields
+  Dimension offset mm [-650] <- -5: after=-5 alert=(none)
+  Dimension offset mm [-650] <- 0: after=0 alert=(none)
+  Dimension offset mm [-650] <- 99999999: after=99999999 alert=[ { "origin": "number", "code": "too_big", "maximum": 1000000, "inclusive": true, "path": [ "dimensions", 3, "offset" ], "message": "Too big: expected number to be <=1000000" } ] x
+page errors: 0

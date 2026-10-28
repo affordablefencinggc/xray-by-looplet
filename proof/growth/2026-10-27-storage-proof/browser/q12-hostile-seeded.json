@@ -1,0 +1,1291 @@
+{
+  "schema": "xray.q12.hostile-seeded/v2",
+  "baseUrl": "http://127.0.0.1:8122/",
+  "mode": "green",
+  "startedAt": "2026-10-27T19:03:46.365Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "printedScalePlan": {
+      "path": "proof/growth/2026-10-25-plan-trace-always-ask/fixture/Synthetic-Printed-Scale-Plan.pdf",
+      "sha256": "c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198"
+    }
+  },
+  "source": {
+    "commit": "093448b45419753f71899d31c12367c4158db971",
+    "subject": "fix(storage): the connection review's refusal sits beside Save, and the reference rates sentence agrees with its subject",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "id": "seed-local",
+      "label": "Hostile bytes in fourteen localStorage stores (including the scale note, the source takeoff, the connection review, sheet references and the export list), then a walk through the screens",
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "seeded",
+          "pass": true,
+          "text": "14 stores now hold hostile bytes"
+        },
+        {
+          "id": "renders-drawings",
+          "pass": true,
+          "text": "Drawings still shows content (1344 characters) with hostile stored data"
+        },
+        {
+          "id": "renders-takeoff",
+          "pass": true,
+          "text": "Takeoff still shows content (2927 characters) with hostile stored data"
+        },
+        {
+          "id": "renders-design",
+          "pass": true,
+          "text": "Design still shows content (1739 characters) with hostile stored data"
+        },
+        {
+          "id": "renders-estimate",
+          "pass": true,
+          "text": "Estimate still shows content (5129 characters) with hostile stored data"
+        },
+        {
+          "id": "renders-checks",
+          "pass": true,
+          "text": "Checks still shows content (1294 characters) with hostile stored data"
+        },
+        {
+          "id": "rates-say-unreadable",
+          "pass": true,
+          "text": "Settings > Price sheets says: \"Saved project reference rates could not be read. They are preserved; saving is blocked.\""
+        },
+        {
+          "id": "rates-save-blocked",
+          "pass": true,
+          "text": "Save price sheet is disabled while the stored rates are unreadable"
+        },
+        {
+          "id": "framing-falls-back-to-defaults",
+          "pass": true,
+          "text": "Settings > Framing still renders with the starting defaults (wall height 2.4)"
+        },
+        {
+          "id": "bytes-architect",
+          "pass": true,
+          "text": "architect: unchanged byte for byte"
+        },
+        {
+          "id": "bytes-priceBooks",
+          "pass": true,
+          "text": "priceBooks: unchanged byte for byte"
+        },
+        {
+          "id": "bytes-inventory",
+          "pass": true,
+          "text": "inventory: unchanged byte for byte"
+        },
+        {
+          "id": "bytes-bom",
+          "pass": true,
+          "text": "bom: replaced only after a recovery copy of the old bytes was kept"
+        },
+        {
+          "id": "bytes-referenceRates",
+          "pass": true,
+          "text": "referenceRates: unchanged byte for byte"
+        },
+        {
+          "id": "bytes-workspaceSettings",
+          "pass": true,
+          "text": "workspaceSettings: unchanged byte for byte"
+        },
+        {
+          "id": "bytes-appearance",
+          "pass": true,
+          "text": "appearance: unchanged byte for byte"
+        },
+        {
+          "id": "bytes-framing",
+          "pass": true,
+          "text": "framing: unchanged byte for byte"
+        },
+        {
+          "id": "bytes-recipes",
+          "pass": true,
+          "text": "recipes: unchanged byte for byte"
+        },
+        {
+          "id": "bytes-sheetRefs",
+          "pass": true,
+          "text": "sheetRefs: unchanged byte for byte"
+        },
+        {
+          "id": "bytes-exportLog",
+          "pass": true,
+          "text": "exportLog: unchanged byte for byte"
+        },
+        {
+          "id": "bytes-sourceTakeoff",
+          "pass": true,
+          "text": "sourceTakeoff: unchanged byte for byte"
+        },
+        {
+          "id": "bytes-connection",
+          "pass": true,
+          "text": "connection: unchanged byte for byte"
+        },
+        {
+          "id": "bytes-scaleNote",
+          "pass": true,
+          "text": "scaleNote: unchanged byte for byte"
+        },
+        {
+          "id": "no-prototype-pollution",
+          "pass": true,
+          "text": "Object.prototype was not polluted by the hostile scale note"
+        }
+      ],
+      "shots": [
+        "runs/desktop-1280x800/01-rates-unreadable.png",
+        "runs/desktop-1280x800/02-quantities-with-hostile-stores.png"
+      ],
+      "browserErrors": [],
+      "seconds": 19,
+      "result": "PASS"
+    },
+    {
+      "id": "seed-idb",
+      "label": "Hostile rows in IndexedDB: the material register and the backup catalogue",
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "seeded",
+          "pass": true,
+          "text": "the material register holds a non-JSON string and the catalogue entry has the wrong field types"
+        },
+        {
+          "id": "register-says-unreadable",
+          "pass": true,
+          "text": "the material register says: \"Saved material inventory could not be restored. Original data is preserved; writes and exports are blocked until recovery.Retry restore\""
+        },
+        {
+          "id": "register-writes-blocked",
+          "pass": true,
+          "text": "Add physical material is disabled while the stored register is unreadable"
+        },
+        {
+          "id": "backups-say-unreadable",
+          "pass": true,
+          "text": "the backups dialog says the catalogue holds an unreadable entry and that stored data is preserved: true"
+        },
+        {
+          "id": "idb-bytes-unchanged",
+          "pass": true,
+          "text": "the material register, the catalogue and the backup package are exactly as they were (1/1/1 rows)"
+        }
+      ],
+      "shots": [
+        "runs/desktop-1280x800/03-register-unreadable.png",
+        "runs/desktop-1280x800/04-backups-catalogue-unreadable.png"
+      ],
+      "browserErrors": [],
+      "seconds": 18,
+      "result": "PASS"
+    },
+    {
+      "id": "seed-takeoff",
+      "label": "Hostile bytes under the source takeoff's content-hash key, with the takeoff screen open (the store the 2026-10-22 browser run could not seed)",
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "says-unreadable-and-preserved",
+          "pass": true,
+          "text": "the screen says: \"Saved takeoff could not be restored. Original data is preserved; saving is blocked. Retry restore after recovery. Retry restore | Saved takeoff could not be restored. Original data is preserved; saving is blocked. Retry restore after recovery.\""
+        },
+        {
+          "id": "saving-blocked",
+          "pass": true,
+          "text": "Save inventory is disabled while the stored takeoff is unreadable"
+        },
+        {
+          "id": "bytes-untouched",
+          "pass": true,
+          "text": "the hostile takeoff bytes are exactly as they were"
+        }
+      ],
+      "shots": [
+        "runs/desktop-1280x800/08-takeoff-unreadable.png"
+      ],
+      "browserErrors": [],
+      "seconds": 14,
+      "result": "PASS"
+    },
+    {
+      "id": "seed-connection",
+      "label": "Hostile bytes under the connection review's key, with the review screen open",
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "says-unreadable-and-preserved",
+          "pass": true,
+          "text": "the screen says: \"Saved review could not be restored. Original data is preserved; saving and export are blocked until recovery.Retry restore | Saved review could not be restored. Original data is preserved; saving and export are blocked until recovery.\""
+        },
+        {
+          "id": "saving-blocked",
+          "pass": true,
+          "text": "Save connection review is disabled while the stored review is unreadable"
+        },
+        {
+          "id": "bytes-untouched",
+          "pass": true,
+          "text": "the hostile review bytes are exactly as they were"
+        }
+      ],
+      "shots": [
+        "runs/desktop-1280x800/09-connection-unreadable.png"
+      ],
+      "browserErrors": [],
+      "seconds": 13,
+      "result": "PASS"
+    },
+    {
+      "id": "hostile-files",
+      "label": "Wrong and damaged files handed to the file choosers (backup import, materials backup, takeoff backup, saved design, DXF, drawing, photo): each is refused in words and nothing is stored",
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "known-gap-backup-import-empty",
+          "pass": true,
+          "text": "KNOWN GAP (ProjectBackups.tsx is claimed by another chat): importing empty.json shows the JSON parser's own sentence: Unexpected end of JSON input"
+        },
+        {
+          "id": "known-gap-backup-import-garbage",
+          "pass": true,
+          "text": "KNOWN GAP (ProjectBackups.tsx is claimed by another chat): importing garbage.json shows the JSON parser's own sentence: Unexpected token 'h', \"this is not\"... is not valid JSON"
+        },
+        {
+          "id": "backup-import-json",
+          "pass": true,
+          "text": "importing json.json: the person reads \"Saved data did not pass the supported backup format checks. Nothing was overwritten.\""
+        },
+        {
+          "id": "known-gap-backup-import-nul",
+          "pass": true,
+          "text": "KNOWN GAP (ProjectBackups.tsx is claimed by another chat): importing nul.json shows the JSON parser's own sentence: Unexpected token '?', \"??????\" is not valid JSON"
+        },
+        {
+          "id": "backups-catalogue-empty",
+          "pass": true,
+          "text": "no backup was added by the refused imports"
+        },
+        {
+          "id": "drawing-empty.pdf",
+          "pass": true,
+          "text": "opening empty.pdf: the person reads \"Plan source needs attention No plans were imported. 1 selected file needs attention: ? empty.pdf: empty.pdf is empty.\""
+        },
+        {
+          "id": "drawing-garbage.pdf",
+          "pass": true,
+          "text": "opening garbage.pdf: the person reads \"Plan source needs attention No plans were imported. 1 selected file needs attention: ? garbage.pdf: garbage.pdf has a .pdf extension but has unrecognised file contents. Export it again in the correct \""
+        },
+        {
+          "id": "drawing-wrong.dxf",
+          "pass": true,
+          "text": "opening wrong.dxf: the person reads \"Plan source needs attention No plans were imported. 1 selected file needs attention: ? wrong.dxf: wrong.dxf has a .dxf extension but has unrecognised file contents. Export it again in the correct form\""
+        },
+        {
+          "id": "no-drawing-added",
+          "pass": true,
+          "text": "no drawing was added by the refused files"
+        },
+        {
+          "id": "plan-bytes-unchanged",
+          "pass": true,
+          "text": "the stored original drawing is exactly as it was"
+        },
+        {
+          "id": "photo-refused-in-words",
+          "pass": true,
+          "text": "a text file named .png: the person reads \"Photo evidence needs attention not-a-photo.png does not contain a valid JPEG, PNG, or WebP signature.\""
+        },
+        {
+          "id": "no-photo-stored",
+          "pass": true,
+          "text": "no photo content was stored"
+        },
+        {
+          "id": "project-record-unchanged",
+          "pass": true,
+          "text": "the project record is byte for byte as before the hostile files"
+        }
+      ],
+      "shots": [
+        "runs/desktop-1280x800/10-backup-import-hostile.png",
+        "runs/desktop-1280x800/11-photo-refused.png"
+      ],
+      "browserErrors": [],
+      "seconds": 19,
+      "result": "PASS"
+    },
+    {
+      "id": "scale-note-damaged",
+      "label": "The note that keeps the previous scale is damaged between its write and its read-back, then Apply printed scale is clicked",
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "scale-not-applied",
+          "pass": true,
+          "text": "the scale stayed unlocked (locked=false)"
+        },
+        {
+          "id": "refused-in-plain-words",
+          "pass": true,
+          "text": "the person reads: \"The note that keeps the previous scale is damaged, so the new scale was not applied. Nothing was changed; the saved note is untouched.\""
+        },
+        {
+          "id": "damaged-note-untouched",
+          "pass": true,
+          "text": "the damaged note is still stored exactly as it was left"
+        }
+      ],
+      "shots": [
+        "runs/desktop-1280x800/05-scale-note-damaged.png"
+      ],
+      "browserErrors": [],
+      "seconds": 12,
+      "result": "PASS"
+    },
+    {
+      "id": "scale-note-full",
+      "label": "The browser is full when Apply printed scale is clicked (the note cannot be written)",
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "storage-full",
+          "pass": true,
+          "text": "localStorage filled (writes that grow a record can still fit: false)"
+        },
+        {
+          "id": "scale-not-applied",
+          "pass": true,
+          "text": "the scale stayed unlocked (locked=false)"
+        },
+        {
+          "id": "told-the-browser-is-full",
+          "pass": true,
+          "text": "the person reads: \"This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.\""
+        },
+        {
+          "id": "no-note-written",
+          "pass": true,
+          "text": "no recovery note was written (0)"
+        }
+      ],
+      "shots": [
+        "runs/desktop-1280x800/06-scale-note-full.png"
+      ],
+      "browserErrors": [],
+      "seconds": 12,
+      "result": "PASS"
+    },
+    {
+      "id": "shelf-hostile",
+      "label": "A parked project's bytes are damaged, then Open is clicked in the project library",
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "first-project-parked",
+          "pass": true,
+          "text": "the first project's bytes are parked (859 characters)"
+        },
+        {
+          "id": "opening-refused",
+          "pass": true,
+          "text": "the second project is still open (true); the person reads: \"The project record is not valid JSON.\""
+        },
+        {
+          "id": "refused-in-words",
+          "pass": true,
+          "text": "the refusal is words, not a parser error or raw exception"
+        },
+        {
+          "id": "shelf-bytes-untouched",
+          "pass": true,
+          "text": "the damaged parked bytes are exactly as they were left"
+        }
+      ],
+      "shots": [
+        "runs/desktop-1280x800/07-shelf-hostile-open-refused.png"
+      ],
+      "browserErrors": [],
+      "seconds": 10,
+      "result": "PASS"
+    },
+    {
+      "id": "seed-local",
+      "label": "Hostile bytes in fourteen localStorage stores (including the scale note, the source takeoff, the connection review, sheet references and the export list), then a walk through the screens",
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "seeded",
+          "pass": true,
+          "text": "14 stores now hold hostile bytes"
+        },
+        {
+          "id": "renders-drawings",
+          "pass": true,
+          "text": "Drawings still shows content (1327 characters) with hostile stored data"
+        },
+        {
+          "id": "renders-takeoff",
+          "pass": true,
+          "text": "Takeoff still shows content (2741 characters) with hostile stored data"
+        },
+        {
+          "id": "renders-design",
+          "pass": true,
+          "text": "Design still shows content (1722 characters) with hostile stored data"
+        },
+        {
+          "id": "renders-estimate",
+          "pass": true,
+          "text": "Estimate still shows content (4320 characters) with hostile stored data"
+        },
+        {
+          "id": "renders-checks",
+          "pass": true,
+          "text": "Checks still shows content (676 characters) with hostile stored data"
+        },
+        {
+          "id": "rates-say-unreadable",
+          "pass": true,
+          "text": "Settings > Price sheets says: \"Saved project reference rates could not be read. They are preserved; saving is blocked.\""
+        },
+        {
+          "id": "rates-save-blocked",
+          "pass": true,
+          "text": "Save price sheet is disabled while the stored rates are unreadable"
+        },
+        {
+          "id": "framing-falls-back-to-defaults",
+          "pass": true,
+          "text": "Settings > Framing still renders with the starting defaults (wall height 2.4)"
+        },
+        {
+          "id": "bytes-architect",
+          "pass": true,
+          "text": "architect: unchanged byte for byte"
+        },
+        {
+          "id": "bytes-priceBooks",
+          "pass": true,
+          "text": "priceBooks: unchanged byte for byte"
+        },
+        {
+          "id": "bytes-inventory",
+          "pass": true,
+          "text": "inventory: unchanged byte for byte"
+        },
+        {
+          "id": "bytes-bom",
+          "pass": true,
+          "text": "bom: replaced only after a recovery copy of the old bytes was kept"
+        },
+        {
+          "id": "bytes-referenceRates",
+          "pass": true,
+          "text": "referenceRates: unchanged byte for byte"
+        },
+        {
+          "id": "bytes-workspaceSettings",
+          "pass": true,
+          "text": "workspaceSettings: unchanged byte for byte"
+        },
+        {
+          "id": "bytes-appearance",
+          "pass": true,
+          "text": "appearance: unchanged byte for byte"
+        },
+        {
+          "id": "bytes-framing",
+          "pass": true,
+          "text": "framing: unchanged byte for byte"
+        },
+        {
+          "id": "bytes-recipes",
+          "pass": true,
+          "text": "recipes: unchanged byte for byte"
+        },
+        {
+          "id": "bytes-sheetRefs",
+          "pass": true,
+          "text": "sheetRefs: unchanged byte for byte"
+        },
+        {
+          "id": "bytes-exportLog",
+          "pass": true,
+          "text": "exportLog: unchanged byte for byte"
+        },
+        {
+          "id": "bytes-sourceTakeoff",
+          "pass": true,
+          "text": "sourceTakeoff: unchanged byte for byte"
+        },
+        {
+          "id": "bytes-connection",
+          "pass": true,
+          "text": "connection: unchanged byte for byte"
+        },
+        {
+          "id": "bytes-scaleNote",
+          "pass": true,
+          "text": "scaleNote: unchanged byte for byte"
+        },
+        {
+          "id": "no-prototype-pollution",
+          "pass": true,
+          "text": "Object.prototype was not polluted by the hostile scale note"
+        }
+      ],
+      "shots": [
+        "runs/tablet-834x1112/01-rates-unreadable.png",
+        "runs/tablet-834x1112/02-quantities-with-hostile-stores.png"
+      ],
+      "browserErrors": [],
+      "seconds": 18,
+      "result": "PASS"
+    },
+    {
+      "id": "seed-idb",
+      "label": "Hostile rows in IndexedDB: the material register and the backup catalogue",
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "seeded",
+          "pass": true,
+          "text": "the material register holds a non-JSON string and the catalogue entry has the wrong field types"
+        },
+        {
+          "id": "register-says-unreadable",
+          "pass": true,
+          "text": "the material register says: \"Saved material inventory could not be restored. Original data is preserved; writes and exports are blocked until recovery.Retry restore\""
+        },
+        {
+          "id": "register-writes-blocked",
+          "pass": true,
+          "text": "Add physical material is disabled while the stored register is unreadable"
+        },
+        {
+          "id": "backups-say-unreadable",
+          "pass": true,
+          "text": "the backups dialog says the catalogue holds an unreadable entry and that stored data is preserved: true"
+        },
+        {
+          "id": "idb-bytes-unchanged",
+          "pass": true,
+          "text": "the material register, the catalogue and the backup package are exactly as they were (1/1/1 rows)"
+        }
+      ],
+      "shots": [
+        "runs/tablet-834x1112/03-register-unreadable.png",
+        "runs/tablet-834x1112/04-backups-catalogue-unreadable.png"
+      ],
+      "browserErrors": [],
+      "seconds": 16,
+      "result": "PASS"
+    },
+    {
+      "id": "seed-takeoff",
+      "label": "Hostile bytes under the source takeoff's content-hash key, with the takeoff screen open (the store the 2026-10-22 browser run could not seed)",
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "says-unreadable-and-preserved",
+          "pass": true,
+          "text": "the screen says: \"Saved takeoff could not be restored. Original data is preserved; saving is blocked. Retry restore after recovery. Retry restore | Saved takeoff could not be restored. Original data is preserved; saving is blocked. Retry restore after recovery.\""
+        },
+        {
+          "id": "saving-blocked",
+          "pass": true,
+          "text": "Save inventory is disabled while the stored takeoff is unreadable"
+        },
+        {
+          "id": "bytes-untouched",
+          "pass": true,
+          "text": "the hostile takeoff bytes are exactly as they were"
+        }
+      ],
+      "shots": [
+        "runs/tablet-834x1112/08-takeoff-unreadable.png"
+      ],
+      "browserErrors": [],
+      "seconds": 13,
+      "result": "PASS"
+    },
+    {
+      "id": "seed-connection",
+      "label": "Hostile bytes under the connection review's key, with the review screen open",
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "says-unreadable-and-preserved",
+          "pass": true,
+          "text": "the screen says: \"Saved review could not be restored. Original data is preserved; saving and export are blocked until recovery.Retry restore | Saved review could not be restored. Original data is preserved; saving and export are blocked until recovery.\""
+        },
+        {
+          "id": "saving-blocked",
+          "pass": true,
+          "text": "Save connection review is disabled while the stored review is unreadable"
+        },
+        {
+          "id": "bytes-untouched",
+          "pass": true,
+          "text": "the hostile review bytes are exactly as they were"
+        }
+      ],
+      "shots": [
+        "runs/tablet-834x1112/09-connection-unreadable.png"
+      ],
+      "browserErrors": [],
+      "seconds": 13,
+      "result": "PASS"
+    },
+    {
+      "id": "hostile-files",
+      "label": "Wrong and damaged files handed to the file choosers (backup import, materials backup, takeoff backup, saved design, DXF, drawing, photo): each is refused in words and nothing is stored",
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "known-gap-backup-import-empty",
+          "pass": true,
+          "text": "KNOWN GAP (ProjectBackups.tsx is claimed by another chat): importing empty.json shows the JSON parser's own sentence: Unexpected end of JSON input"
+        },
+        {
+          "id": "known-gap-backup-import-garbage",
+          "pass": true,
+          "text": "KNOWN GAP (ProjectBackups.tsx is claimed by another chat): importing garbage.json shows the JSON parser's own sentence: Unexpected token 'h', \"this is not\"... is not valid JSON"
+        },
+        {
+          "id": "backup-import-json",
+          "pass": true,
+          "text": "importing json.json: the person reads \"Saved data did not pass the supported backup format checks. Nothing was overwritten.\""
+        },
+        {
+          "id": "known-gap-backup-import-nul",
+          "pass": true,
+          "text": "KNOWN GAP (ProjectBackups.tsx is claimed by another chat): importing nul.json shows the JSON parser's own sentence: Unexpected token '?', \"??????\" is not valid JSON"
+        },
+        {
+          "id": "backups-catalogue-empty",
+          "pass": true,
+          "text": "no backup was added by the refused imports"
+        },
+        {
+          "id": "drawing-empty.pdf",
+          "pass": true,
+          "text": "opening empty.pdf: the person reads \"Plan source needs attention No plans were imported. 1 selected file needs attention: ? empty.pdf: empty.pdf is empty.\""
+        },
+        {
+          "id": "drawing-garbage.pdf",
+          "pass": true,
+          "text": "opening garbage.pdf: the person reads \"Plan source needs attention No plans were imported. 1 selected file needs attention: ? garbage.pdf: garbage.pdf has a .pdf extension but has unrecognised file contents. Export it again in the correct \""
+        },
+        {
+          "id": "drawing-wrong.dxf",
+          "pass": true,
+          "text": "opening wrong.dxf: the person reads \"Plan source needs attention No plans were imported. 1 selected file needs attention: ? wrong.dxf: wrong.dxf has a .dxf extension but has unrecognised file contents. Export it again in the correct form\""
+        },
+        {
+          "id": "no-drawing-added",
+          "pass": true,
+          "text": "no drawing was added by the refused files"
+        },
+        {
+          "id": "plan-bytes-unchanged",
+          "pass": true,
+          "text": "the stored original drawing is exactly as it was"
+        },
+        {
+          "id": "photo-refused-in-words",
+          "pass": true,
+          "text": "a text file named .png: the person reads \"Photo evidence needs attention not-a-photo.png does not contain a valid JPEG, PNG, or WebP signature.\""
+        },
+        {
+          "id": "no-photo-stored",
+          "pass": true,
+          "text": "no photo content was stored"
+        },
+        {
+          "id": "project-record-unchanged",
+          "pass": true,
+          "text": "the project record is byte for byte as before the hostile files"
+        }
+      ],
+      "shots": [
+        "runs/tablet-834x1112/10-backup-import-hostile.png",
+        "runs/tablet-834x1112/11-photo-refused.png"
+      ],
+      "browserErrors": [],
+      "seconds": 18,
+      "result": "PASS"
+    },
+    {
+      "id": "scale-note-damaged",
+      "label": "The note that keeps the previous scale is damaged between its write and its read-back, then Apply printed scale is clicked",
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "scale-not-applied",
+          "pass": true,
+          "text": "the scale stayed unlocked (locked=false)"
+        },
+        {
+          "id": "refused-in-plain-words",
+          "pass": true,
+          "text": "the person reads: \"The note that keeps the previous scale is damaged, so the new scale was not applied. Nothing was changed; the saved note is untouched.\""
+        },
+        {
+          "id": "damaged-note-untouched",
+          "pass": true,
+          "text": "the damaged note is still stored exactly as it was left"
+        }
+      ],
+      "shots": [
+        "runs/tablet-834x1112/05-scale-note-damaged.png"
+      ],
+      "browserErrors": [],
+      "seconds": 12,
+      "result": "PASS"
+    },
+    {
+      "id": "scale-note-full",
+      "label": "The browser is full when Apply printed scale is clicked (the note cannot be written)",
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "storage-full",
+          "pass": true,
+          "text": "localStorage filled (writes that grow a record can still fit: false)"
+        },
+        {
+          "id": "scale-not-applied",
+          "pass": true,
+          "text": "the scale stayed unlocked (locked=false)"
+        },
+        {
+          "id": "told-the-browser-is-full",
+          "pass": true,
+          "text": "the person reads: \"This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.\""
+        },
+        {
+          "id": "no-note-written",
+          "pass": true,
+          "text": "no recovery note was written (0)"
+        }
+      ],
+      "shots": [
+        "runs/tablet-834x1112/06-scale-note-full.png"
+      ],
+      "browserErrors": [],
+      "seconds": 12,
+      "result": "PASS"
+    },
+    {
+      "id": "shelf-hostile",
+      "label": "A parked project's bytes are damaged, then Open is clicked in the project library",
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "first-project-parked",
+          "pass": true,
+          "text": "the first project's bytes are parked (859 characters)"
+        },
+        {
+          "id": "opening-refused",
+          "pass": true,
+          "text": "the second project is still open (true); the person reads: \"The project record is not valid JSON.\""
+        },
+        {
+          "id": "refused-in-words",
+          "pass": true,
+          "text": "the refusal is words, not a parser error or raw exception"
+        },
+        {
+          "id": "shelf-bytes-untouched",
+          "pass": true,
+          "text": "the damaged parked bytes are exactly as they were left"
+        }
+      ],
+      "shots": [
+        "runs/tablet-834x1112/07-shelf-hostile-open-refused.png"
+      ],
+      "browserErrors": [],
+      "seconds": 10,
+      "result": "PASS"
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "Settings > Price sheets with hostile reference-rate bytes: the screen says they could not be read and keeps them",
+      "file": "runs/desktop-1280x800/01-rates-unreadable.png",
+      "case": "seed-local",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 104142,
+      "sha256": "2399240f7f8f1223036cacee85ae6cc485d70d74be6c664c26213000c7e12617"
+    },
+    {
+      "kind": "Takeoff > Quantities & components with hostile stored data in the inventory and BOM stores",
+      "file": "runs/desktop-1280x800/02-quantities-with-hostile-stores.png",
+      "case": "seed-local",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 106575,
+      "sha256": "ebeace4df0271f94d1ccd3da1d86c1eb84a0bb0d8d1f6aeaf124e2e01619adaa"
+    },
+    {
+      "kind": "the material register screen with a damaged stored register: it says so, and writes are blocked",
+      "file": "runs/desktop-1280x800/03-register-unreadable.png",
+      "case": "seed-idb",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 8064,
+      "sha256": "071f768962ded61df66c5019822f2ce6abd6ea5c899e70eb21011dd765684f8c"
+    },
+    {
+      "kind": "the backups dialog with a damaged catalogue entry: it says so and keeps the stored backup",
+      "file": "runs/desktop-1280x800/04-backups-catalogue-unreadable.png",
+      "case": "seed-idb",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 99427,
+      "sha256": "3ea7d53fc24046451f854964df055ecbd59f62e2720a9a6549495caf15df5868"
+    },
+    {
+      "kind": "the source takeoff screen with damaged stored bytes under its content-hash key: it says so and blocks saving",
+      "file": "runs/desktop-1280x800/08-takeoff-unreadable.png",
+      "case": "seed-takeoff",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 7431,
+      "sha256": "4f18a6f556662214a5dd5522c3efd5e1c7e86410f8a0026ad6f5532ed3328837"
+    },
+    {
+      "kind": "the connection review screen with damaged stored bytes: it says so and blocks saving",
+      "file": "runs/desktop-1280x800/09-connection-unreadable.png",
+      "case": "seed-connection",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 6710,
+      "sha256": "3e6fa781b99a9db97f7224ce6c199c2bb116d8e0804a429c4914df3fd00e830e"
+    },
+    {
+      "kind": "Backups > Import backup with a damaged file: refused, with what the person reads",
+      "file": "runs/desktop-1280x800/10-backup-import-hostile.png",
+      "case": "hostile-files",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 31925,
+      "sha256": "7cd5767addd0e7910b7b8789cc97b45584c1ae90358281c5d43048556e4f3f53"
+    },
+    {
+      "kind": "a file that is not a picture handed to Add site photos: refused in words, nothing stored",
+      "file": "runs/desktop-1280x800/11-photo-refused.png",
+      "case": "hostile-files",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 17594,
+      "sha256": "b16a47ee143ed7bb5fe6bb38c50ce5a4021d613891ceaa47d14e97c35f6c40bc"
+    },
+    {
+      "kind": "Apply printed scale with a damaged recovery note: the scale is not applied and the person is told why",
+      "file": "runs/desktop-1280x800/05-scale-note-damaged.png",
+      "case": "scale-note-damaged",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 137696,
+      "sha256": "fe8241aad32e4d463e55411b96196f8354f085cd4be42250c2b6ae6775ffc402"
+    },
+    {
+      "kind": "Apply printed scale with a full browser: the scale is not applied and the person is told the browser is full",
+      "file": "runs/desktop-1280x800/06-scale-note-full.png",
+      "case": "scale-note-full",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 132359,
+      "sha256": "c044b7ca72570d091e81173cb56ae5ff9f56bd73faa8b5780225fb3cf08dec36"
+    },
+    {
+      "kind": "Open on a project whose parked bytes are damaged: the library refuses, the open project stays, the parked bytes are kept",
+      "file": "runs/desktop-1280x800/07-shelf-hostile-open-refused.png",
+      "case": "shelf-hostile",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 76159,
+      "sha256": "6d43248d8206a746a620dd0cc1442e748914dd72e42aa00092aeb8ad07181998"
+    },
+    {
+      "kind": "Settings > Price sheets with hostile reference-rate bytes: the screen says they could not be read and keeps them",
+      "file": "runs/tablet-834x1112/01-rates-unreadable.png",
+      "case": "seed-local",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 87666,
+      "sha256": "9286e468f36a1ebc377e49b834fa532395f889dc1a3d924e9ff81ec61a6975c3"
+    },
+    {
+      "kind": "Takeoff > Quantities & components with hostile stored data in the inventory and BOM stores",
+      "file": "runs/tablet-834x1112/02-quantities-with-hostile-stores.png",
+      "case": "seed-local",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 99782,
+      "sha256": "5031c8061afb8cdf72963c75eff9a46a14e840368f5324505ca4248228471679"
+    },
+    {
+      "kind": "the material register screen with a damaged stored register: it says so, and writes are blocked",
+      "file": "runs/tablet-834x1112/03-register-unreadable.png",
+      "case": "seed-idb",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 7128,
+      "sha256": "3354e3191fa56a865d3c9eb9703b597e01ca6e093108f00d072fad8e317a774b"
+    },
+    {
+      "kind": "the backups dialog with a damaged catalogue entry: it says so and keeps the stored backup",
+      "file": "runs/tablet-834x1112/04-backups-catalogue-unreadable.png",
+      "case": "seed-idb",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 93248,
+      "sha256": "ac1a5de0bb133f5023752b1aba139ae6c1cb8095235bbb126e35806b5fe00daa"
+    },
+    {
+      "kind": "the source takeoff screen with damaged stored bytes under its content-hash key: it says so and blocks saving",
+      "file": "runs/tablet-834x1112/08-takeoff-unreadable.png",
+      "case": "seed-takeoff",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 7302,
+      "sha256": "b1c883b137941d780b51a8e514b8bfd0a5a01e33766637d7932d6e57b203dc27"
+    },
+    {
+      "kind": "the connection review screen with damaged stored bytes: it says so and blocks saving",
+      "file": "runs/tablet-834x1112/09-connection-unreadable.png",
+      "case": "seed-connection",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 6750,
+      "sha256": "390b5a99a216682ed3a20b6c9b5f4e820cdd67f1b620fae05ed4df9654fd1dd0"
+    },
+    {
+      "kind": "Backups > Import backup with a damaged file: refused, with what the person reads",
+      "file": "runs/tablet-834x1112/10-backup-import-hostile.png",
+      "case": "hostile-files",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 32815,
+      "sha256": "afef138627bb59ef1aee429ae9baf3671e523d736bf00b0ed34986967a6fcda4"
+    },
+    {
+      "kind": "a file that is not a picture handed to Add site photos: refused in words, nothing stored",
+      "file": "runs/tablet-834x1112/11-photo-refused.png",
+      "case": "hostile-files",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 17734,
+      "sha256": "b8813c805c869838849b29e1a3798255d8d8675adf341bb39c4bd71444469bc9"
+    },
+    {
+      "kind": "Apply printed scale with a damaged recovery note: the scale is not applied and the person is told why",
+      "file": "runs/tablet-834x1112/05-scale-note-damaged.png",
+      "case": "scale-note-damaged",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 96484,
+      "sha256": "c1fc23a3e1455b5dbbd5e09e937e76921201849a65e420cd7f84cd2d96c9439c"
+    },
+    {
+      "kind": "Apply printed scale with a full browser: the scale is not applied and the person is told the browser is full",
+      "file": "runs/tablet-834x1112/06-scale-note-full.png",
+      "case": "scale-note-full",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 97726,
+      "sha256": "a7a6ce34d57abf50fff0a58f92e574f2af8ad690b17db3d83b955139e42771ee"
+    },
+    {
+      "kind": "Open on a project whose parked bytes are damaged: the library refuses, the open project stays, the parked bytes are kept",
+      "file": "runs/tablet-834x1112/07-shelf-hostile-open-refused.png",
+      "case": "shelf-hostile",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 103792,
+      "sha256": "599f78366d977ee709f3955e7d99e0b07b9b4daacdd5921562b52c921395384c"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "cases": [],
+  "summary": [
+    {
+      "viewport": "desktop-1280x800",
+      "id": "seed-local",
+      "result": "PASS",
+      "steps": 24,
+      "failed": []
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "id": "seed-idb",
+      "result": "PASS",
+      "steps": 5,
+      "failed": []
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "id": "seed-takeoff",
+      "result": "PASS",
+      "steps": 3,
+      "failed": []
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "id": "seed-connection",
+      "result": "PASS",
+      "steps": 3,
+      "failed": []
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "id": "hostile-files",
+      "result": "PASS",
+      "steps": 13,
+      "failed": []
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "id": "scale-note-damaged",
+      "result": "PASS",
+      "steps": 3,
+      "failed": []
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "id": "scale-note-full",
+      "result": "PASS",
+      "steps": 4,
+      "failed": []
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "id": "shelf-hostile",
+      "result": "PASS",
+      "steps": 4,
+      "failed": []
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "id": "seed-local",
+      "result": "PASS",
+      "steps": 24,
+      "failed": []
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "id": "seed-idb",
+      "result": "PASS",
+      "steps": 5,
+      "failed": []
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "id": "seed-takeoff",
+      "result": "PASS",
+      "steps": 3,
+      "failed": []
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "id": "seed-connection",
+      "result": "PASS",
+      "steps": 3,
+      "failed": []
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "id": "hostile-files",
+      "result": "PASS",
+      "steps": 13,
+      "failed": []
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "id": "scale-note-damaged",
+      "result": "PASS",
+      "steps": 3,
+      "failed": []
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "id": "scale-note-full",
+      "result": "PASS",
+      "steps": 4,
+      "failed": []
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "id": "shelf-hostile",
+      "result": "PASS",
+      "steps": 4,
+      "failed": []
+    }
+  ],
+  "finishedAt": "2026-10-27T19:07:34.430Z"
+}

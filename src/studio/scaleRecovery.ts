@@ -10,6 +10,17 @@ export function scaleRecoveryKey(projectId: string, revision: number, sheet: num
   return `xray:scale-recovery:${projectId}:${revision}:${sheet}`;
 }
 
+/**
+ * Reads the note back for the apply step. Damaged, empty or unreadable bytes are not a parser error for the person to decode: the change is refused in words and nothing
+ * is touched. Returns null when no note is stored (the caller's check then refuses with its own sentence).
+ */
+export function readScaleRecovery(storage: Pick<Storage, "getItem">, key: string): unknown {
+  let raw: string | null;
+  try { raw = storage.getItem(key); } catch { throw Error("The note that keeps the previous scale could not be read from this browser, so the new scale was not applied. Nothing was changed."); }
+  if (raw === null || raw === "") return null;
+  try { return JSON.parse(raw); } catch { throw Error("The note that keeps the previous scale is damaged, so the new scale was not applied. Nothing was changed; the saved note is untouched."); }
+}
+
 /** Writes the note and returns its key. A failing write throws and nothing else changes. */
 export function saveScaleRecovery(storage: Pick<Storage, "setItem">, sheet: number, note: ScaleRecoveryNote): string {
   const key = scaleRecoveryKey(note.projectId, note.revision, sheet);

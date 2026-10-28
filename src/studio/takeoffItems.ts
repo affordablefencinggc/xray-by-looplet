@@ -512,6 +512,15 @@ function sameReviewScope(review: TakeoffOverlapReview, pair: TakeoffOverlapPair)
 }
 
 /**
+ * The key that groups markers by sheet and takeoff item: the sheet number, a NUL character, the item id. A sheet number cannot contain a NUL, so two different pairs never
+ * give one key. The separator was a raw NUL byte in this file, so grep, ripgrep and other search tools read the whole file as binary and showed no lines from it, and a tool that
+ * rewrites the file could drop the byte; it is written as an escape now and the value is the same.
+ */
+export function markerGroupKey(sheet: number, itemId: string): string {
+  return `${sheet}\u0000${itemId}`;
+}
+
+/**
  * Finds count markers that sit on top of each other on the same sheet and takeoff item. Like line
  * overlap it never decides which one is the duplicate: a close pair is held until an operator keeps
  * both or excludes one, and a decision binds to the source hash and to both marker positions.
@@ -535,7 +544,7 @@ function detectMarkerDuplicatePairs(
       annotation.points.length !== 1 || !Number.isFinite(annotation.points[0].x) || !Number.isFinite(annotation.points[0].y)
     ) continue;
     const point = annotation.points[0];
-    const key = `${measurement.sheet} ${measurement.itemId}`;
+    const key = markerGroupKey(measurement.sheet, measurement.itemId);
     const group = groups.get(key) ?? [];
     group.push({ measurement, point, fingerprint: sha256Hex([point.x, point.y]) });
     groups.set(key, group);

@@ -11,6 +11,7 @@ import {
   area,
   type ArchitectProject,
 } from "./model.ts";
+import { describeDesignError } from "./designProblems.ts";
 import {
   wallSolids,
   rooms,
@@ -531,4 +532,46 @@ test('near-aligned layered walls remain closed and subtract hosted openings with
       assert.ok(Math.abs(healed - net - .9 * 2.1 * .26) < 1e-6);
     }
   }
+});
+
+// U-09: a refused design edit says what was refused, not a JSON dump of the schema issue.
+function refusal(edit: (p: ArchitectProject) => void): { message: string; draft: ArchitectProject } {
+  const draft = structuredClone(demonstration("u09"));
+  edit(draft);
+  try { validateProject(draft); } catch (error) { return { message: describeDesignError(error, draft), draft }; }
+  assert.fail("the edit was meant to be refused");
+}
+
+test('a refused design edit is named in words with the object as the inspector names it, the limit and its unit', () => {
+  const wall = demonstration("u09").walls[0], opening = demonstration("u09").openings[0], roof = demonstration("u09").roofs[0], slab = demonstration("u09").slabs[0];
+  assert.equal(refusal(p => { p.walls[0].height = -5; }).message, `${wall.name} height must be greater than 0 mm. The design was not changed.`);
+  assert.equal(refusal(p => { p.walls[0].height = 0; }).message, `${wall.name} height must be greater than 0 mm. The design was not changed.`);
+  assert.equal(refusal(p => { p.walls[0].height = 99999999; }).message, `${wall.name} height must be 1,000,000 mm or less. The design was not changed.`);
+  assert.equal(refusal(p => { p.openings[0].width = 0; }).message, `Opening ${opening.tag} width must be greater than 0 mm. The design was not changed.`);
+  assert.equal(refusal(p => { p.openings[1].sill = -5; }).message, `Opening ${demonstration("u09").openings[1].tag} sill height cannot be below 0 mm. The design was not changed.`);
+  assert.equal(refusal(p => { p.slabs[0].thickness = -5; }).message, `${slab.name} thickness must be greater than 0 mm. The design was not changed.`);
+  assert.equal(refusal(p => { p.roofs[0].eaves = 99999999; }).message, `${roof.name} eave overhang must be 3,000 mm or less. The design was not changed.`);
+  assert.equal(refusal(p => { p.levels[0].height = -5; }).message, `Level ${demonstration("u09").levels[0].name} default ceiling height must be greater than 0 mm. The design was not changed.`);
+  assert.equal(refusal(p => { p.walls[0].a[0] = 99999999; }).message, `${wall.name} start X must be 1,000,000 mm or less. The design was not changed.`);
+  assert.equal(refusal(p => { p.walls[0].b[1] = Infinity; }).message, `${wall.name} end Y must be a number. The design was not changed.`);
+});
+
+test('a roof pitch is named by its edge and given in degrees', () => {
+  const roof = demonstration("u09").roofs[0];
+  assert.equal(refusal(p => { p.roofs[0].edges[2].pitch = 99999999; }).message, `${roof.name} edge 3 pitch must be 89.9 degrees or less. The design was not changed.`);
+  assert.equal(refusal(p => { p.roofs[0].edges[0].pitch = -5; }).message, `${roof.name} edge 1 pitch cannot be below 0 degrees. The design was not changed.`);
+});
+
+test('a refused design edit never shows the schema dump, and says when there are more problems', () => {
+  for (const edit of [(p: ArchitectProject) => { p.walls[0].height = -5; }, (p: ArchitectProject) => { p.openings[0].width = 0; }, (p: ArchitectProject) => { p.roofs[0].edges[1].pitch = -1; }]) {
+    const { message } = refusal(edit);
+    assert.doesNotMatch(message, /origin|too_small|too_big|"code"|\[ \{|Too small|Too big|expected number/);
+  }
+  const two = refusal(p => { p.walls[0].height = -5; p.openings[0].width = 0; }).message;
+  assert.match(two, /\(1 more problem after this\)\./);
+});
+
+test('an error that is not a schema refusal keeps its own message', () => {
+  assert.equal(describeDesignError(new Error("A wall must be at least 1 mm long.")), "A wall must be at least 1 mm long.");
+  assert.equal(describeDesignError("plain"), "plain");
 });

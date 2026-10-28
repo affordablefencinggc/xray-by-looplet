@@ -9,9 +9,12 @@ import { FramingSettingsSection } from "./FramingSettings";
 import { AboutBuildSection } from "./AboutBuildSection";
 import { ROLE_PRESETS, loadRolePreset, saveRolePreset, type RolePreset } from "./rolePreset";
 import { clearLastPanes } from "./lastPane";
+import { checkReferenceRows, type ReferenceRowProblem } from "./formChecks";
+import { FormProblems } from "./FormProblems";
 import {
   emptyReferencePriceSheet,
   persistReferencePriceSheet,
+  ReferenceRatesNotSavedError,
   readReferencePriceSheet,
   type ReferencePriceSheet,
   type ReferencePriceSheetSession,
@@ -60,6 +63,8 @@ export function SettingsRail({
   const [error, setError] = useState("");
   const [widths, setWidths] = useState(DEFAULT_RAILS);
   const [rolePreset, setRolePreset] = useState<RolePreset>(() => loadRolePreset());
+  /** False when the browser would not keep the last "where the app opens" choice: it holds for this visit only. */
+  const [roleKept, setRoleKept] = useState(true);
   useEffect(() => {
     try { setWidths(readRailWidths(localStorage.getItem(RAIL_LAYOUT_KEY))); } catch { /* defaults */ }
     const update = (event: Event) => setWidths(readRailWidths(JSON.stringify((event as CustomEvent).detail)));
@@ -124,6 +129,11 @@ export function SettingsRail({
         ))}
       </nav>
       <div className="settings-content">
+        {s.workspaceSettingsSaveError && (
+          <p role="alert" data-testid="settings-save-warning">
+            Your last choice shows for this visit only and will not be there after a reload. {s.workspaceSettingsSaveError}
+          </p>
+        )}
         {section === "Appearance" && (
           <>
             <h3>Themes & model appearance</h3>
@@ -170,10 +180,12 @@ export function SettingsRail({
             <div className="settings-actions" role="group" aria-label="Role preset">
               {ROLE_PRESETS.map((preset) => (
                 <button key={preset.id} className="pill" aria-pressed={rolePreset === preset.id} title={preset.detail}
-                  onClick={() => { setRolePreset(preset.id); saveRolePreset(preset.id); clearLastPanes(localStorage); }}>{preset.label}</button>
+                  onClick={() => { setRolePreset(preset.id); saveRolePreset(preset.id); clearLastPanes(localStorage); setRoleKept(loadRolePreset() === preset.id); }}>{preset.label}</button>
               ))}
             </div>
-            <p role="status">{ROLE_PRESETS.find((preset) => preset.id === rolePreset)?.detail} Kept on this device for this browser profile; there are no accounts yet.</p>
+            <p role="status">{ROLE_PRESETS.find((preset) => preset.id === rolePreset)?.detail} {roleKept
+              ? "Kept on this device for this browser profile; there are no accounts yet."
+              : `This choice is for this visit only: this browser could not keep it, so after a reload the app will open on ${ROLE_PRESETS[0].opensOn} again. Free some space (for example delete old projects or backups) and choose it again.`}</p>
             <h3>Menu widths</h3>
             <p>Drag either inner menu edge, or set its default width here.</p>
             {(["left", "right"] as const).map((side) => (
@@ -349,6 +361,9 @@ type PriceRow = ReferencePriceSheet["rows"][number];
 type PriceSheetUiState = { session: ReferencePriceSheetSession; status: string };
 function PriceSheets({ projectId }: { projectId: string }) {
   const [state, setState] = useState<PriceSheetUiState | null>(null);
+  // What the last press of Save price sheet refused, by line and box. Typing in any line clears it: a refusal belongs to what was typed when it was shown.
+  const [refused, setRefused] = useState<ReferenceRowProblem[]>([]);
+  const invalid = (row: number, field: ReferenceRowProblem["field"]) => refused.some((p) => p.row === row && p.field === field) || undefined;
   // Rendering is synchronous, while the storage read is an effect. Keep the
   // old state hidden during that handoff rather than momentarily showing A's
   // rates in B's settings panel.
@@ -365,22 +380,16 @@ function PriceSheets({ projectId }: { projectId: string }) {
     return () => { active = false; };
   }, [projectId]);
   const update = (change: (value: ReferencePriceSheet) => ReferencePriceSheet) => {
+    setRefused([]);
     setState(previous => !previous || previous.session.projectId !== projectId ? previous : {
       session: { ...previous.session, value: change(previous.session.value) }, status: "",
     });
   };
   const save = () => {
-    if (
-      rows.some(
-        (r) =>
-          !r.description.trim() ||
-          !r.unit.trim() ||
-          !r.rate.trim() ||
-          !Number.isFinite(Number(r.rate)) ||
-          Number(r.rate) < 0,
-      )
-    ) {
-      setState(previous => !previous || previous.session.projectId !== projectId ? previous : { ...previous, status: "Each line needs a description, unit and non-negative rate." });
+    const found = checkReferenceRows(rows);
+    if (found.length) {
+      setRefused(found);
+      setState(previous => !previous || previous.session.projectId !== projectId ? previous : { ...previous, status: "" });
       return;
     }
     // The global store check protects a click captured on the outgoing panel
@@ -390,8 +399,10 @@ function PriceSheets({ projectId }: { projectId: string }) {
       const saved = persistReferencePriceSheet(localStorage, session, { currency, rows });
       if (useStudio.getState().job.id !== projectId) return;
       setState(previous => !previous || previous.session.projectId !== projectId ? previous : { session: saved, status: "Project reference rates saved on this device." });
-    } catch {
-      setState(previous => !previous || previous.session.projectId !== projectId ? previous : { ...previous, status: "Could not save. Your previous project reference rates are preserved." });
+    } catch (error) {
+      // A full browser and a newer copy in another window are different problems with different next steps: say which one it was.
+      const why = error instanceof ReferenceRatesNotSavedError ? error.message : "Could not save. Your previous project reference rates are preserved.";
+      setState(previous => !previous || previous.session.projectId !== projectId ? previous : { ...previous, status: why });
     }
   };
   return (
@@ -420,6 +431,8 @@ function PriceSheets({ projectId }: { projectId: string }) {
           <div key={r.id}>
             <input
               aria-label={`Description ${i + 1}`}
+              aria-invalid={invalid(i, "description")}
+              aria-describedby={invalid(i, "description") ? "price-sheet-problems" : undefined}
               placeholder="Material or service"
               maxLength={200}
               value={r.description}
@@ -430,6 +443,8 @@ function PriceSheets({ projectId }: { projectId: string }) {
             />
             <input
               aria-label={`Unit ${i + 1}`}
+              aria-invalid={invalid(i, "unit")}
+              aria-describedby={invalid(i, "unit") ? "price-sheet-problems" : undefined}
               placeholder="m, m², each"
               maxLength={30}
               value={r.unit}
@@ -440,6 +455,8 @@ function PriceSheets({ projectId }: { projectId: string }) {
             />
             <input
               aria-label={`Rate ${i + 1}`}
+              aria-invalid={invalid(i, "rate")}
+              aria-describedby={invalid(i, "rate") ? "price-sheet-problems" : undefined}
               type="number"
               min="0"
               step="0.01"
@@ -479,6 +496,7 @@ function PriceSheets({ projectId }: { projectId: string }) {
           Save price sheet
         </button>
       </div>
+      <FormProblems id="price-sheet-problems" headline="Not saved. What you typed is still here." problems={refused.map((p) => p.message)} />
       <p role="status">{status}</p>
     </>
   );

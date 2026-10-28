@@ -3958,9 +3958,17 @@ Proof: `proof/growth/2026-10-25-r08-record-restore/steps/R-07.md` and `proof/gro
 
 R-01 Orbit, pan, zoom and fit: 48 desktop/tablet captures refreshed on integrated code with no source changes; remains verified. R-02 Walk and fly navigation: 38 captures refreshed on integrated code with no source changes; remains verified. R-14 Image/video export and accessibility: 24 captures refreshed on integrated code with no source changes; remains partial because video export, AI render download and screen-reader behavior remain untested. Refreshed captures were opened and inspected; the 12 separately preserved R-02 red-picker captures were excluded and left unopened.
 
-The integrated source suite passed 4,454 tests, skipped one and failed zero. TypeScript checking and the local web build exited 0; the build ran under a Windows Job Object CPU cap of 20 percent, read back before resuming the build process. Planning and governance tests passed 78/78. Browser evidence used synthetic fixtures, headless Chromium, desktop 1280x800 and tablet 834x1112, and a pointer-lock guard before every page navigation. No packages were installed.
+The integrated source suite passed 4,454 tests, skipped one and failed zero. TypeScript checking and the local web build exited 0; the build ran under a Windows Job Object CPU cap of 20 percent, read back before resuming the build process. Planning and governance tests passed 78/78. Browser evidence used a synthetic plan trace for the T7 backup and restore journey, plus the bundled public Ruffles reconstruction for the R-01/R-02/R-14 replays and the R-07 high-density journey. Runs used headless Chromium at desktop 1280x800 and tablet 834x1112, with a pointer-lock guard before each page navigation. No customer plan or package install was used.
 
 Proof package: `proof/growth/2026-10-27-r08-r07-recorded-view-backup-export/`. The final commit pins for R-01, R-02, R-07, R-08 and R-14 are recorded by their H2 verifiers. No production, native, hardware or customer-plan claim is made.
+
+### Independent-review corrections (2026-10-28)
+
+The R-07/R-08 review fixes and their browser evidence are recorded in `proof/growth/2026-10-28-t7-review-fixes/h2/delivery-evidence-index.json`. The R-07 PNG path now uses the renderer pixel ratio for its detached note footer, and stale notes are suppressed when the live projection matrix changes. A bundled public Ruffles reconstruction was used for the 2x pixel-density browser journey; the existing synthetic plan trace remains the R-08 backup/restore fixture. Neither is a customer plan.
+
+The R-08 restore preflight now validates current-project recorded views before an import can overwrite or preserve them. A corrupt current record blocks restore with its project/document/key and source-validation problem visible; the expected-red baseline demonstrates that omitting this check enables the overwrite. Both outcomes were walked at desktop 1280x800 and tablet 834x1112 and the final captures were inspected.
+
+The older H2 delivery evidence index contains incorrect paths for the seven refreshed row-suite logs and undercounts the later R-08 browser replay. Its index is retained as a historical artifact; the review-fix index contains corrected suite paths, evidence hashes, and final green/red browser output. The separate register-wide report still records its previously stated limits. The authoritative register, coverage files and test manifest were not edited in this follow-up.
 
 ## Integrated partial-row reproofs (2026-10-27)
 

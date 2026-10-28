@@ -26,7 +26,7 @@ const compiled = ts.transpileModule(source, {
 }).outputText;
 writeFileSync(compiledPath, compiled);
 const require = createRequire(import.meta.url);
-const { CalibrationPanel, deriveCalibrationPanelState } = require(compiledPath) as typeof import("./CalibrationPanel");
+const { CalibrationPanel, deriveCalibrationPanelState, checkKnownDistance, MAX_KNOWN_DISTANCE } = require(compiledPath) as typeof import("./CalibrationPanel");
 
 after(() => rmSync(compiledDir, { recursive: true, force: true }));
 
@@ -150,5 +150,88 @@ describe("calibration panel trust states", () => {
     assert.match(lockedMarkup, /Locked scale/);
     assert.match(lockedMarkup, /Unlock to change/);
     assert.doesNotMatch(lockedMarkup, /Pick two points/);
+  });
+});
+
+describe("known distance: a bad value is named, in words, and says how to fix it (U-09)", () => {
+  const bad = (text: string, unit: "m" | "cm" | "mm" | "ft" | "in" = "m") => {
+    const result = checkKnownDistance(text, unit);
+    assert.equal(result.ok, false, `${JSON.stringify(text)} must not be accepted`);
+    return result.ok ? "" : result.message ?? "";
+  };
+
+  it("accepts plain numbers, with or without a decimal point, and surrounding spaces", () => {
+    for (const [text, value] of [["5.4", 5.4], ["5", 5], [".5", 0.5], ["5.", 5], [" 12.25 ", 12.25], ["1000000", 1000000], ["0.001", 0.001]] as const) {
+      assert.deepEqual(checkKnownDistance(text, "m"), { ok: true, value }, text);
+    }
+  });
+
+  it("says nothing while the box is empty or only a lone point has been typed", () => {
+    assert.deepEqual(checkKnownDistance("", "m"), { ok: false, message: null });
+    assert.deepEqual(checkKnownDistance("   ", "m"), { ok: false, message: null });
+    assert.deepEqual(checkKnownDistance(".", "m"), { ok: false, message: null });
+  });
+
+  it("names a word that is not a number, and what to type instead", () => {
+    assert.equal(bad("abc"), '"abc" is not a number. Type the length as digits, for example 5.4.');
+    assert.doesNotMatch(bad("abc"), /greater than zero/);
+  });
+
+  it("names zero and negative values for what they are", () => {
+    assert.equal(bad("0"), '"0" is not a distance. Type a length greater than zero, for example 5.4.');
+    assert.equal(bad("0.00"), '"0.00" is not a distance. Type a length greater than zero, for example 5.4.');
+    assert.equal(bad("-3"), '"-3" is below zero. Type the length as a positive number, for example 5.4.');
+  });
+
+  it("tells a decimal comma and a thousands comma to use a point and no comma", () => {
+    assert.equal(bad("5,4"), '"5,4" has a comma. Use a point for decimals, for example 5.4, and no commas for thousands.');
+    assert.match(bad("1,200"), /has a comma/);
+  });
+
+  it("tells a value typed with its unit to type the number only and use the Unit box", () => {
+    assert.equal(bad("5 m"), '"5 m" includes a unit. Type only the number and choose the unit in the Unit box.');
+    assert.match(bad("120mm"), /includes a unit/);
+    assert.match(bad("5ft"), /includes a unit/);
+  });
+
+  it("refuses exponent, hexadecimal and infinite spellings that Number() would have let through", () => {
+    for (const text of ["1e5", "0x10", "Infinity", "1e400"]) assert.match(bad(text), /is not a number/, text);
+  });
+
+  it("refuses a value above the one the assistant's own calibration tool allows, naming the unit", () => {
+    assert.equal(MAX_KNOWN_DISTANCE, 1_000_000);
+    assert.equal(bad("99999999999"), "99999999999 m is more than the 1,000,000 m limit. Check the number and the unit.");
+    assert.equal(bad("1000001", "mm"), "1000001 mm is more than the 1,000,000 mm limit. Check the number and the unit.");
+  });
+
+  it("shortens a very long entry in the message instead of printing all of it", () => {
+    const message = bad("x".repeat(200));
+    assert.ok(message.length < 140, message.length + " characters");
+    assert.match(message, /^"x{24}\.\.\."/);
+  });
+
+  it("renders the message under the box as an announced alert, ties it to the box, keeps what was typed and disables Pick two points", () => {
+    const markup = render(null, { distanceValue: "abc" });
+    assert.match(markup, /<p id="calibration-distance-problem" class="calibration-field-error" role="alert">&quot;abc&quot; is not a number\./);
+    assert.match(markup, /aria-describedby="calibration-distance-problem"/);
+    assert.match(markup, /aria-invalid="true"/);
+    assert.match(markup, /value="abc"/);
+    assert.match(markup, /<button[^>]*disabled=""[^>]*>Pick two points<\/button>/);
+    // The message sits between the distance row and the button, not after the button.
+    assert.ok(markup.indexOf("calibration-distance-problem") < markup.indexOf(">Pick two points</button>"), "message comes before the button");
+  });
+
+  it("renders nothing for a valid distance, and nothing for an empty box", () => {
+    const fine = render(null, { distanceValue: "5.4" });
+    assert.doesNotMatch(fine, /calibration-field-error|role="alert"/);
+    assert.match(fine, /aria-invalid="false"/);
+    assert.doesNotMatch(fine, /<button[^>]*disabled=""[^>]*>Pick two points<\/button>/);
+    const empty = render(null, { distanceValue: "" });
+    assert.doesNotMatch(empty, /calibration-field-error/);
+    assert.match(empty, /<button[^>]*disabled=""[^>]*>Pick two points<\/button>/);
+  });
+
+  it("judges the limit against the unit that is chosen", () => {
+    assert.match(render(null, { distanceValue: "2000000", unit: "mm" }), /2000000 mm is more than the 1,000,000 mm limit/);
   });
 });

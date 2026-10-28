@@ -1,0 +1,26 @@
+diff --git a/src/studio/ProjectBackups.tsx b/src/studio/ProjectBackups.tsx
+index 54b8811a..aeb64700 100644
+--- a/src/studio/ProjectBackups.tsx
++++ b/src/studio/ProjectBackups.tsx
+@@ -8,6 +8,7 @@ import { createBrowserPlanStore } from "./documents";
+ import { createBrowserPhotoStore } from "./evidence";
+ import { BACKUP_EXCLUSIONS, MAX_BACKUP_BYTES, backupContents, captureProjectBackup, parseProjectBackup, type ProjectBackup } from "./projectBackup";
+ import { projectBackupAccessForProject, readBackupRecords, storeProjectBackup, storeProjectBackupForProject, updateProjectBackupSummaryForProject, type BackupSummary } from "./projectBackupStorage";
++import { isStorageFullFailure, storageWriteFailure } from "../lib/storageFailure";
+ import "./projectBackups.css";
+ 
+ const labels: Record<string, string> = { architecture: "Architectural design and sheet layout", bom: "BOM and review state",
+@@ -18,7 +19,12 @@ const size = (bytes: number) => bytes < 1024 * 1024 ? `${(bytes / 1024).toFixed(
+ type BackupPreview = { projectId: string; value: ProjectBackup; imported: boolean; label: string };
+ function problem(error: unknown) {
+   if (error instanceof Error && error.name === "ZodError") return "Saved data did not pass the supported backup format checks. Nothing was overwritten.";
+-  return error instanceof Error ? error.message : "The backup operation failed. Previous backups are preserved.";
++  // A full browser aborts the backup transaction with a quota error whose message is EMPTY: say so in words, never show nothing (B-13).
++  if (isStorageFullFailure(error)) return storageWriteFailure("The backup", error);
++  // A file that is not a backup is refused in words, not in the JSON parser's ("Unexpected end of JSON input").
++  if (error instanceof SyntaxError) return "This file is not a project backup: it could not be read as one. Choose a backup file saved from X-Ray.";
++  const text = error instanceof Error ? error.message.trim() : "";
++  return text || "The backup operation failed. Previous backups are preserved.";
+ }
+ function downloadBackup(serialized: string, name: string) {
+   const url = URL.createObjectURL(new Blob([serialized], { type: "application/json" }));

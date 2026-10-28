@@ -1,3 +1,4 @@
+import { isStorageFullFailure } from "../../lib/storageFailure.ts";
 import {
   COMPONENT_INVENTORY_SCHEMA,
   componentInventorySchema,
@@ -30,6 +31,8 @@ export type InventoryPersistenceWriteResult =
       ok: false;
       reason: "storage-unavailable" | "invalid-schema" | "project-mismatch" | "read-failed" | "write-failed" | "recovery-required" | "stale";
       preservedPrevious: boolean;
+      /** The browser has no room left (as opposed to some other refusal). */
+      full?: boolean;
     };
 
 const STORAGE_PREFIX = "xray:component-inventory:v1:";
@@ -82,7 +85,7 @@ export function saveComponentInventory(
       return { ok: false, reason: "stale", preservedPrevious: true };
     if (!stored.success) {
       try { storage.setItem(`${key}:recovery:${Date.now()}`, previous); }
-      catch { return { ok: false, reason: "write-failed", preservedPrevious: true }; }
+      catch (error) { return { ok: false, reason: "write-failed", preservedPrevious: true, ...(isStorageFullFailure(error) ? { full: true } : {}) }; }
     }
   }
 
@@ -92,11 +95,12 @@ export function saveComponentInventory(
       throw new Error("Storage did not retain exact component inventory bytes.");
     }
     return { ok: true, key };
-  } catch {
+  } catch (error) {
     return {
       ok: false,
       reason: "write-failed",
       preservedPrevious: restorePrevious(storage, key, previous),
+      ...(isStorageFullFailure(error) ? { full: true } : {}),
     };
   }
 }

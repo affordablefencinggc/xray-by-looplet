@@ -55,3 +55,11 @@ Post-H2 verification was rerun at code snapshot `a5218e5d3bd11d81e774e4ef8a934af
 - `h2/delivery-evidence-index.json`: direct browser checks, exported-file hashes, suite outputs, all 11 verifier paths and hashes, and the distinct pricing-lane and register-wide expiry results.
 
 Z-12 remains partial. The register-wide report remains incomplete; this delivery does not claim the expired or unpinned rows are current. The 12 T7 and refreshed-row entries kept their prior checkbox and state. The branch also carries the separate electrical merge 5650618e, which moved N-09, N-10, N-11 and N-13 from gap to partial; the exact state comparison is recorded in h2/delivery-claims-reconciliation.log. No package or tool was installed.
+
+## Independent-review amendment (2026-10-28)
+
+The browser results in this original package are historical. The R-07 and R-08 result JSONs are superseded by the red/green review-fix runs at `proof/growth/2026-10-28-t7-review-fixes/` and the omitted-field restore runs at `proof/growth/2026-10-28-t7-backup-restore-review/`. The old R-08 green result duplicated capture 06 instead of showing the restored note in capture 07; use the corrected supplemental run for the visible note. The old expected-red JSONs no longer point to red export bytes, so their export references have been removed and their result files are marked superseded.
+
+The original R-07/R-08 backup journey used a synthetic plan trace. The later R-07 high-density journey used the bundled public Ruffles reconstruction. No customer plan was used. The historical evidence index is corrected to mark both fixture types, point the seven refreshed suites at their direct logs, and record the actual SHA-256 for `h2/register-wide-after-h2.json`. Its earlier `reproof-*.log` references are retained only as history.
+
+Current correction evidence, exact source-list disclosure for the earlier chief-owned `rows.mjs` edit, and proposed partial register wording are in `proof/growth/2026-10-28-t7-review-fixes/README.md`. The chief-owned register and coverage files were not edited in this amendment.
