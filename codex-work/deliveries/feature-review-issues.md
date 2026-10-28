@@ -15,7 +15,7 @@ The branch-base checklist records R-03, R-09, R-10, R-11, R-12 and R-13 as gaps;
 | Row | Before | Proposed after | Remaining boundary |
 |---|---|---|---|
 | R-03 | gap | partial | Open and non-manifold cuts are uncapped. Section settings are project-revision data, not part of a camera snapshot. |
-| R-04 | partial | partial | Source and catalog schemas do not carry discipline and phase data; authored visibility is not in camera snapshots. |
+| R-04 | partial | partial | Source layers are raw labels and catalog categories are not disciplines; authored phase facets come from lifecycle tags, and phase filtering does not rebuild separate geometry. Authored visibility is not in camera snapshots. |
 | R-05 | partial | partial | Authored elements expose parameters; catalogued reconstruction can open its source region, but the full source-evidence path is not established. |
 | R-06 | partial | partial | The integrity scan uses documented face and pair caps and a tolerance, and covers a limited class of duplicate and floating faces. |
 | R-07 | partial | partial | Saved-camera PNG proof covers the bundled Ruffles reconstruction; it does not establish general lighting or render parity across model types. |
