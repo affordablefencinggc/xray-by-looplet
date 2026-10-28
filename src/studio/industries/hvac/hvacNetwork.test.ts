@@ -94,3 +94,61 @@ test("pipe insulation affects ceiling clearance and beam screening", () => {
   const r = evaluateHvacNetwork(n); assert.ok(r.issues.some(i => i.code === "plenum")); assert.ok(r.issues.some(i => i.code === "beam"));
   n.edges[0].insulationM = 0; assert.ok(!evaluateHvacNetwork(n).issues.some(i => i.code === "beam" || i.code === "plenum"));
 });
+
+// H-12: a maintenance clearance is a declared box of access space beside a piece of equipment,
+// checked against the same geometry the clash checks use: insulated run envelopes, fitting
+// bounds, beams and every other declared clearance.
+const zone = (id: string, equipmentId: string, min: [number, number, number], max: [number, number, number]) => ({ id, equipmentId, purpose: "Filter withdrawal", reference: "QA synthetic plant layout, revision A", min, max });
+test("a maintenance clearance with nothing in it is clear, and its equipment is checked", () => {
+  const n = { ...fixture(), clearances: [zone("MC-1", "AHU", [-1, 0, .5], [0, 2, 1.5])] };
+  const r = evaluateHvacNetwork(n);
+  assert.deepEqual(r.issues, []);
+  assert.equal(r.maintenance.zones.length, 1);
+  assert.equal(r.maintenance.zones[0].status, "clear");
+  assert.deepEqual(r.maintenance.zones[0].obstructions, []);
+  assert.equal(r.maintenance.zones[0].reference, "QA synthetic plant layout, revision A");
+  assert.deepEqual(r.maintenance.undeclaredEquipment, []);
+});
+test("a run, a beam or a fitting inside a maintenance clearance obstructs it", () => {
+  const n = { ...fixture(), beams: [{ id: "B1", min: [-.8, 1, .8], max: [-.6, 1.2, 1] }], clearances: [zone("MC-1", "AHU", [1, 2.5, -.5], [2, 3, .5]), zone("MC-2", "AHU", [-1, 0, .5], [0, 2, 1.5])] } as HvacNetwork;
+  const r = evaluateHvacNetwork(n);
+  const one = r.maintenance.zones.find(z => z.id === "MC-1")!;
+  const two = r.maintenance.zones.find(z => z.id === "MC-2")!;
+  assert.equal(one.status, "obstructed");
+  assert.deepEqual(one.obstructions, [{ kind: "run", id: "S1" }]);
+  assert.equal(two.status, "obstructed");
+  assert.deepEqual(two.obstructions, [{ kind: "beam", id: "B1" }]);
+  const issues = r.issues.filter(i => i.code === "clearance-obstructed");
+  assert.deepEqual(issues.map(i => i.target), ["MC-1", "MC-2"]);
+  assert.match(issues[0].message, /run S1/);
+  assert.match(issues[1].message, /beam B1/);
+  const elbow = fixture(); elbow.nodes[1].kind = "elbow"; elbow.nodes[1].fitting = { reference: "QA synthetic fitting sheet", radiusM: .4, lengthM: null };
+  const fitted = evaluateHvacNetwork({ ...elbow, clearances: [zone("MC-3", "AHU", [3.9, 2.7, .3], [4.1, 2.9, .4])] });
+  assert.ok(fitted.maintenance.zones[0].obstructions.some(o => o.kind === "fitting" && o.id === "J1"), JSON.stringify(fitted.maintenance.zones[0].obstructions));
+});
+test("a run well clear of a maintenance clearance does not obstruct it", () => {
+  // S1's insulated envelope reaches z = 0.225; the zone starts at z = 0.3.
+  const r = evaluateHvacNetwork({ ...fixture(), clearances: [zone("MC-1", "AHU", [1, 2.5, .3], [2, 3, 1])] });
+  assert.equal(r.maintenance.zones[0].status, "clear");
+});
+test("two maintenance clearances that overlap are both reported", () => {
+  const n = fixture(); n.nodes.push({ id: "FCU", zone: "Plant", kind: "equipment", x: -3, y: 2.8, z: 0, designAirflowLs: 100, equipmentTag: "FCU-1" });
+  n.edges.push({ ...n.edges[0], id: "S3", from: "FCU", to: "AHU" });
+  const r = evaluateHvacNetwork({ ...n, clearances: [zone("MC-1", "AHU", [-1, 0, .5], [0, 2, 1.5]), zone("MC-2", "FCU", [-1.5, 0, 1], [-.5, 2, 2])] });
+  assert.deepEqual(r.maintenance.zones.map(z => z.obstructions), [[{ kind: "clearance", id: "MC-2" }], [{ kind: "clearance", id: "MC-1" }]]);
+});
+test("a clearance for missing or non-equipment nodes is reported, and equipment with none is listed as not checked", () => {
+  const r = evaluateHvacNetwork({ ...fixture(), clearances: [zone("MC-1", "NOPE", [-1, 0, .5], [0, 2, 1.5]), zone("MC-2", "J1", [-1, 0, 2], [0, 2, 3])] });
+  assert.deepEqual(r.issues.filter(i => i.code === "clearance-equipment").map(i => i.target), ["MC-1", "MC-2"]);
+  assert.deepEqual(r.maintenance.undeclaredEquipment, ["AHU"]);
+  // No clearances at all: the equipment is listed as not checked, and no issue is invented.
+  const none = evaluateHvacNetwork(fixture());
+  assert.deepEqual(none.maintenance.undeclaredEquipment, ["AHU"]);
+  assert.deepEqual(none.issues, []);
+});
+test("a clearance needs a source reference, positive extents and a unique id", () => {
+  assert.throws(() => evaluateHvacNetwork({ ...fixture(), clearances: [{ ...zone("MC-1", "AHU", [-1, 0, .5], [0, 2, 1.5]), reference: " " }] }));
+  assert.throws(() => evaluateHvacNetwork({ ...fixture(), clearances: [zone("MC-1", "AHU", [0, 0, .5], [0, 2, 1.5])] }));
+  const r = evaluateHvacNetwork({ ...fixture(), clearances: [zone("MC-1", "AHU", [-1, 0, .5], [0, 2, 1.5]), zone("MC-1", "AHU", [-1, 0, 2], [0, 2, 3])] });
+  assert.ok(r.issues.some(i => i.code === "duplicate-id" && i.target === "MC-1"));
+});

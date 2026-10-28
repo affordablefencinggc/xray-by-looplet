@@ -6,8 +6,12 @@ import type { IndustrySourceBinding } from "../sourceBinding.ts";
 import { calculateHvacPressureLoss } from "./hvacPressureLoss.ts";
 import { HVAC_ESTIMATE_LABEL } from "./hvacPolicy.ts";
 
+export type CommissioningIssue = { code: "tested-other-revision"; target: string; message: string };
+const stated = (value: string | undefined) => value === undefined || value.trim() === "" ? null : value.trim();
+
 export function calculateHvacSchedules(input: unknown) {
   const checked = evaluateHvacNetwork(input);
+  const commissioningIssues: CommissioningIssue[] = [];
   const limitMs = checked.network.occupancy === "residential" ? 6 : 8;
   const allowance = (run: typeof checked.runs[number]) => run.lengthM === null || run.pressureAllowancePaPerM === null ? null : run.lengthM * run.pressureAllowancePaPerM;
   return { ...checked, limitMs, pressureLoss: calculateHvacPressureLoss(checked),
@@ -25,11 +29,22 @@ export function calculateHvacSchedules(input: unknown) {
       const maximumLs = designLs === null ? null : designLs * 1.1;
       const measuredLs = n.measuredLs ?? null;
       const tolerance = 1e-6;
+      // H-14: a measurement belongs to the equipment revision it was taken on. A result taken on
+      // another revision says nothing about what is installed, so it is not passed; a result
+      // with either revision unstated is shown as not linked rather than assumed to match.
+      const installedRevision = stated(n.installedRevision), testedRevision = stated(n.testedRevision);
+      const revisionLink = measuredLs === null ? "not-tested" as const
+        : installedRevision === null || testedRevision === null ? "not-stated" as const
+        : installedRevision === testedRevision ? "linked" as const : "other-revision" as const;
+      if (revisionLink === "other-revision") commissioningIssues.push({ code: "tested-other-revision", target: n.id, message: `Measured on revision ${testedRevision} but revision ${installedRevision} is installed; retest the installed equipment.` });
       const status = measuredLs === null ? "not-tested" as const
+        : revisionLink === "other-revision" ? "tested-other-revision" as const
         : designLs === null || minimumLs === null || maximumLs === null ? "unknown" as const
         : measuredLs >= minimumLs - tolerance && measuredLs <= maximumLs + tolerance ? "within-tolerance" as const : "outside-tolerance" as const;
-      return { id: n.id, zone: n.zone, kind: n.kind, tag: n.equipmentTag, service, designLs, minimumLs, maximumLs, measuredLs, status };
+      return { id: n.id, zone: n.zone, kind: n.kind, tag: n.equipmentTag, service, designLs, minimumLs, maximumLs, measuredLs, status,
+        installedRevision, testedRevision, testedAt: stated(n.testedAt), testReference: stated(n.testReference), revisionLink };
     }),
+    commissioningIssues,
   };
 }
 function canonical(value: unknown): string {
@@ -98,8 +113,10 @@ export async function hvacPackageCsv(value: HvacPackage) {
   const { schedules: s } = value.content;
   const rows: unknown[][] = [[value.delivery.state === "issued-deliverable" ? "HVAC issue - frozen declared record; not an independent commissioning certificate" : value.delivery.state === "reviewed-estimate" ? "HVAC review - frozen declared record; not an independent commissioning certificate" : "HVAC draft - unverified; not a commissioning certificate", value.delivery.contentSha256], ["Reference", s.network.reference], ["Evidence", s.network.evidence],
     [HVAC_ESTIMATE_LABEL],
-    ["Node", "Zone", "Kind", "Equipment tag", "Service", "Design L/s", "Minimum L/s (-10%)", "Maximum L/s (+10%)", "Measured L/s", "Status"],
-    ...s.commissioning.map(n => [n.id, n.zone, n.kind, n.tag, n.service, n.designLs, n.minimumLs, n.maximumLs, n.measuredLs, n.status]),
+    ["Node", "Zone", "Kind", "Equipment tag", "Service", "Design L/s", "Minimum L/s (-10%)", "Maximum L/s (+10%)", "Measured L/s", "Status", "Installed revision", "Tested revision", "Tested at", "Test reference", "Revision link"],
+    ...s.commissioning.map(n => [n.id, n.zone, n.kind, n.tag, n.service, n.designLs, n.minimumLs, n.maximumLs, n.measuredLs, n.status, n.installedRevision, n.testedRevision, n.testedAt, n.testReference, n.revisionLink]),
+    [], ["Maintenance clearance", "Equipment", "Purpose", "Source", "Min x y z m", "Max x y z m", "Status", "Entered by"], ...s.maintenance.zones.map(z => [z.id, z.equipmentId, z.purpose, z.reference, z.min.join(" "), z.max.join(" "), z.status, z.obstructions.map(o => `${o.kind} ${o.id}`).join("; ")]),
+    ["Equipment with no declared maintenance clearance (not checked)", s.maintenance.undeclaredEquipment.join("; ")],
     [], ["Run", "Velocity m/s", "Check", "Entered pressure allowance Pa"], ...s.airflow.map(r => [r.id, r.velocityMs, r.velocityStatus, r.pressureAllowancePa]),
     [], ["Pipe run", "Outside diameter m", "Inside diameter m", "Pipe flow L/s", "Velocity m/s", "Check", "Entered pressure allowance Pa"], ...s.pipeFlow.map(r => [r.id, r.outsideDiameterM, r.insideDiameterM, r.flowLs, r.velocityMs, r.status, r.pressureAllowancePa]),
     [], ["Fitting node", "Type", "Service", "Source reference", "Ports", "Conservative clearance"], ...s.fittings.map(f => [f.id, f.kind, f.service, f.reference, f.ports.length, f.clash ? "review-potential-clash" : "no-bounded-clash"]),
@@ -108,7 +125,7 @@ export async function hvacPackageCsv(value: HvacPackage) {
     [], ["Fitting pressure loss estimate", "Incoming run", "Outgoing run", "Velocity basis run", "K", "Velocity m/s", "Fluid density kg/m3", "Loss Pa", "Source", "Unknown reasons"],
     ...s.pressureLoss.fittings.map(r => [r.nodeId, r.inletEdgeId, r.outletEdgeId, r.velocityEdgeId, r.coefficientK, r.velocityMs, r.densityKgM3, r.lossPa, r.reference, r.reasons.join("; ")]),
     [s.pressureLoss.limits],
-    [], ["Network issue", "Target", "Message"], ...s.issues.map(i => [i.code, i.target, i.message]),
+    [], ["Network issue", "Target", "Message"], ...s.issues.map(i => [i.code, i.target, i.message]), ...s.commissioningIssues.map(i => [i.code, i.target, i.message]),
     [], ["Network inputs (metres; flow L/s)", canonical(s.network)], ["Delivery metadata", canonical(value.delivery)]];
   return rows.map(row => row.map(csvCell).join(",")).join("\r\n");
 }
@@ -131,7 +148,10 @@ export async function hvacPackagePdf(value: HvacPackage) {
   line(`Project: ${value.content.projectId} | Source: ${s.network.reference} | ${s.network.evidence}`);
   line(`SHA-256: ${value.delivery.contentSha256}`); line("Integrity seal identifies content, not engineering approval."); line("");
   line("Equipment / terminal schedule: design L/s; allowable test range +/-10%");
-  for (const n of s.commissioning) line(`${n.id} | ${n.zone} | ${n.kind} ${n.tag} | ${n.service} | ${n.designLs ?? "unknown"} | ${n.minimumLs?.toFixed(2) ?? "unknown"} to ${n.maximumLs?.toFixed(2) ?? "unknown"} | ${n.measuredLs ?? "unknown"} | ${n.status}`);
+  for (const n of s.commissioning) line(`${n.id} | ${n.zone} | ${n.kind} ${n.tag} | ${n.service} | ${n.designLs ?? "unknown"} | ${n.minimumLs?.toFixed(2) ?? "unknown"} to ${n.maximumLs?.toFixed(2) ?? "unknown"} | ${n.measuredLs ?? "unknown"} | ${n.status} | installed rev ${n.installedRevision ?? "not stated"} | tested rev ${n.testedRevision ?? "not stated"} ${n.testedAt ?? ""} ${n.testReference ?? ""} | ${n.revisionLink}`);
+  if (s.maintenance.zones.length || s.maintenance.undeclaredEquipment.length) { line(""); line("Maintenance clearances - declared boxes checked against runs, fittings, beams and other clearances");
+    for (const z of s.maintenance.zones) line(`${z.id} | ${z.equipmentId} | ${z.purpose} | ${z.status}${z.obstructions.length ? ` by ${z.obstructions.map(o => `${o.kind} ${o.id}`).join(", ")}` : ""} | ${z.reference}`);
+    if (s.maintenance.undeclaredEquipment.length) line(`Not checked (no clearance declared): ${s.maintenance.undeclaredEquipment.join(", ")}`); }
   line(""); line(`Airflow review (project threshold ${s.limitMs} m/s; not a code assessment)`);
   for (const r of s.airflow) line(`${r.id} | ${r.velocityMs?.toFixed(3) ?? "unknown"} m/s | ${r.velocityStatus} | Pressure allowance ${r.pressureAllowancePa?.toFixed(2) ?? "unknown"} Pa`);
   if (s.pipeFlow.length) { line(""); line("Pipe flow - inside diameter used for velocity; no design limit assessed"); for (const r of s.pipeFlow) line(`${r.id} | OD ${r.outsideDiameterM} m | ID ${r.insideDiameterM ?? "unknown"} m | ${r.flowLs ?? "unknown"} L/s | ${r.velocityMs?.toFixed(3) ?? "unknown"} m/s | Allowance ${r.pressureAllowancePa?.toFixed(2) ?? "unknown"} Pa`); }

@@ -68,3 +68,38 @@ test("saved HVAC delivery history survives serialization and freezes issues acro
   const tampered = structuredClone(issued); tampered.delivery.id = "hvac-forged"; await assert.rejects(verifyHvacPackage(tampered), /identity/);
   await assert.rejects(readHvacHistory(JSON.stringify([issued, issued]), "history-project"), /duplicate/);
 });
+
+// H-14: an as-tested result is tied to the equipment revision it was taken on.
+const tested = (installedRevision: string | undefined, testedRevision: string | undefined, measuredLs = 100) => ({ ...input(), nodes: input().nodes.map((node, index) => index === 0
+  ? { ...node, measuredLs, ...(installedRevision === undefined ? {} : { installedRevision }), ...(testedRevision === undefined ? {} : { testedRevision, testedAt: "2026-10-20", testReference: "QA synthetic balancing sheet 3" }) }
+  : node) });
+test("a measurement taken on the installed revision is linked to it", () => {
+  const row = calculateHvacSchedules(tested("B", "B")).commissioning[0];
+  assert.equal(row.revisionLink, "linked");
+  assert.equal(row.status, "within-tolerance");
+  assert.equal(row.installedRevision, "B");
+  assert.equal(row.testedRevision, "B");
+  assert.equal(row.testedAt, "2026-10-20");
+  assert.equal(row.testReference, "QA synthetic balancing sheet 3");
+});
+test("a measurement taken on another revision does not pass the installed equipment", () => {
+  const row = calculateHvacSchedules(tested("B", "A")).commissioning[0];
+  assert.equal(row.revisionLink, "other-revision");
+  assert.equal(row.status, "tested-other-revision");
+  const issues = calculateHvacSchedules(tested("B", "A")).commissioningIssues;
+  assert.deepEqual(issues, [{ code: "tested-other-revision", target: "AHU", message: "Measured on revision A but revision B is installed; retest the installed equipment." }]);
+});
+test("a measurement with no stated revision is shown as not linked, and an untested node stays untested", () => {
+  assert.equal(calculateHvacSchedules(tested(undefined, "A")).commissioning[0].revisionLink, "not-stated");
+  assert.equal(calculateHvacSchedules(tested("B", undefined)).commissioning[0].revisionLink, "not-stated");
+  assert.equal(calculateHvacSchedules(tested("B", "B")).commissioning[1].revisionLink, "not-tested");
+  assert.deepEqual(calculateHvacSchedules(tested("B", "B")).commissioningIssues, []);
+});
+test("the revision link travels in the sealed package and its CSV, and tampering with it is refused", async () => {
+  const p = await createHvacPackage(tested("B", "A"), "project-test", null);
+  const csv = await hvacPackageCsv(p);
+  assert.ok(csv.includes('"Installed revision","Tested revision","Tested at","Test reference","Revision link"'), "the CSV header names the revision columns");
+  assert.ok(csv.includes('"tested-other-revision","B","A","2026-10-20","QA synthetic balancing sheet 3","other-revision"'), "the CSV row carries the revision link");
+  const copy = structuredClone(p); copy.content.network.nodes[0].testedRevision = "B";
+  await assert.rejects(verifyHvacPackage(copy));
+});
