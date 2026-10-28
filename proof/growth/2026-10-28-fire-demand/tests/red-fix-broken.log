@@ -1,0 +1,44 @@
+Break 1 at dcf3fe2e: the basis left out of the review fingerprint
+ src/studio/industries/fire/fireForm.ts | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+ok 1 - an empty worksheet reports nothing at all, not a zero
+ok 2 - a zone is covered when its heads add up to at least its area, and equal is covered
+ok 3 - a zone with no heads is reported and never treated as covered
+ok 4 - coverage adds in exact hundredths: ten heads of 0.1 m2 cover exactly 1 m2
+ok 5 - pipe length is Unknown when not recorded, never zero, and its order length rounds up
+ok 6 - heads and hydrants in a zone that is not listed, and repeated ids, are reported and not counted
+ok 7 - bad values are refused in plain words naming the row and field
+ok 8 - blank rows are skipped
+ok 9 - the stored form schema is strict, and the screen helper never throws
+ok 10 - calculating does not change the form it is given
+ok 11 - demand is the cited density over the area of operation plus the hose allowance, kept with its basis
+ok 12 - a supply below the demand is reported, compared exactly
+ok 13 - a missing supply is not stated, a half-entered demand is refused, and no demand reports none
+ok 14 - a calculation with no stated standard, edition and jurisdiction says so
+not ok 15 - a review is bound to the inputs and the basis: any later change puts it out of date
+ok 16 - a review needs a stated basis and a reviewer name, and an old draft without the new fields still opens
+# tests 16
+# pass 15
+# fail 1
+Break 2 at dcf3fe2e: the supply is never short
+ src/studio/industries/fire/fireDemand.ts | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+ok 1 - an empty worksheet reports nothing at all, not a zero
+ok 2 - a zone is covered when its heads add up to at least its area, and equal is covered
+ok 3 - a zone with no heads is reported and never treated as covered
+ok 4 - coverage adds in exact hundredths: ten heads of 0.1 m2 cover exactly 1 m2
+ok 5 - pipe length is Unknown when not recorded, never zero, and its order length rounds up
+ok 6 - heads and hydrants in a zone that is not listed, and repeated ids, are reported and not counted
+ok 7 - bad values are refused in plain words naming the row and field
+ok 8 - blank rows are skipped
+ok 9 - the stored form schema is strict, and the screen helper never throws
+ok 10 - calculating does not change the form it is given
+ok 11 - demand is the cited density over the area of operation plus the hose allowance, kept with its basis
+not ok 12 - a supply below the demand is reported, compared exactly
+ok 13 - a missing supply is not stated, a half-entered demand is refused, and no demand reports none
+ok 14 - a calculation with no stated standard, edition and jurisdiction says so
+ok 15 - a review is bound to the inputs and the basis: any later change puts it out of date
+ok 16 - a review needs a stated basis and a reviewer name, and an old draft without the new fields still opens
+# tests 16
+# pass 15
+# fail 1
