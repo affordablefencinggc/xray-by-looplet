@@ -27,6 +27,8 @@ Unit evidence:
 
 Browser evidence is headless Playwright with real pointer and keyboard actions at 1280x800 and 834x1112. The six final result JSON files and every referenced capture and export are pinned by h2/delivery-evidence-index.json and checked by h2/verify.mjs.
 
+Fresh dependency reproofs are in `proof/growth/2026-10-28-r01-viewer-reproof/` and `proof/growth/2026-10-28-r02-viewer-reproof/`. R-01 has 8 green journeys, 138 checks, 48 green captures, and an expected-red Fit regression at each viewport (4 red captures total). R-02 has 4 green journeys, 106 checks, 38 green captures, and two expected-red regressions at each viewport (16 red captures total). Their verifiers confirm desktop 1280x800 and tablet 834x1112 coverage and verify that source files are unchanged between the browser evidence commits. `proof/growth/2026-10-28-r01-viewer-reproof/proof-expiry-after-reproof.log` records that the chief-owned register still pins R-01/R-02 to b13d9c82 and the expiry gate reports them expired; R-14 remains partial and stale. The branch leaves all register, coverage and test-manifest edits to the chief.
+
 - R-07 Plan view: green result has 24 passing steps and 6 captures. Expected-red has 8 failed assertions that reproduce the stale note path.
 - R-07 high-density PNG: green result has 10 passing steps and 8 captures. Both PNGs use 22px note text at 2x device scale. Expected-red has 2 failed assertions and uses 11px note text.
 - R-08 cross-project restore: green result has 42 passing steps and 20 captures. A corrupt destination view blocks restore and leaves the damaged bytes unchanged. Expected-red has 4 failed assertions and allows restore over the corrupt current view.
