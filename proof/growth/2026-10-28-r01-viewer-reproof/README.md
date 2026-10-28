@@ -1,13 +1,13 @@
 # R-01 viewer dependency reproof
 
-This package re-proves the R-01 viewer behavior after the T7 change to `SourceBuildingViewer.tsx`. The run is pinned to code commit `8fe4fd11d7a87e74a8cefe38e93114fd1f17ba86` on `feature/t7-review-fixes`; the green run recorded no modified source paths.
+This package re-proves the R-01 viewer behavior after the T7 change to `SourceBuildingViewer.tsx`. The green run and desktop expected-red run record source commit `8fe4fd11d7a87e74a8cefe38e93114fd1f17ba86`; the tablet expected-red run records later proof-only tip `fdeaa64374584ed437654ee2be5e1ca912987948`. `verify.mjs` confirms the R-01 source files are unchanged between those commits, and the green run recorded no modified source paths.
 
 ## Results
 
 - Green: 8 viewer journeys, 138 checks, 48 captures, and 0 browser errors.
-- Expected red: 6 checks before failure and 2 captures. A temporary no-op Fit handler caused `fit-restores-the-opening-view` to fail on the traced synthetic plan, as expected. `SourceModelViewer.tsx` was restored byte-for-byte before the green run.
+- Expected red: the no-op Fit regression failed `fit-restores-the-opening-view` at desktop and tablet; 6 checks and 2 captures per viewport. `SourceModelViewer.tsx` was restored byte-for-byte after each red run; the green run uses the original source.
 - Viewports: desktop 1280x800 and tablet 834x1112, including real pointer and keyboard navigation, Fit, zoom, pan, and alternate-aspect Fit checks.
-- Models: the synthetic printed-scale plan, authored demonstration design, and bundled Ruffles sample reconstruction.
+- Viewer contexts: synthetic plan trace in Visualise, demonstration design in the Design workspace, authored design in Visualise, and bundled Ruffles reconstruction in Visualise.
 
 ## Visual review and limits
 

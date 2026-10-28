@@ -2,7 +2,8 @@
   "schema": "xray.viewer-dependency-reproof/v1",
   "row": "R-01",
   "codeCommit": "8fe4fd11d7a87e74a8cefe38e93114fd1f17ba86",
-  "verifiedAt": "2026-10-28T00:36:29.231Z",
+  "evidenceOnlyTip": "fdeaa64374584ed437654ee2be5e1ca912987948",
+  "verifiedAt": "2026-10-28T00:43:49.068Z",
   "runs": {
     "green": {
       "journeys": 8,
@@ -10,21 +11,33 @@
       "captures": 48
     },
     "expectedRed": {
-      "failure": "desktop-1280x800 / plan-trace: fit-restores-the-opening-view: box 618,139-849,368 centre 734,254 in a 1278x480 canvas; opened with centre 643,277",
-      "captures": 2
+      "desktop": {
+        "failure": "desktop-1280x800 / plan-trace: fit-restores-the-opening-view: box 618,139-849,368 centre 734,254 in a 1278x480 canvas; opened with centre 643,277",
+        "captures": 2
+      },
+      "tablet": {
+        "failure": "tablet-834x1112 / plan-trace: fit-restores-the-opening-view: box 362,228-685,495 centre 524,362 in a 832x667 canvas; opened with centre 423,386",
+        "captures": 2
+      }
     }
   },
   "visualReview": {
-    "screenshots": 50,
+    "screenshots": 52,
     "sheets": 9,
     "mapping": "inspection/inspection-index.json"
   },
   "files": [
     {
       "path": "README.md",
-      "bytes": 1677,
-      "sha256": "3f3efe58a0cd81042e3cc976b1ff8163c74fff141766eff76ff3c817f07e0440",
+      "bytes": 1929,
+      "sha256": "989baee2053691221efbf074fa2b4f9e979aa053b84b42c689400d8c1baccff5",
       "role": "documentation-or-index-source"
+    },
+    {
+      "path": "browser/r01-orbit-pan-zoom-fit-red-tablet.json",
+      "bytes": 4410,
+      "sha256": "41e492efe904cdb4d64f0d43c544e39bb3a7ffd4e87edfb34b66b9807d38bef1",
+      "role": "browser-run-or-harness"
     },
     {
       "path": "browser/r01-orbit-pan-zoom-fit-red.json",
@@ -40,8 +53,8 @@
     },
     {
       "path": "browser/r01-orbit-pan-zoom-fit.mjs",
-      "bytes": 12688,
-      "sha256": "c994a9152e82d2584bee150937990d69c02436629f771460df1e12109f861a43",
+      "bytes": 13035,
+      "sha256": "de1dcc3d9c4619a5a3b6399ad959a07879bb098d4970e62285d9b6f66d48459b",
       "role": "browser-run-or-harness"
     },
     {
@@ -52,8 +65,8 @@
     },
     {
       "path": "inspection/expected-red-01.png",
-      "bytes": 125035,
-      "sha256": "0f3a5ca0dbafe17b4cf375485cc23928ccccba8739616b8822e4ca5bc1390fd9",
+      "bytes": 229239,
+      "sha256": "470b8d50ed4fda1c79efc73e8b520c6a47cc5b231949ccddfec3eabed4c77079",
       "role": "inspection-sheet"
     },
     {
@@ -106,20 +119,32 @@
     },
     {
       "path": "inspection/inspection-index.json",
-      "bytes": 13837,
-      "sha256": "5250109fca0172bc15149f933f92a20c3145aec4b25b03e59d99aeae56c2de8d",
+      "bytes": 14377,
+      "sha256": "fe35744d9a0646dd8d455857651f382f8201eb09763b4928c767f077d87d6156",
       "role": "documentation-or-index-source"
     },
     {
       "path": "inspection/make-sheets.py",
-      "bytes": 1864,
-      "sha256": "9753764eb6e5863e732e532ad929ee607f3ebc5ac4b2072a9aa4ead54cc758d4",
+      "bytes": 1914,
+      "sha256": "642e35a35b3c96300012bd8ba85a05a79c367c2af4c19f78345fc6adc014d268",
       "role": "documentation-or-index-source"
     },
     {
       "path": "proof-expiry-after-reproof.log",
       "bytes": 17012,
       "sha256": "a4a6dd756e827dbbb86d2ceb73836550d9ef9da9d31cbe743852c89fb44d5ad4",
+      "role": "documentation-or-index-source"
+    },
+    {
+      "path": "runs-red-tablet/tablet-834x1112/plan-trace-01-opens.png",
+      "bytes": 103072,
+      "sha256": "51c1436a59a34d303edff0c091d155c26c7a0ae8e981b0c4a1a6082671503d35",
+      "role": "documentation-or-index-source"
+    },
+    {
+      "path": "runs-red-tablet/tablet-834x1112/plan-trace-02-orbited-panned-zoomed.png",
+      "bytes": 105457,
+      "sha256": "64442c196e14b6e63b485c27fbcb7b45faeedcc7450b909cdaef2f0783ab6ba4",
       "role": "documentation-or-index-source"
     },
     {
@@ -424,14 +449,14 @@
     },
     {
       "path": "verification.log.md",
-      "bytes": 648,
-      "sha256": "b85e554f122be625d2a11e05aa4585c0619c15b63b560a398392c0d31a736583",
+      "bytes": 811,
+      "sha256": "06744c6c9c65a1b0eeeadcf11566d976feec558b84fe1b7ef477d50fdfe25887",
       "role": "documentation-or-index-source"
     },
     {
       "path": "verify.mjs",
-      "bytes": 5112,
-      "sha256": "3121361b208e45ce3c03575da2f877fe857b9e9532a14a36d2279a57b26540cd",
+      "bytes": 6545,
+      "sha256": "e59ae686d6fcff50bd67eb26b84b0cd8722c2bed02ed297281bf1cdb28a7b6d5",
       "role": "documentation-or-index-source"
     }
   ]

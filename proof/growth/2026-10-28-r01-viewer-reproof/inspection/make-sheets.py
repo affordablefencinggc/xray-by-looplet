@@ -9,7 +9,7 @@ FONT = ImageFont.load_default()
 SPECS = [
     ("green-desktop", ["browser/r01-orbit-pan-zoom-fit.json"], 1280),
     ("green-tablet", ["browser/r01-orbit-pan-zoom-fit.json"], 834),
-    ("expected-red", ["browser/r01-orbit-pan-zoom-fit-red.json"], None),
+    ("expected-red", ["browser/r01-orbit-pan-zoom-fit-red.json", "browser/r01-orbit-pan-zoom-fit-red-tablet.json"], None),
 ]
 
 def entries(json_paths, width):

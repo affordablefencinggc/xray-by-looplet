@@ -1,8 +1,8 @@
 // R-01 Orbit, pan, zoom and fit: "Model remains reachable at different scales and aspect ratios."
-// Three loaded models (the traced synthetic printed-scale plan in Visualise, the demonstration design in the Design workspace, and the same design
-// mounted as the Authored design in Visualise), each at desktop 1280x800 and tablet 834x1112, moved only with real pointer and keyboard events.
+// Four loaded viewer contexts: synthetic plan trace, Design workspace demonstration, authored design in Visualise, and bundled Ruffles reconstruction.
+// Green runs cover desktop 1280x800 and tablet 834x1112, with real pointer and keyboard events.
 // What is measured is what the canvas shows (the box around the model's pixels), never a camera value set by the test.
-//   node r01-orbit-pan-zoom-fit.mjs <base url> [--expect-red]
+//   node r01-orbit-pan-zoom-fit.mjs <base url> [--expect-red] [--tag=name] [--viewport=name]
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import { chromium } from "playwright";
@@ -11,10 +11,13 @@ import { boot, finish, makeEvidence, modelPixels, openDesignInVisualise, openDes
 const repoRoot = repoRootOf(import.meta.url), packageDir = join(import.meta.dirname, "..");
 const baseUrl = process.argv.find((a) => a.startsWith("http")) ?? "http://127.0.0.1:8080/";
 const red = process.argv.includes("--expect-red");
-const resultPath = join(import.meta.dirname, red ? "r01-orbit-pan-zoom-fit-red.json" : "r01-orbit-pan-zoom-fit.json");
+const runTag = (process.argv.find((a) => a.startsWith("--tag=")) ?? "").slice(6);
+const onlyViewport = (process.argv.find((a) => a.startsWith("--viewport=")) ?? "").slice(11);
+const selectedViewports = viewports.filter((vp) => !onlyViewport || vp.name === onlyViewport);
+const resultPath = join(import.meta.dirname, red ? `r01-orbit-pan-zoom-fit-red${runTag ? "-" + runTag : ""}.json` : "r01-orbit-pan-zoom-fit.json");
 const evidence = makeEvidence({ schema: "xray.r01.orbit-pan-zoom-fit/v1", baseUrl, mode: red ? "red" : "green", repoRoot, fixtures: { "Synthetic-Printed-Scale-Plan.pdf": "proof/growth/2026-10-25-plan-trace-always-ask/fixture/Synthetic-Printed-Scale-Plan.pdf" },
   sourcePaths: ["src/studio/SourceModelViewer.tsx", "src/studio/SourceBuildingViewer.tsx", "src/studio/architect/Architect3D.tsx", "src/studio/orbitKeyboard.ts", "src/studio/orbitKeyboard.test.ts"] });
-const shot = shotWriter({ packageDir, evidence, red });
+const shot = shotWriter({ packageDir, evidence, red, redDir: runTag ? `runs-red-${runTag}` : "runs-red" });
 
 const MODELS = [
   { id: "plan-trace", label: "traced synthetic plan (Visualise)", open: (page) => openPlanTrace(page, repoRoot), tolerance: 180, wheelCtrl: true },
@@ -30,7 +33,7 @@ const sum = (m) => (m?.box ? `box ${m.box.x0},${m.box.y0}-${m.box.x1},${m.box.y1
 let browser = null, failure = null;
 try {
   browser = await chromium.launch({ headless: true });
-  for (const vp of viewports) for (const model of MODELS) {
+  for (const vp of selectedViewports) for (const model of MODELS) {
     const errors = [], run = { name: `${vp.name} / ${model.id}`, viewport: vp, model: model.label, steps: [] }; evidence.runs.push(run);
     const note = (id, text, pass = true) => { run.steps.push({ id, pass, text }); if (!pass) throw Error(`${run.name}: ${id}: ${text}`); };
     const { context, page } = await boot(browser, vp, baseUrl, errors);
