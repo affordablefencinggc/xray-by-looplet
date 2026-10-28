@@ -269,7 +269,7 @@ test("D-12: the glyph is a bubble split in two with its text shortened to fit, a
   const { p, a, b } = twoSheetProject();
   const [ok] = calloutsForSheet(p, a.id, liveReference(a, b, "Detail 3"), [{ referenceId: "ref-live", x: 100, y: 80 }]);
   const g = calloutGlyph(ok);
-  assert.deepEqual(g.circle, { cx: 100, cy: 80, r: CALLOUT_RADIUS_MM, dashed: false });
+  assert.deepEqual(g.circle, { cx: 100, cy: 80, r: CALLOUT_RADIUS_MM, dashed: false, fill: "#fffefa" });
   assert.equal(g.divider.y1, 80);
   assert.equal(g.divider.y2, 80);
   assert.ok(Math.abs(g.divider.x1 - (100 - CALLOUT_RADIUS_MM)) < 1e-9 && Math.abs(g.divider.x2 - (100 + CALLOUT_RADIUS_MM)) < 1e-9, "the divider spans the bubble");
@@ -317,4 +317,195 @@ test("D-12: Undo and Redo name a change to where callouts are placed, not 'chang
   assert.equal(describeArchitectChange(placed, moved), "change callouts", "moving one");
   assert.equal(describeArchitectChange(placed, { ...placed }), "change design settings", "nothing about callouts changed: the general label");
   assert.equal(describeArchitectChange(before, { ...before, name: "Renamed" }), "rename design", "a rename is still a rename");
+});
+
+// ---- D-12 review fixes (2026-10-28) -------------------------------------------------------------------------------------------------------------
+
+import * as placementRules from "./sheetCalloutPlacements.ts";
+import type { Callout } from "./sheetCallouts.ts";
+import { exportIssueSetPdf } from "./sheets.ts";
+
+/** A pinned reference to issue A of sheet b, next to the live one. */
+function pinnedFixture() {
+  const { p, a, b } = twoSheetProject();
+  const refs = liveReference(a, b);
+  const withRev = structuredClone(p);
+  withRev.designRevision = "A";
+  const issuedA = recordDrawingIssue(withRev, reviewIssueSet(withRev, issuableSheets(withRev).map((s) => s.id), "For tender"), new Date("2026-02-01T00:00:00Z"), () => "issue-a");
+  const pinned = addReference(refs, { label: "Sect 1", fromSheetId: a.id, toSheetId: b.id, toIssueId: "issue-a" }, () => "ref-pinned", AT);
+  const both = [{ referenceId: "ref-live", x: 100, y: 80 }, { referenceId: "ref-pinned", x: 160, y: 80 }];
+  return { p, a, b, issuedA, pinned, both };
+}
+const pinnedOf = (callouts: Callout[]) => callouts.find((x) => x.referenceId === "ref-pinned")!;
+const operatorLines = async (bytes: Uint8Array) => (await pageContents(bytes)).join("\n").split(/\r?\n/).map((l) => l.trim());
+
+test("D-12: a callout to a superseded revision is dashed and red like one to an archived or missing sheet, and a trustworthy one is solid, in the glyph and in the PDF", async () => {
+  const f = pinnedFixture();
+  const superseded = pinnedOf(calloutsForSheet(f.issuedA, f.a.id, f.pinned, f.both, { sheetIds: new Set([f.b.id]), sheetNumbers: new Set([f.b.layout.number]), designRevision: "B" }));
+  assert.equal(superseded.state, "superseded");
+  const glyph = calloutGlyph(superseded);
+  assert.equal(glyph.circle.dashed, true, "superseded: dashed");
+  assert.ok(glyph.texts.some((t) => t.red && /SUPERSEDED/.test(t.text)), "and says so in red");
+  const trusted = pinnedOf(calloutsForSheet(f.issuedA, f.a.id, f.pinned, f.both));
+  assert.equal(trusted.state, "ok");
+  assert.equal(calloutGlyph(trusted).circle.dashed, false, "a trustworthy target: solid");
+  const dashes = async (callout: Callout) => (await operatorLines(await exportDrawingPdf(f.issuedA, { callouts: [callout] }))).filter((l) => /^\[\s*2 2\s*\] 0 d$/.test(l)).length;
+  assert.ok((await dashes(superseded)) > (await dashes(trusted)), "the PDF strokes the superseded bubble with a dash pattern and the trusted one without");
+});
+
+test("D-12: the bubble is filled with paper colour in the PDF as on the paper preview, so a line under it does not run through its text", async () => {
+  const { p, a, b } = twoSheetProject();
+  const [c] = calloutsForSheet(p, a.id, liveReference(a, b), [{ referenceId: "ref-live", x: 100, y: 80 }]);
+  assert.equal(calloutGlyph(c).circle.fill, "#fffefa", "the glyph carries the fill both renderers use");
+  const painted = async (bytes: Uint8Array) => (await operatorLines(bytes)).filter((l) => l === "B" || l === "b").length;
+  assert.equal((await painted(await exportDrawingPdf(p, { callouts: [c] }))) - (await painted(await exportDrawingPdf(p))), 1, "the bubble is filled and stroked in one operation");
+});
+
+test("D-12: a label or a sheet name the PDF's standard font cannot draw does not stop the sheet PDF or the issue-set PDF: the character prints as a question mark", async () => {
+  const { p, a, b } = twoSheetProject();
+  const tick = String.fromCharCode(0x2713), han = String.fromCharCode(0x56fe);
+  const refs = liveReference(a, b, `Det ${tick} 3`);
+  const placed = [{ referenceId: "ref-live", x: 100, y: 80 }];
+  const [c] = calloutsForSheet(p, a.id, refs, placed);
+  assert.equal(c.tag, "Det ? 3");
+  assert.ok((await textRuns(await exportDrawingPdf(p, { callouts: [c] }))).some((r) => r.text === "Det ? 3"), "the sheet PDF is made and prints it");
+  const review = reviewIssueSet(p, [a.id, b.id], "For tender");
+  const issued = await exportIssueSetPdf(p, review, new Date("2026-02-01T00:00:00Z"), { references: refs, placements: placed });
+  assert.ok((await textRuns(issued)).some((r) => r.text === "Det ? 3"), "so is the issue-set PDF");
+  // A target sheet with no number prints its name, which may hold anything.
+  const blank = structuredClone(p);
+  blank.sheetSet!.sheets.find((s) => s.id === b.id)!.layout.number = "";
+  blank.sheetSet!.sheets.find((s) => s.id === b.id)!.name = `${han}${han} plan`;
+  const [named] = calloutsForSheet(validateProject(blank), a.id, liveReference(a, b), placed);
+  assert.equal(named.sheetNumber, "?? plan");
+  await exportDrawingPdf(validateProject(blank), { callouts: [named] });
+});
+
+test("D-12: the lowest place a callout can be put keeps its caption lines above the title block, on A3 and on A1", () => {
+  for (const paper of [[420, 297], [841, 594]] as const) {
+    const [w, h] = paper;
+    let lowest = -1;
+    for (let y = 20; y < h; y += 0.5) { try { placeCallout([], "r", { x: w / 2, y }, paper); lowest = y; } catch { /* refused */ } }
+    assert.ok(lowest > 40, `a place is accepted on ${w} x ${h}`);
+    const callout: Callout = { referenceId: "r", label: "x", x: w / 2, y: lowest, tag: "x", sheetNumber: "S-1", revision: "A", state: "superseded", caption: ["Rev A", "SUPERSEDED"], toSheetId: "s", toIssueId: "i" };
+    const lowestBaseline = Math.max(...calloutGlyph(callout).texts.map((t) => t.y));
+    assert.ok(lowestBaseline < h - 42, `on ${w} x ${h} the last caption line sits at ${lowestBaseline} mm, above the title block rule at ${h - 42} mm`);
+  }
+});
+
+test("D-12: callouts are kept on the sheet: a smaller paper brings that sheet's places inside the new frame, others are left alone, and one still off the sheet is brought back when it prints", () => {
+  const a3 = [420, 297] as const;
+  const placed = [{ referenceId: "r1", x: 600, y: 400 }, { referenceId: "r2", x: 100, y: 80 }, { referenceId: "other", x: 700, y: 500 }];
+  const result = placementRules.clampCalloutPlacements(placed, new Set(["r1", "r2"]), a3);
+  assert.equal(result.moved, 1, "one of this sheet's places was off the smaller paper");
+  const r1 = result.list.find((x) => x.referenceId === "r1")!;
+  assert.doesNotThrow(() => placeCallout([], "r1", { x: r1.x, y: r1.y }, a3), "the moved place is one a click could have made");
+  assert.deepEqual(result.list.find((x) => x.referenceId === "r2"), placed[1], "a place already inside is untouched");
+  assert.deepEqual(result.list.find((x) => x.referenceId === "other"), placed[2], "a place that belongs to another sheet is not touched");
+  assert.equal(placementRules.clampCalloutPlacements(placed.slice(1, 2), new Set(["r2"]), a3).moved, 0);
+
+  const { p, a, b } = twoSheetProject();
+  const [c] = calloutsForSheet(p, a.id, liveReference(a, b), [{ referenceId: "ref-live", x: 600, y: 400 }], undefined, a3);
+  assert.doesNotThrow(() => placeCallout([], "r", { x: c.x, y: c.y }, a3), "a callout printed on a paper smaller than its place is drawn at a place that paper accepts");
+});
+
+test("D-12: a callout armed on one sheet cannot be put on another: the placement is refused naming why", () => {
+  const refs = [{ id: "r1", fromSheetId: "sheet-a" }];
+  assert.equal(placementRules.placementRefusal(refs, "r1", "sheet-a"), null);
+  assert.match(placementRules.placementRefusal(refs, "r1", "sheet-b") ?? "", /another sheet/i);
+  assert.match(placementRules.placementRefusal(refs, "gone", "sheet-a") ?? "", /no longer exists/i);
+});
+
+test("D-12: an issue being made supersedes a pinned callout on either half of the rule recordDrawingIssue uses: the same sheet identity, or the same printed number", () => {
+  const f = pinnedFixture();
+  const state = (making: { sheetIds: Set<string>; sheetNumbers: Set<string> }) => pinnedOf(calloutsForSheet(f.issuedA, f.a.id, f.pinned, f.both, { ...making, designRevision: "B" })).state;
+  assert.equal(state({ sheetIds: new Set([f.b.id]), sheetNumbers: new Set(["Z-999"]) }), "superseded", "the same sheet, now under a new number");
+  assert.equal(state({ sheetIds: new Set(["another-sheet"]), sheetNumbers: new Set([f.b.layout.number]) }), "superseded", "a different sheet carrying the old number");
+  assert.equal(state({ sheetIds: new Set(["another-sheet"]), sheetNumbers: new Set(["Z-999"]) }), "ok", "neither");
+});
+
+import { printable } from "./sheetCallouts.ts";
+
+test("D-12: printable() keeps exactly the characters the PDF's standard font can draw, measured against the font itself, and turns every other one into one question mark", async () => {
+  const font = await helvetica();
+  let drawable = 0;
+  for (let code = 0; code <= 0xffff; code++) {
+    if (code >= 0xd800 && code <= 0xdfff) continue;
+    const character = String.fromCodePoint(code);
+    let canDraw = true;
+    try { font.encodeText(character); } catch { canDraw = false; }
+    if (canDraw) drawable++;
+    assert.equal(printable(character), canDraw ? character : "?", `U+${code.toString(16).padStart(4, "0")}`);
+  }
+  assert.equal(drawable, 218, "the font draws 218 characters of the basic plane; the rule keeps all of them");
+  assert.equal(printable(String.fromCodePoint(0x1f600)), "?", "a character outside the basic plane is one question mark, not two");
+  assert.equal(printable("\ud800"), "?", "a lone surrogate half is replaced too");
+  assert.equal(printable("Det é € 3"), "Det é € 3", "the accented letters and the euro sign a label may well use are kept");
+});
+
+test("D-12: Undo and Redo name a paper change that also moved callouts as both, not as 'change callouts' alone", () => {
+  const before = demonstration("d12-undo-label-paper");
+  before.sheet.size = "A1";
+  before.calloutPlacements = [{ referenceId: "ref-1", x: 600, y: 400 }];
+  const after = structuredClone(before);
+  after.sheet.size = "A3";
+  after.calloutPlacements = [{ referenceId: "ref-1", x: 406, y: 243 }];
+  assert.equal(describeArchitectChange(before, after), "change sheet layout and callouts");
+  assert.equal(describeArchitectChange(after, before), "change sheet layout and callouts");
+  const justPaper = structuredClone(before);
+  justPaper.sheet.size = "A3";
+  assert.equal(describeArchitectChange(before, justPaper), "change design settings", "a paper change that moved no callout keeps the general label");
+});
+
+import { PDFDict, PDFName } from "pdf-lib";
+import { editActiveSheet, resizeSheetPaper } from "./authoredSheetSet.ts";
+
+test("D-12: the revision a callout is pinned to is printed in characters the PDF font has too: an issue whose revision held a check mark does not stop a later sheet's PDF", async () => {
+  const { p, a, b } = twoSheetProject();
+  const tick = String.fromCharCode(0x2713);
+  const withRev = structuredClone(p);
+  withRev.designRevision = `A${tick}`;
+  const issued = recordDrawingIssue(withRev, reviewIssueSet(withRev, issuableSheets(withRev).map((s) => s.id), "For tender"), new Date("2026-02-01T00:00:00Z"), () => "issue-a");
+  const live = structuredClone(issued);
+  live.designRevision = "B"; // the title block of the sheet being exported shows the live revision, which the PDF font can draw
+  const refs = addReference([], { label: "Sect 1", fromSheetId: a.id, toSheetId: b.id, toIssueId: "issue-a" }, () => "ref-pinned", AT);
+  const [c] = calloutsForSheet(live, a.id, refs, [{ referenceId: "ref-pinned", x: 100, y: 80 }]);
+  assert.equal(c.revision, `A${tick}`, "the record keeps the revision as it was typed");
+  assert.deepEqual(c.caption, ["Rev A?"], "what is printed is a question mark in its place");
+  assert.ok((await textRuns(await exportDrawingPdf(live, { callouts: [c] }))).some((r) => r.text === "Rev A?"), "and the sheet PDF is made and prints it");
+});
+
+test("D-12: the issue-set PDF prints each sheet's callouts on that sheet's own paper: one saved beyond an A3 sheet is brought onto its page, one on an A1 sheet is left where it was put", async () => {
+  let { p, a, b } = twoSheetProject();
+  p = changeAuthoredSheets(p, { type: "select", sheetId: b.id }, d12id);
+  p = editActiveSheet(p, (layout) => { Object.assign(layout, resizeSheetPaper(layout, "A1")); });
+  p = changeAuthoredSheets(p, { type: "select", sheetId: a.id }, d12id);
+  const refs = addReference(liveReference(a, b), { label: "Back", fromSheetId: b.id, toSheetId: a.id, toIssueId: null }, () => "ref-back", AT);
+  const placed = [{ referenceId: "ref-live", x: 600, y: 400 }, { referenceId: "ref-back", x: 600, y: 400 }];
+  const bytes = await exportIssueSetPdf(p, reviewIssueSet(p, [a.id, b.id], "For tender"), new Date("2026-02-01T00:00:00Z"), { references: refs, placements: placed });
+  const doc = await PDFDocument.load(bytes), contents = await pageContents(bytes);
+  const runOn = (page: number, text: string) => {
+    let x = 0, y = 0, found: { x: number; y: number } | null = null;
+    for (const line of contents[page].split(/\r?\n/)) {
+      const tm = line.match(/^1 0 0 1 (-?[\d.]+) (-?[\d.]+) Tm$/);
+      if (tm) { x = Number(tm[1]); y = Number(tm[2]); }
+      const tj = line.match(/^<([0-9A-Fa-f]+)> Tj$/);
+      if (tj && (tj[1].match(/../g) ?? []).map((h) => String.fromCharCode(parseInt(h, 16))).join("") === text) found = { x, y };
+    }
+    return found;
+  };
+  const linkRect = (page: number) => {
+    const annots = doc.getPage(page).node.Annots();
+    return annots ? annots.lookup(0, PDFDict).lookup(PDFName.of("Rect"), PDFArray).asArray().map((n) => Number(n.toString())) : null;
+  };
+  const sizeA3 = doc.getPage(1).getSize(), sizeA1 = doc.getPage(2).getSize();
+  assert.ok(Math.abs(sizeA3.width - 420 * MM) < 0.5 && Math.abs(sizeA1.width - 841 * MM) < 0.5, "page 2 is the A3 sheet, page 3 the A1 sheet");
+  const detail = runOn(1, "Detail 3");
+  assert.ok(detail && detail.x < sizeA3.width - 8 * MM && detail.y > 42 * MM, `the A3 sheet's callout is on its page, inside the frame and above the title block: ${JSON.stringify(detail)}`);
+  const rectA3 = linkRect(1);
+  assert.ok(rectA3 && rectA3[2] <= sizeA3.width - 8 * MM && rectA3[0] >= 8 * MM, `and so is the link over it: ${JSON.stringify(rectA3)}`);
+  const back = runOn(2, "Back");
+  assert.ok(back && Math.abs(back.x - 600 * MM) < 25 && Math.abs(back.y - (594 - 400 + 1.3) * MM) < 1, `the A1 sheet's callout stays at 600, 400 mm: ${JSON.stringify(back)}`);
+  const rectA1 = linkRect(2);
+  assert.ok(rectA1 && Math.abs((rectA1[0] + rectA1[2]) / 2 - 600 * MM) < 0.5, `and so does its link: ${JSON.stringify(rectA1)}`);
 });

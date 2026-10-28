@@ -87,7 +87,7 @@ const colour = (hex = "#333333") => {
 function drawCallout(page: PDFPage, font: PDFFont, glyph: CalloutGlyph, paperHeight: number, mm: number) {
   const ink = rgb(0.16, 0.19, 0.21), warning = rgb(0.65, 0.12, 0.12), { circle, divider } = glyph;
   const stroke = circle.dashed ? warning : ink;
-  page.drawCircle({ x: circle.cx * mm, y: (paperHeight - circle.cy) * mm, size: circle.r * mm, borderColor: stroke, borderWidth: 0.7, borderDashArray: circle.dashed ? [2, 2] : undefined });
+  page.drawCircle({ x: circle.cx * mm, y: (paperHeight - circle.cy) * mm, size: circle.r * mm, color: colour(circle.fill), borderColor: stroke, borderWidth: 0.7, borderDashArray: circle.dashed ? [2, 2] : undefined });
   page.drawLine({ start: { x: divider.x1 * mm, y: (paperHeight - divider.y1) * mm }, end: { x: divider.x2 * mm, y: (paperHeight - divider.y2) * mm }, thickness: 0.5, color: stroke });
   for (const t of glyph.texts) {
     const size = t.size * mm;
@@ -276,7 +276,7 @@ export async function exportIssueSetPdf(
     single.sheet = structuredClone(sheet.layout);
     single.sheetSet = { ...structuredClone(set), activeId: sheet.id };
     // D-12: this sheet's placed callouts are drawn by the same single-sheet path; the ones to another sheet of this issue are linked below.
-    const callouts = calloutsForSheet(project, entry.sheetId, options.references ?? [], options.placements ?? [], issuing);
+    const callouts = calloutsForSheet(project, entry.sheetId, options.references ?? [], options.placements ?? [], issuing, paperSize(single));
     const rendered = await PDFDocument.load(await exportDrawingPdf(single, { callouts }));
     const pages = await out.copyPages(rendered, rendered.getPageIndices());
     sheetPages.set(entry.sheetId, out.getPageCount());

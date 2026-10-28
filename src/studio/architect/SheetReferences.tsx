@@ -37,7 +37,7 @@ export function SheetReferences({ project, onOpen }: { project: ArchitectProject
   return (
     <section className="arch-sheet-references" aria-label="Cross-sheet references">
       <h3>Cross-sheet references</h3>
-      <p>References from <strong>{active.name}</strong> to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. These are records in the sheet register, not links inside the exported PDF.</p>
+      <p>References from <strong>{active.name}</strong> to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. Place a reference on the sheet (Callouts on this sheet) to print it as a callout. In an issued PDF set, a callout to another sheet of that issue is a link.</p>
       {session?.blocked && <p role="alert">{session.error} <button onClick={reload}>Reload saved references</button></p>}
       {mine.length === 0 && !session?.blocked && <p>No references from this sheet yet.</p>}
       {mine.length > 0 && <ul>{mine.map(ref => {

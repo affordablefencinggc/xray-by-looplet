@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { ArchitectProject } from "./model";
-import { removeCalloutPlacement } from "./sheetCalloutPlacements";
+import { clampCalloutPlacements, removeCalloutPlacement } from "./sheetCalloutPlacements";
+import { paperSize } from "./sheets";
 import type { SheetCalloutData } from "./useSheetCallouts";
 import "./sheetCallouts.css";
 
@@ -28,7 +29,11 @@ export function SheetCalloutPlacer({
 }) {
   const [message, setMessage] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
   const mine = data.references.filter((r) => r.fromSheetId === sheetId);
-  const placeOf = (referenceId: string) => data.placements.find((p) => p.referenceId === referenceId);
+  // Where the callout is on the sheet: a saved place beyond this paper (a design saved before the paper was made smaller) prints at the nearest place inside its frame, and that is the place shown.
+  const placeOf = (referenceId: string) => {
+    const saved = data.placements.find((p) => p.referenceId === referenceId);
+    return saved ? clampCalloutPlacements([saved], new Set([referenceId]), paperSize(project)).list[0] : undefined;
+  };
 
   function remove(referenceId: string, label: string) {
     const next = structuredClone(project), left = removeCalloutPlacement(project.calloutPlacements ?? [], referenceId);

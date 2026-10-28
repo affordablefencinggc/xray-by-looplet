@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 import type { ArchitectProject } from "./model";
 import { authoredSheets } from "./authoredSheetSet";
+import { paperSize } from "./sheets";
 import { readSheetReferences, sheetReferencesKey, type SheetReference } from "./sheetReferenceRules";
 import { calloutsForSheet, type Callout } from "./sheetCallouts";
 import type { CalloutPlacement } from "./sheetCalloutPlacements";
@@ -49,7 +50,7 @@ export function savedCalloutData(project: PlacedProject): SheetCalloutData {
     : { references: references.value, placements: project.calloutPlacements ?? [], problem: null };
 }
 
-/** The callouts of the active sheet as an export of this project would print them. */
+/** The callouts of the active sheet as an export of this project would print them, on the active sheet's own paper. */
 export function activeSheetCallouts(project: ArchitectProject, data: SheetCalloutData): Callout[] {
-  return calloutsForSheet(project, authoredSheets(project).activeId, data.references, data.placements);
+  return calloutsForSheet(project, authoredSheets(project).activeId, data.references, data.placements, undefined, paperSize(project));
 }

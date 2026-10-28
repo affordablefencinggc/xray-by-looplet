@@ -67,7 +67,11 @@ export function describeArchitectChange(before: ArchitectProject, after: Archite
   }
 
   if (!changes.size) {
-    if (JSON.stringify(before.calloutPlacements ?? null) !== JSON.stringify(after.calloutPlacements ?? null)) return "change callouts";
+    if (JSON.stringify(before.calloutPlacements ?? null) !== JSON.stringify(after.calloutPlacements ?? null)) {
+      // A smaller paper brings the sheet's callouts inside its frame in the same step (D-12), so that step is named for both.
+      const layoutChanged = JSON.stringify(before.sheet) !== JSON.stringify(after.sheet) || JSON.stringify(before.sheetSet ?? null) !== JSON.stringify(after.sheetSet ?? null);
+      return layoutChanged ? "change sheet layout and callouts" : "change callouts";
+    }
     if (before.name !== after.name) return "rename design";
     if (JSON.stringify(before.plotStyles ?? null) !== JSON.stringify(after.plotStyles ?? null)) return "change plot styles";
     return "change design settings";
