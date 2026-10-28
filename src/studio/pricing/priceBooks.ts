@@ -71,7 +71,9 @@ export const bomMappingSchema = z.object({ key: bomKey, bookId: z.string().uuid(
 export type BomMapping = z.infer<typeof bomMappingSchema>;
 export const bomNoRateSchema = z.object({ key: bomKey, commitRevision: z.number().int().positive(),
   description: z.string().min(1).max(500), quantity: z.string().regex(/^(?:0|[1-9]\d*)(?:\.\d+)?$/), unit: z.string().min(1).max(20),
-  reason: z.string().trim().min(1).max(1000), reviewedAt: z.string().datetime() }).strict();
+  reason: z.string().trim().min(1).max(1000), reviewedAt: z.string().datetime(),
+  // P-06: "quoted-only" is a price the supplier gives only on a written quote, kept apart from a material with no price at all. Absent means no price.
+  kind: z.literal("quoted-only").optional() }).strict();
 /** A worksheet line whose quantity is derived from a committed material-register line. */
 const bomLinkSchema = z.object({ key: bomKey, commitRevision: z.number().int().positive(), bomQuantity: z.string().regex(/^(?:0|[1-9]\d*)(?:\.\d+)?$/), unit: z.string().min(1).max(20),
   factor: decimalFactor.optional(), normalization: unitNormalizationSchema.optional(), rounding: z.enum(["exact", "up"]) }).strict().superRefine(requireOneConversionBasis);

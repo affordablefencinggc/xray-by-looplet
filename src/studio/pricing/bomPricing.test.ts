@@ -94,3 +94,25 @@ test("mappings must point at an active saved rate and stay unique per material",
   assert.deepEqual(remapped.bomMappings, [{ key: "TP-PALING", bookId, bookRevision: 1, sourceLine: 5, factor: "1", rounding: "exact" }]);
   assert.ok(priceBookLibrarySchema.safeParse({ ...remapped, bomMappings: [...remapped.bomMappings!, remapped.bomMappings![0]] }).success === false);
 });
+
+// P-06: a price the supplier gives only on request (quoted-only) is its own state, distinct from a material that has no price at all.
+test("P-06: a quoted-only material is neither priced nor unavailable, stays unpriced, and keeps its own state through the quote", async () => {
+  const source = { ...bom(1, "10", "3", "5"), current: true };
+  let lib = setBomNoRate(library(), source, "TP-PALING", "Supplier prices palings only on a written quote", now, "quoted-only");
+  lib = setBomNoRate(lib, source, "TP-POST-ORD", "Client supplying posts", now);
+  const coverage = materialPriceCoverage(lib, source);
+  assert.deepEqual(coverage.map((c) => c.status), ["quoted-only", "no-rate", "unreviewed"]);
+  assert.equal(lib.worksheet.length, 0, "a quoted-only material adds no line and no amount: unknown stays unknown, never zero");
+  assert.equal(lib.bomNoRates!.find((n) => n.key === "TP-POST-ORD")!.kind, undefined, "a plain no-rate record is stored exactly as before");
+  assert.equal(materialPriceCoverage(lib, { ...source, commitRevision: 2 })[0].status, "unreviewed", "a quoted-only decision is reviewed again after a rebuild, like any no-rate decision");
+  assert.throws(() => setBomNoRate(library(), source, "TP-PALING", "x", now, "guessed" as "quoted-only"));
+  const { buildQuoteDraft, quoteDraftPdf } = await import("./quotePdf.ts");
+  const priced = syncBomPricedLines(map(lib, "TP-RAIL-LM", 5, "0.416667", "up"), source, makeId, now).library;
+  const draft = buildQuoteDraft(priced, { from: "Synthetic Builder", customer: "Synthetic customer", siteAddress: "", reference: "Q-P06", validDays: 30, notes: "" }, { ...source, lines: source.lines });
+  assert.deepEqual(draft.materialCoverage!.lines.map((l) => l.status), ["quoted-only", "no-rate", "priced"]);
+  const { getDocument } = await import("pdfjs-dist/legacy/build/pdf.mjs");
+  const doc = await getDocument({ data: await quoteDraftPdf(draft) }).promise;
+  let text = ""; for (let n = 1; n <= doc.numPages; n++) text += (await (await doc.getPage(n)).getTextContent()).items.map((i) => ("str" in i ? i.str : "")).join(" ");
+  assert.match(text, /TP-PALING - Timber palings: 10 ea\. Price on supplier quote, not included: Supplier prices palings only on a written quote/);
+  assert.match(text, /TP-POST-ORD - Timber line post: 3 ea\. No rate: Client supplying posts/);
+});

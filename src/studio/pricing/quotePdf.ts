@@ -178,7 +178,7 @@ export async function quoteDraftPdf(draft: QuoteDraft): Promise<Uint8Array> {
   const excluded = draft.materialCoverage?.lines.filter(line => line.status !== "priced") ?? [];
   if (excluded.length) {
     para("Materials without a separate price", 11, bold);
-    for (const line of excluded) para(`${line.key} - ${line.description}: ${line.quantity} ${line.unit}. ${line.status === "unreviewed" ? "UNREVIEWED: " : "No rate: "}${line.reason}`, 9);
+    for (const line of excluded) para(`${line.key} - ${line.description}: ${line.quantity} ${line.unit}. ${line.status === "unreviewed" ? "UNREVIEWED: " : line.status === "quoted-only" ? "Price on supplier quote, not included: " : "No rate: "}${line.reason}`, 9);
     y -= 6;
   }
   if (draft.notes) { para("Notes", 10, bold); para(draft.notes, 9); y -= 6; }

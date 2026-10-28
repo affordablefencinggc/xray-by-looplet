@@ -50,14 +50,15 @@ export function setBomMapping(library: PriceBookLibrary, mapping: BomMapping): P
 }
 
 /** A no-rate decision belongs to the reviewed register and material, never silently to a later takeoff. */
-export function setBomNoRate(library: PriceBookLibrary, source: BomPricingSource & { current: boolean }, key: string, reason: string, now = new Date().toISOString()): PriceBookLibrary {
+export function setBomNoRate(library: PriceBookLibrary, source: BomPricingSource & { current: boolean }, key: string, reason: string, now = new Date().toISOString(), kind: "no-rate" | "quoted-only" = "no-rate"): PriceBookLibrary {
+  if (kind !== "no-rate" && kind !== "quoted-only") throw Error("A material without a rate is either not priced or priced only on a supplier quote.");
   if (!source.current) throw Error("Rebuild the materials before reviewing no-rate reasons.");
   const current = priceBookLibrarySchema.parse(library), line = source.lines.find(l => l.key === key);
   if (!line) throw Error("That material is no longer in the current register.");
   if (line.noRateReason) throw Error("This quantity is covered by its reviewed stock plan. Edit the stock rule instead.");
   return priceBookLibrarySchema.parse({ ...current, revision: current.revision + 1,
     bomMappings: (current.bomMappings ?? []).filter(m => m.key !== key),
-    bomNoRates: [...(current.bomNoRates ?? []).filter(n => n.key !== key), { ...line, commitRevision: source.commitRevision, reason, reviewedAt: now }] });
+    bomNoRates: [...(current.bomNoRates ?? []).filter(n => n.key !== key), { ...line, commitRevision: source.commitRevision, reason, reviewedAt: now, ...(kind === "quoted-only" ? { kind } : {}) }] });
 }
 
 export function materialPriceCoverage(library: PriceBookLibrary, source: BomPricingSource) {
@@ -68,7 +69,7 @@ export function materialPriceCoverage(library: PriceBookLibrary, source: BomPric
     if (priced) return { ...material, status: "priced" as const, reason: "Included in the priced lines." };
     const decision = library.bomNoRates?.find(n => n.key === line.key);
     const current = decision && decision.commitRevision === source.commitRevision && decision.description === line.description && decision.quantity === line.quantity && decision.unit === line.unit;
-    return { ...material, status: current ? "no-rate" as const : "unreviewed" as const,
+    return { ...material, status: current ? (decision.kind === "quoted-only" ? "quoted-only" as const : "no-rate" as const) : "unreviewed" as const,
       reason: current ? decision.reason : decision ? `Review again after the material change. Previous reason: ${decision.reason}` : "No rate or reason recorded." };
   });
 }
