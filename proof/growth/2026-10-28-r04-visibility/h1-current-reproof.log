@@ -1,0 +1,21 @@
+PASS R-04 current-source browser reproof
+Branch: feature/review-issues
+Observed HEAD before the H1 proof commit: c3d72f28f7b2431354b8b36665afcb078ad129db
+Application source baseline: 54ce98eb656d0264da34445a8f3f606eca097b9e
+Application source paths unchanged after that baseline.
+
+Green commands:
+node proof/growth/2026-10-28-r04-visibility/browser/r04-visibility.mjs http://127.0.0.1:8214/ --model=plan
+Plan at desktop and tablet: 12 initial IDs, 11 after hiding Roof, 3 after hiding Walls; the exact three-ID set returned after saved-view restore and reload.
+node proof/growth/2026-10-28-r04-visibility/browser/r04-visibility.mjs http://127.0.0.1:8214/ --model=reconstruction
+Reconstruction at desktop and tablet: 272 initial IDs, 262 after hiding kind:column; the exact set returned after saved-view restore and reload.
+node proof/growth/2026-10-28-r04-visibility/browser/r04-visibility.mjs http://127.0.0.1:8214/ --model=design
+Authored model at desktop and tablet: two UI-assigned synthetic lifecycle records yielded 3 phase facets; 10 initial IDs, 9 after hiding Proposed; assignments and exact ID set returned after reload.
+
+Expected-red commands:
+node proof/growth/2026-10-28-r04-visibility/browser/r04-visibility.mjs http://127.0.0.1:8214/ --model=plan --expect-red
+Plan controls were absent at both sizes after the deliberate style mutation; all 12 model IDs remained drawn.
+node proof/growth/2026-10-28-r04-visibility/browser/r04-visibility.mjs http://127.0.0.1:8214/ --model=reconstruction --expect-red
+Pointer filtering was disabled at both sizes; the real click left all 272 IDs unchanged as expected.
+
+All 8 green and 4 expected-red captures were opened and visually inspected. The plan exposes kind and raw source-layer facets, the sample reconstruction exposes category facets, and the authored fixture uses two explicit synthetic phase assignments. Phase filtering changes object membership; it does not build a separate before/proposed geometry model.
