@@ -14,7 +14,12 @@ export const hvacNodeSchema = z.object({ id, zone: id, kind: z.enum(["equipment"
   // H-14: the equipment revision installed, and the revision, date and record of the test that
   // produced measuredLs. Blank means not stated; nothing is assumed to match.
   installedRevision: z.string().trim().max(120).optional(), testedRevision: z.string().trim().max(120).optional(),
-  testedAt: z.string().trim().max(40).optional(), testReference: z.string().trim().max(1000).optional() }).strict();
+  testedAt: z.string().trim().max(40).optional(), testReference: z.string().trim().max(1000).optional(),
+  // H-05: the duty specified for this equipment beyond its design flow, and the unit selected
+  // for it with its ratings and the source document they come from. Blank means not stated.
+  specifiedPressurePa: positive.nullable().optional(), specifiedCoolingKw: positive.nullable().optional(), specifiedHeatingKw: positive.nullable().optional(),
+  selectedManufacturer: z.string().trim().max(120).optional(), selectedModel: z.string().trim().max(120).optional(), selectionReference: z.string().trim().max(1000).optional(),
+  ratedFlowLs: positive.nullable().optional(), ratedPressurePa: positive.nullable().optional(), ratedCoolingKw: positive.nullable().optional(), ratedHeatingKw: positive.nullable().optional() }).strict();
 export const hvacEdgeSchema = z.object({ id, from: id, to: id, shape: z.enum(["rectangular", "round"]), widthM: positive, heightM: positive,
   service: z.enum(["duct", "pipe"]).optional(), innerDiameterM: positive.nullable().optional(), pipeFlowLs: positive.nullable().optional(),
   fluidDensityKgM3: positive.nullable().optional(), darcyFrictionFactor: z.number().finite().positive().max(1).nullable().optional(), pressureSourceReference: z.string().trim().max(1000).optional(),

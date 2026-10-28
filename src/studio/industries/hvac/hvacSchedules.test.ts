@@ -103,3 +103,49 @@ test("the revision link travels in the sealed package and its CSV, and tampering
   const copy = structuredClone(p); copy.content.network.nodes[0].testedRevision = "B";
   await assert.rejects(verifyHvacPackage(copy));
 });
+
+// H-05: the selected unit's ratings, from a cited source, reconciled with the specified duty.
+const selected = (extra: Record<string, unknown>) => ({ ...input(), nodes: input().nodes.map((node, index) => index === 0 ? { ...node, ...extra } : node) });
+const unit = { selectedManufacturer: "QA Synthetic Air", selectedModel: "AHU-100", selectionReference: "QA synthetic selection sheet, revision A" };
+test("a selected unit that meets every specified duty is reconciled, with its margin", () => {
+  const s = calculateHvacSchedules(selected({ ...unit, specifiedPressurePa: 250, specifiedCoolingKw: 10, ratedFlowLs: 110, ratedPressurePa: 250, ratedCoolingKw: 12.5 }));
+  const row = s.selections[0];
+  assert.equal(row.id, "AHU");
+  assert.equal(row.unit, "QA Synthetic Air AHU-100");
+  assert.equal(row.status, "reconciled");
+  assert.deepEqual(row.parameters.map(p => [p.parameter, p.specified, p.rated, p.status]), [
+    ["flow-ls", 100, 110, "meets"], ["pressure-pa", 250, 250, "meets"], ["cooling-kw", 10, 12.5, "meets"]]);
+  assert.equal(row.parameters[0].marginPercent, 10);
+  assert.equal(row.parameters[2].marginPercent, 25);
+  assert.deepEqual(s.selectionIssues, []);
+});
+test("a rating below the specified duty is short, with the shortfall, and the unit is not reconciled", () => {
+  const s = calculateHvacSchedules(selected({ ...unit, specifiedCoolingKw: 10, ratedFlowLs: 110, ratedCoolingKw: 8 }));
+  assert.equal(s.selections[0].status, "short");
+  const cooling = s.selections[0].parameters.find(p => p.parameter === "cooling-kw")!;
+  assert.equal(cooling.status, "short");
+  assert.equal(cooling.marginPercent, -20);
+  assert.deepEqual(s.selectionIssues, [{ code: "selection-short", target: "AHU", message: "QA Synthetic Air AHU-100 is rated 8 kW cooling against 10 kW specified (20% short)." }]);
+});
+test("a specified duty with no rating is incomplete, never met", () => {
+  const s = calculateHvacSchedules(selected({ ...unit, specifiedHeatingKw: 6, ratedFlowLs: 110 }));
+  assert.equal(s.selections[0].status, "incomplete");
+  assert.equal(s.selections[0].parameters.find(p => p.parameter === "heating-kw")!.status, "rating-not-stated");
+});
+test("ratings with no source are not used, and equipment with no selection is listed", () => {
+  const s = calculateHvacSchedules(selected({ selectedManufacturer: "QA Synthetic Air", selectedModel: "AHU-100", ratedFlowLs: 110 }));
+  assert.equal(s.selections[0].status, "incomplete");
+  assert.equal(s.selections[0].parameters[0].status, "rating-not-stated");
+  assert.deepEqual(s.selectionIssues, [{ code: "selection-unsourced", target: "AHU", message: "Ratings for QA Synthetic Air AHU-100 have no source reference, so they are not used." }]);
+  const none = calculateHvacSchedules(input());
+  assert.equal(none.selections[0].status, "no-selection");
+  assert.deepEqual(none.selections[0].parameters, []);
+});
+test("the selection travels in the sealed package and its CSV, and tampering with a rating is refused", async () => {
+  const p = await createHvacPackage(selected({ ...unit, specifiedCoolingKw: 10, ratedFlowLs: 110, ratedCoolingKw: 8 }), "project-test", null);
+  const csv = await hvacPackageCsv(p);
+  assert.ok(csv.includes('"Equipment selection","Selected unit","Parameter","Specified","Rated","Margin %","Result","Source"'));
+  assert.ok(csv.includes('"AHU","QA Synthetic Air AHU-100","cooling-kw","10","8","-20","short","QA synthetic selection sheet, revision A"'));
+  const copy = structuredClone(p); copy.content.network.nodes[0].ratedCoolingKw = 12;
+  await assert.rejects(verifyHvacPackage(copy));
+});

@@ -7,11 +7,39 @@ import { calculateHvacPressureLoss } from "./hvacPressureLoss.ts";
 import { HVAC_ESTIMATE_LABEL } from "./hvacPolicy.ts";
 
 export type CommissioningIssue = { code: "tested-other-revision"; target: string; message: string };
+export type SelectionIssue = { code: "selection-short" | "selection-unsourced"; target: string; message: string };
+type SelectionParameter = "flow-ls" | "pressure-pa" | "cooling-kw" | "heating-kw";
+const PARAMETER_TEXT: Record<SelectionParameter, [string, string]> = { "flow-ls": ["L/s", "flow"], "pressure-pa": ["Pa", "pressure"], "cooling-kw": ["kW", "cooling"], "heating-kw": ["kW", "heating"] };
+const percentText = (value: number) => String(Number(Math.abs(value).toFixed(1)));
 const stated = (value: string | undefined) => value === undefined || value.trim() === "" ? null : value.trim();
 
 export function calculateHvacSchedules(input: unknown) {
   const checked = evaluateHvacNetwork(input);
   const commissioningIssues: CommissioningIssue[] = [];
+  const selectionIssues: SelectionIssue[] = [];
+  // H-05: each specified duty against the selected unit's rating. A rating counts only with a
+  // source reference; a specified duty with no usable rating is incomplete, never met.
+  const selections = checked.network.nodes.filter(n => n.kind === "equipment" || n.kind === "pump").map(n => {
+    const unit = [stated(n.selectedManufacturer), stated(n.selectedModel)].filter(Boolean).join(" ");
+    const reference = stated(n.selectionReference);
+    if (!unit) return { id: n.id, tag: n.equipmentTag, unit: null, reference, parameters: [], status: "no-selection" as const };
+    const ratings = [n.ratedFlowLs, n.ratedPressurePa, n.ratedCoolingKw, n.ratedHeatingKw];
+    if (reference === null && ratings.some(value => value != null)) selectionIssues.push({ code: "selection-unsourced", target: n.id, message: `Ratings for ${unit} have no source reference, so they are not used.` });
+    const pairs: [SelectionParameter, number | null, number | null][] = [
+      ["flow-ls", (n.kind === "pump" ? n.designPipeFlowLs : n.designAirflowLs) ?? null, n.ratedFlowLs ?? null],
+      ["pressure-pa", n.specifiedPressurePa ?? null, n.ratedPressurePa ?? null],
+      ["cooling-kw", n.specifiedCoolingKw ?? null, n.ratedCoolingKw ?? null],
+      ["heating-kw", n.specifiedHeatingKw ?? null, n.ratedHeatingKw ?? null]];
+    const parameters = pairs.filter(([, specified, rated]) => specified !== null || rated !== null).map(([parameter, specified, ratedRaw]) => {
+      const rated = reference === null ? null : ratedRaw;
+      const marginPercent = specified === null || rated === null ? null : (rated * 100) / specified - 100;
+      const status = specified === null ? "not-specified" as const : rated === null ? "rating-not-stated" as const : rated >= specified ? "meets" as const : "short" as const;
+      if (status === "short") { const [units, name] = PARAMETER_TEXT[parameter]; selectionIssues.push({ code: "selection-short", target: n.id, message: `${unit} is rated ${rated} ${units} ${name} against ${specified} ${units} specified (${percentText(marginPercent!)}% short).` }); }
+      return { parameter, specified, rated, marginPercent, status };
+    });
+    const status = parameters.some(p => p.status === "short") ? "short" as const : parameters.some(p => p.status === "rating-not-stated") ? "incomplete" as const : "reconciled" as const;
+    return { id: n.id, tag: n.equipmentTag, unit, reference, parameters, status };
+  });
   const limitMs = checked.network.occupancy === "residential" ? 6 : 8;
   const allowance = (run: typeof checked.runs[number]) => run.lengthM === null || run.pressureAllowancePaPerM === null ? null : run.lengthM * run.pressureAllowancePaPerM;
   return { ...checked, limitMs, pressureLoss: calculateHvacPressureLoss(checked),
@@ -45,6 +73,8 @@ export function calculateHvacSchedules(input: unknown) {
         installedRevision, testedRevision, testedAt: stated(n.testedAt), testReference: stated(n.testReference), revisionLink };
     }),
     commissioningIssues,
+    selections,
+    selectionIssues,
   };
 }
 function canonical(value: unknown): string {
@@ -107,7 +137,9 @@ export async function recordHvacPackage(raw: string | undefined, value: HvacPack
   await readHvacHistory(next, checked.delivery.projectId);
   return next;
 }
-const csvCell = (v: unknown) => { const s = v === null ? "unknown" : String(v); return `"${/^[\s]*[=+\-@]/.test(s) ? "'" : ""}${s.replaceAll('"', '""')}"`; };
+// Text that starts like a formula is neutralised; a finite number cannot be a formula, so a
+// negative margin stays a number a spreadsheet can read.
+const csvCell = (v: unknown) => { const s = v === null ? "unknown" : String(v); const guard = !(typeof v === "number" && Number.isFinite(v)) && /^[\s]*[=+\-@]/.test(s); return `"${guard ? "'" : ""}${s.replaceAll('"', '""')}"`; };
 export async function hvacPackageCsv(value: HvacPackage) {
   await verifyHvacPackage(value);
   const { schedules: s } = value.content;
@@ -117,6 +149,8 @@ export async function hvacPackageCsv(value: HvacPackage) {
     ...s.commissioning.map(n => [n.id, n.zone, n.kind, n.tag, n.service, n.designLs, n.minimumLs, n.maximumLs, n.measuredLs, n.status, n.installedRevision, n.testedRevision, n.testedAt, n.testReference, n.revisionLink]),
     [], ["Maintenance clearance", "Equipment", "Purpose", "Source", "Min x y z m", "Max x y z m", "Status", "Entered by"], ...s.maintenance.zones.map(z => [z.id, z.equipmentId, z.purpose, z.reference, z.min.join(" "), z.max.join(" "), z.status, z.obstructions.map(o => `${o.kind} ${o.id}`).join("; ")]),
     ["Equipment with no declared maintenance clearance (not checked)", s.maintenance.undeclaredEquipment.join("; ")],
+    [], ["Equipment selection", "Selected unit", "Parameter", "Specified", "Rated", "Margin %", "Result", "Source"],
+    ...s.selections.flatMap(e => e.parameters.length ? e.parameters.map(p => [e.id, e.unit, p.parameter, p.specified, p.rated, p.marginPercent, p.status, e.reference]) : [[e.id, e.unit, "", null, null, null, e.status, e.reference]]),
     [], ["Run", "Velocity m/s", "Check", "Entered pressure allowance Pa"], ...s.airflow.map(r => [r.id, r.velocityMs, r.velocityStatus, r.pressureAllowancePa]),
     [], ["Pipe run", "Outside diameter m", "Inside diameter m", "Pipe flow L/s", "Velocity m/s", "Check", "Entered pressure allowance Pa"], ...s.pipeFlow.map(r => [r.id, r.outsideDiameterM, r.insideDiameterM, r.flowLs, r.velocityMs, r.status, r.pressureAllowancePa]),
     [], ["Fitting node", "Type", "Service", "Source reference", "Ports", "Conservative clearance"], ...s.fittings.map(f => [f.id, f.kind, f.service, f.reference, f.ports.length, f.clash ? "review-potential-clash" : "no-bounded-clash"]),
@@ -125,7 +159,7 @@ export async function hvacPackageCsv(value: HvacPackage) {
     [], ["Fitting pressure loss estimate", "Incoming run", "Outgoing run", "Velocity basis run", "K", "Velocity m/s", "Fluid density kg/m3", "Loss Pa", "Source", "Unknown reasons"],
     ...s.pressureLoss.fittings.map(r => [r.nodeId, r.inletEdgeId, r.outletEdgeId, r.velocityEdgeId, r.coefficientK, r.velocityMs, r.densityKgM3, r.lossPa, r.reference, r.reasons.join("; ")]),
     [s.pressureLoss.limits],
-    [], ["Network issue", "Target", "Message"], ...s.issues.map(i => [i.code, i.target, i.message]), ...s.commissioningIssues.map(i => [i.code, i.target, i.message]),
+    [], ["Network issue", "Target", "Message"], ...s.issues.map(i => [i.code, i.target, i.message]), ...s.commissioningIssues.map(i => [i.code, i.target, i.message]), ...s.selectionIssues.map(i => [i.code, i.target, i.message]),
     [], ["Network inputs (metres; flow L/s)", canonical(s.network)], ["Delivery metadata", canonical(value.delivery)]];
   return rows.map(row => row.map(csvCell).join(",")).join("\r\n");
 }
@@ -149,6 +183,8 @@ export async function hvacPackagePdf(value: HvacPackage) {
   line(`SHA-256: ${value.delivery.contentSha256}`); line("Integrity seal identifies content, not engineering approval."); line("");
   line("Equipment / terminal schedule: design L/s; allowable test range +/-10%");
   for (const n of s.commissioning) line(`${n.id} | ${n.zone} | ${n.kind} ${n.tag} | ${n.service} | ${n.designLs ?? "unknown"} | ${n.minimumLs?.toFixed(2) ?? "unknown"} to ${n.maximumLs?.toFixed(2) ?? "unknown"} | ${n.measuredLs ?? "unknown"} | ${n.status} | installed rev ${n.installedRevision ?? "not stated"} | tested rev ${n.testedRevision ?? "not stated"} ${n.testedAt ?? ""} ${n.testReference ?? ""} | ${n.revisionLink}`);
+  if (s.selections.length) { line(""); line("Equipment selection - cited ratings against the specified duty");
+    for (const e of s.selections) { line(`${e.id} | ${e.unit ?? "no unit selected"} | ${e.status} | ${e.reference ?? "no source"}`); for (const p of e.parameters) line(`  ${p.parameter} | specified ${p.specified ?? "not specified"} | rated ${p.rated ?? "not stated"} | ${p.marginPercent === null ? "" : `${p.marginPercent.toFixed(1)}% | `}${p.status}`); } }
   if (s.maintenance.zones.length || s.maintenance.undeclaredEquipment.length) { line(""); line("Maintenance clearances - declared boxes checked against runs, fittings, beams and other clearances");
     for (const z of s.maintenance.zones) line(`${z.id} | ${z.equipmentId} | ${z.purpose} | ${z.status}${z.obstructions.length ? ` by ${z.obstructions.map(o => `${o.kind} ${o.id}`).join(", ")}` : ""} | ${z.reference}`);
     if (s.maintenance.undeclaredEquipment.length) line(`Not checked (no clearance declared): ${s.maintenance.undeclaredEquipment.join(", ")}`); }
