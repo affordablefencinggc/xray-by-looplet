@@ -9,8 +9,8 @@ FONT = ImageFont.load_default()
 SPECS = [
     ("green-desktop", ["browser/r02-fly-walk.json"], 1280),
     ("green-tablet", ["browser/r02-fly-walk.json"], 834),
-    ("red-collision-disabled", ["browser/r02-fly-walk-red-collision-disabled-baseline.json"], None),
-    ("red-blocked-flag-disabled", ["browser/r02-fly-walk-red-blocked-flag-disabled-baseline.json"], None),
+    ("red-collision-disabled", ["browser/r02-fly-walk-red-collision-disabled-baseline.json", "browser/r02-fly-walk-red-collision-disabled-baseline-tablet.json"], None),
+    ("red-blocked-flag-disabled", ["browser/r02-fly-walk-red-blocked-flag-disabled-baseline.json", "browser/r02-fly-walk-red-blocked-flag-disabled-baseline-tablet.json"], None),
 ]
 
 def entries(json_paths, width):

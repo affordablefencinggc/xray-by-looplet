@@ -2,7 +2,7 @@
 // The demonstration design in the Design workspace (Courtyard studio, supported slab x 0-9 m, z 0-6 m, Ground FFL 0.000), walked with real clicks, real
 // held keys and real drags at desktop 1280x800 and tablet 834x1112. The controller's own telemetry on the canvas (data-navigation, data-walk-feet,
 // data-navigation-yaw, data-navigation-blocked, data-navigation-speed) is read; the test never sets a position.
-//   node r02-fly-walk.mjs <base url> [--expect-red]
+//   node r02-fly-walk.mjs <base url> [--expect-red] [--tag=name] [--viewport=name]
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import { chromium } from "playwright";
@@ -12,6 +12,8 @@ const repoRoot = repoRootOf(import.meta.url), packageDir = join(import.meta.dirn
 const baseUrl = process.argv.find((a) => a.startsWith("http")) ?? "http://127.0.0.1:8080/";
 const red = process.argv.includes("--expect-red");
 const tag = (process.argv.find((a) => a.startsWith("--tag=")) ?? "").slice(6);
+const onlyViewport = (process.argv.find((a) => a.startsWith("--viewport=")) ?? "").slice(11);
+const selectedViewports = viewports.filter((vp) => !onlyViewport || vp.name === onlyViewport);
 const resultPath = join(import.meta.dirname, red ? `r02-fly-walk-red${tag ? "-" + tag : ""}.json` : "r02-fly-walk.json");
 const evidence = makeEvidence({ schema: "xray.r02.fly-walk/v1", baseUrl, mode: red ? "red" : "green", repoRoot,
   sourcePaths: ["src/studio/FirstPersonNavigation.ts", "src/studio/architect/Architect3D.tsx", "src/studio/architect/ArchitectWalkStart.tsx", "src/studio/architect/walkLevels.ts", "src/studio/architect/architect.css", "src/studio/walkStartPlacement.css", "src/studio/SourceBuildingViewer.tsx", "src/studio/walkCollision.ts", "src/studio/navigationMovement.ts"] });
@@ -22,7 +24,7 @@ const area = (m) => (m?.box ? m.box.bw * m.box.bh : 0);
 let browser = null, failure = null;
 try {
   browser = await chromium.launch({ headless: true });
-  for (const vp of viewports) {
+  for (const vp of selectedViewports) {
     const errors = [], run = { name: vp.name, viewport: vp, model: "demonstration design (Design workspace)", steps: [] }; evidence.runs.push(run);
     const note = (id, text, pass = true) => { run.steps.push({ id, pass, text }); if (!pass) throw Error(`${vp.name}: ${id}: ${text}`); };
     const { context, page } = await boot(browser, vp, baseUrl, errors);
