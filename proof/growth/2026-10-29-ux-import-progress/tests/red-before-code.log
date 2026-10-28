@@ -1,0 +1,15 @@
+New U-08 tests at e03d607a7, before any code change
+    ok 1 - retains selected file order, original bytes, page count and per-page MediaBox dimensions
+    ok 2 - reports every invalid selected file together and returns no import candidates
+    not ok 3 - says which file and step it is on, in order, for each selected drawing (U-08)
+    not ok 4 - stops between files when asked, and returns nothing, so nothing can be saved (U-08)
+    ok 5 - treats an empty selection as cancellation before any candidate is produced
+    ok 6 - rejects selections beyond shared count and byte caps before reading source bytes
+not ok 1 - multi-file source preflight
+    ok 1 - adapts ordered native payloads, preserves source and takeoff, then attaches DXF sheet view
+    ok 2 - treats native cancellation and an empty selection as cancellation
+    ok 3 - checks shared count and byte caps before base64 validation or decoding
+ok 2 - desktop multi-file source preflight
+# tests 9
+# pass 7
+# fail 2
