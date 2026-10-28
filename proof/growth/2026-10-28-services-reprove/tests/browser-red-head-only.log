@@ -1,0 +1,31 @@
+Expected-red run 2 at 5ce39d88: only the kPa-to-Pa factor removed
+ src/studio/industries/plumbing/referenceCase.ts | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+=== services --expect-red
+{
+  "result": "RED-AS-EXPECTED",
+  "failures": [
+    {
+      "run": "desktop-1280x800",
+      "error": "the computed head loss for 9.81 kPa of water must read 1 m  '0.001' !== '1' "
+    },
+    {
+      "run": "tablet-834x1112",
+      "error": "the computed head loss for 9.81 kPa of water must read 1 m  '0.001' !== '1' "
+    }
+  ],
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "checks": 3,
+      "screenshots": 4
+    },
+    {
+      "name": "tablet-834x1112",
+      "checks": 3,
+      "screenshots": 4
+    }
+  ],
+  "browserErrors": 0
+}
+exit=0
