@@ -72,3 +72,31 @@ export function hiddenVisibilitySummary(state: ModelVisibility): string | null {
   const count = new Set(state.hidden).size;
   return count === 0 ? null : `hidden: ${count} ${count === 1 ? "kind" : "kinds"}`;
 }
+
+function scopedStorageKey(projectId: string, revision: number): string | null {
+  if (!projectId || projectId.length > 300 || /[\u0000-\u001f]/.test(projectId) || !Number.isSafeInteger(revision) || revision < 0 || revision > 1e12) return null;
+  return `xray.model-visibility/v1:${encodeURIComponent(projectId)}:${revision}`;
+}
+
+/** Architect3D filters are saved for this exact authored project revision on this device. */
+export function readStoredModelVisibility(storage: Pick<Storage, "getItem"> | null, projectId: string, revision: number): ModelVisibility {
+  const key = scopedStorageKey(projectId, revision);
+  if (!storage || !key) return EMPTY_MODEL_VISIBILITY;
+  try {
+    const raw = storage.getItem(key);
+    if (!raw || raw.length > 32000) return EMPTY_MODEL_VISIBILITY;
+    const record = JSON.parse(raw) as { schema?: unknown; projectId?: unknown; revision?: unknown; visibility?: unknown };
+    if (record.schema !== "xray.model-visibility/v1" || record.projectId !== projectId || record.revision !== revision) return EMPTY_MODEL_VISIBILITY;
+    return normaliseModelVisibility(record.visibility);
+  } catch { return EMPTY_MODEL_VISIBILITY; }
+}
+
+export function writeStoredModelVisibility(storage: Pick<Storage, "setItem"> | null, projectId: string, revision: number, visibility: ModelVisibility): boolean {
+  const key = scopedStorageKey(projectId, revision);
+  if (!storage || !key) return false;
+  try {
+    const value = normaliseModelVisibility(visibility);
+    storage.setItem(key, JSON.stringify({ schema: "xray.model-visibility/v1", projectId, revision, visibility: value }));
+    return true;
+  } catch { return false; }
+}
