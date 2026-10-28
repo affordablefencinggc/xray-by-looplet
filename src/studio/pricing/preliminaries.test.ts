@@ -116,3 +116,25 @@ test("preliminaries survive a round trip through the library schema", () => {
   const parsed = priceBookLibrarySchema.parse(JSON.parse(JSON.stringify(once)));
   assert.deepEqual(parsed.preliminaries, once.preliminaries);
 });
+
+// Chrome QA 2026-10-28 (E-15): the blank form started with the tax basis already set to "Tax excluded", although every tax basis must be typed.
+test("the blank preliminary form has no tax basis chosen, and the form is not complete until one is", async () => {
+  const { EMPTY_PRELIMINARY_FORM, preliminaryFormComplete } = await import("./preliminaries.ts");
+  assert.equal(EMPTY_PRELIMINARY_FORM.taxBasis, "", "no tax basis is preselected");
+  const filled = { ...EMPTY_PRELIMINARY_FORM, label: "Scaffold", currency: "AUD", source: "Synthetic quote", declared: true, amount: "500" };
+  assert.equal(preliminaryFormComplete(filled), false, "every other field typed, tax basis still unchosen: not complete");
+  assert.equal(preliminaryFormComplete({ ...filled, taxPercent: "10" }), false, "a percentage without a chosen basis is not a basis");
+  assert.equal(preliminaryFormComplete({ ...filled, taxBasis: "inclusive" }), true);
+  assert.equal(preliminaryFormComplete({ ...filled, taxBasis: "exclusive" }), false, "tax excluded still needs its percentage");
+  assert.equal(preliminaryFormComplete({ ...filled, taxBasis: "exclusive", taxPercent: "10" }), true);
+  const { readFileSync } = await import("node:fs");
+  const form = readFileSync(new URL("./PreliminariesSection.tsx", import.meta.url), "utf8");
+  assert.match(form, /useState<PreliminaryFormState\["taxBasis"\]>\(EMPTY_PRELIMINARY_FORM\.taxBasis\)/, "the tax basis starts unchosen");
+  assert.match(form, /const complete = preliminaryFormComplete\(/, "the Add button follows the same completeness rule");
+  assert.match(form, /<option value="" disabled>Choose tax basis<\/option>/, "the select shows that a choice is needed");
+});
+
+test("an unchosen tax basis is refused by the model too, not only by the form", () => {
+  const base = { label: "Scaffold", kind: "fixed" as const, currency: "AUD", taxPercent: null, amount: "500.00", source: "Synthetic quote", notInMeasuredRates: true };
+  assert.throws(() => addPreliminary(emptyPriceBookLibrary("job-e15"), { ...base, taxBasis: "" as unknown as "inclusive" }));
+});

@@ -1,0 +1,128 @@
+{
+  "schema": "xray.e15.tax-basis/v1",
+  "baseUrl": "http://127.0.0.1:8125/",
+  "mode": "red",
+  "startedAt": "2026-10-28T04:32:19.621Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "9abca7a11518e5f49c1911358c99b88edc5cb490",
+    "subject": "fix(e15): the blank preliminary form no longer preselects \"Tax excluded\"; the tax basis is a typed choice like every other figure",
+    "changes": "M src/studio/pricing/preliminaries.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "blank-form-has-no-tax-basis-chosen",
+              "pass": false,
+              "text": "value \"exclusive\", shows \"Tax excluded\", Tax % field 1, Add disabled true"
+            }
+          ],
+          "failure": "desktop-1280x800: blank-form-has-no-tax-basis-chosen: value \"exclusive\", shows \"Tax excluded\", Tax % field 1, Add disabled true"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "blank-form-has-no-tax-basis-chosen",
+              "pass": false,
+              "text": "value \"exclusive\", shows \"Tax excluded\", Tax % field 1, Add disabled true"
+            }
+          ],
+          "failure": "tablet-834x1112: blank-form-has-no-tax-basis-chosen: value \"exclusive\", shows \"Tax excluded\", Tax % field 1, Add disabled true"
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-preselected-exclusive/desktop-1280x800/99-state-at-the-failing-check.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 120548,
+      "sha256": "18a2a3b7303592c4b173a56590a10a41e9d8a4dbab96b052483db1c26e6f1402"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-preselected-exclusive/tablet-834x1112/99-state-at-the-failing-check.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 105310,
+      "sha256": "0d22b64fc6c1ce04db91c3d6f099fa6eef0657575264109aa9ca4b21c95ecbe4"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "blank-form-has-no-tax-basis-chosen",
+          "pass": false,
+          "text": "value \"exclusive\", shows \"Tax excluded\", Tax % field 1, Add disabled true"
+        }
+      ],
+      "failure": "desktop-1280x800: blank-form-has-no-tax-basis-chosen: value \"exclusive\", shows \"Tax excluded\", Tax % field 1, Add disabled true"
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "blank-form-has-no-tax-basis-chosen",
+          "pass": false,
+          "text": "value \"exclusive\", shows \"Tax excluded\", Tax % field 1, Add disabled true"
+        }
+      ],
+      "failure": "tablet-834x1112: blank-form-has-no-tax-basis-chosen: value \"exclusive\", shows \"Tax excluded\", Tax % field 1, Add disabled true"
+    }
+  ],
+  "failure": "desktop-1280x800: blank-form-has-no-tax-basis-chosen: value \"exclusive\", shows \"Tax excluded\", Tax % field 1, Add disabled true || tablet-834x1112: blank-form-has-no-tax-basis-chosen: value \"exclusive\", shows \"Tax excluded\", Tax % field 1, Add disabled true",
+  "finishedAt": "2026-10-28T04:32:32.286Z"
+}

@@ -1,0 +1,8 @@
+Gates for feature/pricing-e15-tax-basis at 309c673cf (code 9abca7a11, test-only 309c673cf; integration 6bdf2f33 below), 2026-10-28, C:\repos\xray-engine-w-quality
+node scripts/run-src-tests.mjs   exit 0; 4760 tests, 0 fail (1 pre-existing skip)
+npx tsc --noEmit                 exit 0
+npm run build                    exit 0
+planning suites (5 files)        34 tests, 0 fail
+node scripts/proof-expiry.mjs    15 verified rows: 15 current, 0 expired. E-15 is now stale (this work). PriceBookPanel.tsx and priceBooks.ts were not touched.
+src/studio/pricing/preliminaries.test.ts  12/12; 3 mutations of preliminaries.ts all red (gates/mutations.json; one survived first, a test was added)
+browser                          browser/e15.json PASS (2 sizes, 10 checks, 4 captures, 0 browser errors, source 9abca7a11); red run browser/e15-red-preselected-exclusive.json fails at both sizes
