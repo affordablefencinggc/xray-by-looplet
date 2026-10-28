@@ -27,8 +27,10 @@ try {
     const errors = [], run = { name: vp.name, viewport: vp, model: "synthetic scanned three-page set", steps: [] }; evidence.runs.push(run);
     const note = (id, text, pass = true) => { run.steps.push({ id, pass, text }); if (!pass) { failedChecks.push(`${vp.name}: ${id}`); if (!red) throw Error(`${vp.name}: ${id}: ${text}`); } };
     const { context, page } = await boot(browser, vp, baseUrl, errors);
-    const origin = new URL(baseUrl).origin, foreign = [];
-    page.on("request", (request) => { const url = request.url(); if (/^https?:/.test(url) && !url.startsWith(origin)) foreign.push(url); });
+    // The app's own fonts and extension scripts come from other hosts at start-up; what matters is where the OCR engine and its language data come from.
+    const origin = new URL(baseUrl).origin, foreign = [], local = [];
+    const isOcr = (url) => /tesseract|traineddata|tessdata|worker\.min\.js|\/ocr\//i.test(url);
+    page.on("request", (request) => { const url = request.url(); if (!isOcr(url)) return; (url.startsWith(origin) ? local : foreign).push(url.replace(origin, "")); });
     const [chooser] = await Promise.all([page.waitForEvent("filechooser"), page.getByRole("button", { name: "Open drawing", exact: true }).first().click()]);
     await chooser.setFiles(join(repoRoot, fixtures.pdf));
     await page.waitForFunction(async () => { const { useStudio } = await import("/src/studio/store.ts"); const s = useStudio.getState(); return s.activePlanBinary !== null && s.lastSavedJobRevision === s.job.revision; }, null, { timeout: 60000 });
@@ -63,7 +65,7 @@ try {
     note("the-accepted-name-survives-a-reload-and-suggestions-are-gone", `after reload: ${JSON.stringify(after)}`, JSON.stringify(after) === JSON.stringify(["Sheet 1", "SCANNED SITE PLAN", "Sheet 3"]) && (await register(page).locator(".sheet-suggestion").count()) === 0);
     await row(page, 2).scrollIntoViewIfNeeded();
     await shot(page, vp.name, "02-after-reload.png", "After a reload: page 2 keeps the accepted OCR name");
-    note("the-ocr-loads-only-from-this-app", `requests to other hosts: ${JSON.stringify(foreign.slice(0, 5))}`, foreign.length === 0);
+    note("the-ocr-loads-only-from-this-app", `OCR requests to this app: ${JSON.stringify([...new Set(local)])}; to other hosts: ${JSON.stringify(foreign.slice(0, 5))}`, foreign.length === 0 && local.some((url) => url.endsWith("/ocr/eng.traineddata")));
     await context.close();
     if (errors.length) throw Error(`${vp.name}: browser errors: ${errors.slice(0, 3).join(" | ")}`);
   }
