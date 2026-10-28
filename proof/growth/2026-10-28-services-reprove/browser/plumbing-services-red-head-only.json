@@ -1,0 +1,192 @@
+{
+  "schema": "xray.plumbing.services-worksheet/v1",
+  "baseUrl": "http://127.0.0.1:8131/",
+  "startedAt": "2026-10-27T20:39:32.796Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "5ce39d88782bc920b2da8aa6ebc84d1faf10a41e",
+    "subject": "proof(plumbing): one script runs the re-proof green and the two expected-red variants",
+    "expectRed": true,
+    "srcChanges": "M src/studio/industries/plumbing/referenceCase.ts"
+  },
+  "input": "Playwright locator clicks, which dispatch trusted mouse events (pointerType mouse) at the control's position; no touch or tap events; an isolated on-disk persistent profile in installed Chrome",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "issues-reported",
+          "pass": true,
+          "rows": 12
+        },
+        {
+          "id": "process-service-reported",
+          "pass": true,
+          "row": "PB-1\tsteel\t50\tCN-1\t12\t11400\t1.6976527263135504\tYes\tUnknown\tUnknown"
+        },
+        {
+          "id": "outlet-flow-reported",
+          "pass": true,
+          "row": "OUT-2\tRC-2\t0.0015\t0.001\t150\tNo",
+          "cells": [
+            "OUT-2",
+            "RC-2",
+            "0.0015",
+            "0.001",
+            "150",
+            "No"
+          ]
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-red/desktop-1280x800/services-01-inputs.png",
+          "label": "Plumbing services worksheet inputs",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 123617,
+          "sha256": "be078c6a994833cd6b3fb3e2e951f93f6fcda0500a0afcba9819757cfc432d81",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-red/desktop-1280x800/services-03-reference-head.png",
+          "label": "Reference case RC-1: 9.81 kPa of water against a published 1 m (expected computed head loss 1 m)",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 140898,
+          "sha256": "4902606248af054a5c27abd6c6d0ba94c578df2351d8fed05598e9bb648f465d",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-red/desktop-1280x800/services-04-outlet.png",
+          "label": "Outlet OUT-2 into a stated 0.001 m3/s (expected 0.0015 m3/s, 150 per cent, not within capacity)",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 145916,
+          "sha256": "1ef2b9b836c5cf82fe9c8603ef1d3cf0e193ef74af1d8619f76425d0490aebf0",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-red/desktop-1280x800/services-05-supports.png",
+          "label": "Support run PR-2: 30 m bare pipe, 12 m insulation, 10 supports against a designed 11",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 128750,
+          "sha256": "1c39c1782909db202be2f4931c8779d308d0da5be16702490cf7c689102026af",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "issues-reported",
+          "pass": true,
+          "rows": 12
+        },
+        {
+          "id": "process-service-reported",
+          "pass": true,
+          "row": "PB-1\tsteel\t50\tCN-1\t12\t11400\t1.6976527263135504\tYes\tUnknown\tUnknown"
+        },
+        {
+          "id": "outlet-flow-reported",
+          "pass": true,
+          "row": "OUT-2\tRC-2\t0.0015\t0.001\t150\tNo",
+          "cells": [
+            "OUT-2",
+            "RC-2",
+            "0.0015",
+            "0.001",
+            "150",
+            "No"
+          ]
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-red/tablet-834x1112/services-01-inputs.png",
+          "label": "Plumbing services worksheet inputs",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 68370,
+          "sha256": "efa0fe2e48010b35248d6e673dbbbe53cd40132a0e31c222941ace03cb4c6436",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-red/tablet-834x1112/services-03-reference-head.png",
+          "label": "Reference case RC-1: 9.81 kPa of water against a published 1 m (expected computed head loss 1 m)",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 120427,
+          "sha256": "77371fbbf8ebf2bae73323a5d0e25012e3b8078c6deea29654087dd94cdc9b5a",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-red/tablet-834x1112/services-04-outlet.png",
+          "label": "Outlet OUT-2 into a stated 0.001 m3/s (expected 0.0015 m3/s, 150 per cent, not within capacity)",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 113178,
+          "sha256": "6bdd384fd3c1ff93a06f89b121d8ce727874aa51fb0820fc12a320e051f0fc15",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-red/tablet-834x1112/services-05-supports.png",
+          "label": "Support run PR-2: 30 m bare pipe, 12 m insulation, 10 supports against a designed 11",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 107340,
+          "sha256": "4f090e828775f918b49a9e3f7ef40892e995f55e5211621dd91fb5bd8cd6aa70",
+          "width": 834,
+          "height": 1112
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "failures": [
+    {
+      "run": "desktop-1280x800",
+      "error": "the computed head loss for 9.81 kPa of water must read 1 m  '0.001' !== '1' "
+    },
+    {
+      "run": "tablet-834x1112",
+      "error": "the computed head loss for 9.81 kPa of water must read 1 m  '0.001' !== '1' "
+    }
+  ],
+  "result": "RED-AS-EXPECTED"
+}

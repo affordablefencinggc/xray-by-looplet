@@ -60,10 +60,10 @@ const full = (): PlumbingForm => ({
   referenceCases: [{ caseId: "REF-1", description: "QA synthetic published case, revision A",
     conditions: { fluidDensityKgM3: operand("1000"), gravityMPerS2: operand("9.81") },
     computed: { flowLps: operand("5"), pressureDropKpa: operand("49.05") },
-    reference: { flowLps: operand("5.4"), headLossM: operand("0.005"), operatingPointLps: operand("5") },
+    reference: { flowLps: operand("5.4"), headLossM: operand("5"), operatingPointLps: operand("5") },
     tolerance: { flowLpsPercent: operand("5"), headLossMPercent: operand("5") } }],
   outletRainfallIntensityMmPerHour: operand("45"),
-  outlets: [{ outletId: "OUT-2", capacityM3PerSecond: operand("2"),
+  outlets: [{ outletId: "OUT-2", capacityM3PerSecond: operand("0.002"),
     catchments: [{ catchmentId: "OC-1", areaM2: operand("120") }] }],
   supportRuns: [{ runId: "SR-1", material: "Copper", nominalDiameterMm: operand("22"), lengthM: operand("25"),
     maxSupportSpacingM: operand("3.5"), selectedSupportSpacingM: operand("3"), barePipeLengthM: operand("25"),
@@ -164,9 +164,10 @@ test("a panel with no source revision cannot bind", () => {
 test("the result shows the arithmetic and shows unknown rather than zero", () => {
   const html = renderToStaticMarkup(React.createElement(result.PlumbingDraftResult, { result: calculatePlumbingForm(full()) }));
   assert.match(html, /not plumbing engineering sign-off/);
-  // The order length rounds up to 11, the catchment flow is 1.5 m3/s and the velocity is reported.
+  // The order length rounds up to 11, the catchment flow is 0.0015 m3/s (1.5 L/s) and
+  // the velocity is reported.
   assert.match(html, /11/);
-  assert.match(html, /1\.5/);
+  assert.match(html, /RC-1<\/td>.*?<td>0\.0015<\/td>/s);
   assert.match(html, /2\.546479089470325/);
   // No insulation length and no fitting count were supplied, so they read as unknown, not zero.
   assert.match(html, /Unknown/);
@@ -192,10 +193,12 @@ test("the result shows the process service, the reference case, the outlet capac
   assert.match(html, /PB-1<\/td>.*?<td>72<\/td>/s);
   assert.match(html, /PC-1<\/td>.*?<td>528<\/td>/s);
   // The published case is matched inside the stated tolerance.
-  assert.match(html, /REF-1<\/td>.*?<td>0\.005<\/td>/s);
+  // 49.05 kPa of water is 5 m of head, against a published 5 m.
+  assert.match(html, /REF-1<\/td>.*?<td>5<\/td><td>5<\/td><td>0<\/td>/s);
   assert.match(html, /REF-1<\/td>.*?<td>Yes<\/td>/s);
-  // The outlet carries 1.5 m3/s into a 2 m3/s outlet and the run needs 9 supports.
-  assert.match(html, /OUT-2<\/td>.*?<td>1\.5<\/td>/s);
+  // The outlet carries 0.0015 m3/s into a 0.002 m3/s outlet, 75 per cent, and the run
+  // needs 9 supports.
+  assert.match(html, /OUT-2<\/td><td>OC-1<\/td><td>0\.0015<\/td><td>0\.002<\/td><td>75<\/td>/);
   assert.match(html, /SR-1<\/td>.*?<td>9<\/td>/s);
 });
 

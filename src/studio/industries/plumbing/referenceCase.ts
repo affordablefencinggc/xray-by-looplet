@@ -49,8 +49,8 @@ type ReferenceCaseIssue =
  * Checks the figures the engine computed for a reference case against the figures the
  * reference publishes, and reports whether they agree inside the tolerance the
  * designer stated.
- * The computed head loss is the computed pressure drop divided by the fluid density
- * times gravity, both of them supplied and cited: no density, no gravity and no
+ * The computed head loss is the computed pressure drop, in pascals, divided by the
+ * fluid density times gravity, both of them supplied and cited: no density, no gravity and no
  * tolerance is assumed here. The flow is compared against the reference operating
  * point and the head loss against the reference head loss; the flow the case itself
  * states is reported beside them so all three figures are visible at once. Every
@@ -59,6 +59,9 @@ type ReferenceCaseIssue =
  * The reference case is always the user's, with its source: nothing here fetches a
  * case or holds one. This is draft arithmetic, not a validation of anyone's work.
  */
+// A kilopascal is 1000 pascals; a pascal over newtons per cubic metre is metres.
+const PASCALS_PER_KILOPASCAL = 1000;
+
 export function checkReferenceCaseDraft(input: unknown) {
   const parsed = referenceCaseInputSchema.parse(input);
   const issues: ReferenceCaseIssue[] = [];
@@ -66,8 +69,9 @@ export function checkReferenceCaseDraft(input: unknown) {
   const densityKgM3 = parsed.conditions.fluidDensityKgM3.value;
   const gravityMPerS2 = parsed.conditions.gravityMPerS2.value;
   // The computed pressure drop becomes a head loss in metres of the fluid: the
-  // pressure divided by the specific weight of the fluid.
-  const computedHeadLossM = parsed.computed.pressureDropKpa.value / (densityKgM3 * gravityMPerS2);
+  // pressure in pascals (kilopascals x 1000) divided by the specific weight of the
+  // fluid in newtons per cubic metre (density x gravity).
+  const computedHeadLossM = (parsed.computed.pressureDropKpa.value * PASCALS_PER_KILOPASCAL) / (densityKgM3 * gravityMPerS2);
 
   // The flow is compared against the reference operating point, the head loss against
   // the reference head loss. Both differences are magnitudes.
@@ -138,7 +142,7 @@ export function checkReferenceCaseDraft(input: unknown) {
     // Both tolerances are required operands, so the match is always decided.
     matches: withinFlowTolerance && withinHeadTolerance,
     formula: {
-      headLossM: "head loss (m of fluid) = pressure drop (kPa) / (fluid density (kg/m3) * gravity (m/s2))",
+      headLossM: "head loss (m of fluid) = pressure drop (kPa) x 1000 / (fluid density (kg/m3) * gravity (m/s2))",
       differencePercent: "difference percent = |difference| / reference figure * 100",
     },
     issues,

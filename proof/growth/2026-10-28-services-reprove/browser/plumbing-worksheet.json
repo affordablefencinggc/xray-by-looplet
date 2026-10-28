@@ -1,0 +1,295 @@
+{
+  "schema": "xray.plumbing.worksheet/v1",
+  "baseUrl": "http://127.0.0.1:8131/",
+  "startedAt": "2026-10-27T20:37:02.312Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "5ce39d88782bc920b2da8aa6ebc84d1faf10a41e",
+    "subject": "proof(plumbing): one script runs the re-proof green and the two expected-red variants",
+    "expectRed": false,
+    "srcChanges": ""
+  },
+  "input": "Playwright locator clicks, which dispatch trusted mouse events (pointerType mouse) at the control's position; no touch or tap events; an isolated on-disk persistent profile in installed Chrome",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "worksheet-opens",
+          "pass": true,
+          "worksheet": "plumbing"
+        },
+        {
+          "id": "catchment-flow-m3-per-second",
+          "pass": true,
+          "row": "RC-1\t120\tOUT-1\t0.0015"
+        },
+        {
+          "id": "result-reported",
+          "pass": true,
+          "rows": 18
+        },
+        {
+          "id": "unknown-demand-not-zero",
+          "pass": true,
+          "row": "BR-1\t2\tUnknown\tRIS-1"
+        },
+        {
+          "id": "unknown-insulation-not-zero",
+          "pass": true,
+          "row": "Copper\t22\t10.01\t11\tUnknown\tUnknown"
+        },
+        {
+          "id": "section-reopens-on-last-worksheet",
+          "pass": true,
+          "open": true,
+          "worksheet": "plumbing"
+        },
+        {
+          "id": "draft-survives-reload",
+          "pass": true,
+          "restoredRunId": "PR-1",
+          "storedKey": "xray.industry-drafts.v1:job-204680f6-ddd6-447c-b415-f8020afcdb0f"
+        },
+        {
+          "id": "draft-stored",
+          "pass": true,
+          "stored": false
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800/worksheet-01-inputs.png",
+          "label": "Plumbing worksheet inputs",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 130522,
+          "sha256": "73634f23a595dad389f0d920591374c9fdaa8717df8eae529df2556425a6620b",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/worksheet-06-catchment.png",
+          "label": "Roof catchment RC-1: 120 m2 at 45 mm/h (expected 0.0015 m3/s)",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 124437,
+          "sha256": "d0da25d290efd3325848905f19619d834f33f47914b2b25ed87f6badb1f7b00a",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/worksheet-02-result.png",
+          "label": "Plumbing draft result",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 121311,
+          "sha256": "cc0cdc092f616dd81c2a301e818e932c13fd9fe2d458eaf47814bd47744e0e4f",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/worksheet-03-form.png",
+          "label": "Plumbing worksheet after calculating",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 128790,
+          "sha256": "e1af204851828fc523c417c62e61f21a7bb0a41c4d15aef60fb0a5daf58c4767",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/worksheet-05-drainage.png",
+          "label": "Drainage run DR-1: fall 0.5 m, 1 in 60, within the supplied minimum",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 118629,
+          "sha256": "c3e7b98d5d9aa639721ac6ddf6709ea4e423b574d308f581cf68c5fa7d5f1a9d",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/worksheet-07-gas.png",
+          "label": "Gas appliance AP-1 rated for LPG on a natural gas service: Matches service No",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 134449,
+          "sha256": "e565b3ab5c348bbda334f40d92c2bbd43840256d3cd64aa638e5a187d39dacb2",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/worksheet-04-reload.png",
+          "label": "Plumbing worksheet after a reload",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 128790,
+          "sha256": "e1af204851828fc523c417c62e61f21a7bb0a41c4d15aef60fb0a5daf58c4767",
+          "width": 1280,
+          "height": 800
+        }
+      ],
+      "draftStored": null
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "worksheet-opens",
+          "pass": true,
+          "worksheet": "plumbing"
+        },
+        {
+          "id": "catchment-flow-m3-per-second",
+          "pass": true,
+          "row": "RC-1\t120\tOUT-1\t0.0015"
+        },
+        {
+          "id": "result-reported",
+          "pass": true,
+          "rows": 18
+        },
+        {
+          "id": "unknown-demand-not-zero",
+          "pass": true,
+          "row": "BR-1\t2\tUnknown\tRIS-1"
+        },
+        {
+          "id": "unknown-insulation-not-zero",
+          "pass": true,
+          "row": "Copper\t22\t10.01\t11\tUnknown\tUnknown"
+        },
+        {
+          "id": "section-reopens-on-last-worksheet",
+          "pass": true,
+          "open": true,
+          "worksheet": "plumbing"
+        },
+        {
+          "id": "draft-survives-reload",
+          "pass": true,
+          "restoredRunId": "PR-1",
+          "storedKey": "xray.industry-drafts.v1:job-cf8a15dc-1045-4794-bbe5-436b74b0c5c1"
+        },
+        {
+          "id": "draft-stored",
+          "pass": true,
+          "stored": false
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112/worksheet-01-inputs.png",
+          "label": "Plumbing worksheet inputs",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 73439,
+          "sha256": "62b19e81f4db5c0ee8ad34ffe4700a70a6e84e837cf6fe8498a9f4d7ba6646ee",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/worksheet-06-catchment.png",
+          "label": "Roof catchment RC-1: 120 m2 at 45 mm/h (expected 0.0015 m3/s)",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 90503,
+          "sha256": "bd17081c9db4e22823b7a2503f9a85d43230d462f6c7a79f804c2eca4f72f9a8",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/worksheet-02-result.png",
+          "label": "Plumbing draft result",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 82764,
+          "sha256": "2f48fc628c31d859e2323d20166624263da769ec7508929f34fc545709b35766",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/worksheet-03-form.png",
+          "label": "Plumbing worksheet after calculating",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 73410,
+          "sha256": "2a59b70cce60d3f54edc3fa1820dd6bb93b415078df9b7949a55a8232a9ee238",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/worksheet-05-drainage.png",
+          "label": "Drainage run DR-1: fall 0.5 m, 1 in 60, within the supplied minimum",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 79696,
+          "sha256": "4dce321fd657b305254bc3af1ae28ddfee5e997e0a585fc022fdd2ccaec62c45",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/worksheet-07-gas.png",
+          "label": "Gas appliance AP-1 rated for LPG on a natural gas service: Matches service No",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 98744,
+          "sha256": "93fe0213065d46163d3961fcf5c9eec9dce216108eb97f75d5f31eb5247f59d1",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/worksheet-04-reload.png",
+          "label": "Plumbing worksheet after a reload",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 73410,
+          "sha256": "2a59b70cce60d3f54edc3fa1820dd6bb93b415078df9b7949a55a8232a9ee238",
+          "width": 834,
+          "height": 1112
+        }
+      ],
+      "draftStored": null
+    }
+  ],
+  "browserErrors": [],
+  "failures": [],
+  "result": "PASS"
+}

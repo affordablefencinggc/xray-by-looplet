@@ -44,16 +44,20 @@ export type OutletCapacityIssue =
   | { kind: "duplicate-catchment-id"; catchmentId: string };
 
 // The relationships this module computes, with every unit stated.
+// One square metre under 1 mm/h of rain collects 1 litre per hour, and one cubic
+// metre per second is 3,600,000 litres per hour.
+const LITRES_PER_HOUR_PER_M3_PER_SECOND = 3_600_000;
 const OUTLET_FLOW_FORMULA =
-  "flow (m3/s) = catchment area (m2) x design rainfall intensity (mm/h) / 3600";
+  "flow (m3/s) = catchment area (m2) x design rainfall intensity (mm/h) / 3,600,000 (m2 x mm/h is litres per hour; 1 m3/s is 3,600,000 L/h)";
 const OUTLET_UTILISATION_FORMULA =
   "utilisation (percent) = outlet flow (m3/s) / outlet capacity (m3/s) x 100";
 
 /**
  * Checks every outlet against the capacity the user states for it, at the design
  * rainfall intensity the user states for the job. The flow into an outlet is the sum
- * over its catchments of the catchment area times that intensity, converted from
- * cubic metres per hour to cubic metres per second by dividing by 3600.
+ * over its catchments of the catchment area times that intensity. Square metres
+ * times millimetres per hour is litres per hour, so the product is divided by
+ * 3,600,000 to give cubic metres per second.
  * Nothing here selects a design storm, a return period or an ARI, and no outlet
  * capacity is defaulted: both numbers are the user's, cited and unverified.
  * A flow equal to the stated capacity is within it.
@@ -89,7 +93,7 @@ export function checkOutletCapacityDraft(input: unknown) {
     seenOutlets.add(outlet.outletId);
 
     const catchmentIds: string[] = [];
-    let flowM3PerSecond = 0;
+    let outletAreaM2 = 0;
     for (const catchment of outlet.catchments) {
       // A catchment id repeated anywhere in the input is counted once and reported, so
       // the same area is never carried by two outlets.
@@ -100,8 +104,10 @@ export function checkOutletCapacityDraft(input: unknown) {
       seenCatchments.add(catchment.catchmentId);
       catchmentIds.push(catchment.catchmentId);
       totalCatchmentAreaM2 += catchment.areaM2.value;
-      flowM3PerSecond += (catchment.areaM2.value * intensityMmPerHour) / 3600;
+      outletAreaM2 += catchment.areaM2.value;
     }
+    // m2 x mm/h is litres per hour; / 3,600,000 is cubic metres per second.
+    const flowM3PerSecond = (outletAreaM2 * intensityMmPerHour) / LITRES_PER_HOUR_PER_M3_PER_SECOND;
 
     const capacityM3PerSecond = outlet.capacityM3PerSecond.value;
     // A flow equal to the stated capacity is within it.
@@ -147,7 +153,8 @@ export function checkOutletCapacityDraft(input: unknown) {
       outletCount: outlets.length,
       catchmentCount: seenCatchments.size,
       totalCatchmentAreaM2,
-      totalFlowM3PerSecond: outlets.reduce((sum, outlet) => sum + outlet.flowM3PerSecond, 0),
+      // Taken from the total area counted, so the total is not rounded once per outlet.
+      totalFlowM3PerSecond: (totalCatchmentAreaM2 * intensityMmPerHour) / LITRES_PER_HOUR_PER_M3_PER_SECOND,
       totalCapacityM3PerSecond: outlets.reduce((sum, outlet) => sum + outlet.capacityM3PerSecond, 0),
       outletsOverCapacity: outlets.filter((outlet) => !outlet.withinCapacity).length,
     },

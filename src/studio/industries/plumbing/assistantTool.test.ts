@@ -93,10 +93,11 @@ test("an outlet capacity check and a support spacing check both run", () => {
     calculation: "outlet-capacity",
     input: {
       designRainfallIntensityMmPerHour: operand(45),
-      outlets: [{ outletId: "OUT-1", capacityM3PerSecond: operand(1), catchments: [{ catchmentId: "RC-1", areaM2: operand(120) }] }],
+      outlets: [{ outletId: "OUT-1", capacityM3PerSecond: operand(0.001), catchments: [{ catchmentId: "RC-1", areaM2: operand(120) }] }],
     },
   });
-  assert.equal(outlets.outlets[0].flowM3PerSecond, 1.5);
+  // 120 m2 at 45 mm/h is 1.5 L/s = 0.0015 m3/s, over a 0.001 m3/s outlet.
+  assert.equal(outlets.outlets[0].flowM3PerSecond, 0.0015);
   assert.equal(outlets.outlets[0].withinCapacity, false);
 
   const supports = run<{ runs: Array<{ supportCount: number | null }> }>({

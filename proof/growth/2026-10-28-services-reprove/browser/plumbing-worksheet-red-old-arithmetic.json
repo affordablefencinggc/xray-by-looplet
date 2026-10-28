@@ -1,0 +1,108 @@
+{
+  "schema": "xray.plumbing.worksheet/v1",
+  "baseUrl": "http://127.0.0.1:8131/",
+  "startedAt": "2026-10-27T20:38:31.191Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "5ce39d88782bc920b2da8aa6ebc84d1faf10a41e",
+    "subject": "proof(plumbing): one script runs the re-proof green and the two expected-red variants",
+    "expectRed": true,
+    "srcChanges": "M src/studio/industries/plumbing/outletCapacity.ts\n M src/studio/industries/plumbing/referenceCase.ts\n M src/studio/industries/plumbing/roofCatchment.ts"
+  },
+  "input": "Playwright locator clicks, which dispatch trusted mouse events (pointerType mouse) at the control's position; no touch or tap events; an isolated on-disk persistent profile in installed Chrome",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "worksheet-opens",
+          "pass": true,
+          "worksheet": "plumbing"
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-red/desktop-1280x800/worksheet-01-inputs.png",
+          "label": "Plumbing worksheet inputs",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 130522,
+          "sha256": "73634f23a595dad389f0d920591374c9fdaa8717df8eae529df2556425a6620b",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-red/desktop-1280x800/worksheet-06-catchment.png",
+          "label": "Roof catchment RC-1: 120 m2 at 45 mm/h (expected 0.0015 m3/s)",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 123404,
+          "sha256": "23a853cbe7c46dafa554bdfd4a8f69f5304f18d621f836667487aab9e50070e3",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "worksheet-opens",
+          "pass": true,
+          "worksheet": "plumbing"
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-red/tablet-834x1112/worksheet-01-inputs.png",
+          "label": "Plumbing worksheet inputs",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 73439,
+          "sha256": "62b19e81f4db5c0ee8ad34ffe4700a70a6e84e837cf6fe8498a9f4d7ba6646ee",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-red/tablet-834x1112/worksheet-06-catchment.png",
+          "label": "Roof catchment RC-1: 120 m2 at 45 mm/h (expected 0.0015 m3/s)",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 89609,
+          "sha256": "52a8c14c7a72c88e2998bcd28eac5fb729174e1c5e77d921ca96e6d982cc59c6",
+          "width": 834,
+          "height": 1112
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "failures": [
+    {
+      "run": "desktop-1280x800",
+      "error": "the catchment flow must be 0.0015 m3/s"
+    },
+    {
+      "run": "tablet-834x1112",
+      "error": "the catchment flow must be 0.0015 m3/s"
+    }
+  ],
+  "result": "RED-AS-EXPECTED"
+}

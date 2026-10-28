@@ -46,10 +46,10 @@ const full = (): PlumbingForm => ({
   referenceCases: [{ caseId: "REF-1", description: "QA synthetic published case, revision A",
     conditions: { fluidDensityKgM3: operand("1000"), gravityMPerS2: operand("9.81") },
     computed: { flowLps: operand("5"), pressureDropKpa: operand("49.05") },
-    reference: { flowLps: operand("5.4"), headLossM: operand("0.005"), operatingPointLps: operand("5") },
+    reference: { flowLps: operand("5.4"), headLossM: operand("5"), operatingPointLps: operand("5") },
     tolerance: { flowLpsPercent: operand("5"), headLossMPercent: operand("5") } }],
   outletRainfallIntensityMmPerHour: operand("45"),
-  outlets: [{ outletId: "OUT-2", capacityM3PerSecond: operand("2"),
+  outlets: [{ outletId: "OUT-2", capacityM3PerSecond: operand("0.002"),
     catchments: [{ catchmentId: "OC-1", areaM2: operand("120") }] }],
   supportRuns: [{ runId: "SR-1", material: "Copper", nominalDiameterMm: operand("22"), lengthM: operand("25"),
     maxSupportSpacingM: operand("3.5"), selectedSupportSpacingM: operand("3"), barePipeLengthM: operand("25"),
@@ -95,7 +95,7 @@ test("every section the user has filled in is calculated", () => {
   assert.equal(result.pipeFlowCheck?.runs[0].withinVelocityLimit, true);
   assert.equal(result.drainageFalls?.runs[0].gradientOneIn, 60);
   assert.equal(result.drainageFalls?.withinLimits, true);
-  assert.equal(result.roofCatchment?.catchments[0].flowM3PerS, 1.5);
+  assert.equal(result.roofCatchment?.catchments[0].flowM3PerS, 0.0015);
   assert.equal(result.gasSupply?.appliances[0].massFlowKgPerHour, 3);
   assert.equal(result.gasSupply?.branches[0].velocityMs, 2.35785100876882);
   assert.equal(result.pipeSchedule?.status, "draft-unverified");
@@ -138,7 +138,7 @@ test("the reference case section is calculated from the values the user supplied
   assert.equal(result.referenceCase?.length, 1);
   assert.equal(result.referenceCase?.[0].caseId, "REF-1");
   assert.equal(result.referenceCase?.[0].computed.flowLps, 5);
-  assert.equal(result.referenceCase?.[0].computed.headLossM, 49.05 / (1000 * 9.81));
+  assert.equal(result.referenceCase?.[0].computed.headLossM, 5);
   assert.equal(result.referenceCase?.[0].reference.operatingPointLps, 5);
   assert.equal(result.referenceCase?.[0].differences.flowDifferencePercent, 0);
   assert.equal(result.referenceCase?.[0].withinFlowTolerance, true);
@@ -149,8 +149,8 @@ test("the reference case section is calculated from the values the user supplied
 test("the outlet capacity section is calculated from the values the user supplied", () => {
   const result = calculatePlumbingForm(full());
   assert.equal(result.outletCapacity?.designRainfallIntensityMmPerHour, 45);
-  assert.equal(result.outletCapacity?.outlets[0].flowM3PerSecond, 1.5);
-  assert.equal(result.outletCapacity?.outlets[0].capacityM3PerSecond, 2);
+  assert.equal(result.outletCapacity?.outlets[0].flowM3PerSecond, 0.0015);
+  assert.equal(result.outletCapacity?.outlets[0].capacityM3PerSecond, 0.002);
   assert.equal(result.outletCapacity?.outlets[0].utilisationPercent, 75);
   assert.equal(result.outletCapacity?.outlets[0].withinCapacity, true);
   assert.deepEqual(result.outletCapacity?.outlets[0].catchmentIds, ["OC-1"]);

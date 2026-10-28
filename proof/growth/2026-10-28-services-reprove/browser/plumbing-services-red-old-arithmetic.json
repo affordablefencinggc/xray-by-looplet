@@ -1,0 +1,166 @@
+{
+  "schema": "xray.plumbing.services-worksheet/v1",
+  "baseUrl": "http://127.0.0.1:8131/",
+  "startedAt": "2026-10-27T20:38:58.041Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "5ce39d88782bc920b2da8aa6ebc84d1faf10a41e",
+    "subject": "proof(plumbing): one script runs the re-proof green and the two expected-red variants",
+    "expectRed": true,
+    "srcChanges": "M src/studio/industries/plumbing/outletCapacity.ts\n M src/studio/industries/plumbing/referenceCase.ts\n M src/studio/industries/plumbing/roofCatchment.ts"
+  },
+  "input": "Playwright locator clicks, which dispatch trusted mouse events (pointerType mouse) at the control's position; no touch or tap events; an isolated on-disk persistent profile in installed Chrome",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "issues-reported",
+          "pass": true,
+          "rows": 12
+        },
+        {
+          "id": "process-service-reported",
+          "pass": true,
+          "row": "PB-1\tsteel\t50\tCN-1\t12\t11400\t1.6976527263135504\tYes\tUnknown\tUnknown"
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-red/desktop-1280x800/services-01-inputs.png",
+          "label": "Plumbing services worksheet inputs",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 123617,
+          "sha256": "be078c6a994833cd6b3fb3e2e951f93f6fcda0500a0afcba9819757cfc432d81",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-red/desktop-1280x800/services-03-reference-head.png",
+          "label": "Reference case RC-1: 9.81 kPa of water against a published 1 m (expected computed head loss 1 m)",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 140943,
+          "sha256": "1c95aa3567192a95ca4072522f595993539d04b752d4f0919e95bf8ddeb73470",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-red/desktop-1280x800/services-04-outlet.png",
+          "label": "Outlet OUT-2 into a stated 0.001 m3/s (expected 0.0015 m3/s, 150 per cent, not within capacity)",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 146103,
+          "sha256": "425252f14b43fe9d7cffdf4dd80ab4379269c7a47a6c821861c875eadffb85c4",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-red/desktop-1280x800/services-05-supports.png",
+          "label": "Support run PR-2: 30 m bare pipe, 12 m insulation, 10 supports against a designed 11",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 128260,
+          "sha256": "4fbe62358b4e13bd42b3f76f77fa14073d531f8cf7dda497cf06127950f2f2b7",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "issues-reported",
+          "pass": true,
+          "rows": 12
+        },
+        {
+          "id": "process-service-reported",
+          "pass": true,
+          "row": "PB-1\tsteel\t50\tCN-1\t12\t11400\t1.6976527263135504\tYes\tUnknown\tUnknown"
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-red/tablet-834x1112/services-01-inputs.png",
+          "label": "Plumbing services worksheet inputs",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 68370,
+          "sha256": "efa0fe2e48010b35248d6e673dbbbe53cd40132a0e31c222941ace03cb4c6436",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-red/tablet-834x1112/services-03-reference-head.png",
+          "label": "Reference case RC-1: 9.81 kPa of water against a published 1 m (expected computed head loss 1 m)",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 120516,
+          "sha256": "da78cc52f54b2423ab107f1b8f4bc04803364a366e0e43bf6d2a88411e4a4666",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-red/tablet-834x1112/services-04-outlet.png",
+          "label": "Outlet OUT-2 into a stated 0.001 m3/s (expected 0.0015 m3/s, 150 per cent, not within capacity)",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 113266,
+          "sha256": "55b4604d0d81767cf1f78bbf63ab8718876ea928dd57a88d46cc592f90b2926b",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-red/tablet-834x1112/services-05-supports.png",
+          "label": "Support run PR-2: 30 m bare pipe, 12 m insulation, 10 supports against a designed 11",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 107433,
+          "sha256": "8a6650e8721fffaa4d9f58720b3089f4c181eee8c055d720d543bcac3bb6bd46",
+          "width": 834,
+          "height": 1112
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "failures": [
+    {
+      "run": "desktop-1280x800",
+      "error": "the outlet row must read 0.0015 m3/s into 0.001 m3/s at 150 per cent + actual - expected    [     'OUT-2',     'RC-2',"
+    },
+    {
+      "run": "tablet-834x1112",
+      "error": "the outlet row must read 0.0015 m3/s into 0.001 m3/s at 150 per cent + actual - expected    [     'OUT-2',     'RC-2',"
+    }
+  ],
+  "result": "RED-AS-EXPECTED"
+}

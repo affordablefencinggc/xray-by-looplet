@@ -12,14 +12,14 @@ test("a catchment area times the supplied intensity gives the design flow", () =
     designRainfallIntensityMmPerHour: operand(45),
     catchments: [catchment("RC-1", 120, "OUT-1")],
   });
-  // 120 m2 x 45 mm/h = 5400 m3/h = 1.5 m3/s.
-  assert.equal(result.catchments[0].flowM3PerS, 1.5);
-  assert.equal(result.outlets[0].flowM3PerS, 1.5);
-  assert.equal(result.totalFlowM3PerS, 1.5);
+  // 120 m2 x 45 mm/h = 5400 L/h = 1.5 L/s = 0.0015 m3/s.
+  assert.equal(result.catchments[0].flowM3PerS, 0.0015);
+  assert.equal(result.outlets[0].flowM3PerS, 0.0015);
+  assert.equal(result.totalFlowM3PerS, 0.0015);
   assert.equal(result.catchments[0].areaM2, 120);
   assert.equal(result.catchments[0].outletId, "OUT-1");
   assert.equal(result.designRainfallIntensityMmPerHour, 45);
-  assert.equal(result.formula, "flow (m3/s) = catchment area (m2) x design rainfall intensity (mm/h) / 3600");
+  assert.equal(result.formula, "flow (m3/s) = catchment area (m2) x design rainfall intensity (mm/h) / 3,600,000 (m2 x mm/h is litres per hour; 1 m3/s is 3,600,000 L/h)");
   assert.equal(result.status, "draft-unverified");
   assert.equal(result.verifiedQuoteEligible, false);
   assert.equal(result.ruleset, "plumbing-roof-catchment-v1");
@@ -96,4 +96,17 @@ test("the input is not mutated", () => {
   const snapshot = JSON.stringify(input);
   calculateRoofCatchmentDraft(input);
   assert.equal(JSON.stringify(input), snapshot);
+});
+
+// Physical anchor, independent of the module's own formula text: one square metre under
+// rain falling 1 mm per hour collects 1 litre per hour, which is 1 / 3,600,000 m3/s.
+// 100 m2 under 36 mm/h therefore collects 3600 L/h = 1 L/s = 0.001 m3/s.
+test("the flow is in cubic metres per second: 100 m2 under 36 mm/h is 1 L/s, which is 0.001 m3/s", () => {
+  const result = calculateRoofCatchmentDraft({
+    designRainfallIntensityMmPerHour: operand(36),
+    catchments: [catchment("RC-1", 100, "OUT-1")],
+  });
+  assert.equal(result.catchments[0].flowM3PerS, 0.001);
+  assert.equal(result.outlets[0].flowM3PerS, 0.001);
+  assert.equal(result.totalFlowM3PerS, 0.001);
 });

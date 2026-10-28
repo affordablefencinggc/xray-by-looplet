@@ -1,0 +1,61 @@
+Expected-red run 1 at 5ce39d88: the old arithmetic in the working tree
+ src/studio/industries/plumbing/outletCapacity.ts | 2 +-
+ src/studio/industries/plumbing/referenceCase.ts  | 2 +-
+ src/studio/industries/plumbing/roofCatchment.ts  | 2 +-
+ 3 files changed, 3 insertions(+), 3 deletions(-)
+=== worksheet --expect-red
+{
+  "result": "RED-AS-EXPECTED",
+  "failures": [
+    {
+      "run": "desktop-1280x800",
+      "error": "the catchment flow must be 0.0015 m3/s"
+    },
+    {
+      "run": "tablet-834x1112",
+      "error": "the catchment flow must be 0.0015 m3/s"
+    }
+  ],
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "checks": 1,
+      "screenshots": 2
+    },
+    {
+      "name": "tablet-834x1112",
+      "checks": 1,
+      "screenshots": 2
+    }
+  ],
+  "browserErrors": 0
+}
+exit=0
+=== services --expect-red
+{
+  "result": "RED-AS-EXPECTED",
+  "failures": [
+    {
+      "run": "desktop-1280x800",
+      "error": "the outlet row must read 0.0015 m3/s into 0.001 m3/s at 150 per cent + actual - expected    [     'OUT-2',     'RC-2',"
+    },
+    {
+      "run": "tablet-834x1112",
+      "error": "the outlet row must read 0.0015 m3/s into 0.001 m3/s at 150 per cent + actual - expected    [     'OUT-2',     'RC-2',"
+    }
+  ],
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "checks": 2,
+      "screenshots": 4
+    },
+    {
+      "name": "tablet-834x1112",
+      "checks": 2,
+      "screenshots": 4
+    }
+  ],
+  "browserErrors": 0
+}
+exit=0
