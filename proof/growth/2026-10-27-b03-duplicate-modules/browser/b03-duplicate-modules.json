@@ -1,0 +1,215 @@
+{
+  "schema": "xray.b03.duplicate-modules/v1",
+  "baseUrl": "http://127.0.0.1:8126/",
+  "mode": "green",
+  "startedAt": "2026-10-27T20:11:38.215Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "rates": {
+      "path": "proof/growth/2026-10-22-b03-duplicate-price-books/fixtures/b03-rates.csv",
+      "sha256": "ec7e6a50031093d7a69efed645ad8007f375b28732fd11eb4b0adb578631d807"
+    },
+    "plan": {
+      "path": "proof/growth/2026-10-25-plan-trace-always-ask/fixture/Synthetic-Printed-Scale-Plan.pdf",
+      "sha256": "c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198"
+    }
+  },
+  "source": {
+    "commit": "2c44207aee51971de11109c9181af552ce7ef62b",
+    "subject": "fix(b03): the copy note says 'Not carried over', since some of what it lists is not copied yet rather than left behind by design",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "found": {
+        "sheet": "sheet renamed to 'Garden site plan' through Sheets & files",
+        "photo": "one evidence photo added through Checks > Evidence & exports",
+        "design": "demonstration design loaded in Design > Architectural workspace",
+        "workspaceSetting": "workspace colour set to Charcoal in Settings > Appearance",
+        "priceBook": "supplier price book imported with one priced line (2 ea)",
+        "sourceKeys": "13 stored keys for the source project",
+        "notice": "Copy created Created Garden room - revised with a new project identity and independent copies of its source drawings, evidence photos, supplier price books, architectural design, component inventory, recipes, source takeoff, connection review, project reference rates, industry drafts, framing defaults, workspace settin",
+        "bomInCopy": "the copy has its own BOM state (the app's empty one)",
+        "records": "15 stored keys for the copy; every module record carries the copy's identity and none mentions the source id",
+        "sourceUntouched": "all 13 source keys are byte-identical after the duplicate",
+        "independence": "the copy's sheet rename never reached the source; the source reopened with its own name",
+        "reload": "after a reload the copy opens with its own sheet name"
+      },
+      "source": {
+        "id": "job-4a1a6c24-9462-41c9-abad-fe1428a19f09"
+      },
+      "copy": {
+        "id": "job-4844658f-dfb3-48a9-a735-65be97626dcc",
+        "name": "Garden room - revised",
+        "documents": 2,
+        "imported": 1,
+        "photos": 1
+      },
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "found": {
+        "sheet": "sheet renamed to 'Garden site plan' through Sheets & files",
+        "photo": "one evidence photo added through Checks > Evidence & exports",
+        "design": "demonstration design loaded in Design > Architectural workspace",
+        "workspaceSetting": "workspace colour set to Charcoal in Settings > Appearance",
+        "priceBook": "supplier price book imported with one priced line (2 ea)",
+        "sourceKeys": "13 stored keys for the source project",
+        "notice": "Copy created Created Garden room - revised with a new project identity and independent copies of its source drawings, evidence photos, supplier price books, architectural design, component inventory, recipes, source takeoff, connection review, project reference rates, industry drafts, framing defaults, workspace settin",
+        "bomInCopy": "the copy has its own BOM state (the app's empty one)",
+        "records": "15 stored keys for the copy; every module record carries the copy's identity and none mentions the source id",
+        "sourceUntouched": "all 13 source keys are byte-identical after the duplicate",
+        "independence": "the copy's sheet rename never reached the source; the source reopened with its own name",
+        "reload": "after a reload the copy opens with its own sheet name"
+      },
+      "source": {
+        "id": "job-c7e3a7a8-260b-4de9-ba69-7c0f49dc822d"
+      },
+      "copy": {
+        "id": "job-18c6035b-d82c-4199-bd39-b31510014527",
+        "name": "Garden room - revised",
+        "documents": 2,
+        "imported": 1,
+        "photos": 1
+      },
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "Save a copy: the name typed, what is copied and what is not",
+      "file": "runs/desktop-1280x800/01-save-a-copy-review.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 92936,
+      "sha256": "3b953e23f26339d0a35375f257c4783c85d3e3c983494fa44aca50c56231a0c4"
+    },
+    {
+      "kind": "the copy is open; the note over the page says what was copied and what was not",
+      "file": "runs/desktop-1280x800/02-copy-created-notice.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 156270,
+      "sha256": "b1f99c874ce3e83a1674e7104c9ca0d482df3919bb5990597c8a02d40800984d"
+    },
+    {
+      "kind": "the copy after its sheet is renamed",
+      "file": "runs/desktop-1280x800/03-copy-sheet-renamed.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 66732,
+      "sha256": "b7bd510c44a93a02769cefc0d8d5207846c1a7d6a3941fd376b17ba4e1ead4cc"
+    },
+    {
+      "kind": "the source project, reopened: its sheet keeps its own name",
+      "file": "runs/desktop-1280x800/04-source-sheet-unchanged.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 71621,
+      "sha256": "2d3f4a1a8e2eb1c9baf358999a0f60a9a5cd87cca80fd3d43bcbaf63ee929e4c"
+    },
+    {
+      "kind": "Save a copy: the name typed, what is copied and what is not",
+      "file": "runs/tablet-834x1112/01-save-a-copy-review.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 98606,
+      "sha256": "d759572e973741a69413aa1c14963a695130abfc33573eb9cf02da7d0abeefef"
+    },
+    {
+      "kind": "the copy is open; the note over the page says what was copied and what was not",
+      "file": "runs/tablet-834x1112/02-copy-created-notice.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 122986,
+      "sha256": "4e994edb518918e9bdee0aba0f92223ef5d92b1223a53df0e4c41f9c91392074"
+    },
+    {
+      "kind": "the copy after its sheet is renamed",
+      "file": "runs/tablet-834x1112/03-copy-sheet-renamed.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 72448,
+      "sha256": "be12b7f301543eeaebfe2e60a983157cd91c95de849f37b29c3202117b5181d1"
+    },
+    {
+      "kind": "the source project, reopened: its sheet keeps its own name",
+      "file": "runs/tablet-834x1112/04-source-sheet-unchanged.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 75774,
+      "sha256": "d0bdb4decd967edc52da1d0efa83213f3a3fd2eef46c23b7252a5e683dff44ae"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [
+    {
+      "viewport": "desktop-1280x800",
+      "found": {
+        "sheet": "sheet renamed to 'Garden site plan' through Sheets & files",
+        "photo": "one evidence photo added through Checks > Evidence & exports",
+        "design": "demonstration design loaded in Design > Architectural workspace",
+        "workspaceSetting": "workspace colour set to Charcoal in Settings > Appearance",
+        "priceBook": "supplier price book imported with one priced line (2 ea)",
+        "sourceKeys": "13 stored keys for the source project",
+        "notice": "Copy created Created Garden room - revised with a new project identity and independent copies of its source drawings, evidence photos, supplier price books, architectural design, component inventory, recipes, source takeoff, connection review, project reference rates, industry drafts, framing defaults, workspace settin",
+        "bomInCopy": "the copy has its own BOM state (the app's empty one)",
+        "records": "15 stored keys for the copy; every module record carries the copy's identity and none mentions the source id",
+        "sourceUntouched": "all 13 source keys are byte-identical after the duplicate",
+        "independence": "the copy's sheet rename never reached the source; the source reopened with its own name",
+        "reload": "after a reload the copy opens with its own sheet name"
+      }
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "found": {
+        "sheet": "sheet renamed to 'Garden site plan' through Sheets & files",
+        "photo": "one evidence photo added through Checks > Evidence & exports",
+        "design": "demonstration design loaded in Design > Architectural workspace",
+        "workspaceSetting": "workspace colour set to Charcoal in Settings > Appearance",
+        "priceBook": "supplier price book imported with one priced line (2 ea)",
+        "sourceKeys": "13 stored keys for the source project",
+        "notice": "Copy created Created Garden room - revised with a new project identity and independent copies of its source drawings, evidence photos, supplier price books, architectural design, component inventory, recipes, source takeoff, connection review, project reference rates, industry drafts, framing defaults, workspace settin",
+        "bomInCopy": "the copy has its own BOM state (the app's empty one)",
+        "records": "15 stored keys for the copy; every module record carries the copy's identity and none mentions the source id",
+        "sourceUntouched": "all 13 source keys are byte-identical after the duplicate",
+        "independence": "the copy's sheet rename never reached the source; the source reopened with its own name",
+        "reload": "after a reload the copy opens with its own sheet name"
+      }
+    }
+  ],
+  "result": "PASS",
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "finishedAt": "2026-10-27T20:12:53.221Z"
+}
