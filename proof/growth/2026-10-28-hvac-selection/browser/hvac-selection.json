@@ -1,0 +1,269 @@
+{
+  "schema": "xray.hvac.selection/v1",
+  "baseUrl": "http://127.0.0.1:8131/",
+  "expectRed": false,
+  "startedAt": "2026-10-28T04:26:00.642Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "59d5bcb2493489312e95b25268d2f78eb96a21f0",
+    "subject": "fix(hvac): the specified duty and selected unit group spans the full row, so its fields are not cramped at desktop (H-05)",
+    "srcChanges": ""
+  },
+  "input": "Playwright locator clicks (trusted mouse events at the control) and keyboard fill followed by Tab; headless installed Chrome; fresh on-disk profile per viewport",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "no-selection",
+          "pass": true,
+          "cells": [
+            "AHU-1",
+            "No unit selected",
+            "",
+            "",
+            "",
+            "",
+            "No selection",
+            ""
+          ]
+        },
+        {
+          "id": "cooling-short",
+          "pass": true,
+          "cooling": [
+            "AHU-1",
+            "QA Synthetic Air AHU-100",
+            "Cooling (kW)",
+            "10",
+            "8",
+            "-20%",
+            "Short",
+            "QA synthetic selection sheet, revision A"
+          ],
+          "flow": [
+            "AHU-1",
+            "QA Synthetic Air AHU-100",
+            "Flow (L/s)",
+            "900",
+            "950",
+            "+5.6%",
+            "Meets",
+            "QA synthetic selection sheet, revision A"
+          ]
+        },
+        {
+          "id": "reconciled",
+          "pass": true,
+          "cells": [
+            "AHU-1",
+            "QA Synthetic Air AHU-100",
+            "Cooling (kW)",
+            "10",
+            "12",
+            "+20%",
+            "Meets",
+            "QA synthetic selection sheet, revision A"
+          ]
+        },
+        {
+          "id": "unsourced-not-used",
+          "pass": true,
+          "cells": [
+            "AHU-1",
+            "QA Synthetic Air AHU-100",
+            "Cooling (kW)",
+            "10",
+            "Not stated",
+            "",
+            "Rating not stated",
+            "No source"
+          ]
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800/selection-01-inputs.png",
+          "label": "AHU-1 specified 10 kW cooling; selected QA Synthetic Air AHU-100 rated 950 L/s and 8 kW",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 118375,
+          "sha256": "386f5791bf9c62774688ee9ac1bf8ccb9c9110d79281da54f70c6b2fe4232206",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/selection-02-short.png",
+          "label": "Cooling 8 kW rated against 10 kW specified (expected: Short, -20%)",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 137178,
+          "sha256": "86d867a17847841ef6410e1405f5e41f3453e569d7ac745d7950f0cf6bccbce8",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/selection-03-reconciled.png",
+          "label": "Cooling 12 kW rated against 10 kW: Meets, +20%; AHU-1 reconciled",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 133288,
+          "sha256": "fc1041e2b621aff70a3aeb0b44c976b67817c227d6b20eaccf16e9a1a88bcc90",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/selection-04-unsourced.png",
+          "label": "Source reference cleared: ratings not used, Rating not stated, selection-unsourced",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 135872,
+          "sha256": "ad2ac003a775e92c241de8f559dbe96738f1dc1d6a97acc3042237dd5d0b0b07",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "no-selection",
+          "pass": true,
+          "cells": [
+            "AHU-1",
+            "No unit selected",
+            "",
+            "",
+            "",
+            "",
+            "No selection",
+            ""
+          ]
+        },
+        {
+          "id": "cooling-short",
+          "pass": true,
+          "cooling": [
+            "AHU-1",
+            "QA Synthetic Air AHU-100",
+            "Cooling (kW)",
+            "10",
+            "8",
+            "-20%",
+            "Short",
+            "QA synthetic selection sheet, revision A"
+          ],
+          "flow": [
+            "AHU-1",
+            "QA Synthetic Air AHU-100",
+            "Flow (L/s)",
+            "900",
+            "950",
+            "+5.6%",
+            "Meets",
+            "QA synthetic selection sheet, revision A"
+          ]
+        },
+        {
+          "id": "reconciled",
+          "pass": true,
+          "cells": [
+            "AHU-1",
+            "QA Synthetic Air AHU-100",
+            "Cooling (kW)",
+            "10",
+            "12",
+            "+20%",
+            "Meets",
+            "QA synthetic selection sheet, revision A"
+          ]
+        },
+        {
+          "id": "unsourced-not-used",
+          "pass": true,
+          "cells": [
+            "AHU-1",
+            "QA Synthetic Air AHU-100",
+            "Cooling (kW)",
+            "10",
+            "Not stated",
+            "",
+            "Rating not stated",
+            "No source"
+          ]
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112/selection-01-inputs.png",
+          "label": "AHU-1 specified 10 kW cooling; selected QA Synthetic Air AHU-100 rated 950 L/s and 8 kW",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 56891,
+          "sha256": "93b3021e7f15952468bbefb089f6d92243334ab570636d5a1d3137636ee73eab",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/selection-02-short.png",
+          "label": "Cooling 8 kW rated against 10 kW specified (expected: Short, -20%)",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 104052,
+          "sha256": "cf7170ab153b247fa3ef53e7ce84d20a337040fbd0bafe8c6cec78a657218c2a",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/selection-03-reconciled.png",
+          "label": "Cooling 12 kW rated against 10 kW: Meets, +20%; AHU-1 reconciled",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 97397,
+          "sha256": "b262995cffa572d3ea736eabcf0c290550e0f0e711feeec0012f988499843d5a",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/selection-04-unsourced.png",
+          "label": "Source reference cleared: ratings not used, Rating not stated, selection-unsourced",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 102413,
+          "sha256": "81d47a9131e287f615a87ed649314a3652b0e84a367ed6a1d0dd71cd3416f601",
+          "width": 834,
+          "height": 1112
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "failures": [],
+  "result": "PASS"
+}
