@@ -13,7 +13,8 @@ import { isAssistantGatedTool } from "./skills.ts";
 export type PermissionMode = "ask" | "auto" | "readonly";
 export type PermissionDecision = "once" | "chat" | "deny";
 export type PermissionVerdict = "allowed" | "ask" | "blocked";
-export type PermissionRequest = { id: string; toolName: string; title: string; summary: string; requestedAt: number };
+/** `args` are the tool arguments the prompt describes; the prompt may preview what they would do (proposalPreview.ts). Nothing here runs them. */
+export type PermissionRequest = { id: string; toolName: string; title: string; summary: string; args: Record<string, unknown>; requestedAt: number };
 export const PERMISSION_MODE_KEY = "xray:assistant-permissions:v1";
 export const PERMISSION_MODES: ReadonlyArray<{ mode: PermissionMode; label: string; hint: string }> = [
   { mode: "ask", label: "Ask before edits", hint: "The assistant asks before it changes the project or moves the workspace; reading is always allowed." },
@@ -150,7 +151,7 @@ export const usePermissions = create<PermissionState>((set, get) => ({
     if (signal?.aborted) { resolve("deny"); return; }
     if (waiter) waiter.resolve("deny"); // one prompt at a time; a superseded prompt is a denial
     const { title, summary } = describeToolIntent(toolName, args);
-    const request: PermissionRequest = { id: crypto.randomUUID(), toolName, title, summary, requestedAt: Date.now() };
+    const request: PermissionRequest = { id: crypto.randomUUID(), toolName, title, summary, args, requestedAt: Date.now() };
     const finish = (decision: PermissionDecision) => {
       if (waiter?.request.id !== request.id) return;
       waiter = null;

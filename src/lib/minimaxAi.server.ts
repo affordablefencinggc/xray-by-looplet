@@ -20,7 +20,7 @@
  */
 import { ASSISTANT_LIMITS, ASSISTANT_SYSTEM_INSTRUCTION, assistantRequestSchema, assistantResponseSchema, type AssistantContent, type AssistantPart, type AssistantResponse } from "../studio/assistant/contract.ts";
 import { DEFAULT_EXECUTION_BUDGET } from "../studio/assistant/executionBudget.ts";
-import { AssistantServiceError, readAssistantBody } from "./assistantAi.server.ts";
+import { AssistantServiceError, readAssistantBody, reportedUsage } from "./assistantAi.server.ts";
 import { assistantTurnGate } from './assistantTurnGate.ts';
 import { containsSecret, redactSecrets } from "./secretBoundary.ts";
 
@@ -191,8 +191,12 @@ export async function minimaxAiTurn(raw: string, options: { env?: Environment; f
         max_tokens: budget.maxOutputTokens,
         ...(tools.length ? { tools, tool_choice: "auto" } : {}),
       }),
+    }).catch(error => {
+      // Only a request that never got an answer is an outage worth trying again (a dropped connection, a refused socket).
+      if (signal.aborted) throw error;
+      throw new AssistantServiceError("Assistant connection failed before the provider answered. No action has been confirmed.", 502, true);
     });
-    if (!response.ok) throw new AssistantServiceError(`MiniMax rejected the assistant request (HTTP ${response.status}). Check provider access, balance and quota.`, response.status === 429 ? 429 : 502);
+    if (!response.ok) throw new AssistantServiceError(`MiniMax rejected the assistant request (HTTP ${response.status}). Check provider access, balance and quota.`, response.status === 429 ? 429 : 502, response.status >= 500);
     const text = await readAssistantBody(response.body, ASSISTANT_LIMITS.responseBytes);
     if (signal.aborted) throw new AssistantServiceError("Assistant request cancelled or timed out.");
     let body;
@@ -209,19 +213,21 @@ export async function minimaxAiTurn(raw: string, options: { env?: Environment; f
     const reason = choice.finish_reason;
     if (reason === "length") throw new AssistantServiceError("MiniMax reached the response length limit. Try a smaller drawing step. This response was not executed; previously completed actions remain.", 502);
     const content = toAssistantContent(choice.message);
-    const totalTokens = body?.usage?.total_tokens;
+    const usage = body?.usage;
     const checked = assistantResponseSchema.safeParse({ requestId: request.requestId, content, sources: [], model: status.model,
-      ...(Number.isSafeInteger(totalTokens) && totalTokens >= 0 ? { totalTokens } : {}) });
+      ...reportedUsage(usage?.total_tokens, usage?.prompt_tokens, usage?.completion_tokens) });
     if (!checked.success) throw new AssistantServiceError("Assistant returned unsupported or malformed content.", 502);
     const known = new Set(request.declarations.map(d => d.name));
     if (checked.data.content.parts.some(p => p.functionResponse || (p.functionCall && !known.has(p.functionCall.name)))) throw new AssistantServiceError("Assistant requested an undeclared tool or returned an invalid tool result.", 502);
     const encoded = JSON.stringify(checked.data);
     // No provider key, in any common spelling, may round-trip to the browser (X-10), even one echoed by the upstream.
-    if (new TextEncoder().encode(encoded).length > ASSISTANT_LIMITS.responseBytes || containsSecret(encoded, env)) throw new AssistantServiceError("Assistant response failed output validation.", 502);
+    if (new TextEncoder().encode(encoded).length > ASSISTANT_LIMITS.responseBytes || containsSecret(checked.data, env)) throw new AssistantServiceError("Assistant response failed output validation.", 502);
     return checked.data;
   } catch (error) {
     if (signal.aborted) throw new AssistantServiceError("Assistant request cancelled or timed out.");
     if (error instanceof AssistantServiceError) throw error;
-    throw new AssistantServiceError("Assistant connection failed or returned invalid data. No action has been confirmed.", 502);
+    // Anything else is an answer the provider did send but that could not be read (a body that is not UTF-8, a malformed tool call):
+    // sending the same request again is not expected to help, so it is not marked retryable.
+    throw new AssistantServiceError("Assistant returned invalid data. No action has been confirmed.", 502, false);
   } finally { slot.release(); }
 }

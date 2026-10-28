@@ -16,7 +16,7 @@ export const Route = createFileRoute("/api/assistant-ai")({
         return Response.json(await assistantAiTurn(raw, { signal: request.signal }), { headers });
       } catch (error) {
         const failure = assistantFailure(error);
-        return Response.json({ error: failure.error }, { status: failure.status, headers });
+        return Response.json({ error: failure.error, retryable: failure.retryable }, { status: failure.status, headers });
       }
     },
   } },

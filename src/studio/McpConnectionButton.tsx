@@ -2,6 +2,7 @@
 import { Plug, RefreshCw, Copy } from 'lucide-react';
 import { WorkspaceDialog } from './WorkspaceDialog';
 import { GLOSSARY } from "./glossary";
+import { safeErrorText } from "../lib/credentialShapes";
 
 export function McpConnectionButton() {
   const [open, setOpen] = useState(false), [checking, setChecking] = useState(false);
@@ -11,17 +12,17 @@ export function McpConnectionButton() {
     setStatus('Loading external model connection settings…');
     try {
       const response = await fetch('/api/mcp-connection'); const data = await response.json();
-      if (!response.ok) throw Error(data.error);
+      if (!response.ok) throw Error(safeErrorText(data.error, 'External MCP request failed.'));
       setConfig(JSON.stringify(data.config, null, 2)); setStatus('Configuration ready. Test the external MCP server below.');
-    } catch (error) { setStatus(error instanceof Error ? error.message : 'External MCP configuration unavailable.'); }
+    } catch (error) { setStatus(error instanceof Error ? safeErrorText(error.message, 'External MCP configuration unavailable.') : 'External MCP configuration unavailable.'); }
   }
   async function inspect() {
     setChecking(true); setTools([]); setStatus('Starting an external MCP client and testing the engine…');
     try {
       const response = await fetch('/api/mcp-connection', { method: 'POST' }); const data = await response.json();
-      if (!response.ok) throw Error(data.error);
+      if (!response.ok) throw Error(safeErrorText(data.error, 'External MCP request failed.'));
       setTools(data.tools); setStatus(`External MCP verified: ${data.tools.length} engine tools discovered and engine_info executed successfully.`);
-    } catch (error) { setStatus(error instanceof Error ? error.message : 'External MCP check failed.'); }
+    } catch (error) { setStatus(error instanceof Error ? safeErrorText(error.message, 'External MCP check failed.') : 'External MCP check failed.'); }
     finally { setChecking(false); }
   }
   return <>

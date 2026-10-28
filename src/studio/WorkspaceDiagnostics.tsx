@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { ChevronDown, ChevronUp, Trash2 } from "lucide-react";
 import { useStudio } from "./store";
 import { useAssistantConnection } from "./assistant/session";
+import { safeErrorText } from "../lib/credentialShapes";
 import {
   captureConsole,
   createDiagnosticBuffer,
@@ -332,17 +333,17 @@ export function WorkspaceDiagnostics() {
                   <dt>Saved work</dt>
                   <dd>
                     {s.hydrationStatus}
-                    {s.persistenceError ? ` · ${s.persistenceError}` : ""}
+                    {s.persistenceError ? ` · ${safeErrorText(s.persistenceError, "")}` : ""}
                   </dd>
                 </div>
                 <div>
                   <dt>MCP System</dt>
-                  <dd>{mcp.connected ? `Connected · X-Ray workspace · ${mcp.names.length} tools` : mcp.error || "Not connected to live assistant"}</dd>
+                  <dd>{mcp.connected ? `Connected · X-Ray workspace · ${mcp.names.length} tools` : safeErrorText(mcp.error, "Not connected to live assistant")}</dd>
                 </div>
               </dl>
               {currentErrors.map((error, index) => (
                 <p key={`${index}-${error}`} className="workspace-current-error">
-                  {error}
+                  {safeErrorText(error, "")}
                 </p>
               ))}
               <p>Evidence-first — quantities are never re-derived here.</p>

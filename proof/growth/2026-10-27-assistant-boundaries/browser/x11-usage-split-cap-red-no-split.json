@@ -1,0 +1,149 @@
+{
+  "schema": "xray.x11.usage-split-cap/v1",
+  "baseUrl": "http://127.0.0.1:8133/",
+  "mode": "red",
+  "startedAt": "2026-10-28T04:18:23.505Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "4cb911cebc93d21c5d463038caccf274a5d8f749",
+    "subject": "Merge integration 6bdf2f33 into feature/assistant-boundaries; X-06 package conflicts take integration's re-proof, rerun below",
+    "changes": "M src/studio/assistant/usageCost.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "two-requests-for-operation-a",
+              "pass": true,
+              "text": "operation A made 2 provider requests"
+            },
+            {
+              "id": "tokens-and-split-without-a-rate",
+              "pass": false,
+              "text": "6,500 tokens reported by the provider | cost not shown: no rate entered"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "two-requests-for-operation-a",
+              "pass": true,
+              "text": "operation A made 2 provider requests"
+            },
+            {
+              "id": "tokens-and-split-without-a-rate",
+              "pass": false,
+              "text": "6,500 tokens reported by the provider | cost not shown: no rate entered"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "what the page showed when the check failed: desktop-1280x800: tokens-and-split-without-a-rate: 6,500 tokens reported by the provider | cost not shown: no rate entered",
+      "file": "runs-red-no-split/x11/desktop-1280x800/red-at-the-failed-check.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 155814,
+      "sha256": "748bb5c00e919eebedacc2b4a93b181f8765046e7d7482b8f3ccaadbbc8846b5"
+    },
+    {
+      "kind": "what the page showed when the check failed: tablet-834x1112: tokens-and-split-without-a-rate: 6,500 tokens reported by the provider | cost not shown: no rate entered",
+      "file": "runs-red-no-split/x11/tablet-834x1112/red-at-the-failed-check.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 165811,
+      "sha256": "d8fa3f4f450e496bd97ddaf188502554df2f5cece962e2d9b613c2f631201b93"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "two-requests-for-operation-a",
+          "pass": true,
+          "text": "operation A made 2 provider requests"
+        },
+        {
+          "id": "tokens-and-split-without-a-rate",
+          "pass": false,
+          "text": "6,500 tokens reported by the provider | cost not shown: no rate entered"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "two-requests-for-operation-a",
+          "pass": true,
+          "text": "operation A made 2 provider requests"
+        },
+        {
+          "id": "tokens-and-split-without-a-rate",
+          "pass": false,
+          "text": "6,500 tokens reported by the provider | cost not shown: no rate entered"
+        }
+      ]
+    }
+  ],
+  "failure": "desktop-1280x800: desktop-1280x800: tokens-and-split-without-a-rate: 6,500 tokens reported by the provider | cost not shown: no rate entered || tablet-834x1112: tablet-834x1112: tokens-and-split-without-a-rate: 6,500 tokens reported by the provider | cost not shown: no rate entered",
+  "finishedAt": "2026-10-28T04:19:10.526Z"
+}

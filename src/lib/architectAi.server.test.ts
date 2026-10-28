@@ -79,3 +79,20 @@ test("X-10: a layout reply that echoes the key in any common spelling is refused
       /output validation/,
     );
 });
+
+test("X-10 second pass: a layout reply that spaces out or splits the key is refused", async () => {
+  const key = env.GEMINI_API_KEY;
+  for (const name of ["leak " + key.split("").join(" "), "leak " + key.slice(0, 14) + " and " + key.slice(14), "leak " + key.slice(-20)])
+    await assert.rejects(
+      () => proposeArchitectAi(JSON.stringify(request), { env, fetcher: async () => Response.json({ candidates: [{ finishReason: "STOP", content: { parts: [{ text: JSON.stringify({ ...result, name }) }] } }] }) }),
+      /output validation/, name.slice(0, 20),
+    );
+});
+
+test("X-10 second pass: a layout reply that cuts the key into short pieces across its assumptions is refused", async () => {
+  const assumptions = env.GEMINI_API_KEY.match(/.{1,5}/g)!;
+  await assert.rejects(
+    () => proposeArchitectAi(JSON.stringify(request), { env, fetcher: async () => Response.json({ candidates: [{ finishReason: "STOP", content: { parts: [{ text: JSON.stringify({ ...result, assumptions }) }] } }] }) }),
+    /output validation/,
+  );
+});

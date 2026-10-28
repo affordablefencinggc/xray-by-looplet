@@ -1,0 +1,105 @@
+{
+  "schema": "xray.x14.retry-and-replay/v1",
+  "baseUrl": "http://127.0.0.1:8133/",
+  "mode": "red",
+  "startedAt": "2026-10-28T04:31:27.852Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "4cb911cebc93d21c5d463038caccf274a5d8f749",
+    "subject": "Merge integration 6bdf2f33 into feature/assistant-boundaries; X-06 package conflicts take integration's re-proof, rerun below",
+    "changes": "M src/studio/assistant/providerRetry.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": []
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": []
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "what the page showed when the check failed: locator.waitFor: Timeout 20000ms exceeded.\nCall log:\n?[2m  - waiting for locator('[data-retry-notice]') to be visible?[22m\n",
+      "file": "runs-red-no-automatic-retry/x14/desktop-1280x800/red-at-the-failed-check.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 127635,
+      "sha256": "203fd3697ef6eb2a317a559b4d415dd7128f89eb38c4964efda2eb5fa47fa51f"
+    },
+    {
+      "kind": "what the page showed when the check failed: locator.waitFor: Timeout 20000ms exceeded.\nCall log:\n?[2m  - waiting for locator('[data-retry-notice]') to be visible?[22m\n",
+      "file": "runs-red-no-automatic-retry/x14/tablet-834x1112/red-at-the-failed-check.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 130739,
+      "sha256": "04870fa292547778adff1dbafe63c7cb666c9c30307593efe8ca71a3e213e851"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": []
+    }
+  ],
+  "failure": "desktop-1280x800: locator.waitFor: Timeout 20000ms exceeded. Call log: ?[2m - waiting for locator('[data-retry-notice]') to be visible?[22m || tablet-834x1112: locator.waitFor: Timeout 20000ms exceeded. Call log: ?[2m - waiting for locator('[data-retry-notice]') to be visible?[22m",
+  "finishedAt": "2026-10-28T04:32:34.522Z"
+}

@@ -82,7 +82,7 @@ export async function proposeArchitectAi(
       ),
     );
     // No provider key, in any common spelling, may be returned to the browser (X-10).
-    if (containsSecret(JSON.stringify(result), env)) throw Error("AI response failed output validation. No design saved.");
+    if (containsSecret(result, env)) throw Error("AI response failed output validation. No design saved.");
     return {
       schema: "xray.architect-ai/v1",
       id: r.requestId,

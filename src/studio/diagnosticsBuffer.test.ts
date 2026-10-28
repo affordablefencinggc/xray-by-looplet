@@ -40,3 +40,56 @@ test("a recorder logging again cannot recursively capture itself", () => {
   const stop = captureConsole(target, () => { captured++; target.info(); });
   target.warn(); assert.equal(captured, 1); assert.equal(forwarded, 2); stop();
 });
+
+// Z-08: the diagnostics drawer is the one place the app collects its own errors, console lines and unhandled rejections.
+// Whatever writes to it, a credential-shaped string never reaches the stored line or the screen.
+const BEARER = "Authorization: Bearer abcDEF1234567890xyz";
+const PROVIDER_KEY = ["sk", "-SYNTHETICKEY0123456789abcdefABCDEF"].join("");
+test("a credential in a console line, an error object or a rejection reason is replaced before it is stored", () => {
+  const buffer = createDiagnosticBuffer();
+  buffer.append("error", "console", ["upstream failure", BEARER, "and key", PROVIDER_KEY]);
+  buffer.append("error", "window", ["Unhandled promise rejection", new Error("Request failed: " + BEARER)]);
+  buffer.append("error", "console", [{ detail: { url: "https://api.example.invalid/v1?api_key=ZZtop123456789", cookie: "x" } }]);
+  const lines = buffer.snapshot().map(entry => entry.message);
+  for (const line of lines) {
+    assert.equal(/abcDEF1234567890xyz|SYNTHETICKEY0123456789|ZZtop123456789/.test(line), false, line);
+    assert.match(line, /\[redacted\]/);
+  }
+  assert.match(lines[0], /^upstream failure Authorization: Bearer \[redacted\] and key \[redacted\]$/);
+  assert.match(lines[1], /Request failed: Authorization: Bearer \[redacted\]/);
+});
+test("a credential split across two console arguments, or running past the line limit, is still replaced", () => {
+  const split = diagnosticText(["Authorization: Bearer", "abcDEF1234567890xyz"]);
+  assert.equal(split.includes("abcDEF1234567890xyz"), false);
+  const long = diagnosticText(["x".repeat(1990) + " Authorization: Bearer abcDEF1234567890xyzQRS"]);
+  assert.equal(long.length <= 2000, true);
+  assert.equal(/abcDEF/.test(long), false, "no part of the token survives the cut: " + long.slice(1960));
+  assert.equal(diagnosticText(["x".repeat(9000)]).length, 2000);
+});
+test("a provider key that starts just before the line limit is replaced whole, not cut first and left in part", () => {
+  const key = ["sk", "-Zq8Lw3Xr7Tn2Vb9Kd4Hs6Jm1Pc5Yg0Fa8Ue3Ri"].join("");
+  const line = diagnosticText(["x".repeat(1985) + " key " + key]);
+  assert.equal(line.includes("Zq8"), false, "no part of the key survives the cut: " + line.slice(1970));
+  assert.equal(line.includes("sk-"), false);
+  assert.match(line, /key \[redacted\]$/);
+});
+test("ordinary diagnostic lines are unchanged", () => {
+  assert.equal(diagnosticText(["Persistence error: Saved work could not be written (quota exceeded)", { sheet: 3, key: "plan" }]), "Persistence error: Saved work could not be written (quota exceeded) {sheet: 3, key: plan}");
+});
+test("the drawer's status values and every client transport that shows server error text go through safeErrorText", async () => {
+  const { readFileSync } = await import("node:fs");
+  const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
+  assert.match(read("./WorkspaceDiagnostics.tsx"), /safeErrorText/);
+  assert.match(read("./McpConnectionButton.tsx"), /safeErrorText\(data\.error/);
+  assert.match(read("./pricing/PricingResearchPanel.tsx"), /safeErrorText\(run\.failure\.message/);
+  assert.match(read("./pricing/PricingResearchPanel.tsx"), /safeErrorText\(run\.result\.warning/);
+});
+test("a credential cut by the read limit after earlier redactions shortened the line is not stored in part", () => {
+  const jwt = ["ey", "JhbGciOiJIUzI1NiJ9."].join("") + "A".repeat(420) + "." + "B".repeat(420);
+  const key = ["AI", "zaSyD-SYNTHabcdefghij0123456789_klmno"].join("");
+  const head = "request failed Authorization: Bearer " + jwt + " ";
+  const line = head + "x".repeat(2580 - head.length - 5) + " key " + key;
+  const stored = diagnosticText([line]);
+  assert.equal(stored.includes("AIzaSyD"), false, "no part of the key: " + stored.slice(-60));
+  assert.equal(stored.includes("SYNTHabc"), false);
+});

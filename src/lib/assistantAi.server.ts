@@ -7,7 +7,9 @@ import { assistantTurnGate } from './assistantTurnGate.ts';
 type Environment = Record<string, string | undefined>;
 export class AssistantServiceError extends Error {
   readonly status: number;
-  constructor(message: string, status = 400) { super(message); this.name = "AssistantServiceError"; this.status = status; }
+  /** True only when the same request might succeed if sent again: the provider reported a server error, or the connection dropped (X-14). */
+  readonly retryable: boolean;
+  constructor(message: string, status = 400, retryable = false) { super(message); this.name = "AssistantServiceError"; this.status = status; this.retryable = retryable; }
 }
 export function assistantAiStatus(env: Environment = process.env) {
   const value = materialAiStatus(env);
@@ -33,9 +35,20 @@ export async function readAssistantBody(body: ReadableStream<Uint8Array> | null,
     return raw + decoder.decode();
   } finally { reader.releaseLock(); }
 }
-export function assistantFailure(error: unknown, env: Environment = process.env): { error: string; status: number } {
-  return error instanceof AssistantServiceError ? { error: redactSecrets(error.message, env), status: error.status }
-    : { error: "Assistant request failed. No action has been confirmed.", status: 400 };
+const wholeCount = (value: unknown): number | undefined => Number.isSafeInteger(value) && (value as number) >= 0 ? value as number : undefined;
+/**
+ * What a provider reported for one response (X-11). The total is passed on when it is a whole count. The input and output
+ * counts are passed on only when both are whole counts and add up to that total, so a split is never inferred or rounded.
+ */
+export function reportedUsage(total: unknown, input: unknown, output: unknown): { totalTokens?: number; inputTokens?: number; outputTokens?: number } {
+  const t = wholeCount(total);
+  if (t === undefined) return {};
+  const i = wholeCount(input), o = wholeCount(output);
+  return i !== undefined && o !== undefined && i + o === t ? { totalTokens: t, inputTokens: i, outputTokens: o } : { totalTokens: t };
+}
+export function assistantFailure(error: unknown, env: Environment = process.env): { error: string; status: number; retryable: boolean } {
+  return error instanceof AssistantServiceError ? { error: redactSecrets(error.message, env), status: error.status, retryable: error.retryable }
+    : { error: "Assistant request failed. No action has been confirmed.", status: 400, retryable: false };
 }
 
 // Requests from independent chat sessions share a bounded provider gate.
@@ -59,8 +72,12 @@ export async function assistantAiTurn(raw: string, options: { env?: Environment;
       headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY || env.GOOGLE_API_KEY! },
       body: JSON.stringify({ contents: request.contents, systemInstruction: { parts: [{ text: ASSISTANT_SYSTEM_INSTRUCTION }] }, generationConfig: { maxOutputTokens: budget.maxOutputTokens },
         ...(tools.length ? { tools } : {}), ...(!request.webSearch && request.declarations.length ? { toolConfig: { functionCallingConfig: { mode: "AUTO" } } } : {}) }),
+    }).catch(error => {
+      // Only a request that never got an answer is an outage worth trying again (a dropped connection, a refused socket).
+      if (signal.aborted) throw error;
+      throw new AssistantServiceError("Assistant connection failed before the provider answered. No action has been confirmed.", 502, true);
     });
-    if (!response.ok) throw new AssistantServiceError(`Gemini rejected the assistant request (HTTP ${response.status}). Check provider access and quota.`, response.status === 429 ? 429 : 502);
+    if (!response.ok) throw new AssistantServiceError(`Gemini rejected the assistant request (HTTP ${response.status}). Check provider access and quota.`, response.status === 429 ? 429 : 502, response.status >= 500);
     const text = await readAssistantBody(response.body, ASSISTANT_LIMITS.responseBytes);
     if (signal.aborted) throw new AssistantServiceError("Assistant request cancelled or timed out.");
     let body;
@@ -81,18 +98,22 @@ export async function assistantAiTurn(raw: string, options: { env?: Environment;
         if (parsed.success && !sources.some(s => s.url === parsed.data.url) && sources.length < 50) sources.push(parsed.data);
       }
     }
-    const totalTokens = body.usageMetadata?.totalTokenCount;
+    const meta = body.usageMetadata;
+    // Gemini bills thinking tokens as output, so they are counted with the candidate tokens.
+    const thoughts = meta?.thoughtsTokenCount === undefined ? 0 : wholeCount(meta.thoughtsTokenCount), candidates = wholeCount(meta?.candidatesTokenCount);
     const checked = assistantResponseSchema.safeParse({ requestId: request.requestId, content: candidate.content, sources, model: status.model,
-      ...(Number.isSafeInteger(totalTokens) && totalTokens >= 0 ? { totalTokens } : {}) });
+      ...reportedUsage(meta?.totalTokenCount, meta?.promptTokenCount, candidates !== undefined && thoughts !== undefined ? candidates + thoughts : undefined) });
     if (!checked.success) throw new AssistantServiceError("Assistant returned unsupported or malformed content.", 502);
     const known = new Set(request.declarations.map(d => d.name));
     if (checked.data.content.parts.some(p => p.functionResponse || (p.functionCall && !known.has(p.functionCall.name)))) throw new AssistantServiceError("Assistant requested an undeclared tool or returned an invalid tool result.", 502);
     const encoded = JSON.stringify(checked.data);
-    if (new TextEncoder().encode(encoded).length > ASSISTANT_LIMITS.responseBytes || containsSecret(encoded, env)) throw new AssistantServiceError("Assistant response failed output validation.", 502);
+    if (new TextEncoder().encode(encoded).length > ASSISTANT_LIMITS.responseBytes || containsSecret(checked.data, env)) throw new AssistantServiceError("Assistant response failed output validation.", 502);
     return checked.data;
   } catch (error) {
     if (signal.aborted) throw new AssistantServiceError("Assistant request cancelled or timed out.");
     if (error instanceof AssistantServiceError) throw error;
-    throw new AssistantServiceError("Assistant connection failed or returned invalid data. No action has been confirmed.", 502);
+    // Anything else is an answer the provider did send but that could not be read (a body that is not UTF-8, a malformed tool call):
+    // sending the same request again is not expected to help, so it is not marked retryable.
+    throw new AssistantServiceError("Assistant returned invalid data. No action has been confirmed.", 502, false);
   } finally { slot.release(); }
 }

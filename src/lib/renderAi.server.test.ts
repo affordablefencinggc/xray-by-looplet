@@ -148,3 +148,13 @@ test("daily cap counts per process day and resets on the next day", async () => 
   await assert.rejects(generateRenderAi(raw, { env, fetcher, now: dayOne }), e => (e as { status: number }).status === 429);
   assert.equal((await generateRenderAi(raw, { env, fetcher, now: dayTwo })).id, request.requestId);
 });
+
+// Review finding 2 (X-10): the render route returns the model's note to the browser, so it gets the same check as every other route.
+test("a render note that carries any configured key, in any spelling the secret check knows, is refused", async () => {
+  const key = env.GEMINI_API_KEY, other = "SYNTH-render-other-provider-key-not-real";
+  const withNote = (text: string) => async () => reply([{ text }, { inlineData: { mimeType: "image/png", data: PNG } }]);
+  for (const note of ["spaced " + key.split("").join(" "), "base64 " + Buffer.from(key).toString("base64"), "tail " + key.slice(-20), "other key " + other])
+    await assert.rejects(generateRenderAi(raw, { env: { ...env, MINIMAX_API_KEY: other }, fetcher: withNote(note) }), /output validation/, note.slice(0, 20));
+  const fine = await generateRenderAi(raw, { env: { ...env, MINIMAX_API_KEY: other }, fetcher: withNote("Brick facade, afternoon light.") });
+  assert.equal(fine.text, "Brick facade, afternoon light.");
+});

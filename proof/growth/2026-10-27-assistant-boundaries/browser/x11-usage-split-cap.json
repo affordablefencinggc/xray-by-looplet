@@ -1,0 +1,668 @@
+{
+  "schema": "xray.x11.usage-split-cap/v1",
+  "baseUrl": "http://127.0.0.1:8133/",
+  "mode": "green",
+  "startedAt": "2026-10-28T04:05:43.099Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "4cb911cebc93d21c5d463038caccf274a5d8f749",
+    "subject": "Merge integration 6bdf2f33 into feature/assistant-boundaries; X-06 package conflicts take integration's re-proof, rerun below",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "two-requests-for-operation-a",
+              "pass": true,
+              "text": "operation A made 2 provider requests"
+            },
+            {
+              "id": "tokens-and-split-without-a-rate",
+              "pass": true,
+              "text": "6,500 tokens reported by the provider (5,000 input, 1,500 output) | cost not shown: no rate entered"
+            },
+            {
+              "id": "the-record-keeps-the-providers-split",
+              "pass": true,
+              "text": "record: {\"total\":6500,\"recordedResponses\":2,\"missingResponses\":0,\"inputTokens\":5000,\"outputTokens\":1500,\"splitResponses\":2}"
+            },
+            {
+              "id": "one-price-and-split-prices-together-are-refused",
+              "pass": true,
+              "text": "Enter either one price per million tokens, or an input price and an output price, not both."
+            },
+            {
+              "id": "an-input-price-without-an-output-price-is-refused",
+              "pass": true,
+              "text": "Enter the output price per million tokens with up to six decimals."
+            },
+            {
+              "id": "a-rate-without-a-source-is-refused",
+              "pass": true,
+              "text": "Say where this rate comes from."
+            },
+            {
+              "id": "the-split-rate-is-saved",
+              "pass": true,
+              "text": "Rate saved on this device."
+            },
+            {
+              "id": "operation-a-is-priced-input-and-output-separately",
+              "pass": true,
+              "text": "6,500 tokens reported by the provider (5,000 input, 1,500 output) | AUD 0.0375 at AUD 3.00 per million input tokens and AUD 15.00 per million output tokens (Synthetic price sheet QA-2)"
+            },
+            {
+              "id": "unsplit-tokens-are-priced-at-the-higher-rate-and-said",
+              "pass": true,
+              "text": "3,000 tokens reported by the provider (800 input, 200 output, 2,000 with no split) | AUD 0.0354 at AUD 3.00 per million input tokens and AUD 15.00 per million output tokens (Synthetic price sheet QA-2) | 2,000 tokens had no input and output split and are priced at the higher rate"
+            },
+            {
+              "id": "operation-b-has-its-own-record",
+              "pass": true,
+              "text": "56298f9e-dde3-423f-8757-489c32b4488c"
+            },
+            {
+              "id": "the-history-prices-each-operation-on-its-own",
+              "pass": true,
+              "text": "[\"3,000 tokens reported by the provider (800 input, 200 output, 2,000 with no split) | AUD 0.0354 at AUD 3.00 per million input tokens and AUD 15.00 per million output tokens (Synthetic price sheet QA-2) | 2,000 tokens had no input and output split and are priced at the higher rate\",\"6,500 tokens reported by the provider (5,000 input, 1,500 output) | AUD 0.0375 at AUD 3.00 per million input tokens and AUD 15.00 per million output tokens (Synthetic price sheet QA-2)\"]"
+            },
+            {
+              "id": "a-single-price-still-prices-the-total",
+              "pass": true,
+              "text": "3,000 tokens reported by the provider (800 input, 200 output, 2,000 with no split) | AUD 0.0108 at AUD 3.60 per million tokens (Synthetic price sheet QA-1)"
+            },
+            {
+              "id": "a-cap-below-1000-is-refused-in-words",
+              "pass": true,
+              "text": "Stop a task at this many reported tokens\nChecked before each further request, using the tokens the provider has already reported for the task. Empty means no cap. 1,000 to 1,000,000,000.\n\nEnter a whole number from 1,000 to 1,000,000,000, or leave it empty for no cap."
+            },
+            {
+              "id": "the-cap-is-saved",
+              "pass": true,
+              "text": "Stop a task at this many reported tokens\nChecked before each further request, using the tokens the provider has already reported for the task. Empty means no cap. 1,000 to 1,000,000,000.\n\nA task stops before its next request once the provider has reported 5,000 tokens for it. Applies to your next message."
+            },
+            {
+              "id": "under-the-cap-the-task-finishes",
+              "pass": true,
+              "text": "2 requests, state review-required"
+            },
+            {
+              "id": "the-next-request-after-the-cap-is-not-sent",
+              "pass": true,
+              "text": "1 provider request(s) for the capped task"
+            },
+            {
+              "id": "the-stop-is-saved-in-the-task-record",
+              "pass": true,
+              "text": "{\"cap\":5000,\"reportedTokens\":6000,\"modelRequestSent\":false}"
+            },
+            {
+              "id": "the-task-is-blocked-and-says-why",
+              "pass": true,
+              "text": "Stopped before the next provider request: the provider has reported 6,000 tokens for this task, which reaches your cap of 5,000. Nothing further was sent. Raise the cap in Assistant settings or start a new task."
+            },
+            {
+              "id": "the-chat-says-so",
+              "pass": true,
+              "text": "Stopped before the next provider request: the provider has reported 6,000 tokens for this task, which reaches your cap of 5,000. Nothing further was sent. Raise the cap in Assistant settings or start a new task."
+            },
+            {
+              "id": "with-no-cap-the-same-task-runs-on",
+              "pass": true,
+              "text": "2 requests"
+            },
+            {
+              "id": "no-browser-errors",
+              "pass": true,
+              "text": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "two-requests-for-operation-a",
+              "pass": true,
+              "text": "operation A made 2 provider requests"
+            },
+            {
+              "id": "tokens-and-split-without-a-rate",
+              "pass": true,
+              "text": "6,500 tokens reported by the provider (5,000 input, 1,500 output) | cost not shown: no rate entered"
+            },
+            {
+              "id": "the-record-keeps-the-providers-split",
+              "pass": true,
+              "text": "record: {\"total\":6500,\"recordedResponses\":2,\"missingResponses\":0,\"inputTokens\":5000,\"outputTokens\":1500,\"splitResponses\":2}"
+            },
+            {
+              "id": "one-price-and-split-prices-together-are-refused",
+              "pass": true,
+              "text": "Enter either one price per million tokens, or an input price and an output price, not both."
+            },
+            {
+              "id": "an-input-price-without-an-output-price-is-refused",
+              "pass": true,
+              "text": "Enter the output price per million tokens with up to six decimals."
+            },
+            {
+              "id": "a-rate-without-a-source-is-refused",
+              "pass": true,
+              "text": "Say where this rate comes from."
+            },
+            {
+              "id": "the-split-rate-is-saved",
+              "pass": true,
+              "text": "Rate saved on this device."
+            },
+            {
+              "id": "operation-a-is-priced-input-and-output-separately",
+              "pass": true,
+              "text": "6,500 tokens reported by the provider (5,000 input, 1,500 output) | AUD 0.0375 at AUD 3.00 per million input tokens and AUD 15.00 per million output tokens (Synthetic price sheet QA-2)"
+            },
+            {
+              "id": "unsplit-tokens-are-priced-at-the-higher-rate-and-said",
+              "pass": true,
+              "text": "3,000 tokens reported by the provider (800 input, 200 output, 2,000 with no split) | AUD 0.0354 at AUD 3.00 per million input tokens and AUD 15.00 per million output tokens (Synthetic price sheet QA-2) | 2,000 tokens had no input and output split and are priced at the higher rate"
+            },
+            {
+              "id": "operation-b-has-its-own-record",
+              "pass": true,
+              "text": "4184365c-2a80-413a-9df8-8377bcf7e4e8"
+            },
+            {
+              "id": "the-history-prices-each-operation-on-its-own",
+              "pass": true,
+              "text": "[\"3,000 tokens reported by the provider (800 input, 200 output, 2,000 with no split) | AUD 0.0354 at AUD 3.00 per million input tokens and AUD 15.00 per million output tokens (Synthetic price sheet QA-2) | 2,000 tokens had no input and output split and are priced at the higher rate\",\"6,500 tokens reported by the provider (5,000 input, 1,500 output) | AUD 0.0375 at AUD 3.00 per million input tokens and AUD 15.00 per million output tokens (Synthetic price sheet QA-2)\"]"
+            },
+            {
+              "id": "a-single-price-still-prices-the-total",
+              "pass": true,
+              "text": "3,000 tokens reported by the provider (800 input, 200 output, 2,000 with no split) | AUD 0.0108 at AUD 3.60 per million tokens (Synthetic price sheet QA-1)"
+            },
+            {
+              "id": "a-cap-below-1000-is-refused-in-words",
+              "pass": true,
+              "text": "Stop a task at this many reported tokens\nChecked before each further request, using the tokens the provider has already reported for the task. Empty means no cap. 1,000 to 1,000,000,000.\n\nEnter a whole number from 1,000 to 1,000,000,000, or leave it empty for no cap."
+            },
+            {
+              "id": "the-cap-is-saved",
+              "pass": true,
+              "text": "Stop a task at this many reported tokens\nChecked before each further request, using the tokens the provider has already reported for the task. Empty means no cap. 1,000 to 1,000,000,000.\n\nA task stops before its next request once the provider has reported 5,000 tokens for it. Applies to your next message."
+            },
+            {
+              "id": "under-the-cap-the-task-finishes",
+              "pass": true,
+              "text": "2 requests, state review-required"
+            },
+            {
+              "id": "the-next-request-after-the-cap-is-not-sent",
+              "pass": true,
+              "text": "1 provider request(s) for the capped task"
+            },
+            {
+              "id": "the-stop-is-saved-in-the-task-record",
+              "pass": true,
+              "text": "{\"cap\":5000,\"reportedTokens\":6000,\"modelRequestSent\":false}"
+            },
+            {
+              "id": "the-task-is-blocked-and-says-why",
+              "pass": true,
+              "text": "Stopped before the next provider request: the provider has reported 6,000 tokens for this task, which reaches your cap of 5,000. Nothing further was sent. Raise the cap in Assistant settings or start a new task."
+            },
+            {
+              "id": "the-chat-says-so",
+              "pass": true,
+              "text": "Stopped before the next provider request: the provider has reported 6,000 tokens for this task, which reaches your cap of 5,000. Nothing further was sent. Raise the cap in Assistant settings or start a new task."
+            },
+            {
+              "id": "with-no-cap-the-same-task-runs-on",
+              "pass": true,
+              "text": "2 requests"
+            },
+            {
+              "id": "no-browser-errors",
+              "pass": true,
+              "text": ""
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "operation A: 6,500 tokens with the provider's 5,000 input and 1,500 output, and no cost because no rate is entered",
+      "file": "runs/x11/desktop-1280x800/01-split-tokens-no-rate.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 157134,
+      "sha256": "edd7c1d3788768924331866965e79fe406982ab2e7e24fb4d39be94f75764715"
+    },
+    {
+      "kind": "the settings with an input price and an output price entered, each with its own field, and the source",
+      "file": "runs/x11/desktop-1280x800/02-split-rate-entered.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 143718,
+      "sha256": "99ee4cc94cbbad4753cb0ba91a8b2056ebdfa0ce16a256e643edc16125369f3d"
+    },
+    {
+      "kind": "operation A: AUD 0.0375 = 5,000 input at 3.00 plus 1,500 output at 15.00 per million, rounded up once (checked independently)",
+      "file": "runs/x11/desktop-1280x800/03-operation-a-priced-split.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 161353,
+      "sha256": "4ce9d606858ce1f07064feefc9a9a4dd7aae8c01ee9e0ce7ce5cc52c30a07b1a"
+    },
+    {
+      "kind": "operation B: one response had no split, so 2,000 tokens are priced at the higher rate (AUD 0.0354) and the line says so",
+      "file": "runs/x11/desktop-1280x800/04-operation-b-unsplit-note.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 160954,
+      "sha256": "6ebc14f3c9261c3e0124aa90cc61ff6b5680560f69dc66bc8004bf9bbcdad027"
+    },
+    {
+      "kind": "the task history lists both operations, each with its own split tokens and cost",
+      "file": "runs/x11/desktop-1280x800/05-history-split-costs.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 164597,
+      "sha256": "5d80ef8f4a2d31c48c7ebbc070a9b9062acf996652de4f5a3abe5d30a5f28152"
+    },
+    {
+      "kind": "the cap on provider-reported tokens set to 5,000 for one task",
+      "file": "runs/x11/desktop-1280x800/06-reported-token-cap-set.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 158345,
+      "sha256": "b5b1cc86c0779e4383551ca07b65d1beaf50a5806bb83dc5ac32a6b2f26f8cdb"
+    },
+    {
+      "kind": "the task whose first response reported 6,000 tokens stops before its second request; the chat says which cap was reached",
+      "file": "runs/x11/desktop-1280x800/07-cap-stops-the-task.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 152799,
+      "sha256": "7e84bae877db88d0fa454af6b2874a38b81f2076b8bd3c8fcbeeda605200577c"
+    },
+    {
+      "kind": "the capped task's record: 6,000 tokens reported, blocked, with its next action naming the cap",
+      "file": "runs/x11/desktop-1280x800/08-capped-task-record.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 154831,
+      "sha256": "0ec4ca4518f6e14ade95c2aa7b78714d0bddd373eec3b32ce68eabfdb36316e0"
+    },
+    {
+      "kind": "operation A: 6,500 tokens with the provider's 5,000 input and 1,500 output, and no cost because no rate is entered",
+      "file": "runs/x11/tablet-834x1112/01-split-tokens-no-rate.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 166889,
+      "sha256": "4dca34b5574dd8362b1aac68fb89e6bdc33047ed455dfa408b99dc894ce26cb8"
+    },
+    {
+      "kind": "the settings with an input price and an output price entered, each with its own field, and the source",
+      "file": "runs/x11/tablet-834x1112/02-split-rate-entered.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 161308,
+      "sha256": "44d0aa103e4e5d9f1385441adc1af1846f3b42e967234545c0f6bd97351ff8c4"
+    },
+    {
+      "kind": "operation A: AUD 0.0375 = 5,000 input at 3.00 plus 1,500 output at 15.00 per million, rounded up once (checked independently)",
+      "file": "runs/x11/tablet-834x1112/03-operation-a-priced-split.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 169969,
+      "sha256": "cae782169e15547ebd34123ba7745e9ba913288b37f9bbc155b5a3d0bfd22169"
+    },
+    {
+      "kind": "operation B: one response had no split, so 2,000 tokens are priced at the higher rate (AUD 0.0354) and the line says so",
+      "file": "runs/x11/tablet-834x1112/04-operation-b-unsplit-note.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 172476,
+      "sha256": "31c17457e24b6ae7883c2b80ea5c7f21eeb2ee6556478f2d0cf7b7c21622d0db"
+    },
+    {
+      "kind": "the task history lists both operations, each with its own split tokens and cost",
+      "file": "runs/x11/tablet-834x1112/05-history-split-costs.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 170856,
+      "sha256": "066491cd83a1ddbcbbd659a5bca820d243f9ffed63b197009af92acafe1394bc"
+    },
+    {
+      "kind": "the cap on provider-reported tokens set to 5,000 for one task",
+      "file": "runs/x11/tablet-834x1112/06-reported-token-cap-set.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 172187,
+      "sha256": "c5685be8e01f6b55d87179539bf600e71c2ce0a43c969dd3be9c5b1c1a871e72"
+    },
+    {
+      "kind": "the task whose first response reported 6,000 tokens stops before its second request; the chat says which cap was reached",
+      "file": "runs/x11/tablet-834x1112/07-cap-stops-the-task.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 167761,
+      "sha256": "2d83877aad01f769ef5a2ce0f53f98837fa1dc9eb3aed87d742840f550a527ed"
+    },
+    {
+      "kind": "the capped task's record: 6,000 tokens reported, blocked, with its next action naming the cap",
+      "file": "runs/x11/tablet-834x1112/08-capped-task-record.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 170177,
+      "sha256": "ea05513e1d7ede35dbe8e8a3e72ee3c592f0ef4892a01edc6ef7976fb77a4a96"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "two-requests-for-operation-a",
+          "pass": true,
+          "text": "operation A made 2 provider requests"
+        },
+        {
+          "id": "tokens-and-split-without-a-rate",
+          "pass": true,
+          "text": "6,500 tokens reported by the provider (5,000 input, 1,500 output) | cost not shown: no rate entered"
+        },
+        {
+          "id": "the-record-keeps-the-providers-split",
+          "pass": true,
+          "text": "record: {\"total\":6500,\"recordedResponses\":2,\"missingResponses\":0,\"inputTokens\":5000,\"outputTokens\":1500,\"splitResponses\":2}"
+        },
+        {
+          "id": "one-price-and-split-prices-together-are-refused",
+          "pass": true,
+          "text": "Enter either one price per million tokens, or an input price and an output price, not both."
+        },
+        {
+          "id": "an-input-price-without-an-output-price-is-refused",
+          "pass": true,
+          "text": "Enter the output price per million tokens with up to six decimals."
+        },
+        {
+          "id": "a-rate-without-a-source-is-refused",
+          "pass": true,
+          "text": "Say where this rate comes from."
+        },
+        {
+          "id": "the-split-rate-is-saved",
+          "pass": true,
+          "text": "Rate saved on this device."
+        },
+        {
+          "id": "operation-a-is-priced-input-and-output-separately",
+          "pass": true,
+          "text": "6,500 tokens reported by the provider (5,000 input, 1,500 output) | AUD 0.0375 at AUD 3.00 per million input tokens and AUD 15.00 per million output tokens (Synthetic price sheet QA-2)"
+        },
+        {
+          "id": "unsplit-tokens-are-priced-at-the-higher-rate-and-said",
+          "pass": true,
+          "text": "3,000 tokens reported by the provider (800 input, 200 output, 2,000 with no split) | AUD 0.0354 at AUD 3.00 per million input tokens and AUD 15.00 per million output tokens (Synthetic price sheet QA-2) | 2,000 tokens had no input and output split and are priced at the higher rate"
+        },
+        {
+          "id": "operation-b-has-its-own-record",
+          "pass": true,
+          "text": "56298f9e-dde3-423f-8757-489c32b4488c"
+        },
+        {
+          "id": "the-history-prices-each-operation-on-its-own",
+          "pass": true,
+          "text": "[\"3,000 tokens reported by the provider (800 input, 200 output, 2,000 with no split) | AUD 0.0354 at AUD 3.00 per million input tokens and AUD 15.00 per million output tokens (Synthetic price sheet QA-2) | 2,000 tokens had no input and output split and are priced at the higher rate\",\"6,500 tokens reported by the provider (5,000 input, 1,500 output) | AUD 0.0375 at AUD 3.00 per million input tokens and AUD 15.00 per million output tokens (Synthetic price sheet QA-2)\"]"
+        },
+        {
+          "id": "a-single-price-still-prices-the-total",
+          "pass": true,
+          "text": "3,000 tokens reported by the provider (800 input, 200 output, 2,000 with no split) | AUD 0.0108 at AUD 3.60 per million tokens (Synthetic price sheet QA-1)"
+        },
+        {
+          "id": "a-cap-below-1000-is-refused-in-words",
+          "pass": true,
+          "text": "Stop a task at this many reported tokens\nChecked before each further request, using the tokens the provider has already reported for the task. Empty means no cap. 1,000 to 1,000,000,000.\n\nEnter a whole number from 1,000 to 1,000,000,000, or leave it empty for no cap."
+        },
+        {
+          "id": "the-cap-is-saved",
+          "pass": true,
+          "text": "Stop a task at this many reported tokens\nChecked before each further request, using the tokens the provider has already reported for the task. Empty means no cap. 1,000 to 1,000,000,000.\n\nA task stops before its next request once the provider has reported 5,000 tokens for it. Applies to your next message."
+        },
+        {
+          "id": "under-the-cap-the-task-finishes",
+          "pass": true,
+          "text": "2 requests, state review-required"
+        },
+        {
+          "id": "the-next-request-after-the-cap-is-not-sent",
+          "pass": true,
+          "text": "1 provider request(s) for the capped task"
+        },
+        {
+          "id": "the-stop-is-saved-in-the-task-record",
+          "pass": true,
+          "text": "{\"cap\":5000,\"reportedTokens\":6000,\"modelRequestSent\":false}"
+        },
+        {
+          "id": "the-task-is-blocked-and-says-why",
+          "pass": true,
+          "text": "Stopped before the next provider request: the provider has reported 6,000 tokens for this task, which reaches your cap of 5,000. Nothing further was sent. Raise the cap in Assistant settings or start a new task."
+        },
+        {
+          "id": "the-chat-says-so",
+          "pass": true,
+          "text": "Stopped before the next provider request: the provider has reported 6,000 tokens for this task, which reaches your cap of 5,000. Nothing further was sent. Raise the cap in Assistant settings or start a new task."
+        },
+        {
+          "id": "with-no-cap-the-same-task-runs-on",
+          "pass": true,
+          "text": "2 requests"
+        },
+        {
+          "id": "no-browser-errors",
+          "pass": true,
+          "text": ""
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "two-requests-for-operation-a",
+          "pass": true,
+          "text": "operation A made 2 provider requests"
+        },
+        {
+          "id": "tokens-and-split-without-a-rate",
+          "pass": true,
+          "text": "6,500 tokens reported by the provider (5,000 input, 1,500 output) | cost not shown: no rate entered"
+        },
+        {
+          "id": "the-record-keeps-the-providers-split",
+          "pass": true,
+          "text": "record: {\"total\":6500,\"recordedResponses\":2,\"missingResponses\":0,\"inputTokens\":5000,\"outputTokens\":1500,\"splitResponses\":2}"
+        },
+        {
+          "id": "one-price-and-split-prices-together-are-refused",
+          "pass": true,
+          "text": "Enter either one price per million tokens, or an input price and an output price, not both."
+        },
+        {
+          "id": "an-input-price-without-an-output-price-is-refused",
+          "pass": true,
+          "text": "Enter the output price per million tokens with up to six decimals."
+        },
+        {
+          "id": "a-rate-without-a-source-is-refused",
+          "pass": true,
+          "text": "Say where this rate comes from."
+        },
+        {
+          "id": "the-split-rate-is-saved",
+          "pass": true,
+          "text": "Rate saved on this device."
+        },
+        {
+          "id": "operation-a-is-priced-input-and-output-separately",
+          "pass": true,
+          "text": "6,500 tokens reported by the provider (5,000 input, 1,500 output) | AUD 0.0375 at AUD 3.00 per million input tokens and AUD 15.00 per million output tokens (Synthetic price sheet QA-2)"
+        },
+        {
+          "id": "unsplit-tokens-are-priced-at-the-higher-rate-and-said",
+          "pass": true,
+          "text": "3,000 tokens reported by the provider (800 input, 200 output, 2,000 with no split) | AUD 0.0354 at AUD 3.00 per million input tokens and AUD 15.00 per million output tokens (Synthetic price sheet QA-2) | 2,000 tokens had no input and output split and are priced at the higher rate"
+        },
+        {
+          "id": "operation-b-has-its-own-record",
+          "pass": true,
+          "text": "4184365c-2a80-413a-9df8-8377bcf7e4e8"
+        },
+        {
+          "id": "the-history-prices-each-operation-on-its-own",
+          "pass": true,
+          "text": "[\"3,000 tokens reported by the provider (800 input, 200 output, 2,000 with no split) | AUD 0.0354 at AUD 3.00 per million input tokens and AUD 15.00 per million output tokens (Synthetic price sheet QA-2) | 2,000 tokens had no input and output split and are priced at the higher rate\",\"6,500 tokens reported by the provider (5,000 input, 1,500 output) | AUD 0.0375 at AUD 3.00 per million input tokens and AUD 15.00 per million output tokens (Synthetic price sheet QA-2)\"]"
+        },
+        {
+          "id": "a-single-price-still-prices-the-total",
+          "pass": true,
+          "text": "3,000 tokens reported by the provider (800 input, 200 output, 2,000 with no split) | AUD 0.0108 at AUD 3.60 per million tokens (Synthetic price sheet QA-1)"
+        },
+        {
+          "id": "a-cap-below-1000-is-refused-in-words",
+          "pass": true,
+          "text": "Stop a task at this many reported tokens\nChecked before each further request, using the tokens the provider has already reported for the task. Empty means no cap. 1,000 to 1,000,000,000.\n\nEnter a whole number from 1,000 to 1,000,000,000, or leave it empty for no cap."
+        },
+        {
+          "id": "the-cap-is-saved",
+          "pass": true,
+          "text": "Stop a task at this many reported tokens\nChecked before each further request, using the tokens the provider has already reported for the task. Empty means no cap. 1,000 to 1,000,000,000.\n\nA task stops before its next request once the provider has reported 5,000 tokens for it. Applies to your next message."
+        },
+        {
+          "id": "under-the-cap-the-task-finishes",
+          "pass": true,
+          "text": "2 requests, state review-required"
+        },
+        {
+          "id": "the-next-request-after-the-cap-is-not-sent",
+          "pass": true,
+          "text": "1 provider request(s) for the capped task"
+        },
+        {
+          "id": "the-stop-is-saved-in-the-task-record",
+          "pass": true,
+          "text": "{\"cap\":5000,\"reportedTokens\":6000,\"modelRequestSent\":false}"
+        },
+        {
+          "id": "the-task-is-blocked-and-says-why",
+          "pass": true,
+          "text": "Stopped before the next provider request: the provider has reported 6,000 tokens for this task, which reaches your cap of 5,000. Nothing further was sent. Raise the cap in Assistant settings or start a new task."
+        },
+        {
+          "id": "the-chat-says-so",
+          "pass": true,
+          "text": "Stopped before the next provider request: the provider has reported 6,000 tokens for this task, which reaches your cap of 5,000. Nothing further was sent. Raise the cap in Assistant settings or start a new task."
+        },
+        {
+          "id": "with-no-cap-the-same-task-runs-on",
+          "pass": true,
+          "text": "2 requests"
+        },
+        {
+          "id": "no-browser-errors",
+          "pass": true,
+          "text": ""
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-10-28T04:07:18.616Z"
+}

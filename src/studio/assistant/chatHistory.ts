@@ -3,9 +3,11 @@ import { assistantContentSchema, assistantSourceSchema } from './contract.ts';
 import { workPacketSchema, type WorkPacket } from './workPacket.ts';
 import type { ChatEntry } from './useAssistantChat.ts';
 import type { AssistantContent } from './contract.ts';
+import type { ActionLedger } from './conversation.ts';
 import type { WorkEvent } from './workPacketStore.ts';
 
-export type SavedChat = { id: string; startedAt?: string; updatedAt: string; entries: ChatEntry[]; contents: AssistantContent[]; error: string | null; busy: boolean; workPacket?: WorkPacket; archivedAt?: string };
+/** `actions`: every tool call ID and saved drawing the chat has executed (conversation.ts recordActions); the transcript is shortened each message and forgets them. */
+export type SavedChat = { id: string; startedAt?: string; updatedAt: string; entries: ChatEntry[]; contents: AssistantContent[]; error: string | null; busy: boolean; workPacket?: WorkPacket; archivedAt?: string; actions?: ActionLedger };
 export type ChatArchive = { projectId: string; revision: number; activeId: string; threads: SavedChat[] };
 const entrySchema = z.object({ id: z.string(), kind: z.enum(['user','assistant','tool']), text: z.string(),
   timestamp: z.string().datetime().optional(),
@@ -13,8 +15,11 @@ const entrySchema = z.object({ id: z.string(), kind: z.enum(['user','assistant',
   sources:z.array(assistantSourceSchema).optional(),toolName:z.string().optional(),toolCallId:z.string().optional(),failed:z.boolean().optional(),
   executionOrigin:z.enum(['app-preflight','model']).optional(),
   projectName:z.string().optional(),projectRevision:z.number().int().positive().optional(),
+  // X-12: the person rejected this applied design change and the app undid it; `told` once the model has been informed.
+  rejected: z.object({ at: z.string().datetime(), fromRevision: z.number().int().positive(), toRevision: z.number().int().positive(), told: z.boolean().optional() }).strict().optional(),
 }).strict();
-const threadSchema = z.object({ id: z.string(), startedAt: z.string().datetime().optional(), updatedAt: z.string(), entries: z.array(entrySchema), contents: z.array(assistantContentSchema), error: z.string().nullable(), busy: z.boolean(), workPacket: workPacketSchema.optional(), archivedAt: z.string().optional() });
+const actionLedgerSchema = z.object({ callIds: z.array(z.string().max(200)).max(2000), draws: z.array(z.object({ fingerprint: z.string().max(400000), designRevision: z.number().int().positive() }).strict()).max(500) }).strict();
+const threadSchema = z.object({ id: z.string(), startedAt: z.string().datetime().optional(), updatedAt: z.string(), entries: z.array(entrySchema), contents: z.array(assistantContentSchema), error: z.string().nullable(), busy: z.boolean(), workPacket: workPacketSchema.optional(), archivedAt: z.string().optional(), actions: actionLedgerSchema.optional() });
 const archiveSchema = z.object({ projectId: z.string(), revision: z.number().int().nonnegative(), activeId: z.string(), threads: z.array(threadSchema) });
 
 export function parseChatArchive(value: unknown, projectId: string): ChatArchive {

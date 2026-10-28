@@ -71,5 +71,8 @@ export const assistantResponseSchema = z.object({
   // still cannot become arbitrary text echoed back to the browser.
   sources: z.array(assistantSourceSchema).max(50), model: z.string().regex(/^(gemini|MiniMax)-[A-Za-z0-9._-]{1,100}$/),
   totalTokens: z.number().int().nonnegative().safe().optional(),
+  /** The provider's own input and output counts for this response. Present only when the provider reported both and they add up to totalTokens. */
+  inputTokens: z.number().int().nonnegative().safe().optional(),
+  outputTokens: z.number().int().nonnegative().safe().optional(),
 }).strict();
 export type AssistantResponse = z.infer<typeof assistantResponseSchema>;

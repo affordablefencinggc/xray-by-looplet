@@ -1,0 +1,165 @@
+{
+  "tip": "4cb911cebc93d21c5d463038caccf274a5d8f749",
+  "results": [
+    {
+      "kind": "green",
+      "script": "x10-secret-boundary.mjs",
+      "exit": 0,
+      "last": "X-10 PASS: 92 checks, 6 captures"
+    },
+    {
+      "kind": "green",
+      "script": "x11-usage-split-cap.mjs",
+      "exit": 0,
+      "last": "X-11 PASS: 42 checks, 16 captures"
+    },
+    {
+      "kind": "green",
+      "script": "x12-human-review.mjs",
+      "exit": 0,
+      "last": "X-12 PASS: 84 checks, 14 captures"
+    },
+    {
+      "kind": "green",
+      "script": "x14-retry-and-replay.mjs",
+      "exit": 0,
+      "last": "X-14 PASS: 56 checks, 14 captures"
+    },
+    {
+      "kind": "green",
+      "script": "z08-errors-without-secrets.mjs",
+      "exit": 0,
+      "last": "Z-08 PASS: 36 checks, 8 captures"
+    },
+    {
+      "kind": "red",
+      "script": "x10-secret-boundary.mjs",
+      "tag": "before-second-pass",
+      "exit": 0,
+      "last": "X-10 red run failed as expected at every viewport: desktop-1280x800: desktop-1280x800: echo-spaced: nothing on screen carries a key: reduced form synthx10bmin... || tablet-834x1112: tablet-834x1112: echo-spaced: nothing on screen carries a key: reduced form synthx10bmin..."
+    },
+    {
+      "kind": "red",
+      "script": "x11-usage-split-cap.mjs",
+      "tag": "no-split",
+      "exit": 0,
+      "last": "X-11 red run failed as expected at every viewport: desktop-1280x800: desktop-1280x800: tokens-and-split-without-a-rate: 6,500 tokens reported by the provider | cost not shown: no rate entered || tablet-834x1112: tablet-834x1112: tokens-and-split-without-a-rate: 6,500 tokens reported by the provider | cost not shown: no rate entered"
+    },
+    {
+      "kind": "red",
+      "script": "x11-usage-split-cap.mjs",
+      "tag": "no-cap",
+      "exit": 0,
+      "last": "X-11 red run failed as expected at every viewport: desktop-1280x800: desktop-1280x800: the-next-request-after-the-cap-is-not-sent: 2 provider request(s) for the capped task || tablet-834x1112: tablet-834x1112: the-next-request-after-the-cap-is-not-sent: 2 provider request(s) for the capped task"
+    },
+    {
+      "kind": "red",
+      "script": "x12-human-review.mjs",
+      "tag": "no-preview",
+      "exit": 0,
+      "last": "X-12 red run failed as expected at every viewport: desktop-1280x800: desktop-1280x800: the-prompt-shows-a-ready-preview: null || tablet-834x1112: tablet-834x1112: the-prompt-shows-a-ready-preview: null"
+    },
+    {
+      "kind": "red",
+      "script": "x12-human-review.mjs",
+      "tag": "no-reject-button",
+      "exit": 0,
+      "last": "X-12 red run failed as expected at every viewport: desktop-1280x800: desktop-1280x800: the-receipt-offers-reject-this-change-once: 0 || tablet-834x1112: tablet-834x1112: the-receipt-offers-reject-this-change-once: 0"
+    },
+    {
+      "kind": "red",
+      "script": "x12-human-review.mjs",
+      "tag": "no-revision-guard",
+      "exit": 0,
+      "last": "X-12 red run failed as expected at every viewport: desktop-1280x800: desktop-1280x800: a-rejection-the-design-cannot-honour-is-refused-in-words: no refusal was shown: the app went ahead and undid another change || tablet-834x1112: tablet-834x1112: a-rejection-the-design-cannot-honour-is-refused-in-words: no refusal was shown: the app went ahead and undid another change"
+    },
+    {
+      "kind": "red",
+      "script": "x12-human-review.mjs",
+      "tag": "prompt-not-lifted",
+      "exit": 0,
+      "last": "X-12 red run failed as expected at desktop-1280x800: desktop-1280x800: desktop-1280x800: draw prompt with preview: nothing is drawn over the card: [[1002,660,\"rail-assistant-toggle\"],[1002,674,\"rail-assistant-toggle\"],[1016,534,\"rail-resizer\"],[1016,548,\"rail-resizer\"]]"
+    },
+    {
+      "kind": "red",
+      "script": "x14-retry-and-replay.mjs",
+      "tag": "no-replay-guard",
+      "exit": 0,
+      "last": "X-14 red run failed as expected at every viewport: desktop-1280x800: desktop-1280x800: exactly-one-new-wall-after-the-failure-retry-and-replay: walls 5 -> 7 || tablet-834x1112: tablet-834x1112: exactly-one-new-wall-after-the-failure-retry-and-replay: walls 5 -> 7"
+    },
+    {
+      "kind": "red",
+      "script": "x14-retry-and-replay.mjs",
+      "tag": "no-ledger",
+      "exit": 0,
+      "last": "X-14 red run failed as expected at every viewport: desktop-1280x800: desktop-1280x800: a-replay-two-messages-later-and-after-a-refused-one-is-refused: walls 6 -> 7; prompts [\"The assistant wants to: Draw design elements\"] || tablet-834x1112: tablet-834x1112: a-replay-two-messages-later-and-after-a-refused-one-is-refused: walls 6 -> 7; prompts [\"The assistant wants to: Draw design elements\"]"
+    },
+    {
+      "kind": "red",
+      "script": "x14-retry-and-replay.mjs",
+      "tag": "no-automatic-retry",
+      "exit": 0,
+      "last": "X-14 red run failed as expected at every viewport: desktop-1280x800: locator.waitFor: Timeout 20000ms exceeded. Call log: ?[2m - waiting for locator('[data-retry-notice]') to be visible?[22m || tablet-834x1112: locator.waitFor: Timeout 20000ms exceeded. Call log: ?[2m - waiting for locator('[data-retry-notice]') to be visible?[22m"
+    },
+    {
+      "kind": "red",
+      "script": "x14-retry-and-replay.mjs",
+      "tag": "retries-a-refusal",
+      "exit": 0,
+      "last": "X-14 red run failed as expected at every viewport: desktop-1280x800: desktop-1280x800: a-refusal-makes-exactly-one-request: 3 provider request(s) || tablet-834x1112: tablet-834x1112: a-refusal-makes-exactly-one-request: 3 provider request(s)"
+    },
+    {
+      "kind": "red",
+      "script": "z08-errors-without-secrets.mjs",
+      "tag": "before-z08",
+      "exit": 0,
+      "last": "Z-08 red run failed as expected at every viewport: desktop-1280x800: desktop-1280x800: no-credential-in-the-chat: jwt || tablet-834x1112: tablet-834x1112: no-credential-in-the-chat: jwt"
+    },
+    {
+      "kind": "red",
+      "script": "z08-errors-without-secrets.mjs",
+      "tag": "no-long-token",
+      "exit": 0,
+      "last": "Z-08 red run failed as expected at every viewport: desktop-1280x800: desktop-1280x800: no-credential-in-the-chat: random || tablet-834x1112: tablet-834x1112: no-credential-in-the-chat: random"
+    },
+    {
+      "kind": "red",
+      "script": "z08-errors-without-secrets.mjs",
+      "tag": "drawer-only",
+      "exit": 0,
+      "last": "Z-08 red run failed as expected at every viewport: desktop-1280x800: desktop-1280x800: no-credential-in-the-drawer: jwt || tablet-834x1112: tablet-834x1112: no-credential-in-the-drawer: jwt"
+    },
+    {
+      "kind": "red",
+      "script": "z08-errors-without-secrets.mjs",
+      "tag": "mcp-only",
+      "exit": 0,
+      "last": "Z-08 red run failed as expected at every viewport: desktop-1280x800: desktop-1280x800: no-credential-in-the-mcp-dialog: jwt || tablet-834x1112: tablet-834x1112: no-credential-in-the-mcp-dialog: jwt"
+    },
+    {
+      "kind": "red",
+      "script": "z08-errors-without-secrets.mjs",
+      "tag": "research-only",
+      "exit": 0,
+      "last": "Z-08 red run failed as expected at every viewport: desktop-1280x800: desktop-1280x800: no-credential-in-the-research-panel: jwt || tablet-834x1112: tablet-834x1112: no-credential-in-the-research-panel: jwt"
+    },
+    {
+      "kind": "reproof",
+      "script": "X-13",
+      "exit": 0,
+      "last": "X-13 PASS: the instructions in force are recorded with the task and every tool intent and result, and the exported journal verifies, at both viewports; 4 captures written for inspection"
+    },
+    {
+      "kind": "reproof",
+      "script": "X-06",
+      "exit": 0,
+      "last": "X-06 PASS: suggested objects keep their source region and uncertainty, shown on the original page and after a reload, at both viewports; 8 captures written for inspection"
+    },
+    {
+      "kind": "reproof",
+      "script": "X-08",
+      "exit": 0,
+      "last": "X-08 PASS: a natural-language edit is stated in plain words, receipted in plain words and reversible two ways, at both viewports; 5 captures written for inspection"
+    }
+  ]
+}

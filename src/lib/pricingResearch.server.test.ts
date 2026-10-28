@@ -261,3 +261,16 @@ test("X-10: a provider warning or result text carrying the key in any spelling i
     assert.equal(description.code, "invalid-response");
   }
 });
+
+test("X-10 second pass: a provider warning that spaces out, splits or partly sends the key is refused", async () => {
+  for (const warning of ["debug " + KEY.split("").join(" "), "debug " + KEY.slice(0, 14) + " then " + KEY.slice(14), "debug " + KEY.slice(-20)]) {
+    const result = await failure(searchSupplierProducts(raw, { env, fetcher: async () => documented({ warning }) }));
+    assert.equal(result.code, "invalid-response", warning.slice(0, 20));
+  }
+});
+
+test("X-10 second pass: search results that cut the key into short pieces across their titles are refused", async () => {
+  const pieces = KEY.match(/.{1,5}/g)!.slice(0, 8);
+  const result = await failure(searchSupplierProducts(raw, { env, fetcher: async () => documented({ data: { web: pieces.map((title, i) => ({ url: `https://www.bunnings.com.au/p${i}`, title })) } }) }));
+  assert.equal(result.code, "invalid-response");
+});

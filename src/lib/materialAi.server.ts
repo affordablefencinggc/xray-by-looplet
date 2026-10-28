@@ -122,7 +122,7 @@ export async function interpretMaterialAi(
       .join("");
     const result = aiResultSchema.parse(JSON.parse(content));
     // No provider key, in any common spelling, may be returned to the browser (X-10).
-    if (containsSecret(JSON.stringify(result), env)) throw Error("AI response failed output validation. No proposals were saved.");
+    if (containsSecret(result, env)) throw Error("AI response failed output validation. No proposals were saved.");
     return {
       schema: AI_MATERIALS_VERSION,
       id: request.requestId,

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { assistantAiTurn, assistantAiStatus, allowAssistantRequest, assistantFailure, readAssistantBody } from "./assistantAi.server.ts";
+import { AssistantServiceError, assistantAiTurn, assistantAiStatus, allowAssistantRequest, assistantFailure, readAssistantBody } from "./assistantAi.server.ts";
 import { assistantRequestSchema, ASSISTANT_LIMITS } from "../studio/assistant/contract.ts";
 
 const env = { GEMINI_API_KEY: "private-unit-fixture-key-not-live", XRAY_AI_WEB_ENABLED: "true" };
@@ -142,4 +142,69 @@ test("a Gemini reply carrying the key in any spelling is refused, and a failure 
   assert.equal(failure.error.includes(key), false);
   const { AssistantServiceError } = await import("./assistantAi.server.ts");
   assert.equal(assistantFailure(new AssistantServiceError(`provider said ${key}`, 502), env).error.includes(key), false, "a service error is redacted before it is returned");
+});
+
+// X-10 (second pass): a key that is spaced out, cut across two parts, or only partly sent is refused like the plain one.
+test("a Gemini reply that spaces out, splits or partly sends the key is refused", async () => {
+  const key = env.GEMINI_API_KEY;
+  const disguises: Record<string, unknown[]> = {
+    "spaced out": [{ text: "key: " + key.split("").join(" ") }],
+    "cut across two parts": [{ text: key.slice(0, 14) }, { text: key.slice(14) }],
+    "second half only": [{ text: "tail " + key.slice(-20) }],
+    "base32": [{ text: Buffer.from(key).toString("base64").split("").reverse().join("") }],
+  };
+  for (const [label, parts] of Object.entries(disguises))
+    await assert.rejects(() => assistantAiTurn(raw, { env, fetcher: async () => reply(parts) }), /output validation/, label);
+  // An ordinary reply still goes through.
+  assert.equal((await assistantAiTurn(raw, { env, fetcher: async () => reply([{ text: "The wall is 4000 mm long." }]) })).content.parts[0].text, "The wall is 4000 mm long.");
+});
+
+test("a Gemini reply that cuts the key into short pieces across many parts is refused", async () => {
+  const pieces = env.GEMINI_API_KEY.match(/.{1,6}/g)!;
+  await assert.rejects(() => assistantAiTurn(raw, { env, fetcher: async () => reply(pieces.map(text => ({ text }))) }), /output validation/);
+});
+
+// X-11 (second pass): the provider's own input and output counts are passed on only when they add up to the total it reported.
+test("a Gemini reply passes on input and output tokens only when they add up to its reported total", async () => {
+  const turn = (usageMetadata: unknown) => assistantAiTurn(raw, { env, fetcher: async () => Response.json({
+    candidates: [{ finishReason: 'STOP', content: { role: 'model', parts: [{ text: 'Result' }] } }], usageMetadata }) });
+  const withThoughts = await turn({ promptTokenCount: 3000, candidatesTokenCount: 800, thoughtsTokenCount: 200, totalTokenCount: 4000 });
+  assert.deepEqual([withThoughts.totalTokens, withThoughts.inputTokens, withThoughts.outputTokens], [4000, 3000, 1000], 'thinking tokens are output');
+  const plain = await turn({ promptTokenCount: 3000, candidatesTokenCount: 1000, totalTokenCount: 4000 });
+  assert.deepEqual([plain.totalTokens, plain.inputTokens, plain.outputTokens], [4000, 3000, 1000]);
+  for (const odd of [
+    { promptTokenCount: 3000, candidatesTokenCount: 800, toolUsePromptTokenCount: 500, totalTokenCount: 4300 },
+    { promptTokenCount: 3000, candidatesTokenCount: 900, totalTokenCount: 4000 },
+    { promptTokenCount: -1, candidatesTokenCount: 4001, totalTokenCount: 4000 },
+    { promptTokenCount: '3000', candidatesTokenCount: 1000, totalTokenCount: 4000 },
+    { promptTokenCount: 1.5, candidatesTokenCount: 3998.5, totalTokenCount: 4000 },
+    { promptTokenCount: 4000, totalTokenCount: 4000 },
+  ]) {
+    const result = await turn(odd);
+    assert.equal(result.totalTokens, 4000 === odd.totalTokenCount ? 4000 : 4300, 'the total is still passed on');
+    assert.equal(result.inputTokens, undefined, JSON.stringify(odd));
+    assert.equal(result.outputTokens, undefined, JSON.stringify(odd));
+  }
+  const noTotal = await turn({ promptTokenCount: 3000, candidatesTokenCount: 1000 });
+  assert.deepEqual([noTotal.totalTokens, noTotal.inputTokens, noTotal.outputTokens], [undefined, undefined, undefined]);
+});
+
+// X-14 (second pass): the route tells the browser whether trying the same request again can help.
+test("a Gemini outage or dropped connection is marked retryable; a refusal, a rate limit or a bad answer is not", async () => {
+  const outcome = async (fetcher: () => Promise<Response>) => { try { await assistantAiTurn(raw, { env, fetcher }); return null; } catch (error) { return error as InstanceType<typeof AssistantServiceError>; } };
+  for (const [status, retryable] of [[500, true], [502, true], [503, true], [504, true], [400, false], [401, false], [403, false], [404, false], [429, false]] as const) {
+    const error = await outcome(async () => new Response("provider text", { status }));
+    assert.equal(error?.retryable, retryable, "HTTP " + status);
+    assert.equal(assistantFailure(error, env).retryable, retryable, "HTTP " + status + " as the route reports it");
+  }
+  assert.equal((await outcome(async () => { throw new TypeError("fetch failed"); }))?.retryable, true, "a dropped connection");
+  assert.equal((await outcome(async () => new Response("not json", { status: 200 })))?.retryable, false, "invalid JSON is a bad answer, not an outage");
+  assert.equal((await outcome(async () => Response.json({ candidates: [{ finishReason: "SAFETY" }] })))?.retryable, false, "a blocked answer");
+  assert.equal(assistantFailure(new Error("anything else"), env).retryable, false);
+});
+
+test("a Gemini body that is not UTF-8 is not marked retryable; a dropped connection still is", async () => {
+  const outcome = async (fetcher: () => Promise<Response>) => { try { await assistantAiTurn(raw, { env, fetcher }); return null; } catch (error) { return error as InstanceType<typeof AssistantServiceError>; } };
+  assert.equal((await outcome(async () => new Response(new Uint8Array([0x7b, 0xff, 0xfe, 0x7d]), { status: 200 })))?.retryable, false);
+  assert.equal((await outcome(async () => { throw new TypeError("fetch failed"); }))?.retryable, true);
 });

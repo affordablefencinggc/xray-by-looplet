@@ -1,6 +1,7 @@
 import { assistantRequestSchema, assistantResponseSchema, type AssistantRequest, type AssistantResponse } from './contract.ts';
 import { safeErrorText } from '../../lib/credentialShapes.ts';
 import { providerEndpoint, providerToolError, useAssistantProvider, type AssistantProvider } from './provider.ts';
+import { AssistantTransportError } from './providerRetry.ts';
 const native = () => typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
 /** Tauri rejects with the command's message string; keep that message instead of a generic failure. */
 const nativeError = (error: unknown): never => { throw error instanceof Error ? error : Error(typeof error === 'string' && error ? error : 'Assistant request failed in the desktop app.'); };
@@ -25,9 +26,17 @@ export async function assistantTurn(request: AssistantRequest, signal: AbortSign
     try { signal.throwIfAborted(); result = await invoke(provider === 'minimax' ? 'xray_minimax_turn' : 'xray_assistant_turn', { requestJson: body }).catch(nativeError); }
     finally { signal.removeEventListener('abort', cancel); }
   } else {
-    const response = await fetch(providerEndpoint(provider), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, signal });
-    const data = await response.json();
-    if (!response.ok) throw Error(safeErrorText(data.error, `Assistant request failed (${response.status}).`));
+    // A dropped connection is an outage (trying again can help). A stop is not: it is passed on untouched.
+    const response = await fetch(providerEndpoint(provider), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, signal })
+      .catch(error => { if (signal.aborted) throw error; throw new AssistantTransportError('Could not reach the assistant service. Check the connection.', { retryable: true }); });
+    let data: { error?: unknown; retryable?: unknown } = {}, hadJson = true;
+    try { data = await response.json(); } catch { hadJson = false; if (response.ok) throw Error('Assistant returned an unreadable response.'); }
+    if (!response.ok) {
+      // The route says whether the provider was down (true) or refused (false). A JSON answer that does not say is not guessed at. With no JSON body at all
+      // (a proxy or gateway answered instead of the route) a server error is an outage.
+      const retryable = typeof data.retryable === 'boolean' ? data.retryable : !hadJson && response.status >= 500;
+      throw new AssistantTransportError(safeErrorText(data.error, `Assistant request failed (${response.status}).`), { retryable, status: response.status });
+    }
     result = data;
   }
   signal.throwIfAborted();

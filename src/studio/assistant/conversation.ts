@@ -4,6 +4,7 @@ import { parseCompletionPreflight, type CompletionRequirement } from './completi
 import { unsupportedFinalToolClaims, toolClaimFailure } from './finalToolClaims.ts';
 import { markWithheldCandidate } from './shortInteraction.ts';
 import { createNamedToolRetry, providerContentsWithoutWithheldText } from './namedToolRetry.ts';
+import { safeErrorText } from '../../lib/credentialShapes.ts';
 export type ChatImage = { data: string; mimeType: 'image/png' | 'image/jpeg' | 'image/webp' };
 export type ToolResult = { content: Array<{ type: string; text?: string; data?: string; mimeType?: string }>; isError?: boolean; _meta?: Record<string, unknown> };
 export type ChatEvent = { kind: 'assistant' | 'tool'; text: string; images?: ChatImage[]; sources?: AssistantResponse['sources']; toolName?: string; toolCallId?: string; failed?: boolean; executionOrigin?: 'app-preflight' | 'model' };
@@ -19,9 +20,88 @@ export function appendChatEvent<T extends { id: string; kind: string; toolCallId
 /** Every tool call and response identity in a transcript. */
 export const callIdsIn = (contents: readonly AssistantContent[]): string[] => contents.flatMap(entry => entry.parts.flatMap(part => [part.functionCall?.id, part.functionResponse?.id].filter((id): id is string => !!id)));
 
+/**
+ * X-14: the one tool whose repeat adds a second copy of the same geometry. A provider that replays a drawing it already made
+ * usually reuses the call ID (refused by identity above) but may send it again under a new one. The drawing is then recognised
+ * by what it draws: the same operations, ignoring the revision numbers of one attempt and the labels of its operations, against
+ * a design that is still exactly what that drawing left (the same design revision). If the design has moved on, drawing the same
+ * thing again is a legitimate request and goes to the normal checks and the permission prompt.
+ */
+export const REPLAY_GUARDED_TOOL = 'draw_architect_elements';
+const canonicalJson = (value: unknown): string => {
+  if (Array.isArray(value)) return '[' + value.map(canonicalJson).join(',') + ']';
+  if (value && typeof value === 'object') return '{' + Object.keys(value).sort().map(key => JSON.stringify(key) + ':' + canonicalJson((value as Record<string, unknown>)[key])).join(',') + '}';
+  return JSON.stringify(value) ?? 'null';
+};
+/** Fields of a drawing operation that may name another operation of the same batch by its label (architectBridge resolves them through the batch's refs). */
+const REFERENCE_FIELDS = ['wallRef', 'levelId', 'baseLevelId'] as const;
+/**
+ * A label is only a name inside one batch. Each label becomes its order of first appearance ('#0', '#1', ...), and every
+ * reference to a label of the batch is renamed with it, so a consistently relabelled drawing matches and a drawing that hangs
+ * a door on a different wall does not. A reference that names no label of the batch (an existing wall or level ID) is kept.
+ */
+function withoutLabels(operations: unknown[]): unknown[] {
+  const names = new Map<string, string>();
+  for (const operation of operations) {
+    const ref = operation && typeof operation === 'object' ? (operation as { ref?: unknown }).ref : undefined;
+    if (typeof ref === 'string' && !names.has(ref)) names.set(ref, `#${names.size}`);
+  }
+  return operations.map(operation => {
+    if (!operation || typeof operation !== 'object' || Array.isArray(operation)) return operation;
+    const copy: Record<string, unknown> = Object.fromEntries(Object.entries(operation).filter(([key]) => key !== 'ref'));
+    for (const field of REFERENCE_FIELDS) if (typeof copy[field] === 'string' && names.has(copy[field] as string)) copy[field] = names.get(copy[field] as string);
+    return copy;
+  });
+}
+export function drawFingerprint(args: Record<string, unknown>): string {
+  const { expectedJobId: _job, expectedRevision: _revision, operations, ...rest } = args;
+  return canonicalJson({ ...rest, operations: Array.isArray(operations) ? withoutLabels(operations) : operations });
+}
+export type ExecutedDraw = { fingerprint: string; designRevision: number };
+const savedRevision = (text: unknown): number | null => {
+  try { const revision = JSON.parse(String(text)).designRevision; return Number.isSafeInteger(revision) && revision > 0 ? revision : null; } catch { return null; }
+};
+/** Every drawing in a saved transcript that was saved, with the design revision its receipt reported. A failed or unreadable receipt remembers nothing. */
+export function executedDrawsIn(contents: readonly AssistantContent[]): ExecutedDraw[] {
+  const pending = new Map<string, Record<string, unknown>>(), found: ExecutedDraw[] = [];
+  let anonymous = 0;
+  for (const entry of contents) for (const part of entry.parts) {
+    if (part.functionCall?.name === REPLAY_GUARDED_TOOL) pending.set(part.functionCall.id ?? `anonymous-${anonymous++}`, part.functionCall.args);
+    const reply = part.functionResponse;
+    if (reply?.name !== REPLAY_GUARDED_TOOL) continue;
+    const key = reply.id ?? [...pending.keys()][0], args = key === undefined ? undefined : pending.get(key);
+    if (key !== undefined) pending.delete(key);
+    const revision = args && !reply.response.isError ? savedRevision(reply.response.text) : null;
+    if (args && revision !== null) found.push({ fingerprint: drawFingerprint(args), designRevision: revision });
+  }
+  return found;
+}
+/**
+ * What a chat has already executed: every tool call ID and every saved drawing. Kept beside the transcript because each new
+ * message rebuilds the saved transcript on a shortened copy (shortInteraction) that drops every tool call and result, so the
+ * transcript alone forgets them after one message. Bounded, newest kept, no repeats.
+ */
+export type ActionLedger = { callIds: string[]; draws: ExecutedDraw[] };
+export const LEDGER_LIMITS = Object.freeze({ callIds: 2000, draws: 500 });
+export function recordActions(ledger: ActionLedger | undefined, contents: readonly AssistantContent[]): ActionLedger {
+  const callIds = [...new Set([...(ledger?.callIds ?? []), ...callIdsIn(contents)])].slice(-LEDGER_LIMITS.callIds);
+  const draws: ExecutedDraw[] = [];
+  for (const draw of [...(ledger?.draws ?? []), ...executedDrawsIn(contents)])
+    if (!draws.some(kept => kept.fingerprint === draw.fingerprint && kept.designRevision === draw.designRevision)) draws.push(draw);
+  return { callIds, draws: draws.slice(-LEDGER_LIMITS.draws) };
+}
+export function findReplayedDraw(executed: readonly ExecutedDraw[], args: Record<string, unknown>, currentDesignRevision: number | null): ExecutedDraw | null {
+  if (currentDesignRevision === null) return null;
+  const fingerprint = drawFingerprint(args);
+  return executed.find(item => item.fingerprint === fingerprint && item.designRevision === currentDesignRevision) ?? null;
+}
+
 export async function runConversation(options: {
   /** Call IDs already executed in earlier messages (from the full saved history); the provider request only carries a short summary of those. */
   knownCallIds?: readonly string[];
+  /** Drawings already saved in the full saved history (executedDrawsIn), and the live design revision to compare them with (X-14). */
+  executedDraws?: readonly ExecutedDraw[];
+  currentDesignRevision?: () => number | null;
   execution?: ExecutionBudget;
   contents: AssistantContent[]; declarations: AssistantDeclaration[]; signal: AbortSignal;
   turn: (request: AssistantRequest, signal: AbortSignal) => Promise<AssistantResponse>;
@@ -34,6 +114,7 @@ export async function runConversation(options: {
   const contents = structuredClone(options.contents);
   const names = new Set(options.declarations.map(tool => tool.name));
   const callIds = new Set<string>(options.knownCallIds ?? []);
+  const executedDraws: ExecutedDraw[] = [...(options.executedDraws ?? [])];
   // Repeated call IDs from previous turns must not replay an already attempted mutation.
   for (const entry of contents) for (const part of entry.parts) {
     if (part.functionResponse?.id) callIds.add(part.functionResponse.id);
@@ -154,19 +235,26 @@ ${JSON.stringify({ originalUserRequest, withheldCandidateAnswer: text, currentTu
       options.emit({ kind: 'tool', toolName: call.name, toolCallId, executionOrigin, text: `${appPreflight ? 'App preflight: ' : ''}Running ${call.name}…` });
       let result: ToolResult;
       let invoked = false;
+      let replayed: ExecutedDraw | null = null;
       try {
         if (++toolCalls > budget.maxToolCalls) result = { isError: true, content: [{ type: 'text', text: 'Tool budget reached; not executed. Review completed actions before continuing.' }] };
         else if (call.id && callIds.has(call.id)) result = { isError: true, content: [{ type: 'text', text: 'Duplicate tool call ID; not executed. Read current state before retrying.' }] };
         else if (!names.has(call.name) || (!appPreflight && !modelNames.has(call.name))) result = { isError: true, content: [{ type: 'text', text: 'Unknown or unpermitted tool in this request; no action performed.' }] };
-        else {
+        else if (call.name === REPLAY_GUARDED_TOOL && (replayed = findReplayedDraw(executedDraws, call.args, options.currentDesignRevision?.() ?? null))) {
+          result = { isError: true, content: [{ type: 'text', text: `Same drawing already applied; not executed. This exact batch was saved at design revision ${replayed.designRevision} and the design has not changed since. Read the design to confirm what is there before drawing anything else.` }] };
+        } else {
           if (call.id) callIds.add(call.id);
           invoked = true;
           result = await options.call(call.name, call.args, options.signal);
         }
       }
-      catch (error) { result = { isError: true, content: [{ type: 'text', text: error instanceof Error ? error.message : 'Tool failed.' }] }; }
+      catch (error) { result = { isError: true, content: [{ type: 'text', text: safeErrorText(error instanceof Error ? error.message : '', 'Tool failed.') }] }; }
       // Completed actions are recorded even if Stop was pressed during execution.
       const output = result.content.filter(item => item.type === 'text').map(item => item.text || '').join('\n').slice(0, 100000);
+      if (invoked && call.name === REPLAY_GUARDED_TOOL && !result.isError) {
+        const revision = savedRevision(output);
+        if (revision !== null) executedDraws.push({ fingerprint: drawFingerprint(call.args), designRevision: revision });
+      }
       currentTurnToolOutcomes.push({ name: call.name, toolCallId, origin: executionOrigin, invoked, isError: !!result.isError, text: output.slice(0, 4000), truncated: output.length > 4000 });
       const toolImages = result.content.flatMap(item => item.type === 'image' && item.data && ['image/png', 'image/jpeg', 'image/webp'].includes(item.mimeType || '') ? [{ data: item.data, mimeType: item.mimeType as ChatImage['mimeType'] }] : []);
       let sources: AssistantResponse['sources'] = [];

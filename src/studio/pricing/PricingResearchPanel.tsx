@@ -12,6 +12,7 @@ import {
   type PricingResearchRequestInput,
   type PricingResearchResult,
 } from "./pricingResearch.ts";
+import { safeErrorText } from "../../lib/credentialShapes";
 import "./pricingResearch.css";
 
 const ROUTE = "/api/pricing-research";
@@ -129,7 +130,7 @@ export function PricingResearchPanel({ projectId }: { projectId: string }) {
     {running && <p className="price-notice" role="status">Searching {country} for “{query.trim()}”… started {timestamp(run.startedAt)}.</p>}
     {run.phase === "failure" && <div className="price-notice pricing-research-failure" role="alert" data-failure-code={run.failure.code} data-failure-http={run.httpStatus ?? ""}>
       <strong>{FAILURE_LABEL[run.failure.code]} ({run.failure.code}{run.httpStatus ? `, HTTP ${run.httpStatus}` : ""})</strong>
-      <p>{run.failure.message}</p>
+      <p>{safeErrorText(run.failure.message, "The supplier research request failed.")}</p>
       <p className="price-help">Request {run.failure.requestId || "not sent"} · finished {timestamp(run.failure.finishedAt)} · {run.failure.retryable ? "You may try again; nothing retries automatically." : "Retrying will not help until the cause is fixed."} Existing price books are unchanged.</p>
       <div className="price-actions"><button type="button" className="pill" disabled={!query.trim()} onClick={() => void startSearch()}>Try again</button></div>
     </div>}
@@ -137,7 +138,7 @@ export function PricingResearchPanel({ projectId }: { projectId: string }) {
       <h3>{summary.headline}</h3>
       <p className="price-help">Country {summary.country}{summary.location ? ` · ${summary.location}` : ""} · supplier filter {summary.supplier ?? "none (any supplier)"} · searched {timestamp(summary.timestamp)} · request {run.result.requestId}{run.result.providerJobId ? ` · provider job ${run.result.providerJobId}` : ""}</p>
       <p className="price-help">Nominal credit estimate {summary.nominalCreditEstimate} · reported credits {summary.creditsReported}.</p>
-      {run.result.warning && <p role="status">{run.result.warning}</p>}
+      {run.result.warning && <p role="status">{safeErrorText(run.result.warning, "")}</p>}
       {summary.count === 0 ? <p>No public supplier links were returned for this query.</p> : <ol className="pricing-research-links">{run.result.candidates.map((candidate, index) => <li key={`${index}-${candidate.url}`}>
         <a href={candidate.url} target="_blank" rel="noopener noreferrer">{candidate.title || candidate.url}</a>
         <span className="pricing-research-url">{candidate.url}</span>

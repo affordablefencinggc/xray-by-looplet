@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { AssistantServiceError, allowAssistantRequest, assistantFailure, readAssistantBody } from "./assistantAi.server.ts";
 import { materialAiStatus } from "./materialAi.server.ts";
+import { containsSecret } from "./secretBoundary.ts";
 import { assistantPartSchema } from "../studio/assistant/contract.ts";
 import { RENDER_AI_LIMITS, RENDER_AI_PROVENANCE, RENDER_AI_RESULT_SCHEMA, renderAiPrompt, renderAiRequestSchema, renderAiResultSchema, type RenderAiResult } from "../studio/assistant/renderTool.ts";
 
@@ -69,7 +70,7 @@ export async function generateRenderAi(raw: string, options: { env?: Environment
     });
     if (!checked.success) throw new AssistantServiceError("Render response failed output validation.", 502);
     const encoded = JSON.stringify(checked.data);
-    if (new TextEncoder().encode(encoded).length > RENDER_AI_LIMITS.responseBytes || encoded.includes(key)) throw new AssistantServiceError("Render response failed output validation.", 502);
+    if (new TextEncoder().encode(encoded).length > RENDER_AI_LIMITS.responseBytes || containsSecret(checked.data, env)) throw new AssistantServiceError("Render response failed output validation.", 502);
     return checked.data;
   } catch (error) {
     if (signal.aborted) throw new AssistantServiceError("Render request cancelled or timed out.");

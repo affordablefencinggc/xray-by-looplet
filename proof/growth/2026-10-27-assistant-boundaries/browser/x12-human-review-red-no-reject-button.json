@@ -1,0 +1,709 @@
+{
+  "schema": "xray.x12.human-review/v1",
+  "baseUrl": "http://127.0.0.1:8133/",
+  "mode": "red",
+  "startedAt": "2026-10-28T04:21:37.703Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "4cb911cebc93d21c5d463038caccf274a5d8f749",
+    "subject": "Merge integration 6bdf2f33 into feature/assistant-boundaries; X-06 package conflicts take integration's re-proof, rerun below",
+    "changes": "M src/studio/assistant/ConversationView.tsx"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "draw prompt with preview: Allow once is inside the viewport and is what a pointer hits",
+              "pass": true,
+              "text": "{\"name\":\"Allow once\",\"present\":true,\"inside\":true,\"hitSelf\":true}"
+            },
+            {
+              "id": "draw prompt with preview: Allow for this chat is inside the viewport and is what a pointer hits",
+              "pass": true,
+              "text": "{\"name\":\"Allow for this chat\",\"present\":true,\"inside\":true,\"hitSelf\":true}"
+            },
+            {
+              "id": "draw prompt with preview: Deny is inside the viewport and is what a pointer hits",
+              "pass": true,
+              "text": "{\"name\":\"Deny\",\"present\":true,\"inside\":true,\"hitSelf\":true}"
+            },
+            {
+              "id": "draw prompt with preview: nothing is drawn over the card",
+              "pass": true,
+              "text": "[]"
+            },
+            {
+              "id": "the-prompt-shows-a-ready-preview",
+              "pass": true,
+              "text": "{\"status\":\"ready\",\"added\":3,\"changed\":0,\"removed\":0,\"marked\":3,\"removedDrawn\":0,\"caption\":\"If allowed: add 2 walls and door. Green is new or changed, red dashed is removed, grey is as it is now. Nothing changes until you choose.\",\"svg\":[372,150]}"
+            },
+            {
+              "id": "it-says-what-would-be-added",
+              "pass": true,
+              "text": "If allowed: add 2 walls and door. Green is new or changed, red dashed is removed, grey is as it is now. Nothing changes until you choose."
+            },
+            {
+              "id": "the-new-elements-are-drawn-green-among-the-existing-grey",
+              "pass": true,
+              "text": "3 marked elements"
+            },
+            {
+              "id": "the-preview-is-a-real-drawing-not-a-blank-box",
+              "pass": true,
+              "text": "svg 372x150"
+            },
+            {
+              "id": "nothing-has-been-saved-while-the-prompt-is-open",
+              "pass": true,
+              "text": "walls 5"
+            },
+            {
+              "id": "deny-leaves-the-saved-design-byte-identical",
+              "pass": true,
+              "text": "walls 5 -> 5"
+            },
+            {
+              "id": "stale proposal: Allow once is inside the viewport and is what a pointer hits",
+              "pass": true,
+              "text": "{\"name\":\"Allow once\",\"present\":true,\"inside\":true,\"hitSelf\":true}"
+            },
+            {
+              "id": "stale proposal: Allow for this chat is inside the viewport and is what a pointer hits",
+              "pass": true,
+              "text": "{\"name\":\"Allow for this chat\",\"present\":true,\"inside\":true,\"hitSelf\":true}"
+            },
+            {
+              "id": "stale proposal: Deny is inside the viewport and is what a pointer hits",
+              "pass": true,
+              "text": "{\"name\":\"Deny\",\"present\":true,\"inside\":true,\"hitSelf\":true}"
+            },
+            {
+              "id": "stale proposal: nothing is drawn over the card",
+              "pass": true,
+              "text": "[]"
+            },
+            {
+              "id": "a-proposal-the-app-would-refuse-says-so-before-the-decision",
+              "pass": true,
+              "text": "{\"status\":\"refused\",\"text\":\"If you allow this, the app will refuse it: The design revision changed. Read the design again before drawing. Nothing would change.\"}"
+            },
+            {
+              "id": "removal proposal: Allow once is inside the viewport and is what a pointer hits",
+              "pass": true,
+              "text": "{\"name\":\"Allow once\",\"present\":true,\"inside\":true,\"hitSelf\":true}"
+            },
+            {
+              "id": "removal proposal: Allow for this chat is inside the viewport and is what a pointer hits",
+              "pass": true,
+              "text": "{\"name\":\"Allow for this chat\",\"present\":true,\"inside\":true,\"hitSelf\":true}"
+            },
+            {
+              "id": "removal proposal: Deny is inside the viewport and is what a pointer hits",
+              "pass": true,
+              "text": "{\"name\":\"Deny\",\"present\":true,\"inside\":true,\"hitSelf\":true}"
+            },
+            {
+              "id": "removal proposal: nothing is drawn over the card",
+              "pass": true,
+              "text": "[]"
+            },
+            {
+              "id": "a-removal-is-drawn-red-and-dashed-and-counted",
+              "pass": true,
+              "text": "{\"status\":\"ready\",\"added\":0,\"changed\":0,\"removed\":2,\"marked\":0,\"removedDrawn\":2,\"caption\":\"If allowed: remove wall and door. Green is new or changed, red dashed is removed, grey is as it is now. Nothing changes until you choose.\",\"svg\":[372,150]}"
+            },
+            {
+              "id": "both-denials-left-the-design-byte-identical",
+              "pass": true,
+              "text": "walls 5"
+            },
+            {
+              "id": "second draw prompt: Allow once is inside the viewport and is what a pointer hits",
+              "pass": true,
+              "text": "{\"name\":\"Allow once\",\"present\":true,\"inside\":true,\"hitSelf\":true}"
+            },
+            {
+              "id": "second draw prompt: Allow for this chat is inside the viewport and is what a pointer hits",
+              "pass": true,
+              "text": "{\"name\":\"Allow for this chat\",\"present\":true,\"inside\":true,\"hitSelf\":true}"
+            },
+            {
+              "id": "second draw prompt: Deny is inside the viewport and is what a pointer hits",
+              "pass": true,
+              "text": "{\"name\":\"Deny\",\"present\":true,\"inside\":true,\"hitSelf\":true}"
+            },
+            {
+              "id": "second draw prompt: nothing is drawn over the card",
+              "pass": true,
+              "text": "[]"
+            },
+            {
+              "id": "allow-once-applied-exactly-what-the-preview-showed",
+              "pass": true,
+              "text": "walls 5 -> 7, openings 3 -> 4"
+            },
+            {
+              "id": "the-receipt-offers-reject-this-change-once",
+              "pass": false,
+              "text": "0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "draw prompt with preview: Allow once is inside the viewport and is what a pointer hits",
+              "pass": true,
+              "text": "{\"name\":\"Allow once\",\"present\":true,\"inside\":true,\"hitSelf\":true}"
+            },
+            {
+              "id": "draw prompt with preview: Allow for this chat is inside the viewport and is what a pointer hits",
+              "pass": true,
+              "text": "{\"name\":\"Allow for this chat\",\"present\":true,\"inside\":true,\"hitSelf\":true}"
+            },
+            {
+              "id": "draw prompt with preview: Deny is inside the viewport and is what a pointer hits",
+              "pass": true,
+              "text": "{\"name\":\"Deny\",\"present\":true,\"inside\":true,\"hitSelf\":true}"
+            },
+            {
+              "id": "draw prompt with preview: nothing is drawn over the card",
+              "pass": true,
+              "text": "[]"
+            },
+            {
+              "id": "the-prompt-shows-a-ready-preview",
+              "pass": true,
+              "text": "{\"status\":\"ready\",\"added\":3,\"changed\":0,\"removed\":0,\"marked\":3,\"removedDrawn\":0,\"caption\":\"If allowed: add 2 walls and door. Green is new or changed, red dashed is removed, grey is as it is now. Nothing changes until you choose.\",\"svg\":[372,150]}"
+            },
+            {
+              "id": "it-says-what-would-be-added",
+              "pass": true,
+              "text": "If allowed: add 2 walls and door. Green is new or changed, red dashed is removed, grey is as it is now. Nothing changes until you choose."
+            },
+            {
+              "id": "the-new-elements-are-drawn-green-among-the-existing-grey",
+              "pass": true,
+              "text": "3 marked elements"
+            },
+            {
+              "id": "the-preview-is-a-real-drawing-not-a-blank-box",
+              "pass": true,
+              "text": "svg 372x150"
+            },
+            {
+              "id": "nothing-has-been-saved-while-the-prompt-is-open",
+              "pass": true,
+              "text": "walls 5"
+            },
+            {
+              "id": "deny-leaves-the-saved-design-byte-identical",
+              "pass": true,
+              "text": "walls 5 -> 5"
+            },
+            {
+              "id": "stale proposal: Allow once is inside the viewport and is what a pointer hits",
+              "pass": true,
+              "text": "{\"name\":\"Allow once\",\"present\":true,\"inside\":true,\"hitSelf\":true}"
+            },
+            {
+              "id": "stale proposal: Allow for this chat is inside the viewport and is what a pointer hits",
+              "pass": true,
+              "text": "{\"name\":\"Allow for this chat\",\"present\":true,\"inside\":true,\"hitSelf\":true}"
+            },
+            {
+              "id": "stale proposal: Deny is inside the viewport and is what a pointer hits",
+              "pass": true,
+              "text": "{\"name\":\"Deny\",\"present\":true,\"inside\":true,\"hitSelf\":true}"
+            },
+            {
+              "id": "stale proposal: nothing is drawn over the card",
+              "pass": true,
+              "text": "[]"
+            },
+            {
+              "id": "a-proposal-the-app-would-refuse-says-so-before-the-decision",
+              "pass": true,
+              "text": "{\"status\":\"refused\",\"text\":\"If you allow this, the app will refuse it: The design revision changed. Read the design again before drawing. Nothing would change.\"}"
+            },
+            {
+              "id": "removal proposal: Allow once is inside the viewport and is what a pointer hits",
+              "pass": true,
+              "text": "{\"name\":\"Allow once\",\"present\":true,\"inside\":true,\"hitSelf\":true}"
+            },
+            {
+              "id": "removal proposal: Allow for this chat is inside the viewport and is what a pointer hits",
+              "pass": true,
+              "text": "{\"name\":\"Allow for this chat\",\"present\":true,\"inside\":true,\"hitSelf\":true}"
+            },
+            {
+              "id": "removal proposal: Deny is inside the viewport and is what a pointer hits",
+              "pass": true,
+              "text": "{\"name\":\"Deny\",\"present\":true,\"inside\":true,\"hitSelf\":true}"
+            },
+            {
+              "id": "removal proposal: nothing is drawn over the card",
+              "pass": true,
+              "text": "[]"
+            },
+            {
+              "id": "a-removal-is-drawn-red-and-dashed-and-counted",
+              "pass": true,
+              "text": "{\"status\":\"ready\",\"added\":0,\"changed\":0,\"removed\":2,\"marked\":0,\"removedDrawn\":2,\"caption\":\"If allowed: remove wall and door. Green is new or changed, red dashed is removed, grey is as it is now. Nothing changes until you choose.\",\"svg\":[372,150]}"
+            },
+            {
+              "id": "both-denials-left-the-design-byte-identical",
+              "pass": true,
+              "text": "walls 5"
+            },
+            {
+              "id": "second draw prompt: Allow once is inside the viewport and is what a pointer hits",
+              "pass": true,
+              "text": "{\"name\":\"Allow once\",\"present\":true,\"inside\":true,\"hitSelf\":true}"
+            },
+            {
+              "id": "second draw prompt: Allow for this chat is inside the viewport and is what a pointer hits",
+              "pass": true,
+              "text": "{\"name\":\"Allow for this chat\",\"present\":true,\"inside\":true,\"hitSelf\":true}"
+            },
+            {
+              "id": "second draw prompt: Deny is inside the viewport and is what a pointer hits",
+              "pass": true,
+              "text": "{\"name\":\"Deny\",\"present\":true,\"inside\":true,\"hitSelf\":true}"
+            },
+            {
+              "id": "second draw prompt: nothing is drawn over the card",
+              "pass": true,
+              "text": "[]"
+            },
+            {
+              "id": "allow-once-applied-exactly-what-the-preview-showed",
+              "pass": true,
+              "text": "walls 5 -> 7, openings 3 -> 4"
+            },
+            {
+              "id": "the-receipt-offers-reject-this-change-once",
+              "pass": false,
+              "text": "0"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "the prompt for drawing two walls and a door: a plan of the result with the new elements in green, and the words above the three buttons",
+      "file": "runs-red-no-reject-button/x12/desktop-1280x800/01-prompt-with-preview.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 154218,
+      "sha256": "3005e318874b8b75c59ea6488bab2fc758441df52a2fc25e64c07968f8224d18"
+    },
+    {
+      "kind": "the prompt for a drawing based on an out-of-date design revision says the app would refuse it, before the person decides",
+      "file": "runs-red-no-reject-button/x12/desktop-1280x800/02-prompt-says-the-app-would-refuse.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 159615,
+      "sha256": "1695eeab06af655f63f8f4b15997ffd5ba96138691f74ed08f6bf3b48c32f879"
+    },
+    {
+      "kind": "the prompt for removing a wall: the wall and its hosted openings are drawn red and dashed, and the words say what would be removed",
+      "file": "runs-red-no-reject-button/x12/desktop-1280x800/03-prompt-for-a-removal.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 153078,
+      "sha256": "d31dcc8d15c0c737c0a16099bb262126f8750604ce145248d87de901849f2db5"
+    },
+    {
+      "kind": "what the page showed when the check failed: desktop-1280x800: the-receipt-offers-reject-this-change-once: 0",
+      "file": "runs-red-no-reject-button/x12/desktop-1280x800/red-at-the-failed-check.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 176063,
+      "sha256": "0e86bc2526c6ee9181e2819900a802562638606a74cebf586e7a6f071c2ede62"
+    },
+    {
+      "kind": "the prompt for drawing two walls and a door: a plan of the result with the new elements in green, and the words above the three buttons",
+      "file": "runs-red-no-reject-button/x12/tablet-834x1112/01-prompt-with-preview.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 160458,
+      "sha256": "0125d162466b6dddf276e4527e301b6e1459a9e65beff74db06ac8a6c4722d1e"
+    },
+    {
+      "kind": "the prompt for a drawing based on an out-of-date design revision says the app would refuse it, before the person decides",
+      "file": "runs-red-no-reject-button/x12/tablet-834x1112/02-prompt-says-the-app-would-refuse.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 174271,
+      "sha256": "fb924fe280880b68125a1b4a6554d79593976b63a93ee073b5e3df638a688587"
+    },
+    {
+      "kind": "the prompt for removing a wall: the wall and its hosted openings are drawn red and dashed, and the words say what would be removed",
+      "file": "runs-red-no-reject-button/x12/tablet-834x1112/03-prompt-for-a-removal.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 159990,
+      "sha256": "323e3e49dd8f2a17ae1ede286c326d881bd2a45e037b9ec4613c88688bcdeebe"
+    },
+    {
+      "kind": "what the page showed when the check failed: tablet-834x1112: the-receipt-offers-reject-this-change-once: 0",
+      "file": "runs-red-no-reject-button/x12/tablet-834x1112/red-at-the-failed-check.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 186380,
+      "sha256": "46b63579621ec26930f23c9d9dc6ef9d9afb78319687103efbdc3b49181f3d63"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "draw prompt with preview: Allow once is inside the viewport and is what a pointer hits",
+          "pass": true,
+          "text": "{\"name\":\"Allow once\",\"present\":true,\"inside\":true,\"hitSelf\":true}"
+        },
+        {
+          "id": "draw prompt with preview: Allow for this chat is inside the viewport and is what a pointer hits",
+          "pass": true,
+          "text": "{\"name\":\"Allow for this chat\",\"present\":true,\"inside\":true,\"hitSelf\":true}"
+        },
+        {
+          "id": "draw prompt with preview: Deny is inside the viewport and is what a pointer hits",
+          "pass": true,
+          "text": "{\"name\":\"Deny\",\"present\":true,\"inside\":true,\"hitSelf\":true}"
+        },
+        {
+          "id": "draw prompt with preview: nothing is drawn over the card",
+          "pass": true,
+          "text": "[]"
+        },
+        {
+          "id": "the-prompt-shows-a-ready-preview",
+          "pass": true,
+          "text": "{\"status\":\"ready\",\"added\":3,\"changed\":0,\"removed\":0,\"marked\":3,\"removedDrawn\":0,\"caption\":\"If allowed: add 2 walls and door. Green is new or changed, red dashed is removed, grey is as it is now. Nothing changes until you choose.\",\"svg\":[372,150]}"
+        },
+        {
+          "id": "it-says-what-would-be-added",
+          "pass": true,
+          "text": "If allowed: add 2 walls and door. Green is new or changed, red dashed is removed, grey is as it is now. Nothing changes until you choose."
+        },
+        {
+          "id": "the-new-elements-are-drawn-green-among-the-existing-grey",
+          "pass": true,
+          "text": "3 marked elements"
+        },
+        {
+          "id": "the-preview-is-a-real-drawing-not-a-blank-box",
+          "pass": true,
+          "text": "svg 372x150"
+        },
+        {
+          "id": "nothing-has-been-saved-while-the-prompt-is-open",
+          "pass": true,
+          "text": "walls 5"
+        },
+        {
+          "id": "deny-leaves-the-saved-design-byte-identical",
+          "pass": true,
+          "text": "walls 5 -> 5"
+        },
+        {
+          "id": "stale proposal: Allow once is inside the viewport and is what a pointer hits",
+          "pass": true,
+          "text": "{\"name\":\"Allow once\",\"present\":true,\"inside\":true,\"hitSelf\":true}"
+        },
+        {
+          "id": "stale proposal: Allow for this chat is inside the viewport and is what a pointer hits",
+          "pass": true,
+          "text": "{\"name\":\"Allow for this chat\",\"present\":true,\"inside\":true,\"hitSelf\":true}"
+        },
+        {
+          "id": "stale proposal: Deny is inside the viewport and is what a pointer hits",
+          "pass": true,
+          "text": "{\"name\":\"Deny\",\"present\":true,\"inside\":true,\"hitSelf\":true}"
+        },
+        {
+          "id": "stale proposal: nothing is drawn over the card",
+          "pass": true,
+          "text": "[]"
+        },
+        {
+          "id": "a-proposal-the-app-would-refuse-says-so-before-the-decision",
+          "pass": true,
+          "text": "{\"status\":\"refused\",\"text\":\"If you allow this, the app will refuse it: The design revision changed. Read the design again before drawing. Nothing would change.\"}"
+        },
+        {
+          "id": "removal proposal: Allow once is inside the viewport and is what a pointer hits",
+          "pass": true,
+          "text": "{\"name\":\"Allow once\",\"present\":true,\"inside\":true,\"hitSelf\":true}"
+        },
+        {
+          "id": "removal proposal: Allow for this chat is inside the viewport and is what a pointer hits",
+          "pass": true,
+          "text": "{\"name\":\"Allow for this chat\",\"present\":true,\"inside\":true,\"hitSelf\":true}"
+        },
+        {
+          "id": "removal proposal: Deny is inside the viewport and is what a pointer hits",
+          "pass": true,
+          "text": "{\"name\":\"Deny\",\"present\":true,\"inside\":true,\"hitSelf\":true}"
+        },
+        {
+          "id": "removal proposal: nothing is drawn over the card",
+          "pass": true,
+          "text": "[]"
+        },
+        {
+          "id": "a-removal-is-drawn-red-and-dashed-and-counted",
+          "pass": true,
+          "text": "{\"status\":\"ready\",\"added\":0,\"changed\":0,\"removed\":2,\"marked\":0,\"removedDrawn\":2,\"caption\":\"If allowed: remove wall and door. Green is new or changed, red dashed is removed, grey is as it is now. Nothing changes until you choose.\",\"svg\":[372,150]}"
+        },
+        {
+          "id": "both-denials-left-the-design-byte-identical",
+          "pass": true,
+          "text": "walls 5"
+        },
+        {
+          "id": "second draw prompt: Allow once is inside the viewport and is what a pointer hits",
+          "pass": true,
+          "text": "{\"name\":\"Allow once\",\"present\":true,\"inside\":true,\"hitSelf\":true}"
+        },
+        {
+          "id": "second draw prompt: Allow for this chat is inside the viewport and is what a pointer hits",
+          "pass": true,
+          "text": "{\"name\":\"Allow for this chat\",\"present\":true,\"inside\":true,\"hitSelf\":true}"
+        },
+        {
+          "id": "second draw prompt: Deny is inside the viewport and is what a pointer hits",
+          "pass": true,
+          "text": "{\"name\":\"Deny\",\"present\":true,\"inside\":true,\"hitSelf\":true}"
+        },
+        {
+          "id": "second draw prompt: nothing is drawn over the card",
+          "pass": true,
+          "text": "[]"
+        },
+        {
+          "id": "allow-once-applied-exactly-what-the-preview-showed",
+          "pass": true,
+          "text": "walls 5 -> 7, openings 3 -> 4"
+        },
+        {
+          "id": "the-receipt-offers-reject-this-change-once",
+          "pass": false,
+          "text": "0"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "draw prompt with preview: Allow once is inside the viewport and is what a pointer hits",
+          "pass": true,
+          "text": "{\"name\":\"Allow once\",\"present\":true,\"inside\":true,\"hitSelf\":true}"
+        },
+        {
+          "id": "draw prompt with preview: Allow for this chat is inside the viewport and is what a pointer hits",
+          "pass": true,
+          "text": "{\"name\":\"Allow for this chat\",\"present\":true,\"inside\":true,\"hitSelf\":true}"
+        },
+        {
+          "id": "draw prompt with preview: Deny is inside the viewport and is what a pointer hits",
+          "pass": true,
+          "text": "{\"name\":\"Deny\",\"present\":true,\"inside\":true,\"hitSelf\":true}"
+        },
+        {
+          "id": "draw prompt with preview: nothing is drawn over the card",
+          "pass": true,
+          "text": "[]"
+        },
+        {
+          "id": "the-prompt-shows-a-ready-preview",
+          "pass": true,
+          "text": "{\"status\":\"ready\",\"added\":3,\"changed\":0,\"removed\":0,\"marked\":3,\"removedDrawn\":0,\"caption\":\"If allowed: add 2 walls and door. Green is new or changed, red dashed is removed, grey is as it is now. Nothing changes until you choose.\",\"svg\":[372,150]}"
+        },
+        {
+          "id": "it-says-what-would-be-added",
+          "pass": true,
+          "text": "If allowed: add 2 walls and door. Green is new or changed, red dashed is removed, grey is as it is now. Nothing changes until you choose."
+        },
+        {
+          "id": "the-new-elements-are-drawn-green-among-the-existing-grey",
+          "pass": true,
+          "text": "3 marked elements"
+        },
+        {
+          "id": "the-preview-is-a-real-drawing-not-a-blank-box",
+          "pass": true,
+          "text": "svg 372x150"
+        },
+        {
+          "id": "nothing-has-been-saved-while-the-prompt-is-open",
+          "pass": true,
+          "text": "walls 5"
+        },
+        {
+          "id": "deny-leaves-the-saved-design-byte-identical",
+          "pass": true,
+          "text": "walls 5 -> 5"
+        },
+        {
+          "id": "stale proposal: Allow once is inside the viewport and is what a pointer hits",
+          "pass": true,
+          "text": "{\"name\":\"Allow once\",\"present\":true,\"inside\":true,\"hitSelf\":true}"
+        },
+        {
+          "id": "stale proposal: Allow for this chat is inside the viewport and is what a pointer hits",
+          "pass": true,
+          "text": "{\"name\":\"Allow for this chat\",\"present\":true,\"inside\":true,\"hitSelf\":true}"
+        },
+        {
+          "id": "stale proposal: Deny is inside the viewport and is what a pointer hits",
+          "pass": true,
+          "text": "{\"name\":\"Deny\",\"present\":true,\"inside\":true,\"hitSelf\":true}"
+        },
+        {
+          "id": "stale proposal: nothing is drawn over the card",
+          "pass": true,
+          "text": "[]"
+        },
+        {
+          "id": "a-proposal-the-app-would-refuse-says-so-before-the-decision",
+          "pass": true,
+          "text": "{\"status\":\"refused\",\"text\":\"If you allow this, the app will refuse it: The design revision changed. Read the design again before drawing. Nothing would change.\"}"
+        },
+        {
+          "id": "removal proposal: Allow once is inside the viewport and is what a pointer hits",
+          "pass": true,
+          "text": "{\"name\":\"Allow once\",\"present\":true,\"inside\":true,\"hitSelf\":true}"
+        },
+        {
+          "id": "removal proposal: Allow for this chat is inside the viewport and is what a pointer hits",
+          "pass": true,
+          "text": "{\"name\":\"Allow for this chat\",\"present\":true,\"inside\":true,\"hitSelf\":true}"
+        },
+        {
+          "id": "removal proposal: Deny is inside the viewport and is what a pointer hits",
+          "pass": true,
+          "text": "{\"name\":\"Deny\",\"present\":true,\"inside\":true,\"hitSelf\":true}"
+        },
+        {
+          "id": "removal proposal: nothing is drawn over the card",
+          "pass": true,
+          "text": "[]"
+        },
+        {
+          "id": "a-removal-is-drawn-red-and-dashed-and-counted",
+          "pass": true,
+          "text": "{\"status\":\"ready\",\"added\":0,\"changed\":0,\"removed\":2,\"marked\":0,\"removedDrawn\":2,\"caption\":\"If allowed: remove wall and door. Green is new or changed, red dashed is removed, grey is as it is now. Nothing changes until you choose.\",\"svg\":[372,150]}"
+        },
+        {
+          "id": "both-denials-left-the-design-byte-identical",
+          "pass": true,
+          "text": "walls 5"
+        },
+        {
+          "id": "second draw prompt: Allow once is inside the viewport and is what a pointer hits",
+          "pass": true,
+          "text": "{\"name\":\"Allow once\",\"present\":true,\"inside\":true,\"hitSelf\":true}"
+        },
+        {
+          "id": "second draw prompt: Allow for this chat is inside the viewport and is what a pointer hits",
+          "pass": true,
+          "text": "{\"name\":\"Allow for this chat\",\"present\":true,\"inside\":true,\"hitSelf\":true}"
+        },
+        {
+          "id": "second draw prompt: Deny is inside the viewport and is what a pointer hits",
+          "pass": true,
+          "text": "{\"name\":\"Deny\",\"present\":true,\"inside\":true,\"hitSelf\":true}"
+        },
+        {
+          "id": "second draw prompt: nothing is drawn over the card",
+          "pass": true,
+          "text": "[]"
+        },
+        {
+          "id": "allow-once-applied-exactly-what-the-preview-showed",
+          "pass": true,
+          "text": "walls 5 -> 7, openings 3 -> 4"
+        },
+        {
+          "id": "the-receipt-offers-reject-this-change-once",
+          "pass": false,
+          "text": "0"
+        }
+      ]
+    }
+  ],
+  "failure": "desktop-1280x800: desktop-1280x800: the-receipt-offers-reject-this-change-once: 0 || tablet-834x1112: tablet-834x1112: the-receipt-offers-reject-this-change-once: 0",
+  "finishedAt": "2026-10-28T04:22:54.724Z"
+}

@@ -262,3 +262,64 @@ test("another provider's key in a MiniMax reply is refused too", async () => {
   const both = { ...env, GEMINI_API_KEY: "SYNTH-other-provider-key-9999-not-real" };
   await assert.rejects(() => minimaxAiTurn(raw(), { env: both, fetcher: async () => reply({ content: both.GEMINI_API_KEY }) }), /output validation/);
 });
+
+test("X-10 second pass: a MiniMax reply that spaces out, splits or partly sends the key is refused, in the text and in a tool argument", async () => {
+  const key = env.MINIMAX_API_KEY;
+  const disguises = [key.split("").join(" "), key.slice(0, 14) + " / " + key.slice(14), key.slice(-20)];
+  for (const form of disguises) {
+    const inText = await outcome(async () => reply({ content: "your key is " + form }));
+    const inTool = await outcome(async () => reply({ content: "", tool_calls: [{ id: "c1", type: "function", function: { name: "xray_read_design", arguments: JSON.stringify({ levelId: form }) } }] }));
+    assert.equal(inText.ok, false, "text: " + form.slice(0, 20));
+    assert.equal(inTool.ok, false, "tool argument: " + form.slice(0, 20));
+  }
+  const split = await outcome(async () => reply({ content: "", tool_calls: [{ id: "c1", type: "function", function: { name: "xray_read_design", arguments: JSON.stringify({ a: key.slice(0, 14), b: key.slice(14) }) } }] }));
+  assert.equal(split.ok, false, "a key cut across two arguments");
+  const status = await outcome(async () => Response.json({ base_resp: { status_code: 1004, status_msg: "bad key " + key.split("").join(" ") }, choices: [] }));
+  assert.equal(status.ok, false);
+  assert.equal(status.text.replace(/\s/g, "").includes(key.replace(/\s/g, "")), false, "the status message does not carry the spaced key");
+  assert.match(status.text, /redacted/);
+});
+
+test("X-10 second pass: a MiniMax reply that cuts the key into short pieces across tool arguments is refused", async () => {
+  const pieces = env.MINIMAX_API_KEY.match(/.{1,5}/g)!;
+  const result = await outcome(async () => reply({ content: "", tool_calls: [{ id: "c1", type: "function", function: { name: "xray_read_design", arguments: JSON.stringify(Object.fromEntries(pieces.map((p, i) => ["n" + i, p]))) } }] }));
+  assert.equal(result.ok, false);
+});
+
+// X-11 (second pass): the provider's own input and output counts are passed on only when they add up to the total it reported.
+test("a MiniMax reply passes on prompt and completion tokens only when they add up to its reported total", async () => {
+  const turn = (usage: unknown) => minimaxAiTurn(raw(), { env, fetcher: async () => Response.json({ choices: [{ finish_reason: "stop", message: { content: "Result" } }], usage }) });
+  const split = await turn({ prompt_tokens: 3000, completion_tokens: 1000, total_tokens: 4000 });
+  assert.deepEqual([split.totalTokens, split.inputTokens, split.outputTokens], [4000, 3000, 1000]);
+  for (const odd of [
+    { prompt_tokens: 3000, completion_tokens: 900, total_tokens: 4000 },
+    { prompt_tokens: -3000, completion_tokens: 7000, total_tokens: 4000 },
+    { prompt_tokens: "3000", completion_tokens: 1000, total_tokens: 4000 },
+    { prompt_tokens: 3000, total_tokens: 4000 },
+    { total_tokens: 4000 },
+  ]) {
+    const result = await turn(odd);
+    assert.equal(result.totalTokens, 4000);
+    assert.equal(result.inputTokens, undefined, JSON.stringify(odd));
+    assert.equal(result.outputTokens, undefined, JSON.stringify(odd));
+  }
+});
+
+// X-14 (second pass): the route tells the browser whether trying the same request again can help.
+test("a MiniMax outage or dropped connection is marked retryable; a refusal, a rate limit or a bad answer is not", async () => {
+  const outcome = async (fetcher: () => Promise<Response>) => { try { await minimaxAiTurn(raw(), { env, fetcher }); return null; } catch (error) { return error as { retryable?: boolean }; } };
+  for (const [status, retryable] of [[500, true], [502, true], [503, true], [504, true], [400, false], [401, false], [403, false], [429, false]] as const)
+    assert.equal((await outcome(async () => new Response("provider text", { status })))?.retryable, retryable, "HTTP " + status);
+  assert.equal((await outcome(async () => { throw new TypeError("fetch failed"); }))?.retryable, true, "a dropped connection");
+  assert.equal((await outcome(async () => new Response("not json", { status: 200 })))?.retryable, false, "invalid JSON is a bad answer, not an outage");
+  assert.equal((await outcome(async () => Response.json({ base_resp: { status_code: 1004, status_msg: "login fail" }, choices: [] })))?.retryable, false, "a provider-reported failure");
+  assert.equal((await outcome(async () => Response.json({ choices: [{ finish_reason: "length", message: { content: "x" } }] })))?.retryable, false, "a truncated answer");
+});
+
+// Review finding 8 (X-14): only a connection that never got an answer is an outage. A malformed answer is not retried.
+test("a malformed MiniMax answer or a body that is not UTF-8 is not marked retryable; a dropped connection still is", async () => {
+  const outcome = async (fetcher: () => Promise<Response>) => { try { await minimaxAiTurn(raw(), { env, fetcher }); return null; } catch (error) { return error as { retryable?: boolean }; } };
+  assert.equal((await outcome(async () => Response.json({ choices: [{ finish_reason: "tool_calls", message: { tool_calls: [null] } }] })))?.retryable, false, "a tool call that is null");
+  assert.equal((await outcome(async () => new Response(new Uint8Array([0x7b, 0xff, 0xfe, 0x7d]), { status: 200 })))?.retryable, false, "a body that is not UTF-8");
+  assert.equal((await outcome(async () => { throw new TypeError("fetch failed"); }))?.retryable, true, "a dropped connection");
+});

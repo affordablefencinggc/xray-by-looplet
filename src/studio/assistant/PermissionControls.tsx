@@ -1,8 +1,12 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { Check, ShieldCheck, ShieldQuestion, Eye, X } from "lucide-react";
 import { PERMISSION_MODES, usePermissions, type PermissionMode } from "./permissions";
 import "./permissionControls.css";
 import { ProviderSwitch } from "./ProviderSwitch";
+import { ProposalPreviewFigure } from "./ProposalPreviewFigure";
+import { previewProposal } from "./proposalPreview";
+import { loadArchitect } from "../architect/persistence";
+import { useStudio } from "../store";
 
 const ICONS: Record<PermissionMode, (props: { size?: number }) => React.ReactNode> = { ask: ShieldQuestion, auto: ShieldCheck, readonly: Eye };
 
@@ -17,6 +21,14 @@ export function PermissionControls({ disabled = false, compact = false, projectC
   const setMode = usePermissions((state) => state.setMode);
   const decide = usePermissions((state) => state.decide);
   const deny = useRef<HTMLButtonElement>(null);
+  // X-12: a design proposal is previewed on a copy of the saved design, so the person sees the result before deciding. Never throws into the prompt.
+  const preview = useMemo(() => {
+    if (!pending) return null;
+    try {
+      const design = loadArchitect(useStudio.getState().job.id, localStorage);
+      return design.blocked ? null : previewProposal(pending.toolName, pending.args, design.value);
+    } catch { return null; }
+  }, [pending?.id]);
   // A pending prompt takes focus on its safest button, so a keyboard user always lands inside it and Enter declines.
   useEffect(() => { if (pending) deny.current?.focus(); }, [pending?.id]);
   return <div className="assistant-permissions">
@@ -34,6 +46,7 @@ export function PermissionControls({ disabled = false, compact = false, projectC
           <strong id={`perm-${pending.id}`}>The assistant wants to: {pending.title}</strong>
           <span id={`perm-${pending.id}-summary`}>{pending.summary}</span>
         </div>
+        {preview && <ProposalPreviewFigure preview={preview} />}
         <div className="assistant-permission-card-actions">
           <button type="button" className="assistant-permission-allow" aria-label="Allow once" onClick={() => decide(pending.id, "once")}><Check size={14} />Allow once</button>
           <button type="button" className="assistant-permission-allow-chat" aria-label="Allow for this chat" onClick={() => decide(pending.id, "chat")}><ShieldCheck size={14} />Allow for this chat</button>
