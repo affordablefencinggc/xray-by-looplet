@@ -1,0 +1,10 @@
+U-04/R-11-R-13 proof server lifecycle
+
+Start: 2026-10-28 18:21:41 Australia/Brisbane
+Working directory: C:\repos\xray-engine-codex-b
+Session: unified exec session 57163
+Command: node scripts/with-app-env.mjs vite dev --host 127.0.0.1 --port 8214
+Processes: parent PID 74396; Vite child PID 61128 (both created 2026-10-28 18:21:41).
+
+Stop: 2026-10-28 18:54:46 +10:00
+After browser captures completed, Ctrl-C was sent to session 57163. Vite printed request-abort traces while shutting down and the interactive process returned exit code 1 for the interrupt. A follow-up process/port inspection showed the original verified child PID 61128 still listening on 127.0.0.1:8214 and parent PID 74396 still present, with the exact commands above. Those two owned processes were stopped by PID. A final process and listener check returned no entries for either PID and no listener on port 8214.

@@ -1,0 +1,16 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.focus: Error: strict mode violation: locator('.building-canvas canvas') resolved to 2 elements:
+    1) <canvas width="620" height="360" tabindex="0" data-level="all" data-roof="true" role="application" data-mesh-count="15" data-cutaway="false" data-explode="false" data-frame-count="4" data-camera-zoom="1" data-render-calls="46" data-navigation="orbit" data-orbit-keyboard="on" data-display-mode="solid" data-section-cap-count="0" data-engine="three.js r185" data-walk-arm-asset="ready" data-visible-mesh-count="15" data-walk-arm-visible="false" data-projection="perspective" data-navigation-capture="none" d…></canvas> aka getByRole('application', { name: 'Interactive source building' })
+    2) <canvas></canvas> aka locator('canvas').nth(1)
+
+Call log:
+  - waiting for locator('.building-canvas canvas')
+
+    at C:\repos\xray-engine-codex-b\proof\growth\2026-10-28-r14-current-reproof\process\r14-export-focus-diagnostic.mjs:36:32 {
+  log: [ "  - waiting for locator('.building-canvas canvas')" ]
+}
+
+Node.js v24.19.0

@@ -1,0 +1,2392 @@
+{
+  "schema": "xray.r09-model-measurement/v1",
+  "baseUrl": "http://127.0.0.1:8214/",
+  "mode": "green",
+  "startedAt": "2026-10-28T07:59:36.072Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "syntheticPlan": {
+      "path": "proof/growth/2026-10-25-plan-trace-always-ask/fixture/Synthetic-Printed-Scale-Plan.pdf",
+      "sha256": "c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198"
+    }
+  },
+  "source": {
+    "commit": "c3d72f28f7b2431354b8b36665afcb078ad129db",
+    "subject": "docs(delivery): spell out stale pins and current reproofs",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "Synthetic 1:100 printed-scale plan",
+          "steps": [
+            {
+              "id": "synthetic-trace-has-verified-scale",
+              "pass": true,
+              "text": "{\"mmPerPt\":35.27777777777777,\"value\":\"1:100\",\"verified\":true,\"source\":\"xray-engine\"}"
+            },
+            {
+              "id": "plan-view-and-hidden-roof-are-active",
+              "pass": true,
+              "text": "{\"planPressed\":\"true\",\"roofVisible\":\"false\"}"
+            },
+            {
+              "id": "measurement-start-uses-keyboard",
+              "pass": true,
+              "text": "Focused Measure distance and pressed Enter."
+            },
+            {
+              "id": "first-pointer-pick-is-on-known-exterior-wall",
+              "pass": true,
+              "text": "{\"x\":529.9516347473631,\"y\":419.5779379185651} | First point picked on wall at 7.073561, -5.538857, 2.700000. Pick the second point."
+            },
+            {
+              "id": "second-pointer-pick-is-on-opposite-end-of-known-wall",
+              "pass": true,
+              "text": "{\"x\":529.9516347473631,\"y\":566.4220620814351}"
+            },
+            {
+              "id": "both-picked-coordinates-fall-on-the-known-440-point-wall",
+              "pass": true,
+              "text": "{\"a\":[7.073561,-5.538857,2.7],\"b\":[7.073564,-20.465161,2.7]}"
+            },
+            {
+              "id": "traced-440-point-wall-matches-the-scale-within-mesh-bound",
+              "pass": true,
+              "text": "Scale-derived full wall 15.522222222 m; traced full wall 15.52222 m; difference 0.0022222222177958884 mm; mesh bound 0.0027 mm."
+            },
+            {
+              "id": "distance-matches-the-picked-coordinate-delta-within-mesh-bound",
+              "pass": true,
+              "text": "Reported 14.926304 m; coordinate delta 14.9263040000003 m; difference 3.0020430585864233e-10 mm; mesh bound 0.0027 mm."
+            },
+            {
+              "id": "distance-is-reported-in-project-units",
+              "pass": true,
+              "text": "Point A | X/Y/Z 7.073561, -5.538857, 2.700000 m Point B | X/Y/Z 7.073564, -20.465161, 2.700000 m Components | ?X 0.000003 | ?Y -14.926304 | ?Z -0.000000 m Distance | 14.926304 m Accuracy basis | Float32 mesh rounding bound ?0.0027 mm. Scale 1:100 from engine-verified printed scale applied (35.2778 mm/PDF point). No matched printed overall dimension is attached; source-scale and plan-reading uncertainty are not quantified. Source drawing and calibration uncertainty are not included in the mesh bound."
+            },
+            {
+              "id": "accuracy-names-scale-and-bound-limit",
+              "pass": true,
+              "text": "Accuracy basis | Float32 mesh rounding bound ?0.0027 mm. Scale 1:100 from engine-verified printed scale applied (35.2778 mm/PDF point). No matched printed overall dimension is attached; source-scale and plan-reading uncertainty are not quantified. Source drawing and calibration uncertainty are not included in the mesh bound."
+            }
+          ],
+          "traceScale": {
+            "mmPerPt": 35.27777777777777,
+            "value": "1:100",
+            "verified": true,
+            "source": "xray-engine"
+          },
+          "viewState": {
+            "planPressed": "true",
+            "roofVisible": "false"
+          },
+          "wallCandidates": [
+            {
+              "id": "wall-h-1",
+              "label": "2822 mm wall",
+              "sourceRefs": [
+                {
+                  "page": 1,
+                  "region": [
+                    197,
+                    147,
+                    283,
+                    159
+                  ],
+                  "trace": [
+                    [
+                      200,
+                      150
+                    ],
+                    [
+                      280,
+                      150
+                    ],
+                    [
+                      280,
+                      156
+                    ],
+                    [
+                      200,
+                      156
+                    ]
+                  ],
+                  "evidenceState": "traced",
+                  "note": "Wall band outline traced in page points; band thickness is measured from the drawing. This band is a filled, dark-painted poche band. Wall height is a presentation assumption, not a dimension read from this sheet."
+                }
+              ],
+              "bounds": {
+                "min": [
+                  7.05556,
+                  0,
+                  5.29167
+                ],
+                "max": [
+                  9.87778,
+                  2.7,
+                  5.50333
+                ],
+                "size": [
+                  2.8222199999999997,
+                  2.7,
+                  0.21166000000000018
+                ]
+              }
+            },
+            {
+              "id": "wall-h-2",
+              "label": "16933 mm wall",
+              "sourceRefs": [
+                {
+                  "page": 1,
+                  "region": [
+                    357,
+                    147,
+                    843,
+                    159
+                  ],
+                  "trace": [
+                    [
+                      360,
+                      150
+                    ],
+                    [
+                      840,
+                      150
+                    ],
+                    [
+                      840,
+                      156
+                    ],
+                    [
+                      360,
+                      156
+                    ]
+                  ],
+                  "evidenceState": "traced",
+                  "note": "Wall band outline traced in page points; band thickness is measured from the drawing. This band is a filled, dark-painted poche band. Wall height is a presentation assumption, not a dimension read from this sheet."
+                }
+              ],
+              "bounds": {
+                "min": [
+                  12.7,
+                  0,
+                  5.29167
+                ],
+                "max": [
+                  29.63333,
+                  2.7,
+                  5.50333
+                ],
+                "size": [
+                  16.93333,
+                  2.7,
+                  0.21166000000000018
+                ]
+              }
+            },
+            {
+              "id": "wall-h-3",
+              "label": "10583 mm wall",
+              "sourceRefs": [
+                {
+                  "page": 1,
+                  "region": [
+                    197,
+                    581,
+                    503,
+                    593
+                  ],
+                  "trace": [
+                    [
+                      200,
+                      584
+                    ],
+                    [
+                      500,
+                      584
+                    ],
+                    [
+                      500,
+                      590
+                    ],
+                    [
+                      200,
+                      590
+                    ]
+                  ],
+                  "evidenceState": "traced",
+                  "note": "Wall band outline traced in page points; band thickness is measured from the drawing. This band is a filled, dark-painted poche band. Wall height is a presentation assumption, not a dimension read from this sheet."
+                }
+              ],
+              "bounds": {
+                "min": [
+                  7.05556,
+                  0,
+                  20.60222
+                ],
+                "max": [
+                  17.63889,
+                  2.7,
+                  20.81389
+                ],
+                "size": [
+                  10.58333,
+                  2.7,
+                  0.21167000000000158
+                ]
+              }
+            },
+            {
+              "id": "wall-h-4",
+              "label": "9172 mm wall",
+              "sourceRefs": [
+                {
+                  "page": 1,
+                  "region": [
+                    577,
+                    581,
+                    843,
+                    593
+                  ],
+                  "trace": [
+                    [
+                      580,
+                      584
+                    ],
+                    [
+                      840,
+                      584
+                    ],
+                    [
+                      840,
+                      590
+                    ],
+                    [
+                      580,
+                      590
+                    ]
+                  ],
+                  "evidenceState": "traced",
+                  "note": "Wall band outline traced in page points; band thickness is measured from the drawing. This band is a filled, dark-painted poche band. Wall height is a presentation assumption, not a dimension read from this sheet."
+                }
+              ],
+              "bounds": {
+                "min": [
+                  20.46111,
+                  0,
+                  20.60222
+                ],
+                "max": [
+                  29.63333,
+                  2.7,
+                  20.81389
+                ],
+                "size": [
+                  9.17222,
+                  2.7,
+                  0.21167000000000158
+                ]
+              }
+            },
+            {
+              "id": "wall-v-5",
+              "label": "15522 mm wall",
+              "sourceRefs": [
+                {
+                  "page": 1,
+                  "region": [
+                    197,
+                    147,
+                    209,
+                    593
+                  ],
+                  "trace": [
+                    [
+                      200,
+                      150
+                    ],
+                    [
+                      206,
+                      150
+                    ],
+                    [
+                      206,
+                      590
+                    ],
+                    [
+                      200,
+                      590
+                    ]
+                  ],
+                  "evidenceState": "traced",
+                  "note": "Wall band outline traced in page points; band thickness is measured from the drawing. This band is a filled, dark-painted poche band. Wall height is a presentation assumption, not a dimension read from this sheet."
+                }
+              ],
+              "bounds": {
+                "min": [
+                  7.05556,
+                  0,
+                  5.29167
+                ],
+                "max": [
+                  7.26722,
+                  2.7,
+                  20.81389
+                ],
+                "size": [
+                  0.21166000000000018,
+                  2.7,
+                  15.52222
+                ]
+              }
+            },
+            {
+              "id": "wall-v-6",
+              "label": "5292 mm wall",
+              "sourceRefs": [
+                {
+                  "page": 1,
+                  "region": [
+                    557,
+                    153,
+                    569,
+                    309
+                  ],
+                  "trace": [
+                    [
+                      560,
+                      156
+                    ],
+                    [
+                      566,
+                      156
+                    ],
+                    [
+                      566,
+                      306
+                    ],
+                    [
+                      560,
+                      306
+                    ]
+                  ],
+                  "evidenceState": "traced",
+                  "note": "Wall band outline traced in page points; band thickness is measured from the drawing. This band is a filled, dark-painted poche band. Wall height is a presentation assumption, not a dimension read from this sheet."
+                }
+              ],
+              "bounds": {
+                "min": [
+                  19.75556,
+                  0,
+                  5.50333
+                ],
+                "max": [
+                  19.96722,
+                  2.7,
+                  10.795
+                ],
+                "size": [
+                  0.21166000000000196,
+                  2.7,
+                  5.29167
+                ]
+              }
+            },
+            {
+              "id": "wall-v-7",
+              "label": "6491 mm wall",
+              "sourceRefs": [
+                {
+                  "page": 1,
+                  "region": [
+                    557,
+                    397,
+                    569,
+                    587
+                  ],
+                  "trace": [
+                    [
+                      560,
+                      400
+                    ],
+                    [
+                      566,
+                      400
+                    ],
+                    [
+                      566,
+                      584
+                    ],
+                    [
+                      560,
+                      584
+                    ]
+                  ],
+                  "evidenceState": "traced",
+                  "note": "Wall band outline traced in page points; band thickness is measured from the drawing. This band is a filled, dark-painted poche band. Wall height is a presentation assumption, not a dimension read from this sheet."
+                }
+              ],
+              "bounds": {
+                "min": [
+                  19.75556,
+                  0,
+                  14.11111
+                ],
+                "max": [
+                  19.96722,
+                  2.7,
+                  20.60222
+                ],
+                "size": [
+                  0.21166000000000196,
+                  2.7,
+                  6.491109999999999
+                ]
+              }
+            },
+            {
+              "id": "wall-v-8",
+              "label": "15522 mm wall",
+              "sourceRefs": [
+                {
+                  "page": 1,
+                  "region": [
+                    831,
+                    147,
+                    843,
+                    593
+                  ],
+                  "trace": [
+                    [
+                      834,
+                      150
+                    ],
+                    [
+                      840,
+                      150
+                    ],
+                    [
+                      840,
+                      590
+                    ],
+                    [
+                      834,
+                      590
+                    ]
+                  ],
+                  "evidenceState": "traced",
+                  "note": "Wall band outline traced in page points; band thickness is measured from the drawing. This band is a filled, dark-painted poche band. Wall height is a presentation assumption, not a dimension read from this sheet."
+                }
+              ],
+              "bounds": {
+                "min": [
+                  29.42167,
+                  0,
+                  5.29167
+                ],
+                "max": [
+                  29.63333,
+                  2.7,
+                  20.81389
+                ],
+                "size": [
+                  0.21166000000000196,
+                  2.7,
+                  15.52222
+                ]
+              }
+            }
+          ],
+          "knownWall": {
+            "id": "wall-v-5",
+            "label": "15522 mm wall",
+            "sourceRefs": [
+              {
+                "page": 1,
+                "region": [
+                  197,
+                  147,
+                  209,
+                  593
+                ],
+                "trace": [
+                  [
+                    200,
+                    150
+                  ],
+                  [
+                    206,
+                    150
+                  ],
+                  [
+                    206,
+                    590
+                  ],
+                  [
+                    200,
+                    590
+                  ]
+                ],
+                "evidenceState": "traced",
+                "note": "Wall band outline traced in page points; band thickness is measured from the drawing. This band is a filled, dark-painted poche band. Wall height is a presentation assumption, not a dimension read from this sheet."
+              }
+            ],
+            "rawBounds": {
+              "min": [
+                7.05556,
+                0,
+                5.29167
+              ],
+              "max": [
+                7.26722,
+                2.7,
+                20.81389
+              ],
+              "size": [
+                0.21166000000000018,
+                2.7,
+                15.52222
+              ]
+            },
+            "fullWallMetres": 15.52222,
+            "measuredSegmentEndInsetMm": 300,
+            "expectedMetres": 14.92222,
+            "projectedClicks": [
+              {
+                "x": 529.9516347473631,
+                "y": 419.5779379185651
+              },
+              {
+                "x": 529.9516347473631,
+                "y": 566.4220620814351
+              }
+            ],
+            "measuredMetres": 14.926304,
+            "coordinateDistanceMetres": 14.9263040000003,
+            "differenceFromSelectedCoordinatesMm": 3.0020430585864233e-10,
+            "differenceFromNominalInsetSegmentMm": 4.084000000300847,
+            "selectedPoints": {
+              "a": [
+                7.073561,
+                -5.538857,
+                2.7
+              ],
+              "b": [
+                7.073564,
+                -20.465161,
+                2.7
+              ]
+            },
+            "precisionMm": 0.0027,
+            "fullWallDifferenceFromScaleMm": 0.0022222222177958884
+          },
+          "result": {
+            "text": "Point A | X/Y/Z 7.073561, -5.538857, 2.700000 m Point B | X/Y/Z 7.073564, -20.465161, 2.700000 m Components | ?X 0.000003 | ?Y -14.926304 | ?Z -0.000000 m Distance | 14.926304 m Accuracy basis | Float32 mesh rounding bound ?0.0027 mm. Scale 1:100 from engine-verified printed scale applied (35.2778 mm/PDF point). No matched printed overall dimension is attached; source-scale and plan-reading uncertainty are not quantified. Source drawing and calibration uncertainty are not included in the mesh bound.",
+            "accuracy": "Accuracy basis | Float32 mesh rounding bound ?0.0027 mm. Scale 1:100 from engine-verified printed scale applied (35.2778 mm/PDF point). No matched printed overall dimension is attached; source-scale and plan-reading uncertainty are not quantified. Source drawing and calibration uncertainty are not included in the mesh bound."
+          }
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "model": "Synthetic 1:100 printed-scale plan",
+          "steps": [
+            {
+              "id": "synthetic-trace-has-verified-scale",
+              "pass": true,
+              "text": "{\"mmPerPt\":35.27777777777777,\"value\":\"1:100\",\"verified\":true,\"source\":\"xray-engine\"}"
+            },
+            {
+              "id": "plan-view-and-hidden-roof-are-active",
+              "pass": true,
+              "text": "{\"planPressed\":\"true\",\"roofVisible\":\"false\"}"
+            },
+            {
+              "id": "measurement-start-uses-keyboard",
+              "pass": true,
+              "text": "Focused Measure distance and pressed Enter."
+            },
+            {
+              "id": "first-pointer-pick-is-on-known-exterior-wall",
+              "pass": true,
+              "text": "{\"x\":264.07862578435663,\"y\":546.9583012326727} | First point picked on wall at 7.164444, -5.527516, 2.700000. Pick the second point."
+            },
+            {
+              "id": "second-pointer-pick-is-on-opposite-end-of-known-wall",
+              "pass": true,
+              "text": "{\"x\":264.0786257843565,\"y\":751.0104487673276}"
+            },
+            {
+              "id": "both-picked-coordinates-fall-on-the-known-440-point-wall",
+              "pass": true,
+              "text": "{\"a\":[7.164444,-5.527516,2.7],\"b\":[7.164447,-20.507254,2.7]}"
+            },
+            {
+              "id": "traced-440-point-wall-matches-the-scale-within-mesh-bound",
+              "pass": true,
+              "text": "Scale-derived full wall 15.522222222 m; traced full wall 15.52222 m; difference 0.0022222222177958884 mm; mesh bound 0.0027 mm."
+            },
+            {
+              "id": "distance-matches-the-picked-coordinate-delta-within-mesh-bound",
+              "pass": true,
+              "text": "Reported 14.979738 m; coordinate delta 14.9797380000003 m; difference 3.0020430585864233e-10 mm; mesh bound 0.0027 mm."
+            },
+            {
+              "id": "distance-is-reported-in-project-units",
+              "pass": true,
+              "text": "Point A | X/Y/Z 7.164444, -5.527516, 2.700000 m Point B | X/Y/Z 7.164447, -20.507254, 2.700000 m Components | ?X 0.000003 | ?Y -14.979738 | ?Z -0.000000 m Distance | 14.979738 m Accuracy basis | Float32 mesh rounding bound ?0.0027 mm. Scale 1:100 from engine-verified printed scale applied (35.2778 mm/PDF point). No matched printed overall dimension is attached; source-scale and plan-reading uncertainty are not quantified. Source drawing and calibration uncertainty are not included in the mesh bound."
+            },
+            {
+              "id": "accuracy-names-scale-and-bound-limit",
+              "pass": true,
+              "text": "Accuracy basis | Float32 mesh rounding bound ?0.0027 mm. Scale 1:100 from engine-verified printed scale applied (35.2778 mm/PDF point). No matched printed overall dimension is attached; source-scale and plan-reading uncertainty are not quantified. Source drawing and calibration uncertainty are not included in the mesh bound."
+            }
+          ],
+          "traceScale": {
+            "mmPerPt": 35.27777777777777,
+            "value": "1:100",
+            "verified": true,
+            "source": "xray-engine"
+          },
+          "viewState": {
+            "planPressed": "true",
+            "roofVisible": "false"
+          },
+          "wallCandidates": [
+            {
+              "id": "wall-h-1",
+              "label": "2822 mm wall",
+              "sourceRefs": [
+                {
+                  "page": 1,
+                  "region": [
+                    197,
+                    147,
+                    283,
+                    159
+                  ],
+                  "trace": [
+                    [
+                      200,
+                      150
+                    ],
+                    [
+                      280,
+                      150
+                    ],
+                    [
+                      280,
+                      156
+                    ],
+                    [
+                      200,
+                      156
+                    ]
+                  ],
+                  "evidenceState": "traced",
+                  "note": "Wall band outline traced in page points; band thickness is measured from the drawing. This band is a filled, dark-painted poche band. Wall height is a presentation assumption, not a dimension read from this sheet."
+                }
+              ],
+              "bounds": {
+                "min": [
+                  7.05556,
+                  0,
+                  5.29167
+                ],
+                "max": [
+                  9.87778,
+                  2.7,
+                  5.50333
+                ],
+                "size": [
+                  2.8222199999999997,
+                  2.7,
+                  0.21166000000000018
+                ]
+              }
+            },
+            {
+              "id": "wall-h-2",
+              "label": "16933 mm wall",
+              "sourceRefs": [
+                {
+                  "page": 1,
+                  "region": [
+                    357,
+                    147,
+                    843,
+                    159
+                  ],
+                  "trace": [
+                    [
+                      360,
+                      150
+                    ],
+                    [
+                      840,
+                      150
+                    ],
+                    [
+                      840,
+                      156
+                    ],
+                    [
+                      360,
+                      156
+                    ]
+                  ],
+                  "evidenceState": "traced",
+                  "note": "Wall band outline traced in page points; band thickness is measured from the drawing. This band is a filled, dark-painted poche band. Wall height is a presentation assumption, not a dimension read from this sheet."
+                }
+              ],
+              "bounds": {
+                "min": [
+                  12.7,
+                  0,
+                  5.29167
+                ],
+                "max": [
+                  29.63333,
+                  2.7,
+                  5.50333
+                ],
+                "size": [
+                  16.93333,
+                  2.7,
+                  0.21166000000000018
+                ]
+              }
+            },
+            {
+              "id": "wall-h-3",
+              "label": "10583 mm wall",
+              "sourceRefs": [
+                {
+                  "page": 1,
+                  "region": [
+                    197,
+                    581,
+                    503,
+                    593
+                  ],
+                  "trace": [
+                    [
+                      200,
+                      584
+                    ],
+                    [
+                      500,
+                      584
+                    ],
+                    [
+                      500,
+                      590
+                    ],
+                    [
+                      200,
+                      590
+                    ]
+                  ],
+                  "evidenceState": "traced",
+                  "note": "Wall band outline traced in page points; band thickness is measured from the drawing. This band is a filled, dark-painted poche band. Wall height is a presentation assumption, not a dimension read from this sheet."
+                }
+              ],
+              "bounds": {
+                "min": [
+                  7.05556,
+                  0,
+                  20.60222
+                ],
+                "max": [
+                  17.63889,
+                  2.7,
+                  20.81389
+                ],
+                "size": [
+                  10.58333,
+                  2.7,
+                  0.21167000000000158
+                ]
+              }
+            },
+            {
+              "id": "wall-h-4",
+              "label": "9172 mm wall",
+              "sourceRefs": [
+                {
+                  "page": 1,
+                  "region": [
+                    577,
+                    581,
+                    843,
+                    593
+                  ],
+                  "trace": [
+                    [
+                      580,
+                      584
+                    ],
+                    [
+                      840,
+                      584
+                    ],
+                    [
+                      840,
+                      590
+                    ],
+                    [
+                      580,
+                      590
+                    ]
+                  ],
+                  "evidenceState": "traced",
+                  "note": "Wall band outline traced in page points; band thickness is measured from the drawing. This band is a filled, dark-painted poche band. Wall height is a presentation assumption, not a dimension read from this sheet."
+                }
+              ],
+              "bounds": {
+                "min": [
+                  20.46111,
+                  0,
+                  20.60222
+                ],
+                "max": [
+                  29.63333,
+                  2.7,
+                  20.81389
+                ],
+                "size": [
+                  9.17222,
+                  2.7,
+                  0.21167000000000158
+                ]
+              }
+            },
+            {
+              "id": "wall-v-5",
+              "label": "15522 mm wall",
+              "sourceRefs": [
+                {
+                  "page": 1,
+                  "region": [
+                    197,
+                    147,
+                    209,
+                    593
+                  ],
+                  "trace": [
+                    [
+                      200,
+                      150
+                    ],
+                    [
+                      206,
+                      150
+                    ],
+                    [
+                      206,
+                      590
+                    ],
+                    [
+                      200,
+                      590
+                    ]
+                  ],
+                  "evidenceState": "traced",
+                  "note": "Wall band outline traced in page points; band thickness is measured from the drawing. This band is a filled, dark-painted poche band. Wall height is a presentation assumption, not a dimension read from this sheet."
+                }
+              ],
+              "bounds": {
+                "min": [
+                  7.05556,
+                  0,
+                  5.29167
+                ],
+                "max": [
+                  7.26722,
+                  2.7,
+                  20.81389
+                ],
+                "size": [
+                  0.21166000000000018,
+                  2.7,
+                  15.52222
+                ]
+              }
+            },
+            {
+              "id": "wall-v-6",
+              "label": "5292 mm wall",
+              "sourceRefs": [
+                {
+                  "page": 1,
+                  "region": [
+                    557,
+                    153,
+                    569,
+                    309
+                  ],
+                  "trace": [
+                    [
+                      560,
+                      156
+                    ],
+                    [
+                      566,
+                      156
+                    ],
+                    [
+                      566,
+                      306
+                    ],
+                    [
+                      560,
+                      306
+                    ]
+                  ],
+                  "evidenceState": "traced",
+                  "note": "Wall band outline traced in page points; band thickness is measured from the drawing. This band is a filled, dark-painted poche band. Wall height is a presentation assumption, not a dimension read from this sheet."
+                }
+              ],
+              "bounds": {
+                "min": [
+                  19.75556,
+                  0,
+                  5.50333
+                ],
+                "max": [
+                  19.96722,
+                  2.7,
+                  10.795
+                ],
+                "size": [
+                  0.21166000000000196,
+                  2.7,
+                  5.29167
+                ]
+              }
+            },
+            {
+              "id": "wall-v-7",
+              "label": "6491 mm wall",
+              "sourceRefs": [
+                {
+                  "page": 1,
+                  "region": [
+                    557,
+                    397,
+                    569,
+                    587
+                  ],
+                  "trace": [
+                    [
+                      560,
+                      400
+                    ],
+                    [
+                      566,
+                      400
+                    ],
+                    [
+                      566,
+                      584
+                    ],
+                    [
+                      560,
+                      584
+                    ]
+                  ],
+                  "evidenceState": "traced",
+                  "note": "Wall band outline traced in page points; band thickness is measured from the drawing. This band is a filled, dark-painted poche band. Wall height is a presentation assumption, not a dimension read from this sheet."
+                }
+              ],
+              "bounds": {
+                "min": [
+                  19.75556,
+                  0,
+                  14.11111
+                ],
+                "max": [
+                  19.96722,
+                  2.7,
+                  20.60222
+                ],
+                "size": [
+                  0.21166000000000196,
+                  2.7,
+                  6.491109999999999
+                ]
+              }
+            },
+            {
+              "id": "wall-v-8",
+              "label": "15522 mm wall",
+              "sourceRefs": [
+                {
+                  "page": 1,
+                  "region": [
+                    831,
+                    147,
+                    843,
+                    593
+                  ],
+                  "trace": [
+                    [
+                      834,
+                      150
+                    ],
+                    [
+                      840,
+                      150
+                    ],
+                    [
+                      840,
+                      590
+                    ],
+                    [
+                      834,
+                      590
+                    ]
+                  ],
+                  "evidenceState": "traced",
+                  "note": "Wall band outline traced in page points; band thickness is measured from the drawing. This band is a filled, dark-painted poche band. Wall height is a presentation assumption, not a dimension read from this sheet."
+                }
+              ],
+              "bounds": {
+                "min": [
+                  29.42167,
+                  0,
+                  5.29167
+                ],
+                "max": [
+                  29.63333,
+                  2.7,
+                  20.81389
+                ],
+                "size": [
+                  0.21166000000000196,
+                  2.7,
+                  15.52222
+                ]
+              }
+            }
+          ],
+          "knownWall": {
+            "id": "wall-v-5",
+            "label": "15522 mm wall",
+            "sourceRefs": [
+              {
+                "page": 1,
+                "region": [
+                  197,
+                  147,
+                  209,
+                  593
+                ],
+                "trace": [
+                  [
+                    200,
+                    150
+                  ],
+                  [
+                    206,
+                    150
+                  ],
+                  [
+                    206,
+                    590
+                  ],
+                  [
+                    200,
+                    590
+                  ]
+                ],
+                "evidenceState": "traced",
+                "note": "Wall band outline traced in page points; band thickness is measured from the drawing. This band is a filled, dark-painted poche band. Wall height is a presentation assumption, not a dimension read from this sheet."
+              }
+            ],
+            "rawBounds": {
+              "min": [
+                7.05556,
+                0,
+                5.29167
+              ],
+              "max": [
+                7.26722,
+                2.7,
+                20.81389
+              ],
+              "size": [
+                0.21166000000000018,
+                2.7,
+                15.52222
+              ]
+            },
+            "fullWallMetres": 15.52222,
+            "measuredSegmentEndInsetMm": 300,
+            "expectedMetres": 14.92222,
+            "projectedClicks": [
+              {
+                "x": 264.07862578435663,
+                "y": 546.9583012326727
+              },
+              {
+                "x": 264.0786257843565,
+                "y": 751.0104487673276
+              }
+            ],
+            "measuredMetres": 14.979738,
+            "coordinateDistanceMetres": 14.9797380000003,
+            "differenceFromSelectedCoordinatesMm": 3.0020430585864233e-10,
+            "differenceFromNominalInsetSegmentMm": 57.51800000030016,
+            "selectedPoints": {
+              "a": [
+                7.164444,
+                -5.527516,
+                2.7
+              ],
+              "b": [
+                7.164447,
+                -20.507254,
+                2.7
+              ]
+            },
+            "precisionMm": 0.0027,
+            "fullWallDifferenceFromScaleMm": 0.0022222222177958884
+          },
+          "result": {
+            "text": "Point A | X/Y/Z 7.164444, -5.527516, 2.700000 m Point B | X/Y/Z 7.164447, -20.507254, 2.700000 m Components | ?X 0.000003 | ?Y -14.979738 | ?Z -0.000000 m Distance | 14.979738 m Accuracy basis | Float32 mesh rounding bound ?0.0027 mm. Scale 1:100 from engine-verified printed scale applied (35.2778 mm/PDF point). No matched printed overall dimension is attached; source-scale and plan-reading uncertainty are not quantified. Source drawing and calibration uncertainty are not included in the mesh bound.",
+            "accuracy": "Accuracy basis | Float32 mesh rounding bound ?0.0027 mm. Scale 1:100 from engine-verified printed scale applied (35.2778 mm/PDF point). No matched printed overall dimension is attached; source-scale and plan-reading uncertainty are not quantified. Source drawing and calibration uncertainty are not included in the mesh bound."
+          }
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "The synthetic model in plan view with the estimated roof hidden and wall tops visible",
+      "file": "runs/desktop-1280x800/00-solid-synthetic-model.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 55164,
+      "sha256": "204e20da091e9fa2f7b81df21623ba727632cf36e95436161ad15f8d04b8f372"
+    },
+    {
+      "kind": "Green: two pointer picks on the known 440-point wall report coordinates, source scale and mesh precision",
+      "file": "runs/desktop-1280x800/01-measured-distance-and-accuracy.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 98419,
+      "sha256": "9d1c3c08bb9e184fb52d6e2bcc45619ab6a78f31071ba61b0e2e1d4de9cf116f"
+    },
+    {
+      "kind": "The synthetic model in plan view with the estimated roof hidden and wall tops visible",
+      "file": "runs/tablet-834x1112/00-solid-synthetic-model.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 61606,
+      "sha256": "43404011607897363d48aa4c4f4c2132cf7404f9a12a087d0d96f2f6c7055abf"
+    },
+    {
+      "kind": "Green: two pointer picks on the known 440-point wall report coordinates, source scale and mesh precision",
+      "file": "runs/tablet-834x1112/01-measured-distance-and-accuracy.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 118331,
+      "sha256": "faeaf7f30ef0bb8167f0c122ad9355ec533f572624f6b9013f6b7f3ef7c6876e"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "Synthetic 1:100 printed-scale plan",
+      "steps": [
+        {
+          "id": "synthetic-trace-has-verified-scale",
+          "pass": true,
+          "text": "{\"mmPerPt\":35.27777777777777,\"value\":\"1:100\",\"verified\":true,\"source\":\"xray-engine\"}"
+        },
+        {
+          "id": "plan-view-and-hidden-roof-are-active",
+          "pass": true,
+          "text": "{\"planPressed\":\"true\",\"roofVisible\":\"false\"}"
+        },
+        {
+          "id": "measurement-start-uses-keyboard",
+          "pass": true,
+          "text": "Focused Measure distance and pressed Enter."
+        },
+        {
+          "id": "first-pointer-pick-is-on-known-exterior-wall",
+          "pass": true,
+          "text": "{\"x\":529.9516347473631,\"y\":419.5779379185651} | First point picked on wall at 7.073561, -5.538857, 2.700000. Pick the second point."
+        },
+        {
+          "id": "second-pointer-pick-is-on-opposite-end-of-known-wall",
+          "pass": true,
+          "text": "{\"x\":529.9516347473631,\"y\":566.4220620814351}"
+        },
+        {
+          "id": "both-picked-coordinates-fall-on-the-known-440-point-wall",
+          "pass": true,
+          "text": "{\"a\":[7.073561,-5.538857,2.7],\"b\":[7.073564,-20.465161,2.7]}"
+        },
+        {
+          "id": "traced-440-point-wall-matches-the-scale-within-mesh-bound",
+          "pass": true,
+          "text": "Scale-derived full wall 15.522222222 m; traced full wall 15.52222 m; difference 0.0022222222177958884 mm; mesh bound 0.0027 mm."
+        },
+        {
+          "id": "distance-matches-the-picked-coordinate-delta-within-mesh-bound",
+          "pass": true,
+          "text": "Reported 14.926304 m; coordinate delta 14.9263040000003 m; difference 3.0020430585864233e-10 mm; mesh bound 0.0027 mm."
+        },
+        {
+          "id": "distance-is-reported-in-project-units",
+          "pass": true,
+          "text": "Point A | X/Y/Z 7.073561, -5.538857, 2.700000 m Point B | X/Y/Z 7.073564, -20.465161, 2.700000 m Components | ?X 0.000003 | ?Y -14.926304 | ?Z -0.000000 m Distance | 14.926304 m Accuracy basis | Float32 mesh rounding bound ?0.0027 mm. Scale 1:100 from engine-verified printed scale applied (35.2778 mm/PDF point). No matched printed overall dimension is attached; source-scale and plan-reading uncertainty are not quantified. Source drawing and calibration uncertainty are not included in the mesh bound."
+        },
+        {
+          "id": "accuracy-names-scale-and-bound-limit",
+          "pass": true,
+          "text": "Accuracy basis | Float32 mesh rounding bound ?0.0027 mm. Scale 1:100 from engine-verified printed scale applied (35.2778 mm/PDF point). No matched printed overall dimension is attached; source-scale and plan-reading uncertainty are not quantified. Source drawing and calibration uncertainty are not included in the mesh bound."
+        }
+      ],
+      "traceScale": {
+        "mmPerPt": 35.27777777777777,
+        "value": "1:100",
+        "verified": true,
+        "source": "xray-engine"
+      },
+      "viewState": {
+        "planPressed": "true",
+        "roofVisible": "false"
+      },
+      "wallCandidates": [
+        {
+          "id": "wall-h-1",
+          "label": "2822 mm wall",
+          "sourceRefs": [
+            {
+              "page": 1,
+              "region": [
+                197,
+                147,
+                283,
+                159
+              ],
+              "trace": [
+                [
+                  200,
+                  150
+                ],
+                [
+                  280,
+                  150
+                ],
+                [
+                  280,
+                  156
+                ],
+                [
+                  200,
+                  156
+                ]
+              ],
+              "evidenceState": "traced",
+              "note": "Wall band outline traced in page points; band thickness is measured from the drawing. This band is a filled, dark-painted poche band. Wall height is a presentation assumption, not a dimension read from this sheet."
+            }
+          ],
+          "bounds": {
+            "min": [
+              7.05556,
+              0,
+              5.29167
+            ],
+            "max": [
+              9.87778,
+              2.7,
+              5.50333
+            ],
+            "size": [
+              2.8222199999999997,
+              2.7,
+              0.21166000000000018
+            ]
+          }
+        },
+        {
+          "id": "wall-h-2",
+          "label": "16933 mm wall",
+          "sourceRefs": [
+            {
+              "page": 1,
+              "region": [
+                357,
+                147,
+                843,
+                159
+              ],
+              "trace": [
+                [
+                  360,
+                  150
+                ],
+                [
+                  840,
+                  150
+                ],
+                [
+                  840,
+                  156
+                ],
+                [
+                  360,
+                  156
+                ]
+              ],
+              "evidenceState": "traced",
+              "note": "Wall band outline traced in page points; band thickness is measured from the drawing. This band is a filled, dark-painted poche band. Wall height is a presentation assumption, not a dimension read from this sheet."
+            }
+          ],
+          "bounds": {
+            "min": [
+              12.7,
+              0,
+              5.29167
+            ],
+            "max": [
+              29.63333,
+              2.7,
+              5.50333
+            ],
+            "size": [
+              16.93333,
+              2.7,
+              0.21166000000000018
+            ]
+          }
+        },
+        {
+          "id": "wall-h-3",
+          "label": "10583 mm wall",
+          "sourceRefs": [
+            {
+              "page": 1,
+              "region": [
+                197,
+                581,
+                503,
+                593
+              ],
+              "trace": [
+                [
+                  200,
+                  584
+                ],
+                [
+                  500,
+                  584
+                ],
+                [
+                  500,
+                  590
+                ],
+                [
+                  200,
+                  590
+                ]
+              ],
+              "evidenceState": "traced",
+              "note": "Wall band outline traced in page points; band thickness is measured from the drawing. This band is a filled, dark-painted poche band. Wall height is a presentation assumption, not a dimension read from this sheet."
+            }
+          ],
+          "bounds": {
+            "min": [
+              7.05556,
+              0,
+              20.60222
+            ],
+            "max": [
+              17.63889,
+              2.7,
+              20.81389
+            ],
+            "size": [
+              10.58333,
+              2.7,
+              0.21167000000000158
+            ]
+          }
+        },
+        {
+          "id": "wall-h-4",
+          "label": "9172 mm wall",
+          "sourceRefs": [
+            {
+              "page": 1,
+              "region": [
+                577,
+                581,
+                843,
+                593
+              ],
+              "trace": [
+                [
+                  580,
+                  584
+                ],
+                [
+                  840,
+                  584
+                ],
+                [
+                  840,
+                  590
+                ],
+                [
+                  580,
+                  590
+                ]
+              ],
+              "evidenceState": "traced",
+              "note": "Wall band outline traced in page points; band thickness is measured from the drawing. This band is a filled, dark-painted poche band. Wall height is a presentation assumption, not a dimension read from this sheet."
+            }
+          ],
+          "bounds": {
+            "min": [
+              20.46111,
+              0,
+              20.60222
+            ],
+            "max": [
+              29.63333,
+              2.7,
+              20.81389
+            ],
+            "size": [
+              9.17222,
+              2.7,
+              0.21167000000000158
+            ]
+          }
+        },
+        {
+          "id": "wall-v-5",
+          "label": "15522 mm wall",
+          "sourceRefs": [
+            {
+              "page": 1,
+              "region": [
+                197,
+                147,
+                209,
+                593
+              ],
+              "trace": [
+                [
+                  200,
+                  150
+                ],
+                [
+                  206,
+                  150
+                ],
+                [
+                  206,
+                  590
+                ],
+                [
+                  200,
+                  590
+                ]
+              ],
+              "evidenceState": "traced",
+              "note": "Wall band outline traced in page points; band thickness is measured from the drawing. This band is a filled, dark-painted poche band. Wall height is a presentation assumption, not a dimension read from this sheet."
+            }
+          ],
+          "bounds": {
+            "min": [
+              7.05556,
+              0,
+              5.29167
+            ],
+            "max": [
+              7.26722,
+              2.7,
+              20.81389
+            ],
+            "size": [
+              0.21166000000000018,
+              2.7,
+              15.52222
+            ]
+          }
+        },
+        {
+          "id": "wall-v-6",
+          "label": "5292 mm wall",
+          "sourceRefs": [
+            {
+              "page": 1,
+              "region": [
+                557,
+                153,
+                569,
+                309
+              ],
+              "trace": [
+                [
+                  560,
+                  156
+                ],
+                [
+                  566,
+                  156
+                ],
+                [
+                  566,
+                  306
+                ],
+                [
+                  560,
+                  306
+                ]
+              ],
+              "evidenceState": "traced",
+              "note": "Wall band outline traced in page points; band thickness is measured from the drawing. This band is a filled, dark-painted poche band. Wall height is a presentation assumption, not a dimension read from this sheet."
+            }
+          ],
+          "bounds": {
+            "min": [
+              19.75556,
+              0,
+              5.50333
+            ],
+            "max": [
+              19.96722,
+              2.7,
+              10.795
+            ],
+            "size": [
+              0.21166000000000196,
+              2.7,
+              5.29167
+            ]
+          }
+        },
+        {
+          "id": "wall-v-7",
+          "label": "6491 mm wall",
+          "sourceRefs": [
+            {
+              "page": 1,
+              "region": [
+                557,
+                397,
+                569,
+                587
+              ],
+              "trace": [
+                [
+                  560,
+                  400
+                ],
+                [
+                  566,
+                  400
+                ],
+                [
+                  566,
+                  584
+                ],
+                [
+                  560,
+                  584
+                ]
+              ],
+              "evidenceState": "traced",
+              "note": "Wall band outline traced in page points; band thickness is measured from the drawing. This band is a filled, dark-painted poche band. Wall height is a presentation assumption, not a dimension read from this sheet."
+            }
+          ],
+          "bounds": {
+            "min": [
+              19.75556,
+              0,
+              14.11111
+            ],
+            "max": [
+              19.96722,
+              2.7,
+              20.60222
+            ],
+            "size": [
+              0.21166000000000196,
+              2.7,
+              6.491109999999999
+            ]
+          }
+        },
+        {
+          "id": "wall-v-8",
+          "label": "15522 mm wall",
+          "sourceRefs": [
+            {
+              "page": 1,
+              "region": [
+                831,
+                147,
+                843,
+                593
+              ],
+              "trace": [
+                [
+                  834,
+                  150
+                ],
+                [
+                  840,
+                  150
+                ],
+                [
+                  840,
+                  590
+                ],
+                [
+                  834,
+                  590
+                ]
+              ],
+              "evidenceState": "traced",
+              "note": "Wall band outline traced in page points; band thickness is measured from the drawing. This band is a filled, dark-painted poche band. Wall height is a presentation assumption, not a dimension read from this sheet."
+            }
+          ],
+          "bounds": {
+            "min": [
+              29.42167,
+              0,
+              5.29167
+            ],
+            "max": [
+              29.63333,
+              2.7,
+              20.81389
+            ],
+            "size": [
+              0.21166000000000196,
+              2.7,
+              15.52222
+            ]
+          }
+        }
+      ],
+      "knownWall": {
+        "id": "wall-v-5",
+        "label": "15522 mm wall",
+        "sourceRefs": [
+          {
+            "page": 1,
+            "region": [
+              197,
+              147,
+              209,
+              593
+            ],
+            "trace": [
+              [
+                200,
+                150
+              ],
+              [
+                206,
+                150
+              ],
+              [
+                206,
+                590
+              ],
+              [
+                200,
+                590
+              ]
+            ],
+            "evidenceState": "traced",
+            "note": "Wall band outline traced in page points; band thickness is measured from the drawing. This band is a filled, dark-painted poche band. Wall height is a presentation assumption, not a dimension read from this sheet."
+          }
+        ],
+        "rawBounds": {
+          "min": [
+            7.05556,
+            0,
+            5.29167
+          ],
+          "max": [
+            7.26722,
+            2.7,
+            20.81389
+          ],
+          "size": [
+            0.21166000000000018,
+            2.7,
+            15.52222
+          ]
+        },
+        "fullWallMetres": 15.52222,
+        "measuredSegmentEndInsetMm": 300,
+        "expectedMetres": 14.92222,
+        "projectedClicks": [
+          {
+            "x": 529.9516347473631,
+            "y": 419.5779379185651
+          },
+          {
+            "x": 529.9516347473631,
+            "y": 566.4220620814351
+          }
+        ],
+        "measuredMetres": 14.926304,
+        "coordinateDistanceMetres": 14.9263040000003,
+        "differenceFromSelectedCoordinatesMm": 3.0020430585864233e-10,
+        "differenceFromNominalInsetSegmentMm": 4.084000000300847,
+        "selectedPoints": {
+          "a": [
+            7.073561,
+            -5.538857,
+            2.7
+          ],
+          "b": [
+            7.073564,
+            -20.465161,
+            2.7
+          ]
+        },
+        "precisionMm": 0.0027,
+        "fullWallDifferenceFromScaleMm": 0.0022222222177958884
+      },
+      "result": {
+        "text": "Point A | X/Y/Z 7.073561, -5.538857, 2.700000 m Point B | X/Y/Z 7.073564, -20.465161, 2.700000 m Components | ?X 0.000003 | ?Y -14.926304 | ?Z -0.000000 m Distance | 14.926304 m Accuracy basis | Float32 mesh rounding bound ?0.0027 mm. Scale 1:100 from engine-verified printed scale applied (35.2778 mm/PDF point). No matched printed overall dimension is attached; source-scale and plan-reading uncertainty are not quantified. Source drawing and calibration uncertainty are not included in the mesh bound.",
+        "accuracy": "Accuracy basis | Float32 mesh rounding bound ?0.0027 mm. Scale 1:100 from engine-verified printed scale applied (35.2778 mm/PDF point). No matched printed overall dimension is attached; source-scale and plan-reading uncertainty are not quantified. Source drawing and calibration uncertainty are not included in the mesh bound."
+      }
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "model": "Synthetic 1:100 printed-scale plan",
+      "steps": [
+        {
+          "id": "synthetic-trace-has-verified-scale",
+          "pass": true,
+          "text": "{\"mmPerPt\":35.27777777777777,\"value\":\"1:100\",\"verified\":true,\"source\":\"xray-engine\"}"
+        },
+        {
+          "id": "plan-view-and-hidden-roof-are-active",
+          "pass": true,
+          "text": "{\"planPressed\":\"true\",\"roofVisible\":\"false\"}"
+        },
+        {
+          "id": "measurement-start-uses-keyboard",
+          "pass": true,
+          "text": "Focused Measure distance and pressed Enter."
+        },
+        {
+          "id": "first-pointer-pick-is-on-known-exterior-wall",
+          "pass": true,
+          "text": "{\"x\":264.07862578435663,\"y\":546.9583012326727} | First point picked on wall at 7.164444, -5.527516, 2.700000. Pick the second point."
+        },
+        {
+          "id": "second-pointer-pick-is-on-opposite-end-of-known-wall",
+          "pass": true,
+          "text": "{\"x\":264.0786257843565,\"y\":751.0104487673276}"
+        },
+        {
+          "id": "both-picked-coordinates-fall-on-the-known-440-point-wall",
+          "pass": true,
+          "text": "{\"a\":[7.164444,-5.527516,2.7],\"b\":[7.164447,-20.507254,2.7]}"
+        },
+        {
+          "id": "traced-440-point-wall-matches-the-scale-within-mesh-bound",
+          "pass": true,
+          "text": "Scale-derived full wall 15.522222222 m; traced full wall 15.52222 m; difference 0.0022222222177958884 mm; mesh bound 0.0027 mm."
+        },
+        {
+          "id": "distance-matches-the-picked-coordinate-delta-within-mesh-bound",
+          "pass": true,
+          "text": "Reported 14.979738 m; coordinate delta 14.9797380000003 m; difference 3.0020430585864233e-10 mm; mesh bound 0.0027 mm."
+        },
+        {
+          "id": "distance-is-reported-in-project-units",
+          "pass": true,
+          "text": "Point A | X/Y/Z 7.164444, -5.527516, 2.700000 m Point B | X/Y/Z 7.164447, -20.507254, 2.700000 m Components | ?X 0.000003 | ?Y -14.979738 | ?Z -0.000000 m Distance | 14.979738 m Accuracy basis | Float32 mesh rounding bound ?0.0027 mm. Scale 1:100 from engine-verified printed scale applied (35.2778 mm/PDF point). No matched printed overall dimension is attached; source-scale and plan-reading uncertainty are not quantified. Source drawing and calibration uncertainty are not included in the mesh bound."
+        },
+        {
+          "id": "accuracy-names-scale-and-bound-limit",
+          "pass": true,
+          "text": "Accuracy basis | Float32 mesh rounding bound ?0.0027 mm. Scale 1:100 from engine-verified printed scale applied (35.2778 mm/PDF point). No matched printed overall dimension is attached; source-scale and plan-reading uncertainty are not quantified. Source drawing and calibration uncertainty are not included in the mesh bound."
+        }
+      ],
+      "traceScale": {
+        "mmPerPt": 35.27777777777777,
+        "value": "1:100",
+        "verified": true,
+        "source": "xray-engine"
+      },
+      "viewState": {
+        "planPressed": "true",
+        "roofVisible": "false"
+      },
+      "wallCandidates": [
+        {
+          "id": "wall-h-1",
+          "label": "2822 mm wall",
+          "sourceRefs": [
+            {
+              "page": 1,
+              "region": [
+                197,
+                147,
+                283,
+                159
+              ],
+              "trace": [
+                [
+                  200,
+                  150
+                ],
+                [
+                  280,
+                  150
+                ],
+                [
+                  280,
+                  156
+                ],
+                [
+                  200,
+                  156
+                ]
+              ],
+              "evidenceState": "traced",
+              "note": "Wall band outline traced in page points; band thickness is measured from the drawing. This band is a filled, dark-painted poche band. Wall height is a presentation assumption, not a dimension read from this sheet."
+            }
+          ],
+          "bounds": {
+            "min": [
+              7.05556,
+              0,
+              5.29167
+            ],
+            "max": [
+              9.87778,
+              2.7,
+              5.50333
+            ],
+            "size": [
+              2.8222199999999997,
+              2.7,
+              0.21166000000000018
+            ]
+          }
+        },
+        {
+          "id": "wall-h-2",
+          "label": "16933 mm wall",
+          "sourceRefs": [
+            {
+              "page": 1,
+              "region": [
+                357,
+                147,
+                843,
+                159
+              ],
+              "trace": [
+                [
+                  360,
+                  150
+                ],
+                [
+                  840,
+                  150
+                ],
+                [
+                  840,
+                  156
+                ],
+                [
+                  360,
+                  156
+                ]
+              ],
+              "evidenceState": "traced",
+              "note": "Wall band outline traced in page points; band thickness is measured from the drawing. This band is a filled, dark-painted poche band. Wall height is a presentation assumption, not a dimension read from this sheet."
+            }
+          ],
+          "bounds": {
+            "min": [
+              12.7,
+              0,
+              5.29167
+            ],
+            "max": [
+              29.63333,
+              2.7,
+              5.50333
+            ],
+            "size": [
+              16.93333,
+              2.7,
+              0.21166000000000018
+            ]
+          }
+        },
+        {
+          "id": "wall-h-3",
+          "label": "10583 mm wall",
+          "sourceRefs": [
+            {
+              "page": 1,
+              "region": [
+                197,
+                581,
+                503,
+                593
+              ],
+              "trace": [
+                [
+                  200,
+                  584
+                ],
+                [
+                  500,
+                  584
+                ],
+                [
+                  500,
+                  590
+                ],
+                [
+                  200,
+                  590
+                ]
+              ],
+              "evidenceState": "traced",
+              "note": "Wall band outline traced in page points; band thickness is measured from the drawing. This band is a filled, dark-painted poche band. Wall height is a presentation assumption, not a dimension read from this sheet."
+            }
+          ],
+          "bounds": {
+            "min": [
+              7.05556,
+              0,
+              20.60222
+            ],
+            "max": [
+              17.63889,
+              2.7,
+              20.81389
+            ],
+            "size": [
+              10.58333,
+              2.7,
+              0.21167000000000158
+            ]
+          }
+        },
+        {
+          "id": "wall-h-4",
+          "label": "9172 mm wall",
+          "sourceRefs": [
+            {
+              "page": 1,
+              "region": [
+                577,
+                581,
+                843,
+                593
+              ],
+              "trace": [
+                [
+                  580,
+                  584
+                ],
+                [
+                  840,
+                  584
+                ],
+                [
+                  840,
+                  590
+                ],
+                [
+                  580,
+                  590
+                ]
+              ],
+              "evidenceState": "traced",
+              "note": "Wall band outline traced in page points; band thickness is measured from the drawing. This band is a filled, dark-painted poche band. Wall height is a presentation assumption, not a dimension read from this sheet."
+            }
+          ],
+          "bounds": {
+            "min": [
+              20.46111,
+              0,
+              20.60222
+            ],
+            "max": [
+              29.63333,
+              2.7,
+              20.81389
+            ],
+            "size": [
+              9.17222,
+              2.7,
+              0.21167000000000158
+            ]
+          }
+        },
+        {
+          "id": "wall-v-5",
+          "label": "15522 mm wall",
+          "sourceRefs": [
+            {
+              "page": 1,
+              "region": [
+                197,
+                147,
+                209,
+                593
+              ],
+              "trace": [
+                [
+                  200,
+                  150
+                ],
+                [
+                  206,
+                  150
+                ],
+                [
+                  206,
+                  590
+                ],
+                [
+                  200,
+                  590
+                ]
+              ],
+              "evidenceState": "traced",
+              "note": "Wall band outline traced in page points; band thickness is measured from the drawing. This band is a filled, dark-painted poche band. Wall height is a presentation assumption, not a dimension read from this sheet."
+            }
+          ],
+          "bounds": {
+            "min": [
+              7.05556,
+              0,
+              5.29167
+            ],
+            "max": [
+              7.26722,
+              2.7,
+              20.81389
+            ],
+            "size": [
+              0.21166000000000018,
+              2.7,
+              15.52222
+            ]
+          }
+        },
+        {
+          "id": "wall-v-6",
+          "label": "5292 mm wall",
+          "sourceRefs": [
+            {
+              "page": 1,
+              "region": [
+                557,
+                153,
+                569,
+                309
+              ],
+              "trace": [
+                [
+                  560,
+                  156
+                ],
+                [
+                  566,
+                  156
+                ],
+                [
+                  566,
+                  306
+                ],
+                [
+                  560,
+                  306
+                ]
+              ],
+              "evidenceState": "traced",
+              "note": "Wall band outline traced in page points; band thickness is measured from the drawing. This band is a filled, dark-painted poche band. Wall height is a presentation assumption, not a dimension read from this sheet."
+            }
+          ],
+          "bounds": {
+            "min": [
+              19.75556,
+              0,
+              5.50333
+            ],
+            "max": [
+              19.96722,
+              2.7,
+              10.795
+            ],
+            "size": [
+              0.21166000000000196,
+              2.7,
+              5.29167
+            ]
+          }
+        },
+        {
+          "id": "wall-v-7",
+          "label": "6491 mm wall",
+          "sourceRefs": [
+            {
+              "page": 1,
+              "region": [
+                557,
+                397,
+                569,
+                587
+              ],
+              "trace": [
+                [
+                  560,
+                  400
+                ],
+                [
+                  566,
+                  400
+                ],
+                [
+                  566,
+                  584
+                ],
+                [
+                  560,
+                  584
+                ]
+              ],
+              "evidenceState": "traced",
+              "note": "Wall band outline traced in page points; band thickness is measured from the drawing. This band is a filled, dark-painted poche band. Wall height is a presentation assumption, not a dimension read from this sheet."
+            }
+          ],
+          "bounds": {
+            "min": [
+              19.75556,
+              0,
+              14.11111
+            ],
+            "max": [
+              19.96722,
+              2.7,
+              20.60222
+            ],
+            "size": [
+              0.21166000000000196,
+              2.7,
+              6.491109999999999
+            ]
+          }
+        },
+        {
+          "id": "wall-v-8",
+          "label": "15522 mm wall",
+          "sourceRefs": [
+            {
+              "page": 1,
+              "region": [
+                831,
+                147,
+                843,
+                593
+              ],
+              "trace": [
+                [
+                  834,
+                  150
+                ],
+                [
+                  840,
+                  150
+                ],
+                [
+                  840,
+                  590
+                ],
+                [
+                  834,
+                  590
+                ]
+              ],
+              "evidenceState": "traced",
+              "note": "Wall band outline traced in page points; band thickness is measured from the drawing. This band is a filled, dark-painted poche band. Wall height is a presentation assumption, not a dimension read from this sheet."
+            }
+          ],
+          "bounds": {
+            "min": [
+              29.42167,
+              0,
+              5.29167
+            ],
+            "max": [
+              29.63333,
+              2.7,
+              20.81389
+            ],
+            "size": [
+              0.21166000000000196,
+              2.7,
+              15.52222
+            ]
+          }
+        }
+      ],
+      "knownWall": {
+        "id": "wall-v-5",
+        "label": "15522 mm wall",
+        "sourceRefs": [
+          {
+            "page": 1,
+            "region": [
+              197,
+              147,
+              209,
+              593
+            ],
+            "trace": [
+              [
+                200,
+                150
+              ],
+              [
+                206,
+                150
+              ],
+              [
+                206,
+                590
+              ],
+              [
+                200,
+                590
+              ]
+            ],
+            "evidenceState": "traced",
+            "note": "Wall band outline traced in page points; band thickness is measured from the drawing. This band is a filled, dark-painted poche band. Wall height is a presentation assumption, not a dimension read from this sheet."
+          }
+        ],
+        "rawBounds": {
+          "min": [
+            7.05556,
+            0,
+            5.29167
+          ],
+          "max": [
+            7.26722,
+            2.7,
+            20.81389
+          ],
+          "size": [
+            0.21166000000000018,
+            2.7,
+            15.52222
+          ]
+        },
+        "fullWallMetres": 15.52222,
+        "measuredSegmentEndInsetMm": 300,
+        "expectedMetres": 14.92222,
+        "projectedClicks": [
+          {
+            "x": 264.07862578435663,
+            "y": 546.9583012326727
+          },
+          {
+            "x": 264.0786257843565,
+            "y": 751.0104487673276
+          }
+        ],
+        "measuredMetres": 14.979738,
+        "coordinateDistanceMetres": 14.9797380000003,
+        "differenceFromSelectedCoordinatesMm": 3.0020430585864233e-10,
+        "differenceFromNominalInsetSegmentMm": 57.51800000030016,
+        "selectedPoints": {
+          "a": [
+            7.164444,
+            -5.527516,
+            2.7
+          ],
+          "b": [
+            7.164447,
+            -20.507254,
+            2.7
+          ]
+        },
+        "precisionMm": 0.0027,
+        "fullWallDifferenceFromScaleMm": 0.0022222222177958884
+      },
+      "result": {
+        "text": "Point A | X/Y/Z 7.164444, -5.527516, 2.700000 m Point B | X/Y/Z 7.164447, -20.507254, 2.700000 m Components | ?X 0.000003 | ?Y -14.979738 | ?Z -0.000000 m Distance | 14.979738 m Accuracy basis | Float32 mesh rounding bound ?0.0027 mm. Scale 1:100 from engine-verified printed scale applied (35.2778 mm/PDF point). No matched printed overall dimension is attached; source-scale and plan-reading uncertainty are not quantified. Source drawing and calibration uncertainty are not included in the mesh bound.",
+        "accuracy": "Accuracy basis | Float32 mesh rounding bound ?0.0027 mm. Scale 1:100 from engine-verified printed scale applied (35.2778 mm/PDF point). No matched printed overall dimension is attached; source-scale and plan-reading uncertainty are not quantified. Source drawing and calibration uncertainty are not included in the mesh bound."
+      }
+    }
+  ],
+  "finishedAt": "2026-10-28T08:00:00.587Z"
+}

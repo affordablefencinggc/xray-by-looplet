@@ -1,0 +1,253 @@
+{
+  "schema": "xray.r09-model-measurement/v1",
+  "baseUrl": "http://127.0.0.1:8214/",
+  "mode": "expected-red",
+  "startedAt": "2026-10-28T08:00:03.394Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "syntheticPlan": {
+      "path": "proof/growth/2026-10-25-plan-trace-always-ask/fixture/Synthetic-Printed-Scale-Plan.pdf",
+      "sha256": "c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198"
+    }
+  },
+  "source": {
+    "commit": "c3d72f28f7b2431354b8b36665afcb078ad129db",
+    "subject": "docs(delivery): spell out stale pins and current reproofs",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "Synthetic 1:100 printed-scale plan",
+          "steps": [
+            {
+              "id": "synthetic-trace-has-verified-scale",
+              "pass": true,
+              "text": "{\"mmPerPt\":35.27777777777777,\"value\":\"1:100\",\"verified\":true,\"source\":\"xray-engine\"}"
+            },
+            {
+              "id": "plan-view-and-hidden-roof-are-active",
+              "pass": true,
+              "text": "{\"planPressed\":\"true\",\"roofVisible\":\"false\"}"
+            },
+            {
+              "id": "distance-result-available-without-scale",
+              "pass": false,
+              "text": "Expected a calibrated distance, but the UI refused it: Set and verify the scale in Takeoff (Measure, Pick two points, Lock scale) to see the traced building. Nothing is guessed."
+            }
+          ],
+          "traceScale": {
+            "mmPerPt": 35.27777777777777,
+            "value": "1:100",
+            "verified": true,
+            "source": "xray-engine"
+          },
+          "viewState": {
+            "planPressed": "true",
+            "roofVisible": "false"
+          },
+          "expectedRed": {
+            "injectedFault": "Marked the otherwise valid plan scale unverified while preserving the rendered trace model",
+            "status": "Set and verify the scale in Takeoff (Measure, Pick two points, Lock scale) to see the traced building. Nothing is guessed.",
+            "resultVisible": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "model": "Synthetic 1:100 printed-scale plan",
+          "steps": [
+            {
+              "id": "synthetic-trace-has-verified-scale",
+              "pass": true,
+              "text": "{\"mmPerPt\":35.27777777777777,\"value\":\"1:100\",\"verified\":true,\"source\":\"xray-engine\"}"
+            },
+            {
+              "id": "plan-view-and-hidden-roof-are-active",
+              "pass": true,
+              "text": "{\"planPressed\":\"true\",\"roofVisible\":\"false\"}"
+            },
+            {
+              "id": "distance-result-available-without-scale",
+              "pass": false,
+              "text": "Expected a calibrated distance, but the UI refused it: Set and verify the scale in Takeoff (Measure, Pick two points, Lock scale) to see the traced building. Nothing is guessed."
+            }
+          ],
+          "traceScale": {
+            "mmPerPt": 35.27777777777777,
+            "value": "1:100",
+            "verified": true,
+            "source": "xray-engine"
+          },
+          "viewState": {
+            "planPressed": "true",
+            "roofVisible": "false"
+          },
+          "expectedRed": {
+            "injectedFault": "Marked the otherwise valid plan scale unverified while preserving the rendered trace model",
+            "status": "Set and verify the scale in Takeoff (Measure, Pick two points, Lock scale) to see the traced building. Nothing is guessed.",
+            "resultVisible": false
+          }
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "The synthetic model in plan view with the estimated roof hidden and wall tops visible",
+      "file": "runs-red/desktop-1280x800/00-solid-synthetic-model.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 55164,
+      "sha256": "204e20da091e9fa2f7b81df21623ba727632cf36e95436161ad15f8d04b8f372"
+    },
+    {
+      "kind": "Expected-red: model remains visible but distance measurement refuses an unverified scale",
+      "file": "runs-red/desktop-1280x800/01-measurement-refused-without-scale.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 78107,
+      "sha256": "6e398ff210f9486449b8d263942ace799944e12d7d60dc26a29c1d108d522ceb"
+    },
+    {
+      "kind": "The synthetic model in plan view with the estimated roof hidden and wall tops visible",
+      "file": "runs-red/tablet-834x1112/00-solid-synthetic-model.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 61606,
+      "sha256": "43404011607897363d48aa4c4f4c2132cf7404f9a12a087d0d96f2f6c7055abf"
+    },
+    {
+      "kind": "Expected-red: model remains visible but distance measurement refuses an unverified scale",
+      "file": "runs-red/tablet-834x1112/01-measurement-refused-without-scale.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 99103,
+      "sha256": "8ce7eba2da1590018e75105093e855c82553921065d25eb946be20ab65e52b9d"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "Synthetic 1:100 printed-scale plan",
+      "steps": [
+        {
+          "id": "synthetic-trace-has-verified-scale",
+          "pass": true,
+          "text": "{\"mmPerPt\":35.27777777777777,\"value\":\"1:100\",\"verified\":true,\"source\":\"xray-engine\"}"
+        },
+        {
+          "id": "plan-view-and-hidden-roof-are-active",
+          "pass": true,
+          "text": "{\"planPressed\":\"true\",\"roofVisible\":\"false\"}"
+        },
+        {
+          "id": "distance-result-available-without-scale",
+          "pass": false,
+          "text": "Expected a calibrated distance, but the UI refused it: Set and verify the scale in Takeoff (Measure, Pick two points, Lock scale) to see the traced building. Nothing is guessed."
+        }
+      ],
+      "traceScale": {
+        "mmPerPt": 35.27777777777777,
+        "value": "1:100",
+        "verified": true,
+        "source": "xray-engine"
+      },
+      "viewState": {
+        "planPressed": "true",
+        "roofVisible": "false"
+      },
+      "expectedRed": {
+        "injectedFault": "Marked the otherwise valid plan scale unverified while preserving the rendered trace model",
+        "status": "Set and verify the scale in Takeoff (Measure, Pick two points, Lock scale) to see the traced building. Nothing is guessed.",
+        "resultVisible": false
+      }
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "model": "Synthetic 1:100 printed-scale plan",
+      "steps": [
+        {
+          "id": "synthetic-trace-has-verified-scale",
+          "pass": true,
+          "text": "{\"mmPerPt\":35.27777777777777,\"value\":\"1:100\",\"verified\":true,\"source\":\"xray-engine\"}"
+        },
+        {
+          "id": "plan-view-and-hidden-roof-are-active",
+          "pass": true,
+          "text": "{\"planPressed\":\"true\",\"roofVisible\":\"false\"}"
+        },
+        {
+          "id": "distance-result-available-without-scale",
+          "pass": false,
+          "text": "Expected a calibrated distance, but the UI refused it: Set and verify the scale in Takeoff (Measure, Pick two points, Lock scale) to see the traced building. Nothing is guessed."
+        }
+      ],
+      "traceScale": {
+        "mmPerPt": 35.27777777777777,
+        "value": "1:100",
+        "verified": true,
+        "source": "xray-engine"
+      },
+      "viewState": {
+        "planPressed": "true",
+        "roofVisible": "false"
+      },
+      "expectedRed": {
+        "injectedFault": "Marked the otherwise valid plan scale unverified while preserving the rendered trace model",
+        "status": "Set and verify the scale in Takeoff (Measure, Pick two points, Lock scale) to see the traced building. Nothing is guessed.",
+        "resultVisible": false
+      }
+    }
+  ],
+  "failure": "Expected-red confirmed at both viewports: marking the scale unverified made Measure distance refuse with the explicit Takeoff scale message.",
+  "finishedAt": "2026-10-28T08:00:26.838Z"
+}

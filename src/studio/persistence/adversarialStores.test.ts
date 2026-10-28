@@ -25,6 +25,9 @@ import { PROJECT_REGISTRY_KEY, readRegistryStrict, serializeRegistry, emptyRegis
 import { isStorageFullFailure, plainStorageMessage, storageFailureReason, storageWriteFailure } from "../../lib/storageFailure.ts";
 import { STORAGE_FULL_SENTENCE } from "../../lib/storageErrors.ts";
 import { modelViewRecordKey, invalidateModelViews, publishModelView, readStoredModelView, recordModelView, writeStoredModelView } from "../modelViewSnapshot.ts";
+import { createModelRevision, modelRevisionArchive, modelRevisionStorageKey, readModelRevisions, writeModelRevisions } from "../modelComparison.ts";
+import { createModelIssue, modelIssueArchive, modelIssueStorageKey, readModelIssues, writeModelIssues } from "../modelIssues.ts";
+import { createModelPresentation, modelPresentationArchive, modelPresentationStorageKey, readModelPresentation, writeModelPresentation } from "../modelPresentation.ts";
 
 /**
  * Q-12: a standing adversarial suite over every store that holds a person's work. Each store is described once, by an adapter, and
@@ -60,6 +63,13 @@ const ID = "job-adversarial";
 const OTHER = "job-someone-else";
 const once = <T,>(make: () => T) => { let value: T | undefined; return () => (value ??= make()); };
 const sessionOf = (s: { raw: string | null; blocked: boolean }) => ({ raw: s.raw, blocked: s.blocked });
+const reviewView = (projectId: string) => {
+  invalidateModelViews(null, null, null);
+  return publishModelView({ projectId, documentId: "drawing-a", sourceSha256: "a".repeat(64), sceneId: "model-a", sceneSha256: "c".repeat(64), selection: "wall-a",
+    view: { wireframe: false, roof: true, cutaway: false, explode: false, plan: false, level: "all" },
+    camera: { projection: "perspective", position: [2, 2, 2], target: [0, 0, 0], up: [0, 1, 0], zoom: 1, near: 0.1, far: 100,
+      projectionMatrix: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1] } });
+};
 
 const adapters: Adapter[] = [
   (() => {
@@ -151,6 +161,39 @@ const adapters: Adapter[] = [
       load: storage => { held = readSheetReferences(storage, ID); return { blocked: held.blocked, raw: held.raw }; },
       save: (storage, _s) => { const key = sheetReferencesKey(ID), before = storage.getItem(key); const next = saveSheetReferences(storage, held, [...held.value, ref("added")]); return !next.blocked && next.error === null && storage.getItem(key) !== before; },
       refusesWhenBlocked: true } satisfies Adapter;
+  })(),
+  (() => {
+    const sceneId = "model-a";
+    const revision = (projectId: string, label: string) => createModelRevision({
+      identity: { projectId, documentId: "drawing-a", sourceSha256: "a".repeat(64), sceneId, sceneSha256: "c".repeat(64) },
+      label, objects: [{ id: "wall-a", label: "Wall A" }],
+    }, { id: `revision-${label}`, now: "2026-10-28T00:00:00.000Z" });
+    const archive = (projectId: string, label: string) => modelRevisionArchive(projectId, sceneId, [revision(projectId, label)]);
+    const key = modelRevisionStorageKey(ID, sceneId);
+    return { name: "model revision history", key, valid: () => archive(ID, "Baseline"), otherWriter: () => archive(ID, "Updated"), otherProject: () => archive(OTHER, "Foreign"),
+      load: storage => { const raw = storage.getItem(key); try { readModelRevisions(storage, ID, sceneId); return { blocked: false, raw }; } catch { return { blocked: true, raw }; } },
+      save: (storage, _session) => { const before = storage.getItem(key); return writeModelRevisions(storage, ID, sceneId, [revision(ID, "Saved"), revision(ID, "Saved second")]) && storage.getItem(key) !== before; },
+      refusesWhenBlocked: true, staleApplies: false } satisfies Adapter;
+  })(),
+  (() => {
+    const issue = (projectId: string, title: string) => createModelIssue({ projectId, title, author: "Review name", references: ["wall-a"], modelView: reviewView(projectId) },
+      { id: `issue-${title}`, now: "2026-10-28T00:00:00.000Z" });
+    const archive = (projectId: string, title: string) => modelIssueArchive(projectId, [issue(projectId, title)]);
+    const key = modelIssueStorageKey(ID);
+    return { name: "model issues", key, valid: once(() => archive(ID, "North wall")), otherWriter: once(() => archive(ID, "Roof edge")), otherProject: once(() => archive(OTHER, "Foreign issue")),
+      load: storage => { const raw = storage.getItem(key); try { readModelIssues(storage, ID); return { blocked: false, raw }; } catch { return { blocked: true, raw }; } },
+      save: (storage, _session) => { const before = storage.getItem(key); return writeModelIssues(storage, ID, [issue(ID, "Updated issue")]) && storage.getItem(key) !== before; },
+      refusesWhenBlocked: true, staleApplies: false } satisfies Adapter;
+  })(),
+  (() => {
+    const identity = (projectId: string) => ({ projectId, documentId: "drawing-a", sourceSha256: "a".repeat(64), sceneId: "model-a", sceneSha256: "c".repeat(64) });
+    const presentation = (projectId: string, id: string) => createModelPresentation(identity(projectId), reviewView(projectId), { id: `presentation-${id}`, now: "2026-10-28T00:00:00.000Z" });
+    const key = modelPresentationStorageKey(identity(ID));
+    const archive = (projectId: string, id: string) => modelPresentationArchive(presentation(projectId, id));
+    return { name: "model presentation", key, valid: once(() => archive(ID, "one")), otherWriter: once(() => archive(ID, "two")), otherProject: once(() => archive(OTHER, "foreign")),
+      load: storage => { const raw = storage.getItem(key); try { const record = readModelPresentation(storage, identity(ID)); return { blocked: raw !== null && record === null, raw }; } catch { return { blocked: true, raw }; } },
+      save: (storage, _session) => { const before = storage.getItem(key); return writeModelPresentation(storage, presentation(ID, "updated")) && storage.getItem(key) !== before; },
+      refusesWhenBlocked: true, staleApplies: false } satisfies Adapter;
   })(),
 ];
 
@@ -248,7 +291,8 @@ test("every persisted data store has an adversarial adapter: a new key family fa
   const families = new Set<string>();
   for (const path of sources) for (const m of readFileSync(path, "utf8").matchAll(/["'`](xray:[a-z0-9-]+)/g)) families.add(m[1]);
   const covered = new Set(["xray:architect", "xray:project-materials", "xray:source-takeoff", "xray:price-books", "xray:component-inventory", "xray:fencing-job", "xray:projects",
-    "xray:scale-recovery", "xray:project-shelf", "xray:reference-price-sheet", "xray:connection-trial", "xray:bom-state", "xray:migration-audit", "xray:project-workspace-settings", "xray:model-view-record", "xray:building-appearance", "xray:framing-defaults", "xray:fencing-recipe-state", "xray:export-log", "xray:sheet-references"]);
+    "xray:scale-recovery", "xray:project-shelf", "xray:reference-price-sheet", "xray:connection-trial", "xray:bom-state", "xray:migration-audit", "xray:project-workspace-settings", "xray:model-view-record", "xray:building-appearance", "xray:framing-defaults", "xray:fencing-recipe-state", "xray:export-log", "xray:sheet-references",
+    "xray:model-revisions", "xray:model-issues", "xray:model-presentation"]);
   // Layout, preference, event and marker keys: losing or corrupting one costs a panel position, not work.
   const notDataStores = new Set([
     "xray:rail-layout", "xray:expand-top-row", "xray:open-project-menu", "xray:last-pane", "xray:design-mode", "xray:open-worksheet", "xray:industry-worksheet", "xray:next-steps-hidden", "xray:monkey-tab", "xray:monkey", "xray:visual-settings-width", "xray:editing-workspace", "xray:draftsman-dock", "xray:assistant-rail",

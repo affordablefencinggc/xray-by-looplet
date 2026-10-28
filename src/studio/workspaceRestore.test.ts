@@ -3,11 +3,13 @@ import assert from "node:assert/strict";
 import { executeWorkspaceRestore, type RestoreOperation, type RestorePorts, type RestoreMutation } from "./workspaceRestore.ts";
 import { planRestoreMutations, validateRestorePlan } from "./workspaceRestorePlan.ts";
 import { createDefaultJob } from "./domain.ts";
-import { BACKUP_FORMAT, BACKUP_PREVIOUS_FORMAT, emptyBackupRecords, type ProjectBackup } from "./projectBackup.ts";
+import { BACKUP_FORMAT, BACKUP_PREVIOUS_FORMAT, BACKUP_PREVIOUS_V2_FORMAT, emptyBackupRecords, type ProjectBackup } from "./projectBackup.ts";
 import { FENCING_JOB_STORAGE_KEY } from "./persistence.ts";
 import { shelfKey } from "./projectRegistry.ts";
 import { LEGACY_REFERENCE_PRICE_SHEET_KEY, referencePriceSheetKey } from "./pricing/referencePriceSheet.ts";
 import { modelViewRecordKey } from "./modelViewSnapshot.ts";
+import { parseStoredModelViewRecord } from "./modelViewSnapshot.ts";
+import { createModelIssue, modelIssueArchive, modelIssueStorageKey } from "./modelIssues.ts";
 import { inspectPlanBytes } from "./documents.ts";
 import { encodeBackupBytes } from "./projectBackup.ts";
 import { priceBookKey } from "./pricing/priceBooks.ts";
@@ -110,14 +112,15 @@ test("planner shelves the previous project, restores absent records and validate
   await assert.rejects(validateRestorePlan(operation, backup), /allowed storage/);
 });
 
-for (const format of [BACKUP_PREVIOUS_FORMAT, BACKUP_FORMAT] as const) test(`planner preserves omitted price books and sheet organisation in ${format}`, async () => {
+for (const format of [BACKUP_PREVIOUS_V2_FORMAT, BACKUP_PREVIOUS_FORMAT, BACKUP_FORMAT] as const) test(`planner preserves omitted price books and sheet organisation in ${format}`, async () => {
   const plan = await inspectPlanBytes({ name: "Synthetic sheet.svg", bytes: new TextEncoder().encode('<svg xmlns="http://www.w3.org/2000/svg"><path d="M0 0L10 0"/></svg>'), source: "web" });
   const target = { ...createDefaultJob(), documents: [plan.revision], activeDocumentId: plan.revision.id };
   const current = createDefaultJob();
   const backup: ProjectBackup = { format, createdAt: new Date().toISOString(), name: "Old snapshot", job: target, records: emptyBackupRecords(), assets: [] };
   delete backup.records.priceBooks;
   delete backup.records.sheetMetadata;
-  if (format === BACKUP_PREVIOUS_FORMAT) delete backup.records.modelViews;
+  if (format === BACKUP_PREVIOUS_V2_FORMAT) { delete backup.records.modelViews; delete backup.records.modelIssues; }
+  if (format === BACKUP_PREVIOUS_FORMAT) delete backup.records.modelIssues;
   const priceKey = priceBookKey(target.id);
   const sheetKey = sheetLifecycleStorageKey(sheetSourceIdentity(target.id, plan.revision)!);
   const saved = new Map([[priceKey, "saved price books"], [sheetKey, "saved sheet order and bookmarks"]]);
@@ -155,6 +158,36 @@ test("planner restores saved views and removes same-project document views omitt
   const operation: RestoreOperation = { ...harness().saved(), phase: "prepared", backup: JSON.stringify(backup),
     plan: { mutations, recoveryBackupId: crypto.randomUUID(), targetId: target.id, targetName: target.name } };
   await validateRestorePlan(operation, backup);
+});
+
+test("planner restores project model issues and preserves them for older packages that omitted the record", async () => {
+  const first = await inspectPlanBytes({ name: "Synthetic issues.svg", bytes: new TextEncoder().encode('<svg xmlns="http://www.w3.org/2000/svg"><path d="M0 0L10 0"/></svg>'), source: "web" });
+  const target = { ...createDefaultJob(), documents: [first.revision], activeDocumentId: first.revision.id };
+  const viewRaw = JSON.stringify({ schema: "xray.model-view/v3", projectId: target.id, documentId: first.revision.id, sourceSha256: first.revision.sha256,
+    sceneId: "synthetic-scene", sceneSha256: "d".repeat(64), view: { wireframe: false, roof: true, cutaway: false, explode: false, plan: false, level: "all" },
+    capturedAt: "2026-10-27T00:00:00.000Z", selection: "wall-a", annotation: "Saved issue view",
+    camera: { projection: "perspective", position: [1, 2, 3], target: [0, 0, 0], up: [0, 1, 0], zoom: 1, near: 0.05, far: 100,
+      projectionMatrix: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1] } });
+  const view = parseStoredModelViewRecord(viewRaw, target.id, first.revision.id, first.revision.sha256!)!;
+  const issue = createModelIssue({ projectId: target.id, title: "Synthetic wall review", author: "Alex", references: ["wall-a"], modelView: view },
+    { id: "issue-restore", now: "2026-10-28T00:00:00.000Z" });
+  const backup: ProjectBackup = { format: BACKUP_FORMAT, createdAt: new Date().toISOString(), name: "Issue snapshot", job: target,
+    records: { ...emptyBackupRecords(), modelIssues: modelIssueArchive(target.id, [issue]) },
+    assets: [{ id: first.binary.documentId, kind: "plan", name: first.binary.name, mimeType: first.binary.mimeType, sha256: first.binary.sha256,
+      bytesBase64: encodeBackupBytes(first.binary.bytes.slice().buffer) }] };
+  const current = { ...target, revision: target.revision + 1 };
+  const key = modelIssueStorageKey(target.id), existing = modelIssueArchive(target.id, []);
+  const read = async (_storage: string, address: string) => address === FENCING_JOB_STORAGE_KEY ? JSON.stringify(current) : address === key ? existing : null;
+  const mutations = await planRestoreMutations(backup, false, read);
+  assert.equal(mutations.find(item => item.key === key)?.before, existing);
+  assert.equal(mutations.find(item => item.key === key)?.after, backup.records.modelIssues);
+  const operation: RestoreOperation = { ...harness().saved(), phase: "prepared", backup: JSON.stringify(backup),
+    plan: { mutations, recoveryBackupId: crypto.randomUUID(), targetId: target.id, targetName: target.name } };
+  await validateRestorePlan(operation, backup);
+
+  const old = structuredClone(backup); old.format = BACKUP_PREVIOUS_FORMAT; delete old.records.modelIssues;
+  assert.equal((await planRestoreMutations(old, false, read)).some(item => item.key === key), false,
+    "a v3 package that predates model issues leaves any current issue data untouched");
 });
 
 test("industry restore distinguishes missing snapshots from explicit absence and exact saved inputs", async () => {

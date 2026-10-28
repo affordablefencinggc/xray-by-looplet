@@ -1,5 +1,5 @@
 import { planHighlightFor, type PlanHighlight } from "./planTraceHighlight.ts";
-import { toggleHiddenKind, traceKindLabel, traceKinds, visibleIdentities } from "./planTraceVisibility.ts";
+import { traceKindLabel } from "./planTraceVisibility.ts";
 import { firstVisible, movedLikeADrag, pickWithAssist } from "./pickAssist.ts";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
@@ -11,9 +11,26 @@ import { attachOrbitKeyboard, revealCanvas } from "./orbitKeyboard.ts";
 import { BLANK_VIEW_MESSAGE, canvasIsBlank } from "./canvasBlank.ts";
 import { clearViewRestore, pendingViewRestore, publishModelView, recordedViewForExport } from "./modelViewSnapshot.ts";
 import { withRecordedViewNote } from "./recordedViewPng.ts";
-import { TRACE_RESTORE_STALE, traceRestoreAction, traceSceneDigest, traceViewInput, type TraceBinding } from "./traceRecord.ts";
+import { TRACE_RESTORE_STALE, traceRestoreAction, traceSceneDigest, traceSceneId, traceViewInput, type TraceBinding } from "./traceRecord.ts";
 import { GLOSSARY } from "./glossary.ts";
 import { setMaterialTransparency } from "./materialTransparency.ts";
+import { SCALE_NEEDED_MESSAGE } from "./planTraceGate.ts";
+import {
+  measureModelSegment,
+  measurementCalibrationIdentity,
+  measurementScaleForModel,
+  modelMeshPrecisionMm,
+  type MeasurementPoint,
+  type ModelMeasurementCalibration,
+  type ModelMeasurementResult,
+} from "./modelMeasurement.ts";
+import { ModelVisibilityControls } from "./ModelVisibilityControls.tsx";
+import { collectVisibilityFacets, EMPTY_MODEL_VISIBILITY, visibilityFacet, visibleObjectIds, type ModelVisibility, type VisibilityFacet, type VisibilityObject } from "./modelVisibility.ts";
+import { createModelSection, modelSectionPlanes, sectionCapSurfaces, sectionForModelBounds, threeSectionPlanes, type ModelSection } from "./modelSection.ts";
+import { ModelSectionControls } from "./ModelSectionControls.tsx";
+import { ModelReviewControls } from "./ModelReviewControls.tsx";
+import { ModelIntegrityControls } from "./ModelIntegrityControls.tsx";
+import type { ModelIntegrityFinding } from "./modelIntegrity.ts";
 
 type Props = {
   model: PresentationModel | null;
@@ -30,6 +47,8 @@ type Props = {
   onSelectedChange?: (id: string | null) => void;
   /** The plan trace only: the project, drawing and source this trace belongs to. With it the viewer publishes its camera, so the Render page can record it and put it back. */
   recordBinding?: TraceBinding;
+  /** Only a verified printed or locked Takeoff scale can authorize 3D measurement. */
+  measurementCalibration?: ModelMeasurementCalibration | null;
 };
 
 type InstanceGroup = { mesh: THREE.InstancedMesh; edges: THREE.LineSegments; parts: PresentationPart[]; edgePositions: Float32Array; color: string; selectedColor: string };
@@ -38,6 +57,7 @@ type SceneControls = {
   setView: (view: "plan" | "iso") => void;
   fit: () => void;
   setWireframe: (enabled: boolean) => void;
+  setSection: (section: ModelSection) => void;
   render: () => void;
   restoreCamera: (camera: { position: readonly number[]; target: readonly number[]; up: readonly number[]; zoom: number; near: number; far: number }) => void;
 };
@@ -45,7 +65,7 @@ type SceneControls = {
 const TYPE_COLOR_TOKENS = ["--color-model-part-one", "--color-model-part-two", "--color-model-part-three"];
 
 /** Interactive, source-bound CAD component view; it does not invent missing parts. */
-export function SourceModelViewer({ model, planName, message, mode = "components", modelRevision, visibleNodeIds, onShowOnPlan, initialSelectedId = null, onSelectedChange, recordBinding }: Props) {
+export function SourceModelViewer({ model, planName, message, mode = "components", modelRevision, visibleNodeIds, onShowOnPlan, initialSelectedId = null, onSelectedChange, recordBinding, measurementCalibration }: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
   const { publish: publishSourceModelParts, clear: clearSourceModelParts } = useSourceModelParts();
   const controlsRef = useRef<SceneControls | null>(null);
@@ -55,6 +75,7 @@ export function SourceModelViewer({ model, planName, message, mode = "components
   const directGroupsRef = useRef<DirectMeshGroup[]>([]);
   const viewRef = useRef<"plan" | "iso">("iso");
   const [selectedId, setSelectedId] = useState<string | null>(initialSelectedId);
+  const [integrityIsolationIds, setIntegrityIsolationIds] = useState<Set<string> | null>(null);
   useEffect(() => { onSelectedChange?.(selectedId); }, [selectedId, onSelectedChange]);
   const [view, setView] = useState<"plan" | "iso">("iso");
   const [wireframe, setWireframe] = useState(mode === "plan-trace");
@@ -63,19 +84,79 @@ export function SourceModelViewer({ model, planName, message, mode = "components
   const [search, setSearch] = useState("");
   const isPlanTrace = mode === "plan-trace";
   const isFraming = mode === "framing";
-  // Plan trace view: kinds of object the person has hidden (the roof covers the openings), on top of any list the caller gave.
-  const [hiddenKinds, setHiddenKinds] = useState<ReadonlySet<string>>(() => new Set());
+  const [visibility, setVisibility] = useState<ModelVisibility>(EMPTY_MODEL_VISIBILITY);
+  const sectionBounds = useMemo(() => model ? {
+    min: [model.bounds.min[0], model.bounds.min[2], -model.bounds.max[1]] as const,
+    max: [model.bounds.max[0], model.bounds.max[2], -model.bounds.min[1]] as const,
+  } : null, [model]);
+  const [section, setSection] = useState<ModelSection | null>(null);
+  const sectionRef = useRef<ModelSection | null>(section);
+  sectionRef.current = section;
+  useEffect(() => { if (section) controlsRef.current?.setSection(section); }, [section]);
   // R-08: the plan trace publishes its camera. The scene effect reads these, so a draw always publishes the options on screen.
-  const hiddenKindsRef = useRef<ReadonlySet<string>>(hiddenKinds);
-  hiddenKindsRef.current = hiddenKinds;
+  const visibilityRef = useRef<ModelVisibility>(visibility);
+  visibilityRef.current = visibility;
   const [sceneDigest, setSceneDigest] = useState<string | null>(null);
   const recordRef = useRef<{ binding: TraceBinding | undefined; digest: string | null; mode: "plan-trace" | "framing" }>({ binding: recordBinding, digest: null, mode: "plan-trace" });
   const [sceneVersion, setSceneVersion] = useState(0);
   const [restoreNote, setRestoreNote] = useState<string | null>(null);
-  const visibleIdSet = useMemo(
-    () => visibleIdentities(model?.objects ?? [], visibleNodeIds === undefined ? null : new Set(visibleNodeIds), isPlanTrace ? hiddenKinds : new Set()),
-    [visibleNodeIds, hiddenKinds, model, isPlanTrace],
+  const [measuring, setMeasuring] = useState(false);
+  const [measurementPoints, setMeasurementPoints] = useState<MeasurementPoint[]>([]);
+  const [measurementResult, setMeasurementResult] = useState<ModelMeasurementResult | null>(null);
+  const [measurementStatus, setMeasurementStatus] = useState<string | null>(null);
+  const measurementCalibrationKey = measurementCalibrationIdentity(measurementCalibration);
+  const measurementScale = useMemo(
+    () => measurementScaleForModel(measurementCalibration, model?.source.units ?? ""),
+    [measurementCalibrationKey, model?.source.units],
   );
+  const measurementPrecisionMm = useMemo(() => {
+    if (!measurementScale || !model) return null;
+    const meshes = model.objects.flatMap((part) => part.mesh ? [{ positions: part.mesh.positions }] : []);
+    return modelMeshPrecisionMm(meshes, measurementScale.millimetresPerModelUnit);
+  }, [measurementScale, model]);
+  const measurementStateRef = useRef({
+    active: false,
+    points: [] as MeasurementPoint[],
+    scale: measurementScale,
+    accuracyMm: measurementPrecisionMm,
+  });
+  measurementStateRef.current = {
+    active: measuring,
+    points: measurementPoints,
+    scale: measurementScale,
+    accuracyMm: measurementPrecisionMm,
+  };
+  useEffect(() => {
+    const cancelOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || !measurementStateRef.current.active) return;
+      event.preventDefault();
+      setMeasuring(false);
+      setMeasurementPoints([]);
+      setMeasurementStatus("Measurement cancelled.");
+    };
+    window.addEventListener("keydown", cancelOnEscape);
+    return () => window.removeEventListener("keydown", cancelOnEscape);
+  }, []);
+  const visibilityObjects = useMemo<VisibilityObject[]>(() => (model?.objects ?? []).map((part) => {
+    const facets: VisibilityFacet[] = [];
+    const kind = visibilityFacet("kind", part.type, traceKindLabel(part.type));
+    if (kind) facets.push(kind);
+    const layer = part.source.layer.trim();
+    const layerFacet = layer ? visibilityFacet("layer", layer, layer) : null;
+    if (layerFacet) facets.push(layerFacet);
+    const stage = part.source.attributes.alterationStage;
+    if (stage === "before" || stage === "proposed") {
+      const phase = visibilityFacet("phase", stage, stage === "before" ? "Before" : "Proposed");
+      if (phase) facets.push(phase);
+    }
+    return { id: part.nodeId, facets };
+  }), [model]);
+  const visibilityFacets = useMemo(() => collectVisibilityFacets(visibilityObjects), [visibilityObjects]);
+  const visibleByVisibility = useMemo(() => visibleObjectIds(visibilityObjects, visibility), [visibilityObjects, visibility]);
+  const visibleIdSet = useMemo(() => {
+    const allowed = visibleNodeIds === undefined ? null : new Set(visibleNodeIds);
+    return new Set([...visibleByVisibility].filter((id) => (!allowed || allowed.has(id)) && (!integrityIsolationIds || integrityIsolationIds.has(id))));
+  }, [visibleByVisibility, visibleNodeIds, integrityIsolationIds]);
   visibleNodeIdsRef.current = visibleIdSet;
   const visibleObjects = useMemo(
     () => model?.objects.filter((part) => !visibleIdSet || visibleIdSet.has(part.nodeId)) ?? [],
@@ -86,6 +167,34 @@ export function SourceModelViewer({ model, planName, message, mode = "components
     () => visibleObjects.find((part) => part.nodeId === selectedId) ?? null,
     [visibleObjects, selectedId],
   );
+  const integrityMeshes = useMemo(() => (model?.objects ?? []).flatMap(part => part.mesh ? [{
+    id: part.nodeId,
+    label: typeof part.source.attributes.sourceLabel === "string" ? part.source.attributes.sourceLabel : part.type,
+    positions: part.mesh.positions,
+    indices: part.mesh.indices,
+  }] : []), [model]);
+  const isolateIntegrityFinding = (finding: ModelIntegrityFinding) => {
+    const ids = finding.objectIds.filter(id => model?.objects.some(part => part.nodeId === id));
+    if (!ids.length) return;
+    setIntegrityIsolationIds(new Set(ids));
+    setSelectedId(ids[0]!);
+  };
+  const startMeasurement = () => {
+    setMeasurementResult(null);
+    setMeasurementPoints([]);
+    if (!measurementScale) {
+      setMeasuring(false);
+      setMeasurementStatus(SCALE_NEEDED_MESSAGE);
+      return;
+    }
+    if (measurementPrecisionMm === null) {
+      setMeasuring(false);
+      setMeasurementStatus("Measurement is unavailable because this model has no readable mesh coordinates for a precision bound.");
+      return;
+    }
+    setMeasurementStatus("Click two points on visible model surfaces. Coordinates use the model's X/Y plan axes and Z vertical axis.");
+    setMeasuring(true);
+  };
   const planTarget = useMemo(() => {
     if (!selectedPart || !onShowOnPlan) return null;
     const label = typeof selectedPart.source.attributes.sourceLabel === "string" ? selectedPart.source.attributes.sourceLabel : selectedPart.type;
@@ -149,6 +258,7 @@ export function SourceModelViewer({ model, planName, message, mode = "components
     if (canvas) {
       canvas.dataset.visiblePartCount = String(visibleIds.length);
       canvas.dataset.uniqueVisiblePartCount = String(new Set(visibleIds).size);
+      canvas.dataset.visibleObjectIds = JSON.stringify([...new Set(visibleIds)].sort());
     }
     controlsRef.current?.render();
   }, []);
@@ -176,9 +286,14 @@ export function SourceModelViewer({ model, planName, message, mode = "components
     if (first && initialSelectedId) return;
     setSelectedId(null);
     setSearch("");
-    setHiddenKinds(new Set());
+    setVisibility(EMPTY_MODEL_VISIBILITY);
+    setSection(model && sectionBounds ? createModelSection(sectionBounds) : null);
+    setMeasuring(false);
+    setMeasurementPoints([]);
+    setMeasurementResult(null);
+    setMeasurementStatus(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [model?.source.sha256, modelRevision]);
+  }, [model?.source.sha256, modelRevision, measurementCalibrationKey]);
   useEffect(() => {
     if (model) publishSourceModelParts(model, mode, modelRevision);
     else clearSourceModelParts();
@@ -214,6 +329,7 @@ export function SourceModelViewer({ model, planName, message, mode = "components
     setRendererError(null);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(Math.max(host.clientWidth, 1), Math.max(host.clientHeight, 1));
+    renderer.localClippingEnabled = true;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.05;
@@ -442,13 +558,95 @@ export function SourceModelViewer({ model, planName, message, mode = "components
         for (const [index, edge] of group.edges.entries()) edge.visible = enabled && Boolean(visibleNodeIdsRef.current?.has(group.parts[index]!.nodeId) ?? true);
       }
     };
+    const sectionCaps: THREE.Mesh[] = [];
+    const clearSectionCaps = () => {
+      for (const cap of sectionCaps) {
+        scene.remove(cap);
+        cap.geometry.dispose();
+        const materials = Array.isArray(cap.material) ? cap.material : [cap.material];
+        materials.forEach((material) => material.dispose());
+      }
+      sectionCaps.length = 0;
+    };
+    let sectionSignature = "";
+    const applySections = (next = sectionRef.current ?? (sectionBounds ? createModelSection(sectionBounds) : null)) => {
+      if (!next) return;
+      const sectionData = modelSectionPlanes(next);
+      const clipping = threeSectionPlanes(next);
+      const visibleIds = [...(visibleNodeIdsRef.current ?? [])].sort();
+      const signature = JSON.stringify([next, visibleIds, wireframeRef.current]);
+      if (signature === sectionSignature) return;
+      sectionSignature = signature;
+      const setPlanes = (material: THREE.Material) => { material.clippingPlanes = clipping; material.needsUpdate = true; };
+      for (const group of instanceGroups) {
+        for (const material of Array.isArray(group.mesh.material) ? group.mesh.material : [group.mesh.material]) setPlanes(material);
+        for (const material of Array.isArray(group.edges.material) ? group.edges.material : [group.edges.material]) setPlanes(material);
+      }
+      for (const group of directGroups) {
+        for (const mesh of group.meshes) for (const material of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) setPlanes(material);
+        for (const edge of group.edges) for (const material of Array.isArray(edge.material) ? edge.material : [edge.material]) setPlanes(material);
+      }
+      clearSectionCaps();
+      renderer.domElement.dataset.sectionCapCount = "0";
+      if (!sectionData.length || wireframeRef.current) return;
+      const addCaps = (positions: number[], indices: number[], sourceMaterial: THREE.Material, ownerId: string) => {
+        for (const surface of sectionCapSurfaces(positions, indices, sectionData)) {
+          const geometry = new THREE.BufferGeometry();
+          geometry.setAttribute("position", new THREE.Float32BufferAttribute(surface.positions, 3));
+          geometry.setIndex(surface.indices);
+          geometry.computeVertexNormals();
+          const material = sourceMaterial.clone();
+          material.side = THREE.DoubleSide;
+          material.clippingPlanes = clipping.filter((_, index) => index !== surface.planeIndex);
+          material.needsUpdate = true;
+          const cap = new THREE.Mesh(geometry, material);
+          cap.userData.sectionCapFor = ownerId;
+          cap.frustumCulled = false;
+          cap.renderOrder = 1;
+          scene.add(cap);
+          sectionCaps.push(cap);
+        }
+      };
+      for (const group of directGroups) group.parts.forEach((part, index) => {
+        const mesh = group.meshes[index]!;
+        if (!mesh.visible) return;
+        const position = mesh.geometry.getAttribute("position");
+        const positions = Array.from(position.array as ArrayLike<number>);
+        const indices = mesh.geometry.index?.array ? Array.from(mesh.geometry.index.array) : Array.from({ length: position.count }, (_, vertex) => vertex);
+        const material = Array.isArray(mesh.material) ? mesh.material[0]! : mesh.material;
+        addCaps(positions, indices, material, part.nodeId);
+      });
+      for (const group of instanceGroups) {
+        const position = group.mesh.geometry.getAttribute("position");
+        const sourcePositions = Array.from(position.array as ArrayLike<number>);
+        const indices = group.mesh.geometry.index?.array ? Array.from(group.mesh.geometry.index.array) : Array.from({ length: position.count }, (_, vertex) => vertex);
+        const matrix = new THREE.Matrix4();
+        group.mesh.updateMatrixWorld(true);
+        group.parts.forEach((part, index) => {
+          if (!visibleNodeIdsRef.current?.has(part.nodeId)) return;
+          group.mesh.getMatrixAt(index, matrix);
+          matrix.premultiply(group.mesh.matrixWorld);
+          const transformed = sourcePositions.slice();
+          const point = new THREE.Vector3();
+          for (let offset = 0; offset < transformed.length; offset += 3) {
+            point.set(transformed[offset]!, transformed[offset + 1]!, transformed[offset + 2]!).applyMatrix4(matrix);
+            transformed[offset] = point.x; transformed[offset + 1] = point.y; transformed[offset + 2] = point.z;
+          }
+          addCaps(transformed, indices, Array.isArray(group.mesh.material) ? group.mesh.material[0]! : group.mesh.material, part.nodeId);
+        });
+      }
+      renderer.domElement.dataset.sectionCapCount = String(sectionCaps.length);
+    };
+    let requestDraw: () => void = () => {};
+    const setSection = (next: ModelSection) => { sectionRef.current = next; applySections(next); requestDraw(); };
     // The plan trace publishes the camera it is showing, so Record camera on the Render page can keep it (and Restore camera put it back).
     const publishTraceView = () => {
       const record = recordRef.current;
       if (!record.binding || !record.digest) return;
       try {
         publishModelView(traceViewInput({
-          binding: record.binding, mode: record.mode, sceneSha256: record.digest, wireframe: wireframeRef.current, roofVisible: !hiddenKindsRef.current.has("roof"), plan: viewRef.current === "plan",
+          binding: record.binding, mode: record.mode, sceneSha256: record.digest, wireframe: wireframeRef.current, roofVisible: !visibilityRef.current.hidden.includes("kind:roof"), plan: viewRef.current === "plan", visibility: visibilityRef.current,
+          section: sectionRef.current ?? (sectionBounds ? createModelSection(sectionBounds) : undefined),
           selection: selectedRef.current,
           camera: { position: camera.position.toArray() as [number, number, number], target: orbit.target.toArray() as [number, number, number], up: camera.up.toArray() as [number, number, number], zoom: camera.zoom, near: camera.near, far: camera.far, projectionMatrix: camera.projectionMatrix.toArray() },
         }));
@@ -460,17 +658,19 @@ export function SourceModelViewer({ model, planName, message, mode = "components
       pendingFrame = requestAnimationFrame(() => {
         pendingFrame = 0;
         const moving = orbit.update();
+        applySections();
         renderer.render(scene, camera);
         publishTraceView();
         if (moving) draw();
       });
     };
+    requestDraw = draw;
     orbit.addEventListener("change", draw);
     const restoreCamera: SceneControls["restoreCamera"] = (c) => {
       camera.position.fromArray([...c.position]); orbit.target.fromArray([...c.target]); camera.up.fromArray([...c.up]);
       camera.zoom = c.zoom; camera.updateProjectionMatrix(); camera.lookAt(orbit.target); orbit.update(); draw();
     };
-    controlsRef.current = { setView, fit, setWireframe: setWireframeMode, render: draw, restoreCamera };
+    controlsRef.current = { setView, fit, setWireframe: setWireframeMode, setSection, render: draw, restoreCamera };
     setSceneVersion((n) => n + 1);
     // R-14: the canvas takes focus and the orbit, pan, zoom and fit controls work from the keyboard as well as the pointer.
     const detachKeyboard = attachOrbitKeyboard({ canvas: renderer.domElement, camera: () => camera, controls: () => orbit, fit: () => { fit(); orbit.update(); draw(); }, invalidate: draw });
@@ -479,25 +679,45 @@ export function SourceModelViewer({ model, planName, message, mode = "components
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
     // The id of the nearest VISIBLE part a ray through this client point hits, or null. Hidden parts are passed over: a hidden roof still sits above the walls and openings.
-    const partAt = (clientX: number, clientY: number): string | null => {
+    const meshObjects = [
+      ...instanceGroups.map((group) => group.mesh),
+      ...directGroups.flatMap((group) => group.meshes),
+    ];
+    const nodeIdForHit = (hit: THREE.Intersection): string | null => {
+      if (hit.instanceId === undefined) {
+        const nodeId = hit.object.userData.sourceNodeId;
+        return typeof nodeId === "string" ? nodeId : null;
+      }
+      return instanceGroups.find((entry) => entry.mesh === hit.object)?.parts[hit.instanceId]?.nodeId ?? null;
+    };
+    const setRay = (clientX: number, clientY: number): boolean => {
       const rect = renderer.domElement.getBoundingClientRect();
-      if (!rect.width || !rect.height) return null;
+      if (!rect.width || !rect.height) return false;
       pointer.set(
         ((clientX - rect.left) / rect.width) * 2 - 1,
         -((clientY - rect.top) / rect.height) * 2 + 1,
       );
       raycaster.setFromCamera(pointer, camera);
-      const hits = raycaster.intersectObjects([
-        ...instanceGroups.map((group) => group.mesh),
-        ...directGroups.flatMap((group) => group.meshes),
-      ], false);
-      return firstVisible(hits, (hit) => {
-        if (hit.instanceId === undefined) {
-          const nodeId = hit.object.userData.sourceNodeId;
-          return typeof nodeId === "string" ? nodeId : null;
-        }
-        return instanceGroups.find((entry) => entry.mesh === hit.object)?.parts[hit.instanceId]?.nodeId ?? null;
-      }, (nodeId) => !visibleNodeIdsRef.current || visibleNodeIdsRef.current.has(nodeId));
+      return true;
+    };
+    const partAt = (clientX: number, clientY: number): string | null => {
+      if (!setRay(clientX, clientY)) return null;
+      const hits = raycaster.intersectObjects(meshObjects, false);
+      return firstVisible(hits, nodeIdForHit, (nodeId) => !visibleNodeIdsRef.current || visibleNodeIdsRef.current.has(nodeId));
+    };
+    const pointAt = (clientX: number, clientY: number): { nodeId: string; point: MeasurementPoint } | null => {
+      if (!setRay(clientX, clientY)) return null;
+      const hits = raycaster.intersectObjects(meshObjects, false);
+      const hit = hits.find((entry) => {
+        const nodeId = nodeIdForHit(entry);
+        return nodeId !== null && (!visibleNodeIdsRef.current || visibleNodeIdsRef.current.has(nodeId));
+      });
+      if (!hit) return null;
+      const nodeId = nodeIdForHit(hit);
+      if (!nodeId) return null;
+      // The viewer maps model (X,Y,Z-up) to Three.js (X,Z-up,-Y). Convert the
+      // hit back into the model's project coordinates before measuring.
+      return { nodeId, point: [hit.point.x, -hit.point.z, hit.point.y] };
     };
     // A click that just misses (an opening is a box about 25 x 8 px) picks the nearest object within a few pixels; a click that hits is never changed.
     // An orbit or pan drag ends with a click on the canvas too: a press that travelled further than a click is not a pick.
@@ -507,6 +727,37 @@ export function SourceModelViewer({ model, planName, message, mode = "components
       const dragged = movedLikeADrag(pressedAt, { x: event.clientX, y: event.clientY });
       pressedAt = null;
       if (dragged) return;
+      const measurement = measurementStateRef.current;
+      if (measurement.active) {
+        const hit = pointAt(event.clientX, event.clientY);
+        if (!hit) {
+          setMeasurementStatus("No visible model surface was hit. Click a visible wall, opening or roof face.");
+          return;
+        }
+        setSelectedId(hit.nodeId);
+        const points = measurement.points;
+        if (points.length === 0) {
+          setMeasurementPoints([hit.point]);
+          const pointLabel = model.objects.find((part) => part.nodeId === hit.nodeId)?.type ?? "model surface";
+          setMeasurementStatus(`First point picked on ${pointLabel} at ${formatPoint(hit.point, measurement.scale?.units ?? "m")}. Pick the second point.`);
+          return;
+        }
+        const scale = measurement.scale;
+        const accuracyMm = measurement.accuracyMm;
+        const result = scale && accuracyMm !== null
+          ? measureModelSegment(points[0]!, hit.point, scale, accuracyMm)
+          : null;
+        if (!result) {
+          setMeasuring(false);
+          setMeasurementStatus(SCALE_NEEDED_MESSAGE);
+          return;
+        }
+        setMeasurementPoints([points[0]!, hit.point]);
+        setMeasurementResult(result);
+        setMeasuring(false);
+        setMeasurementStatus("Measurement complete. This describes the displayed mesh only.");
+        return;
+      }
       const id = pickWithAssist((dx, dy) => partAt(event.clientX + dx, event.clientY + dy));
       if (id) setSelectedId(id);
     };
@@ -562,7 +813,10 @@ export function SourceModelViewer({ model, planName, message, mode = "components
     wireframeRef.current = pending.view.wireframe;
     setWireframe(pending.view.wireframe);
     controlsRef.current.setWireframe(pending.view.wireframe);
-    setHiddenKinds(pending.view.roof ? new Set() : new Set(["roof"]));
+    const restoredVisibility = pending.visibility ?? EMPTY_MODEL_VISIBILITY;
+    setVisibility(restoredVisibility.hidden.length || pending.view.roof ? restoredVisibility : { hidden: ["kind:roof"] });
+    const restoredSection = pending.section && sectionBounds ? sectionForModelBounds(pending.section, sectionBounds) : (sectionBounds ? createModelSection(sectionBounds) : null);
+    if (restoredSection) { setSection(restoredSection); controlsRef.current.setSection(restoredSection); }
     changeView(pending.view.plan ? "plan" : "iso");
     setSelectedId(pending.selection);
     controlsRef.current.restoreCamera(pending.camera);
@@ -650,10 +904,6 @@ export function SourceModelViewer({ model, planName, message, mode = "components
       <button type="button" className="pill" aria-pressed={wireframe} onClick={changeWireframe}>{wireframe ? "Solid" : "Wireframe"}</button>
       <button type="button" className="pill" onClick={() => { controlsRef.current?.fit(); controlsRef.current?.render(); revealCanvas(hostRef.current?.querySelector("canvas")); }}>Fit</button>
       <button type="button" className="pill" onClick={exportPng} title="Downloads this view; a restored recorded view includes its saved note">PNG</button>
-      {isPlanTrace && model && <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Show or hide kinds of object" data-testid="trace-kinds">
-        <span className="kicker">Show</span>
-        {traceKinds(model.objects.map((part) => part.type)).map((kind) => <button key={kind} type="button" className="pill" aria-pressed={!hiddenKinds.has(kind)} data-kind={kind} onClick={() => setHiddenKinds((current) => toggleHiddenKind(current, kind))}>{traceKindLabel(kind)}</button>)}
-      </div>}
       {isFraming && <ul className="flex basis-full flex-wrap items-center gap-x-3 gap-y-1 pt-1 text-[0.7rem]" aria-label="Framing role colour key" data-testid="framing-role-legend">
         {FRAMING_ROLE_LEGEND.map((role) => <li key={role.type} className="inline-flex items-center gap-1.5 whitespace-nowrap">
           <span className="size-2 rounded-full border border-ink/30" style={{ backgroundColor: FRAMING_ROLE_COLORS[role.type] }} aria-hidden="true" />
@@ -661,6 +911,8 @@ export function SourceModelViewer({ model, planName, message, mode = "components
         </li>)}
       </ul>}
     </header>
+    {model && <ModelVisibilityControls facets={visibilityFacets} value={visibility} onChange={setVisibility} />}
+    {model && section && sectionBounds && <ModelSectionControls value={section} bounds={sectionBounds} units={model.source.units} disabled={!controlsRef.current} onChange={(next) => { setSection(next); controlsRef.current?.setSection(next); }} />}
     <div className="relative min-h-[clamp(20rem,60vh,48rem)] flex-1">
       <div ref={hostRef} className="absolute inset-0" />
       {rendererError && <p role="status" className="absolute inset-x-3 top-3 rounded-panel bg-card/95 p-3 text-sm">{rendererError}</p>}
@@ -674,6 +926,24 @@ export function SourceModelViewer({ model, planName, message, mode = "components
         {isPlanTrace ? "Wall/opening heights and any estimated roof form or pitch are display assumptions." : isFraming ? "Timber members are inferred from traced walls and saved framing rules; the drawing does not show these parts. This is not an engineered design." : `Height: ${selectedPart.heightTier === "given" ? "supplied by the drawing" : "display assumption"}.`} Geometry is for viewing and does not change takeoff quantities.
       </p>}
       {selectedPart && typeof selectedPart.source.attributes.note === "string" && <p className="text-muted sm:col-span-2">{selectedPart.source.attributes.note}</p>}
+      <div className="sm:col-span-2 rounded-panel border border-line bg-card/50 p-2" data-testid="model-measurement">
+        <div className="flex flex-wrap items-center gap-2">
+          <button type="button" className="pill" data-testid="model-measurement-start" aria-pressed={measuring} onClick={startMeasurement}>
+            {measuring ? "Picking measurement points…" : "Measure distance"}
+          </button>
+          {measuring && <button type="button" className="pill" data-testid="model-measurement-cancel" onClick={() => { setMeasuring(false); setMeasurementPoints([]); setMeasurementStatus("Measurement cancelled."); }}>Cancel measurement</button>}
+          {measurementStatus && <p role="status" data-testid="model-measurement-status" className="min-w-0 flex-1">{measurementStatus}</p>}
+        </div>
+        {measurementResult && <div className="mt-2 grid gap-x-4 gap-y-1 text-xs sm:grid-cols-2" data-testid="model-measurement-result" aria-label="Measured distance result">
+          <p><strong>Point A</strong> · X/Y/Z {formatPoint(measurementResult.start, measurementResult.units)} {measurementResult.units}</p>
+          <p><strong>Point B</strong> · X/Y/Z {formatPoint(measurementResult.end, measurementResult.units)} {measurementResult.units}</p>
+          <p><strong>Components</strong> · ΔX {formatCoordinate(measurementResult.components[0], measurementResult.units)} · ΔY {formatCoordinate(measurementResult.components[1], measurementResult.units)} · ΔZ {formatCoordinate(measurementResult.components[2], measurementResult.units)} {measurementResult.units}</p>
+          <p><strong>Distance</strong> · {formatCoordinate(measurementResult.distance, measurementResult.units)} {measurementResult.units}</p>
+          <p className="sm:col-span-2" data-testid="model-measurement-accuracy">
+            <strong>Accuracy basis</strong> · Float32 mesh rounding bound ±{formatAccuracyMm(measurementResult.accuracyMm)} mm. Scale {measurementResult.scaleLabel} from {measurementScaleSourceLabel(measurementResult.scaleSource)} applied ({measurementScale?.mmPerPt.toPrecision(6)} mm/PDF point). {measurementResult.scaleAccuracyEvidence} Source drawing and calibration uncertainty are not included in the mesh bound.
+          </p>
+        </div>}
+      </div>
       {planTarget && onShowOnPlan && <div className="sm:col-span-2"><button type="button" className="pill" data-testid="show-on-plan" onClick={() => onShowOnPlan(planTarget)}>Show on the plan · sheet {planTarget.page}</button></div>}
       <div className="sm:col-span-2">
         <label className="flex flex-wrap items-center gap-2">
@@ -687,6 +957,21 @@ export function SourceModelViewer({ model, planName, message, mode = "components
           {searchResults.length === 20 && <span className="self-center text-muted">Showing up to 20 matches.</span>}
         </div>}
       </div>
+      {model && recordBinding && sceneDigest && <ModelReviewControls projectId={recordBinding.projectId}
+        identity={{ projectId: recordBinding.projectId, documentId: recordBinding.documentId, sourceSha256: recordBinding.sourceSha256,
+          sceneId: traceSceneId(traceMode), sceneSha256: sceneDigest }}
+        objectIds={model.objects.map(part => part.nodeId)}
+        modelObjects={model.objects.map(part => ({
+          id: part.nodeId,
+          label: `${part.type} · ${part.source.layer || part.source.id}`,
+          role: part.type,
+          properties: [part.trade, part.heightTier, part.source.id, part.source.layer, part.box.map(String).join(",")],
+          vertices: part.mesh?.positions,
+          indices: part.mesh?.indices,
+        }))}
+        selectedObjectId={selectedId} onSelectObject={id => setSelectedId(id)} />}
+      {model && <ModelIntegrityControls meshes={integrityMeshes} units={model.source.units} isolated={!!integrityIsolationIds}
+        onIsolate={isolateIntegrityFinding} onClearIsolation={() => setIntegrityIsolationIds(null)} />}
       {message && <p role="status" className="text-muted sm:col-span-2">{message}</p>}
     </footer>
   </section>;
@@ -694,6 +979,29 @@ export function SourceModelViewer({ model, planName, message, mode = "components
 
 function colorToken(element: HTMLElement, name: string): string {
   return getComputedStyle(element).getPropertyValue(name).trim() || "white";
+}
+
+function formatPoint(point: MeasurementPoint, units: string): string {
+  return point.map((value) => formatCoordinate(value, units)).join(", ");
+}
+
+function formatCoordinate(value: number, units: string): string {
+  const digits = units === "m" ? 6 : units === "cm" ? 4 : 3;
+  return value.toFixed(digits);
+}
+
+function formatAccuracyMm(value: number): string {
+  if (value > 0 && value < 0.0001) return "<0.0001";
+  return value < 0.01 ? value.toFixed(4) : value.toFixed(2);
+}
+
+function measurementScaleSourceLabel(source: ModelMeasurementResult["scaleSource"]): string {
+  switch (source) {
+    case "xray-engine": return "engine-verified printed scale";
+    case "takeoff-locked": return "locked Takeoff scale";
+    case "calibration": return "verified calibration";
+    case "manual-calibration": return "user calibration";
+  }
 }
 
 function framingPartLabel(type: string): string {

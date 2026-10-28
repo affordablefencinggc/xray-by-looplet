@@ -1,0 +1,57 @@
+✔ high-rise floor identity survives camera recording and malformed IDs are rejected (2.4786ms)
+✔ records actual structured camera only for the matching document and SHA (0.6504ms)
+✔ published arrays are copied and immutable; recorded view stays separate from later orbit (0.172ms)
+✔ source replacement clears both views while same-source tab changes preserve them (0.1733ms)
+✔ malformed projection, source or nonfinite camera cannot enter the session (0.21ms)
+✔ identical view does not republish while scene and options remain immutable (0.223ms)
+✔ same document and SHA from a copied project never shares a camera or viewer-session key (0.1757ms)
+✔ R-08: a snapshot keeps the selected part and the note typed when it was recorded (0.1295ms)
+✔ R-08: a note over the limit and a malformed selection are refused (0.2046ms)
+✔ R-08: the designed scene publishes a view, but recording a camera for a source drawing is refused with the existing message and records nothing (0.2484ms)
+✔ R-08(b): only validated records for the project's current drawing identities enter a backup (0.5223ms)
+✔ R-07(b): the recorded note is exportable only while camera, scene, selection and display options still match (0.1895ms)
+✔ R-07(b): camera, source and scene changes suppress the old recorded note (0.3952ms)
+✔ R-07(b): a detached pixel-ratio-2 export keeps the note text at the renderer's pixel scale (0.5492ms)
+✔ R-08: a recorded view written to storage reads back with its camera, selection, source identity and note (0.4523ms)
+✔ R-08: a stored record is not adopted for another source, another project, a changed schema or a camera out of bounds (0.7932ms)
+✔ R-08: unreadable stored bytes never throw and never change the store; a failed write leaves what was stored (0.3115ms)
+✔ R-08: a restore request is held until the viewer takes it, and a source change cancels it (0.1037ms)
+✔ R-08: the saved record is additive: other stored records are untouched, a store without it loads nothing, and a record at its largest stays far below the read cap (0.55ms)
+✔ R-08: a view that is oversized or outside the bounds is not written, and what was stored stays (4.3414ms)
+✖ R-04: hidden layer and phase filters reproduce the exact visible identity set (1.1841ms)
+✔ R-04: a stored visibility set round-trips and the old v3 view shape reads as no hidden facets (0.2313ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 21
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 152.1717
+
+✖ failing tests:
+
+test at src\studio\modelViewSnapshot.test.ts:271:1
+✖ R-04: hidden layer and phase filters reproduce the exact visible identity set (1.1841ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'door-1',
+  -   'retained-1'
+    ]
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b/src/studio/modelViewSnapshot.test.ts:281:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'door-1' ],
+    expected: [ 'door-1', 'retained-1' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

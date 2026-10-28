@@ -1,0 +1,1 @@
+The first diagnostic attempt used a strict Playwright locator for `.building-canvas canvas`; this viewer also contains a non-interactive auxiliary canvas. The production proof already selects the interactive first canvas. The diagnostic was corrected to do the same; the initial locator error is retained separately.

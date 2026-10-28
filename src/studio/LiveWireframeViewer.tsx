@@ -592,6 +592,9 @@ export function LiveWireframeViewer({
             onShowOnPlan={(target) => { setPlanHighlight(target); setViewMode("outlines"); }}
             initialSelectedId={pickedId}
             onSelectedChange={setPickedId}
+            measurementCalibration={trace.scene.summary.calibration
+              ? { ...trace.scene.summary.calibration, dimensionCheck: trace.scene.summary.dimensionCheck }
+              : null}
             recordBinding={{ projectId: jobId, documentId: source.documentId, sourceSha256: source.sha256 }}
           />
           {statusLine}

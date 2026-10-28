@@ -9,7 +9,7 @@ import { demonstration } from "./architect/model.ts";
 import { createSheetLifecycle, sheetLifecycleStorageKey, sheetSourceIdentity } from "./sheetLifecycle.ts";
 import { emptyPriceBookLibrary, priceBookKey } from "./pricing/priceBooks.ts";
 import { LEGACY_REFERENCE_PRICE_SHEET_KEY, referencePriceSheetKey } from "./pricing/referencePriceSheet.ts";
-import { BACKUP_FORMAT, backupDigest, encodeBackupBytes, emptyBackupRecords, type ProjectBackup } from "./projectBackup.ts";
+import { BACKUP_FORMAT, BACKUP_PREVIOUS_V2_FORMAT, backupDigest, encodeBackupBytes, emptyBackupRecords, type ProjectBackup } from "./projectBackup.ts";
 import { assessBackupRestore, type BackupRestoreReadPorts } from "./backupRestorePreflight.ts";
 import { modelViewRecordKey } from "./modelViewSnapshot.ts";
 
@@ -117,14 +117,14 @@ describe("read-only backup restore impact", () => {
   it("treats omitted view lists in v2 packages as unsupported and preserves existing view records", async () => {
     const f = await fixture(), document = f.plan.revision, key = modelViewRecordKey(f.target.id, document.id, document.sha256!);
     const previous = recordedView(f.target.id, document.id, document.sha256!, "Keep this note");
-    f.raw.set(key, previous); f.backup.format = "xray.workspace-backup/v2"; delete f.backup.records.modelViews;
+    f.raw.set(key, previous); f.backup.format = BACKUP_PREVIOUS_V2_FORMAT; delete f.backup.records.modelViews; delete f.backup.records.modelIssues;
     const result = await assessBackupRestore(f.backup, f.ports);
     assert.equal(result.rows.find(row => row.key === key)?.action, "unsupported");
     assert.equal(f.raw.get(key), previous);
   });
   it("marks legacy omitted sheet/pricing records unsupported instead of assuming deletion", async () => {
     const f = await fixture(); f.backup.format = "xray.workspace-backup/v1";
-    delete f.backup.records.sheetMetadata; delete f.backup.records.priceBooks; delete f.backup.records.industryDrafts; delete f.backup.records.modelViews;
+    delete f.backup.records.sheetMetadata; delete f.backup.records.priceBooks; delete f.backup.records.industryDrafts; delete f.backup.records.modelViews; delete f.backup.records.modelIssues;
     const result = await assessBackupRestore(f.backup, f.ports);
     assert.equal(result.rows.find(r => r.key === priceBookKey(f.target.id))?.action, "unsupported");
     assert.equal(result.rows.find(r => r.key === sheetLifecycleStorageKey(sheetSourceIdentity(f.target.id, f.plan.revision)!))?.action, "unsupported");

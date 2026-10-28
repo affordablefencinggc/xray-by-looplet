@@ -25,6 +25,7 @@ export const PORTABLE_ARCHIVE_SCHEMA = "xray.portable-archive/v3" as const;
 export const LEGACY_WORKSPACE_FORMAT = "xray.workspace-backup/v2" as const;
 export const LEGACY_WORKSPACE_FORMAT_V1 = "xray.workspace-backup/v1" as const;
 export const WORKSPACE_BACKUP_FORMAT_V3 = "xray.workspace-backup/v3" as const;
+export const WORKSPACE_BACKUP_FORMAT_V4 = "xray.workspace-backup/v4" as const;
 
 const sha256 = z.string().regex(/^[a-f0-9]{64}$/);
 const timestamp = z.string().datetime({ offset: true });
@@ -67,7 +68,7 @@ export const archiveManifestSchema = z
     jobRevision: z.number().int().positive(),
     client: z.string().trim().max(300).nullable().optional(),
     /** Which on-disk format the records payload came from. Drives the reader branch. */
-    sourceFormat: z.enum([LEGACY_WORKSPACE_FORMAT_V1, LEGACY_WORKSPACE_FORMAT, WORKSPACE_BACKUP_FORMAT_V3, PORTABLE_ARCHIVE_SCHEMA]),
+    sourceFormat: z.enum([LEGACY_WORKSPACE_FORMAT_V1, LEGACY_WORKSPACE_FORMAT, WORKSPACE_BACKUP_FORMAT_V3, WORKSPACE_BACKUP_FORMAT_V4, PORTABLE_ARCHIVE_SCHEMA]),
     recordsPath: archivePath,
     // A new project without originals still has a complete workspace record.
     entries: z.array(archiveEntrySchema).min(1).max(2001),

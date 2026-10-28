@@ -4,6 +4,7 @@ import type { SourceBuilding } from "./sourceBuilding.ts";
 import { createBlueprintSheet, type BlueprintSheetResult, type BlueprintSheetMetadata } from "./blueprintSheet.ts";
 import { createArchitecturalDimensioning, type DimensionData } from "./architecturalDimensioning.ts";
 import { generatePlanBook, type BlueprintBookResult } from "./blueprintBook.ts";
+import { setMaterialTransparency } from "./materialTransparency.ts";
 
 export type DraftsmanPhase =
   | "datum_grid"
@@ -470,7 +471,7 @@ export function createMagicPencilDraftsman(options: MagicPencilDraftsmanOptions)
           // Wireframe line visible with drafting pencil weight
           rec.line.visible = true;
           const lineMat = rec.line.material as THREE.LineBasicMaterial;
-          lineMat.transparent = true;
+          setMaterialTransparency(lineMat, true);
           lineMat.opacity = 0.70;
           lineMat.color.set(pencilColor);
 
@@ -514,7 +515,7 @@ export function createMagicPencilDraftsman(options: MagicPencilDraftsmanOptions)
         rec.line.visible = true;
         rec.baseMaterial.visible = false;
         const lineMat = rec.line.material as THREE.LineBasicMaterial;
-        lineMat.transparent = true;
+          setMaterialTransparency(lineMat, true);
         lineMat.opacity = currentOpacity;
         lineMat.color.copy(inkColor);
       }
@@ -542,11 +543,11 @@ export function createMagicPencilDraftsman(options: MagicPencilDraftsmanOptions)
 
         if (isWashed) {
           const depth = Math.min(1, Math.max(0, (washY - rec.minY) / (height * 0.25) + 0.3));
-          rec.baseMaterial.transparent = true;
+          setMaterialTransparency(rec.baseMaterial, true);
           rec.baseMaterial.opacity = rec.targetOpacity * Math.min(1, depth);
           rec.baseMaterial.depthWrite = progress >= 0.99 ? rec.targetOpacity >= 0.99 : false;
         } else {
-          rec.baseMaterial.transparent = true;
+          setMaterialTransparency(rec.baseMaterial, true);
           rec.baseMaterial.opacity = rec.targetOpacity * 0.05 * t;
           rec.baseMaterial.depthWrite = false;
         }
@@ -837,7 +838,7 @@ export function createMagicPencilDraftsman(options: MagicPencilDraftsmanOptions)
       const base = (mesh.userData.baseMaterial as THREE.MeshStandardMaterial) ?? mesh.material;
       base.visible = original.materialVisible;
       base.opacity = original.materialOpacity;
-      base.transparent = original.materialTransparent;
+      setMaterialTransparency(base, original.materialTransparent);
       base.depthWrite = original.materialDepthWrite;
       base.clippingPlanes = original.materialClippingPlanes;
 
@@ -847,7 +848,7 @@ export function createMagicPencilDraftsman(options: MagicPencilDraftsmanOptions)
           const mat = child.material as THREE.LineBasicMaterial;
           mat.opacity = original.lineOpacity;
           mat.color.setHex(original.lineColor);
-          mat.transparent = original.lineTransparent;
+          setMaterialTransparency(mat, original.lineTransparent);
           mat.clippingPlanes = original.lineClippingPlanes;
         }
       }

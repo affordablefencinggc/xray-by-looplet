@@ -20,9 +20,53 @@ import { wallSolids, roofFaces, roofTrims, type Polygon } from "./geometry";
 import { unit, add, mul, wallThickness, type ArchitectProject, type Point } from "./model";
 import { LIFECYCLE_APPEARANCE, LIFECYCLE_STATUSES, lifecycleElementCounts } from "./lifecycleAppearance.ts";
 import type { LifecycleStatus } from "./lifecycle.ts";
+import { useMemo } from "react";
+import { ModelVisibilityControls } from "../ModelVisibilityControls.tsx";
+import { EMPTY_MODEL_VISIBILITY, alterationStageFacets, collectVisibilityFacets, readStoredModelVisibility, visibilityFacet, visibleObjectIds, writeStoredModelVisibility, type ModelVisibility, type VisibilityFacet, type VisibilityObject } from "../modelVisibility.ts";
+import { createModelSection, modelSectionPlanes, readStoredModelSection, sectionCapSurfaces, threeSectionPlanes, writeStoredModelSection, type ModelBounds, type ModelSection } from "../modelSection.ts";
+import { ModelSectionControls } from "../ModelSectionControls.tsx";
 
 type Architect3DScope = { projectId: string; revision: number; generation: number };
 type ProjectScoped<T> = { projectId: string; value: T };
+type ProjectRevisionScoped<T> = { projectId: string; revision: number; value: T };
+
+function architectVisibilityObjects(project: ArchitectProject): VisibilityObject[] {
+  const facetsFor = (kind: string, label: string, status: string | null | undefined, layers: readonly string[] = []): VisibilityFacet[] => {
+    const facets: VisibilityFacet[] = [];
+    const kindFacet = visibilityFacet("kind", kind, label);
+    if (kindFacet) facets.push(kindFacet);
+    for (const layer of layers) {
+      const layerFacet = visibilityFacet("layer", layer, layer);
+      if (layerFacet) facets.push(layerFacet);
+    }
+    facets.push(...alterationStageFacets(status));
+    return facets;
+  };
+  return [
+    ...project.walls.map((wall) => ({ id: wall.id, facets: facetsFor("wall", "Walls", wall.lifecycle?.status, wall.layers.map((layer) => layer.name)) })),
+    ...project.openings.filter((opening) => opening.kind !== "void").map((opening) => ({ id: opening.id, facets: facetsFor("opening", "Openings", opening.lifecycle?.status) })),
+    ...project.slabs.map((slab) => ({ id: slab.id, facets: facetsFor("slab", "Slabs", slab.lifecycle?.status) })),
+    ...project.roofs.map((roof) => ({ id: roof.id, facets: facetsFor("roof", "Roofs", roof.lifecycle?.status) })),
+  ];
+}
+
+function architectModelBounds(project: ArchitectProject): ModelBounds {
+  const planPoints = [
+    ...project.walls.flatMap((wall) => [wall.a, wall.b]),
+    ...project.slabs.flatMap((slab) => slab.points),
+    ...project.roofs.flatMap((roof) => roof.points),
+  ];
+  const x = planPoints.map((point) => point[0] / 1000), z = planPoints.map((point) => point[1] / 1000);
+  const levels: ArchitectProject["levels"] = project.levels.length ? project.levels : [{ id: "section-fallback", name: "Ground", elevation: 0, height: 2700 }];
+  const bottom = Math.min(...levels.map((level) => level.elevation / 1000), ...project.slabs.map((slab) => (levels.find((level) => level.id === slab.levelId)?.elevation ?? 0) / 1000 - slab.thickness / 1000));
+  const top = Math.max(...project.walls.map((wall) => ((levels.find((level) => level.id === wall.levelId)?.elevation ?? 0) + wall.height) / 1000), ...project.roofs.map((roof) => ((levels.find((level) => level.id === roof.levelId)?.elevation ?? 0) + roof.offset + roof.eaves + roof.fasciaHeight) / 1000), ...levels.map((level) => (level.elevation + level.height) / 1000));
+  const safeBounds = (values: number[]) => {
+    const min = values.length ? Math.min(...values) : 0, max = values.length ? Math.max(...values) : 1;
+    return max > min ? [min, max] as const : [min - 0.5, max + 0.5] as const;
+  };
+  const [minX, maxX] = safeBounds(x), [minY, maxY] = safeBounds([bottom, top]), [minZ, maxZ] = safeBounds(z);
+  return { min: [minX, minY, minZ], max: [maxX, maxY, maxZ] };
+}
 
 /** Capture the exact project scene that owns a WebGL interaction or delayed result. */
 export function createArchitect3DScope(
@@ -109,6 +153,17 @@ export function Architect3D({
   const [walkFloorState, setWalkFloorState] = useState<ProjectScoped<string> | null>(null);
   const [doorState, setDoorState] = useState<ProjectScoped<WalkDoorState | null> | null>(null);
   const [lifecycleColorsState, setLifecycleColorsState] = useState<ProjectScoped<boolean> | null>(null);
+  const [visibilityState, setVisibilityState] = useState<ProjectRevisionScoped<ModelVisibility> | null>(null);
+  const sectionBounds = useMemo(() => architectModelBounds(project), [project]);
+  const [sectionState, setSectionState] = useState<ProjectRevisionScoped<ModelSection> | null>(null);
+  const [visibilitySaveWarning, setVisibilitySaveWarning] = useState<string | null>(null);
+  const [sectionSaveWarning, setSectionSaveWarning] = useState<string | null>(null);
+  const visibilityScopeMatches = visibilityState?.projectId === project.id && visibilityState.revision === project.revision;
+  const visibility = visibilityScopeMatches ? visibilityState.value : EMPTY_MODEL_VISIBILITY;
+  const sectionScopeMatches = sectionState?.projectId === project.id && sectionState.revision === project.revision;
+  const section = sectionScopeMatches ? sectionState.value : createModelSection(sectionBounds);
+  const visibilityObjects = useMemo(() => architectVisibilityObjects(project), [project]);
+  const visibilityFacets = useMemo(() => collectVisibilityFacets(visibilityObjects), [visibilityObjects]);
   const latest = useRef(project);
   const mounted = useRef(true);
   const scopeGeneration = useRef(0);
@@ -124,7 +179,7 @@ export function Architect3D({
     );
   const host = useRef<HTMLDivElement>(null),
     api = useRef<{
-      update: (scope: Architect3DScope, p: ArchitectProject, l: string, s: string | null, r: boolean, lifecycleColors: boolean) => boolean;
+      update: (scope: Architect3DScope, p: ArchitectProject, l: string, s: string | null, r: boolean, lifecycleColors: boolean, visibility: ModelVisibility, section: ModelSection) => boolean;
       fit: (scope: Architect3DScope) => boolean;
       navigate: (scope: Architect3DScope, mode: "fly" | "walk", start?: WalkStart) => Promise<void>;
       capture: (scope: Architect3DScope) => Promise<boolean>;
@@ -145,6 +200,7 @@ export function Architect3D({
     const el = host.current!;
     const renderer = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.localClippingEnabled = true;
     renderer.outputColorSpace = T.SRGBColorSpace;
     renderer.toneMapping = T.ACESFilmicToneMapping;
     renderer.shadowMap.enabled = true;
@@ -189,6 +245,7 @@ export function Architect3D({
     let arm: ReturnType<typeof createFirstPersonArm> | null = null;
     let currentDoorState: WalkDoorState | null = null;
     let currentSceneScope: Architect3DScope | null = null;
+    let visibleEntityIds = new Set<string>();
     const navigationBounds = new T.Box3();
     let floorElevation = 0;
     const sceneIsCurrent = (scope: Architect3DScope) =>
@@ -293,6 +350,8 @@ export function Architect3D({
       s: string | null,
       roofs: boolean,
       showLifecycleColors: boolean,
+      visibility: ModelVisibility,
+      section: ModelSection,
     ) {
       if (!scopeIsCurrentRef.current(scope)) return false;
       const priorSceneScope = currentSceneScope;
@@ -300,6 +359,7 @@ export function Architect3D({
       navigation?.stop();
       doors?.dispose(); doors = null; walkWorld = null; roofBlocksStart = null; currentDoorState = null;
       clear();
+      visibleEntityIds = visibleObjectIds(architectVisibilityObjects(p), visibility);
       const solids: T.Mesh[] = [], supports: T.Mesh[] = [];
       const doorLeaves: Parameters<typeof createWalkDoors>[0]["doors"][number][] = [];
       const mesh = (g: T.BufferGeometry, id: string, color: string, opacity = 1, roughness = 0.7, metalness = opacity < 1 ? 0.1 : 0, lifecycleStatus?: LifecycleStatus | null) => {
@@ -319,6 +379,7 @@ export function Architect3D({
           }),
           m = new T.Mesh(g, material);
         m.userData.entityId = id;
+        m.visible = visibleEntityIds.has(id);
         m.castShadow = opacity === 1;
         m.receiveShadow = true;
         group.add(m);
@@ -380,7 +441,7 @@ export function Architect3D({
         } else {
           const hinge = o.hinge === "left" ? a : b;
           const leaf = beam(add(a, mul(d, 40)), add(b, mul(d, -40)), y + 5, o.height - 45, 40, o.id, "#c6c1b6", 1, o.lifecycle?.status);
-          doorLeaves.push({ id: o.id, label: "Door", meshes: [leaf], motion: "swing",
+          if (visibleEntityIds.has(o.id)) doorLeaves.push({ id: o.id, label: "Door", meshes: [leaf], motion: "swing",
             hinge: new T.Vector3(hinge[0] / 1000, y / 1000, hinge[1] / 1000),
             swingAngle: (o.hinge === "left" ? -1 : 1) * (o.swing === "in" ? 1 : -1) * Math.PI / 2 });
         }
@@ -406,6 +467,7 @@ export function Architect3D({
               new T.LineBasicMaterial({ color: "#b4bdbb", transparent: true, opacity: 0.55 }),
             );
             crease.userData.entityId = r.id;
+            crease.visible = visibleEntityIds.has(r.id);
             group.add(crease);
           }
         }
@@ -424,6 +486,41 @@ export function Architect3D({
             mesh(g, r.id, trim.kind === "fascia" ? "#b4b8af" : "#617073", 1, 0.7, 0, r.lifecycle?.status).userData.kind = ROOF_KIND;
           }
         }
+      const sectionData = modelSectionPlanes(section);
+      const clipping = threeSectionPlanes(section);
+      const sourceMeshes = group.children.filter((object): object is T.Mesh => object instanceof T.Mesh && !object.userData.sectionCap);
+      let sectionCapCount = 0;
+      for (const object of group.children) {
+        const materials = object instanceof T.Mesh || object instanceof T.LineSegments
+          ? Array.isArray(object.material) ? object.material : [object.material]
+          : [];
+        for (const material of materials) { material.clippingPlanes = clipping; material.needsUpdate = true; }
+      }
+      if (sectionData.length) for (const object of sourceMeshes) {
+        if (!object.visible) continue;
+        const position = object.geometry.getAttribute("position");
+        const positions = Array.from(position.array as ArrayLike<number>);
+        const indices = object.geometry.index?.array ? Array.from(object.geometry.index.array) : Array.from({ length: position.count }, (_, index) => index);
+        for (const surface of sectionCapSurfaces(positions, indices, sectionData)) {
+          const geometry = new T.BufferGeometry();
+          geometry.setAttribute("position", new T.Float32BufferAttribute(surface.positions, 3));
+          geometry.setIndex(surface.indices);
+          geometry.computeVertexNormals();
+          const sourceMaterial = Array.isArray(object.material) ? object.material[0]! : object.material;
+          const material = sourceMaterial.clone();
+          material.side = T.DoubleSide;
+          material.clippingPlanes = clipping.filter((_, index) => index !== surface.planeIndex);
+          material.needsUpdate = true;
+          const cap = new T.Mesh(geometry, material);
+          cap.name = "section-cap";
+          cap.userData.sectionCap = true;
+          cap.userData.entityId = object.userData.entityId;
+          cap.frustumCulled = false;
+          cap.renderOrder = 1;
+          group.add(cap);
+          sectionCapCount++;
+        }
+      }
       const b = new T.Box3().setFromObject(group);
       walkWorld = createWalkCollisionWorld({ solids: () => solids, supports: () => supports });
       roofBlocksStart = (start) => roofBlocksWalkStart({ solids, supports, feet: new T.Vector3(start.x, start.elevation, start.z) });
@@ -449,8 +546,12 @@ export function Architect3D({
       renderer.domElement.dataset.projectRevision = String(p.revision);
       renderer.domElement.dataset.projectId = scope.projectId;
       renderer.domElement.dataset.meshCount = String(group.children.length);
+      renderer.domElement.dataset.sectionCapCount = String(sectionCapCount);
       renderer.domElement.dataset.selected = s ?? "";
       renderer.domElement.dataset.lifecycleColors = showLifecycleColors ? "on" : "off";
+      const renderedIds = new Set<string>();
+      for (const object of group.children) if (object.visible && typeof object.userData.entityId === "string") renderedIds.add(object.userData.entityId);
+      renderer.domElement.dataset.visibleObjectIds = JSON.stringify([...renderedIds].sort());
       if (initial || priorSceneScope?.projectId !== scope.projectId) {
         initial = false;
         fit(scope);
@@ -485,7 +586,7 @@ export function Architect3D({
           ),
           camera,
         );
-        const hit = ray.intersectObjects(group.children)[0];
+        const hit = ray.intersectObjects(group.children).find((candidate) => candidate.object.visible && typeof candidate.object.userData.entityId === "string" && visibleEntityIds.has(candidate.object.userData.entityId));
         if (
           hit &&
           pick.current.projectId === scope.projectId &&
@@ -570,6 +671,30 @@ export function Architect3D({
     setLifecycleColorsState(null);
   }, [project.id]);
   useEffect(() => {
+    let stored = EMPTY_MODEL_VISIBILITY;
+    try { stored = readStoredModelVisibility(window.localStorage, project.id, project.revision); } catch { /* storage may be unavailable in this browser */ }
+    setVisibilityState({ projectId: project.id, revision: project.revision, value: stored });
+    setVisibilitySaveWarning(null);
+  }, [project.id, project.revision]);
+  useEffect(() => {
+    let stored = createModelSection(sectionBounds);
+    try { stored = readStoredModelSection(window.localStorage, project.id, project.revision, sectionBounds); } catch { /* storage may be unavailable in this browser */ }
+    setSectionState({ projectId: project.id, revision: project.revision, value: stored });
+    setSectionSaveWarning(null);
+  }, [project.id, project.revision, sectionBounds]);
+  useEffect(() => {
+    if (!visibilityScopeMatches || !visibilityState) return;
+    let saved = false;
+    try { saved = writeStoredModelVisibility(window.localStorage, project.id, project.revision, visibilityState.value); } catch { saved = false; }
+    setVisibilitySaveWarning(saved ? null : "Visibility filters could not be saved in this browser.");
+  }, [visibilityState, visibilityScopeMatches, project.id, project.revision]);
+  useEffect(() => {
+    if (!sectionScopeMatches || !sectionState) return;
+    let saved = false;
+    try { saved = writeStoredModelSection(window.localStorage, project.id, project.revision, sectionState.value); } catch { saved = false; }
+    setSectionSaveWarning(saved ? null : "Section settings could not be saved in this browser.");
+  }, [sectionState, sectionScopeMatches, project.id, project.revision]);
+  useEffect(() => {
     const scope = createArchitect3DScope(project, scopeGeneration.current);
     if (!scopeIsCurrentRef.current(scope)) return;
     const updated = api.current?.update(
@@ -579,9 +704,11 @@ export function Architect3D({
       selected,
       roofVisible,
       architect3DScopedStateForProject(lifecycleColorsState, project.id)?.value ?? true,
+      visibility,
+      section,
     );
     if (updated && scopeIsCurrentRef.current(scope)) setSceneScope(scope);
-  }, [project, levelId, selected, roofVisible, lifecycleColorsState]);
+  }, [project, levelId, selected, roofVisible, lifecycleColorsState, visibility, section]);
   useEffect(() => {
     const scope = createArchitect3DScope(project, scopeGeneration.current);
     if (scopeIsCurrentRef.current(scope)) api.current?.fit(scope);
@@ -664,6 +791,18 @@ export function Architect3D({
         if (scope) void api.current?.capture(scope);
       }}>Capture mouse</button>}
     </div>
+    {visibilityScopeMatches && <div data-testid="architect-model-visibility">
+      <ModelVisibilityControls facets={visibilityFacets} value={visibility} disabled={!sceneReady} onChange={(next) => setVisibilityState({ projectId: project.id, revision: project.revision, value: next })} />
+      <p className="px-3 text-xs text-muted" data-testid="architect-visibility-phase-limit">Lifecycle filters select before/proposed membership; they do not rebuild a separate before/proposed geometry model.</p>
+      {visibilityFacets.some((facet) => facet.group === "layer") && <p className="px-3 text-xs text-muted" data-testid="architect-visibility-layer-limit">Layer filters hide the owning wall assembly because this viewer draws each wall as one solid.</p>}
+      {!visibilitySaveWarning && <p className="px-3 text-xs text-muted" role="status" data-testid="architect-visibility-saved">Filters are saved on this device for project revision {project.revision}.</p>}
+      {visibilitySaveWarning && <p className="px-3 text-xs text-muted" role="alert" data-testid="architect-visibility-save-warning">{visibilitySaveWarning}</p>}
+    </div>}
+    {sectionScopeMatches && <div data-testid="architect-model-sections">
+      <ModelSectionControls value={section} bounds={sectionBounds} units="m" disabled={!sceneReady} onChange={(next) => setSectionState({ projectId: project.id, revision: project.revision, value: next })} />
+      {!sectionSaveWarning && <p className="px-3 text-xs text-muted" role="status" data-testid="architect-section-saved">Section settings are saved on this device for project revision {project.revision}.</p>}
+      {sectionSaveWarning && <p className="px-3 text-xs text-muted" role="alert">{sectionSaveWarning}</p>}
+    </div>}
     <section className="architect-lifecycle-legend" aria-label="Model lifecycle status legend" aria-description="Unassigned remains distinct. Counts are visible authored elements; void openings are excluded. Selected elements use the selection highlight. Colors affect display only." data-testid="architect-lifecycle-legend">
       <header><strong>Lifecycle by element</strong><button
         type="button"

@@ -15,11 +15,13 @@ import { parseIndustryDraftLibrary } from "./industries/draftStorage.ts";
 import { parsePriceBookLibrary } from "./pricing/priceBooks.ts";
 import { parseReferencePriceSheet } from "./pricing/referencePriceSheet.ts";
 import { MODEL_VIEW_RECORD_MAX_CHARS, modelViewRecordKey, parseStoredModelViewRecord, type ModelViewSnapshot } from "./modelViewSnapshot.ts";
+import { validateBackedUpModelIssues } from "./modelIssues.ts";
 
-export const BACKUP_FORMAT = "xray.workspace-backup/v3";
-export const BACKUP_PREVIOUS_FORMAT = "xray.workspace-backup/v2";
+export const BACKUP_FORMAT = "xray.workspace-backup/v4";
+export const BACKUP_PREVIOUS_FORMAT = "xray.workspace-backup/v3";
+export const BACKUP_PREVIOUS_V2_FORMAT = "xray.workspace-backup/v2";
 export const BACKUP_LEGACY_FORMAT = "xray.workspace-backup/v1";
-export const isRestorableBackupFormat = (format: string) => format === BACKUP_FORMAT || format === BACKUP_PREVIOUS_FORMAT;
+export const isRestorableBackupFormat = (format: string) => format === BACKUP_FORMAT || format === BACKUP_PREVIOUS_FORMAT || format === BACKUP_PREVIOUS_V2_FORMAT;
 export const MAX_BACKUP_BYTES = 200 * 1024 * 1024;
 export const BACKUP_EXCLUSIONS = [
   "Assistant conversations and tool history (existing conversations stay on this device)",
@@ -32,7 +34,7 @@ const raw = z.string().max(30 * 1024 * 1024).nullable();
 export const backupRecordsSchema = z.object({
   architecture: raw, bom: raw, components: raw, recipes: raw,
   sourceTakeoff: raw, connectionReview: raw, materials: raw, referenceRates: raw,
-  sheetMetadata: raw.optional(), priceBooks: raw.optional(), industryDrafts: raw.optional(), modelViews: raw.optional(),
+  sheetMetadata: raw.optional(), priceBooks: raw.optional(), industryDrafts: raw.optional(), modelViews: raw.optional(), modelIssues: raw.optional(),
 }).strict();
 export type BackupRecords = z.infer<typeof backupRecordsSchema>;
 const assetSchema = z.object({
@@ -41,7 +43,7 @@ const assetSchema = z.object({
   bytesBase64: z.string().min(4).max(Math.ceil(100 * 1024 * 1024 / 3) * 4),
 }).strict();
 const payloadSchema = z.object({
-  format: z.enum([BACKUP_FORMAT, BACKUP_PREVIOUS_FORMAT, BACKUP_LEGACY_FORMAT]), createdAt: z.string().datetime({ offset: true }),
+  format: z.enum([BACKUP_FORMAT, BACKUP_PREVIOUS_FORMAT, BACKUP_PREVIOUS_V2_FORMAT, BACKUP_LEGACY_FORMAT]), createdAt: z.string().datetime({ offset: true }),
   name: z.string().trim().min(1).max(120), job: fencingJobSchema,
   records: backupRecordsSchema, assets: z.array(assetSchema).max(2000),
 }).strict();
@@ -50,7 +52,7 @@ export type BackupAsset = z.infer<typeof assetSchema>;
 export const emptyBackupRecords = (): BackupRecords => ({
   architecture: null, bom: null, components: null, recipes: null,
   sourceTakeoff: null, connectionReview: null, materials: null, referenceRates: null,
-  sheetMetadata: null, priceBooks: null, industryDrafts: null, modelViews: null,
+  sheetMetadata: null, priceBooks: null, industryDrafts: null, modelViews: null, modelIssues: null,
 });
 
 export type BackedUpModelView = Readonly<{ key: string; raw: string; snapshot: ModelViewSnapshot }>;
@@ -138,15 +140,24 @@ export async function validateBackupRecords(records: BackupRecords, jobId: strin
     if (!result.ok) throw Error(`Saved recipes failed verification (${result.reason}).`);
   }
   if (records.referenceRates !== null) parseReferencePriceSheet(records.referenceRates);
+  if (records.modelIssues !== null && records.modelIssues !== undefined) validateBackedUpModelIssues(records.modelIssues, jobId);
 }
 export async function validateProjectBackup(input: unknown): Promise<ProjectBackup> {
   const value = payloadSchema.parse(input);
-  if (value.format === BACKUP_LEGACY_FORMAT && (value.records.sheetMetadata !== undefined || value.records.priceBooks !== undefined || value.records.industryDrafts !== undefined))
-    throw Error("Sheet, price book and industry draft records require backup format v2 or v3.");
-  if (value.format === BACKUP_FORMAT && value.records.modelViews === undefined)
+  if (value.format === BACKUP_LEGACY_FORMAT && (value.records.sheetMetadata !== undefined || value.records.priceBooks !== undefined || value.records.industryDrafts !== undefined || value.records.modelViews !== undefined || value.records.modelIssues !== undefined))
+    throw Error("Sheet, price book, industry draft, model view and issue records require backup format v2 or later.");
+  if (value.format === BACKUP_PREVIOUS_V2_FORMAT && (value.records.modelViews !== undefined || value.records.modelIssues !== undefined))
+    throw Error("Recorded model views require backup format v3 or later.");
+  if (value.format === BACKUP_PREVIOUS_FORMAT && value.records.modelViews === undefined)
     throw Error("Backup format v3 must explicitly contain its recorded model view list.");
-  if (value.format !== BACKUP_FORMAT && value.records.modelViews !== undefined)
-    throw Error("Recorded model views require backup format v3.");
+  if (value.format === BACKUP_PREVIOUS_FORMAT && value.records.modelIssues !== undefined)
+    throw Error("Model issues require backup format v4.");
+  if (value.format === BACKUP_FORMAT && value.records.modelViews === undefined)
+    throw Error("Backup format v4 must explicitly contain its recorded model view list.");
+  if (value.format === BACKUP_FORMAT && value.records.modelIssues === undefined)
+    throw Error("Backup format v4 must explicitly contain its model issue records.");
+  if (value.format !== BACKUP_FORMAT && value.records.modelIssues !== undefined)
+    throw Error("Model issues require backup format v4.");
   await validateBackupRecords(value.records, value.job.id);
   if (value.records.modelViews !== null && value.records.modelViews !== undefined)
     backedUpModelViewRecords(value.records.modelViews, value.job);

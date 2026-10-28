@@ -1,0 +1,280 @@
+{
+  "schema": "xray.u04.heavy-plan-budget/v1",
+  "baseUrl": "http://127.0.0.1:8214/",
+  "mode": "expected-red-tight-budget",
+  "startedAt": "2026-10-28T08:36:32.825Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "heavyPdf": {
+      "path": "proof/growth/2026-10-22-u04-heavy-plan-budget/fixtures/synthetic-heavy-13-page.pdf",
+      "sha256": "5f727dc0a296d8c277248803e466cfd1ad01c7ae6ee53d82dba3d6d436788eb3"
+    }
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "page 1 of the 13-page heavy set open in Takeoff > Measure",
+      "file": "runs-red/desktop-1280x800/01-page-1-of-13.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 171243,
+      "sha256": "58c7100eb2f2cf8548bbda5a4d703b13259dc708fb50b24dadd67c116c98d8ef"
+    },
+    {
+      "kind": "page 13 of 13 reached by Next Page",
+      "file": "runs-red/desktop-1280x800/02-page-13-of-13.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 179479,
+      "sha256": "166f68d7f346f1804b48c7422132eff1f59decd7d646641820ddce0e12e039cd"
+    },
+    {
+      "kind": "page 13: scale locked from the printed bar and a run measured of about 10 m",
+      "file": "runs-red/desktop-1280x800/03-calibrated-and-measured-on-page-13.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 177591,
+      "sha256": "0fa0beec748b547daf7509baba0417a9718261bfe3ed9fe75dc00326a6c95c58"
+    },
+    {
+      "kind": "page 1 of the 13-page heavy set open in Takeoff > Measure",
+      "file": "runs-red/tablet-834x1112/01-page-1-of-13.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 163724,
+      "sha256": "9184cd95d697c798be471615f21a2ef97abdeb08696b296e98bfd1b17e904172"
+    },
+    {
+      "kind": "page 13 of 13 reached by Next Page",
+      "file": "runs-red/tablet-834x1112/02-page-13-of-13.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 154375,
+      "sha256": "46a9c18dd6c604f2b993dc3b6ac585550c2257764c01d68680cf2215b399f919"
+    },
+    {
+      "kind": "page 13: scale locked from the printed bar and a run measured of about 10 m",
+      "file": "runs-red/tablet-834x1112/03-calibrated-and-measured-on-page-13.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 161620,
+      "sha256": "027297ca614c3933e4cc3327be5c99822af76e1e44fc0535984a3371ae577102"
+    }
+  ],
+  "browserErrors": [],
+  "result": "EXPECTED-RED",
+  "source": {
+    "commit": "012c405c0126b4b448a2b15796021000493726cd",
+    "subject": "fix(R-10/R-11/R-13): preserve invalid review archives # checkpoint: R10-R13-store-h0",
+    "changes": ""
+  },
+  "budget": {
+    "fixture": "synthetic 13-page vector drawing set, 3,200 line segments and two rectangles per page, about 1 MB",
+    "openToRegisteredMs": 300,
+    "firstPageReadyMs": 300,
+    "nextPageReadyMaxMs": 250,
+    "nextPageReadyMedianMs": 150,
+    "zoomStepMaxMs": 50,
+    "longTaskMaxMs": 20,
+    "calibrateAndMeasureActionMaxMs": 150
+  },
+  "machine": {
+    "cpu": "13th Gen Intel(R) Core(TM) i9-13900KF",
+    "cores": 32,
+    "memoryGiB": 128,
+    "node": "v24.19.0",
+    "chromium": "151.0.7922.34"
+  },
+  "measurements": [
+    {
+      "viewport": "desktop-1280x800",
+      "openToRegisteredMs": 73,
+      "firstPageReadyMs": 750,
+      "nextPageReadyMs": [
+        656,
+        645,
+        640,
+        632,
+        698,
+        708,
+        663,
+        700,
+        714,
+        825,
+        659,
+        632
+      ],
+      "zoomStepMs": [
+        46,
+        37,
+        56,
+        40,
+        32,
+        38
+      ],
+      "longTasksMs": [],
+      "calibrateActionsMs": [
+        56,
+        484,
+        103,
+        572
+      ],
+      "runLengthM": 10.08,
+      "budgetChecks": [
+        {
+          "name": "open to registered",
+          "measuredMs": 73,
+          "budgetMs": 300,
+          "pass": true
+        },
+        {
+          "name": "first page ready",
+          "measuredMs": 750,
+          "budgetMs": 300,
+          "pass": false
+        },
+        {
+          "name": "slowest next page",
+          "measuredMs": 825,
+          "budgetMs": 250,
+          "pass": false
+        },
+        {
+          "name": "median next page",
+          "measuredMs": 663,
+          "budgetMs": 150,
+          "pass": false
+        },
+        {
+          "name": "slowest zoom step",
+          "measuredMs": 56,
+          "budgetMs": 50,
+          "pass": false
+        },
+        {
+          "name": "longest long task",
+          "measuredMs": 0,
+          "budgetMs": 20,
+          "pass": true
+        },
+        {
+          "name": "slowest calibrate or measure action",
+          "measuredMs": 572,
+          "budgetMs": 150,
+          "pass": false
+        }
+      ]
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "openToRegisteredMs": 83,
+      "firstPageReadyMs": 882,
+      "nextPageReadyMs": [
+        666,
+        658,
+        669,
+        720,
+        692,
+        714,
+        650,
+        671,
+        726,
+        715,
+        692,
+        638
+      ],
+      "zoomStepMs": [
+        63,
+        55,
+        44,
+        55,
+        60,
+        56
+      ],
+      "longTasksMs": [],
+      "calibrateActionsMs": [
+        74,
+        510,
+        64,
+        591
+      ],
+      "runLengthM": 10.08,
+      "budgetChecks": [
+        {
+          "name": "open to registered",
+          "measuredMs": 83,
+          "budgetMs": 300,
+          "pass": true
+        },
+        {
+          "name": "first page ready",
+          "measuredMs": 882,
+          "budgetMs": 300,
+          "pass": false
+        },
+        {
+          "name": "slowest next page",
+          "measuredMs": 726,
+          "budgetMs": 250,
+          "pass": false
+        },
+        {
+          "name": "median next page",
+          "measuredMs": 692,
+          "budgetMs": 150,
+          "pass": false
+        },
+        {
+          "name": "slowest zoom step",
+          "measuredMs": 63,
+          "budgetMs": 50,
+          "pass": false
+        },
+        {
+          "name": "longest long task",
+          "measuredMs": 0,
+          "budgetMs": 20,
+          "pass": true
+        },
+        {
+          "name": "slowest calibrate or measure action",
+          "measuredMs": 591,
+          "budgetMs": 150,
+          "pass": false
+        }
+      ]
+    }
+  ],
+  "expectation": "expected-red",
+  "finishedAt": "2026-10-28T08:37:19.524Z"
+}

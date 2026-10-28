@@ -218,3 +218,11 @@ test("Architect3D hides stale canvas state and guards pointer, picker, and delay
   assert.match(source, /navigateArchitect3DInScope\(/);
   assert.match(source, /if \(scopeIsCurrentRef\.current\(walkPicker\)\) navigate\("walk", point\);/);
 });
+
+test("R-04: Architect3D applies lifecycle visibility filters and publishes visible entity identities", () => {
+  assert.match(source, /ModelVisibilityControls/);
+  assert.match(source, /alterationStageFacets\(/);
+  assert.match(source, /m\.visible = visibleEntityIds\.has\(id\)/);
+  assert.match(source, /candidate\.object\.visible/);
+  assert.match(source, /dataset\.visibleObjectIds/);
+});

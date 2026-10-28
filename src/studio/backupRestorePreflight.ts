@@ -15,6 +15,7 @@ import { PLAN_CONTENT_DB, PLAN_CONTENT_STORE, MAX_PLAN_BYTES, type ProjectStored
 import { PHOTO_CONTENT_DB, PHOTO_CONTENT_STORE, MAX_PHOTO_BYTES, type StoredPhotoContent } from "./evidence.ts";
 import { backedUpModelViewRecords, backupDigest, backupPhotos, emptyBackupRecords, parseProjectBackup, validateBackupRecords, type BackupRecords, type ProjectBackup } from "./projectBackup.ts";
 import { modelViewRecordKey, parseStoredModelViewRecord } from "./modelViewSnapshot.ts";
+import { modelIssueStorageKey } from "./modelIssues.ts";
 
 export type BackupRestoreReadPorts = {
   currentJob(): FencingJob;
@@ -72,6 +73,7 @@ export async function assessBackupRestore(
       ["sourceTakeoff", "Source-bound takeoff", takeoffKey(job.id)], ["connectionReview", "Source-bound connection review", trialKey(job.id)],
       ["priceBooks", "Supplier price books and worksheet", priceBookKey(job.id)],
       ["industryDrafts", "Industry drafts", industryDraftKey(job.id)],
+      ["modelIssues", "Model review issues", modelIssueStorageKey(job.id)],
     ];
     for (const [record, label, key] of keys) put({ id: local(key), label, storage: "localStorage", key, scope, record, owner: job,
       policy: !incoming ? "preserve" : target.records[record] === undefined ? "unsupported" : "compare", next: incoming ? target.records[record] : undefined });
@@ -115,6 +117,7 @@ export async function assessBackupRestore(
     policy: options.restoreReferenceRates ? "compare" : "preserve", next: target.records.referenceRates });
   warnings.push(options.restoreReferenceRates ? "Project reference-rate replacement is selected for this impact review. It writes only the snapshot's project address." : "Project reference rates are preserved by default, even when the backup contains different rates.");
   if (target.records.modelViews === undefined) warnings.push("This package did not capture recorded model views. Existing views are unsupported by this package and will be preserved.");
+  if (target.records.modelIssues === undefined) warnings.push("This package did not capture model review issues. Existing issues are unsupported by this package and will be preserved.");
   warnings.push("Only supported per-project stores and source identities listed here are inspected. Separate construction-runtime jobs, viewer preferences and unknown/orphaned source records are outside this package.");
 
   const originals = new Map<string, { kind: "plan" | "photo"; id: string; name: string; incoming: boolean; expected: string | null;

@@ -138,3 +138,41 @@ test("source and live-wireframe viewers fail closed during a copied-project sour
     "an outgoing source must render only a project-transition status, never its trace",
   );
 });
+
+test("source reconstruction visibility controls sit outside the canvas stacking layer", () => {
+  const ast = ts.createSourceFile(sourceViewerPath, sourceViewer, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  let insideBuildingStage = false;
+  const visit = (node: ts.Node, inStage: boolean) => {
+    let nestedInStage = inStage;
+    const opening = ts.isJsxElement(node) ? node.openingElement : ts.isJsxSelfClosingElement(node) ? node : null;
+    if (opening) {
+      const tag = opening.tagName.getText(ast);
+      const className = opening.attributes.properties.find((attribute): attribute is ts.JsxAttribute =>
+        ts.isJsxAttribute(attribute) && attribute.name.getText(ast) === "className",
+      );
+      if (tag === "div" && className?.initializer && ts.isStringLiteral(className.initializer) && className.initializer.text === "building-stage") nestedInStage = true;
+      if (tag === "ModelVisibilityControls" && nestedInStage) insideBuildingStage = true;
+    }
+    ts.forEachChild(node, (child) => visit(child, nestedInStage));
+  };
+  visit(ast, false);
+  assert.equal(insideBuildingStage, false, "the absolutely positioned WebGL canvas must not paint over visibility buttons");
+});
+
+test("a selected designed-scene part exposes its authored element parameters without presenting a fake source page", () => {
+  assert.ok(/isDisplayable\s*&&\s*\(\s*<label\s+className="building-part-picker"/.test(sourceViewer), "authored and preview models expose a keyboard-accessible part selector");
+  assert.ok(/data-testid="designed-element-parameters"/.test(sourceViewer), "the designed part has a dedicated evidence panel");
+  assert.ok(/Category<\/dt><dd>\{part\.category\}/.test(sourceViewer), "the selected category is shown");
+  assert.ok(/Display material<\/dt><dd>\{part\.material\}/.test(sourceViewer), "the display material is shown");
+  assert.ok(/part\.note/.test(sourceViewer), "authored dimensions and notes are shown");
+  assert.ok(/designed-scene-inferred/.test(sourceViewer), "the panel states that this is inferred authored geometry without a source drawing");
+});
+
+test("the reconstruction PNG publishes the active section before deciding whether its recorded note still matches", () => {
+  const pngStart = sourceViewer.indexOf("png() {");
+  const exportCheck = sourceViewer.indexOf("const recordedView = recordedViewForExport();", pngStart);
+  assert.ok(pngStart >= 0 && exportCheck > pngStart, "the scene export API has a PNG method and recorded-view check");
+  const pngMethod = sourceViewer.slice(pngStart, exportCheck);
+  assert.match(pngMethod, /publishModelView\([\s\S]*?section:\s*options\.section\s*\?\?\s*createModelSection\(model\.bounds\)/,
+    "export publication must preserve the same section state used by the live model before checking the saved-view note");
+});

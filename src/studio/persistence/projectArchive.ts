@@ -1,7 +1,7 @@
 import { Unzip, UnzipInflate, zipSync } from "fflate";
 import { z } from "zod";
 import {
-  BACKUP_FORMAT, BACKUP_LEGACY_FORMAT, BACKUP_PREVIOUS_FORMAT,
+  BACKUP_FORMAT, BACKUP_LEGACY_FORMAT, BACKUP_PREVIOUS_FORMAT, BACKUP_PREVIOUS_V2_FORMAT,
   backupDigest, encodeBackupBytes, parseProjectBackup,
   type ProjectBackup,
 } from "../projectBackup.ts";
@@ -22,7 +22,7 @@ const assetMetadata = z.object({
   sha256: z.string().regex(/^[a-f0-9]{64}$/), path: z.string(),
 }).strict();
 const workspaceEnvelope = z.object({
-  format: z.enum([BACKUP_LEGACY_FORMAT, BACKUP_PREVIOUS_FORMAT, BACKUP_FORMAT]),
+  format: z.enum([BACKUP_LEGACY_FORMAT, BACKUP_PREVIOUS_V2_FORMAT, BACKUP_PREVIOUS_FORMAT, BACKUP_FORMAT]),
   createdAt: z.string(), name: z.string(), job: z.unknown(), records: z.unknown(),
   assets: z.array(assetMetadata).max(2000),
 }).strict();

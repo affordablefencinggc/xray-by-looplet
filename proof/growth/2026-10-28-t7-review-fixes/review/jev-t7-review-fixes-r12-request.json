@@ -1,0 +1,468 @@
+{
+  "model": "jev-latest",
+  "state": {
+    "proposed_reply": "2026-10-28 10:54 +10:00 DELIVERED codex-b feature/t7-review-fixes work pin 76351207c8ad704eaf7b18b9de74c3ab9d44ab69. T7 fixes at code pin 7c4fd672: Plan records the camera and stale PNG notes are suppressed; PNG note footers use renderer pixel ratio; v2/v3 omitted price-book and sheet-organization entries are preserved, while v2 omitted recorded-view lists preserve existing views; corrupt destination views block cross-project restore. The T7 README discloses the full earlier rows.mjs commit 7ac80865 scope: 16 R-07/R-08 source-list entries (15 unique), plus suite-reference, limit and wording updates. This work pin has no diff to chief-owned rows.mjs, coverage outputs or test-manifest files relative to origin/codex/automatic-live-plan-trace-20261017. T7 verifier: 6 browser runs, 66 captures, 14 exports; 6 unit logs and 7 corrected suite logs (137 passed). R-08 backup verifier: 2 browser runs, 26 captures, 4 exports. R-01 reproof: 8 green journeys, 138 checks, 48 green captures; Fit expected-red at both viewports (4 red captures total). R-02 reproof: 4 green journeys, 106 checks, 38 green captures; collision-disabled and blocked-signal expected-red at both viewports (16 red captures total). The unchanged register still shows R-01/R-02 expired since b13d9c82 and R-07/R-08 stale despite these fresh proof packages; R-14 remains partial/stale pending its ordered reproof. Chief retains the register re-pin action; this handoff does not change register, coverage or test-manifest files. Jev model review receipt r3: approve, lowest confidence 0.49; Jev review pending in register; review receipt proof/growth/2026-10-28-t7-review-fixes/review/jev-t7-review-fixes-r12-receipt.json. No production, native, hardware or customer-acceptance claim.",
+    "evidence": {
+      "branch": "feature/t7-review-fixes",
+      "reviewedWorkTip": "76351207c8ad704eaf7b18b9de74c3ab9d44ab69",
+      "t7CodePin": "7c4fd672b4738d453bdad229c18bac98f826bdd5",
+      "previousReview": {
+        "path": "proof/growth/2026-10-28-t7-review-fixes/review/jev-t7-review-fixes-r11-receipt.json",
+        "accuracy": "approve",
+        "correction": "The exact approved R11 line had an incorrect receipt pointer because the R10 revise receipt path was copied forward. R12 corrects the delivery timestamp and points to the R12 receipt being created for this exact line; code, claims and supporting evidence are unchanged."
+      },
+      "codeFiles": [
+        {
+          "sha256": "4243c685e2029156f60b7e8bcea6cf42eb56757cf5526bb42b5efcc785c1404c",
+          "path": "src/studio/SourceModelViewer.tsx"
+        },
+        {
+          "sha256": "d5b859c583a41f912d255a320257a9067e200dd75e8f20fa0e360ae0dd004340",
+          "path": "src/studio/SourceBuildingViewer.tsx"
+        },
+        {
+          "sha256": "b4e71c3f9d2fefbf45f11bdcfc0108a164195f018985c8a80a815ab8ad34b05a",
+          "path": "src/studio/SourceBuildingViewer.scope.test.ts"
+        },
+        {
+          "sha256": "561edec06206ad29e79df7fc4d1064ec2a3b2ae4f8ec32c0ed3bf555e38012b1",
+          "path": "src/studio/recordedViewPng.ts"
+        },
+        {
+          "sha256": "21ebca1e255f32e7d06eb07004341c458ee8e57e5436d40b6716f5c44bc68eea",
+          "path": "src/studio/modelViewSnapshot.ts"
+        },
+        {
+          "sha256": "0757e4762f4f024a18ab63b981aa517ffb15e7272bf242db9e1cd524f59e8452",
+          "path": "src/studio/modelViewSnapshot.test.ts"
+        },
+        {
+          "sha256": "a0ffa2dd31e14e084bacaf33c9033903df15f884e7c5784147de4f706644ad9a",
+          "path": "src/studio/backupRestorePreflight.ts"
+        },
+        {
+          "sha256": "369c7a8defed82c693099526ea9edef49c59c3419a6a50129ad44ca2256b13c4",
+          "path": "src/studio/backupRestorePreflight.test.ts"
+        },
+        {
+          "sha256": "8af5c7bd3a195f2edf0b2f157813b3151fc4489921378fce488e7f8e9a5c584a",
+          "path": "src/studio/workspaceRestorePlan.ts"
+        },
+        {
+          "sha256": "64560a0b9f5f032bca8a26e2a4b9e6f7624327561a3286b044c5174cbc1c442c",
+          "path": "src/studio/workspaceRestore.test.ts"
+        },
+        {
+          "sha256": "077ec351f2047ad290b8e2c2a924dced45416db1d37d6b3126c434de8eb9cb6a",
+          "path": "src/studio/traceRecord.test.ts"
+        }
+      ],
+      "artifacts": [
+        {
+          "path": "proof/growth/2026-10-28-t7-review-fixes/README.md",
+          "sha256": "5cc16f159b867b5ac903c957fd7caf70d646bec136f86e8fb609619f4b5141ca"
+        },
+        {
+          "path": "proof/growth/2026-10-28-t7-review-fixes/h2/delivery-evidence-index.json",
+          "sha256": "18fb4a185eaf35ee08220291f76ed16012202d176ec167b4546286b0318f6119"
+        },
+        {
+          "path": "proof/growth/2026-10-28-t7-review-fixes/h2/verification.log",
+          "sha256": "982a2e493f3feb07f07973708ee6b1abaf1c27b93c0821aa05d704a3fb1d19f9"
+        },
+        {
+          "path": "proof/growth/2026-10-28-t7-review-fixes/h2/verify.mjs",
+          "sha256": "8fe77ca37758bdf729937a21c01da640eb22e61e3dc099d136b1eda40b783d55"
+        },
+        {
+          "path": "proof/growth/2026-10-28-t7-backup-restore-review/README.md",
+          "sha256": "7b3c8eb2ff08623f6e00dfb46b68ed8c1536d3e03a9e56deef34fb8f72fa9fcf"
+        },
+        {
+          "path": "proof/growth/2026-10-28-t7-backup-restore-review/h2/delivery-evidence-index.json",
+          "sha256": "2ef1a18f9fb6fc113b7768112da8d3176055c04a8f587bad3f778f06c98ed587"
+        },
+        {
+          "path": "proof/growth/2026-10-28-t7-backup-restore-review/h2/verification.log",
+          "sha256": "c62e435d509c95f65598dc5f7a01df06c478c06c4512aa6e349da9b57298c69b"
+        },
+        {
+          "path": "proof/growth/2026-10-28-t7-backup-restore-review/h2/verify.mjs",
+          "sha256": "10f1d43b51f55ac415264cb0f3350cf1f3095171957262803dfba954dfcf6a51"
+        },
+        {
+          "path": "proof/growth/2026-10-28-r01-viewer-reproof/evidence-index.json",
+          "sha256": "b66c70c9281f682b501ba47a37ad422d1d61800b7ed33c31e9dc7a76084d1b02"
+        },
+        {
+          "path": "proof/growth/2026-10-28-r01-viewer-reproof/verification.log.md",
+          "sha256": "c4aeb28898d0e0e7dfed942b421b792e2c4a878362e919ce4ed6d218efadd017"
+        },
+        {
+          "path": "proof/growth/2026-10-28-r01-viewer-reproof/verify.mjs",
+          "sha256": "e59ae686d6fcff50bd67eb26b84b0cd8722c2bed02ed297281bf1cdb28a7b6d5"
+        },
+        {
+          "path": "proof/growth/2026-10-28-r01-viewer-reproof/proof-expiry-after-reproof.log",
+          "sha256": "a4a6dd756e827dbbb86d2ceb73836550d9ef9da9d31cbe743852c89fb44d5ad4"
+        },
+        {
+          "path": "proof/growth/2026-10-28-r02-viewer-reproof/evidence-index.json",
+          "sha256": "3990bbfd9c419daaca69d81c4a1a1d5cacba573be3e94b2bac6ba6dd10fc3950"
+        },
+        {
+          "path": "proof/growth/2026-10-28-r02-viewer-reproof/verification.log.md",
+          "sha256": "2840497c943f0626c5ba6166643b41f6e4d43a84dcdd0a0908a4cfc5a775ebd9"
+        },
+        {
+          "path": "proof/growth/2026-10-28-r02-viewer-reproof/verify.mjs",
+          "sha256": "a51203ff1a86cc67db1efc4605b74e3b76519e54354532a013d912c893587729"
+        }
+      ],
+      "results": {
+        "t7FixVerifier": "PASS; code pin 7c4fd672; 6 browser runs, 66 captures, 14 exports; 6 unit logs, 7 corrected suite logs (137 passed); 99 indexed evidence files.",
+        "r08BackupVerifier": "PASS; 7 code pins; 2 browser runs, 26 captures, 4 backup exports; expected-red baseline preserved; 38 indexed evidence files.",
+        "r01DependencyReproof": "PASS; source commit 8fe4fd11; 8 green journeys, 138 checks, 48 green captures; expected-red Fit regression at desktop and tablet, 4 red captures; all 52 captures visually inspected.",
+        "r02DependencyReproof": "PASS; source commit 8fe4fd11; 4 green journeys, 106 checks, 38 green captures; expected-red collision-disabled and blocked-signal regressions at desktop and tablet, 16 red captures; all 54 captures visually inspected.",
+        "proofExpiry": "Exit 1; unchanged register shows R-01/R-02 expired since b13d9c82; R-07/R-08 stale due changed source files despite fresh T7 H2 and R-08 backup proof packages; R-14 partial/stale. The chief-owned register remains unchanged; the chief re-pins accepted evidence."
+      },
+      "versionSpecificOmissions": "workspaceRestore.test.ts covers BACKUP_PREVIOUS_FORMAT and BACKUP_FORMAT preserving omitted price-book and sheet-organization entries; backupRestorePreflight.test.ts covers preserving existing view records when a v2 package omits its view list.",
+      "accuracyRevision": "The previous review provided no reason. The handoff omits process claims and preserves precise source pins, counts, prior rows.mjs disclosure, and all current register statuses; the request now asks separate accuracy checks for those claims.",
+      "registerBoundaryCheck": "No diff from work pin 76351207c8ad704eaf7b18b9de74c3ab9d44ab69 to origin/codex/automatic-live-plan-trace-20261017 for chief-owned rows.mjs, coverage outputs or test-manifest files.",
+      "inlineSupportingEvidence": {
+        "t7SourceAndTestExcerpts": [
+          {
+            "path": "src/studio/SourceBuildingViewer.tsx",
+            "lines": "565-572",
+            "text": "When the plan option changes: camera = options.plan ? orthographic : perspective; controls are recreated for that camera, rotation is disabled in plan, then fit() and apply() run."
+          },
+          {
+            "path": "src/studio/SourceBuildingViewer.tsx",
+            "lines": "190-197,624-665",
+            "text": "Published camera includes its real projection, position, target, up, zoom, near, far and projectionMatrix. PNG export reads renderer.getPixelRatio(), scales the footer and passes that scale to withRecordedViewNote."
+          },
+          {
+            "path": "src/studio/modelViewSnapshot.ts",
+            "lines": "109-118",
+            "text": "recordedViewForExport returns null if source, scene, selection, display options, projection, camera vectors, projectionMatrix, zoom, near or far no longer match; otherwise it returns the saved record for the note."
+          },
+          {
+            "path": "src/studio/workspaceRestorePlan.ts",
+            "lines": "38,58",
+            "text": "Price-book and sheet-organisation mutations are planned only when the corresponding backup record is defined. An omitted older record therefore creates no address mutation."
+          },
+          {
+            "path": "src/studio/backupRestorePreflight.ts",
+            "lines": "77,94-98,199-201",
+            "text": "Absent incoming modules and absent sheet metadata are marked unsupported; warnings state they cannot be reconstructed and must be preserved. Existing invalid recorded-view bytes create a conflict and a blocking source-validation issue."
+          }
+        ],
+        "t7TestAssertions": [
+          {
+            "path": "src/studio/modelViewSnapshot.test.ts",
+            "lines": "124-155",
+            "testNames": [
+              "R-07(b): the recorded note is exportable only while camera, scene, selection and display options still match",
+              "R-07(b): camera, source and scene changes suppress the old recorded note"
+            ],
+            "assertions": "A changed selection/options or any listed camera/source/scene change makes recordedViewForExport() return null."
+          },
+          {
+            "path": "src/studio/modelViewSnapshot.test.ts",
+            "lines": "157-185",
+            "testNames": [
+              "R-07(b): a detached pixel-ratio-2 export keeps the note text at the renderer's pixel scale"
+            ],
+            "assertions": "withRecordedViewNote(source, note, 2) returns width 100, height 114, and both canvas contexts use 22px sans-serif."
+          },
+          {
+            "path": "src/studio/workspaceRestore.test.ts",
+            "lines": "113-128",
+            "testNames": [
+              "planner preserves omitted price books and sheet organisation in xray.workspace-backup/v2",
+              "planner preserves omitted price books and sheet organisation in xray.workspace-backup/v3"
+            ],
+            "assertions": "For both backup formats, assert no price-book or sheet-metadata address mutation."
+          },
+          {
+            "path": "src/studio/backupRestorePreflight.test.ts",
+            "lines": "59-70,117-123",
+            "testNames": [
+              "blocks cross-project restore review when a current-project recorded view is corrupt",
+              "treats omitted view lists in v2 packages as unsupported and preserves existing view records"
+            ],
+            "assertions": "Corrupt current view produces a blocking issue and conflict; omitted v2 view list is unsupported and the previous record bytes remain unchanged."
+          }
+        ],
+        "rowsMjsCommit": {
+          "commit": "7ac80865272089a8c007839d3e248ae9720005e4",
+          "stat": "proof/growth/2026-10-22-az-pricing-rows/rows.mjs: 31 changed lines, 25 insertions, 6 deletions",
+          "R08AddedSourceEntries": [
+            "src/studio/SourceModelViewer.tsx",
+            "src/studio/BackupRestoreReview.tsx",
+            "src/studio/ProjectBackups.tsx",
+            "src/studio/backupRestorePreflight.ts",
+            "src/studio/backupRestorePreflight.test.ts",
+            "src/studio/persistence/portableArchive.ts",
+            "src/studio/persistence/portableArchive.test.ts",
+            "src/studio/persistence/projectArchive.ts",
+            "src/studio/persistence/projectArchive.test.ts",
+            "src/studio/projectBackup.test.ts",
+            "src/studio/projectBackup.ts",
+            "src/studio/projectBackupStorage.ts",
+            "src/studio/workspaceRestore.test.ts",
+            "src/studio/workspaceRestorePlan.ts"
+          ],
+          "R07AddedSourceEntries": [
+            "src/studio/SourceModelViewer.tsx",
+            "src/studio/recordedViewPng.ts"
+          ],
+          "combinedEntryCount": 16,
+          "combinedUniquePathCount": 15,
+          "duplicate": "src/studio/SourceModelViewer.tsx",
+          "otherChanges": [
+            "Both rows changed the viewpoint-record suite note from modelViewSnapshot/renderTool/adversarial stores to recorded-view, render-tool, adversarial-stores, backup-validation, portable-archive and workspace-restore suites.",
+            "R-08 replaced two limits with three about recorded-view content, v2/v3 backup handling and tested browser limits; it also updated unreadable-record and plan-trace text.",
+            "R-07 added the synthetic plan-trace PNG note scope, matching conditions, tested viewports and explicit lack of pixel-equality claim."
+          ]
+        },
+        "viewerRunManifests": {
+          "R01": {
+            "row": "R-01",
+            "codeCommit": "8fe4fd11d7a87e74a8cefe38e93114fd1f17ba86",
+            "evidenceOnlyTip": "fdeaa64374584ed437654ee2be5e1ca912987948",
+            "runs": {
+              "green": {
+                "journeys": 8,
+                "checks": 138,
+                "captures": 48
+              },
+              "expectedRed": {
+                "desktop": {
+                  "failure": "desktop-1280x800 / plan-trace: fit-restores-the-opening-view: box 618,139-849,368 centre 734,254 in a 1278x480 canvas; opened with centre 643,277",
+                  "captures": 2
+                },
+                "tablet": {
+                  "failure": "tablet-834x1112 / plan-trace: fit-restores-the-opening-view: box 362,228-685,495 centre 524,362 in a 832x667 canvas; opened with centre 423,386",
+                  "captures": 2
+                }
+              }
+            },
+            "browserResultFiles": [
+              {
+                "path": "browser/r01-orbit-pan-zoom-fit-red-tablet.json",
+                "sha256": "41e492efe904cdb4d64f0d43c544e39bb3a7ffd4e87edfb34b66b9807d38bef1",
+                "role": "browser-run-or-harness"
+              },
+              {
+                "path": "browser/r01-orbit-pan-zoom-fit-red.json",
+                "sha256": "724f4832e125dae01cffbacdcab94ecd1cea84b56c70b308372fc5a031abcfac",
+                "role": "browser-run-or-harness"
+              },
+              {
+                "path": "browser/r01-orbit-pan-zoom-fit.json",
+                "sha256": "7faaed7b7803a554a60b067b05f7f3ad318e2fab08caa57695d4f1bddf7a315b",
+                "role": "browser-run-or-harness"
+              },
+              {
+                "path": "browser/r01-orbit-pan-zoom-fit.mjs",
+                "sha256": "de1dcc3d9c4619a5a3b6399ad959a07879bb098d4970e62285d9b6f66d48459b",
+                "role": "browser-run-or-harness"
+              },
+              {
+                "path": "browser/walk-lib.mjs",
+                "sha256": "6a8efe66fd233212d316b92688c0cdec746203d7c580189adf829fd1bbc4f14e",
+                "role": "browser-run-or-harness"
+              }
+            ],
+            "visualReview": {
+              "screenshots": 52,
+              "sheets": 9,
+              "mapping": "inspection/inspection-index.json"
+            }
+          },
+          "R02": {
+            "row": "R-02",
+            "codeCommit": "8fe4fd11d7a87e74a8cefe38e93114fd1f17ba86",
+            "evidenceOnlyTip": "fdeaa64374584ed437654ee2be5e1ca912987948",
+            "runs": {
+              "green": {
+                "journeys": 4,
+                "checks": 106,
+                "captures": 38
+              },
+              "expectedRedCollisionDisabled": {
+                "desktop": {
+                  "failure": "desktop-1280x800: feet-are-on-the-ground-floor-level: feet y -0.15 m; the Ground control reads FFL 0.000",
+                  "captures": 3
+                },
+                "tablet": {
+                  "failure": "tablet-834x1112: feet-are-on-the-ground-floor-level: feet y -0.15 m; the Ground control reads FFL 0.000",
+                  "captures": 3
+                }
+              },
+              "expectedRedBlockedFlagDisabled": {
+                "desktop": {
+                  "failure": "desktop-1280x800: w-walks-forward-then-the-wall-blocks: from x 3.7 to x never blocked; blocked undefined",
+                  "captures": 5
+                },
+                "tablet": {
+                  "failure": "tablet-834x1112: w-walks-forward-then-the-wall-blocks: from x 3.71 to x never blocked; blocked undefined",
+                  "captures": 5
+                }
+              }
+            },
+            "browserResultFiles": [
+              {
+                "path": "browser/r02-fly-walk-red-blocked-flag-disabled-baseline-tablet.json",
+                "sha256": "114cc9fdfb52d8d6b94a9f9be25f3cb0fc90bbbd62b78f7046390255d2704645",
+                "role": "browser-run-or-harness"
+              },
+              {
+                "path": "browser/r02-fly-walk-red-blocked-flag-disabled-baseline.json",
+                "sha256": "cd10a9283fd564ac9fd103561886f9a6c0310931bbb76fe439c803fd3000af63",
+                "role": "browser-run-or-harness"
+              },
+              {
+                "path": "browser/r02-fly-walk-red-collision-disabled-baseline-tablet.json",
+                "sha256": "2b39987a4ca673cc22cfac3017855c241b499e03d3c145a89d4ebc8cac9a9430",
+                "role": "browser-run-or-harness"
+              },
+              {
+                "path": "browser/r02-fly-walk-red-collision-disabled-baseline.json",
+                "sha256": "6aed15169d0e5d2897376d54026bd5cfc37735617c850e008a248a171d84f035",
+                "role": "browser-run-or-harness"
+              },
+              {
+                "path": "browser/r02-fly-walk.json",
+                "sha256": "549fddfc39da8ba649aa140a33df2e9422cfb3c7d5370b2ae585d45fc0585092",
+                "role": "browser-run-or-harness"
+              },
+              {
+                "path": "browser/r02-fly-walk.mjs",
+                "sha256": "fd0594171a6a75a4a85f9441625d913fab5383c005e09ccc00a4ac2a43b6fc9c",
+                "role": "browser-run-or-harness"
+              },
+              {
+                "path": "browser/walk-lib.mjs",
+                "sha256": "6a8efe66fd233212d316b92688c0cdec746203d7c580189adf829fd1bbc4f14e",
+                "role": "browser-run-or-harness"
+              }
+            ],
+            "visualReview": {
+              "screenshots": 54,
+              "sheets": 11,
+              "mapping": "inspection/inspection-index.json"
+            }
+          }
+        },
+        "verifierReceiptText": {
+          "T7": "PASS source pin 7c4fd672b4738d453bdad229c18bac98f826bdd5; browser runs 6, captures 66, exports 14; unit logs 6, corrected suite logs 7 (137 passed); indexed evidence files 99.",
+          "R08": "PASS code pins 7, browser runs 2; captures 26, backup exports 4; expected-red baseline source restore verified; indexed evidence files 38.",
+          "R01": "PASS: 72 indexed package files; 52 captures visually mapped; source anchors 8fe4fd11 and fdeaa643.",
+          "R02": "PASS: 77 indexed package files; 54 captures visually mapped; source anchors 8fe4fd11 and fdeaa643."
+        }
+      },
+      "receiptPointerCorrection": "R11 was approved with an R10 revise-receipt path. R12 links to its own receipt; the evidence and claims are unchanged."
+    },
+    "limits": [
+      "The R-01/R-02 packages supply fresh evidence; the chief-owned register and row states remain unchanged for chief re-pinning.",
+      "R-14 remains partial and stale until its ordered Topic 3 reproof.",
+      "The browser evidence uses local synthetic or bundled demonstration/sample models, not customer plans.",
+      "No production, native or hardware acceptance is claimed.",
+      "Jev model receipt wording does not change the owner-controlled pending register status."
+    ]
+  },
+  "questions": {
+    "accuracy": {
+      "type": "choice",
+      "instructions": "Do the code pins, counts, expiry status and disclosure statements in the proposed delivery line match the supplied artifacts?",
+      "criteria": {
+        "approve": "The material statements and counts match the evidence.",
+        "revise": "A material statement, pin or count is inaccurate or incomplete.",
+        "insufficient_evidence": "The supplied artifacts do not establish one or more material claims."
+      }
+    },
+    "requirement_coverage": {
+      "type": "choice",
+      "instructions": "Does the line cover the T7 review corrections, dependent R-01/R-02 reproof, open R-14 status and owner-controlled register boundary?",
+      "criteria": {
+        "approve": "The covered work and named limits match the requested handoff.",
+        "revise": "A required fix, dependency or material limit is missing or misstated.",
+        "insufficient_evidence": "The supplied evidence cannot evaluate one or more required behaviors."
+      }
+    },
+    "actionability": {
+      "type": "choice",
+      "instructions": "Can the chief locate the reviewed work tip and evidence, then identify the remaining register action from the proposed line?",
+      "criteria": {
+        "approve": "The branch, tip, evidence and register follow-up are clear.",
+        "revise": "A pointer, status or follow-up is ambiguous or inaccurate.",
+        "insufficient_evidence": "The supplied paths do not allow the handoff to be checked."
+      }
+    },
+    "evidence_match": {
+      "type": "choice",
+      "instructions": "Do the expected-red and green claims match the cited run manifests and their capture indexes?",
+      "criteria": {
+        "approve": "The run descriptions, counts and expected-red labels match the evidence.",
+        "revise": "A test result or browser claim conflicts with its evidence.",
+        "insufficient_evidence": "The supplied run evidence does not establish the claims."
+      }
+    },
+    "owner_rule": {
+      "type": "choice",
+      "instructions": "Does the proposed line preserve the exact model-receipt wording and leave Jev review pending in the register?",
+      "criteria": {
+        "approve": "The receipt wording is exact and the register remains pending.",
+        "revise": "The wording implies owner sign-off or changes the pending register status.",
+        "insufficient_evidence": "The supplied material does not establish the owner rule or receipt wording."
+      }
+    },
+    "accuracy_t7_behavior": {
+      "type": "choice",
+      "instructions": "Do the stated T7 behaviors match the pinned source, tests and browser evidence?",
+      "criteria": {
+        "approve": "Each behavior and format qualification matches the evidence.",
+        "revise": "At least one behavior or format qualification is inaccurate.",
+        "insufficient_evidence": "The supplied evidence does not establish at least one behavior."
+      }
+    },
+    "accuracy_rows_disclosure": {
+      "type": "choice",
+      "instructions": "Does the T7 README accurately disclose the scope of rows.mjs commit 7ac80865?",
+      "criteria": {
+        "approve": "The source-list counts and suite-reference, limit and wording updates match the recorded diff.",
+        "revise": "The stated scope is incomplete or inaccurate.",
+        "insufficient_evidence": "The supplied README and commit evidence do not establish the scope."
+      }
+    },
+    "accuracy_verifier_counts": {
+      "type": "choice",
+      "instructions": "Do the T7 and R-08 verifier counts in the delivery match their receipts?",
+      "criteria": {
+        "approve": "All run, capture, export and suite-log counts match.",
+        "revise": "At least one count is incorrect.",
+        "insufficient_evidence": "The cited receipts do not establish the counts."
+      }
+    },
+    "accuracy_viewer_counts": {
+      "type": "choice",
+      "instructions": "Do the R-01 and R-02 green and expected-red counts match their manifests?",
+      "criteria": {
+        "approve": "Journey, check and per-viewport expected-red capture totals match both manifests.",
+        "revise": "At least one count or expected-red description is incorrect.",
+        "insufficient_evidence": "The supplied manifests do not establish the counts."
+      }
+    },
+    "accuracy_register_status": {
+      "type": "choice",
+      "instructions": "Do the proof-expiry output and README support all named row states and chief ownership?",
+      "criteria": {
+        "approve": "R-01/R-02 expired, R-07/R-08 stale, R-14 partial/stale, and no chief-owned files changed in this handoff.",
+        "revise": "At least one row state or ownership claim is inaccurate.",
+        "insufficient_evidence": "The supplied expiry and diff evidence do not establish these states."
+      }
+    }
+  }
+}

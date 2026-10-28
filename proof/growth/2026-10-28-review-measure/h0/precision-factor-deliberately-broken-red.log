@@ -1,0 +1,44 @@
+? measurement scale requires a verified supported calibration and metric model units (1.9589ms)
+? a two-point result reports both coordinates, signed components, distance and scale provenance (0.3319ms)
+? mesh precision is bounded from float32 vertex spacing and converted using project units (0.1899ms)
+? a segment cannot be measured from invalid coordinates or a missing scale (0.0838ms)
+? matched printed dimensions are shown as scale checks, not survey accuracy (0.1183ms)
+? measurement calibration identity changes when scale or dimension evidence changes (0.1595ms)
+? tests 6
+? suites 0
+? pass 5
+? fail 1
+? cancelled 0
+? skipped 0
+? todo 0
+? duration_ms 96.033
+
+? failing tests:
+
+test at src\studio\modelMeasurement.test.ts:17:1
+? measurement scale requires a verified supported calibration and metric model units (1.9589ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    {
+      accuracyEvidence: 'No matched printed overall dimension is attached; source-scale and plan-reading uncertainty are not quantified.',
+      label: '1:100',
+  +   millimetresPerModelUnit: 1,
+  -   millimetresPerModelUnit: 1000,
+      mmPerPt: 0.3527777778,
+      source: 'xray-engine',
+      units: 'm'
+    }
+
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b/src/studio/modelMeasurement.test.ts:23:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { label: '1:100', source: 'xray-engine', mmPerPt: 0.3527777778, millimetresPerModelUnit: 1, units: 'm', accuracyEvidence: 'No matched printed overall dimension is attached; source-scale and plan-reading uncertainty are not quantified.' },
+    expected: { label: '1:100', source: 'xray-engine', mmPerPt: 0.3527777778, millimetresPerModelUnit: 1000, units: 'm', accuracyEvidence: 'No matched printed overall dimension is attached; source-scale and plan-reading uncertainty are not quantified.' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

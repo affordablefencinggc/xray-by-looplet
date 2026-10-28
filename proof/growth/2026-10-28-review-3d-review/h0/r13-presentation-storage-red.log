@@ -1,0 +1,35 @@
+✔ a presentation view is bound to one exact project, drawing and scene revision (3.6277ms)
+✔ viewer comments and a typed decision are saved to the same revision record (2.1865ms)
+✖ presentation records roundtrip through the exact-revision local storage key (1.2307ms)
+✔ presentation comments and decisions require typed names, real dates and bounded text (1.3565ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 3
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 173.1485
+
+✖ failing tests:
+
+test at src\studio\modelPresentation.test.ts:29:1
+✖ presentation records roundtrip through the exact-revision local storage key (1.2307ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  false !== true
+
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b/src/studio/modelPresentation.test.ts:33:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
