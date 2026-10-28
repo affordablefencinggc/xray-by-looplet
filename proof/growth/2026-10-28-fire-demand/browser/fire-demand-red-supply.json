@@ -1,0 +1,96 @@
+{
+  "schema": "xray.fire.demand/v1",
+  "baseUrl": "http://127.0.0.1:8131/",
+  "expectRed": true,
+  "startedAt": "2026-10-28T04:45:13.942Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "912455335bfe049c222a24920368d70afcf58ff0",
+    "subject": "proof(fire): H-09 browser journey and unit red logs",
+    "srcChanges": "M src/studio/industries/fire/fireDemand.ts"
+  },
+  "input": "Playwright locator clicks (trusted mouse events at the control) and keyboard fill; headless installed Chrome; fresh on-disk profile per viewport",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [],
+      "screenshots": [
+        {
+          "file": "runs-red/desktop-1280x800/fire-01-demand-inputs.png",
+          "label": "Demand inputs: 5 mm/min over 72 m2, 2 L/s hose, 7.99 L/s available; no basis",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 124678,
+          "sha256": "7d8dbccceb62da1aa31962cf2900e06115c7db2680cf53478c41b14ab419826d",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-red/desktop-1280x800/fire-02-short-no-basis.png",
+          "label": "Expected: 360 L/min (6 L/s), total 8 L/s, short of the demand, design basis not stated",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 145824,
+          "sha256": "9b527c5c66b7a72abf569dd54baa40e5a9760bfcaa5a612df6d65d07d70f5a60",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [],
+      "screenshots": [
+        {
+          "file": "runs-red/tablet-834x1112/fire-01-demand-inputs.png",
+          "label": "Demand inputs: 5 mm/min over 72 m2, 2 L/s hose, 7.99 L/s available; no basis",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 72125,
+          "sha256": "cde1b0d99e9492b4b7238e3d1e51c483320245e0d23d81b965cb98dee307dc23",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-red/tablet-834x1112/fire-02-short-no-basis.png",
+          "label": "Expected: 360 L/min (6 L/s), total 8 L/s, short of the demand, design basis not stated",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 122411,
+          "sha256": "bbfd9f7b06d44ea5e6b38f7254407fd1aa87c7bbc4a94f3caf4d852cb0c49597",
+          "width": 834,
+          "height": 1112
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "failures": [
+    {
+      "run": "desktop-1280x800",
+      "error": "The input did not match the regular expression /Supply against demand Short of the demand/. Input:  \"Demand, basis and review Design basis: not stated. Demand from your design density and area of operation Figure Value Source Sprinkler demand 360 L/min (6 L/s) QA synthetic design brief, hazard table; QA synthetic design brief Hose allowance 2 L/s QA synthetic hydrant brief Total demand 8 L/s Available flow 7.99 L/s QA synthetic flow test, 2026-10-01 Supply against demand Covers the demand Not reviewed. sprinkler demand (L/min) = design density (mm/min) x area of operation (m2); total (L/s) = sprinkler demand / 60 + hose allowance. Not included: pressure at the heads and pipe friction loss, selecting a density, area of operation or hose allowance, water supply pressure and duration, any standard's requirements. No standard, edition and jurisdiction is stated, so these figures are not tied to a design basis.\" "
+    },
+    {
+      "run": "tablet-834x1112",
+      "error": "The input did not match the regular expression /Supply against demand Short of the demand/. Input:  \"Demand, basis and review Design basis: not stated. Demand from your design density and area of operation Figure Value Source Sprinkler demand 360 L/min (6 L/s) QA synthetic design brief, hazard table; QA synthetic design brief Hose allowance 2 L/s QA synthetic hydrant brief Total demand 8 L/s Available flow 7.99 L/s QA synthetic flow test, 2026-10-01 Supply against demand Covers the demand Not reviewed. sprinkler demand (L/min) = design density (mm/min) x area of operation (m2); total (L/s) = sprinkler demand / 60 + hose allowance. Not included: pressure at the heads and pipe friction loss, selecting a density, area of operation or hose allowance, water supply pressure and duration, any standard's requirements. No standard, edition and jurisdiction is stated, so these figures are not tied to a design basis.\" "
+    }
+  ],
+  "result": "RED-AS-EXPECTED"
+}
