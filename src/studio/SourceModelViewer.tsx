@@ -29,6 +29,8 @@ import { collectVisibilityFacets, EMPTY_MODEL_VISIBILITY, visibilityFacet, visib
 import { createModelSection, modelSectionPlanes, sectionCapSurfaces, sectionForModelBounds, threeSectionPlanes, type ModelSection } from "./modelSection.ts";
 import { ModelSectionControls } from "./ModelSectionControls.tsx";
 import { ModelReviewControls } from "./ModelReviewControls.tsx";
+import { ModelIntegrityControls } from "./ModelIntegrityControls.tsx";
+import type { ModelIntegrityFinding } from "./modelIntegrity.ts";
 
 type Props = {
   model: PresentationModel | null;
@@ -73,6 +75,7 @@ export function SourceModelViewer({ model, planName, message, mode = "components
   const directGroupsRef = useRef<DirectMeshGroup[]>([]);
   const viewRef = useRef<"plan" | "iso">("iso");
   const [selectedId, setSelectedId] = useState<string | null>(initialSelectedId);
+  const [integrityIsolationIds, setIntegrityIsolationIds] = useState<Set<string> | null>(null);
   useEffect(() => { onSelectedChange?.(selectedId); }, [selectedId, onSelectedChange]);
   const [view, setView] = useState<"plan" | "iso">("iso");
   const [wireframe, setWireframe] = useState(mode === "plan-trace");
@@ -152,8 +155,8 @@ export function SourceModelViewer({ model, planName, message, mode = "components
   const visibleByVisibility = useMemo(() => visibleObjectIds(visibilityObjects, visibility), [visibilityObjects, visibility]);
   const visibleIdSet = useMemo(() => {
     const allowed = visibleNodeIds === undefined ? null : new Set(visibleNodeIds);
-    return new Set([...visibleByVisibility].filter((id) => !allowed || allowed.has(id)));
-  }, [visibleByVisibility, visibleNodeIds]);
+    return new Set([...visibleByVisibility].filter((id) => (!allowed || allowed.has(id)) && (!integrityIsolationIds || integrityIsolationIds.has(id))));
+  }, [visibleByVisibility, visibleNodeIds, integrityIsolationIds]);
   visibleNodeIdsRef.current = visibleIdSet;
   const visibleObjects = useMemo(
     () => model?.objects.filter((part) => !visibleIdSet || visibleIdSet.has(part.nodeId)) ?? [],
@@ -164,6 +167,18 @@ export function SourceModelViewer({ model, planName, message, mode = "components
     () => visibleObjects.find((part) => part.nodeId === selectedId) ?? null,
     [visibleObjects, selectedId],
   );
+  const integrityMeshes = useMemo(() => (model?.objects ?? []).flatMap(part => part.mesh ? [{
+    id: part.nodeId,
+    label: typeof part.source.attributes.sourceLabel === "string" ? part.source.attributes.sourceLabel : part.type,
+    positions: part.mesh.positions,
+    indices: part.mesh.indices,
+  }] : []), [model]);
+  const isolateIntegrityFinding = (finding: ModelIntegrityFinding) => {
+    const ids = finding.objectIds.filter(id => model?.objects.some(part => part.nodeId === id));
+    if (!ids.length) return;
+    setIntegrityIsolationIds(new Set(ids));
+    setSelectedId(ids[0]!);
+  };
   const startMeasurement = () => {
     setMeasurementResult(null);
     setMeasurementPoints([]);
@@ -946,6 +961,8 @@ export function SourceModelViewer({ model, planName, message, mode = "components
         identity={{ projectId: recordBinding.projectId, documentId: recordBinding.documentId, sourceSha256: recordBinding.sourceSha256,
           sceneId: traceSceneId(traceMode), sceneSha256: sceneDigest }}
         objectIds={model.objects.map(part => part.nodeId)} selectedObjectId={selectedId} />}
+      {model && <ModelIntegrityControls meshes={integrityMeshes} units={model.source.units} isolated={!!integrityIsolationIds}
+        onIsolate={isolateIntegrityFinding} onClearIsolation={() => setIntegrityIsolationIds(null)} />}
       {message && <p role="status" className="text-muted sm:col-span-2">{message}</p>}
     </footer>
   </section>;

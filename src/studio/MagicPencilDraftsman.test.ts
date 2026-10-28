@@ -33,6 +33,12 @@ test("closing drafting restores clipping, transparency and camera without changi
   geometry.dispose(); material.dispose(); line.geometry.dispose(); lineMaterial.dispose();
 });
 
+test("MagicPencilDraftsman switches material transparency only through the shader rebuild helper", async () => {
+  const source = await readFile(new URL("./MagicPencilDraftsman.ts", import.meta.url), "utf8");
+  assert.ok(source.includes("setMaterialTransparency"), "the helper is used for transparency changes");
+  assert.ok(!/\.(?:baseMaterial|mat|base)\.transparent\s*=(?!=)/.test(source), "no direct transparent assignment bypasses shader recompilation");
+});
+
 test("MagicPencilDraftsman initializes, sorts storeys and drives procedural drawing phases", async () => {
   const raw = JSON.parse(
     await readFile(new URL("../../public/models/crown-wharf/source-building.json", import.meta.url), "utf8"),

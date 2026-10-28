@@ -158,3 +158,12 @@ test("source reconstruction visibility controls sit outside the canvas stacking 
   visit(ast, false);
   assert.equal(insideBuildingStage, false, "the absolutely positioned WebGL canvas must not paint over visibility buttons");
 });
+
+test("a selected designed-scene part exposes its authored element parameters without presenting a fake source page", () => {
+  assert.ok(/isDisplayable\s*&&\s*\(\s*<label\s+className="building-part-picker"/.test(sourceViewer), "authored and preview models expose a keyboard-accessible part selector");
+  assert.ok(/data-testid="designed-element-parameters"/.test(sourceViewer), "the designed part has a dedicated evidence panel");
+  assert.ok(/Category<\/dt><dd>\{part\.category\}/.test(sourceViewer), "the selected category is shown");
+  assert.ok(/Display material<\/dt><dd>\{part\.material\}/.test(sourceViewer), "the display material is shown");
+  assert.ok(/part\.note/.test(sourceViewer), "authored dimensions and notes are shown");
+  assert.ok(/designed-scene-inferred/.test(sourceViewer), "the panel states that this is inferred authored geometry without a source drawing");
+});

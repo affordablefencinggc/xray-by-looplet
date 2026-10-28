@@ -62,6 +62,8 @@ import { ModelReviewControls } from "./ModelReviewControls.tsx";
 import { collectVisibilityFacets, EMPTY_MODEL_VISIBILITY, visibilityFacet, visibleObjectIds, type ModelVisibility, type VisibilityFacet, type VisibilityObject } from "./modelVisibility.ts";
 import { createModelSection, modelSectionPlanes, sectionCapSurfaces, sectionForModelBounds, threeSectionPlanes, type ModelSection } from "./modelSection.ts";
 import { ModelSectionControls } from "./ModelSectionControls.tsx";
+import { ModelIntegrityControls } from "./ModelIntegrityControls.tsx";
+import type { ModelIntegrityFinding } from "./modelIntegrity.ts";
 
 type ViewOptions = {
   wireframe: boolean;
@@ -81,6 +83,7 @@ type SceneApi = {
   interactDoor: () => void;
   options: (value: ViewOptions) => void;
   select: (id: string | null) => void;
+  isolate: (ids: readonly string[] | null) => void;
   fit: () => void;
   /** R-08: put the camera back where a recorded view had it. False when the projection no longer matches (the display options are applied first). */
   restoreCamera: (camera: ModelViewSnapshot["camera"]) => boolean;
@@ -334,6 +337,7 @@ function createBuildingScene(
     }
   }
   let selected: string | null = null;
+  let integrityIsolate: Set<string> | null = null;
   const modelVisibilityObjects = sourceBuildingVisibilityObjects(model);
   let visibleIdentityIds = visibleObjectIds(modelVisibilityObjects, options.visibility);
   const sectionCaps: THREE.Mesh[] = [];
@@ -354,6 +358,7 @@ function createBuildingScene(
     solids: () => collisionMeshes, onChange: (state) => { currentDoorState = state; onDoor(state); }, invalidate });
   arm = createFirstPersonArm({ scene, camera: perspective, canvas: renderer.domElement, invalidate });
   const visiblePart = (part: SourceBuilding["objects"][number]) =>
+    (!integrityIsolate || integrityIsolate.has(part.id)) &&
     visibleIdentityIds.has(part.id) &&
     !(
       options.wireframe &&
@@ -646,6 +651,11 @@ function createBuildingScene(
       selected = id;
       renderer.domElement.dataset.selectedPart = id ?? "";
       apply();
+    },
+    isolate(ids) {
+      integrityIsolate = ids?.length ? new Set(ids) : null;
+      apply();
+      if (integrityIsolate) fit();
     },
     fit() { navigation?.stop(); fit(); revealCanvas(renderer.domElement); },
     restoreCamera(value) {
@@ -1029,6 +1039,7 @@ function CatalogBuildingViewer({ useDesigned }: { useDesigned: boolean }) {
     [matched, setMatched] = useState(false),
     [checking, setChecking] = useState(false),
     [selected, setSelected] = useState<string | null>(null),
+    [integrityIsolationIds, setIntegrityIsolationIds] = useState<string[] | null>(null),
     [sourceIndex, setSourceIndex] = useState(0),
     [compareSource, setCompareSource] = useState(false),
     [options, setOptions] = useState<ViewOptions>(
@@ -1398,6 +1409,13 @@ function CatalogBuildingViewer({ useDesigned }: { useDesigned: boolean }) {
     api.current?.select(selected);
     setSourceIndex(0);
   }, [selected, matched]);
+  useEffect(() => { api.current?.isolate(integrityIsolationIds); }, [integrityIsolationIds, matched]);
+  const isolateIntegrityFinding = (finding: ModelIntegrityFinding) => {
+    const ids = finding.objectIds.filter(id => model?.objects.some(part => part.id === id));
+    if (!ids.length) return;
+    setSelected(ids[0]!);
+    setIntegrityIsolationIds(ids);
+  };
   async function openSource() {
     if (!model) return;
     const previousBinary = binary;
@@ -1962,7 +1980,7 @@ function CatalogBuildingViewer({ useDesigned }: { useDesigned: boolean }) {
               ? `${part.category} · ${part.evidenceState}`
               : designed ? "Inferred geometry. Compare it against the original sheet before relying on it." : "Select geometry to inspect the original sheet."}
           </p>
-          {ready && (
+          {isDisplayable && (
             <label className="building-part-picker">
               Building part
               <select value={selected ?? ""} onChange={(e) => setSelected(e.target.value || null)}>
@@ -2015,31 +2033,45 @@ function CatalogBuildingViewer({ useDesigned }: { useDesigned: boolean }) {
             </>
           )}
           {part && (
-            <div className="building-part-evidence">
-              <label>
-                Evidence reference
-                <select
-                  value={sourceIndex}
-                  onChange={(e) => setSourceIndex(Number(e.target.value))}
-                >
-                  {part.sourceRefs.map((r, i) => (
-                    <option value={i} key={i}>
-                      Page {r.page} · {r.evidenceState}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              {ref?.dimension && (
-                <p>
-                  <b>
-                    {ref.dimension.value} {ref.dimension.unit}
-                  </b>
-                  <span>Source annotation: {ref.dimension.text}</span>
-                </p>
-              )}
-              <p>{ref?.note}</p>
-              {part.note && <p>{part.note}</p>}
-            </div>
+            designed ? (
+              <section className="building-part-evidence" aria-label="Designed element parameters" data-testid="designed-element-parameters">
+                <b>Designed element parameters</b>
+                <dl>
+                  <dt>Element ID</dt><dd>{part.id}</dd>
+                  <dt>Category</dt><dd>{part.category}</dd>
+                  <dt>Level</dt><dd>{part.storey ?? part.level ?? "Unassigned"}</dd>
+                  <dt>Display material</dt><dd>{part.material}</dd>
+                </dl>
+                {part.note && <p>{part.note}</p>}
+                <p data-testid="designed-scene-inferred">{ref?.note} This is authored design input. There is no source drawing or surveyed evidence for this element.</p>
+              </section>
+            ) : (
+              <section className="building-part-evidence" aria-label="Catalogued source evidence" data-testid="catalog-source-evidence">
+                <label>
+                  Evidence reference
+                  <select
+                    value={sourceIndex}
+                    onChange={(e) => setSourceIndex(Number(e.target.value))}
+                  >
+                    {part.sourceRefs.map((r, i) => (
+                      <option value={i} key={i}>
+                        Page {r.page} · {r.evidenceState}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                {ref?.dimension && (
+                  <p>
+                    <b>
+                      {ref.dimension.value} {ref.dimension.unit}
+                    </b>
+                    <span>Source annotation: {ref.dimension.text}</span>
+                  </p>
+                )}
+                <p>{ref?.note}</p>
+                {part.note && <p>{part.note}</p>}
+              </section>
+            )
           )}
           <div className="building-boundary">
             <b>{designed ? 'Authored design · unverified' : 'Curated reconstruction'}</b>
@@ -2082,6 +2114,9 @@ function CatalogBuildingViewer({ useDesigned }: { useDesigned: boolean }) {
             identity={{ projectId: job.id, documentId: designed ? "designed" : binary?.documentId ?? config.id,
               sourceSha256: model.source.sha256, sceneId: designed ? "designed" : config.id, sceneSha256: sceneDigest }}
             objectIds={model.objects.map(item => item.id)} selectedObjectId={selected} />}
+          {isDisplayable && model && <ModelIntegrityControls meshes={model.objects.map(part => ({ id: part.id, label: part.label, positions: part.positions, indices: part.indices }))}
+            units={model.units} isolated={!!integrityIsolationIds}
+            onIsolate={isolateIntegrityFinding} onClearIsolation={() => setIntegrityIsolationIds(null)} />}
         </aside>
       </div>
     </div>
