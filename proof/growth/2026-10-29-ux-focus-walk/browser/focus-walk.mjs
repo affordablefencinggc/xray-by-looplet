@@ -83,7 +83,8 @@ async function runOne(spec) {
         return { key, tag: e.tagName, name: name.replace(/\s+/g, " ").slice(0, 60), rect: { x: Math.max(0, r.left - 4), y: Math.max(0, r.top - 4), width: Math.min(innerWidth, r.right + 4) - Math.max(0, r.left - 4), height: Math.min(innerHeight, r.bottom + 4) - Math.max(0, r.top - 4) }, hits, samples };
       }, scopeSelector);
       if (!info) continue;
-      if (info.outside) { repeats++; continue; }
+      // Stops outside a scoped panel (the header before it) are passed over, not counted as repeats.
+      if (info.outside) continue;
       if (seen.has(info.key)) { repeats++; continue; }
       seen.add(info.key);
       let visibleFocus = null;
