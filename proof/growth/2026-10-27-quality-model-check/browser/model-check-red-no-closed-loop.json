@@ -1,0 +1,208 @@
+{
+  "schema": "xray.q04.model-check/v2",
+  "baseUrl": "http://127.0.0.1:8125/",
+  "mode": "red",
+  "startedAt": "2026-10-27T11:09:44.037Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "6c3f228309b240cb04d48e1ca48355d5a4fbf27d",
+    "subject": "fix(q04): say \"drawn\", not \"built\", for the wall face area a program adds up from the exports",
+    "changes": "M src/studio/architect/modelCheck.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "no-design-says-nothing-to-check",
+              "pass": true,
+              "text": "the panel reads: Design model check No architectural design is saved for this project yet, so there is nothing to check. Open Design, then Architectural workspace, to draw one."
+            },
+            {
+              "id": "the-demonstration-design-has-no-problems",
+              "pass": true,
+              "text": "the panel reads: Design model check No problems found in 5 walls and 2 rooms. Also checked: 1 slab and 1 roof. This checks wall, room, slab and roof geometry in the saved design only; it does not check imported models, solids or building-code compliance."
+            },
+            {
+              "id": "the-damaged-design-is-stored",
+              "pass": true,
+              "text": "the stored design now has 7 walls and 2 slabs"
+            },
+            {
+              "id": "five-problems-are-found",
+              "pass": false,
+              "text": "codes: duplicate-wall, overlapping-walls, room-no-floor, overlapping-slabs | Design model check 4 problems found in 7 walls and 2 rooms. Also checked: 2 slabs and 1 roof. This checks wall, room, sl"
+            }
+          ],
+          "failure": "desktop-1280x800: five-problems-are-found: codes: duplicate-wall, overlapping-walls, room-no-floor, overlapping-slabs | Design model check 4 problems found in 7 walls and 2 rooms. Also checked: 2 slabs and 1 roof. This checks wall, room, sl"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "no-design-says-nothing-to-check",
+              "pass": true,
+              "text": "the panel reads: Design model check No architectural design is saved for this project yet, so there is nothing to check. Open Design, then Architectural workspace, to draw one."
+            },
+            {
+              "id": "the-demonstration-design-has-no-problems",
+              "pass": true,
+              "text": "the panel reads: Design model check No problems found in 5 walls and 2 rooms. Also checked: 1 slab and 1 roof. This checks wall, room, slab and roof geometry in the saved design only; it does not check imported models, solids or building-code compliance."
+            },
+            {
+              "id": "the-damaged-design-is-stored",
+              "pass": true,
+              "text": "the stored design now has 7 walls and 2 slabs"
+            },
+            {
+              "id": "five-problems-are-found",
+              "pass": false,
+              "text": "codes: duplicate-wall, overlapping-walls, room-no-floor, overlapping-slabs | Design model check 4 problems found in 7 walls and 2 rooms. Also checked: 2 slabs and 1 roof. This checks wall, room, sl"
+            }
+          ],
+          "failure": "tablet-834x1112: five-problems-are-found: codes: duplicate-wall, overlapping-walls, room-no-floor, overlapping-slabs | Design model check 4 problems found in 7 walls and 2 rooms. Also checked: 2 slabs and 1 roof. This checks wall, room, sl"
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "the demonstration design: no problems found in 5 walls and 2 rooms, 1 slab and 1 roof",
+      "file": "runs-red-no-closed-loop/desktop-1280x800/01-sound-design-no-problems.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 108236,
+      "sha256": "c0bff7c82189b219ff5aaa192030f8008d04d71661c32d67c95946dee82bd41b"
+    },
+    {
+      "kind": "what the panel showed at the check that failed",
+      "file": "runs-red-no-closed-loop/desktop-1280x800/99-state-at-the-failing-check.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 147113,
+      "sha256": "935059c9a82a993001cc71255db7922b130cde41ec5cca497a5806a6926f47fe"
+    },
+    {
+      "kind": "the demonstration design: no problems found in 5 walls and 2 rooms, 1 slab and 1 roof",
+      "file": "runs-red-no-closed-loop/tablet-834x1112/01-sound-design-no-problems.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 66356,
+      "sha256": "27da66612b38ad7fd8e4e76d768f66488d8cccef1fe36321e372aa1ab96d56b8"
+    },
+    {
+      "kind": "what the panel showed at the check that failed",
+      "file": "runs-red-no-closed-loop/tablet-834x1112/99-state-at-the-failing-check.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 118084,
+      "sha256": "2a5d6f483303cf67da2c7b6021eaeeddd76ef87e5007a9197bdf3ae6be0d5f4d"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "no-design-says-nothing-to-check",
+          "pass": true,
+          "text": "the panel reads: Design model check No architectural design is saved for this project yet, so there is nothing to check. Open Design, then Architectural workspace, to draw one."
+        },
+        {
+          "id": "the-demonstration-design-has-no-problems",
+          "pass": true,
+          "text": "the panel reads: Design model check No problems found in 5 walls and 2 rooms. Also checked: 1 slab and 1 roof. This checks wall, room, slab and roof geometry in the saved design only; it does not check imported models, solids or building-code compliance."
+        },
+        {
+          "id": "the-damaged-design-is-stored",
+          "pass": true,
+          "text": "the stored design now has 7 walls and 2 slabs"
+        },
+        {
+          "id": "five-problems-are-found",
+          "pass": false,
+          "text": "codes: duplicate-wall, overlapping-walls, room-no-floor, overlapping-slabs | Design model check 4 problems found in 7 walls and 2 rooms. Also checked: 2 slabs and 1 roof. This checks wall, room, sl"
+        }
+      ],
+      "failure": "desktop-1280x800: five-problems-are-found: codes: duplicate-wall, overlapping-walls, room-no-floor, overlapping-slabs | Design model check 4 problems found in 7 walls and 2 rooms. Also checked: 2 slabs and 1 roof. This checks wall, room, sl"
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "no-design-says-nothing-to-check",
+          "pass": true,
+          "text": "the panel reads: Design model check No architectural design is saved for this project yet, so there is nothing to check. Open Design, then Architectural workspace, to draw one."
+        },
+        {
+          "id": "the-demonstration-design-has-no-problems",
+          "pass": true,
+          "text": "the panel reads: Design model check No problems found in 5 walls and 2 rooms. Also checked: 1 slab and 1 roof. This checks wall, room, slab and roof geometry in the saved design only; it does not check imported models, solids or building-code compliance."
+        },
+        {
+          "id": "the-damaged-design-is-stored",
+          "pass": true,
+          "text": "the stored design now has 7 walls and 2 slabs"
+        },
+        {
+          "id": "five-problems-are-found",
+          "pass": false,
+          "text": "codes: duplicate-wall, overlapping-walls, room-no-floor, overlapping-slabs | Design model check 4 problems found in 7 walls and 2 rooms. Also checked: 2 slabs and 1 roof. This checks wall, room, sl"
+        }
+      ],
+      "failure": "tablet-834x1112: five-problems-are-found: codes: duplicate-wall, overlapping-walls, room-no-floor, overlapping-slabs | Design model check 4 problems found in 7 walls and 2 rooms. Also checked: 2 slabs and 1 roof. This checks wall, room, sl"
+    }
+  ],
+  "failure": "desktop-1280x800: five-problems-are-found: codes: duplicate-wall, overlapping-walls, room-no-floor, overlapping-slabs | Design model check 4 problems found in 7 walls and 2 rooms. Also checked: 2 slabs and 1 roof. This checks wall, room, sl || tablet-834x1112: five-problems-are-found: codes: duplicate-wall, overlapping-walls, room-no-floor, overlapping-slabs | Design model check 4 problems found in 7 walls and 2 rooms. Also checked: 2 slabs and 1 roof. This checks wall, room, sl",
+  "finishedAt": "2026-10-27T11:10:34.331Z"
+}
