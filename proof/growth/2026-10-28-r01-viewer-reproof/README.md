@@ -14,3 +14,5 @@ This package re-proves the R-01 viewer behavior after the T7 change to `SourceBu
 Every captured screenshot was read in the inspection sheets under `inspection/`. The sheets map back to each screenshot manifest and include each capture once. These are local browser checks on a synthetic plan and bundled demonstration/sample models; they are not customer-plan evidence or a production claim.
 
 `node verify.mjs` validates the run results, source pin, screenshot hashes, capture-to-sheet mapping, and complete package index without installing packages.
+
+proof-expiry-after-reproof.log records the unchanged chief register pin: the old R-01/R-02 pins at b13d9c82 still report expired, and R-14 remains partial and stale. The new R-01/R-02 packages provide fresh branch evidence for the chief to re-pin; this lane did not edit the register.

@@ -32,6 +32,10 @@ function validate(run, { mode, result, count, walkCount, checkCount, changes, fa
 }
 validate(green, { mode: "green", result: "PASS", count: 48, walkCount: 8, checkCount: 138, changes: "" });
 validate(red, { mode: "red", result: "FAIL", count: 2, walkCount: 1, checkCount: 6, changes: "M src/studio/SourceModelViewer.tsx", failure: /fit-restores-the-opening-view/ });
+const expiry = readFileSync(join(pkg, "proof-expiry-after-reproof.log"), "utf8");
+assert.match(expiry, /R-01\s+expired/);
+assert.match(expiry, /R-02\s+expired/);
+assert.match(expiry, /R-14\s+stale/);
 
 const inspection = json("inspection/inspection-index.json");
 const seen = new Map();
@@ -57,7 +61,7 @@ function files(dir, prefix = "") {
   });
 }
 const now = new Date().toISOString();
-const log = `# Verification log\n\n- Result: PASS\n- Verified at: ${now}\n- Code commit: ${codeCommit}\n- Green: 8 journeys, 138 checks, 48 captures, 0 browser errors.\n- Expected red: injected no-op Fit failed at fit-restores-the-opening-view; 2 captures.\n- Visual review: all ${captures.length} captures appear exactly once in the inspection sheets.\n- Index rule: evidence-index.json covers every other package file and excludes itself to avoid recursive hashing.\n- Node: ${process.version}\n`;
+const log = `# Verification log\n\n- Result: PASS\n- Verified at: ${now}\n- Code commit: ${codeCommit}\n- Green: 8 journeys, 138 checks, 48 captures, 0 browser errors.\n- Expected red: injected no-op Fit failed at fit-restores-the-opening-view; 2 captures.\n- proof-expiry-after-reproof.log records unchanged chief register pins: R-01/R-02 expired against b13d9c82 and R-14 partial stale; no register was edited.\n- Visual review: all ${captures.length} captures appear exactly once in the inspection sheets.\n- Index rule: evidence-index.json covers every other package file and excludes itself to avoid recursive hashing.\n- Node: ${process.version}\n`;
 writeFileSync(join(pkg, "verification.log.md"), log, "utf8");
 const inventory = files(pkg).sort().map((path) => {
   const bytes = readFileSync(join(pkg, path));
