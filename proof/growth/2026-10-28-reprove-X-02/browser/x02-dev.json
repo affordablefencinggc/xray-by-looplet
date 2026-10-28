@@ -1,0 +1,140 @@
+{
+  "schema": "xray.x02.unsupported-schema-reprove/v1",
+  "label": "dev",
+  "baseUrl": "http://127.0.0.1:8137/",
+  "startedAt": "2026-10-28T04:47:38.178Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "50193cf4952bd6070782790808c47716551b20b7",
+    "srcChanges": ""
+  },
+  "fixture": {
+    "raw": "{\"schemaVersion\":99,\"fixture\":\"x02-unsupported-schema\",\"note\":\"synthetic fixture; contains no project data\"}",
+    "bytes": 108,
+    "fnv1a": "eec8a721",
+    "sha256": "47c8c7483e2d19f9b6661de9faf5527831816e42c931aed37e4dbc3befbf9a38"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "refused",
+          "pass": true,
+          "alert": "This project was saved by a newer version of X-Ray. Unsupported project schema version 99; expected 2.",
+          "bytes": 108,
+          "fnv1a": "eec8a721",
+          "buttons": [
+            "Retry loading saved project",
+            "Download saved project record"
+          ],
+          "box": {
+            "w": 1256,
+            "h": 162
+          },
+          "devBundle": true,
+          "scripts": [
+            "https://grok.com/grok-app-builder/extensions.js",
+            "http://127.0.0.1:8137/@id/virtual:tanstack-start-dev-client-entry"
+          ]
+        },
+        {
+          "id": "retry-still-refused",
+          "pass": true,
+          "bytesUnchanged": true
+        },
+        {
+          "id": "download-equals-stored",
+          "pass": true,
+          "file": "xray-saved-project-record.txt",
+          "bytes": 108,
+          "sha256": "47c8c7483e2d19f9b6661de9faf5527831816e42c931aed37e4dbc3befbf9a38"
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/dev-desktop-1280x800/01-refused.png",
+          "label": "Unsupported schema 99 refused; the saved record is preserved and editing is paused",
+          "bytes": 53574,
+          "sha256": "5da3449ab628bac593f069bee8a82e378f73be2e7a8a7080495515b3c55d2ba8",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/dev-desktop-1280x800/02-after-retry-and-download.png",
+          "label": "After Retry and Download: still refused, bytes unchanged",
+          "bytes": 53574,
+          "sha256": "5da3449ab628bac593f069bee8a82e378f73be2e7a8a7080495515b3c55d2ba8",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "refused",
+          "pass": true,
+          "alert": "This project was saved by a newer version of X-Ray. Unsupported project schema version 99; expected 2.",
+          "bytes": 108,
+          "fnv1a": "eec8a721",
+          "buttons": [
+            "Retry loading saved project",
+            "Download saved project record"
+          ],
+          "box": {
+            "w": 810,
+            "h": 216
+          },
+          "devBundle": true,
+          "scripts": [
+            "https://grok.com/grok-app-builder/extensions.js",
+            "http://127.0.0.1:8137/@id/virtual:tanstack-start-dev-client-entry"
+          ]
+        },
+        {
+          "id": "retry-still-refused",
+          "pass": true,
+          "bytesUnchanged": true
+        },
+        {
+          "id": "download-equals-stored",
+          "pass": true,
+          "file": "xray-saved-project-record.txt",
+          "bytes": 108,
+          "sha256": "47c8c7483e2d19f9b6661de9faf5527831816e42c931aed37e4dbc3befbf9a38"
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/dev-tablet-834x1112/01-refused.png",
+          "label": "Unsupported schema 99 refused; the saved record is preserved and editing is paused",
+          "bytes": 54878,
+          "sha256": "b87da296ca0896f275d49a8578ad30ee31c973fad48c7378c123f06dcde3f737",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/dev-tablet-834x1112/02-after-retry-and-download.png",
+          "label": "After Retry and Download: still refused, bytes unchanged",
+          "bytes": 54878,
+          "sha256": "b87da296ca0896f275d49a8578ad30ee31c973fad48c7378c123f06dcde3f737",
+          "width": 834,
+          "height": 1112
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "finishedAt": "2026-10-28T04:47:44.362Z"
+}

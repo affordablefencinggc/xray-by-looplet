@@ -1,0 +1,1003 @@
+{
+  "schema": "xray.q14.four-state-visibility/v1",
+  "phase": "final",
+  "baseUrl": "http://127.0.0.1:8137/",
+  "reportUrl": "http://127.0.0.1:8137/industry-coverage/index.html",
+  "startedAt": "2026-10-28T04:46:45.325Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "50193cf4952bd6070782790808c47716551b20b7",
+    "codeCommit": "267b45af7473d862683cac11a5f73a60892ace79",
+    "subject": "proof(reprove): B-01 B-04 B-07 B-10 Q-03 re-run at 6bdf2f33 at 1280x800 and 834x1112, all pass; register pins proposed",
+    "changes": ""
+  },
+  "report": {
+    "path": "public/industry-coverage/index.html",
+    "bytes": 5393441,
+    "sha256": "f9ada406ba9c7d7644018609a99e4e0d79fcecf9fd16925440ea110d5fcba3b1",
+    "cataloguePath": "public/industry-coverage/catalogue.json",
+    "catalogueBytes": 822670,
+    "catalogueSha256": "4cd6622906df77daff39d3e5b873ee3be62c0f2b42b3ce39bd83e43f07870918",
+    "catalogueRevision": "3e36f41d5338dc08",
+    "checklistPath": "PROFESSIONAL-A-Z-CHECKLIST.md",
+    "checklistBytes": 604872,
+    "checklistSha256": "bd06b7bcea056aeab856f6ba09d42e454e36af5ef043d3c110ee6379cd877713"
+  },
+  "expected": {
+    "requirements": 375,
+    "checked": 55,
+    "stateCounts": {
+      "verified": 55,
+      "partial": 111,
+      "planned": 1,
+      "gap": 188,
+      "dependency-blocked": 19,
+      "failed": 1,
+      "in-progress": 0,
+      "not-assessed": 0
+    },
+    "requiredStates": [
+      "planned",
+      "partial",
+      "failed",
+      "verified"
+    ],
+    "q05": {
+      "state": "planned",
+      "checked": false
+    },
+    "q14": {
+      "state": "verified",
+      "checked": true
+    }
+  },
+  "browser": {
+    "channel": "chrome",
+    "headless": true,
+    "version": "155.0.8059.82"
+  },
+  "runs": [
+    {
+      "name": "final-desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "reportUrl": "http://127.0.0.1:8137/industry-coverage/index.html",
+      "guide": {
+        "title": "How to read this register",
+        "intro": "Scope update: this register contains 375 A-Z requirements. XRAY.EXT.001 (legacy alias F-15) is a separately counted X-Ray extension and is excluded from A-Z requirements and status totals. It is separate from the 375 rows across 68 industry profiles. Residential Building is profile IND-39; IND-69 and BGC remain compatibility aliases. Extension scope covers the verified project-bound source-trace/framing slice only; foundation, slab, underground services, roof and full lifecycle stages remain open.",
+        "cardCount": 8,
+        "cards": [
+          {
+            "state": "verified",
+            "count": 55,
+            "label": "Verified",
+            "description": "Full acceptance evidence is recorded and the row is checked.",
+            "style": {
+              "background": "rgb(231, 241, 233)",
+              "border": "rgb(145, 185, 156)",
+              "color": "rgb(32, 52, 50)"
+            }
+          },
+          {
+            "state": "partial",
+            "count": 111,
+            "label": "Partial",
+            "description": "Some behavior exists; the complete acceptance test remains open.",
+            "style": {
+              "background": "rgb(255, 243, 215)",
+              "border": "rgb(216, 187, 117)",
+              "color": "rgb(32, 52, 50)"
+            }
+          },
+          {
+            "state": "planned",
+            "count": 1,
+            "label": "Planned",
+            "description": "A named implementation plan and acceptance target exist; no behavior is implemented yet.",
+            "style": {
+              "background": "rgb(238, 241, 227)",
+              "border": "rgb(174, 189, 119)",
+              "color": "rgb(32, 52, 50)"
+            }
+          },
+          {
+            "state": "gap",
+            "count": 188,
+            "label": "Gap",
+            "description": "The capability is not implemented yet.",
+            "style": {
+              "background": "rgb(242, 233, 227)",
+              "border": "rgb(200, 169, 150)",
+              "color": "rgb(32, 52, 50)"
+            }
+          },
+          {
+            "state": "dependency-blocked",
+            "count": 19,
+            "label": "Dependency-blocked",
+            "description": "A prerequisite is missing, so acceptance cannot yet be assessed.",
+            "style": {
+              "background": "rgb(232, 237, 243)",
+              "border": "rgb(174, 188, 204)",
+              "color": "rgb(32, 52, 50)"
+            }
+          },
+          {
+            "state": "failed",
+            "count": 1,
+            "label": "Failed",
+            "description": "A recorded acceptance attempt did not pass.",
+            "style": {
+              "background": "rgb(247, 230, 228)",
+              "border": "rgb(217, 165, 160)",
+              "color": "rgb(32, 52, 50)"
+            }
+          },
+          {
+            "state": "in-progress",
+            "count": 0,
+            "label": "In progress",
+            "description": "Implementation is underway; it is not verified yet.",
+            "style": {
+              "background": "rgb(232, 241, 244)",
+              "border": "rgb(161, 197, 208)",
+              "color": "rgb(32, 52, 50)"
+            }
+          },
+          {
+            "state": "not-assessed",
+            "count": 0,
+            "label": "Not assessed",
+            "description": "No current assessment has been recorded.",
+            "style": {
+              "background": "rgb(244, 242, 236)",
+              "border": "rgb(207, 201, 186)",
+              "color": "rgb(32, 52, 50)"
+            }
+          }
+        ],
+        "options": [
+          {
+            "value": "",
+            "text": "All states"
+          },
+          {
+            "value": "verified",
+            "text": "Verified (55)"
+          },
+          {
+            "value": "partial",
+            "text": "Partial (111)"
+          },
+          {
+            "value": "planned",
+            "text": "Planned (1)"
+          },
+          {
+            "value": "gap",
+            "text": "Gap (188)"
+          },
+          {
+            "value": "dependency-blocked",
+            "text": "Dependency-blocked (19)"
+          },
+          {
+            "value": "failed",
+            "text": "Failed (1)"
+          },
+          {
+            "value": "in-progress",
+            "text": "In progress (0)"
+          },
+          {
+            "value": "not-assessed",
+            "text": "Not assessed (0)"
+          }
+        ],
+        "header": "375Requirements in A-Z register55Acceptance rows checked68Industry & role profiles33Primary references55Rows assessed as verified",
+        "requiredCards": [
+          "planned",
+          "partial",
+          "failed",
+          "verified"
+        ],
+        "requiredCardStylePairs": [
+          "rgb(238, 241, 227)|rgb(174, 189, 119)",
+          "rgb(255, 243, 215)|rgb(216, 187, 117)",
+          "rgb(247, 230, 228)|rgb(217, 165, 160)",
+          "rgb(231, 241, 233)|rgb(145, 185, 156)"
+        ],
+        "requiredCardDescriptions": [
+          "A named implementation plan and acceptance target exist; no behavior is implemented yet.",
+          "Some behavior exists; the complete acceptance test remains open.",
+          "A recorded acceptance attempt did not pass.",
+          "Full acceptance evidence is recorded and the row is checked."
+        ]
+      },
+      "filters": {
+        "planned": {
+          "count": 1,
+          "results": "Showing 1 of 375",
+          "visible": 1,
+          "allMatch": true,
+          "visibleIds": [
+            "Q-05"
+          ]
+        },
+        "partial": {
+          "count": 111,
+          "results": "Showing 111 of 375",
+          "visible": 111,
+          "allMatch": true,
+          "visibleIds": [
+            "A-10",
+            "A-12",
+            "B-02",
+            "B-03",
+            "B-05",
+            "B-08",
+            "B-09",
+            "B-11",
+            "B-12",
+            "B-13",
+            "B-14",
+            "C-01",
+            "C-12",
+            "C-13",
+            "D-11",
+            "D-12",
+            "E-06",
+            "E-08",
+            "E-14",
+            "E-15",
+            "F-01",
+            "F-02",
+            "F-03",
+            "F-04",
+            "F-05",
+            "F-06",
+            "F-07",
+            "F-08",
+            "F-09",
+            "F-10",
+            "F-11",
+            "F-14",
+            "H-07",
+            "H-08",
+            "I-01",
+            "I-02",
+            "I-03",
+            "I-04",
+            "I-08",
+            "I-09",
+            "I-10",
+            "I-13",
+            "I-14",
+            "N-01",
+            "N-02",
+            "N-03",
+            "N-04",
+            "N-05",
+            "N-06",
+            "N-07",
+            "N-08",
+            "N-09",
+            "N-10",
+            "N-11",
+            "N-12",
+            "N-13",
+            "N-14",
+            "P-02",
+            "P-05",
+            "P-06",
+            "P-07",
+            "P-08",
+            "P-09",
+            "P-10",
+            "Q-02",
+            "Q-04",
+            "Q-07",
+            "Q-10",
+            "Q-11",
+            "Q-12",
+            "R-04",
+            "R-05",
+            "R-06",
+            "R-07",
+            "R-08",
+            "R-14",
+            "S-01",
+            "S-02",
+            "S-03",
+            "S-13",
+            "T-02",
+            "T-05",
+            "T-08",
+            "U-01",
+            "U-02",
+            "U-03",
+            "U-04",
+            "U-05",
+            "U-06",
+            "U-08",
+            "U-09",
+            "U-11",
+            "U-13",
+            "V-01",
+            "V-03",
+            "V-10",
+            "X-07",
+            "X-10",
+            "X-11",
+            "X-12",
+            "X-14",
+            "Z-01",
+            "Z-03",
+            "Z-04",
+            "Z-07",
+            "Z-08",
+            "Z-09",
+            "Z-10",
+            "Z-12",
+            "SO-01",
+            "PH-01"
+          ]
+        },
+        "failed": {
+          "count": 1,
+          "results": "Showing 1 of 375",
+          "visible": 1,
+          "allMatch": true,
+          "visibleIds": [
+            "Q-13"
+          ]
+        },
+        "verified": {
+          "count": 55,
+          "results": "Showing 55 of 375",
+          "visible": 55,
+          "allMatch": true,
+          "visibleIds": [
+            "B-01",
+            "B-04",
+            "B-07",
+            "B-10",
+            "C-03",
+            "C-04",
+            "C-09",
+            "C-14",
+            "D-01",
+            "D-02",
+            "D-03",
+            "D-04",
+            "D-05",
+            "D-06",
+            "D-07",
+            "D-08",
+            "D-09",
+            "D-10",
+            "D-13",
+            "D-14",
+            "D-15",
+            "E-01",
+            "E-02",
+            "E-03",
+            "E-04",
+            "E-05",
+            "E-07",
+            "E-09",
+            "E-10",
+            "E-11",
+            "E-12",
+            "E-13",
+            "H-06",
+            "H-10",
+            "H-11",
+            "H-13",
+            "Q-01",
+            "Q-03",
+            "Q-14",
+            "R-01",
+            "R-02",
+            "T-01",
+            "T-03",
+            "T-04",
+            "T-07",
+            "T-09",
+            "T-10",
+            "T-11",
+            "T-12",
+            "T-13",
+            "X-02",
+            "X-06",
+            "X-08",
+            "X-13",
+            "Z-13"
+          ]
+        }
+      },
+      "representatives": {
+        "planned": {
+          "id": "Q-05",
+          "state": "planned",
+          "checked": "false",
+          "badge": "planned",
+          "ariaLabel": "planned",
+          "heading": "",
+          "textIncludesPlannedSlice": true,
+          "textIncludesNoRuleSet": true,
+          "textIncludesFinalProof": false,
+          "textIncludesFourPairs": false,
+          "textLength": 727,
+          "badgeStyle": {
+            "background": "rgb(238, 241, 227)",
+            "border": "rgb(174, 189, 119)",
+            "color": "rgb(32, 52, 50)"
+          }
+        },
+        "partial": {
+          "id": "Q-02",
+          "state": "partial",
+          "checked": "false",
+          "badge": "partial",
+          "ariaLabel": "partial",
+          "heading": "",
+          "textIncludesPlannedSlice": false,
+          "textIncludesNoRuleSet": false,
+          "textIncludesFinalProof": false,
+          "textIncludesFourPairs": false,
+          "textLength": 2557,
+          "badgeStyle": {
+            "background": "rgb(255, 243, 215)",
+            "border": "rgb(216, 187, 117)",
+            "color": "rgb(32, 52, 50)"
+          }
+        },
+        "failed": {
+          "id": "Q-13",
+          "state": "failed",
+          "checked": "false",
+          "badge": "failed",
+          "ariaLabel": "failed",
+          "heading": "",
+          "textIncludesPlannedSlice": false,
+          "textIncludesNoRuleSet": false,
+          "textIncludesFinalProof": false,
+          "textIncludesFourPairs": false,
+          "textLength": 585,
+          "badgeStyle": {
+            "background": "rgb(247, 230, 228)",
+            "border": "rgb(217, 165, 160)",
+            "color": "rgb(32, 52, 50)"
+          }
+        },
+        "verified": {
+          "id": "Q-14",
+          "state": "verified",
+          "checked": "true",
+          "badge": "verified",
+          "ariaLabel": "verified",
+          "heading": "",
+          "textIncludesPlannedSlice": false,
+          "textIncludesNoRuleSet": false,
+          "textIncludesFinalProof": true,
+          "textIncludesFourPairs": true,
+          "textLength": 1130,
+          "badgeStyle": {
+            "background": "rgb(231, 241, 233)",
+            "border": "rgb(145, 185, 156)",
+            "color": "rgb(32, 52, 50)"
+          },
+          "screenshot": "runs/final-desktop-1280x800/02-q14-verified.png"
+        }
+      },
+      "reset": {
+        "results": "Showing 375 of 375",
+        "visible": 375
+      },
+      "screenshots": [
+        "runs/final-desktop-1280x800/01-state-guide.png",
+        "runs/final-desktop-1280x800/02-q14-verified.png"
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "final-tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "reportUrl": "http://127.0.0.1:8137/industry-coverage/index.html",
+      "guide": {
+        "title": "How to read this register",
+        "intro": "Scope update: this register contains 375 A-Z requirements. XRAY.EXT.001 (legacy alias F-15) is a separately counted X-Ray extension and is excluded from A-Z requirements and status totals. It is separate from the 375 rows across 68 industry profiles. Residential Building is profile IND-39; IND-69 and BGC remain compatibility aliases. Extension scope covers the verified project-bound source-trace/framing slice only; foundation, slab, underground services, roof and full lifecycle stages remain open.",
+        "cardCount": 8,
+        "cards": [
+          {
+            "state": "verified",
+            "count": 55,
+            "label": "Verified",
+            "description": "Full acceptance evidence is recorded and the row is checked.",
+            "style": {
+              "background": "rgb(231, 241, 233)",
+              "border": "rgb(145, 185, 156)",
+              "color": "rgb(32, 52, 50)"
+            }
+          },
+          {
+            "state": "partial",
+            "count": 111,
+            "label": "Partial",
+            "description": "Some behavior exists; the complete acceptance test remains open.",
+            "style": {
+              "background": "rgb(255, 243, 215)",
+              "border": "rgb(216, 187, 117)",
+              "color": "rgb(32, 52, 50)"
+            }
+          },
+          {
+            "state": "planned",
+            "count": 1,
+            "label": "Planned",
+            "description": "A named implementation plan and acceptance target exist; no behavior is implemented yet.",
+            "style": {
+              "background": "rgb(238, 241, 227)",
+              "border": "rgb(174, 189, 119)",
+              "color": "rgb(32, 52, 50)"
+            }
+          },
+          {
+            "state": "gap",
+            "count": 188,
+            "label": "Gap",
+            "description": "The capability is not implemented yet.",
+            "style": {
+              "background": "rgb(242, 233, 227)",
+              "border": "rgb(200, 169, 150)",
+              "color": "rgb(32, 52, 50)"
+            }
+          },
+          {
+            "state": "dependency-blocked",
+            "count": 19,
+            "label": "Dependency-blocked",
+            "description": "A prerequisite is missing, so acceptance cannot yet be assessed.",
+            "style": {
+              "background": "rgb(232, 237, 243)",
+              "border": "rgb(174, 188, 204)",
+              "color": "rgb(32, 52, 50)"
+            }
+          },
+          {
+            "state": "failed",
+            "count": 1,
+            "label": "Failed",
+            "description": "A recorded acceptance attempt did not pass.",
+            "style": {
+              "background": "rgb(247, 230, 228)",
+              "border": "rgb(217, 165, 160)",
+              "color": "rgb(32, 52, 50)"
+            }
+          },
+          {
+            "state": "in-progress",
+            "count": 0,
+            "label": "In progress",
+            "description": "Implementation is underway; it is not verified yet.",
+            "style": {
+              "background": "rgb(232, 241, 244)",
+              "border": "rgb(161, 197, 208)",
+              "color": "rgb(32, 52, 50)"
+            }
+          },
+          {
+            "state": "not-assessed",
+            "count": 0,
+            "label": "Not assessed",
+            "description": "No current assessment has been recorded.",
+            "style": {
+              "background": "rgb(244, 242, 236)",
+              "border": "rgb(207, 201, 186)",
+              "color": "rgb(32, 52, 50)"
+            }
+          }
+        ],
+        "options": [
+          {
+            "value": "",
+            "text": "All states"
+          },
+          {
+            "value": "verified",
+            "text": "Verified (55)"
+          },
+          {
+            "value": "partial",
+            "text": "Partial (111)"
+          },
+          {
+            "value": "planned",
+            "text": "Planned (1)"
+          },
+          {
+            "value": "gap",
+            "text": "Gap (188)"
+          },
+          {
+            "value": "dependency-blocked",
+            "text": "Dependency-blocked (19)"
+          },
+          {
+            "value": "failed",
+            "text": "Failed (1)"
+          },
+          {
+            "value": "in-progress",
+            "text": "In progress (0)"
+          },
+          {
+            "value": "not-assessed",
+            "text": "Not assessed (0)"
+          }
+        ],
+        "header": "375Requirements in A-Z register55Acceptance rows checked68Industry & role profiles33Primary references55Rows assessed as verified",
+        "requiredCards": [
+          "planned",
+          "partial",
+          "failed",
+          "verified"
+        ],
+        "requiredCardStylePairs": [
+          "rgb(238, 241, 227)|rgb(174, 189, 119)",
+          "rgb(255, 243, 215)|rgb(216, 187, 117)",
+          "rgb(247, 230, 228)|rgb(217, 165, 160)",
+          "rgb(231, 241, 233)|rgb(145, 185, 156)"
+        ],
+        "requiredCardDescriptions": [
+          "A named implementation plan and acceptance target exist; no behavior is implemented yet.",
+          "Some behavior exists; the complete acceptance test remains open.",
+          "A recorded acceptance attempt did not pass.",
+          "Full acceptance evidence is recorded and the row is checked."
+        ]
+      },
+      "filters": {
+        "planned": {
+          "count": 1,
+          "results": "Showing 1 of 375",
+          "visible": 1,
+          "allMatch": true,
+          "visibleIds": [
+            "Q-05"
+          ]
+        },
+        "partial": {
+          "count": 111,
+          "results": "Showing 111 of 375",
+          "visible": 111,
+          "allMatch": true,
+          "visibleIds": [
+            "A-10",
+            "A-12",
+            "B-02",
+            "B-03",
+            "B-05",
+            "B-08",
+            "B-09",
+            "B-11",
+            "B-12",
+            "B-13",
+            "B-14",
+            "C-01",
+            "C-12",
+            "C-13",
+            "D-11",
+            "D-12",
+            "E-06",
+            "E-08",
+            "E-14",
+            "E-15",
+            "F-01",
+            "F-02",
+            "F-03",
+            "F-04",
+            "F-05",
+            "F-06",
+            "F-07",
+            "F-08",
+            "F-09",
+            "F-10",
+            "F-11",
+            "F-14",
+            "H-07",
+            "H-08",
+            "I-01",
+            "I-02",
+            "I-03",
+            "I-04",
+            "I-08",
+            "I-09",
+            "I-10",
+            "I-13",
+            "I-14",
+            "N-01",
+            "N-02",
+            "N-03",
+            "N-04",
+            "N-05",
+            "N-06",
+            "N-07",
+            "N-08",
+            "N-09",
+            "N-10",
+            "N-11",
+            "N-12",
+            "N-13",
+            "N-14",
+            "P-02",
+            "P-05",
+            "P-06",
+            "P-07",
+            "P-08",
+            "P-09",
+            "P-10",
+            "Q-02",
+            "Q-04",
+            "Q-07",
+            "Q-10",
+            "Q-11",
+            "Q-12",
+            "R-04",
+            "R-05",
+            "R-06",
+            "R-07",
+            "R-08",
+            "R-14",
+            "S-01",
+            "S-02",
+            "S-03",
+            "S-13",
+            "T-02",
+            "T-05",
+            "T-08",
+            "U-01",
+            "U-02",
+            "U-03",
+            "U-04",
+            "U-05",
+            "U-06",
+            "U-08",
+            "U-09",
+            "U-11",
+            "U-13",
+            "V-01",
+            "V-03",
+            "V-10",
+            "X-07",
+            "X-10",
+            "X-11",
+            "X-12",
+            "X-14",
+            "Z-01",
+            "Z-03",
+            "Z-04",
+            "Z-07",
+            "Z-08",
+            "Z-09",
+            "Z-10",
+            "Z-12",
+            "SO-01",
+            "PH-01"
+          ]
+        },
+        "failed": {
+          "count": 1,
+          "results": "Showing 1 of 375",
+          "visible": 1,
+          "allMatch": true,
+          "visibleIds": [
+            "Q-13"
+          ]
+        },
+        "verified": {
+          "count": 55,
+          "results": "Showing 55 of 375",
+          "visible": 55,
+          "allMatch": true,
+          "visibleIds": [
+            "B-01",
+            "B-04",
+            "B-07",
+            "B-10",
+            "C-03",
+            "C-04",
+            "C-09",
+            "C-14",
+            "D-01",
+            "D-02",
+            "D-03",
+            "D-04",
+            "D-05",
+            "D-06",
+            "D-07",
+            "D-08",
+            "D-09",
+            "D-10",
+            "D-13",
+            "D-14",
+            "D-15",
+            "E-01",
+            "E-02",
+            "E-03",
+            "E-04",
+            "E-05",
+            "E-07",
+            "E-09",
+            "E-10",
+            "E-11",
+            "E-12",
+            "E-13",
+            "H-06",
+            "H-10",
+            "H-11",
+            "H-13",
+            "Q-01",
+            "Q-03",
+            "Q-14",
+            "R-01",
+            "R-02",
+            "T-01",
+            "T-03",
+            "T-04",
+            "T-07",
+            "T-09",
+            "T-10",
+            "T-11",
+            "T-12",
+            "T-13",
+            "X-02",
+            "X-06",
+            "X-08",
+            "X-13",
+            "Z-13"
+          ]
+        }
+      },
+      "representatives": {
+        "planned": {
+          "id": "Q-05",
+          "state": "planned",
+          "checked": "false",
+          "badge": "planned",
+          "ariaLabel": "planned",
+          "heading": "",
+          "textIncludesPlannedSlice": true,
+          "textIncludesNoRuleSet": true,
+          "textIncludesFinalProof": false,
+          "textIncludesFourPairs": false,
+          "textLength": 727,
+          "badgeStyle": {
+            "background": "rgb(238, 241, 227)",
+            "border": "rgb(174, 189, 119)",
+            "color": "rgb(32, 52, 50)"
+          }
+        },
+        "partial": {
+          "id": "Q-02",
+          "state": "partial",
+          "checked": "false",
+          "badge": "partial",
+          "ariaLabel": "partial",
+          "heading": "",
+          "textIncludesPlannedSlice": false,
+          "textIncludesNoRuleSet": false,
+          "textIncludesFinalProof": false,
+          "textIncludesFourPairs": false,
+          "textLength": 2557,
+          "badgeStyle": {
+            "background": "rgb(255, 243, 215)",
+            "border": "rgb(216, 187, 117)",
+            "color": "rgb(32, 52, 50)"
+          }
+        },
+        "failed": {
+          "id": "Q-13",
+          "state": "failed",
+          "checked": "false",
+          "badge": "failed",
+          "ariaLabel": "failed",
+          "heading": "",
+          "textIncludesPlannedSlice": false,
+          "textIncludesNoRuleSet": false,
+          "textIncludesFinalProof": false,
+          "textIncludesFourPairs": false,
+          "textLength": 585,
+          "badgeStyle": {
+            "background": "rgb(247, 230, 228)",
+            "border": "rgb(217, 165, 160)",
+            "color": "rgb(32, 52, 50)"
+          }
+        },
+        "verified": {
+          "id": "Q-14",
+          "state": "verified",
+          "checked": "true",
+          "badge": "verified",
+          "ariaLabel": "verified",
+          "heading": "",
+          "textIncludesPlannedSlice": false,
+          "textIncludesNoRuleSet": false,
+          "textIncludesFinalProof": true,
+          "textIncludesFourPairs": true,
+          "textLength": 1130,
+          "badgeStyle": {
+            "background": "rgb(231, 241, 233)",
+            "border": "rgb(145, 185, 156)",
+            "color": "rgb(32, 52, 50)"
+          },
+          "screenshot": "runs/final-tablet-834x1112/02-q14-verified.png"
+        }
+      },
+      "reset": {
+        "results": "Showing 375 of 375",
+        "visible": 375
+      },
+      "screenshots": [
+        "runs/final-tablet-834x1112/01-state-guide.png",
+        "runs/final-tablet-834x1112/02-q14-verified.png"
+      ],
+      "browserErrors": []
+    }
+  ],
+  "browserErrors": [],
+  "screenshots": [
+    {
+      "file": "runs/final-desktop-1280x800/01-state-guide.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 90359,
+      "sha256": "00839e8e2da5e5ce769b0bc5459850e0e5596b6f3433da3753205dca90886693",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "file": "runs/final-desktop-1280x800/02-q14-verified.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 109326,
+      "sha256": "b46c4706d03cf4ac79f86c0deda66e16f0dd912d6b79daa4dbe9502d3a861de7",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "file": "runs/final-tablet-834x1112/01-state-guide.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 103676,
+      "sha256": "452ae117a947e43a94aca37e58b5a1714cb42fa303558a2bfa272f6e8b204287",
+      "width": 834,
+      "height": 1112
+    },
+    {
+      "file": "runs/final-tablet-834x1112/02-q14-verified.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 122825,
+      "sha256": "72ef18ef7c8451fb8f93c1bcf6060a4ab45b24c330556413ad013f0f32ad4b5c",
+      "width": 834,
+      "height": 1112
+    }
+  ],
+  "result": "PASS",
+  "completedAt": "2026-10-28T04:46:47.712Z"
+}
