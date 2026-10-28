@@ -39,7 +39,7 @@ The branch diff from integration touches the shared 3D viewers (`SourceModelView
 
 ## Review wording
 
-Jev model review receipt r3: approve, lowest confidence 0.49. Jev review remains pending in the register until Daniel says a Jev model review receipt counts.
+Jev model review receipt r3: approve, lowest confidence 0.49; source receipt: `proof/growth/2026-10-27-r08-r07-recorded-view-backup-export/review/jev-delivery-r3-receipt.json`. Jev review remains pending in the register until Daniel says a Jev model review receipt counts. The fresh exact-content delivery review receipt will be linked in the outbox line.
 
 ## Decisions taken and limits
 
