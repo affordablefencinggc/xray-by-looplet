@@ -2,7 +2,7 @@
 
 Clone: `C:\repos\xray-engine-codex-b`
 Branch: `feature/review-issues`
-Evidence tip before this note commit: `78bac81b0d4c09e38c0c43322f023730e995e6dd`
+Evidence tip before the first delivery-note commit: `78bac81b0d4c09e38c0c43322f023730e995e6dd`
 Application code pin: `012c405c0126b4b448a2b15796021000493726cd`
 Integration base: `6bdf2f330dcec6a0a9e8db6d5990a4e8ad1ec2a3` (`codex/automatic-live-plan-trace-20261017`). The final branch has no `src/` changes after the application code pin; see `proof/growth/2026-10-28-topic3-finish/final-source-pin.log`.
 
@@ -51,7 +51,9 @@ Final gates:
 
 ## Files and decisions
 
-The application changes are pinned through `012c405c0126b4b448a2b15796021000493726cd`; later commits in this branch update proof and verification records. Main implementation areas include model sections and visibility, measurement, issues, comparison, federation, integrity and presentation; the three model viewers; `MagicPencilDraftsman.ts`; model-view snapshots; and backup, archive and restore paths. Their corresponding tests are included in the pinned source diff. The chief-owned register, generated coverage, test manifest and `rows.mjs` were not changed.
+The application changes are pinned through `012c405c0126b4b448a2b15796021000493726cd`; later commits in this branch update proof and verification records. Main implementation areas include model sections and visibility, measurement, issues, comparison, federation, integrity and presentation; the three model viewers; `MagicPencilDraftsman.ts`; model-view snapshots; and backup, archive and restore paths. Their corresponding tests are included in the pinned source diff. The chief-owned register, generated coverage, test manifest and `rows.mjs` have no tree diff from the recorded integration base.
+
+Historical T7 disclosure: commit `7ac80865272089a8c007839d3e248ae9720005e4` changed the chief-owned `proof/growth/2026-10-22-az-pricing-rows/rows.mjs` by 31 lines (25 insertions, 6 deletions). It added 16 R-07/R-08 source-list entries (15 unique) and revised a suite reference, limits and wording. That commit is an ancestor of the recorded integration base, so the path has no current tree diff against that base. The change is disclosed here for the chief to review; the exact change is in `proof/growth/2026-10-28-t7-review-fixes/h2/verify.mjs` and `proof/growth/2026-10-28-t7-review-fixes/h2/delivery-evidence-index.json`.
 
 Decisions taken: propose partial for all R-03 through R-14 rows and leave all register changes and re-pinning to the chief. Keep U-04 as evidence submitted with the read-only device-frame result stated above. Leave the five new source test files out of the chief-owned manifest and report that gate as red until the chief registers them. Do not install packages; do not claim a build because the available build worker is DANS1-only and this host is Daniels.
 
