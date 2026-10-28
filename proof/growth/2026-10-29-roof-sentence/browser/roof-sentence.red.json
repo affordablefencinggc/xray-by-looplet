@@ -1,0 +1,266 @@
+{
+  "schema": "xray.t05.roof-sentence/v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "mode": "expect-red",
+  "startedAt": "2026-10-28T17:11:00.703Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "sheet": {
+      "path": "proof/growth/2026-10-22-t08-area-duplicates/fixture/Synthetic-T08-Room.pdf",
+      "sha256": "5754c1ec73db6ce0b820183192717c1c5e5aeefa38e8ddc774427c52026b11e8"
+    }
+  },
+  "source": {
+    "commit": "64ea469da0dad688d901af1b7fbc96131538b3e5",
+    "subject": "fix(T-05): the area editor says a roof plane's true surface is unverified only while the plane has no pitch evidence",
+    "changes": "M src/studio/SourceAreaEditor.tsx"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "Roof 22.5: the four corner taps were taken as corners",
+              "ok": true,
+              "detail": "4"
+            },
+            {
+              "name": "Roof no pitch: the four corner taps were taken as corners",
+              "ok": true,
+              "detail": "4"
+            },
+            {
+              "name": "two areas are stored",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "a roof plane that is classified and not applied shows the sentence once",
+              "ok": true,
+              "detail": "{\"sentences\":1,\"rows\":{\"Projected net area\":\"Unavailable\",\"Measured room area\":\"Unverified\",\"Source\":\"Synthetic-T08-Room.pdf | sheet 1\",\"Geometry revision\":\"Unclassified | 0 deductions\"}}"
+            },
+            {
+              "name": "the first plane with its fields filled in and not applied still shows the sentence, and its true roof surface is unverified",
+              "ok": true,
+              "detail": "{\"sentences\":1,\"rows\":{\"Projected net area\":\"19.50 m?\",\"True roof surface\":\"Unverified\",\"Source\":\"Synthetic-T08-Room.pdf | sheet 1\",\"Geometry revision\":\"1 | 0 deductions\"}}"
+            },
+            {
+              "name": "after Apply the first plane's true roof surface is a figure larger than its plan area, in the ratio of one over the cosine of the pitch",
+              "ok": true,
+              "detail": "{\"sentences\":1,\"rows\":{\"Projected net area\":\"19.50 m?\",\"True roof surface\":\"21.10 m?\",\"Source\":\"Synthetic-T08-Room.pdf | sheet 1\",\"Geometry revision\":\"2 | 0 deductions\"}}"
+            },
+            {
+              "name": "and the sentence that says the surface is unverified is not shown",
+              "ok": false,
+              "detail": "{\"sentences\":1,\"rows\":{\"Projected net area\":\"19.50 m?\",\"True roof surface\":\"21.10 m?\",\"Source\":\"Synthetic-T08-Room.pdf | sheet 1\",\"Geometry revision\":\"2 | 0 deductions\"}}"
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "and the sentence that says the surface is unverified is not shown",
+          "failure": "and the sentence that says the surface is unverified is not shown: {\"sentences\":1,\"rows\":{\"Projected net area\":\"19.50 m?\",\"True roof surface\":\"21.10 m?\",\"Source\":\"Synthetic-T08-Room.pdf | sheet 1\",\"Geometry revision\":\"2 | 0 deductions\"}}"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "Roof 22.5: the four corner taps were taken as corners",
+              "ok": true,
+              "detail": "4"
+            },
+            {
+              "name": "Roof no pitch: the four corner taps were taken as corners",
+              "ok": true,
+              "detail": "4"
+            },
+            {
+              "name": "two areas are stored",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "a roof plane that is classified and not applied shows the sentence once",
+              "ok": true,
+              "detail": "{\"sentences\":1,\"rows\":{\"Projected net area\":\"Unavailable\",\"Measured room area\":\"Unverified\",\"Source\":\"Synthetic-T08-Room.pdf | sheet 1\",\"Geometry revision\":\"Unclassified | 0 deductions\"}}"
+            },
+            {
+              "name": "the first plane with its fields filled in and not applied still shows the sentence, and its true roof surface is unverified",
+              "ok": true,
+              "detail": "{\"sentences\":1,\"rows\":{\"Projected net area\":\"10.59 m?\",\"True roof surface\":\"Unverified\",\"Source\":\"Synthetic-T08-Room.pdf | sheet 1\",\"Geometry revision\":\"1 | 0 deductions\"}}"
+            },
+            {
+              "name": "after Apply the first plane's true roof surface is a figure larger than its plan area, in the ratio of one over the cosine of the pitch",
+              "ok": true,
+              "detail": "{\"sentences\":1,\"rows\":{\"Projected net area\":\"10.59 m?\",\"True roof surface\":\"11.46 m?\",\"Source\":\"Synthetic-T08-Room.pdf | sheet 1\",\"Geometry revision\":\"2 | 0 deductions\"}}"
+            },
+            {
+              "name": "and the sentence that says the surface is unverified is not shown",
+              "ok": false,
+              "detail": "{\"sentences\":1,\"rows\":{\"Projected net area\":\"10.59 m?\",\"True roof surface\":\"11.46 m?\",\"Source\":\"Synthetic-T08-Room.pdf | sheet 1\",\"Geometry revision\":\"2 | 0 deductions\"}}"
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "and the sentence that says the surface is unverified is not shown",
+          "failure": "and the sentence that says the surface is unverified is not shown: {\"sentences\":1,\"rows\":{\"Projected net area\":\"10.59 m?\",\"True roof surface\":\"11.46 m?\",\"Source\":\"Synthetic-T08-Room.pdf | sheet 1\",\"Geometry revision\":\"2 | 0 deductions\"}}"
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red/desktop-1280x800/red-state.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 129803,
+      "sha256": "c31c9bf03242e4ad32672a7613f2abad6e4ddfe8985f0720e0a8288ead00eafc"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red/tablet-834x1112/red-state.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 100384,
+      "sha256": "8b826c4d676a071fcd904d7be5859a8fa0ceae959c9f577eafce457aaa98d856"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "redFailures": [
+    {
+      "viewport": "desktop-1280x800",
+      "failedAt": "and the sentence that says the surface is unverified is not shown"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "failedAt": "and the sentence that says the surface is unverified is not shown"
+    }
+  ],
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "Roof 22.5: the four corner taps were taken as corners",
+          "ok": true,
+          "detail": "4"
+        },
+        {
+          "name": "Roof no pitch: the four corner taps were taken as corners",
+          "ok": true,
+          "detail": "4"
+        },
+        {
+          "name": "two areas are stored",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "a roof plane that is classified and not applied shows the sentence once",
+          "ok": true,
+          "detail": "{\"sentences\":1,\"rows\":{\"Projected net area\":\"Unavailable\",\"Measured room area\":\"Unverified\",\"Source\":\"Synthetic-T08-Room.pdf | sheet 1\",\"Geometry revision\":\"Unclassified | 0 deductions\"}}"
+        },
+        {
+          "name": "the first plane with its fields filled in and not applied still shows the sentence, and its true roof surface is unverified",
+          "ok": true,
+          "detail": "{\"sentences\":1,\"rows\":{\"Projected net area\":\"19.50 m?\",\"True roof surface\":\"Unverified\",\"Source\":\"Synthetic-T08-Room.pdf | sheet 1\",\"Geometry revision\":\"1 | 0 deductions\"}}"
+        },
+        {
+          "name": "after Apply the first plane's true roof surface is a figure larger than its plan area, in the ratio of one over the cosine of the pitch",
+          "ok": true,
+          "detail": "{\"sentences\":1,\"rows\":{\"Projected net area\":\"19.50 m?\",\"True roof surface\":\"21.10 m?\",\"Source\":\"Synthetic-T08-Room.pdf | sheet 1\",\"Geometry revision\":\"2 | 0 deductions\"}}"
+        },
+        {
+          "name": "and the sentence that says the surface is unverified is not shown",
+          "ok": false,
+          "detail": "{\"sentences\":1,\"rows\":{\"Projected net area\":\"19.50 m?\",\"True roof surface\":\"21.10 m?\",\"Source\":\"Synthetic-T08-Room.pdf | sheet 1\",\"Geometry revision\":\"2 | 0 deductions\"}}"
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "and the sentence that says the surface is unverified is not shown",
+      "failure": "and the sentence that says the surface is unverified is not shown: {\"sentences\":1,\"rows\":{\"Projected net area\":\"19.50 m?\",\"True roof surface\":\"21.10 m?\",\"Source\":\"Synthetic-T08-Room.pdf | sheet 1\",\"Geometry revision\":\"2 | 0 deductions\"}}"
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "Roof 22.5: the four corner taps were taken as corners",
+          "ok": true,
+          "detail": "4"
+        },
+        {
+          "name": "Roof no pitch: the four corner taps were taken as corners",
+          "ok": true,
+          "detail": "4"
+        },
+        {
+          "name": "two areas are stored",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "a roof plane that is classified and not applied shows the sentence once",
+          "ok": true,
+          "detail": "{\"sentences\":1,\"rows\":{\"Projected net area\":\"Unavailable\",\"Measured room area\":\"Unverified\",\"Source\":\"Synthetic-T08-Room.pdf | sheet 1\",\"Geometry revision\":\"Unclassified | 0 deductions\"}}"
+        },
+        {
+          "name": "the first plane with its fields filled in and not applied still shows the sentence, and its true roof surface is unverified",
+          "ok": true,
+          "detail": "{\"sentences\":1,\"rows\":{\"Projected net area\":\"10.59 m?\",\"True roof surface\":\"Unverified\",\"Source\":\"Synthetic-T08-Room.pdf | sheet 1\",\"Geometry revision\":\"1 | 0 deductions\"}}"
+        },
+        {
+          "name": "after Apply the first plane's true roof surface is a figure larger than its plan area, in the ratio of one over the cosine of the pitch",
+          "ok": true,
+          "detail": "{\"sentences\":1,\"rows\":{\"Projected net area\":\"10.59 m?\",\"True roof surface\":\"11.46 m?\",\"Source\":\"Synthetic-T08-Room.pdf | sheet 1\",\"Geometry revision\":\"2 | 0 deductions\"}}"
+        },
+        {
+          "name": "and the sentence that says the surface is unverified is not shown",
+          "ok": false,
+          "detail": "{\"sentences\":1,\"rows\":{\"Projected net area\":\"10.59 m?\",\"True roof surface\":\"11.46 m?\",\"Source\":\"Synthetic-T08-Room.pdf | sheet 1\",\"Geometry revision\":\"2 | 0 deductions\"}}"
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "and the sentence that says the surface is unverified is not shown",
+      "failure": "and the sentence that says the surface is unverified is not shown: {\"sentences\":1,\"rows\":{\"Projected net area\":\"10.59 m?\",\"True roof surface\":\"11.46 m?\",\"Source\":\"Synthetic-T08-Room.pdf | sheet 1\",\"Geometry revision\":\"2 | 0 deductions\"}}"
+    }
+  ],
+  "finishedAt": "2026-10-28T17:11:39.701Z"
+}

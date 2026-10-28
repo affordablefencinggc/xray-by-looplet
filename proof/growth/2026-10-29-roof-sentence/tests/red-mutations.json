@@ -1,0 +1,54 @@
+{
+  "suites": [
+    "src/studio/sourceAreaMeasurement.test.ts"
+  ],
+  "baseline": {
+    "pass": 48,
+    "fail": 0,
+    "failed": []
+  },
+  "mutations": [
+    {
+      "mutation": "the notice is given for every roof plane, also one with pitch evidence (the behaviour before the fix)",
+      "file": "src/studio/sourceAreaMeasurement.ts",
+      "pass": 47,
+      "fail": 1,
+      "failed": [
+        "the area editor says the true roof surface is unverified only for a roof plane that has no pitch evidence"
+      ]
+    },
+    {
+      "mutation": "the notice is given only for a roof plane that has pitch evidence (inverted)",
+      "file": "src/studio/sourceAreaMeasurement.ts",
+      "pass": 47,
+      "fail": 1,
+      "failed": [
+        "the area editor says the true roof surface is unverified only for a roof plane that has no pitch evidence"
+      ]
+    },
+    {
+      "mutation": "the notice is never given",
+      "file": "src/studio/sourceAreaMeasurement.ts",
+      "pass": 47,
+      "fail": 1,
+      "failed": [
+        "the area editor says the true roof surface is unverified only for a roof plane that has no pitch evidence"
+      ]
+    },
+    {
+      "mutation": "the sentence is changed",
+      "file": "src/studio/sourceAreaMeasurement.ts",
+      "pass": 47,
+      "fail": 1,
+      "failed": [
+        "the area editor says the true roof surface is unverified only for a roof plane that has no pitch evidence"
+      ]
+    }
+  ],
+  "restored": {
+    "pass": 48,
+    "fail": 0,
+    "failed": []
+  },
+  "everyMutationCaught": true
+}
