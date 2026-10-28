@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { Fragment, useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import type { PriceBookLibrary } from "../../pricing/priceBooks";
 import type { QsEntityGeometry } from "./qsItemBinding";
 import type { QuantityForm } from "./quantityForm";
@@ -369,20 +369,28 @@ export function QSWorksheet({ projectId, rows, entities, priceBooks, value, onCh
       <div className="qs-cost-table-scroll" role="region" aria-label="Priced item breakdown" tabIndex={0}><table className="qs-cost-table">
         <caption>Current measured cost breakdown — tax included in each total</caption>
         <thead><tr><th scope="col">Item / supplier pins</th><th scope="col">Measured / material quantity</th><th scope="col">Scope</th><th scope="col">Net</th><th scope="col">Tax / GST</th><th scope="col">Total</th></tr></thead>
-        <tbody>{result.snapshot.items.map(item => <tr key={item.itemId} data-testid={`qs-priced-item-${item.itemId}`}>
+        <tbody>{result.snapshot.items.map(item => <Fragment key={item.itemId}><tr data-testid={`qs-priced-item-${item.itemId}`}>
           <th scope="row">{item.description}<small>Material: {item.materialSource.supplier} · r{item.materialSource.bookRevision} · line {item.materialSource.sourceLine}</small>
             <small>Labour: {item.labourSource ? `${item.labourSource.supplier} · r${item.labourSource.bookRevision} · line ${item.labourSource.sourceLine}` : item.rate.labourAssumption}</small>
-            {item.plantSource && <small>Plant: {item.plantSource.supplier} · r{item.plantSource.bookRevision} · line {item.plantSource.sourceLine} · {item.rate.plant!.hoursPerUnit} h per measured unit · {formatQsMoney(item.plantMinor ?? 0, result.snapshot.input.currency)}</small>}
+            {item.plantSource && <small>Plant: {item.plantSource.supplier} · r{item.plantSource.bookRevision} · line {item.plantSource.sourceLine} · {item.rate.plant!.hoursPerUnit} h per measured unit · {formatQsMoney(item.buildUp?.find(line => line.kind === "plant" && line.label === "Plant")?.netMinor ?? item.plantMinor ?? 0, result.snapshot.input.currency)}</small>}
             {item.materialSource.exchangeRate && <small>Material FX: {item.materialSource.exchangeRate.fromCurrency} → {item.materialSource.exchangeRate.toCurrency} at {item.materialSource.exchangeRate.rate} · reviewed by {item.materialSource.exchangeRate.reviewedBy}</small>}
             {item.labourSource?.exchangeRate && <small>Labour FX: {item.labourSource.exchangeRate.fromCurrency} → {item.labourSource.exchangeRate.toCurrency} at {item.labourSource.exchangeRate.rate} · reviewed by {item.labourSource.exchangeRate.reviewedBy}</small>}</th>
-          <td>{item.quantity} {item.unit}<small>Material incl. wastage: {item.adjustedMaterialQuantity} {item.unit}</small>
-            {item.buildUp && <><small data-assembly-rate={qsAssemblyRateMinor(item.netMinor, item.quantity)}>Assembly rate: {formatQsMoney(qsAssemblyRateMinor(item.netMinor, item.quantity), value.currency)} net per {item.unit} (net / measured quantity, rounded for display)</small>
-              <ul className="qs-build-up" aria-label={`Build-up of ${item.description}`}>{item.buildUp.map(line => <li key={line.label} data-build-up-line={line.label}>
-                {line.label} ({kindLabel[line.kind].toLowerCase()}): {line.quantity} {line.unit} · net {formatQsMoney(line.netMinor, value.currency)} · markup {formatQsMoney(line.markupMinor, value.currency)}</li>)}
-                <li data-build-up-sum>Components sum to net {formatQsMoney(item.buildUp.reduce((sum, line) => sum + line.netMinor + line.markupMinor, 0), value.currency)}</li></ul></>}</td>
+          <td>{item.quantity} {item.unit}<small>Material incl. wastage: {item.adjustedMaterialQuantity} {item.unit}</small></td>
           <td>{item.optionId ? value.options.find(option => option.id === item.optionId)?.label : "Base"}<small>{item.included ? "Included" : "Proposed only"}</small></td>
           <td>{formatQsMoney(item.netMinor, value.currency)}</td><td>{formatQsMoney(item.taxMinor, value.currency)}</td><td data-total-minor={item.totalMinor}>{formatQsMoney(item.totalMinor, value.currency)}</td>
-        </tr>)}</tbody>
+        </tr>
+        {item.buildUp && <tr className="qs-build-up-row" data-testid={`qs-build-up-${item.itemId}`}><td colSpan={6}>
+          <p data-assembly-rate={qsAssemblyRateMinor(item.netMinor, item.quantity)}><strong>Assembly rate {formatQsMoney(qsAssemblyRateMinor(item.netMinor, item.quantity), value.currency)} net per {item.unit}</strong> (item net / measured quantity, rounded for display; totals come from the components)</p>
+          <table className="qs-build-up" aria-label={`Build-up of ${item.description}`}>
+            <thead><tr><th scope="col">Component</th><th scope="col">Kind</th><th scope="col">Quantity</th><th scope="col">Net</th><th scope="col">Markup</th><th scope="col">Tax / GST</th></tr></thead>
+            <tbody>{item.buildUp.map(line => <tr key={line.label} data-build-up-line={line.label}>
+              <th scope="row">{line.label}</th><td>{kindLabel[line.kind]}</td><td>{line.quantity} {line.unit}</td>
+              <td>{formatQsMoney(line.netMinor, value.currency)}</td><td>{formatQsMoney(line.markupMinor, value.currency)}</td><td>{formatQsMoney(line.taxMinor, value.currency)}</td></tr>)}</tbody>
+            <tfoot><tr data-build-up-sum><th scope="row" colSpan={3}>Components sum to net {formatQsMoney(item.buildUp.reduce((sum, line) => sum + line.netMinor + line.markupMinor, 0), value.currency)}</th>
+              <td>{formatQsMoney(item.buildUp.reduce((sum, line) => sum + line.netMinor, 0), value.currency)}</td><td>{formatQsMoney(item.buildUp.reduce((sum, line) => sum + line.markupMinor, 0), value.currency)}</td><td>{formatQsMoney(item.buildUp.reduce((sum, line) => sum + line.taxMinor, 0), value.currency)}</td></tr></tfoot>
+          </table>
+        </td></tr>}
+        </Fragment>)}</tbody>
       </table></div>
       <p className="qs-cost-note">Each component is rounded half up to cents; inclusive tax is extracted before net markup. Displayed totals sum integer minor units.</p>
     </>}

@@ -153,6 +153,7 @@ test("E-08: a rate without components keeps its exact shape, and components are 
   assert.equal(qsRateRevisionSchema.safeParse({ ...rate, components: [{ ...COMPONENTS[0], kind: "subcontract" }] }).success, false);
   assert.equal(qsRateRevisionSchema.safeParse({ ...rate, components: [{ ...COMPONENTS[0], quantityPerUnit: "0" }] }).success, false);
   assert.equal(qsRateRevisionSchema.safeParse({ ...rate, components: [COMPONENTS[0], { ...COMPONENTS[1], label: "rails" }] }).success, false, "two components with one name are refused");
+  assert.equal(qsRateRevisionSchema.safeParse({ ...rate, components: [{ ...COMPONENTS[2], label: "plant" }] }).success, false, "a component cannot take a main line's name");
   assert.ok(blockedCodes(fixture({ components: [{ ...COMPONENTS[0], pin: { bookId: BOOK, bookRevision: 1, sourceLine: 99 } }] })).includes("source"));
   // Pricing a component rate without the component's resolved source is refused, never priced as zero.
   const assembly = snap(fixture({ ...FULL, components: COMPONENTS }, "5")).items[0];

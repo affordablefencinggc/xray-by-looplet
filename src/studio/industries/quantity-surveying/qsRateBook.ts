@@ -72,6 +72,7 @@ export const qsRateRevisionSchema = z.object({
   if (rate.labourHoursPerUnit !== undefined && rate.labour === null) ctx.addIssue({ code: "custom", message: "Labour hours per unit need a labour supplier rate." });
   const labels = (rate.components ?? []).map(component => component.label.toLowerCase());
   if (new Set(labels).size !== labels.length) ctx.addIssue({ code: "custom", message: "Each assembly component needs its own name." });
+  if (labels.some(label => ["material", "labour", "plant"].includes(label))) ctx.addIssue({ code: "custom", message: "Material, Labour and Plant name the main lines; give the assembly component its own name." });
 });
 export type QsRateRevision = z.infer<typeof qsRateRevisionSchema>;
 export const qsRateBookSchema = z.object({
