@@ -8,7 +8,7 @@ import {
 } from "./modelMeasurement.ts";
 
 const printedScale = {
-  mmPerPt: 0.3527777778,
+  mmPerPt: 35.27777778,
   value: "1:100",
   verified: true,
   source: "xray-engine",
@@ -23,7 +23,7 @@ test("measurement scale requires a verified supported calibration and metric mod
   assert.deepEqual(measurementScaleForModel(printedScale, "m"), {
     label: "1:100",
     source: "xray-engine",
-    mmPerPt: 0.3527777778,
+    mmPerPt: 35.27777778,
     millimetresPerModelUnit: 1000,
     units: "m",
     accuracyEvidence: "No matched printed overall dimension is attached; source-scale and plan-reading uncertainty are not quantified.",
@@ -101,4 +101,23 @@ test("measurement calibration identity changes when scale or dimension evidence 
   assert.equal(measurementCalibrationIdentity(original), measurementCalibrationIdentity(copied));
   assert.notEqual(measurementCalibrationIdentity(original), measurementCalibrationIdentity({ ...original, mmPerPt: 0.35 }));
   assert.notEqual(measurementCalibrationIdentity(original), measurementCalibrationIdentity({ ...original, dimensionCheck: { checked: 0, agree: [] } }));
+});
+
+test("the 440-point synthetic plan wall length matches its printed 1:100 scale within mesh precision", () => {
+  const scale = measurementScaleForModel(printedScale, "m");
+  assert.ok(scale);
+  const drawnPoints = 440;
+  const drawnDimensionM = drawnPoints * scale.mmPerPt / 1000;
+  const wallVertices = [
+    0, 0, 0,
+    drawnDimensionM, 0, 0,
+    drawnDimensionM, 0, 3,
+    0, 0, 3,
+  ];
+  const precisionMm = modelMeshPrecisionMm([{ positions: wallVertices }], scale.millimetresPerModelUnit);
+  assert.ok(precisionMm !== null && precisionMm > 0);
+  const result = measureModelSegment([0, 0, 0], [drawnDimensionM, 0, 0], scale, precisionMm);
+  assert.ok(result);
+  assert.ok(Math.abs(result.distance * 1000 - drawnPoints * scale.mmPerPt) <= result.accuracyMm);
+  assert.equal(result.distance, 15.5222222232);
 });
