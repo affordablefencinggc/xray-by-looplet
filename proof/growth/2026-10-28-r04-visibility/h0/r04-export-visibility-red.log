@@ -1,0 +1,117 @@
+✔ high-rise floor identity survives camera recording and malformed IDs are rejected (1.7103ms)
+✔ records actual structured camera only for the matching document and SHA (0.6324ms)
+✔ published arrays are copied and immutable; recorded view stays separate from later orbit (0.1519ms)
+✔ source replacement clears both views while same-source tab changes preserve them (0.1591ms)
+✔ malformed projection, source or nonfinite camera cannot enter the session (0.1832ms)
+✔ identical view does not republish while scene and options remain immutable (0.2277ms)
+✔ same document and SHA from a copied project never shares a camera or viewer-session key (0.1767ms)
+✔ R-08: a snapshot keeps the selected part and the note typed when it was recorded (0.4911ms)
+✔ R-08: a note over the limit and a malformed selection are refused (0.4387ms)
+✔ R-08: the designed scene publishes a view, but recording a camera for a source drawing is refused with the existing message and records nothing (0.4478ms)
+✔ R-08(b): only validated records for the project's current drawing identities enter a backup (0.5242ms)
+✖ R-07(b): the recorded note is exportable only while camera, scene, selection and display options still match (1.2746ms)
+✔ R-07(b): camera, source and scene changes suppress the old recorded note (0.373ms)
+✔ R-07(b): a detached pixel-ratio-2 export keeps the note text at the renderer's pixel scale (0.3138ms)
+✔ R-08: a recorded view written to storage reads back with its camera, selection, source identity and note (0.2651ms)
+✔ R-08: a stored record is not adopted for another source, another project, a changed schema or a camera out of bounds (0.4756ms)
+✔ R-08: unreadable stored bytes never throw and never change the store; a failed write leaves what was stored (0.296ms)
+✔ R-08: a restore request is held until the viewer takes it, and a source change cancels it (0.1002ms)
+✔ R-08: the saved record is additive: other stored records are untouched, a store without it loads nothing, and a record at its largest stays far below the read cap (0.2897ms)
+✔ R-08: a view that is oversized or outside the bounds is not written, and what was stored stays (2.8934ms)
+✔ R-04: hidden layer and phase filters reproduce the exact visible identity set (0.2606ms)
+✔ R-04: visibility controls list unique filters in stable kind, layer, phase order (0.117ms)
+✔ R-04: lifecycle phases keep shared elements visible until both stages are hidden (0.0987ms)
+✔ R-04: a stored visibility set round-trips and the old v3 view shape reads as no hidden facets (0.1774ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 23
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 127.7138
+
+✖ failing tests:
+
+test at src\studio\modelViewSnapshot.test.ts:125:1
+✖ R-07(b): the recorded note is exportable only while camera, scene, selection and display options still match (1.2746ms)
+  AssertionError [ERR_ASSERTION]: changed visibility filters do not keep the old note
+  + actual - expected
+  
+  + {
+  +   annotation: 'Check the north corner',
+  +   camera: {
+  +     far: 400,
+  +     near: 0.05,
+  +     position: [
+  +       10,
+  +       20,
+  +       30
+  +     ],
+  +     projection: 'perspective',
+  +     projectionMatrix: [
+  +       1,
+  +       0,
+  +       0,
+  +       0,
+  +       0,
+  +       1,
+  +       0,
+  +       0,
+  +       0,
+  +       0,
+  +       1,
+  +       0,
+  +       0,
+  +       0,
+  +       0,
+  +       1
+  +     ],
+  +     target: [
+  +       0,
+  +       1,
+  +       2
+  +     ],
+  +     up: [
+  +       0,
+  +       1,
+  +       0
+  +     ],
+  +     zoom: 1
+  +   },
+  +   capturedAt: '2026-10-28T01:49:42.789Z',
+  +   documentId: 'plan-a',
+  +   projectId: 'project-alpha',
+  +   sceneId: 'caroline',
+  +   sceneSha256: 'cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc',
+  +   schema: 'xray.model-view/v4',
+  +   selection: 'wall-3',
+  +   sourceSha256: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+  +   view: {
+  +     cutaway: false,
+  +     explode: false,
+  +     level: 'all',
+  +     plan: false,
+  +     roof: true,
+  +     wireframe: false
+  +   },
+  +   visibility: {
+  +     hidden: []
+  +   }
+  + }
+  - null
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b/src/studio/modelViewSnapshot.test.ts:135:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { schema: 'xray.model-view/v4', projectId: 'project-alpha', documentId: 'plan-a', sourceSha256: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', sceneId: 'caroline', sceneSha256: 'cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc', view: { wireframe: false, roof: true, cutaway: false, explode: false, plan: false, level: 'all' }, visibility: { hidden: [] }, capturedAt: '2026-10-28T01:49:42.789Z', selection: 'wall-3', annotation: 'Check the north corner', camera: { projection: 'perspective', position: [Array], target: [Array], up: [Array], zoom: 1, near: 0.05, far: 400, projectionMatrix: [Array] } },
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

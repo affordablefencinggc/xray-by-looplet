@@ -5,7 +5,7 @@ import { modelViewScopeKey, publishModelView, latestModelView, recordedModelView
 import { EMPTY_MODEL_VISIBILITY, alterationStageFacets, collectVisibilityFacets, hiddenVisibilitySummary, toggleHiddenFacet, visibilityFacet, visibleObjectIds } from "./modelVisibility.ts";
 const source = "a".repeat(64);
 const project = "project-alpha";
-const input = () => ({ projectId: project, documentId: "plan-a", sourceSha256: source, sceneId: "caroline", sceneSha256: "c".repeat(64), selection: null as string | null, view: { wireframe: false, roof: true, cutaway: false, explode: false, plan: false, level: "all" as const }, visibility: { hidden: [] as string[] }, camera: { projection: "perspective" as const, position: [10, 20, 30] as [number, number, number], target: [0, 1, 2] as [number, number, number], up: [0, 1, 0] as [number, number, number], zoom: 1, near: .05, far: 400, projectionMatrix: [1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1] } });
+const input = () => ({ projectId: project, documentId: "plan-a", sourceSha256: source, sceneId: "caroline", sceneSha256: "c".repeat(64), selection: null as string | null, view: { wireframe: false, roof: true, cutaway: false, explode: false, plan: false, level: "all" as const }, visibility: { hidden: [] as string[] }, camera: { projection: "perspective" as "perspective" | "orthographic", position: [10, 20, 30] as [number, number, number], target: [0, 1, 2] as [number, number, number], up: [0, 1, 0] as [number, number, number], zoom: 1, near: .05, far: 400, projectionMatrix: [1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1] } });
 const RECORD_KEY_FOR_PROJECT = modelViewRecordKey(project, "plan-a", source);
 test("high-rise floor identity survives camera recording and malformed IDs are rejected", () => {
   const data = input();
@@ -131,6 +131,8 @@ test("R-07(b): the recorded note is exportable only while camera, scene, selecti
   assert.equal(recordedViewForExport(), null, "a later selection does not export with the old note");
   publishModelView({ ...input(), selection: "wall-3", view: { ...input().view, roof: false } });
   assert.equal(recordedViewForExport(), null, "changed display options do not keep the old note");
+  publishModelView({ ...input(), selection: "wall-3", visibility: { hidden: ["layer:brick"] } });
+  assert.equal(recordedViewForExport(), null, "changed visibility filters do not keep the old note");
   assert.equal(record.annotation, "Check the north corner");
 });
 test("R-07(b): camera, source and scene changes suppress the old recorded note", () => {

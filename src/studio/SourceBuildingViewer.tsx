@@ -57,6 +57,8 @@ import { buildDesignedScene } from "./architect/designedScene";
 import { isTraceSceneId } from "./traceRecord";
 import { SCALE_NEEDED_MESSAGE } from "./planTraceGate.ts";
 import { measurementScaleForModel } from "./modelMeasurement.ts";
+import { ModelVisibilityControls } from "./ModelVisibilityControls.tsx";
+import { collectVisibilityFacets, EMPTY_MODEL_VISIBILITY, visibilityFacet, visibleObjectIds, type ModelVisibility, type VisibilityFacet, type VisibilityObject } from "./modelVisibility.ts";
 
 type ViewOptions = {
   wireframe: boolean;
@@ -65,6 +67,7 @@ type ViewOptions = {
   explode: boolean;
   plan: boolean;
   level: string;
+  visibility: ModelVisibility;
 };
 type SceneApi = {
   navigate: (mode: "fly" | "walk", start?: WalkStart) => Promise<void>;
@@ -100,6 +103,16 @@ type SceneApi = {
   dispose: () => void;
 };
 const sessionViewOptions = new Map<string, ViewOptions>();
+
+const categoryLabel = (category: string) => category.replace(/[-_]+/g, " ").replace(/\b[a-z]/g, (letter) => letter.toUpperCase());
+function sourceBuildingVisibilityObjects(model: SourceBuilding | null): VisibilityObject[] {
+  return (model?.objects ?? []).map((part) => {
+    const facets: VisibilityFacet[] = [];
+    const kind = visibilityFacet("kind", part.category, categoryLabel(part.category));
+    if (kind) facets.push(kind);
+    return { id: part.id, facets };
+  });
+}
 
 function createBuildingScene(
   host: HTMLDivElement,
@@ -157,6 +170,7 @@ function createBuildingScene(
     explode: false,
     plan: false,
     level: "all",
+    visibility: EMPTY_MODEL_VISIBILITY,
   };
   let scope: ReturnType<typeof createModelScope> | null = null;
   let navigation: ReturnType<typeof createFirstPersonNavigation> | null = null;
@@ -186,7 +200,8 @@ function createBuildingScene(
     publishModelView({
       ...binding,
       sourceSha256: model.source.sha256,
-      view: { ...options },
+      view: { wireframe: options.wireframe, roof: options.roof, cutaway: options.cutaway, explode: options.explode, plan: options.plan, level: options.level },
+      visibility: options.visibility,
       selection: selected,
       camera: {
         projection: camera instanceof THREE.PerspectiveCamera ? "perspective" : "orthographic",
@@ -312,6 +327,8 @@ function createBuildingScene(
     }
   }
   let selected: string | null = null;
+  const modelVisibilityObjects = sourceBuildingVisibilityObjects(model);
+  let visibleIdentityIds = visibleObjectIds(modelVisibilityObjects, options.visibility);
   const doorGeometry = prepareSourceWalkDoors(model, meshMap);
   const collisionMeshes = [...meshMap.values(), ...doorGeometry.extraMeshes];
   const supportMeshes = model.objects.filter((part) => ["room", "slab", "stair"].includes(part.category))
@@ -321,6 +338,7 @@ function createBuildingScene(
     solids: () => collisionMeshes, onChange: (state) => { currentDoorState = state; onDoor(state); }, invalidate });
   arm = createFirstPersonArm({ scene, camera: perspective, canvas: renderer.domElement, invalidate });
   const visiblePart = (part: SourceBuilding["objects"][number]) =>
+    visibleIdentityIds.has(part.id) &&
     !(
       options.wireframe &&
       /^(Clapboard reveal|Shutter louver)$/.test(part.label) &&
@@ -452,6 +470,7 @@ function createBuildingScene(
     renderer.domElement.dataset.visibleMeshCount = String(
       [...meshMap.values()].filter((m) => m.visible).length,
     );
+    renderer.domElement.dataset.visibleObjectIds = JSON.stringify(model.objects.filter(visiblePart).map((part) => part.id).sort());
     invalidate();
   };
   const pointer = new THREE.Vector2(),
@@ -564,6 +583,7 @@ function createBuildingScene(
         exploded = next.explode !== options.explode || next.level !== options.level;
       if (changed || exploded) { navigation?.stop(); doors?.reset(); }
       options = next;
+      visibleIdentityIds = visibleObjectIds(modelVisibilityObjects, options.visibility);
       if (changed) {
         controls.dispose();
         camera = options.plan ? orthographic : perspective;
@@ -612,7 +632,7 @@ function createBuildingScene(
     },
     png() {
       renderer.render(scene, camera);
-      publishModelView({ ...binding, sourceSha256: model.source.sha256, view: { ...options }, selection: selected,
+      publishModelView({ ...binding, sourceSha256: model.source.sha256, view: { wireframe: options.wireframe, roof: options.roof, cutaway: options.cutaway, explode: options.explode, plan: options.plan, level: options.level }, visibility: options.visibility, selection: selected,
         camera: { projection: camera instanceof THREE.PerspectiveCamera ? "perspective" : "orthographic",
           position: camera.position.toArray() as [number, number, number], target: controls.target.toArray() as [number, number, number],
           up: camera.up.toArray() as [number, number, number], zoom: camera.zoom, near: camera.near, far: camera.far,
@@ -973,8 +993,11 @@ function CatalogBuildingViewer({ useDesigned }: { useDesigned: boolean }) {
           explode: false,
           plan: false,
           level: "all",
+          visibility: EMPTY_MODEL_VISIBILITY,
         },
     );
+  const visibilityObjects = useMemo(() => sourceBuildingVisibilityObjects(model), [model]);
+  const visibilityFacets = useMemo(() => collectVisibilityFacets(visibilityObjects), [visibilityObjects]);
   const [chosen, setChosen] = useState<string>(() => BUILDING_CATALOG.find(c => c.sha256 === binary?.sha256)?.id ?? BUILDING_CATALOG[0].id);
   const config = BUILDING_CATALOG.find((c) => c.id === chosen)!;
   const sourceUrl = "sourceUrl" in config ? config.sourceUrl : undefined;
@@ -1125,8 +1148,9 @@ function CatalogBuildingViewer({ useDesigned }: { useDesigned: boolean }) {
     const pending = pendingViewRestore();
     if (!pending || !api.current || !sceneDigest || (!matched && !previewMode && !designed)) return;
     if (pending.projectId !== job.id || pending.sceneSha256 !== sceneDigest || pending.documentId !== (designed ? "designed" : binary?.documentId ?? config.id)) return;
-    api.current.options(pending.view);
-    setOptions(pending.view);
+    const restoredOptions: ViewOptions = { ...pending.view, visibility: pending.visibility ?? EMPTY_MODEL_VISIBILITY };
+    api.current.options(restoredOptions);
+    setOptions(restoredOptions);
     setSelected(pending.selection);
     api.current.select(pending.selection);
     api.current.restoreCamera(pending.camera);
@@ -1567,6 +1591,7 @@ function CatalogBuildingViewer({ useDesigned }: { useDesigned: boolean }) {
               onScopeChange={setScopeOptions}
             />
           )}
+          {isDisplayable && model && <ModelVisibilityControls facets={visibilityFacets} value={options.visibility} onChange={(visibility) => setOptions((current) => ({ ...current, visibility }))} />}
           {isDisplayable ? (
             <>
               <div className="building-canvas" ref={host} />

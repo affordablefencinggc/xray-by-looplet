@@ -1,7 +1,6 @@
-type Vector3 = readonly [number, number, number];
 import { EMPTY_MODEL_VISIBILITY, normaliseModelVisibility, type ModelVisibility } from "./modelVisibility.ts";
-export type ModelViewSnapshot = Readonly<{
-  schema: "xray.model-view/v4";
+type Vector3 = readonly [number, number, number];
+type ModelViewSnapshotCore = {
   /** A camera is meaningful only inside the project that published it. */
   projectId: string;
   documentId: string;
@@ -10,8 +9,6 @@ export type ModelViewSnapshot = Readonly<{
   sceneSha256: string;
   /** `plan` describes the camera arrangement requested by the viewer; projection remains the actual camera type. */
   view: Readonly<{ wireframe: boolean; roof: boolean; cutaway: boolean; explode: boolean; plan: boolean; level: string }>;
-  /** R-04: filters by model kind, assigned layer and explicit alteration phase. */
-  visibility: ModelVisibility;
   capturedAt: string;
   /** R-08: the part selected in Model when the view was published, or null. */
   selection: string | null;
@@ -27,8 +24,10 @@ export type ModelViewSnapshot = Readonly<{
     far: number;
     projectionMatrix: readonly number[];
   }>;
-}>;
-type ModelViewInput = Omit<ModelViewSnapshot, "schema" | "capturedAt" | "annotation">;
+};
+export type ModelViewSnapshot = Readonly<ModelViewSnapshotCore & { schema: "xray.model-view/v4"; /** R-04: filters by model kind, assigned layer and explicit alteration phase. */ visibility: ModelVisibility }> |
+  Readonly<ModelViewSnapshotCore & { schema: "xray.model-view/v3"; visibility?: undefined }>;
+type ModelViewInput = Omit<ModelViewSnapshotCore, "capturedAt" | "annotation"> & { visibility?: ModelVisibility };
 export const ANNOTATION_MAX = 300;
 /** Characters as the person sees them: an emoji, or a letter with its accent, is one, not the two or more UTF-16 units it is stored as. */
 const graphemes = typeof Intl !== "undefined" && "Segmenter" in Intl ? new Intl.Segmenter(undefined, { granularity: "grapheme" }) : null;
@@ -91,17 +90,18 @@ export function assertValidModelViewInput(input: ModelViewInput): void {
   if (!validId(input.projectId) || !validId(input.documentId) || !validSha(input.sourceSha256) || !validSha(input.sceneSha256) || !/^[a-z0-9-]{1,100}$/.test(input.sceneId)) throw Error("Invalid model view source identity");
   if (!(input.selection === null || (validId(input.selection) && [...(input.selection as string)].every(ch => ch.charCodeAt(0) > 31)))) throw Error("Invalid model view selection");
   if (![input.view.wireframe, input.view.roof, input.view.cutaway, input.view.explode, input.view.plan].every(value => typeof value === "boolean") || !(typeof input.view.level === "string" && /^[a-zA-Z0-9_-]{1,80}$/.test(input.view.level))) throw Error("Invalid model view options");
-  normaliseModelVisibility(input.visibility);
+  normaliseModelVisibility(input.visibility ?? EMPTY_MODEL_VISIBILITY);
   if (!["perspective", "orthographic"].includes(camera.projection) || ![camera.position, camera.target, camera.up].every(vector => vector.length === 3 && vector.every(finite)) || camera.up.every(value => value === 0) || !(camera.zoom > 0) || !finite(camera.zoom) || !(camera.near > 0) || !(camera.far > camera.near) || !finite(camera.far) || camera.projectionMatrix.length !== 16 || !camera.projectionMatrix.every(finite)) throw Error("Invalid model view camera");
 }
 /** Only the verified Three.js Model scene publishes this bounded session value. */
 export function publishModelView(input: ModelViewInput): ModelViewSnapshot {
-  assertValidModelViewInput(input);
-  const camera = input.camera;
-  const key = JSON.stringify(input);
+  const normalizedInput = { ...input, visibility: normaliseModelVisibility(input.visibility ?? EMPTY_MODEL_VISIBILITY) };
+  assertValidModelViewInput(normalizedInput);
+  const camera = normalizedInput.camera;
+  const key = JSON.stringify(normalizedInput);
   if (latest && key === latestInputKey) return latest;
   const vector = (value: Vector3): Vector3 => Object.freeze([...value]) as unknown as Vector3;
-  latest = Object.freeze({ schema: "xray.model-view/v4", projectId: input.projectId, documentId: input.documentId, sourceSha256: input.sourceSha256, sceneId: input.sceneId, sceneSha256: input.sceneSha256, view: Object.freeze({ ...input.view }), visibility: normaliseModelVisibility(input.visibility), capturedAt: new Date().toISOString(), selection: input.selection, annotation: "", camera: Object.freeze({ ...camera, position: vector(camera.position), target: vector(camera.target), up: vector(camera.up), projectionMatrix: Object.freeze([...camera.projectionMatrix]) }) });
+  latest = Object.freeze({ schema: "xray.model-view/v4", projectId: normalizedInput.projectId, documentId: normalizedInput.documentId, sourceSha256: normalizedInput.sourceSha256, sceneId: normalizedInput.sceneId, sceneSha256: normalizedInput.sceneSha256, view: Object.freeze({ ...normalizedInput.view }), visibility: normalizedInput.visibility!, capturedAt: new Date().toISOString(), selection: normalizedInput.selection, annotation: "", camera: Object.freeze({ ...camera, position: vector(camera.position), target: vector(camera.target), up: vector(camera.up), projectionMatrix: Object.freeze([...camera.projectionMatrix]) }) });
   latestInputKey = key; shownRecordable = true; notify(); return latest;
 }
 export const subscribeModelViews = (listener: () => void) => { listeners.add(listener); return () => { listeners.delete(listener); }; };
@@ -113,7 +113,8 @@ const closeVector = (left: readonly number[], right: readonly number[]) => left.
 export function recordedViewForExport(): ModelViewSnapshot | null {
   if (!latest || !recorded || latest.projectId !== recorded.projectId || latest.documentId !== recorded.documentId ||
     latest.sourceSha256 !== recorded.sourceSha256 || latest.sceneId !== recorded.sceneId || latest.sceneSha256 !== recorded.sceneSha256 ||
-    latest.selection !== recorded.selection || JSON.stringify(latest.view) !== JSON.stringify(recorded.view)) return null;
+    latest.selection !== recorded.selection || JSON.stringify(latest.view) !== JSON.stringify(recorded.view) ||
+    JSON.stringify(latest.visibility ?? EMPTY_MODEL_VISIBILITY) !== JSON.stringify(recorded.visibility ?? EMPTY_MODEL_VISIBILITY)) return null;
   const live = latest.camera, saved = recorded.camera;
   if (live.projection !== saved.projection || !closeVector(live.position, saved.position) || !closeVector(live.target, saved.target) ||
     !closeVector(live.up, saved.up) || !closeVector(live.projectionMatrix, saved.projectionMatrix) ||
@@ -171,7 +172,7 @@ function parseRecord(raw: string | null, projectId: string, documentId: string |
   try {
     const v = value as Record<string, unknown> & { camera: ModelViewSnapshot["camera"]; view: ModelViewSnapshot["view"] };
     const legacyV3 = v?.schema === "xray.model-view/v3";
-    if (!v || typeof v !== "object" || Array.isArray(v) || (!legacyV3 && v.schema !== "xray.model-view/v4") || v.projectId !== projectId || typeof v.capturedAt !== "string" || Number.isNaN(Date.parse(v.capturedAt))) return null;
+    if (!v || typeof v !== "object" || Array.isArray(v) || (!legacyV3 && v.schema !== "xray.model-view/v4") || (!legacyV3 && !v.visibility) || v.projectId !== projectId || typeof v.capturedAt !== "string" || Number.isNaN(Date.parse(v.capturedAt))) return null;
     const input = { projectId: v.projectId as string, documentId: v.documentId as string, sourceSha256: v.sourceSha256 as string, sceneId: v.sceneId as string, sceneSha256: v.sceneSha256 as string, view: v.view, visibility: legacyV3 ? EMPTY_MODEL_VISIBILITY : v.visibility, selection: (v.selection ?? null) as string | null, camera: v.camera } as ModelViewInput;
     assertValidModelViewInput(input);
     if (!matches(input as unknown as ModelViewSnapshot, projectId, documentId, sourceSha256)) return null;

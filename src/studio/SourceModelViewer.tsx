@@ -259,7 +259,7 @@ export function SourceModelViewer({ model, planName, message, mode = "components
     if (first && initialSelectedId) return;
     setSelectedId(null);
     setSearch("");
-    setHiddenKinds(new Set());
+    setVisibility(EMPTY_MODEL_VISIBILITY);
     setMeasuring(false);
     setMeasurementPoints([]);
     setMeasurementResult(null);
@@ -700,7 +700,8 @@ export function SourceModelViewer({ model, planName, message, mode = "components
     wireframeRef.current = pending.view.wireframe;
     setWireframe(pending.view.wireframe);
     controlsRef.current.setWireframe(pending.view.wireframe);
-    setVisibility(pending.visibility.hidden.length || pending.view.roof ? pending.visibility : { hidden: ["kind:roof"] });
+    const restoredVisibility = pending.visibility ?? EMPTY_MODEL_VISIBILITY;
+    setVisibility(restoredVisibility.hidden.length || pending.view.roof ? restoredVisibility : { hidden: ["kind:roof"] });
     changeView(pending.view.plan ? "plan" : "iso");
     setSelectedId(pending.selection);
     controlsRef.current.restoreCamera(pending.camera);
