@@ -57,3 +57,17 @@ test("incomplete or tampered issue records cannot be exported", async () => {
   issue.sheets[0].layout.scale = "200";
   await assert.rejects(exportIssuedDrawingPdf(issue, id), /recorded hash/);
 });
+
+test("PDF text: a recreated issued sheet is made when its revision, the revision that replaced it or its sign-off holds a character the font cannot draw: each prints a question mark", async () => {
+  const TICK = String.fromCharCode(0x2713);
+  let p = demonstration("issued-pdf-odd");
+  p.designRevision = `A${TICK}`;
+  const id = authoredSheets(p).activeId;
+  p = recordDrawingIssue(p, reviewIssueSet(p, [id], "Tender", { signOff: { checker: `Dana ${TICK}`, limitations: `Plans only ${TICK}` } }), new Date("2026-09-12"), () => "issue-a");
+  p.designRevision = `B${TICK}`;
+  p = recordDrawingIssue(p, reviewIssueSet(p, [id], "Replacement"), new Date("2026-09-13"), () => "issue-b");
+  const output = await inspect((await exportIssuedDrawingPdf(p.issues![0], id)).bytes);
+  assert.match(output.text, /SUPERSEDED \| Rev A\? \| issued 2026-09-12/, "the stamp names the revision: " + output.text.split("\n").filter((l) => /SUPERSEDED/.test(l)).join(" | "));
+  assert.match(output.text, /Superseded by Rev B\? on 2026-09-13/, "and the revision that replaced it");
+  assert.match(output.text, /Checked by Dana \? \(typed, not verified\) \| Limits: Plans only \?/, "and the sign-off: " + output.text.split("\n").filter((l) => /Checked by/.test(l)).join(" | "));
+});
