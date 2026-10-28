@@ -33,9 +33,9 @@ export async function planRestoreMutations(backup: ProjectBackup, includeRates: 
     [fencingRecipeStorageKey(target.id), "Recipes", backup.records.recipes],
     [takeoffKey(target.id), "Source takeoff", backup.records.sourceTakeoff],
     [trialKey(target.id), "Connection review", backup.records.connectionReview],
-    [priceBookKey(target.id), "Supplier price books", backup.records.priceBooks ?? null],
   ] as const;
   for (const [key, label, after] of modules) await add("local", key, label, after);
+  if (backup.records.priceBooks !== undefined) await add("local", priceBookKey(target.id), "Supplier price books", backup.records.priceBooks);
   if (backup.records.modelViews !== undefined) {
     const views = new Map(backedUpModelViewRecords(backup.records.modelViews, target).map(value => [value.key, value.raw]));
     const documents = new Map<string, FencingJob["documents"][number]>();
@@ -55,12 +55,14 @@ export async function planRestoreMutations(backup: ProjectBackup, includeRates: 
     await add("local", industryDraftKey(target.id), "Industry drafts", after);
   }
   await add("materials", target.id, "Project materials", backup.records.materials);
-  const sheets = new Map(validateJobSheetMetadata(backup.records.sheetMetadata ?? null, target).map(v => [sheetLifecycleStorageKey(v.identity), JSON.stringify(v)]));
-  const sheetKeys = new Set(sheets.keys());
-  for (const owner of current.id === target.id ? [current, target] : [target]) for (const doc of owner.documents) {
-    const identity = sheetSourceIdentity(owner.id, doc); if (identity) sheetKeys.add(sheetLifecycleStorageKey(identity));
+  if (backup.records.sheetMetadata !== undefined) {
+    const sheets = new Map(validateJobSheetMetadata(backup.records.sheetMetadata, target).map(v => [sheetLifecycleStorageKey(v.identity), JSON.stringify(v)]));
+    const sheetKeys = new Set(sheets.keys());
+    for (const owner of current.id === target.id ? [current, target] : [target]) for (const doc of owner.documents) {
+      const identity = sheetSourceIdentity(owner.id, doc); if (identity) sheetKeys.add(sheetLifecycleStorageKey(identity));
+    }
+    for (const key of [...sheetKeys].sort()) await add("local", key, "Sheet organisation", sheets.get(key) ?? null);
   }
-  for (const key of [...sheetKeys].sort()) await add("local", key, "Sheet organisation", sheets.get(key) ?? null);
   if (includeRates) await add("local", referencePriceSheetKey(target.id), "Project reference rates", backup.records.referenceRates);
   const registryRaw = await read("local", PROJECT_REGISTRY_KEY);
   let registry = readRegistryStrict({ getItem: () => registryRaw, setItem() {}, removeItem() {} });

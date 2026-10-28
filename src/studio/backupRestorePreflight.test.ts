@@ -56,6 +56,19 @@ describe("read-only backup restore impact", () => {
     assert.equal(JSON.stringify([...f.raw]), before); assert.equal(await backupDigest(f.plans.get(`${f.target.id}:${f.plan.revision.id}`)!.bytes), planHash);
     assert(!f.reads.includes("unrelated-secret-key")); assert.match(result.fingerprint, /^[a-f0-9]{64}$/);
   });
+  it("blocks cross-project restore review when a current-project recorded view is corrupt", async () => {
+    const f = await fixture();
+    const current = { ...f.current, documents: [f.plan.revision], activeDocumentId: f.plan.revision.id };
+    f.ports.currentJob = () => structuredClone(current);
+    f.raw.set(FENCING_JOB_STORAGE_KEY, JSON.stringify(current));
+    f.plans.set(`${current.id}:${f.plan.binary.documentId}`, { ...f.plan.binary, projectId: current.id, bytes: f.plan.binary.bytes.slice().buffer });
+    const key = modelViewRecordKey(current.id, f.plan.revision.id, f.plan.revision.sha256!);
+    f.raw.set(key, JSON.stringify({ schema: "xray.model-view/v3", projectId: current.id, documentId: "wrong-document" }));
+    const result = await assessBackupRestore(f.backup, f.ports);
+    assert.ok(result.blockingIssues.some(issue => issue.includes("existing recorded view failed source validation")));
+    assert.equal(result.rows.find(row => row.key === key)?.scope, "current-project");
+    assert.equal(result.rows.find(row => row.key === key)?.action, "conflict");
+  });
   it("preserves legacy global bytes and scopes explicitly requested reference rates to the snapshot project", async () => {
     const f = await fixture();
     const legacy = JSON.stringify({ currency: "AUD", rows: [{ id: "legacy", description: "Legacy global", unit: "each", rate: "1" }] });

@@ -97,18 +97,18 @@ export async function assessBackupRestore(
   if (capturedSheets === undefined) warnings.push("This package did not capture sheet organisation. Existing names, order and archive state cannot be reconstructed from it and would need to be explicitly preserved.");
   if (target.records.priceBooks === undefined) warnings.push("This package did not capture supplier price books or its priced worksheet. Those records are unsupported by this package and must not be silently cleared.");
   const viewRecords = new Map(backedUpModelViewRecords(target.records.modelViews, target.job).map(value => [value.key, value.raw]));
-  const viewDocuments = new Map<string, { job: FencingJob; document: FencingJob["documents"][number] }>();
-  for (const job of current.id === target.job.id ? [current, target.job] : [target.job]) for (const document of job.documents) {
+  const viewDocuments = new Map<string, { job: FencingJob; document: FencingJob["documents"][number]; targetProject: boolean }>();
+  for (const job of current.id === target.job.id ? [current, target.job] : [target.job, current]) for (const document of job.documents) {
     if (!document.sha256) continue;
-    const key = modelViewRecordKey(target.job.id, document.id, document.sha256);
-    viewDocuments.set(key, { job, document });
+    const key = modelViewRecordKey(job.id, document.id, document.sha256);
+    viewDocuments.set(key, { job, document, targetProject: job.id === target.job.id });
   }
-  for (const [key, { job, document }] of viewDocuments) {
-    const viewKey = modelViewRecordKey(target.job.id, document.id, document.sha256!);
+  for (const [key, { job, document, targetProject }] of viewDocuments) {
+    const viewKey = modelViewRecordKey(job.id, document.id, document.sha256!);
     const supported = target.records.modelViews !== undefined;
     put({ id: local(viewKey), label: `Recorded model view: ${document.name}`, storage: "localStorage", key: viewKey,
-      scope: "target-project", owner: job, modelViewIdentity: { projectId: target.job.id, documentId: document.id, sourceSha256: document.sha256! },
-      policy: !supported ? "unsupported" : "compare", next: supported ? viewRecords.get(viewKey) ?? null : undefined });
+      scope: targetProject ? "target-project" : "current-project", owner: job, modelViewIdentity: { projectId: job.id, documentId: document.id, sourceSha256: document.sha256! },
+      policy: !targetProject ? "preserve" : !supported ? "unsupported" : "compare", next: targetProject && supported ? viewRecords.get(viewKey) ?? null : undefined });
   }
   const referenceRatesKey = referencePriceSheetKey(target.job.id);
   put({ id: local(referenceRatesKey), label: "Project reference rates", storage: "localStorage", key: referenceRatesKey, scope: "target-project", record: "referenceRates", owner: target.job,

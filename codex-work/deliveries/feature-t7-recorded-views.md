@@ -40,7 +40,7 @@ For the 12 T7 and refreshed-row entries in the table, checkbox and state values 
 ## Verification
 
 - T7 focused recorded-view, render-tool, backup-validation, portable-archive and workspace-restore suites: 194/194 passed (proof/growth/2026-10-25-r08-record-restore/tests/viewpoint-record-suite.log).
-- Seven refreshed row suites: 137/137 passed (X-07 26, U-05 4, U-06 3, Z-09 84, Z-12 9, C-12 4, T-05 7). Their direct logs are in proof/growth/2026-10-27-r08-r07-recorded-view-backup-export/h2/reproof-*.log.
+- Seven refreshed row suites: 137/137 passed (X-07 26, U-05 4, U-06 3, Z-09 84, Z-12 9, C-12 4, T-05 7). The earlier H2 index cited incorrect or missing paths. The corrected direct logs and hashes are listed in the independent-review amendment below; use those paths instead of the earlier `reproof-*.log` references.
 - Full source suite on the integrated T7 code: 4,454 passed, 1 skipped, 0 failed (proof/growth/2026-10-27-r08-r07-recorded-view-backup-export/h1/source-tests-after-integration.log).
 - TypeScript check: exit 0. node scripts/with-app-env.mjs vite build: exit 0 under a 20 percent Windows Job Object CPU cap, read back before resume. Gate summary: proof/growth/2026-10-25-r08-record-restore/tests/typecheck-and-build.log.
 - Planning and governance tests: 78/78 passed at T7 H1. After final row-pin regeneration, the register, catalogue and coordination suites passed 34/34 (proof/growth/2026-10-27-r08-r07-recorded-view-backup-export/h2/planning-tests-after-final-pins.log).
@@ -102,3 +102,45 @@ Shared register and generated files touched: `PROFESSIONAL-A-Z-CHECKLIST.md`, `p
 - This branch is handed to the chief for merge; it was not merged into the integration branch here.
 
 Jev review receipt: proof/growth/2026-10-27-r08-r07-recorded-view-backup-export/review/jev-delivery-r3-receipt.json (r1 and r2 review history is retained alongside it).
+
+## Independent-review amendment (2026-10-28)
+
+This amendment supersedes the affected H2 evidence references above without changing the register or the historical review receipt. The independent review found a missing camera projection-matrix match in R-07 note eligibility, a missing 2x pixel-ratio argument in the reconstruction PNG export, incomplete R-08 validation of existing current-project records during cross-project restore, incorrect refreshed-suite paths in the earlier H2 evidence index, and incomplete labeling of the bundled sample scope.
+
+Corrections and current evidence are indexed at `proof/growth/2026-10-28-t7-review-fixes/h2/delivery-evidence-index.json`. It records the source and unit-test hashes; R-07 plan-view and high-density PNG red/green runs; R-08 cross-project restore red/green runs; each inspected screenshot and exported PNG; and the corrected suite paths below. The historic H2 `reproof-*.log` suite references remain as recorded history and should not be used as evidence.
+
+| Row | Refreshed suite log | Passed |
+|---|---|---:|
+| X-07 | `proof/growth/2026-10-22-x07-layout-proposal-review/tests/layout-ai-suite.log` | 26 |
+| U-05 | `proof/growth/2026-10-22-u05-focus-contrast-labels/tests/focus-contrast-suite.log` | 4 |
+| U-06 | `proof/growth/2026-10-22-u06-touch-no-clipping/tests/touch-targets-suite.log` | 3 |
+| Z-09 | `proof/growth/2026-10-22-z09-resource-limits/tests/z09-storage-suites.log` | 84 |
+| Z-12 | `proof/growth/2026-10-22-z12-proof-expiry/tests/proof-expiry-suite.log` | 9 |
+| C-12 | `proof/growth/2026-10-22-c12-free-dimensions/tests/free-dimensions-suite.log` | 4 |
+| T-05 | `proof/growth/2026-10-22-t05-roof-basis/tests/roof-basis-suite.log` | 7 |
+
+The additional R-07 browser journey uses the bundled public Ruffles reconstruction at 2x device pixel density; the earlier T7 backup/restore journey remains based on a synthetic trace. No customer plan was used. R-07 and R-08 remain partial, the seven refreshed rows remain partial, and no production, native or hardware behavior is claimed. The earlier broad-suite, typecheck, build and register-wide assertions are not re-run or upgraded by this amendment.
+
+
+## Independent-review disclosure and register wording (2026-10-28)
+
+The independent review fix code and evidence are pinned at 7c4fd672b4738d453bdad229c18bac98f826bdd5. The evidence package is proof/growth/2026-10-28-t7-review-fixes/README.md with its machine-checked index at h2/delivery-evidence-index.json. The focused 83/83 and browser counts apply to this fix package, not to the seven historical refresh suites.
+
+The earlier handoff did not disclose that commit 7ac80865 edited chief-owned `proof/growth/2026-10-22-az-pricing-rows/rows.mjs`. This fix branch does not edit that file. The exact source-list entries added in that commit were:
+
+- R-08: `src/studio/SourceModelViewer.tsx`, `src/studio/BackupRestoreReview.tsx`, `src/studio/ProjectBackups.tsx`, `src/studio/backupRestorePreflight.ts`, `src/studio/backupRestorePreflight.test.ts`, `src/studio/persistence/portableArchive.ts`, `src/studio/persistence/portableArchive.test.ts`, `src/studio/persistence/projectArchive.ts`, `src/studio/persistence/projectArchive.test.ts`, `src/studio/projectBackup.test.ts`, `src/studio/projectBackup.ts`, `src/studio/projectBackupStorage.ts`, `src/studio/workspaceRestore.test.ts`, and `src/studio/workspaceRestorePlan.ts`.
+- R-07: `src/studio/SourceModelViewer.tsx` and `src/studio/recordedViewPng.ts`.
+
+The same diff changed both `viewpoint record` suite notes from `modelViewSnapshot.test.ts, renderTool.test.ts and the adversarial stores suite` to `recorded view, render tool, adversarial stores, backup validation, portable archive and workspace restore suites`. It replaced two R-08 limit entries with three covering record contents, v2/v3 backup behavior and tested browser limits, and replaced the R-08 unreadable-record and automatic-plan-trace wording. For R-07 it added a limit for the synthetic plan-trace PNG note, source/camera/selection/options matching, tested viewports and lack of a pixel-equality claim. The commit diff is available with `git show 7ac80865 -- proof/growth/2026-10-22-az-pricing-rows/rows.mjs`.
+
+The earlier 137/137 refreshed-row reference was also not supported by its cited log paths. The corrected seven direct log paths and SHA-256 values are in the new evidence index. Their counts total 137; they are historical T7 refresh suites and were not rerun in this amendment.
+
+Proposed R-07 register wording: Partial. A source-matched recorded-view PNG keeps its note at the tested desktop and tablet sizes, including 2x pixel density; the note is suppressed when the Plan camera no longer matches the record. Materials, lighting, and authored-scene render parity remain unproven. Jev review pending.
+
+Proposed R-08 register wording: Partial. Workspace backup v3 stores an explicit list of recorded views; restore review shows exact-key add, replace, and remove actions. Version 2 and version 3 omissions preserve existing price books and sheet organization, and version 2 omissions preserve existing view records. Corrupt current-project views block cross-project restore. Browser coverage is one synthetic trace and one document; clean-profile and broader legacy restore combinations remain unproven. Jev review pending.
+
+Jev model review receipt r3: approve, lowest confidence 0.49. The register remains Jev review pending until Daniel says that a model review receipt counts.
+
+## Exact delivery correction (2026-10-28)
+
+Replace the earlier T7 outbox phrase `Jev r3 approved` with `Jev model review receipt r3: approve, lowest confidence 0.49; Jev review pending in register.` The receipt is a model review of the delivery text; Daniel has not said that a model receipt counts for register review.
