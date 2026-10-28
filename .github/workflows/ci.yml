@@ -194,6 +194,19 @@ jobs:
       - name: Smoke the built output
         run: node scripts/finish-line-smoke.mjs
 
+      # Q-02: every screen the app offers, in every state (empty, drawing, design, priced, traced) with the dialogs, at both sizes. The wrapper
+      # starts its own dev server, runs the gate and stops the server; any uncaught error, blank screen or screen that cannot be opened fails the step.
+      - name: Smoke every screen in every state
+        run: node scripts/smoke-screens-run.mjs --port 8130 --out smoke-screens-out --sheets
+
+      - name: Upload screen smoke captures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-screens
+          path: smoke-screens-out/
+          if-no-files-found: ignore
+
       - name: Validate Sidecar Packager
         run: npm run build:sidecar:dry
 

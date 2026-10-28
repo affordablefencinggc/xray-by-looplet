@@ -9,3 +9,24 @@
 .export-status-out-of-date { color: #7a2418; }
 .export-status-current { color: #245a30; }
 .export-status-unknown { color: var(--color-muted, #6b6256); }
+.consistency { margin: 12px 0; padding: 14px 16px; border: 1px solid var(--color-line, #d4cbb8); border-radius: 10px; background: var(--color-paper, #f2ede3); }
+.consistency h2 { margin: 0 0 6px; font-size: 16px; }
+.consistency h3 { margin: 10px 0 4px; font-size: 14px; }
+.consistency p { margin: 0 0 8px; font-size: 13px; }
+.consistency ul { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 8px; }
+.consistency li { font-size: 13px; padding: 8px 10px; border-left: 4px solid var(--color-line, #d4cbb8); background: rgba(255, 255, 255, .45); }
+.consistency li[data-consistency-state="differ"] { border-left-color: #8a2b1d; }
+.consistency .consistency-section { padding-left: 10px; border-left: 4px solid var(--color-line, #d4cbb8); margin-top: 8px; }
+.consistency .consistency-section[data-consistency-status="agree"] { border-left-color: #2f6b3a; }
+.consistency .consistency-section[data-consistency-status="differ"] { border-left-color: #8a2b1d; }
+.export-log .export-signoff-form { margin: 0 0 12px; padding: 10px 12px; border: 1px solid var(--color-line, #d4cbb8); border-radius: 8px; background: rgba(255, 255, 255, .35); display: grid; gap: 6px; }
+.export-log .export-signoff-form h3 { margin: 0; font-size: 14px; }
+.export-log .export-signoff-form label { display: grid; gap: 2px; font-size: 13px; }
+.export-log .export-signoff-form input, .export-log .export-signoff-form textarea { font: inherit; padding: 6px 8px; border: 1px solid var(--color-line, #d4cbb8); border-radius: 6px; background: #fff; }
+.export-log .export-signoff-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.export-log .export-signoff-form [role="alert"] { color: #7a2418; font-weight: 600; }
+.export-log .export-signoff-form [role="status"] { color: #245a30; font-weight: 600; }
+.export-signoff { font-size: 12px; }
+.export-signoff-signed { color: #245a30; }
+.export-signoff-signed-earlier { color: #7a2418; }
+.export-signoff-signed-unknown, .export-signoff-unsigned { color: var(--color-muted, #6b6256); }

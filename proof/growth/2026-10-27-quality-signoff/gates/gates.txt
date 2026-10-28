@@ -1,0 +1,13 @@
+Gates for branch feature/quality-signoff at code commit 0f1fcb72 (4987f404 is the first Q-10 code commit; the branch is stacked on feature/quality-consistency), measured 2026-10-27 in C:\repos\xray-engine-w-quality
+
+node scripts/run-src-tests.mjs         exit 0; 13 batches; 4417 tests, 4416 pass, 1 skipped (already skipped before this work), 0 fail.
+                                       The FIRST full run of this branch failed one test: src/studio/persistence/adversarialStores.test.ts "every persisted data store has an adversarial adapter"
+                                       named the new key family xray:sign-off. That suite belongs to another worker, so the sign-off was moved into the export log record (fix d10e19d4)
+                                       and the suite passes (73/73 when run alone, and in the full run above).
+npx tsc --noEmit                       exit 0
+npm run build                          exit 0 (vite build; the db:migrate step skips because DATABASE_URL is unset)
+planning suites (5 files, tap)         34 tests, 34 pass, 0 fail
+node scripts/proof-expiry.mjs          15 verified rows: 15 current, 0 expired, 0 unpinned. Q-10 reads fresh (its own code files, issueSet.ts and the issue files, are unchanged); Q-07 is stale (this branch contains the Q-07 work).
+src/studio/exportLog.test.ts           25 tests, 25 pass (gates/unit-exportlog.log; 7 earlier, 9 from the Q-07 slice, 9 for Q-10); 17 deliberate breaks of exportSignOff.ts and exportLog.ts each turn at least one test red (gates/mutations.json; one survived the first time, a test was added and the break rerun red)
+browser (headless Chromium, real clicks and real downloads) green: browser/signoff.json PASS, 2 viewports, 28 checks, 16 captures, 0 browser errors, source commit 0f1fcb72, source.changes empty
+                                       red: three runs, each failing at both viewports (browser/signoff-red-*.json)

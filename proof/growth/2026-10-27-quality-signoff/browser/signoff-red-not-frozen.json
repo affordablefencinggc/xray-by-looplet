@@ -1,0 +1,328 @@
+{
+  "schema": "xray.q10.export-sign-off/v1",
+  "baseUrl": "http://127.0.0.1:8125/",
+  "mode": "red",
+  "startedAt": "2026-10-27T12:21:51.413Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "0f1fcb72ddac0d862c4e5cc1b29c9c3732bdfde9",
+    "subject": "test(q10): only revisions that could be read are stored with a sign-off",
+    "changes": "M src/studio/exportLog.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "an-export-with-no-sign-off-says-so",
+              "pass": true,
+              "text": "Architectural design (DXF) architect-design.dxf | 2026-10-27 12:22 UTC | SHA-256 f9a3cb038898 Current: made from architectural design revision 2, which is still the latest. No professional sign-off recorded for this export. || 1 recorded. All current. 1 without a professional sign-off."
+            },
+            {
+              "id": "the-form-says-none-is-set-and-what-the-name-is",
+              "pass": true,
+              "text": "No sign-off is set, so exports are recorded as unsigned. || The name is typed by you; there are no accounts, so it is a declaration and not a verified identity. It is recorded in this list with each export; it is not written inside the exported file."
+            },
+            {
+              "id": "a-name-without-limitations-is-refused",
+              "pass": true,
+              "text": "State what this check does not cover, or clear the checker name."
+            },
+            {
+              "id": "limitations-without-a-name-are-refused",
+              "pass": true,
+              "text": "Name who checked, or clear the declared limitations."
+            },
+            {
+              "id": "nothing-was-saved",
+              "pass": true,
+              "text": "No sign-off is set, so exports are recorded as unsigned."
+            },
+            {
+              "id": "the-sign-off-is-saved",
+              "pass": true,
+              "text": "Sign-off saved. Exports made from now on record it."
+            },
+            {
+              "id": "the-new-dxf-entry-carries-the-sign-off",
+              "pass": false,
+              "text": "Architectural design (DXF) architect-design.dxf | 2026-10-27 12:22 UTC | SHA-256 f9a3cb038898 Current: made from architectural design revision 2, which is still the latest. No professional sign-off recorded for this export."
+            }
+          ],
+          "failure": "desktop-1280x800: the-new-dxf-entry-carries-the-sign-off: Architectural design (DXF) architect-design.dxf | 2026-10-27 12:22 UTC | SHA-256 f9a3cb038898 Current: made from architectural design revision 2, which is still the latest. No professional sign-off recorded for this export."
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "an-export-with-no-sign-off-says-so",
+              "pass": true,
+              "text": "Architectural design (DXF) architect-design.dxf | 2026-10-27 12:22 UTC | SHA-256 517ed7130a15 Current: made from architectural design revision 2, which is still the latest. No professional sign-off recorded for this export. || 1 recorded. All current. 1 without a professional sign-off."
+            },
+            {
+              "id": "the-form-says-none-is-set-and-what-the-name-is",
+              "pass": true,
+              "text": "No sign-off is set, so exports are recorded as unsigned. || The name is typed by you; there are no accounts, so it is a declaration and not a verified identity. It is recorded in this list with each export; it is not written inside the exported file."
+            },
+            {
+              "id": "a-name-without-limitations-is-refused",
+              "pass": true,
+              "text": "State what this check does not cover, or clear the checker name."
+            },
+            {
+              "id": "limitations-without-a-name-are-refused",
+              "pass": true,
+              "text": "Name who checked, or clear the declared limitations."
+            },
+            {
+              "id": "nothing-was-saved",
+              "pass": true,
+              "text": "No sign-off is set, so exports are recorded as unsigned."
+            },
+            {
+              "id": "the-sign-off-is-saved",
+              "pass": true,
+              "text": "Sign-off saved. Exports made from now on record it."
+            },
+            {
+              "id": "the-new-dxf-entry-carries-the-sign-off",
+              "pass": false,
+              "text": "Architectural design (DXF) architect-design.dxf | 2026-10-27 12:22 UTC | SHA-256 517ed7130a15 Current: made from architectural design revision 2, which is still the latest. No professional sign-off recorded for this export."
+            }
+          ],
+          "failure": "tablet-834x1112: the-new-dxf-entry-carries-the-sign-off: Architectural design (DXF) architect-design.dxf | 2026-10-27 12:22 UTC | SHA-256 517ed7130a15 Current: made from architectural design revision 2, which is still the latest. No professional sign-off recorded for this export."
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "no sign-off set: the DXF entry says no professional sign-off was recorded for it",
+      "file": "runs-red-not-frozen/desktop-1280x800/01-unsigned-export.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 38786,
+      "sha256": "963747e3220e2c8a379e31772535ed1f3fcf9bda4c4f6b4009202e3a5be155bd"
+    },
+    {
+      "kind": "limitations without a checker name: refused in words, nothing saved",
+      "file": "runs-red-not-frozen/desktop-1280x800/02-one-half-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 45587,
+      "sha256": "568501faa23dc2ca4077b09e6e023827bae60dc0322b875525d487ad1225c95c"
+    },
+    {
+      "kind": "what the panel showed at the check that failed",
+      "file": "runs-red-not-frozen/desktop-1280x800/99-state-at-the-failing-check.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 53179,
+      "sha256": "460b33a752d826346262bb9b919cba8bd27af3de979b26f852b1c60f0ab57a9b"
+    },
+    {
+      "kind": "an entry at the check that failed",
+      "file": "runs-red-not-frozen/desktop-1280x800/99b-newest-entry.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 12813,
+      "sha256": "34bff08398504e48fb130a448af19e8fa025dd8a02f8b2035a7969ff7efc7b59"
+    },
+    {
+      "kind": "an entry at the check that failed",
+      "file": "runs-red-not-frozen/desktop-1280x800/99c-second-entry.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 13148,
+      "sha256": "5c7a9b22ddbc247e41bd7065ad916b1553909dcc853383ef3f5d0fafd853e9a6"
+    },
+    {
+      "kind": "no sign-off set: the DXF entry says no professional sign-off was recorded for it",
+      "file": "runs-red-not-frozen/tablet-834x1112/01-unsigned-export.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 38770,
+      "sha256": "5cb1bbf5b69e89d158a21710149d32ada75a9fb9089e4ce16e3eed9e95747d6d"
+    },
+    {
+      "kind": "limitations without a checker name: refused in words, nothing saved",
+      "file": "runs-red-not-frozen/tablet-834x1112/02-one-half-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 45745,
+      "sha256": "67d558b9904eee44f84d20bc6724d64efac79b29e1cb512a34a822da5da9ef5f"
+    },
+    {
+      "kind": "what the panel showed at the check that failed",
+      "file": "runs-red-not-frozen/tablet-834x1112/99-state-at-the-failing-check.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 70993,
+      "sha256": "b667bafaec063c7db98a0705de9f5cdf161c758afbfcaedb7c3f704864927323"
+    },
+    {
+      "kind": "an entry at the check that failed",
+      "file": "runs-red-not-frozen/tablet-834x1112/99b-newest-entry.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 12556,
+      "sha256": "b5932f2cd4705695594c44c00a2576eb63bc464379e1f57587d742cf65ebfaf1"
+    },
+    {
+      "kind": "an entry at the check that failed",
+      "file": "runs-red-not-frozen/tablet-834x1112/99c-second-entry.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 13094,
+      "sha256": "c9ab97c5c59ed5e18305342eaad0fd056e0fc47baaf972c2e248e0e7ee9a9e93"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "an-export-with-no-sign-off-says-so",
+          "pass": true,
+          "text": "Architectural design (DXF) architect-design.dxf | 2026-10-27 12:22 UTC | SHA-256 f9a3cb038898 Current: made from architectural design revision 2, which is still the latest. No professional sign-off recorded for this export. || 1 recorded. All current. 1 without a professional sign-off."
+        },
+        {
+          "id": "the-form-says-none-is-set-and-what-the-name-is",
+          "pass": true,
+          "text": "No sign-off is set, so exports are recorded as unsigned. || The name is typed by you; there are no accounts, so it is a declaration and not a verified identity. It is recorded in this list with each export; it is not written inside the exported file."
+        },
+        {
+          "id": "a-name-without-limitations-is-refused",
+          "pass": true,
+          "text": "State what this check does not cover, or clear the checker name."
+        },
+        {
+          "id": "limitations-without-a-name-are-refused",
+          "pass": true,
+          "text": "Name who checked, or clear the declared limitations."
+        },
+        {
+          "id": "nothing-was-saved",
+          "pass": true,
+          "text": "No sign-off is set, so exports are recorded as unsigned."
+        },
+        {
+          "id": "the-sign-off-is-saved",
+          "pass": true,
+          "text": "Sign-off saved. Exports made from now on record it."
+        },
+        {
+          "id": "the-new-dxf-entry-carries-the-sign-off",
+          "pass": false,
+          "text": "Architectural design (DXF) architect-design.dxf | 2026-10-27 12:22 UTC | SHA-256 f9a3cb038898 Current: made from architectural design revision 2, which is still the latest. No professional sign-off recorded for this export."
+        }
+      ],
+      "failure": "desktop-1280x800: the-new-dxf-entry-carries-the-sign-off: Architectural design (DXF) architect-design.dxf | 2026-10-27 12:22 UTC | SHA-256 f9a3cb038898 Current: made from architectural design revision 2, which is still the latest. No professional sign-off recorded for this export."
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "an-export-with-no-sign-off-says-so",
+          "pass": true,
+          "text": "Architectural design (DXF) architect-design.dxf | 2026-10-27 12:22 UTC | SHA-256 517ed7130a15 Current: made from architectural design revision 2, which is still the latest. No professional sign-off recorded for this export. || 1 recorded. All current. 1 without a professional sign-off."
+        },
+        {
+          "id": "the-form-says-none-is-set-and-what-the-name-is",
+          "pass": true,
+          "text": "No sign-off is set, so exports are recorded as unsigned. || The name is typed by you; there are no accounts, so it is a declaration and not a verified identity. It is recorded in this list with each export; it is not written inside the exported file."
+        },
+        {
+          "id": "a-name-without-limitations-is-refused",
+          "pass": true,
+          "text": "State what this check does not cover, or clear the checker name."
+        },
+        {
+          "id": "limitations-without-a-name-are-refused",
+          "pass": true,
+          "text": "Name who checked, or clear the declared limitations."
+        },
+        {
+          "id": "nothing-was-saved",
+          "pass": true,
+          "text": "No sign-off is set, so exports are recorded as unsigned."
+        },
+        {
+          "id": "the-sign-off-is-saved",
+          "pass": true,
+          "text": "Sign-off saved. Exports made from now on record it."
+        },
+        {
+          "id": "the-new-dxf-entry-carries-the-sign-off",
+          "pass": false,
+          "text": "Architectural design (DXF) architect-design.dxf | 2026-10-27 12:22 UTC | SHA-256 517ed7130a15 Current: made from architectural design revision 2, which is still the latest. No professional sign-off recorded for this export."
+        }
+      ],
+      "failure": "tablet-834x1112: the-new-dxf-entry-carries-the-sign-off: Architectural design (DXF) architect-design.dxf | 2026-10-27 12:22 UTC | SHA-256 517ed7130a15 Current: made from architectural design revision 2, which is still the latest. No professional sign-off recorded for this export."
+    }
+  ],
+  "failure": "desktop-1280x800: the-new-dxf-entry-carries-the-sign-off: Architectural design (DXF) architect-design.dxf | 2026-10-27 12:22 UTC | SHA-256 f9a3cb038898 Current: made from architectural design revision 2, which is still the latest. No professional sign-off recorded for this export. || tablet-834x1112: the-new-dxf-entry-carries-the-sign-off: Architectural design (DXF) architect-design.dxf | 2026-10-27 12:22 UTC | SHA-256 517ed7130a15 Current: made from architectural design revision 2, which is still the latest. No professional sign-off recorded for this export.",
+  "finishedAt": "2026-10-27T12:22:45.184Z"
+}

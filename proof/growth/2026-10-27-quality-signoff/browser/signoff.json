@@ -1,0 +1,523 @@
+{
+  "schema": "xray.q10.export-sign-off/v1",
+  "baseUrl": "http://127.0.0.1:8125/",
+  "mode": "green",
+  "startedAt": "2026-10-27T12:20:10.797Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "0f1fcb72ddac0d862c4e5cc1b29c9c3732bdfde9",
+    "subject": "test(q10): only revisions that could be read are stored with a sign-off",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "an-export-with-no-sign-off-says-so",
+              "pass": true,
+              "text": "Architectural design (DXF) architect-design.dxf | 2026-10-27 12:20 UTC | SHA-256 5fce53fb85c9 Current: made from architectural design revision 2, which is still the latest. No professional sign-off recorded for this export. || 1 recorded. All current. 1 without a professional sign-off."
+            },
+            {
+              "id": "the-form-says-none-is-set-and-what-the-name-is",
+              "pass": true,
+              "text": "No sign-off is set, so exports are recorded as unsigned. || The name is typed by you; there are no accounts, so it is a declaration and not a verified identity. It is recorded in this list with each export; it is not written inside the exported file."
+            },
+            {
+              "id": "a-name-without-limitations-is-refused",
+              "pass": true,
+              "text": "State what this check does not cover, or clear the checker name."
+            },
+            {
+              "id": "limitations-without-a-name-are-refused",
+              "pass": true,
+              "text": "Name who checked, or clear the declared limitations."
+            },
+            {
+              "id": "nothing-was-saved",
+              "pass": true,
+              "text": "No sign-off is set, so exports are recorded as unsigned."
+            },
+            {
+              "id": "the-sign-off-is-saved",
+              "pass": true,
+              "text": "Sign-off saved. Exports made from now on record it."
+            },
+            {
+              "id": "the-new-dxf-entry-carries-the-sign-off",
+              "pass": true,
+              "text": "Architectural design (DXF) architect-design.dxf | 2026-10-27 12:20 UTC | SHA-256 5fce53fb85c9 Current: made from architectural design revision 2, which is still the latest. Checked by A. Synthetic Checker (typed, not verified), signed 2026-10-27 at architectural design revision 2. Declared limitations: Geometry and quantities only; not structural, not code compliance"
+            },
+            {
+              "id": "the-manifest-entry-carries-it-at-the-project-revision",
+              "pass": true,
+              "text": "Evidence manifest (JSON) xray-evidence.json | 2026-10-27 12:20 UTC | SHA-256 c8bba9f495c8 Current: made from project record revision 1, which is still the latest. Checked by A. Synthetic Checker (typed, not verified), signed 2026-10-27 at project record revision 1. Declared limitations: Geometry and quantities only; not structural, not code compliance"
+            },
+            {
+              "id": "the-earlier-entry-keeps-saying-it-was-unsigned",
+              "pass": true,
+              "text": "Architectural design (DXF) architect-design.dxf | 2026-10-27 12:20 UTC | SHA-256 5fce53fb85c9 Current: made from architectural design revision 2, which is still the latest. No professional sign-off recorded for this export."
+            },
+            {
+              "id": "the-listed-hash-is-the-hash-of-the-downloaded-bytes",
+              "pass": true,
+              "text": "5fce53fb85c9 against 5fce53fb85c9; manifest c8bba9f495c8 against c8bba9f495c8"
+            },
+            {
+              "id": "the-header-counts-one-without-a-sign-off",
+              "pass": true,
+              "text": "3 recorded. All current. 1 without a professional sign-off."
+            },
+            {
+              "id": "an-export-from-a-later-revision-says-the-sign-off-may-not-cover-it",
+              "pass": true,
+              "text": "Architectural design (DXF) architect-design.dxf | 2026-10-27 12:20 UTC | SHA-256 ae95e6283604 Current: made from architectural design revision 3, which is still the latest. Checked by A. Synthetic Checker (typed, not verified), signed 2026-10-27 at architectural design revision 2, but this export was made from revision 3: the sign-off may not cover the changes since. Declared limitations: Geometry and quantities only; not structural, not code compliance"
+            },
+            {
+              "id": "the-hash-matches-the-third-download",
+              "pass": true,
+              "text": "ae95e6283604 against ae95e6283604"
+            },
+            {
+              "id": "the-new-sign-off-is-on-the-new-entry-and-the-earlier-ones-keep-theirs-after-a-reload",
+              "pass": true,
+              "text": "Architectura:B. Synthetic Reviewer | Architectura:A. Synthetic Checker | Evidence man:A. Synthetic Checker | Architectura:A. Synthetic Checker | Architectura:null"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "an-export-with-no-sign-off-says-so",
+              "pass": true,
+              "text": "Architectural design (DXF) architect-design.dxf | 2026-10-27 12:21 UTC | SHA-256 ed6e7916d07c Current: made from architectural design revision 2, which is still the latest. No professional sign-off recorded for this export. || 1 recorded. All current. 1 without a professional sign-off."
+            },
+            {
+              "id": "the-form-says-none-is-set-and-what-the-name-is",
+              "pass": true,
+              "text": "No sign-off is set, so exports are recorded as unsigned. || The name is typed by you; there are no accounts, so it is a declaration and not a verified identity. It is recorded in this list with each export; it is not written inside the exported file."
+            },
+            {
+              "id": "a-name-without-limitations-is-refused",
+              "pass": true,
+              "text": "State what this check does not cover, or clear the checker name."
+            },
+            {
+              "id": "limitations-without-a-name-are-refused",
+              "pass": true,
+              "text": "Name who checked, or clear the declared limitations."
+            },
+            {
+              "id": "nothing-was-saved",
+              "pass": true,
+              "text": "No sign-off is set, so exports are recorded as unsigned."
+            },
+            {
+              "id": "the-sign-off-is-saved",
+              "pass": true,
+              "text": "Sign-off saved. Exports made from now on record it."
+            },
+            {
+              "id": "the-new-dxf-entry-carries-the-sign-off",
+              "pass": true,
+              "text": "Architectural design (DXF) architect-design.dxf | 2026-10-27 12:21 UTC | SHA-256 ed6e7916d07c Current: made from architectural design revision 2, which is still the latest. Checked by A. Synthetic Checker (typed, not verified), signed 2026-10-27 at architectural design revision 2. Declared limitations: Geometry and quantities only; not structural, not code compliance"
+            },
+            {
+              "id": "the-manifest-entry-carries-it-at-the-project-revision",
+              "pass": true,
+              "text": "Evidence manifest (JSON) xray-evidence.json | 2026-10-27 12:21 UTC | SHA-256 3697d9fc6dd6 Current: made from project record revision 1, which is still the latest. Checked by A. Synthetic Checker (typed, not verified), signed 2026-10-27 at project record revision 1. Declared limitations: Geometry and quantities only; not structural, not code compliance"
+            },
+            {
+              "id": "the-earlier-entry-keeps-saying-it-was-unsigned",
+              "pass": true,
+              "text": "Architectural design (DXF) architect-design.dxf | 2026-10-27 12:21 UTC | SHA-256 ed6e7916d07c Current: made from architectural design revision 2, which is still the latest. No professional sign-off recorded for this export."
+            },
+            {
+              "id": "the-listed-hash-is-the-hash-of-the-downloaded-bytes",
+              "pass": true,
+              "text": "ed6e7916d07c against ed6e7916d07c; manifest 3697d9fc6dd6 against 3697d9fc6dd6"
+            },
+            {
+              "id": "the-header-counts-one-without-a-sign-off",
+              "pass": true,
+              "text": "3 recorded. All current. 1 without a professional sign-off."
+            },
+            {
+              "id": "an-export-from-a-later-revision-says-the-sign-off-may-not-cover-it",
+              "pass": true,
+              "text": "Architectural design (DXF) architect-design.dxf | 2026-10-27 12:21 UTC | SHA-256 8dce1919c60c Current: made from architectural design revision 3, which is still the latest. Checked by A. Synthetic Checker (typed, not verified), signed 2026-10-27 at architectural design revision 2, but this export was made from revision 3: the sign-off may not cover the changes since. Declared limitations: Geometry and quantities only; not structural, not code compliance"
+            },
+            {
+              "id": "the-hash-matches-the-third-download",
+              "pass": true,
+              "text": "8dce1919c60c against 8dce1919c60c"
+            },
+            {
+              "id": "the-new-sign-off-is-on-the-new-entry-and-the-earlier-ones-keep-theirs-after-a-reload",
+              "pass": true,
+              "text": "Architectura:B. Synthetic Reviewer | Architectura:A. Synthetic Checker | Evidence man:A. Synthetic Checker | Architectura:A. Synthetic Checker | Architectura:null"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "no sign-off set: the DXF entry says no professional sign-off was recorded for it",
+      "file": "runs/desktop-1280x800/01-unsigned-export.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 38702,
+      "sha256": "b5c59e6da12bfc4c6af4e8f6f79b7ceacf47d393e45710532f87a6f6b5795f40"
+    },
+    {
+      "kind": "limitations without a checker name: refused in words, nothing saved",
+      "file": "runs/desktop-1280x800/02-one-half-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 45460,
+      "sha256": "f4f6ffe0db44ceb198a7f8ffb0900685f27643d5b922ee5a353aff9d372e2e28"
+    },
+    {
+      "kind": "the evidence manifest entry carries the sign-off at the project record revision",
+      "file": "runs/desktop-1280x800/03a-manifest-entry-signed.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 17614,
+      "sha256": "952407ba352407de940c4dfbd77916ea83e987e24c58e16ddd6dfe3d3b2b8722"
+    },
+    {
+      "kind": "the DXF exported after the sign-off was saved carries it at the architectural design revision",
+      "file": "runs/desktop-1280x800/03b-new-dxf-entry-signed.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 18135,
+      "sha256": "7a90b839cbcca6858dde3f510862453e97da4513b320c3075ca1b5820bc46b8a"
+    },
+    {
+      "kind": "the DXF exported before the sign-off stays unsigned",
+      "file": "runs/desktop-1280x800/03c-earlier-dxf-entry-unsigned.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 13021,
+      "sha256": "f514e71d3d4c2ab81b29fa138180aec4d027020a0489a3214c722f64b7077323"
+    },
+    {
+      "kind": "an export made after the design was renamed: the sign-off was typed at an earlier revision and may not cover it",
+      "file": "runs/desktop-1280x800/04-signed-before-the-change.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 21134,
+      "sha256": "4e3524f780c274348fc733059d8d49a02a85ddaf7102d200be059dae754fc0ce"
+    },
+    {
+      "kind": "after a new sign-off and a reload: the newest entry carries the second checker and the second limitations",
+      "file": "runs/desktop-1280x800/05a-newest-entry-new-checker.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 18464,
+      "sha256": "a4ff377a943fb809c5a9badc617f1c002e65abd70851351f1df517b8e8b7fc1f"
+    },
+    {
+      "kind": "the oldest entry, made before any sign-off was set, still says it was made unsigned",
+      "file": "runs/desktop-1280x800/05b-the-first-export-is-still-unsigned.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 15053,
+      "sha256": "e7f9e52265898824ac0486b442db77994a196369ca021e6b397ddeeb65b13a6d"
+    },
+    {
+      "kind": "no sign-off set: the DXF entry says no professional sign-off was recorded for it",
+      "file": "runs/tablet-834x1112/01-unsigned-export.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 38744,
+      "sha256": "ebe9e67becc6b9ec20e9b95008c187060263ec16a46ff9dfca67eca6d284f31b"
+    },
+    {
+      "kind": "limitations without a checker name: refused in words, nothing saved",
+      "file": "runs/tablet-834x1112/02-one-half-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 45720,
+      "sha256": "e9ecea2687c9e8252b32d407114656e5265fc0fecafe151858f7816ad3407f9f"
+    },
+    {
+      "kind": "the evidence manifest entry carries the sign-off at the project record revision",
+      "file": "runs/tablet-834x1112/03a-manifest-entry-signed.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 18514,
+      "sha256": "40c62f8adae17f81a433acf0c02027f1dca2cbb44ee2c8f89eec025db3d3ea5e"
+    },
+    {
+      "kind": "the DXF exported after the sign-off was saved carries it at the architectural design revision",
+      "file": "runs/tablet-834x1112/03b-new-dxf-entry-signed.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 19263,
+      "sha256": "9b5b935f8e47bc3695eb0513b8d10ee595760d9d65dd84e9a951e04ce30b4ae3"
+    },
+    {
+      "kind": "the DXF exported before the sign-off stays unsigned",
+      "file": "runs/tablet-834x1112/03c-earlier-dxf-entry-unsigned.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 13072,
+      "sha256": "f7e33729fdbee77c6c65d997e5df19df99e338d0f0b7cf2dcdfa7b41417ab7a2"
+    },
+    {
+      "kind": "an export made after the design was renamed: the sign-off was typed at an earlier revision and may not cover it",
+      "file": "runs/tablet-834x1112/04-signed-before-the-change.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 23099,
+      "sha256": "63f72878f021398bdff63d5535cc0e8ddccc719c0e04f4ee89e4da8e8cd4062d"
+    },
+    {
+      "kind": "after a new sign-off and a reload: the newest entry carries the second checker and the second limitations",
+      "file": "runs/tablet-834x1112/05a-newest-entry-new-checker.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 19025,
+      "sha256": "4b499a95489ff504b6d9021f03903467b4264fe1b928b77c613c6fe56290602f"
+    },
+    {
+      "kind": "the oldest entry, made before any sign-off was set, still says it was made unsigned",
+      "file": "runs/tablet-834x1112/05b-the-first-export-is-still-unsigned.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 14886,
+      "sha256": "a2666107078ac805fb9f582f8e5075298951d22d328342c0ba654e4739a4e22a"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "an-export-with-no-sign-off-says-so",
+          "pass": true,
+          "text": "Architectural design (DXF) architect-design.dxf | 2026-10-27 12:20 UTC | SHA-256 5fce53fb85c9 Current: made from architectural design revision 2, which is still the latest. No professional sign-off recorded for this export. || 1 recorded. All current. 1 without a professional sign-off."
+        },
+        {
+          "id": "the-form-says-none-is-set-and-what-the-name-is",
+          "pass": true,
+          "text": "No sign-off is set, so exports are recorded as unsigned. || The name is typed by you; there are no accounts, so it is a declaration and not a verified identity. It is recorded in this list with each export; it is not written inside the exported file."
+        },
+        {
+          "id": "a-name-without-limitations-is-refused",
+          "pass": true,
+          "text": "State what this check does not cover, or clear the checker name."
+        },
+        {
+          "id": "limitations-without-a-name-are-refused",
+          "pass": true,
+          "text": "Name who checked, or clear the declared limitations."
+        },
+        {
+          "id": "nothing-was-saved",
+          "pass": true,
+          "text": "No sign-off is set, so exports are recorded as unsigned."
+        },
+        {
+          "id": "the-sign-off-is-saved",
+          "pass": true,
+          "text": "Sign-off saved. Exports made from now on record it."
+        },
+        {
+          "id": "the-new-dxf-entry-carries-the-sign-off",
+          "pass": true,
+          "text": "Architectural design (DXF) architect-design.dxf | 2026-10-27 12:20 UTC | SHA-256 5fce53fb85c9 Current: made from architectural design revision 2, which is still the latest. Checked by A. Synthetic Checker (typed, not verified), signed 2026-10-27 at architectural design revision 2. Declared limitations: Geometry and quantities only; not structural, not code compliance"
+        },
+        {
+          "id": "the-manifest-entry-carries-it-at-the-project-revision",
+          "pass": true,
+          "text": "Evidence manifest (JSON) xray-evidence.json | 2026-10-27 12:20 UTC | SHA-256 c8bba9f495c8 Current: made from project record revision 1, which is still the latest. Checked by A. Synthetic Checker (typed, not verified), signed 2026-10-27 at project record revision 1. Declared limitations: Geometry and quantities only; not structural, not code compliance"
+        },
+        {
+          "id": "the-earlier-entry-keeps-saying-it-was-unsigned",
+          "pass": true,
+          "text": "Architectural design (DXF) architect-design.dxf | 2026-10-27 12:20 UTC | SHA-256 5fce53fb85c9 Current: made from architectural design revision 2, which is still the latest. No professional sign-off recorded for this export."
+        },
+        {
+          "id": "the-listed-hash-is-the-hash-of-the-downloaded-bytes",
+          "pass": true,
+          "text": "5fce53fb85c9 against 5fce53fb85c9; manifest c8bba9f495c8 against c8bba9f495c8"
+        },
+        {
+          "id": "the-header-counts-one-without-a-sign-off",
+          "pass": true,
+          "text": "3 recorded. All current. 1 without a professional sign-off."
+        },
+        {
+          "id": "an-export-from-a-later-revision-says-the-sign-off-may-not-cover-it",
+          "pass": true,
+          "text": "Architectural design (DXF) architect-design.dxf | 2026-10-27 12:20 UTC | SHA-256 ae95e6283604 Current: made from architectural design revision 3, which is still the latest. Checked by A. Synthetic Checker (typed, not verified), signed 2026-10-27 at architectural design revision 2, but this export was made from revision 3: the sign-off may not cover the changes since. Declared limitations: Geometry and quantities only; not structural, not code compliance"
+        },
+        {
+          "id": "the-hash-matches-the-third-download",
+          "pass": true,
+          "text": "ae95e6283604 against ae95e6283604"
+        },
+        {
+          "id": "the-new-sign-off-is-on-the-new-entry-and-the-earlier-ones-keep-theirs-after-a-reload",
+          "pass": true,
+          "text": "Architectura:B. Synthetic Reviewer | Architectura:A. Synthetic Checker | Evidence man:A. Synthetic Checker | Architectura:A. Synthetic Checker | Architectura:null"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "an-export-with-no-sign-off-says-so",
+          "pass": true,
+          "text": "Architectural design (DXF) architect-design.dxf | 2026-10-27 12:21 UTC | SHA-256 ed6e7916d07c Current: made from architectural design revision 2, which is still the latest. No professional sign-off recorded for this export. || 1 recorded. All current. 1 without a professional sign-off."
+        },
+        {
+          "id": "the-form-says-none-is-set-and-what-the-name-is",
+          "pass": true,
+          "text": "No sign-off is set, so exports are recorded as unsigned. || The name is typed by you; there are no accounts, so it is a declaration and not a verified identity. It is recorded in this list with each export; it is not written inside the exported file."
+        },
+        {
+          "id": "a-name-without-limitations-is-refused",
+          "pass": true,
+          "text": "State what this check does not cover, or clear the checker name."
+        },
+        {
+          "id": "limitations-without-a-name-are-refused",
+          "pass": true,
+          "text": "Name who checked, or clear the declared limitations."
+        },
+        {
+          "id": "nothing-was-saved",
+          "pass": true,
+          "text": "No sign-off is set, so exports are recorded as unsigned."
+        },
+        {
+          "id": "the-sign-off-is-saved",
+          "pass": true,
+          "text": "Sign-off saved. Exports made from now on record it."
+        },
+        {
+          "id": "the-new-dxf-entry-carries-the-sign-off",
+          "pass": true,
+          "text": "Architectural design (DXF) architect-design.dxf | 2026-10-27 12:21 UTC | SHA-256 ed6e7916d07c Current: made from architectural design revision 2, which is still the latest. Checked by A. Synthetic Checker (typed, not verified), signed 2026-10-27 at architectural design revision 2. Declared limitations: Geometry and quantities only; not structural, not code compliance"
+        },
+        {
+          "id": "the-manifest-entry-carries-it-at-the-project-revision",
+          "pass": true,
+          "text": "Evidence manifest (JSON) xray-evidence.json | 2026-10-27 12:21 UTC | SHA-256 3697d9fc6dd6 Current: made from project record revision 1, which is still the latest. Checked by A. Synthetic Checker (typed, not verified), signed 2026-10-27 at project record revision 1. Declared limitations: Geometry and quantities only; not structural, not code compliance"
+        },
+        {
+          "id": "the-earlier-entry-keeps-saying-it-was-unsigned",
+          "pass": true,
+          "text": "Architectural design (DXF) architect-design.dxf | 2026-10-27 12:21 UTC | SHA-256 ed6e7916d07c Current: made from architectural design revision 2, which is still the latest. No professional sign-off recorded for this export."
+        },
+        {
+          "id": "the-listed-hash-is-the-hash-of-the-downloaded-bytes",
+          "pass": true,
+          "text": "ed6e7916d07c against ed6e7916d07c; manifest 3697d9fc6dd6 against 3697d9fc6dd6"
+        },
+        {
+          "id": "the-header-counts-one-without-a-sign-off",
+          "pass": true,
+          "text": "3 recorded. All current. 1 without a professional sign-off."
+        },
+        {
+          "id": "an-export-from-a-later-revision-says-the-sign-off-may-not-cover-it",
+          "pass": true,
+          "text": "Architectural design (DXF) architect-design.dxf | 2026-10-27 12:21 UTC | SHA-256 8dce1919c60c Current: made from architectural design revision 3, which is still the latest. Checked by A. Synthetic Checker (typed, not verified), signed 2026-10-27 at architectural design revision 2, but this export was made from revision 3: the sign-off may not cover the changes since. Declared limitations: Geometry and quantities only; not structural, not code compliance"
+        },
+        {
+          "id": "the-hash-matches-the-third-download",
+          "pass": true,
+          "text": "8dce1919c60c against 8dce1919c60c"
+        },
+        {
+          "id": "the-new-sign-off-is-on-the-new-entry-and-the-earlier-ones-keep-theirs-after-a-reload",
+          "pass": true,
+          "text": "Architectura:B. Synthetic Reviewer | Architectura:A. Synthetic Checker | Evidence man:A. Synthetic Checker | Architectura:A. Synthetic Checker | Architectura:null"
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-10-27T12:21:48.535Z"
+}

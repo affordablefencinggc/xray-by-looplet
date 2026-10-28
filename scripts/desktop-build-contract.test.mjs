@@ -89,3 +89,20 @@ test("Linux bundling has a hard deadline and heartbeat diagnostics rather than i
   assert.match(script, /exit "\$result"/);
   assert.match(script, /trap cleanup EXIT/);
 });
+test("the screen smoke gate is a step of the web audit job, after the browser install, and its captures are uploaded even when it fails", async () => {
+  const workflow = await readFile(new URL(".github/workflows/ci.yml", root), "utf8");
+  const step = stepBlock(workflow, "Smoke every screen in every state");
+  assert.ok(step, "the screen smoke step must exist");
+  assert.match(step, /run: node scripts\/smoke-screens-run\.mjs --port 8130 --out smoke-screens-out --sheets/);
+  assert.doesNotMatch(step, /continue-on-error/);
+  const upload = stepBlock(workflow, "Upload screen smoke captures");
+  assert.ok(upload, "the capture upload step must exist");
+  assert.match(upload, /if: always\(\)/);
+  assert.match(upload, /path: smoke-screens-out\//);
+  const at = (name) => workflow.indexOf(`- name: ${name}`);
+  assert.ok(at("Install Playwright Chromium") > 0 && at("Install Playwright Chromium") < at("Smoke every screen in every state"), "the browser is installed first");
+  assert.ok(at("Smoke every screen in every state") < at("Validate Sidecar Packager"));
+  const wrapper = await readFile(new URL("scripts/smoke-screens-run.mjs", root), "utf8");
+  assert.match(wrapper, /--strictPort/, "the wrapper never binds a different port than the one it was told");
+  assert.match(wrapper, /process\.exit\(status\)/);
+});

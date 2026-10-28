@@ -1,0 +1,95 @@
+{
+  "schema": "xray.q07.mutations/v1",
+  "file": "src/studio/consistency.ts",
+  "suite": "src/studio/exportLog.test.ts",
+  "note": "each mutation is one edit to the code under test; failing lists the tests that went red; the file was restored with git checkout after each",
+  "mutations": [
+    {
+      "name": "hand-edit detection switched off",
+      "failCount": 1,
+      "failing": [
+        "a quantity typed over by hand at the current revision is found, though the app's own sync calls the register matching"
+      ]
+    },
+    {
+      "name": "numbers ignored: every register line agrees",
+      "failCount": 2,
+      "failing": [
+        "after the design changes the register line is behind, with both numbers and the revision it was synced from",
+        "a quantity typed over by hand at the current revision is found, though the app's own sync calls the register matching"
+      ]
+    },
+    {
+      "name": "orphan register lines not reported",
+      "failCount": 1,
+      "failing": [
+        "a design line missing from the register, a register line the design no longer has, and a changed unit are each named"
+      ]
+    },
+    {
+      "name": "missing design lines not reported",
+      "failCount": 1,
+      "failing": [
+        "a design line missing from the register, a register line the design no longer has, and a changed unit are each named"
+      ]
+    },
+    {
+      "name": "changed unit not reported",
+      "failCount": 1,
+      "failing": [
+        "a design line missing from the register, a register line the design no longer has, and a changed unit are each named"
+      ]
+    },
+    {
+      "name": "classified design compared anyway",
+      "failCount": 1,
+      "failing": [
+        "a revision that moves with no change to any quantity is a note, not a disagreement; a classified design is not compared at all"
+      ]
+    },
+    {
+      "name": "a revision that changes nothing is called a disagreement",
+      "failCount": 2,
+      "failing": [
+        "a design line missing from the register, a register line the design no longer has, and a changed unit are each named",
+        "a revision that moves with no change to any quantity is a note, not a disagreement; a classified design is not compared at all"
+      ]
+    },
+    {
+      "name": "issue compared by revision number only",
+      "failCount": 2,
+      "failing": [
+        "a drawing set issued from the model is current until the model changes, and then says what changed in numbers",
+        "a revision that changes no geometry, and an issue with no frozen geometry, are notes"
+      ]
+    },
+    {
+      "name": "changed elements not counted",
+      "failCount": 1,
+      "failing": [
+        "a drawing set issued from the model is current until the model changes, and then says what changed in numbers"
+      ]
+    },
+    {
+      "name": "unchanged geometry after a revision is called behind the model",
+      "failCount": 1,
+      "failing": [
+        "a revision that changes no geometry, and an issue with no frozen geometry, are notes"
+      ]
+    },
+    {
+      "name": "issue without frozen geometry is called agreeing",
+      "failCount": 1,
+      "failing": [
+        "a revision that changes no geometry, and an issue with no frozen geometry, are notes"
+      ]
+    },
+    {
+      "name": "newer price book revision not noticed",
+      "failCount": 1,
+      "failing": [
+        "an issued quote is current until a newer revision of a price book it used appears, then it says which and when"
+      ]
+    }
+  ]
+}
