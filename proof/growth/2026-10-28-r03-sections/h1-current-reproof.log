@@ -1,0 +1,25 @@
+PASS R-03 current-source browser reproof
+Branch: feature/review-issues
+Observed HEAD before the H1 proof commit: c3d72f28f7b2431354b8b36665afcb078ad129db
+Application source baseline: 54ce98eb656d0264da34445a8f3f606eca097b9e
+Application source paths unchanged after that baseline.
+
+Green commands:
+node proof/growth/2026-10-28-r03-sections/browser/r03-sections.mjs http://127.0.0.1:8214/ --model=plan
+desktop-1280x800 green plan: 12 source identities, numeric and pointer section edits, keyboard range operation, 26 caps, section restored after saved-view navigation and reload.
+tablet-834x1112 green plan: 12 source identities, numeric and pointer section edits, keyboard range operation, 26 caps, section restored after saved-view navigation and reload.
+
+node proof/growth/2026-10-28-r03-sections/browser/r03-sections.mjs http://127.0.0.1:8214/ --model=reconstruction
+desktop-1280x800 green reconstruction: 272 source identities, numeric and pointer section edits, keyboard range operation, 40 caps, section restored after saved-view navigation and reload.
+tablet-834x1112 green reconstruction: 272 source identities, numeric and pointer section edits, keyboard range operation, 40 caps, section restored after saved-view navigation and reload.
+
+node proof/growth/2026-10-28-r03-sections/browser/r03-sections.mjs http://127.0.0.1:8214/ --model=design
+desktop-1280x800 green design: 10 source identities, numeric and pointer section edits, keyboard range operation, 115 caps, section restored after viewer remount and reload.
+tablet-834x1112 green design: 10 source identities, numeric and pointer section edits, keyboard range operation, 115 caps, section restored after viewer remount and reload.
+
+Expected-red command:
+node proof/growth/2026-10-28-r03-sections/browser/r03-sections.mjs http://127.0.0.1:8214/ --expect-red
+desktop-1280x800 expected-red: section control visibility assertion failed as expected; visible=false.
+tablet-834x1112 expected-red: section control visibility assertion failed as expected; visible=false.
+
+24 green captures and 2 expected-red captures were opened and visually inspected. The expected-red run hides the controls with a page style mutation; it is not an old-code build. Synthetic plan, bundled Ruffles sample, and built-in authored model only.
