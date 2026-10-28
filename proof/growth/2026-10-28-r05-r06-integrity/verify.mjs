@@ -39,8 +39,8 @@ const draftsman = readFileSync(join(repoRoot, "src/studio/MagicPencilDraftsman.t
 assert.match(draftsman, /setMaterialTransparency\(/);
 assert.doesNotMatch(draftsman, /\.transparent\s*=/, "transparency assignment must use setMaterialTransparency");
 const focusedTests = readFileSync(join(packageDir, "h1-focused-tests.log"), "utf8");
-assert.match(focusedTests, /# pass 16/);
-assert.match(focusedTests, /# fail 0/);
+assert.match(focusedTests, /pass 16/);
+assert.match(focusedTests, /fail 0/);
 const typecheck = readFileSync(join(packageDir, "h1-typecheck.log"), "utf8");
 assert.match(typecheck, /tsc --noEmit/);
 const browserLog = readFileSync(join(packageDir, "browser/r05-r06-integrity-proof.log"), "utf8");

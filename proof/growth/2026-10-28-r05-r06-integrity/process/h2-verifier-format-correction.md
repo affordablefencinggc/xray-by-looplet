@@ -1,0 +1,1 @@
+The first H2 verifier run stopped on its test-summary parser. Node 24 prints `pass 16` and `fail 0` with info markers, not the Jest-style `# pass 16` / `# fail 0` strings the initial verifier expected. The test log itself records 16 passes and zero failures. The verifier now matches Node's summary text; no source code or captured evidence changed.
