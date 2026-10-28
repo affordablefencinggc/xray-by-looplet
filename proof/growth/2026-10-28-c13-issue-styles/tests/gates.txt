@@ -1,0 +1,46 @@
+C-13 review fixes (issue snapshot, issue-set keywords, plot styles panel): gate results on the branch tip (plain text, real numbers)
+
+Branch: feature/editor-plotstyles-issue-snapshot in C:\repos\xray-engine-w-editor
+Based on: 3fc9d691 (Merge w-editor T-02 review). None of the files changed here differ between 3fc9d691 and the integration tip 13f9cbe0.
+Code commits: 2ffab4df, 1e2f8bf1. Tip when the gates ran: 1e2f8bf1, no uncommitted change under src, planning or scripts.
+Machine run: 2026-10-28, Windows 11, node v24.19.0, npm 11.17.0, tsc 5.9.3. No dependency was added.
+
+1. node --experimental-strip-types --test src/studio/architect/pdfStyleParity.test.ts src/studio/architect/issuedDrawing.test.ts
+   17 tests, 17 pass, 0 fail (pdfStyleParity 13, issuedDrawing 4). New here: 3 in pdfStyleParity ("a drawing recreated from a saved issue ...", "the issued PDF set names the declared plot
+   styles ...", "all ten roles reach the PDF across views and scales ..."), 1 in issuedDrawing ("an issue made on a design with no plot styles and no free dimensions stores neither key ..."), and one
+   added case inside the existing refusal test ("a weight on text, beside a valid colour"). Before the fix the first two new tests failed (red run).
+
+2. node scripts/run-src-tests.mjs
+   exit 0. 13 batches. 4660 tests, 4659 pass, 0 fail, 1 skipped.
+   The manifest was not edited: the tests were added to registered files. No new source file.
+
+3. npx tsc --noEmit
+   exit 0, no diagnostics.
+
+4. npm run build
+   exit 0. db:migrate: "DATABASE_URL not set - skipping (the PGLite fallback migrates itself)".
+
+5. Planning suites (assessment, audit-crosswalk, audit-reference-lock, evidence-paths, industry-work/coordination)
+   34 tests, 34 pass, 0 fail.
+
+6. node scripts/proof-expiry.mjs
+   15 verified rows: 15 current, 0 expired, 0 unpinned. No verified row expires.
+   43 partial rows with a pinned proof: 30 fresh, 13 stale: C-12, C-13, D-12, E-14, E-15, Q-07, Q-10, T-05, T-08, U-01, U-05, U-11, Z-09. I did not take a baseline at 3fc9d691, so I do not say which of
+   these this branch newly stales; C-13 itself and Q-07 and Q-10 depend on files this branch changes (sheets.ts). No row was re-proved.
+
+7. Python engine suite
+   NOT RUN: no file under engine/python changed.
+
+8. Browser journey (headless Chromium, Playwright, real keyboard and pointer events, own dev server on port 8127 from this clone)
+   Green: desktop-1280x800 27 checks passed, tablet-834x1112 27 checks passed, 0 browser errors (browser/c13-issue-styles.json).
+   Red, previous PlotStylesPanel.tsx and plotStyles.css: both viewports fail "only the colour box is marked invalid, not the weight box beside it".
+   Red, previous issueHistory.ts, revisionDelta.ts and sheets.ts: both fail "the issued PDF set names the declared styles in its keywords".
+   Red, previous issueHistory.ts and revisionDelta.ts only: both fail "the issue is recorded with its styles in the saved design".
+   The files were restored after each red run (git status under src is empty).
+
+9. Mutations (tests/red-mutations.mjs, result in tests/red-mutations.json)
+   9 breaks: the snapshot leaves out the plot styles / the free dimensions / the schema does not know the styles; the recreated drawing drops the styles / the free dimensions; the issue-set PDF writes
+   no keywords; a text style accepts a weight; the level role is never styled; the drawn role is never styled. Each turns exactly one test red. Restored, 17/17.
+
+10. The older C-13 evidence PDFs read with the old and the corrected stream pattern
+    6 PDFs under proof/growth/2026-10-27-c13-plot-styles: the two readers agree on all 6 (no stream ended in a carriage return), so that package's counts stand.

@@ -1,0 +1,181 @@
+{
+  "schema": "xray.c13.issue-styles/v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "mode": "expect-red-panel",
+  "startedAt": "2026-10-27T19:58:13.710Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "1e2f8bf1da7f1bd142280866c96ecfb95f858966",
+    "subject": "fix(plot-styles): a refusal marks only the box that caused it, the mark can be seen, and a refused text does not stay behind; tests for the text weight and for all ten roles across views (C-13 review)",
+    "changes": "M src/studio/architect/PlotStylesPanel.tsx\n M src/studio/architect/plotStyles.css"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "Cut outlines is declared #112233 at 0.5 mm",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "a colour that is not six hex digits is refused with a reason",
+              "ok": true,
+              "detail": "A colour is six hex digits such as #112233. Nothing was saved."
+            },
+            {
+              "name": "only the colour box is marked invalid, not the weight box beside it",
+              "ok": false,
+              "detail": "colour true, weight true"
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "only the colour box is marked invalid, not the weight box beside it",
+          "failure": "only the colour box is marked invalid, not the weight box beside it: colour true, weight true"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "Cut outlines is declared #112233 at 0.5 mm",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "a colour that is not six hex digits is refused with a reason",
+              "ok": true,
+              "detail": "A colour is six hex digits such as #112233. Nothing was saved."
+            },
+            {
+              "name": "only the colour box is marked invalid, not the weight box beside it",
+              "ok": false,
+              "detail": "colour true, weight true"
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "only the colour box is marked invalid, not the weight box beside it",
+          "failure": "only the colour box is marked invalid, not the weight box beside it: colour true, weight true"
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-panel/desktop-1280x800/red-state.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 92846,
+      "sha256": "6b2d991313ce6f149b2fa6fa15f82b685f9aa980a0204687d99ba0e3cc60c4a7"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-panel/tablet-834x1112/red-state.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 103210,
+      "sha256": "eea09e61e2b966005b9a87aef5e2299b54e07dc4b3439c96c63c716c1f14a748"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "redFailures": [
+    {
+      "viewport": "desktop-1280x800",
+      "failedAt": "only the colour box is marked invalid, not the weight box beside it"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "failedAt": "only the colour box is marked invalid, not the weight box beside it"
+    }
+  ],
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "Cut outlines is declared #112233 at 0.5 mm",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "a colour that is not six hex digits is refused with a reason",
+          "ok": true,
+          "detail": "A colour is six hex digits such as #112233. Nothing was saved."
+        },
+        {
+          "name": "only the colour box is marked invalid, not the weight box beside it",
+          "ok": false,
+          "detail": "colour true, weight true"
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "only the colour box is marked invalid, not the weight box beside it",
+      "failure": "only the colour box is marked invalid, not the weight box beside it: colour true, weight true"
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "Cut outlines is declared #112233 at 0.5 mm",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "a colour that is not six hex digits is refused with a reason",
+          "ok": true,
+          "detail": "A colour is six hex digits such as #112233. Nothing was saved."
+        },
+        {
+          "name": "only the colour box is marked invalid, not the weight box beside it",
+          "ok": false,
+          "detail": "colour true, weight true"
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "only the colour box is marked invalid, not the weight box beside it",
+      "failure": "only the colour box is marked invalid, not the weight box beside it: colour true, weight true"
+    }
+  ],
+  "finishedAt": "2026-10-27T19:58:46.631Z"
+}

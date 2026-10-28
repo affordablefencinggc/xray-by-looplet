@@ -12,7 +12,9 @@ import {
 import "./plotStyles.css";
 
 type Entry = { colour?: string; weightMm?: number };
-type Message = { role: PlotRole | null; kind: "ok" | "error"; text: string };
+type Field = "colour" | "weight";
+/** What the last save or refusal said, and which box it is about (null: the whole row or the whole table). */
+type Message = { role: PlotRole | null; field: Field | null; kind: "ok" | "error"; text: string };
 const PEN_WEIGHTS = [0.13, 0.18, 0.25, 0.35, 0.5, 0.7, 1];
 
 /** A box that keeps what is typed until Enter or leaving the box commits it, and goes back with Escape. */
@@ -36,7 +38,10 @@ function DraftInput({
   onCancel: () => void;
 }) {
   const [draft, setDraft] = useState(value);
-  useEffect(() => setDraft(value), [value]);
+  // Back to the stored value when it changes, and when a refusal shown on this box is replaced by anything else: a refused text must not stay behind beside a "Saved." note.
+  useEffect(() => {
+    if (!invalid) setDraft(value);
+  }, [value, invalid]);
   const commit = () => {
     const text = draft.trim();
     if (text !== value) onCommit(text);
@@ -87,7 +92,7 @@ export function PlotStylesPanel({
   const styles: PlotStyles = project.plotStyles ?? {};
   const declared = PLOT_ROLES.filter((role) => styles[role]).length;
 
-  function save(role: PlotRole | null, entry: Entry | null) {
+  function save(role: PlotRole | null, entry: Entry | null, field: Field | null = null) {
     const next: Record<string, Entry> = role === null ? {} : { ...styles };
     if (role !== null) {
       if (entry && (entry.colour !== undefined || entry.weightMm !== undefined)) next[role] = entry;
@@ -95,7 +100,7 @@ export function PlotStylesPanel({
     }
     const parsed = plotStylesSchema.safeParse(next);
     if (!parsed.success) {
-      setMessage({ role, kind: "error", text: "That plot style is not valid and was not saved." });
+      setMessage({ role, field, kind: "error", text: "That plot style is not valid and was not saved." });
       return;
     }
     const draft = structuredClone(project);
@@ -103,8 +108,8 @@ export function PlotStylesPanel({
     else delete draft.plotStyles;
     setMessage(
       onChange(draft)
-        ? { role, kind: "ok", text: "Saved. The paper preview and the next PDF export use it." }
-        : { role, kind: "error", text: "The plot style was not saved. Your previous styles are unchanged." },
+        ? { role, field, kind: "ok", text: "Saved. The paper preview and the next PDF export use it." }
+        : { role, field, kind: "error", text: "The plot style was not saved. Your previous styles are unchanged." },
     );
   }
   function setColour(role: PlotRole, typed: string) {
@@ -113,12 +118,12 @@ export function PlotStylesPanel({
     else {
       const hex = /^[0-9a-fA-F]{6}$/.test(typed) ? `#${typed}` : typed;
       if (!/^#[0-9a-fA-F]{6}$/.test(hex)) {
-        setMessage({ role, kind: "error", text: "A colour is six hex digits such as #112233. Nothing was saved." });
+        setMessage({ role, field: "colour", kind: "error", text: "A colour is six hex digits such as #112233. Nothing was saved." });
         return;
       }
       entry.colour = hex;
     }
-    save(role, entry);
+    save(role, entry, "colour");
   }
   function setWeight(role: PlotRole, typed: string) {
     const entry: Entry = { ...(styles[role] ?? {}) };
@@ -126,12 +131,12 @@ export function PlotStylesPanel({
     else {
       const mm = Number(typed.replace(",", "."));
       if (!Number.isFinite(mm) || mm < MIN_PLOT_WEIGHT_MM || mm > MAX_PLOT_WEIGHT_MM) {
-        setMessage({ role, kind: "error", text: `A line weight is between ${MIN_PLOT_WEIGHT_MM} and ${MAX_PLOT_WEIGHT_MM} mm on paper. Nothing was saved.` });
+        setMessage({ role, field: "weight", kind: "error", text: `A line weight is between ${MIN_PLOT_WEIGHT_MM} and ${MAX_PLOT_WEIGHT_MM} mm on paper. Nothing was saved.` });
         return;
       }
       entry.weightMm = mm;
     }
-    save(role, entry);
+    save(role, entry, "weight");
   }
 
   return (
@@ -167,7 +172,7 @@ export function PlotStylesPanel({
                 caption="Colour"
                 value={entry.colour ?? ""}
                 disabled={disabled}
-                invalid={here?.kind === "error"}
+                invalid={here?.kind === "error" && here.field === "colour"}
                 onCommit={(typed) => setColour(role, typed)}
                 onCancel={() => setMessage(null)}
               />
@@ -178,7 +183,7 @@ export function PlotStylesPanel({
                   value={entry.weightMm === undefined ? "" : String(entry.weightMm)}
                   list="arch-pen-weights"
                   disabled={disabled}
-                  invalid={here?.kind === "error"}
+                  invalid={here?.kind === "error" && here.field === "weight"}
                   onCommit={(typed) => setWeight(role, typed)}
                   onCancel={() => setMessage(null)}
                 />

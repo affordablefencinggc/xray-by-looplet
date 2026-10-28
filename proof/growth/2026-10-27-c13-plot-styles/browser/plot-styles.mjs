@@ -19,7 +19,7 @@ const repoRoot = repoRootOf(import.meta.url);
 const packageDir = resolve(import.meta.dirname, "..");
 const resultPath = join(import.meta.dirname, red ? "plot-styles.red.json" : "plot-styles.json");
 const MM = 72 / 25.4, SCALE = 50;
-const SOURCE_PATHS = ["src/studio/architect/sheets.ts", "src/studio/architect/plotStyles.ts", "src/studio/architect/PlotStylesPanel.tsx", "src/studio/architect/drawing.ts", "src/studio/architect/model.ts", "src/studio/architect/ArchitectSheets.tsx"];
+const SOURCE_PATHS = ["src/studio/architect/sheets.ts", "src/studio/architect/plotStyles.ts", "src/studio/architect/PlotStylesPanel.tsx", "src/studio/architect/drawing.ts", "src/studio/architect/model.ts", "src/studio/architect/ArchitectSheets.tsx", "src/studio/architect/editingFeedback.ts", "src/studio/architect/plotStyles.css"];
 
 const NAMES = { wall: "Cut outlines", hatch: "Hatching", dimension: "Dimensions", text: "Text" };
 // Typed with the keyboard. The first colour is typed without its hash on purpose: the panel completes it.

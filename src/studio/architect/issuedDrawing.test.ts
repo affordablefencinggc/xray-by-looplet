@@ -75,3 +75,16 @@ test("partial reissues only supersede their sheets and retain each successor thr
   assert.equal(validateProject(p).issues!.length, 3);
   assert.throws(() => recordDrawingIssue(p, reviewIssueSet(p, [ids[1]], "Duplicate"), new Date(), () => "b"), /must be new/);
 });
+
+test("an issue made on a design with no plot styles and no free dimensions stores neither key, and a record from before those fields still validates and reads back unchanged", () => {
+  const p = demonstration("snapshot-plain");
+  p.address = "Issued address";
+  p.designRevision = "A";
+  const id = authoredSheets(p).activeId;
+  const recorded = recordDrawingIssue(p, reviewIssueSet(p, [id], "Tender"), new Date("2026-10-28T00:00:00Z"), () => "plain-issue");
+  const snapshot = recorded.issues![0].snapshot!;
+  assert.equal("plotStyles" in snapshot, false, "no table declared, nothing stored");
+  assert.equal("freeDimensions" in snapshot, false, "none drawn, nothing stored");
+  const reread = validateProject(JSON.parse(JSON.stringify(recorded)));
+  assert.deepEqual(reread.issues![0].snapshot, snapshot, "the record reads back as it was saved");
+});

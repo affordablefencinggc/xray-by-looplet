@@ -200,6 +200,8 @@ export function extractProjectModel(source: IssueRecord | ArchitectProject): Arc
       grids: structuredClone(issue.snapshot.grids ?? []),
       roomTags: structuredClone(issue.snapshot.roomTags ?? []),
       dimensions: structuredClone(issue.snapshot.dimensions ?? []),
+      ...(issue.snapshot.freeDimensions ? { freeDimensions: structuredClone(issue.snapshot.freeDimensions) } : {}),
+      ...(issue.snapshot.plotStyles ? { plotStyles: structuredClone(issue.snapshot.plotStyles) } : {}),
       section: structuredClone(issue.snapshot.section ?? { a: [0, 0], b: [10000, 0] }),
       sheet: {
         size: "A3",

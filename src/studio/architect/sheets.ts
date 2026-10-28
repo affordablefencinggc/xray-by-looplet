@@ -365,6 +365,9 @@ export async function exportIssueSetPdf(
     `Drawing issue, design revision ${register.designRevision}. Requires design review.`,
   );
   out.setCreator("X-Ray architectural sketch");
+  // C-13: the issued set names the table its sheets were plotted with, as a single sheet does, so a printed issue can be checked against what was declared.
+  const declaredStyles = describePlotStyles(project.plotStyles);
+  if (declaredStyles.length) out.setKeywords(declaredStyles);
   return out.save();
 }
 

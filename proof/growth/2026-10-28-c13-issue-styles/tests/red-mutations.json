@@ -1,0 +1,120 @@
+{
+  "suites": [
+    "src/studio/architect/pdfStyleParity.test.ts",
+    "src/studio/architect/issuedDrawing.test.ts"
+  ],
+  "baseline": {
+    "pass": 17,
+    "fail": 0,
+    "failed": [],
+    "fileFailed": false
+  },
+  "mutations": [
+    {
+      "mutation": "the snapshot stored with an issue leaves out the plot styles",
+      "file": "src/studio/architect/issueHistory.ts",
+      "caught": true,
+      "pass": 16,
+      "fail": 1,
+      "failed": [
+        "C-13: a drawing recreated from a saved issue keeps the plot styles and free dimensions it was issued with, and plots the same marks as the sheet that was issued"
+      ],
+      "fileFailed": false
+    },
+    {
+      "mutation": "the snapshot stored with an issue leaves out the free dimensions",
+      "file": "src/studio/architect/issueHistory.ts",
+      "caught": true,
+      "pass": 16,
+      "fail": 1,
+      "failed": [
+        "C-13: a drawing recreated from a saved issue keeps the plot styles and free dimensions it was issued with, and plots the same marks as the sheet that was issued"
+      ],
+      "fileFailed": false
+    },
+    {
+      "mutation": "the snapshot schema does not know the plot styles",
+      "file": "src/studio/architect/issueHistory.ts",
+      "caught": true,
+      "pass": 16,
+      "fail": 1,
+      "failed": [
+        "C-13: a drawing recreated from a saved issue keeps the plot styles and free dimensions it was issued with, and plots the same marks as the sheet that was issued"
+      ],
+      "fileFailed": false
+    },
+    {
+      "mutation": "the drawing recreated from an issue drops the plot styles",
+      "file": "src/studio/architect/revisionDelta.ts",
+      "caught": true,
+      "pass": 16,
+      "fail": 1,
+      "failed": [
+        "C-13: a drawing recreated from a saved issue keeps the plot styles and free dimensions it was issued with, and plots the same marks as the sheet that was issued"
+      ],
+      "fileFailed": false
+    },
+    {
+      "mutation": "the drawing recreated from an issue drops the free dimensions",
+      "file": "src/studio/architect/revisionDelta.ts",
+      "caught": true,
+      "pass": 16,
+      "fail": 1,
+      "failed": [
+        "C-13: a drawing recreated from a saved issue keeps the plot styles and free dimensions it was issued with, and plots the same marks as the sheet that was issued"
+      ],
+      "fileFailed": false
+    },
+    {
+      "mutation": "the issue-set PDF does not name the declared styles",
+      "file": "src/studio/architect/sheets.ts",
+      "caught": true,
+      "pass": 16,
+      "fail": 1,
+      "failed": [
+        "C-13: the issued PDF set names the declared plot styles in its keywords, and an issue made without any says nothing about them"
+      ],
+      "fileFailed": false
+    },
+    {
+      "mutation": "a text style accepts a line weight beside its colour",
+      "file": "src/studio/architect/plotStyles.ts",
+      "caught": true,
+      "pass": 16,
+      "fail": 1,
+      "failed": [
+        "C-13: a record with no plot styles stays valid; declared styles validate and round-trip; vague or out-of-range ones are refused"
+      ],
+      "fileFailed": false
+    },
+    {
+      "mutation": "the level role is never styled",
+      "file": "src/studio/architect/plotStyles.ts",
+      "caught": true,
+      "pass": 16,
+      "fail": 1,
+      "failed": [
+        "C-13: all ten roles reach the PDF across views and scales: level lines in a section and an elevation, drawn lines, circles and arcs, at 1:50, 1:100 and 1:200"
+      ],
+      "fileFailed": false
+    },
+    {
+      "mutation": "the drawn role is never styled",
+      "file": "src/studio/architect/plotStyles.ts",
+      "caught": true,
+      "pass": 16,
+      "fail": 1,
+      "failed": [
+        "C-13: all ten roles reach the PDF across views and scales: level lines in a section and an elevation, drawn lines, circles and arcs, at 1:50, 1:100 and 1:200"
+      ],
+      "fileFailed": false
+    }
+  ],
+  "restored": {
+    "pass": 17,
+    "fail": 0,
+    "failed": [],
+    "fileFailed": false
+  },
+  "everyMutationCaught": true
+}

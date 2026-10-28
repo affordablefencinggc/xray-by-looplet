@@ -10,7 +10,7 @@ Machine run: 2026-10-27 evening, Windows 11, node v24.19.0, npm 11.17.0, tsc 5.9
 
 2. node scripts/run-src-tests.mjs
    exit 0. 13 batches. 4407 tests, 4406 pass, 0 fail, 1 skipped.
-   The 8 new tests ran inside it (C-13 lines in the log). The manifest was not edited:
+   The 8 new tests ran inside it (C-13 lines in the log; corrected 2026-10-28: no raw log was committed, these numbers are from my runs, and the chief re-ran the combined tree). The manifest was not edited:
    the new tests were added to src/studio/architect/pdfStyleParity.test.ts, which is already registered.
    No new test file was created, so nothing for the chief to register.
 
@@ -35,7 +35,8 @@ Machine run: 2026-10-27 evening, Windows 11, node v24.19.0, npm 11.17.0, tsc 5.9
    NOT RUN: no file under engine/python changed.
 
 8. Browser journey (headless Chromium, Playwright, real keyboard and pointer events)
-   Green run, commit fb49d93d, no uncommitted change in the source paths it exercises:
+   Green run, commit fb49d93d, no uncommitted change in the six source paths the record lists (sheets.ts, plotStyles.ts, PlotStylesPanel.tsx, drawing.ts, model.ts, ArchitectSheets.tsx;
+   the run also depends on editingFeedback.ts and plotStyles.css, which the record left out; corrected 2026-10-28, plot-styles.mjs now lists them):
      desktop-1280x800: 42 checks passed. tablet-834x1112: 42 checks passed. 0 browser errors.
    Red run (old sheets.ts restored with: git show 532cc6a4:src/studio/architect/sheets.ts):
      both viewports fail at: the preview strokes cut outlines in #112233 at 0.5 mm on paper.

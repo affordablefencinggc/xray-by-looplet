@@ -3,7 +3,11 @@ import assert from "node:assert/strict";
 import { inflateSync } from "node:zlib";
 import { demonstration, validateProject } from "./model.ts";
 import { primitives } from "./drawing.ts";
-import { exportDrawingPdf, sheetViewports } from "./sheets.ts";
+import { exportDrawingPdf, exportIssueSetPdf, sheetViewports } from "./sheets.ts";
+import { authoredSheets } from "./authoredSheetSet.ts";
+import { recordDrawingIssue } from "./issueHistory.ts";
+import { reviewIssueSet } from "./issueSet.ts";
+import { issuedDrawing } from "./issuedDrawing.ts";
 
 // C-13: the exported PDF carries the same declared styles as the screen drawing. The screen draws each primitive at its declared width in
 // drawing units; the PDF draws it at width x (paper mm per drawing mm) points, limited to a legible band. This reads the PDF's own drawing
@@ -13,7 +17,8 @@ const MIN_PT = 0.18, MAX_PT = 0.9;
 function contentOperators(bytes: Uint8Array): string[] {
   const text = Buffer.from(bytes).toString("latin1");
   const out: string[] = [];
-  for (const m of text.matchAll(/stream\r?\n([\s\S]*?)\r?\nendstream/g)) {
+  // The delimiter before "endstream" is the single LF pdf-lib writes. An optional CR in the pattern would take a data byte 0x0D (a deflate stream can end in one) for part of it and drop that stream.
+  for (const m of text.matchAll(/stream\r?\n([\s\S]*?)\nendstream/g)) {
     try { out.push(inflateSync(Buffer.from(m[1], "latin1")).toString("latin1")); } catch { /* not a deflated content stream */ }
   }
   return out;
@@ -173,7 +178,8 @@ test("C-13: a record with no plot styles stays valid; declared styles validate a
     ["a weight above 2 mm", { wall: { weightMm: 2.5 } }],
     ["a weight below 0.05 mm", { wall: { weightMm: 0.01 } }],
     ["an entry that sets nothing", { wall: {} }],
-    ["a weight on text", { text: { weightMm: 0.3 } }],
+    ["a text style that sets only a weight (no colour)", { text: { weightMm: 0.3 } }],
+    ["a weight on text, beside a valid colour", { text: { colour: "#000000", weightMm: 0.3 } }],
     ["an unknown field", { wall: { colour: "#000000", dashed: true } }],
   ] as const)
     assert.throws(() => validateProject({ ...base, plotStyles: styles }), Error, why);
@@ -252,4 +258,109 @@ test("C-13: Undo names a plot-style change, and a settings change that is not on
   assert.equal(describeArchitectChange(before, styled), "change plot styles");
   assert.equal(describeArchitectChange(styled, before), "change plot styles");
   assert.equal(describeArchitectChange(before, { ...before, address: "elsewhere" }), "change design settings");
+});
+
+// ---- an issued drawing keeps what it was issued with (review finding: issue snapshots dropped the plot styles) ---------------------------------------
+
+const inkKey = (i: Ink) => `${i.paint}|${i.width.toFixed(2)}|${rgbKey(i.stroke)}|${rgbKey(i.fill)}|${i.dash}`;
+const textKey = (t: TextRun) => `${t.size.toFixed(2)}|${rgbKey(t.fill)}`;
+const asObject = (counts: Map<string, number>) => Object.fromEntries([...counts].sort(([a], [b]) => (a < b ? -1 : 1)));
+
+function styledIssueProject(id: string) {
+  const base = demonstration(id);
+  return validateProject({
+    ...base,
+    address: "Issued address",
+    designRevision: "A",
+    plotStyles: { wall: { colour: "#112233", weightMm: 0.5 }, dimension: { colour: "#445566", weightMm: 0.25 }, text: { colour: "#665544" } },
+    freeDimensions: [{ id: "fd-issued", revision: 1, levelId: base.levels[0].id, a: [1000, 1000], b: [4000, 2000], offset: 650 }],
+  });
+}
+
+test("C-13: a drawing recreated from a saved issue keeps the plot styles and free dimensions it was issued with, and plots the same marks as the sheet that was issued", async () => {
+  const issued = styledIssueProject("c13-issued-styles");
+  const sheetId = authoredSheets(issued).activeId;
+  const atIssue = await marksOf(issued);
+  const recorded = recordDrawingIssue(issued, reviewIssueSet(issued, [sheetId], "Tender"), new Date("2026-10-28T00:00:00Z"), () => "issue-1");
+
+  // Later the live design changes: its styles are reset and the free dimension is removed.
+  const later = JSON.parse(JSON.stringify(recorded));
+  delete later.plotStyles;
+  later.freeDimensions = [];
+  const live = validateProject(later);
+  assert.equal(live.plotStyles, undefined, "the live design no longer declares styles");
+
+  const recreated = issuedDrawing(live.issues![0], sheetId);
+  assert.deepEqual(recreated.plotStyles, issued.plotStyles, "the styles the sheet was issued with come back");
+  assert.deepEqual(recreated.freeDimensions, issued.freeDimensions, "so do its free dimensions");
+  const again = await marksOf(recreated);
+  assert.deepEqual(asObject(tally(again.inks.map(inkKey))), asObject(tally(atIssue.inks.map(inkKey))), "the strokes and fills are the issued ones, in the issued inks and weights");
+  assert.deepEqual(asObject(tally(again.texts.map(textKey))), asObject(tally(atIssue.texts.map(textKey))), "the text sizes and colours are the issued ones");
+});
+
+test("C-13: the issued PDF set names the declared plot styles in its keywords, and an issue made without any says nothing about them", async () => {
+  const issued = styledIssueProject("c13-issue-keywords");
+  const sheetId = authoredSheets(issued).activeId;
+  const set = await PDFDocument.load(await exportIssueSetPdf(issued, reviewIssueSet(issued, [sheetId], "Tender"), new Date("2026-10-28T00:00:00Z")));
+  const keywords = set.getKeywords() ?? "";
+  assert.ok(keywords.includes("plotstyle:wall:#112233:0.5mm"), keywords);
+  assert.ok(keywords.includes("plotstyle:dimension:#445566:0.25mm"), keywords);
+  assert.ok(keywords.includes("plotstyle:text:#665544"), keywords);
+
+  const plain = validateProject(demonstration("c13-issue-keywords-plain"));
+  const plainId = authoredSheets(plain).activeId;
+  const plainSet = await PDFDocument.load(await exportIssueSetPdf(plain, reviewIssueSet(plain, [plainId], "Tender"), new Date("2026-10-28T00:00:00Z")));
+  assert.ok(!(plainSet.getKeywords() ?? "").includes("plotstyle"), "no table declared, nothing said");
+});
+
+test("C-13: all ten roles reach the PDF across views and scales: level lines in a section and an elevation, drawn lines, circles and arcs, at 1:50, 1:100 and 1:200", async () => {
+  const base = demonstration("c13-all-views");
+  const level = base.levels[0].id;
+  const declared = {
+    wall: { colour: "#010203", weightMm: 0.5 },
+    hatch: { colour: "#040506", weightMm: 0.09 },
+    opening: { colour: "#070809", weightMm: 0.35 },
+    swing: { colour: "#0a0b0c", weightMm: 0.13 },
+    dimension: { colour: "#0d0e0f", weightMm: 0.18 },
+    drawn: { colour: "#101112", weightMm: 0.25 },
+    grid: { colour: "#131415", weightMm: 0.7 },
+    section: { colour: "#161718", weightMm: 1 },
+    level: { colour: "#191a1b", weightMm: 0.3 },
+    text: { colour: "#1c1d1e" },
+  } as const;
+  const project = validateProject({
+    ...base,
+    lines: [{ id: "l1", revision: 1, levelId: level, a: [500, 500], b: [3500, 900] }],
+    circles: [{ id: "c1", revision: 1, levelId: level, center: [6000, 1500], radius: 700 }],
+    arcs: [{ id: "a1", revision: 1, levelId: level, center: [6500, 4500], radius: 900, startAngle: 0, endAngle: Math.PI / 2, clockwise: false }],
+    sheet: {
+      ...base.sheet,
+      size: "A1",
+      viewports: [
+        { id: "vp-plan-50", view: "plan", levelId: level, x: 20, y: 20, width: 300, height: 220, scale: "50" },
+        { id: "vp-section-100", view: "section", levelId: level, x: 340, y: 20, width: 260, height: 220, scale: "100" },
+        { id: "vp-east-100", view: "east", levelId: level, x: 20, y: 260, width: 260, height: 220, scale: "100" },
+        { id: "vp-plan-200", view: "plan", levelId: level, x: 340, y: 260, width: 260, height: 220, scale: "200" },
+      ],
+    },
+    plotStyles: declared,
+  });
+  const views = sheetViewports(project);
+  assert.deepEqual(views.map((v) => `${v.view}@1:${v.scale}`).sort(), ["east@1:100", "plan@1:200", "plan@1:50", "section@1:100"]);
+  const { inks, texts } = await marksOf(project);
+  // The expectation is the unstyled, role-tagged marks of every viewport and the declaration, never applyPlotStyles.
+  const raw = views.flatMap((v) => primitives(project, v.levelId, v.view));
+  for (const [role, style] of Object.entries(declared) as [PlotRole, { colour: string; weightMm?: number }][]) {
+    const members = raw.filter((i) => i.role === role);
+    assert.ok(members.length > 0, `the sheet has marks in the ${role} role`);
+    if (role === "text") {
+      const have = texts.filter((t) => rgbKey(t.fill) === rgbKey(hex(style.colour))).length;
+      assert.ok(have >= members.length, `${role}: ${members.length} text runs in ${style.colour}, the PDF has ${have}`);
+      continue;
+    }
+    const strokeMembers = members.filter((i) => STROKE_KINDS.has(i.kind));
+    const want = (style.weightMm! * MM).toFixed(2);
+    const have = inks.filter((i) => i.paint !== "fill" && rgbKey(i.stroke) === rgbKey(hex(style.colour)) && i.width.toFixed(2) === want).length;
+    assert.ok(have >= strokeMembers.length, `${role}: ${strokeMembers.length} strokes should be ${style.weightMm} mm (${want} pt) in ${style.colour}, the PDF has ${have}`);
+  }
 });
