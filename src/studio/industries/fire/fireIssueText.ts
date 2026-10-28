@@ -22,6 +22,12 @@ export function fireIssueSentence(issue: Issue): string {
       return `Zone ${num(issue.zoneId)} has no heads, so it is not covered.`;
     case "zone-coverage-below-area":
       return `Zone ${num(issue.zoneId)}: the heads cover ${num(issue.coveredM2)} m2 but the zone is ${num(issue.areaM2)} m2.`;
+    case "basis-not-stated":
+      return "No standard, edition and jurisdiction is stated, so these figures are not tied to a design basis.";
+    case "supply-below-demand":
+      return `The available flow of ${num(issue.supplyLs)} L/s is less than the demand of ${num(issue.demandLs)} L/s.`;
+    case "review-out-of-date":
+      return `The review by ${num(issue.reviewer)} on ${num(issue.reviewedAt)} was of different figures or a different basis. Review again.`;
     default: {
       const { kind, ...rest } = issue;
       const details = Object.entries(rest).map(([key, value]) => `${key}: ${String(value)}`).join(", ");

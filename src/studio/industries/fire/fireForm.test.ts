@@ -8,6 +8,8 @@ import {
   createEmptyFireZone,
   evaluateFireForm,
   fireFormSchema,
+  fireReviewFingerprint,
+  recordFireReview,
   type FireForm,
 } from "./fireForm.ts";
 
@@ -21,7 +23,7 @@ const manyHeads = (count: number, coverage: string, zoneId = "Z1") => Array.from
 const row = (result: ReturnType<typeof calculateFireForm>, id = "Z1") => result.fireServices!.zones.find((entry) => entry.zoneId === id)!;
 
 test("an empty worksheet reports nothing at all, not a zero", () => {
-  assert.deepEqual(calculateFireForm(createEmptyFireForm()), { fireServices: null });
+  assert.deepEqual(calculateFireForm(createEmptyFireForm()), { fireServices: null, demand: null });
 });
 
 test("a zone is covered when its heads add up to at least its area, and equal is covered", () => {
@@ -113,4 +115,78 @@ test("calculating does not change the form it is given", () => {
   const snapshot = JSON.stringify(given);
   calculateFireForm(given);
   assert.equal(JSON.stringify(given), snapshot);
+});
+
+
+// H-09: demand from the designer's cited density and area of operation, a stated design basis
+// (standard, edition, jurisdiction) kept with the result, and a review bound to the inputs.
+const basis = { standard: "QA synthetic sprinkler standard", edition: "Edition 3 (2025)", jurisdiction: "QA synthetic state" };
+const demand = (over = {}) => ({ density: op("5", "Synthetic design brief, hazard table"), areaOfOperation: op("72", "Synthetic design brief"), hoseAllowance: op("2", "Synthetic hydrant brief"), availableFlow: op("10", "Synthetic flow test, 2026-10-01"), ...over });
+const covered = () => form({ heads: manyHeads(10, "10"), basis, demand: demand() });
+
+test("demand is the cited density over the area of operation plus the hose allowance, kept with its basis", () => {
+  const result = calculateFireForm(covered());
+  const d = result.demand!;
+  assert.deepEqual(d.basis, basis);
+  assert.equal(d.sprinklerDemandLpm, 360);
+  assert.equal(d.sprinklerDemandLs, 6);
+  assert.equal(d.hoseAllowanceLs, 2);
+  assert.equal(d.totalDemandLs, 8);
+  assert.equal(d.availableFlowLs, 10);
+  assert.equal(d.supply, "covers");
+  assert.deepEqual(d.issues, []);
+  assert.equal(d.review.status, "not-reviewed");
+});
+
+test("a supply below the demand is reported, compared exactly", () => {
+  const short = calculateFireForm(form({ basis, demand: demand({ availableFlow: op("7.99", "Synthetic flow test") }) })).demand!;
+  assert.equal(short.supply, "short");
+  assert.deepEqual(short.issues, [{ kind: "supply-below-demand", demandLs: 8, supplyLs: 7.99 }]);
+  // 4.1 mm/min over 61.01 m2 is 250.141 L/min, 4.16902 L/s: 4.17 L/s covers it and 4.16 does not.
+  const odd = (supply: string) => calculateFireForm(form({ basis, demand: demand({ density: op("4.1"), areaOfOperation: op("61.01"), hoseAllowance: none(), availableFlow: op(supply) }) })).demand!;
+  assert.equal(odd("4.17").sprinklerDemandLpm, 250.141);
+  assert.equal(odd("4.17").supply, "covers");
+  assert.equal(odd("4.16").supply, "short");
+  assert.equal(odd("4.17").hoseAllowanceLs, null);
+});
+
+test("a missing supply is not stated, a half-entered demand is refused, and no demand reports none", () => {
+  const unstated = calculateFireForm(form({ basis, demand: demand({ availableFlow: none() }) })).demand!;
+  assert.equal(unstated.supply, "not-stated");
+  assert.equal(unstated.availableFlowLs, null);
+  assert.equal(evaluateFireForm(form({ basis, demand: demand({ areaOfOperation: none() }) })).error, "Area of operation: enter the value.");
+  const noDemand = calculateFireForm(form({ basis })).demand!;
+  assert.equal(noDemand.sprinklerDemandLs, null);
+  assert.equal(noDemand.supply, "not-stated");
+});
+
+test("a calculation with no stated standard, edition and jurisdiction says so", () => {
+  const result = calculateFireForm(form({ heads: manyHeads(10, "10"), demand: demand() })).demand!;
+  assert.equal(result.basis, null);
+  assert.deepEqual(result.issues, [{ kind: "basis-not-stated" }]);
+  const partial = calculateFireForm(form({ basis: { ...basis, edition: "" }, demand: demand() })).demand!;
+  assert.equal(partial.basis, null);
+  assert.deepEqual(partial.issues, [{ kind: "basis-not-stated" }]);
+});
+
+test("a review is bound to the inputs and the basis: any later change puts it out of date", () => {
+  const reviewed = recordFireReview(covered(), "QA Reviewer (typed, not verified)", "2026-10-28");
+  assert.equal(reviewed.review!.fingerprint, fireReviewFingerprint(covered()));
+  const ok = calculateFireForm(reviewed).demand!;
+  assert.deepEqual(ok.review, { status: "reviewed", reviewer: "QA Reviewer (typed, not verified)", reviewedAt: "2026-10-28" });
+  assert.deepEqual(ok.issues, []);
+  const newEdition = calculateFireForm({ ...reviewed, basis: { ...basis, edition: "Edition 4 (2027)" } }).demand!;
+  assert.equal(newEdition.review.status, "review-out-of-date");
+  assert.deepEqual(newEdition.issues, [{ kind: "review-out-of-date", reviewer: "QA Reviewer (typed, not verified)", reviewedAt: "2026-10-28" }]);
+  const newHead = calculateFireForm({ ...reviewed, heads: [...reviewed.heads.slice(1), head({ headId: "H-new", coverage: op("10.01", "Synthetic head data sheet") })] }).demand!;
+  assert.equal(newHead.review.status, "review-out-of-date");
+  assert.equal(calculateFireForm({ ...reviewed, basis: { ...basis } }).demand!.review.status, "reviewed");
+});
+
+test("a review needs a stated basis and a reviewer name, and an old draft without the new fields still opens", () => {
+  assert.throws(() => recordFireReview(form({ heads: manyHeads(10, "10"), demand: demand() }), "QA Reviewer", "2026-10-28"), /standard, edition and jurisdiction/);
+  assert.throws(() => recordFireReview(covered(), "  ", "2026-10-28"), /reviewer/);
+  const old = { zones: [zone()], heads: manyHeads(10, "10"), hydrants: [], calculated: true };
+  assert.equal(fireFormSchema.safeParse(old).success, true);
+  assert.equal(calculateFireForm(old).demand!.basis, null);
 });

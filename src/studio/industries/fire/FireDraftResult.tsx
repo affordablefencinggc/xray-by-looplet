@@ -33,6 +33,25 @@ export function FireDraftResult({ result }: { result: FireFormResult }) {
       {issueList(result.fireServices.issues)}
     </div>}
 
-    {!result.fireServices && <p className="industry-note">Nothing entered yet. Fill in a row above and press Calculate fire draft.</p>}
+    {result.demand && <div data-fire-section="demand">
+      <h3>Demand, basis and review</h3>
+      <p className="industry-note" data-fire-basis="true">{result.demand.basis ? `Worked to ${result.demand.basis.standard}, ${result.demand.basis.edition}, ${result.demand.basis.jurisdiction} (as you state it).` : "Design basis: not stated."}</p>
+      <div className="industry-table-wrap" tabIndex={0} role="region" aria-label="Demand table"><table>
+        <caption>Demand from your design density and area of operation</caption>
+        <thead><tr><th>Figure</th><th>Value</th><th>Source</th></tr></thead>
+        <tbody>
+          <tr><th>Sprinkler demand</th><td>{result.demand.sprinklerDemandLpm === null ? "Not entered" : `${result.demand.sprinklerDemandLpm} L/min (${result.demand.sprinklerDemandLs} L/s)`}</td><td>{result.demand.sources ? `${result.demand.sources.density}; ${result.demand.sources.area}` : ""}</td></tr>
+          <tr><th>Hose allowance</th><td>{result.demand.hoseAllowanceLs === null ? "Not stated" : `${result.demand.hoseAllowanceLs} L/s`}</td><td>{result.demand.sources?.hose ?? ""}</td></tr>
+          <tr><th>Total demand</th><td>{result.demand.totalDemandLs === null ? "Not entered" : `${result.demand.totalDemandLs} L/s`}</td><td></td></tr>
+          <tr><th>Available flow</th><td>{result.demand.availableFlowLs === null ? "Not stated" : `${result.demand.availableFlowLs} L/s`}</td><td>{result.demand.sources?.supply ?? ""}</td></tr>
+          <tr><th>Supply against demand</th><td>{{ covers: "Covers the demand", short: "Short of the demand", "not-stated": "Not stated" }[result.demand.supply]}</td><td></td></tr>
+        </tbody>
+      </table></div>
+      <p className="industry-note" data-fire-review="true">{{ reviewed: `Reviewed by ${result.demand.review.reviewer} on ${result.demand.review.reviewedAt}, against the figures and basis above.`, "review-out-of-date": `Review out of date: ${result.demand.review.reviewer} on ${result.demand.review.reviewedAt} reviewed different figures or a different basis.`, "not-reviewed": "Not reviewed." }[result.demand.review.status]}</p>
+      <p className="industry-note">{result.demand.formula}. Not included: {result.demand.exclusions.join(", ")}.</p>
+      {issueList(result.demand.issues)}
+    </div>}
+
+    {!result.fireServices && !result.demand && <p className="industry-note">Nothing entered yet. Fill in a row above and press Calculate fire draft.</p>}
   </section>;
 }
