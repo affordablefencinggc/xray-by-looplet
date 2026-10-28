@@ -1,0 +1,81 @@
+{
+  "schema": "xray.r14.3d-keyboard-export/v1",
+  "baseUrl": "http://127.0.0.1:8214/",
+  "mode": "red",
+  "startedAt": "2026-10-28T06:21:34.189Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "Synthetic-Printed-Scale-Plan.pdf": {
+      "path": "proof/growth/2026-10-25-plan-trace-always-ask/fixture/Synthetic-Printed-Scale-Plan.pdf",
+      "sha256": "c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198"
+    }
+  },
+  "source": {
+    "commit": "e13086e0a1d5d5f4eec3c5f806dd20521bf6081c",
+    "subject": "verify(R-08): pin current saved-view evidence # checkpoint: R08-h2",
+    "changes": "M src/studio/orbitKeyboard.ts"
+  },
+  "runs": [
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112 / plan-trace",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "model": "traced synthetic plan (Visualise)",
+          "steps": [
+            {
+              "id": "model-is-loaded",
+              "pass": true,
+              "text": "box 159,262-686,509 centre 423,386 in a 832x667 canvas"
+            },
+            {
+              "id": "canvas-is-reached-by-tab",
+              "pass": false,
+              "text": "-1 Tab presses from the top of the page"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "tablet-834x1112 / plan-trace",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "model": "traced synthetic plan (Visualise)",
+      "steps": [
+        {
+          "id": "model-is-loaded",
+          "pass": true,
+          "text": "box 159,262-686,509 centre 423,386 in a 832x667 canvas"
+        },
+        {
+          "id": "canvas-is-reached-by-tab",
+          "pass": false,
+          "text": "-1 Tab presses from the top of the page"
+        }
+      ]
+    }
+  ],
+  "failure": "tablet-834x1112 / plan-trace: canvas-is-reached-by-tab: -1 Tab presses from the top of the page",
+  "finishedAt": "2026-10-28T06:21:45.284Z"
+}
