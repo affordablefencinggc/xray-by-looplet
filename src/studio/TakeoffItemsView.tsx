@@ -164,7 +164,7 @@ export function TakeoffItemsView(props: TakeoffItemsViewProps) {
           </header>
           {totals.overlapIssues.map((issue) => {
             const item = items.find((candidate) => candidate.id === issue.itemId);
-            return <div className="takeoff-overlap-issue" role="alert" key={`${issue.itemId}:${issue.sheet}`}>
+            return <div className="takeoff-overlap-issue" role="alert" key={`${issue.itemId}:${issue.sheet}:${issue.entityKeys.join("|")}`}>
               <strong>Totals held · complete scan needed</strong>
               <span>{item?.name ?? "Takeoff item"} · Sheet {issue.sheet + 1} · {issue.measurementCount} {issue.entityKind === "marker" ? "count markers" : issue.entityKind === "area" ? "areas" : "measured lines"}. {issue.reason}</span>
             </div>;
@@ -184,7 +184,9 @@ export function TakeoffItemsView(props: TakeoffItemsViewProps) {
                 </span>
               </div>
               {pair.left.entityType === "area"
-                ? <p><strong>{pair.left.label}</strong> ({format(pair.left.quantity, "m²")} m²) and <strong>{pair.right.label}</strong> ({format(pair.right.quantity, "m²")} m²) cover each other by at least half of the smaller one, so they may measure the same space twice.</p>
+                ? pair.share === undefined
+                  ? <p><strong>{pair.left.label}</strong> ({format(pair.left.quantity, "m²")} m²) and <strong>{pair.right.label}</strong> ({format(pair.right.quantity, "m²")} m²) cover each other by at least half of the smaller one, so they may measure the same space twice.</p>
+                  : <p><strong>{pair.left.label}</strong> ({format(pair.left.quantity, "m²")} m²) and <strong>{pair.right.label}</strong> ({format(pair.right.quantity, "m²")} m²) now cover each other by {Math.floor(pair.share * 1000) / 10}% of the smaller one, which is less than half, so they are no longer held. You decided earlier that one of them is a duplicate, and that decision still applies.</p>
                 : pair.left.entityType === "marker"
                 ? <p><strong>{pair.left.label}</strong> and <strong>{pair.right.label}</strong> are count markers on almost exactly the same spot (within about 2 mm on the drawing), so they may count the same item twice. Each is worth 1 ea.</p>
                 : <p><strong>{pair.left.label}</strong> ({format(pair.left.quantity, "m")} m) shares a collinear line segment with <strong>{pair.right.label}</strong> ({format(pair.right.quantity, "m")} m).</p>}

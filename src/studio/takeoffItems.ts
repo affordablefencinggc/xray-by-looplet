@@ -2,7 +2,7 @@ import { sha256 } from "@noble/hashes/sha2.js";
 import { getCalibrationForSheet, sourceBoundCalibrationIssue } from "./calibration.ts";
 import { sourceDrawingRevisionContext } from "./calibrationRevision.ts";
 import { AREA_DUPLICATE_SHARE, MARKER_DUPLICATE_DISTANCE, takeoffOverlapDisposition } from "./takeoffOverlapReview.ts";
-import { coverShare, prepareArea, type PreparedArea } from "./takeoffAreaOverlap.ts";
+import { coverShare, needsClip, prepareArea, type PreparedArea } from "./takeoffAreaOverlap.ts";
 
 export { MARKER_DUPLICATE_DISTANCE };
 import {
@@ -88,6 +88,8 @@ export type TakeoffOverlapPair = {
   left: TakeoffOverlapEntity;
   right: TakeoffOverlapEntity;
   decision: TakeoffOverlapDecision | null;
+  /** Set only on a pair of areas that is listed because an earlier decision still applies although the exact measure no longer holds them: the share of the smaller area that the other covers now, under one half. */
+  share?: number;
 };
 
 export type TakeoffOverlapAnalysisIssue = {
@@ -596,6 +598,12 @@ function detectMarkerDuplicatePairs(
 const MAX_AREA_ENTITIES_PER_GROUP = 60;
 /** Corners in an area's outline and all of its deductions together. */
 const MAX_AREA_VERTICES = 500;
+/**
+ * Work allowed to the exact measure in one item and sheet, in edge pairs: the product of the corner counts of two areas, added up over every pair whose bounding boxes overlap. Clipping costs
+ * about 4 to 8 microseconds an edge pair when every edge crosses every edge of the other (two sawtooth outlines, one turned a quarter), so this is about a second at worst, where the
+ * corner limit alone allowed 250,000 edge pairs for one pair and 1,770 pairs in a group. Past it the group is held, like the line scan's calculation budget.
+ */
+const MAX_AREA_EDGE_PAIR_VISITS_PER_GROUP = 150_000;
 /** A pair at exactly half is held (the rule is "at least half"), so a share that floating point lands a hair under it is held too. */
 const AREA_SHARE_TOLERANCE = 1e-9;
 type AreaRing = readonly { x: number; y: number }[];
@@ -669,23 +677,74 @@ function detectAreaDuplicatePairs(
       const left = overlapEntityKey("area", a.measurement.entityId), right = overlapEntityKey("area", b.measurement.entityId);
       return left < right ? -1 : left > right ? 1 : 0;
     });
-    for (let leftIndex = 0; leftIndex < ordered.length - 1; leftIndex += 1) {
+    const pairOf = (a: AreaCandidate, b: AreaCandidate): TakeoffOverlapPair => {
+      const leftRef = { entityType: "area" as const, entityId: a.measurement.entityId, geometryFingerprint: a.fingerprint };
+      const rightRef = { entityType: "area" as const, entityId: b.measurement.entityId, geometryFingerprint: b.fingerprint };
+      const scope = { projectId: job.id, documentId: document.id, sourceSha256: document.sha256, sheet, itemId, left: leftRef, right: rightRef };
+      return {
+        ...scope,
+        id: sha256Hex(scope),
+        left: { ...leftRef, label: a.measurement.label, quantity: a.measurement.quantity! },
+        right: { ...rightRef, label: b.measurement.label, quantity: b.measurement.quantity! },
+        decision: null,
+      };
+    };
+    // The exact measure is the expensive step: it is bounded by a calculation budget, and a clip that throws holds the two areas it was measuring instead of failing the whole scan.
+    let remainingVisits = MAX_AREA_EDGE_PAIR_VISITS_PER_GROUP;
+    let scanExceeded = false;
+    const found: TakeoffOverlapPair[] = [];
+    const shares = new Map<string, number | null>();
+    const shareKey = (a: AreaCandidate, b: AreaCandidate) => `${overlapEntityKey("area", a.measurement.entityId)}|${overlapEntityKey("area", b.measurement.entityId)}`;
+    for (let leftIndex = 0; leftIndex < ordered.length - 1 && !scanExceeded; leftIndex += 1) {
       for (let rightIndex = leftIndex + 1; rightIndex < ordered.length; rightIndex += 1) {
         const a = ordered[leftIndex], b = ordered[rightIndex];
-        if (coverShare(a.prepared!, b.prepared!) < AREA_DUPLICATE_SHARE - AREA_SHARE_TOLERANCE) continue;
-        const leftRef = { entityType: "area" as const, entityId: a.measurement.entityId, geometryFingerprint: a.fingerprint };
-        const rightRef = { entityType: "area" as const, entityId: b.measurement.entityId, geometryFingerprint: b.fingerprint };
-        const scope = { projectId: job.id, documentId: document.id, sourceSha256: document.sha256, sheet, itemId, left: leftRef, right: rightRef };
-        const pair: TakeoffOverlapPair = {
-          ...scope,
-          id: sha256Hex(scope),
-          left: { ...leftRef, label: a.measurement.label, quantity: a.measurement.quantity! },
-          right: { ...rightRef, label: b.measurement.label, quantity: b.measurement.quantity! },
-          decision: null,
-        };
-        const review = (job.takeoffOverlapReviews ?? []).find((candidate) => sameReviewScope(candidate, pair));
-        pairs.push({ ...pair, decision: review?.decision ?? null });
+        let share = 0;
+        if (needsClip(a.prepared!, b.prepared!)) {
+          const visits = a.prepared!.edges * b.prepared!.edges;
+          if (visits > remainingVisits) { scanExceeded = true; break; }
+          remainingVisits -= visits;
+          try {
+            share = coverShare(a.prepared!, b.prepared!);
+          } catch {
+            shares.set(shareKey(a, b), null);
+            issues.push({
+              entityKind: "area", itemId, sheet, measurementCount: 2,
+              reason: "The overlap of these two areas could not be measured, so they are held until an outline is corrected.",
+              entityKeys: [overlapEntityKey("area", a.measurement.entityId), overlapEntityKey("area", b.measurement.entityId)],
+            });
+            continue;
+          }
+        }
+        shares.set(shareKey(a, b), share);
+        if (share < AREA_DUPLICATE_SHARE - AREA_SHARE_TOLERANCE) continue;
+        found.push(pairOf(a, b));
       }
+    }
+    if (scanExceeded) {
+      issues.push({
+        entityKind: "area", itemId, sheet, measurementCount: ordered.length,
+        reason: "The complete overlap scan exceeded its calculation budget. Areas in this item and sheet are held until the set or the outlines are reduced.",
+        entityKeys: ordered.map(({ measurement }) => overlapEntityKey("area", measurement.entityId)),
+      });
+      continue;
+    }
+    for (const pair of found) {
+      const review = (job.takeoffOverlapReviews ?? []).find((candidate) => sameReviewScope(candidate, pair));
+      pairs.push({ ...pair, decision: review?.decision ?? null });
+    }
+    // A decision to exclude one of two areas binds to the exact source and to both outlines, and stays in force while both are unchanged. The exact measure detects fewer pairs than the
+    // estimate it replaced (a pair at 49.98 percent is not held any more), so a saved exclusion can name a pair that is not detected now. It still applies, and the pair is listed with the share
+    // now measured, so the total does not change without notice and the person can see the decision and reopen it. "Both are distinct" changes no total and is not carried.
+    for (const review of job.takeoffOverlapReviews ?? []) {
+      if (review.decision === "include-both" || review.left.entityType !== "area" || review.right.entityType !== "area" || review.sheet !== sheet || review.itemId !== itemId) continue;
+      const a = ordered.find((candidate) => candidate.measurement.entityId === review.left.entityId);
+      const b = ordered.find((candidate) => candidate.measurement.entityId === review.right.entityId);
+      if (!a || !b) continue;
+      const pair = pairOf(a, b);
+      if (!sameReviewScope(review, pair) || pairs.some((existing) => existing.id === pair.id)) continue;
+      const share = shares.get(shareKey(a, b));
+      if (share === null) continue; // the clip failed: both areas are held by that issue
+      pairs.push({ ...pair, decision: review.decision, share: share ?? coverShare(a.prepared!, b.prepared!) });
     }
   }
   return { pairs, issues };
@@ -1212,9 +1271,9 @@ export function takeoffEvidenceCsv(
   const itemNames = new Map(totals.items.map((total) => [total.item.id, total.item.name]));
   for (const issue of totals.overlapIssues) {
     rows.push([
-      "overlap-scan-issue", drawingLabel, itemNames.get(issue.itemId) ?? "(unknown item)", issue.entityKind === "marker" ? "Duplicate marker scan incomplete" : "Line overlap scan incomplete",
-      issue.entityKind === "marker" ? "marker" : "run/sketch", issue.entityKeys.join("; "), issue.entityKind === "marker" ? "ea" : "m", issue.sheet + 1, issue.measurementCount, "", "", "", "",
-      "source-linked lines held", "", "", "", "not applicable", issue.reason,
+      "overlap-scan-issue", drawingLabel, itemNames.get(issue.itemId) ?? "(unknown item)", issue.entityKind === "marker" ? "Duplicate marker scan incomplete" : issue.entityKind === "area" ? "Duplicate area scan incomplete" : "Line overlap scan incomplete",
+      issue.entityKind === "marker" ? "marker" : issue.entityKind === "area" ? "area" : "run/sketch", issue.entityKeys.join("; "), issue.entityKind === "marker" ? "ea" : issue.entityKind === "area" ? UNIT_OF.area : "m", issue.sheet + 1, issue.measurementCount, "", "", "", "",
+      issue.entityKind === "area" ? "source-linked areas held" : "source-linked lines held", "", "", "", "not applicable", issue.reason,
       "No total is relied upon while the overlap scan is incomplete.", "", "Review required", "", "no · scan incomplete",
       issue.measurementCount, "", "", "",
     ]);
