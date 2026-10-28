@@ -1,0 +1,502 @@
+{
+  "schema": "xray.c04.chrome-retest/v1",
+  "startedAt": "2026-10-27T19:10:32.891Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "browser": "Chrome over existing CDP endpoint; isolated incognito contexts per viewport",
+  "browserVersion": "155.0.8059.82",
+  "baseUrl": "http://127.0.0.1:8080/",
+  "sourceCommit": "e6fe47a508a9a9bf39b011c5035370049bbd6e91",
+  "sourceTreeClean": true,
+  "sourceFiles": [
+    "src/studio/architect/precision.ts",
+    "src/studio/architect/ArchitectWorkspace.tsx",
+    "src/studio/architect/typedEntry.test.ts"
+  ],
+  "dependencyRoot": "C:\\repos\\xray-engine",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "length-and-angle",
+          "pass": true,
+          "wall": {
+            "a": [
+              0,
+              0
+            ],
+            "b": [
+              3897.114,
+              2250
+            ]
+          },
+          "length": 4499.999725443991,
+          "angle": 30.000002018275623
+        },
+        {
+          "id": "relative-offset",
+          "pass": true,
+          "wall": {
+            "a": [
+              3897.114,
+              2250
+            ],
+            "b": [
+              3097.114,
+              2850
+            ]
+          },
+          "length": 1000
+        },
+        {
+          "id": "negative-angle-and-absolute",
+          "pass": true,
+          "walls": [
+            {
+              "a": [
+                3097.114,
+                2850
+              ],
+              "b": [
+                3097.114,
+                -150
+              ]
+            },
+            {
+              "a": [
+                3097.114,
+                -150
+              ],
+              "b": [
+                1200,
+                3400
+              ]
+            }
+          ]
+        },
+        {
+          "id": "refusals",
+          "pass": true,
+          "firstMessage": "Type a length (4500), a length and angle (4500<30), coordinates (1200,3400) or an offset from the last point (@4000,0).\n×",
+          "wallCount": 4
+        },
+        {
+          "id": "length-along-polar-aim",
+          "pass": true,
+          "wall": {
+            "a": [
+              1200,
+              3400
+            ],
+            "b": [
+              3365.064,
+              4650
+            ]
+          },
+          "length": 2500.000424819164,
+          "angle": 29.99999437883919,
+          "aimAngle": 39.999999999999986,
+          "snappedTo": 30
+        },
+        {
+          "id": "reload",
+          "pass": true,
+          "wallCount": 5,
+          "walls": [
+            {
+              "a": [
+                0,
+                0
+              ],
+              "b": [
+                3897.114,
+                2250
+              ]
+            },
+            {
+              "a": [
+                3897.114,
+                2250
+              ],
+              "b": [
+                3097.114,
+                2850
+              ]
+            },
+            {
+              "a": [
+                3097.114,
+                2850
+              ],
+              "b": [
+                3097.114,
+                -150
+              ]
+            },
+            {
+              "a": [
+                3097.114,
+                -150
+              ],
+              "b": [
+                1200,
+                3400
+              ]
+            },
+            {
+              "a": [
+                1200,
+                3400
+              ],
+              "b": [
+                3365.064,
+                4650
+              ]
+            }
+          ]
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800/01-length-and-angle.png",
+          "label": "A wall typed from 0,0 then 4500<30 measures 4500 mm at 30 degrees",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 125415,
+          "sha256": "42136e5ee946981cfa8173999a3067421904b0c71a1fd1f598b4bac5166e52ae",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/02-relative-offset.png",
+          "label": "A wall typed as @-800,600 keeps the negative X offset and joins the previous endpoint",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 128445,
+          "sha256": "03f5e5c47d193317f38bff1bcb3a25b5159d30024061ef73b5e5531fc2f500b6",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/03-refused-entry.png",
+          "label": "An invalid entry explains the format and adds no wall",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 136152,
+          "sha256": "4060c794ae2e9744d15fc546d4f0fdaca1a69244d520c2392d2dd1d254200474",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/04-aimed-length.png",
+          "label": "A 2500 mm entry follows the real pointer aim and snaps to the 30 degree polar step",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 133707,
+          "sha256": "906b6397e11105c6539ee31c509f6e654c7398de30464b625c14da1b60a4d7b1",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/05-after-reload.png",
+          "label": "All five typed walls are unchanged after a page reload",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 128539,
+          "sha256": "1270bfaa43cbf01cbbfca63d7b40e203897f1ccc428a0d4734a727215c6b77df",
+          "width": 1280,
+          "height": 800
+        }
+      ],
+      "consoleErrors": [
+        "Failed to load resource: net::ERR_FAILED",
+        "Failed to load resource: net::ERR_FAILED",
+        "Failed to load resource: net::ERR_FAILED",
+        "Failed to load resource: net::ERR_FAILED",
+        "Failed to load resource: net::ERR_FAILED"
+      ],
+      "pageErrors": [],
+      "blockedExternalRequests": [
+        {
+          "origin": "https://grok.com",
+          "method": "GET",
+          "resourceType": "script"
+        },
+        {
+          "origin": "https://grok.com",
+          "method": "GET",
+          "resourceType": "script"
+        },
+        {
+          "origin": "https://fonts.googleapis.com",
+          "method": "GET",
+          "resourceType": "stylesheet"
+        },
+        {
+          "origin": "https://grok.com",
+          "method": "GET",
+          "resourceType": "script"
+        },
+        {
+          "origin": "https://fonts.googleapis.com",
+          "method": "GET",
+          "resourceType": "stylesheet"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "length-and-angle",
+          "pass": true,
+          "wall": {
+            "a": [
+              0,
+              0
+            ],
+            "b": [
+              3897.114,
+              2250
+            ]
+          },
+          "length": 4499.999725443991,
+          "angle": 30.000002018275623
+        },
+        {
+          "id": "relative-offset",
+          "pass": true,
+          "wall": {
+            "a": [
+              3897.114,
+              2250
+            ],
+            "b": [
+              3097.114,
+              2850
+            ]
+          },
+          "length": 1000
+        },
+        {
+          "id": "negative-angle-and-absolute",
+          "pass": true,
+          "walls": [
+            {
+              "a": [
+                3097.114,
+                2850
+              ],
+              "b": [
+                3097.114,
+                -150
+              ]
+            },
+            {
+              "a": [
+                3097.114,
+                -150
+              ],
+              "b": [
+                1200,
+                3400
+              ]
+            }
+          ]
+        },
+        {
+          "id": "refusals",
+          "pass": true,
+          "firstMessage": "Type a length (4500), a length and angle (4500<30), coordinates (1200,3400) or an offset from the last point (@4000,0).\n×",
+          "wallCount": 4
+        },
+        {
+          "id": "length-along-polar-aim",
+          "pass": true,
+          "wall": {
+            "a": [
+              1200,
+              3400
+            ],
+            "b": [
+              3365.064,
+              4650
+            ]
+          },
+          "length": 2500.000424819164,
+          "angle": 29.99999437883919,
+          "aimAngle": 40.00000000000002,
+          "snappedTo": 30
+        },
+        {
+          "id": "reload",
+          "pass": true,
+          "wallCount": 5,
+          "walls": [
+            {
+              "a": [
+                0,
+                0
+              ],
+              "b": [
+                3897.114,
+                2250
+              ]
+            },
+            {
+              "a": [
+                3897.114,
+                2250
+              ],
+              "b": [
+                3097.114,
+                2850
+              ]
+            },
+            {
+              "a": [
+                3097.114,
+                2850
+              ],
+              "b": [
+                3097.114,
+                -150
+              ]
+            },
+            {
+              "a": [
+                3097.114,
+                -150
+              ],
+              "b": [
+                1200,
+                3400
+              ]
+            },
+            {
+              "a": [
+                1200,
+                3400
+              ],
+              "b": [
+                3365.064,
+                4650
+              ]
+            }
+          ]
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112/01-length-and-angle.png",
+          "label": "A wall typed from 0,0 then 4500<30 measures 4500 mm at 30 degrees",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 121921,
+          "sha256": "741d5abc83c2da2720b3acc4c80ea8310c5e38213270b4565599fd6c6d3a6429",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/02-relative-offset.png",
+          "label": "A wall typed as @-800,600 keeps the negative X offset and joins the previous endpoint",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 125166,
+          "sha256": "0bc0b1991e7ecfe250bdc5e3dab4de1f594f094db87b7753b03f2818921ad252",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/03-refused-entry.png",
+          "label": "An invalid entry explains the format and adds no wall",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 123727,
+          "sha256": "720a4177f81f4c7780e8a9fd697102924e24d0907b1a1ea1cb8c3a7b903892a1",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/04-aimed-length.png",
+          "label": "A 2500 mm entry follows the real pointer aim and snaps to the 30 degree polar step",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 124402,
+          "sha256": "30777f6c554783fd63d3eed4ebeaa19a7f0d1514c2f3fbc3cb39ffb5973a73e3",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/05-after-reload.png",
+          "label": "All five typed walls are unchanged after a page reload",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 118239,
+          "sha256": "aab0c57a1e1d8f332de3e9bd64a8c745a0920e889726d60bb0c30dc67da0394a",
+          "width": 834,
+          "height": 1112
+        }
+      ],
+      "consoleErrors": [
+        "Failed to load resource: net::ERR_FAILED",
+        "Failed to load resource: net::ERR_FAILED",
+        "Failed to load resource: net::ERR_FAILED",
+        "Failed to load resource: net::ERR_FAILED"
+      ],
+      "pageErrors": [],
+      "blockedExternalRequests": [
+        {
+          "origin": "https://grok.com",
+          "method": "GET",
+          "resourceType": "script"
+        },
+        {
+          "origin": "https://fonts.googleapis.com",
+          "method": "GET",
+          "resourceType": "stylesheet"
+        },
+        {
+          "origin": "https://grok.com",
+          "method": "GET",
+          "resourceType": "script"
+        },
+        {
+          "origin": "https://fonts.googleapis.com",
+          "method": "GET",
+          "resourceType": "stylesheet"
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-10-27T19:10:49.446Z"
+}
