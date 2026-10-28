@@ -80,6 +80,7 @@ async function runOne(spec) {
   await page.reload();
   await page.locator('.workbench[data-hydration-status="ready"]').waitFor({ timeout: 90_000 });
   await page.getByText("Your drawing is in. What next?").waitFor();
+  await page.getByText("Preparing source page").waitFor({ state: "detached", timeout: 60_000 }).catch(() => {});
   await page.waitForTimeout(2500);
   const start = await panelState();
   assert.equal(start.active, "body", "after a fresh load nothing has focus");
