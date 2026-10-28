@@ -10,6 +10,17 @@ const greenCode = "006b19edc6de9f0427574385adebaa573a90bd64";
 const redCode = "e1f7e6ca98b38f50137bd20db69d9f4b03b0319c";
 const h1 = execFileSync("git", ["rev-parse", "HEAD"], { cwd: repoRoot, encoding: "utf8" }).trim();
 execFileSync("git", ["merge-base", "--is-ancestor", redCode, h1], { cwd: repoRoot, stdio: "ignore" });
+const sourcePaths = [
+  "src/studio/SourceModelViewer.tsx",
+  "src/studio/SourceBuildingViewer.tsx",
+  "src/studio/LiveWireframeViewer.tsx",
+  "src/studio/FirstPersonNavigation.ts",
+  "src/studio/traceRecord.ts",
+  "src/studio/modelViewSnapshot.ts",
+  "src/studio/recordedViewPng.ts",
+  "src/studio/architect/Architect3D.tsx",
+];
+execFileSync("git", ["diff", "--exit-code", greenCode, h1, "--", ...sourcePaths], { cwd: repoRoot, stdio: "ignore" });
 
 const read = (name) => JSON.parse(readFileSync(join(packageDir, "browser", name), "utf8"));
 const green = read("r02-current-green.json");
@@ -48,6 +59,7 @@ const log = [
   "green code " + greenCode,
   "expected-red baseline code " + redCode,
   "H1 proof " + h1,
+  "R-01/R-02 viewer and navigation source paths unchanged since green code pin",
   "green: 4 walks, 106 checks, 38 screenshots, zero browser errors",
   "expected red: desktop and tablet fail at the-feet-stop-short-of-the-wall-plane",
   "verified screenshots: " + screenshots.length + " hashes and PNG dimensions",

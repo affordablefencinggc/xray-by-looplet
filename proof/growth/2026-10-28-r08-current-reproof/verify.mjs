@@ -9,6 +9,19 @@ const repoRoot = join(packageDir, "..", "..", "..");
 const codePin = "a4e6ae8e46f3615eb0ebc70033324078fd6dcd2b";
 const h1 = execFileSync("git", ["rev-parse", "HEAD"], { cwd: repoRoot, encoding: "utf8" }).trim();
 execFileSync("git", ["merge-base", "--is-ancestor", codePin, h1], { cwd: repoRoot, stdio: "ignore" });
+const sourcePaths = [
+  "src/studio/ProjectBackups.tsx",
+  "src/studio/SourceBuildingViewer.tsx",
+  "src/studio/SourceModelViewer.tsx",
+  "src/studio/backupRestorePreflight.ts",
+  "src/studio/modelViewSnapshot.ts",
+  "src/studio/persistence/portableArchive.ts",
+  "src/studio/persistence/projectArchive.ts",
+  "src/studio/projectBackup.ts",
+  "src/studio/projectBackupStorage.ts",
+  "src/studio/workspaceRestorePlan.ts",
+];
+execFileSync("git", ["diff", "--exit-code", codePin, h1, "--", ...sourcePaths], { cwd: repoRoot, stdio: "ignore" });
 const read = (name) => JSON.parse(readFileSync(join(packageDir, "browser", name), "utf8"));
 const green = read("r08-current-green.json");
 const redDesktop = read("r08-current-red-desktop-1280x800.json");
@@ -51,6 +64,7 @@ const log = [
   "PASS R-08 current-code proof",
   "code " + codePin,
   "H1 proof " + h1,
+  "backup, archive, viewer and restore source paths unchanged since code pin",
   "green: 2 walks, 48 checks, 14 screenshots, 2 exports, zero browser errors",
   "expected red: desktop and tablet fail at the saved-state warning when storage is disabled",
   "focused tests: 33 passed, 0 failed; typecheck passed",

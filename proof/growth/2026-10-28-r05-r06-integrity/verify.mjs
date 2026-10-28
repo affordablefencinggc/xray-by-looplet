@@ -9,6 +9,14 @@ const repoRoot = join(packageDir, "..", "..", "..");
 const codePin = "ed483f0bd912c336115b749bd5c5d8710b11b838";
 const h1 = execFileSync("git", ["rev-parse", "HEAD"], { cwd: repoRoot, encoding: "utf8" }).trim();
 execFileSync("git", ["merge-base", "--is-ancestor", codePin, h1], { cwd: repoRoot, stdio: "ignore" });
+const sourcePaths = [
+  "src/studio/SourceBuildingViewer.tsx",
+  "src/studio/SourceModelViewer.tsx",
+  "src/studio/ModelIntegrityControls.tsx",
+  "src/studio/modelIntegrity.ts",
+  "src/studio/MagicPencilDraftsman.ts",
+];
+execFileSync("git", ["diff", "--exit-code", codePin, h1, "--", ...sourcePaths], { cwd: repoRoot, stdio: "ignore" });
 
 const evidence = JSON.parse(readFileSync(join(packageDir, "browser/r05-r06-integrity-proof.json"), "utf8"));
 assert.equal(evidence.source.commit, codePin);
@@ -50,6 +58,7 @@ const log = [
   "PASS R-05/R-06 current-code proof",
   "code " + codePin,
   "H1 proof " + h1,
+  "integrity viewer and transparency source paths unchanged since code pin",
   "browser: desktop and tablet, 6 scenarios, 8 captures, zero browser errors",
   "focused tests: 16 passed, 0 failed; typecheck passed",
   "MagicPencilDraftsman: helper used; no direct material.transparent assignment",

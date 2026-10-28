@@ -13,6 +13,8 @@ assert.match(h1, /^[a-f0-9]{40}$/, "R-07 H1 checkpoint exists");
 const head = git("rev-parse", "HEAD");
 execFileSync("git", ["merge-base", "--is-ancestor", codePin, h1], { cwd: repoRoot, stdio: "ignore" });
 execFileSync("git", ["merge-base", "--is-ancestor", h1, head], { cwd: repoRoot, stdio: "ignore" });
+const sourcePaths = ["src/studio/SourceBuildingViewer.tsx", "src/studio/recordedViewPng.ts", "src/studio/modelViewSnapshot.ts"];
+execFileSync("git", ["diff", "--exit-code", codePin, head, "--", ...sourcePaths], { cwd: repoRoot, stdio: "ignore" });
 
 const readJson = (path) => JSON.parse(readFileSync(join(packageDir, path), "utf8"));
 const green = readJson("browser/r07-current-green.json");
@@ -116,6 +118,7 @@ const log = [
   "PASS R-07 current saved-view PNG proof",
   `app-source baseline ${codePin}`,
   `green and red reports pinned to H1 ${h1}`,
+  "saved-view PNG source paths unchanged from application baseline through checked HEAD",
   "green: 2 viewport walks, 16 checks, 10 screenshots, 2 PNG exports, zero browser errors",
   "expected red: section omitted; the note-match check fails at desktop and tablet, while both downloads remain valid PNGs",
   "camera moved after recording and restored within 0.001 model units at both viewports",

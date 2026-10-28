@@ -9,6 +9,8 @@ const repoRoot = join(packageDir, "..", "..", "..");
 const codePin = "e13086e0a1d5d5f4eec3c5f806dd20521bf6081c";
 const h1 = execFileSync("git", ["rev-parse", "HEAD"], { cwd: repoRoot, encoding: "utf8" }).trim();
 execFileSync("git", ["merge-base", "--is-ancestor", codePin, h1], { cwd: repoRoot, stdio: "ignore" });
+const sourcePaths = ["src/studio/SourceBuildingViewer.tsx", "src/studio/SourceModelViewer.tsx", "src/studio/architect/Architect3D.tsx"];
+execFileSync("git", ["diff", "--exit-code", codePin, h1, "--", ...sourcePaths], { cwd: repoRoot, stdio: "ignore" });
 const read = (name) => JSON.parse(readFileSync(join(packageDir, "browser", name), "utf8"));
 const green = read("r14-current-green.json");
 const redDesktop = read("r14-current-red-desktop-1280x800.json");
@@ -70,6 +72,7 @@ const log = [
   "PASS R-14 current-code proof",
   "code " + codePin,
   "H1 proof " + h1,
+  "keyboard navigation source paths unchanged since code pin",
   "green: 6 walks, 126 checks, 24 screenshots, 6 PNG exports, zero browser errors",
   "expected red: desktop and tablet fail at canvas-is-reached-by-tab when tabIndex is -1",
   "focused tests: 12 passed, 0 failed; typecheck passed",
