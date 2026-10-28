@@ -218,9 +218,14 @@ for (const vp of viewports) {
       await capture(page, `r11-r13/runs/${vp.name}/r11-highlighted-model-canvas.png`, "green-r11-highlighted-model-canvas");
 
       // A deliberate UI mutation supplies an expected-red control-presence run.
+      const presentationControls = page.getByTestId("model-presentation-controls");
+      await presentationControls.scrollIntoViewIfNeeded();
+      const presentationBounds = await presentationControls.boundingBox();
+      assert.ok(presentationBounds && presentationBounds.y >= 0 && presentationBounds.y < vp.height,
+        "expected-red screenshot begins with presentation controls in the captured viewport");
       await page.addStyleTag({ content: '[data-testid="model-presentation-controls"]{display:none!important}' });
       let expectedRedFailed = false;
-      try { assert.equal(await page.getByTestId("model-presentation-controls").isVisible(), true, "revision-bound presentation controls are available"); }
+      try { assert.equal(await presentationControls.isVisible(), true, "revision-bound presentation controls are available"); }
       catch (error) { expectedRedFailed = error instanceof assert.AssertionError; if (!expectedRedFailed) throw error; }
       assert.equal(expectedRedFailed, true, "the expected-red assertion fails when presentation controls are hidden");
       await capture(page, `r11-r13/runs-red/${vp.name}/r13-presentation-hidden-expected-red.png`, "expected-red-r13-controls-missing");

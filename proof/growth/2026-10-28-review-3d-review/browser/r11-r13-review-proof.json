@@ -2,13 +2,13 @@
   "schema": "xray-r11-r13-review-proof/v1",
   "baseUrl": "http://127.0.0.1:8214",
   "mode": "green-and-expected-red",
-  "startedAt": "2026-10-28T05:05:38.454Z",
+  "startedAt": "2026-10-28T08:26:41.926Z",
   "host": "Daniels",
   "node": "v24.19.0",
   "fixtures": {},
   "source": {
-    "commit": "840ed3d8953ad65bf61999178f1e60449f6df74f",
-    "subject": "feat(R-11/R-12/R-13): add model review controls # checkpoint: R-11-R-13-h0",
+    "commit": "012c405c0126b4b448a2b15796021000493726cd",
+    "subject": "fix(R-10/R-11/R-13): preserve invalid review archives # checkpoint: R10-R13-store-h0",
     "changes": ""
   },
   "runs": [
@@ -58,7 +58,7 @@
             {
               "name": "presentation-revision-binding",
               "result": "PASS",
-              "sceneSha256": "442c93eae8e6ba94bf0e6f2a6ba58d8f617010212745902bb8219e5ca5b7b8c8"
+              "sceneSha256": "e88cf780677101dc4b175cd6b108a634565a8e38217a61652539cae6df845aa0"
             },
             {
               "name": "presentation-comment-and-typed-decision-survive-reload",
@@ -80,8 +80,8 @@
               "name": "identity-based-object-diff-and-highlight",
               "result": "PASS",
               "mutation": {
-                "changedId": "wall-c58398d3-48b4-4a72-b837-3c333e6d45f4-brick",
-                "removedId": "wall-e53fe5c5-cf82-46a6-933b-f53a5d6d2341-brick",
+                "changedId": "wall-e2776dbc-17da-436d-8ccf-a93b7fe1504a-brick",
+                "removedId": "wall-9ec83f9d-411c-42a8-8a9f-36c3d10cb6c7-brick",
                 "addedId": "proof-added-wall",
                 "nextSha": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
                 "objectCount": 15
@@ -142,7 +142,7 @@
             {
               "name": "presentation-revision-binding",
               "result": "PASS",
-              "sceneSha256": "ee8d2264ab411850fa18277fde6e48b763aaca8aa2b1dff01eb8751d3f2d2fc3"
+              "sceneSha256": "f5a0c433677b2cc722edfe0bd5ddbeeb84b04236338c9893e18b3dc6656f1ef2"
             },
             {
               "name": "presentation-comment-and-typed-decision-survive-reload",
@@ -164,8 +164,8 @@
               "name": "identity-based-object-diff-and-highlight",
               "result": "PASS",
               "mutation": {
-                "changedId": "wall-8fa9994e-e7bf-4ff1-84f8-f3a1854cea05-brick",
-                "removedId": "wall-74aa2c4d-1296-4b09-8959-cdf54a419966-brick",
+                "changedId": "wall-b31729f2-fb31-45fa-93fa-ec83666d35d3-brick",
+                "removedId": "wall-def50fe3-653e-435c-8914-4baf2909423a-brick",
                 "addedId": "proof-added-wall",
                 "nextSha": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
                 "objectCount": 15
@@ -190,8 +190,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 86902,
-      "sha256": "72002b97b6f34a5c3e6c8a7adbe92bd282f03b3b709fab7aa63d55351a483fe4"
+      "bytes": 86626,
+      "sha256": "2847f0bde164fccc1a73ddf7f3e555d4f36019572fa79830352a49d140242eeb"
     },
     {
       "file": "r11-r13/runs-red/desktop-1280x800/r11-source-model-controls-hidden-expected-red.png",
@@ -230,8 +230,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 140414,
-      "sha256": "32991521fbbb3aa39c19ed20ecc3ea29af1b7533807e53177b4434cef08c29fb"
+      "bytes": 140385,
+      "sha256": "8fa61e38908f701665e9d0330caebe4523909e9f70893290dc2c05484e457b85"
     },
     {
       "file": "r11-r13/runs/desktop-1280x800/r11-highlighted-model-canvas.png",
@@ -240,8 +240,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 167730,
-      "sha256": "753b60adeee449af6d732885edbeba5017e31b7b93a82e83f07f020f0a1c7c15"
+      "bytes": 167829,
+      "sha256": "fad301cba3d2194b7bc45c42785a2f52f4ac65518ccdc768dd78bc6cda85421a"
     },
     {
       "file": "r11-r13/runs-red/desktop-1280x800/r13-presentation-hidden-expected-red.png",
@@ -250,8 +250,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 170030,
-      "sha256": "4fac22389a563b40796d5ac356186bc295e27e9e2cc2b78407a366aa0cc94869"
+      "bytes": 170059,
+      "sha256": "21919d26b50a069ae76f227c6f91fbf33354a6731c118e1126f30b2649dce728"
     },
     {
       "file": "r11-r13/runs/tablet-834x1112/r11-source-model-baseline.png",
@@ -260,8 +260,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 105431,
-      "sha256": "d4e4f86535a8879f744f2376fc1c99d8b94cfadd254072c1e3f01525e573972e"
+      "bytes": 105445,
+      "sha256": "29d6ccf8ded6e7153ece3992df09f481fd627d318946d4394d7a95a17303c29c"
     },
     {
       "file": "r11-r13/runs-red/tablet-834x1112/r11-source-model-controls-hidden-expected-red.png",
@@ -280,8 +280,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 123554,
-      "sha256": "a342d616ced80e5b467aeeb1a6532a69d21339e26f66038d11c3894533a6d44d"
+      "bytes": 123656,
+      "sha256": "77bebc38a6790ae4c9715ba9aa73fa7bdcf4a4aca33016dd22f0d4e405fc5ba2"
     },
     {
       "file": "r11-r13/runs/tablet-834x1112/r12-two-model-alignment.png",
@@ -300,8 +300,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 135905,
-      "sha256": "740c732a02bdf973d58939b126ebd44d4477414179d890ae97b918a9e87d94e3"
+      "bytes": 135405,
+      "sha256": "cb1b85386b6b7a0d3048bb2ed2866ba7ee245bff5aabe4bb459fa3d9e26e3bd2"
     },
     {
       "file": "r11-r13/runs/tablet-834x1112/r11-highlighted-model-canvas.png",
@@ -320,8 +320,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 140809,
-      "sha256": "1899427666bbd560b8b2dc102cc94caa2208f5db5ccad87559915b2bc639cc88"
+      "bytes": 133402,
+      "sha256": "66ab042c45f10c687c0bc328cc8959c9a37f39cdf78de74bb70a41803ee01060"
     }
   ],
   "browserErrors": [],
@@ -384,7 +384,7 @@
         {
           "name": "presentation-revision-binding",
           "result": "PASS",
-          "sceneSha256": "442c93eae8e6ba94bf0e6f2a6ba58d8f617010212745902bb8219e5ca5b7b8c8"
+          "sceneSha256": "e88cf780677101dc4b175cd6b108a634565a8e38217a61652539cae6df845aa0"
         },
         {
           "name": "presentation-comment-and-typed-decision-survive-reload",
@@ -406,8 +406,8 @@
           "name": "identity-based-object-diff-and-highlight",
           "result": "PASS",
           "mutation": {
-            "changedId": "wall-c58398d3-48b4-4a72-b837-3c333e6d45f4-brick",
-            "removedId": "wall-e53fe5c5-cf82-46a6-933b-f53a5d6d2341-brick",
+            "changedId": "wall-e2776dbc-17da-436d-8ccf-a93b7fe1504a-brick",
+            "removedId": "wall-9ec83f9d-411c-42a8-8a9f-36c3d10cb6c7-brick",
             "addedId": "proof-added-wall",
             "nextSha": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
             "objectCount": 15
@@ -459,7 +459,7 @@
         {
           "name": "presentation-revision-binding",
           "result": "PASS",
-          "sceneSha256": "ee8d2264ab411850fa18277fde6e48b763aaca8aa2b1dff01eb8751d3f2d2fc3"
+          "sceneSha256": "f5a0c433677b2cc722edfe0bd5ddbeeb84b04236338c9893e18b3dc6656f1ef2"
         },
         {
           "name": "presentation-comment-and-typed-decision-survive-reload",
@@ -481,8 +481,8 @@
           "name": "identity-based-object-diff-and-highlight",
           "result": "PASS",
           "mutation": {
-            "changedId": "wall-8fa9994e-e7bf-4ff1-84f8-f3a1854cea05-brick",
-            "removedId": "wall-74aa2c4d-1296-4b09-8959-cdf54a419966-brick",
+            "changedId": "wall-b31729f2-fb31-45fa-93fa-ec83666d35d3-brick",
+            "removedId": "wall-def50fe3-653e-435c-8914-4baf2909423a-brick",
             "addedId": "proof-added-wall",
             "nextSha": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
             "objectCount": 15
@@ -496,5 +496,5 @@
       ]
     }
   ],
-  "finishedAt": "2026-10-28T05:06:51.714Z"
+  "finishedAt": "2026-10-28T08:27:54.820Z"
 }
