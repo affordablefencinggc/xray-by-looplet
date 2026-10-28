@@ -30,13 +30,19 @@ Browser evidence is headless Playwright with real pointer and keyboard actions a
 - R-07 Plan view: green result has 24 passing steps and 6 captures. Expected-red has 8 failed assertions that reproduce the stale note path.
 - R-07 high-density PNG: green result has 10 passing steps and 8 captures. Both PNGs use 22px note text at 2x device scale. Expected-red has 2 failed assertions and uses 11px note text.
 - R-08 cross-project restore: green result has 42 passing steps and 20 captures. A corrupt destination view blocks restore and leaves the damaged bytes unchanged. Expected-red has 4 failed assertions and allows restore over the corrupt current view.
+- R-08 backup omission preservation has a separate package at `proof/growth/2026-10-28-t7-backup-restore-review/`: its green run passes 42 checks over 20 captures; its expected-red baseline fails the v2 omitted-data preservation check at both viewports. The separate verifier pins the run JSONs, captures, backup exports, source and byte-for-byte restoration of the baseline source files.
 - Every browser JSON names source commit 7c4fd672b4738d453bdad229c18bac98f826bdd5. The expected-red runs record intentional baseline mutations. They are expected failures, not product-green claims.
 
 All captures referenced by the six results were opened and read. The public bundled Ruffles reconstruction and synthetic plans were used. No customer plan was used.
 
 ## Prior rows.mjs edit disclosure
 
-Commit 7ac80865 changed chief-owned proof/growth/2026-10-22-az-pricing-rows/rows.mjs without disclosure in the earlier T7 handoff. This branch does not edit that file. The earlier commit added 16 T7 source and test paths across the R-08 and R-07 source lists, expanded both viewpoint-record suite notes, rewrote the R-08 backup and restore limits, and added the R-07 recorded PNG note limit. The exact source diff is available with git show 7ac80865 -- proof/growth/2026-10-22-az-pricing-rows/rows.mjs.
+Commit 7ac80865 changed chief-owned `proof/growth/2026-10-22-az-pricing-rows/rows.mjs` without disclosure in the earlier T7 handoff. This fix branch does not edit that file. The exact additions to its row source lists were:
+
+- R-08: `src/studio/SourceModelViewer.tsx`, `src/studio/BackupRestoreReview.tsx`, `src/studio/ProjectBackups.tsx`, `src/studio/backupRestorePreflight.ts`, `src/studio/backupRestorePreflight.test.ts`, `src/studio/persistence/portableArchive.ts`, `src/studio/persistence/portableArchive.test.ts`, `src/studio/persistence/projectArchive.ts`, `src/studio/persistence/projectArchive.test.ts`, `src/studio/projectBackup.test.ts`, `src/studio/projectBackup.ts`, `src/studio/projectBackupStorage.ts`, `src/studio/workspaceRestore.test.ts`, and `src/studio/workspaceRestorePlan.ts`.
+- R-07: `src/studio/SourceModelViewer.tsx` and `src/studio/recordedViewPng.ts`.
+
+The same rows.mjs diff changed the `viewpoint record` suite note for both rows from `modelViewSnapshot.test.ts, renderTool.test.ts and the adversarial stores suite` to `recorded view, render tool, adversarial stores, backup validation, portable archive and workspace restore suites`. It replaced two R-08 limit entries with three entries describing the record contents, v2/v3 backup behavior and the tested browser limits; it also replaced the R-08 unreadable-record and automatic-plan-trace wording. For R-07 it added a limit describing the synthetic plan-trace PNG note, source/camera/selection/options matching, tested viewports and lack of pixel-equality claim. The exact commit diff is available with `git show 7ac80865 -- proof/growth/2026-10-22-az-pricing-rows/rows.mjs`.
 
 ## Corrected suite references
 
