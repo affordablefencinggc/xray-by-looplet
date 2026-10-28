@@ -61,6 +61,31 @@ export function calculateHvacPressureLoss(checked: CheckedNetwork) {
       return { nodeId: node.id, kind: node.kind, ...path, velocityMs, densityKgM3, lossPa, reasons };
     });
   });
-  return { estimateLabel: HVAC_ESTIMATE_LABEL, method: "declared-darcy-and-k-v1" as const, straight, fittings,
+  // H-03: each run with checked figures against the computed velocity and straight-run loss. A
+  // difference is |computed - checked| / checked; a difference equal to the tolerance is within it
+  // (with a 1e-9 per cent allowance for binary rounding). An unknown computed figure, or a check
+  // with no tolerance or reference, is not comparable: never a match.
+  const designCheckIssues: { code: "differs-from-checked-calculation"; target: string; message: string }[] = [];
+  const shown = (value: number, places: number) => String(Number(value.toFixed(places)));
+  const designChecks = network.edges.filter(edge => edge.checkedVelocityMs != null || edge.checkedLossPa != null).map(edge => {
+    const computedRun = straight.find(row => row.id === edge.id)!;
+    const tolerancePercent = edge.checkedTolerancePercent ?? null, reference = edge.checkedReference?.trim() ?? "";
+    const usable = tolerancePercent !== null && reference !== "";
+    const compare = (name: string, units: string, computed: number | null, checked: number | null | undefined) => {
+      if (checked == null) return { computed, checked: null, differencePercent: null, status: "not-checked" as const };
+      if (!usable || computed === null) return { computed, checked, differencePercent: null, status: "not-comparable" as const };
+      const differencePercent = Math.abs(computed - checked) / checked * 100;
+      const within = differencePercent <= tolerancePercent! + 1e-9;
+      if (!within) designCheckIssues.push({ code: "differs-from-checked-calculation", target: edge.id,
+        message: `${edge.id}: computed ${name} ${shown(computed, 3)} ${units} differs from the checked ${checked} ${units} by ${shown(differencePercent, 2)}%, outside the ${tolerancePercent}% tolerance (${reference}).` });
+      return { computed, checked, differencePercent, status: within ? "matches" as const : "differs" as const };
+    };
+    const velocity = compare("velocity", "m/s", computedRun.velocityMs, edge.checkedVelocityMs);
+    const loss = compare("straight-run loss", "Pa", computedRun.lossPa, edge.checkedLossPa);
+    const statuses = [velocity.status, loss.status].filter(status => status !== "not-checked");
+    const status = statuses.includes("differs") ? "differs" as const : statuses.includes("not-comparable") ? "incomplete" as const : "matches" as const;
+    return { id: edge.id, reference, tolerancePercent, velocity, loss, status, reason: usable ? null : "A check needs the tolerance and the checked calculation's reference." };
+  });
+  return { estimateLabel: HVAC_ESTIMATE_LABEL, method: "declared-darcy-and-k-v1" as const, straight, fittings, designChecks, designCheckIssues,
     limits: "Per-run and per-path estimates only. No sum across branches, network balancing, fan/pump selection, static-pressure regain or compressible-flow assessment. Entered Pa/m allowances remain separate." };
 }

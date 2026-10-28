@@ -1,0 +1,399 @@
+{
+  "schema": "xray.hvac.topology/v1",
+  "baseUrl": "http://127.0.0.1:8131/",
+  "expectRed": false,
+  "startedAt": "2026-10-28T04:36:45.104Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "53911888581dba429969ef46980aa4163c67e795",
+    "subject": "proof(hvac): H-02 journey also drives the fitting rules: elbow against the ceiling void, an oversized radius refused, the elbow kept across a reload",
+    "srcChanges": ""
+  },
+  "input": "Playwright locator clicks and select choices (trusted mouse events at the control) and keyboard fill followed by Tab; headless installed Chrome; fresh on-disk profile per viewport",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "sample-faults",
+          "pass": true,
+          "issues": [
+            "S-1: beam",
+            "S-1: plenum",
+            "J-1: transition"
+          ]
+        },
+        {
+          "id": "terminal-disconnected",
+          "pass": true,
+          "node": "node-918e81e6",
+          "issues": [
+            "S-1: beam",
+            "S-1: plenum",
+            "J-1: transition",
+            "node-918e81e6: disconnected"
+          ]
+        },
+        {
+          "id": "terminal-connected",
+          "pass": true,
+          "issues": [
+            "S-1: beam",
+            "S-1: plenum",
+            "run-31584fd0: unknown-plenum",
+            "J-1: transition"
+          ]
+        },
+        {
+          "id": "pipe-run-wrong-service",
+          "pass": true,
+          "run": "run-31584fd0",
+          "issues": [
+            "S-1: beam",
+            "S-1: plenum",
+            "run-31584fd0: service",
+            "run-31584fd0: unknown-plenum",
+            "AHU-1: service",
+            "AHU-1: transition",
+            "J-1: transition",
+            "node-918e81e6: disconnected"
+          ]
+        },
+        {
+          "id": "rules-clear-when-fixed",
+          "pass": true,
+          "issues": []
+        },
+        {
+          "id": "elbow-against-ceiling-void",
+          "pass": true,
+          "issues": [
+            "J-1: fitting-plenum"
+          ]
+        },
+        {
+          "id": "elbow-coordinated",
+          "pass": true,
+          "issues": [],
+          "fitting": [
+            "J-1",
+            "elbow",
+            "duct",
+            "QA synthetic fitting sheet, revision A",
+            "2",
+            "No bounded clash detected"
+          ]
+        },
+        {
+          "id": "oversized-elbow-refused",
+          "pass": true,
+          "issues": [
+            "J-1: fitting"
+          ]
+        },
+        {
+          "id": "review-survives-reload",
+          "pass": true,
+          "issues": [],
+          "fitting": [
+            "J-1",
+            "elbow",
+            "duct",
+            "QA synthetic fitting sheet, revision A",
+            "2",
+            "No bounded clash detected"
+          ]
+        },
+        {
+          "id": "saved-record-survives-reload",
+          "pass": true,
+          "summary": "Saved HVAC records (1)"
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800/topology-00-sample-review.png",
+          "label": "Sample review: S-1 beam, S-1 plenum, J-1 transition",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 126224,
+          "sha256": "f872cca75017be9eeeba59b75d01625d8c4364c9c5f2973b611f4ead0c85c7c3",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/topology-01-disconnected.png",
+          "label": "Terminal node-918e81e6 added with no run: disconnected",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 130301,
+          "sha256": "775195b27d7e78f393a4a73af53551cb053a98c2743759fc852bcfa63a0cda01",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/topology-02-wrong-service.png",
+          "label": "Run run-31584fd0 set to pipe: service fault",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 139897,
+          "sha256": "6ae124bd623588a540a2c7e5468fd2565ca9d9e19bb6ae0ae21f5e925adb151b",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/topology-03-rules-cleared.png",
+          "label": "S-2 400x300, S-1 void 0.5 m, AHU-1 and J-1 at 3.4 m: beam, plenum and transition cleared",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 116452,
+          "sha256": "1a991a393b5e49ec6d296f88f3aa395d6aa3117b10560ce2a632ec0cf8a8eb81",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/topology-03b-fitting-refused.png",
+          "label": "J-1 elbow radius 10 m: fitting fault",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 119122,
+          "sha256": "2f4cd6090c0194bd477abc203b138840cfecd0171c9428869cfe0b49cfeb8754",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/topology-03c-elbow.png",
+          "label": "J-1 elbow 0.4 m from a cited sheet: in the fitting schedule, no issues",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 120788,
+          "sha256": "82697dbd301d117bc283255a914175f0c583370f5277c20e6be16af087d3fef8",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/topology-04-saved-record.png",
+          "label": "After a second reload: Saved HVAC records (1)",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 123359,
+          "sha256": "8f1e66a686f5b66babaa3b8571fdaaa8f4f0468b2010bb4318c5cecd2f340602",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "sample-faults",
+          "pass": true,
+          "issues": [
+            "S-1: beam",
+            "S-1: plenum",
+            "J-1: transition"
+          ]
+        },
+        {
+          "id": "terminal-disconnected",
+          "pass": true,
+          "node": "node-25994621",
+          "issues": [
+            "S-1: beam",
+            "S-1: plenum",
+            "J-1: transition",
+            "node-25994621: disconnected"
+          ]
+        },
+        {
+          "id": "terminal-connected",
+          "pass": true,
+          "issues": [
+            "S-1: beam",
+            "S-1: plenum",
+            "run-0e8386b0: unknown-plenum",
+            "J-1: transition"
+          ]
+        },
+        {
+          "id": "pipe-run-wrong-service",
+          "pass": true,
+          "run": "run-0e8386b0",
+          "issues": [
+            "S-1: beam",
+            "S-1: plenum",
+            "run-0e8386b0: service",
+            "run-0e8386b0: unknown-plenum",
+            "AHU-1: service",
+            "AHU-1: transition",
+            "J-1: transition",
+            "node-25994621: disconnected"
+          ]
+        },
+        {
+          "id": "rules-clear-when-fixed",
+          "pass": true,
+          "issues": []
+        },
+        {
+          "id": "elbow-against-ceiling-void",
+          "pass": true,
+          "issues": [
+            "J-1: fitting-plenum"
+          ]
+        },
+        {
+          "id": "elbow-coordinated",
+          "pass": true,
+          "issues": [],
+          "fitting": [
+            "J-1",
+            "elbow",
+            "duct",
+            "QA synthetic fitting sheet, revision A",
+            "2",
+            "No bounded clash detected"
+          ]
+        },
+        {
+          "id": "oversized-elbow-refused",
+          "pass": true,
+          "issues": [
+            "J-1: fitting"
+          ]
+        },
+        {
+          "id": "review-survives-reload",
+          "pass": true,
+          "issues": [],
+          "fitting": [
+            "J-1",
+            "elbow",
+            "duct",
+            "QA synthetic fitting sheet, revision A",
+            "2",
+            "No bounded clash detected"
+          ]
+        },
+        {
+          "id": "saved-record-survives-reload",
+          "pass": true,
+          "summary": "Saved HVAC records (1)"
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112/topology-00-sample-review.png",
+          "label": "Sample review: S-1 beam, S-1 plenum, J-1 transition",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 81923,
+          "sha256": "69c49d91003ffa8997b4e194ce6dd39630f3781cfa32ccee4e388004b6fe2350",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/topology-01-disconnected.png",
+          "label": "Terminal node-25994621 added with no run: disconnected",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 86913,
+          "sha256": "6b507d8422a76c3a366ce6c644f344ce4c236ea07f1c1235ddcb22df7e156826",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/topology-02-wrong-service.png",
+          "label": "Run run-0e8386b0 set to pipe: service fault",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 99173,
+          "sha256": "cb8bc467fb5a1a450f8d436b037b96500a424e950255a27bfa8b9531d340802a",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/topology-03-rules-cleared.png",
+          "label": "S-2 400x300, S-1 void 0.5 m, AHU-1 and J-1 at 3.4 m: beam, plenum and transition cleared",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 71244,
+          "sha256": "2d6f91f06980d6d207da497003b1204c6ef5052d09eb92bafe1221628f0b9868",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/topology-03b-fitting-refused.png",
+          "label": "J-1 elbow radius 10 m: fitting fault",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 74969,
+          "sha256": "8d7264e832a8f418fcef2161f37db990662e9ccfedd8a5f9d9ec4058d9dbd4f3",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/topology-03c-elbow.png",
+          "label": "J-1 elbow 0.4 m from a cited sheet: in the fitting schedule, no issues",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 80338,
+          "sha256": "455fca4dd016593870848fd1622272d156296ca4ab45c948341214b67f53496d",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/topology-04-saved-record.png",
+          "label": "After a second reload: Saved HVAC records (1)",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 80715,
+          "sha256": "65a6557c3f00d538322f2c4c4d217c34eb075164fa16a4085996b685911ea1b7",
+          "width": 834,
+          "height": 1112
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "failures": [],
+  "result": "PASS"
+}

@@ -1,0 +1,30 @@
+Expected-red run at 59d5bcb2: a rating below the specified duty treated as meeting it
+ src/studio/industries/hvac/hvacSchedules.ts | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+{
+  "result": "RED-AS-EXPECTED",
+  "failures": [
+    {
+      "run": "desktop-1280x800",
+      "error": "a unit rated below the specified cooling must read Short + actual - expected    [     'AHU-1',     'QA Synthetic Air AHU-100',"
+    },
+    {
+      "run": "tablet-834x1112",
+      "error": "a unit rated below the specified cooling must read Short + actual - expected    [     'AHU-1',     'QA Synthetic Air AHU-100',"
+    }
+  ],
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "checks": 1,
+      "screenshots": 2
+    },
+    {
+      "name": "tablet-834x1112",
+      "checks": 1,
+      "screenshots": 2
+    }
+  ],
+  "browserErrors": 0
+}
+exit=0

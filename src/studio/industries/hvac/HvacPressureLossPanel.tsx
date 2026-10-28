@@ -14,7 +14,12 @@ export function HvacPressureInputs({ network, edit }: { network: HvacNetwork; ed
       {numberInput(`${run.id} fluid density (kg/m³)`, run.fluidDensityKgM3 ?? null, value => edit("edges", i, "fluidDensityKgM3", value))}
       {numberInput(`${run.id} Darcy friction factor`, run.darcyFrictionFactor ?? null, value => edit("edges", i, "darcyFrictionFactor", value))}
       <label>Pressure source reference<input aria-label={`${run.id} pressure source reference`} maxLength={1000} key={run.pressureSourceReference ?? ""} defaultValue={run.pressureSourceReference ?? ""} onBlur={e => edit("edges", i, "pressureSourceReference", e.target.value)} /></label>
+      {numberInput(`${run.id} checked velocity (m/s)`, run.checkedVelocityMs ?? null, value => edit("edges", i, "checkedVelocityMs", value))}
+      {numberInput(`${run.id} checked straight-run loss (Pa)`, run.checkedLossPa ?? null, value => edit("edges", i, "checkedLossPa", value))}
+      {numberInput(`${run.id} check tolerance (%)`, run.checkedTolerancePercent ?? null, value => edit("edges", i, "checkedTolerancePercent", value))}
+      <label>Checked calculation reference<input aria-label={`${run.id} checked calculation reference`} maxLength={1000} key={run.checkedReference ?? ""} defaultValue={run.checkedReference ?? ""} onBlur={e => edit("edges", i, "checkedReference", e.target.value)} /></label>
     </div></fieldset>)}
+    <p className="industry-note">To compare this network with a checked design calculation, enter that calculation's velocity and straight-run loss for a run, the tolerance you allow and the calculation's reference. Blank figures are not checked.</p>
     <p className="industry-note">Fitting K applies to one directed flow path. Select its incoming run, outgoing run and the run whose velocity defines K. Tee branches require separate coefficients. Blank coefficients remain unknown.</p>
     {network.nodes.map((node, nodeIndex) => ["elbow", "tee", "reducer", "junction", "damper", "valve"].includes(node.kind) && <fieldset key={nodeIndex}><legend>{node.id} fitting losses</legend>
       {(node.lossPaths ?? []).map((path, pathIndex) => <fieldset key={pathIndex}><legend>Path {pathIndex + 1}</legend><div className="industry-fields">
@@ -41,6 +46,10 @@ export function HvacPressureResults({ result }: { result: ReturnType<typeof calc
       <thead><tr><th>Run</th><th>Trimmed length (m)</th><th>Hydraulic diameter (m)</th><th>Loss (Pa)</th><th>Source / missing inputs</th></tr></thead><tbody>{result.straight.map((r, i) => <tr key={i}><th>{r.id}</th><td>{r.straightLengthM?.toFixed(3) ?? "unknown"}</td><td>{r.hydraulicDiameterM?.toFixed(4) ?? "unknown"}</td><td>{r.lossPa?.toFixed(3) ?? "unknown"}</td><td>{r.reference}<br />{r.reasons.join("; ")}</td></tr>)}</tbody></table></div>
     {!!result.fittings.length && <div className="industry-table-wrap" role="region" tabIndex={0} aria-label="Fitting pressure losses, scroll horizontally"><table><caption>Fitting flow paths · Δp = K × ρv²/2</caption>
       <thead><tr><th>Fitting</th><th>Flow path</th><th>Velocity basis</th><th>K</th><th>Loss (Pa)</th><th>Source / missing inputs</th></tr></thead><tbody>{result.fittings.map((r, i) => <tr key={i}><th>{r.nodeId}</th><td>{r.inletEdgeId || "unknown"} → {r.outletEdgeId || "unknown"}</td><td>{r.velocityEdgeId || "unknown"}</td><td>{r.coefficientK ?? "unknown"}</td><td>{r.lossPa?.toFixed(3) ?? "unknown"}</td><td>{r.reference}<br />{r.reasons.join("; ")}</td></tr>)}</tbody></table></div>}
+    {!!result.designChecks.length && <div className="industry-table-wrap" role="region" tabIndex={0} aria-label="Checked design calculation comparison, scroll horizontally"><table><caption>Against the checked design calculation</caption>
+      <thead><tr><th>Run</th><th>Figure</th><th>Computed</th><th>Checked</th><th>Difference</th><th>Tolerance</th><th>Result</th><th>Reference</th></tr></thead><tbody>
+        {result.designChecks.flatMap(c => ([["Velocity (m/s)", c.velocity], ["Straight-run loss (Pa)", c.loss]] as const).filter(([, f]) => f.status !== "not-checked").map(([name, f]) => <tr key={`${c.id}-${name}`}><th>{c.id}</th><td>{name}</td><td>{f.computed === null ? "unknown" : f.computed.toFixed(3)}</td><td>{f.checked}</td><td>{f.differencePercent === null ? "" : `${Number(f.differencePercent.toFixed(2))}%`}</td><td>{c.tolerancePercent === null ? "Not stated" : `${c.tolerancePercent}%`}</td><td>{{ matches: "Matches", differs: "Differs", "not-comparable": "Not comparable" }[f.status as "matches" | "differs" | "not-comparable"]}</td><td>{c.reference || c.reason}</td></tr>))}
+      </tbody></table></div>}
     <p className="industry-note">{result.limits}</p>
   </section>;
 }

@@ -1,0 +1,27 @@
+Break at e4d48c09: ventilation left out of the heating load
+ src/studio/industries/hvac/hvacLoads.ts | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+ok 1 - empty draft has no invented measurements and cannot calculate
+ok 2 - explicit rectangular inputs calculate 16 square metres and supplied 64 kg
+ok 3 - round input ignores hidden rectangle values and optional unchecked mass
+ok 4 - mixed explicit sections do not invent missing mass totals
+ok 5 - rejects empty, nondecimal, nonfinite, nonpositive and missing-reference operands
+ok 6 - duplicate names and unexpected persisted fields are rejected; drafts round trip
+ok 7 - legacy saved section remains valid with wrap off and no thickness defaults
+ok 8 - rectangular external wrap adds thickness and explicit lap without altering metal
+ok 9 - round external wrap accepts referenced zero lap and selects only enabled sections
+ok 10 - enabled wrap rejects missing thickness, implicit zero lap and missing references
+ok 11 - an unbound worksheet still calculates and is labelled unverified
+ok 12 - incomplete supplied mass stays unknown through the evaluator
+ok 13 - a binding built from explicit inputs round-trips through the duct form schema
+ok 14 - an empty or non-numeric page index is refused rather than defaulting to 0
+ok 15 - a stale binding withholds the result and names every reason
+ok 16 - a declared binding is never described as source-verified
+ok 17 - source-derived evidence cannot be bound without its calibration
+not ok 18 - H-04: a zone's heating and cooling loads are its fabric and ventilation terms at the cited design temperatures
+not ok 19 - H-04: loads are compared with a cited benchmark within a stated tolerance
+ok 20 - H-04: a winter design temperature that is not below the indoor one gives no heating load and says so
+not ok 21 - H-04: every operand needs a value and its source; gains and ventilation may be left out; two zones total
+# tests 21
+# pass 18
+# fail 3

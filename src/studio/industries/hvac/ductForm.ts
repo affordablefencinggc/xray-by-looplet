@@ -12,6 +12,7 @@ import {
 import { calculateStraightDuctWrapDraft } from "./straightDuctWrap.ts";
 import { calculateStraightDuctDraft, straightDuctScheduleSchema } from "./straightDuct.ts";
 import { ductMaterialTableSchema, evaluateDuctMaterialRow } from "./ductMaterialTable.ts";
+import { hvacLoadsFormSchema } from "./hvacLoads.ts";
 
 const field = z.object({ value: z.string(), sourceReference: z.string() }).strict();
 export const ductSectionFormSchema = z.object({
@@ -27,6 +28,8 @@ export const ductFormSchema = z.object({
   packagesJson: z.string().max(1000000).optional(),
   materialRows: ductMaterialTableSchema.optional(),
   binding: industrySourceBindingSchema.nullable().optional(),
+  // H-04 load inputs; optional so earlier drafts still open.
+  loads: hvacLoadsFormSchema.optional(),
 }).strict();
 export type DuctForm = z.infer<typeof ductFormSchema>;
 export type DuctSectionForm = z.infer<typeof ductSectionFormSchema>;

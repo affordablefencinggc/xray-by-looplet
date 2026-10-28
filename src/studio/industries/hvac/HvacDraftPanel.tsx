@@ -1,6 +1,7 @@
 import { useId, useState } from "react";
 import { HVACNetworkViewer } from "./HVACNetworkViewer.tsx";
 import { HvacCoordinationPanel } from "./HvacCoordinationPanel.tsx";
+import { HvacLoadsPanel } from "./HvacLoadsPanel.tsx";
 import { DuctMaterialTable } from "./DuctMaterialTable.tsx";
 import { evaluateDuctMaterialRow } from "./ductMaterialTable.ts";
 import { HVAC_ESTIMATE_LABEL, HVAC_MASS_RULE } from "./hvacPolicy.ts";
@@ -136,5 +137,6 @@ export function HvacDraftPanel({ value, onChange, disabled, source }: IndustryDr
       <p className="industry-note">Sheet metal excludes: {outcome.result.exclusions.join(", ")}. Entered references are retained in your draft; they have not been verified.</p>
     </section>}
     <HvacCoordinationPanel text={value.networkJson ?? ""} onChange={networkJson => change({ ...value, networkJson })} disabled={disabled} stale={evaluation.status === "stale"} projectId={source.projectId} binding={binding} packagesJson={value.packagesJson} onPackagesChange={packagesJson => change({ ...value, packagesJson })} />
+    <HvacLoadsPanel value={value.loads} onChange={loads => change({ ...value, loads })} disabled={disabled} />
   </form>;
 }

@@ -1,0 +1,49 @@
+New H-12 and H-14 tests on integration 6bdf2f33, before any code change
+=== hvacNetwork.test.ts
+ok 1 - connected multi-zone network retains reference and draft status
+ok 2 - mismatched dimensions require an explicit reducer
+ok 3 - plenum includes insulation on both sides and preserves unknown
+ok 4 - beam crossing is detected, separated beam is not
+ok 5 - missing endpoints, islands, zero runs and duplicate identifiers cannot appear clean
+ok 6 - round cross-section uses diameter and rejects invalid geometry
+ok 7 - missing equipment marks every node disconnected; cyclic graph terminates
+ok 8 - vertical tall rectangular run detects the wide local height missed by horizontal expansion
+ok 9 - finite end caps do not extend duct length by the section width
+ok 10 - diagonal run rejects a beam outside its oriented cross section
+ok 11 - sloping tall section includes rotated height and insulation
+ok 12 - touching rectangular faces are clashes while a positive gap is clear
+ok 13 - near-vertical frame is orthonormal and endpoint reversal preserves the occupied box
+ok 14 - round collision remains explicitly conservative and zero-length run creates no phantom solid
+ok 15 - multi-zone pipe circuit connects to a pump with round outer clearance and inner flow area
+ok 16 - air equipment cannot satisfy pipe connectivity and vice versa
+ok 17 - mixed services at a junction are explicit errors even when sizes match
+ok 18 - pipe geometry rejects rectangular pipes and impossible bore but permits unknown bore
+ok 19 - pipe insulation affects ceiling clearance and beam screening
+not ok 20 - a maintenance clearance with nothing in it is clear, and its equipment is checked
+not ok 21 - a run, a beam or a fitting inside a maintenance clearance obstructs it
+not ok 22 - a run well clear of a maintenance clearance does not obstruct it
+not ok 23 - two maintenance clearances that overlap are both reported
+not ok 24 - a clearance for missing or non-equipment nodes is reported, and equipment with none is listed as not checked
+not ok 25 - a clearance needs a source reference, positive extents and a unique id
+# tests 25
+# pass 19
+# fail 6
+=== hvacSchedules.test.ts
+ok 1 - airflow conversion and occupancy-specific project thresholds
+ok 2 - commissioning tolerance and unknowns never fabricate measured results
+ok 3 - missing airflow and pressure operands remain unknown
+ok 4 - sealed draft rejects tampered network, computed schedule and delivery identity
+ok 5 - CSV escapes formula prefixes, retains unknown and seal; PDF is readable
+ok 6 - pipe velocity uses bore and separate liquid flow, never inherited airflow or noise thresholds
+ok 7 - unknown pipe flow or bore withholds velocity even when legacy airflow is populated
+ok 8 - a declared measurement is judged against the plus or minus 10 percent range
+ok 9 - review and issue keep the same content seal and cannot skip a step
+ok 10 - pipe CSV, sealed JSON and PDF retain service, both diameters and separate unknowns
+ok 11 - saved HVAC delivery history survives serialization and freezes issues across revised networks
+not ok 12 - a measurement taken on the installed revision is linked to it
+not ok 13 - a measurement taken on another revision does not pass the installed equipment
+not ok 14 - a measurement with no stated revision is shown as not linked, and an untested node stays untested
+not ok 15 - the revision link travels in the sealed package and its CSV, and tampering with it is refused
+# tests 15
+# pass 11
+# fail 4

@@ -1,0 +1,17 @@
+Break at d25fb083: any difference is within the tolerance
+ src/studio/industries/hvac/hvacPressureLoss.ts | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+ok 1 - Darcy estimate converts L/s, uses rectangular hydraulic diameter and keeps entered allowance separate
+ok 2 - round duct uses diameter and pipe uses inside diameter and liquid flow
+ok 3 - missing pressure operands stay unknown; a Pa/m allowance never supplies a friction factor
+ok 4 - fitting K uses its selected velocity basis and straight losses exclude fitting cutbacks
+ok 5 - bad paths, duplicate IDs, missing K/source and unreviewable fitting geometry never imply zero loss
+ok 6 - invalid coefficients are rejected and overflow is withheld
+ok 7 - pressure inputs, results, labels and sources survive the sealed exports and tampering fails
+ok 8 - a run whose computed figures agree with the checked calculation matches
+not ok 9 - a run that differs from the checked calculation by more than the tolerance is reported with the difference
+ok 10 - a computed figure that is unknown, or a check with no tolerance or reference, is not comparable, never a match
+not ok 11 - the checked figures travel in the sealed package and its CSV, and tampering is refused
+# tests 11
+# pass 9
+# fail 2

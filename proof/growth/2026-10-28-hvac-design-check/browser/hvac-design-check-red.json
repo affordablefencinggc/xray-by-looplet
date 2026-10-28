@@ -1,0 +1,170 @@
+{
+  "schema": "xray.hvac.design-check/v1",
+  "baseUrl": "http://127.0.0.1:8131/",
+  "expectRed": true,
+  "startedAt": "2026-10-28T04:52:56.314Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "1e9f78b187b82eabfdc30b0a39b66bb0eb54d222",
+    "subject": "proof(hvac): H-03 browser journey and unit red logs",
+    "srcChanges": "M src/studio/industries/hvac/hvacPressureLoss.ts"
+  },
+  "input": "Playwright locator clicks (trusted mouse events at the control) and keyboard fill followed by Tab; headless installed Chrome; fresh on-disk profile per viewport",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "matches-checked-calculation",
+          "pass": true,
+          "velocity": [
+            "S-1",
+            "Velocity (m/s)",
+            "7.500",
+            "7.5",
+            "0%",
+            "1%",
+            "Matches",
+            "QA synthetic checked calculation, sheet 2"
+          ],
+          "loss": [
+            "S-1",
+            "Straight-run loss (Pa)",
+            "7.875",
+            "7.875",
+            "0%",
+            "1%",
+            "Matches",
+            "QA synthetic checked calculation, sheet 2"
+          ]
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-red/desktop-1280x800/check-01-inputs.png",
+          "label": "S-1 pressure basis and checked calculation: 7.5 m/s, 7.875 Pa, 1%",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 124383,
+          "sha256": "aa10e4688c50dd142fc12ef85a4ca14de7185b63ba03a1e51dcb480abb3cf58f",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-red/desktop-1280x800/check-02-matches.png",
+          "label": "Expected: S-1 velocity 7.500 and loss 7.875 both match the checked calculation",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 133253,
+          "sha256": "b54cffb0cc6520b4664e2a3774cf948c9f3231f2f5e6a4d685a8cc1ec08dbe3a",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-red/desktop-1280x800/check-03-differs.png",
+          "label": "Expected: checked 7 Pa against computed 7.875 Pa differs by 12.5%",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 132800,
+          "sha256": "089da4a6e6cada1c456d1701d896acf9b7aebba6f5c0ecc81091efbab11f16ae",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "matches-checked-calculation",
+          "pass": true,
+          "velocity": [
+            "S-1",
+            "Velocity (m/s)",
+            "7.500",
+            "7.5",
+            "0%",
+            "1%",
+            "Matches",
+            "QA synthetic checked calculation, sheet 2"
+          ],
+          "loss": [
+            "S-1",
+            "Straight-run loss (Pa)",
+            "7.875",
+            "7.875",
+            "0%",
+            "1%",
+            "Matches",
+            "QA synthetic checked calculation, sheet 2"
+          ]
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-red/tablet-834x1112/check-01-inputs.png",
+          "label": "S-1 pressure basis and checked calculation: 7.5 m/s, 7.875 Pa, 1%",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 68053,
+          "sha256": "f8ef1ced34578f89b8f31f68bb39f78a5ff82aa21f9454513b24617ae7161488",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-red/tablet-834x1112/check-02-matches.png",
+          "label": "Expected: S-1 velocity 7.500 and loss 7.875 both match the checked calculation",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 112930,
+          "sha256": "87af3d36c2d906336f49b6bb8ff12cdbea4bd156b7e83d6f38035e3d1d38e34c",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-red/tablet-834x1112/check-03-differs.png",
+          "label": "Expected: checked 7 Pa against computed 7.875 Pa differs by 12.5%",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 112544,
+          "sha256": "e610332576a6b755b3d406f6290230d20432f5e1f3331c0f12a716f491e02aa4",
+          "width": 834,
+          "height": 1112
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "failures": [
+    {
+      "run": "desktop-1280x800",
+      "error": "Expected values to be strictly deep-equal: + actual - expected    [     '7.875',     '7',"
+    },
+    {
+      "run": "tablet-834x1112",
+      "error": "Expected values to be strictly deep-equal: + actual - expected    [     '7.875',     '7',"
+    }
+  ],
+  "result": "RED-AS-EXPECTED"
+}

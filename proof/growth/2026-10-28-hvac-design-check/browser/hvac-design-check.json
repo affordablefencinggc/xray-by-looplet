@@ -1,0 +1,293 @@
+{
+  "schema": "xray.hvac.design-check/v1",
+  "baseUrl": "http://127.0.0.1:8131/",
+  "expectRed": false,
+  "startedAt": "2026-10-28T04:52:31.884Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "1e9f78b187b82eabfdc30b0a39b66bb0eb54d222",
+    "subject": "proof(hvac): H-03 browser journey and unit red logs",
+    "srcChanges": ""
+  },
+  "input": "Playwright locator clicks (trusted mouse events at the control) and keyboard fill followed by Tab; headless installed Chrome; fresh on-disk profile per viewport",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "matches-checked-calculation",
+          "pass": true,
+          "velocity": [
+            "S-1",
+            "Velocity (m/s)",
+            "7.500",
+            "7.5",
+            "0%",
+            "1%",
+            "Matches",
+            "QA synthetic checked calculation, sheet 2"
+          ],
+          "loss": [
+            "S-1",
+            "Straight-run loss (Pa)",
+            "7.875",
+            "7.875",
+            "0%",
+            "1%",
+            "Matches",
+            "QA synthetic checked calculation, sheet 2"
+          ]
+        },
+        {
+          "id": "differs-reported",
+          "pass": true,
+          "cells": [
+            "S-1",
+            "Straight-run loss (Pa)",
+            "7.875",
+            "7",
+            "12.5%",
+            "1%",
+            "Differs",
+            "QA synthetic checked calculation, sheet 2"
+          ]
+        },
+        {
+          "id": "no-tolerance-not-comparable",
+          "pass": true,
+          "cells": [
+            "S-1",
+            "Velocity (m/s)",
+            "7.500",
+            "7.5",
+            "",
+            "Not stated",
+            "Not comparable",
+            "QA synthetic checked calculation, sheet 2"
+          ]
+        },
+        {
+          "id": "survives-reload",
+          "pass": true,
+          "cells": [
+            "S-1",
+            "Straight-run loss (Pa)",
+            "7.875",
+            "7.875",
+            "0%",
+            "1%",
+            "Matches",
+            "QA synthetic checked calculation, sheet 2"
+          ]
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800/check-01-inputs.png",
+          "label": "S-1 pressure basis and checked calculation: 7.5 m/s, 7.875 Pa, 1%",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 124383,
+          "sha256": "aa10e4688c50dd142fc12ef85a4ca14de7185b63ba03a1e51dcb480abb3cf58f",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/check-02-matches.png",
+          "label": "Expected: S-1 velocity 7.500 and loss 7.875 both match the checked calculation",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 133253,
+          "sha256": "b54cffb0cc6520b4664e2a3774cf948c9f3231f2f5e6a4d685a8cc1ec08dbe3a",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/check-03-differs.png",
+          "label": "Expected: checked 7 Pa against computed 7.875 Pa differs by 12.5%",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 132843,
+          "sha256": "0b2f7594d297ccdd4e36971457452284462c9f33320cfa4da36fb377d730cc16",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/check-04-not-comparable.png",
+          "label": "Tolerance cleared: Not comparable",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 132106,
+          "sha256": "b94dca07efd886f95ad055176b0324e4edf5852bef26a890fd44f27bca879049",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/check-05-after-reload.png",
+          "label": "After a reload: S-1 still matches the checked calculation",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 133253,
+          "sha256": "b54cffb0cc6520b4664e2a3774cf948c9f3231f2f5e6a4d685a8cc1ec08dbe3a",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "matches-checked-calculation",
+          "pass": true,
+          "velocity": [
+            "S-1",
+            "Velocity (m/s)",
+            "7.500",
+            "7.5",
+            "0%",
+            "1%",
+            "Matches",
+            "QA synthetic checked calculation, sheet 2"
+          ],
+          "loss": [
+            "S-1",
+            "Straight-run loss (Pa)",
+            "7.875",
+            "7.875",
+            "0%",
+            "1%",
+            "Matches",
+            "QA synthetic checked calculation, sheet 2"
+          ]
+        },
+        {
+          "id": "differs-reported",
+          "pass": true,
+          "cells": [
+            "S-1",
+            "Straight-run loss (Pa)",
+            "7.875",
+            "7",
+            "12.5%",
+            "1%",
+            "Differs",
+            "QA synthetic checked calculation, sheet 2"
+          ]
+        },
+        {
+          "id": "no-tolerance-not-comparable",
+          "pass": true,
+          "cells": [
+            "S-1",
+            "Velocity (m/s)",
+            "7.500",
+            "7.5",
+            "",
+            "Not stated",
+            "Not comparable",
+            "QA synthetic checked calculation, sheet 2"
+          ]
+        },
+        {
+          "id": "survives-reload",
+          "pass": true,
+          "cells": [
+            "S-1",
+            "Straight-run loss (Pa)",
+            "7.875",
+            "7.875",
+            "0%",
+            "1%",
+            "Matches",
+            "QA synthetic checked calculation, sheet 2"
+          ]
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112/check-01-inputs.png",
+          "label": "S-1 pressure basis and checked calculation: 7.5 m/s, 7.875 Pa, 1%",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 68053,
+          "sha256": "f8ef1ced34578f89b8f31f68bb39f78a5ff82aa21f9454513b24617ae7161488",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/check-02-matches.png",
+          "label": "Expected: S-1 velocity 7.500 and loss 7.875 both match the checked calculation",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 112930,
+          "sha256": "87af3d36c2d906336f49b6bb8ff12cdbea4bd156b7e83d6f38035e3d1d38e34c",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/check-03-differs.png",
+          "label": "Expected: checked 7 Pa against computed 7.875 Pa differs by 12.5%",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 112202,
+          "sha256": "071632e5dc015c9d18aeabbcf5d8dd6401aca320fb5bfeafd681614514c53221",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/check-04-not-comparable.png",
+          "label": "Tolerance cleared: Not comparable",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 112082,
+          "sha256": "c7daa9101143948880988ebc9ef371f380839e3bf952890f27ba9956e9a043e0",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/check-05-after-reload.png",
+          "label": "After a reload: S-1 still matches the checked calculation",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 112637,
+          "sha256": "805df15d174ddd578dc63ce41f8c115741e073e076b783813f64d1f5ac50c63b",
+          "width": 834,
+          "height": 1112
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "failures": [],
+  "result": "PASS"
+}

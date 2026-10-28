@@ -1,0 +1,126 @@
+{
+  "schema": "xray.hvac.selection/v1",
+  "baseUrl": "http://127.0.0.1:8131/",
+  "expectRed": true,
+  "startedAt": "2026-10-28T04:26:34.964Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "59d5bcb2493489312e95b25268d2f78eb96a21f0",
+    "subject": "fix(hvac): the specified duty and selected unit group spans the full row, so its fields are not cramped at desktop (H-05)",
+    "srcChanges": "M src/studio/industries/hvac/hvacSchedules.ts"
+  },
+  "input": "Playwright locator clicks (trusted mouse events at the control) and keyboard fill followed by Tab; headless installed Chrome; fresh on-disk profile per viewport",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "no-selection",
+          "pass": true,
+          "cells": [
+            "AHU-1",
+            "No unit selected",
+            "",
+            "",
+            "",
+            "",
+            "No selection",
+            ""
+          ]
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-red/desktop-1280x800/selection-01-inputs.png",
+          "label": "AHU-1 specified 10 kW cooling; selected QA Synthetic Air AHU-100 rated 950 L/s and 8 kW",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 118375,
+          "sha256": "386f5791bf9c62774688ee9ac1bf8ccb9c9110d79281da54f70c6b2fe4232206",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-red/desktop-1280x800/selection-02-short.png",
+          "label": "Cooling 8 kW rated against 10 kW specified (expected: Short, -20%)",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 133349,
+          "sha256": "b79a164fd73a8f2dad93143417e5d5169ca8a8473b62f0cc816ae3959c872339",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "no-selection",
+          "pass": true,
+          "cells": [
+            "AHU-1",
+            "No unit selected",
+            "",
+            "",
+            "",
+            "",
+            "No selection",
+            ""
+          ]
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-red/tablet-834x1112/selection-01-inputs.png",
+          "label": "AHU-1 specified 10 kW cooling; selected QA Synthetic Air AHU-100 rated 950 L/s and 8 kW",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 56891,
+          "sha256": "93b3021e7f15952468bbefb089f6d92243334ab570636d5a1d3137636ee73eab",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-red/tablet-834x1112/selection-02-short.png",
+          "label": "Cooling 8 kW rated against 10 kW specified (expected: Short, -20%)",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 97465,
+          "sha256": "13ac791dc618641b3bb648b6d6a4c3d5e959e94f65c43e76e2bed8ad69d564b0",
+          "width": 834,
+          "height": 1112
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "failures": [
+    {
+      "run": "desktop-1280x800",
+      "error": "a unit rated below the specified cooling must read Short + actual - expected    [     'AHU-1',     'QA Synthetic Air AHU-100',"
+    },
+    {
+      "run": "tablet-834x1112",
+      "error": "a unit rated below the specified cooling must read Short + actual - expected    [     'AHU-1',     'QA Synthetic Air AHU-100',"
+    }
+  ],
+  "result": "RED-AS-EXPECTED"
+}
