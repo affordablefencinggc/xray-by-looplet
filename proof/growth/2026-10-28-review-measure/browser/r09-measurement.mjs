@@ -5,8 +5,9 @@
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import { chromium } from "playwright";
+import { PerspectiveCamera, Vector3 } from "three";
 import {
-  boot, clean, finish, makeEvidence, modelPixels, openPlanTrace, repoRootOf, scrollCanvasIntoView, shotWriter, viewports,
+  boot, clean, finish, makeEvidence, openPlanTrace, repoRootOf, scrollCanvasIntoView, shotWriter, viewports,
 } from "../../2026-10-25-r01-orbit-pan-zoom-fit/browser/walk-lib.mjs";
 
 const repoRoot = repoRootOf(import.meta.url);
@@ -23,38 +24,44 @@ const evidence = makeEvidence({
 const shot = shotWriter({ packageDir, evidence, red });
 const scaleNeeded = "Set and verify the scale in Takeoff (Measure, Pick two points, Lock scale) to see the traced building. Nothing is guessed.";
 
+function boundsFor(part) {
+  const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
+  for (let offset = 0; offset < part.positions.length; offset += 3) {
+    for (let axis = 0; axis < 3; axis += 1) {
+      min[axis] = Math.min(min[axis], part.positions[offset + axis]);
+      max[axis] = Math.max(max[axis], part.positions[offset + axis]);
+    }
+  }
+  return { min, max, size: min.map((value, axis) => max[axis] - value) };
+}
+
+function projectPlanPoint(scene, rawPoint, canvasBox) {
+  const modelBounds = {
+    min: [scene.bounds.min[0], -scene.bounds.max[2], scene.bounds.min[1]],
+    max: [scene.bounds.max[0], -scene.bounds.min[2], scene.bounds.max[1]],
+  };
+  const center = new Vector3(
+    (modelBounds.min[0] + modelBounds.max[0]) / 2,
+    (modelBounds.min[2] + modelBounds.max[2]) / 2,
+    -(modelBounds.min[1] + modelBounds.max[1]) / 2,
+  );
+  const extent = Math.max(
+    modelBounds.max[0] - modelBounds.min[0], modelBounds.max[1] - modelBounds.min[1],
+    modelBounds.max[2] - modelBounds.min[2], 1,
+  );
+  const camera = new PerspectiveCamera(42, canvasBox.width / canvasBox.height, 0.001, 1e14);
+  camera.up.set(0, 0, -1);
+  camera.position.set(center.x, center.y + extent * 2.8, center.z);
+  camera.lookAt(center);
+  camera.updateProjectionMatrix();
+  camera.updateMatrixWorld();
+  const projected = new Vector3(rawPoint[0], rawPoint[1], rawPoint[2]).project(camera);
+  return { x: canvasBox.x + ((projected.x + 1) * canvasBox.width) / 2, y: canvasBox.y + ((1 - projected.y) * canvasBox.height) / 2 };
+}
+
 function step(run, id, text, pass = true) {
   run.steps.push({ id, pass, text: clean(text) });
   if (!pass && !red) throw Error(`${run.name}: ${id}: ${text}`);
-}
-
-async function surfacePoint(page, canvas, status, { first, avoid = null }) {
-  const box = await page.locator(canvas).boundingBox();
-  assert.ok(box && box.width > 0 && box.height > 0, "the 3D canvas has visible dimensions");
-  const pixels = await modelPixels(page, canvas);
-  const region = pixels?.box;
-  const cssWidth = pixels?.css.w ?? box.width, cssHeight = pixels?.css.h ?? box.height;
-  const mapPixel = (x, y) => ({ x: box.x + x / (pixels?.w ?? cssWidth) * box.width, y: box.y + y / (pixels?.h ?? cssHeight) * box.height });
-  const cx = region?.cx ?? (pixels?.w ?? cssWidth) / 2, cy = region?.cy ?? (pixels?.h ?? cssHeight) / 2;
-  const rx = Math.max(region?.bw ? region.bw * 0.48 : (pixels?.w ?? cssWidth) * 0.38, 18);
-  const ry = Math.max(region?.bh ? region.bh * 0.48 : (pixels?.h ?? cssHeight) * 0.38, 18);
-  const candidates = [];
-  for (const y of [0, -0.8, 0.8, -0.55, 0.55, -0.3, 0.3, -0.12, 0.12]) {
-    for (const x of [0, -0.8, 0.8, -0.55, 0.55, -0.3, 0.3, -0.12, 0.12]) candidates.push(mapPixel(cx + rx * x, cy + ry * y));
-  }
-  if (avoid) candidates.sort((a, b) => Math.hypot(b.x - avoid.x, b.y - avoid.y) - Math.hypot(a.x - avoid.x, a.y - avoid.y));
-  let pickedAt = null;
-  for (const point of candidates) {
-    if (avoid && Math.hypot(point.x - avoid.x, point.y - avoid.y) < 60) continue;
-    await page.mouse.click(point.x, point.y);
-    await page.waitForTimeout(120);
-    const text = await status.innerText().catch(() => "");
-    if (first ? text.startsWith("First point picked on ") : await page.getByTestId("model-measurement-result").isVisible().catch(() => false)) {
-      pickedAt = point;
-      break;
-    }
-  }
-  return pickedAt;
 }
 
 let browser = null;
@@ -66,6 +73,7 @@ try {
     const run = { name: vp.name, viewport: vp, model: "Synthetic 1:100 printed-scale plan", steps: [] };
     evidence.runs.push(run);
     let traceScale = null;
+    let traceScene = null;
     const { context, page } = await boot(browser, vp, baseUrl, errors);
     if (red) {
       await page.route("**/api/plan-trace", async (route) => {
@@ -73,25 +81,36 @@ try {
         const body = await response.json();
         const calibration = body?.scene?.summary?.calibration;
         traceScale = calibration ? { ...calibration } : null;
+        traceScene = body?.scene ?? null;
         if (calibration) body.scene.summary.calibration = { ...calibration, verified: false };
         await route.fulfill({ response, body: JSON.stringify(body) });
       });
     } else {
       page.on("response", async (response) => {
         if (new URL(response.url()).pathname !== "/api/plan-trace") return;
-        try { traceScale = (await response.json())?.scene?.summary?.calibration ?? null; } catch {}
+        try {
+          const body = await response.json();
+          traceScale = body?.scene?.summary?.calibration ?? null;
+          traceScene = body?.scene ?? null;
+        } catch {}
       });
     }
 
     const canvas = await openPlanTrace(page, repoRoot);
     await page.getByRole("button", { name: "Solid", exact: true }).click();
+    const planToggle = page.getByRole("button", { name: "Plan", exact: true });
+    await planToggle.click();
+    const roofToggle = page.locator('[data-testid="trace-kinds"] button[data-kind="roof"]');
+    if (await roofToggle.getAttribute("aria-pressed") === "true") await roofToggle.click();
     await page.waitForTimeout(700);
     await scrollCanvasIntoView(page, canvas);
-    await shot(page, vp.name, "00-solid-synthetic-model.png", "The synthetic 1:100 plan model in solid display before measurement");
+    await shot(page, vp.name, "00-solid-synthetic-model.png", "The synthetic model in plan view with the estimated roof hidden and wall tops visible");
     const start = page.getByTestId("model-measurement-start");
     await start.waitFor({ state: "visible", timeout: 30000 });
     run.traceScale = traceScale;
     step(run, "synthetic-trace-has-verified-scale", JSON.stringify(traceScale), Boolean(traceScale?.verified && traceScale?.source === "xray-engine"));
+    run.viewState = { planPressed: await planToggle.getAttribute("aria-pressed"), roofVisible: await roofToggle.getAttribute("aria-pressed") };
+    step(run, "plan-view-and-hidden-roof-are-active", JSON.stringify(run.viewState), run.viewState.planPressed === "true" && run.viewState.roofVisible === "false");
 
     if (red) {
       await start.focus();
@@ -104,7 +123,7 @@ try {
       step(run, "distance-result-available-without-scale", `Expected a calibrated distance, but the UI refused it: ${actual}`, resultVisible);
       await status.evaluate((element) => element.scrollIntoView({ block: "center", inline: "nearest" }));
       await page.waitForTimeout(250);
-      await shot(page, vp.name, "01-measurement-refused-without-scale.png", "Expected-red: model remains visible but distance measurement refuses missing scale");
+      await shot(page, vp.name, "01-measurement-refused-without-scale.png", "Expected-red: model remains visible but distance measurement refuses an unverified scale");
       if (actual !== scaleNeeded || resultVisible) throw Error(`${vp.name}: expected-red did not show the exact scale refusal`);
       await context.close();
       evidence.browserErrors.push(...errors.map((error) => `${vp.name}: ${error}`));
@@ -118,21 +137,61 @@ try {
     const status = page.getByTestId("model-measurement-status");
     await status.waitFor({ state: "visible", timeout: 10000 });
     await scrollCanvasIntoView(page, canvas);
-    const first = await surfacePoint(page, canvas, status, { first: true });
-    step(run, "first-pointer-pick-hits-visible-model", JSON.stringify(first), Boolean(first));
-    const second = await surfacePoint(page, canvas, status, { first: false, avoid: first });
-    step(run, "second-pointer-pick-completes-distance", JSON.stringify(second), Boolean(second));
+    assert.ok(traceScene, "the synthetic trace response was captured for the known wall check");
+    const fullWallM = 440 * traceScale.mmPerPt / 1000;
+    const walls = traceScene.objects.filter((part) => part.category === "wall").map((part) => ({ part, bounds: boundsFor(part) }));
+    run.wallCandidates = walls.map(({ part, bounds }) => ({ id: part.id, label: part.label, sourceRefs: part.sourceRefs, bounds }));
+    const target = walls.sort((a, b) => Math.abs(a.bounds.size[2] - fullWallM) - Math.abs(b.bounds.size[2] - fullWallM))[0];
+    assert.ok(target && Math.abs(target.bounds.size[2] - fullWallM) <= 0.000005, "a traced 440-point exterior wall matches the synthetic generator's known dimension within source vertex rounding");
+    const insetM = 0.3;
+    const rawA = [target.bounds.min[0] + target.bounds.size[0] / 2, target.bounds.max[1] - 0.05, target.bounds.min[2] + insetM];
+    const rawB = [target.bounds.min[0] + target.bounds.size[0] / 2, target.bounds.max[1] - 0.05, target.bounds.max[2] - insetM];
+    const expectedM = Math.abs(rawB[2] - rawA[2]);
+    const box = await page.locator(canvas).boundingBox();
+    const pointA = projectPlanPoint(traceScene, rawA, box);
+    const pointB = projectPlanPoint(traceScene, rawB, box);
+    run.knownWall = { id: target.part.id, label: target.part.label, sourceRefs: target.part.sourceRefs, rawBounds: target.bounds, fullWallMetres: target.bounds.size[2], measuredSegmentEndInsetMm: insetM * 1000, expectedMetres: expectedM, projectedClicks: [pointA, pointB] };
+    await page.mouse.click(pointA.x, pointA.y);
+    await status.waitFor({ state: "visible", timeout: 10000 });
+    const firstStatus = clean(await status.innerText());
+    step(run, "first-pointer-pick-is-on-known-exterior-wall", `${JSON.stringify(pointA)} | ${firstStatus}`, firstStatus.startsWith("First point picked on wall at "));
+    await page.mouse.click(pointB.x, pointB.y);
     const result = page.getByTestId("model-measurement-result");
     await result.waitFor({ state: "visible", timeout: 10000 });
+    step(run, "second-pointer-pick-is-on-opposite-end-of-known-wall", JSON.stringify(pointB), await result.isVisible());
     const resultText = clean((await result.innerText()).replace(/\s+/g, " "));
     const accuracy = clean((await page.getByTestId("model-measurement-accuracy").innerText()).replace(/\s+/g, " "));
     run.result = { text: resultText, accuracy };
-    step(run, "distance-is-reported-in-project-units", resultText, /Distance\s*[|·]\s*(?!0\.000000)[0-9]+\.[0-9]+\s*m/.test(resultText));
+    const distanceMatch = resultText.match(/Distance\s*\|\s*([0-9]+\.[0-9]+)\s*m/);
+    const measuredM = distanceMatch ? Number(distanceMatch[1]) : NaN;
+    const readPoint = (label) => {
+      const match = resultText.match(new RegExp(`Point ${label} \\| X/Y/Z (-?[0-9]+\\.[0-9]+), (-?[0-9]+\\.[0-9]+), (-?[0-9]+\\.[0-9]+) m`));
+      return match ? [Number(match[1]), Number(match[2]), Number(match[3])] : null;
+    };
+    const pointAValues = readPoint("A"), pointBValues = readPoint("B");
+    const coordinateDistanceM = pointAValues && pointBValues
+      ? Math.hypot(pointBValues[0] - pointAValues[0], pointBValues[1] - pointAValues[1], pointBValues[2] - pointAValues[2])
+      : NaN;
+    const precisionMatch = accuracy.match(/bound \?([0-9.]+) mm/);
+    const precisionMm = precisionMatch ? Number(precisionMatch[1]) : NaN;
+    run.knownWall.measuredMetres = measuredM;
+    run.knownWall.coordinateDistanceMetres = coordinateDistanceM;
+    run.knownWall.differenceFromSelectedCoordinatesMm = Math.abs(measuredM - coordinateDistanceM) * 1000;
+    run.knownWall.differenceFromNominalInsetSegmentMm = Math.abs(coordinateDistanceM - expectedM) * 1000;
+    run.knownWall.selectedPoints = { a: pointAValues, b: pointBValues };
+    run.knownWall.precisionMm = precisionMm;
+    run.knownWall.fullWallDifferenceFromScaleMm = Math.abs(run.knownWall.fullWallMetres - fullWallM) * 1000;
+    const inWall = (point) => Boolean(point && point[0] >= target.bounds.min[0] && point[0] <= target.bounds.max[0] &&
+      -point[1] >= target.bounds.min[2] && -point[1] <= target.bounds.max[2] && point[2] >= target.bounds.min[1] && point[2] <= target.bounds.max[1]);
+    step(run, "both-picked-coordinates-fall-on-the-known-440-point-wall", JSON.stringify(run.knownWall.selectedPoints), inWall(pointAValues) && inWall(pointBValues));
+    step(run, "traced-440-point-wall-matches-the-scale-within-mesh-bound", `Scale-derived full wall ${fullWallM.toFixed(9)} m; traced full wall ${run.knownWall.fullWallMetres} m; difference ${run.knownWall.fullWallDifferenceFromScaleMm} mm; mesh bound ${precisionMm} mm.`, Number.isFinite(precisionMm) && run.knownWall.fullWallDifferenceFromScaleMm <= precisionMm);
+    step(run, "distance-matches-the-picked-coordinate-delta-within-mesh-bound", `Reported ${measuredM} m; coordinate delta ${coordinateDistanceM} m; difference ${run.knownWall.differenceFromSelectedCoordinatesMm} mm; mesh bound ${precisionMm} mm.`, Number.isFinite(measuredM) && Number.isFinite(coordinateDistanceM) && Number.isFinite(precisionMm) && run.knownWall.differenceFromSelectedCoordinatesMm <= precisionMm);
+    step(run, "distance-is-reported-in-project-units", resultText, Number.isFinite(measuredM) && measuredM > 0);
     step(run, "accuracy-names-scale-and-bound-limit", accuracy,
       accuracy.includes("Float32 mesh rounding bound") && accuracy.includes("engine-verified printed scale") &&
       accuracy.includes("source-scale and plan-reading uncertainty are not quantified") && accuracy.includes("not included in the mesh bound"));
     await result.scrollIntoViewIfNeeded();
-    await shot(page, vp.name, "01-measured-distance-and-accuracy.png", "Green: two pointer picks report distance, scale source and limited mesh precision bound");
+    await shot(page, vp.name, "01-measured-distance-and-accuracy.png", "Green: two pointer picks on the known 440-point wall report coordinates, source scale and mesh precision");
     await context.close();
     if (errors.length) throw Error(`${vp.name}: browser errors: ${errors.slice(0, 3).join(" | ")}`);
     evidence.browserErrors.push(...errors.map((error) => `${vp.name}: ${error}`));
