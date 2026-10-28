@@ -38,7 +38,7 @@ export function CostControlSection({ library, disabled, onSave }: { library: Pri
     {result.message && <p role="status">{result.message}</p>}
     {r && <>
       <dl className="price-facts" data-reconciliation={r.quoteId}>
-        <div><dt>Original budget (sealed)</dt><dd>{r.currency} {r.original}</dd></div>
+        <div><dt>Original budget (sealed)</dt><dd data-original-budget>{r.currency} {r.original}{r.originalParts.length > 1 ? ` (${r.originalParts.map(p => `${p.total} ${p.taxLabel}`).join(" + ")})` : ""}</dd></div>
         <div><dt>Approved variations</dt><dd>{r.approvedVariationsTotal}</dd></div>
         <div><dt>Approved total</dt><dd><strong>{r.approvedTotal}</strong></dd></div>
         <div><dt>Cost to date</dt><dd>{r.costToDate}</dd></div>

@@ -1,0 +1,148 @@
+{
+  "schema": "xray.e14.groups/v1",
+  "baseUrl": "http://127.0.0.1:8125/",
+  "mode": "red",
+  "startedAt": "2026-10-28T04:37:30.110Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "85ef32c0e236c63f136310e1a112c1c753b810f3",
+    "subject": "fix(e14): cost control measures against every sealed group in the chosen currency, not only the first",
+    "changes": "M src/studio/pricing/costControl.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "the-sealed-quote-has-two-aud-groups",
+              "pass": true,
+              "text": "[[\"AUD\",\"exclusive\",\"1650.00\"],[\"AUD\",\"inclusive\",\"3000.00\"]]"
+            },
+            {
+              "id": "the-original-budget-is-both-groups-with-the-parts-shown",
+              "pass": false,
+              "text": "{\"Original budget (sealed)\":\"AUD 1650.00\",\"Approved variations\":\"0.00\",\"Approved total\":\"1650.00\",\"Cost to date\":\"0.00\",\"Cost to complete\":\"1650.00\",\"Proposed (not counted)\":\"0.00\",\"Rejected (not counted)\":\"0.00\"}"
+            }
+          ],
+          "failure": "desktop-1280x800: the-original-budget-is-both-groups-with-the-parts-shown: {\"Original budget (sealed)\":\"AUD 1650.00\",\"Approved variations\":\"0.00\",\"Approved total\":\"1650.00\",\"Cost to date\":\"0.00\",\"Cost to complete\":\"1650.00\",\"Proposed (not counted)\":\"0.00\",\"Rejected (not counted)\":\"0.00\"}"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "the-sealed-quote-has-two-aud-groups",
+              "pass": true,
+              "text": "[[\"AUD\",\"exclusive\",\"1650.00\"],[\"AUD\",\"inclusive\",\"3000.00\"]]"
+            },
+            {
+              "id": "the-original-budget-is-both-groups-with-the-parts-shown",
+              "pass": false,
+              "text": "{\"Original budget (sealed)\":\"AUD 1650.00\",\"Approved variations\":\"0.00\",\"Approved total\":\"1650.00\",\"Cost to date\":\"0.00\",\"Cost to complete\":\"1650.00\",\"Proposed (not counted)\":\"0.00\",\"Rejected (not counted)\":\"0.00\"}"
+            }
+          ],
+          "failure": "tablet-834x1112: the-original-budget-is-both-groups-with-the-parts-shown: {\"Original budget (sealed)\":\"AUD 1650.00\",\"Approved variations\":\"0.00\",\"Approved total\":\"1650.00\",\"Cost to date\":\"0.00\",\"Cost to complete\":\"1650.00\",\"Proposed (not counted)\":\"0.00\",\"Rejected (not counted)\":\"0.00\"}"
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-first-group-only/desktop-1280x800/99-state-at-the-failing-check.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 119625,
+      "sha256": "8c2fa81b18694ba95b8f8043b2d90e997503f80c158d20f01fa911fcb7ffb0ce"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-first-group-only/tablet-834x1112/99-state-at-the-failing-check.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 92964,
+      "sha256": "235c09631a03560d5b4779188646afb025b65115f7d6185f7f5b1a78bbe3cc53"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "the-sealed-quote-has-two-aud-groups",
+          "pass": true,
+          "text": "[[\"AUD\",\"exclusive\",\"1650.00\"],[\"AUD\",\"inclusive\",\"3000.00\"]]"
+        },
+        {
+          "id": "the-original-budget-is-both-groups-with-the-parts-shown",
+          "pass": false,
+          "text": "{\"Original budget (sealed)\":\"AUD 1650.00\",\"Approved variations\":\"0.00\",\"Approved total\":\"1650.00\",\"Cost to date\":\"0.00\",\"Cost to complete\":\"1650.00\",\"Proposed (not counted)\":\"0.00\",\"Rejected (not counted)\":\"0.00\"}"
+        }
+      ],
+      "failure": "desktop-1280x800: the-original-budget-is-both-groups-with-the-parts-shown: {\"Original budget (sealed)\":\"AUD 1650.00\",\"Approved variations\":\"0.00\",\"Approved total\":\"1650.00\",\"Cost to date\":\"0.00\",\"Cost to complete\":\"1650.00\",\"Proposed (not counted)\":\"0.00\",\"Rejected (not counted)\":\"0.00\"}"
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "the-sealed-quote-has-two-aud-groups",
+          "pass": true,
+          "text": "[[\"AUD\",\"exclusive\",\"1650.00\"],[\"AUD\",\"inclusive\",\"3000.00\"]]"
+        },
+        {
+          "id": "the-original-budget-is-both-groups-with-the-parts-shown",
+          "pass": false,
+          "text": "{\"Original budget (sealed)\":\"AUD 1650.00\",\"Approved variations\":\"0.00\",\"Approved total\":\"1650.00\",\"Cost to date\":\"0.00\",\"Cost to complete\":\"1650.00\",\"Proposed (not counted)\":\"0.00\",\"Rejected (not counted)\":\"0.00\"}"
+        }
+      ],
+      "failure": "tablet-834x1112: the-original-budget-is-both-groups-with-the-parts-shown: {\"Original budget (sealed)\":\"AUD 1650.00\",\"Approved variations\":\"0.00\",\"Approved total\":\"1650.00\",\"Cost to date\":\"0.00\",\"Cost to complete\":\"1650.00\",\"Proposed (not counted)\":\"0.00\",\"Rejected (not counted)\":\"0.00\"}"
+    }
+  ],
+  "failure": "desktop-1280x800: the-original-budget-is-both-groups-with-the-parts-shown: {\"Original budget (sealed)\":\"AUD 1650.00\",\"Approved variations\":\"0.00\",\"Approved total\":\"1650.00\",\"Cost to date\":\"0.00\",\"Cost to complete\":\"1650.00\",\"Proposed (not counted)\":\"0.00\",\"Rejected (not counted)\":\"0.00\"} || tablet-834x1112: the-original-budget-is-both-groups-with-the-parts-shown: {\"Original budget (sealed)\":\"AUD 1650.00\",\"Approved variations\":\"0.00\",\"Approved total\":\"1650.00\",\"Cost to date\":\"0.00\",\"Cost to complete\":\"1650.00\",\"Proposed (not counted)\":\"0.00\",\"Rejected (not counted)\":\"0.00\"}",
+  "finishedAt": "2026-10-28T04:37:49.881Z"
+}

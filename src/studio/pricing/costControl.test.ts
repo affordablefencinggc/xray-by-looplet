@@ -160,3 +160,75 @@ test("the independent check catches a tampered reconciliation", () => {
   assert.equal(verifyReconciliation({ ...r, costToCompleteMinor: r.costToCompleteMinor + 1 }), false);
   assert.equal(verifyReconciliation({ ...r, approvedTotalMinor: r.approvedTotalMinor - 1 }), false);
 });
+
+// Chrome QA 2026-10-28 (E-14): a sealed quote with an AUD tax-exclusive group (1650.00) and an AUD tax-inclusive group (3000.00) showed an
+// original budget of AUD 1650.00 and silently left the 3000.00 out. The baseline for a currency is every sealed group in that currency.
+function twoTaxGroups(): { lib: PriceBookLibrary; quoteId: string } {
+  const inclusive: PriceImport = { ...book("AUD", 300), metadata: { ...book("AUD", 300).metadata, taxBasis: "inclusive", taxPercent: 10, sourceReference: "Synthetic inclusive sheet" } };
+  let lib = emptyPriceBookLibrary("job-e14-groups");
+  lib = appendPriceBookRevision(lib, book("AUD", 150), "Exclusive book", null, makeId, "2026-10-22T00:00:00.000Z");
+  lib = addPricedLine(lib, lib.books[0].id, 1, 2, "10", makeId, "2026-10-22T00:00:00.000Z");
+  lib = appendPriceBookRevision(lib, inclusive, "Inclusive book", null, makeId, "2026-10-22T00:00:00.000Z");
+  lib = addPricedLine(lib, lib.books[1].id, 1, 2, "10", makeId, "2026-10-22T00:00:00.000Z");
+  lib = issueQuote(lib, details("Q-CC-GROUPS"), null, new Date(NOW), makeId, seal);
+  return { lib, quoteId: lib.issuedQuotes![0].issue.id };
+}
+
+test("a sealed quote with two tax groups in one currency measures against both: 1650.00 + 3000.00 = 4650.00, with the parts listed", () => {
+  const { lib, quoteId } = twoTaxGroups();
+  const groups = lib.issuedQuotes![0].seal!.composed.groups;
+  assert.deepEqual(groups.map((g) => [g.currency, g.taxBasis, g.total]), [["AUD", "exclusive", "1650.00"], ["AUD", "inclusive", "3000.00"]], "the fixture really is two AUD groups");
+  const r = reconcileCosts(lib, quoteId);
+  assert.equal(r.currency, "AUD");
+  assert.equal(r.original, "4650.00");
+  assert.deepEqual(r.originalParts.map((p) => [p.taxLabel, p.total]), [["tax excluded (10%)", "1650.00"], ["tax included", "3000.00"]]);
+  assert.equal(r.costToComplete, "4650.00");
+  assert.ok(verifyReconciliation(r));
+  let next = recordCost(lib, quoteId, { label: "Posts", amount: "1000.00", incurredOn: "2027-01-06", source: "Synthetic invoice 1" }, makeId, NOW);
+  next = proposeVariation(next, quoteId, { label: "Extra gate", amount: "350.00", reason: "Client request", source: "Synthetic VO-2" }, makeId, NOW);
+  next = decideVariation(next, quoteId, next.costControl!.at(-1)!.id, { decision: "approved", ...who({ source: "Synthetic VO-2 signed" }) }, makeId, NOW);
+  const after = reconcileCosts(next, quoteId);
+  assert.deepEqual([after.approvedTotal, after.costToDate, after.costToComplete], ["5000.00", "1000.00", "4000.00"]);
+});
+
+test("the independent check refuses an original budget that is not the sum of its listed parts", () => {
+  const { lib, quoteId } = twoTaxGroups();
+  const r = reconcileCosts(lib, quoteId);
+  assert.equal(verifyReconciliation({ ...r, originalParts: r.originalParts.slice(0, 1) }), false);
+});
+
+test("the cost control panel shows the parts of an original budget made of several tax groups", async () => {
+  const { readFileSync } = await import("node:fs");
+  const panel = readFileSync(new URL("./CostControlSection.tsx", import.meta.url), "utf8");
+  assert.match(panel, /r\.originalParts\.map\(p => `\$\{p\.total\} \$\{p\.taxLabel\}`\)\.join\(" \+ "\)/);
+});
+
+// J-09 (change events and approvals): a proposed variation can never enter the approved total early, by any path the stored record offers.
+test("J-09: a proposed variation is outside the approved total until a named decision; a rejected one never enters", () => {
+  let { lib, quoteId } = sealedLibrary();
+  const before = reconcileCosts(lib, quoteId).approvedTotal;
+  lib = proposeVariation(lib, quoteId, { label: "Extra gate", amount: "200.00", reason: "Added", source: "Synthetic VO-7" }, makeId, NOW);
+  let r = reconcileCosts(lib, quoteId);
+  assert.equal(r.approvedTotal, before, "proposed: not counted");
+  assert.equal(r.proposedTotal, "200.00");
+  const id = r.variations[0].id;
+  const rejected = decideVariation(lib, quoteId, id, { decision: "rejected", ...who() }, makeId, NOW);
+  assert.equal(reconcileCosts(rejected, quoteId).approvedTotal, before, "rejected: never counted");
+  lib = decideVariation(lib, quoteId, id, { decision: "approved", ...who() }, makeId, NOW);
+  r = reconcileCosts(lib, quoteId);
+  assert.notEqual(r.approvedTotal, before, "approved: counted");
+  assert.equal(r.variations[0].decidedBy, "QA approver");
+});
+
+test("J-09: a stored record cannot smuggle an approval in: a decision without its proposal, a decision before its proposal, a second decision, or a decision citing another quote's hash is refused when the library is read", () => {
+  const { lib, quoteId, hash } = sealedLibrary();
+  const proposed = proposeVariation(lib, quoteId, { label: "Extra gate", amount: "200.00", reason: "Added", source: "Synthetic VO-8" }, makeId, NOW);
+  const proposal = proposed.costControl!.at(-1)!;
+  const decision = { type: "variation-decided", id: "00000000-0000-4000-8000-0000000000d1", quoteId, quoteSha256: hash, currency: "AUD", at: NOW, variationId: proposal.id, decision: "approved", decidedBy: "Forged", source: "Forged" };
+  const raw = (events: unknown[]) => JSON.stringify({ ...proposed, revision: proposed.revision + 1, costControl: events });
+  assert.throws(() => parsePriceBookLibrary(raw([decision]), proposed.jobId), /must follow its proposal/i, "a decision with no proposal");
+  assert.throws(() => parsePriceBookLibrary(raw([decision, proposal]), proposed.jobId), /must follow its proposal/i, "a decision stored before its proposal");
+  assert.throws(() => parsePriceBookLibrary(raw([proposal, decision, { ...decision, id: "00000000-0000-4000-8000-0000000000d2" }]), proposed.jobId), /decided once/i, "a second decision");
+  assert.throws(() => parsePriceBookLibrary(raw([proposal, { ...decision, quoteSha256: "b".repeat(64) }]), proposed.jobId), /cite a sealed issued quote and its exact hash/i, "a decision citing another hash");
+  assert.doesNotThrow(() => parsePriceBookLibrary(raw([proposal, decision]), proposed.jobId), "the proper order is accepted");
+});

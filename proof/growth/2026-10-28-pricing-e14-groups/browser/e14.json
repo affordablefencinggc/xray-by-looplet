@@ -1,0 +1,203 @@
+{
+  "schema": "xray.e14.groups/v1",
+  "baseUrl": "http://127.0.0.1:8125/",
+  "mode": "green",
+  "startedAt": "2026-10-28T04:36:41.795Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "85ef32c0e236c63f136310e1a112c1c753b810f3",
+    "subject": "fix(e14): cost control measures against every sealed group in the chosen currency, not only the first",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "the-sealed-quote-has-two-aud-groups",
+              "pass": true,
+              "text": "[[\"AUD\",\"exclusive\",\"1650.00\"],[\"AUD\",\"inclusive\",\"3000.00\"]]"
+            },
+            {
+              "id": "the-original-budget-is-both-groups-with-the-parts-shown",
+              "pass": true,
+              "text": "{\"Original budget (sealed)\":\"AUD 4650.00 (1650.00 tax excluded (10%) + 3000.00 tax included)\",\"Approved variations\":\"0.00\",\"Approved total\":\"4650.00\",\"Cost to date\":\"0.00\",\"Cost to complete\":\"4650.00\",\"Proposed (not counted)\":\"0.00\",\"Rejected (not counted)\":\"0.00\"}"
+            },
+            {
+              "id": "a-cost-reduces-the-whole-budget",
+              "pass": true,
+              "text": "{\"Original budget (sealed)\":\"AUD 4650.00 (1650.00 tax excluded (10%) + 3000.00 tax included)\",\"Approved variations\":\"0.00\",\"Approved total\":\"4650.00\",\"Cost to date\":\"1000.00\",\"Cost to complete\":\"3650.00\",\"Proposed (not counted)\":\"0.00\",\"Rejected (not counted)\":\"0.00\"}"
+            },
+            {
+              "id": "kept-after-a-reload",
+              "pass": true,
+              "text": "{\"Original budget (sealed)\":\"AUD 4650.00 (1650.00 tax excluded (10%) + 3000.00 tax included)\",\"Approved variations\":\"0.00\",\"Approved total\":\"4650.00\",\"Cost to date\":\"1000.00\",\"Cost to complete\":\"3650.00\",\"Proposed (not counted)\":\"0.00\",\"Rejected (not counted)\":\"0.00\"}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "the-sealed-quote-has-two-aud-groups",
+              "pass": true,
+              "text": "[[\"AUD\",\"exclusive\",\"1650.00\"],[\"AUD\",\"inclusive\",\"3000.00\"]]"
+            },
+            {
+              "id": "the-original-budget-is-both-groups-with-the-parts-shown",
+              "pass": true,
+              "text": "{\"Original budget (sealed)\":\"AUD 4650.00 (1650.00 tax excluded (10%) + 3000.00 tax included)\",\"Approved variations\":\"0.00\",\"Approved total\":\"4650.00\",\"Cost to date\":\"0.00\",\"Cost to complete\":\"4650.00\",\"Proposed (not counted)\":\"0.00\",\"Rejected (not counted)\":\"0.00\"}"
+            },
+            {
+              "id": "a-cost-reduces-the-whole-budget",
+              "pass": true,
+              "text": "{\"Original budget (sealed)\":\"AUD 4650.00 (1650.00 tax excluded (10%) + 3000.00 tax included)\",\"Approved variations\":\"0.00\",\"Approved total\":\"4650.00\",\"Cost to date\":\"1000.00\",\"Cost to complete\":\"3650.00\",\"Proposed (not counted)\":\"0.00\",\"Rejected (not counted)\":\"0.00\"}"
+            },
+            {
+              "id": "kept-after-a-reload",
+              "pass": true,
+              "text": "{\"Original budget (sealed)\":\"AUD 4650.00 (1650.00 tax excluded (10%) + 3000.00 tax included)\",\"Approved variations\":\"0.00\",\"Approved total\":\"4650.00\",\"Cost to date\":\"1000.00\",\"Cost to complete\":\"3650.00\",\"Proposed (not counted)\":\"0.00\",\"Rejected (not counted)\":\"0.00\"}"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "cost control: original budget AUD 4650.00 made of 1650.00 tax excluded and 3000.00 tax included",
+      "file": "runs/desktop-1280x800/01-original-budget-both-groups.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 119773,
+      "sha256": "7e0ecb9f7a0ae2b8d91d37d74f61c9f26539fe2e1f4ce55c1395bd72125ab901"
+    },
+    {
+      "kind": "after a 1000.00 cost and a reload: 3650.00 to complete against the 4650.00 budget",
+      "file": "runs/desktop-1280x800/02-after-cost-and-reload.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 123016,
+      "sha256": "6e035d0d87e0c1c6befee51eaf6fd5f69de6308c4f1fe2c9a5c8d2341783b167"
+    },
+    {
+      "kind": "cost control: original budget AUD 4650.00 made of 1650.00 tax excluded and 3000.00 tax included",
+      "file": "runs/tablet-834x1112/01-original-budget-both-groups.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 91677,
+      "sha256": "5621dfcd721330403e369c4a6f8876269d6dc4b62f278147affad3a377006ae4"
+    },
+    {
+      "kind": "after a 1000.00 cost and a reload: 3650.00 to complete against the 4650.00 budget",
+      "file": "runs/tablet-834x1112/02-after-cost-and-reload.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 93724,
+      "sha256": "e2209ec7b2580184cb8a2864fe2dddfc0371f4b81ee19cf576edc596d12f9055"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "the-sealed-quote-has-two-aud-groups",
+          "pass": true,
+          "text": "[[\"AUD\",\"exclusive\",\"1650.00\"],[\"AUD\",\"inclusive\",\"3000.00\"]]"
+        },
+        {
+          "id": "the-original-budget-is-both-groups-with-the-parts-shown",
+          "pass": true,
+          "text": "{\"Original budget (sealed)\":\"AUD 4650.00 (1650.00 tax excluded (10%) + 3000.00 tax included)\",\"Approved variations\":\"0.00\",\"Approved total\":\"4650.00\",\"Cost to date\":\"0.00\",\"Cost to complete\":\"4650.00\",\"Proposed (not counted)\":\"0.00\",\"Rejected (not counted)\":\"0.00\"}"
+        },
+        {
+          "id": "a-cost-reduces-the-whole-budget",
+          "pass": true,
+          "text": "{\"Original budget (sealed)\":\"AUD 4650.00 (1650.00 tax excluded (10%) + 3000.00 tax included)\",\"Approved variations\":\"0.00\",\"Approved total\":\"4650.00\",\"Cost to date\":\"1000.00\",\"Cost to complete\":\"3650.00\",\"Proposed (not counted)\":\"0.00\",\"Rejected (not counted)\":\"0.00\"}"
+        },
+        {
+          "id": "kept-after-a-reload",
+          "pass": true,
+          "text": "{\"Original budget (sealed)\":\"AUD 4650.00 (1650.00 tax excluded (10%) + 3000.00 tax included)\",\"Approved variations\":\"0.00\",\"Approved total\":\"4650.00\",\"Cost to date\":\"1000.00\",\"Cost to complete\":\"3650.00\",\"Proposed (not counted)\":\"0.00\",\"Rejected (not counted)\":\"0.00\"}"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "the-sealed-quote-has-two-aud-groups",
+          "pass": true,
+          "text": "[[\"AUD\",\"exclusive\",\"1650.00\"],[\"AUD\",\"inclusive\",\"3000.00\"]]"
+        },
+        {
+          "id": "the-original-budget-is-both-groups-with-the-parts-shown",
+          "pass": true,
+          "text": "{\"Original budget (sealed)\":\"AUD 4650.00 (1650.00 tax excluded (10%) + 3000.00 tax included)\",\"Approved variations\":\"0.00\",\"Approved total\":\"4650.00\",\"Cost to date\":\"0.00\",\"Cost to complete\":\"4650.00\",\"Proposed (not counted)\":\"0.00\",\"Rejected (not counted)\":\"0.00\"}"
+        },
+        {
+          "id": "a-cost-reduces-the-whole-budget",
+          "pass": true,
+          "text": "{\"Original budget (sealed)\":\"AUD 4650.00 (1650.00 tax excluded (10%) + 3000.00 tax included)\",\"Approved variations\":\"0.00\",\"Approved total\":\"4650.00\",\"Cost to date\":\"1000.00\",\"Cost to complete\":\"3650.00\",\"Proposed (not counted)\":\"0.00\",\"Rejected (not counted)\":\"0.00\"}"
+        },
+        {
+          "id": "kept-after-a-reload",
+          "pass": true,
+          "text": "{\"Original budget (sealed)\":\"AUD 4650.00 (1650.00 tax excluded (10%) + 3000.00 tax included)\",\"Approved variations\":\"0.00\",\"Approved total\":\"4650.00\",\"Cost to date\":\"1000.00\",\"Cost to complete\":\"3650.00\",\"Proposed (not counted)\":\"0.00\",\"Rejected (not counted)\":\"0.00\"}"
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-10-28T04:37:14.713Z"
+}

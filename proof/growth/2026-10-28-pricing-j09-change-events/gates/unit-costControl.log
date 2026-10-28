@@ -1,0 +1,23 @@
+✔ the baseline is the sealed total and cost-to-complete starts equal to it (36.7078ms)
+✔ approved variations and costs reconcile: cost-to-complete is the approved total minus cost to date (28.2009ms)
+✔ an issued quote is byte-identical after a variation, a decision and a cost are added (10.1517ms)
+✔ each event references the quote's hash and the events are append-only through persistence (10.6694ms)
+✔ a variation is decided once, and only a proposed one can be decided (10.3185ms)
+✔ only an intact sealed quote can be a baseline (5.9458ms)
+✔ every input is typed and sourced: label, reason, source, decider, amount and date are required and bounded (22.8266ms)
+✔ spending beyond the approved total is flagged as an overrun with a negative cost-to-complete (4.9603ms)
+✔ a sealed quote with several currencies needs an explicit currency, which must exist (4.6511ms)
+✔ the independent check catches a tampered reconciliation (4.4607ms)
+✔ a sealed quote with two tax groups in one currency measures against both: 1650.00 + 3000.00 = 4650.00, with the parts listed (7.5508ms)
+✔ the independent check refuses an original budget that is not the sum of its listed parts (2.8681ms)
+✔ the cost control panel shows the parts of an original budget made of several tax groups (1.5537ms)
+✔ J-09: a proposed variation is outside the approved total until a named decision; a rejected one never enters (11.4627ms)
+✔ J-09: a stored record cannot smuggle an approval in: a decision without its proposal, a decision before its proposal, a second decision, or a decision citing another quote's hash is refused when the library is read (7.5462ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 873.0232
