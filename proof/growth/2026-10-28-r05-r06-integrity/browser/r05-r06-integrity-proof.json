@@ -1,0 +1,524 @@
+{
+  "schema": "xray-r05-r06-integrity-proof/v1",
+  "baseUrl": "http://127.0.0.1:8214",
+  "mode": "green-and-expected-red",
+  "startedAt": "2026-10-28T06:04:42.637Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "ed483f0bd912c336115b749bd5c5d8710b11b838",
+    "subject": "verify(R-02): pin current navigation reproof # checkpoint: R-02-h2",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "row": "R-05",
+          "scenario": "catalogued reconstruction source sheet and selected-part evidence",
+          "checks": [
+            {
+              "name": "part-selectable",
+              "result": "PASS",
+              "objectId": "main-slab"
+            },
+            {
+              "name": "source-evidence-panel",
+              "result": "PASS"
+            },
+            {
+              "name": "source-page-visible",
+              "result": "PASS",
+              "pageLabel": "Page 13\nGround plan: full dwelling"
+            }
+          ]
+        },
+        {
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "row": "R-05/R-06",
+          "scenario": "authored parameters; synthetic detached and duplicate faces; isolate, highlight and restore",
+          "checks": [
+            {
+              "name": "authored-parameters-explicit-no-source",
+              "result": "PASS",
+              "objectId": "wall-29a23c90-1a67-448a-95c7-a13e896b911c-brick"
+            },
+            {
+              "name": "authored-baseline-no-false-integrity-findings",
+              "result": "PASS"
+            },
+            {
+              "name": "bounded-integrity-detection",
+              "result": "PASS",
+              "injected": {
+                "targetId": "wall-29a23c90-1a67-448a-95c7-a13e896b911c-brick",
+                "sourceFaces": 48,
+                "duplicateFaceIndex": 48,
+                "floatingFaceIndex": 49,
+                "injectedFaces": 2,
+                "farPoint": [
+                  0.28,
+                  2.9000000000000004,
+                  6.28
+                ]
+              }
+            },
+            {
+              "name": "floating-face-found",
+              "result": "PASS",
+              "count": 1
+            },
+            {
+              "name": "duplicate-surface-found",
+              "result": "PASS",
+              "count": 1
+            },
+            {
+              "name": "isolate-highlights-selected-object",
+              "result": "PASS",
+              "selectedPart": "wall-29a23c90-1a67-448a-95c7-a13e896b911c-brick"
+            },
+            {
+              "name": "show-full-model-restores-visibility",
+              "result": "PASS"
+            }
+          ]
+        },
+        {
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "row": "R-06",
+          "scenario": "expected-red visibility guard with controls hidden",
+          "checks": [
+            {
+              "name": "integrity-control-presence-assertion",
+              "result": "EXPECTED-FAIL",
+              "assertion": "integrity control must be available"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "row": "R-05",
+          "scenario": "catalogued reconstruction source sheet and selected-part evidence",
+          "checks": [
+            {
+              "name": "part-selectable",
+              "result": "PASS",
+              "objectId": "main-slab"
+            },
+            {
+              "name": "source-evidence-panel",
+              "result": "PASS"
+            },
+            {
+              "name": "source-page-visible",
+              "result": "PASS",
+              "pageLabel": "Page 13\nGround plan: full dwelling"
+            }
+          ]
+        },
+        {
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "row": "R-05/R-06",
+          "scenario": "authored parameters; synthetic detached and duplicate faces; isolate, highlight and restore",
+          "checks": [
+            {
+              "name": "authored-parameters-explicit-no-source",
+              "result": "PASS",
+              "objectId": "wall-72b53470-8478-4030-bb03-45d9a86ae92c-brick"
+            },
+            {
+              "name": "authored-baseline-no-false-integrity-findings",
+              "result": "PASS"
+            },
+            {
+              "name": "bounded-integrity-detection",
+              "result": "PASS",
+              "injected": {
+                "targetId": "wall-72b53470-8478-4030-bb03-45d9a86ae92c-brick",
+                "sourceFaces": 48,
+                "duplicateFaceIndex": 48,
+                "floatingFaceIndex": 49,
+                "injectedFaces": 2,
+                "farPoint": [
+                  0.28,
+                  2.9000000000000004,
+                  6.28
+                ]
+              }
+            },
+            {
+              "name": "floating-face-found",
+              "result": "PASS",
+              "count": 1
+            },
+            {
+              "name": "duplicate-surface-found",
+              "result": "PASS",
+              "count": 1
+            },
+            {
+              "name": "isolate-highlights-selected-object",
+              "result": "PASS",
+              "selectedPart": "wall-72b53470-8478-4030-bb03-45d9a86ae92c-brick"
+            },
+            {
+              "name": "show-full-model-restores-visibility",
+              "result": "PASS"
+            }
+          ]
+        },
+        {
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "row": "R-06",
+          "scenario": "expected-red visibility guard with controls hidden",
+          "checks": [
+            {
+              "name": "integrity-control-presence-assertion",
+              "result": "EXPECTED-FAIL",
+              "assertion": "integrity control must be available"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "file": "r05-r06/runs/desktop-1280x800/r05-catalog-source-evidence.png",
+      "kind": "green-catalog-source-evidence",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 135263,
+      "sha256": "f0d994d83e946522033dc373dcb34c78add13d9ef4147716b88eadb85bba0e43"
+    },
+    {
+      "file": "r05-r06/runs/desktop-1280x800/r05-authored-parameters.png",
+      "kind": "green-designed-element-parameters",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 136742,
+      "sha256": "74e283d9373a184604c7755b9c966613826c3a8f4b1231854731e5c6343ff66f"
+    },
+    {
+      "file": "r05-r06/runs/desktop-1280x800/r06-integrity-findings-isolated.png",
+      "kind": "green-integrity-findings-isolated",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 138254,
+      "sha256": "c11e4b5a337ab484805262df5a5e501caea5943176fe104eabc9383d0ca560e5"
+    },
+    {
+      "file": "r05-r06/runs-red/desktop-1280x800/r06-controls-hidden-expected-red.png",
+      "kind": "expected-red-integrity-control-missing",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 138606,
+      "sha256": "9bd44e4b068f052d3343fe4d51d512c5fb2d5869d1dd67e7e594e147bb3c42e6"
+    },
+    {
+      "file": "r05-r06/runs/tablet-834x1112/r05-catalog-source-evidence.png",
+      "kind": "green-catalog-source-evidence",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 171156,
+      "sha256": "d059d843bb9af7be071a18aea7fe28d5e961915740f7a36b12049458871fbecb"
+    },
+    {
+      "file": "r05-r06/runs/tablet-834x1112/r05-authored-parameters.png",
+      "kind": "green-designed-element-parameters",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 119649,
+      "sha256": "e60d6801f13d7451e9b7e581dafc14ab20a15b6b306884754453fbc12d15c951"
+    },
+    {
+      "file": "r05-r06/runs/tablet-834x1112/r06-integrity-findings-isolated.png",
+      "kind": "green-integrity-findings-isolated",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 122472,
+      "sha256": "f22e571111a0d43c068c2d338aec5f8abbb061e3089e19d7a5ce1989650d014d"
+    },
+    {
+      "file": "r05-r06/runs-red/tablet-834x1112/r06-controls-hidden-expected-red.png",
+      "kind": "expected-red-integrity-control-missing",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 117491,
+      "sha256": "68b160a15b1c6313ae9b5ba1df11a65f27a8d291476c80b3d988d6130aa619aa"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [
+    {
+      "name": "desktop-and-tablet-green-plus-expected-red",
+      "result": "PASS",
+      "viewports": [
+        {
+          "name": "desktop-1280x800",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "name": "tablet-834x1112",
+          "width": 834,
+          "height": 1112
+        }
+      ]
+    }
+  ],
+  "result": "PASS",
+  "walks": [
+    {
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "row": "R-05",
+      "scenario": "catalogued reconstruction source sheet and selected-part evidence",
+      "checks": [
+        {
+          "name": "part-selectable",
+          "result": "PASS",
+          "objectId": "main-slab"
+        },
+        {
+          "name": "source-evidence-panel",
+          "result": "PASS"
+        },
+        {
+          "name": "source-page-visible",
+          "result": "PASS",
+          "pageLabel": "Page 13\nGround plan: full dwelling"
+        }
+      ]
+    },
+    {
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "row": "R-05/R-06",
+      "scenario": "authored parameters; synthetic detached and duplicate faces; isolate, highlight and restore",
+      "checks": [
+        {
+          "name": "authored-parameters-explicit-no-source",
+          "result": "PASS",
+          "objectId": "wall-29a23c90-1a67-448a-95c7-a13e896b911c-brick"
+        },
+        {
+          "name": "authored-baseline-no-false-integrity-findings",
+          "result": "PASS"
+        },
+        {
+          "name": "bounded-integrity-detection",
+          "result": "PASS",
+          "injected": {
+            "targetId": "wall-29a23c90-1a67-448a-95c7-a13e896b911c-brick",
+            "sourceFaces": 48,
+            "duplicateFaceIndex": 48,
+            "floatingFaceIndex": 49,
+            "injectedFaces": 2,
+            "farPoint": [
+              0.28,
+              2.9000000000000004,
+              6.28
+            ]
+          }
+        },
+        {
+          "name": "floating-face-found",
+          "result": "PASS",
+          "count": 1
+        },
+        {
+          "name": "duplicate-surface-found",
+          "result": "PASS",
+          "count": 1
+        },
+        {
+          "name": "isolate-highlights-selected-object",
+          "result": "PASS",
+          "selectedPart": "wall-29a23c90-1a67-448a-95c7-a13e896b911c-brick"
+        },
+        {
+          "name": "show-full-model-restores-visibility",
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "row": "R-06",
+      "scenario": "expected-red visibility guard with controls hidden",
+      "checks": [
+        {
+          "name": "integrity-control-presence-assertion",
+          "result": "EXPECTED-FAIL",
+          "assertion": "integrity control must be available"
+        }
+      ]
+    },
+    {
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "row": "R-05",
+      "scenario": "catalogued reconstruction source sheet and selected-part evidence",
+      "checks": [
+        {
+          "name": "part-selectable",
+          "result": "PASS",
+          "objectId": "main-slab"
+        },
+        {
+          "name": "source-evidence-panel",
+          "result": "PASS"
+        },
+        {
+          "name": "source-page-visible",
+          "result": "PASS",
+          "pageLabel": "Page 13\nGround plan: full dwelling"
+        }
+      ]
+    },
+    {
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "row": "R-05/R-06",
+      "scenario": "authored parameters; synthetic detached and duplicate faces; isolate, highlight and restore",
+      "checks": [
+        {
+          "name": "authored-parameters-explicit-no-source",
+          "result": "PASS",
+          "objectId": "wall-72b53470-8478-4030-bb03-45d9a86ae92c-brick"
+        },
+        {
+          "name": "authored-baseline-no-false-integrity-findings",
+          "result": "PASS"
+        },
+        {
+          "name": "bounded-integrity-detection",
+          "result": "PASS",
+          "injected": {
+            "targetId": "wall-72b53470-8478-4030-bb03-45d9a86ae92c-brick",
+            "sourceFaces": 48,
+            "duplicateFaceIndex": 48,
+            "floatingFaceIndex": 49,
+            "injectedFaces": 2,
+            "farPoint": [
+              0.28,
+              2.9000000000000004,
+              6.28
+            ]
+          }
+        },
+        {
+          "name": "floating-face-found",
+          "result": "PASS",
+          "count": 1
+        },
+        {
+          "name": "duplicate-surface-found",
+          "result": "PASS",
+          "count": 1
+        },
+        {
+          "name": "isolate-highlights-selected-object",
+          "result": "PASS",
+          "selectedPart": "wall-72b53470-8478-4030-bb03-45d9a86ae92c-brick"
+        },
+        {
+          "name": "show-full-model-restores-visibility",
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "row": "R-06",
+      "scenario": "expected-red visibility guard with controls hidden",
+      "checks": [
+        {
+          "name": "integrity-control-presence-assertion",
+          "result": "EXPECTED-FAIL",
+          "assertion": "integrity control must be available"
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-10-28T06:05:50.785Z"
+}
