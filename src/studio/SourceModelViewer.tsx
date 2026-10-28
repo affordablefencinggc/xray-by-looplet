@@ -1,5 +1,5 @@
 import { planHighlightFor, type PlanHighlight } from "./planTraceHighlight.ts";
-import { toggleHiddenKind, traceKindLabel, traceKinds, visibleIdentities } from "./planTraceVisibility.ts";
+import { traceKindLabel } from "./planTraceVisibility.ts";
 import { firstVisible, movedLikeADrag, pickWithAssist } from "./pickAssist.ts";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
@@ -24,6 +24,8 @@ import {
   type ModelMeasurementCalibration,
   type ModelMeasurementResult,
 } from "./modelMeasurement.ts";
+import { ModelVisibilityControls } from "./ModelVisibilityControls.tsx";
+import { collectVisibilityFacets, EMPTY_MODEL_VISIBILITY, visibilityFacet, visibleObjectIds, type ModelVisibility, type VisibilityFacet, type VisibilityObject } from "./modelVisibility.ts";
 
 type Props = {
   model: PresentationModel | null;
@@ -75,11 +77,10 @@ export function SourceModelViewer({ model, planName, message, mode = "components
   const [search, setSearch] = useState("");
   const isPlanTrace = mode === "plan-trace";
   const isFraming = mode === "framing";
-  // Plan trace view: kinds of object the person has hidden (the roof covers the openings), on top of any list the caller gave.
-  const [hiddenKinds, setHiddenKinds] = useState<ReadonlySet<string>>(() => new Set());
+  const [visibility, setVisibility] = useState<ModelVisibility>(EMPTY_MODEL_VISIBILITY);
   // R-08: the plan trace publishes its camera. The scene effect reads these, so a draw always publishes the options on screen.
-  const hiddenKindsRef = useRef<ReadonlySet<string>>(hiddenKinds);
-  hiddenKindsRef.current = hiddenKinds;
+  const visibilityRef = useRef<ModelVisibility>(visibility);
+  visibilityRef.current = visibility;
   const [sceneDigest, setSceneDigest] = useState<string | null>(null);
   const recordRef = useRef<{ binding: TraceBinding | undefined; digest: string | null; mode: "plan-trace" | "framing" }>({ binding: recordBinding, digest: null, mode: "plan-trace" });
   const [sceneVersion, setSceneVersion] = useState(0);
@@ -121,10 +122,26 @@ export function SourceModelViewer({ model, planName, message, mode = "components
     window.addEventListener("keydown", cancelOnEscape);
     return () => window.removeEventListener("keydown", cancelOnEscape);
   }, []);
-  const visibleIdSet = useMemo(
-    () => visibleIdentities(model?.objects ?? [], visibleNodeIds === undefined ? null : new Set(visibleNodeIds), isPlanTrace ? hiddenKinds : new Set()),
-    [visibleNodeIds, hiddenKinds, model, isPlanTrace],
-  );
+  const visibilityObjects = useMemo<VisibilityObject[]>(() => (model?.objects ?? []).map((part) => {
+    const facets: VisibilityFacet[] = [];
+    const kind = visibilityFacet("kind", part.type, traceKindLabel(part.type));
+    if (kind) facets.push(kind);
+    const layer = part.source.layer.trim();
+    const layerFacet = layer ? visibilityFacet("layer", layer, layer) : null;
+    if (layerFacet) facets.push(layerFacet);
+    const stage = part.source.attributes.alterationStage;
+    if (stage === "before" || stage === "proposed") {
+      const phase = visibilityFacet("phase", stage, stage === "before" ? "Before" : "Proposed");
+      if (phase) facets.push(phase);
+    }
+    return { id: part.nodeId, facets };
+  }), [model]);
+  const visibilityFacets = useMemo(() => collectVisibilityFacets(visibilityObjects), [visibilityObjects]);
+  const visibleByVisibility = useMemo(() => visibleObjectIds(visibilityObjects, visibility), [visibilityObjects, visibility]);
+  const visibleIdSet = useMemo(() => {
+    const allowed = visibleNodeIds === undefined ? null : new Set(visibleNodeIds);
+    return new Set([...visibleByVisibility].filter((id) => !allowed || allowed.has(id)));
+  }, [visibleByVisibility, visibleNodeIds]);
   visibleNodeIdsRef.current = visibleIdSet;
   const visibleObjects = useMemo(
     () => model?.objects.filter((part) => !visibleIdSet || visibleIdSet.has(part.nodeId)) ?? [],
@@ -214,6 +231,7 @@ export function SourceModelViewer({ model, planName, message, mode = "components
     if (canvas) {
       canvas.dataset.visiblePartCount = String(visibleIds.length);
       canvas.dataset.uniqueVisiblePartCount = String(new Set(visibleIds).size);
+      canvas.dataset.visibleObjectIds = JSON.stringify([...new Set(visibleIds)].sort());
     }
     controlsRef.current?.render();
   }, []);
@@ -517,7 +535,7 @@ export function SourceModelViewer({ model, planName, message, mode = "components
       if (!record.binding || !record.digest) return;
       try {
         publishModelView(traceViewInput({
-          binding: record.binding, mode: record.mode, sceneSha256: record.digest, wireframe: wireframeRef.current, roofVisible: !hiddenKindsRef.current.has("roof"), plan: viewRef.current === "plan",
+          binding: record.binding, mode: record.mode, sceneSha256: record.digest, wireframe: wireframeRef.current, roofVisible: !visibilityRef.current.hidden.includes("kind:roof"), plan: viewRef.current === "plan", visibility: visibilityRef.current,
           selection: selectedRef.current,
           camera: { position: camera.position.toArray() as [number, number, number], target: orbit.target.toArray() as [number, number, number], up: camera.up.toArray() as [number, number, number], zoom: camera.zoom, near: camera.near, far: camera.far, projectionMatrix: camera.projectionMatrix.toArray() },
         }));
@@ -682,7 +700,7 @@ export function SourceModelViewer({ model, planName, message, mode = "components
     wireframeRef.current = pending.view.wireframe;
     setWireframe(pending.view.wireframe);
     controlsRef.current.setWireframe(pending.view.wireframe);
-    setHiddenKinds(pending.view.roof ? new Set() : new Set(["roof"]));
+    setVisibility(pending.visibility.hidden.length || pending.view.roof ? pending.visibility : { hidden: ["kind:roof"] });
     changeView(pending.view.plan ? "plan" : "iso");
     setSelectedId(pending.selection);
     controlsRef.current.restoreCamera(pending.camera);
@@ -770,10 +788,6 @@ export function SourceModelViewer({ model, planName, message, mode = "components
       <button type="button" className="pill" aria-pressed={wireframe} onClick={changeWireframe}>{wireframe ? "Solid" : "Wireframe"}</button>
       <button type="button" className="pill" onClick={() => { controlsRef.current?.fit(); controlsRef.current?.render(); revealCanvas(hostRef.current?.querySelector("canvas")); }}>Fit</button>
       <button type="button" className="pill" onClick={exportPng} title="Downloads this view; a restored recorded view includes its saved note">PNG</button>
-      {isPlanTrace && model && <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Show or hide kinds of object" data-testid="trace-kinds">
-        <span className="kicker">Show</span>
-        {traceKinds(model.objects.map((part) => part.type)).map((kind) => <button key={kind} type="button" className="pill" aria-pressed={!hiddenKinds.has(kind)} data-kind={kind} onClick={() => setHiddenKinds((current) => toggleHiddenKind(current, kind))}>{traceKindLabel(kind)}</button>)}
-      </div>}
       {isFraming && <ul className="flex basis-full flex-wrap items-center gap-x-3 gap-y-1 pt-1 text-[0.7rem]" aria-label="Framing role colour key" data-testid="framing-role-legend">
         {FRAMING_ROLE_LEGEND.map((role) => <li key={role.type} className="inline-flex items-center gap-1.5 whitespace-nowrap">
           <span className="size-2 rounded-full border border-ink/30" style={{ backgroundColor: FRAMING_ROLE_COLORS[role.type] }} aria-hidden="true" />
@@ -781,6 +795,7 @@ export function SourceModelViewer({ model, planName, message, mode = "components
         </li>)}
       </ul>}
     </header>
+    {model && <ModelVisibilityControls facets={visibilityFacets} value={visibility} onChange={setVisibility} />}
     <div className="relative min-h-[clamp(20rem,60vh,48rem)] flex-1">
       <div ref={hostRef} className="absolute inset-0" />
       {rendererError && <p role="status" className="absolute inset-x-3 top-3 rounded-panel bg-card/95 p-3 text-sm">{rendererError}</p>}

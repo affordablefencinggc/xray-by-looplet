@@ -1,0 +1,46 @@
+✔ high-rise floor identity survives camera recording and malformed IDs are rejected (2.2166ms)
+✔ records actual structured camera only for the matching document and SHA (0.6253ms)
+✔ published arrays are copied and immutable; recorded view stays separate from later orbit (0.18ms)
+✔ source replacement clears both views while same-source tab changes preserve them (0.1635ms)
+✔ malformed projection, source or nonfinite camera cannot enter the session (0.1858ms)
+✔ identical view does not republish while scene and options remain immutable (0.2063ms)
+✔ same document and SHA from a copied project never shares a camera or viewer-session key (0.2848ms)
+✔ R-08: a snapshot keeps the selected part and the note typed when it was recorded (0.3439ms)
+✔ R-08: a note over the limit and a malformed selection are refused (0.3841ms)
+✔ R-08: the designed scene publishes a view, but recording a camera for a source drawing is refused with the existing message and records nothing (0.4575ms)
+✔ R-08(b): only validated records for the project's current drawing identities enter a backup (0.8064ms)
+✔ R-07(b): the recorded note is exportable only while camera, scene, selection and display options still match (0.3239ms)
+✔ R-07(b): camera, source and scene changes suppress the old recorded note (0.7018ms)
+✔ R-07(b): a detached pixel-ratio-2 export keeps the note text at the renderer's pixel scale (0.532ms)
+✔ R-08: a recorded view written to storage reads back with its camera, selection, source identity and note (0.488ms)
+✔ R-08: a stored record is not adopted for another source, another project, a changed schema or a camera out of bounds (0.8214ms)
+✔ R-08: unreadable stored bytes never throw and never change the store; a failed write leaves what was stored (0.3938ms)
+✔ R-08: a restore request is held until the viewer takes it, and a source change cancels it (0.1081ms)
+✔ R-08: the saved record is additive: other stored records are untouched, a store without it loads nothing, and a record at its largest stays far below the read cap (0.3224ms)
+✔ R-08: a view that is oversized or outside the bounds is not written, and what was stored stays (3.0072ms)
+✔ R-04: hidden layer and phase filters reproduce the exact visible identity set (0.335ms)
+✔ R-04: visibility controls list unique filters in stable kind, layer, phase order (0.122ms)
+✔ R-04: a stored visibility set round-trips and the old v3 view shape reads as no hidden facets (0.1642ms)
+✔ the kinds present come in a stable order, walls then openings then roof, then anything else (6.4587ms)
+✔ every kind has a plain label (0.1282ms)
+✔ toggling a kind adds it to the hidden set and a second toggle removes it, without changing the set it was given (0.1066ms)
+✔ hiding a kind leaves out exactly those objects, and still honours a list the caller gave (0.1278ms)
+✔ a click that hits something is left alone, even when another object is nearer a ring away (0.1261ms)
+✔ a click that misses picks the object a few pixels away, nearest ring first (0.1412ms)
+✔ nothing further than the largest radius is picked (0.0794ms)
+✔ the ring has eight points all at the stated distance (0.1097ms)
+✔ hidden parts in front of a visible one are passed over, nearest visible hit wins (0.1855ms)
+✔ a press and release that travel further than the click distance are a drag, so nothing is selected (0.2449ms)
+✔ the trace's view is a view the record store accepts, even though the viewer's far plane is 1e14 (2.4235ms)
+✔ the same trace gives the same digest; another page, framing state or mode gives another (5.5933ms)
+✔ a restore request means: ignore, wait, stale or apply, for the trace viewer (0.723ms)
+✔ the trace viewer publishes its camera and applies a saved view; the Model viewer sends the restore to it; the record page no longer calls the trace unrecordable (0.9229ms)
+✔ a view recorded before the model was turned to match the drawing is stale, not restored to the other side of the building (0.8099ms)
+ℹ tests 38
+ℹ suites 0
+ℹ pass 38
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 149.2793

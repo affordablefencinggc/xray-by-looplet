@@ -9,8 +9,8 @@ const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf
 const SHA = "b".repeat(64);
 const binding = { projectId: "job-1", documentId: "doc-1", sourceSha256: SHA };
 const camera = { position: [10, 20, 30] as const, target: [1, 2, 3] as const, up: [0, 1, 0] as const, zoom: 1, near: 0.001, far: 1e14, projectionMatrix: Array.from({ length: 16 }, (_, i) => (i % 5 === 0 ? 1 : 0)) };
-const input = (extra: Partial<Parameters<typeof traceViewInput>[0]> = {}) => traceViewInput({ binding, mode: "plan-trace", sceneSha256: "c".repeat(64), wireframe: true, roofVisible: false, plan: false, selection: null, camera, ...extra });
-const pending = (extra: Partial<ModelViewSnapshot> = {}) => ({ schema: "xray.model-view/v3", ...input(), capturedAt: new Date(0).toISOString(), annotation: "", ...extra }) as unknown as ModelViewSnapshot;
+const input = (extra: Partial<Parameters<typeof traceViewInput>[0]> = {}) => traceViewInput({ binding, mode: "plan-trace", sceneSha256: "c".repeat(64), wireframe: true, roofVisible: false, plan: false, selection: null, visibility: { hidden: [] }, camera, ...extra });
+const pending = (extra: Partial<ModelViewSnapshot> = {}) => ({ schema: "xray.model-view/v4", ...input(), capturedAt: new Date(0).toISOString(), annotation: "", ...extra }) as unknown as ModelViewSnapshot;
 
 test("the trace's view is a view the record store accepts, even though the viewer's far plane is 1e14", () => {
   const value = input();
@@ -18,6 +18,8 @@ test("the trace's view is a view the record store accepts, even though the viewe
   assert.doesNotThrow(() => assertValidModelViewInput(value as never));
   assert.equal(value.sceneId, "plan-trace");
   assert.equal(value.view.roof, false);
+  const filtered = input({ visibility: { hidden: ["layer:brick", "phase:before"] } });
+  assert.deepEqual(filtered.visibility.hidden, ["layer:brick", "phase:before"]);
   assert.equal(input({ mode: "framing" }).sceneId, "trace-framing");
   assert.equal(input({ plan: true }).view.plan, true);
   const planView = input({ plan: true });
@@ -56,7 +58,8 @@ test("a restore request means: ignore, wait, stale or apply, for the trace viewe
 test("the trace viewer publishes its camera and applies a saved view; the Model viewer sends the restore to it; the record page no longer calls the trace unrecordable", () => {
   const viewer = read("./SourceModelViewer.tsx");
   assert.match(viewer, /publishModelView\(traceViewInput\(\{/);
-  assert.match(viewer, /roofVisible: !hiddenKindsRef\.current\.has\("roof"\)/);
+  assert.match(viewer, /roofVisible: !visibilityRef\.current\.hidden\.includes\("kind:roof"\)/);
+  assert.match(viewer, /visibility: visibilityRef\.current/);
   assert.match(viewer, /controlsRef\.current\.restoreCamera\(pending\.camera\);\s+clearViewRestore\(\);/);
   assert.match(viewer, /if \(action === "stale"\) \{ clearViewRestore\(\); setRestoreNote\(TRACE_RESTORE_STALE\); return; \}/);
   assert.doesNotMatch(viewer, /camera\.far = c\.far/, "a restore leaves the viewer's own near and far alone");
