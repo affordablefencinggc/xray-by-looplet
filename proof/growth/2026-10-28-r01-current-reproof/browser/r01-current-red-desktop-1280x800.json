@@ -1,0 +1,142 @@
+{
+  "schema": "xray.r01.orbit-pan-zoom-fit/v1",
+  "baseUrl": "http://127.0.0.1:8214/",
+  "mode": "red",
+  "startedAt": "2026-10-28T05:55:46.399Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "Synthetic-Printed-Scale-Plan.pdf": {
+      "path": "proof/growth/2026-10-25-plan-trace-always-ask/fixture/Synthetic-Printed-Scale-Plan.pdf",
+      "sha256": "c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198"
+    }
+  },
+  "source": {
+    "commit": "006b19edc6de9f0427574385adebaa573a90bd64",
+    "subject": "merge integration 6bdf2f33 before Topic 3 reproof # checkpoint: topic3-sync",
+    "changes": "M src/studio/SourceModelViewer.tsx"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800 / plan-trace",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "traced synthetic plan (Visualise)",
+          "steps": [
+            {
+              "id": "opens-with-the-whole-model-in-view",
+              "pass": true,
+              "text": "box 454,188-831,366 centre 643,277 in a 1278x480 canvas"
+            },
+            {
+              "id": "orbit-drag-turns-the-model",
+              "pass": true,
+              "text": "hash 14916745 -> 860811047; box 444,89-817,446 centre 631,268 in a 1278x480 canvas"
+            },
+            {
+              "id": "pan-drag-moves-the-model",
+              "pass": true,
+              "text": "centre x 631 -> 781"
+            },
+            {
+              "id": "wheel-zooms-in",
+              "pass": true,
+              "text": "box area 131769 -> 256300"
+            },
+            {
+              "id": "wheel-zooms-out",
+              "pass": true,
+              "text": "box area 256300 -> 53360"
+            },
+            {
+              "id": "fit-restores-the-opening-view",
+              "pass": false,
+              "text": "box 375,110-748,305 centre 562,208 in a 1278x480 canvas; opened with centre 643,277"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "traced synthetic plan (Visualise): as it opens",
+      "file": "runs-red/desktop-1280x800/plan-trace-01-opens.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 83978,
+      "sha256": "7bafdf563d0aa3cc29c28c3d3cc24efc4917276c79fa6d171b6e725173c4b475"
+    },
+    {
+      "kind": "traced synthetic plan (Visualise): after an orbit drag, a pan and wheel zoom",
+      "file": "runs-red/desktop-1280x800/plan-trace-02-orbited-panned-zoomed.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 85771,
+      "sha256": "04ad87727999219dd7e1fe9d2515f8d187351f91368e7743d089ff40882a8c0d"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800 / plan-trace",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "traced synthetic plan (Visualise)",
+      "steps": [
+        {
+          "id": "opens-with-the-whole-model-in-view",
+          "pass": true,
+          "text": "box 454,188-831,366 centre 643,277 in a 1278x480 canvas"
+        },
+        {
+          "id": "orbit-drag-turns-the-model",
+          "pass": true,
+          "text": "hash 14916745 -> 860811047; box 444,89-817,446 centre 631,268 in a 1278x480 canvas"
+        },
+        {
+          "id": "pan-drag-moves-the-model",
+          "pass": true,
+          "text": "centre x 631 -> 781"
+        },
+        {
+          "id": "wheel-zooms-in",
+          "pass": true,
+          "text": "box area 131769 -> 256300"
+        },
+        {
+          "id": "wheel-zooms-out",
+          "pass": true,
+          "text": "box area 256300 -> 53360"
+        },
+        {
+          "id": "fit-restores-the-opening-view",
+          "pass": false,
+          "text": "box 375,110-748,305 centre 562,208 in a 1278x480 canvas; opened with centre 643,277"
+        }
+      ]
+    }
+  ],
+  "failure": "desktop-1280x800 / plan-trace: fit-restores-the-opening-view: box 375,110-748,305 centre 562,208 in a 1278x480 canvas; opened with centre 643,277",
+  "finishedAt": "2026-10-28T05:56:06.885Z"
+}
