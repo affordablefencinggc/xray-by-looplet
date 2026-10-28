@@ -96,21 +96,35 @@ export function parseModelPresentation(raw: string): ModelPresentation {
 
 export function readModelPresentation(storage: ModelPresentationStorage | null, identity: ModelPresentationIdentity): ModelPresentation | null {
   if (!storage) return null;
-  const raw = storage.getItem(modelPresentationStorageKey(identity));
-  return raw === null ? null : parseModelPresentation(raw);
+  const expected = identitySchema.parse(identity);
+  const raw = storage.getItem(modelPresentationStorageKey(expected));
+  if (raw === null) return null;
+  const record = parseModelPresentation(raw);
+  if (record.projectId !== expected.projectId || record.documentId !== expected.documentId || record.sourceSha256 !== expected.sourceSha256 ||
+      record.sceneId !== expected.sceneId || record.sceneSha256 !== expected.sceneSha256)
+    throw Error("Model presentation belongs to a different project, drawing or model revision.");
+  return record;
 }
 
 export function writeModelPresentation(storage: ModelPresentationStorage | null, record: ModelPresentation): boolean {
   try {
     if (!storage) return false;
     const valid = validatePresentation(record);
-    storage.setItem(modelPresentationStorageKey({
+    const identity = {
       projectId: valid.projectId,
       documentId: valid.documentId,
       sourceSha256: valid.sourceSha256,
       sceneId: valid.sceneId,
       sceneSha256: valid.sceneSha256,
-    }), modelPresentationArchive(valid));
+    };
+    const key = modelPresentationStorageKey(identity);
+    const existing = storage.getItem(key);
+    if (existing !== null) {
+      const current = parseModelPresentation(existing);
+      if (current.projectId !== identity.projectId || current.documentId !== identity.documentId || current.sourceSha256 !== identity.sourceSha256 ||
+          current.sceneId !== identity.sceneId || current.sceneSha256 !== identity.sceneSha256) return false;
+    }
+    storage.setItem(key, modelPresentationArchive(valid));
     return true;
   } catch { return false; }
 }

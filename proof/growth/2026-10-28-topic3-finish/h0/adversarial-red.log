@@ -1,0 +1,208 @@
+Command: node --experimental-strip-types --test src/studio/persistence/adversarialStores.test.ts src/studio/persistence/adversarialCancelFiles.test.ts
+Exit: 1
+
+✔ every file in the source that can cancel something is in the cancel register or classified as view-only, and every registered file still can (64.3952ms)
+✔ every operation that stores the person's work is covered by a test that mentions cancelling or aborting, or is on the explicit untested list (1.419ms)
+✔ cancelling the material scan or the AI review reaches the saved register only through a guard that throws first (pinned in the source) (0.3787ms)
+✔ a staged restore can be cancelled only before it starts writing, and cancelling touches neither the project records nor the journal history (1.9094ms)
+✔ a cancelled bill of materials build keeps the previous snapshot, in memory and after it is saved and read back (23.7843ms)
+✔ a cancelled CAD conversion never reaches the converter, and an import preview writes nothing until it is applied (3.1228ms)
+✔ a project backup file: every hostile text is refused with an Error, and nothing is written (8.135ms)
+✔ a portable archive: empty, tiny, random, truncated and non-archive files are refused with an Error (5.109ms)
+✔ the other files a person opens: the material register backup, takeoff backup, saved design, DXF, site and plan are refused or read as nothing, never written (4.0912ms)
+✔ every source file that gives the person a file chooser is in the file-entry register with its parser and its hostile-file cover, and every registered file still has one (57.0479ms)
+✔ architect design: an empty store loads as empty, and a valid record round-trips (5.9571ms)
+✔ architect design: hostile stored bytes never throw, never change the store, and are never overwritten (4.4597ms)
+✔ architect design: another project's record under this key is blocked, not adopted (0.2732ms)
+✔ architect design: a stale writer is refused and the newer bytes survive (0.3078ms)
+✔ architect design: a failing write (quota) leaves the stored bytes as they were (0.4508ms)
+✔ project materials: an empty store loads as empty, and a valid record round-trips (0.9768ms)
+✔ project materials: hostile stored bytes never throw, never change the store, and are never overwritten (0.4321ms)
+✔ project materials: another project's record under this key is blocked, not adopted (0.1379ms)
+✔ project materials: a stale writer is refused and the newer bytes survive (0.1532ms)
+✔ project materials: a failing write (quota) leaves the stored bytes as they were (0.3406ms)
+✔ source takeoff: an empty store loads as empty, and a valid record round-trips (2.9807ms)
+✔ source takeoff: hostile stored bytes never throw, never change the store, and are never overwritten (1.4619ms)
+✔ source takeoff: another project's record under this key is blocked, not adopted (0.1952ms)
+✔ source takeoff: a stale writer is refused and the newer bytes survive (0.2702ms)
+✔ source takeoff: a failing write (quota) leaves the stored bytes as they were (0.3218ms)
+✔ price books: an empty store loads as empty, and a valid record round-trips (1.3933ms)
+✔ price books: hostile stored bytes never throw, never change the store, and are never overwritten (4.0629ms)
+✔ price books: another project's record under this key is blocked, not adopted (0.1081ms)
+✔ price books: a stale writer is refused and the newer bytes survive (0.0901ms)
+✔ price books: a failing write (quota) leaves the stored bytes as they were (0.3112ms)
+✔ component inventory: an empty store loads as empty, and a valid record round-trips (1.3987ms)
+✔ component inventory: hostile stored bytes never throw, never change the store, and are never overwritten (1.1167ms)
+✔ component inventory: another project's record under this key is blocked, not adopted (0.0881ms)
+✔ component inventory: a stale writer is refused and the newer bytes survive (0.0982ms)
+✔ component inventory: a failing write (quota) leaves the stored bytes as they were (0.1749ms)
+✔ project record: an empty store loads as empty, and a valid record round-trips (5.2721ms)
+✔ project record: hostile stored bytes never throw, never change the store, and are never overwritten (0.7228ms)
+✔ project record: a stale writer is refused and the newer bytes survive (5.4529ms)
+✔ project record: a failing write (quota) leaves the stored bytes as they were (2.9529ms)
+✔ reference price sheet: an empty store loads as empty, and a valid record round-trips (0.4073ms)
+✔ reference price sheet: hostile stored bytes never throw, never change the store, and are never overwritten (6.0745ms)
+✔ reference price sheet: a stale writer is refused and the newer bytes survive (0.4285ms)
+✔ reference price sheet: a failing write (quota) leaves the stored bytes as they were (0.2772ms)
+✔ connection trial: an empty store loads as empty, and a valid record round-trips (1.1796ms)
+✔ connection trial: hostile stored bytes never throw, never change the store, and are never overwritten (0.8806ms)
+✔ connection trial: another project's record under this key is blocked, not adopted (0.186ms)
+✔ connection trial: a stale writer is refused and the newer bytes survive (0.1784ms)
+✔ connection trial: a failing write (quota) leaves the stored bytes as they were (0.2983ms)
+✔ bill of materials state: an empty store loads as empty, and a valid record round-trips (0.2574ms)
+✔ bill of materials state: hostile stored bytes never throw, never change the store, and are never overwritten (0.4176ms)
+✔ bill of materials state: another project's record under this key is blocked, not adopted (0.117ms)
+✔ bill of materials state: a stale writer is refused and the newer bytes survive (0.0877ms)
+✔ bill of materials state: a failing write (quota) leaves the stored bytes as they were (0.1245ms)
+✔ migration audit: an empty store loads as empty, and a valid record round-trips (0.6348ms)
+✔ migration audit: hostile stored bytes never throw, never change the store, and are never overwritten (0.2235ms)
+✔ migration audit: another project's record under this key is blocked, not adopted (0.1333ms)
+✔ migration audit: a failing write (quota) leaves the stored bytes as they were (0.3535ms)
+✔ sheet references: an empty store loads as empty, and a valid record round-trips (0.2029ms)
+✔ sheet references: hostile stored bytes never throw, never change the store, and are never overwritten (0.2138ms)
+✔ sheet references: another project's record under this key is blocked, not adopted (0.0599ms)
+✔ sheet references: a stale writer is refused and the newer bytes survive (0.0507ms)
+✔ sheet references: a failing write (quota) leaves the stored bytes as they were (0.0606ms)
+✔ model revision history: an empty store loads as empty, and a valid record round-trips (1.9105ms)
+✖ model revision history: hostile stored bytes never throw, never change the store, and are never overwritten (1.1964ms)
+✔ model revision history: another project's record under this key is blocked, not adopted (0.2953ms)
+✔ model revision history: a failing write (quota) leaves the stored bytes as they were (0.6568ms)
+✔ model issues: an empty store loads as empty, and a valid record round-trips (1.6993ms)
+✖ model issues: hostile stored bytes never throw, never change the store, and are never overwritten (0.5029ms)
+✔ model issues: another project's record under this key is blocked, not adopted (0.3373ms)
+✔ model issues: a failing write (quota) leaves the stored bytes as they were (0.3887ms)
+✔ model presentation: an empty store loads as empty, and a valid record round-trips (0.7724ms)
+✖ model presentation: hostile stored bytes never throw, never change the store, and are never overwritten (0.4035ms)
+✖ model presentation: another project's record under this key is blocked, not adopted (0.3811ms)
+✔ model presentation: a failing write (quota) leaves the stored bytes as they were (1.2426ms)
+✔ the project library registry refuses to rewrite an unreadable library and keeps its bytes (1.2192ms)
+✔ every persisted data store has an adversarial adapter: a new key family fails this test until it is covered (51.1204ms)
+✔ project workspace settings: an empty store reads as the defaults without writing, and a saved value reads back (0.2728ms)
+✔ project workspace settings: hostile stored bytes never throw, never change the store, and are read as the defaults (0.177ms)
+✔ project workspace settings: another project's record under this key is not adopted (0.0646ms)
+✔ project workspace settings: a failing write (quota) leaves the stored bytes as they were (0.0664ms)
+✔ building appearance: an empty store reads as the defaults without writing, and a saved value reads back (0.2973ms)
+✔ building appearance: hostile stored bytes never throw, never change the store, and are read as the defaults (0.1482ms)
+✔ building appearance: another project's record under this key is not adopted (0.07ms)
+✔ building appearance: a failing write (quota) leaves the stored bytes as they were (0.0556ms)
+✔ framing defaults: an empty store reads as the defaults without writing, and a saved value reads back (0.3433ms)
+✔ framing defaults: hostile stored bytes never throw, never change the store, and are read as the defaults (0.1607ms)
+✔ framing defaults: another project's record under this key is not adopted (0.0804ms)
+✔ framing defaults: a failing write (quota) leaves the stored bytes as they were (0.0524ms)
+✔ recorded model view: an empty store reads as the defaults without writing, and a saved value reads back (0.3407ms)
+✔ recorded model view: hostile stored bytes never throw, never change the store, and are read as the defaults (0.1019ms)
+✔ recorded model view: another project's record under this key is not adopted (0.1022ms)
+✔ recorded model view: a failing write (quota) leaves the stored bytes as they were (0.0905ms)
+✔ fencing recipe state: hostile stored bytes are reported, never change the store, and are copied aside before a save replaces them (46.1264ms)
+✔ export log: hostile bytes read as empty without writing, are kept aside before a new entry, another project's log is not shown, and a full store changes nothing (2.5719ms)
+✔ architect design: a write that hits the browser's quota says storage is full and keeps the stored bytes (0.3951ms)
+✔ bill of materials state: unreadable stored bytes are copied to a recovery key before a save replaces them (0.1519ms)
+✔ storageFailure: a full browser is said in words from either browser message, an empty reason is not a bare colon, and other reasons pass through (0.4436ms)
+✔ plain words: the connection trial, sheet references and project materials say storage is full instead of quoting the browser (0.3692ms)
+✔ export log: a download whose entry could not be stored raises a not-logged event; a stored one raises the logged event (23.8492ms)
+ℹ tests 99
+ℹ suites 0
+ℹ pass 95
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 599.395
+
+✖ failing tests:
+
+test at src\studio\persistence\adversarialStores.test.ts:223:3
+✖ model revision history: hostile stored bytes never throw, never change the store, and are never overwritten (1.1964ms)
+  AssertionError [ERR_ASSERTION]: not JSON at all: a blocked store must not be overwritten by a save
+  + actual - expected
+  
+    {
+  +   'xray:model-revisions:v1:job-adversarial:model-a': '{"format":"xray.model-revisions/v1","projectId":"job-adversarial","sceneId":"model-a","revisions":[{"schema":"xray.model-revision/1","id":"revision-Saved","label":"Saved","identity":{"projectId":"job-adversarial","documentId":"drawing-a","sourceSha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","sceneId":"model-a","sceneSha256":"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"},"capturedAt":"2026-10-28T00:00:00.000Z","objects":[{"id":"wall-a","label":"Wall A","fingerprint":"18a04ddabda790cd"}]},{"schema":"xray.model-revision/1","id":"revision-Saved second","label":"Saved second","identity":{"projectId":"job-adversarial","documentId":"drawing-a","sourceSha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","sceneId":"model-a","sceneSha256":"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"},"capturedAt":"2026-10-28T00:00:00.000Z","objects":[{"id":"wall-a","label":"Wall A","fingerprint":"18a04ddabda790cd"}]}]}'
+  -   'xray:model-revisions:v1:job-adversarial:model-a': 'this is not json {{{'
+    }
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b/src/studio/persistence/adversarialStores.test.ts:234:46)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { 'xray:model-revisions:v1:job-adversarial:model-a': '{"format":"xray.model-revisions/v1","projectId":"job-adversarial","sceneId":"model-a","revisions":[{"schema":"xray.model-revision/1","id":"revision-Saved","label":"Saved","identity":{"projectId":"job-adversarial","documentId":"drawing-a","sourceSha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","sceneId":"model-a","sceneSha256":"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"},"capturedAt":"2026-10-28T00:00:00.000Z","objects":[{"id":"wall-a","label":"Wall A","fingerprint":"18a04ddabda790cd"}]},{"schema":"xray.model-revision/1","id":"revision-Saved second","label":"Saved second","identity":{"projectId":"job-adversarial","documentId":"drawing-a","sourceSha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","sceneId":"model-a","sceneSha256":"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"},"capturedAt":"2026-10-28T00:00:00.000Z","objects":[{"id":"wall-a","label":"Wall A","fingerprint":"18a04ddabda790cd"}]}]}' },
+    expected: { 'xray:model-revisions:v1:job-adversarial:model-a': 'this is not json {{{' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\persistence\adversarialStores.test.ts:223:3
+✖ model issues: hostile stored bytes never throw, never change the store, and are never overwritten (0.5029ms)
+  AssertionError [ERR_ASSERTION]: not JSON at all: a blocked store must not be overwritten by a save
+  + actual - expected
+  
+    {
+  +   'xray:model-issues:v1:job-adversarial': '{"format":"xray.model-issues/v1","projectId":"job-adversarial","issues":[{"schema":"xray.model-issue/1","id":"issue-Updated issue","projectId":"job-adversarial","title":"Updated issue","author":"Review name","status":"open","dueDate":null,"references":["wall-a"],"modelRevision":"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc","modelView":"{\\"schema\\":\\"xray.model-view/v5\\",\\"projectId\\":\\"job-adversarial\\",\\"documentId\\":\\"drawing-a\\",\\"sourceSha256\\":\\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\",\\"sceneId\\":\\"model-a\\",\\"sceneSha256\\":\\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\\",\\"view\\":{\\"wireframe\\":false,\\"roof\\":true,\\"cutaway\\":false,\\"explode\\":false,\\"plan\\":false,\\"level\\":\\"all\\"},\\"visibility\\":{\\"hidden\\":[]},\\"section\\":{\\"box\\":{\\"enabled\\":false,\\"min\\":[0,0,0],\\"max\\":[1,1,1]},\\"plane\\":{\\"enabled\\":false,\\"axis\\":\\"y\\",\\"offset\\":0.5,\\"keep\\":\\"positive\\"}},\\"capturedAt\\":\\"2026-10-28T08:16:20.787Z\\",\\"selection\\":\\"wall-a\\",\\"annotation\\":\\"\\",\\"camera\\":{\\"projection\\":\\"perspective\\",\\"position\\":[2,2,2],\\"target\\":[0,0,0],\\"up\\":[0,1,0],\\"zoom\\":1,\\"near\\":0.1,\\"far\\":100,\\"projectionMatrix\\":[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]}}","comments":[],"createdAt":"2026-10-28T00:00:00.000Z","updatedAt":"2026-10-28T00:00:00.000Z"}]}'
+  -   'xray:model-issues:v1:job-adversarial': 'this is not json {{{'
+    }
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b/src/studio/persistence/adversarialStores.test.ts:234:46)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { 'xray:model-issues:v1:job-adversarial': '{"format":"xray.model-issues/v1","projectId":"job-adversarial","issues":[{"schema":"xray.model-issue/1","id":"issue-Updated issue","projectId":"job-adversarial","title":"Updated issue","author":"Review name","status":"open","dueDate":null,"references":["wall-a"],"modelRevision":"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc","modelView":"{\\"schema\\":\\"xray.model-view/v5\\",\\"projectId\\":\\"job-adversarial\\",\\"documentId\\":\\"drawing-a\\",\\"sourceSha256\\":\\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\",\\"sceneId\\":\\"model-a\\",\\"sceneSha256\\":\\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\\",\\"view\\":{\\"wireframe\\":false,\\"roof\\":true,\\"cutaway\\":false,\\"explode\\":false,\\"plan\\":false,\\"level\\":\\"all\\"},\\"visibility\\":{\\"hidden\\":[]},\\"section\\":{\\"box\\":{\\"enabled\\":false,\\"min\\":[0,0,0],\\"max\\":[1,1,1]},\\"plane\\":{\\"enabled\\":false,\\"axis\\":\\"y\\",\\"offset\\":0.5,\\"keep\\":\\"positive\\"}},\\"capturedAt\\":\\"2026-10-28T08:16:20.787Z\\",\\"selection\\":\\"wall-a\\",\\"annotation\\":\\"\\",\\"camera\\":{\\"projection\\":\\"perspective\\",\\"position\\":[2,2,2],\\"target\\":[0,0,0],\\"up\\":[0,1,0],\\"zoom\\":1,\\"near\\":0.1,\\"far\\":100,\\"projectionMatrix\\":[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]}}","comments":[],"createdAt":"2026-10-28T00:00:00.000Z","updatedAt":"2026-10-28T00:00:00.000Z"}]}' },
+    expected: { 'xray:model-issues:v1:job-adversarial': 'this is not json {{{' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\persistence\adversarialStores.test.ts:223:3
+✖ model presentation: hostile stored bytes never throw, never change the store, and are never overwritten (0.4035ms)
+  AssertionError [ERR_ASSERTION]: not JSON at all: a blocked store must not be overwritten by a save
+  + actual - expected
+  
+    {
+  +   'xray:model-presentation:v1:job-adversarial:drawing-a:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa:model-a:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc': '{"schema":"xray.model-presentation/1","id":"presentation-updated","projectId":"job-adversarial","documentId":"drawing-a","sourceSha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","sceneId":"model-a","sceneSha256":"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc","createdAt":"2026-10-28T00:00:00.000Z","view":"{\\"schema\\":\\"xray.model-view/v5\\",\\"projectId\\":\\"job-adversarial\\",\\"documentId\\":\\"drawing-a\\",\\"sourceSha256\\":\\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\",\\"sceneId\\":\\"model-a\\",\\"sceneSha256\\":\\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\\",\\"view\\":{\\"wireframe\\":false,\\"roof\\":true,\\"cutaway\\":false,\\"explode\\":false,\\"plan\\":false,\\"level\\":\\"all\\"},\\"visibility\\":{\\"hidden\\":[]},\\"section\\":{\\"box\\":{\\"enabled\\":false,\\"min\\":[0,0,0],\\"max\\":[1,1,1]},\\"plane\\":{\\"enabled\\":false,\\"axis\\":\\"y\\",\\"offset\\":0.5,\\"keep\\":\\"positive\\"}},\\"capturedAt\\":\\"2026-10-28T08:16:20.789Z\\",\\"selection\\":\\"wall-a\\",\\"annotation\\":\\"\\",\\"camera\\":{\\"projection\\":\\"perspective\\",\\"position\\":[2,2,2],\\"target\\":[0,0,0],\\"up\\":[0,1,0],\\"zoom\\":1,\\"near\\":0.1,\\"far\\":100,\\"projectionMatrix\\":[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]}}","comments":[],"decisions":[]}'
+  -   'xray:model-presentation:v1:job-adversarial:drawing-a:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa:model-a:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc': 'this is not json {{{'
+    }
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b/src/studio/persistence/adversarialStores.test.ts:234:46)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { 'xray:model-presentation:v1:job-adversarial:drawing-a:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa:model-a:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc': '{"schema":"xray.model-presentation/1","id":"presentation-updated","projectId":"job-adversarial","documentId":"drawing-a","sourceSha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","sceneId":"model-a","sceneSha256":"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc","createdAt":"2026-10-28T00:00:00.000Z","view":"{\\"schema\\":\\"xray.model-view/v5\\",\\"projectId\\":\\"job-adversarial\\",\\"documentId\\":\\"drawing-a\\",\\"sourceSha256\\":\\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\",\\"sceneId\\":\\"model-a\\",\\"sceneSha256\\":\\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\\",\\"view\\":{\\"wireframe\\":false,\\"roof\\":true,\\"cutaway\\":false,\\"explode\\":false,\\"plan\\":false,\\"level\\":\\"all\\"},\\"visibility\\":{\\"hidden\\":[]},\\"section\\":{\\"box\\":{\\"enabled\\":false,\\"min\\":[0,0,0],\\"max\\":[1,1,1]},\\"plane\\":{\\"enabled\\":false,\\"axis\\":\\"y\\",\\"offset\\":0.5,\\"keep\\":\\"positive\\"}},\\"capturedAt\\":\\"2026-10-28T08:16:20.789Z\\",\\"selection\\":\\"wall-a\\",\\"annotation\\":\\"\\",\\"camera\\":{\\"projection\\":\\"perspective\\",\\"position\\":[2,2,2],\\"target\\":[0,0,0],\\"up\\":[0,1,0],\\"zoom\\":1,\\"near\\":0.1,\\"far\\":100,\\"projectionMatrix\\":[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]}}","comments":[],"decisions":[]}' },
+    expected: { 'xray:model-presentation:v1:job-adversarial:drawing-a:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa:model-a:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc': 'this is not json {{{' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\persistence\adversarialStores.test.ts:241:40
+✖ model presentation: another project's record under this key is blocked, not adopted (0.3811ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b/src/studio/persistence/adversarialStores.test.ts:245:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

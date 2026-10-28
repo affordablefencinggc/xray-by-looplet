@@ -166,7 +166,11 @@ export function readModelRevisions(storage: ModelRevisionStorage | null, project
 export function writeModelRevisions(storage: ModelRevisionStorage | null, projectId: string, sceneId: string, revisions: readonly ModelRevision[]): boolean {
   try {
     if (!storage) return false;
-    storage.setItem(modelRevisionStorageKey(projectId, sceneId), modelRevisionArchive(projectId, sceneId, revisions));
+    const key = modelRevisionStorageKey(projectId, sceneId);
+    const existing = storage.getItem(key);
+    // Do not replace bytes that this reader cannot validate. A failed parse is a held data error, not an empty revision list.
+    if (existing !== null) parseModelRevisionArchive(existing, projectId, sceneId);
+    storage.setItem(key, modelRevisionArchive(projectId, sceneId, revisions));
     return true;
   } catch { return false; }
 }

@@ -167,7 +167,11 @@ export function readModelIssues(storage: ModelIssueStorage | null, projectId: st
 export function writeModelIssues(storage: ModelIssueStorage | null, projectId: string, issues: readonly ModelIssue[]): boolean {
   try {
     if (!storage) return false;
-    storage.setItem(modelIssueStorageKey(projectId), modelIssueArchive(projectId, issues));
+    const key = modelIssueStorageKey(projectId);
+    const existing = storage.getItem(key);
+    // Preserve unreadable or foreign issue bytes until the person chooses a recovery path.
+    if (existing !== null) parseModelIssueArchive(existing, projectId);
+    storage.setItem(key, modelIssueArchive(projectId, issues));
     return true;
   } catch { return false; }
 }
