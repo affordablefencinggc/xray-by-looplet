@@ -10,8 +10,8 @@
 //    each side), captured focused and then blurred, must differ in pixels;
 //  - not be wholly hidden: of a 5x5 grid of points over it (after the browser scrolls it into view),
 //    at least one must hit the element itself (WCAG 2.4.11: not entirely obscured).
-// --expect-red injects a stylesheet that removes every focus indicator, standing in for a
-// regression; the run passes only if every viewport fails.
+// --strip-focus injects a stylesheet that removes every focus indicator, standing in for a
+// regression. --expect-red: the run passes only if every viewport fails.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -47,7 +47,7 @@ async function runOne(spec) {
   });
   currentContext = context;
   await context.addInitScript(() => { Element.prototype.requestPointerLock = function () { return Promise.reject(new DOMException("Pointer lock is off in automated runs", "NotSupportedError")); }; });
-  if (expectRed) await context.addInitScript(() => { addEventListener("DOMContentLoaded", () => { const s = document.createElement("style"); s.textContent = "*:focus, *:focus-visible { outline: none !important; box-shadow: none !important; } *:focus::before, *:focus::after, *:focus-visible::before, *:focus-visible::after { content: none !important; } *:focus, *:focus-visible { background: inherit !important; border-color: inherit !important; }"; document.head.append(s); }); });
+  if (process.argv.includes("--strip-focus")) await context.addInitScript(() => { addEventListener("DOMContentLoaded", () => { const s = document.createElement("style"); s.textContent = "*:focus, *:focus-visible { outline: none !important; box-shadow: none !important; } *:focus::before, *:focus::after, *:focus-visible::before, *:focus-visible::after { content: none !important; } *:focus, *:focus-visible { background: inherit !important; border-color: inherit !important; }"; document.head.append(s); }); });
   const page = context.pages()[0] ?? await context.newPage();
   page.setDefaultTimeout(30_000);
   page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource|status of 422/.test(m.text())) evidence.browserErrors.push(`console[${spec.name}]: ${m.text()}`); });
