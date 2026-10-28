@@ -1,29 +1,29 @@
 2026-10-25-r01-orbit-pan-zoom-fit H0 typecheck and build
-captured: 2026-10-28T02:21:26.134Z
-source.commit: 06a59e701a26879134e2988fbbd1ffe319c1069d
-source.subject: fix(test): the R-07 projection-change case types its fixture camera as either projection, so tsc passes (merge fixup for codex-b T7 review fixes) # checkpoint: t7-merge-tsc-fix
+captured: 2026-10-28T16:14:53.635Z
+source.commit: 7c8da890ba565f4929867081c696cfe632a402dd
+source.subject: Merge feature/editor-plotstyles-issue-snapshot (C-13 review fixes) # checkpoint: merge-c13-fixes
 source.changes: (clean)
 $ npm run typecheck
-started: 2026-10-28T02:20:29.944Z
-finished: 2026-10-28T02:20:55.454Z
+started: 2026-10-28T16:10:27.683Z
+finished: 2026-10-28T16:12:16.397Z
 exit: 0
 
 
 
 $ vite build (no db:migrate)
-started: 2026-10-28T02:20:55.454Z
-finished: 2026-10-28T02:21:00.962Z
+started: 2026-10-28T16:12:16.397Z
+finished: 2026-10-28T16:14:25.907Z
 exit: 0
 
-[90m[[90mnitro[90m][39m [32m✔[39m You can deploy this build using [36mnpx nitro deploy --prebuilt[39m
-[build-resources] Local Windows build: below-normal priority; Rayon workers=6.
-(node:49980) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
-(Use `node --trace-deprecation ...` to show where the warning was created)
-[33m[33m[INEFFECTIVE_DYNAMIC_IMPORT] [0mnode_modules/three/examples/jsm/loaders/GLTFLoader.js is dynamically imported by src/studio/SiteImport.tsx but also statically imported by src/studio/FirstPersonArm.ts, dynamic import will not move module into another chunk.
+[33m[33m[PLUGIN_TIMINGS] [0mPlugin hooks ran for 8.0s of this 17.3s build (46%).
+The slowest hooks, timed inside each callback (the wait before a callback starts is excluded, the time it awaits is included):
+  - app-builder:grok-pwa load (10%, 1.7s, 3017 calls)
+  - vite:worker-import-meta-url transform (7%, 1.3s, 1 call)
+  - vite:asset load (7%, 1.3s, 1 call)
+Additional hook time came from the hooks below and from hooks under 1s.
+2 hooks are listed without a time. Their calls overlapped, so the time inside one call includes work from other calls. To find their cost, profile the build with `node --cpu-prof`:
+  - tanstack-start-core:import-protection resolveId (9090 calls)
+  - @tailwindcss/vite:generate:build transform (64 calls)
+See https://rolldown.rs/reference/InputOptions.checks#plugintimings for more details.
 [39m
-[33m[plugin builtin:vite-reporter] 
-(!) Some chunks are larger than 500 kB after minification. Consider:
-- Using dynamic import() to code-split the application
-- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
 
