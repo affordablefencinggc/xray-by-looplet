@@ -9,6 +9,8 @@
 //     connected. Make that run a pipe; the run is reported as the wrong service.
 //  2. H-02: make S-2 400x300 (the size change at J-1 clears); give S-1 a 0.5 m ceiling void (the
 //     void fault clears); raise AHU-1 and J-1 to 3.4 m (the beam clash clears). No issue is left.
+// 2b. Fitting rules: J-1 a cited 0.4 m elbow (its conservative 0.57 m box exceeds a 0.5 m void:
+//     fitting-plenum; with 0.6 m voids it is clean), a 10 m radius (fitting fault), back to 0.4 m.
 //  3. Persistence: reload; the same inputs and the same review come back. Prepare and save a
 //     sealed record; after another reload the saved record is listed.
 //
@@ -135,15 +137,49 @@ async function runOne(spec) {
   check("rules-clear-when-fixed", { issues: fixed });
   await shotAt("topology-03-rules-cleared.png", "S-2 400x300, S-1 void 0.5 m, AHU-1 and J-1 at 3.4 m: beam, plenum and transition cleared", panel.locator('section[aria-label="HVAC coordination result"] h4'));
 
+  // 2b. Fitting rules: J-1 becomes a declared elbow with a cited 0.4 m radius (GR-1 raised to
+  // 3.4 m so the turn is level); then a 10 m radius that would swallow its runs is refused as a
+  // fitting fault; then back to 0.4 m.
+  await type(nodes.getByLabel("nodes 3 Elevation (m)"), "3.4");
+  await choose(nodes.getByLabel("Node 2 type"), "elbow");
+  await type(nodes.getByLabel("Node 2 fitting reference"), "QA synthetic fitting sheet, revision A");
+  await type(nodes.getByLabel("Node 2 fitting dimension"), "0.4");
+  // The elbow's conservative bounding box (0.57 m tall for this 0.3 m duct, by design) exceeds
+  // the smaller ceiling void of its runs: a fitting fault until both voids are 0.6 m.
+  const tooLow = await issuesOf(panel);
+  assert.deepEqual(tooLow, ["J-1: fitting-plenum"], `the elbow must be checked against the ceiling void: ${tooLow.join(" | ")}`);
+  check("elbow-against-ceiling-void", { issues: tooLow });
+  await type(runs.getByLabel("edges 1 Ceiling void (m)"), "0.6");
+  await type(runs.getByLabel("edges 2 Ceiling void (m)"), "0.6");
+  const elbow = await issuesOf(panel);
+  const fittingRow = async () => panel.locator('section[aria-label="HVAC coordination result"] table', { has: page.locator('caption:text-is("Declared coordination fittings")') }).locator("tbody tr").first().locator("th, td").allInnerTexts();
+  assert.deepEqual(elbow, [], `a cited 0.4 m elbow must coordinate cleanly: ${elbow.join(" | ")}`);
+  const elbowCells = await fittingRow();
+  assert.equal(elbowCells[0], "J-1");
+  check("elbow-coordinated", { issues: elbow, fitting: elbowCells });
+  await type(nodes.getByLabel("Node 2 fitting dimension"), "10");
+  const tooBig = await issuesOf(panel);
+  await shotAt("topology-03b-fitting-refused.png", "J-1 elbow radius 10 m: fitting fault", panel.locator("ul.hvac-issues"));
+  assert.ok(tooBig.includes("J-1: fitting"), `an elbow radius that consumes its runs must be a fitting fault: ${tooBig.join(" | ")}`);
+  check("oversized-elbow-refused", { issues: tooBig });
+  await type(nodes.getByLabel("Node 2 fitting dimension"), "0.4");
+  const settled = await issuesOf(panel);
+  assert.deepEqual(settled, []);
+  await shotAt("topology-03c-elbow.png", "J-1 elbow 0.4 m from a cited sheet: in the fitting schedule, no issues", panel.locator('section[aria-label="HVAC coordination result"] table', { has: page.locator('caption:text-is("Declared coordination fittings")') }));
+
   // 3. Persistence across a reload, and in a saved sealed record.
   await page.reload();
   panel = await openHvac();
   const nodesAgain = await openDetails(panel, "Equipment and terminals");
   assert.equal(await nodesAgain.getByLabel("nodes 1 Elevation (m)").inputValue(), "3.4");
   assert.equal(await nodesAgain.getByLabel("nodes 4 id").inputValue(), newId);
+  assert.equal(await nodesAgain.getByLabel("Node 2 type").inputValue(), "elbow");
+  assert.equal(await nodesAgain.getByLabel("Node 2 fitting dimension").inputValue(), "0.4");
   const reloaded = await issuesOf(panel);
-  assert.deepEqual(reloaded, fixed, "the review after a reload must equal the review before it");
-  check("review-survives-reload", { issues: reloaded });
+  assert.deepEqual(reloaded, settled, "the review after a reload must equal the review before it");
+  const elbowAfter = await fittingRow();
+  assert.deepEqual(elbowAfter, elbowCells, "the fitting schedule after a reload must equal the one before it");
+  check("review-survives-reload", { issues: reloaded, fitting: elbowAfter });
   await press(panel.getByRole("button", { name: "Prepare sealed draft package" }));
   const sealed = panel.locator('section[aria-label="Sealed HVAC draft package"]');
   await sealed.waitFor();
