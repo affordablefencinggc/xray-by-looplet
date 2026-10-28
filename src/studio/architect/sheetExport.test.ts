@@ -519,6 +519,7 @@ import { exportMaterialSnapshotPdf } from "./sheets.ts";
 import { printable as printableFromPdfText } from "./pdfText.ts";
 
 const TICK = String.fromCharCode(0x2713);
+const O_MACRON = String.fromCharCode(0x14c), A_MACRON = String.fromCharCode(0x101), COMBINING_ACUTE = String.fromCharCode(0x301), E_ACUTE = String.fromCharCode(0xe9);
 const textsOf = async (bytes: Uint8Array) => (await textRuns(bytes)).map((r) => r.text);
 
 test("PDF text: every field of the title block may hold a character the font cannot draw: the sheet PDF is made and prints a question mark in its place", async () => {
@@ -548,9 +549,9 @@ test("PDF text: a field that is too long is fitted after its unusable characters
 
 test("PDF text: a macron (a Maori place name) prints as a question mark, and a letter typed as a base letter and a combining accent prints as the one letter the font has", async () => {
   const p = demonstration("pdf-text-macron");
-  p.address = "Ōtāhuhu, Māngere and Café";
+  p.address = `${O_MACRON}t${A_MACRON}huhu, M${A_MACRON}ngere and Cafe${COMBINING_ACUTE}`;
   const texts = await textsOf(await exportDrawingPdf(p));
-  assert.ok(texts.includes("?t?huhu, M?ngere and Café"), texts.filter((t) => /huhu|ngere/.test(t)).join(" | "));
+  assert.ok(texts.includes(`?t?huhu, M?ngere and Caf${E_ACUTE}`), texts.filter((t) => /huhu|ngere/.test(t)).join(" | "));
 });
 
 test("PDF text: a room label and a level name with a character the font cannot draw print with a question mark in the plan and in the viewport caption", async () => {
@@ -591,11 +592,11 @@ test("PDF text: the material snapshot PDF is made for a wall named, and a slab k
 });
 
 test("PDF text: printable() composes first: a base letter and a combining accent become the one letter the font has, a sign that composes to a letter is that letter, and the sheet callouts use the same function", () => {
-  assert.equal(printableFromPdfText("Café"), "Café");
-  assert.equal(printableFromPdfText("Å"), "Å", "the angstrom sign composes to the letter A with a ring");
-  assert.equal(printableFromPdfText("x́"), "x?", "an accent with no composed form in the font is a question mark after its letter");
-  assert.equal(printableFromPdfText("Ō"), "?", "a letter the font has not got, composed or not");
-  assert.equal(printableFromPdfText("क़"), "??", "a letter that Unicode writes as two characters (a composition exclusion) prints two question marks");
+  assert.equal(printableFromPdfText(`Cafe${COMBINING_ACUTE}`), `Caf${E_ACUTE}`);
+  assert.equal(printableFromPdfText(String.fromCharCode(0x212b)), String.fromCharCode(0xc5), "the angstrom sign composes to the letter A with a ring");
+  assert.equal(printableFromPdfText(`x${COMBINING_ACUTE}`), "x?", "an accent with no composed form in the font is a question mark after its letter");
+  assert.equal(printableFromPdfText(O_MACRON), "?", "a letter the font has not got, composed or not");
+  assert.equal(printableFromPdfText(String.fromCharCode(0x958)), "??", "a letter that Unicode writes as two characters (a composition exclusion) prints two question marks");
   assert.equal(printable, printableFromPdfText, "sheetCallouts re-exports the one function");
 });
 
