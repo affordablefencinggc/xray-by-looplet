@@ -403,6 +403,12 @@
 .live-assistant-composer:focus-within {
   border-color: #9caabd;
 }
+/* U-05: with the message box focused from the keyboard, the pale border change alone was hard to
+   see (about 2.3:1 on white). The frame takes the same dark ring as the launcher. */
+.live-assistant-composer:has(textarea:focus-visible) {
+  outline: 2px solid var(--assistant-ink);
+  outline-offset: 1px;
+}
 .live-assistant textarea {
   display: block;
   width: 100%;

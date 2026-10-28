@@ -73,3 +73,6 @@ test("the closed Live assistant launcher draws its keyboard focus inside itself,
   const css = read("./assistantPanel.css");
   assert.match(css, /\.live-assistant:not\(\.is-open\) \.live-assistant-launcher:focus-visible \{[^}]*outline: 2px solid var\(--assistant-ink\);[^}]*outline-offset: -4px;/);
 });
+test("the open assistant's message frame shows a dark ring while its box has keyboard focus", () => {
+  assert.match(read("./assistantPanel.css"), /\.live-assistant-composer:has\(textarea:focus-visible\) \{[^}]*outline: 2px solid var\(--assistant-ink\);/);
+});
