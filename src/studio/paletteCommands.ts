@@ -3,7 +3,10 @@ import { INDUSTRY_WORKSHEETS } from "./industries/industryChoice.ts";
 import type { IndustryDraftId } from "./industries/draftStorage.ts";
 
 export type CommandAction = { type: "pane"; pane: Pane } | { type: "worksheet"; industry: IndustryDraftId } | { type: "openPlan" } | { type: "settings" } | { type: "shortcuts" };
-export type PaletteCommand = { id: string; label: string; group: string; keywords: string; action: CommandAction };
+/** Actions that go to something in the open project; CommandPalette carries them out itself. */
+export type ContentAction = { type: "document"; documentId: string } | { type: "sheet"; documentId: string; sheet: number } | { type: "run"; runId: string; sheet: number }
+  | { type: "takeoffItem"; itemId: string; name: string };
+export type PaletteCommand = { id: string; label: string; group: string; keywords: string; action: CommandAction | ContentAction };
 
 /**
  * Navigation commands only: nothing here changes or discards project data. Labels use the names on the tabs, so what a person types is
@@ -62,4 +65,44 @@ export function filterCommands(query: string, commands: readonly PaletteCommand[
 /** Ctrl+K or Cmd+K, with no other modifier. */
 export function isPaletteShortcut(e: { key: string; ctrlKey?: boolean; metaKey?: boolean; altKey?: boolean; shiftKey?: boolean }): boolean {
   return (e.ctrlKey === true || e.metaKey === true) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === "k";
+}
+
+/** What the open project holds, in the shape the command list needs (U-02). */
+export type ProjectContent = {
+  documents: readonly { id: string; name: string; source: string }[];
+  activeDocumentId?: string | null;
+  /** Sheets of the open drawing as Drawings names them; archived (removed) sheets are left out. */
+  sheets: readonly { pageIndex: number; name: string; archived?: boolean }[];
+  runs: readonly { id: string; label: string; sheet: number; lengthM: number }[];
+  takeoffItems: readonly { id: string; name: string; kind: string }[];
+};
+
+const IN_PROJECT = "In this project";
+
+/** Drawings (not the bundled sample), the open drawing's sheets, measured runs and takeoff items, each as a command that goes to it. */
+export function projectCommands(content: ProjectContent): PaletteCommand[] {
+  const drawings = content.documents.filter((d) => d.source !== "sample");
+  const active = drawings.find((d) => d.id === content.activeDocumentId);
+  return [
+    ...drawings.map((d): PaletteCommand => ({ id: `document-${d.id}`, label: `Drawing: ${d.name}`, group: IN_PROJECT, keywords: "drawing plan file", action: { type: "document", documentId: d.id } })),
+    ...(active ? content.sheets.filter((p) => !p.archived).map((p): PaletteCommand => ({
+      id: `sheet-${active.id}-${p.pageIndex}`, label: `Sheet: ${p.name} (${active.name}, page ${p.pageIndex + 1})`, group: IN_PROJECT, keywords: "sheet page",
+      action: { type: "sheet", documentId: active.id, sheet: p.pageIndex },
+    })) : []),
+    ...content.runs.map((r): PaletteCommand => ({
+      id: `run-${r.id}`, label: `Measured run: ${r.label} (${r.lengthM.toFixed(2)} m, sheet ${r.sheet + 1})`, group: IN_PROJECT, keywords: "run length measured",
+      action: { type: "run", runId: r.id, sheet: r.sheet },
+    })),
+    ...content.takeoffItems.map((t): PaletteCommand => ({
+      id: `item-${t.id}`, label: `Takeoff item: ${t.name} (${t.kind})`, group: IN_PROJECT, keywords: "takeoff item",
+      action: { type: "takeoffItem", itemId: t.id, name: t.name },
+    })),
+  ];
+}
+
+/** The list for what is typed: screens and actions first, then project content. Content shows only once something is typed. */
+export function searchCommands(query: string, content?: ProjectContent): PaletteCommand[] {
+  const screens = filterCommands(query);
+  if (!query.trim() || !content) return screens;
+  return [...screens, ...filterCommands(query, projectCommands(content))];
 }

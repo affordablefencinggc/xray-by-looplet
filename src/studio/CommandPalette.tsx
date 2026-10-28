@@ -1,21 +1,51 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { WorkspaceDialog } from "./WorkspaceDialog";
-import { KEYBOARD_SHORTCUTS, filterCommands, type CommandAction, type PaletteCommand } from "./paletteCommands";
+import { KEYBOARD_SHORTCUTS, searchCommands, type CommandAction, type ContentAction, type PaletteCommand, type ProjectContent } from "./paletteCommands";
+import { useStudio } from "./store";
+import { useSheetLifecycle } from "./useSheetLifecycle";
 import "./commandPalette.css";
 
-/** A searchable list of places and actions. Type to filter, Arrow keys to move, Enter to run, Escape to close. */
+/** Focus the takeoff item's name field once the Measure pane has drawn it (a few frames at most). */
+function focusTakeoffItem(name: string, framesLeft = 30) {
+  const field = [...document.querySelectorAll<HTMLInputElement>("input.takeoff-item-name")].find((input) => input.value === name);
+  if (field) { field.scrollIntoView({ block: "center" }); field.focus(); return; }
+  if (framesLeft > 0) requestAnimationFrame(() => focusTakeoffItem(name, framesLeft - 1));
+}
+
+/** Go to a drawing, sheet, measured run or takeoff item in the open project (U-02). */
+async function goToContent(action: ContentAction) {
+  const studio = () => useStudio.getState();
+  const openDrawing = async (documentId: string | undefined) => { if (documentId && studio().job.activeDocumentId !== documentId) await studio().selectDocument(documentId); };
+  if (action.type === "document") { await openDrawing(action.documentId); studio().setPane("sheets"); }
+  else if (action.type === "sheet") { await openDrawing(action.documentId); studio().setPane("measure"); studio().setSheet(action.sheet); }
+  else if (action.type === "run") {
+    await openDrawing(studio().job.runs.find((run) => run.id === action.runId)?.sourceRef?.documentId);
+    studio().setPane("measure"); studio().setSheet(action.sheet); studio().selectRun(action.runId);
+  } else { studio().setPane("measure"); focusTakeoffItem(action.name); }
+}
+
+/** A searchable list of places, actions and, once something is typed, the project's own drawings, sheets, runs and takeoff items. */
 export function CommandPalette({ onClose, onRun }: { onClose: () => void; onRun: (action: CommandAction) => void }) {
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const [help, setHelp] = useState(false);
   const input = useRef<HTMLInputElement>(null);
-  const results = useMemo(() => filterCommands(query), [query]);
+  const job = useStudio((state) => state.job);
+  const activeDocument = job.documents.find((d) => d.id === job.activeDocumentId && d.source !== "sample");
+  const { value: organisation } = useSheetLifecycle(job.id, activeDocument);
+  const content = useMemo((): ProjectContent => ({
+    documents: job.documents, activeDocumentId: job.activeDocumentId, runs: job.runs, takeoffItems: job.takeoffItems ?? [],
+    sheets: organisation?.pages ?? Array.from({ length: activeDocument?.pageCount ?? 0 }, (_, pageIndex) => ({ pageIndex, name: `Sheet ${pageIndex + 1}` })),
+  }), [job, organisation, activeDocument]);
+  const results = useMemo(() => searchCommands(query, content), [query, content]);
   useEffect(() => { setActive(0); }, [query]);
   useEffect(() => { input.current?.focus(); }, [help]);
   const run = (command: PaletteCommand) => {
     if (command.action.type === "shortcuts") { setHelp(true); return; }
     onClose();
-    onRun(command.action);
+    const action = command.action;
+    if (action.type === "document" || action.type === "sheet" || action.type === "run" || action.type === "takeoffItem") void goToContent(action);
+    else onRun(action);
   };
   if (help) return (
     <WorkspaceDialog title="Keyboard shortcuts" onClose={onClose}>
@@ -35,7 +65,7 @@ export function CommandPalette({ onClose, onRun }: { onClose: () => void; onRun:
           aria-controls="command-palette-list"
           aria-activedescendant={results[active] ? "command-" + results[active].id : undefined}
           aria-label="Search commands"
-          placeholder="Type to find a screen or action, for example: price, scale, export"
+          placeholder="Type to find a screen, action, sheet, run or takeoff item, for example: price, scale, export"
           value={query}
           onChange={e => setQuery(e.target.value)}
           onKeyDown={e => {
@@ -52,7 +82,7 @@ export function CommandPalette({ onClose, onRun }: { onClose: () => void; onRun:
             </li>
           ))}
         </ul>
-        {!results.length && <p role="status">No command matches "{query}". Try a tab name such as Takeoff, Estimate or Checks.</p>}
+        {!results.length && <p role="status">Nothing matches "{query}". Try a tab name such as Takeoff, Estimate or Checks, or the name of a sheet, run or takeoff item.</p>}
         <p className="command-palette-hint">Enter runs the highlighted command. Esc closes. Ctrl+K opens this from any screen.</p>
       </div>
     </WorkspaceDialog>
