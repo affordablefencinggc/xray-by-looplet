@@ -137,15 +137,20 @@ export const scenarioSchema = z.object({ id: z.string().uuid(), name: z.string()
 export const takeoffLinkSchema = z.object({ itemId: z.string().min(1).max(120), label: z.string().trim().min(1).max(300), unit: z.string().min(1).max(20),
   quantity: z.string().regex(/^\d{1,10}(?:\.\d{1,6})?$/) }).strict();
 export type TakeoffLink = z.infer<typeof takeoffLinkSchema>;
+const worksheetLineSchema = z.object({ id: z.string().uuid(), bookId: z.string().uuid(), bookRevision: z.number().int().positive(),
+  sourceLine: z.number().int().positive(), quantity: z.string().regex(/^\d{1,10}(?:\.\d{1,6})?$/).refine(v => Number(v) <= 1e9),
+  addedAt: z.string().datetime(), bom: bomLinkSchema.optional(), takeoff: takeoffLinkSchema.optional() }).strict();
+/** E-06: the most recent removal of a whole price book from the priced lines: each removed line exactly, and where it stood, so it can be put back. */
+export const priceBookRemovalUndoSchema = z.object({ bookId: z.string().uuid(), removedAt: z.string().datetime(),
+  lines: z.array(z.object({ index: z.number().int().nonnegative(), line: worksheetLineSchema }).strict()).min(1).max(5000) }).strict();
 export const priceBookLibrarySchema = z.object({
   schema: z.literal("xray.price-books/v1"), jobId: z.string().min(1).max(200), revision: z.number().int().nonnegative(),
   books: z.array(z.object({ id: z.string().uuid(), name: z.string().trim().min(1).max(120), archived: z.boolean(),
     revisions: z.array(revisionSchema).min(1).max(50) }).strict()).max(100),
-  worksheet: z.array(z.object({ id: z.string().uuid(), bookId: z.string().uuid(), bookRevision: z.number().int().positive(),
-    sourceLine: z.number().int().positive(), quantity: z.string().regex(/^\d{1,10}(?:\.\d{1,6})?$/).refine(v => Number(v) <= 1e9),
-    addedAt: z.string().datetime(), bom: bomLinkSchema.optional(), takeoff: takeoffLinkSchema.optional() }).strict()).max(5000),
+  worksheet: z.array(worksheetLineSchema).max(5000),
   bomMappings: z.array(bomMappingSchema).max(500).optional(),
   lastApply: priceBookApplyUndoSchema.optional(),
+  lastRemoval: priceBookRemovalUndoSchema.optional(),
   conversions: z.array(reviewedConversionSchema).max(200).optional(),
   adjustments: estimateAdjustmentsSchema.optional(),
   escalations: z.array(reviewedEscalationSchema).max(200).optional(),
