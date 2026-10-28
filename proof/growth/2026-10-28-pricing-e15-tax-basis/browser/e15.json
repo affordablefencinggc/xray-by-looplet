@@ -1,0 +1,223 @@
+{
+  "schema": "xray.e15.tax-basis/v1",
+  "baseUrl": "http://127.0.0.1:8125/",
+  "mode": "green",
+  "startedAt": "2026-10-28T04:31:48.139Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "9abca7a11518e5f49c1911358c99b88edc5cb490",
+    "subject": "fix(e15): the blank preliminary form no longer preselects \"Tax excluded\"; the tax basis is a typed choice like every other figure",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "blank-form-has-no-tax-basis-chosen",
+              "pass": true,
+              "text": "value \"\", shows \"Choose tax basis\", Tax % field 0, Add disabled true"
+            },
+            {
+              "id": "everything-else-typed-add-still-disabled",
+              "pass": true,
+              "text": "tax basis \"\", Add disabled true"
+            },
+            {
+              "id": "tax-included-chosen-by-keyboard-enables-add",
+              "pass": true,
+              "text": "chosen inclusive, Add disabled false"
+            },
+            {
+              "id": "the-item-is-listed-as-tax-included",
+              "pass": true,
+              "text": "Site establishment: AUD 500.00 Fixed | tax included | source: Synthetic QA estimate Remove"
+            },
+            {
+              "id": "the-next-item-starts-unchosen-again",
+              "pass": true,
+              "text": "tax basis \"\""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "blank-form-has-no-tax-basis-chosen",
+              "pass": true,
+              "text": "value \"\", shows \"Choose tax basis\", Tax % field 0, Add disabled true"
+            },
+            {
+              "id": "everything-else-typed-add-still-disabled",
+              "pass": true,
+              "text": "tax basis \"\", Add disabled true"
+            },
+            {
+              "id": "tax-included-chosen-by-keyboard-enables-add",
+              "pass": true,
+              "text": "chosen inclusive, Add disabled false"
+            },
+            {
+              "id": "the-item-is-listed-as-tax-included",
+              "pass": true,
+              "text": "Site establishment: AUD 500.00 Fixed | tax included | source: Synthetic QA estimate Remove"
+            },
+            {
+              "id": "the-next-item-starts-unchosen-again",
+              "pass": true,
+              "text": "tax basis \"\""
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "the blank Add a preliminary form: the tax basis reads Choose tax basis and Add is disabled",
+      "file": "runs/desktop-1280x800/01-blank-form-choose-tax-basis.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 120379,
+      "sha256": "65de907b4eafcd453d155f098d9124bd1d0487e7ce941714210ae33cb95c647f"
+    },
+    {
+      "kind": "the item added as tax included; the form below is blank again with Choose tax basis",
+      "file": "runs/desktop-1280x800/02-item-added-tax-included.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 122869,
+      "sha256": "35cca90eeb29accef35ff31de8a7c4d11b948892067da0382bb6b9b89c1f48b7"
+    },
+    {
+      "kind": "the blank Add a preliminary form: the tax basis reads Choose tax basis and Add is disabled",
+      "file": "runs/tablet-834x1112/01-blank-form-choose-tax-basis.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 105249,
+      "sha256": "5587a7ff66a9def158dcce36a0d5f22f6adc20d5e65fc4a80c7d6b32c184c6b0"
+    },
+    {
+      "kind": "the item added as tax included; the form below is blank again with Choose tax basis",
+      "file": "runs/tablet-834x1112/02-item-added-tax-included.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 98223,
+      "sha256": "906488239d74160ec9b3e0e2e5d99462dec00826716e0a80bb46998570d1025f"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "blank-form-has-no-tax-basis-chosen",
+          "pass": true,
+          "text": "value \"\", shows \"Choose tax basis\", Tax % field 0, Add disabled true"
+        },
+        {
+          "id": "everything-else-typed-add-still-disabled",
+          "pass": true,
+          "text": "tax basis \"\", Add disabled true"
+        },
+        {
+          "id": "tax-included-chosen-by-keyboard-enables-add",
+          "pass": true,
+          "text": "chosen inclusive, Add disabled false"
+        },
+        {
+          "id": "the-item-is-listed-as-tax-included",
+          "pass": true,
+          "text": "Site establishment: AUD 500.00 Fixed | tax included | source: Synthetic QA estimate Remove"
+        },
+        {
+          "id": "the-next-item-starts-unchosen-again",
+          "pass": true,
+          "text": "tax basis \"\""
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "blank-form-has-no-tax-basis-chosen",
+          "pass": true,
+          "text": "value \"\", shows \"Choose tax basis\", Tax % field 0, Add disabled true"
+        },
+        {
+          "id": "everything-else-typed-add-still-disabled",
+          "pass": true,
+          "text": "tax basis \"\", Add disabled true"
+        },
+        {
+          "id": "tax-included-chosen-by-keyboard-enables-add",
+          "pass": true,
+          "text": "chosen inclusive, Add disabled false"
+        },
+        {
+          "id": "the-item-is-listed-as-tax-included",
+          "pass": true,
+          "text": "Site establishment: AUD 500.00 Fixed | tax included | source: Synthetic QA estimate Remove"
+        },
+        {
+          "id": "the-next-item-starts-unchosen-again",
+          "pass": true,
+          "text": "tax basis \"\""
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-10-28T04:32:04.165Z"
+}
