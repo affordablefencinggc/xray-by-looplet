@@ -168,3 +168,58 @@ test("source-derived evidence cannot be bound without its calibration", () => {
   assert.throws(() => createDuctSourceBinding({ pageIndex: "2", evidenceClass: "traced", reference: "Plan" }, source({ calibrationId: null })), /calibration/);
   assert.throws(() => tracedBinding({ calibrationId: null }), /calibration/);
 });
+
+// H-04: steady-state sensible heating and cooling loads from cited weather, zone and fabric
+// inputs, compared with a benchmark the designer cites. Nothing is defaulted.
+import { calculateHvacLoadsForm, createEmptyHvacLoads, createEmptyLoadElement, createEmptyLoadZone, evaluateHvacLoadsForm } from "./hvacLoads.ts";
+const cite = (value: string, sourceReference = "QA synthetic load brief") => ({ value, sourceReference });
+const blank = () => ({ value: "", sourceReference: "" });
+const element = (elementId: string, area: string, u: string) => ({ ...createEmptyLoadElement(), elementId, area: cite(area), uValue: cite(u, "QA synthetic U-value schedule") });
+const loadZone = (over = {}) => ({ ...createEmptyLoadZone(), zoneId: "Z1", winterIndoorC: cite("21"), summerIndoorC: cite("24"),
+  elements: [element("Wall", "50", "0.5"), element("Window", "10", "3"), element("Roof", "60", "0.25")],
+  ventilationLs: cite("30"), internalGainsW: cite("500"), solarGainsW: cite("400"), ...over });
+const loads = (over = {}) => ({ ...createEmptyHvacLoads(), winterOutdoorC: cite("1", "QA synthetic weather file"), summerOutdoorC: cite("34", "QA synthetic weather file"), airHeatCapacity: cite("1.2", "QA synthetic air property"), zones: [loadZone()], ...over });
+
+test("H-04: a zone's heating and cooling loads are its fabric and ventilation terms at the cited design temperatures", () => {
+  const result = calculateHvacLoadsForm(loads())!;
+  const z = result.zones[0];
+  assert.equal(z.uaWPerK, 70);
+  assert.deepEqual(z.heating, { deltaK: 20, fabricW: 1400, ventilationW: 720, totalW: 2120 });
+  assert.deepEqual(z.cooling, { deltaK: 10, fabricW: 700, ventilationW: 360, internalW: 500, solarW: 400, totalW: 1960 });
+  assert.deepEqual(result.totals, { heatingW: 2120, coolingW: 1960 });
+  assert.deepEqual(result.weather, { winterOutdoorC: 1, summerOutdoorC: 34, source: "QA synthetic weather file" });
+  assert.deepEqual(result.issues, []);
+});
+
+test("H-04: loads are compared with a cited benchmark within a stated tolerance", () => {
+  const result = calculateHvacLoadsForm(loads({ zones: [loadZone({ benchmarkHeatingW: cite("2100", "QA synthetic benchmark case 4"), benchmarkCoolingW: cite("1800", "QA synthetic benchmark case 4"), benchmarkTolerancePercent: cite("2", "QA synthetic benchmark case 4") })] }))!;
+  const b = result.zones[0].benchmark!;
+  assert.equal(b.heating.status, "matches");
+  assert.ok(Math.abs(b.heating.differencePercent! - 0.9523809523809524) < 1e-9);
+  assert.equal(b.cooling.status, "differs");
+  assert.ok(Math.abs(b.cooling.differencePercent! - 8.88888888888889) < 1e-9);
+  assert.equal(b.reference, "QA synthetic benchmark case 4");
+  assert.deepEqual(result.issues, [{ kind: "load-differs-from-benchmark", zoneId: "Z1", load: "cooling", computedW: 1960, benchmarkW: 1800, differencePercent: 8.89, tolerancePercent: 2 }]);
+  const noTolerance = calculateHvacLoadsForm(loads({ zones: [loadZone({ benchmarkHeatingW: cite("2100") })] }))!;
+  assert.equal(noTolerance.zones[0].benchmark!.heating.status, "not-comparable");
+});
+
+test("H-04: a winter design temperature that is not below the indoor one gives no heating load and says so", () => {
+  const result = calculateHvacLoadsForm(loads({ winterOutdoorC: cite("22", "QA synthetic weather file") }))!;
+  assert.equal(result.zones[0].heating, null);
+  assert.equal(result.totals.heatingW, null);
+  assert.deepEqual(result.issues, [{ kind: "no-heating-temperature-difference", zoneId: "Z1", indoorC: 21, outdoorC: 22 }]);
+  // A negative design temperature is read as such.
+  assert.equal(calculateHvacLoadsForm(loads({ winterOutdoorC: cite("-4", "QA synthetic weather file") }))!.zones[0].heating!.deltaK, 25);
+});
+
+test("H-04: every operand needs a value and its source; gains and ventilation may be left out; two zones total", () => {
+  assert.equal(evaluateHvacLoadsForm(loads({ zones: [loadZone({ elements: [element("Wall", "50", "")] })] })).error, "Zone 1 element 1 U-value: enter the value.");
+  assert.equal(evaluateHvacLoadsForm(loads({ airHeatCapacity: cite("1.2", "") })).error, "Air heat capacity: enter the source reference for this value.");
+  const bare = calculateHvacLoadsForm(loads({ zones: [loadZone({ ventilationLs: blank(), internalGainsW: blank(), solarGainsW: blank() })] }))!;
+  assert.deepEqual(bare.zones[0].heating, { deltaK: 20, fabricW: 1400, ventilationW: 0, totalW: 1400 });
+  assert.equal(bare.zones[0].ventilationStated, false);
+  const two = calculateHvacLoadsForm(loads({ zones: [loadZone(), loadZone({ zoneId: "Z2", elements: [element("Wall", "20", "0.5")], ventilationLs: blank(), internalGainsW: blank(), solarGainsW: blank() })] }))!;
+  assert.deepEqual(two.totals, { heatingW: 2320, coolingW: 2060 });
+  assert.equal(calculateHvacLoadsForm(createEmptyHvacLoads()), null);
+});
