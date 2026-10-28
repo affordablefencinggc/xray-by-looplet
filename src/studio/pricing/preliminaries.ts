@@ -42,3 +42,14 @@ export function removePreliminary(library: PriceBookLibrary, id: string): PriceB
   if (!current.preliminaries?.some(p => p.id === id)) throw Error("That preliminary item no longer exists.");
   return priceBookLibrarySchema.parse({ ...current, revision: current.revision + 1, preliminaries: current.preliminaries.filter(p => p.id !== id) });
 }
+
+/**
+ * The add form. Nothing is preselected: the tax basis starts unchosen ("") like every typed figure, so an item can only be added once the estimator
+ * has said whether its amount includes tax (Chrome QA 2026-10-28: the select used to start on "Tax excluded").
+ */
+export type PreliminaryFormState = { label: string; kind: "fixed" | "time-related"; currency: string; taxBasis: "" | "exclusive" | "inclusive"; taxPercent: string;
+  amount: string; weeklyRate: string; weeks: string; source: string; declared: boolean };
+export const EMPTY_PRELIMINARY_FORM: PreliminaryFormState = { label: "", kind: "fixed", currency: "", taxBasis: "", taxPercent: "", amount: "", weeklyRate: "", weeks: "", source: "", declared: false };
+export function preliminaryFormComplete(f: PreliminaryFormState): boolean {
+  return !!(f.label && /^[A-Z]{3}$/.test(f.currency) && f.source && f.declared && f.taxBasis && (f.taxBasis === "inclusive" || f.taxPercent !== "") && (f.kind === "fixed" ? f.amount : f.weeklyRate && f.weeks));
+}
