@@ -1,0 +1,30 @@
+Expected-red run 2 at b85ec5cd: every measurement treated as linked to the installed revision
+ src/studio/industries/hvac/hvacSchedules.ts | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+{
+  "result": "RED-AS-EXPECTED",
+  "failures": [
+    {
+      "run": "desktop-1280x800",
+      "error": "a test on another revision must not pass the installed equipment + actual - expected  + 'within-tolerance' - 'tested-other-revision' "
+    },
+    {
+      "run": "tablet-834x1112",
+      "error": "a test on another revision must not pass the installed equipment + actual - expected  + 'within-tolerance' - 'tested-other-revision' "
+    }
+  ],
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "checks": 3,
+      "screenshots": 5
+    },
+    {
+      "name": "tablet-834x1112",
+      "checks": 3,
+      "screenshots": 5
+    }
+  ],
+  "browserErrors": 0
+}
+exit=0

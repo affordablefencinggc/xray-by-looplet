@@ -1,0 +1,242 @@
+{
+  "schema": "xray.hvac.clearance-commissioning/v1",
+  "baseUrl": "http://127.0.0.1:8131/",
+  "expectRed": true,
+  "startedAt": "2026-10-28T04:17:23.300Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "b85ec5cd6a50b5d07c81a645215591b50d05fd11",
+    "subject": "proof(hvac): H-12 and H-14 browser journey, red-before-code and break-on-purpose logs",
+    "srcChanges": "M src/studio/industries/hvac/hvacSchedules.ts"
+  },
+  "input": "Playwright locator clicks (trusted mouse events at the control) and keyboard fill followed by Tab; headless installed Chrome; fresh on-disk profile per viewport",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "undeclared-not-checked",
+          "pass": true,
+          "cells": [
+            "None declared",
+            "AHU-1",
+            "",
+            "Not checked",
+            "",
+            ""
+          ]
+        },
+        {
+          "id": "clearance-clear",
+          "pass": true,
+          "cells": [
+            "MC-1",
+            "AHU-1",
+            "Filter withdrawal",
+            "Clear",
+            "Nothing",
+            "QA synthetic plant layout, revision A"
+          ]
+        },
+        {
+          "id": "clearance-obstructed",
+          "pass": true,
+          "cells": [
+            "MC-1",
+            "AHU-1",
+            "Filter withdrawal",
+            "Obstructed",
+            "run S-1",
+            "QA synthetic plant layout, revision A"
+          ]
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-red/desktop-1280x800/hvac-01-not-checked.png",
+          "label": "No clearance declared: AHU-1 Not checked",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 127202,
+          "sha256": "7056411ceb5afa427f58db10c160d42171fcb9babf0ae57b4c68b18a168756a6",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-red/desktop-1280x800/hvac-02-clearance-inputs.png",
+          "label": "Clearance 1 for AHU-1 with its purpose and source",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 113621,
+          "sha256": "b2c313f9efec76148805379cdfa0a73f3d97fe56883e3cb15de179f952e3e934",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-red/desktop-1280x800/hvac-03-clearance-obstructed.png",
+          "label": "MC-1 raised to 3 m and across the duct line (expected: obstructed by run S-1)",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 139266,
+          "sha256": "f3cc07302670b61163320aa9d7f98cf6e6ce8014185f723c3347de6a93722dd1",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-red/desktop-1280x800/hvac-04-revision-inputs.png",
+          "label": "AHU-1 measured 900 L/s, installed revision B, tested revision A",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 108167,
+          "sha256": "37864ef9c026dbc6731bdc6b7fef7441cb713fcf05932063809ee06ee1baed4d",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-red/desktop-1280x800/hvac-05-tested-other-revision.png",
+          "label": "AHU-1 tested on revision A, B installed (expected: tested on another revision)",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 125797,
+          "sha256": "5fc46d5555f609cb3de7816421fa4e1a8182fc92ca0ead741f014647c1542b85",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "undeclared-not-checked",
+          "pass": true,
+          "cells": [
+            "None declared",
+            "AHU-1",
+            "",
+            "Not checked",
+            "",
+            ""
+          ]
+        },
+        {
+          "id": "clearance-clear",
+          "pass": true,
+          "cells": [
+            "MC-1",
+            "AHU-1",
+            "Filter withdrawal",
+            "Clear",
+            "Nothing",
+            "QA synthetic plant layout, revision A"
+          ]
+        },
+        {
+          "id": "clearance-obstructed",
+          "pass": true,
+          "cells": [
+            "MC-1",
+            "AHU-1",
+            "Filter withdrawal",
+            "Obstructed",
+            "run S-1",
+            "QA synthetic plant layout, revision A"
+          ]
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-red/tablet-834x1112/hvac-01-not-checked.png",
+          "label": "No clearance declared: AHU-1 Not checked",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 90403,
+          "sha256": "556601f97a5027792751f8c920a9978e94255451e7f2dd6b03d17c4fc5306bbf",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-red/tablet-834x1112/hvac-02-clearance-inputs.png",
+          "label": "Clearance 1 for AHU-1 with its purpose and source",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 51071,
+          "sha256": "ccda767658ef1c992954aa1371bb985cf0bf8a27c6c452dfac3415630b88194d",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-red/tablet-834x1112/hvac-03-clearance-obstructed.png",
+          "label": "MC-1 raised to 3 m and across the duct line (expected: obstructed by run S-1)",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 103220,
+          "sha256": "6f0abcae073aa9f04cba95dcc04cb6953d2c434de60e324297776eb9f39333d5",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-red/tablet-834x1112/hvac-04-revision-inputs.png",
+          "label": "AHU-1 measured 900 L/s, installed revision B, tested revision A",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 51450,
+          "sha256": "cfab64b5da408c38dad2603d797db7880fcdfc409bdfbb3bd5c39ec5170017f8",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-red/tablet-834x1112/hvac-05-tested-other-revision.png",
+          "label": "AHU-1 tested on revision A, B installed (expected: tested on another revision)",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 114531,
+          "sha256": "013bfa18d5fa19ab7cfe8117882aeacd99ebf3ecc4b9ba62e30cda63ac7ddc2f",
+          "width": 834,
+          "height": 1112
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "failures": [
+    {
+      "run": "desktop-1280x800",
+      "error": "a test on another revision must not pass the installed equipment + actual - expected  + 'within-tolerance' - 'tested-other-revision' "
+    },
+    {
+      "run": "tablet-834x1112",
+      "error": "a test on another revision must not pass the installed equipment + actual - expected  + 'within-tolerance' - 'tested-other-revision' "
+    }
+  ],
+  "result": "RED-AS-EXPECTED"
+}
