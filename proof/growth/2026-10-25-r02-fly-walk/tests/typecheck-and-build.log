@@ -1,16 +1,29 @@
-H0 typecheck and web build gate
-captured: 2026-10-27T12:10:07.4726405Z
-source.commit: 08eada20ad00e38b3426a6943d04f6546c92e747
-source.subject: proof(r01): refresh viewer evidence on T7 merge # checkpoint: T7-r01-proof
-source.changes: (source code unchanged from integrated b13d9c82; proof-only tip)
-
-$ TypeScript: .\node_modules\.bin\tsc.cmd --noEmit (run on integrated b13d9c82 source tree)
+2026-10-25-r02-fly-walk H0 typecheck and build
+captured: 2026-10-28T02:29:51.062Z
+source.commit: 06a59e701a26879134e2988fbbd1ffe319c1069d
+source.subject: fix(test): the R-07 projection-change case types its fixture camera as either projection, so tsc passes (merge fixup for codex-b T7 review fixes) # checkpoint: t7-merge-tsc-fix
+source.changes: (clean)
+$ npm run typecheck
+started: 2026-10-28T02:28:56.916Z
+finished: 2026-10-28T02:29:21.928Z
 exit: 0
-output: no diagnostics; h1/typecheck-after-integration.log is empty
 
-$ node scripts/with-app-env.mjs vite build (local Windows Job Object hard cap)
+
+
+$ vite build (no db:migrate)
+started: 2026-10-28T02:29:21.928Z
+finished: 2026-10-28T02:29:26.991Z
 exit: 0
-aggregate CPU hard cap: 20 percent, applied and read back before resume
-process creation UTC: 2026-10-27T12:02:25.2052331Z
-active job processes after exit: 0
-cap evidence: proof/growth/2026-10-27-r08-r07-recorded-view-backup-export/h1/gates/web-build-cap.json
+
+[90m[[90mnitro[90m][39m [32m✔[39m You can deploy this build using [36mnpx nitro deploy --prebuilt[39m
+[build-resources] Local Windows build: below-normal priority; Rayon workers=6.
+(node:57836) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+[33m[33m[INEFFECTIVE_DYNAMIC_IMPORT] [0mnode_modules/three/examples/jsm/loaders/GLTFLoader.js is dynamically imported by src/studio/SiteImport.tsx but also statically imported by src/studio/FirstPersonArm.ts, dynamic import will not move module into another chunk.
+[39m
+[33m[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+

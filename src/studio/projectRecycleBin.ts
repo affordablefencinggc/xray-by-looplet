@@ -1,18 +1,31 @@
 import { parseFencingJob } from "./domain.ts";
 import type { PlanContentStore } from "./documentContract.ts";
 import type { PhotoContentStore } from "./evidence.ts";
-import { FENCING_JOB_STORAGE_KEY } from "./persistence.ts";
+import { FENCING_JOB_STORAGE_KEY, LEGACY_FENCING_JOB_STORAGE_KEY } from "./persistence.ts";
+import { BIN_RETENTION_DAYS, retentionOf, type Retention } from "./persistence/retention.ts";
+import { projectLocalKeys, type ProjectRecordStore } from "./projectData.ts";
 import {
-  ASSISTANT_PROJECT_TABS_KEY, PROJECT_REGISTRY_KEY, entriesNewestFirst, readRegistryStrict, readTabs, serializeRegistry, shelfKey, writeTabs,
+  PROJECT_REGISTRY_KEY, entriesNewestFirst, readRegistryStrict, readTabs, serializeRegistry, shelfKey, writeTabs,
   type ProjectRegistry, type ProjectSummary, type StorageLike,
 } from "./projectRegistry.ts";
 
 /** B-08: a recycle bin for whole projects. Binning only flags the registry; permanent delete is a separate, confirmed step. */
 export type RecycleStorage = StorageLike & Pick<Storage, "length" | "key">;
 export type LibraryView = "active" | "archived" | "bin";
+/** The phrase that unlocks removing every project whose retention period has passed. Never run on its own. */
+export const PURGE_EXPIRED_CONFIRMATION = "delete expired";
 
 export function libraryEntries(registry: ProjectRegistry, view: LibraryView): ProjectSummary[] {
   return entriesNewestFirst(registry).filter(entry => view === "bin" ? Boolean(entry.deletedAt) : !entry.deletedAt && Boolean(entry.archived) === (view === "archived"));
+}
+
+/** A binned project is kept for BIN_RETENTION_DAYS. The period only says when it becomes eligible; it never deletes anything. */
+export function binRetention(entry: ProjectSummary, now: Date): Retention {
+  if (!entry.deletedAt) return { known: false, expiresAt: null, expired: false, daysLeft: 0 };
+  return retentionOf(entry.deletedAt, BIN_RETENTION_DAYS, now);
+}
+export function expiredBinEntries(registry: ProjectRegistry, now: Date): ProjectSummary[] {
+  return entriesNewestFirst(registry).filter(entry => Boolean(entry.deletedAt) && binRetention(entry, now).expired);
 }
 
 function guardedEntry(storage: StorageLike, id: string, expectedRegistryRaw: string | null) {
@@ -57,28 +70,46 @@ export function restoreProjectFromBin(storage: StorageLike, id: string, expected
   return writeRegistry(storage, next, expectedRegistryRaw, "The restore was not confirmed saved. Refresh the library to check its state.");
 }
 
-export type PermanentDeleteStores = { plans: Pick<PlanContentStore, "remove">; photos: Pick<PhotoContentStore, "delete" | "list"> };
+export type PermanentDeleteStores = {
+  plans: Pick<PlanContentStore, "remove">; photos: Pick<PhotoContentStore, "delete" | "list">;
+  /** Everything else held outside localStorage for a project: materials, conversations, assistant files, work packets, saved sites. */
+  records?: ProjectRecordStore[];
+};
+export type PermanentDeleteResult = { registry: ProjectRegistry; removedKeys: string[]; removedPlans: number; removedPhotos: number; removedRecords: { id: string; label: string; count: number }[] };
 
-/** Per-project storage keys look like xray:<module>:v<N>:<id>[:...]; only an exact id segment matches, so job-1 never touches job-10. */
-function projectKeys(storage: RecycleStorage, id: string): string[] {
-  const encoded = encodeURIComponent(id), keys: string[] = [];
-  for (let i = 0; i < storage.length; i++) {
-    const key = storage.key(i);
-    if (!key || key === PROJECT_REGISTRY_KEY || key === ASSISTANT_PROJECT_TABS_KEY || !key.startsWith("xray:")) continue;
-    if (key.split(":").slice(3).some(segment => segment === id || segment === encoded)) keys.push(key);
-  }
-  return keys;
+/**
+ * After a B-14 upgrade the project's original record stays in the single legacy slot until it is discarded from that project's
+ * upgrade history. Deleting the project deletes that history, so the kept original goes with it; another project's never does.
+ */
+function keptOriginalKeys(storage: StorageLike, id: string): string[] {
+  const raw = storage.getItem(LEGACY_FENCING_JOB_STORAGE_KEY);
+  if (raw === null) return [];
+  try { const record = JSON.parse(raw) as { id?: unknown }; return record?.id === id ? [LEGACY_FENCING_JOB_STORAGE_KEY] : []; } catch { return []; }
+}
+const projectKeysToRemove = (storage: RecycleStorage, id: string) => [...projectLocalKeys(storage, id).filter(key => key !== shelfKey(id)), ...keptOriginalKeys(storage, id), shelfKey(id)];
+
+/** What a permanent delete would remove, counted before anything is touched, so the review can say it exactly. */
+export async function describeProjectDeletion(storage: RecycleStorage, id: string, stores: Pick<PermanentDeleteStores, "photos">, records: ProjectRecordStore[] = []):
+  Promise<{ keys: number; plans: number; photos: number; records: { id: string; label: string; count: number }[] }> {
+  const shelf = shelfIsIntact(storage, id);
+  // The built-in sample drawing is not a stored original, so it is not counted.
+  const plans = shelf ? new Set(parseFencingJob(JSON.parse(shelf)).documents.filter(document => document.source !== "sample").map(document => document.id)).size : 0;
+  // Photos are counted from the photo records the project names, so opening the review never reads a photo's bytes.
+  const job = shelf ? parseFencingJob(JSON.parse(shelf)) : null;
+  const photos = job ? new Set([...job.photos, ...Object.values(job.documentWorkspaces ?? {}).flatMap(workspace => workspace.photos)].map(photo => photo.id)).size : 0;
+  void stores;
+  const keys = shelf ? projectKeysToRemove(storage, id).length : projectLocalKeys(storage, id).length + keptOriginalKeys(storage, id).length;
+  return { keys, plans, photos, records: await Promise.all(records.map(async store => ({ id: store.id, label: store.label, count: await store.count(id) }))) };
 }
 
 /**
- * Irreversible. Needs the project already in the bin and its exact name typed. Assets go first, then module records,
- * then the shelf, then the registry entry last, so a failure leaves the project in the bin and the delete can be retried.
+ * Removes a binned project. Assets go first, then the records held outside localStorage, then the per-project keys with the
+ * shelf last, then the registry entry, so a failure leaves the project in the bin and the delete can be retried.
  */
-export async function permanentlyDeleteProject(storage: RecycleStorage, id: string, expectedRegistryRaw: string | null, typedName: string, stores: PermanentDeleteStores):
-  Promise<{ registry: ProjectRegistry; removedKeys: string[]; removedPlans: number; removedPhotos: number }> {
+async function removeBinnedProject(storage: RecycleStorage, id: string, expectedRegistryRaw: string | null, stores: PermanentDeleteStores, authorise: (entry: ProjectSummary) => void): Promise<PermanentDeleteResult> {
   const { registry, entry } = guardedEntry(storage, id, expectedRegistryRaw);
   if (!entry.deletedAt) throw Error("Move this project to the recycle bin first. Only a binned project can be deleted permanently.");
-  if (typedName !== entry.name) throw Error("Type the project name exactly to confirm. Nothing was deleted.");
+  authorise(entry);
   const shelf = shelfIsIntact(storage, id);
   if (!shelf) throw Error("This project's saved record is missing or unreadable, so its source files cannot be listed. Nothing was deleted.");
   const job = parseFencingJob(JSON.parse(shelf));
@@ -86,10 +117,35 @@ export async function permanentlyDeleteProject(storage: RecycleStorage, id: stri
   const photoIds = [...new Set((await stores.photos.list(id)).map(photo => photo.id))];
   for (const documentId of documentIds) await stores.plans.remove(id, documentId);
   for (const photoId of photoIds) await stores.photos.delete(id, photoId);
-  const keys = [...projectKeys(storage, id).filter(key => key !== shelfKey(id)), shelfKey(id)];
+  const removedRecords: PermanentDeleteResult["removedRecords"] = [];
+  for (const store of stores.records ?? []) removedRecords.push({ id: store.id, label: store.label, count: await store.remove(id) });
+  const keys = projectKeysToRemove(storage, id);
   for (const key of keys) storage.removeItem(key);
   const next = { ...registry, entries: registry.entries.filter(item => item.id !== id) };
   writeRegistry(storage, next, expectedRegistryRaw, "The delete was not confirmed saved. Refresh the library to check its state.");
   writeTabs(storage, readTabs(storage).filter(tab => tab !== id));
-  return { registry: next, removedKeys: keys, removedPlans: documentIds.length, removedPhotos: photoIds.length };
+  return { registry: next, removedKeys: keys, removedPlans: new Set(job.documents.filter(document => document.source !== "sample").map(document => document.id)).size, removedPhotos: photoIds.length, removedRecords };
+}
+
+/** Irreversible. Needs the project already in the bin and its exact name typed. */
+export function permanentlyDeleteProject(storage: RecycleStorage, id: string, expectedRegistryRaw: string | null, typedName: string, stores: PermanentDeleteStores): Promise<PermanentDeleteResult> {
+  return removeBinnedProject(storage, id, expectedRegistryRaw, stores, entry => { if (typedName !== entry.name) throw Error("Type the project name exactly to confirm. Nothing was deleted."); });
+}
+
+/**
+ * Irreversible, and always explicit: removes every binned project whose retention period has passed, after the exact phrase
+ * is typed. Nothing is ever purged by itself. A project that cannot be removed stays in the bin and is reported; the others go on.
+ */
+export async function purgeExpiredBin(storage: RecycleStorage, confirmation: string, now: Date, stores: PermanentDeleteStores): Promise<{ deleted: string[]; failed: { id: string; name: string; error: string }[] }> {
+  if (confirmation !== PURGE_EXPIRED_CONFIRMATION) throw Error(`Type ${PURGE_EXPIRED_CONFIRMATION} to confirm. Nothing was deleted.`);
+  const deleted: string[] = [], failed: { id: string; name: string; error: string }[] = [];
+  for (const candidate of expiredBinEntries(readRegistryStrict(storage), now)) {
+    try {
+      await removeBinnedProject(storage, candidate.id, storage.getItem(PROJECT_REGISTRY_KEY), stores, entry => {
+        if (!binRetention(entry, now).expired) throw Error("This project's retention period has not passed.");
+      });
+      deleted.push(candidate.id);
+    } catch (error) { failed.push({ id: candidate.id, name: candidate.name, error: error instanceof Error ? error.message : String(error) }); }
+  }
+  return { deleted, failed };
 }

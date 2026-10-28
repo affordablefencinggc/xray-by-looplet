@@ -1,0 +1,503 @@
+{
+  "schema": "xray.viewer-dependency-reproof/v1",
+  "row": "R-02",
+  "codeCommit": "8fe4fd11d7a87e74a8cefe38e93114fd1f17ba86",
+  "evidenceOnlyTip": "fdeaa64374584ed437654ee2be5e1ca912987948",
+  "verifiedAt": "2026-10-28T00:45:59.794Z",
+  "runs": {
+    "green": {
+      "journeys": 4,
+      "checks": 106,
+      "captures": 38
+    },
+    "expectedRedCollisionDisabled": {
+      "desktop": {
+        "failure": "desktop-1280x800: feet-are-on-the-ground-floor-level: feet y -0.15 m; the Ground control reads FFL 0.000",
+        "captures": 3
+      },
+      "tablet": {
+        "failure": "tablet-834x1112: feet-are-on-the-ground-floor-level: feet y -0.15 m; the Ground control reads FFL 0.000",
+        "captures": 3
+      }
+    },
+    "expectedRedBlockedFlagDisabled": {
+      "desktop": {
+        "failure": "desktop-1280x800: w-walks-forward-then-the-wall-blocks: from x 3.7 to x never blocked; blocked undefined",
+        "captures": 5
+      },
+      "tablet": {
+        "failure": "tablet-834x1112: w-walks-forward-then-the-wall-blocks: from x 3.71 to x never blocked; blocked undefined",
+        "captures": 5
+      }
+    }
+  },
+  "visualReview": {
+    "screenshots": 54,
+    "sheets": 11,
+    "mapping": "inspection/inspection-index.json"
+  },
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 1757,
+      "sha256": "3c82160caf52e60f1fb1b3fa264a74bb2a0bff1ce93793e112c2c4ab525f6bf5",
+      "role": "documentation-or-index-source"
+    },
+    {
+      "path": "browser/r02-fly-walk-red-blocked-flag-disabled-baseline-tablet.json",
+      "bytes": 9620,
+      "sha256": "114cc9fdfb52d8d6b94a9f9be25f3cb0fc90bbbd62b78f7046390255d2704645",
+      "role": "browser-run-or-harness"
+    },
+    {
+      "path": "browser/r02-fly-walk-red-blocked-flag-disabled-baseline.json",
+      "bytes": 9583,
+      "sha256": "cd10a9283fd564ac9fd103561886f9a6c0310931bbb76fe439c803fd3000af63",
+      "role": "browser-run-or-harness"
+    },
+    {
+      "path": "browser/r02-fly-walk-red-collision-disabled-baseline-tablet.json",
+      "bytes": 7511,
+      "sha256": "2b39987a4ca673cc22cfac3017855c241b499e03d3c145a89d4ebc8cac9a9430",
+      "role": "browser-run-or-harness"
+    },
+    {
+      "path": "browser/r02-fly-walk-red-collision-disabled-baseline.json",
+      "bytes": 7489,
+      "sha256": "6aed15169d0e5d2897376d54026bd5cfc37735617c850e008a248a171d84f035",
+      "role": "browser-run-or-harness"
+    },
+    {
+      "path": "browser/r02-fly-walk.json",
+      "bytes": 54374,
+      "sha256": "549fddfc39da8ba649aa140a33df2e9422cfb3c7d5370b2ae585d45fc0585092",
+      "role": "browser-run-or-harness"
+    },
+    {
+      "path": "browser/r02-fly-walk.mjs",
+      "bytes": 34940,
+      "sha256": "fd0594171a6a75a4a85f9441625d913fab5383c005e09ccc00a4ac2a43b6fc9c",
+      "role": "browser-run-or-harness"
+    },
+    {
+      "path": "browser/walk-lib.mjs",
+      "bytes": 12341,
+      "sha256": "6a8efe66fd233212d316b92688c0cdec746203d7c580189adf829fd1bbc4f14e",
+      "role": "browser-run-or-harness"
+    },
+    {
+      "path": "inspection/green-desktop-01.png",
+      "bytes": 291385,
+      "sha256": "422db5da68f90fa864fd97dce89f3bcdb34cd656b74eda4befdc5e15f0e04013",
+      "role": "inspection-sheet"
+    },
+    {
+      "path": "inspection/green-desktop-02.png",
+      "bytes": 280747,
+      "sha256": "bbfd6a1a9ba9b5589b409c2be2af7985df90654fe09b51da35a83f703f383cb2",
+      "role": "inspection-sheet"
+    },
+    {
+      "path": "inspection/green-desktop-03.png",
+      "bytes": 444277,
+      "sha256": "658f7c0462f06a5fa904705a2bee2ae1e657f6c0b567fa79cfc41d1ab2cfc407",
+      "role": "inspection-sheet"
+    },
+    {
+      "path": "inspection/green-desktop-04.png",
+      "bytes": 111496,
+      "sha256": "f960fc855248e02ff12f9632985f8b9e23b84f13ea283ba0c5bc80b44f46e011",
+      "role": "inspection-sheet"
+    },
+    {
+      "path": "inspection/green-tablet-01.png",
+      "bytes": 199965,
+      "sha256": "745cc0bc2ccbe9cab482bbf223c0c06959b84bb7fbb6ea9f1e0c6a47b76ac168",
+      "role": "inspection-sheet"
+    },
+    {
+      "path": "inspection/green-tablet-02.png",
+      "bytes": 197019,
+      "sha256": "59b9445b29e1601219b36252706a0fc9405d6c0716805c4a07d256015da38467",
+      "role": "inspection-sheet"
+    },
+    {
+      "path": "inspection/green-tablet-03.png",
+      "bytes": 291962,
+      "sha256": "6a1d1dc603277373051fed24a16b11ea53d55558e1410cfd32a07efe3cc2b5cd",
+      "role": "inspection-sheet"
+    },
+    {
+      "path": "inspection/green-tablet-04.png",
+      "bytes": 67281,
+      "sha256": "f297f1d0eeecddf8a1e713c1aacbdff54900e766a1a5a5ef042db97fa8f7f57d",
+      "role": "inspection-sheet"
+    },
+    {
+      "path": "inspection/inspection-index.json",
+      "bytes": 14914,
+      "sha256": "cc0e99c8983a40cced8c61ef5a6b2bbfd416c9bff42dd605d900862a195edafe",
+      "role": "documentation-or-index-source"
+    },
+    {
+      "path": "inspection/make-sheets.py",
+      "bytes": 2118,
+      "sha256": "2761775677cbc783dd5bfa57086ccc6f844c123a063d44598f67852e11a0dc46",
+      "role": "documentation-or-index-source"
+    },
+    {
+      "path": "inspection/red-blocked-flag-disabled-01.png",
+      "bytes": 330731,
+      "sha256": "d6a4638e2655286ffd180d16c2c0d04c8748ed13cf61281f8731953e55ba8b42",
+      "role": "inspection-sheet"
+    },
+    {
+      "path": "inspection/red-blocked-flag-disabled-02.png",
+      "bytes": 141213,
+      "sha256": "c887e640f87c52a0d9c41b71ca669854efc986cb03df0789208570ae967231c4",
+      "role": "inspection-sheet"
+    },
+    {
+      "path": "inspection/red-collision-disabled-01.png",
+      "bytes": 268637,
+      "sha256": "ef17b2ea7073c52fe0a0fe7ec4872778998227f5e74fe3e91fd232e2f6f2728e",
+      "role": "inspection-sheet"
+    },
+    {
+      "path": "runs-red-blocked-flag-disabled-baseline-tablet/tablet-834x1112/01-fly-started.png",
+      "bytes": 119275,
+      "sha256": "545876ec07ad1889549f233a891f0ee35667a3a87d299e381a8ab185a3dad949",
+      "role": "browser-capture"
+    },
+    {
+      "path": "runs-red-blocked-flag-disabled-baseline-tablet/tablet-834x1112/02-flying.png",
+      "bytes": 108155,
+      "sha256": "5032f616cd407bc682d3c2b8fb3ab7d898369ab98fec44e4cc3b393a1392604c",
+      "role": "browser-capture"
+    },
+    {
+      "path": "runs-red-blocked-flag-disabled-baseline-tablet/tablet-834x1112/03-walk-start-picker.png",
+      "bytes": 67622,
+      "sha256": "6855df3fe0480bf090dad8a93ce0fe71aabcb0703bab84d168fdae7cef2f6fa8",
+      "role": "browser-capture"
+    },
+    {
+      "path": "runs-red-blocked-flag-disabled-baseline-tablet/tablet-834x1112/04-walking-started.png",
+      "bytes": 105472,
+      "sha256": "62a903fc53831a8ae96385e1615b4dcdf6df8e0c80af2b6d8d16617565bbce7f",
+      "role": "browser-capture"
+    },
+    {
+      "path": "runs-red-blocked-flag-disabled-baseline-tablet/tablet-834x1112/05-blocked-by-the-west-wall.png",
+      "bytes": 104558,
+      "sha256": "ca727961930247830332ec4855898a1b6fb4956fa351f56535cc10be381cc99a",
+      "role": "browser-capture"
+    },
+    {
+      "path": "runs-red-blocked-flag-disabled-baseline/desktop-1280x800/01-fly-started.png",
+      "bytes": 134020,
+      "sha256": "67f17c7f11ee704f8661223d839e71a6592568a0f428776db5dce92a12d0bf95",
+      "role": "browser-capture"
+    },
+    {
+      "path": "runs-red-blocked-flag-disabled-baseline/desktop-1280x800/02-flying.png",
+      "bytes": 117228,
+      "sha256": "547eb5289630710cc20862e7526ec6461b8035fd2ab7d8be3e8e26ae75a50134",
+      "role": "browser-capture"
+    },
+    {
+      "path": "runs-red-blocked-flag-disabled-baseline/desktop-1280x800/03-walk-start-picker.png",
+      "bytes": 70250,
+      "sha256": "c8949aef8a07572e76e3422e227f06355032e7b472cdff45de43798050a773e5",
+      "role": "browser-capture"
+    },
+    {
+      "path": "runs-red-blocked-flag-disabled-baseline/desktop-1280x800/04-walking-started.png",
+      "bytes": 112507,
+      "sha256": "58c05ee525b77b5155acf5260a0657b7aa45bcb8c6e8b06b750fc4cfddf185d0",
+      "role": "browser-capture"
+    },
+    {
+      "path": "runs-red-blocked-flag-disabled-baseline/desktop-1280x800/05-blocked-by-the-west-wall.png",
+      "bytes": 112364,
+      "sha256": "73e23c30073e8c33162eccbb221cc581e23c5148fec96b518ab5ce0c2f262ac7",
+      "role": "browser-capture"
+    },
+    {
+      "path": "runs-red-collision-disabled-baseline-tablet/tablet-834x1112/01-fly-started.png",
+      "bytes": 119275,
+      "sha256": "545876ec07ad1889549f233a891f0ee35667a3a87d299e381a8ab185a3dad949",
+      "role": "browser-capture"
+    },
+    {
+      "path": "runs-red-collision-disabled-baseline-tablet/tablet-834x1112/02-flying.png",
+      "bytes": 108272,
+      "sha256": "83c0e78927faa208a874a61ce2de5ec4aa3f54a847cd850c836b28773faf82fa",
+      "role": "browser-capture"
+    },
+    {
+      "path": "runs-red-collision-disabled-baseline-tablet/tablet-834x1112/03-walk-start-picker.png",
+      "bytes": 67622,
+      "sha256": "6855df3fe0480bf090dad8a93ce0fe71aabcb0703bab84d168fdae7cef2f6fa8",
+      "role": "browser-capture"
+    },
+    {
+      "path": "runs-red-collision-disabled-baseline/desktop-1280x800/01-fly-started.png",
+      "bytes": 134045,
+      "sha256": "0d14f1f117c1d72cb0d9ae86551d6055a50afecc307024368e7a36ce294ebb73",
+      "role": "browser-capture"
+    },
+    {
+      "path": "runs-red-collision-disabled-baseline/desktop-1280x800/02-flying.png",
+      "bytes": 117288,
+      "sha256": "e4fb51505472dcdb606dbe3b4f89734effe36927ee155d233bce85e7876acad4",
+      "role": "browser-capture"
+    },
+    {
+      "path": "runs-red-collision-disabled-baseline/desktop-1280x800/03-walk-start-picker.png",
+      "bytes": 70265,
+      "sha256": "6d98c7916504f62231c4214125f4939b3dd8aa60caa398b419eebdb18651efde",
+      "role": "browser-capture"
+    },
+    {
+      "path": "runs/desktop-1280x800/01-fly-started.png",
+      "bytes": 134020,
+      "sha256": "67f17c7f11ee704f8661223d839e71a6592568a0f428776db5dce92a12d0bf95",
+      "role": "browser-capture"
+    },
+    {
+      "path": "runs/desktop-1280x800/02-flying.png",
+      "bytes": 117126,
+      "sha256": "58c471910926cdd3832699c8ab5d9497795d8fb2bd2e7cbaf4e80307081b7d5b",
+      "role": "browser-capture"
+    },
+    {
+      "path": "runs/desktop-1280x800/03-walk-start-picker.png",
+      "bytes": 70250,
+      "sha256": "c8949aef8a07572e76e3422e227f06355032e7b472cdff45de43798050a773e5",
+      "role": "browser-capture"
+    },
+    {
+      "path": "runs/desktop-1280x800/04-walking-started.png",
+      "bytes": 112507,
+      "sha256": "58c05ee525b77b5155acf5260a0657b7aa45bcb8c6e8b06b750fc4cfddf185d0",
+      "role": "browser-capture"
+    },
+    {
+      "path": "runs/desktop-1280x800/05-blocked-by-the-west-wall.png",
+      "bytes": 112364,
+      "sha256": "73e23c30073e8c33162eccbb221cc581e23c5148fec96b518ab5ce0c2f262ac7",
+      "role": "browser-capture"
+    },
+    {
+      "path": "runs/desktop-1280x800/06-start-outside-the-slab-refused.png",
+      "bytes": 105873,
+      "sha256": "e4d51375ff5c2096431f383a7105eb66c65391eaac2155c539022bc74e982984",
+      "role": "browser-capture"
+    },
+    {
+      "path": "runs/desktop-1280x800/06b-start-inside-a-wall-refused.png",
+      "bytes": 105888,
+      "sha256": "9d681963b26fda061fd21cef39af9a07ca5984b6d5302ee75af7b26a7c0c5182",
+      "role": "browser-capture"
+    },
+    {
+      "path": "runs/desktop-1280x800/07-window-wall-blocks.png",
+      "bytes": 112304,
+      "sha256": "38e7c3fa04de821d37cce4d8eccacb88980e43dcd12e3d43c35845724008b6bb",
+      "role": "browser-capture"
+    },
+    {
+      "path": "runs/desktop-1280x800/08-closed-door-blocks.png",
+      "bytes": 119621,
+      "sha256": "1ab25627684591908b819da1428d6f4d548ada3e42b3d73e17aa733533cf1e0a",
+      "role": "browser-capture"
+    },
+    {
+      "path": "runs/desktop-1280x800/09-door-open.png",
+      "bytes": 121733,
+      "sha256": "182698711de1743eb8c4b3e80b090b02b81c62841c7d84aab020e22a47120588",
+      "role": "browser-capture"
+    },
+    {
+      "path": "runs/desktop-1280x800/10-through-the-door.png",
+      "bytes": 112364,
+      "sha256": "73e23c30073e8c33162eccbb221cc581e23c5148fec96b518ab5ce0c2f262ac7",
+      "role": "browser-capture"
+    },
+    {
+      "path": "runs/desktop-1280x800/11-level-1-slab-in-3d.png",
+      "bytes": 111849,
+      "sha256": "621c3a52c36e88bf781e4ee7af5b6aca04fc96b9ba2b471b313f052845340746",
+      "role": "browser-capture"
+    },
+    {
+      "path": "runs/desktop-1280x800/12-picker-offers-level-1-only.png",
+      "bytes": 66793,
+      "sha256": "691518439240476af235b9a69cd6b2c550432458e7e04145a0436ceefc255193",
+      "role": "browser-capture"
+    },
+    {
+      "path": "runs/desktop-1280x800/13-level-1-slab-edge.png",
+      "bytes": 104699,
+      "sha256": "e8eee19ea446c0b5c35d7e538cd9ccaed705c49a8386915cd92bcb641299e405",
+      "role": "browser-capture"
+    },
+    {
+      "path": "runs/desktop-1280x800/14-walking-level-1-with-all-levels.png",
+      "bytes": 104843,
+      "sha256": "750cfdc8ce75203519404b86e43d0460f57c81a1e81300c85adf031a38cc01be",
+      "role": "browser-capture"
+    },
+    {
+      "path": "runs/desktop-1280x800/authored-in-visualise-01-flying.png",
+      "bytes": 168977,
+      "sha256": "9939ea5d0df9e98d3cf357f6058784a29cdaec6f3c49d1deae2d51dead62f429",
+      "role": "browser-capture"
+    },
+    {
+      "path": "runs/desktop-1280x800/authored-in-visualise-02-walk-picker.png",
+      "bytes": 66549,
+      "sha256": "492721c09a5cb15d132e9d8ac498211bf97bd35943ce868b6cbbac44c671c1a3",
+      "role": "browser-capture"
+    },
+    {
+      "path": "runs/desktop-1280x800/authored-in-visualise-03-walking-started.png",
+      "bytes": 154737,
+      "sha256": "e19f4049cc732120a442c34d0b26df68d86a65d1871377c3e12936afa2869d0f",
+      "role": "browser-capture"
+    },
+    {
+      "path": "runs/desktop-1280x800/authored-in-visualise-04-blocked.png",
+      "bytes": 137297,
+      "sha256": "8800fe8a49a135a6f7e8c74d586f7cbd5d7b5c5a38ab80d9d8adbf795864260f",
+      "role": "browser-capture"
+    },
+    {
+      "path": "runs/tablet-834x1112/01-fly-started.png",
+      "bytes": 119228,
+      "sha256": "52d948141b8f61318abb75c65ba44614ba3899d74ecf6bb692d7b190596a149e",
+      "role": "browser-capture"
+    },
+    {
+      "path": "runs/tablet-834x1112/02-flying.png",
+      "bytes": 108010,
+      "sha256": "a3284ab4ee8c488ed7133f2c4cda4c5afc51cea60cbb5a84cdd9702f80f2239a",
+      "role": "browser-capture"
+    },
+    {
+      "path": "runs/tablet-834x1112/03-walk-start-picker.png",
+      "bytes": 67622,
+      "sha256": "6855df3fe0480bf090dad8a93ce0fe71aabcb0703bab84d168fdae7cef2f6fa8",
+      "role": "browser-capture"
+    },
+    {
+      "path": "runs/tablet-834x1112/04-walking-started.png",
+      "bytes": 105472,
+      "sha256": "62a903fc53831a8ae96385e1615b4dcdf6df8e0c80af2b6d8d16617565bbce7f",
+      "role": "browser-capture"
+    },
+    {
+      "path": "runs/tablet-834x1112/05-blocked-by-the-west-wall.png",
+      "bytes": 104558,
+      "sha256": "ca727961930247830332ec4855898a1b6fb4956fa351f56535cc10be381cc99a",
+      "role": "browser-capture"
+    },
+    {
+      "path": "runs/tablet-834x1112/06-start-outside-the-slab-refused.png",
+      "bytes": 99153,
+      "sha256": "d81adff00704dd46fc43c539508757ec928858babf60757ee77eaa0fe690f42e",
+      "role": "browser-capture"
+    },
+    {
+      "path": "runs/tablet-834x1112/06b-start-inside-a-wall-refused.png",
+      "bytes": 99182,
+      "sha256": "07e1530c93c0251d67f3af75d585a069db13be8c70be90154bf9d0862c9e1929",
+      "role": "browser-capture"
+    },
+    {
+      "path": "runs/tablet-834x1112/07-window-wall-blocks.png",
+      "bytes": 104558,
+      "sha256": "fc913a1904e1603b994aa74c4eb71ccd5276630aec31aa0d5d142290fa6d97c4",
+      "role": "browser-capture"
+    },
+    {
+      "path": "runs/tablet-834x1112/08-closed-door-blocks.png",
+      "bytes": 111502,
+      "sha256": "4693062e4cf04489415c15f0a9f0fb2bc2187e78f451503aca2e3ce8c66924e2",
+      "role": "browser-capture"
+    },
+    {
+      "path": "runs/tablet-834x1112/09-door-open.png",
+      "bytes": 113108,
+      "sha256": "9d15ee4b02b1e6c1ff81fd31c2baadcd39ed0b8ae85a66846fa1a2c2beee9233",
+      "role": "browser-capture"
+    },
+    {
+      "path": "runs/tablet-834x1112/10-through-the-door.png",
+      "bytes": 104559,
+      "sha256": "e03e1872160e4f3839478269df01db233292a90bb0c5ddb0df9adc836530483b",
+      "role": "browser-capture"
+    },
+    {
+      "path": "runs/tablet-834x1112/11-level-1-slab-in-3d.png",
+      "bytes": 106328,
+      "sha256": "730632fdd65be7cf4fab49ea7fd3d9e190beb81012e17e024acde23c4ab1205a",
+      "role": "browser-capture"
+    },
+    {
+      "path": "runs/tablet-834x1112/12-picker-offers-level-1-only.png",
+      "bytes": 63430,
+      "sha256": "fa1ae740e4704683340e469f6089b655ec59bfb98329a6dfc2b1fd4eae50b6df",
+      "role": "browser-capture"
+    },
+    {
+      "path": "runs/tablet-834x1112/13-level-1-slab-edge.png",
+      "bytes": 92770,
+      "sha256": "cde34e054ee5460486dedc8680b9c8bf5722cfb29d07b9d95f31e6deaabb5c8f",
+      "role": "browser-capture"
+    },
+    {
+      "path": "runs/tablet-834x1112/14-walking-level-1-with-all-levels.png",
+      "bytes": 93005,
+      "sha256": "7f916a94ea7e28b648c56ff5ea356ed9de1c3d07b3845124459164e0aef6c0ff",
+      "role": "browser-capture"
+    },
+    {
+      "path": "runs/tablet-834x1112/authored-in-visualise-01-flying.png",
+      "bytes": 170082,
+      "sha256": "1673d57fbebb8f187f7d46138fac515505425c9dc4fd82586598adbccc489792",
+      "role": "browser-capture"
+    },
+    {
+      "path": "runs/tablet-834x1112/authored-in-visualise-02-walk-picker.png",
+      "bytes": 74086,
+      "sha256": "80dd93fe54115d54d936dc98519cb993672d4b14eded7ad03d8fecfc14ab484c",
+      "role": "browser-capture"
+    },
+    {
+      "path": "runs/tablet-834x1112/authored-in-visualise-03-walking-started.png",
+      "bytes": 143463,
+      "sha256": "c86ec9d289da4d9d7d614c697fce02d08af759dca0b6acef1ed9c628f20c3d55",
+      "role": "browser-capture"
+    },
+    {
+      "path": "runs/tablet-834x1112/authored-in-visualise-04-blocked.png",
+      "bytes": 118854,
+      "sha256": "bced773bcc5daa4ad3930839e03deff1d7dfd8d6fa88e8f9f690e607701c605c",
+      "role": "browser-capture"
+    },
+    {
+      "path": "verification.log.md",
+      "bytes": 772,
+      "sha256": "2840497c943f0626c5ba6166643b41f6e4d43a84dcdd0a0908a4cfc5a775ebd9",
+      "role": "documentation-or-index-source"
+    },
+    {
+      "path": "verify.mjs",
+      "bytes": 7509,
+      "sha256": "a51203ff1a86cc67db1efc4605b74e3b76519e54354532a013d912c893587729",
+      "role": "documentation-or-index-source"
+    }
+  ]
+}

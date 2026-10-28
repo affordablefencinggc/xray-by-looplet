@@ -1,0 +1,174 @@
+? read-only backup restore impact
+  ? validates originals, inventories exact addresses and leaves every byte/record untouched (26.6132ms)
+  ? blocks cross-project restore review when a current-project recorded view is corrupt (6.8872ms)
+  ? preserves legacy global bytes and scopes explicitly requested reference rates to the snapshot project (6.5493ms)
+  ? shows target collisions and null-record removal without changing unrelated current-project modules (4.7212ms)
+  ? shows recorded-view replacement and removal at exact project, drawing and source keys (6.9485ms)
+  ? treats omitted view lists in v2 packages as unsupported and preserves existing view records (5.4485ms)
+  ? marks legacy omitted sheet/pricing records unsupported instead of assuming deletion (2.2947ms)
+  ? rejects corrupt backup originals and modules before reading any destination (1.8914ms)
+  ? blocks a plan ID reused for different valid bytes, even with a truthful new stored hash (2.496ms)
+  ? keeps matching document IDs separate across current and target project namespaces (2.9306ms)
+  ? checks photo metadata as well as actual bytes; a claimed hash does not conceal corruption (3.9299ms)
+  ? reports absent destination originals as additions without inserting them (1.6988ms)
+  ? blocks missing originals referenced by the current job even when the incoming backup contains them (1.9136ms)
+  ? checks current-job originals in their own namespace separately from the incoming project's originals (2.0858ms)
+  ? blocks corrupt and wrong-owner destination modules while preserving their exact contents (2.0646ms)
+  ? detects destination changes during asynchronous review (3.4895ms)
+  ? rejects an earlier fingerprint after a target value changes, and accepts an unchanged repeated review (5.3323ms)
+  ? blocks a saved main job newer than the open workspace and storage-read failures (4.4113ms)
+? read-only backup restore impact (93.4454ms)
+? includes industry drafts in impact fingerprints and preserves uncaptured older records (7.0579ms)
+? high-rise floor identity survives camera recording and malformed IDs are rejected (1.786ms)
+? records actual structured camera only for the matching document and SHA (1.3128ms)
+? published arrays are copied and immutable; recorded view stays separate from later orbit (0.1512ms)
+? source replacement clears both views while same-source tab changes preserve them (0.1479ms)
+? malformed projection, source or nonfinite camera cannot enter the session (0.1606ms)
+? identical view does not republish while scene and options remain immutable (0.2874ms)
+? same document and SHA from a copied project never shares a camera or viewer-session key (0.2879ms)
+? R-08: a snapshot keeps the selected part and the note typed when it was recorded (0.3137ms)
+? R-08: a note over the limit and a malformed selection are refused (0.3588ms)
+? R-08: the designed scene publishes a view, but recording a camera for a source drawing is refused with the existing message and records nothing (0.4627ms)
+? R-08(b): only validated records for the project's current drawing identities enter a backup (0.7413ms)
+? R-07(b): the recorded note is exportable only while camera, scene, selection and display options still match (0.3493ms)
+? R-07(b): camera, source and scene changes suppress the old recorded note (0.3292ms)
+? R-08: a recorded view written to storage reads back with its camera, selection, source identity and note (0.225ms)
+? R-08: a stored record is not adopted for another source, another project, a changed schema or a camera out of bounds (0.4323ms)
+? R-08: unreadable stored bytes never throw and never change the store; a failed write leaves what was stored (0.2583ms)
+? R-08: a restore request is held until the viewer takes it, and a source change cancels it (0.0891ms)
+? R-08: the saved record is additive: other stored records are untouched, a store without it loads nothing, and a record at its largest stays far below the read cap (0.3168ms)
+? R-08: a view that is oversized or outside the bounds is not written, and what was stored stays (4.0177ms)
+? R-07(b): a detached pixel-ratio-2 export keeps the note text at the renderer's pixel scale (1.492ms)
+? the trace's view is a view the record store accepts, even though the viewer's far plane is 1e14 (1.1427ms)
+? the same trace gives the same digest; another page, framing state or mode gives another (5.5275ms)
+? a restore request means: ignore, wait, stale or apply, for the trace viewer (1.2539ms)
+? the trace viewer publishes its camera and applies a saved view; the Model viewer sends the restore to it; the record page no longer calls the trace unrecordable (1.4581ms)
+? a view recorded before the model was turned to match the drawing is stale, not restored to the other side of the building (1.1101ms)
+? durable restore orders recovery plan, originals, module writes, active project and commit (6.7007ms)
+? write failure 1 rolls back exact before-images including absent records (0.5571ms)
+? write failure 2 rolls back exact before-images including absent records (0.315ms)
+? write failure 3 rolls back exact before-images including absent records (0.3505ms)
+? write failure 4 rolls back exact before-images including absent records (0.3496ms)
+? prepared startup rolls back even when saved progress missed a write (0.2229ms)
+? writing startup rolls back even when saved progress missed a write (0.1545ms)
+? recovery-required startup rolls back even when saved progress missed a write (0.1347ms)
+? recovery refuses unexpected third-party bytes and remains blocked (0.244ms)
+? preparation and first journal failures do not write active records (0.5428ms)
+? committed restart verifies without replaying or rolling back module writes (0.4371ms)
+? lost final acknowledgement leaves a durable commit that startup can verify (0.4524ms)
+? original-file failure restores previous records and never deletes originals (0.2023ms)
+? lost acknowledgement after durable writing is recovered from saved phase (0.2306ms)
+? lost acknowledgement after durable committed is recovered from saved phase (0.2996ms)
+? planner shelves the previous project, restores absent records and validates its address allowlist (9.0603ms)
+? planner preserves omitted price books and sheet organisation in xray.workspace-backup/v2 (7.4114ms)
+? planner preserves omitted price books and sheet organisation in xray.workspace-backup/v3 (2.2331ms)
+? planner restores saved views and removes same-project document views omitted by a complete snapshot (3.7676ms)
+? industry restore distinguishes missing snapshots from explicit absence and exact saved inputs (0.9796ms)
+? restore generation invalidates delayed saves and survives journal verification (1.7148ms)
+? tests 65
+? suites 1
+? pass 60
+? fail 5
+? cancelled 0
+? skipped 0
+? todo 0
+? duration_ms 467.036
+
+? failing tests:
+
+test at src\studio\backupRestorePreflight.test.ts:59:3
+? blocks cross-project restore review when a current-project recorded view is corrupt (6.8872ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+    assert.ok(result.blockingIssues.some(issue => issue.includes("existing recorded view failed source validation")))
+
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b/src/studio/backupRestorePreflight.test.ts:68:12)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src\studio\recordedViewPng.test.ts:5:1
+? R-07(b): a detached pixel-ratio-2 export keeps the note text at the renderer's pixel scale (1.492ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  82 !== 114
+
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b/src/studio/recordedViewPng.test.ts:33:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 82,
+    expected: 114,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\traceRecord.test.ts:15:1
+? the trace's view is a view the record store accepts, even though the viewer's far plane is 1e14 (1.1427ms)
+  AssertionError [ERR_ASSERTION]: Got unwanted exception: top-down Plan mode is valid with the trace viewer's perspective camera
+  Actual message: "Invalid model view options"
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b/src/studio/traceRecord.test.ts:25:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: Error: Invalid model view options
+        at assertValidModelViewInput (file:///C:/repos/xray-engine-codex-b/src/studio/modelViewSnapshot.ts:89:310)
+        at file:///C:/repos/xray-engine-codex-b/src/studio/traceRecord.test.ts:25:29
+        at getActual (node:assert:611:5)
+        at strict.doesNotThrow (node:assert:779:32)
+        at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b/src/studio/traceRecord.test.ts:25:10)
+        at Test.runInAsyncScope (node:async_hooks:227:14)
+        at Test.run (node:internal/test_runner/test:1382:25)
+        at Test.start (node:internal/test_runner/test:1242:17)
+        at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17),
+    expected: undefined,
+    operator: 'doesNotThrow',
+    diff: 'simple'
+  }
+
+test at src\studio\workspaceRestore.test.ts:113:72
+? planner preserves omitted price books and sheet organisation in xray.workspace-backup/v2 (7.4114ms)
+  AssertionError [ERR_ASSERTION]: an omitted price-book record has no address mutation
+
+  true !== false
+
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b/src/studio/workspaceRestore.test.ts:126:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\workspaceRestore.test.ts:113:72
+? planner preserves omitted price books and sheet organisation in xray.workspace-backup/v3 (2.2331ms)
+  AssertionError [ERR_ASSERTION]: an omitted price-book record has no address mutation
+
+  true !== false
+
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b/src/studio/workspaceRestore.test.ts:126:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+Expected-red exit: 1

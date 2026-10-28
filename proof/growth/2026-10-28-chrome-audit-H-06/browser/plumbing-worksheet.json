@@ -1,0 +1,254 @@
+{
+  "schema": "xray.plumbing.worksheet/v1",
+  "baseUrl": "http://127.0.0.1:8135/",
+  "startedAt": "2026-10-27T20:26:03.985Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "7147885711e9024431fc73a04d245841a27e137d",
+    "srcChanges": ""
+  },
+  "input": "Playwright locator clicks, which dispatch trusted mouse events (pointerType mouse) at the control's position; no touch or tap events; an isolated on-disk persistent profile in installed Chrome",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "worksheet-opens",
+          "pass": true,
+          "worksheet": "plumbing"
+        },
+        {
+          "id": "downstream-junction-direction",
+          "pass": true,
+          "upstreamConnection": "DR-1",
+          "row": "DR-2\t0.5\t1 in 60\tYes\t0.25"
+        },
+        {
+          "id": "result-reported",
+          "pass": true,
+          "rows": 19,
+          "resultText": "Draft — not plumbing engineering sign-off\n\nDraft arithmetic over the values you supplied. Not a verified takeoff, a sizing, or a compliance statement.\n\nPipe schedule\nLengths by material and nominal diameter\nMaterial\tDiameter (mm)\tTotal length (m)\tOrder length (m)\tFittings\tInsulation (m)\nCopper\t22\t10.01\t11\tUnknown\tUnknown\nTotal\t\t10.01\t11\tUnknown\tUnknown\n\nNo issues reported by this check.\n\nFixture demand\nDemand per branch\nBranch\tLoading units\tDemand\tRisers\nBR-1\t2\tUnknown\tRIS-1\nDemand per riser\nRiser\tLoading units\tDemand\nRIS-1\t2\tUnknown\n\nNo issues reported by this check.\n\nDrainage falls\nFall, gradient and junction level per run\nRun\tFall (m)\tGradient\tWithin minimum\tJunction drop (m)\nDR-1\t0.5\t1 in 60\tYes\tNot connected\nDR-2\t0.5\t1 in 60\tYes\t0.25\n\nOverall: Within the supplied limits.\n\nNo issues reported by this check.\n\nRoof catchment flow\nDesign flow per catchment\nCatchment\tArea (m2)\tOutlet\tFlow (m3/s)\nRC-1\t120\tOUT-1\t1.5\nTotal\t\t\t1.5\nFlow per outlet\nOutlet\tCatchments\tFlow (m3/s)\nOUT-1\tRC-1\t1.5\n\nNo issues reported by this check.\n\nGas service\n\nService gas type: natural gas. Supply pressure 5 kPa. Density 0.72 kg/m3. Calorific value 36 MJ/kg at 15 C.\n\nDemand, velocity and pressure per gas branch\nBranch\tAppliances\tRated input (kW)\tFlow (m3/h)\tVelocity (m/s)\tWithin velocity limit\tPressure at end (kPa)\nBR-1\tAP-1\t30\t4.166666666666667\t2.35785100876882\tYes\tUnknown\n\nMore columns to the right. Scroll sideways to see them.\n\nPressure at each gas appliance\nAppliance\tBranch\tGas type\tMatches service\tPressure (kPa)\tWithin minimum\nAP-1\tBR-1\tLPG\tNo\tUnknown\tUnknown\n\nTotal rated input 30 kW. Service capacity: Unknown.\n\ngas-type-mismatch (applianceId: AP-1, serviceGasType: natural gas, applianceGasType: LPG)",
+          "tableRows": [
+            "Material\tDiameter (mm)\tTotal length (m)\tOrder length (m)\tFittings\tInsulation (m)",
+            "Copper\t22\t10.01\t11\tUnknown\tUnknown",
+            "Total\t\t10.01\t11\tUnknown\tUnknown",
+            "Branch\tLoading units\tDemand\tRisers",
+            "BR-1\t2\tUnknown\tRIS-1",
+            "Riser\tLoading units\tDemand",
+            "RIS-1\t2\tUnknown",
+            "Run\tFall (m)\tGradient\tWithin minimum\tJunction drop (m)",
+            "DR-1\t0.5\t1 in 60\tYes\tNot connected",
+            "DR-2\t0.5\t1 in 60\tYes\t0.25",
+            "Catchment\tArea (m2)\tOutlet\tFlow (m3/s)",
+            "RC-1\t120\tOUT-1\t1.5",
+            "Total\t\t\t1.5",
+            "Outlet\tCatchments\tFlow (m3/s)",
+            "OUT-1\tRC-1\t1.5",
+            "Branch\tAppliances\tRated input (kW)\tFlow (m3/h)\tVelocity (m/s)\tWithin velocity limit\tPressure at end (kPa)",
+            "BR-1\tAP-1\t30\t4.166666666666667\t2.35785100876882\tYes\tUnknown",
+            "Appliance\tBranch\tGas type\tMatches service\tPressure (kPa)\tWithin minimum",
+            "AP-1\tBR-1\tLPG\tNo\tUnknown\tUnknown"
+          ]
+        },
+        {
+          "id": "unknown-demand-not-zero",
+          "pass": true,
+          "row": "BR-1\t2\tUnknown\tRIS-1"
+        },
+        {
+          "id": "unknown-insulation-not-zero",
+          "pass": true,
+          "row": "Copper\t22\t10.01\t11\tUnknown\tUnknown"
+        },
+        {
+          "id": "draft-survives-reload",
+          "pass": true,
+          "restoredRunId": "PR-1",
+          "storedKey": "xray.industry-drafts.v1:job-e13018ec-ae68-4e4b-b0ad-210f5d1d78a8"
+        },
+        {
+          "id": "draft-stored",
+          "pass": true,
+          "stored": true
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800/worksheet-connection-input.png",
+          "label": "Drainage run DR-2 explicitly connects downstream of DR-1",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 116615,
+          "sha256": "9514bd6dc82aed90aaa1c8a244eb7e1ec8c2fc56c18776dde60993b99a876ae7",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/worksheet-02-result.png",
+          "label": "Plumbing draft result",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 121362,
+          "sha256": "375a90e06044b869c1b7269ea0b7ddde5ff721e10a347316652be5ac8f4a452d",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/worksheet-03-form.png",
+          "label": "Plumbing worksheet after calculating",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 128790,
+          "sha256": "e1af204851828fc523c417c62e61f21a7bb0a41c4d15aef60fb0a5daf58c4767",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/worksheet-04-reload.png",
+          "label": "Plumbing worksheet after a reload",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 128790,
+          "sha256": "e1af204851828fc523c417c62e61f21a7bb0a41c4d15aef60fb0a5daf58c4767",
+          "width": 1280,
+          "height": 800
+        }
+      ],
+      "draftStored": "stored"
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "worksheet-opens",
+          "pass": true,
+          "worksheet": "plumbing"
+        },
+        {
+          "id": "downstream-junction-direction",
+          "pass": true,
+          "upstreamConnection": "DR-1",
+          "row": "DR-2\t0.5\t1 in 60\tYes\t0.25"
+        },
+        {
+          "id": "result-reported",
+          "pass": true,
+          "rows": 19,
+          "resultText": "Draft — not plumbing engineering sign-off\n\nDraft arithmetic over the values you supplied. Not a verified takeoff, a sizing, or a compliance statement.\n\nPipe schedule\nLengths by material and nominal diameter\nMaterial\tDiameter (mm)\tTotal length (m)\tOrder length (m)\tFittings\tInsulation (m)\nCopper\t22\t10.01\t11\tUnknown\tUnknown\nTotal\t\t10.01\t11\tUnknown\tUnknown\n\nNo issues reported by this check.\n\nFixture demand\nDemand per branch\nBranch\tLoading units\tDemand\tRisers\nBR-1\t2\tUnknown\tRIS-1\nDemand per riser\nRiser\tLoading units\tDemand\nRIS-1\t2\tUnknown\n\nNo issues reported by this check.\n\nDrainage falls\nFall, gradient and junction level per run\nRun\tFall (m)\tGradient\tWithin minimum\tJunction drop (m)\nDR-1\t0.5\t1 in 60\tYes\tNot connected\nDR-2\t0.5\t1 in 60\tYes\t0.25\n\nOverall: Within the supplied limits.\n\nNo issues reported by this check.\n\nRoof catchment flow\nDesign flow per catchment\nCatchment\tArea (m2)\tOutlet\tFlow (m3/s)\nRC-1\t120\tOUT-1\t1.5\nTotal\t\t\t1.5\nFlow per outlet\nOutlet\tCatchments\tFlow (m3/s)\nOUT-1\tRC-1\t1.5\n\nNo issues reported by this check.\n\nGas service\n\nService gas type: natural gas. Supply pressure 5 kPa. Density 0.72 kg/m3. Calorific value 36 MJ/kg at 15 C.\n\nDemand, velocity and pressure per gas branch\nBranch\tAppliances\tRated input (kW)\tFlow (m3/h)\tVelocity (m/s)\tWithin velocity limit\tPressure at end (kPa)\nBR-1\tAP-1\t30\t4.166666666666667\t2.35785100876882\tYes\tUnknown\nPressure at each gas appliance\nAppliance\tBranch\tGas type\tMatches service\tPressure (kPa)\tWithin minimum\nAP-1\tBR-1\tLPG\tNo\tUnknown\tUnknown\n\nTotal rated input 30 kW. Service capacity: Unknown.\n\ngas-type-mismatch (applianceId: AP-1, serviceGasType: natural gas, applianceGasType: LPG)",
+          "tableRows": [
+            "Material\tDiameter (mm)\tTotal length (m)\tOrder length (m)\tFittings\tInsulation (m)",
+            "Copper\t22\t10.01\t11\tUnknown\tUnknown",
+            "Total\t\t10.01\t11\tUnknown\tUnknown",
+            "Branch\tLoading units\tDemand\tRisers",
+            "BR-1\t2\tUnknown\tRIS-1",
+            "Riser\tLoading units\tDemand",
+            "RIS-1\t2\tUnknown",
+            "Run\tFall (m)\tGradient\tWithin minimum\tJunction drop (m)",
+            "DR-1\t0.5\t1 in 60\tYes\tNot connected",
+            "DR-2\t0.5\t1 in 60\tYes\t0.25",
+            "Catchment\tArea (m2)\tOutlet\tFlow (m3/s)",
+            "RC-1\t120\tOUT-1\t1.5",
+            "Total\t\t\t1.5",
+            "Outlet\tCatchments\tFlow (m3/s)",
+            "OUT-1\tRC-1\t1.5",
+            "Branch\tAppliances\tRated input (kW)\tFlow (m3/h)\tVelocity (m/s)\tWithin velocity limit\tPressure at end (kPa)",
+            "BR-1\tAP-1\t30\t4.166666666666667\t2.35785100876882\tYes\tUnknown",
+            "Appliance\tBranch\tGas type\tMatches service\tPressure (kPa)\tWithin minimum",
+            "AP-1\tBR-1\tLPG\tNo\tUnknown\tUnknown"
+          ]
+        },
+        {
+          "id": "unknown-demand-not-zero",
+          "pass": true,
+          "row": "BR-1\t2\tUnknown\tRIS-1"
+        },
+        {
+          "id": "unknown-insulation-not-zero",
+          "pass": true,
+          "row": "Copper\t22\t10.01\t11\tUnknown\tUnknown"
+        },
+        {
+          "id": "draft-survives-reload",
+          "pass": true,
+          "restoredRunId": "PR-1",
+          "storedKey": "xray.industry-drafts.v1:job-5dd265d3-337c-47c6-9ca4-e88e800c16b0"
+        },
+        {
+          "id": "draft-stored",
+          "pass": true,
+          "stored": true
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112/worksheet-connection-input.png",
+          "label": "Drainage run DR-2 explicitly connects downstream of DR-1",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 62540,
+          "sha256": "e610fe20f8d7ee4c16844ad5db8a9518803927918d49bc9cb6ef33ac038c167d",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/worksheet-02-result.png",
+          "label": "Plumbing draft result",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 83208,
+          "sha256": "de4fd62a5bb789c9e5f1a7d7a6020552fab4324905ca946bebbd777fe004bd50",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/worksheet-03-form.png",
+          "label": "Plumbing worksheet after calculating",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 73410,
+          "sha256": "2a59b70cce60d3f54edc3fa1820dd6bb93b415078df9b7949a55a8232a9ee238",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/worksheet-04-reload.png",
+          "label": "Plumbing worksheet after a reload",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 73410,
+          "sha256": "2a59b70cce60d3f54edc3fa1820dd6bb93b415078df9b7949a55a8232a9ee238",
+          "width": 834,
+          "height": 1112
+        }
+      ],
+      "draftStored": "stored"
+    }
+  ],
+  "browserErrors": [],
+  "result": "PASS"
+}

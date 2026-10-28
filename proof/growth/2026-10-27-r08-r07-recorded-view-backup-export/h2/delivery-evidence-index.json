@@ -25,7 +25,7 @@
         "png-preserves-the-canvas-and-adds-a-note-footer"
       ],
       "json": "proof/growth/2026-10-27-r08-r07-recorded-view-backup-export/browser/r07-recorded-png.json",
-      "jsonSha256": "214ea591cfee8d7e9a8d1c4b7830970b371770ec39698fb413dcdf09495b411a",
+      "jsonSha256": "d37191c9bb57397bf1c8f93052637712922734d36b36e8d44d8421d743401d95",
       "exports": [
         {
           "viewport": "desktop-1280x800",
@@ -55,7 +55,10 @@
           },
           "footerText": "Recorded view note: T7 synthetic view note: north corner"
         }
-      ]
+      ],
+      "superseded": true,
+      "supersededBy": "proof/growth/2026-10-28-t7-review-fixes/browser/r07-high-dpi-building-viewer.json and browser/r07-plan-view.json",
+      "supersededReason": "The later plan-view and 2x pixel-density checks close findings not covered by this earlier run."
     },
     {
       "row": "R-08(b)",
@@ -81,7 +84,7 @@
         "restored-camera-matches-the-recorded-camera-and-source"
       ],
       "json": "proof/growth/2026-10-27-r08-r07-recorded-view-backup-export/browser/r08-backup-restore.json",
-      "jsonSha256": "6a694603f16428403bfa89b078853820af3dad6e309ba21f57301ff7abce314a",
+      "jsonSha256": "454995a12bf772aa651db66b35596b042f86950b6d6570e563b16fa493e6832d",
       "exports": [
         {
           "viewport": "desktop-1280x800",
@@ -107,7 +110,10 @@
             "c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198"
           ]
         }
-      ]
+      ],
+      "superseded": true,
+      "supersededBy": "proof/growth/2026-10-28-t7-backup-restore-review/browser/r08-cross-project-omitted-records.json",
+      "supersededReason": "The earlier capture 07 duplicated capture 06 and did not show the restored note."
     }
   ],
   "t7FocusedSuite": {
@@ -125,39 +131,46 @@
   },
   "refreshedPartialRowSuites": [
     {
-      "source": "proof/growth/2026-10-27-r08-r07-recorded-view-backup-export/h2/reproof-x07.log",
       "row": "X-07",
-      "passed": 26
+      "passed": 26,
+      "source": "proof/growth/2026-10-22-x07-layout-proposal-review/tests/layout-ai-suite.log",
+      "sha256": "65bb0e44e748d03fa23b95853d4b2244760c1920d0328134311f2f125c4bda61"
     },
     {
-      "source": "proof/growth/2026-10-27-r08-r07-recorded-view-backup-export/h2/reproof-u05.log",
       "row": "U-05",
-      "passed": 4
+      "passed": 4,
+      "source": "proof/growth/2026-10-22-u05-focus-contrast-labels/tests/focus-contrast-suite.log",
+      "sha256": "e568834ad5a083b54878c13879f3f5da62f43b2bc1a753a2cde08752e7faca7e"
     },
     {
-      "source": "proof/growth/2026-10-27-r08-r07-recorded-view-backup-export/h2/reproof-u06.log",
       "row": "U-06",
-      "passed": 3
+      "passed": 3,
+      "source": "proof/growth/2026-10-22-u06-touch-no-clipping/tests/touch-targets-suite.log",
+      "sha256": "98dc47e60e9e10be95e97d0b889c238fddfcf76a5c76daffc3e10013239e2dcb"
     },
     {
-      "source": "proof/growth/2026-10-27-r08-r07-recorded-view-backup-export/h2/reproof-z09.log",
       "row": "Z-09",
-      "passed": 84
+      "passed": 84,
+      "source": "proof/growth/2026-10-22-z09-resource-limits/tests/z09-storage-suites.log",
+      "sha256": "9662fab7c45f50c502bff92d5cc2685ba89ad2e194567a2873a8eb10a0899aa2"
     },
     {
-      "source": "proof/growth/2026-10-27-r08-r07-recorded-view-backup-export/h2/reproof-z12.log",
       "row": "Z-12",
-      "passed": 9
+      "passed": 9,
+      "source": "proof/growth/2026-10-22-z12-proof-expiry/tests/proof-expiry-suite.log",
+      "sha256": "d8353e4781c575899d16ffc60bb86749e56b96d091fef663ee39a4a2949aa8ba"
     },
     {
-      "source": "proof/growth/2026-10-27-r08-r07-recorded-view-backup-export/h2/reproof-c12.log",
       "row": "C-12",
-      "passed": 4
+      "passed": 4,
+      "source": "proof/growth/2026-10-22-c12-free-dimensions/tests/free-dimensions-suite.log",
+      "sha256": "68cbcd13dd2dcb7cb8252985370927305076de8a8db65167afed0294def2348c"
     },
     {
-      "source": "proof/growth/2026-10-27-r08-r07-recorded-view-backup-export/h2/reproof-t05.log",
       "row": "T-05",
-      "passed": 7
+      "passed": 7,
+      "source": "proof/growth/2026-10-22-t05-roof-basis/tests/roof-basis-suite.log",
+      "sha256": "b03cc52b728023c55b815fb2bb92a02220ca5b80cf96951700d6000fe8d3a283"
     }
   ],
   "refreshedPartialTotals": {
@@ -329,17 +342,22 @@
       "noPin": 25,
       "noDeps": 0,
       "source": "proof/growth/2026-10-27-r08-r07-recorded-view-backup-export/h2/register-wide-after-h2.json",
-      "sha256": "4986b3b698cb8d69526830b59e6be6f47a146b760095d321e278d5c3604bef4f"
+      "sha256": "04a0ed719f53edb06ca6adf9bc1bfde4db0aea3e42fdb03c6787a7c7b082d713"
     },
     "coverageRegeneration": "proof/growth/2026-10-27-r08-r07-recorded-view-backup-export/h2/coverage-regeneration-after-final-pins.log"
   },
   "scope": {
-    "syntheticOnly": true,
+    "syntheticOnly": false,
     "pixelEqualityClaimed": false,
     "packagesInstalled": 0,
     "preservedR02UnopenedUnstagedUnmodified": 12,
     "t7AndReproofRowStatesChanged": false,
-    "separateElectricalMergeStateChanges": 4
+    "separateElectricalMergeStateChanges": 4,
+    "fixtures": {
+      "backupRestore": "synthetic plan trace and one synthetic document",
+      "highDensityRecordedPng": "bundled public Ruffles reconstruction from public/models/ruffles/source.pdf",
+      "customerPlanUsed": false
+    }
   },
   "registerReconciliation": {
     "source": "proof/growth/2026-10-27-r08-r07-recorded-view-backup-export/h2/delivery-claims-reconciliation.log",
@@ -377,5 +395,21 @@
     ],
     "productSourceChangesFromIntegratedCodeToH2": 0,
     "productSourceChangesFromH2ToTip": 0
-  }
+  },
+  "supersededExpectedRedRuns": [
+    {
+      "json": "proof/growth/2026-10-27-r08-r07-recorded-view-backup-export/browser/r07-recorded-png-red-without-note.json",
+      "exportsRemoved": true,
+      "current": "proof/growth/2026-10-28-t7-review-fixes/browser/r07-plan-view-red-final-plan-validator.json and browser/r07-high-dpi-red-missing-pixel-scale.json"
+    },
+    {
+      "json": "proof/growth/2026-10-27-r08-r07-recorded-view-backup-export/browser/r08-backup-restore-red-without-view-backup.json",
+      "exportsRemoved": true,
+      "current": "proof/growth/2026-10-28-t7-backup-restore-review/browser/r08-cross-project-red-pre-review-fixes.json"
+    }
+  ],
+  "reviewFixEvidence": [
+    "proof/growth/2026-10-28-t7-review-fixes/h2/delivery-evidence-index.json",
+    "proof/growth/2026-10-28-t7-backup-restore-review/h2/delivery-evidence-index.json"
+  ]
 }

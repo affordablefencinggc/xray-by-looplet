@@ -121,6 +121,12 @@ test("source and live-wireframe viewers fail closed during a copied-project sour
     /current\.job\.id !== previousProjectId \|\|\s*activePlanForCurrentProject\(current\) !== previousBinary/,
     "an asynchronous prepared-source import must not write after the active project changes",
   );
+  const noteFooterCall = sourceViewer.match(/const exported = recordedView \? withRecordedViewNote\([^;]+;/)?.[0] ?? "missing";
+  assert.match(
+    noteFooterCall,
+    /withRecordedViewNote\(output,\s*recordedView\.annotation,\s*scale\)/,
+    "a detached PNG footer uses the WebGL renderer's pixel ratio instead of a zero DOM canvas width",
+  );
   assert.match(
     liveSource,
     /const sourceIsCurrent = useStudio\(\(state\) => liveWireframeSourceIsCurrent\(state, source, jobId\)\);/,

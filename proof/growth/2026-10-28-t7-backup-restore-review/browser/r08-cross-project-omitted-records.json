@@ -1,0 +1,738 @@
+{
+  "schema": "xray.r08.backup-restore-review-fix/v1",
+  "baseUrl": "http://127.0.0.1:8121/",
+  "mode": "green",
+  "startedAt": "2026-10-27T23:53:42.152Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "Synthetic-Printed-Scale-Plan.pdf": {
+      "path": "proof/growth/2026-10-25-plan-trace-always-ask/fixture/Synthetic-Printed-Scale-Plan.pdf",
+      "sha256": "c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198"
+    }
+  },
+  "source": {
+    "commit": "377ab8052b54c0fe22dea57aaae71c6ff6b3b6c4",
+    "subject": "proof(t7): pin independent review fixes",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "synthetic printed-scale plan trace",
+          "steps": [
+            {
+              "id": "legacy-v2-omitted-price-books-and-sheets-are-preserved",
+              "pass": true,
+              "text": "{\"priceBookMutation\":false,\"sheetMetadataMutation\":false,\"format\":\"xray.workspace-backup/v2\"}"
+            },
+            {
+              "id": "synthetic-plan-trace-is-visible",
+              "pass": true,
+              "text": "canvas 1278x480; model pixels 17803"
+            },
+            {
+              "id": "view-and-note-are-recorded",
+              "pass": true,
+              "text": "Looplet site Import 3D site Open property in map Reopen saved site No saved sites in this project Saved on this device for this project. Download a site backup to keep a separate GLB copy or import it on another device. In the mapping app?s 3D view, choose Export to X-Ray, then import that site here. CAMERA / REFERENCE BRIEF Render Record the last source-matched Model camera and an appearance direction. This brief contains structured camera data and source identity. This page does not generate images and reference-photo import is unavailable; the assistant's render tool can place an AI visualisation of a captured 3D view below when the operator has enabled it. VERIFIED PLAN BYTES Ready Synthetic-Printed-Scale-Plan.pdf SELECTED SHEET Sheet 1 Local workbench selection CAMERA BRIEF Recorded perspective ? position 41.59, 52.24, -7.04 ? zoom 1.00 IMAGE RENDERER Unavailable No image renderer is implemented on this page Adjust Model camera Snapshot note Record camera 28 / 300 Restore camera in Model To export this record, restore it in Model and choose PNG. Its image includes the saved note while the displayed camera, selection and options still match. Download local brief Model camera recorded: perspective ? position 41.59, 52.24, -7.04 ? zoom 1.00 MODEL CAMERA SNAPSHOT RECORDED Model camera recorded perspective ? position 41.59, 52.24, -7.04 ? zoom 1.00 Selected part: none ? Note: T7 backup note: north corner Scene plan-trace ? 09:54:04 ? saved with this project on this device LATEST AI RENDER NONE No AI render in this session This page exports a camera and appearance brief and does not create an image. With a Model or Sketch 3D view open, the assistant can generate an AI visualisation here when the operator has enabled the Gemini image model. APPEARANCE DIRECTION These notes are saved only in the local brief. They do not change or verify geometry. ROOF WALLS WINDOWS LANDSCAPE LIGHTING STYLE ADDITIONAL DIRECTION Reference import unavailable Generate unavailable AI drawing tools Diagnostics"
+            },
+            {
+              "id": "one-source-bound-view-is-saved",
+              "pass": true,
+              "text": "1 view record(s)"
+            },
+            {
+              "id": "record-key-matches-project-document-and-source",
+              "pass": true,
+              "text": "[\"job-683f4e17-d466-4652-abfd-565c82b9a3c3\",\"document-9396c441-925c-4537-80a5-021dc2de1735\",\"c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198\"]"
+            },
+            {
+              "id": "backup-contains-the-exact-record",
+              "pass": true,
+              "text": "xray.workspace-backup/v3; 1 source-bound view(s)"
+            },
+            {
+              "id": "backup-view-retains-the-note-and-source-identity",
+              "pass": true,
+              "text": "T7 backup note: north corner; job-683f4e17-d466-4652-abfd-565c82b9a3c3/document-9396c441-925c-4537-80a5-021dc2de1735/c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198"
+            },
+            {
+              "id": "view-record-is-absent-before-restore",
+              "pass": true,
+              "text": "null"
+            },
+            {
+              "id": "removed-view-is-not-shown-before-restore",
+              "pass": true,
+              "text": "Looplet site Import 3D site Open property in map Reopen saved site No saved sites in this project Saved on this device for this project. Download a site backup to keep a separate G"
+            },
+            {
+              "id": "impact-review-shows-view-as-add",
+              "pass": true,
+              "text": "Recorded model view: Synthetic-Printed-Scale-Plan.pdf add No saved value exists at this exact target address."
+            },
+            {
+              "id": "restore-writes-back-the-exact-view-record",
+              "pass": true,
+              "text": "exact source-bound bytes restored"
+            },
+            {
+              "id": "restored-workspace-is-ready",
+              "pass": true,
+              "text": "{\"pane\":\"render\",\"hydration\":\"ready\",\"project\":\"New project\",\"buttons\":[\"Project\",\"Untitled project\",\"MCP\",\"Commands Ctrl+K\",\"Settings\",\"Log in\",\"\",\"Drawings\",\"Takeoff\",\"Design\",\"Visualise\",\"Estimate\",\"Checks\",\"\",\"3D viewer\",\"Renders\",\"\",\"\",\"Open property in map\",\"Adjust Model camera\",\"Record camera\",\"Restore camera in Model\",\"Download local brief\",\"Reference import unavailable\",\"Generate unavailable\",\"AI drawing tools\",\"Diagnostics\",\"Live assistant\"],\"pageText\":\"X-RAY BY LOOPLET Project Untitled project Saved on this device MCP Commands Ctrl+K Settings Log in Drawings Takeoff Design Visualise Estimate Checks Visualise 3D viewer Renders Explore and present your design Looplet site Import 3D site Open property in map Reopen saved site No saved sites in this project Saved on this device for this project. Download a site backup to keep a separate GLB copy or import it on another device. In the mapping app?s 3D view, choose Export to X-Ray, then import that site here. CAMERA / REFERENCE BRIEF Render Record the last source-matched Model camera and an appearance direction. This brief contains structured camera data and source identity. This page does not generate images and reference-photo import is unavailable; the assistant's render tool can place an AI visualisation of a captured 3D view below when the operator has enabled it. VERIFIED PLAN BYTES Ready Synthetic-Printed-Scale-Plan.pdf SELECTED SHEET Sheet 1 Local workbench selection CAMERA BRIEF Recorded perspective ? position 41.59, 52.24, -7.04 ? zoom 1.00 IMAGE RENDERER Unavailable No image renderer is implemented on this page Adjust Model camera Snapshot note Record camera 0 / 300 The came\"}"
+            },
+            {
+              "id": "visualise-navigation-is-available-after-restore",
+              "pass": true,
+              "text": "1; X-RAY BY LOOPLET Project Untitled project Saved on this device MCP Commands Ctrl+K Settings Log in Drawings Takeoff Design Visualise Estimate Checks Visualise 3D viewer Renders Explore and present your design Looplet site Import 3D site Open property in map Reopen saved site No saved sites in this project Saved on this device for this project. Download a site backup to keep a separate GLB copy or import it on another device. In the mapping app?s 3D view, choose Export to X-Ray, then import that site here. CAMERA / REFERENCE BRIEF Render Record the last source-matched Model camera and an appearance direction. This brief contains structured camera data and source identity. This page does not generate images and reference-photo import is unavailable; the assistant's render tool can place an AI visualisation of a captured 3D view below when the operator has enabled it. VERIFIED PLAN BYTES Ready Synthetic-Printed-Scale-Plan.pdf SELECTED SHEET Sheet 1 Local workbench selection CAMERA BRIEF Recorded perspective ? position 41.59, 52.24, -7.04 ? zoom 1.00 IMAGE RENDERER Unavailable No image renderer is implemented on this page Adjust Model camera Snapshot note Record camera 0 / 300 The came"
+            },
+            {
+              "id": "restored-project-shows-the-recorded-note",
+              "pass": true,
+              "text": "MODEL CAMERA SNAPSHOT RECORDED Model camera recorded perspective ? position 41.59, 52.24, -7.04 ? zoom 1.00 Selected part: none ? Note: T7 backup note: north corner Scene plan-trace ? 09:54:04 ? saved with this project on this device"
+            },
+            {
+              "id": "restored-note-is-visible-in-the-capture",
+              "pass": true,
+              "text": "{\"x\":170.15625,\"y\":458.90625,\"width\":303.6875,\"height\":16}"
+            },
+            {
+              "id": "restored-camera-matches-the-recorded-camera-and-source",
+              "pass": true,
+              "text": "{\"camera\":{\"projection\":\"perspective\",\"position\":[41.59078871908658,52.24076967990304,-7.040184287923239],\"target\":[18.344445,2.9669,13.052780000000002],\"up\":[0,1,0],\"zoom\":1,\"near\":0.001,\"far\":1000000000000,\"projectionMatrix\":[0.9784372073967329,0,0,0,0,2.6050890646938014,0,0,0,0,-1,-1,0,0,-0.002,0]},\"savedCamera\":{\"projection\":\"perspective\",\"position\":[41.59078871908658,52.24076967990304,-7.040184287923239],\"target\":[18.344445,2.9669,13.052780000000002],\"up\":[0,1,0],\"zoom\":1,\"near\":0.001,\"far\":1000000000000,\"projectionMatrix\":[0.9784372073967329,0,0,0,0,2.6050890646938014,0,0,0,0,-1,-1,0,0,-0.002,0]},\"view\":{\"wireframe\":true,\"roof\":false,\"cutaway\":false,\"explode\":false,\"plan\":false,\"level\":\"all\"},\"matchesForExport\":true,\"pixelComparison\":{\"recorded\":{\"width\":1278,\"height\":480,\"box\":{\"x0\":338,\"y0\":52,\"x1\":928,\"y1\":479,\"cx\":633,\"cy\":265.5,\"bw\":591,\"bh\":428},\"hash\":495269024},\"restored\":{\"width\":1278,\"height\":480,\"box\":{\"x0\":338,\"y0\":52,\"x1\":929,\"y1\":479,\"cx\":633.5,\"cy\":265.5,\"bw\":592,\"bh\":428},\"hash\":278297560}}}"
+            },
+            {
+              "id": "backup-library-import-controls-are-available",
+              "pass": true,
+              "text": "{\"buttonCount\":1,\"fileInputCount\":1}"
+            },
+            {
+              "id": "cross-project-review-addresses-current-source-record",
+              "pass": true,
+              "text": "{\"currentProjectId\":\"job-683f4e17-d466-4652-abfd-565c82b9a3c3\",\"docMatches\":true,\"expectedKey\":\"xray:model-view-record:v2:[\\\"job-683f4e17-d466-4652-abfd-565c82b9a3c3\\\",\\\"document-9396c441-925c-4537-80a5-021dc2de1735\\\",\\\"c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198\\\"]\",\"storedBytes\":\"{\",\"blockingIssues\":[\"Recorded model view: Synthetic-Printed-Scale-Plan.pdf: existing recorded view failed source validation.\"],\"currentViewRow\":{\"scope\":\"current-project\",\"action\":\"conflict\",\"message\":\"Existing recorded-view bytes are unreadable or belong to a different source. They have been preserved.\"}}"
+            },
+            {
+              "id": "cross-project-review-blocks-damaged-current-view",
+              "pass": true,
+              "text": "Conflicts need attention before a restore can be considered. Recorded model view: Synthetic-Printed-Scale-Plan.pdf: existing recorded view failed source validation. Direct: [\"Recorded model view: Synthetic-Printed-Scale-Plan.pdf: existing recorded view failed source validation.\"]"
+            },
+            {
+              "id": "cross-project-restore-stays-disabled",
+              "pass": true,
+              "text": "disabled=true"
+            },
+            {
+              "id": "cross-project-review-leaves-damaged-view-bytes-untouched",
+              "pass": true,
+              "text": "{"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "model": "synthetic printed-scale plan trace",
+          "steps": [
+            {
+              "id": "legacy-v2-omitted-price-books-and-sheets-are-preserved",
+              "pass": true,
+              "text": "{\"priceBookMutation\":false,\"sheetMetadataMutation\":false,\"format\":\"xray.workspace-backup/v2\"}"
+            },
+            {
+              "id": "synthetic-plan-trace-is-visible",
+              "pass": true,
+              "text": "canvas 832x667; model pixels 28032"
+            },
+            {
+              "id": "view-and-note-are-recorded",
+              "pass": true,
+              "text": "Looplet site Import 3D site Open property in map Reopen saved site No saved sites in this project Saved on this device for this project. Download a site backup to keep a separate GLB copy or import it on another device. In the mapping app?s 3D view, choose Export to X-Ray, then import that site here. CAMERA / REFERENCE BRIEF Render Record the last source-matched Model camera and an appearance direction. This brief contains structured camera data and source identity. This page does not generate images and reference-photo import is unavailable; the assistant's render tool can place an AI visualisation of a captured 3D view below when the operator has enabled it. VERIFIED PLAN BYTES Ready Synthetic-Printed-Scale-Plan.pdf SELECTED SHEET Sheet 1 Local workbench selection CAMERA BRIEF Recorded perspective ? position 54.80, 46.94, 2.58 ? zoom 1.00 IMAGE RENDERER Unavailable No image renderer is implemented on this page Adjust Model camera Snapshot note Record camera 28 / 300 Restore camera in Model To export this record, restore it in Model and choose PNG. Its image includes the saved note while the displayed camera, selection and options still match. Download local brief Model camera recorded: perspective ? position 54.80, 46.94, 2.58 ? zoom 1.00 MODEL CAMERA SNAPSHOT RECORDED Model camera recorded perspective ? position 54.80, 46.94, 2.58 ? zoom 1.00 Selected part: none ? Note: T7 backup note: north corner Scene plan-trace ? 09:54:33 ? saved with this project on this device LATEST AI RENDER NONE No AI render in this session This page exports a camera and appearance brief and does not create an image. With a Model or Sketch 3D view open, the assistant can generate an AI visualisation here when the operator has enabled the Gemini image model. APPEARANCE DIRECTION These notes are saved only in the local brief. They do not change or verify geometry. ROOF WALLS WINDOWS LANDSCAPE LIGHTING STYLE ADDITIONAL DIRECTION Reference import unavailable Generate unavailable AI drawing tools Diagnostics"
+            },
+            {
+              "id": "one-source-bound-view-is-saved",
+              "pass": true,
+              "text": "1 view record(s)"
+            },
+            {
+              "id": "record-key-matches-project-document-and-source",
+              "pass": true,
+              "text": "[\"job-e6dd6778-dc07-4eb8-876f-c8ffb1c18a1c\",\"document-95e6df55-bd01-4dee-aabe-22040b4bbe30\",\"c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198\"]"
+            },
+            {
+              "id": "backup-contains-the-exact-record",
+              "pass": true,
+              "text": "xray.workspace-backup/v3; 1 source-bound view(s)"
+            },
+            {
+              "id": "backup-view-retains-the-note-and-source-identity",
+              "pass": true,
+              "text": "T7 backup note: north corner; job-e6dd6778-dc07-4eb8-876f-c8ffb1c18a1c/document-95e6df55-bd01-4dee-aabe-22040b4bbe30/c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198"
+            },
+            {
+              "id": "view-record-is-absent-before-restore",
+              "pass": true,
+              "text": "null"
+            },
+            {
+              "id": "removed-view-is-not-shown-before-restore",
+              "pass": true,
+              "text": "Looplet site Import 3D site Open property in map Reopen saved site No saved sites in this project Saved on this device for this project. Download a site backup to keep a separate G"
+            },
+            {
+              "id": "impact-review-shows-view-as-add",
+              "pass": true,
+              "text": "Recorded model view: Synthetic-Printed-Scale-Plan.pdf add No saved value exists at this exact target address."
+            },
+            {
+              "id": "restore-writes-back-the-exact-view-record",
+              "pass": true,
+              "text": "exact source-bound bytes restored"
+            },
+            {
+              "id": "restored-workspace-is-ready",
+              "pass": true,
+              "text": "{\"pane\":\"render\",\"hydration\":\"ready\",\"project\":\"New project\",\"buttons\":[\"Project\",\"Untitled project\",\"MCP\",\"Commands Ctrl+K\",\"Settings\",\"Log in\",\"\",\"Drawings\",\"Takeoff\",\"Design\",\"Visualise\",\"Estimate\",\"Checks\",\"\",\"3D viewer\",\"Renders\",\"\",\"\",\"Open property in map\",\"Adjust Model camera\",\"Record camera\",\"Restore camera in Model\",\"Download local brief\",\"Reference import unavailable\",\"Generate unavailable\",\"AI drawing tools\",\"Diagnostics\",\"Live assistant\"],\"pageText\":\"Project Untitled project Saved on this device MCP Commands Ctrl+K Settings Log in Drawings Takeoff Design Visualise Estimate Checks Visualise 3D viewer Renders Explore and present your design Looplet site Import 3D site Open property in map Reopen saved site No saved sites in this project Saved on this device for this project. Download a site backup to keep a separate GLB copy or import it on another device. In the mapping app?s 3D view, choose Export to X-Ray, then import that site here. CAMERA / REFERENCE BRIEF Render Record the last source-matched Model camera and an appearance direction. This brief contains structured camera data and source identity. This page does not generate images and reference-photo import is unavailable; the assistant's render tool can place an AI visualisation of a captured 3D view below when the operator has enabled it. VERIFIED PLAN BYTES Ready Synthetic-Printed-Scale-Plan.pdf SELECTED SHEET Sheet 1 Local workbench selection CAMERA BRIEF Recorded perspective ? position 54.80, 46.94, 2.58 ? zoom 1.00 IMAGE RENDERER Unavailable No image renderer is implemented on this page Adjust Model camera Snapshot note Record camera 0 / 300 The camera of the source-l\"}"
+            },
+            {
+              "id": "visualise-navigation-is-available-after-restore",
+              "pass": true,
+              "text": "1; Project Untitled project Saved on this device MCP Commands Ctrl+K Settings Log in Drawings Takeoff Design Visualise Estimate Checks Visualise 3D viewer Renders Explore and present your design Looplet site Import 3D site Open property in map Reopen saved site No saved sites in this project Saved on this device for this project. Download a site backup to keep a separate GLB copy or import it on another device. In the mapping app?s 3D view, choose Export to X-Ray, then import that site here. CAMERA / REFERENCE BRIEF Render Record the last source-matched Model camera and an appearance direction. This brief contains structured camera data and source identity. This page does not generate images and reference-photo import is unavailable; the assistant's render tool can place an AI visualisation of a captured 3D view below when the operator has enabled it. VERIFIED PLAN BYTES Ready Synthetic-Printed-Scale-Plan.pdf SELECTED SHEET Sheet 1 Local workbench selection CAMERA BRIEF Recorded perspective ? position 54.80, 46.94, 2.58 ? zoom 1.00 IMAGE RENDERER Unavailable No image renderer is implemented on this page Adjust Model camera Snapshot note Record camera 0 / 300 The camera of the source-l"
+            },
+            {
+              "id": "restored-project-shows-the-recorded-note",
+              "pass": true,
+              "text": "MODEL CAMERA SNAPSHOT RECORDED Model camera recorded perspective ? position 54.80, 46.94, 2.58 ? zoom 1.00 Selected part: none ? Note: T7 backup note: north corner Scene plan-trace ? 09:54:33 ? saved with this project on this device"
+            },
+            {
+              "id": "restored-note-is-visible-in-the-capture",
+              "pass": true,
+              "text": "{\"x\":58.65625,\"y\":615.375,\"width\":303.6875,\"height\":16}"
+            },
+            {
+              "id": "restored-camera-matches-the-recorded-camera-and-source",
+              "pass": true,
+              "text": "{\"camera\":{\"projection\":\"perspective\",\"position\":[54.79619858340839,46.93993308281049,2.580150645044755],\"target\":[18.344445,2.9669,13.052780000000002],\"up\":[0,1,0],\"zoom\":1,\"near\":0.001,\"far\":1000000000000,\"projectionMatrix\":[2.088454815085055,0,0,0,0,2.6050890646938014,0,0,0,0,-1,-1,0,0,-0.002,0]},\"savedCamera\":{\"projection\":\"perspective\",\"position\":[54.79619858340838,46.93993308281049,2.580150645044757],\"target\":[18.344445,2.9669,13.052780000000002],\"up\":[0,1,0],\"zoom\":1,\"near\":0.001,\"far\":1000000000000,\"projectionMatrix\":[2.088454815085055,0,0,0,0,2.6050890646938014,0,0,0,0,-1,-1,0,0,-0.002,0]},\"view\":{\"wireframe\":true,\"roof\":false,\"cutaway\":false,\"explode\":false,\"plan\":false,\"level\":\"all\"},\"matchesForExport\":true,\"pixelComparison\":{\"recorded\":{\"width\":832,\"height\":667,\"box\":{\"x0\":0,\"y0\":140,\"x1\":730,\"y1\":666,\"cx\":365,\"cy\":403,\"bw\":731,\"bh\":527},\"hash\":210019812},\"restored\":{\"width\":832,\"height\":667,\"box\":{\"x0\":0,\"y0\":140,\"x1\":730,\"y1\":666,\"cx\":365,\"cy\":403,\"bw\":731,\"bh\":527},\"hash\":797477497}}}"
+            },
+            {
+              "id": "backup-library-import-controls-are-available",
+              "pass": true,
+              "text": "{\"buttonCount\":1,\"fileInputCount\":1}"
+            },
+            {
+              "id": "cross-project-review-addresses-current-source-record",
+              "pass": true,
+              "text": "{\"currentProjectId\":\"job-e6dd6778-dc07-4eb8-876f-c8ffb1c18a1c\",\"docMatches\":true,\"expectedKey\":\"xray:model-view-record:v2:[\\\"job-e6dd6778-dc07-4eb8-876f-c8ffb1c18a1c\\\",\\\"document-95e6df55-bd01-4dee-aabe-22040b4bbe30\\\",\\\"c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198\\\"]\",\"storedBytes\":\"{\",\"blockingIssues\":[\"Recorded model view: Synthetic-Printed-Scale-Plan.pdf: existing recorded view failed source validation.\"],\"currentViewRow\":{\"scope\":\"current-project\",\"action\":\"conflict\",\"message\":\"Existing recorded-view bytes are unreadable or belong to a different source. They have been preserved.\"}}"
+            },
+            {
+              "id": "cross-project-review-blocks-damaged-current-view",
+              "pass": true,
+              "text": "Conflicts need attention before a restore can be considered. Recorded model view: Synthetic-Printed-Scale-Plan.pdf: existing recorded view failed source validation. Direct: [\"Recorded model view: Synthetic-Printed-Scale-Plan.pdf: existing recorded view failed source validation.\"]"
+            },
+            {
+              "id": "cross-project-restore-stays-disabled",
+              "pass": true,
+              "text": "disabled=true"
+            },
+            {
+              "id": "cross-project-review-leaves-damaged-view-bytes-untouched",
+              "pass": true,
+              "text": "{"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [
+    {
+      "viewport": "desktop-1280x800",
+      "path": "exports/green-cross-project-omitted-records-desktop-1280x800-project-backup.json",
+      "sha256": "1f161e5d90ef2803ab141124eac1fee58f1859c6437355ad869f891548491f18",
+      "format": "xray.workspace-backup/v3",
+      "modelViewCount": 1,
+      "recordKey": [
+        "job-683f4e17-d466-4652-abfd-565c82b9a3c3",
+        "document-9396c441-925c-4537-80a5-021dc2de1735",
+        "c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198"
+      ]
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "path": "exports/green-cross-project-omitted-records-tablet-834x1112-project-backup.json",
+      "sha256": "6d37010217967a3db7055f89773d66bf18d94bd854770f4a5c1355803389ff7f",
+      "format": "xray.workspace-backup/v3",
+      "modelViewCount": 1,
+      "recordKey": [
+        "job-e6dd6778-dc07-4eb8-876f-c8ffb1c18a1c",
+        "document-95e6df55-bd01-4dee-aabe-22040b4bbe30",
+        "c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198"
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "Synthetic plan trace view before recording",
+      "file": "runs/desktop-1280x800/01-view-to-back-up.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 103737,
+      "sha256": "87144e299288dc2c9e9c501b34dc1d51b01665bae17f3b708496a62bcac6c54e"
+    },
+    {
+      "kind": "Render page shows the recorded camera and note",
+      "file": "runs/desktop-1280x800/02-recorded-view-on-render.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 95837,
+      "sha256": "7f8b3682fea17dc1da32a36bc478f66a646a2ede5facb47b05a7ac0912ff299f"
+    },
+    {
+      "kind": "The synthetic project backup is saved in the local backup library",
+      "file": "runs/desktop-1280x800/03-backup-saved.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 111264,
+      "sha256": "a81bd6365090730b59518635fab78490a54cc810dd2b582c12491a44cd6fabe0"
+    },
+    {
+      "kind": "Restore review identifies the recorded view that will be added",
+      "file": "runs/desktop-1280x800/04-restore-impact-adds-view.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 120408,
+      "sha256": "77e095f382a77ca3e4f7e8b66639b28f6bf642ab280b88d751bea35a15889e57"
+    },
+    {
+      "kind": "Restore verified the package and asks the person to open the workspace",
+      "file": "runs/desktop-1280x800/05-restore-verified-open-workspace.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 20480,
+      "sha256": "16f633607336001fadddd57b83e89cc318fd6d385e72107b45681d6be799314d"
+    },
+    {
+      "kind": "The restored project is open and ready",
+      "file": "runs/desktop-1280x800/06-after-restore-open-workspace.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 98123,
+      "sha256": "a1cca90ed0e06b7910c1e87ae9b3e0f0973b81a61badb8f65c6352295e6f1015"
+    },
+    {
+      "kind": "The restored project shows its recorded camera and note",
+      "file": "runs/desktop-1280x800/07-restored-record-and-note.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 82103,
+      "sha256": "dcd685e07c45ed5f5a319fd580ca28cb327f68a26e5f9c5d4e63cf24b1f653e4"
+    },
+    {
+      "kind": "The backed-up plan-trace view is restored in Model",
+      "file": "runs/desktop-1280x800/08-restored-view-in-model.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 100828,
+      "sha256": "7fe87ab506a7b742c255bf8f9faddc277a8e6b3682b5222dd12ef4ae31420d84"
+    },
+    {
+      "kind": "The verified backup library offers its local JSON import control",
+      "file": "runs/desktop-1280x800/09-cross-project-backup-library-ready.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 106920,
+      "sha256": "09134196fd76c83b09f6e1e43ed8f0a199af4c4703a3a9b97354fcd33cdcde2d"
+    },
+    {
+      "kind": "A cross-project restore is blocked while a current-project saved view is unreadable",
+      "file": "runs/desktop-1280x800/10-cross-project-review-blocks-damaged-current-view.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 109725,
+      "sha256": "1caf57ce44d3ec4dfe623896daba80b5c1811a2f2a5a735e7f5eaa2dd67c82dc"
+    },
+    {
+      "kind": "Synthetic plan trace view before recording",
+      "file": "runs/tablet-834x1112/01-view-to-back-up.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 107070,
+      "sha256": "382ed77d1417475e87cfd9718292eb3f8967215440f729f38b181e02721b2d5a"
+    },
+    {
+      "kind": "Render page shows the recorded camera and note",
+      "file": "runs/tablet-834x1112/02-recorded-view-on-render.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 119172,
+      "sha256": "ebb3ac0db1e570dc6625cd6af54989478f9605dcbf06f5ac5ea4413f2e8a2ed6"
+    },
+    {
+      "kind": "The synthetic project backup is saved in the local backup library",
+      "file": "runs/tablet-834x1112/03-backup-saved.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 91525,
+      "sha256": "9f98b78b8d206083899336ddd2a9e2f046e22d4416dfa192f821877fc2ff0e69"
+    },
+    {
+      "kind": "Restore review identifies the recorded view that will be added",
+      "file": "runs/tablet-834x1112/04-restore-impact-adds-view.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 96493,
+      "sha256": "7e144dbc33d9dc94e6b0aefbcad5a0e4d7c839d7d6f7f026b0e14cba4db77b56"
+    },
+    {
+      "kind": "Restore verified the package and asks the person to open the workspace",
+      "file": "runs/tablet-834x1112/05-restore-verified-open-workspace.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 20968,
+      "sha256": "c604cb87f8f65a9003effa8df3ae4913025edcec7b240b3f71bacfc022723c84"
+    },
+    {
+      "kind": "The restored project is open and ready",
+      "file": "runs/tablet-834x1112/06-after-restore-open-workspace.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 126614,
+      "sha256": "81c1d0e3c22b7035e321d5e6afcbc4179b6450b3d0d5a96095f4c135d4ec6f72"
+    },
+    {
+      "kind": "The restored project shows its recorded camera and note",
+      "file": "runs/tablet-834x1112/07-restored-record-and-note.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 112925,
+      "sha256": "7ce0b304d6e63bdb68d3bb964b2cdb5cb4ad85e7cbb55ab898924f94653a0cb9"
+    },
+    {
+      "kind": "The backed-up plan-trace view is restored in Model",
+      "file": "runs/tablet-834x1112/08-restored-view-in-model.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 104262,
+      "sha256": "f7f6d753baa774dc4012787edee64152e4ca521c8de7cf3b7b47d66ec1a4ed58"
+    },
+    {
+      "kind": "The verified backup library offers its local JSON import control",
+      "file": "runs/tablet-834x1112/09-cross-project-backup-library-ready.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 91350,
+      "sha256": "069cf94160190c688746af32f5db8e01adb1da573604f18a1d00b7a5c1f4b2f7"
+    },
+    {
+      "kind": "A cross-project restore is blocked while a current-project saved view is unreadable",
+      "file": "runs/tablet-834x1112/10-cross-project-review-blocks-damaged-current-view.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 97524,
+      "sha256": "bb8493dd715cd0e366d09cbf9bac57f27e96ee88ab9f50136fa105d9c2cec6f2"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "expectation": "green",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "synthetic printed-scale plan trace",
+      "steps": [
+        {
+          "id": "legacy-v2-omitted-price-books-and-sheets-are-preserved",
+          "pass": true,
+          "text": "{\"priceBookMutation\":false,\"sheetMetadataMutation\":false,\"format\":\"xray.workspace-backup/v2\"}"
+        },
+        {
+          "id": "synthetic-plan-trace-is-visible",
+          "pass": true,
+          "text": "canvas 1278x480; model pixels 17803"
+        },
+        {
+          "id": "view-and-note-are-recorded",
+          "pass": true,
+          "text": "Looplet site Import 3D site Open property in map Reopen saved site No saved sites in this project Saved on this device for this project. Download a site backup to keep a separate GLB copy or import it on another device. In the mapping app?s 3D view, choose Export to X-Ray, then import that site here. CAMERA / REFERENCE BRIEF Render Record the last source-matched Model camera and an appearance direction. This brief contains structured camera data and source identity. This page does not generate images and reference-photo import is unavailable; the assistant's render tool can place an AI visualisation of a captured 3D view below when the operator has enabled it. VERIFIED PLAN BYTES Ready Synthetic-Printed-Scale-Plan.pdf SELECTED SHEET Sheet 1 Local workbench selection CAMERA BRIEF Recorded perspective ? position 41.59, 52.24, -7.04 ? zoom 1.00 IMAGE RENDERER Unavailable No image renderer is implemented on this page Adjust Model camera Snapshot note Record camera 28 / 300 Restore camera in Model To export this record, restore it in Model and choose PNG. Its image includes the saved note while the displayed camera, selection and options still match. Download local brief Model camera recorded: perspective ? position 41.59, 52.24, -7.04 ? zoom 1.00 MODEL CAMERA SNAPSHOT RECORDED Model camera recorded perspective ? position 41.59, 52.24, -7.04 ? zoom 1.00 Selected part: none ? Note: T7 backup note: north corner Scene plan-trace ? 09:54:04 ? saved with this project on this device LATEST AI RENDER NONE No AI render in this session This page exports a camera and appearance brief and does not create an image. With a Model or Sketch 3D view open, the assistant can generate an AI visualisation here when the operator has enabled the Gemini image model. APPEARANCE DIRECTION These notes are saved only in the local brief. They do not change or verify geometry. ROOF WALLS WINDOWS LANDSCAPE LIGHTING STYLE ADDITIONAL DIRECTION Reference import unavailable Generate unavailable AI drawing tools Diagnostics"
+        },
+        {
+          "id": "one-source-bound-view-is-saved",
+          "pass": true,
+          "text": "1 view record(s)"
+        },
+        {
+          "id": "record-key-matches-project-document-and-source",
+          "pass": true,
+          "text": "[\"job-683f4e17-d466-4652-abfd-565c82b9a3c3\",\"document-9396c441-925c-4537-80a5-021dc2de1735\",\"c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198\"]"
+        },
+        {
+          "id": "backup-contains-the-exact-record",
+          "pass": true,
+          "text": "xray.workspace-backup/v3; 1 source-bound view(s)"
+        },
+        {
+          "id": "backup-view-retains-the-note-and-source-identity",
+          "pass": true,
+          "text": "T7 backup note: north corner; job-683f4e17-d466-4652-abfd-565c82b9a3c3/document-9396c441-925c-4537-80a5-021dc2de1735/c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198"
+        },
+        {
+          "id": "view-record-is-absent-before-restore",
+          "pass": true,
+          "text": "null"
+        },
+        {
+          "id": "removed-view-is-not-shown-before-restore",
+          "pass": true,
+          "text": "Looplet site Import 3D site Open property in map Reopen saved site No saved sites in this project Saved on this device for this project. Download a site backup to keep a separate G"
+        },
+        {
+          "id": "impact-review-shows-view-as-add",
+          "pass": true,
+          "text": "Recorded model view: Synthetic-Printed-Scale-Plan.pdf add No saved value exists at this exact target address."
+        },
+        {
+          "id": "restore-writes-back-the-exact-view-record",
+          "pass": true,
+          "text": "exact source-bound bytes restored"
+        },
+        {
+          "id": "restored-workspace-is-ready",
+          "pass": true,
+          "text": "{\"pane\":\"render\",\"hydration\":\"ready\",\"project\":\"New project\",\"buttons\":[\"Project\",\"Untitled project\",\"MCP\",\"Commands Ctrl+K\",\"Settings\",\"Log in\",\"\",\"Drawings\",\"Takeoff\",\"Design\",\"Visualise\",\"Estimate\",\"Checks\",\"\",\"3D viewer\",\"Renders\",\"\",\"\",\"Open property in map\",\"Adjust Model camera\",\"Record camera\",\"Restore camera in Model\",\"Download local brief\",\"Reference import unavailable\",\"Generate unavailable\",\"AI drawing tools\",\"Diagnostics\",\"Live assistant\"],\"pageText\":\"X-RAY BY LOOPLET Project Untitled project Saved on this device MCP Commands Ctrl+K Settings Log in Drawings Takeoff Design Visualise Estimate Checks Visualise 3D viewer Renders Explore and present your design Looplet site Import 3D site Open property in map Reopen saved site No saved sites in this project Saved on this device for this project. Download a site backup to keep a separate GLB copy or import it on another device. In the mapping app?s 3D view, choose Export to X-Ray, then import that site here. CAMERA / REFERENCE BRIEF Render Record the last source-matched Model camera and an appearance direction. This brief contains structured camera data and source identity. This page does not generate images and reference-photo import is unavailable; the assistant's render tool can place an AI visualisation of a captured 3D view below when the operator has enabled it. VERIFIED PLAN BYTES Ready Synthetic-Printed-Scale-Plan.pdf SELECTED SHEET Sheet 1 Local workbench selection CAMERA BRIEF Recorded perspective ? position 41.59, 52.24, -7.04 ? zoom 1.00 IMAGE RENDERER Unavailable No image renderer is implemented on this page Adjust Model camera Snapshot note Record camera 0 / 300 The came\"}"
+        },
+        {
+          "id": "visualise-navigation-is-available-after-restore",
+          "pass": true,
+          "text": "1; X-RAY BY LOOPLET Project Untitled project Saved on this device MCP Commands Ctrl+K Settings Log in Drawings Takeoff Design Visualise Estimate Checks Visualise 3D viewer Renders Explore and present your design Looplet site Import 3D site Open property in map Reopen saved site No saved sites in this project Saved on this device for this project. Download a site backup to keep a separate GLB copy or import it on another device. In the mapping app?s 3D view, choose Export to X-Ray, then import that site here. CAMERA / REFERENCE BRIEF Render Record the last source-matched Model camera and an appearance direction. This brief contains structured camera data and source identity. This page does not generate images and reference-photo import is unavailable; the assistant's render tool can place an AI visualisation of a captured 3D view below when the operator has enabled it. VERIFIED PLAN BYTES Ready Synthetic-Printed-Scale-Plan.pdf SELECTED SHEET Sheet 1 Local workbench selection CAMERA BRIEF Recorded perspective ? position 41.59, 52.24, -7.04 ? zoom 1.00 IMAGE RENDERER Unavailable No image renderer is implemented on this page Adjust Model camera Snapshot note Record camera 0 / 300 The came"
+        },
+        {
+          "id": "restored-project-shows-the-recorded-note",
+          "pass": true,
+          "text": "MODEL CAMERA SNAPSHOT RECORDED Model camera recorded perspective ? position 41.59, 52.24, -7.04 ? zoom 1.00 Selected part: none ? Note: T7 backup note: north corner Scene plan-trace ? 09:54:04 ? saved with this project on this device"
+        },
+        {
+          "id": "restored-note-is-visible-in-the-capture",
+          "pass": true,
+          "text": "{\"x\":170.15625,\"y\":458.90625,\"width\":303.6875,\"height\":16}"
+        },
+        {
+          "id": "restored-camera-matches-the-recorded-camera-and-source",
+          "pass": true,
+          "text": "{\"camera\":{\"projection\":\"perspective\",\"position\":[41.59078871908658,52.24076967990304,-7.040184287923239],\"target\":[18.344445,2.9669,13.052780000000002],\"up\":[0,1,0],\"zoom\":1,\"near\":0.001,\"far\":1000000000000,\"projectionMatrix\":[0.9784372073967329,0,0,0,0,2.6050890646938014,0,0,0,0,-1,-1,0,0,-0.002,0]},\"savedCamera\":{\"projection\":\"perspective\",\"position\":[41.59078871908658,52.24076967990304,-7.040184287923239],\"target\":[18.344445,2.9669,13.052780000000002],\"up\":[0,1,0],\"zoom\":1,\"near\":0.001,\"far\":1000000000000,\"projectionMatrix\":[0.9784372073967329,0,0,0,0,2.6050890646938014,0,0,0,0,-1,-1,0,0,-0.002,0]},\"view\":{\"wireframe\":true,\"roof\":false,\"cutaway\":false,\"explode\":false,\"plan\":false,\"level\":\"all\"},\"matchesForExport\":true,\"pixelComparison\":{\"recorded\":{\"width\":1278,\"height\":480,\"box\":{\"x0\":338,\"y0\":52,\"x1\":928,\"y1\":479,\"cx\":633,\"cy\":265.5,\"bw\":591,\"bh\":428},\"hash\":495269024},\"restored\":{\"width\":1278,\"height\":480,\"box\":{\"x0\":338,\"y0\":52,\"x1\":929,\"y1\":479,\"cx\":633.5,\"cy\":265.5,\"bw\":592,\"bh\":428},\"hash\":278297560}}}"
+        },
+        {
+          "id": "backup-library-import-controls-are-available",
+          "pass": true,
+          "text": "{\"buttonCount\":1,\"fileInputCount\":1}"
+        },
+        {
+          "id": "cross-project-review-addresses-current-source-record",
+          "pass": true,
+          "text": "{\"currentProjectId\":\"job-683f4e17-d466-4652-abfd-565c82b9a3c3\",\"docMatches\":true,\"expectedKey\":\"xray:model-view-record:v2:[\\\"job-683f4e17-d466-4652-abfd-565c82b9a3c3\\\",\\\"document-9396c441-925c-4537-80a5-021dc2de1735\\\",\\\"c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198\\\"]\",\"storedBytes\":\"{\",\"blockingIssues\":[\"Recorded model view: Synthetic-Printed-Scale-Plan.pdf: existing recorded view failed source validation.\"],\"currentViewRow\":{\"scope\":\"current-project\",\"action\":\"conflict\",\"message\":\"Existing recorded-view bytes are unreadable or belong to a different source. They have been preserved.\"}}"
+        },
+        {
+          "id": "cross-project-review-blocks-damaged-current-view",
+          "pass": true,
+          "text": "Conflicts need attention before a restore can be considered. Recorded model view: Synthetic-Printed-Scale-Plan.pdf: existing recorded view failed source validation. Direct: [\"Recorded model view: Synthetic-Printed-Scale-Plan.pdf: existing recorded view failed source validation.\"]"
+        },
+        {
+          "id": "cross-project-restore-stays-disabled",
+          "pass": true,
+          "text": "disabled=true"
+        },
+        {
+          "id": "cross-project-review-leaves-damaged-view-bytes-untouched",
+          "pass": true,
+          "text": "{"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "model": "synthetic printed-scale plan trace",
+      "steps": [
+        {
+          "id": "legacy-v2-omitted-price-books-and-sheets-are-preserved",
+          "pass": true,
+          "text": "{\"priceBookMutation\":false,\"sheetMetadataMutation\":false,\"format\":\"xray.workspace-backup/v2\"}"
+        },
+        {
+          "id": "synthetic-plan-trace-is-visible",
+          "pass": true,
+          "text": "canvas 832x667; model pixels 28032"
+        },
+        {
+          "id": "view-and-note-are-recorded",
+          "pass": true,
+          "text": "Looplet site Import 3D site Open property in map Reopen saved site No saved sites in this project Saved on this device for this project. Download a site backup to keep a separate GLB copy or import it on another device. In the mapping app?s 3D view, choose Export to X-Ray, then import that site here. CAMERA / REFERENCE BRIEF Render Record the last source-matched Model camera and an appearance direction. This brief contains structured camera data and source identity. This page does not generate images and reference-photo import is unavailable; the assistant's render tool can place an AI visualisation of a captured 3D view below when the operator has enabled it. VERIFIED PLAN BYTES Ready Synthetic-Printed-Scale-Plan.pdf SELECTED SHEET Sheet 1 Local workbench selection CAMERA BRIEF Recorded perspective ? position 54.80, 46.94, 2.58 ? zoom 1.00 IMAGE RENDERER Unavailable No image renderer is implemented on this page Adjust Model camera Snapshot note Record camera 28 / 300 Restore camera in Model To export this record, restore it in Model and choose PNG. Its image includes the saved note while the displayed camera, selection and options still match. Download local brief Model camera recorded: perspective ? position 54.80, 46.94, 2.58 ? zoom 1.00 MODEL CAMERA SNAPSHOT RECORDED Model camera recorded perspective ? position 54.80, 46.94, 2.58 ? zoom 1.00 Selected part: none ? Note: T7 backup note: north corner Scene plan-trace ? 09:54:33 ? saved with this project on this device LATEST AI RENDER NONE No AI render in this session This page exports a camera and appearance brief and does not create an image. With a Model or Sketch 3D view open, the assistant can generate an AI visualisation here when the operator has enabled the Gemini image model. APPEARANCE DIRECTION These notes are saved only in the local brief. They do not change or verify geometry. ROOF WALLS WINDOWS LANDSCAPE LIGHTING STYLE ADDITIONAL DIRECTION Reference import unavailable Generate unavailable AI drawing tools Diagnostics"
+        },
+        {
+          "id": "one-source-bound-view-is-saved",
+          "pass": true,
+          "text": "1 view record(s)"
+        },
+        {
+          "id": "record-key-matches-project-document-and-source",
+          "pass": true,
+          "text": "[\"job-e6dd6778-dc07-4eb8-876f-c8ffb1c18a1c\",\"document-95e6df55-bd01-4dee-aabe-22040b4bbe30\",\"c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198\"]"
+        },
+        {
+          "id": "backup-contains-the-exact-record",
+          "pass": true,
+          "text": "xray.workspace-backup/v3; 1 source-bound view(s)"
+        },
+        {
+          "id": "backup-view-retains-the-note-and-source-identity",
+          "pass": true,
+          "text": "T7 backup note: north corner; job-e6dd6778-dc07-4eb8-876f-c8ffb1c18a1c/document-95e6df55-bd01-4dee-aabe-22040b4bbe30/c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198"
+        },
+        {
+          "id": "view-record-is-absent-before-restore",
+          "pass": true,
+          "text": "null"
+        },
+        {
+          "id": "removed-view-is-not-shown-before-restore",
+          "pass": true,
+          "text": "Looplet site Import 3D site Open property in map Reopen saved site No saved sites in this project Saved on this device for this project. Download a site backup to keep a separate G"
+        },
+        {
+          "id": "impact-review-shows-view-as-add",
+          "pass": true,
+          "text": "Recorded model view: Synthetic-Printed-Scale-Plan.pdf add No saved value exists at this exact target address."
+        },
+        {
+          "id": "restore-writes-back-the-exact-view-record",
+          "pass": true,
+          "text": "exact source-bound bytes restored"
+        },
+        {
+          "id": "restored-workspace-is-ready",
+          "pass": true,
+          "text": "{\"pane\":\"render\",\"hydration\":\"ready\",\"project\":\"New project\",\"buttons\":[\"Project\",\"Untitled project\",\"MCP\",\"Commands Ctrl+K\",\"Settings\",\"Log in\",\"\",\"Drawings\",\"Takeoff\",\"Design\",\"Visualise\",\"Estimate\",\"Checks\",\"\",\"3D viewer\",\"Renders\",\"\",\"\",\"Open property in map\",\"Adjust Model camera\",\"Record camera\",\"Restore camera in Model\",\"Download local brief\",\"Reference import unavailable\",\"Generate unavailable\",\"AI drawing tools\",\"Diagnostics\",\"Live assistant\"],\"pageText\":\"Project Untitled project Saved on this device MCP Commands Ctrl+K Settings Log in Drawings Takeoff Design Visualise Estimate Checks Visualise 3D viewer Renders Explore and present your design Looplet site Import 3D site Open property in map Reopen saved site No saved sites in this project Saved on this device for this project. Download a site backup to keep a separate GLB copy or import it on another device. In the mapping app?s 3D view, choose Export to X-Ray, then import that site here. CAMERA / REFERENCE BRIEF Render Record the last source-matched Model camera and an appearance direction. This brief contains structured camera data and source identity. This page does not generate images and reference-photo import is unavailable; the assistant's render tool can place an AI visualisation of a captured 3D view below when the operator has enabled it. VERIFIED PLAN BYTES Ready Synthetic-Printed-Scale-Plan.pdf SELECTED SHEET Sheet 1 Local workbench selection CAMERA BRIEF Recorded perspective ? position 54.80, 46.94, 2.58 ? zoom 1.00 IMAGE RENDERER Unavailable No image renderer is implemented on this page Adjust Model camera Snapshot note Record camera 0 / 300 The camera of the source-l\"}"
+        },
+        {
+          "id": "visualise-navigation-is-available-after-restore",
+          "pass": true,
+          "text": "1; Project Untitled project Saved on this device MCP Commands Ctrl+K Settings Log in Drawings Takeoff Design Visualise Estimate Checks Visualise 3D viewer Renders Explore and present your design Looplet site Import 3D site Open property in map Reopen saved site No saved sites in this project Saved on this device for this project. Download a site backup to keep a separate GLB copy or import it on another device. In the mapping app?s 3D view, choose Export to X-Ray, then import that site here. CAMERA / REFERENCE BRIEF Render Record the last source-matched Model camera and an appearance direction. This brief contains structured camera data and source identity. This page does not generate images and reference-photo import is unavailable; the assistant's render tool can place an AI visualisation of a captured 3D view below when the operator has enabled it. VERIFIED PLAN BYTES Ready Synthetic-Printed-Scale-Plan.pdf SELECTED SHEET Sheet 1 Local workbench selection CAMERA BRIEF Recorded perspective ? position 54.80, 46.94, 2.58 ? zoom 1.00 IMAGE RENDERER Unavailable No image renderer is implemented on this page Adjust Model camera Snapshot note Record camera 0 / 300 The camera of the source-l"
+        },
+        {
+          "id": "restored-project-shows-the-recorded-note",
+          "pass": true,
+          "text": "MODEL CAMERA SNAPSHOT RECORDED Model camera recorded perspective ? position 54.80, 46.94, 2.58 ? zoom 1.00 Selected part: none ? Note: T7 backup note: north corner Scene plan-trace ? 09:54:33 ? saved with this project on this device"
+        },
+        {
+          "id": "restored-note-is-visible-in-the-capture",
+          "pass": true,
+          "text": "{\"x\":58.65625,\"y\":615.375,\"width\":303.6875,\"height\":16}"
+        },
+        {
+          "id": "restored-camera-matches-the-recorded-camera-and-source",
+          "pass": true,
+          "text": "{\"camera\":{\"projection\":\"perspective\",\"position\":[54.79619858340839,46.93993308281049,2.580150645044755],\"target\":[18.344445,2.9669,13.052780000000002],\"up\":[0,1,0],\"zoom\":1,\"near\":0.001,\"far\":1000000000000,\"projectionMatrix\":[2.088454815085055,0,0,0,0,2.6050890646938014,0,0,0,0,-1,-1,0,0,-0.002,0]},\"savedCamera\":{\"projection\":\"perspective\",\"position\":[54.79619858340838,46.93993308281049,2.580150645044757],\"target\":[18.344445,2.9669,13.052780000000002],\"up\":[0,1,0],\"zoom\":1,\"near\":0.001,\"far\":1000000000000,\"projectionMatrix\":[2.088454815085055,0,0,0,0,2.6050890646938014,0,0,0,0,-1,-1,0,0,-0.002,0]},\"view\":{\"wireframe\":true,\"roof\":false,\"cutaway\":false,\"explode\":false,\"plan\":false,\"level\":\"all\"},\"matchesForExport\":true,\"pixelComparison\":{\"recorded\":{\"width\":832,\"height\":667,\"box\":{\"x0\":0,\"y0\":140,\"x1\":730,\"y1\":666,\"cx\":365,\"cy\":403,\"bw\":731,\"bh\":527},\"hash\":210019812},\"restored\":{\"width\":832,\"height\":667,\"box\":{\"x0\":0,\"y0\":140,\"x1\":730,\"y1\":666,\"cx\":365,\"cy\":403,\"bw\":731,\"bh\":527},\"hash\":797477497}}}"
+        },
+        {
+          "id": "backup-library-import-controls-are-available",
+          "pass": true,
+          "text": "{\"buttonCount\":1,\"fileInputCount\":1}"
+        },
+        {
+          "id": "cross-project-review-addresses-current-source-record",
+          "pass": true,
+          "text": "{\"currentProjectId\":\"job-e6dd6778-dc07-4eb8-876f-c8ffb1c18a1c\",\"docMatches\":true,\"expectedKey\":\"xray:model-view-record:v2:[\\\"job-e6dd6778-dc07-4eb8-876f-c8ffb1c18a1c\\\",\\\"document-95e6df55-bd01-4dee-aabe-22040b4bbe30\\\",\\\"c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198\\\"]\",\"storedBytes\":\"{\",\"blockingIssues\":[\"Recorded model view: Synthetic-Printed-Scale-Plan.pdf: existing recorded view failed source validation.\"],\"currentViewRow\":{\"scope\":\"current-project\",\"action\":\"conflict\",\"message\":\"Existing recorded-view bytes are unreadable or belong to a different source. They have been preserved.\"}}"
+        },
+        {
+          "id": "cross-project-review-blocks-damaged-current-view",
+          "pass": true,
+          "text": "Conflicts need attention before a restore can be considered. Recorded model view: Synthetic-Printed-Scale-Plan.pdf: existing recorded view failed source validation. Direct: [\"Recorded model view: Synthetic-Printed-Scale-Plan.pdf: existing recorded view failed source validation.\"]"
+        },
+        {
+          "id": "cross-project-restore-stays-disabled",
+          "pass": true,
+          "text": "disabled=true"
+        },
+        {
+          "id": "cross-project-review-leaves-damaged-view-bytes-untouched",
+          "pass": true,
+          "text": "{"
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-10-27T23:54:50.671Z"
+}
