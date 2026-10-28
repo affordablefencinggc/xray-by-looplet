@@ -38,6 +38,13 @@ const mutations = [
     from: '    "Area basis", "Plan (projected) area m2", "Roof pitch degrees", "Area formula",\n', to: "" },
   { name: "the pitch is exported in the plan area column", file: items,
     from: 'return basis ? [areaBasisLabel(basis), basis.projectedAreaM2 ?? "", basis.pitchDegrees ?? "", basis.formula]', to: 'return basis ? [areaBasisLabel(basis), basis.pitchDegrees ?? "", basis.projectedAreaM2 ?? "", basis.formula]' },
+  // The three below were added with the review fixes of 2026-10-29 (proof/growth/2026-10-28-t05-fixes): the original 13 above are unchanged.
+  { name: "an area on a sample drawing, or with no single active drawing, states no basis (finding 40)", file: items,
+    from: '      ...(entityType === "area" ? { areaBasis: { basis: "not-established" as const, projectedAreaM2: null, pitchDegrees: null, formula: "" } } : {}),\n', to: "" },
+  { name: "a run or a marker on a sample drawing is given an area basis too (finding 40)", file: items,
+    from: '...(entityType === "area" ? { areaBasis: { basis: "not-established" as const,', to: '...(true ? { areaBasis: { basis: "not-established" as const,' },
+  { name: "an area that could not be measured at all is described with the long roof wording, so a room reads as a roof (finding 41)", file: items,
+    from: 'return areaBasis.projectedAreaM2 === null ? "not established" : "roof surface not established (the plan area is not the quantity)";', to: 'return "roof surface not established (the plan area is not the quantity)";' },
 ];
 
 function runSuites() {

@@ -1,0 +1,183 @@
+{
+  "suites": [
+    "src/studio/takeoffItems.test.ts"
+  ],
+  "baseline": {
+    "pass": 47,
+    "fail": 0,
+    "failed": []
+  },
+  "mutations": [
+    {
+      "mutation": "a roof plane with pitch evidence is labelled as a plan area",
+      "file": "src/studio/sourceAreaMeasurement.ts",
+      "pass": 45,
+      "fail": 2,
+      "failed": [
+        "T-05: each area says what its quantity is: plan area for a room, the sloped surface for a roof plane with pitch evidence, nothing established for a roof plane without it",
+        "T-05: the evidence CSV states the basis in four columns added after the existing ones, and the existing columns have not moved"
+      ]
+    },
+    {
+      "mutation": "a room is labelled as a sloped surface",
+      "file": "src/studio/sourceAreaMeasurement.ts",
+      "pass": 44,
+      "fail": 3,
+      "failed": [
+        "T-05: each area says what its quantity is: plan area for a room, the sloped surface for a roof plane with pitch evidence, nothing established for a roof plane without it",
+        "T-05: the evidence CSV states the basis in four columns added after the existing ones, and the existing columns have not moved",
+        "T-05: the evidence CSV says 'not established' for an area that could not be measured at all, and the long roof wording only for a roof that has a plan area"
+      ]
+    },
+    {
+      "mutation": "an area that cannot be measured is labelled as a plan area",
+      "file": "src/studio/sourceAreaMeasurement.ts",
+      "pass": 42,
+      "fail": 5,
+      "failed": [
+        "T-05: each area says what its quantity is: plan area for a room, the sloped surface for a roof plane with pitch evidence, nothing established for a roof plane without it",
+        "T-05: an area that cannot be measured at all is not established and has no plan area",
+        "T-05: the evidence CSV states the basis in four columns added after the existing ones, and the existing columns have not moved",
+        "T-05: every area row states a basis, on a sample drawing and when no single drawing is active as well as on an imported one, and no other row does",
+        "T-05: the evidence CSV says 'not established' for an area that could not be measured at all, and the long roof wording only for a roof that has a plan area"
+      ]
+    },
+    {
+      "mutation": "the pitch is dropped from a sloped roof",
+      "file": "src/studio/sourceAreaMeasurement.ts",
+      "pass": 45,
+      "fail": 2,
+      "failed": [
+        "T-05: each area says what its quantity is: plan area for a room, the sloped surface for a roof plane with pitch evidence, nothing established for a roof plane without it",
+        "T-05: the evidence CSV states the basis in four columns added after the existing ones, and the existing columns have not moved"
+      ]
+    },
+    {
+      "mutation": "the basis is not passed on to the takeoff (every area reads as a plan area)",
+      "file": "src/studio/takeoffItems.ts",
+      "pass": 42,
+      "fail": 5,
+      "failed": [
+        "T-05: each area says what its quantity is: plan area for a room, the sloped surface for a roof plane with pitch evidence, nothing established for a roof plane without it",
+        "T-05: an area that cannot be measured at all is not established and has no plan area",
+        "T-05: the evidence CSV states the basis in four columns added after the existing ones, and the existing columns have not moved",
+        "T-05: every area row states a basis, on a sample drawing and when no single drawing is active as well as on an imported one, and no other row does",
+        "T-05: the evidence CSV says 'not established' for an area that could not be measured at all, and the long roof wording only for a roof that has a plan area"
+      ]
+    },
+    {
+      "mutation": "the plan area is not passed on to the takeoff",
+      "file": "src/studio/takeoffItems.ts",
+      "pass": 44,
+      "fail": 3,
+      "failed": [
+        "T-05: each area says what its quantity is: plan area for a room, the sloped surface for a roof plane with pitch evidence, nothing established for a roof plane without it",
+        "T-05: the evidence CSV states the basis in four columns added after the existing ones, and the existing columns have not moved",
+        "T-05: the evidence CSV says 'not established' for an area that could not be measured at all, and the long roof wording only for a roof that has a plan area"
+      ]
+    },
+    {
+      "mutation": "the pitch is not passed on to the takeoff",
+      "file": "src/studio/takeoffItems.ts",
+      "pass": 45,
+      "fail": 2,
+      "failed": [
+        "T-05: each area says what its quantity is: plan area for a room, the sloped surface for a roof plane with pitch evidence, nothing established for a roof plane without it",
+        "T-05: the evidence CSV states the basis in four columns added after the existing ones, and the existing columns have not moved"
+      ]
+    },
+    {
+      "mutation": "the formula is not passed on to the takeoff",
+      "file": "src/studio/takeoffItems.ts",
+      "pass": 45,
+      "fail": 2,
+      "failed": [
+        "T-05: each area says what its quantity is: plan area for a room, the sloped surface for a roof plane with pitch evidence, nothing established for a roof plane without it",
+        "T-05: the evidence CSV states the basis in four columns added after the existing ones, and the existing columns have not moved"
+      ]
+    },
+    {
+      "mutation": "a sloped surface is described as a plan area in the export",
+      "file": "src/studio/takeoffItems.ts",
+      "pass": 46,
+      "fail": 1,
+      "failed": [
+        "T-05: the evidence CSV states the basis in four columns added after the existing ones, and the existing columns have not moved"
+      ]
+    },
+    {
+      "mutation": "a roof without pitch evidence is not warned about in the export",
+      "file": "src/studio/takeoffItems.ts",
+      "pass": 45,
+      "fail": 2,
+      "failed": [
+        "T-05: the evidence CSV states the basis in four columns added after the existing ones, and the existing columns have not moved",
+        "T-05: the evidence CSV says 'not established' for an area that could not be measured at all, and the long roof wording only for a roof that has a plan area"
+      ]
+    },
+    {
+      "mutation": "the four columns are added without the pack padding, so they land under the pack columns",
+      "file": "src/studio/takeoffItems.ts",
+      "pass": 45,
+      "fail": 2,
+      "failed": [
+        "T-05: the evidence CSV states the basis in four columns added after the existing ones, and the existing columns have not moved",
+        "T-05: the evidence CSV says 'not established' for an area that could not be measured at all, and the long roof wording only for a roof that has a plan area"
+      ]
+    },
+    {
+      "mutation": "the header does not name the new columns",
+      "file": "src/studio/takeoffItems.ts",
+      "pass": 43,
+      "fail": 4,
+      "failed": [
+        "holds reversed, fully overlapping source lines until the operator confirms intent",
+        "T-05: the evidence CSV states the basis in four columns added after the existing ones, and the existing columns have not moved",
+        "T-05: the evidence CSV says 'not established' for an area that could not be measured at all, and the long roof wording only for a roof that has a plan area"
+      ]
+    },
+    {
+      "mutation": "the pitch is exported in the plan area column",
+      "file": "src/studio/takeoffItems.ts",
+      "pass": 46,
+      "fail": 1,
+      "failed": [
+        "T-05: the evidence CSV states the basis in four columns added after the existing ones, and the existing columns have not moved"
+      ]
+    },
+    {
+      "mutation": "an area on a sample drawing, or with no single active drawing, states no basis (finding 40)",
+      "file": "src/studio/takeoffItems.ts",
+      "pass": 45,
+      "fail": 2,
+      "failed": [
+        "T-05: every area row states a basis, on a sample drawing and when no single drawing is active as well as on an imported one, and no other row does",
+        "T-05: the evidence CSV says 'not established' for an area that could not be measured at all, and the long roof wording only for a roof that has a plan area"
+      ]
+    },
+    {
+      "mutation": "a run or a marker on a sample drawing is given an area basis too (finding 40)",
+      "file": "src/studio/takeoffItems.ts",
+      "pass": 46,
+      "fail": 1,
+      "failed": [
+        "T-05: every area row states a basis, on a sample drawing and when no single drawing is active as well as on an imported one, and no other row does"
+      ]
+    },
+    {
+      "mutation": "an area that could not be measured at all is described with the long roof wording, so a room reads as a roof (finding 41)",
+      "file": "src/studio/takeoffItems.ts",
+      "pass": 46,
+      "fail": 1,
+      "failed": [
+        "T-05: the evidence CSV says 'not established' for an area that could not be measured at all, and the long roof wording only for a roof that has a plan area"
+      ]
+    }
+  ],
+  "restored": {
+    "pass": 47,
+    "fail": 0,
+    "failed": []
+  },
+  "everyMutationCaught": true
+}
