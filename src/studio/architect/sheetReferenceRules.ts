@@ -7,7 +7,8 @@ import type { ArchitectProject } from "./model.ts";
  * D-12: explicit references from one drawing sheet to another sheet, optionally pinned to the issued revision of that sheet. A reference is a
  * record the person makes in the sheet register: a label ("Detail 3"), the sheet it is on, the sheet it points to, and either the live sheet or
  * one issued revision. Opening it shows the intended sheet at the intended revision. It says so plainly when that revision has since been
- * superseded, or when the target sheet is archived or gone. These are not PDF hyperlinks and there is no drawn callout bubble.
+ * superseded, or when the target sheet is archived or gone. A reference can also be placed on its sheet as a drawn callout (sheetCallouts.ts), which is a
+ * link inside an issued PDF set when its target is a sheet of that issue; the reference itself stays a record kept in this browser, not part of the design.
  */
 export const SHEET_REFERENCE_LIMIT = 200;
 export type SheetReference = { id: string; label: string; fromSheetId: string; toSheetId: string; toIssueId: string | null; createdAt: string };
