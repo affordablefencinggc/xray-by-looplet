@@ -3,7 +3,7 @@
 // clicks and real keyboard presses (page.keyboard). Each capture is taken before its assertion.
 //
 // 1. Empty project: all six job-guide steps end above the bottom bar.
-// 2. A synthetic plan opened, focus left on nothing (a click on a plain heading): PageDown moves the
+// 2. A synthetic plan opened and the page reloaded, nothing clicked or focused: PageDown moves the
 //    main panel down, End to the bottom, Home back to the top.
 // 3. At the bottom of the panel the last content ends above the bottom bar; the Live assistant
 //    launcher and the Diagnostics bar share that one row without overlapping.
@@ -75,9 +75,14 @@ async function runOne(spec) {
   await chooser.setFiles({ name: "Synthetic-Printed-Scale-Plan.pdf", mimeType: "application/pdf", buffer: readFileSync(join(repoRoot, PLAN)) });
   await page.getByText("Your drawing is in. What next?").waitFor();
   await page.waitForTimeout(2500);
-  await page.getByText("Your drawing is in. What next?").click();
+  // As the checker did: a fresh load with nothing clicked. (A click would make Chrome send page
+  // keys to whatever was clicked, which hides the fault.)
+  await page.reload();
+  await page.locator('.workbench[data-hydration-status="ready"]').waitFor({ timeout: 90_000 });
+  await page.getByText("Your drawing is in. What next?").waitFor();
+  await page.waitForTimeout(2500);
   const start = await panelState();
-  assert.equal(start.active, "body", "a click on a plain heading leaves focus on nothing");
+  assert.equal(start.active, "body", "after a fresh load nothing has focus");
   assert.ok(start.max > 50, `the plan panel must have something to scroll (max ${start.max})`);
   await page.keyboard.press("PageDown"); await page.waitForTimeout(300);
   const down = await panelState();
