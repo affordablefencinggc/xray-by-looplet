@@ -6,7 +6,8 @@ import { prepareArchitectEdits, prepareArchitectElements, registerArchitectContr
 import { ArchitectAi } from "./ArchitectAi";
 import { AlterationStagePreview } from "./AlterationStagePreview";
 import { ArchitectSheets } from "./ArchitectSheets";
-import { csv } from "./exchange";
+import { tableCsv, type Table } from "../tabular";
+import { designQuantitiesTable, openingScheduleTable } from "./designTables";
 import { ArchitectCadExchange } from "./ArchitectCadExchange";
 import {
   useEffect,
@@ -115,6 +116,17 @@ const toolNames: Record<Tool, string> = {
 };
 function download(data: string, name: string, type = "application/json") {
   const url = URL.createObjectURL(new Blob([data], { type })),
+    a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+/** I-09: an XLSX copy of a typed table. The workbook library loads only when someone asks for a workbook. */
+async function downloadXlsx(sheets: { name: string; table: Table }[], name: string) {
+  const { tableXlsx } = await import("../tabularXlsx");
+  const bytes = tableXlsx(sheets);
+  const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })),
     a = document.createElement("a");
   a.href = url;
   a.download = name;
@@ -1274,44 +1286,11 @@ export function ArchitectWorkspace() {
           <header>
             <h2>Door and window schedule</h2>
             <p>Live sizes in millimetres. Select a row to edit its host and opening.</p>
-            <button
-              onClick={() =>
-                download(
-                  csv([
-                    [
-                      "Tag",
-                      "Type",
-                      "Level",
-                      "Host",
-                      "Width mm",
-                      "Height mm",
-                      "Sill mm",
-                      "Head mm",
-                      "Hinge",
-                      "Swing",
-                    ],
-                    ...p.openings.filter(o => o.kind !== "void").map((o) => {
-                      const w = p.walls.find((w) => w.id === o.wallId)!;
-                      return [
-                        o.tag,
-                        o.kind,
-                        p.levels.find((l) => l.id === w.levelId)!.name,
-                        w.name,
-                        o.width,
-                        o.height,
-                        o.sill,
-                        o.sill + o.height,
-                        o.hinge,
-                        o.swing,
-                      ];
-                    }),
-                  ]),
-                  "opening-schedule.csv",
-                  "text/csv",
-                )
-              }
-            >
+            <button onClick={() => download(tableCsv(openingScheduleTable(p)), "opening-schedule.csv", "text/csv")}>
               Export schedule CSV
+            </button>
+            <button onClick={() => void downloadXlsx([{ name: "Door and window schedule", table: openingScheduleTable(p) }], "opening-schedule.xlsx")}>
+              Export schedule XLSX
             </button>
           </header>
           <div className="arch-table-scroll">
@@ -1408,39 +1387,11 @@ export function ArchitectWorkspace() {
               Net geometry with openings deducted and wall junction overlaps removed. Authored
               design quantities require review.
             </p>
-            <button
-              onClick={() =>
-                download(
-                  csv([
-                    [
-                      "Design material",
-                      "Net area m2",
-                      "Material volume m3",
-                      "Weight kg",
-                      "Order area m2",
-                      "Waste %",
-                      "Cost",
-                      "Rate reference",
-                      "Rate revision",
-                    ],
-                    ...quantities.rows.map((r) => [
-                      r.name,
-                      r.areaM2,
-                      r.materialVolumeM3,
-                      r.weightKg,
-                      r.orderAreaM2,
-                      r.allowancePercent,
-                      r.cost,
-                      r.supplierReference,
-                      r.rateRevision,
-                    ]),
-                  ]),
-                  "design-materials.csv",
-                  "text/csv",
-                )
-              }
-            >
+            <button onClick={() => download(tableCsv(designQuantitiesTable(p, quantities)), "design-materials.csv", "text/csv")}>
               Export quantities CSV
+            </button>
+            <button onClick={() => void downloadXlsx([{ name: "Design quantities", table: designQuantitiesTable(p, quantities) }], "design-materials.xlsx")}>
+              Export quantities XLSX
             </button>
           </header>
           <div className="arch-metrics">
