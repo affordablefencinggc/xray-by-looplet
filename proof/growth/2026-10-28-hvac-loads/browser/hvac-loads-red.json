@@ -1,0 +1,96 @@
+{
+  "schema": "xray.hvac.loads/v1",
+  "baseUrl": "http://127.0.0.1:8131/",
+  "expectRed": true,
+  "startedAt": "2026-10-28T05:01:28.065Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "f277016cc1fe524413f9794fe88853ad5ba14b87",
+    "subject": "fix(hvac): the load tables scroll sideways instead of breaking figures and headings mid-word at desktop (H-04)",
+    "srcChanges": "M src/studio/industries/hvac/hvacLoads.ts"
+  },
+  "input": "Playwright locator clicks (trusted mouse events at the control) and keyboard fill; headless installed Chrome; fresh on-disk profile per viewport",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [],
+      "screenshots": [
+        {
+          "file": "runs-red/desktop-1280x800/loads-01-inputs.png",
+          "label": "Zone Z1 elements, ventilation, gains and benchmark entered",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 123597,
+          "sha256": "6a9f465e9f691542973d6a82de55b715c0b5e433542aa4c222b629bf7534662b",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-red/desktop-1280x800/loads-02-zone-loads.png",
+          "label": "Expected: UA 70, heating 1400 + 720 = 2120 W, cooling 700 + 360 + 900 = 1960 W",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 129618,
+          "sha256": "24b9b7c2c309cabd8c39d9a4a5b18774f4b2841723a5258e0b37ceacd6bb891b",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [],
+      "screenshots": [
+        {
+          "file": "runs-red/tablet-834x1112/loads-01-inputs.png",
+          "label": "Zone Z1 elements, ventilation, gains and benchmark entered",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 68020,
+          "sha256": "103d4337cada7c133a6eac4aa535e65ce5dc9218c1736992a85ce1a3770eaedb",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-red/tablet-834x1112/loads-02-zone-loads.png",
+          "label": "Expected: UA 70, heating 1400 + 720 = 2120 W, cooling 700 + 360 + 900 = 1960 W",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 103481,
+          "sha256": "40851fc3f9f825382461dcbdb185042f33166e174286badb2dc57b3335c8c2c7",
+          "width": 834,
+          "height": 1112
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "failures": [
+    {
+      "run": "desktop-1280x800",
+      "error": "zone row: Z1 | 70 | 20 | 1400 | 0 | 1400 | 10 | 700 | 360 | 900 | 1960 + actual - expected    [     'Z1',     '70',"
+    },
+    {
+      "run": "tablet-834x1112",
+      "error": "zone row: Z1 | 70 | 20 | 1400 | 0 | 1400 | 10 | 700 | 360 | 900 | 1960 + actual - expected    [     'Z1',     '70',"
+    }
+  ],
+  "result": "RED-AS-EXPECTED"
+}
