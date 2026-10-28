@@ -2183,7 +2183,7 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
     # (the recoveries below are for printed tags and marks): a shorthand tag only says what a gap the wall reader found is.
     shorthand = bool(tags) and all(tag.get('shorthand') for tag in tags)
     tag_source = ("the marks on the plan and the sheet's opening schedule" if scheduled
-                  else "the sheet's shorthand tags (height and width in decimetres, then a type: \"21-24SD\" is a sectional door 2100 high and 2400 wide)" if shorthand
+                  else "the sheet's shorthand tags (height and width in decimetres, then a code: \"21-24SD\" reads as a door 2100 high and 2400 wide)" if shorthand
                   else 'the window and door tags printed on the sheet')
     tag_word = 'mark' if scheduled else 'tag'
     tagged, unmatched_tags = match_tags(tags, gaps, mm_per_pt)
@@ -2292,7 +2292,8 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
             elif tag.get('shorthand'):
                 size = (f'{tag["widthMm"]:.0f} mm wide and {tag["heightMm"]:.0f} mm high as stated' if tag['heightMm'] is not None
                         else f'{tag["widthMm"]:.0f} mm wide, no height stated')
-                note += f'The sheet tags it "{tag["text"]}" ({tag["type"]}, {size}; the gap measures {gap["widthMm"]:.0f} mm). '
+                note += (f'The sheet tags it "{tag["text"]}" (a {tag["kind"]} by its code "{tag["code"]}", which usually means a {tag["type"]}; the sheet prints no legend; '
+                         f'{size}; the gap measures {gap["widthMm"]:.0f} mm). ')
             else:
                 note += (f'The sheet tags it "{tag["text"]}" ({tag["kind"]}, {tag["widthMm"]:.0f} mm wide and {tag["heightMm"]:.0f} mm high as stated; the gap measures '
                          f'{gap["widthMm"]:.0f} mm). ')
@@ -2472,6 +2473,14 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
     thicknesses = sorted(band['thicknessMm'] for band in bands)
     median = thicknesses[len(thicknesses) // 2] if thicknesses else 0.0
     glazed_windows = sum(1 for gap in gaps if gap.get('glazingTracks'))
+    # A tag that sized nothing and stands within reach only of openings of another width may be one of them measured differently (a door's gap read wider
+    # than its leaf), so it is not called missing: the person is told both readings. A tag away from every opening (or one beaten to an opening of its width
+    # by a nearer tag, as before) is said to be missing.
+    near = lambda tag: [gap for gap in gaps if distance_to_gap_mm(tag, gap, mm_per_pt) <= MAX_TAG_DISTANCE_MM]
+    beside_tags = [tag for tag in unmatched_tags if near(tag) and not any(width_fits(tag, gap) for gap in near(tag))]
+    away_tags = [tag for tag in unmatched_tags if not any(tag is other for other in beside_tags)]
+    beside_windows = sum(1 for tag in beside_tags if tag['kind'] == 'window')
+    beside_doors = sum(1 for tag in beside_tags if tag['kind'] == 'door')
     positions = [o['positions'] for o in objects]
     if positions:
         mins = [min(p[k] for p in positions for k in range(d, len(p), 3)) for d in range(3)]
@@ -2542,14 +2551,20 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
                f'about its stated width that it sits nearest. A door is as tall as its {tag_word} says; a window\'s head is level with the doors\' '
                + (f'({sheet_door_head:g} mm, the sheet\'s door tags)' if sheet_door_head is not None else '(the default head)')
                + f' and its sill is the head less its stated height. Openings are measured from the walls, not from the {tag_word}s.'
-               + (" A roller, sectional or panelift door sets no head for the sheet's other openings, and a tag that states no height leaves its opening the sheet's door head or the "
-                  'default head. No opening is made from a shorthand tag: one that stands at no opening the wall reader found is not placed.' if shorthand else '')
+               + (" Only whether a code means a door or a window is relied on: the type it names (SD usually a sectional door, ASW an aluminium sliding window, CSD a cavity "
+                  "sliding door) is read from the code, as the sheet prints no legend. A roller, sectional or panelift door sets no head for the sheet's other openings, and a tag "
+                  "that states no height leaves its opening the sheet's door head or the default head. No opening is made from a shorthand tag: one that stands at no opening "
+                  'the wall reader found is not placed.' if shorthand else '')
                + (f' {recovered} of those openings {"was" if recovered == 1 else "were"} found only because a {tag_word} pointed to {"it" if recovered == 1 else "them"} '
                   '(a wall piece beside it is shorter than the wall reader\'s minimum, so the wall reader saw no gap); that short piece is kept as wall.' if recovered else '')
                + (f' {at_wall} of those openings {"stands" if at_wall == 1 else "stand"} against the side of a wall that crosses its line, with wall on one side only along it: '
                   f'found only because a {tag_word} pointed to {"it" if at_wall == 1 else "them"}.' if at_wall else '')
-               + (f' {len(unmatched_tags)} {tag_word}{"s sit" if len(unmatched_tags) != 1 else " sits"} away from every opening the engine found: '
-                  f'{"those windows and doors are" if len(unmatched_tags) != 1 else "that window or door is"} missing from this model.' if unmatched_tags else '')]
+               + (f' {len(away_tags)} {tag_word}{"s sit" if len(away_tags) != 1 else " sits"} away from every opening the engine found: '
+                  f'{"those windows and doors are" if len(away_tags) != 1 else "that window or door is"} missing from this model.' if away_tags else '')
+               + (f' {len(beside_tags)} {tag_word}{"s stand" if len(beside_tags) != 1 else " stands"} within {MAX_TAG_DISTANCE_MM:g} mm of an opening the engine found but '
+                  f'{"state" if len(beside_tags) != 1 else "states"} another width, so {"they size" if len(beside_tags) != 1 else "it sizes"} nothing: either that opening is '
+                  f'{"theirs" if len(beside_tags) != 1 else "its"}, measured differently (the gap of a door can be read wider than its leaf), or {"their own are" if len(beside_tags) != 1 else "its own is"} '
+                  'missing from this model.' if beside_tags else '')]
               if tags and (gaps or not scheduled) else []),
             *([f'The sheet marks {len(tags)} opening{"s" if len(tags) != 1 else ""} on the plan and lists {"them" if len(tags) != 1 else "it"} in an opening schedule, but the engine found no opening in the '
                f'walls to put {"them" if len(tags) != 1 else "it"} in: {"those windows and doors are" if len(tags) != 1 else "that window or door is"} missing from this model. '
@@ -2584,6 +2599,7 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
                             **({'fromSchedule': len(tags)} if scheduled else {}), **({'shorthand': len(tags)} if shorthand else {}),
                             'unmatchedWindows': sum(1 for tag in unmatched_tags if tag['kind'] == 'window'),
                             'unmatchedDoors': sum(1 for tag in unmatched_tags if tag['kind'] == 'door'),
+                            **({'besideWindows': beside_windows} if beside_windows else {}), **({'besideDoors': beside_doors} if beside_doors else {}),
                             'doorHeadMm': sheet_door_head},
             **({'dimensionCheck': dimension_check} if dimension_check else {}),
             'roofFaces': roof_mesh['faces'] if roof_mesh else 0,
@@ -2688,7 +2704,10 @@ def stack_scenes(scenes, level_height_m=LEVEL_HEIGHT_M):
         summary['openingTags'] = {'found': sum(t['found'] for t in tags), 'matched': sum(t['matched'] for t in tags), 'recovered': sum(t.get('recovered', 0) for t in tags),
                                   **({'fromSchedule': sum(t['fromSchedule'] for t in tags if t.get('fromSchedule'))} if any(t.get('fromSchedule') for t in tags) else {}),
                                   **({'shorthand': sum(t['shorthand'] for t in tags if t.get('shorthand'))} if any(t.get('shorthand') for t in tags) else {}),
-                                  'unmatchedWindows': sum(t['unmatchedWindows'] for t in tags), 'unmatchedDoors': sum(t['unmatchedDoors'] for t in tags), 'doorHeadMm': tags[0]['doorHeadMm']}
+                                  'unmatchedWindows': sum(t['unmatchedWindows'] for t in tags), 'unmatchedDoors': sum(t['unmatchedDoors'] for t in tags),
+                                  **({'besideWindows': sum(t.get('besideWindows', 0) for t in tags)} if any(t.get('besideWindows') for t in tags) else {}),
+                                  **({'besideDoors': sum(t.get('besideDoors', 0) for t in tags)} if any(t.get('besideDoors') for t in tags) else {}),
+                                  'doorHeadMm': tags[0]['doorHeadMm']}
     sheets = []
     for scene in scenes:
         for sheet in scene['sourceSheets']:

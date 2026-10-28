@@ -168,6 +168,17 @@ test("shorthand tags are counted in the tag summary, never as zero", () => {
   assert.equal(validatePlanTraceResult(output(), input).scene.summary.openingTags?.shorthand, undefined, "an older result without it is still accepted");
 });
 
+test("tags beside an opening of another width are counted by kind in the tag summary, never as zero", () => {
+  const withBeside = (besideDoors: number) => {
+    const result = output();
+    result.scene.summary = { ...result.scene.summary, openingTags: { found: 3, matched: 0, recovered: 0, unmatchedWindows: 1, unmatchedDoors: 2, besideWindows: 1, besideDoors, doorHeadMm: null } } as typeof result.scene.summary;
+    return result;
+  };
+  assert.equal(validatePlanTraceResult(withBeside(2), input).scene.summary.openingTags?.besideDoors, 2);
+  assert.throws(() => validatePlanTraceResult(withBeside(0), input), "none is left out, not written as zero");
+  assert.equal(validatePlanTraceResult(output(), input).scene.summary.openingTags?.besideDoors, undefined, "an older result without it is still accepted");
+});
+
 test("the floors in a request are two to four different pages", () => {
   const base = { pdfBase64: "JVBERi0=", sha256: sha, name: "plan.pdf" };
   assert.equal(planTraceRequestSchema.safeParse({ ...base, storeyPages: [2, 3] }).success, true);

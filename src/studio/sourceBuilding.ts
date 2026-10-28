@@ -206,6 +206,9 @@ const sceneSchema = z
           shorthand: z.number().int().positive().optional(),
           unmatchedWindows: z.number().int().nonnegative(),
           unmatchedDoors: z.number().int().nonnegative(),
+          /** Of the unmatched tags, those that stand within reach only of openings of another width (counted by kind): not called missing, since such an opening may be theirs, read differently. */
+          besideWindows: z.number().int().positive().optional(),
+          besideDoors: z.number().int().positive().optional(),
           doorHeadMm: z.number().positive().nullable(),
         }).strict().optional(),
         /** The sheet's own overall dimension strings checked against the walls' overall size: how many strings were read and which agree. Only agreement confirms the scale; none agreeing says nothing. */

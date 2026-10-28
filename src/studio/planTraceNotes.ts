@@ -114,9 +114,12 @@ export function openingsNote(summary: SourceBuilding["summary"]): string | null 
   const rules = "a door has a swing arc drawn on it, a window has paired interior lines confirming it, and a bare gap is not guessed.";
   const tags = summary.openingTags;
   if (!tags || tags.found === 0) return `${head} A door has a swing arc drawn on it; a window has paired interior lines confirming it; a bare gap is not guessed.`;
-  const lost = tags.unmatchedWindows + tags.unmatchedDoors;
+  // A tag that sized nothing but stands within reach only of openings of another width may be one of them read differently: it is not called missing.
+  const besideWindows = tags.besideWindows ?? 0, besideDoors = tags.besideDoors ?? 0, beside = besideWindows + besideDoors;
+  const missingWindows = tags.unmatchedWindows - besideWindows, missingDoors = tags.unmatchedDoors - besideDoors;
+  const lost = missingWindows + missingDoors;
   const atWall = tags.atWall ?? 0, shortBeside = (tags.recovered ?? 0) - atWall;
-  const what = [tags.unmatchedWindows ? `${tags.unmatchedWindows} window${tags.unmatchedWindows === 1 ? "" : "s"}` : "", tags.unmatchedDoors ? `${tags.unmatchedDoors} door${tags.unmatchedDoors === 1 ? "" : "s"}` : ""].filter(Boolean).join(" and ");
+  const what = [missingWindows ? `${missingWindows} window${missingWindows === 1 ? "" : "s"}` : "", missingDoors ? `${missingDoors} door${missingDoors === 1 ? "" : "s"}` : ""].filter(Boolean).join(" and ");
   // A sheet that prints no size tags may mark its openings ("D1") and list them in an opening schedule: the marks are then what sized the openings.
   const scheduled = (tags.fromSchedule ?? 0) > 0, word = scheduled ? "mark" : "tag";
   if (scheduled && summary.openings === 0) {
@@ -127,5 +130,6 @@ export function openingsNote(summary: SourceBuilding["summary"]): string | null 
     (shortBeside > 0 ? ` ${shortBeside} of those ${shortBeside === 1 ? "openings was" : "openings were"} found only because a ${word} pointed to ${shortBeside === 1 ? "it" : "them"}: a wall piece beside ${shortBeside === 1 ? "it was" : "them was"} too short for the usual reading.` : "") +
     (atWall > 0 ? ` ${atWall} of those ${atWall === 1 ? "openings stands" : "openings stand"} against the side of a wall that crosses ${atWall === 1 ? "its" : "their"} line, with wall on one side only along ${atWall === 1 ? "it" : "them"}: found only because a ${word} pointed to ${atWall === 1 ? "it" : "them"}.` : "") +
     (lost > 0 ? ` ${lost} ${word}${lost === 1 ? " sits" : "s sit"} away from every opening found, so ${what} ${lost === 1 ? "is" : "are"} missing from this model.` : "") +
+    (beside > 0 ? ` ${beside} ${word}${beside === 1 ? " stands" : "s stand"} within 1.5 m of an opening found but ${beside === 1 ? "states" : "state"} another width, so ${beside === 1 ? "it sizes" : "they size"} nothing: either that opening is ${beside === 1 ? "its" : "theirs"}, measured differently, or ${beside === 1 ? "its own is" : "their own are"} missing from this model.` : "") +
     ` Without a ${scheduled ? "mark and its schedule row" : "tag"}, ${rules}`;
 }

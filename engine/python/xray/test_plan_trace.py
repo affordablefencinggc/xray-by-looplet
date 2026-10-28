@@ -1231,7 +1231,9 @@ class OpeningTagSceneTests(unittest.TestCase):
         self.assertEqual(opening_of(scene)['sourceRefs'][1]['dimension'], {'value': 1000.0, 'unit': 'mm', 'text': '900H -1000W ASW'})
         text = ' '.join(scene['assumptions'])
         self.assertIn('1 of the 1 openings take their kind and size from the window and door tags', text)
-        self.assertIn('1 tag sits away from every opening the engine found', text)
+        # the 820 mm door tag stands 840 mm from the 1000 mm gap: not that gap's width, so it sizes nothing, and both readings are said
+        self.assertIn('1 tag stands within 1500 mm of an opening the engine found but states another width, so it sizes nothing: either that opening is its', text)
+        self.assertNotIn('sits away from every opening', text)
 
     def test_the_three_counts_always_add_up_to_the_openings(self):
         for page in (tagged_page(('900H -1000W ASW', 1400, 400)), tagged_page(('1000 @ 2040', 1400, 400)), tagged_page(),
@@ -2245,8 +2247,43 @@ class ShorthandOpeningSceneTests(unittest.TestCase):
             scene = self.read(shorthand_page(tag))
             summary = scene['summary']
             self.assertEqual((summary['openings'], summary['windows'], summary['unclassifiedOpenings'], summary['openingTags']['matched'], summary['openingTags']['unmatchedWindows']), (1, 0, 1, 0, 1))
-            self.assertIn('missing from this model', ' '.join(scene['assumptions']))
             self.assertNotIn('window-1', [o['id'] for o in scene['objects']])
+        # far from every opening: the window is missing from the model
+        far = self.read(shorthand_page(('12-10asw', 1400, 9000)))
+        self.assertIn('that window or door is missing from this model', ' '.join(far['assumptions']))
+        self.assertNotIn('besideWindows', far['summary']['openingTags'])
+
+    def test_a_tag_beside_an_opening_of_another_width_is_not_called_missing_because_its_opening_is_in_the_model(self):
+        # a 3000 mm tag 350 mm from the 1000 mm gap: the gap is in the model (not classified); the tag sizes nothing, and the model must not say a window is missing
+        scene = self.read(shorthand_page(('12-30asw', 1400, 400)))
+        tags = scene['summary']['openingTags']
+        self.assertEqual((tags['unmatchedWindows'], tags['besideWindows']), (1, 1))
+        self.assertNotIn('besideDoors', tags)
+        text = ' '.join(scene['assumptions'])
+        self.assertNotIn('that window or door is missing from this model', text)
+        self.assertIn('1 tag stands within 1500 mm of an opening the engine found but states another width, so it sizes nothing: either that opening is its, measured differently', text)
+        # the same holds for a printed tag
+        printed = build_scene(extracted_for(tagged_page(('900H -3000W ASW', 1400, 400))), 1, 1.0)
+        self.assertEqual(printed['summary']['openingTags']['besideWindows'], 1)
+        self.assertNotIn('that window or door is missing from this model', ' '.join(printed['assumptions']))
+        # one beside and one far: one is said beside, the other missing
+        both = self.read(shorthand_page(('12-30asw', 1400, 400), ('21-24SD', 1400, 9000)))
+        tags = both['summary']['openingTags']
+        self.assertEqual((tags['unmatchedWindows'], tags['unmatchedDoors'], tags['besideWindows']), (1, 1, 1))
+        text = ' '.join(both['assumptions'])
+        self.assertIn('1 tag sits away from every opening the engine found: that window or door is missing from this model', text)
+        self.assertIn('1 tag stands within 1500 mm of an opening', text)
+        stacked = stack_scenes([scene])
+        self.assertEqual(stacked['summary']['openingTags']['besideWindows'], 1)
+
+    def test_the_type_a_shorthand_code_names_is_said_to_be_read_from_the_code_not_stated(self):
+        scene = self.read(shorthand_page(('21-10SD', 1400, 400)))
+        note = opening_of(scene)['sourceRefs'][0]['note']
+        self.assertIn('a door by its code "SD", which usually means a sectional door', note)
+        self.assertNotIn('(sectional door,', note)
+        text = ' '.join(scene['assumptions'])
+        self.assertIn('the sheet prints no legend', text)
+        self.assertNotIn('is a sectional door', text)
 
     def test_a_shorthand_tag_is_the_source_of_an_opening_a_swing_arc_agrees_with_and_a_gap_with_no_tag_stays_not_classified(self):
         arc = quarter_arc((1000, 100), (1900, 100), (1000, 1000))

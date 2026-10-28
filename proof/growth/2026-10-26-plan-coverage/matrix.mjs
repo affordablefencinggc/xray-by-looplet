@@ -269,6 +269,9 @@ export function cases() {
   add(shorthandGroup, "a printed size tag and shorthand on the same sheet (the printed tag wins)", { style: "fill", tags: ["1200H -2800W ASW", null, null], shorthand: [null, "21-28SD", "09-33asw"] });
   add(shorthandGroup, "a shorthand tag away from every gap", { style: "fill", strayShorthand: "12-28asw" });
   add(shorthandGroup, "a shorthand tag beside a gap a short wall piece hides (no gap is made from it)", { style: "fill", thicknessMm: 90, shortReturn: true, shorthand: ["12-28asw", null, null] });
+  // Review fixes: an opening schedule's marks come before shorthand, and a tag beside a gap of another width is not called missing.
+  add(shorthandGroup, "a schedule with marks and a shorthand note on the same sheet (the schedule wins)", { style: "fill", marks: ["D1", "W1", "W2"], schedule: rows, strayShorthand: "21-48 PANELIFT DOOR" });
+  add(shorthandGroup, "a shorthand tag of another width beside a gap (counted beside, not missing)", { style: "fill", shorthand: ["12-14asw", null, null] });
   return out;
 }
 

@@ -204,5 +204,7 @@ Regenerate: `node proof/growth/2026-10-26-plan-coverage/matrix.mjs` from the rep
 | a printed size tag and shorthand on the same sheet (the printed tag wins) | read | 8 | 3 (0 / 1 / 2) | poche | 212 | 1:100 (verified) | - |  |
 | a shorthand tag away from every gap | read | 8 | 3 (0 / 0 / 3) | poche | 212 | 1:100 (verified) | - |  |
 | a shorthand tag beside a gap a short wall piece hides (no gap is made from it) | read with different counts | 7 | 2 (0 / 0 / 2) | poche | 90 | 1:100 (verified) | - |  |
+| a schedule with marks and a shorthand note on the same sheet (the schedule wins) | read | 8 | 3 (1 / 2 / 0) | poche | 212 | 1:100 (verified) | - |  |
+| a shorthand tag of another width beside a gap (counted beside, not missing) | read | 8 | 3 (0 / 0 / 3) | poche | 212 | 1:100 (verified) | - |  |
 
-**Total:** 101 plans; 78 read as drawn, 23 not.
+**Total:** 103 plans; 80 read as drawn, 23 not.
