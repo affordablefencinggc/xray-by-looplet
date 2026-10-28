@@ -94,7 +94,8 @@ The journey, scenario by scenario (each in its own browser context on the synthe
 - `03-clip-failures-held.png`: two red-bordered banners, each "Slabs - Sheet 1 - 2 areas. The overlap of these two areas could not be measured, so they are held until an outline is corrected."; the Slabs row
   "Nothing counted yet", "4 held pending overlap review", Withheld; the first measurement row 0.00 m2, held.
 - `runs/<viewport>/summary-before.csv`, `summary-carried.csv`, `summary-reopened.csv`, `evidence-carried.csv`, `evidence-budget.csv`: the CSVs the buttons produced, saved as plain ASCII, each with its size and
-  sha256 in `browser/t08-fixes.json`.
+  sha256 in `browser/t08-fixes.json`. (The app writes CRLF line ends and the record's hash is of that text; git stores these files with LF, so a checked-out copy hashes differently. The same holds for the
+  `summary.csv` files of the older journey.)
 - At both sizes the lower part of the frame is blank: that is the app's layout at the moment of the capture (the card is at the foot of a short panel), not a cropped picture.
 
 ## Limits (what this does not show)
