@@ -8,7 +8,16 @@ import "./commandPalette.css";
 /** Focus the takeoff item's name field once the Measure pane has drawn it (a few frames at most). */
 function focusTakeoffItem(name: string, framesLeft = 30) {
   const field = [...document.querySelectorAll<HTMLInputElement>("input.takeoff-item-name")].find((input) => input.value === name);
-  if (field) { field.scrollIntoView({ block: "center" }); field.focus(); return; }
+  if (field) {
+    // Scroll the panels that hold the field, but never the page itself: scrollIntoView would also shift the fixed page and leave a blank band.
+    for (let panel = field.parentElement; panel && panel !== document.body && panel !== document.documentElement; panel = panel.parentElement) {
+      if (getComputedStyle(panel).overflowY === "visible" || panel.scrollHeight <= panel.clientHeight) continue;
+      const box = panel.getBoundingClientRect(), at = field.getBoundingClientRect();
+      panel.scrollTop += at.top - box.top - (box.height - at.height) / 2;
+    }
+    field.focus({ preventScroll: true });
+    return;
+  }
   if (framesLeft > 0) requestAnimationFrame(() => focusTakeoffItem(name, framesLeft - 1));
 }
 
