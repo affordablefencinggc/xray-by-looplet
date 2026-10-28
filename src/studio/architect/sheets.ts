@@ -19,6 +19,7 @@ import { fitTextMeasured } from "./titleBlock.ts";
 import { authoredSheets } from "./authoredSheetSet.ts";
 import { assertIssueReviewCurrent, issueRegister, type IssueSetReview } from "./issueSet.ts";
 import { CALLOUT_RADIUS_MM, calloutGlyph, calloutsForSheet, type Callout, type CalloutGlyph } from "./sheetCallouts.ts";
+import { printable } from "./pdfText.ts";
 import type { CalloutPlacement } from "./sheetCalloutPlacements.ts";
 import type { SheetReference } from "./sheetReferenceRules.ts";
 export const paperSize = (p: ArchitectProject): Point =>
@@ -90,8 +91,8 @@ function drawCallout(page: PDFPage, font: PDFFont, glyph: CalloutGlyph, paperHei
   page.drawCircle({ x: circle.cx * mm, y: (paperHeight - circle.cy) * mm, size: circle.r * mm, color: colour(circle.fill), borderColor: stroke, borderWidth: 0.7, borderDashArray: circle.dashed ? [2, 2] : undefined });
   page.drawLine({ start: { x: divider.x1 * mm, y: (paperHeight - divider.y1) * mm }, end: { x: divider.x2 * mm, y: (paperHeight - divider.y2) * mm }, thickness: 0.5, color: stroke });
   for (const t of glyph.texts) {
-    const size = t.size * mm;
-    page.drawText(t.text, { x: t.x * mm - font.widthOfTextAtSize(t.text, size) / 2, y: (paperHeight - t.y) * mm, size, font, color: t.red ? warning : ink });
+    const size = t.size * mm, value = printable(t.text);
+    page.drawText(value, { x: t.x * mm - font.widthOfTextAtSize(value, size) / 2, y: (paperHeight - t.y) * mm, size, font, color: t.red ? warning : ink });
   }
 }
 /** The box a callout's link covers, in points from the page's bottom-left corner: the bubble. */
@@ -118,8 +119,9 @@ export async function exportDrawingPdf(project: ArchitectProject, options: Sheet
   doc.setCreator("X-Ray architectural sketch");
   const declaredStyles = describePlotStyles(p.plotStyles);
   if (declaredStyles.length) doc.setKeywords(declaredStyles);
+  // Every string that reaches the font passes through printable (pdfText.ts): a name, address, room label or level name is free text and the font refuses a character it has not got.
   const text = (value: string, x: number, y: number, size = 9) =>
-    page.drawText(value, { x: x * mm, y: (h - y) * mm, size, font, color: rgb(0.16, 0.19, 0.21) });
+    page.drawText(printable(value), { x: x * mm, y: (h - y) * mm, size, font, color: rgb(0.16, 0.19, 0.21) });
   page.drawRectangle({
     x: 8 * mm,
     y: 8 * mm,
@@ -145,7 +147,7 @@ export async function exportDrawingPdf(project: ArchitectProject, options: Sheet
         thickness = item.weightMm !== undefined ? item.weightMm * mm : Math.max(0.18, Math.min(0.9, (item.width ?? 10) * s));
       if (item.kind === "text") {
         const size = Math.max(5.5, (item.size ?? 150) * s),
-          value = item.text ?? "",
+          value = printable(item.text ?? ""),
           width = font.widthOfTextAtSize(value, size);
         page.drawText(value, {
           x: ox + item.center![0] * s - width / 2,
@@ -206,7 +208,7 @@ export async function exportDrawingPdf(project: ArchitectProject, options: Sheet
   const leftAvailable = (w - 100 - 14 - 6) * mm,
     rightAvailable = (100 - 8 - 6) * mm,
     fit = (value: string, size: number, available: number) =>
-      fitTextMeasured(value, size, available, (v, s) => font.widthOfTextAtSize(v, s)).text;
+      fitTextMeasured(printable(value), size, available, (v, s) => font.widthOfTextAtSize(v, s)).text;
   text(fit(p.name, 13, leftAvailable), 14, h - 32, 13);
   text(fit(p.address || "Project address not specified", 8, leftAvailable), 14, h - 25, 8);
   text(fit("DESIGN REVIEW / not for construction", 8, leftAvailable), 14, h - 17, 8);
@@ -298,7 +300,7 @@ export async function exportIssueSetPdf(
     mm = 72 / 25.4,
     page = out.insertPage(0, [595.276, 841.89]),
     line = (value: string, y: number, size = 9) =>
-      page.drawText(value, { x: 35, y, size, font, color: rgb(0.16, 0.19, 0.21) });
+      page.drawText(printable(value), { x: 35, y, size, font, color: rgb(0.16, 0.19, 0.21) });
   line("DRAWING ISSUE REGISTER", 800, 14);
   line(register.project.slice(0, 90), 780, 11);
   line(`Purpose: ${register.purpose}`, 764);
@@ -359,7 +361,7 @@ export async function exportIssueSetPdf(
   const signOffText = review.signOff
     ? `CHECKED BY: ${review.signOff.checker} (name typed by the issuer; not an authenticated identity). DECLARED LIMITATIONS: ${review.signOff.limitations}`
     : "NO PROFESSIONAL SIGN-OFF RECORDED FOR THIS ISSUE. No checker or limitations were declared.";
-  page.drawText(signOffText, { x: 35, y: 34, size: 7, font, color: rgb(0.16, 0.19, 0.21), maxWidth: 525, lineHeight: 9 });
+  page.drawText(printable(signOffText), { x: 35, y: 34, size: 7, font, color: rgb(0.16, 0.19, 0.21), maxWidth: 525, lineHeight: 9 });
   out.setTitle(`${register.project} / ${register.purpose}`);
   out.setSubject(
     `Drawing issue, design revision ${register.designRevision}. Requires design review.`,
@@ -397,12 +399,12 @@ export async function exportMaterialSnapshotPdf(p: ArchitectProject) {
     for (let i = start; i < Math.min(start + 12, rows.length); i++) {
       const r = rows[i],
         y = 750 - (i - start) * 57;
-      page.drawText(`${i + 1}. ${r.name.slice(0, 86)}`, { x: 35, y, size: 9, font });
+      page.drawText(printable(`${i + 1}. ${r.name.slice(0, 86)}`), { x: 35, y, size: 9, font });
       page.drawText(
         `${r.areaM2.toFixed(6)} m2 net | material ${r.materialVolumeM3?.toFixed(6) ?? "unknown"} m3 | ${r.weightKg?.toFixed(3) ?? "unknown"} kg`,
         { x: 35, y: y - 13, size: 8, font },
       );
-      page.drawText(`Physical design key: ${r.id}`, { x: 35, y: y - 25, size: 6, font });
+      page.drawText(printable(`Physical design key: ${r.id}`), { x: 35, y: y - 25, size: 6, font });
       page.drawText(
         "Net solid geometry; hosted openings deducted, wall junction overlaps removed.",
         { x: 35, y: y - 37, size: 7, font },

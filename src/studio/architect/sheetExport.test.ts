@@ -426,16 +426,19 @@ test("D-12: an issue being made supersedes a pinned callout on either half of th
 
 import { printable } from "./sheetCallouts.ts";
 
-test("D-12: printable() keeps exactly the characters the PDF's standard font can draw, measured against the font itself, and turns every other one into one question mark", async () => {
+test("D-12: printable() keeps exactly the characters the PDF's standard font can draw, measured against the font itself (after composing), and turns every other one into a question mark", async () => {
   const font = await helvetica();
+  const draws = (character: string) => { try { font.encodeText(character); return true; } catch { return false; } };
   let drawable = 0;
   for (let code = 0; code <= 0xffff; code++) {
     if (code >= 0xd800 && code <= 0xdfff) continue;
     const character = String.fromCodePoint(code);
-    let canDraw = true;
-    try { font.encodeText(character); } catch { canDraw = false; }
+    const canDraw = draws(character);
     if (canDraw) drawable++;
-    assert.equal(printable(character), canDraw ? character : "?", `U+${code.toString(16).padStart(4, "0")}`);
+    // Text is composed first, so a sign that composes to something else (the angstrom sign to the letter A with a ring) is judged as what it composes to.
+    const expected = Array.from(character.normalize("NFC"), (part) => (draws(part) ? part : "?")).join("");
+    assert.equal(printable(character), expected, `U+${code.toString(16).padStart(4, "0")}`);
+    if (canDraw) assert.equal(printable(character), character, `the font draws U+${code.toString(16).padStart(4, "0")} and the rule keeps it as it is`);
   }
   assert.equal(drawable, 218, "the font draws 218 characters of the basic plane; the rule keeps all of them");
   assert.equal(printable(String.fromCodePoint(0x1f600)), "?", "a character outside the basic plane is one question mark, not two");
@@ -508,4 +511,98 @@ test("D-12: the issue-set PDF prints each sheet's callouts on that sheet's own p
   assert.ok(back && Math.abs(back.x - 600 * MM) < 25 && Math.abs(back.y - (594 - 400 + 1.3) * MM) < 1, `the A1 sheet's callout stays at 600, 400 mm: ${JSON.stringify(back)}`);
   const rectA1 = linkRect(2);
   assert.ok(rectA1 && Math.abs((rectA1[0] + rectA1[2]) / 2 - 600 * MM) < 0.5, `and so does its link: ${JSON.stringify(rectA1)}`);
+});
+
+// ---- the drawing and issue PDFs do not stop on a character the standard font cannot draw (2026-10-29) ------------------------------------------------------------------------------------
+
+import { exportMaterialSnapshotPdf } from "./sheets.ts";
+import { printable as printableFromPdfText } from "./pdfText.ts";
+
+const TICK = String.fromCharCode(0x2713);
+const textsOf = async (bytes: Uint8Array) => (await textRuns(bytes)).map((r) => r.text);
+
+test("PDF text: every field of the title block may hold a character the font cannot draw: the sheet PDF is made and prints a question mark in its place", async () => {
+  const p = demonstration("pdf-text-title");
+  p.name = `Plan ${TICK} 1`;
+  p.address = `1 Main St ${TICK}`;
+  p.sheet.number = `A${TICK}1`;
+  p.designRevision = `B${TICK}`;
+  p.sheet.size = "A3";
+  const texts = await textsOf(await exportDrawingPdf(p));
+  assert.ok(texts.includes("Plan ? 1"), "the project name: " + texts.filter((t) => /Plan/.test(t)).join(" | "));
+  assert.ok(texts.includes("1 Main St ?"), "the address");
+  assert.ok(texts.includes("A?1 | REV B? | A3"), "the sheet number and revision: " + texts.filter((t) => /REV/.test(t)).join(" | "));
+});
+
+test("PDF text: a field that is too long is fitted after its unusable characters are replaced, so a long name with one still ends with the usual ellipsis inside its column", async () => {
+  const p = demonstration("pdf-text-fit");
+  p.name = `Courtyard ${TICK} `.repeat(15);
+  p.sheet.size = "A3";
+  const texts = await textsOf(await exportDrawingPdf(p));
+  const name = texts.find((t) => t.startsWith("Courtyard ? Courtyard ?"));
+  assert.ok(name, "the long name is drawn: " + texts.filter((t) => /Courtyard/.test(t)).join(" | "));
+  assert.ok(name!.endsWith("..."), "and shortened: " + name);
+  const font = await helvetica();
+  assert.ok(font.widthOfTextAtSize(name!, 13) <= leftAvailable(420) + 0.01, "inside its column on A3");
+});
+
+test("PDF text: a macron (a Maori place name) prints as a question mark, and a letter typed as a base letter and a combining accent prints as the one letter the font has", async () => {
+  const p = demonstration("pdf-text-macron");
+  p.address = "Ōtāhuhu, Māngere and Café";
+  const texts = await textsOf(await exportDrawingPdf(p));
+  assert.ok(texts.includes("?t?huhu, M?ngere and Café"), texts.filter((t) => /huhu|ngere/.test(t)).join(" | "));
+});
+
+test("PDF text: a room label and a level name with a character the font cannot draw print with a question mark in the plan and in the viewport caption", async () => {
+  const p = demonstration("pdf-text-room");
+  p.roomTags[0].name = `Studio ${TICK}`;
+  p.levels[0].name = `Ground ${TICK}`;
+  const texts = await textsOf(await exportDrawingPdf(p));
+  assert.ok(texts.some((t) => /^STUDIO \?$/i.test(t)), "the room label: " + texts.filter((t) => /studio/i.test(t)).join(" | "));
+  assert.ok(texts.some((t) => /Ground \? \/ 1:/.test(t)), "the viewport caption: " + texts.filter((t) => /1:/.test(t)).join(" | "));
+});
+
+test("PDF text: the issue register page, a sheet name in it and the sign-off note make the issue-set PDF whatever the names hold", async () => {
+  const base = twoSheetProject();
+  const named = structuredClone(base.p);
+  named.name = `Plan ${TICK}`;
+  named.sheetSet!.sheets.find((s) => s.id === base.a.id)!.name = `Ground ${TICK} plan`;
+  const p = validateProject(named);
+  const review = reviewIssueSet(p, [base.a.id, base.b.id], `Tender ${TICK}`, { signOff: { checker: `Dana ${TICK}`, limitations: `Plans only ${TICK}` } });
+  const bytes = await exportIssueSetPdf(p, review, new Date("2026-02-01T00:00:00Z"));
+  assert.ok((await PDFDocument.load(bytes)).getPageCount() >= 3, "the register page and the two sheets");
+  const texts = await textsOf(bytes);
+  assert.ok(texts.includes("Plan ?"), "the project name on the register page: " + texts.slice(0, 8).join(" | "));
+  assert.ok(texts.includes("Purpose: Tender ?"), "the purpose");
+  assert.ok(texts.some((t) => /Ground \? plan$/.test(t)), "the sheet name in the register: " + texts.filter((t) => /plan/.test(t)).join(" | "));
+  const note = texts.join(" ");
+  assert.ok(/CHECKED BY: Dana \? /.test(note), "the checker in the sign-off note");
+  assert.ok(/Plans only \?/.test(note), "the declared limitations in the sign-off note");
+});
+
+test("PDF text: the material snapshot PDF is made for a wall named, and a slab keyed, with a character the font cannot draw", async () => {
+  const p = demonstration("pdf-text-snapshot");
+  p.walls[0].name = `Wall ${TICK}`;
+  p.slabs[0].id = `slab-${TICK}`;
+  const { bytes } = await exportMaterialSnapshotPdf(p);
+  const texts = await textsOf(bytes);
+  assert.ok(texts.some((t) => /^\d+\. Wall \? \//.test(t)), "a row names the wall with a question mark: " + texts.filter((t) => /^\d+\. /.test(t)).slice(0, 3).join(" | "));
+  assert.ok(texts.includes("Physical design key: slab-?"), "and the slab's key prints with one: " + texts.filter((t) => /key/.test(t)).join(" | "));
+});
+
+test("PDF text: printable() composes first: a base letter and a combining accent become the one letter the font has, a sign that composes to a letter is that letter, and the sheet callouts use the same function", () => {
+  assert.equal(printableFromPdfText("Café"), "Café");
+  assert.equal(printableFromPdfText("Å"), "Å", "the angstrom sign composes to the letter A with a ring");
+  assert.equal(printableFromPdfText("x́"), "x?", "an accent with no composed form in the font is a question mark after its letter");
+  assert.equal(printableFromPdfText("Ō"), "?", "a letter the font has not got, composed or not");
+  assert.equal(printableFromPdfText("क़"), "??", "a letter that Unicode writes as two characters (a composition exclusion) prints two question marks");
+  assert.equal(printable, printableFromPdfText, "sheetCallouts re-exports the one function");
+});
+
+test("PDF text: a callout handed to the sheet PDF with a character the font cannot draw in its tag or number is drawn with a question mark, not refused", async () => {
+  const { p, a, b } = twoSheetProject();
+  const [made] = calloutsForSheet(p, a.id, liveReference(a, b), [{ referenceId: "ref-live", x: 100, y: 80 }]);
+  const odd = { ...made, tag: `Det ${TICK}`, sheetNumber: `Z${TICK}9` };
+  const texts = await textsOf(await exportDrawingPdf(p, { callouts: [odd] }));
+  assert.ok(texts.includes("Det ?") && texts.includes("Z?9"), "the bubble prints its tag and number: " + texts.filter((t) => /Det|Z/.test(t)).join(" | "));
 });
