@@ -50,7 +50,8 @@ try {
         await result.click();
         await page.waitForFunction(expected => document.querySelector('[data-testid="model-issue-references"]')?.value === expected, id);
       };
-      const summary = controls.locator("summary");
+      const summary = controls.locator("summary").filter({ hasText: "3D issues" });
+      assert.equal(await summary.count(), 1, "the issue disclosure is distinct from the R-11 to R-13 review panels");
       await summary.focus(); await page.keyboard.press("Enter");
       await page.getByRole("form", { name: "Create a 3D model issue" }).waitFor();
       await chooseObject(objectIds[0]);
@@ -173,8 +174,9 @@ try {
       const restoredControls = page.locator('[data-testid="model-review-issues"]');
       await page.waitForFunction(() => document.querySelector('[data-testid="model-review-issues"]')?.getAttribute("data-issue-count") === "2", null, { timeout: 30000 });
       await restoredControls.scrollIntoViewIfNeeded();
-      const restoredSummary = restoredControls.locator("summary");
-      if (!(await restoredControls.evaluate(element => element.querySelector("details")?.open))) { await restoredSummary.focus(); await page.keyboard.press("Enter"); }
+      const restoredSummary = restoredControls.locator("summary").filter({ hasText: "3D issues" });
+      assert.equal(await restoredSummary.count(), 1, "the restored issue disclosure is distinct from the review panels");
+      if (!(await restoredSummary.evaluate(element => element.parentElement?.tagName === "DETAILS" && element.parentElement.open))) { await restoredSummary.focus(); await page.keyboard.press("Enter"); }
       const northRestored = page.locator('[data-testid="model-issue-item"]').filter({ hasText: "North wall review" });
       assert.equal(await northRestored.getByRole("combobox", { name: "Status for North wall review" }).inputValue(), "in-progress");
       assert.equal(await northRestored.getByLabel("Due date for North wall review").inputValue(), "2026-11-04");
