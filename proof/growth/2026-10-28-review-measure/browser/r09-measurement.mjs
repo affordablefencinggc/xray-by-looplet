@@ -100,8 +100,11 @@ try {
     await page.getByRole("button", { name: "Solid", exact: true }).click();
     const planToggle = page.getByRole("button", { name: "Plan", exact: true });
     await planToggle.click();
-    const roofToggle = page.locator('[data-testid="trace-kinds"] button[data-kind="roof"]');
-    if (await roofToggle.getAttribute("aria-pressed") === "true") await roofToggle.click();
+    // R-04 replaced the trace-kind toolbar with the shared identity facets.
+    // Use that visible control so the R-09 model proof stays on the current UI.
+    const roofToggle = page.locator('[data-testid="model-visibility"] [data-visibility-facet="kind:roof"]');
+    await roofToggle.waitFor({ state: "visible", timeout: 30000 });
+    await roofToggle.click();
     await page.waitForTimeout(700);
     await scrollCanvasIntoView(page, canvas);
     await shot(page, vp.name, "00-solid-synthetic-model.png", "The synthetic model in plan view with the estimated roof hidden and wall tops visible");

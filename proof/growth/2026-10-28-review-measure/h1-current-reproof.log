@@ -1,0 +1,19 @@
+PASS R-09 current-source browser reproof
+Branch: feature/review-issues
+Observed HEAD before the H1 proof commit: c3d72f28f7b2431354b8b36665afcb078ad129db
+Application source baseline: 54ce98eb656d0264da34445a8f3f606eca097b9e
+Application source paths unchanged after that baseline.
+
+The proof runner was updated to use the R-04 shared visibility facet for Roof. The previous trace-kinds selector no longer exists after the visibility-controls change.
+
+Green command:
+node proof/growth/2026-10-28-review-measure/browser/r09-measurement.mjs http://127.0.0.1:8214/
+R-09 PASS: 2 viewports, 20 checks, 4 captures.
+Both pointer picks landed on the synthetic 440-point exterior wall. Its full traced length was 15.52222 m versus 15.522222222 m from the source scale; the 0.00222 mm difference was within the displayed 0.0027 mm mesh rounding bound. The accuracy text names the engine-verified printed scale and says source-scale and plan-reading uncertainty are not quantified.
+
+Expected-red command:
+node proof/growth/2026-10-28-review-measure/browser/r09-measurement.mjs http://127.0.0.1:8214/ --expect-red
+R-09 expected-red confirmed: 2 viewport failures, 4 captures.
+The run preserved the visible model, marked the otherwise verified scale unverified, and confirmed the exact Takeoff needs-scale refusal with no distance result at both sizes.
+
+All 4 green and 4 expected-red captures were opened and visually inspected. The fixture is synthetic; no customer plan was used.
