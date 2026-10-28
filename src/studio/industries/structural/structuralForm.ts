@@ -43,6 +43,8 @@ export const structuralFormSchema = z.object({
   combinationFactors: z.array(combinationFactorForm).max(2000).default([]),
   modelNodes: z.array(modelNodeForm).max(5000).default([]),
   modelMembers: z.array(modelMemberForm).max(10000).default([]),
+  // S-14: who checked these exact inputs (typed name, not a sign-in), bound by a fingerprint.
+  review: z.object({ reviewer: text, reviewedAt: text, fingerprint: text }).strict().nullable().optional(),
   calculated: z.boolean(),
 }).strict();
 

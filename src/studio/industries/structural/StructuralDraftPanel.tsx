@@ -2,6 +2,7 @@ import { useId } from "react";
 import type { IndustryDraftPanelProps } from "../draftPanel";
 import { STRUCTURAL_SCOPE_RULE } from "./structuralPolicy.ts";
 import { StructuralDraftResult } from "./StructuralDraftResult.tsx";
+import { StructuralCalculationRecord, StructuralCheckBox } from "./StructuralCalculationRecord.tsx";
 import {
   createEmptyStructuralBar,
   createEmptyStructuralBarLibraryEntry,
@@ -172,5 +173,7 @@ export function StructuralDraftPanel({ value, onChange, disabled }: IndustryDraf
     <div className="industry-actions"><button type="submit" disabled={disabled}>Calculate structural draft</button></div>
     {evaluation && evaluation.error && <p className="industry-error" role="alert" data-structural-error="true">{evaluation.error}</p>}
     {evaluation && evaluation.result && <StructuralDraftResult result={evaluation.result} />}
+    {evaluation && evaluation.result && Object.values(evaluation.result).some(part => part !== null) && <StructuralCalculationRecord form={value} result={evaluation.result} />}
+    <StructuralCheckBox value={value} onChange={onChange} disabled={disabled} />
   </form>;
 }
