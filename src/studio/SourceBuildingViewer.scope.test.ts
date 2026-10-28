@@ -167,3 +167,12 @@ test("a selected designed-scene part exposes its authored element parameters wit
   assert.ok(/part\.note/.test(sourceViewer), "authored dimensions and notes are shown");
   assert.ok(/designed-scene-inferred/.test(sourceViewer), "the panel states that this is inferred authored geometry without a source drawing");
 });
+
+test("the reconstruction PNG publishes the active section before deciding whether its recorded note still matches", () => {
+  const pngStart = sourceViewer.indexOf("png() {");
+  const exportCheck = sourceViewer.indexOf("const recordedView = recordedViewForExport();", pngStart);
+  assert.ok(pngStart >= 0 && exportCheck > pngStart, "the scene export API has a PNG method and recorded-view check");
+  const pngMethod = sourceViewer.slice(pngStart, exportCheck);
+  assert.match(pngMethod, /publishModelView\([\s\S]*?section:\s*options\.section\s*\?\?\s*createModelSection\(model\.bounds\)/,
+    "export publication must preserve the same section state used by the live model before checking the saved-view note");
+});

@@ -690,7 +690,7 @@ function createBuildingScene(
     },
     png() {
       renderer.render(scene, camera);
-      publishModelView({ ...binding, sourceSha256: model.source.sha256, view: { wireframe: options.wireframe, roof: options.roof, cutaway: options.cutaway, explode: options.explode, plan: options.plan, level: options.level }, visibility: options.visibility, selection: selected,
+      publishModelView({ ...binding, sourceSha256: model.source.sha256, view: { wireframe: options.wireframe, roof: options.roof, cutaway: options.cutaway, explode: options.explode, plan: options.plan, level: options.level }, visibility: options.visibility, section: options.section ?? createModelSection(model.bounds), selection: selected,
         camera: { projection: camera instanceof THREE.PerspectiveCamera ? "perspective" : "orthographic",
           position: camera.position.toArray() as [number, number, number], target: controls.target.toArray() as [number, number, number],
           up: camera.up.toArray() as [number, number, number], zoom: camera.zoom, near: camera.near, far: camera.far,

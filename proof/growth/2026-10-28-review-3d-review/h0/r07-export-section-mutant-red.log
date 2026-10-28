@@ -1,0 +1,30 @@
+? source and live-wireframe viewers fail closed during a copied-project source handoff (0.6422ms)
+? source reconstruction visibility controls sit outside the canvas stacking layer (23.6273ms)
+? a selected designed-scene part exposes its authored element parameters without presenting a fake source page (0.33ms)
+? the reconstruction PNG publishes the active section before deciding whether its recorded note still matches (0.5617ms)
+? tests 4
+? suites 0
+? pass 3
+? fail 1
+? cancelled 0
+? skipped 0
+? todo 0
+? duration_ms 285.6291
+
+? failing tests:
+
+test at src\studio\SourceBuildingViewer.scope.test.ts:171:1
+? the reconstruction PNG publishes the active section before deciding whether its recorded note still matches (0.5617ms)
+  AssertionError [ERR_ASSERTION]: export publication must preserve the same section state used by the live model before checking the saved-view note
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b/src/studio/SourceBuildingViewer.scope.test.ts:176:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'png() {\n      renderer.render(scene, camera);\n      publishModelView({ ...binding, sourceSha256: model.source.sha256, view: { wireframe: options.wireframe, roof: options.roof, cutaway: options.cutaway, explode: options.explode, plan: options.plan, level: options.level }, visibility: options.visibility, selection: selected,\n        camera: { projection: camera instanceof THREE.PerspectiveCamera ? "perspective" : "orthographic",\n          position: camera.position.toArray() as [number, number, number], target: controls.target.toArray() as [number, number, number],\n          up: camera.up.toArray() as [number, number, number], zoom: camera.zoom, near: camera.near, far: camera.far,\n          projectionMatrix: camera.projectionMatrix.toArray() } });\n      if (canvasIsBlank(renderer.domElement)) { onError(BLANK_VIEW_MESSAGE); return; }\n      ',
+    expected: /publishModelView\([\s\S]*?section:\s*options\.section\s*\?\?\s*createModelSection\(model\.bounds\)/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
