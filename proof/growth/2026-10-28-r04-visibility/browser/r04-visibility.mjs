@@ -1,0 +1,165 @@
+import assert from "node:assert/strict";
+import { mkdirSync } from "node:fs";
+import { resolve, join } from "node:path";
+import { chromium } from "playwright";
+import { boot, openDesignWorkspace, openPlanTrace, openRuffles, viewports } from "../../2026-10-25-r01-orbit-pan-zoom-fit/browser/walk-lib.mjs";
+
+const repoRoot = resolve(import.meta.dirname, "..", "..", "..", "..");
+const packageDir = resolve(import.meta.dirname, "..");
+const baseUrl = process.argv.find((value) => value.startsWith("http")) ?? "http://127.0.0.1:8214/";
+const model = process.argv.find((value) => value.startsWith("--model="))?.slice(8) ?? "plan";
+const red = process.argv.includes("--expect-red");
+const allowedModels = ["plan", "reconstruction", "design"];
+assert.ok(red ? model === "plan" : allowedModels.includes(model), "use --model=plan|reconstruction|design; expected-red uses plan controls");
+const canvasSelector = {
+  plan: "section.live-wireframe canvas",
+  reconstruction: ".building-canvas canvas",
+  design: 'canvas[aria-label="Live architectural 3D model"]',
+}[model];
+const mode = red ? "red" : "green";
+const outputDir = join(packageDir, red ? "runs-red" : "runs");
+mkdirSync(outputDir, { recursive: true });
+const browser = await chromium.launch({ headless: true });
+let expectedRedObserved = 0;
+
+async function visibleIds(page) {
+  return page.locator(canvasSelector).first().evaluate((canvas) => JSON.parse(canvas.dataset.visibleObjectIds ?? "[]"));
+}
+
+async function waitForIds(page, expected) {
+  await page.waitForFunction(({ selector, ids }) => {
+    const canvas = document.querySelector(selector);
+    return canvas && JSON.stringify(JSON.parse(canvas.dataset.visibleObjectIds ?? "[]")) === JSON.stringify(ids);
+  }, { selector: canvasSelector, ids: expected }, { timeout: 30000 });
+}
+
+async function goRenders(page) {
+  await page.getByRole("button", { name: "Renders", exact: true }).click();
+  await page.getByRole("button", { name: "Record camera", exact: true }).waitFor({ timeout: 30000 });
+}
+
+async function restoreRecordedView(page, expectedIds) {
+  await page.getByRole("button", { name: "Restore camera in Model", exact: true }).click();
+  await page.locator(canvasSelector).first().waitFor({ timeout: 90000 });
+  await waitForIds(page, expectedIds);
+}
+
+try {
+  for (const viewport of viewports) {
+    const errors = [];
+    const { context, page } = await boot(browser, viewport, baseUrl, errors);
+    try {
+      if (red) {
+        await openPlanTrace(page, repoRoot);
+        await page.addStyleTag({ content: '[data-testid="model-visibility"] { display: none !important; }' });
+        const visibleControls = await page.locator('[data-testid="model-visibility"]').evaluateAll((nodes) => nodes.filter((node) => node.getClientRects().length > 0).length);
+        assert.equal(visibleControls, 0, "the deliberate old-viewer mutation hides the visibility controls");
+        await page.screenshot({ path: join(outputDir, `plan-controls-missing-${viewport.name}.png`) });
+        expectedRedObserved++;
+        console.log(`${viewport.name} expected-red: controls visible=${visibleControls}; deliberately hidden control matches the pre-R04 viewer.`);
+        continue;
+      }
+
+      if (model === "plan") {
+        await openPlanTrace(page, repoRoot);
+        const initial = await visibleIds(page);
+        assert.ok(initial.length > 1, `plan trace has stable visible identities: ${initial.length}`);
+        assert.equal(await page.locator('[data-testid="model-visibility-no-phase"]').count(), 1, "trace does not invent phase labels");
+        const providedFacets = await page.locator('[data-testid="model-visibility"] button[data-visibility-facet]').evaluateAll((nodes) => nodes.map((node) => ({ key: node.getAttribute("data-visibility-facet"), label: node.textContent.trim() })));
+        console.log(`${viewport.name} trace facets: ${JSON.stringify(providedFacets)}`);
+        await page.getByRole("button", { name: "Hide Roof", exact: true }).click();
+        await page.waitForFunction(({ selector, before }) => JSON.parse(document.querySelector(selector).dataset.visibleObjectIds).length < before.length, { selector: canvasSelector, before: initial });
+        const noRoof = await visibleIds(page);
+        assert.ok(noRoof.length < initial.length && noRoof.every((id) => initial.includes(id)), "hiding roof removes only stable identities");
+        assert.equal(await page.getByRole("button", { name: "Show Roof", exact: true }).getAttribute("aria-pressed"), "false");
+        await page.getByRole("button", { name: "Hide Walls", exact: true }).click();
+        await page.getByRole("status", { name: "" }).filter({ hasText: "hidden: 2 kinds" }).waitFor();
+        const onlyOpenings = await visibleIds(page);
+        assert.ok(onlyOpenings.length > 0 && onlyOpenings.length < noRoof.length, "hiding walls leaves a smaller visible object set");
+        await goRenders(page);
+        const recordButton = page.getByRole("button", { name: "Record camera", exact: true });
+        assert.equal(await recordButton.isDisabled(), false, `the source-matched plan camera is recordable: ${await page.locator('[data-testid="record-blocked-reason"]').innerText().catch(() => "no refusal shown")}`);
+        await recordButton.click();
+        const record = await page.evaluate(() => Object.entries(localStorage).filter(([key]) => key.startsWith("xray:model-view-record")));
+        assert.equal(record.length, 1, "one model-view record is saved for the synthetic plan");
+        assert.ok(record[0][1].includes('"schema":"xray.model-view/v4"') && record[0][1].includes('"hidden":["kind:roof","kind:wall"]'), "the saved record includes the exact hidden visibility facets");
+        await page.getByRole("button", { name: "Adjust Model camera", exact: true }).click();
+        await page.locator(canvasSelector).first().waitFor({ timeout: 90000 });
+        await page.getByRole("button", { name: "Hide Roof", exact: true }).click();
+        const changedBeforeRestore = await visibleIds(page);
+        assert.ok(changedBeforeRestore.length > onlyOpenings.length && changedBeforeRestore.join("|") !== onlyOpenings.join("|"), "changed visibility before restore");
+        await goRenders(page);
+        await restoreRecordedView(page, onlyOpenings);
+        await page.reload({ waitUntil: "domcontentloaded" });
+        await page.waitForSelector('[data-hydration-status="ready"]', { timeout: 120000 });
+        await page.getByRole("button", { name: "Visualise", exact: true }).click();
+        await goRenders(page);
+        await restoreRecordedView(page, onlyOpenings);
+        assert.equal((await visibleIds(page)).join("|"), onlyOpenings.join("|"), "after reload, the saved view restores the same stable visible IDs");
+        await page.screenshot({ path: join(outputDir, `plan-saved-set-restored-${viewport.name}.png`) });
+        console.log(`${viewport.name} green plan: ${initial.length} initial IDs, ${noRoof.length} after hiding roof, ${onlyOpenings.length} after hiding walls; exact set restored after reload.`);
+      } else if (model === "reconstruction") {
+        await openRuffles(page, repoRoot);
+        const initial = await visibleIds(page);
+        assert.ok(initial.length > 1, `public sample reconstruction has visible stable identities: ${initial.length}`);
+        assert.equal(await page.locator('[data-testid="model-visibility-no-phase"]').count(), 1, "catalogued reconstruction reports phase tags are unavailable");
+        const facet = page.locator('[data-testid="model-visibility"] button[aria-pressed="true"]').first();
+        const facetKey = await facet.getAttribute("data-visibility-facet");
+        const label = await facet.getAttribute("aria-label");
+        assert.ok(facetKey && label?.startsWith("Hide "), "a named category facet can be hidden");
+        await facet.click();
+        await page.waitForFunction(({ selector, before }) => JSON.parse(document.querySelector(selector).dataset.visibleObjectIds).length < before.length, { selector: canvasSelector, before: initial });
+        const hiddenSet = await visibleIds(page);
+        assert.ok(hiddenSet.length > 0 && hiddenSet.every((id) => initial.includes(id)), `facet ${facetKey} removes only existing model identities`);
+        await goRenders(page);
+        await page.getByRole("button", { name: "Record camera", exact: true }).click();
+        const saved = await page.evaluate(() => Object.entries(localStorage).filter(([key]) => key.startsWith("xray:model-view-record")));
+        assert.ok(saved.length === 1 && saved[0][1].includes(facetKey), "the recorded view includes the selected category facet");
+        await page.getByRole("button", { name: "Adjust Model camera", exact: true }).click();
+        await page.locator(`[data-visibility-facet="${facetKey}"]`).click();
+        await goRenders(page);
+        await restoreRecordedView(page, hiddenSet);
+        await page.reload({ waitUntil: "domcontentloaded" });
+        await page.waitForSelector('[data-hydration-status="ready"]', { timeout: 120000 });
+        await page.getByRole("button", { name: "Visualise", exact: true }).click();
+        await goRenders(page);
+        await restoreRecordedView(page, hiddenSet);
+        assert.equal((await visibleIds(page)).join("|"), hiddenSet.join("|"), "after reload, reconstruction view restores the exact visible identity set");
+        await page.screenshot({ path: join(outputDir, `reconstruction-saved-set-restored-${viewport.name}.png`) });
+        console.log(`${viewport.name} green reconstruction: ${initial.length} initial IDs, ${hiddenSet.length} after ${facetKey}; exact set restored after reload.`);
+      } else {
+        await openDesignWorkspace(page);
+        const phase = page.locator('[data-visibility-group="phase"]');
+        const phases = await phase.locator("button").evaluateAll((nodes) => nodes.map((node) => ({ label: node.getAttribute("aria-label"), key: node.getAttribute("data-visibility-facet"), pressed: node.getAttribute("aria-pressed") })));
+        assert.ok(phases.length >= 2, `designed scene has explicit lifecycle phase facets: ${JSON.stringify(phases)}`);
+        const proposed = phase.locator('[data-visibility-facet="phase:proposed"]');
+        assert.equal(await proposed.count(), 1, "the authored model exposes a proposed phase filter");
+        const initial = await visibleIds(page);
+        await proposed.click();
+        const hiddenSet = await visibleIds(page);
+        assert.ok(hiddenSet.length > 0 && hiddenSet.length < initial.length && hiddenSet.every((id) => initial.includes(id)), "hiding proposed geometry changes the stable visible identity set");
+        assert.equal(await phase.locator('[data-visibility-facet="phase:proposed"]').getAttribute("aria-pressed"), "false");
+        const storage = await page.evaluate(() => Object.entries(localStorage).filter(([key]) => key.startsWith("xray.model-visibility/v1:")));
+        assert.equal(storage.length, 1, "visibility is stored for this authored project revision");
+        assert.ok(storage[0][1].includes('"phase:proposed"'), "stored visibility records the proposed facet");
+        await page.reload({ waitUntil: "domcontentloaded" });
+        await page.waitForSelector('[data-hydration-status="ready"]', { timeout: 120000 });
+        await page.getByRole("button", { name: "Design", exact: true }).click();
+        await page.getByRole("button", { name: "Architectural workspace", exact: true }).click();
+        await page.locator(canvasSelector).waitFor({ timeout: 90000 });
+        await page.waitForFunction(({ selector, ids }) => JSON.stringify(JSON.parse(document.querySelector(selector).dataset.visibleObjectIds ?? "[]")) === JSON.stringify(ids), { selector: canvasSelector, ids: hiddenSet }, { timeout: 30000 });
+        assert.equal(await page.locator('[data-visibility-group="phase"] [data-visibility-facet="phase:proposed"]').getAttribute("aria-pressed"), "false", "the same project revision reloads with proposed hidden");
+        assert.equal((await visibleIds(page)).join("|"), hiddenSet.join("|"), "phase filter restores the exact visible IDs after reload");
+        await page.screenshot({ path: join(outputDir, `design-phase-restored-${viewport.name}.png`) });
+        console.log(`${viewport.name} green design: ${phases.length} phase facets, ${initial.length} initial IDs, ${hiddenSet.length} after hiding proposed; exact set restored after reload.`);
+      }
+      assert.deepEqual(errors, [], `${viewport.name} has no browser errors`);
+    } finally {
+      await context.close();
+    }
+  }
+} finally {
+  await browser.close();
+}
+if (red) assert.equal(expectedRedObserved, viewports.length, "expected-red reproduced missing controls at both viewports");
+console.log(`R04 ${mode} ${model} pass at ${viewports.map((viewport) => viewport.name).join(" and ")}.`);
