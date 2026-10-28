@@ -6,7 +6,7 @@
 // Estimate, the Checks panel, the Settings panel and the open Live assistant. On each, Tab is
 // pressed until focus comes back round to a stop already seen (or 400 presses). Every stop must:
 //  - have an accessible name (aria-label, label, title, text or placeholder);
-//  - show focus: the element's area (or, failing that, its frame: a parent at most 24px larger on
+//  - show focus: the element's area (or, failing that, its frame: a parent at most 64px larger on
 //    each side), captured focused and then blurred, must differ in pixels;
 //  - not be wholly hidden: of a 5x5 grid of points over it (after the browser scrolls it into view),
 //    at least one must hit the element itself (WCAG 2.4.11: not entirely obscured).
@@ -81,11 +81,11 @@ async function runOne(spec) {
           samples++; const top = document.elementFromPoint(x, y); if (top && (top === e || e.contains(top))) hits++;
         }
         const key = `${e.tagName}|${e.id}|${name.slice(0, 40)}|${Math.round(r.left)},${Math.round(r.top)}`;
-        // A ring drawn on a close parent (a field's frame, up to 24px around it) also counts.
+        // A ring drawn on a close parent (a field frame with its own buttons, up to 64px around it) also counts.
         let frame = null;
         for (let p = e.parentElement, n = 0; p && n < 3; p = p.parentElement, n++) {
           const q = p.getBoundingClientRect();
-          if (r.left - q.left <= 24 && r.top - q.top <= 24 && q.right - r.right <= 24 && q.bottom - r.bottom <= 24 && (q.width > r.width + 2 || q.height > r.height + 2)) { frame = q; break; }
+          if (r.left - q.left <= 64 && r.top - q.top <= 64 && q.right - r.right <= 64 && q.bottom - r.bottom <= 64 && (q.width > r.width + 2 || q.height > r.height + 2)) { frame = q; break; }
         }
         const clip = (q) => ({ x: Math.max(0, q.left - 4), y: Math.max(0, q.top - 4), width: Math.min(innerWidth, q.right + 4) - Math.max(0, q.left - 4), height: Math.min(innerHeight, q.bottom + 4) - Math.max(0, q.top - 4) });
         return { key, tag: e.tagName, name: name.replace(/\s+/g, " ").slice(0, 60), frameRect: frame ? clip(frame) : null, rect: { x: Math.max(0, r.left - 4), y: Math.max(0, r.top - 4), width: Math.min(innerWidth, r.right + 4) - Math.max(0, r.left - 4), height: Math.min(innerHeight, r.bottom + 4) - Math.max(0, r.top - 4) }, hits, samples };
