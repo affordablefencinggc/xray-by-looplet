@@ -6,9 +6,9 @@ import { join } from "node:path";
 
 const packageDir = import.meta.dirname;
 const repoRoot = join(packageDir, "..", "..", "..");
-const codePin = "54ce98eb656d0264da34445a8f3f606eca097b9e";
-const expectedManifestSha = "16d7576b3f234592feccc1640ac606254e1bb5e0abb2b662cce47656652031ca";
-const checkpoint = "# checkpoint: R-10-h1";
+const codePin = "012c405c0126b4b448a2b15796021000493726cd";
+const expectedManifestSha = "38b729ef37d0d6dab2dce7a40a798fcf144c63c4282b834f9b5dafc6e6fbb514";
+const checkpoint = "# checkpoint: R-10-h1-final";
 const git = (...args) => execFileSync("git", args, { cwd: repoRoot, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
 const h1 = git("log", "-1", "--format=%H", `--grep=${checkpoint}`);
 assert.match(h1, /^[a-f0-9]{40}$/, "R-10 H1 proof checkpoint exists");
@@ -22,7 +22,7 @@ const manifest = JSON.parse(manifestBytes.toString("utf8"));
 assert.equal(manifest.schema, "xray.topic3-h1-current-reproof/v1");
 assert.equal(manifest.row, "R-10");
 assert.equal(manifest.applicationCodePin, codePin);
-assert.deepEqual(manifest.h0, ["1397b6e12303ef17c5fd7e4ff8fd205e8fd9c2d2"]);
+assert.deepEqual(manifest.h0, ["1397b6e12303ef17c5fd7e4ff8fd205e8fd9c2d2", codePin]);
 execFileSync("git", ["merge-base", "--is-ancestor", manifest.observedHead, h1], { cwd: repoRoot, stdio: "ignore" });
 for (const commit of manifest.h0) execFileSync("git", ["merge-base", "--is-ancestor", commit, h1], { cwd: repoRoot, stdio: "ignore" });
 execFileSync("git", ["diff", "--exit-code", codePin, h1, "--", ...manifest.applicationSourcePaths], { cwd: repoRoot, stdio: "ignore" });
@@ -46,14 +46,14 @@ assert.deepEqual(manifest.results.expectedRedViewports, ["desktop-1280x800", "ta
 assert.equal(manifest.results.browserErrors, 0);
 assert.match(manifest.results.green, /JSON\/CSV/);
 assert.match(manifest.results.green, /v4 backup restore/);
-assert.match(manifest.results.expectedRed, /hidden by CSS mutation/);
+assert.match(manifest.results.expectedRed, /hidden by CSS fault/);
 const proofLog = readFileSync(join(packageDir, "h1-current-reproof.log"), "utf8");
-assert.match(proofLog, /restored the saved issue camera/);
+assert.match(proofLog, /saved issue camera restored/);
 assert.match(proofLog, /BCF/);
 
 const log = [
   "PASS R-10 current-source model issues browser proof",
-  `H0 code ${manifest.h0[0]}`,
+  `H0 code ${manifest.h0.join(", ")}`,
   `H1 browser proof ${h1}`,
   `application source baseline ${codePin}; no listed application source changes after baseline`,
   "green: pointer-picked objects, issue records, comment thread, filters, sort, JSON/CSV, reload, v4 backup restore and saved issue view restored at both viewports; zero browser errors",
