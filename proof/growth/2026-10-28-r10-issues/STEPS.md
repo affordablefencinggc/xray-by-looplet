@@ -49,3 +49,11 @@ Green captures show the restored issue fields and comment thread at both sizes. 
 ## Scope and limits
 
 The issue record is project-scoped and tied to the model scene hash and source saved-view identity. Author fields accept typed names and do not verify user accounts. JSON and CSV exports include the saved view; they are not BCF packages. Browser storage and local project backup/restore are proven here. No production, native, hardware, multi-user identity or BCF claim is made.
+
+## Final source reproof (2026-10-28)
+
+Code pin: `012c405c0126b4b448a2b15796021000493726cd`, including the invalid-archive preservation guard for revision, issue and presentation stores. Browser green and expected-red runs were repeated after this code change at 1280x800 and 834x1112. Green created two source-linked issues, threaded a comment, updated status and due date, filtered and sorted, exported JSON and CSV, reloaded and restored a v4 backup, then restored the saved issue camera. The expected-red run hid the controls and failed the visible-control assertion at both sizes. Browser errors: 0.
+
+Final run logs: `browser/r10-final-green.log` and `browser/r10-final-expected-red.log`. Final captures: `runs/` and `runs-red/`; all four were opened after the final run. H1 and H2 pins are in `h1-current-reproof.json` and `verification.log`.
+
+The register remains chief-owned. Proposed state remains partial: browser-local records and typed authors are proven; shared identity, BCF, production and native behavior are not claimed.

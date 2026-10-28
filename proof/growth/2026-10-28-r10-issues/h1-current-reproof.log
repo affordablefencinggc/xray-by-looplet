@@ -1,17 +1,6 @@
-PASS R-10 current-source browser reproof
-Branch: feature/review-issues
-Observed HEAD before the H1 proof commit: c3d72f28f7b2431354b8b36665afcb078ad129db
-Application source baseline: 54ce98eb656d0264da34445a8f3f606eca097b9e
-Application source paths unchanged after that baseline.
-
-The proof runner now selects the 3D issues disclosure explicitly because the R-11 to R-13 review panels share its parent region.
-
-Green command:
-node proof/growth/2026-10-28-r10-issues/browser/r10-issues.mjs http://127.0.0.1:8214/
-Desktop and tablet passed: pointer-selected opening-1 and opening-2; created two issues and a threaded comment; changed status and due date; filtered and sorted; exported JSON and CSV; reloaded; restored a v4 project backup; completed Open workspace; restored the saved issue camera. Browser errors: none.
-
-Expected-red command:
-node proof/growth/2026-10-28-r10-issues/browser/r10-issues.mjs http://127.0.0.1:8214/ --expect-red
-Issue-control assertion failed as expected at desktop and tablet after the deliberate CSS hide mutation. Browser errors: none.
-
-All 2 green and 2 expected-red captures were opened and visually inspected. The author is a typed name, not an authenticated account; JSON/CSV are not BCF; the proof is local synthetic browser storage and backup/restore only.
+PASS R-10 final-source model issues browser proof
+Code pin: 012c405c0126b4b448a2b15796021000493726cd
+Green: 1280x800 and 834x1112; pointer-picked opening-1 and opening-2; two issues; threaded comment; status and due date; filter and sort; JSON and CSV; reload; v4 backup restore; saved issue camera restored.
+Expected red: issue controls hidden by CSS mutation; visible-control assertion failed at both viewports as expected.
+Browser errors: 0.
+Limits: typed authors are not verified accounts; JSON/CSV are not BCF; local browser storage and synthetic source only.

@@ -2,12 +2,12 @@
   "schema": "xray.topic3-h1-current-reproof/v1",
   "row": "R-10",
   "branch": "feature/review-issues",
-  "observedHead": "c3d72f28f7b2431354b8b36665afcb078ad129db",
-  "applicationCodePin": "54ce98eb656d0264da34445a8f3f606eca097b9e",
+  "observedHead": "012c405c0126b4b448a2b15796021000493726cd",
+  "applicationCodePin": "012c405c0126b4b448a2b15796021000493726cd",
   "applicationSourcePaths": [
     "src/studio/SourceModelViewer.tsx",
     "src/studio/SourceBuildingViewer.tsx",
-    "src/studio/LiveWireframeViewer.tsx",
+    "src/studio/ModelReviewControls.tsx",
     "src/studio/RenderStudio.tsx",
     "src/studio/traceRecord.ts",
     "src/studio/modelViewSnapshot.ts",
@@ -19,11 +19,11 @@
     "src/studio/modelMeasurement.ts",
     "src/studio/modelVisibility.ts",
     "src/studio/modelSection.ts",
-    "src/studio/modelIssues.ts",
-    "src/studio/modelIntegrity.ts"
+    "src/studio/modelIssues.ts"
   ],
   "h0": [
-    "1397b6e12303ef17c5fd7e4ff8fd205e8fd9c2d2"
+    "1397b6e12303ef17c5fd7e4ff8fd205e8fd9c2d2",
+    "012c405c0126b4b448a2b15796021000493726cd"
   ],
   "runner": "browser/r10-issues.mjs",
   "results": {
@@ -31,29 +31,39 @@
       "desktop-1280x800",
       "tablet-834x1112"
     ],
-    "green": "pointer-picked two source IDs; two issues; threaded comment; status and due date; filter/sort; JSON/CSV; reload; v4 backup restore; saved issue camera restored",
-    "browserErrors": 0,
+    "green": "two pointer-selected opening references; issue and comment persistence; status/due updates; filter/sort; JSON/CSV exports; reload; v4 backup restore; saved issue camera restored",
     "expectedRedViewports": [
       "desktop-1280x800",
       "tablet-834x1112"
     ],
-    "expectedRed": "issue controls hidden by CSS mutation; visibility assertion failed as expected"
+    "expectedRed": "issue controls hidden by CSS fault; visible-control assertion failed in each viewport",
+    "browserErrors": 0
   },
   "files": [
     {
       "path": "browser/r10-issues.mjs",
-      "sha256": "d3fcf0cadbe6367efc19af4a38f674159c33f735e68c6b6f1b5b6304ca1f8a2c",
-      "bytes": 16050
+      "bytes": 16050,
+      "sha256": "d3fcf0cadbe6367efc19af4a38f674159c33f735e68c6b6f1b5b6304ca1f8a2c"
+    },
+    {
+      "path": "browser/r10-final-green.log",
+      "bytes": 1430,
+      "sha256": "20f22e628448618127423acda0c5ec32a26fd58e0efbc5a5e6adcbf406e55935"
+    },
+    {
+      "path": "browser/r10-final-expected-red.log",
+      "bytes": 518,
+      "sha256": "8edd79900e4eae7a4546ebcfffc811e2affe27c4e3bbfa68e3a62c62831814fd"
     },
     {
       "path": "h1-current-reproof.log",
-      "sha256": "596cdb2fff2070e39b5502170a18a5f53f191c49767e4780310c806051894720",
-      "bytes": 1294
+      "bytes": 566,
+      "sha256": "9336bb8b1976526ad28b6b70241df3567c56f032124138e2bcf36830a8819fbc"
     },
     {
       "path": "runs/desktop-1280x800.png",
-      "sha256": "c4ba848537ab58f5551fab3e430da575b957522d692cb9f7c537b079e0baf97c",
-      "bytes": 80054,
+      "bytes": 80181,
+      "sha256": "9fe6b1a0ae584b2f4ba20ec6660a340fd520d3cb30609818e3459004208b7318",
       "dimensions": {
         "width": 1280,
         "height": 800
@@ -61,8 +71,8 @@
     },
     {
       "path": "runs/tablet-834x1112.png",
-      "sha256": "ecfdaa8d5bad3d4ac02783f1d1e2612fab3b1c76a092828ad1043b822ae5ef57",
-      "bytes": 96876,
+      "bytes": 96353,
+      "sha256": "4967f091b68103727ff7af10a9ea68d98838df86836fa0da86d4bb146aa69918",
       "dimensions": {
         "width": 834,
         "height": 1112
@@ -70,8 +80,8 @@
     },
     {
       "path": "runs-red/desktop-1280x800.png",
-      "sha256": "2fd92af85baf1627e74439b38a547c5f8390a453aa5625dea1cc77b6dcf29a33",
       "bytes": 98392,
+      "sha256": "2fd92af85baf1627e74439b38a547c5f8390a453aa5625dea1cc77b6dcf29a33",
       "dimensions": {
         "width": 1280,
         "height": 800
@@ -79,8 +89,8 @@
     },
     {
       "path": "runs-red/tablet-834x1112.png",
-      "sha256": "7fadd1ac3d3acd6156bda9695b30970c92bd4defff1844127e8e368ee76ae8a3",
       "bytes": 125526,
+      "sha256": "7fadd1ac3d3acd6156bda9695b30970c92bd4defff1844127e8e368ee76ae8a3",
       "dimensions": {
         "width": 834,
         "height": 1112
