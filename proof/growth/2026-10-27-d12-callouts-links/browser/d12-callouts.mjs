@@ -1,5 +1,8 @@
 // D-12 browser journey: a person places cross-sheet references on a sheet as detail callouts, sees them on the paper preview, and the exported PDFs carry them: a sheet
-// PDF prints each bubble where it was placed, and an issue-set PDF links a callout to the page of the sheet it points to. Real pointer and keyboard events only.
+// PDF prints each bubble where it was placed, and an issue-set PDF links a callout to the page of the sheet it points to. Placing and clicking callouts, Undo and Redo,
+// the issue checkboxes and the revision field are real pointer and keyboard events. The reference form is not: its label is set with Playwright fill() and its sheet and
+// revision pickers and the active-sheet picker with selectOption(), which set the value directly (corrected 2026-10-28; the review-fix journey in
+// ../../2026-10-28-d12-fixes/browser/d12-fixes.mjs types and uses arrow keys for these).
 // Headless Chromium at desktop 1280x800 and tablet 834x1112.
 //
 //   node d12-callouts.mjs [http://127.0.0.1:8127/]               green run
@@ -10,7 +13,7 @@ import { dirname, join, resolve } from "node:path";
 import { inflateSync } from "node:zlib";
 import { chromium } from "playwright";
 import { PDFArray, PDFDict, PDFDocument, PDFName, PDFRawStream } from "pdf-lib";
-import { boot, clean, finish, makeEvidence, openDrawing, repoRootOf, shotWriter, viewports } from "../../2026-10-25-r01-orbit-pan-zoom-fit/browser/walk-lib.mjs";
+import { boot, clean, finish, makeEvidence, openDrawing, repoRootOf, sha, shotWriter, viewports } from "../../2026-10-25-r01-orbit-pan-zoom-fit/browser/walk-lib.mjs";
 
 const red = process.argv.includes("--expect-red");
 const only = (process.argv.find((a) => a.startsWith("--only=")) ?? "").slice(7); // development aid; the committed evidence is always a full run
@@ -19,7 +22,7 @@ const baseUrl = process.argv.find((a) => /^https?:/.test(a)) ?? "http://127.0.0.
 const repoRoot = repoRootOf(import.meta.url);
 const packageDir = resolve(import.meta.dirname, "..");
 const resultPath = join(import.meta.dirname, red ? "d12-callouts.red.json" : "d12-callouts.json");
-const SOURCE_PATHS = ["src/studio/architect/sheets.ts", "src/studio/architect/sheetCallouts.ts", "src/studio/architect/sheetCalloutPlacements.ts", "src/studio/architect/ArchitectSheets.tsx", "src/studio/architect/SheetCalloutPlacer.tsx", "src/studio/architect/useSheetCallouts.ts", "src/studio/architect/model.ts", "src/studio/architect/editingFeedback.ts"];
+const SOURCE_PATHS = ["src/studio/architect/sheets.ts", "src/studio/architect/sheetCallouts.ts", "src/studio/architect/sheetCalloutPlacements.ts", "src/studio/architect/ArchitectSheets.tsx", "src/studio/architect/SheetCalloutPlacer.tsx", "src/studio/architect/useSheetCallouts.ts", "src/studio/architect/model.ts", "src/studio/architect/editingFeedback.ts", "src/studio/architect/sheetCalloutGeometry.ts", "src/studio/architect/SheetReferences.tsx", "src/studio/architect/sheetReferenceRules.ts"];
 const MM = 72 / 25.4, W = 420, H = 297; // A3 landscape, the demonstration's sheet
 const DOT = ` ${String.fromCharCode(183)} `; // the middle dot the sheet picker puts between a sheet's number and its name (kept out of the source so the file stays ASCII)
 const DETAIL = { label: "Detail 3", at: [100, 80] }, SECTION = { label: "Section A", at: [165, 80] };
@@ -85,6 +88,14 @@ async function scrollClear(page, locator, edge = "top") {
   }
 }
 const stored = (page, prefix) => page.evaluate((pre) => { const k = Object.keys(localStorage).find((x) => x.startsWith(pre)); return k ? JSON.parse(localStorage.getItem(k)) : null; }, prefix);
+
+/** Save a file a run produced (an exported PDF, a crop of one) and record it, with its size and hash, in the result. (Until 2026-10-28 these were written without being recorded.) */
+function keep(vp, name, bytes, kind) {
+  const relative = `${red ? "runs-red" : "runs"}/${vp.name}/${name}`;
+  mkdirSync(join(packageDir, red ? "runs-red" : "runs", vp.name), { recursive: true });
+  writeFileSync(join(packageDir, relative), bytes);
+  evidence.exports.push({ kind, file: relative, viewport: vp.name, bytes: bytes.length, sha256: sha(bytes) });
+}
 
 async function journey(browser, vp, evidence, shot) {
   const errors = [], checks = [];
@@ -180,8 +191,7 @@ async function journey(browser, vp, evidence, shot) {
 
     // 6. The sheet PDF prints each bubble where it was placed.
     const sheetPdf = await download(page.getByRole("button", { name: "Export sheet as PDF" }).first());
-    mkdirSync(join(packageDir, red ? "runs-red" : "runs", vp.name), { recursive: true });
-    writeFileSync(join(packageDir, red ? "runs-red" : "runs", vp.name, "sheet-A-101.pdf"), sheetPdf);
+    keep(vp, "sheet-A-101.pdf", sheetPdf, "sheet PDF with two placed callouts");
     const runs = await textRuns(sheetPdf), where = await placedAt();
     const find = (text) => runs.find((r) => r.text === text);
     for (const [c, number] of [[DETAIL, s2], [SECTION, s3]]) {
@@ -197,7 +207,7 @@ async function journey(browser, vp, evidence, shot) {
     for (const n of ["A-101", s2]) await page.getByRole("checkbox", { name: new RegExp(n) }).check();
     await page.getByRole("button", { name: "Review issue", exact: true }).click(); await page.waitForTimeout(600);
     const issuePdf = await download(page.getByRole("button", { name: "Export issue PDF", exact: true }));
-    writeFileSync(join(packageDir, red ? "runs-red" : "runs", vp.name, "issue-set-rev-A.pdf"), issuePdf);
+    keep(vp, "issue-set-rev-A.pdf", issuePdf, "issue-set PDF, Rev A");
     const links = await linksPerPage(issuePdf);
     ok("the issue PDF has a register page and the two issued sheets", links.pageCount === 3, String(links.pageCount));
     ok("exactly one link, on the first sheet, to the second sheet's page", JSON.stringify(links.pages.map((l) => l.length)) === "[0,1,0]" && links.pages[1][0].goesToPage === 2, JSON.stringify(links.pages));
@@ -235,7 +245,7 @@ async function journey(browser, vp, evidence, shot) {
     if (!(await page.locator("details.arch-issue-set").evaluate((d) => d.open))) await page.locator("details.arch-issue-set > summary").click();
     await page.getByRole("button", { name: "Review issue", exact: true }).click(); await page.waitForTimeout(600);
     const issueB = await download(page.getByRole("button", { name: "Export issue PDF", exact: true }));
-    writeFileSync(join(packageDir, red ? "runs-red" : "runs", vp.name, "issue-set-rev-B.pdf"), issueB);
+    keep(vp, "issue-set-rev-B.pdf", issueB, "issue-set PDF, Rev B");
     const textB = (await textRuns(issueB)).map((r) => r.text);
     ok("the Rev B issue prints the pinned callout with Rev A and SUPERSEDED", textB.includes("Rev ref") && textB.includes("Rev A") && textB.includes("SUPERSEDED"), textB.filter((t) => /Rev|SUPER/.test(t)).join(" | "));
     const linksB = await linksPerPage(issueB);
@@ -259,7 +269,8 @@ async function journey(browser, vp, evidence, shot) {
       if (box && box.width > 300 && box.height > 200) {
         await surface.nth(i).evaluate((el) => el.scrollIntoView({ block: "center" })); await plot.waitForTimeout(500);
         const b = await surface.nth(i).boundingBox();
-        await plot.screenshot({ path: join(packageDir, red ? "runs-red" : "runs", vp.name, "05-sheet-pdf-bubbles-3x.png"), clip: { x: b.x + b.width * 0.18, y: b.y + b.height * 0.2, width: b.width * 0.5, height: b.height * 0.2 } });
+        const crop = await plot.screenshot({ clip: { x: b.x + b.width * 0.18, y: b.y + b.height * 0.2, width: b.width * 0.5, height: b.height * 0.2 } });
+        keep(vp, "05-sheet-pdf-bubbles-3x.png", crop, "the sheet PDF as the app's own viewer draws it, cropped to the bubbles at 3x");
         cropped = true;
       }
     }

@@ -1,0 +1,147 @@
+{
+  "schema": "xray.d12.fixes/v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "mode": "expect-red-refs",
+  "startedAt": "2026-10-28T04:30:43.388Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "56442b9963ea2b0baf94fd38fb4c3b7f9e0b40ca",
+    "subject": "docs(D-12): the doc comment of sheetReferenceRules.ts no longer says there is no drawn callout bubble",
+    "changes": "M src/studio/architect/SheetReferences.tsx"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "scenario": "sentence",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "the References panel tells how to print a reference and that a callout in an issued set is a link",
+              "ok": false,
+              "detail": "References from A-101 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. These are records in the sheet register, not links inside the exported PDF."
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "the References panel tells how to print a reference and that a callout in an issued set is a link",
+          "failure": "the References panel tells how to print a reference and that a callout in an issued set is a link: References from A-101 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. These are records in the sheet register, not links inside the exported PDF."
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "scenario": "sentence",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "the References panel tells how to print a reference and that a callout in an issued set is a link",
+              "ok": false,
+              "detail": "References from A-101 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. These are records in the sheet register, not links inside the exported PDF."
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "the References panel tells how to print a reference and that a callout in an issued set is a link",
+          "failure": "the References panel tells how to print a reference and that a callout in an issued set is a link: References from A-101 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. These are records in the sheet register, not links inside the exported PDF."
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-refs/desktop-1280x800/red-state-sentence.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 94191,
+      "sha256": "c20cd84bac79ece217fd74b26210993a9e13391d5bb99a1b0d6b3d19aefdfe0e"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-refs/tablet-834x1112/red-state-sentence.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 109017,
+      "sha256": "11979076023cff849463606d9d45f26008b1211956ad7f6c98dc4a0a5cc82aba"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "redFailures": [
+    {
+      "vp": "desktop-1280x800",
+      "name": "sentence",
+      "failedAt": "the References panel tells how to print a reference and that a callout in an issued set is a link"
+    },
+    {
+      "vp": "tablet-834x1112",
+      "name": "sentence",
+      "failedAt": "the References panel tells how to print a reference and that a callout in an issued set is a link"
+    }
+  ],
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "scenario": "sentence",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "the References panel tells how to print a reference and that a callout in an issued set is a link",
+          "ok": false,
+          "detail": "References from A-101 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. These are records in the sheet register, not links inside the exported PDF."
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "the References panel tells how to print a reference and that a callout in an issued set is a link",
+      "failure": "the References panel tells how to print a reference and that a callout in an issued set is a link: References from A-101 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. These are records in the sheet register, not links inside the exported PDF."
+    },
+    {
+      "name": "tablet-834x1112",
+      "scenario": "sentence",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "the References panel tells how to print a reference and that a callout in an issued set is a link",
+          "ok": false,
+          "detail": "References from A-101 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. These are records in the sheet register, not links inside the exported PDF."
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "the References panel tells how to print a reference and that a callout in an issued set is a link",
+      "failure": "the References panel tells how to print a reference and that a callout in an issued set is a link: References from A-101 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. These are records in the sheet register, not links inside the exported PDF."
+    }
+  ],
+  "finishedAt": "2026-10-28T04:31:08.736Z"
+}

@@ -8,6 +8,8 @@ import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 
 const here = import.meta.dirname, runs = process.env.D12_RUNS_DIR ?? path.join(here, "..", "runs"); // D12_RUNS_DIR: read another copy of the runs folder (used to show the reader goes red on a tampered PDF)
 const MM = 72 / 25.4;
+// The sheet the Rev A link must land on. D12_TARGET_SHEET changes it, which is how tests/pdfjs-links-red.mjs shows that the identity check below can fail.
+const TARGET = process.env.D12_TARGET_SHEET ?? "S-002";
 
 async function readPdf(file) {
   const task = getDocument({ data: new Uint8Array(fs.readFileSync(file)), useSystemFonts: false, verbosity: 0 });
@@ -56,7 +58,10 @@ for (const vp of fs.readdirSync(runs).sort()) {
   assert.equal(link.url, null, `${vp}: the link is inside the PDF, not an address`);
   assert.ok(Math.abs(link.widthMm - 12) < 0.02 && Math.abs(link.heightMm - 12) < 0.02, `${vp}: the link box is the 12 mm bubble (${link.widthMm} x ${link.heightMm})`);
   assert.ok(revA.pages[1].text.includes("Detail 3") && revA.pages[1].text.includes("Section A"), `${vp}: both callouts are printed on the first sheet`);
-  assert.ok(revA.pages[2].text.includes("S-002") || revA.pages[2].text.length > 0, `${vp}: the target page exists and has text`);
+  // pdf.js returns a sheet's title block as one run, "S-002 | REV A | A3", so the sheet number is the part before the first bar. (Until 2026-10-28 this asserted
+  // text.includes("S-002") || text.length > 0, which held for any page with text: the first half is false for that one run.)
+  const titleBlock = revA.pages[2].text.find((t) => t.split(" | ")[0] === TARGET);
+  assert.ok(titleBlock, `${vp}: the page the Rev A link lands on is the ${TARGET} sheet (its text: ${revA.pages[2].text.filter((t) => t.includes(" | ")).join("; ")})`);
 
   // Rev B: A-101 carries a callout pinned to Rev A (superseded by this issue). It is printed with "Rev A" and "SUPERSEDED" and is not a link; the two live ones still are.
   assert.equal(revB.numPages, 3, `${vp}: Rev B is a register page and two sheets`);

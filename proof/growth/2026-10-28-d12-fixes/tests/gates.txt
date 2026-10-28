@@ -1,0 +1,58 @@
+D-12 review fixes: gate results on the branch tip (plain text, real numbers)
+
+Branch: feature/editor-callouts-fixes in C:\repos\xray-engine-w-editor
+Based on: 13f9cbe0 (proof(X-06) commit-pinned verification). None of the files changed here differ between 13f9cbe0 and the integration tip 4b5480d03 at the time of writing.
+Code commits: bad9e3e9c (the fixes and 11 new tests), 56442b996 (a doc comment). Tip when the gates ran: 56442b99, no uncommitted change under src, planning or scripts.
+Machine run: 2026-10-28, Windows 11, node v24.19.0, npm 11.17.0, tsc 5.9.3. No dependency was added.
+
+1. node --experimental-strip-types --test src/studio/architect/sheetExport.test.ts src/studio/architect/issueSet.test.ts src/studio/architect/issuedDrawing.test.ts src/studio/architect/pdfStyleParity.test.ts
+   60 tests, 60 pass, 0 fail (sheetExport 23, issueSet 24, issuedDrawing 4, pdfStyleParity 13). 11 are new, all in sheetExport.test.ts, names start "D-12:":
+   dashed superseded bubble (glyph and PDF), filled bubble (glyph fill and the B operator), WinAnsi-safe labels in the sheet and issue-set PDF, lowest place on A3 and A1, the clamp on a smaller paper
+   (and at print time), the refusal for an armed reference, either half of the reissued rule, printable() against the font for all 65,000 basic-plane characters, the Undo label for a paper change that
+   moved callouts, a pinned revision the font cannot draw, and the issue-set PDF on each sheet's own paper (an A3 callout brought onto its page, an A1 one left where it was put, links included).
+   Written first: six went red against the code at 13f9cbe0 (tests 13 to 18 of the 19 then in the file) and the Undo-label test went red before its fix; the reissued-halves test was already true and pins
+   it. The printable() oracle, the pinned-revision test and the issue-set test were written after the code and are shown red by the deliberate breaks in item 9.
+
+2. node scripts/run-src-tests.mjs
+   exit 0. 13 batches. 4702 tests, 4701 pass, 0 fail, 1 skipped.
+   The manifest was not edited: the tests were added to sheetExport.test.ts, which is already registered. The new non-test file, sheetCalloutGeometry.ts, has nothing to register.
+
+3. npx tsc --noEmit
+   exit 0, no diagnostics.
+
+4. npm run build
+   exit 0. db:migrate: "DATABASE_URL not set - skipping (the PGLite fallback migrates itself)".
+
+5. Planning suites (assessment, audit-crosswalk, audit-reference-lock, evidence-paths, industry-work/coordination)
+   34 tests, 34 pass, 0 fail.
+
+6. node scripts/proof-expiry.mjs
+   15 verified rows: 15 current, 0 expired, 0 unpinned.
+   43 partial rows with a pinned proof: 23 fresh, 20 stale: E-14, E-15, Q-12, U-09, U-13, U-05, U-02, U-11, U-01, Z-09, Q-07, Q-04, C-13, D-12, C-12, Q-10, T-05, T-08, R-08, R-07.
+   I took no baseline at 13f9cbe0, so I do not say which of these this branch newly stales; D-12 itself, C-13 (sheets.ts), Q-07 and Q-10 (ArchitectSheets.tsx) name files this branch changes.
+   No verified row moves. No row was re-proved.
+
+7. Python engine suite
+   NOT RUN: no file under engine/python changed.
+
+8. Browser journey (headless Chromium, Playwright, typing, key presses and clicks as real events, own dev server on port 8127 from this clone)
+   Green, commit 56442b996, no uncommitted change in the source paths it exercises: ten scenarios, desktop-1280x800 84 checks passed, tablet-834x1112 84 checks passed, 0 browser errors
+   (browser/d12-fixes.json). Every capture was opened and described in README.md.
+   Red, one file group put back each time (git show 13f9cbe0:<path>, restored with git show HEAD:<path>; git status under src was empty after each):
+     previous ArchitectSheets.tsx and editingFeedback.ts: armed, paper, archived, missing each fail at both viewports (8 of 8)   browser/d12-fixes.red-app.json
+     previous sheetCallouts.ts, sheetCalloutPlacements.ts, useSheetCallouts.ts, ArchitectSheets.tsx, SheetCalloutPlacer.tsx, sheets.ts: limit, superseded, winansi, legacy each fail (8 of 8)   browser/d12-fixes.red-callouts.json
+     previous sheets.ts only: superseded fails at "fills both bubbles with the paper colour" (2 of 2)   browser/d12-fixes.red-pdf.json
+     previous SheetReferences.tsx: sentence fails (2 of 2)   browser/d12-fixes.red-refs.json
+   The `unreadable` scenario proves a path that already existed and has no red variant.
+
+9. Mutations (tests/red-mutations.mjs, result in tests/red-mutations.json)
+   40 deliberate breaks in sheetCallouts.ts, sheetCalloutPlacements.ts, sheetCalloutGeometry.ts, sheets.ts, editingFeedback.ts and model.ts; each turns at least one test red (1 to 8 each).
+   17 are the original D-12 breaks with current target text, 23 are new. The files are restored and the two suites are 47/47 afterwards.
+
+10. The older journey re-run on the fixed code, and the PDFs it saved read by pdf.js
+    The older journey (proof/growth/2026-10-27-d12-callouts-links/browser/d12-callouts.mjs) was re-run on the fixed tree at 56442b996: desktop-1280x800 34 checks passed, tablet-834x1112 34 checks passed,
+    0 browser errors, no uncommitted change in the source paths; it now records its PDFs and the 05 crop (8 files with sha256) in browser/d12-callouts.json.
+    tests/pdfjs-links.mjs read the four PDFs of each viewport with pdfjs-dist 6.3.289: Rev A has one link, on the first sheet, to page 3, whose title block reads S-002 (the page identity is checked now),
+    12 x 12 mm; Rev B has one link to the same page and prints the pinned callout Rev A / SUPERSEDED without a link; the single-sheet PDF has no link. All assertions hold.
+    Self-tests (tests/pdfjs-links-red.mjs): a copy with the Rev A link pointed at the sheet's own page is rejected (page index 1, 2 expected); the reader told to expect S-003 on the page the link
+    lands on is rejected on the page identity. Not done: no PDF reader window was driven to click a link.

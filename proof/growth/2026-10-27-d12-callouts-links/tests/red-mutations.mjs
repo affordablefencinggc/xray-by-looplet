@@ -1,3 +1,6 @@
+// HISTORICAL since 2026-10-28: four of the 17 target texts below (the placement check, the pinned revision caption, the issue-set call, the Undo label) changed with the review
+// fixes, so this runner now stops at "expected exactly 1 match". The same 17 breaks, with current text, are the first block of
+// proof/growth/2026-10-28-d12-fixes/tests/red-mutations.mjs. tests/red-mutations.json is the result of this runner at commits 431537c8 to 73529502.
 // D-12 red runs: break one thing at a time, run the two suites that carry the D-12 tests, record which D-12 tests go red, restore the file.
 // Usage: node proof/growth/2026-10-27-d12-callouts-links/tests/red-mutations.mjs [out.json]
 // Every mutation must match its target text exactly once and turn at least one D-12 test red. The files are restored afterwards.
