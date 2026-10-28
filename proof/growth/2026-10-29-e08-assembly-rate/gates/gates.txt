@@ -1,0 +1,18 @@
+Gates for feature/pricing-e08-assembly at 1514d1c54 (from integration 3c9f2d91), 2026-10-29, clone C:\repos\xray-engine-w-quality
+
+node scripts/run-src-tests.mjs   exit 0; 13 batches, 4864 tests, 0 fail (full log not kept in the package; 467 KB)
+npx tsc --noEmit                 exit 0 (tsc.log is empty)
+npm run build                    exit 0 (build.log keeps the tail)
+planning suites                  assessment, audit-crosswalk, audit-reference-lock, evidence-paths, coordination: 34 tests, 0 fail (planning.log)
+node scripts/proof-expiry.mjs    EXPECTED EXPIRY under the chief's option (b); the chief re-pins it at merge.
+                                 15 verified rows checked: 14 current, 1 expired: E-09.
+                                 Cause: qsRateBook.ts, QSWorksheet.tsx and qsBuildUp.test.ts changed since 49170190.
+                                 E-09 shares the proof package proof/growth/2026-10-22-e08-e09-build-up with E-08.
+                                 E-08 itself is a stale partial row. The stale B rows in proof-expiry.log come from other branches, not this one.
+unit                             qsBuildUp, qsBuildUpExport, qsFrozenSnapshot, qsDeltaComparison, qsPackageExport and qsRateBook tests: 67/67 (unit.log).
+                                 The frozen golden snapshot, made before plant existed, still matches byte for byte.
+                                 10 break-on-purpose mutations, all red (mutations.json).
+browser                          browser/e08.json: PASS, 2 runs, 18 checks, 6 captures, 0 browser errors.
+                                 Source 1514d1c54, no uncommitted changes.
+red runs                         browser/e08-red-components-not-saved.json and browser/e08-red-component-markup-dropped.json fail at both sizes, as expected.
+new test files                   none (the tests were added to qsBuildUp.test.ts and qsBuildUpExport.test.ts, which are already registered)

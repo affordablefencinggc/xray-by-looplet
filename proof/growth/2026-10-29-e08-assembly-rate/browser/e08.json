@@ -1,0 +1,328 @@
+{
+  "schema": "xray.e08.assembly-rate/v1",
+  "baseUrl": "http://127.0.0.1:8125/",
+  "mode": "green",
+  "startedAt": "2026-10-28T16:27:13.137Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "seed": {
+      "path": "proof/growth/2026-10-22-e08-e09-build-up/browser/seed-source.mjs",
+      "sha256": "37f374261b8300f4f0d1ec42fe4871afee09b7abca4cd22c3f5516244434c150"
+    }
+  },
+  "source": {
+    "commit": "1514d1c5478836fc145b98f555b8c1987f795006",
+    "subject": "feat(e08): build-up shown as its own full-width table under the item; main-line names reserved; plant source line shows the main plant net",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "setup-wall-bound",
+              "pass": true,
+              "text": "QS-WALL-A bound to run-sc10-a, 5 m"
+            },
+            {
+              "id": "three-components-entered",
+              "pass": true,
+              "text": "3 components in the form"
+            },
+            {
+              "id": "build-up-lists-every-component",
+              "pass": true,
+              "text": "[\"Material / Material / 5.775 m / AUD 57.75 / AUD 11.55 / AUD 6.94\",\"Labour / Labour / 2.5 h / AUD 100.00 / AUD 20.00 / AUD 12.00\",\"Plant / Plant / 1.25 h / AUD 125.00 / AUD 25.00 / AUD 15.00\",\"Rails / Material / 2.75 ea / AUD 34.38 / AUD 6.88 / AUD 4.13\",\"Capping crew / Labour / 0.5 h / AUD 20.00 / AUD 4.00 / AUD 2.40\",\"Auger / Plant / 0.25 h / AUD 25.00 / AUD 5.00 / AUD 3.00\"]"
+            },
+            {
+              "id": "revision-1-total",
+              "pass": true,
+              "text": "47803 cents"
+            },
+            {
+              "id": "components-sum-to-the-net",
+              "pass": true,
+              "text": "Components sum to net AUD 434.56\tAUD 362.13\tAUD 72.43\tAUD 43.47"
+            },
+            {
+              "id": "assembly-rate-is-net-over-quantity",
+              "pass": true,
+              "text": "8691 cents per m: Assembly rate AUD 86.91 net per m (item net / measured quantity, rounded for display; totals come from the components)"
+            },
+            {
+              "id": "editing-rails-changes-only-rails",
+              "pass": true,
+              "text": "[\"Rails / Material / 5.5 ea / AUD 68.75 / AUD 13.75 / AUD 8.26\"]"
+            },
+            {
+              "id": "revision-2-total-and-rate",
+              "pass": true,
+              "text": "52340 cents, 9516 cents per m"
+            },
+            {
+              "id": "after-a-reload-both-rate-revisions-and-the-cost-revision-are-stored",
+              "pass": true,
+              "text": "{\"rates\":[[1,[[\"Rails\",\"material\",\"0.5\"],[\"Capping crew\",\"labour\",\"0.1\"],[\"Auger\",\"plant\",\"0.05\"]]],[2,[[\"Rails\",\"material\",\"1\"],[\"Capping crew\",\"labour\",\"0.1\"],[\"Auger\",\"plant\",\"0.05\"]]]],\"snapshot\":[[47803,[[\"Material\",5775],[\"Labour\",10000],[\"Plant\",12500],[\"Rails\",3438],[\"Capping crew\",2000],[\"Auger\",2500]]]]}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "setup-wall-bound",
+              "pass": true,
+              "text": "QS-WALL-A bound to run-sc10-a, 5 m"
+            },
+            {
+              "id": "three-components-entered",
+              "pass": true,
+              "text": "3 components in the form"
+            },
+            {
+              "id": "build-up-lists-every-component",
+              "pass": true,
+              "text": "[\"Material / Material / 5.775 m / AUD 57.75 / AUD 11.55 / AUD 6.94\",\"Labour / Labour / 2.5 h / AUD 100.00 / AUD 20.00 / AUD 12.00\",\"Plant / Plant / 1.25 h / AUD 125.00 / AUD 25.00 / AUD 15.00\",\"Rails / Material / 2.75 ea / AUD 34.38 / AUD 6.88 / AUD 4.13\",\"Capping crew / Labour / 0.5 h / AUD 20.00 / AUD 4.00 / AUD 2.40\",\"Auger / Plant / 0.25 h / AUD 25.00 / AUD 5.00 / AUD 3.00\"]"
+            },
+            {
+              "id": "revision-1-total",
+              "pass": true,
+              "text": "47803 cents"
+            },
+            {
+              "id": "components-sum-to-the-net",
+              "pass": true,
+              "text": "Components sum to net AUD 434.56\tAUD 362.13\tAUD 72.43\tAUD 43.47"
+            },
+            {
+              "id": "assembly-rate-is-net-over-quantity",
+              "pass": true,
+              "text": "8691 cents per m: Assembly rate AUD 86.91 net per m (item net / measured quantity, rounded for display; totals come from the components)"
+            },
+            {
+              "id": "editing-rails-changes-only-rails",
+              "pass": true,
+              "text": "[\"Rails / Material / 5.5 ea / AUD 68.75 / AUD 13.75 / AUD 8.26\"]"
+            },
+            {
+              "id": "revision-2-total-and-rate",
+              "pass": true,
+              "text": "52340 cents, 9516 cents per m"
+            },
+            {
+              "id": "after-a-reload-both-rate-revisions-and-the-cost-revision-are-stored",
+              "pass": true,
+              "text": "{\"rates\":[[1,[[\"Rails\",\"material\",\"0.5\"],[\"Capping crew\",\"labour\",\"0.1\"],[\"Auger\",\"plant\",\"0.05\"]]],[2,[[\"Rails\",\"material\",\"1\"],[\"Capping crew\",\"labour\",\"0.1\"],[\"Auger\",\"plant\",\"0.05\"]]]],\"snapshot\":[[47803,[[\"Material\",5775],[\"Labour\",10000],[\"Plant\",12500],[\"Rails\",3438],[\"Capping crew\",2000],[\"Auger\",2500]]]]}"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "rate form: the first assembly component (Rails, material, 0.5 each per m) with its supplier line",
+      "file": "runs/desktop-1280x800/01-assembly-components-form.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 123743,
+      "sha256": "20e18d8125f20bcf7d860c7dcb1f0966182934a999bd82f7e8c7e87c06047400"
+    },
+    {
+      "kind": "priced wall: assembly rate 86.91 per m and six build-up lines summing to net 434.56",
+      "file": "runs/desktop-1280x800/02-build-up-revision-1.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 126365,
+      "sha256": "9a264846b5d9129a1cf7a4a031073482f875b463a1dfa1fccbbeaddbf9b2aa7d"
+    },
+    {
+      "kind": "after editing Rails to 1 each per m: only the Rails line changes, net 475.80, assembly rate 95.16 per m",
+      "file": "runs/desktop-1280x800/03-build-up-after-editing-rails.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 125683,
+      "sha256": "65c324cdea62d9a03bc54a05a3ac8b7b1a85ede4b742a0eef66d03a342abc73e"
+    },
+    {
+      "kind": "rate form: the first assembly component (Rails, material, 0.5 each per m) with its supplier line",
+      "file": "runs/tablet-834x1112/01-assembly-components-form.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 90239,
+      "sha256": "f400de14aa4b7b06771f458fcc74c4eb5ad7f6cdb9d129395863604920dd90a2"
+    },
+    {
+      "kind": "priced wall: assembly rate 86.91 per m and six build-up lines summing to net 434.56",
+      "file": "runs/tablet-834x1112/02-build-up-revision-1.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 107870,
+      "sha256": "a2f01dea975d1280b18b88f86dd8775aaa5884c34ede10572627757df5fb5cb4"
+    },
+    {
+      "kind": "after editing Rails to 1 each per m: only the Rails line changes, net 475.80, assembly rate 95.16 per m",
+      "file": "runs/tablet-834x1112/03-build-up-after-editing-rails.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 107040,
+      "sha256": "0c277dad89977d920079a73d96265881936d64788cfc41c29ddd110582a39cb1"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "setup-wall-bound",
+          "pass": true,
+          "text": "QS-WALL-A bound to run-sc10-a, 5 m"
+        },
+        {
+          "id": "three-components-entered",
+          "pass": true,
+          "text": "3 components in the form"
+        },
+        {
+          "id": "build-up-lists-every-component",
+          "pass": true,
+          "text": "[\"Material / Material / 5.775 m / AUD 57.75 / AUD 11.55 / AUD 6.94\",\"Labour / Labour / 2.5 h / AUD 100.00 / AUD 20.00 / AUD 12.00\",\"Plant / Plant / 1.25 h / AUD 125.00 / AUD 25.00 / AUD 15.00\",\"Rails / Material / 2.75 ea / AUD 34.38 / AUD 6.88 / AUD 4.13\",\"Capping crew / Labour / 0.5 h / AUD 20.00 / AUD 4.00 / AUD 2.40\",\"Auger / Plant / 0.25 h / AUD 25.00 / AUD 5.00 / AUD 3.00\"]"
+        },
+        {
+          "id": "revision-1-total",
+          "pass": true,
+          "text": "47803 cents"
+        },
+        {
+          "id": "components-sum-to-the-net",
+          "pass": true,
+          "text": "Components sum to net AUD 434.56\tAUD 362.13\tAUD 72.43\tAUD 43.47"
+        },
+        {
+          "id": "assembly-rate-is-net-over-quantity",
+          "pass": true,
+          "text": "8691 cents per m: Assembly rate AUD 86.91 net per m (item net / measured quantity, rounded for display; totals come from the components)"
+        },
+        {
+          "id": "editing-rails-changes-only-rails",
+          "pass": true,
+          "text": "[\"Rails / Material / 5.5 ea / AUD 68.75 / AUD 13.75 / AUD 8.26\"]"
+        },
+        {
+          "id": "revision-2-total-and-rate",
+          "pass": true,
+          "text": "52340 cents, 9516 cents per m"
+        },
+        {
+          "id": "after-a-reload-both-rate-revisions-and-the-cost-revision-are-stored",
+          "pass": true,
+          "text": "{\"rates\":[[1,[[\"Rails\",\"material\",\"0.5\"],[\"Capping crew\",\"labour\",\"0.1\"],[\"Auger\",\"plant\",\"0.05\"]]],[2,[[\"Rails\",\"material\",\"1\"],[\"Capping crew\",\"labour\",\"0.1\"],[\"Auger\",\"plant\",\"0.05\"]]]],\"snapshot\":[[47803,[[\"Material\",5775],[\"Labour\",10000],[\"Plant\",12500],[\"Rails\",3438],[\"Capping crew\",2000],[\"Auger\",2500]]]]}"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "setup-wall-bound",
+          "pass": true,
+          "text": "QS-WALL-A bound to run-sc10-a, 5 m"
+        },
+        {
+          "id": "three-components-entered",
+          "pass": true,
+          "text": "3 components in the form"
+        },
+        {
+          "id": "build-up-lists-every-component",
+          "pass": true,
+          "text": "[\"Material / Material / 5.775 m / AUD 57.75 / AUD 11.55 / AUD 6.94\",\"Labour / Labour / 2.5 h / AUD 100.00 / AUD 20.00 / AUD 12.00\",\"Plant / Plant / 1.25 h / AUD 125.00 / AUD 25.00 / AUD 15.00\",\"Rails / Material / 2.75 ea / AUD 34.38 / AUD 6.88 / AUD 4.13\",\"Capping crew / Labour / 0.5 h / AUD 20.00 / AUD 4.00 / AUD 2.40\",\"Auger / Plant / 0.25 h / AUD 25.00 / AUD 5.00 / AUD 3.00\"]"
+        },
+        {
+          "id": "revision-1-total",
+          "pass": true,
+          "text": "47803 cents"
+        },
+        {
+          "id": "components-sum-to-the-net",
+          "pass": true,
+          "text": "Components sum to net AUD 434.56\tAUD 362.13\tAUD 72.43\tAUD 43.47"
+        },
+        {
+          "id": "assembly-rate-is-net-over-quantity",
+          "pass": true,
+          "text": "8691 cents per m: Assembly rate AUD 86.91 net per m (item net / measured quantity, rounded for display; totals come from the components)"
+        },
+        {
+          "id": "editing-rails-changes-only-rails",
+          "pass": true,
+          "text": "[\"Rails / Material / 5.5 ea / AUD 68.75 / AUD 13.75 / AUD 8.26\"]"
+        },
+        {
+          "id": "revision-2-total-and-rate",
+          "pass": true,
+          "text": "52340 cents, 9516 cents per m"
+        },
+        {
+          "id": "after-a-reload-both-rate-revisions-and-the-cost-revision-are-stored",
+          "pass": true,
+          "text": "{\"rates\":[[1,[[\"Rails\",\"material\",\"0.5\"],[\"Capping crew\",\"labour\",\"0.1\"],[\"Auger\",\"plant\",\"0.05\"]]],[2,[[\"Rails\",\"material\",\"1\"],[\"Capping crew\",\"labour\",\"0.1\"],[\"Auger\",\"plant\",\"0.05\"]]]],\"snapshot\":[[47803,[[\"Material\",5775],[\"Labour\",10000],[\"Plant\",12500],[\"Rails\",3438],[\"Capping crew\",2000],[\"Auger\",2500]]]]}"
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-10-28T16:27:52.095Z"
+}
