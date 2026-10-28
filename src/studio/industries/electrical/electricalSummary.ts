@@ -1,3 +1,4 @@
+import { spreadsheetSafeText } from "../../tabular.ts";
 import type { ElectricalForm, ElectricalFormResult } from "./electricalForm.ts";
 
 export const ELECTRICAL_SUMMARY_LIMITS = "a record of the figures typed on this worksheet, not a design or a compliance check";
@@ -223,8 +224,9 @@ export function buildElectricalSummary(input: {
 }
 
 function csvCell(value: unknown): string {
-  const plain = value === null || value === undefined ? "" : typeof value === "object" ? JSON.stringify(value) : String(value);
-  return /[",\r\n]/.test(plain) ? `"${plain.replace(/"/g, '""')}"` : plain;
+  // I-09: a number stays a plain number; text that a spreadsheet would run (= + - @ ', also after blanks or control characters) gets an apostrophe.
+  const plain = value === null || value === undefined ? "" : typeof value === "object" ? JSON.stringify(value) : typeof value === "string" ? spreadsheetSafeText(value) : String(value);
+  return /[",\r\n']/.test(plain) ? `"${plain.replace(/"/g, '""')}"` : plain;
 }
 
 export function electricalSummaryCsv(summary: ElectricalSummary): string {

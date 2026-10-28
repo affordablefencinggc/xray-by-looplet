@@ -1,0 +1,16 @@
+✔ text that a spreadsheet would run is neutralised, ordinary text is untouched (0.5718ms)
+✔ CSV: the header declares units, numbers stay numbers (negatives are not prefixed), a missing number is empty, text is quoted and neutralised (2.0761ms)
+✔ a value of the wrong type in a typed column is refused in words, not written (0.3179ms)
+✔ XLSX: a real workbook with typed cells; formula-looking text is stored as text, exactly as typed, and the app's own reader reads it (23.4754ms)
+✔ XLSX: control characters a workbook cannot hold are replaced, not dropped silently, and sheet names follow the 31-character rule (2.3992ms)
+✔ the design opening schedule and quantities are typed tables: dimensions are numbers, an unknown weight is empty, not the word Unknown (28.3105ms)
+✔ the electrical summary CSV neutralises text a spreadsheet would run (it did not) (6.0738ms)
+✔ the Design workspace writes both schedules through the typed tables, as CSV and as XLSX (1.0753ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 401.534

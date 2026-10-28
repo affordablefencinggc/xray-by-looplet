@@ -1,0 +1,236 @@
+{
+  "schema": "xray.i09.tabular/v1",
+  "baseUrl": "http://127.0.0.1:8125/",
+  "mode": "red",
+  "startedAt": "2026-10-28T04:26:40.100Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "18c51b24a470d79900ad5f2de522c05221135dba",
+    "subject": "feat(i09): typed tables for spreadsheet export: formula-safe text, numeric columns with units, XLSX downloads beside the Design CSVs; the electrical summary CSV no longer exports runnable text",
+    "changes": "M src/studio/tabularXlsx.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "quantities-csv-header-declares-units",
+              "pass": true,
+              "text": "Design material | Net area (m2) | Material volume (m3) | Weight (kg)"
+            },
+            {
+              "id": "quantities-csv-hostile-name-is-text-with-a-guard",
+              "pass": true,
+              "text": "A2: \"'=HYPERLINK(\\\"http://example.invalid\\\",\\\"open\\\") / Brickwork\" type s formula undefined"
+            },
+            {
+              "id": "quantities-csv-numbers-are-numbers-and-unknown-weight-is-empty",
+              "pass": true,
+              "text": "B2 n:21.075 D2 undefined"
+            },
+            {
+              "id": "quantities-xlsx-is-a-workbook-with-typed-cells-and-the-hostile-name-exactly-as-typed",
+              "pass": false,
+              "text": "Design quantities | A2: \"=HYPERLINK(\\\"http://example.invalid\\\",\\\"open\\\") / Brickwork\" t=s f=undefined | B2 s:21.075"
+            }
+          ],
+          "files": [
+            {
+              "name": "design-materials.csv",
+              "bytes": 811,
+              "sha256": "543eddeb6c38afa0f527d0da38bf496d0c918e57405ebc68d3684cd583732206"
+            },
+            {
+              "name": "design-materials.xlsx",
+              "bytes": 10008,
+              "sha256": "899e72d23666bab915a5b7c8243ca66f92c1eb6ee9a6969b8e1778a49d5f0344"
+            }
+          ],
+          "failure": "desktop-1280x800: quantities-xlsx-is-a-workbook-with-typed-cells-and-the-hostile-name-exactly-as-typed: Design quantities | A2: \"=HYPERLINK(\\\"http://example.invalid\\\",\\\"open\\\") / Brickwork\" t=s f=undefined | B2 s:21.075"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "quantities-csv-header-declares-units",
+              "pass": true,
+              "text": "Design material | Net area (m2) | Material volume (m3) | Weight (kg)"
+            },
+            {
+              "id": "quantities-csv-hostile-name-is-text-with-a-guard",
+              "pass": true,
+              "text": "A2: \"'=HYPERLINK(\\\"http://example.invalid\\\",\\\"open\\\") / Brickwork\" type s formula undefined"
+            },
+            {
+              "id": "quantities-csv-numbers-are-numbers-and-unknown-weight-is-empty",
+              "pass": true,
+              "text": "B2 n:21.075 D2 undefined"
+            },
+            {
+              "id": "quantities-xlsx-is-a-workbook-with-typed-cells-and-the-hostile-name-exactly-as-typed",
+              "pass": false,
+              "text": "Design quantities | A2: \"=HYPERLINK(\\\"http://example.invalid\\\",\\\"open\\\") / Brickwork\" t=s f=undefined | B2 s:21.075"
+            }
+          ],
+          "files": [
+            {
+              "name": "design-materials.csv",
+              "bytes": 811,
+              "sha256": "543eddeb6c38afa0f527d0da38bf496d0c918e57405ebc68d3684cd583732206"
+            },
+            {
+              "name": "design-materials.xlsx",
+              "bytes": 10008,
+              "sha256": "899e72d23666bab915a5b7c8243ca66f92c1eb6ee9a6969b8e1778a49d5f0344"
+            }
+          ],
+          "failure": "tablet-834x1112: quantities-xlsx-is-a-workbook-with-typed-cells-and-the-hostile-name-exactly-as-typed: Design quantities | A2: \"=HYPERLINK(\\\"http://example.invalid\\\",\\\"open\\\") / Brickwork\" t=s f=undefined | B2 s:21.075"
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-numbers-as-text/desktop-1280x800/99-state-at-the-failing-check.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 94039,
+      "sha256": "6fef54454f6121038d2f15f2c6d8fbd78b419b345fc66aa0736a5c5228bd2f1e"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-numbers-as-text/tablet-834x1112/99-state-at-the-failing-check.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 118716,
+      "sha256": "89e5cbf8b3e9068366255cd998f235edf6ceeeb15fab124110777c30c1738ebb"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "quantities-csv-header-declares-units",
+          "pass": true,
+          "text": "Design material | Net area (m2) | Material volume (m3) | Weight (kg)"
+        },
+        {
+          "id": "quantities-csv-hostile-name-is-text-with-a-guard",
+          "pass": true,
+          "text": "A2: \"'=HYPERLINK(\\\"http://example.invalid\\\",\\\"open\\\") / Brickwork\" type s formula undefined"
+        },
+        {
+          "id": "quantities-csv-numbers-are-numbers-and-unknown-weight-is-empty",
+          "pass": true,
+          "text": "B2 n:21.075 D2 undefined"
+        },
+        {
+          "id": "quantities-xlsx-is-a-workbook-with-typed-cells-and-the-hostile-name-exactly-as-typed",
+          "pass": false,
+          "text": "Design quantities | A2: \"=HYPERLINK(\\\"http://example.invalid\\\",\\\"open\\\") / Brickwork\" t=s f=undefined | B2 s:21.075"
+        }
+      ],
+      "files": [
+        {
+          "name": "design-materials.csv",
+          "bytes": 811,
+          "sha256": "543eddeb6c38afa0f527d0da38bf496d0c918e57405ebc68d3684cd583732206"
+        },
+        {
+          "name": "design-materials.xlsx",
+          "bytes": 10008,
+          "sha256": "899e72d23666bab915a5b7c8243ca66f92c1eb6ee9a6969b8e1778a49d5f0344"
+        }
+      ],
+      "failure": "desktop-1280x800: quantities-xlsx-is-a-workbook-with-typed-cells-and-the-hostile-name-exactly-as-typed: Design quantities | A2: \"=HYPERLINK(\\\"http://example.invalid\\\",\\\"open\\\") / Brickwork\" t=s f=undefined | B2 s:21.075"
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "quantities-csv-header-declares-units",
+          "pass": true,
+          "text": "Design material | Net area (m2) | Material volume (m3) | Weight (kg)"
+        },
+        {
+          "id": "quantities-csv-hostile-name-is-text-with-a-guard",
+          "pass": true,
+          "text": "A2: \"'=HYPERLINK(\\\"http://example.invalid\\\",\\\"open\\\") / Brickwork\" type s formula undefined"
+        },
+        {
+          "id": "quantities-csv-numbers-are-numbers-and-unknown-weight-is-empty",
+          "pass": true,
+          "text": "B2 n:21.075 D2 undefined"
+        },
+        {
+          "id": "quantities-xlsx-is-a-workbook-with-typed-cells-and-the-hostile-name-exactly-as-typed",
+          "pass": false,
+          "text": "Design quantities | A2: \"=HYPERLINK(\\\"http://example.invalid\\\",\\\"open\\\") / Brickwork\" t=s f=undefined | B2 s:21.075"
+        }
+      ],
+      "files": [
+        {
+          "name": "design-materials.csv",
+          "bytes": 811,
+          "sha256": "543eddeb6c38afa0f527d0da38bf496d0c918e57405ebc68d3684cd583732206"
+        },
+        {
+          "name": "design-materials.xlsx",
+          "bytes": 10008,
+          "sha256": "899e72d23666bab915a5b7c8243ca66f92c1eb6ee9a6969b8e1778a49d5f0344"
+        }
+      ],
+      "failure": "tablet-834x1112: quantities-xlsx-is-a-workbook-with-typed-cells-and-the-hostile-name-exactly-as-typed: Design quantities | A2: \"=HYPERLINK(\\\"http://example.invalid\\\",\\\"open\\\") / Brickwork\" t=s f=undefined | B2 s:21.075"
+    }
+  ],
+  "failure": "desktop-1280x800: quantities-xlsx-is-a-workbook-with-typed-cells-and-the-hostile-name-exactly-as-typed: Design quantities | A2: \"=HYPERLINK(\\\"http://example.invalid\\\",\\\"open\\\") / Brickwork\" t=s f=undefined | B2 s:21.075 || tablet-834x1112: quantities-xlsx-is-a-workbook-with-typed-cells-and-the-hostile-name-exactly-as-typed: Design quantities | A2: \"=HYPERLINK(\\\"http://example.invalid\\\",\\\"open\\\") / Brickwork\" t=s f=undefined | B2 s:21.075",
+  "finishedAt": "2026-10-28T04:27:07.510Z"
+}

@@ -1,0 +1,371 @@
+{
+  "schema": "xray.i09.tabular/v1",
+  "baseUrl": "http://127.0.0.1:8125/",
+  "mode": "green",
+  "startedAt": "2026-10-28T04:25:25.603Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "18c51b24a470d79900ad5f2de522c05221135dba",
+    "subject": "feat(i09): typed tables for spreadsheet export: formula-safe text, numeric columns with units, XLSX downloads beside the Design CSVs; the electrical summary CSV no longer exports runnable text",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "quantities-csv-header-declares-units",
+              "pass": true,
+              "text": "Design material | Net area (m2) | Material volume (m3) | Weight (kg)"
+            },
+            {
+              "id": "quantities-csv-hostile-name-is-text-with-a-guard",
+              "pass": true,
+              "text": "A2: \"'=HYPERLINK(\\\"http://example.invalid\\\",\\\"open\\\") / Brickwork\" type s formula undefined"
+            },
+            {
+              "id": "quantities-csv-numbers-are-numbers-and-unknown-weight-is-empty",
+              "pass": true,
+              "text": "B2 n:21.075 D2 undefined"
+            },
+            {
+              "id": "quantities-xlsx-is-a-workbook-with-typed-cells-and-the-hostile-name-exactly-as-typed",
+              "pass": true,
+              "text": "Design quantities | A2: \"=HYPERLINK(\\\"http://example.invalid\\\",\\\"open\\\") / Brickwork\" t=s f=undefined | B2 n:21.075"
+            },
+            {
+              "id": "the-apps-own-workbook-reader-reads-it-with-no-formula",
+              "pass": true,
+              "text": "sheets 1 formulaCells 0 rows 10"
+            },
+            {
+              "id": "schedule-csv-header-and-numeric-sizes",
+              "pass": true,
+              "text": "Width (mm) Height (mm) Sill (mm) Head (mm) | E2 n:1800"
+            },
+            {
+              "id": "schedule-csv-host-name-guarded",
+              "pass": true,
+              "text": "D3: \"'=HYPERLINK(\\\"http://example.invalid\\\",\\\"open\\\")\""
+            },
+            {
+              "id": "schedule-xlsx-typed",
+              "pass": true,
+              "text": "E2 n:1800 H2 n:2400"
+            }
+          ],
+          "files": [
+            {
+              "name": "design-materials.csv",
+              "bytes": 811,
+              "sha256": "543eddeb6c38afa0f527d0da38bf496d0c918e57405ebc68d3684cd583732206"
+            },
+            {
+              "name": "design-materials.xlsx",
+              "bytes": 10030,
+              "sha256": "17d1ed43eb3f16c9c12aff42c809b17f93051230cbf6a6026b91bb3917e7f347"
+            },
+            {
+              "name": "opening-schedule.csv",
+              "bytes": 327,
+              "sha256": "8ac3e2d64a667554a107927760777479b2ce6a1badd2471f51919a7aa1126141"
+            },
+            {
+              "name": "opening-schedule.xlsx",
+              "bytes": 9422,
+              "sha256": "27c0b3e8156c2ddc1c15c6f57248b8b50f27b020b8b2f7e7be237ebde8aa8dc3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "quantities-csv-header-declares-units",
+              "pass": true,
+              "text": "Design material | Net area (m2) | Material volume (m3) | Weight (kg)"
+            },
+            {
+              "id": "quantities-csv-hostile-name-is-text-with-a-guard",
+              "pass": true,
+              "text": "A2: \"'=HYPERLINK(\\\"http://example.invalid\\\",\\\"open\\\") / Brickwork\" type s formula undefined"
+            },
+            {
+              "id": "quantities-csv-numbers-are-numbers-and-unknown-weight-is-empty",
+              "pass": true,
+              "text": "B2 n:21.075 D2 undefined"
+            },
+            {
+              "id": "quantities-xlsx-is-a-workbook-with-typed-cells-and-the-hostile-name-exactly-as-typed",
+              "pass": true,
+              "text": "Design quantities | A2: \"=HYPERLINK(\\\"http://example.invalid\\\",\\\"open\\\") / Brickwork\" t=s f=undefined | B2 n:21.075"
+            },
+            {
+              "id": "the-apps-own-workbook-reader-reads-it-with-no-formula",
+              "pass": true,
+              "text": "sheets 1 formulaCells 0 rows 10"
+            },
+            {
+              "id": "schedule-csv-header-and-numeric-sizes",
+              "pass": true,
+              "text": "Width (mm) Height (mm) Sill (mm) Head (mm) | E2 n:1800"
+            },
+            {
+              "id": "schedule-csv-host-name-guarded",
+              "pass": true,
+              "text": "D3: \"'=HYPERLINK(\\\"http://example.invalid\\\",\\\"open\\\")\""
+            },
+            {
+              "id": "schedule-xlsx-typed",
+              "pass": true,
+              "text": "E2 n:1800 H2 n:2400"
+            }
+          ],
+          "files": [
+            {
+              "name": "design-materials.csv",
+              "bytes": 811,
+              "sha256": "543eddeb6c38afa0f527d0da38bf496d0c918e57405ebc68d3684cd583732206"
+            },
+            {
+              "name": "design-materials.xlsx",
+              "bytes": 10030,
+              "sha256": "17d1ed43eb3f16c9c12aff42c809b17f93051230cbf6a6026b91bb3917e7f347"
+            },
+            {
+              "name": "opening-schedule.csv",
+              "bytes": 327,
+              "sha256": "8ac3e2d64a667554a107927760777479b2ce6a1badd2471f51919a7aa1126141"
+            },
+            {
+              "name": "opening-schedule.xlsx",
+              "bytes": 9422,
+              "sha256": "27c0b3e8156c2ddc1c15c6f57248b8b50f27b020b8b2f7e7be237ebde8aa8dc3"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "Materials & cost with Export quantities CSV and Export quantities XLSX; the first wall renamed to a formula-looking name",
+      "file": "runs/desktop-1280x800/01-quantities-csv-and-xlsx-buttons.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 94039,
+      "sha256": "6fef54454f6121038d2f15f2c6d8fbd78b419b345fc66aa0736a5c5228bd2f1e"
+    },
+    {
+      "kind": "Door and window schedule with Export schedule CSV and Export schedule XLSX; the host column shows the renamed wall",
+      "file": "runs/desktop-1280x800/02-schedule-csv-and-xlsx-buttons.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 86539,
+      "sha256": "9950198c314302eaa316df922836641c8fd5a5b25cb08a4837654d713bdb666b"
+    },
+    {
+      "kind": "Materials & cost with Export quantities CSV and Export quantities XLSX; the first wall renamed to a formula-looking name",
+      "file": "runs/tablet-834x1112/01-quantities-csv-and-xlsx-buttons.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 118716,
+      "sha256": "89e5cbf8b3e9068366255cd998f235edf6ceeeb15fab124110777c30c1738ebb"
+    },
+    {
+      "kind": "Door and window schedule with Export schedule CSV and Export schedule XLSX; the host column shows the renamed wall",
+      "file": "runs/tablet-834x1112/02-schedule-csv-and-xlsx-buttons.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 99630,
+      "sha256": "d968f4a5cc5fc848f2dcec50232e8d221cc97fd86c76757da6b7b75d4808bdad"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "quantities-csv-header-declares-units",
+          "pass": true,
+          "text": "Design material | Net area (m2) | Material volume (m3) | Weight (kg)"
+        },
+        {
+          "id": "quantities-csv-hostile-name-is-text-with-a-guard",
+          "pass": true,
+          "text": "A2: \"'=HYPERLINK(\\\"http://example.invalid\\\",\\\"open\\\") / Brickwork\" type s formula undefined"
+        },
+        {
+          "id": "quantities-csv-numbers-are-numbers-and-unknown-weight-is-empty",
+          "pass": true,
+          "text": "B2 n:21.075 D2 undefined"
+        },
+        {
+          "id": "quantities-xlsx-is-a-workbook-with-typed-cells-and-the-hostile-name-exactly-as-typed",
+          "pass": true,
+          "text": "Design quantities | A2: \"=HYPERLINK(\\\"http://example.invalid\\\",\\\"open\\\") / Brickwork\" t=s f=undefined | B2 n:21.075"
+        },
+        {
+          "id": "the-apps-own-workbook-reader-reads-it-with-no-formula",
+          "pass": true,
+          "text": "sheets 1 formulaCells 0 rows 10"
+        },
+        {
+          "id": "schedule-csv-header-and-numeric-sizes",
+          "pass": true,
+          "text": "Width (mm) Height (mm) Sill (mm) Head (mm) | E2 n:1800"
+        },
+        {
+          "id": "schedule-csv-host-name-guarded",
+          "pass": true,
+          "text": "D3: \"'=HYPERLINK(\\\"http://example.invalid\\\",\\\"open\\\")\""
+        },
+        {
+          "id": "schedule-xlsx-typed",
+          "pass": true,
+          "text": "E2 n:1800 H2 n:2400"
+        }
+      ],
+      "files": [
+        {
+          "name": "design-materials.csv",
+          "bytes": 811,
+          "sha256": "543eddeb6c38afa0f527d0da38bf496d0c918e57405ebc68d3684cd583732206"
+        },
+        {
+          "name": "design-materials.xlsx",
+          "bytes": 10030,
+          "sha256": "17d1ed43eb3f16c9c12aff42c809b17f93051230cbf6a6026b91bb3917e7f347"
+        },
+        {
+          "name": "opening-schedule.csv",
+          "bytes": 327,
+          "sha256": "8ac3e2d64a667554a107927760777479b2ce6a1badd2471f51919a7aa1126141"
+        },
+        {
+          "name": "opening-schedule.xlsx",
+          "bytes": 9422,
+          "sha256": "27c0b3e8156c2ddc1c15c6f57248b8b50f27b020b8b2f7e7be237ebde8aa8dc3"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "quantities-csv-header-declares-units",
+          "pass": true,
+          "text": "Design material | Net area (m2) | Material volume (m3) | Weight (kg)"
+        },
+        {
+          "id": "quantities-csv-hostile-name-is-text-with-a-guard",
+          "pass": true,
+          "text": "A2: \"'=HYPERLINK(\\\"http://example.invalid\\\",\\\"open\\\") / Brickwork\" type s formula undefined"
+        },
+        {
+          "id": "quantities-csv-numbers-are-numbers-and-unknown-weight-is-empty",
+          "pass": true,
+          "text": "B2 n:21.075 D2 undefined"
+        },
+        {
+          "id": "quantities-xlsx-is-a-workbook-with-typed-cells-and-the-hostile-name-exactly-as-typed",
+          "pass": true,
+          "text": "Design quantities | A2: \"=HYPERLINK(\\\"http://example.invalid\\\",\\\"open\\\") / Brickwork\" t=s f=undefined | B2 n:21.075"
+        },
+        {
+          "id": "the-apps-own-workbook-reader-reads-it-with-no-formula",
+          "pass": true,
+          "text": "sheets 1 formulaCells 0 rows 10"
+        },
+        {
+          "id": "schedule-csv-header-and-numeric-sizes",
+          "pass": true,
+          "text": "Width (mm) Height (mm) Sill (mm) Head (mm) | E2 n:1800"
+        },
+        {
+          "id": "schedule-csv-host-name-guarded",
+          "pass": true,
+          "text": "D3: \"'=HYPERLINK(\\\"http://example.invalid\\\",\\\"open\\\")\""
+        },
+        {
+          "id": "schedule-xlsx-typed",
+          "pass": true,
+          "text": "E2 n:1800 H2 n:2400"
+        }
+      ],
+      "files": [
+        {
+          "name": "design-materials.csv",
+          "bytes": 811,
+          "sha256": "543eddeb6c38afa0f527d0da38bf496d0c918e57405ebc68d3684cd583732206"
+        },
+        {
+          "name": "design-materials.xlsx",
+          "bytes": 10030,
+          "sha256": "17d1ed43eb3f16c9c12aff42c809b17f93051230cbf6a6026b91bb3917e7f347"
+        },
+        {
+          "name": "opening-schedule.csv",
+          "bytes": 327,
+          "sha256": "8ac3e2d64a667554a107927760777479b2ce6a1badd2471f51919a7aa1126141"
+        },
+        {
+          "name": "opening-schedule.xlsx",
+          "bytes": 9422,
+          "sha256": "27c0b3e8156c2ddc1c15c6f57248b8b50f27b020b8b2f7e7be237ebde8aa8dc3"
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-10-28T04:25:56.383Z"
+}
