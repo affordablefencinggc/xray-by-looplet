@@ -1,6 +1,6 @@
 {
   "schema": "xray.assistant-boundaries.unit-breaks/v1",
-  "commit": "1a65ae099e13113374b02fc965d99e1392c323f5",
+  "commit": "efc55c2b302ef1b6960c4941435bbed1ed6a26ea",
   "breaks": [
     {
       "row": "X-10",
@@ -9,9 +9,9 @@
       "testFiles": [
         "src/lib/secretBoundary.test.ts"
       ],
-      "tests": 15,
+      "tests": 17,
       "pass": 6,
-      "fail": 9,
+      "fail": 11,
       "redTests": [
         "a key cut across two fields of a reply is found by reading the fields as one stream",
         "a key cut into small pieces in order, across tool arguments, is still found",
@@ -21,7 +21,9 @@
         "a long enough piece of a key is refused wherever it sits; a short one is not",
         "a key cut into two pieces and sent in the other order is found by its pieces",
         "a redacted provider message that still carries disguised key material is replaced whole",
-        "pieces dealt round-robin into the same field of several records are found by field"
+        "pieces dealt round-robin into the same field of several records are found by field",
+        "ordinary number lists are not mistaken for a piece of a key",
+        "a run of digits alone is not a piece of a key, even from the key's own hex"
       ],
       "wentRed": true
     },
@@ -32,12 +34,14 @@
       "testFiles": [
         "src/lib/secretBoundary.test.ts"
       ],
-      "tests": 15,
+      "tests": 17,
       "pass": 13,
-      "fail": 2,
+      "fail": 4,
       "redTests": [
         "a long enough piece of a key is refused wherever it sits; a short one is not",
-        "a key cut into two pieces and sent in the other order is found by its pieces"
+        "a key cut into two pieces and sent in the other order is found by its pieces",
+        "ordinary number lists are not mistaken for a piece of a key",
+        "a run of digits alone is not a piece of a key, even from the key's own hex"
       ],
       "wentRed": true
     },
@@ -48,8 +52,8 @@
       "testFiles": [
         "src/lib/assistantAi.server.test.ts"
       ],
-      "tests": 19,
-      "pass": 18,
+      "tests": 20,
+      "pass": 19,
       "fail": 1,
       "redTests": [
         "a Gemini reply that cuts the key into short pieces across many parts is refused"
@@ -63,8 +67,8 @@
       "testFiles": [
         "src/lib/minimaxAi.server.test.ts"
       ],
-      "tests": 29,
-      "pass": 28,
+      "tests": 30,
+      "pass": 29,
       "fail": 1,
       "redTests": [
         "X-10 second pass: a MiniMax reply that cuts the key into short pieces across tool arguments is refused"
@@ -79,8 +83,8 @@
         "src/lib/secretBoundary.test.ts",
         "src/lib/minimaxAi.server.test.ts"
       ],
-      "tests": 44,
-      "pass": 42,
+      "tests": 47,
+      "pass": 45,
       "fail": 2,
       "redTests": [
         "X-10 second pass: a MiniMax reply that spaces out, splits or partly sends the key is refused, in the text and in a tool argument",
@@ -126,8 +130,8 @@
       "testFiles": [
         "src/studio/diagnosticsBuffer.test.ts"
       ],
-      "tests": 10,
-      "pass": 7,
+      "tests": 11,
+      "pass": 8,
       "fail": 3,
       "redTests": [
         "a credential in a console line, an error object or a rejection reason is replaced before it is stored",
@@ -143,10 +147,12 @@
       "testFiles": [
         "src/studio/diagnosticsBuffer.test.ts"
       ],
-      "tests": 10,
-      "pass": 9,
-      "fail": 1,
+      "tests": 11,
+      "pass": 8,
+      "fail": 3,
       "redTests": [
+        "diagnostics bound entries and message bytes without retaining source objects",
+        "a credential split across two console arguments, or running past the line limit, is still replaced",
         "a provider key that starts just before the line limit is replaced whole, not cut first and left in part"
       ],
       "wentRed": true
@@ -233,8 +239,8 @@
       "testFiles": [
         "src/lib/assistantAi.server.test.ts"
       ],
-      "tests": 19,
-      "pass": 18,
+      "tests": 20,
+      "pass": 19,
       "fail": 1,
       "redTests": [
         "a Gemini reply passes on input and output tokens only when they add up to its reported total"
@@ -248,13 +254,15 @@
       "testFiles": [
         "src/studio/assistant/conversation.test.ts"
       ],
-      "tests": 42,
-      "pass": 39,
-      "fail": 3,
+      "tests": 46,
+      "pass": 41,
+      "fail": 5,
       "redTests": [
         "a replay is found only when the design has not moved since the drawing it repeats",
         "a provider that replays a saved drawing under a new call ID after a failed request is refused without running or asking again",
-        "the same drawing a second time in one reply or one task is refused, and a different one still runs"
+        "the same drawing a second time in one reply or one task is refused, and a different one still runs",
+        "a drawing two messages back is still remembered once the transcript has been shortened",
+        "a second replay after a refused one is still refused, and the ledger is bounded and free of repeats"
       ],
       "wentRed": true
     },
@@ -265,11 +273,103 @@
       "testFiles": [
         "src/studio/assistant/conversation.test.ts"
       ],
-      "tests": 42,
-      "pass": 41,
+      "tests": 46,
+      "pass": 44,
+      "fail": 2,
+      "redTests": [
+        "a drawing is fingerprinted by what it draws, not by the revision numbers or key order of one attempt",
+        "a drawing whose labels are renamed consistently has the same fingerprint, references included"
+      ],
+      "wentRed": true
+    },
+    {
+      "row": "X-14",
+      "what": "references to a label (a door's wallRef) are not renamed with it",
+      "file": "src/studio/assistant/conversation.ts",
+      "testFiles": [
+        "src/studio/assistant/conversation.test.ts"
+      ],
+      "tests": 46,
+      "pass": 45,
       "fail": 1,
       "redTests": [
-        "a drawing is fingerprinted by what it draws, not by the revision numbers or key order of one attempt"
+        "a drawing whose labels are renamed consistently has the same fingerprint, references included"
+      ],
+      "wentRed": true
+    },
+    {
+      "row": "X-14",
+      "what": "the chat forgets what it executed once the transcript is shortened (no ledger)",
+      "file": "src/studio/assistant/conversation.ts",
+      "testFiles": [
+        "src/studio/assistant/conversation.test.ts"
+      ],
+      "tests": 46,
+      "pass": 44,
+      "fail": 2,
+      "redTests": [
+        "a drawing two messages back is still remembered once the transcript has been shortened",
+        "a second replay after a refused one is still refused, and the ledger is bounded and free of repeats"
+      ],
+      "wentRed": true
+    },
+    {
+      "row": "X-14",
+      "what": "a malformed answer is marked retryable again",
+      "file": "src/lib/minimaxAi.server.ts",
+      "testFiles": [
+        "src/lib/minimaxAi.server.test.ts"
+      ],
+      "tests": 30,
+      "pass": 29,
+      "fail": 1,
+      "redTests": [
+        "a malformed MiniMax answer or a body that is not UTF-8 is not marked retryable; a dropped connection still is"
+      ],
+      "wentRed": true
+    },
+    {
+      "row": "X-10",
+      "what": "the render route checks the plain key only",
+      "file": "src/lib/renderAi.server.ts",
+      "testFiles": [
+        "src/lib/renderAi.server.test.ts"
+      ],
+      "tests": 12,
+      "pass": 11,
+      "fail": 1,
+      "redTests": [
+        "a render note that carries any configured key, in any spelling the secret check knows, is refused"
+      ],
+      "wentRed": true
+    },
+    {
+      "row": "X-10",
+      "what": "a run of digits alone counts as a piece of a key",
+      "file": "src/lib/secretBoundary.ts",
+      "testFiles": [
+        "src/lib/secretBoundary.test.ts"
+      ],
+      "tests": 17,
+      "pass": 16,
+      "fail": 1,
+      "redTests": [
+        "a run of digits alone is not a piece of a key, even from the key's own hex"
+      ],
+      "wentRed": true
+    },
+    {
+      "row": "Z-08",
+      "what": "a credential cut by the read limit is kept in part",
+      "file": "src/studio/diagnosticsBuffer.ts",
+      "testFiles": [
+        "src/studio/diagnosticsBuffer.test.ts"
+      ],
+      "tests": 11,
+      "pass": 10,
+      "fail": 1,
+      "redTests": [
+        "a credential cut by the read limit after earlier redactions shortened the line is not stored in part"
       ],
       "wentRed": true
     },
@@ -280,8 +380,8 @@
       "testFiles": [
         "src/studio/assistant/conversation.test.ts"
       ],
-      "tests": 42,
-      "pass": 41,
+      "tests": 46,
+      "pass": 45,
       "fail": 1,
       "redTests": [
         "a replay is found only when the design has not moved since the drawing it repeats"
@@ -326,8 +426,8 @@
       "testFiles": [
         "src/lib/minimaxAi.server.test.ts"
       ],
-      "tests": 29,
-      "pass": 28,
+      "tests": 30,
+      "pass": 29,
       "fail": 1,
       "redTests": [
         "a MiniMax outage or dropped connection is marked retryable; a refusal, a rate limit or a bad answer is not"
@@ -341,8 +441,8 @@
       "testFiles": [
         "src/lib/assistantAi.server.test.ts"
       ],
-      "tests": 19,
-      "pass": 18,
+      "tests": 20,
+      "pass": 19,
       "fail": 1,
       "redTests": [
         "a Gemini outage or dropped connection is marked retryable; a refusal, a rate limit or a bad answer is not"

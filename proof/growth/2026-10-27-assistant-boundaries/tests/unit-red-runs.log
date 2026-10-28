@@ -1,20 +1,26 @@
-RED  X-10 the loose match is switched off (spaced, grouped and re-encoded keys pass) -> 9 failing: a key cut across two fields of a reply is found by reading the fields as one stream | a key cut into small pieces in order, across tool arguments, is 
-RED  X-10 pieces of a key are no longer matched (half a key passes) -> 2 failing: a long enough piece of a key is refused wherever it sits; a short one is not | a key cut into two pieces and sent in the other order is found by its p
+RED  X-10 the loose match is switched off (spaced, grouped and re-encoded keys pass) -> 11 failing: a key cut across two fields of a reply is found by reading the fields as one stream | a key cut into small pieces in order, across tool arguments, is 
+RED  X-10 pieces of a key are no longer matched (half a key passes) -> 4 failing: a long enough piece of a key is refused wherever it sits; a short one is not | a key cut into two pieces and sent in the other order is found by its p
 RED  X-10 the Gemini route checks the JSON text, not the structure (a key dealt into short pieces across parts passes) -> 1 failing: a Gemini reply that cuts the key into short pieces across many parts is refused
 RED  X-10 the MiniMax route checks the JSON text, not the structure -> 1 failing: X-10 second pass: a MiniMax reply that cuts the key into short pieces across tool arguments is refused
 RED  X-10 a redacted provider message that still carries disguised key material is kept -> 2 failing: X-10 second pass: a MiniMax reply that spaces out, splits or partly sends the key is refused, in the text and in a tool argument | a redacted provider
 RED  Z-08 the JWT shape is no longer recognised -> 1 failing: a JWT is replaced as a whole, header included, by its own shape rather than piece by piece
 RED  Z-08 the long random token is no longer recognised -> 2 failing: a long random token with no label is replaced; names, hashes, ids and ordinary words are not | redaction is idempotent and cheap on a very long messag
 RED  Z-08 the diagnostics drawer stores console lines as they are -> 3 failing: a credential in a console line, an error object or a rejection reason is replaced before it is stored | a credential split across two console argument
-RED  Z-08 redaction happens after the line is cut (a credential straddling the limit survives in part) -> 1 failing: a provider key that starts just before the line limit is replaced whole, not cut first and left in part
+RED  Z-08 redaction happens after the line is cut (a credential straddling the limit survives in part) -> 3 failing: diagnostics bound entries and message bytes without retaining source objects | a credential split across two console arguments, or running past the li
 RED  X-11 the provider's input and output split is ignored -> 1 failing: a response adds its total, and its input and output only when they add up to that total
 RED  X-11 a split that does not add up to the total is trusted -> 1 failing: a response adds its total, and its input and output only when they add up to that total
 RED  X-11 unsplit tokens under a split rate are priced at the lower rate -> 1 failing: tokens with no split are priced at the higher of the two rates and the line says so
 RED  X-11 the cap on reported tokens is never reached -> 1 failing: the cap on provider-reported tokens is read, saved, removed, and reached at or above the cap
 RED  X-11 the cap's stop is not saved in the task record -> 1 failing: the settings, the runtime and the chat are wired to the split rate and the cap
 RED  X-11 the Gemini route passes on only the total -> 1 failing: a Gemini reply passes on input and output tokens only when they add up to its reported total
-RED  X-14 a drawing replayed under a new call ID is no longer recognised -> 3 failing: a replay is found only when the design has not moved since the drawing it repeats | a provider that replays a saved drawing under a new call ID after 
-RED  X-14 the drawing's fingerprint includes the labels of its operations -> 1 failing: a drawing is fingerprinted by what it draws, not by the revision numbers or key order of one attempt
+RED  X-14 a drawing replayed under a new call ID is no longer recognised -> 5 failing: a replay is found only when the design has not moved since the drawing it repeats | a provider that replays a saved drawing under a new call ID after 
+RED  X-14 the drawing's fingerprint includes the labels of its operations -> 2 failing: a drawing is fingerprinted by what it draws, not by the revision numbers or key order of one attempt | a drawing whose labels are renamed consistently
+RED  X-14 references to a label (a door's wallRef) are not renamed with it -> 1 failing: a drawing whose labels are renamed consistently has the same fingerprint, references included
+RED  X-14 the chat forgets what it executed once the transcript is shortened (no ledger) -> 2 failing: a drawing two messages back is still remembered once the transcript has been shortened | a second replay after a refused one is still refused, and the
+RED  X-14 a malformed answer is marked retryable again -> 1 failing: a malformed MiniMax answer or a body that is not UTF-8 is not marked retryable; a dropped connection still is
+RED  X-10 the render route checks the plain key only -> 1 failing: a render note that carries any configured key, in any spelling the secret check knows, is refused
+RED  X-10 a run of digits alone counts as a piece of a key -> 1 failing: a run of digits alone is not a piece of a key, even from the key's own hex
+RED  Z-08 a credential cut by the read limit is kept in part -> 1 failing: a credential cut by the read limit after earlier redactions shortened the line is not stored in part
 RED  X-14 a drawing is recognised even after the design has moved on -> 1 failing: a replay is found only when the design has not moved since the drawing it repeats
 RED  X-14 retries are unbounded by the setting -> 2 failing: retries stop at the limit and the last failure says how many times it was tried | a refusal, an unknown failure or a policy of zero retries is never t
 RED  X-14 a refusal is retried -> 1 failing: the transport reports an outage as retryable and a refusal as not, from what the route says
@@ -27,4 +33,4 @@ RED  X-12 any applied change can be rejected whatever the design revision is -> 
 RED  X-12 an older change is offered while a newer one is still applied -> 1 failing: only the newest applied change can be rejected, and only while the design is exactly as that change left it
 RED  X-12 the model is not told what the person rejected -> 1 failing: the note for the model names what the person rejected, once
 RED  X-12 the prompt is not lifted above the rail toggle -> 1 failing: a pending prompt lifts the assistant panel above the rail toggle, so nothing is drawn over the card
-{"breaks":29,"wentRed":29,"notRed":[]}
+{"breaks":35,"wentRed":35,"notRed":[]}
