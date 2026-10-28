@@ -1,0 +1,15 @@
+R-08 expected-red browser run against pre-review-fix source from c4aec021
+baseline: c4aec021e5292b6541bc6eb71ec70bc9457cd3b8
+harness exit: 0
+--- stdout ---
+R-08 backup/restore red run failed as expected at both viewports: desktop-1280x800: legacy-v2-omitted-price-books-and-sheets-are-preserved: {"priceBookMutation":true,"sheetMetadataMutation":true,"format":"xray.workspace-backup/v2"} | tablet-834x1112: legacy-v2-omitted-price-books-and-sheets-are-preserved: {"priceBookMutation":true,"sheetMetadataMutation":true,"format":"xray.workspace-backup/v2"}
+
+--- stderr ---
+
+--- source restore ---
+src/studio/projectBackup.ts: byte-identical yes
+src/studio/projectBackupStorage.ts: byte-identical yes
+src/studio/ProjectBackups.tsx: byte-identical yes
+src/studio/BackupRestoreReview.tsx: byte-identical yes
+src/studio/backupRestorePreflight.ts: byte-identical yes
+src/studio/workspaceRestorePlan.ts: byte-identical yes
