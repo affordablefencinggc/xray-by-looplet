@@ -11,7 +11,7 @@ import { attachOrbitKeyboard, revealCanvas } from "./orbitKeyboard.ts";
 import { BLANK_VIEW_MESSAGE, canvasIsBlank } from "./canvasBlank.ts";
 import { clearViewRestore, pendingViewRestore, publishModelView, recordedViewForExport } from "./modelViewSnapshot.ts";
 import { withRecordedViewNote } from "./recordedViewPng.ts";
-import { TRACE_RESTORE_STALE, traceRestoreAction, traceSceneDigest, traceViewInput, type TraceBinding } from "./traceRecord.ts";
+import { TRACE_RESTORE_STALE, traceRestoreAction, traceSceneDigest, traceSceneId, traceViewInput, type TraceBinding } from "./traceRecord.ts";
 import { GLOSSARY } from "./glossary.ts";
 import { setMaterialTransparency } from "./materialTransparency.ts";
 import { SCALE_NEEDED_MESSAGE } from "./planTraceGate.ts";
@@ -28,6 +28,7 @@ import { ModelVisibilityControls } from "./ModelVisibilityControls.tsx";
 import { collectVisibilityFacets, EMPTY_MODEL_VISIBILITY, visibilityFacet, visibleObjectIds, type ModelVisibility, type VisibilityFacet, type VisibilityObject } from "./modelVisibility.ts";
 import { createModelSection, modelSectionPlanes, sectionCapSurfaces, sectionForModelBounds, threeSectionPlanes, type ModelSection } from "./modelSection.ts";
 import { ModelSectionControls } from "./ModelSectionControls.tsx";
+import { ModelReviewControls } from "./ModelReviewControls.tsx";
 
 type Props = {
   model: PresentationModel | null;
@@ -941,6 +942,10 @@ export function SourceModelViewer({ model, planName, message, mode = "components
           {searchResults.length === 20 && <span className="self-center text-muted">Showing up to 20 matches.</span>}
         </div>}
       </div>
+      {model && recordBinding && sceneDigest && <ModelReviewControls projectId={recordBinding.projectId}
+        identity={{ projectId: recordBinding.projectId, documentId: recordBinding.documentId, sourceSha256: recordBinding.sourceSha256,
+          sceneId: traceSceneId(traceMode), sceneSha256: sceneDigest }}
+        objectIds={model.objects.map(part => part.nodeId)} selectedObjectId={selectedId} />}
       {message && <p role="status" className="text-muted sm:col-span-2">{message}</p>}
     </footer>
   </section>;

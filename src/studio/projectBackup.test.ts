@@ -12,6 +12,8 @@ import { changeAuthoredSheets, reviewAuthoredSheetArchive } from "./architect/au
 import { createSheetLifecycle, changeSheetLifecycle, sheetSourceIdentity } from "./sheetLifecycle.ts";
 import { emptyPriceBookLibrary } from "./pricing/priceBooks.ts";
 import { BACKUP_FORMAT, backupContents, backupDigest, captureProjectBackup, decodeBackupBytes, emptyBackupRecords, parseProjectBackup, validateProjectBackup, type BackupCapturePort } from "./projectBackup.ts";
+import { addModelIssueComment, createModelIssue, filterModelIssues, modelIssueArchive, modelIssueStorageKey, modelIssuesCsv, parseModelIssueArchive, readModelIssues, writeModelIssues } from "./modelIssues.ts";
+import { parseStoredModelViewRecord } from "./modelViewSnapshot.ts";
 import { browserRestorePorts } from "./workspaceRestoreStorage.ts";
 import {
   applySupportingDocumentRegisterCommand,
@@ -56,15 +58,18 @@ function recordedView(projectId: string, documentId: string, sourceSha256: strin
   });
 }
 describe("portable main workspace backups", () => {
-  it("keeps v1 and v2 packages readable and version-binds sheet, pricing and view records", async () => {
+  it("keeps v1, v2 and v3 packages readable while version-binding newer records", async () => {
     const { value } = await fixture();
     const legacy = structuredClone(value); legacy.format = "xray.workspace-backup/v1";
-    delete legacy.records.sheetMetadata; delete legacy.records.priceBooks; delete legacy.records.industryDrafts; delete legacy.records.modelViews;
+    delete legacy.records.sheetMetadata; delete legacy.records.priceBooks; delete legacy.records.industryDrafts; delete legacy.records.modelViews; delete legacy.records.modelIssues;
     assert.deepEqual(await parseProjectBackup(JSON.stringify(legacy)), legacy);
     await assert.rejects(validateProjectBackup({ ...legacy, records: { ...legacy.records, priceBooks: null } }), /require backup format v2/);
-    const previous = structuredClone(value); previous.format = "xray.workspace-backup/v2"; delete previous.records.modelViews;
-    assert.deepEqual(await parseProjectBackup(JSON.stringify(previous)), previous);
-    await assert.rejects(validateProjectBackup({ ...previous, records: { ...previous.records, modelViews: null } }), /require backup format v3/);
+    const previousV2 = structuredClone(value); previousV2.format = "xray.workspace-backup/v2"; delete previousV2.records.modelViews; delete previousV2.records.modelIssues;
+    assert.deepEqual(await parseProjectBackup(JSON.stringify(previousV2)), previousV2);
+    await assert.rejects(validateProjectBackup({ ...previousV2, records: { ...previousV2.records, modelViews: null } }), /require backup format v3 or later/);
+    const previousV3 = structuredClone(value); previousV3.format = "xray.workspace-backup/v3"; delete previousV3.records.modelIssues;
+    assert.deepEqual(await parseProjectBackup(JSON.stringify(previousV3)), previousV3);
+    await assert.rejects(validateProjectBackup({ ...previousV3, records: { ...previousV3.records, modelIssues: null } }), /require backup format v4/);
   });
   it("captures only validated recorded views bound to the backed-up project's current document hashes", async () => {
     const { value, first } = await fixture();
@@ -83,6 +88,48 @@ describe("portable main workspace backups", () => {
     const duplicate = structuredClone(value);
     duplicate.records.modelViews = JSON.stringify([recordedView(value.job.id, first.revision.id, first.revision.sha256!), recordedView(value.job.id, first.revision.id, first.revision.sha256!, "Duplicate")]);
     await assert.rejects(validateProjectBackup(duplicate), /duplicate recorded view/i);
+  });
+  it("keeps model issues bound to their exact saved view and preserves threaded comments", async () => {
+    const { value, first } = await fixture();
+    const view = parseStoredModelViewRecord(recordedView(value.job.id, first.revision.id, first.revision.sha256!), value.job.id, first.revision.id, first.revision.sha256!)!;
+    const issue = createModelIssue({ projectId: value.job.id, title: 'North wall, "west"', author: "Alex Builder", dueDate: "2026-11-04",
+      references: ["wall-a", "opening-b"], modelView: view }, { id: "issue-1", now: "2026-10-28T09:00:00.000Z" });
+    assert.equal(issue.modelRevision, view.sceneSha256);
+    assert.equal(issue.modelView, JSON.stringify(view));
+    const threaded = addModelIssueComment([issue], issue.id, { author: "Sam Reviewer", text: "Check the door junction." },
+      { id: "comment-1", now: "2026-10-28T09:05:00.000Z" });
+    assert.deepEqual(threaded[0]!.comments.map(comment => [comment.author, comment.text]), [["Sam Reviewer", "Check the door junction."]]);
+    assert.deepEqual(filterModelIssues(threaded, { query: "door", status: "open", sort: "due-ascending" }).map(item => item.id), [issue.id]);
+    const archive = modelIssueArchive(value.job.id, threaded);
+    assert.deepEqual(parseModelIssueArchive(archive, value.job.id), threaded);
+    const csv = modelIssuesCsv(threaded);
+    assert.ok(csv.includes('"title","author","status","dueDate","modelRevision","references","comments"'));
+    assert.match(csv, /"North wall, ""west"""/);
+    assert.throws(() => createModelIssue({ projectId: "other-project", title: "Wrong source", author: "Alex", references: [], modelView: view }, { id: "issue-2", now: "2026-10-28T09:00:00.000Z" }), /project/i);
+    assert.throws(() => createModelIssue({ projectId: value.job.id, title: "Missing author", author: " ", references: [], modelView: view }, { id: "issue-3", now: "2026-10-28T09:00:00.000Z" }), /author/i);
+    const store = new Map<string, string>();
+    const storage = { getItem: (key: string) => store.get(key) ?? null, setItem: (key: string, raw: string) => { store.set(key, raw); } };
+    assert.equal(modelIssueStorageKey(value.job.id), `xray:model-issues:v1:${value.job.id}`);
+    assert.equal(writeModelIssues(storage, value.job.id, threaded), true);
+    assert.deepEqual(readModelIssues(storage, value.job.id), threaded);
+    assert.deepEqual(readModelIssues(storage, "another-project"), []);
+  });
+  it("backs up and restores model issues only with their matching project and model view", async () => {
+    const { value, first } = await fixture();
+    const view = parseStoredModelViewRecord(recordedView(value.job.id, first.revision.id, first.revision.sha256!), value.job.id, first.revision.id, first.revision.sha256!)!;
+    const issue = createModelIssue({ projectId: value.job.id, title: "Door clearance", author: "Alex Builder", references: ["door-1"], modelView: view },
+      { id: "issue-backup-1", now: "2026-10-28T09:00:00.000Z" });
+    assert.equal(emptyBackupRecords().modelIssues, null);
+    value.records.modelIssues = modelIssueArchive(value.job.id, [issue]);
+    assert.deepEqual(await parseProjectBackup(JSON.stringify(value)), value);
+    assert.ok(backupContents(value).records.includes("modelIssues"));
+    const wrongProject = structuredClone(value);
+    wrongProject.records.modelIssues = JSON.stringify({ format: "xray.model-issues/v1", projectId: "another-project", issues: [issue] });
+    await assert.rejects(validateProjectBackup(wrongProject), /issue.*project/i);
+    const wrongView = structuredClone(value);
+    wrongView.records.modelIssues = JSON.stringify({ format: "xray.model-issues/v1", projectId: value.job.id,
+      issues: [{ ...issue, modelView: issue.modelView.replace(value.job.id, "another-project") }] });
+    await assert.rejects(validateProjectBackup(wrongView), /issue|view|project/i);
   });
   it("round-trips source-bound sheet organisation and job-bound pricing without accepting mismatched records", async () => {
     const { value, first } = await fixture();

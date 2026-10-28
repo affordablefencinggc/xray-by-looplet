@@ -58,6 +58,7 @@ import { isTraceSceneId } from "./traceRecord";
 import { SCALE_NEEDED_MESSAGE } from "./planTraceGate.ts";
 import { measurementScaleForModel } from "./modelMeasurement.ts";
 import { ModelVisibilityControls } from "./ModelVisibilityControls.tsx";
+import { ModelReviewControls } from "./ModelReviewControls.tsx";
 import { collectVisibilityFacets, EMPTY_MODEL_VISIBILITY, visibilityFacet, visibleObjectIds, type ModelVisibility, type VisibilityFacet, type VisibilityObject } from "./modelVisibility.ts";
 import { createModelSection, modelSectionPlanes, sectionCapSurfaces, sectionForModelBounds, threeSectionPlanes, type ModelSection } from "./modelSection.ts";
 import { ModelSectionControls } from "./ModelSectionControls.tsx";
@@ -2077,6 +2078,10 @@ function CatalogBuildingViewer({ useDesigned }: { useDesigned: boolean }) {
               ))}
             </details>
           </div>
+          {isDisplayable && model && sceneDigest && <ModelReviewControls projectId={job.id}
+            identity={{ projectId: job.id, documentId: designed ? "designed" : binary?.documentId ?? config.id,
+              sourceSha256: model.source.sha256, sceneId: designed ? "designed" : config.id, sceneSha256: sceneDigest }}
+            objectIds={model.objects.map(item => item.id)} selectedObjectId={selected} />}
         </aside>
       </div>
     </div>

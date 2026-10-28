@@ -13,6 +13,7 @@ import { sheetLifecycleStorageKey, sheetSourceIdentity, validateJobSheetMetadata
 import { PROJECT_REGISTRY_KEY, readRegistryStrict, serializeRegistry, shelfKey, upsertEntry } from "./projectRegistry.ts";
 import { backedUpModelViewRecords, isRestorableBackupFormat, type ProjectBackup } from "./projectBackup.ts";
 import { modelViewRecordKey } from "./modelViewSnapshot.ts";
+import { modelIssueStorageKey, validateBackedUpModelIssues } from "./modelIssues.ts";
 import type { RestoreMutation, RestoreOperation } from "./workspaceRestore.ts";
 
 /** One explicit address list serves preparation and replay validation. No arbitrary storage keys. */
@@ -43,6 +44,10 @@ export async function planRestoreMutations(backup: ProjectBackup, includeRates: 
       for (const document of job.documents) if (document.sha256) documents.set(modelViewRecordKey(target.id, document.id, document.sha256), document);
     for (const [key, document] of [...documents].sort(([left], [right]) => left.localeCompare(right)))
       await add("local", key, `Recorded model view: ${document.name}`, views.get(key) ?? null);
+  }
+  if (backup.records.modelIssues !== undefined) {
+    validateBackedUpModelIssues(backup.records.modelIssues, target.id);
+    await add("local", modelIssueStorageKey(target.id), "Model review issues", backup.records.modelIssues);
   }
   // An omitted record belongs to an older package: preserve, never infer deletion.
   if (backup.records.industryDrafts !== undefined) {
