@@ -1,0 +1,292 @@
+{
+  "schema": "xray.r09-model-measurement/v1",
+  "baseUrl": "http://127.0.0.1:8213/",
+  "mode": "green",
+  "startedAt": "2026-10-28T01:18:00.962Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "syntheticPlan": {
+      "path": "proof/growth/2026-10-25-plan-trace-always-ask/fixture/Synthetic-Printed-Scale-Plan.pdf",
+      "sha256": "c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198"
+    }
+  },
+  "source": {
+    "commit": "d39fbaee44146e241ffcf2390c51cfdd4c59b476",
+    "subject": "proof(R-09): verify the printed-scale wall bound",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "Synthetic 1:100 printed-scale plan",
+          "steps": [
+            {
+              "id": "synthetic-trace-has-verified-scale",
+              "pass": true,
+              "text": "{\"mmPerPt\":35.27777777777777,\"value\":\"1:100\",\"verified\":true,\"source\":\"xray-engine\"}"
+            },
+            {
+              "id": "measurement-start-uses-keyboard",
+              "pass": true,
+              "text": "Focused Measure distance and pressed Enter."
+            },
+            {
+              "id": "first-pointer-pick-hits-visible-model",
+              "pass": true,
+              "text": "{\"x\":633.5,\"y\":575}"
+            },
+            {
+              "id": "second-pointer-pick-completes-distance",
+              "pass": true,
+              "text": "{\"x\":598.7096,\"y\":454.04}"
+            },
+            {
+              "id": "distance-is-reported-in-project-units",
+              "pass": true,
+              "text": "Point A | X/Y/Z 24.660305, -20.813890, 0.601634 m Point B | X/Y/Z 11.613892, -11.870217, 4.599308 m Components | ?X -13.046413 | ?Y 8.943674 | ?Z 3.997674 m Distance | 16.315011 m Accuracy basis | Float32 mesh rounding bound ?0.0027 mm. Scale 1:100 from engine-verified printed scale applied (35.2778 mm/PDF point). No matched printed overall dimension is attached; source-scale and plan-reading uncertainty are not quantified. Source drawing and calibration uncertainty are not included in the mesh bound."
+            },
+            {
+              "id": "accuracy-names-scale-and-bound-limit",
+              "pass": true,
+              "text": "Accuracy basis | Float32 mesh rounding bound ?0.0027 mm. Scale 1:100 from engine-verified printed scale applied (35.2778 mm/PDF point). No matched printed overall dimension is attached; source-scale and plan-reading uncertainty are not quantified. Source drawing and calibration uncertainty are not included in the mesh bound."
+            }
+          ],
+          "traceScale": {
+            "mmPerPt": 35.27777777777777,
+            "value": "1:100",
+            "verified": true,
+            "source": "xray-engine"
+          },
+          "result": {
+            "text": "Point A | X/Y/Z 24.660305, -20.813890, 0.601634 m Point B | X/Y/Z 11.613892, -11.870217, 4.599308 m Components | ?X -13.046413 | ?Y 8.943674 | ?Z 3.997674 m Distance | 16.315011 m Accuracy basis | Float32 mesh rounding bound ?0.0027 mm. Scale 1:100 from engine-verified printed scale applied (35.2778 mm/PDF point). No matched printed overall dimension is attached; source-scale and plan-reading uncertainty are not quantified. Source drawing and calibration uncertainty are not included in the mesh bound.",
+            "accuracy": "Accuracy basis | Float32 mesh rounding bound ?0.0027 mm. Scale 1:100 from engine-verified printed scale applied (35.2778 mm/PDF point). No matched printed overall dimension is attached; source-scale and plan-reading uncertainty are not quantified. Source drawing and calibration uncertainty are not included in the mesh bound."
+          }
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "model": "Synthetic 1:100 printed-scale plan",
+          "steps": [
+            {
+              "id": "synthetic-trace-has-verified-scale",
+              "pass": true,
+              "text": "{\"mmPerPt\":35.27777777777777,\"value\":\"1:100\",\"verified\":true,\"source\":\"xray-engine\"}"
+            },
+            {
+              "id": "measurement-start-uses-keyboard",
+              "pass": true,
+              "text": "Focused Measure distance and pressed Enter."
+            },
+            {
+              "id": "first-pointer-pick-hits-visible-model",
+              "pass": true,
+              "text": "{\"x\":414.5,\"y\":762.984375}"
+            },
+            {
+              "id": "second-pointer-pick-completes-distance",
+              "pass": true,
+              "text": "{\"x\":366.8072,\"y\":594.792375}"
+            },
+            {
+              "id": "distance-is-reported-in-project-units",
+              "pass": true,
+              "text": "Point A | X/Y/Z 25.188339, -20.813890, 0.905597 m Point B | X/Y/Z 12.599255, -12.088576, 5.009876 m Components | ?X -12.589084 | ?Y 8.725315 | ?Z 4.104279 m Distance | 15.857530 m Accuracy basis | Float32 mesh rounding bound ?0.0027 mm. Scale 1:100 from engine-verified printed scale applied (35.2778 mm/PDF point). No matched printed overall dimension is attached; source-scale and plan-reading uncertainty are not quantified. Source drawing and calibration uncertainty are not included in the mesh bound."
+            },
+            {
+              "id": "accuracy-names-scale-and-bound-limit",
+              "pass": true,
+              "text": "Accuracy basis | Float32 mesh rounding bound ?0.0027 mm. Scale 1:100 from engine-verified printed scale applied (35.2778 mm/PDF point). No matched printed overall dimension is attached; source-scale and plan-reading uncertainty are not quantified. Source drawing and calibration uncertainty are not included in the mesh bound."
+            }
+          ],
+          "traceScale": {
+            "mmPerPt": 35.27777777777777,
+            "value": "1:100",
+            "verified": true,
+            "source": "xray-engine"
+          },
+          "result": {
+            "text": "Point A | X/Y/Z 25.188339, -20.813890, 0.905597 m Point B | X/Y/Z 12.599255, -12.088576, 5.009876 m Components | ?X -12.589084 | ?Y 8.725315 | ?Z 4.104279 m Distance | 15.857530 m Accuracy basis | Float32 mesh rounding bound ?0.0027 mm. Scale 1:100 from engine-verified printed scale applied (35.2778 mm/PDF point). No matched printed overall dimension is attached; source-scale and plan-reading uncertainty are not quantified. Source drawing and calibration uncertainty are not included in the mesh bound.",
+            "accuracy": "Accuracy basis | Float32 mesh rounding bound ?0.0027 mm. Scale 1:100 from engine-verified printed scale applied (35.2778 mm/PDF point). No matched printed overall dimension is attached; source-scale and plan-reading uncertainty are not quantified. Source drawing and calibration uncertainty are not included in the mesh bound."
+          }
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "The synthetic 1:100 plan model in solid display before measurement",
+      "file": "runs/desktop-1280x800/00-solid-synthetic-model.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 76775,
+      "sha256": "45c28da11d69b7ed7c22a3afa5aabfe3d273530998d5bdd523a3a1a97e588879"
+    },
+    {
+      "kind": "Green: two pointer picks report distance, scale source and limited mesh precision bound",
+      "file": "runs/desktop-1280x800/01-measured-distance-and-accuracy.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 126187,
+      "sha256": "f632bad31f4e8eb1075fbf018960023bc787c988a577db6da9293ff77dee299c"
+    },
+    {
+      "kind": "The synthetic 1:100 plan model in solid display before measurement",
+      "file": "runs/tablet-834x1112/00-solid-synthetic-model.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 97430,
+      "sha256": "d856734e129aa637b6e28cf4df3d41b44606e11d9f9b0e6e083d00cd8e2bb1e5"
+    },
+    {
+      "kind": "Green: two pointer picks report distance, scale source and limited mesh precision bound",
+      "file": "runs/tablet-834x1112/01-measured-distance-and-accuracy.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 147245,
+      "sha256": "006b7d3f9037000aa24b6ecd600dc8dbf082b78b84352482631877613b74c1e7"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "Synthetic 1:100 printed-scale plan",
+      "steps": [
+        {
+          "id": "synthetic-trace-has-verified-scale",
+          "pass": true,
+          "text": "{\"mmPerPt\":35.27777777777777,\"value\":\"1:100\",\"verified\":true,\"source\":\"xray-engine\"}"
+        },
+        {
+          "id": "measurement-start-uses-keyboard",
+          "pass": true,
+          "text": "Focused Measure distance and pressed Enter."
+        },
+        {
+          "id": "first-pointer-pick-hits-visible-model",
+          "pass": true,
+          "text": "{\"x\":633.5,\"y\":575}"
+        },
+        {
+          "id": "second-pointer-pick-completes-distance",
+          "pass": true,
+          "text": "{\"x\":598.7096,\"y\":454.04}"
+        },
+        {
+          "id": "distance-is-reported-in-project-units",
+          "pass": true,
+          "text": "Point A | X/Y/Z 24.660305, -20.813890, 0.601634 m Point B | X/Y/Z 11.613892, -11.870217, 4.599308 m Components | ?X -13.046413 | ?Y 8.943674 | ?Z 3.997674 m Distance | 16.315011 m Accuracy basis | Float32 mesh rounding bound ?0.0027 mm. Scale 1:100 from engine-verified printed scale applied (35.2778 mm/PDF point). No matched printed overall dimension is attached; source-scale and plan-reading uncertainty are not quantified. Source drawing and calibration uncertainty are not included in the mesh bound."
+        },
+        {
+          "id": "accuracy-names-scale-and-bound-limit",
+          "pass": true,
+          "text": "Accuracy basis | Float32 mesh rounding bound ?0.0027 mm. Scale 1:100 from engine-verified printed scale applied (35.2778 mm/PDF point). No matched printed overall dimension is attached; source-scale and plan-reading uncertainty are not quantified. Source drawing and calibration uncertainty are not included in the mesh bound."
+        }
+      ],
+      "traceScale": {
+        "mmPerPt": 35.27777777777777,
+        "value": "1:100",
+        "verified": true,
+        "source": "xray-engine"
+      },
+      "result": {
+        "text": "Point A | X/Y/Z 24.660305, -20.813890, 0.601634 m Point B | X/Y/Z 11.613892, -11.870217, 4.599308 m Components | ?X -13.046413 | ?Y 8.943674 | ?Z 3.997674 m Distance | 16.315011 m Accuracy basis | Float32 mesh rounding bound ?0.0027 mm. Scale 1:100 from engine-verified printed scale applied (35.2778 mm/PDF point). No matched printed overall dimension is attached; source-scale and plan-reading uncertainty are not quantified. Source drawing and calibration uncertainty are not included in the mesh bound.",
+        "accuracy": "Accuracy basis | Float32 mesh rounding bound ?0.0027 mm. Scale 1:100 from engine-verified printed scale applied (35.2778 mm/PDF point). No matched printed overall dimension is attached; source-scale and plan-reading uncertainty are not quantified. Source drawing and calibration uncertainty are not included in the mesh bound."
+      }
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "model": "Synthetic 1:100 printed-scale plan",
+      "steps": [
+        {
+          "id": "synthetic-trace-has-verified-scale",
+          "pass": true,
+          "text": "{\"mmPerPt\":35.27777777777777,\"value\":\"1:100\",\"verified\":true,\"source\":\"xray-engine\"}"
+        },
+        {
+          "id": "measurement-start-uses-keyboard",
+          "pass": true,
+          "text": "Focused Measure distance and pressed Enter."
+        },
+        {
+          "id": "first-pointer-pick-hits-visible-model",
+          "pass": true,
+          "text": "{\"x\":414.5,\"y\":762.984375}"
+        },
+        {
+          "id": "second-pointer-pick-completes-distance",
+          "pass": true,
+          "text": "{\"x\":366.8072,\"y\":594.792375}"
+        },
+        {
+          "id": "distance-is-reported-in-project-units",
+          "pass": true,
+          "text": "Point A | X/Y/Z 25.188339, -20.813890, 0.905597 m Point B | X/Y/Z 12.599255, -12.088576, 5.009876 m Components | ?X -12.589084 | ?Y 8.725315 | ?Z 4.104279 m Distance | 15.857530 m Accuracy basis | Float32 mesh rounding bound ?0.0027 mm. Scale 1:100 from engine-verified printed scale applied (35.2778 mm/PDF point). No matched printed overall dimension is attached; source-scale and plan-reading uncertainty are not quantified. Source drawing and calibration uncertainty are not included in the mesh bound."
+        },
+        {
+          "id": "accuracy-names-scale-and-bound-limit",
+          "pass": true,
+          "text": "Accuracy basis | Float32 mesh rounding bound ?0.0027 mm. Scale 1:100 from engine-verified printed scale applied (35.2778 mm/PDF point). No matched printed overall dimension is attached; source-scale and plan-reading uncertainty are not quantified. Source drawing and calibration uncertainty are not included in the mesh bound."
+        }
+      ],
+      "traceScale": {
+        "mmPerPt": 35.27777777777777,
+        "value": "1:100",
+        "verified": true,
+        "source": "xray-engine"
+      },
+      "result": {
+        "text": "Point A | X/Y/Z 25.188339, -20.813890, 0.905597 m Point B | X/Y/Z 12.599255, -12.088576, 5.009876 m Components | ?X -12.589084 | ?Y 8.725315 | ?Z 4.104279 m Distance | 15.857530 m Accuracy basis | Float32 mesh rounding bound ?0.0027 mm. Scale 1:100 from engine-verified printed scale applied (35.2778 mm/PDF point). No matched printed overall dimension is attached; source-scale and plan-reading uncertainty are not quantified. Source drawing and calibration uncertainty are not included in the mesh bound.",
+        "accuracy": "Accuracy basis | Float32 mesh rounding bound ?0.0027 mm. Scale 1:100 from engine-verified printed scale applied (35.2778 mm/PDF point). No matched printed overall dimension is attached; source-scale and plan-reading uncertainty are not quantified. Source drawing and calibration uncertainty are not included in the mesh bound."
+      }
+    }
+  ],
+  "finishedAt": "2026-10-28T01:18:35.985Z"
+}
