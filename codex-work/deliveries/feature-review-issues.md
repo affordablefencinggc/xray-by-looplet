@@ -14,7 +14,7 @@ The branch-base checklist records R-03, R-09, R-10, R-11, R-12 and R-13 as gaps;
 
 | Row | Before | Proposed after | Remaining boundary |
 |---|---|---|---|
-| R-03 | gap | partial | Open and non-manifold cuts are uncapped. Section settings are project-revision data, not part of a camera snapshot. |
+| R-03 | gap | partial | Open and non-manifold cuts are uncapped. Plan-trace and reconstruction snapshots carry section state; the authored viewer stores section settings by project revision rather than in the shared camera snapshot. |
 | R-04 | partial | partial | Source layers are raw labels and catalog categories are not disciplines; authored phase facets come from lifecycle tags, and phase filtering does not rebuild separate geometry. Authored visibility is not in camera snapshots. |
 | R-05 | partial | partial | Authored elements expose parameters; catalogued reconstruction can open its source region, but the full source-evidence path is not established. |
 | R-06 | partial | partial | The integrity scan uses documented face and pair caps and a tolerance, and covers a limited class of duplicate and floating faces. |
@@ -38,7 +38,7 @@ The branch-base checklist records R-03, R-09, R-10, R-11, R-12 and R-13 as gaps;
 - R-11/R-12/R-13: `proof/growth/2026-10-28-review-3d-review/`; H1 manifest and H2 verifier cover 4 scenario walks, 14 captures and zero browser errors. The tablet R-13 expected-red capture was brought into view before capture; a guard failure from the pre-fix run is preserved.
 - R-14: `proof/growth/2026-10-28-r14-current-reproof/`; desktop/tablet, 6 walks, 126 checks, 24 screenshots and 6 PNG exports. Keyboard navigation paths are unchanged from its code pin through the checked head.
 - U-04: `proof/growth/2026-10-28-review-3d-review/steps/U-04.md` and the `h1-current-u04.json` / `h2-current-u04.log` receipts. The model walk uses a runtime-only synthetic 1,180-object fixture based on the unchanged public 272-object Ruffles sample. The plan walk uses a synthetic 13-page vector PDF with 3,200 line segments per page. Green budgets passed; a deliberately tight local expected-red budget failed in both viewports. All 18 browser captures were opened and read. These local measurements are not product targets.
-- Multi-view audit: `proof/growth/2026-10-28-u04-closeout/inspection/multi-view-audit/`. Desktop showed the empty workspace. The phone and tablet frames showed the same-session read-only lock; no takeover or retry was used. The audit recorded one 404 from `/api/auth/get-session`, no browser errors, and is partial for loaded-workspace phone/tablet navigation.
+- Multi-view audit: `proof/growth/2026-10-28-u04-closeout/inspection/multi-view-audit/`. Desktop 1280x800 showed the empty workspace. Phone 390x844 showed the same-session read-only lock. Tablet 820x1180 showed the same-session read-only lock. No takeover or retry was used. The report records one 404 from `/api/auth/get-session`, zero browser errors, and a partial result for loaded-workspace phone/tablet navigation.
 
 Final gates:
 
