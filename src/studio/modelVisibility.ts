@@ -15,6 +15,17 @@ export function visibilityFacet(group: VisibilityGroup, value: string, label = v
   return Object.freeze({ key: `${group}:${cleanValue}`, group, label: cleanLabel });
 }
 
+/** Lifecycle tags translated to the before/proposed model phases without inventing geometry. */
+export function alterationStageFacets(status: string | null | undefined): VisibilityFacet[] {
+  if (status === "new") return [visibilityFacet("phase", "proposed", "Proposed")!];
+  if (status === "demolished") return [visibilityFacet("phase", "before", "Before")!];
+  if (status === "existing" || status === "repaired") return [
+    visibilityFacet("phase", "before", "Before")!,
+    visibilityFacet("phase", "proposed", "Proposed")!,
+  ];
+  return [visibilityFacet("phase", "unassigned", "Unassigned")!];
+}
+
 export function collectVisibilityFacets(objects: readonly VisibilityObject[]): VisibilityFacet[] {
   const unique = new Map<string, VisibilityFacet>();
   for (const object of objects) for (const facet of object.facets) {

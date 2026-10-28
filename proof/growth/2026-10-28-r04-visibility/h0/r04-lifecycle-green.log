@@ -1,0 +1,32 @@
+✔ high-rise floor identity survives camera recording and malformed IDs are rejected (1.7473ms)
+✔ records actual structured camera only for the matching document and SHA (0.6285ms)
+✔ published arrays are copied and immutable; recorded view stays separate from later orbit (0.1607ms)
+✔ source replacement clears both views while same-source tab changes preserve them (0.1652ms)
+✔ malformed projection, source or nonfinite camera cannot enter the session (0.1914ms)
+✔ identical view does not republish while scene and options remain immutable (0.2113ms)
+✔ same document and SHA from a copied project never shares a camera or viewer-session key (0.181ms)
+✔ R-08: a snapshot keeps the selected part and the note typed when it was recorded (0.1315ms)
+✔ R-08: a note over the limit and a malformed selection are refused (0.1874ms)
+✔ R-08: the designed scene publishes a view, but recording a camera for a source drawing is refused with the existing message and records nothing (0.2697ms)
+✔ R-08(b): only validated records for the project's current drawing identities enter a backup (0.5655ms)
+✔ R-07(b): the recorded note is exportable only while camera, scene, selection and display options still match (0.2102ms)
+✔ R-07(b): camera, source and scene changes suppress the old recorded note (0.4192ms)
+✔ R-07(b): a detached pixel-ratio-2 export keeps the note text at the renderer's pixel scale (0.3405ms)
+✔ R-08: a recorded view written to storage reads back with its camera, selection, source identity and note (0.2673ms)
+✔ R-08: a stored record is not adopted for another source, another project, a changed schema or a camera out of bounds (0.5624ms)
+✔ R-08: unreadable stored bytes never throw and never change the store; a failed write leaves what was stored (0.298ms)
+✔ R-08: a restore request is held until the viewer takes it, and a source change cancels it (0.1081ms)
+✔ R-08: the saved record is additive: other stored records are untouched, a store without it loads nothing, and a record at its largest stays far below the read cap (0.3114ms)
+✔ R-08: a view that is oversized or outside the bounds is not written, and what was stored stays (3.2577ms)
+✔ R-04: hidden layer and phase filters reproduce the exact visible identity set (0.3494ms)
+✔ R-04: visibility controls list unique filters in stable kind, layer, phase order (0.1263ms)
+✔ R-04: lifecycle phases keep shared elements visible until both stages are hidden (0.0899ms)
+✔ R-04: a stored visibility set round-trips and the old v3 view shape reads as no hidden facets (0.1852ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 24
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 142.7379

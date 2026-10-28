@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { withRecordedViewNote } from "./recordedViewPng.ts";
 import { modelViewScopeKey, publishModelView, latestModelView, recordedModelView, recordedViewForExport, matchingModelView, recordModelView, invalidateModelViews, viewerSessionOptionsKey, MODEL_VIEW_RECORD_KEY, modelViewRecordKey, captureStoredModelViewRecords, readStoredModelView, writeStoredModelView, requestViewRestore, pendingViewRestore, clearViewRestore } from "./modelViewSnapshot.ts";
-import { collectVisibilityFacets, hiddenVisibilitySummary, toggleHiddenFacet, visibilityFacet, visibleObjectIds } from "./modelVisibility.ts";
+import { EMPTY_MODEL_VISIBILITY, alterationStageFacets, collectVisibilityFacets, hiddenVisibilitySummary, toggleHiddenFacet, visibilityFacet, visibleObjectIds } from "./modelVisibility.ts";
 const source = "a".repeat(64);
 const project = "project-alpha";
 const input = () => ({ projectId: project, documentId: "plan-a", sourceSha256: source, sceneId: "caroline", sceneSha256: "c".repeat(64), selection: null as string | null, view: { wireframe: false, roof: true, cutaway: false, explode: false, plan: false, level: "all" as const }, visibility: { hidden: [] as string[] }, camera: { projection: "perspective" as const, position: [10, 20, 30] as [number, number, number], target: [0, 1, 2] as [number, number, number], up: [0, 1, 0] as [number, number, number], zoom: 1, near: .05, far: 400, projectionMatrix: [1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1] } });
@@ -291,6 +291,20 @@ test("R-04: visibility controls list unique filters in stable kind, layer, phase
     { id: "wall-2", facets: [visibilityFacet("kind", "wall", "Walls")!, visibilityFacet("layer", "brick")!] },
   ];
   assert.deepEqual(collectVisibilityFacets(objects).map(({ key }) => key), ["kind:wall", "layer:brick", "phase:proposed"]);
+});
+test("R-04: lifecycle phases keep shared elements visible until both stages are hidden", () => {
+  const objects = [
+    { id: "old-wall", facets: alterationStageFacets("existing") },
+    { id: "new-wall", facets: alterationStageFacets("new") },
+    { id: "removed-wall", facets: alterationStageFacets("demolished") },
+    { id: "unknown-wall", facets: alterationStageFacets(null) },
+  ];
+  const beforeHidden = toggleHiddenFacet(EMPTY_MODEL_VISIBILITY, "phase:before");
+  assert.deepEqual([...visibleObjectIds(objects, beforeHidden)], ["old-wall", "new-wall", "unknown-wall"]);
+  const bothHidden = toggleHiddenFacet(beforeHidden, "phase:proposed");
+  assert.deepEqual([...visibleObjectIds(objects, bothHidden)], ["unknown-wall"]);
+  const unassignedHidden = toggleHiddenFacet(bothHidden, "phase:unassigned");
+  assert.deepEqual([...visibleObjectIds(objects, unassignedHidden)], []);
 });
 test("R-04: a stored visibility set round-trips and the old v3 view shape reads as no hidden facets", () => {
   invalidateModelViews(null, null, null);
