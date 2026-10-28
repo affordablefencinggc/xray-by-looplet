@@ -1,0 +1,28 @@
+# Shorthand tag reader: review fixes
+
+No register row is ticked or moved. Topic 4. Public sample sets and synthetic fixtures; the owner's plan only as counts (`logs/owner-plan-counts.log`). Jev review is pending and no approval is claimed. Development browser only.
+
+The review of the shorthand reader (`C:\repos\xray-coordination\review-2026-10-28\w-plan.md`, 13 findings) is answered here. Code findings 1, 7, 8 and 11 are fixed; the evidence findings 2 to 6, 9, 10, 12 and 13 are corrected in `proof/growth/2026-10-27-plan-tag-shorthand/README.md` (Errata section) and backed by the files committed below.
+
+## What changed (code, commit 4a4e1fc1)
+
+1. Precedence (finding 1). `read_page_tags` reads printed size tags, then an opening schedule's marks, and only when those size nothing the shorthand. A schedule sheet with one shorthand-shaped note ("GARAGE 21-48 PANELIFT DOOR", or "820" then "CSD") keeps every scheduled mark. A schedule whose marks stand nowhere on the plan sizes nothing, and then the shorthand is read.
+2. Turned text (finding 7). A run of one-character lines is joined from each line's visible character, and each character is measured where it stands in its line. Spaces around the characters no longer shift the tag onto other characters or raise IndexError (which used to empty both the tags and the dimension strings of the page).
+3. Missing doors that are in the model (finding 8). A tag that sized nothing and stands within 1500 mm only of openings of another width is counted beside (`openingTags.besideWindows`, `besideDoors`, optional and positive) and is no longer called missing. The model says both readings: "either that opening is its, measured differently, or its own is missing from this model". A tag away from every opening, or beaten to an opening of its width by a nearer tag (as before), is still called missing. This applies to printed tags and marks as well as shorthand; on the owner's plan every tag is matched, so nothing there changes.
+4. Types read from a code (finding 11). The note says "a door by its code "SD", which usually means a sectional door; the sheet prints no legend", and the assumptions say only door or window is relied on. The view's openings line names no type.
+
+## Evidence
+
+- Tests written first: `logs/h0-tags-red-before-fix.log` (3 new tests red against the merged reader) and `logs/h0-tags-green-after-fix.log`; scene tests in `test_plan_trace.py` (`test_a_tag_beside_an_opening_of_another_width_...`, `test_the_type_a_shorthand_code_names_...`) and TypeScript tests in `planTraceNotes.test.ts` and `planTrace.server.test.ts` were red before their code.
+- Deliberate breaks: `analysis/breaks.py`, `logs/breaks.log`: 12 of 12 caught (9 engine, 3 view and schema).
+- Per-page engine outputs, every page, three engine states (`analysis/pages.py`, `outputs/`): before shorthand (e6fe47a5), shorthand as merged (3847b027), and this fix (`*-head.txt`, the engine at 4a4e1fc1). Crown Wharf: the three files are byte-identical, 36 pages. Ruffles: walls, openings and objects are identical between the three on every page except 20 (4 openings: 1 door, 0 windows, 3 not classified, 13 objects before shorthand; 3 doors, 1 window, 15 objects since) and 21 (1 door and 1 not classified since shorthand, was 0 and 2); the openings are identical between 3847b027 and this fix on every page. This fix changes only the tag summaries: pages 5, 6, 8, 11, 12, 13, 14 and 21 now count 1 or 2 tags beside an opening of another width (page 13: 2 of its 3).
+- Matrix: 103 plans (two new cases: a schedule sheet with a shorthand note keeps its three marks; a 1400 mm shorthand tag beside a 2822 mm gap is counted beside). `logs/matrix-compare.log`: the 101 earlier plans unchanged; `logs/matrix-at-tip.log`: after merging integration 6bdf2f33, all 103 unchanged.
+- Owner's plan, counts only: all 14 sheets identical to before (`logs/owner-plan-counts.log`; sheet 6: 27 wall runs, 14 openings, 58 objects, 13 tags).
+- Browser `browser/shorthand-fixes.mjs`, headless, 1280x800 and 834x1112, every capture read. Green `browser/shorthand-fixes.json`: 38 checks, 8 captures, 0 browser errors. Ruffles page 13 now reads "1 tag sits away from every opening found, so 1 door is missing from this model. 2 tags stand within 1.5 m of an opening found but state another width, so they size nothing: either that opening is theirs, measured differently, or their own are missing from this model." (was "3 tags ... 3 doors are missing"); the schedule sheet reads "3 of the 3 opening marks on the plan sit at an opening and take their size from the sheet's opening schedule"; page 20 and the shorthand house unchanged. Red `browser/shorthand-fixes-red-view-beside-off.json` (the view's beside sentence off and every unmatched tag counted as away): 4 checks fail, page 13 again says "3 tags sit away from every opening found". The engine precedence fix is proven by tests and the matrix case, not by a red browser run (an engine red run was not made).
+- Gates at a3ffee0bd (this branch merged with integration 6bdf2f33), `logs/gates.log`: run-src-tests 4760 tests, 4759 pass, 0 fail, 1 skipped; tsc exit 0; build exit 0; Python 460 OK (1 skipped); planning suites 34 of 34; proof-expiry 15 verified rows current, 0 expired (26 stale partial rows, none naming a file this branch changed).
+
+## Limits
+
+- "Within 1500 mm of an opening of another width" is a position fact, not a pairing: the note says both readings and decides neither.
+- An unmatched tag beaten to an opening of its width by a nearer tag is still called missing, as before this branch.
+- The dev server ran on port 8139 because another worker's server (C:\repos\xray-engine-w-lifecycle) held 8126; that process was not touched.
