@@ -1,0 +1,92 @@
+{
+  "schema": "xray.i09.mutations/v1",
+  "files": [
+    "src/studio/tabular.ts",
+    "src/studio/tabularXlsx.ts"
+  ],
+  "suite": "src/studio/tabular.test.ts",
+  "mutations": [
+    {
+      "name": "no guard at all",
+      "failCount": 3,
+      "failing": [
+        "text that a spreadsheet would run is neutralised, ordinary text is untouched",
+        "CSV: the header declares units, numbers stay numbers (negatives are not prefixed), a missing number is empty, text is quoted and neutralised",
+        "the electrical summary CSV neutralises text a spreadsheet would run (it did not)"
+      ]
+    },
+    {
+      "name": "guard misses zero-width and BOM prefixes",
+      "failCount": 1,
+      "failing": [
+        "text that a spreadsheet would run is neutralised, ordinary text is untouched"
+      ],
+      "note": "anchor did not match in the runner (escaped backslashes); applied by hand with the same edit and run: red"
+    },
+    {
+      "name": "numbers written with exponent notation",
+      "failCount": 1,
+      "failing": [
+        "CSV: the header declares units, numbers stay numbers (negatives are not prefixed), a missing number is empty, text is quoted and neutralised"
+      ]
+    },
+    {
+      "name": "a missing number becomes the word Unknown",
+      "failCount": 2,
+      "failing": [
+        "CSV: the header declares units, numbers stay numbers (negatives are not prefixed), a missing number is empty, text is quoted and neutralised",
+        "the design opening schedule and quantities are typed tables: dimensions are numbers, an unknown weight is empty, not the word Unknown"
+      ]
+    },
+    {
+      "name": "numbers go through the text guard (negatives prefixed)",
+      "failCount": 1,
+      "failing": [
+        "CSV: the header declares units, numbers stay numbers (negatives are not prefixed), a missing number is empty, text is quoted and neutralised"
+      ]
+    },
+    {
+      "name": "wrong type accepted in a number column",
+      "failCount": 1,
+      "failing": [
+        "a value of the wrong type in a typed column is refused in words, not written"
+      ]
+    },
+    {
+      "name": "units not in the header",
+      "failCount": 2,
+      "failing": [
+        "CSV: the header declares units, numbers stay numbers (negatives are not prefixed), a missing number is empty, text is quoted and neutralised",
+        "XLSX: a real workbook with typed cells; formula-looking text is stored as text, exactly as typed, and the app's own reader reads it"
+      ]
+    },
+    {
+      "name": "XLSX text written as a formula",
+      "failCount": 1,
+      "failing": [
+        "XLSX: a real workbook with typed cells; formula-looking text is stored as text, exactly as typed, and the app's own reader reads it"
+      ]
+    },
+    {
+      "name": "XLSX numbers written as text",
+      "failCount": 1,
+      "failing": [
+        "XLSX: a real workbook with typed cells; formula-looking text is stored as text, exactly as typed, and the app's own reader reads it"
+      ]
+    },
+    {
+      "name": "XLSX control characters kept",
+      "failCount": 1,
+      "failing": [
+        "XLSX: control characters a workbook cannot hold are replaced, not dropped silently, and sheet names follow the 31-character rule"
+      ]
+    },
+    {
+      "name": "duplicate sheet names allowed",
+      "failCount": 1,
+      "failing": [
+        "XLSX: control characters a workbook cannot hold are replaced, not dropped silently, and sheet names follow the 31-character rule"
+      ]
+    }
+  ]
+}

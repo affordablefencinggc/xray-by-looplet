@@ -1,0 +1,9 @@
+Gates for feature/quality-i09-tabular at code commit 18c51b24a (integration 6bdf2f33 below it), 2026-10-28, C:\repos\xray-engine-w-quality
+
+node scripts/run-src-tests.mjs   exit 0; 4766 tests, 0 fail, 1 pre-existing skip. Run with src/studio/tabular.test.ts added to scripts/src-test-files.json for the run only (the runner refuses an unlisted suite); the manifest was restored afterwards, so the chief must register the file.
+npx tsc --noEmit                 exit 0
+npm run build                    exit 0; tabularXlsx is its own lazy chunk (329.11 kB, 107.30 kB gzip)
+planning suites (5 files)        34 tests, 0 fail
+node scripts/proof-expiry.mjs    15 verified rows: 15 current, 0 expired, 0 unpinned (no verified row names a file changed here)
+src/studio/tabular.test.ts       8/8; 11 mutations of tabular.ts and tabularXlsx.ts all red (gates/mutations.json)
+browser                          browser/tabular.json PASS (2 sizes, 16 checks, 4 captures, 0 browser errors); 2 red runs failing at both sizes
