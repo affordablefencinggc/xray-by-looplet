@@ -51,8 +51,8 @@ def run_tests(rel):
         result = subprocess.run(["python", "-B", "-m", "unittest", *PY_TESTS], cwd="engine/python", capture_output=True, text=True, timeout=900,
                                 env={**os.environ, "PYTHONPATH": "."})
         return re.findall(r"^(?:FAIL|ERROR): (\w+)", result.stderr, re.M) + (["(import failed)"] if "SyntaxError" in result.stderr else [])
-    result = subprocess.run(["node", "--experimental-strip-types", "--test", *TS_TESTS], capture_output=True, text=True, timeout=900)
-    return sorted(set(re.findall("^" + chr(0x2716) + r" (.+?) \(\d", result.stdout, re.M)))
+    result = subprocess.run(["node", "--experimental-strip-types", "--test", "--test-reporter=tap", *TS_TESTS], capture_output=True, text=True, encoding="utf-8", timeout=900)
+    return sorted(set(re.findall(r"^not ok \d+ - (.+)$", result.stdout, re.M)))
 
 
 for name, rel, old, new in BREAKS:
