@@ -1,0 +1,642 @@
+{
+  "schema": "xray.d12.fixes/v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "mode": "expect-red-callouts",
+  "startedAt": "2026-10-28T04:24:55.618Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "56442b9963ea2b0baf94fd38fb4c3b7f9e0b40ca",
+    "subject": "docs(D-12): the doc comment of sheetReferenceRules.ts no longer says there is no drawn callout bubble",
+    "changes": "M src/studio/architect/ArchitectSheets.tsx\n M src/studio/architect/sheetCalloutPlacements.ts\n M src/studio/architect/sheetCallouts.ts\n M src/studio/architect/sheets.ts\n M src/studio/architect/useSheetCallouts.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "scenario": "limit",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "Rev A was issued",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the pinned callout was placed near the lowest place the rules allow on A3",
+              "ok": true,
+              "detail": "{\"id\":\"25d1fe81-c684-406b-a720-f95f66ea2b91\",\"state\":\"ok\",\"texts\":[\"Rev ref\",\"S-002\",\"Rev A\"],\"dashed\":false,\"stroke\":\"#26343d\",\"fill\":\"#fffefa\",\"cx\":199.9,\"cy\":240.7,\"box\":{\"x\":193.89999389648438,\"y\":234.6999969482422,\"w\":12,\"h\":15.095016479492188}}"
+            },
+            {
+              "name": "a place lower than that, where its captions would cross the title block, is refused with the frame message",
+              "ok": false,
+              "detail": ""
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "a place lower than that, where its captions would cross the title block, is refused with the frame message",
+          "failure": "a place lower than that, where its captions would cross the title block, is refused with the frame message"
+        },
+        {
+          "name": "desktop-1280x800",
+          "scenario": "superseded",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "the bare sheet was exported, to count what the callouts add",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "Rev A was issued",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "while Rev A is the current issue the pinned callout is trusted: solid, no warning",
+              "ok": true,
+              "detail": "{\"id\":\"343bc3de-fcc1-4ed8-b0b8-0750e5a75bb6\",\"state\":\"ok\",\"texts\":[\"Rev ref\",\"S-002\",\"Rev A\"],\"dashed\":false,\"stroke\":\"#26343d\",\"fill\":\"#fffefa\",\"cx\":229.6,\"cy\":79.9,\"box\":{\"x\":223.60000610351562,\"y\":73.9000015258789,\"w\":12,\"h\":15.095001220703125}}"
+            },
+            {
+              "name": "Rev B was issued",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the callout pinned to Rev A is superseded: dashed, in the warning colour, with the red SUPERSEDED line",
+              "ok": false,
+              "detail": "{\"id\":\"343bc3de-fcc1-4ed8-b0b8-0750e5a75bb6\",\"state\":\"superseded\",\"texts\":[\"Rev ref\",\"S-002\",\"Rev A\",\"SUPERSEDED\"],\"dashed\":false,\"stroke\":\"#26343d\",\"fill\":\"#fffefa\",\"cx\":229.6,\"cy\":79.9,\"box\":{\"x\":222.56947326660156,\"y\":73.9000015258789,\"w\":13.674423217773438,\"h\":17.49500274658203}}"
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "the callout pinned to Rev A is superseded: dashed, in the warning colour, with the red SUPERSEDED line",
+          "failure": "the callout pinned to Rev A is superseded: dashed, in the warning colour, with the red SUPERSEDED line: {\"id\":\"343bc3de-fcc1-4ed8-b0b8-0750e5a75bb6\",\"state\":\"superseded\",\"texts\":[\"Rev ref\",\"S-002\",\"Rev A\",\"SUPERSEDED\"],\"dashed\":false,\"stroke\":\"#26343d\",\"fill\":\"#fffefa\",\"cx\":229.6,\"cy\":79.9,\"box\":{\"x\":222.56947326660156,\"y\":73.9000015258789,\"w\":13.674423217773438,\"h\":17.49500274658203}}"
+        },
+        {
+          "name": "desktop-1280x800",
+          "scenario": "winansi",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "the sheet PDF is exported although the label holds a character its font cannot draw",
+              "ok": false,
+              "detail": "Error: WinAnsi cannot encode \"?\" (0x2713)\nx"
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "the sheet PDF is exported although the label holds a character its font cannot draw",
+          "failure": "the sheet PDF is exported although the label holds a character its font cannot draw: Error: WinAnsi cannot encode \"?\" (0x2713)\nx"
+        },
+        {
+          "name": "desktop-1280x800",
+          "scenario": "legacy",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "Detail 3 is placed at 100, 80",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the saved place is 600, 400 on a 420 x 297 sheet",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the callout is drawn inside the frame, at the nearest place the paper accepts",
+              "ok": false,
+              "detail": "{\"id\":\"a4e0eaed-6025-4a45-b0ee-df8bcb2ebc3e\",\"state\":\"ok\",\"texts\":[\"Detail 3\",\"S-002\"],\"dashed\":false,\"stroke\":\"#26343d\",\"fill\":\"#fffefa\",\"cx\":600,\"cy\":400,\"box\":{\"x\":594,\"y\":394,\"w\":12,\"h\":12}}"
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "the callout is drawn inside the frame, at the nearest place the paper accepts",
+          "failure": "the callout is drawn inside the frame, at the nearest place the paper accepts: {\"id\":\"a4e0eaed-6025-4a45-b0ee-df8bcb2ebc3e\",\"state\":\"ok\",\"texts\":[\"Detail 3\",\"S-002\"],\"dashed\":false,\"stroke\":\"#26343d\",\"fill\":\"#fffefa\",\"cx\":600,\"cy\":400,\"box\":{\"x\":594,\"y\":394,\"w\":12,\"h\":12}}"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "scenario": "limit",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "Rev A was issued",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the pinned callout was placed near the lowest place the rules allow on A3",
+              "ok": true,
+              "detail": "{\"id\":\"03833e88-11bf-48c3-bdfc-acaa7ba7c92c\",\"state\":\"ok\",\"texts\":[\"Rev ref\",\"S-002\",\"Rev A\"],\"dashed\":false,\"stroke\":\"#26343d\",\"fill\":\"#fffefa\",\"cx\":199.2,\"cy\":240.3,\"box\":{\"x\":193.1999969482422,\"y\":234.3000030517578,\"w\":12,\"h\":15.396957397460938}}"
+            },
+            {
+              "name": "a place lower than that, where its captions would cross the title block, is refused with the frame message",
+              "ok": false,
+              "detail": ""
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "a place lower than that, where its captions would cross the title block, is refused with the frame message",
+          "failure": "a place lower than that, where its captions would cross the title block, is refused with the frame message"
+        },
+        {
+          "name": "tablet-834x1112",
+          "scenario": "superseded",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "the bare sheet was exported, to count what the callouts add",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "Rev A was issued",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "while Rev A is the current issue the pinned callout is trusted: solid, no warning",
+              "ok": true,
+              "detail": "{\"id\":\"d0223fa8-a62b-4eb2-a04f-37885149ddf4\",\"state\":\"ok\",\"texts\":[\"Rev ref\",\"S-002\",\"Rev A\"],\"dashed\":false,\"stroke\":\"#26343d\",\"fill\":\"#fffefa\",\"cx\":229.5,\"cy\":79.5,\"box\":{\"x\":223.5,\"y\":73.5,\"w\":12,\"h\":15.396980285644531}}"
+            },
+            {
+              "name": "Rev B was issued",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the callout pinned to Rev A is superseded: dashed, in the warning colour, with the red SUPERSEDED line",
+              "ok": false,
+              "detail": "{\"id\":\"d0223fa8-a62b-4eb2-a04f-37885149ddf4\",\"state\":\"superseded\",\"texts\":[\"Rev ref\",\"S-002\",\"Rev A\",\"SUPERSEDED\"],\"dashed\":false,\"stroke\":\"#26343d\",\"fill\":\"#fffefa\",\"cx\":229.5,\"cy\":79.5,\"box\":{\"x\":222.16526794433594,\"y\":73.5,\"w\":14.091293334960938,\"h\":17.796981811523438}}"
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "the callout pinned to Rev A is superseded: dashed, in the warning colour, with the red SUPERSEDED line",
+          "failure": "the callout pinned to Rev A is superseded: dashed, in the warning colour, with the red SUPERSEDED line: {\"id\":\"d0223fa8-a62b-4eb2-a04f-37885149ddf4\",\"state\":\"superseded\",\"texts\":[\"Rev ref\",\"S-002\",\"Rev A\",\"SUPERSEDED\"],\"dashed\":false,\"stroke\":\"#26343d\",\"fill\":\"#fffefa\",\"cx\":229.5,\"cy\":79.5,\"box\":{\"x\":222.16526794433594,\"y\":73.5,\"w\":14.091293334960938,\"h\":17.796981811523438}}"
+        },
+        {
+          "name": "tablet-834x1112",
+          "scenario": "winansi",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "the sheet PDF is exported although the label holds a character its font cannot draw",
+              "ok": false,
+              "detail": "Error: WinAnsi cannot encode \"?\" (0x2713)\nx"
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "the sheet PDF is exported although the label holds a character its font cannot draw",
+          "failure": "the sheet PDF is exported although the label holds a character its font cannot draw: Error: WinAnsi cannot encode \"?\" (0x2713)\nx"
+        },
+        {
+          "name": "tablet-834x1112",
+          "scenario": "legacy",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "Detail 3 is placed at 100, 80",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the saved place is 600, 400 on a 420 x 297 sheet",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the callout is drawn inside the frame, at the nearest place the paper accepts",
+              "ok": false,
+              "detail": "{\"id\":\"7eebc216-e9cb-48b6-8d27-06f4ce83eb66\",\"state\":\"ok\",\"texts\":[\"Detail 3\",\"S-002\"],\"dashed\":false,\"stroke\":\"#26343d\",\"fill\":\"#fffefa\",\"cx\":600,\"cy\":400,\"box\":{\"x\":594,\"y\":394,\"w\":12,\"h\":12}}"
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "the callout is drawn inside the frame, at the nearest place the paper accepts",
+          "failure": "the callout is drawn inside the frame, at the nearest place the paper accepts: {\"id\":\"7eebc216-e9cb-48b6-8d27-06f4ce83eb66\",\"state\":\"ok\",\"texts\":[\"Detail 3\",\"S-002\"],\"dashed\":false,\"stroke\":\"#26343d\",\"fill\":\"#fffefa\",\"cx\":600,\"cy\":400,\"box\":{\"x\":594,\"y\":394,\"w\":12,\"h\":12}}"
+        }
+      ]
+    }
+  ],
+  "exports": [
+    {
+      "kind": "sheet PDF before any callout is placed",
+      "file": "runs-red-callouts/desktop-1280x800/sheet-A-101-bare.pdf",
+      "viewport": "desktop-1280x800",
+      "bytes": 6259,
+      "sha256": "9ad62659e17d30427515ef1c90e2afa48349a31ac15d70a51a197d89f30321f6"
+    },
+    {
+      "kind": "issue-set PDF, Rev B",
+      "file": "runs-red-callouts/desktop-1280x800/issue-set-rev-B.pdf",
+      "viewport": "desktop-1280x800",
+      "bytes": 13136,
+      "sha256": "150e263c4a6ef28ce2f91485853204ee67b3521d029baacb78947a404e62f4a7"
+    },
+    {
+      "kind": "sheet PDF before any callout is placed",
+      "file": "runs-red-callouts/tablet-834x1112/sheet-A-101-bare.pdf",
+      "viewport": "tablet-834x1112",
+      "bytes": 6258,
+      "sha256": "8f4afc21af58c92331fe04f871aa56a42efc16e42bf56c7eccd8d04d34558244"
+    },
+    {
+      "kind": "issue-set PDF, Rev B",
+      "file": "runs-red-callouts/tablet-834x1112/issue-set-rev-B.pdf",
+      "viewport": "tablet-834x1112",
+      "bytes": 13141,
+      "sha256": "85bffbd2a1859df93c1ed3201a56e1f8e806e618e113dc97e5dc816da55659ff"
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-callouts/desktop-1280x800/red-state-limit.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 67156,
+      "sha256": "360b30fd34496216cda02fc26effcda2c0155224172394d24e34762ad9e43316"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-callouts/desktop-1280x800/red-state-superseded.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 76187,
+      "sha256": "ac219d8af107353e7daf258aa04675c890f419325d9201eb8d1b4ef65421c5bf"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-callouts/desktop-1280x800/red-state-winansi.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 80574,
+      "sha256": "1252eefb39be4eaa4b3b378a464a1b6f77fcf27919b82392717271157dacc547"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-callouts/desktop-1280x800/red-state-legacy.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 98867,
+      "sha256": "8c06867578ee6f490aa068605bca8df193c66ef1496ba346ec312e2cc4b6c12d"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-callouts/tablet-834x1112/red-state-limit.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 101743,
+      "sha256": "636c211a6c418b572e0e5321335bdcd97aa677c560e1ac011f4680c1c23a2656"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-callouts/tablet-834x1112/red-state-superseded.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 84207,
+      "sha256": "4e9f789f8df06a272e3734dd640aa00e9458d02658d2f170c5019ea97cde36af"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-callouts/tablet-834x1112/red-state-winansi.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 107272,
+      "sha256": "ca1948a753dab9a52330024b9a552ad03d2403b6fb07a8225a1062da20509cd5"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-callouts/tablet-834x1112/red-state-legacy.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 113284,
+      "sha256": "4fc24be61ddb12e7e8ab7f52687a9b8f03afefcdc9d6ae1fa89af8aa0734ae8a"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "redFailures": [
+    {
+      "vp": "desktop-1280x800",
+      "name": "limit",
+      "failedAt": "a place lower than that, where its captions would cross the title block, is refused with the frame message"
+    },
+    {
+      "vp": "desktop-1280x800",
+      "name": "superseded",
+      "failedAt": "the callout pinned to Rev A is superseded: dashed, in the warning colour, with the red SUPERSEDED line"
+    },
+    {
+      "vp": "desktop-1280x800",
+      "name": "winansi",
+      "failedAt": "the sheet PDF is exported although the label holds a character its font cannot draw"
+    },
+    {
+      "vp": "desktop-1280x800",
+      "name": "legacy",
+      "failedAt": "the callout is drawn inside the frame, at the nearest place the paper accepts"
+    },
+    {
+      "vp": "tablet-834x1112",
+      "name": "limit",
+      "failedAt": "a place lower than that, where its captions would cross the title block, is refused with the frame message"
+    },
+    {
+      "vp": "tablet-834x1112",
+      "name": "superseded",
+      "failedAt": "the callout pinned to Rev A is superseded: dashed, in the warning colour, with the red SUPERSEDED line"
+    },
+    {
+      "vp": "tablet-834x1112",
+      "name": "winansi",
+      "failedAt": "the sheet PDF is exported although the label holds a character its font cannot draw"
+    },
+    {
+      "vp": "tablet-834x1112",
+      "name": "legacy",
+      "failedAt": "the callout is drawn inside the frame, at the nearest place the paper accepts"
+    }
+  ],
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "scenario": "limit",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "Rev A was issued",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the pinned callout was placed near the lowest place the rules allow on A3",
+          "ok": true,
+          "detail": "{\"id\":\"25d1fe81-c684-406b-a720-f95f66ea2b91\",\"state\":\"ok\",\"texts\":[\"Rev ref\",\"S-002\",\"Rev A\"],\"dashed\":false,\"stroke\":\"#26343d\",\"fill\":\"#fffefa\",\"cx\":199.9,\"cy\":240.7,\"box\":{\"x\":193.89999389648438,\"y\":234.6999969482422,\"w\":12,\"h\":15.095016479492188}}"
+        },
+        {
+          "name": "a place lower than that, where its captions would cross the title block, is refused with the frame message",
+          "ok": false,
+          "detail": ""
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "a place lower than that, where its captions would cross the title block, is refused with the frame message",
+      "failure": "a place lower than that, where its captions would cross the title block, is refused with the frame message"
+    },
+    {
+      "name": "desktop-1280x800",
+      "scenario": "superseded",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "the bare sheet was exported, to count what the callouts add",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "Rev A was issued",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "while Rev A is the current issue the pinned callout is trusted: solid, no warning",
+          "ok": true,
+          "detail": "{\"id\":\"343bc3de-fcc1-4ed8-b0b8-0750e5a75bb6\",\"state\":\"ok\",\"texts\":[\"Rev ref\",\"S-002\",\"Rev A\"],\"dashed\":false,\"stroke\":\"#26343d\",\"fill\":\"#fffefa\",\"cx\":229.6,\"cy\":79.9,\"box\":{\"x\":223.60000610351562,\"y\":73.9000015258789,\"w\":12,\"h\":15.095001220703125}}"
+        },
+        {
+          "name": "Rev B was issued",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the callout pinned to Rev A is superseded: dashed, in the warning colour, with the red SUPERSEDED line",
+          "ok": false,
+          "detail": "{\"id\":\"343bc3de-fcc1-4ed8-b0b8-0750e5a75bb6\",\"state\":\"superseded\",\"texts\":[\"Rev ref\",\"S-002\",\"Rev A\",\"SUPERSEDED\"],\"dashed\":false,\"stroke\":\"#26343d\",\"fill\":\"#fffefa\",\"cx\":229.6,\"cy\":79.9,\"box\":{\"x\":222.56947326660156,\"y\":73.9000015258789,\"w\":13.674423217773438,\"h\":17.49500274658203}}"
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "the callout pinned to Rev A is superseded: dashed, in the warning colour, with the red SUPERSEDED line",
+      "failure": "the callout pinned to Rev A is superseded: dashed, in the warning colour, with the red SUPERSEDED line: {\"id\":\"343bc3de-fcc1-4ed8-b0b8-0750e5a75bb6\",\"state\":\"superseded\",\"texts\":[\"Rev ref\",\"S-002\",\"Rev A\",\"SUPERSEDED\"],\"dashed\":false,\"stroke\":\"#26343d\",\"fill\":\"#fffefa\",\"cx\":229.6,\"cy\":79.9,\"box\":{\"x\":222.56947326660156,\"y\":73.9000015258789,\"w\":13.674423217773438,\"h\":17.49500274658203}}"
+    },
+    {
+      "name": "desktop-1280x800",
+      "scenario": "winansi",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "the sheet PDF is exported although the label holds a character its font cannot draw",
+          "ok": false,
+          "detail": "Error: WinAnsi cannot encode \"?\" (0x2713)\nx"
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "the sheet PDF is exported although the label holds a character its font cannot draw",
+      "failure": "the sheet PDF is exported although the label holds a character its font cannot draw: Error: WinAnsi cannot encode \"?\" (0x2713)\nx"
+    },
+    {
+      "name": "desktop-1280x800",
+      "scenario": "legacy",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "Detail 3 is placed at 100, 80",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the saved place is 600, 400 on a 420 x 297 sheet",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the callout is drawn inside the frame, at the nearest place the paper accepts",
+          "ok": false,
+          "detail": "{\"id\":\"a4e0eaed-6025-4a45-b0ee-df8bcb2ebc3e\",\"state\":\"ok\",\"texts\":[\"Detail 3\",\"S-002\"],\"dashed\":false,\"stroke\":\"#26343d\",\"fill\":\"#fffefa\",\"cx\":600,\"cy\":400,\"box\":{\"x\":594,\"y\":394,\"w\":12,\"h\":12}}"
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "the callout is drawn inside the frame, at the nearest place the paper accepts",
+      "failure": "the callout is drawn inside the frame, at the nearest place the paper accepts: {\"id\":\"a4e0eaed-6025-4a45-b0ee-df8bcb2ebc3e\",\"state\":\"ok\",\"texts\":[\"Detail 3\",\"S-002\"],\"dashed\":false,\"stroke\":\"#26343d\",\"fill\":\"#fffefa\",\"cx\":600,\"cy\":400,\"box\":{\"x\":594,\"y\":394,\"w\":12,\"h\":12}}"
+    },
+    {
+      "name": "tablet-834x1112",
+      "scenario": "limit",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "Rev A was issued",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the pinned callout was placed near the lowest place the rules allow on A3",
+          "ok": true,
+          "detail": "{\"id\":\"03833e88-11bf-48c3-bdfc-acaa7ba7c92c\",\"state\":\"ok\",\"texts\":[\"Rev ref\",\"S-002\",\"Rev A\"],\"dashed\":false,\"stroke\":\"#26343d\",\"fill\":\"#fffefa\",\"cx\":199.2,\"cy\":240.3,\"box\":{\"x\":193.1999969482422,\"y\":234.3000030517578,\"w\":12,\"h\":15.396957397460938}}"
+        },
+        {
+          "name": "a place lower than that, where its captions would cross the title block, is refused with the frame message",
+          "ok": false,
+          "detail": ""
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "a place lower than that, where its captions would cross the title block, is refused with the frame message",
+      "failure": "a place lower than that, where its captions would cross the title block, is refused with the frame message"
+    },
+    {
+      "name": "tablet-834x1112",
+      "scenario": "superseded",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "the bare sheet was exported, to count what the callouts add",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "Rev A was issued",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "while Rev A is the current issue the pinned callout is trusted: solid, no warning",
+          "ok": true,
+          "detail": "{\"id\":\"d0223fa8-a62b-4eb2-a04f-37885149ddf4\",\"state\":\"ok\",\"texts\":[\"Rev ref\",\"S-002\",\"Rev A\"],\"dashed\":false,\"stroke\":\"#26343d\",\"fill\":\"#fffefa\",\"cx\":229.5,\"cy\":79.5,\"box\":{\"x\":223.5,\"y\":73.5,\"w\":12,\"h\":15.396980285644531}}"
+        },
+        {
+          "name": "Rev B was issued",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the callout pinned to Rev A is superseded: dashed, in the warning colour, with the red SUPERSEDED line",
+          "ok": false,
+          "detail": "{\"id\":\"d0223fa8-a62b-4eb2-a04f-37885149ddf4\",\"state\":\"superseded\",\"texts\":[\"Rev ref\",\"S-002\",\"Rev A\",\"SUPERSEDED\"],\"dashed\":false,\"stroke\":\"#26343d\",\"fill\":\"#fffefa\",\"cx\":229.5,\"cy\":79.5,\"box\":{\"x\":222.16526794433594,\"y\":73.5,\"w\":14.091293334960938,\"h\":17.796981811523438}}"
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "the callout pinned to Rev A is superseded: dashed, in the warning colour, with the red SUPERSEDED line",
+      "failure": "the callout pinned to Rev A is superseded: dashed, in the warning colour, with the red SUPERSEDED line: {\"id\":\"d0223fa8-a62b-4eb2-a04f-37885149ddf4\",\"state\":\"superseded\",\"texts\":[\"Rev ref\",\"S-002\",\"Rev A\",\"SUPERSEDED\"],\"dashed\":false,\"stroke\":\"#26343d\",\"fill\":\"#fffefa\",\"cx\":229.5,\"cy\":79.5,\"box\":{\"x\":222.16526794433594,\"y\":73.5,\"w\":14.091293334960938,\"h\":17.796981811523438}}"
+    },
+    {
+      "name": "tablet-834x1112",
+      "scenario": "winansi",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "the sheet PDF is exported although the label holds a character its font cannot draw",
+          "ok": false,
+          "detail": "Error: WinAnsi cannot encode \"?\" (0x2713)\nx"
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "the sheet PDF is exported although the label holds a character its font cannot draw",
+      "failure": "the sheet PDF is exported although the label holds a character its font cannot draw: Error: WinAnsi cannot encode \"?\" (0x2713)\nx"
+    },
+    {
+      "name": "tablet-834x1112",
+      "scenario": "legacy",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "Detail 3 is placed at 100, 80",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the saved place is 600, 400 on a 420 x 297 sheet",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the callout is drawn inside the frame, at the nearest place the paper accepts",
+          "ok": false,
+          "detail": "{\"id\":\"7eebc216-e9cb-48b6-8d27-06f4ce83eb66\",\"state\":\"ok\",\"texts\":[\"Detail 3\",\"S-002\"],\"dashed\":false,\"stroke\":\"#26343d\",\"fill\":\"#fffefa\",\"cx\":600,\"cy\":400,\"box\":{\"x\":594,\"y\":394,\"w\":12,\"h\":12}}"
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "the callout is drawn inside the frame, at the nearest place the paper accepts",
+      "failure": "the callout is drawn inside the frame, at the nearest place the paper accepts: {\"id\":\"7eebc216-e9cb-48b6-8d27-06f4ce83eb66\",\"state\":\"ok\",\"texts\":[\"Detail 3\",\"S-002\"],\"dashed\":false,\"stroke\":\"#26343d\",\"fill\":\"#fffefa\",\"cx\":600,\"cy\":400,\"box\":{\"x\":594,\"y\":394,\"w\":12,\"h\":12}}"
+    }
+  ],
+  "finishedAt": "2026-10-28T04:29:17.728Z"
+}

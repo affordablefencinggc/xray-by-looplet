@@ -1,5 +1,11 @@
 D-12 callouts and PDF links: gate results on the branch tip (plain text, real numbers)
 
+NOTE 2026-10-28: these are the numbers as they stood at commit 73529502. The independent review corrected the note and the code; the current numbers, with the fixes, are in
+../../2026-10-28-d12-fixes/tests/gates.txt. Corrections to what this file says: item 8 "real pointer and keyboard events" held for placing, clicking, Undo and Redo, the issue
+checkboxes and the revision field only (the reference form was filled with fill() and selectOption()); item 9's 17 breaks ran against the two unit suites only (the browser's only
+break was the previous sheets.ts); item 10's "resolves to the third page (the S-002 sheet)" was a page-index check, the page identity was not checked until 2026-10-28 (it now is, with a
+self-test that fails).
+
 Branch: feature/editor-sheet-callouts in C:\repos\xray-engine-w-editor
 Based on: e6fe47a5 (Merge w-plan feature/plan-opening-evidence)
 Code commits: 431537c8, e599b609, 107e13bc, 73529502. Tip when the gates ran: 73529502, no uncommitted change under src, planning or scripts.

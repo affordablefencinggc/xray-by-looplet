@@ -7,6 +7,37 @@ keyboard events. No production, native or hardware claim.
 Branch `feature/editor-sheet-callouts` (clone `C:\repos\xray-engine-w-editor`), based on e6fe47a5. Code commits 431537c8, e599b609, 107e13bc, 73529502.
 Gates and every number below are in `tests/gates.txt`.
 
+## Corrections (2026-10-28, independent review)
+
+The review found things in this note, and in the code it describes, that were wrong. Each is named here with where it is resolved. The fixes and their proof are in
+`proof/growth/2026-10-28-d12-fixes/README.md` (branch `feature/editor-callouts-fixes`, code commits bad9e3e9c and 56442b996). The text below is left as it was written, except where it says
+"corrected" or "replaced".
+
+- **Superseded callouts were solid, not dashed.** "What changed" 2 says a target that cannot be trusted is drawn dashed. Only archived and missing targets were; a callout to a superseded revision had a solid
+  outline and a red caption, and the green result of this package records `"dashed":false` for it. No run had ever drawn a dashed bubble. Fixed in code: superseded, archived and missing are all dashed, in the
+  glyph, in the PDF (a dash pattern) and on the paper, each proved in the new package.
+- **"One glyph function feeds the paper preview (SVG) and the PDF, so they cannot disagree" was true of the shapes and the text only.** The preview filled the bubble with the paper colour and the PDF did not,
+  so a wall or dimension line under a bubble ran through its text in the PDF. The glyph now carries the fill.
+- **"Click a bubble ... and its target opens, as the Open button does" was false for a bubble whose target cannot be opened.** A missing target reported "Opened the referenced issued revision." and opened nothing; an
+  archived one raised the sheet-selection error. The Open button is disabled for both. A click now says the callout cannot be opened and why.
+- **Other defects the review found in the code**, all fixed and proved in the new package: an armed callout survived a change of sheet and could be placed on the other sheet; a smaller paper left callouts off the
+  sheet or in the title block; the lowest allowed place let the caption lines cross the title block; a label, target sheet name or pinned revision holding a character outside the PDF font's set stopped the sheet PDF and
+  every issue-set PDF holding the sheet.
+- **Only the combined "reissued" rule was tested** ("What changed" 5): deleting either half left every test green. Each half now has its own test and its own deliberate break.
+- **The pdf.js link check did not check the page.** The assertion read `includes("S-002") || text.length > 0`; pdf.js returns a sheet's title block as one run ("S-002 | REV A | A3"), so the first half was always
+  false and the second held for any page with text. `tests/pdfjs-links.mjs` now reads the sheet number from the title block of the page the link lands on, and `tests/pdfjs-links-red.mjs` has a second self-test that
+  makes it fail. The page index was and is checked as before.
+- **The 05 crops and the saved PDFs were not recorded in `browser/d12-callouts.json`** ("exports": []). The journey now records each one with its size and sha256.
+- **"Real pointer and keyboard events" overstated the form entry.** Labels were typed with Playwright `fill()` and the sheet, target and revision pickers set with `selectOption()`, which set the value directly. The
+  header of `browser/d12-callouts.mjs` now says so. Placing and clicking callouts, Undo and Redo, the issue checkboxes and the revision field were real events. The new journey types and uses arrow keys.
+- **The "17 deliberate breaks" ran against the two unit suites only.** The browser had one deliberate break (the previous `sheets.ts`), which failed at check 18 at each viewport. The proposed register wording below blurred
+  that; it is replaced by the wording in the new package. Those 17 breaks, with their target text brought up to date, are the first block of `proof/growth/2026-10-28-d12-fixes/tests/red-mutations.mjs`; this
+  package's own `tests/red-mutations.mjs` no longer matches the code (four target lines changed) and is kept as the record of what ran at commits 431537c8 to 73529502.
+- **The References-panel sentence** ("not links inside the exported PDF", listed under "Found outside my slice" below) is fixed in `SheetReferences.tsx`, with the doc comment of `sheetReferenceRules.ts` that said
+  there is no drawn callout.
+- **Limits that the proposed wording left out** ("backed up, restored" was never run, only a JSON round trip in a unit test; the unreadable-references path had no run) are in the new note. The unreadable-references path
+  is now driven in the browser (scenario `unreadable`).
+
 ## The boundary this works on
 
 The register says (Remaining): "there is no drawn callout symbol on the sheet and no hyperlink inside the exported PDF; the register's 'detail callout' is
@@ -52,10 +83,10 @@ Files: new `sheetCalloutPlacements.ts`, `sheetCallouts.ts`, `useSheetCallouts.ts
 |---|---|---|
 | Unit tests | `src/studio/architect/sheetExport.test.ts`, `issueSet.test.ts` | 36 pass (29 before, 7 new) |
 | Deliberate breaks | `tests/red-mutations.mjs` / `.json` | 17 of 17 turn at least one D-12 test red; restored 36/36 |
-| Browser journey, green | `browser/d12-callouts.mjs` / `d12-callouts.json` | 34 checks pass at each viewport, 0 browser errors, commit 73529502 |
+| Browser journey, green | `browser/d12-callouts.mjs` / `d12-callouts.json` | 34 checks pass at each viewport, 0 browser errors. First run at commit 73529502; re-run 2026-10-28 on the fixed tree (56442b996) with the same 34 checks, and the saved PDFs and the 05 crop are now recorded in the result (8 files, 4 a viewport, with their sha256) |
 | Browser journey, red | `browser/d12-callouts.red.json` | previous `sheets.ts`: 17 pass, then both fail "the sheet PDF prints Detail 3 and S-002" |
-| PDFs read by pdf.js | `tests/pdfjs-links.mjs` / `.json` | link resolves to the S-002 page, 12 x 12 mm, both viewports |
-| pdf.js reader self-test | `tests/pdfjs-links-red.mjs` / `.json` | a copy with the link pointed at the wrong page is rejected |
+| PDFs read by pdf.js | `tests/pdfjs-links.mjs` / `.json` | link resolves to page 3, the page whose title block reads S-002 (checked from 2026-10-28; before that only the page index was), 12 x 12 mm, both viewports; the PDFs read are the re-run's |
+| pdf.js reader self-tests | `tests/pdfjs-links-red.mjs` / `.json` | a copy with the link pointed at the wrong page is rejected; the reader told to expect S-003 on the page the link lands on is rejected on the page identity (second case added 2026-10-28) |
 
 The browser journey, in order: add two sheets (S-002, S-003) and two references through the form; both listed as not placed and none on the paper; arm one and
 see the cursor and the line; click: the bubble is on the paper, trusted (not dashed, no warning), within a screen pixel of the click; the list says where; a
@@ -76,8 +107,8 @@ and crop the bubbles.
 - `02-callouts-on-the-paper.png`: the A3 paper preview with the plan (STUDIO, WORKSHOP). Two bubbles: "Detail 3 / S-002" outside the left wall, "Section A /
   S-003" inside the studio. At 1:1 the text is tiny; the tablet bubbles are small circles at the same paper positions and their text is not legible at that size.
 - `03-pinned-callout-rev-a.png`: a third bubble to the right, "Rev ref / S-002" with the caption "Rev A" under it. The form says revision A.
-- `04-pinned-callout-superseded.png`: the same third bubble after Rev B is recorded: a second, red caption under "Rev A" (tiny). The form says revision B and
-  the title block reads REV B.
+- `04-pinned-callout-superseded.png`: the same third bubble after Rev B is recorded. Re-run 2026-10-28 on the fixed code: its outline is now dashed in the warning colour, with "Rev A" and a red
+  "SUPERSEDED" under it (tiny); in the first run of this note the outline was solid. The form says revision B and the title block reads REV B.
 - `05-sheet-pdf-bubbles-3x.png`: the exported sheet PDF drawn by the app's viewer at 3x and cropped: two circles, each split by a horizontal divider, "Detail 3"
   over "S-002" and "Section A" over "S-003", crisp vector lines, text centred in each half. This is the legible evidence of the symbol.
 - `runs-red/*/01-...png` and `02-...png`: the red run, with the previous `sheets.ts` under the current screen. They look like the green ones (the screen is at the
@@ -99,8 +130,8 @@ and crop the bubbles.
   drawn and is dropped the next time a callout is placed.
 - A bubble opens by click only. The keyboard route to the same target is the Open button in Cross-sheet references, and the placer's rows and buttons are the
   keyboard route to placing. The paper itself is one `role=img`, so the bubbles are not separate stops for assistive technology.
-- The "references unreadable" path (the placer shows the problem and disables placing; an issue is made without callouts and says so) is in the code, but no
-  unit test or browser run drives it.
+- The "references unreadable" path (the placer shows the problem and disables placing; an issue is made without callouts and says so) was in the code with no unit test or browser run driving it.
+  (Corrected 2026-10-28: the new journey's scenario `unreadable` drives it at both viewports.)
 - No PDF reader window followed a link. pdf.js, a second reader, resolves the destination from the file; that is not a click in Acrobat, Preview or Edge.
 - One synthetic design, two window sizes, headless Chromium. No paper print.
 - My choices, not a drafting standard: 6 mm radius, label 9 and number 8 characters, bubbles at least 14 mm from the paper edge and above the title block. The
@@ -110,7 +141,7 @@ and crop the bubbles.
 
 - `SheetReferences.tsx` line 37 still says "These are records in the sheet register, not links inside the exported PDF." After this change that is only half true.
   Suggested wording once w-storage releases the file: "Place a reference on the sheet (Callouts on this sheet) to print it as a callout. In an issued PDF set, a callout to
-  another sheet of that issue is a link."
+  another sheet of that issue is a link." (Done 2026-10-28 with that wording, once the file was released; the screen shows it in capture `09-references-panel-sentence.png` of the new package.)
 - A reader that finds PDF content with a pattern over the raw bytes ("stream" to "endstream") drops a stream whose last compressed byte is a carriage return
   (the byte is taken for part of the delimiter). My first reader did this and reported the Rev B page as having no text. The existing `contentOperators` in
   `pdfStyleParity.test.ts` and the C-13 `pdf-marks.mjs` read bytes that way and can have the same hole; the D-12 readers go through pdf-lib instead.
@@ -119,20 +150,11 @@ and crop the bubbles.
 - On this branch the proof pins of C-13, Q-07 and Q-10 (and D-12 itself) show stale because of `ArchitectSheets.tsx` and `sheets.ts`. All four are partial, so no
   verified row moves.
 
-## Proposed register wording (D-12, not applied; the row stays partial)
+## Proposed register wording (replaced 2026-10-28)
 
-State: partial (D-12 callouts, 2026-10-27; Jev review pending). Design > Architectural workspace > Drawing sheets > Callouts on this sheet lists each
-cross-sheet reference made on the active sheet. Place <label> on the sheet, then a click on the paper puts a 12 mm detail bubble there: the tag above a divider, the
-target's printed sheet number below, a pinned reference's revision beneath, and SUPERSEDED, TARGET ARCHIVED or TARGET MISSING in red (dashed outline) when the target
-cannot be trusted. A click in the title block is refused with a reason. The place is part of the design: saved, backed up, restored, undone and redone with it.
-The exported sheet PDF prints each bubble where it was placed. In the issued PDF set a callout to a live sheet in the same issue is a link annotation over its
-bubble that pdf.js resolves to that sheet's page; a callout to a sheet outside the issue, or pinned to an earlier revision, is printed and is not a link, and a
-callout pinned to a revision that the issue being made supersedes is printed SUPERSEDED. Clicking a bubble on the paper opens its target. In the browser at both
-viewports (34 checks each) and in 36 unit tests, 17 deliberate breaks each turn a test red. Code commits 431537c8, e599b609, 107e13bc, 73529502 (replace with the
-merge commit). Proof: `proof/growth/2026-10-27-d12-callouts-links/README.md`.
-Remaining: Partial: a reference points at a whole sheet, not at a detail or a place on it, and is made in the form and then placed, not made by clicking on
-drawing content; the Section tool still stores no target; links exist only in the issued PDF set and only to live sheets of that issue (not in a single-sheet PDF,
-not in re-created earlier issues); no PDF reader window followed a link; a bubble opens by click only; the references record is still browser-local.
+The wording that stood here said that a superseded target is drawn with a dashed outline (it was not), that the place is "backed up, restored" (no backup or restore was run), and that "17 deliberate breaks
+each turn a test red" in the browser and in 36 unit tests (the 17 ran against the two unit suites only; the browser had one break). Do not apply it. The corrected wording is in
+`proof/growth/2026-10-28-d12-fixes/README.md`, section "Proposed register wording".
 
 ## Reproduce
 
@@ -142,6 +164,6 @@ From the clone, with its dev server on 8127 (`node scripts/with-app-env.mjs vite
     node proof/growth/2026-10-27-d12-callouts-links/browser/d12-callouts.mjs http://127.0.0.1:8127/
     node proof/growth/2026-10-27-d12-callouts-links/tests/pdfjs-links.mjs
     node proof/growth/2026-10-27-d12-callouts-links/tests/pdfjs-links-red.mjs
-    node proof/growth/2026-10-27-d12-callouts-links/tests/red-mutations.mjs
+    node proof/growth/2026-10-27-d12-callouts-links/tests/red-mutations.mjs      (historical: four of its 17 target lines no longer exist; run proof/growth/2026-10-28-d12-fixes/tests/red-mutations.mjs instead, which holds all 17 with current text)
 
 The red browser run is `--expect-red` with the previous `sheets.ts` put back (`git show e6fe47a5:src/studio/architect/sheets.ts`) and restored afterwards.

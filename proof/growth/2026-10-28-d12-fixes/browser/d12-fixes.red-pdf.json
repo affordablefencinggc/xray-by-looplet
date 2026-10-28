@@ -1,0 +1,390 @@
+{
+  "schema": "xray.d12.fixes/v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "mode": "expect-red-pdf",
+  "startedAt": "2026-10-28T04:29:25.575Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "56442b9963ea2b0baf94fd38fb4c3b7f9e0b40ca",
+    "subject": "docs(D-12): the doc comment of sheetReferenceRules.ts no longer says there is no drawn callout bubble",
+    "changes": "M src/studio/architect/sheets.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "scenario": "superseded",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "the bare sheet was exported, to count what the callouts add",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "Rev A was issued",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "while Rev A is the current issue the pinned callout is trusted: solid, no warning",
+              "ok": true,
+              "detail": "{\"id\":\"9f62bbd5-29e6-45c6-8746-9a2f5a960030\",\"state\":\"ok\",\"texts\":[\"Rev ref\",\"S-002\",\"Rev A\"],\"dashed\":false,\"stroke\":\"#26343d\",\"fill\":\"#fffefa\",\"cx\":229.6,\"cy\":79.9,\"box\":{\"x\":223.60000610351562,\"y\":73.9000015258789,\"w\":12,\"h\":15.095001220703125}}"
+            },
+            {
+              "name": "Rev B was issued",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the callout pinned to Rev A is superseded: dashed, in the warning colour, with the red SUPERSEDED line",
+              "ok": true,
+              "detail": "{\"id\":\"9f62bbd5-29e6-45c6-8746-9a2f5a960030\",\"state\":\"superseded\",\"texts\":[\"Rev ref\",\"S-002\",\"Rev A\",\"SUPERSEDED\"],\"dashed\":true,\"stroke\":\"#a61f1f\",\"fill\":\"#fffefa\",\"cx\":229.6,\"cy\":79.9,\"box\":{\"x\":222.56947326660156,\"y\":73.9000015258789,\"w\":13.674423217773438,\"h\":17.49500274658203}}"
+            },
+            {
+              "name": "the callout to the live sheet beside it is still solid",
+              "ok": true,
+              "detail": "{\"id\":\"444f199f-991c-4a23-81f2-438e4f86bfd7\",\"state\":\"ok\",\"texts\":[\"Detail 3\",\"S-002\"],\"dashed\":false,\"stroke\":\"#26343d\",\"fill\":\"#fffefa\",\"cx\":99.9,\"cy\":79.5,\"box\":{\"x\":93.9000015258789,\"y\":73.5,\"w\":12,\"h\":12}}"
+            },
+            {
+              "name": "on the paper both bubbles are filled with the paper colour",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the issue-set PDF strokes exactly one bubble with a dash pattern: the superseded one",
+              "ok": true,
+              "detail": "1"
+            },
+            {
+              "name": "the sheet PDF was exported",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the sheet PDF fills both bubbles with the paper colour and strokes them in the same operation (the bare sheet had none)",
+              "ok": false,
+              "detail": "10 against 10 on the bare sheet"
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "the sheet PDF fills both bubbles with the paper colour and strokes them in the same operation (the bare sheet had none)",
+          "failure": "the sheet PDF fills both bubbles with the paper colour and strokes them in the same operation (the bare sheet had none): 10 against 10 on the bare sheet"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "scenario": "superseded",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "the bare sheet was exported, to count what the callouts add",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "Rev A was issued",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "while Rev A is the current issue the pinned callout is trusted: solid, no warning",
+              "ok": true,
+              "detail": "{\"id\":\"9227be4c-1491-4ef6-8457-a9df8c07df27\",\"state\":\"ok\",\"texts\":[\"Rev ref\",\"S-002\",\"Rev A\"],\"dashed\":false,\"stroke\":\"#26343d\",\"fill\":\"#fffefa\",\"cx\":229.5,\"cy\":79.5,\"box\":{\"x\":223.5,\"y\":73.5,\"w\":12,\"h\":15.396980285644531}}"
+            },
+            {
+              "name": "Rev B was issued",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the callout pinned to Rev A is superseded: dashed, in the warning colour, with the red SUPERSEDED line",
+              "ok": true,
+              "detail": "{\"id\":\"9227be4c-1491-4ef6-8457-a9df8c07df27\",\"state\":\"superseded\",\"texts\":[\"Rev ref\",\"S-002\",\"Rev A\",\"SUPERSEDED\"],\"dashed\":true,\"stroke\":\"#a61f1f\",\"fill\":\"#fffefa\",\"cx\":229.5,\"cy\":79.5,\"box\":{\"x\":222.16526794433594,\"y\":73.5,\"w\":14.091293334960938,\"h\":17.796981811523438}}"
+            },
+            {
+              "name": "the callout to the live sheet beside it is still solid",
+              "ok": true,
+              "detail": "{\"id\":\"cf7a500e-e2c2-4f8b-b2ad-369df00c6672\",\"state\":\"ok\",\"texts\":[\"Detail 3\",\"S-002\"],\"dashed\":false,\"stroke\":\"#26343d\",\"fill\":\"#fffefa\",\"cx\":99.6,\"cy\":79.6,\"box\":{\"x\":93.5999984741211,\"y\":73.5999984741211,\"w\":12,\"h\":12}}"
+            },
+            {
+              "name": "on the paper both bubbles are filled with the paper colour",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the issue-set PDF strokes exactly one bubble with a dash pattern: the superseded one",
+              "ok": true,
+              "detail": "1"
+            },
+            {
+              "name": "the sheet PDF was exported",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the sheet PDF fills both bubbles with the paper colour and strokes them in the same operation (the bare sheet had none)",
+              "ok": false,
+              "detail": "10 against 10 on the bare sheet"
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "the sheet PDF fills both bubbles with the paper colour and strokes them in the same operation (the bare sheet had none)",
+          "failure": "the sheet PDF fills both bubbles with the paper colour and strokes them in the same operation (the bare sheet had none): 10 against 10 on the bare sheet"
+        }
+      ]
+    }
+  ],
+  "exports": [
+    {
+      "kind": "sheet PDF before any callout is placed",
+      "file": "runs-red-pdf/desktop-1280x800/sheet-A-101-bare.pdf",
+      "viewport": "desktop-1280x800",
+      "bytes": 6259,
+      "sha256": "f57c60caf76b3ab8e49d769961f358ce25e949c6104c863431d67d4adc6a5716"
+    },
+    {
+      "kind": "issue-set PDF, Rev B",
+      "file": "runs-red-pdf/desktop-1280x800/issue-set-rev-B.pdf",
+      "viewport": "desktop-1280x800",
+      "bytes": 13146,
+      "sha256": "510d67dd38d60c9c87e4cf7f2c101dd00be8627622626ce4a13ba12a0f51d6dd"
+    },
+    {
+      "kind": "sheet PDF, Rev B recorded",
+      "file": "runs-red-pdf/desktop-1280x800/sheet-A-101-rev-B.pdf",
+      "viewport": "desktop-1280x800",
+      "bytes": 6777,
+      "sha256": "88eb7da92e73e15b8f63a23267e65385b3b6a96667d301094820f8d2eb8b424a"
+    },
+    {
+      "kind": "sheet PDF before any callout is placed",
+      "file": "runs-red-pdf/tablet-834x1112/sheet-A-101-bare.pdf",
+      "viewport": "tablet-834x1112",
+      "bytes": 6259,
+      "sha256": "8f9c75eb1ea3dcb6cf78500a9a09f49aa2adf9c5710d6124a26af215281998d1"
+    },
+    {
+      "kind": "issue-set PDF, Rev B",
+      "file": "runs-red-pdf/tablet-834x1112/issue-set-rev-B.pdf",
+      "viewport": "tablet-834x1112",
+      "bytes": 13155,
+      "sha256": "b79113f588c6c33c6732a5f7f9b3ba87ca47ddb5e4e75614690e56c55ddbd8f5"
+    },
+    {
+      "kind": "sheet PDF, Rev B recorded",
+      "file": "runs-red-pdf/tablet-834x1112/sheet-A-101-rev-B.pdf",
+      "viewport": "tablet-834x1112",
+      "bytes": 6779,
+      "sha256": "6c58c961580355c2937f029a7ac091755b2ef9b31743800fa1479caec0a4161d"
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "after Rev B the callout pinned to Rev A is dashed and red beside the solid callout to the live sheet",
+      "file": "runs-red-pdf/desktop-1280x800/05-superseded-callout-dashed.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 68179,
+      "sha256": "df1a799027cda29f0cae45f6245aaec17da339a2c4e2383f7dc21233ce868257"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-pdf/desktop-1280x800/red-state-superseded.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 86278,
+      "sha256": "1cef6a64ef4bbfd9cdb2317fb5e275fefcb1598c4246b4f4bb80ff44aaf7219c"
+    },
+    {
+      "kind": "after Rev B the callout pinned to Rev A is dashed and red beside the solid callout to the live sheet",
+      "file": "runs-red-pdf/tablet-834x1112/05-superseded-callout-dashed.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 102293,
+      "sha256": "e2156993030c3478f3a73b62f1dbcdf588507ecaa82e629415bb738b023abd49"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-pdf/tablet-834x1112/red-state-superseded.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 116033,
+      "sha256": "9bd3f877a09ebd9a81e27f545c851b0fdd15e71ad0be0a3115dd4f13a159e070"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "redFailures": [
+    {
+      "vp": "desktop-1280x800",
+      "name": "superseded",
+      "failedAt": "the sheet PDF fills both bubbles with the paper colour and strokes them in the same operation (the bare sheet had none)"
+    },
+    {
+      "vp": "tablet-834x1112",
+      "name": "superseded",
+      "failedAt": "the sheet PDF fills both bubbles with the paper colour and strokes them in the same operation (the bare sheet had none)"
+    }
+  ],
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "scenario": "superseded",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "the bare sheet was exported, to count what the callouts add",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "Rev A was issued",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "while Rev A is the current issue the pinned callout is trusted: solid, no warning",
+          "ok": true,
+          "detail": "{\"id\":\"9f62bbd5-29e6-45c6-8746-9a2f5a960030\",\"state\":\"ok\",\"texts\":[\"Rev ref\",\"S-002\",\"Rev A\"],\"dashed\":false,\"stroke\":\"#26343d\",\"fill\":\"#fffefa\",\"cx\":229.6,\"cy\":79.9,\"box\":{\"x\":223.60000610351562,\"y\":73.9000015258789,\"w\":12,\"h\":15.095001220703125}}"
+        },
+        {
+          "name": "Rev B was issued",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the callout pinned to Rev A is superseded: dashed, in the warning colour, with the red SUPERSEDED line",
+          "ok": true,
+          "detail": "{\"id\":\"9f62bbd5-29e6-45c6-8746-9a2f5a960030\",\"state\":\"superseded\",\"texts\":[\"Rev ref\",\"S-002\",\"Rev A\",\"SUPERSEDED\"],\"dashed\":true,\"stroke\":\"#a61f1f\",\"fill\":\"#fffefa\",\"cx\":229.6,\"cy\":79.9,\"box\":{\"x\":222.56947326660156,\"y\":73.9000015258789,\"w\":13.674423217773438,\"h\":17.49500274658203}}"
+        },
+        {
+          "name": "the callout to the live sheet beside it is still solid",
+          "ok": true,
+          "detail": "{\"id\":\"444f199f-991c-4a23-81f2-438e4f86bfd7\",\"state\":\"ok\",\"texts\":[\"Detail 3\",\"S-002\"],\"dashed\":false,\"stroke\":\"#26343d\",\"fill\":\"#fffefa\",\"cx\":99.9,\"cy\":79.5,\"box\":{\"x\":93.9000015258789,\"y\":73.5,\"w\":12,\"h\":12}}"
+        },
+        {
+          "name": "on the paper both bubbles are filled with the paper colour",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the issue-set PDF strokes exactly one bubble with a dash pattern: the superseded one",
+          "ok": true,
+          "detail": "1"
+        },
+        {
+          "name": "the sheet PDF was exported",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the sheet PDF fills both bubbles with the paper colour and strokes them in the same operation (the bare sheet had none)",
+          "ok": false,
+          "detail": "10 against 10 on the bare sheet"
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "the sheet PDF fills both bubbles with the paper colour and strokes them in the same operation (the bare sheet had none)",
+      "failure": "the sheet PDF fills both bubbles with the paper colour and strokes them in the same operation (the bare sheet had none): 10 against 10 on the bare sheet"
+    },
+    {
+      "name": "tablet-834x1112",
+      "scenario": "superseded",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "the bare sheet was exported, to count what the callouts add",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "Rev A was issued",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "while Rev A is the current issue the pinned callout is trusted: solid, no warning",
+          "ok": true,
+          "detail": "{\"id\":\"9227be4c-1491-4ef6-8457-a9df8c07df27\",\"state\":\"ok\",\"texts\":[\"Rev ref\",\"S-002\",\"Rev A\"],\"dashed\":false,\"stroke\":\"#26343d\",\"fill\":\"#fffefa\",\"cx\":229.5,\"cy\":79.5,\"box\":{\"x\":223.5,\"y\":73.5,\"w\":12,\"h\":15.396980285644531}}"
+        },
+        {
+          "name": "Rev B was issued",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the callout pinned to Rev A is superseded: dashed, in the warning colour, with the red SUPERSEDED line",
+          "ok": true,
+          "detail": "{\"id\":\"9227be4c-1491-4ef6-8457-a9df8c07df27\",\"state\":\"superseded\",\"texts\":[\"Rev ref\",\"S-002\",\"Rev A\",\"SUPERSEDED\"],\"dashed\":true,\"stroke\":\"#a61f1f\",\"fill\":\"#fffefa\",\"cx\":229.5,\"cy\":79.5,\"box\":{\"x\":222.16526794433594,\"y\":73.5,\"w\":14.091293334960938,\"h\":17.796981811523438}}"
+        },
+        {
+          "name": "the callout to the live sheet beside it is still solid",
+          "ok": true,
+          "detail": "{\"id\":\"cf7a500e-e2c2-4f8b-b2ad-369df00c6672\",\"state\":\"ok\",\"texts\":[\"Detail 3\",\"S-002\"],\"dashed\":false,\"stroke\":\"#26343d\",\"fill\":\"#fffefa\",\"cx\":99.6,\"cy\":79.6,\"box\":{\"x\":93.5999984741211,\"y\":73.5999984741211,\"w\":12,\"h\":12}}"
+        },
+        {
+          "name": "on the paper both bubbles are filled with the paper colour",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the issue-set PDF strokes exactly one bubble with a dash pattern: the superseded one",
+          "ok": true,
+          "detail": "1"
+        },
+        {
+          "name": "the sheet PDF was exported",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the sheet PDF fills both bubbles with the paper colour and strokes them in the same operation (the bare sheet had none)",
+          "ok": false,
+          "detail": "10 against 10 on the bare sheet"
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "the sheet PDF fills both bubbles with the paper colour and strokes them in the same operation (the bare sheet had none)",
+      "failure": "the sheet PDF fills both bubbles with the paper colour and strokes them in the same operation (the bare sheet had none): 10 against 10 on the bare sheet"
+    }
+  ],
+  "finishedAt": "2026-10-28T04:30:35.715Z"
+}

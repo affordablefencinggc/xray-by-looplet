@@ -25,8 +25,9 @@ import { SheetReferences } from "./SheetReferences";
 import { PlotStylesPanel } from "./PlotStylesPanel";
 import { SheetCalloutPlacer } from "./SheetCalloutPlacer";
 import { activeSheetCallouts, savedCalloutData, useSheetCallouts } from "./useSheetCallouts";
-import { placeCallout } from "./sheetCalloutPlacements";
+import { clampCalloutPlacements, placeCallout, placementRefusal } from "./sheetCalloutPlacements";
 import { calloutGlyph } from "./sheetCallouts";
+import { referenceStatus } from "./sheetReferenceRules";
 
 type ArchitectSheetsScope = { projectId: string; revision: number; generation: number };
 type ProjectScoped<T> = { projectId: string; value: T };
@@ -253,7 +254,8 @@ export function ArchitectSheets({
     operationGeneration.current += 1;
     drag.current = null;
   }, [p.id, p.revision]);
-  useEffect(() => { setSelected(null); drag.current = null; }, [set.activeId, inspectingIssueId]);
+  // D-12: a callout armed for one sheet must not wait for a click on another sheet, or on an issued revision.
+  useEffect(() => { setSelected(null); drag.current = null; setPlacing(null); }, [set.activeId, inspectingIssueId]);
   function change(action: AuthoredSheetAction, message: string) {
     if (disabled) return;
     setNotice("");
@@ -264,7 +266,8 @@ export function ArchitectSheets({
       } else setFailure("Drawing sheet was not saved. Your previous saved sheets are unchanged. Resolve the design storage error, then retry this action.");
     } catch (error) { const message = error instanceof Error ? error.message : String(error); setFailure(message); onError(message); }
   }
-  function update(fn: (q: ArchitectProject) => void) {
+  /** `alsoDesign` may change the edited project beyond the active sheet's layout (the sheet layout is all that `fn` edits) and returns what to tell the person, or "". */
+  function update(fn: (q: ArchitectProject) => void, alsoDesign?: (next: ArchitectProject) => string) {
     if (disabled) return;
     setNotice("");
     setFailure("");
@@ -272,8 +275,20 @@ export function ArchitectSheets({
       const q = structuredClone(p);
       q.sheet.viewports = structuredClone(vs);
       fn(q);
-      if (!onChange(editActiveSheet(p, layout => Object.assign(layout, q.sheet)))) setFailure("Drawing sheet changes were not saved. Your previous saved layout is unchanged. Resolve the design storage error, then retry the edit.");
+      const next = editActiveSheet(p, layout => Object.assign(layout, q.sheet)), said = alsoDesign?.(next) ?? "";
+      if (!onChange(next)) setFailure("Drawing sheet changes were not saved. Your previous saved layout is unchanged. Resolve the design storage error, then retry the edit.");
+      else if (said) setNotice(said);
     } catch (error) { const message = error instanceof Error ? error.message : String(error); setFailure(message); onError(message); }
+  }
+  /** D-12: after the active sheet's paper changed, its placed callouts are brought inside the new frame (the same places a click on that paper would accept). */
+  function keepCalloutsOnPaper(next: ArchitectProject): string {
+    const saved = savedCalloutData(next);
+    if (saved.problem) return ""; // no reference can be read, so no callout prints on any sheet until that is resolved
+    const mine = new Set(saved.references.filter((r) => r.fromSheetId === active.id).map((r) => r.id));
+    const kept = clampCalloutPlacements(next.calloutPlacements ?? [], mine, paperSize(next));
+    if (!kept.moved) return "";
+    next.calloutPlacements = kept.list;
+    return `${kept.moved} callout${kept.moved === 1 ? " was" : "s were"} moved inside the frame of the new paper size.`;
   }
   function at(e: { clientX: number; clientY: number }) {
     return new DOMPoint(e.clientX, e.clientY).matrixTransform(
@@ -282,8 +297,11 @@ export function ArchitectSheets({
   }
   /** Open what a reference points at: an issued revision, or the live sheet. The reference list and a callout on the paper both use this. */
   function openReference(toSheetId: string, toIssueId: string | null) {
-    if (toIssueId) { setInspectingIssueId(toIssueId); setHistoricalSheetId(toSheetId); setNotice("Opened the referenced issued revision."); }
-    else { setInspectingIssueId(null); setHistoricalSheetId(null); change({ type: "select", sheetId: toSheetId }, "Opened the referenced sheet."); }
+    if (!toIssueId) { setInspectingIssueId(null); setHistoricalSheetId(null); change({ type: "select", sheetId: toSheetId }, "Opened the referenced sheet."); return; }
+    // An issue that is not in the history (undone, or restored from an earlier design) cannot be shown, and its id must not be kept: a later Redo that
+    // brought the issue back would then switch the paper into it unasked.
+    if (!issues.find((i) => i.id === toIssueId)?.sheets.some((s) => s.sheetId === toSheetId)) { setNotice(""); setFailure("That issued revision is no longer in this design's issue history, so it cannot be opened."); return; }
+    setInspectingIssueId(toIssueId); setHistoricalSheetId(toSheetId); setNotice("Opened the referenced issued revision.");
   }
   async function exportPdf() {
       const scope = createArchitectSheetsScope(p, ++operationGeneration.current);
@@ -904,11 +922,10 @@ export function ArchitectSheets({
             aria-label="Paper size"
             disabled={disabled || Boolean(inspectingSheet)}
             value={effectiveLayout.size}
-            onChange={(e) =>
-              update((q) => {
-                Object.assign(q.sheet, resizeSheetPaper(q.sheet, e.target.value as "A1" | "A3"));
-              })
-            }
+            onChange={(e) => {
+              const size = e.target.value as "A1" | "A3";
+              update((q) => { Object.assign(q.sheet, resizeSheetPaper(q.sheet, size)); }, keepCalloutsOnPaper);
+            }}
           >
             <option>A3</option>
             <option>A1</option>
@@ -970,6 +987,9 @@ export function ArchitectSheets({
             // D-12: while a callout is armed, a click on the paper puts it there (inside the frame, above the title block).
             if (!placing || disabled || inspectingSheet) return;
             try {
+              // The reference was armed some time ago: it has to still exist and still belong to this sheet.
+              const refused = calloutData.problem ?? placementRefusal(calloutData.references, placing, active.id);
+              if (refused) { setPlacing(null); setNotice(""); setFailure(refused); return; }
               const next = structuredClone(p);
               next.calloutPlacements = placeCallout(p.calloutPlacements ?? [], placing, at(e), [w, h], new Set(calloutData.references.map((r) => r.id)));
               if (onChange(next)) { setPlacing(null); setFailure(""); setNotice("Callout placed. It prints on this sheet's PDF."); }
@@ -1057,11 +1077,17 @@ export function ArchitectSheets({
                 onClick={(e) => {
                   if (placing) return; // armed: the click places a callout, it does not open one
                   e.stopPropagation();
+                  if (c.state === "unavailable") {
+                    // The same targets the Open button of the reference list is disabled for: say why, do not pretend to open them.
+                    const ref = calloutData.references.find((r) => r.id === c.referenceId);
+                    setNotice(""); setFailure(`${c.label} cannot be opened. ${ref ? referenceStatus(p, ref).text : ""}`.trim());
+                    return;
+                  }
                   openReference(c.toSheetId, c.toIssueId);
                 }}
               >
                 <title>{`${c.label}: opens ${c.sheetNumber}${c.revision ? ` at Rev ${c.revision}` : ""}${c.state === "ok" ? "" : ` (${c.caption.at(-1)?.toLowerCase()})`}`}</title>
-                <circle cx={g.circle.cx} cy={g.circle.cy} r={g.circle.r} fill="#fffefa" stroke={g.circle.dashed ? "#a61f1f" : "#26343d"} strokeWidth=".35" strokeDasharray={g.circle.dashed ? "1.2 1" : undefined} />
+                <circle cx={g.circle.cx} cy={g.circle.cy} r={g.circle.r} fill={g.circle.fill} stroke={g.circle.dashed ? "#a61f1f" : "#26343d"} strokeWidth=".35" strokeDasharray={g.circle.dashed ? "1.2 1" : undefined} />
                 <line x1={g.divider.x1} y1={g.divider.y1} x2={g.divider.x2} y2={g.divider.y2} stroke={g.circle.dashed ? "#a61f1f" : "#26343d"} strokeWidth=".25" />
                 {g.texts.map((t, i) => (
                   <text key={i} x={t.x} y={t.y} fontSize={t.size} textAnchor="middle" fill={t.red ? "#a61f1f" : "#26343d"} style={{ pointerEvents: "none" }}>{t.text}</text>

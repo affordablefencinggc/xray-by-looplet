@@ -1,0 +1,713 @@
+{
+  "schema": "xray.d12.fixes/v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "mode": "expect-red-app",
+  "startedAt": "2026-10-28T04:21:08.658Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "56442b9963ea2b0baf94fd38fb4c3b7f9e0b40ca",
+    "subject": "docs(D-12): the doc comment of sheetReferenceRules.ts no longer says there is no drawn callout bubble",
+    "changes": "M src/studio/architect/ArchitectSheets.tsx\n M src/studio/architect/editingFeedback.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "scenario": "armed",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "armed: the paper shows the placing cursor and the placer says where to click",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the change of sheet cleared the armed callout: no placing cursor and no 'Click on the paper' line",
+              "ok": false,
+              "detail": "f5281b1c-a373-4503-b5a7-c13ec0884af7"
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "the change of sheet cleared the armed callout: no placing cursor and no 'Click on the paper' line",
+          "failure": "the change of sheet cleared the armed callout: no placing cursor and no 'Click on the paper' line: f5281b1c-a373-4503-b5a7-c13ec0884af7"
+        },
+        {
+          "name": "desktop-1280x800",
+          "scenario": "paper",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "the paper is A1 (841 x 594)",
+              "ok": true,
+              "detail": "0 0 841 594"
+            },
+            {
+              "name": "both callouts were placed where they were clicked on A1, far beyond an A3 sheet",
+              "ok": true,
+              "detail": "[[\"Detail 3\",599.2,399.8],[\"Section A\",299.2,529.5]]"
+            },
+            {
+              "name": "the paper is A3 (420 x 297)",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the sheet says how many callouts were moved inside the frame of the new paper",
+              "ok": false,
+              "detail": "Saved on this device |  |  | Saved."
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "the sheet says how many callouts were moved inside the frame of the new paper",
+          "failure": "the sheet says how many callouts were moved inside the frame of the new paper: Saved on this device |  |  | Saved."
+        },
+        {
+          "name": "desktop-1280x800",
+          "scenario": "archived",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "Detail 3 is on the paper and trusted",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "S-002 is archived and A-101 is the active sheet",
+              "ok": true,
+              "detail": "A-101 | A-101"
+            },
+            {
+              "name": "the callout now reads TARGET ARCHIVED and is dashed in the warning colour",
+              "ok": true,
+              "detail": "{\"id\":\"3a9e2d90-593d-47fd-afea-3e6b66ca4134\",\"state\":\"unavailable\",\"texts\":[\"Detail 3\",\"S-002\",\"TARGET ARCHIVED\"],\"dashed\":true,\"stroke\":\"#a61f1f\",\"fill\":\"#fffefa\",\"cx\":99.9,\"cy\":79.5,\"box\":{\"x\":90.53754425048828,\"y\":73.5,\"w\":18.34368133544922,\"h\":15.095001220703125}}"
+            },
+            {
+              "name": "clicking it says the callout cannot be opened and why",
+              "ok": false,
+              "detail": "Recover this drawing sheet before selecting or moving it.\nx | Recover this drawing sheet before selecting or moving it."
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "clicking it says the callout cannot be opened and why",
+          "failure": "clicking it says the callout cannot be opened and why: Recover this drawing sheet before selecting or moving it.\nx | Recover this drawing sheet before selecting or moving it."
+        },
+        {
+          "name": "desktop-1280x800",
+          "scenario": "missing",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "Rev A was issued",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "while Rev A is in the history the callout is trusted: solid, no warning",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "two Undo steps took back the placing and then the issue",
+              "ok": true,
+              "detail": "Undo: change callouts | Undo: change design settings"
+            },
+            {
+              "name": "the references list says it cannot be opened, and why",
+              "ok": true,
+              "detail": "Cross-sheet references\n\nReferences from A-101 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. Place a reference on the sheet (Callouts on this sheet) to print it as a callout. In an issued PDF set, a callout to another sheet of that issue is a link.\n\nGone ref to Drawing sheet 2 (issued revision)\nCannot open: The issued revision this points to is no longer in the project's issue history.\nOpen Gone ref\nRemove Gone ref\nLabel\nPoints to\nDrawing sheet 2\nRevision\nLive sheet\nAdd reference"
+            },
+            {
+              "name": "placed again, the callout reads TARGET MISSING and is dashed in the warning colour",
+              "ok": true,
+              "detail": "{\"id\":\"ae552e95-e14e-4ea7-9029-8a5d0ac5799a\",\"state\":\"unavailable\",\"texts\":[\"Gone ref\",\"?\",\"TARGET MISSING\"],\"dashed\":true,\"stroke\":\"#a61f1f\",\"fill\":\"#fffefa\",\"cx\":99.9,\"cy\":79.5,\"box\":{\"x\":91.3805923461914,\"y\":73.5,\"w\":17.0465087890625,\"h\":15.095001220703125}}"
+            },
+            {
+              "name": "clicking it says the callout cannot be opened and why",
+              "ok": false,
+              "detail": ""
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "clicking it says the callout cannot be opened and why",
+          "failure": "clicking it says the callout cannot be opened and why"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "scenario": "armed",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "armed: the paper shows the placing cursor and the placer says where to click",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the change of sheet cleared the armed callout: no placing cursor and no 'Click on the paper' line",
+              "ok": false,
+              "detail": "13684ad8-77b8-49a2-9365-aa935908e697"
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "the change of sheet cleared the armed callout: no placing cursor and no 'Click on the paper' line",
+          "failure": "the change of sheet cleared the armed callout: no placing cursor and no 'Click on the paper' line: 13684ad8-77b8-49a2-9365-aa935908e697"
+        },
+        {
+          "name": "tablet-834x1112",
+          "scenario": "paper",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "the paper is A1 (841 x 594)",
+              "ok": true,
+              "detail": "0 0 841 594"
+            },
+            {
+              "name": "both callouts were placed where they were clicked on A1, far beyond an A3 sheet",
+              "ok": true,
+              "detail": "[[\"Detail 3\",598.4,399.1],[\"Section A\",298.4,529.9]]"
+            },
+            {
+              "name": "the paper is A3 (420 x 297)",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the sheet says how many callouts were moved inside the frame of the new paper",
+              "ok": false,
+              "detail": "Saved on this device |  |  | Saved."
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "the sheet says how many callouts were moved inside the frame of the new paper",
+          "failure": "the sheet says how many callouts were moved inside the frame of the new paper: Saved on this device |  |  | Saved."
+        },
+        {
+          "name": "tablet-834x1112",
+          "scenario": "archived",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "Detail 3 is on the paper and trusted",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "S-002 is archived and A-101 is the active sheet",
+              "ok": true,
+              "detail": "A-101 | A-101"
+            },
+            {
+              "name": "the callout now reads TARGET ARCHIVED and is dashed in the warning colour",
+              "ok": true,
+              "detail": "{\"id\":\"af598734-79e2-47fa-976d-6ad130974865\",\"state\":\"unavailable\",\"texts\":[\"Detail 3\",\"S-002\",\"TARGET ARCHIVED\"],\"dashed\":true,\"stroke\":\"#a61f1f\",\"fill\":\"#fffefa\",\"cx\":99.6,\"cy\":79.6,\"box\":{\"x\":89.93037414550781,\"y\":73.5999984741211,\"w\":18.762939453125,\"h\":15.396980285644531}}"
+            },
+            {
+              "name": "clicking it says the callout cannot be opened and why",
+              "ok": false,
+              "detail": "Recover this drawing sheet before selecting or moving it.\nx | Recover this drawing sheet before selecting or moving it."
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "clicking it says the callout cannot be opened and why",
+          "failure": "clicking it says the callout cannot be opened and why: Recover this drawing sheet before selecting or moving it.\nx | Recover this drawing sheet before selecting or moving it."
+        },
+        {
+          "name": "tablet-834x1112",
+          "scenario": "missing",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "Rev A was issued",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "while Rev A is in the history the callout is trusted: solid, no warning",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "two Undo steps took back the placing and then the issue",
+              "ok": true,
+              "detail": "Undo: change callouts | Undo: change design settings"
+            },
+            {
+              "name": "the references list says it cannot be opened, and why",
+              "ok": true,
+              "detail": "Cross-sheet references\n\nReferences from A-101 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. Place a reference on the sheet (Callouts on this sheet) to print it as a callout. In an issued PDF set, a callout to another sheet of that issue is a link.\n\nGone ref to Drawing sheet 2 (issued revision)\nCannot open: The issued revision this points to is no longer in the project's issue history.\nOpen Gone ref\nRemove Gone ref\nLabel\nPoints to\nDrawing sheet 2\nRevision\nLive sheet\nAdd reference"
+            },
+            {
+              "name": "placed again, the callout reads TARGET MISSING and is dashed in the warning colour",
+              "ok": true,
+              "detail": "{\"id\":\"4599e832-b134-4120-96ab-b823cf69cd57\",\"state\":\"unavailable\",\"texts\":[\"Gone ref\",\"?\",\"TARGET MISSING\"],\"dashed\":true,\"stroke\":\"#a61f1f\",\"fill\":\"#fffefa\",\"cx\":99.6,\"cy\":79.6,\"box\":{\"x\":90.77093505859375,\"y\":73.5999984741211,\"w\":16.969863891601562,\"h\":15.396980285644531}}"
+            },
+            {
+              "name": "clicking it says the callout cannot be opened and why",
+              "ok": false,
+              "detail": ""
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "clicking it says the callout cannot be opened and why",
+          "failure": "clicking it says the callout cannot be opened and why"
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-app/desktop-1280x800/red-state-armed.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 85300,
+      "sha256": "29f92ad3e83c5b9fecbe0e5b4056baaf549887c127ad9590723f9f8b304f7e2b"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-app/desktop-1280x800/red-state-paper.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 67206,
+      "sha256": "79872e17c9d112c22f5b17b7a7ce8a984f8172be8081050bb12572f6a64d69d5"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-app/desktop-1280x800/red-state-archived.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 67148,
+      "sha256": "7a8ea8e58cb11c367b3cf6368591eca6ee85fd20514b67bd5793866f9ed026ee"
+    },
+    {
+      "kind": "the callout to an issue that is not in the history: dashed and red, reading TARGET MISSING",
+      "file": "runs-red-app/desktop-1280x800/03b-missing-target-bubble.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 67041,
+      "sha256": "a00793a0663d45531220823460ae67d1ed16afed679b540368b535e2c1086b12"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-app/desktop-1280x800/red-state-missing.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 67041,
+      "sha256": "a00793a0663d45531220823460ae67d1ed16afed679b540368b535e2c1086b12"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-app/tablet-834x1112/red-state-armed.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 110424,
+      "sha256": "394b40e768dc6a536478a3e6405916ddd9d3450584d82c3470e96ffcd20bc2b3"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-app/tablet-834x1112/red-state-paper.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 93195,
+      "sha256": "5048f38a2010d54cdfc5a30d0faaa18ab8c1efa66569756a00a06d70094bb6de"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-app/tablet-834x1112/red-state-archived.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 92196,
+      "sha256": "a8b645900118d7f5ce8b8ec458ab2f5e7cec79eea7a653b8ae7c24c05f7a0d74"
+    },
+    {
+      "kind": "the callout to an issue that is not in the history: dashed and red, reading TARGET MISSING",
+      "file": "runs-red-app/tablet-834x1112/03b-missing-target-bubble.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 92241,
+      "sha256": "eb049f30169cd466dbd32bb4f07a1c1e2f30b5c7ed04772c9e34fdff31872846"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-app/tablet-834x1112/red-state-missing.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 92241,
+      "sha256": "eb049f30169cd466dbd32bb4f07a1c1e2f30b5c7ed04772c9e34fdff31872846"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "redFailures": [
+    {
+      "vp": "desktop-1280x800",
+      "name": "armed",
+      "failedAt": "the change of sheet cleared the armed callout: no placing cursor and no 'Click on the paper' line"
+    },
+    {
+      "vp": "desktop-1280x800",
+      "name": "paper",
+      "failedAt": "the sheet says how many callouts were moved inside the frame of the new paper"
+    },
+    {
+      "vp": "desktop-1280x800",
+      "name": "archived",
+      "failedAt": "clicking it says the callout cannot be opened and why"
+    },
+    {
+      "vp": "desktop-1280x800",
+      "name": "missing",
+      "failedAt": "clicking it says the callout cannot be opened and why"
+    },
+    {
+      "vp": "tablet-834x1112",
+      "name": "armed",
+      "failedAt": "the change of sheet cleared the armed callout: no placing cursor and no 'Click on the paper' line"
+    },
+    {
+      "vp": "tablet-834x1112",
+      "name": "paper",
+      "failedAt": "the sheet says how many callouts were moved inside the frame of the new paper"
+    },
+    {
+      "vp": "tablet-834x1112",
+      "name": "archived",
+      "failedAt": "clicking it says the callout cannot be opened and why"
+    },
+    {
+      "vp": "tablet-834x1112",
+      "name": "missing",
+      "failedAt": "clicking it says the callout cannot be opened and why"
+    }
+  ],
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "scenario": "armed",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "armed: the paper shows the placing cursor and the placer says where to click",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the change of sheet cleared the armed callout: no placing cursor and no 'Click on the paper' line",
+          "ok": false,
+          "detail": "f5281b1c-a373-4503-b5a7-c13ec0884af7"
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "the change of sheet cleared the armed callout: no placing cursor and no 'Click on the paper' line",
+      "failure": "the change of sheet cleared the armed callout: no placing cursor and no 'Click on the paper' line: f5281b1c-a373-4503-b5a7-c13ec0884af7"
+    },
+    {
+      "name": "desktop-1280x800",
+      "scenario": "paper",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "the paper is A1 (841 x 594)",
+          "ok": true,
+          "detail": "0 0 841 594"
+        },
+        {
+          "name": "both callouts were placed where they were clicked on A1, far beyond an A3 sheet",
+          "ok": true,
+          "detail": "[[\"Detail 3\",599.2,399.8],[\"Section A\",299.2,529.5]]"
+        },
+        {
+          "name": "the paper is A3 (420 x 297)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the sheet says how many callouts were moved inside the frame of the new paper",
+          "ok": false,
+          "detail": "Saved on this device |  |  | Saved."
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "the sheet says how many callouts were moved inside the frame of the new paper",
+      "failure": "the sheet says how many callouts were moved inside the frame of the new paper: Saved on this device |  |  | Saved."
+    },
+    {
+      "name": "desktop-1280x800",
+      "scenario": "archived",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "Detail 3 is on the paper and trusted",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "S-002 is archived and A-101 is the active sheet",
+          "ok": true,
+          "detail": "A-101 | A-101"
+        },
+        {
+          "name": "the callout now reads TARGET ARCHIVED and is dashed in the warning colour",
+          "ok": true,
+          "detail": "{\"id\":\"3a9e2d90-593d-47fd-afea-3e6b66ca4134\",\"state\":\"unavailable\",\"texts\":[\"Detail 3\",\"S-002\",\"TARGET ARCHIVED\"],\"dashed\":true,\"stroke\":\"#a61f1f\",\"fill\":\"#fffefa\",\"cx\":99.9,\"cy\":79.5,\"box\":{\"x\":90.53754425048828,\"y\":73.5,\"w\":18.34368133544922,\"h\":15.095001220703125}}"
+        },
+        {
+          "name": "clicking it says the callout cannot be opened and why",
+          "ok": false,
+          "detail": "Recover this drawing sheet before selecting or moving it.\nx | Recover this drawing sheet before selecting or moving it."
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "clicking it says the callout cannot be opened and why",
+      "failure": "clicking it says the callout cannot be opened and why: Recover this drawing sheet before selecting or moving it.\nx | Recover this drawing sheet before selecting or moving it."
+    },
+    {
+      "name": "desktop-1280x800",
+      "scenario": "missing",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "Rev A was issued",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "while Rev A is in the history the callout is trusted: solid, no warning",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "two Undo steps took back the placing and then the issue",
+          "ok": true,
+          "detail": "Undo: change callouts | Undo: change design settings"
+        },
+        {
+          "name": "the references list says it cannot be opened, and why",
+          "ok": true,
+          "detail": "Cross-sheet references\n\nReferences from A-101 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. Place a reference on the sheet (Callouts on this sheet) to print it as a callout. In an issued PDF set, a callout to another sheet of that issue is a link.\n\nGone ref to Drawing sheet 2 (issued revision)\nCannot open: The issued revision this points to is no longer in the project's issue history.\nOpen Gone ref\nRemove Gone ref\nLabel\nPoints to\nDrawing sheet 2\nRevision\nLive sheet\nAdd reference"
+        },
+        {
+          "name": "placed again, the callout reads TARGET MISSING and is dashed in the warning colour",
+          "ok": true,
+          "detail": "{\"id\":\"ae552e95-e14e-4ea7-9029-8a5d0ac5799a\",\"state\":\"unavailable\",\"texts\":[\"Gone ref\",\"?\",\"TARGET MISSING\"],\"dashed\":true,\"stroke\":\"#a61f1f\",\"fill\":\"#fffefa\",\"cx\":99.9,\"cy\":79.5,\"box\":{\"x\":91.3805923461914,\"y\":73.5,\"w\":17.0465087890625,\"h\":15.095001220703125}}"
+        },
+        {
+          "name": "clicking it says the callout cannot be opened and why",
+          "ok": false,
+          "detail": ""
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "clicking it says the callout cannot be opened and why",
+      "failure": "clicking it says the callout cannot be opened and why"
+    },
+    {
+      "name": "tablet-834x1112",
+      "scenario": "armed",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "armed: the paper shows the placing cursor and the placer says where to click",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the change of sheet cleared the armed callout: no placing cursor and no 'Click on the paper' line",
+          "ok": false,
+          "detail": "13684ad8-77b8-49a2-9365-aa935908e697"
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "the change of sheet cleared the armed callout: no placing cursor and no 'Click on the paper' line",
+      "failure": "the change of sheet cleared the armed callout: no placing cursor and no 'Click on the paper' line: 13684ad8-77b8-49a2-9365-aa935908e697"
+    },
+    {
+      "name": "tablet-834x1112",
+      "scenario": "paper",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "the paper is A1 (841 x 594)",
+          "ok": true,
+          "detail": "0 0 841 594"
+        },
+        {
+          "name": "both callouts were placed where they were clicked on A1, far beyond an A3 sheet",
+          "ok": true,
+          "detail": "[[\"Detail 3\",598.4,399.1],[\"Section A\",298.4,529.9]]"
+        },
+        {
+          "name": "the paper is A3 (420 x 297)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the sheet says how many callouts were moved inside the frame of the new paper",
+          "ok": false,
+          "detail": "Saved on this device |  |  | Saved."
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "the sheet says how many callouts were moved inside the frame of the new paper",
+      "failure": "the sheet says how many callouts were moved inside the frame of the new paper: Saved on this device |  |  | Saved."
+    },
+    {
+      "name": "tablet-834x1112",
+      "scenario": "archived",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "Detail 3 is on the paper and trusted",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "S-002 is archived and A-101 is the active sheet",
+          "ok": true,
+          "detail": "A-101 | A-101"
+        },
+        {
+          "name": "the callout now reads TARGET ARCHIVED and is dashed in the warning colour",
+          "ok": true,
+          "detail": "{\"id\":\"af598734-79e2-47fa-976d-6ad130974865\",\"state\":\"unavailable\",\"texts\":[\"Detail 3\",\"S-002\",\"TARGET ARCHIVED\"],\"dashed\":true,\"stroke\":\"#a61f1f\",\"fill\":\"#fffefa\",\"cx\":99.6,\"cy\":79.6,\"box\":{\"x\":89.93037414550781,\"y\":73.5999984741211,\"w\":18.762939453125,\"h\":15.396980285644531}}"
+        },
+        {
+          "name": "clicking it says the callout cannot be opened and why",
+          "ok": false,
+          "detail": "Recover this drawing sheet before selecting or moving it.\nx | Recover this drawing sheet before selecting or moving it."
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "clicking it says the callout cannot be opened and why",
+      "failure": "clicking it says the callout cannot be opened and why: Recover this drawing sheet before selecting or moving it.\nx | Recover this drawing sheet before selecting or moving it."
+    },
+    {
+      "name": "tablet-834x1112",
+      "scenario": "missing",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "Rev A was issued",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "while Rev A is in the history the callout is trusted: solid, no warning",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "two Undo steps took back the placing and then the issue",
+          "ok": true,
+          "detail": "Undo: change callouts | Undo: change design settings"
+        },
+        {
+          "name": "the references list says it cannot be opened, and why",
+          "ok": true,
+          "detail": "Cross-sheet references\n\nReferences from A-101 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. Place a reference on the sheet (Callouts on this sheet) to print it as a callout. In an issued PDF set, a callout to another sheet of that issue is a link.\n\nGone ref to Drawing sheet 2 (issued revision)\nCannot open: The issued revision this points to is no longer in the project's issue history.\nOpen Gone ref\nRemove Gone ref\nLabel\nPoints to\nDrawing sheet 2\nRevision\nLive sheet\nAdd reference"
+        },
+        {
+          "name": "placed again, the callout reads TARGET MISSING and is dashed in the warning colour",
+          "ok": true,
+          "detail": "{\"id\":\"4599e832-b134-4120-96ab-b823cf69cd57\",\"state\":\"unavailable\",\"texts\":[\"Gone ref\",\"?\",\"TARGET MISSING\"],\"dashed\":true,\"stroke\":\"#a61f1f\",\"fill\":\"#fffefa\",\"cx\":99.6,\"cy\":79.6,\"box\":{\"x\":90.77093505859375,\"y\":73.5999984741211,\"w\":16.969863891601562,\"h\":15.396980285644531}}"
+        },
+        {
+          "name": "clicking it says the callout cannot be opened and why",
+          "ok": false,
+          "detail": ""
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "clicking it says the callout cannot be opened and why",
+      "failure": "clicking it says the callout cannot be opened and why"
+    }
+  ],
+  "finishedAt": "2026-10-28T04:24:47.190Z"
+}

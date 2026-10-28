@@ -1,0 +1,2618 @@
+{
+  "schema": "xray.d12.fixes/v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "mode": "green",
+  "startedAt": "2026-10-28T04:09:25.430Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "56442b9963ea2b0baf94fd38fb4c3b7f9e0b40ca",
+    "subject": "docs(D-12): the doc comment of sheetReferenceRules.ts no longer says there is no drawn callout bubble",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "scenario": "armed",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "armed: the paper shows the placing cursor and the placer says where to click",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the change of sheet cleared the armed callout: no placing cursor and no 'Click on the paper' line",
+              "ok": true,
+              "detail": "null"
+            },
+            {
+              "name": "a click on S-002's paper placed nothing there and did not say a callout was placed",
+              "ok": true,
+              "detail": "Saved on this device |  |  | Saved."
+            },
+            {
+              "name": "back on A-101 Detail 3 is still not placed, and nothing is drawn",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the saved design holds no placement",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "a click for a reference that was removed in the meantime is refused, saying it no longer exists",
+              "ok": true,
+              "detail": "That reference no longer exists, so it cannot be placed."
+            },
+            {
+              "name": "and nothing was saved for it, and no success was reported",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800",
+          "scenario": "paper",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "the paper is A1 (841 x 594)",
+              "ok": true,
+              "detail": "0 0 841 594"
+            },
+            {
+              "name": "both callouts were placed where they were clicked on A1, far beyond an A3 sheet",
+              "ok": true,
+              "detail": "[[\"Detail 3\",599.2,399.8],[\"Section A\",299.2,529.5]]"
+            },
+            {
+              "name": "the paper is A3 (420 x 297)",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the sheet says how many callouts were moved inside the frame of the new paper",
+              "ok": true,
+              "detail": "Saved on this device |  |  | Saved. | 2 callouts were moved inside the frame of the new paper size."
+            },
+            {
+              "name": "both bubbles, with their text, lie inside the A3 frame and above the title block rule",
+              "ok": true,
+              "detail": "[[\"Detail 3\",{\"x\":400,\"y\":237,\"w\":12,\"h\":12}],[\"Section A\",{\"x\":293.20001220703125,\"y\":237,\"w\":12,\"h\":12}]]"
+            },
+            {
+              "name": "the placer reads the places they now have",
+              "ok": true,
+              "detail": "Detail 3\nPlaced 406 mm across, 243 mm down\nMove Detail 3\nRemove from sheet || Section A\nPlaced 299 mm across, 243 mm down\nMove Section A\nRemove from sheet"
+            },
+            {
+              "name": "the sheet PDF was exported",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the PDF prints both bubbles on the page, not beyond its edge",
+              "ok": true,
+              "detail": "[{\"text\":\"Detail 3\",\"x\":1141.7371653543307,\"y\":156.75590551181108},{\"text\":\"Section A\",\"x\":836.60031496063,\"y\":156.75590551181108}]"
+            },
+            {
+              "name": "the Undo button names the whole step: the paper and the callouts",
+              "ok": true,
+              "detail": "Undo: change sheet layout and callouts"
+            },
+            {
+              "name": "Undo gives back the A1 paper",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "and the callouts at the places they had on it",
+              "ok": true,
+              "detail": "[[\"Detail 3\",599.2,399.8],[\"Section A\",299.2,529.5]]"
+            },
+            {
+              "name": "the Redo button names it too",
+              "ok": true,
+              "detail": "Redo: change sheet layout and callouts"
+            },
+            {
+              "name": "Redo puts the A3 paper and the moved callouts back",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800",
+          "scenario": "archived",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "Detail 3 is on the paper and trusted",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "S-002 is archived and A-101 is the active sheet",
+              "ok": true,
+              "detail": "A-101 | A-101"
+            },
+            {
+              "name": "the callout now reads TARGET ARCHIVED and is dashed in the warning colour",
+              "ok": true,
+              "detail": "{\"id\":\"e7f78d83-60dd-45b0-9db5-482047953eaa\",\"state\":\"unavailable\",\"texts\":[\"Detail 3\",\"S-002\",\"TARGET ARCHIVED\"],\"dashed\":true,\"stroke\":\"#a61f1f\",\"fill\":\"#fffefa\",\"cx\":99.9,\"cy\":79.5,\"box\":{\"x\":90.53754425048828,\"y\":73.5,\"w\":18.34368133544922,\"h\":15.095001220703125}}"
+            },
+            {
+              "name": "clicking it says the callout cannot be opened and why",
+              "ok": true,
+              "detail": "Detail 3 cannot be opened. The sheet Drawing sheet 2 is archived. Recover it from Archived drawing sheets to open it."
+            },
+            {
+              "name": "nothing was opened: A-101 is still the active sheet and no 'Opened' report appears",
+              "ok": true,
+              "detail": "Saved on this device |  |  | Saved."
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800",
+          "scenario": "missing",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "Rev A was issued",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "while Rev A is in the history the callout is trusted: solid, no warning",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "two Undo steps took back the placing and then the issue",
+              "ok": true,
+              "detail": "Undo: change callouts | Undo: change design settings"
+            },
+            {
+              "name": "the references list says it cannot be opened, and why",
+              "ok": true,
+              "detail": "Cross-sheet references\n\nReferences from A-101 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. Place a reference on the sheet (Callouts on this sheet) to print it as a callout. In an issued PDF set, a callout to another sheet of that issue is a link.\n\nGone ref to Drawing sheet 2 (issued revision)\nCannot open: The issued revision this points to is no longer in the project's issue history.\nOpen Gone ref\nRemove Gone ref\nLabel\nPoints to\nDrawing sheet 2\nRevision\nLive sheet\nAdd reference"
+            },
+            {
+              "name": "placed again, the callout reads TARGET MISSING and is dashed in the warning colour",
+              "ok": true,
+              "detail": "{\"id\":\"de3ce2e6-45a8-4b06-b423-c7d0f66454f0\",\"state\":\"unavailable\",\"texts\":[\"Gone ref\",\"?\",\"TARGET MISSING\"],\"dashed\":true,\"stroke\":\"#a61f1f\",\"fill\":\"#fffefa\",\"cx\":99.9,\"cy\":79.5,\"box\":{\"x\":91.3805923461914,\"y\":73.5,\"w\":17.0465087890625,\"h\":15.095001220703125}}"
+            },
+            {
+              "name": "clicking it says the callout cannot be opened and why",
+              "ok": true,
+              "detail": "Gone ref cannot be opened. The issued revision this points to is no longer in the project's issue history."
+            },
+            {
+              "name": "nothing was opened: no issued-sheet banner, no way back to the live design, and no 'Opened' report",
+              "ok": true,
+              "detail": "Saved on this device |  | "
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800",
+          "scenario": "limit",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "Rev A was issued",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the pinned callout was placed near the lowest place the rules allow on A3",
+              "ok": true,
+              "detail": "{\"id\":\"60ee28f2-64ff-4fe2-8fd6-8e1f6f0116f0\",\"state\":\"ok\",\"texts\":[\"Rev ref\",\"S-002\",\"Rev A\"],\"dashed\":false,\"stroke\":\"#26343d\",\"fill\":\"#fffefa\",\"cx\":199.9,\"cy\":240.7,\"box\":{\"x\":193.89999389648438,\"y\":234.6999969482422,\"w\":12,\"h\":15.095016479492188}}"
+            },
+            {
+              "name": "a place lower than that, where its captions would cross the title block, is refused with the frame message",
+              "ok": true,
+              "detail": "Place the callout inside the sheet's frame, above the title block."
+            },
+            {
+              "name": "and the callout stayed where it was",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "Rev B was issued",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the callout pinned to Rev A is superseded: its captions are two lines, Rev A and SUPERSEDED",
+              "ok": true,
+              "detail": "{\"id\":\"60ee28f2-64ff-4fe2-8fd6-8e1f6f0116f0\",\"state\":\"superseded\",\"texts\":[\"Rev ref\",\"S-002\",\"Rev A\",\"SUPERSEDED\"],\"dashed\":true,\"stroke\":\"#a61f1f\",\"fill\":\"#fffefa\",\"cx\":199.9,\"cy\":240.7,\"box\":{\"x\":192.86944580078125,\"y\":234.6999969482422,\"w\":13.674423217773438,\"h\":17.4949951171875}}"
+            },
+            {
+              "name": "on the paper both caption lines sit above the title block rule at 255 mm",
+              "ok": true,
+              "detail": "{\"x\":192.86944580078125,\"y\":234.6999969482422,\"w\":13.674423217773438,\"h\":17.4949951171875}"
+            },
+            {
+              "name": "the sheet PDF was exported",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "in the PDF the last caption line is printed above the title block rule (42 mm from the bottom edge)",
+              "ok": true,
+              "detail": "{\"text\":\"SUPERSEDED\",\"x\":548.0914960629922,\"y\":128.4094488188977}"
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800",
+          "scenario": "superseded",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "the bare sheet was exported, to count what the callouts add",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "Rev A was issued",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "while Rev A is the current issue the pinned callout is trusted: solid, no warning",
+              "ok": true,
+              "detail": "{\"id\":\"9c20641c-f78a-4502-bed4-82ec7898b245\",\"state\":\"ok\",\"texts\":[\"Rev ref\",\"S-002\",\"Rev A\"],\"dashed\":false,\"stroke\":\"#26343d\",\"fill\":\"#fffefa\",\"cx\":229.6,\"cy\":79.9,\"box\":{\"x\":223.60000610351562,\"y\":73.9000015258789,\"w\":12,\"h\":15.095001220703125}}"
+            },
+            {
+              "name": "Rev B was issued",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the callout pinned to Rev A is superseded: dashed, in the warning colour, with the red SUPERSEDED line",
+              "ok": true,
+              "detail": "{\"id\":\"9c20641c-f78a-4502-bed4-82ec7898b245\",\"state\":\"superseded\",\"texts\":[\"Rev ref\",\"S-002\",\"Rev A\",\"SUPERSEDED\"],\"dashed\":true,\"stroke\":\"#a61f1f\",\"fill\":\"#fffefa\",\"cx\":229.6,\"cy\":79.9,\"box\":{\"x\":222.56947326660156,\"y\":73.9000015258789,\"w\":13.674423217773438,\"h\":17.49500274658203}}"
+            },
+            {
+              "name": "the callout to the live sheet beside it is still solid",
+              "ok": true,
+              "detail": "{\"id\":\"9abf2514-7d8f-43ea-83e8-fa9b73929c76\",\"state\":\"ok\",\"texts\":[\"Detail 3\",\"S-002\"],\"dashed\":false,\"stroke\":\"#26343d\",\"fill\":\"#fffefa\",\"cx\":99.9,\"cy\":79.5,\"box\":{\"x\":93.9000015258789,\"y\":73.5,\"w\":12,\"h\":12}}"
+            },
+            {
+              "name": "on the paper both bubbles are filled with the paper colour",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the issue-set PDF strokes exactly one bubble with a dash pattern: the superseded one",
+              "ok": true,
+              "detail": "1"
+            },
+            {
+              "name": "the sheet PDF was exported",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the sheet PDF fills both bubbles with the paper colour and strokes them in the same operation (the bare sheet had none)",
+              "ok": true,
+              "detail": "12 against 10 on the bare sheet"
+            },
+            {
+              "name": "the sheet PDF was opened in the app's own viewer and the bubbles cropped out",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800",
+          "scenario": "winansi",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "the sheet PDF is exported although the label holds a character its font cannot draw",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "it prints the label with a question mark in its place",
+              "ok": true,
+              "detail": "[\"Det ? 3\"]"
+            },
+            {
+              "name": "the paper preview shows the same text the PDF prints",
+              "ok": true,
+              "detail": "[\"Det ? 3\",\"S-002\"]"
+            },
+            {
+              "name": "the issue-set PDF is exported and the issue recorded",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the issue-set PDF prints the label as well",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800",
+          "scenario": "legacy",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "Detail 3 is placed at 100, 80",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the saved place is 600, 400 on a 420 x 297 sheet",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the callout is drawn inside the frame, at the nearest place the paper accepts",
+              "ok": true,
+              "detail": "{\"id\":\"f5e5539d-2a87-466b-a982-7e51a48490c5\",\"state\":\"ok\",\"texts\":[\"Detail 3\",\"S-002\"],\"dashed\":false,\"stroke\":\"#26343d\",\"fill\":\"#fffefa\",\"cx\":406,\"cy\":243,\"box\":{\"x\":400,\"y\":237,\"w\":12,\"h\":12}}"
+            },
+            {
+              "name": "the placer reads where the callout is drawn, not the saved place that is beyond the paper",
+              "ok": true,
+              "detail": "Detail 3\nPlaced 406 mm across, 243 mm down\nMove Detail 3\nRemove from sheet"
+            },
+            {
+              "name": "the sheet PDF was exported",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the PDF prints it on the page, where the preview draws it",
+              "ok": true,
+              "detail": "{\"text\":\"Detail 3\",\"x\":1141.7371653543307,\"y\":156.75590551181108}"
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800",
+          "scenario": "unreadable",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "Detail 3 is on the paper",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the references are saved in this browser under one key",
+              "ok": true,
+              "detail": "xray:sheet-references:v1:job-fb2dfeff-97bd-4684-8544-9daee5dd4666"
+            },
+            {
+              "name": "the placer says the saved references cannot be read",
+              "ok": true,
+              "detail": "Callouts on this sheet\n\nPlace a reference on the paper and it prints as a detail callout: a bubble with its tag, the sheet it points to and, if it is pinned, the issued revision. In an issued PDF set, a callout to another sheet of that issue opens its page.\n\nSaved sheet references could not be read. They are preserved; adding or removing references is blocked."
+            },
+            {
+              "name": "no callout is drawn and nothing can be placed",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the sheet PDF is still made",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "it holds no callout text, and the person is told it was made without callouts",
+              "ok": true,
+              "detail": "Saved on this device |  |  | Saved. | Saved sheet references could not be read. They are preserved; adding or removing references is blocked. The sheet was exported without callouts."
+            },
+            {
+              "name": "the issue-set PDF is still made and the issue recorded",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "it holds no callout text either, and says the issue was made without callouts",
+              "ok": true,
+              "detail": "Saved on this device |  |  | Saved. | Issued 2 sheets with an issue register. Saved sheet references could not be read. They are preserved; adding or removing references is blocked. The issue was made without callouts."
+            },
+            {
+              "name": "with the saved references put back the callout is on the paper again",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800",
+          "scenario": "sentence",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "the References panel tells how to print a reference and that a callout in an issued set is a link",
+              "ok": true,
+              "detail": "References from A-101 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. Place a reference on the sheet (Callouts on this sheet) to print it as a callout. In an issued PDF set, a callout to another sheet of that issue is a link."
+            },
+            {
+              "name": "and no longer says they are not links inside the PDF",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "scenario": "armed",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "armed: the paper shows the placing cursor and the placer says where to click",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the change of sheet cleared the armed callout: no placing cursor and no 'Click on the paper' line",
+              "ok": true,
+              "detail": "null"
+            },
+            {
+              "name": "a click on S-002's paper placed nothing there and did not say a callout was placed",
+              "ok": true,
+              "detail": "Saved on this device |  |  | Saved."
+            },
+            {
+              "name": "back on A-101 Detail 3 is still not placed, and nothing is drawn",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the saved design holds no placement",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "a click for a reference that was removed in the meantime is refused, saying it no longer exists",
+              "ok": true,
+              "detail": "That reference no longer exists, so it cannot be placed."
+            },
+            {
+              "name": "and nothing was saved for it, and no success was reported",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "tablet-834x1112",
+          "scenario": "paper",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "the paper is A1 (841 x 594)",
+              "ok": true,
+              "detail": "0 0 841 594"
+            },
+            {
+              "name": "both callouts were placed where they were clicked on A1, far beyond an A3 sheet",
+              "ok": true,
+              "detail": "[[\"Detail 3\",598.4,399.1],[\"Section A\",298.4,529.9]]"
+            },
+            {
+              "name": "the paper is A3 (420 x 297)",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the sheet says how many callouts were moved inside the frame of the new paper",
+              "ok": true,
+              "detail": "Saved on this device |  |  | Saved. | 2 callouts were moved inside the frame of the new paper size."
+            },
+            {
+              "name": "both bubbles, with their text, lie inside the A3 frame and above the title block rule",
+              "ok": true,
+              "detail": "[[\"Detail 3\",{\"x\":400,\"y\":237,\"w\":12,\"h\":12}],[\"Section A\",{\"x\":292.3999938964844,\"y\":237,\"w\":12,\"h\":12}]]"
+            },
+            {
+              "name": "the placer reads the places they now have",
+              "ok": true,
+              "detail": "Detail 3\nPlaced 406 mm across, 243 mm down\nMove Detail 3\nRemove from sheet || Section A\nPlaced 298 mm across, 243 mm down\nMove Section A\nRemove from sheet"
+            },
+            {
+              "name": "the sheet PDF was exported",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the PDF prints both bubbles on the page, not beyond its edge",
+              "ok": true,
+              "detail": "[{\"text\":\"Detail 3\",\"x\":1141.7371653543307,\"y\":156.75590551181108},{\"text\":\"Section A\",\"x\":834.3325984251969,\"y\":156.75590551181108}]"
+            },
+            {
+              "name": "the Undo button names the whole step: the paper and the callouts",
+              "ok": true,
+              "detail": "Undo: change sheet layout and callouts"
+            },
+            {
+              "name": "Undo gives back the A1 paper",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "and the callouts at the places they had on it",
+              "ok": true,
+              "detail": "[[\"Detail 3\",598.4,399.1],[\"Section A\",298.4,529.9]]"
+            },
+            {
+              "name": "the Redo button names it too",
+              "ok": true,
+              "detail": "Redo: change sheet layout and callouts"
+            },
+            {
+              "name": "Redo puts the A3 paper and the moved callouts back",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "tablet-834x1112",
+          "scenario": "archived",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "Detail 3 is on the paper and trusted",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "S-002 is archived and A-101 is the active sheet",
+              "ok": true,
+              "detail": "A-101 | A-101"
+            },
+            {
+              "name": "the callout now reads TARGET ARCHIVED and is dashed in the warning colour",
+              "ok": true,
+              "detail": "{\"id\":\"c354c1a0-3e95-42b8-bc7b-fa02cd159678\",\"state\":\"unavailable\",\"texts\":[\"Detail 3\",\"S-002\",\"TARGET ARCHIVED\"],\"dashed\":true,\"stroke\":\"#a61f1f\",\"fill\":\"#fffefa\",\"cx\":99.6,\"cy\":79.6,\"box\":{\"x\":89.93037414550781,\"y\":73.5999984741211,\"w\":18.762939453125,\"h\":15.396980285644531}}"
+            },
+            {
+              "name": "clicking it says the callout cannot be opened and why",
+              "ok": true,
+              "detail": "Detail 3 cannot be opened. The sheet Drawing sheet 2 is archived. Recover it from Archived drawing sheets to open it."
+            },
+            {
+              "name": "nothing was opened: A-101 is still the active sheet and no 'Opened' report appears",
+              "ok": true,
+              "detail": "Saved on this device |  |  | Saved."
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "tablet-834x1112",
+          "scenario": "missing",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "Rev A was issued",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "while Rev A is in the history the callout is trusted: solid, no warning",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "two Undo steps took back the placing and then the issue",
+              "ok": true,
+              "detail": "Undo: change callouts | Undo: change design settings"
+            },
+            {
+              "name": "the references list says it cannot be opened, and why",
+              "ok": true,
+              "detail": "Cross-sheet references\n\nReferences from A-101 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. Place a reference on the sheet (Callouts on this sheet) to print it as a callout. In an issued PDF set, a callout to another sheet of that issue is a link.\n\nGone ref to Drawing sheet 2 (issued revision)\nCannot open: The issued revision this points to is no longer in the project's issue history.\nOpen Gone ref\nRemove Gone ref\nLabel\nPoints to\nDrawing sheet 2\nRevision\nLive sheet\nAdd reference"
+            },
+            {
+              "name": "placed again, the callout reads TARGET MISSING and is dashed in the warning colour",
+              "ok": true,
+              "detail": "{\"id\":\"b3a6a1aa-f34c-4bd3-8a0c-d5e0a94db6c0\",\"state\":\"unavailable\",\"texts\":[\"Gone ref\",\"?\",\"TARGET MISSING\"],\"dashed\":true,\"stroke\":\"#a61f1f\",\"fill\":\"#fffefa\",\"cx\":99.6,\"cy\":79.6,\"box\":{\"x\":90.77093505859375,\"y\":73.5999984741211,\"w\":16.969863891601562,\"h\":15.396980285644531}}"
+            },
+            {
+              "name": "clicking it says the callout cannot be opened and why",
+              "ok": true,
+              "detail": "Gone ref cannot be opened. The issued revision this points to is no longer in the project's issue history."
+            },
+            {
+              "name": "nothing was opened: no issued-sheet banner, no way back to the live design, and no 'Opened' report",
+              "ok": true,
+              "detail": "Saved on this device |  | "
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "tablet-834x1112",
+          "scenario": "limit",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "Rev A was issued",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the pinned callout was placed near the lowest place the rules allow on A3",
+              "ok": true,
+              "detail": "{\"id\":\"458f64be-78ce-42f3-a034-ebade3526885\",\"state\":\"ok\",\"texts\":[\"Rev ref\",\"S-002\",\"Rev A\"],\"dashed\":false,\"stroke\":\"#26343d\",\"fill\":\"#fffefa\",\"cx\":199.2,\"cy\":240.3,\"box\":{\"x\":193.1999969482422,\"y\":234.3000030517578,\"w\":12,\"h\":15.396957397460938}}"
+            },
+            {
+              "name": "a place lower than that, where its captions would cross the title block, is refused with the frame message",
+              "ok": true,
+              "detail": "Place the callout inside the sheet's frame, above the title block."
+            },
+            {
+              "name": "and the callout stayed where it was",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "Rev B was issued",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the callout pinned to Rev A is superseded: its captions are two lines, Rev A and SUPERSEDED",
+              "ok": true,
+              "detail": "{\"id\":\"458f64be-78ce-42f3-a034-ebade3526885\",\"state\":\"superseded\",\"texts\":[\"Rev ref\",\"S-002\",\"Rev A\",\"SUPERSEDED\"],\"dashed\":true,\"stroke\":\"#a61f1f\",\"fill\":\"#fffefa\",\"cx\":199.2,\"cy\":240.3,\"box\":{\"x\":191.86526489257812,\"y\":234.3000030517578,\"w\":14.09130859375,\"h\":17.796981811523438}}"
+            },
+            {
+              "name": "on the paper both caption lines sit above the title block rule at 255 mm",
+              "ok": true,
+              "detail": "{\"x\":191.86526489257812,\"y\":234.3000030517578,\"w\":14.09130859375,\"h\":17.796981811523438}"
+            },
+            {
+              "name": "the sheet PDF was exported",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "in the PDF the last caption line is printed above the title block rule (42 mm from the bottom edge)",
+              "ok": true,
+              "detail": "{\"text\":\"SUPERSEDED\",\"x\":546.1072440944882,\"y\":129.54330708661416}"
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "tablet-834x1112",
+          "scenario": "superseded",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "the bare sheet was exported, to count what the callouts add",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "Rev A was issued",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "while Rev A is the current issue the pinned callout is trusted: solid, no warning",
+              "ok": true,
+              "detail": "{\"id\":\"7a7e03c6-51c3-41db-9d65-32f2302c3e77\",\"state\":\"ok\",\"texts\":[\"Rev ref\",\"S-002\",\"Rev A\"],\"dashed\":false,\"stroke\":\"#26343d\",\"fill\":\"#fffefa\",\"cx\":229.5,\"cy\":79.5,\"box\":{\"x\":223.5,\"y\":73.5,\"w\":12,\"h\":15.396980285644531}}"
+            },
+            {
+              "name": "Rev B was issued",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the callout pinned to Rev A is superseded: dashed, in the warning colour, with the red SUPERSEDED line",
+              "ok": true,
+              "detail": "{\"id\":\"7a7e03c6-51c3-41db-9d65-32f2302c3e77\",\"state\":\"superseded\",\"texts\":[\"Rev ref\",\"S-002\",\"Rev A\",\"SUPERSEDED\"],\"dashed\":true,\"stroke\":\"#a61f1f\",\"fill\":\"#fffefa\",\"cx\":229.5,\"cy\":79.5,\"box\":{\"x\":222.16526794433594,\"y\":73.5,\"w\":14.091293334960938,\"h\":17.796981811523438}}"
+            },
+            {
+              "name": "the callout to the live sheet beside it is still solid",
+              "ok": true,
+              "detail": "{\"id\":\"9e7fe377-5a18-4c0a-ae4c-efab3bbc9749\",\"state\":\"ok\",\"texts\":[\"Detail 3\",\"S-002\"],\"dashed\":false,\"stroke\":\"#26343d\",\"fill\":\"#fffefa\",\"cx\":99.6,\"cy\":79.6,\"box\":{\"x\":93.5999984741211,\"y\":73.5999984741211,\"w\":12,\"h\":12}}"
+            },
+            {
+              "name": "on the paper both bubbles are filled with the paper colour",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the issue-set PDF strokes exactly one bubble with a dash pattern: the superseded one",
+              "ok": true,
+              "detail": "1"
+            },
+            {
+              "name": "the sheet PDF was exported",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the sheet PDF fills both bubbles with the paper colour and strokes them in the same operation (the bare sheet had none)",
+              "ok": true,
+              "detail": "12 against 10 on the bare sheet"
+            },
+            {
+              "name": "the sheet PDF was opened in the app's own viewer and the bubbles cropped out",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "tablet-834x1112",
+          "scenario": "winansi",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "the sheet PDF is exported although the label holds a character its font cannot draw",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "it prints the label with a question mark in its place",
+              "ok": true,
+              "detail": "[\"Det ? 3\"]"
+            },
+            {
+              "name": "the paper preview shows the same text the PDF prints",
+              "ok": true,
+              "detail": "[\"Det ? 3\",\"S-002\"]"
+            },
+            {
+              "name": "the issue-set PDF is exported and the issue recorded",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the issue-set PDF prints the label as well",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "tablet-834x1112",
+          "scenario": "legacy",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "Detail 3 is placed at 100, 80",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the saved place is 600, 400 on a 420 x 297 sheet",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the callout is drawn inside the frame, at the nearest place the paper accepts",
+              "ok": true,
+              "detail": "{\"id\":\"67aa8493-b9ec-4487-a7e9-925345913b67\",\"state\":\"ok\",\"texts\":[\"Detail 3\",\"S-002\"],\"dashed\":false,\"stroke\":\"#26343d\",\"fill\":\"#fffefa\",\"cx\":406,\"cy\":243,\"box\":{\"x\":400,\"y\":237,\"w\":12,\"h\":12}}"
+            },
+            {
+              "name": "the placer reads where the callout is drawn, not the saved place that is beyond the paper",
+              "ok": true,
+              "detail": "Detail 3\nPlaced 406 mm across, 243 mm down\nMove Detail 3\nRemove from sheet"
+            },
+            {
+              "name": "the sheet PDF was exported",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the PDF prints it on the page, where the preview draws it",
+              "ok": true,
+              "detail": "{\"text\":\"Detail 3\",\"x\":1141.7371653543307,\"y\":156.75590551181108}"
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "tablet-834x1112",
+          "scenario": "unreadable",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "Detail 3 is on the paper",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the references are saved in this browser under one key",
+              "ok": true,
+              "detail": "xray:sheet-references:v1:job-e29d4c22-56f8-4f09-bec7-853b05f96c3e"
+            },
+            {
+              "name": "the placer says the saved references cannot be read",
+              "ok": true,
+              "detail": "Callouts on this sheet\n\nPlace a reference on the paper and it prints as a detail callout: a bubble with its tag, the sheet it points to and, if it is pinned, the issued revision. In an issued PDF set, a callout to another sheet of that issue opens its page.\n\nSaved sheet references could not be read. They are preserved; adding or removing references is blocked."
+            },
+            {
+              "name": "no callout is drawn and nothing can be placed",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the sheet PDF is still made",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "it holds no callout text, and the person is told it was made without callouts",
+              "ok": true,
+              "detail": "Saved on this device |  |  | Saved. | Saved sheet references could not be read. They are preserved; adding or removing references is blocked. The sheet was exported without callouts."
+            },
+            {
+              "name": "the issue-set PDF is still made and the issue recorded",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "it holds no callout text either, and says the issue was made without callouts",
+              "ok": true,
+              "detail": "Saved on this device |  |  | Saved. | Issued 2 sheets with an issue register. Saved sheet references could not be read. They are preserved; adding or removing references is blocked. The issue was made without callouts."
+            },
+            {
+              "name": "with the saved references put back the callout is on the paper again",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "tablet-834x1112",
+          "scenario": "sentence",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "the References panel tells how to print a reference and that a callout in an issued set is a link",
+              "ok": true,
+              "detail": "References from A-101 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. Place a reference on the sheet (Callouts on this sheet) to print it as a callout. In an issued PDF set, a callout to another sheet of that issue is a link."
+            },
+            {
+              "name": "and no longer says they are not links inside the PDF",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    }
+  ],
+  "exports": [
+    {
+      "kind": "sheet PDF after the paper change",
+      "file": "runs/desktop-1280x800/sheet-A3-after-shrink.pdf",
+      "viewport": "desktop-1280x800",
+      "bytes": 6637,
+      "sha256": "ab4c911bde7903b79aae46e68f13402f76a277084769a6f688fe42787ff9e02f"
+    },
+    {
+      "kind": "sheet PDF with the lowest allowed callout",
+      "file": "runs/desktop-1280x800/sheet-A-101-lowest-callout.pdf",
+      "viewport": "desktop-1280x800",
+      "bytes": 6596,
+      "sha256": "1224103396868744f6264900a3b02d5a925901790fc3ab2be9b7f0b3cef9ef91"
+    },
+    {
+      "kind": "sheet PDF before any callout is placed",
+      "file": "runs/desktop-1280x800/sheet-A-101-bare.pdf",
+      "viewport": "desktop-1280x800",
+      "bytes": 6259,
+      "sha256": "813bbb7f135bcdc75c748e9e983fd8eb5bce667f19f57a490c3e894c1325234b"
+    },
+    {
+      "kind": "issue-set PDF, Rev B",
+      "file": "runs/desktop-1280x800/issue-set-rev-B.pdf",
+      "viewport": "desktop-1280x800",
+      "bytes": 13153,
+      "sha256": "d504cc2f40476d482d1bd2b6bdf6a849c6f28a61739c0c0099b0ea9cb16c5536"
+    },
+    {
+      "kind": "sheet PDF, Rev B recorded",
+      "file": "runs/desktop-1280x800/sheet-A-101-rev-B.pdf",
+      "viewport": "desktop-1280x800",
+      "bytes": 6783,
+      "sha256": "ba12c1c62c7ac19002a231c8f875a7727c81475b4e1ccfb66d98ba0a98ee4ee7"
+    },
+    {
+      "kind": "the sheet PDF as the app's own viewer draws it, cropped to the bubbles at 3x",
+      "file": "runs/desktop-1280x800/06-sheet-pdf-bubbles-3x.png",
+      "viewport": "desktop-1280x800",
+      "bytes": 32320,
+      "sha256": "5b94ea917c1567922ee573cd3474b40d196299005994249b92e387cc8f3ab01b"
+    },
+    {
+      "kind": "sheet PDF with a label holding a check mark",
+      "file": "runs/desktop-1280x800/sheet-A-101-label.pdf",
+      "viewport": "desktop-1280x800",
+      "bytes": 6482,
+      "sha256": "e0ce06ae56861c69e08f25cd0cf75264adc0c25c22644db163b03e5afb1098c9"
+    },
+    {
+      "kind": "issue-set PDF with a label holding a check mark",
+      "file": "runs/desktop-1280x800/issue-set-label.pdf",
+      "viewport": "desktop-1280x800",
+      "bytes": 12853,
+      "sha256": "fab797c5b752a36e25fb761f0c6d0dc8ada0818e03dfeee73d60d2cbf94bd619"
+    },
+    {
+      "kind": "sheet PDF of a design with a place beyond its paper",
+      "file": "runs/desktop-1280x800/sheet-A-101-beyond-paper.pdf",
+      "viewport": "desktop-1280x800",
+      "bytes": 6482,
+      "sha256": "af529d94e4ba53b3183758bafc73225d742bfb599a328e6a4cbef4aa04baf41d"
+    },
+    {
+      "kind": "sheet PDF exported while the saved references could not be read",
+      "file": "runs/desktop-1280x800/sheet-A-101-unreadable.pdf",
+      "viewport": "desktop-1280x800",
+      "bytes": 6258,
+      "sha256": "d1807ca362a5121db45be5ec5791b0ee2ad553c2a2d0c9db981306b3e03c4b29"
+    },
+    {
+      "kind": "issue-set PDF made while the saved references could not be read",
+      "file": "runs/desktop-1280x800/issue-set-unreadable.pdf",
+      "viewport": "desktop-1280x800",
+      "bytes": 12505,
+      "sha256": "a57978a8b9d337d711dcf873f62e337efcf8f3f67da906f7b382503ccb66f3a6"
+    },
+    {
+      "kind": "sheet PDF after the paper change",
+      "file": "runs/tablet-834x1112/sheet-A3-after-shrink.pdf",
+      "viewport": "tablet-834x1112",
+      "bytes": 6632,
+      "sha256": "788fb0ee4cdf6f9acbfe707d3c3a10b2a3c2a14dfe31522b599cd0056f3cf244"
+    },
+    {
+      "kind": "sheet PDF with the lowest allowed callout",
+      "file": "runs/tablet-834x1112/sheet-A-101-lowest-callout.pdf",
+      "viewport": "tablet-834x1112",
+      "bytes": 6585,
+      "sha256": "7497c8764a86e96d29a1cc2be4260ad490cbe95a33f53e298245ed227cbc188e"
+    },
+    {
+      "kind": "sheet PDF before any callout is placed",
+      "file": "runs/tablet-834x1112/sheet-A-101-bare.pdf",
+      "viewport": "tablet-834x1112",
+      "bytes": 6259,
+      "sha256": "e80de050ecdb1cf56822d405698506ae1b9b90d65926a391a9e2836f0432c61d"
+    },
+    {
+      "kind": "issue-set PDF, Rev B",
+      "file": "runs/tablet-834x1112/issue-set-rev-B.pdf",
+      "viewport": "tablet-834x1112",
+      "bytes": 13158,
+      "sha256": "184d76b518f0f5f7453958ff518810e085c4b30941c4aebc083cb47b1025c19f"
+    },
+    {
+      "kind": "sheet PDF, Rev B recorded",
+      "file": "runs/tablet-834x1112/sheet-A-101-rev-B.pdf",
+      "viewport": "tablet-834x1112",
+      "bytes": 6782,
+      "sha256": "70504018ae3bc6768b178f5e38a178fc2187dbffc3712b0d1dc4466dccc26464"
+    },
+    {
+      "kind": "the sheet PDF as the app's own viewer draws it, cropped to the bubbles at 3x",
+      "file": "runs/tablet-834x1112/06-sheet-pdf-bubbles-3x.png",
+      "viewport": "tablet-834x1112",
+      "bytes": 31632,
+      "sha256": "503f3b8cbd5dcf2544a91523af13fc08f800c79676910fc1861cc6151250f1e5"
+    },
+    {
+      "kind": "sheet PDF with a label holding a check mark",
+      "file": "runs/tablet-834x1112/sheet-A-101-label.pdf",
+      "viewport": "tablet-834x1112",
+      "bytes": 6484,
+      "sha256": "c66b9c86284e1e2571cb82369d2bb1f7adcf1418165f044153281466fffd9ad6"
+    },
+    {
+      "kind": "issue-set PDF with a label holding a check mark",
+      "file": "runs/tablet-834x1112/issue-set-label.pdf",
+      "viewport": "tablet-834x1112",
+      "bytes": 12859,
+      "sha256": "6c8c7cd9ad6caa80f1cb03f77b52f1834d967aaae7b09858a614eed95d0fbd0a"
+    },
+    {
+      "kind": "sheet PDF of a design with a place beyond its paper",
+      "file": "runs/tablet-834x1112/sheet-A-101-beyond-paper.pdf",
+      "viewport": "tablet-834x1112",
+      "bytes": 6482,
+      "sha256": "03654e7dc97205269d56e19363bc8d52b44a0b568c9b9bf5c35be29b515442b2"
+    },
+    {
+      "kind": "sheet PDF exported while the saved references could not be read",
+      "file": "runs/tablet-834x1112/sheet-A-101-unreadable.pdf",
+      "viewport": "tablet-834x1112",
+      "bytes": 6258,
+      "sha256": "ea867b5fbe885d0067b391f41d03ae5ca195e2050a9f905f06a9072001612609"
+    },
+    {
+      "kind": "issue-set PDF made while the saved references could not be read",
+      "file": "runs/tablet-834x1112/issue-set-unreadable.pdf",
+      "viewport": "tablet-834x1112",
+      "bytes": 12505,
+      "sha256": "07c5e1d205a6bd5dc0ff9626b1e669647e5d4947c5e3096c8a3b8f0d3cdf2dbf"
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "S-002's paper after a click that came while Detail 3 had been armed on A-101: no bubble on it",
+      "file": "runs/desktop-1280x800/01a-s002-click-placed-nothing.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 68211,
+      "sha256": "26588c799882255516a06d32d35cf711eba1e479ab8985f7f8f349518661cc34"
+    },
+    {
+      "kind": "back on A-101 the placer lists Detail 3 as not placed, and the sheet reports no placement",
+      "file": "runs/desktop-1280x800/01b-a101-detail-3-not-placed.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 71709,
+      "sha256": "8834b77a4b5668c4636d52b82c73afb5cb84c6e3834c9703e18c640ba2035848"
+    },
+    {
+      "kind": "the reason shown when the click comes for a reference that was removed while its callout was armed",
+      "file": "runs/desktop-1280x800/01c-removed-reference-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 64738,
+      "sha256": "55ac76ea7edc8c0600a8449abaccbe68827807cbffb5e3cc436039fae89444a3"
+    },
+    {
+      "kind": "the notice the sheet gives when the paper is made smaller: how many callouts were moved inside the new frame",
+      "file": "runs/desktop-1280x800/02a-paper-shrunk-notice.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 67343,
+      "sha256": "5333b675fc7586df7762c7c91739367e50aa7e58e598b4eee7a3acac05f47391"
+    },
+    {
+      "kind": "after the paper is changed from A1 to A3 both callouts are inside the A3 frame, above the title block, and the sheet says two were moved",
+      "file": "runs/desktop-1280x800/02-paper-shrunk-callouts-kept.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 68038,
+      "sha256": "1f986fb328fa0ecb090c7b3c25dc13dfeaea617459515cc52a655104d63987a2"
+    },
+    {
+      "kind": "what the click on the callout to an archived sheet says: it cannot be opened, and why",
+      "file": "runs/desktop-1280x800/03a-archived-target-reason.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 66345,
+      "sha256": "408bc5c2b07f1b383661f1dbbe4d3c08298fe9b137e49053f4e1c1780b9a83ce"
+    },
+    {
+      "kind": "the callout to an archived sheet on the paper: dashed and red, reading TARGET ARCHIVED",
+      "file": "runs/desktop-1280x800/03-archived-target-bubble.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 67160,
+      "sha256": "d4d8fc1283ce54872ce759a2f973d67c34db61089e5b9b4897d0d3e2a91ab66e"
+    },
+    {
+      "kind": "the callout to an issue that is not in the history: dashed and red, reading TARGET MISSING",
+      "file": "runs/desktop-1280x800/03b-missing-target-bubble.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 67041,
+      "sha256": "a00793a0663d45531220823460ae67d1ed16afed679b540368b535e2c1086b12"
+    },
+    {
+      "kind": "what the click on the callout to a missing issue says: it cannot be opened, and why",
+      "file": "runs/desktop-1280x800/03c-missing-target-reason.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 65876,
+      "sha256": "4458cec6f2135b0c14f0a40ee62735be65158f28c759ca0a901a0cbc151888ea"
+    },
+    {
+      "kind": "a superseded callout at the lowest place the rules allow: both caption lines end above the title block rule",
+      "file": "runs/desktop-1280x800/04-lowest-callout-captions-above-title-block.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 67093,
+      "sha256": "64731ef764c70bcc381b15ae78b96208c889670034d7026fe17a4a0a79516dac"
+    },
+    {
+      "kind": "after Rev B the callout pinned to Rev A is dashed and red beside the solid callout to the live sheet",
+      "file": "runs/desktop-1280x800/05-superseded-callout-dashed.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 68179,
+      "sha256": "df1a799027cda29f0cae45f6245aaec17da339a2c4e2383f7dc21233ce868257"
+    },
+    {
+      "kind": "the paper preview of a callout whose label held a check mark: it reads Det ? 3, as the PDF prints it",
+      "file": "runs/desktop-1280x800/07-label-with-a-check-mark.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 66890,
+      "sha256": "bb724463513d6fd3dba075cd8d0bddace849bcda0c006180228b4efbd8493201"
+    },
+    {
+      "kind": "a design saved with a callout at 600, 400 mm on an A3 sheet: the preview draws it at the nearest place inside the frame",
+      "file": "runs/desktop-1280x800/08-callout-beyond-the-paper.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 66963,
+      "sha256": "9434dee4f29cfc8901628e11ab1c9a05f91bc95580c7fead37a81f371fcf135a"
+    },
+    {
+      "kind": "Callouts on this sheet with the saved references unreadable: the problem is said, there is nothing to place",
+      "file": "runs/desktop-1280x800/10-references-unreadable.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 70106,
+      "sha256": "20623b755398f3841416e0cacafeaf60130c034db52e89a83f16cb785fe70365"
+    },
+    {
+      "kind": "the Cross-sheet references panel with the new sentence",
+      "file": "runs/desktop-1280x800/09-references-panel-sentence.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 73551,
+      "sha256": "f5a55eb1208eb05f8b32055b28a738c8b7dde81218bfc051f5eda762ca3a67df"
+    },
+    {
+      "kind": "S-002's paper after a click that came while Detail 3 had been armed on A-101: no bubble on it",
+      "file": "runs/tablet-834x1112/01a-s002-click-placed-nothing.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 82013,
+      "sha256": "7b5a2f4365889ed7432b046d761ced19adc5408dcaf6048a974fa417d0036707"
+    },
+    {
+      "kind": "back on A-101 the placer lists Detail 3 as not placed, and the sheet reports no placement",
+      "file": "runs/tablet-834x1112/01b-a101-detail-3-not-placed.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 87292,
+      "sha256": "ac05e71022a2ef881506ba9fb8a49dc5196574c777f3e7150272c5ca66b0f21a"
+    },
+    {
+      "kind": "the reason shown when the click comes for a reference that was removed while its callout was armed",
+      "file": "runs/tablet-834x1112/01c-removed-reference-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 86846,
+      "sha256": "5a8b6f9c518c12d5792e1bd37ad1b352e9a8af13e9ba2b25f798eb6c1ea6f3dc"
+    },
+    {
+      "kind": "the notice the sheet gives when the paper is made smaller: how many callouts were moved inside the new frame",
+      "file": "runs/tablet-834x1112/02a-paper-shrunk-notice.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 92206,
+      "sha256": "bb1961e1492f845eb34d1808524e3bc953924dcfcd779267148de0cf645815aa"
+    },
+    {
+      "kind": "after the paper is changed from A1 to A3 both callouts are inside the A3 frame, above the title block, and the sheet says two were moved",
+      "file": "runs/tablet-834x1112/02-paper-shrunk-callouts-kept.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 93130,
+      "sha256": "e7f2f45e465e5603c01642b1c5ba4e7913807ac961368be6277ec1de76714c5e"
+    },
+    {
+      "kind": "what the click on the callout to an archived sheet says: it cannot be opened, and why",
+      "file": "runs/tablet-834x1112/03a-archived-target-reason.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 89075,
+      "sha256": "71172d0efa50080f2c15e29ba220db504eb14c9b3d862b4365cac98021044b06"
+    },
+    {
+      "kind": "the callout to an archived sheet on the paper: dashed and red, reading TARGET ARCHIVED",
+      "file": "runs/tablet-834x1112/03-archived-target-bubble.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 92191,
+      "sha256": "d1c12867ca87675275f2a6d1a7ceda38b2954a90306881ce34d4c2f45017f1be"
+    },
+    {
+      "kind": "the callout to an issue that is not in the history: dashed and red, reading TARGET MISSING",
+      "file": "runs/tablet-834x1112/03b-missing-target-bubble.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 92241,
+      "sha256": "eb049f30169cd466dbd32bb4f07a1c1e2f30b5c7ed04772c9e34fdff31872846"
+    },
+    {
+      "kind": "what the click on the callout to a missing issue says: it cannot be opened, and why",
+      "file": "runs/tablet-834x1112/03c-missing-target-reason.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 88476,
+      "sha256": "3ea0b03a95709940c29c1412842d2932eee76d917f91d441a5fb34b443e7f1cd"
+    },
+    {
+      "kind": "a superseded callout at the lowest place the rules allow: both caption lines end above the title block rule",
+      "file": "runs/tablet-834x1112/04-lowest-callout-captions-above-title-block.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 101382,
+      "sha256": "d0bc631b5e10ecc7e3c400cef490e4022f4721f571b17521241d7f695ac4ecee"
+    },
+    {
+      "kind": "after Rev B the callout pinned to Rev A is dashed and red beside the solid callout to the live sheet",
+      "file": "runs/tablet-834x1112/05-superseded-callout-dashed.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 102293,
+      "sha256": "e2156993030c3478f3a73b62f1dbcdf588507ecaa82e629415bb738b023abd49"
+    },
+    {
+      "kind": "the paper preview of a callout whose label held a check mark: it reads Det ? 3, as the PDF prints it",
+      "file": "runs/tablet-834x1112/07-label-with-a-check-mark.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 101701,
+      "sha256": "b637ecfd0a282996dfe35e12e337e5116cd06978b0e2c62df20bc0758a3bf0b1"
+    },
+    {
+      "kind": "a design saved with a callout at 600, 400 mm on an A3 sheet: the preview draws it at the nearest place inside the frame",
+      "file": "runs/tablet-834x1112/08-callout-beyond-the-paper.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 92110,
+      "sha256": "31fa2c74ce1d9e90c7f325ff9879f8a08a81e3ba38800c2d3628e34f8730dc39"
+    },
+    {
+      "kind": "Callouts on this sheet with the saved references unreadable: the problem is said, there is nothing to place",
+      "file": "runs/tablet-834x1112/10-references-unreadable.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 88855,
+      "sha256": "755e92a8c73b3effccc0ebfcadf90d1c0dff3ed26786c34e5a2fee64246b111d"
+    },
+    {
+      "kind": "the Cross-sheet references panel with the new sentence",
+      "file": "runs/tablet-834x1112/09-references-panel-sentence.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 86903,
+      "sha256": "887f664e737ed81f69e856036782c9489703caa221a87ed91c6a72ffeacf5e5a"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "scenario": "armed",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "armed: the paper shows the placing cursor and the placer says where to click",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the change of sheet cleared the armed callout: no placing cursor and no 'Click on the paper' line",
+          "ok": true,
+          "detail": "null"
+        },
+        {
+          "name": "a click on S-002's paper placed nothing there and did not say a callout was placed",
+          "ok": true,
+          "detail": "Saved on this device |  |  | Saved."
+        },
+        {
+          "name": "back on A-101 Detail 3 is still not placed, and nothing is drawn",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the saved design holds no placement",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "a click for a reference that was removed in the meantime is refused, saying it no longer exists",
+          "ok": true,
+          "detail": "That reference no longer exists, so it cannot be placed."
+        },
+        {
+          "name": "and nothing was saved for it, and no success was reported",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800",
+      "scenario": "paper",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "the paper is A1 (841 x 594)",
+          "ok": true,
+          "detail": "0 0 841 594"
+        },
+        {
+          "name": "both callouts were placed where they were clicked on A1, far beyond an A3 sheet",
+          "ok": true,
+          "detail": "[[\"Detail 3\",599.2,399.8],[\"Section A\",299.2,529.5]]"
+        },
+        {
+          "name": "the paper is A3 (420 x 297)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the sheet says how many callouts were moved inside the frame of the new paper",
+          "ok": true,
+          "detail": "Saved on this device |  |  | Saved. | 2 callouts were moved inside the frame of the new paper size."
+        },
+        {
+          "name": "both bubbles, with their text, lie inside the A3 frame and above the title block rule",
+          "ok": true,
+          "detail": "[[\"Detail 3\",{\"x\":400,\"y\":237,\"w\":12,\"h\":12}],[\"Section A\",{\"x\":293.20001220703125,\"y\":237,\"w\":12,\"h\":12}]]"
+        },
+        {
+          "name": "the placer reads the places they now have",
+          "ok": true,
+          "detail": "Detail 3\nPlaced 406 mm across, 243 mm down\nMove Detail 3\nRemove from sheet || Section A\nPlaced 299 mm across, 243 mm down\nMove Section A\nRemove from sheet"
+        },
+        {
+          "name": "the sheet PDF was exported",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the PDF prints both bubbles on the page, not beyond its edge",
+          "ok": true,
+          "detail": "[{\"text\":\"Detail 3\",\"x\":1141.7371653543307,\"y\":156.75590551181108},{\"text\":\"Section A\",\"x\":836.60031496063,\"y\":156.75590551181108}]"
+        },
+        {
+          "name": "the Undo button names the whole step: the paper and the callouts",
+          "ok": true,
+          "detail": "Undo: change sheet layout and callouts"
+        },
+        {
+          "name": "Undo gives back the A1 paper",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "and the callouts at the places they had on it",
+          "ok": true,
+          "detail": "[[\"Detail 3\",599.2,399.8],[\"Section A\",299.2,529.5]]"
+        },
+        {
+          "name": "the Redo button names it too",
+          "ok": true,
+          "detail": "Redo: change sheet layout and callouts"
+        },
+        {
+          "name": "Redo puts the A3 paper and the moved callouts back",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800",
+      "scenario": "archived",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "Detail 3 is on the paper and trusted",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "S-002 is archived and A-101 is the active sheet",
+          "ok": true,
+          "detail": "A-101 | A-101"
+        },
+        {
+          "name": "the callout now reads TARGET ARCHIVED and is dashed in the warning colour",
+          "ok": true,
+          "detail": "{\"id\":\"e7f78d83-60dd-45b0-9db5-482047953eaa\",\"state\":\"unavailable\",\"texts\":[\"Detail 3\",\"S-002\",\"TARGET ARCHIVED\"],\"dashed\":true,\"stroke\":\"#a61f1f\",\"fill\":\"#fffefa\",\"cx\":99.9,\"cy\":79.5,\"box\":{\"x\":90.53754425048828,\"y\":73.5,\"w\":18.34368133544922,\"h\":15.095001220703125}}"
+        },
+        {
+          "name": "clicking it says the callout cannot be opened and why",
+          "ok": true,
+          "detail": "Detail 3 cannot be opened. The sheet Drawing sheet 2 is archived. Recover it from Archived drawing sheets to open it."
+        },
+        {
+          "name": "nothing was opened: A-101 is still the active sheet and no 'Opened' report appears",
+          "ok": true,
+          "detail": "Saved on this device |  |  | Saved."
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800",
+      "scenario": "missing",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "Rev A was issued",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "while Rev A is in the history the callout is trusted: solid, no warning",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "two Undo steps took back the placing and then the issue",
+          "ok": true,
+          "detail": "Undo: change callouts | Undo: change design settings"
+        },
+        {
+          "name": "the references list says it cannot be opened, and why",
+          "ok": true,
+          "detail": "Cross-sheet references\n\nReferences from A-101 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. Place a reference on the sheet (Callouts on this sheet) to print it as a callout. In an issued PDF set, a callout to another sheet of that issue is a link.\n\nGone ref to Drawing sheet 2 (issued revision)\nCannot open: The issued revision this points to is no longer in the project's issue history.\nOpen Gone ref\nRemove Gone ref\nLabel\nPoints to\nDrawing sheet 2\nRevision\nLive sheet\nAdd reference"
+        },
+        {
+          "name": "placed again, the callout reads TARGET MISSING and is dashed in the warning colour",
+          "ok": true,
+          "detail": "{\"id\":\"de3ce2e6-45a8-4b06-b423-c7d0f66454f0\",\"state\":\"unavailable\",\"texts\":[\"Gone ref\",\"?\",\"TARGET MISSING\"],\"dashed\":true,\"stroke\":\"#a61f1f\",\"fill\":\"#fffefa\",\"cx\":99.9,\"cy\":79.5,\"box\":{\"x\":91.3805923461914,\"y\":73.5,\"w\":17.0465087890625,\"h\":15.095001220703125}}"
+        },
+        {
+          "name": "clicking it says the callout cannot be opened and why",
+          "ok": true,
+          "detail": "Gone ref cannot be opened. The issued revision this points to is no longer in the project's issue history."
+        },
+        {
+          "name": "nothing was opened: no issued-sheet banner, no way back to the live design, and no 'Opened' report",
+          "ok": true,
+          "detail": "Saved on this device |  | "
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800",
+      "scenario": "limit",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "Rev A was issued",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the pinned callout was placed near the lowest place the rules allow on A3",
+          "ok": true,
+          "detail": "{\"id\":\"60ee28f2-64ff-4fe2-8fd6-8e1f6f0116f0\",\"state\":\"ok\",\"texts\":[\"Rev ref\",\"S-002\",\"Rev A\"],\"dashed\":false,\"stroke\":\"#26343d\",\"fill\":\"#fffefa\",\"cx\":199.9,\"cy\":240.7,\"box\":{\"x\":193.89999389648438,\"y\":234.6999969482422,\"w\":12,\"h\":15.095016479492188}}"
+        },
+        {
+          "name": "a place lower than that, where its captions would cross the title block, is refused with the frame message",
+          "ok": true,
+          "detail": "Place the callout inside the sheet's frame, above the title block."
+        },
+        {
+          "name": "and the callout stayed where it was",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "Rev B was issued",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the callout pinned to Rev A is superseded: its captions are two lines, Rev A and SUPERSEDED",
+          "ok": true,
+          "detail": "{\"id\":\"60ee28f2-64ff-4fe2-8fd6-8e1f6f0116f0\",\"state\":\"superseded\",\"texts\":[\"Rev ref\",\"S-002\",\"Rev A\",\"SUPERSEDED\"],\"dashed\":true,\"stroke\":\"#a61f1f\",\"fill\":\"#fffefa\",\"cx\":199.9,\"cy\":240.7,\"box\":{\"x\":192.86944580078125,\"y\":234.6999969482422,\"w\":13.674423217773438,\"h\":17.4949951171875}}"
+        },
+        {
+          "name": "on the paper both caption lines sit above the title block rule at 255 mm",
+          "ok": true,
+          "detail": "{\"x\":192.86944580078125,\"y\":234.6999969482422,\"w\":13.674423217773438,\"h\":17.4949951171875}"
+        },
+        {
+          "name": "the sheet PDF was exported",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "in the PDF the last caption line is printed above the title block rule (42 mm from the bottom edge)",
+          "ok": true,
+          "detail": "{\"text\":\"SUPERSEDED\",\"x\":548.0914960629922,\"y\":128.4094488188977}"
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800",
+      "scenario": "superseded",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "the bare sheet was exported, to count what the callouts add",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "Rev A was issued",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "while Rev A is the current issue the pinned callout is trusted: solid, no warning",
+          "ok": true,
+          "detail": "{\"id\":\"9c20641c-f78a-4502-bed4-82ec7898b245\",\"state\":\"ok\",\"texts\":[\"Rev ref\",\"S-002\",\"Rev A\"],\"dashed\":false,\"stroke\":\"#26343d\",\"fill\":\"#fffefa\",\"cx\":229.6,\"cy\":79.9,\"box\":{\"x\":223.60000610351562,\"y\":73.9000015258789,\"w\":12,\"h\":15.095001220703125}}"
+        },
+        {
+          "name": "Rev B was issued",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the callout pinned to Rev A is superseded: dashed, in the warning colour, with the red SUPERSEDED line",
+          "ok": true,
+          "detail": "{\"id\":\"9c20641c-f78a-4502-bed4-82ec7898b245\",\"state\":\"superseded\",\"texts\":[\"Rev ref\",\"S-002\",\"Rev A\",\"SUPERSEDED\"],\"dashed\":true,\"stroke\":\"#a61f1f\",\"fill\":\"#fffefa\",\"cx\":229.6,\"cy\":79.9,\"box\":{\"x\":222.56947326660156,\"y\":73.9000015258789,\"w\":13.674423217773438,\"h\":17.49500274658203}}"
+        },
+        {
+          "name": "the callout to the live sheet beside it is still solid",
+          "ok": true,
+          "detail": "{\"id\":\"9abf2514-7d8f-43ea-83e8-fa9b73929c76\",\"state\":\"ok\",\"texts\":[\"Detail 3\",\"S-002\"],\"dashed\":false,\"stroke\":\"#26343d\",\"fill\":\"#fffefa\",\"cx\":99.9,\"cy\":79.5,\"box\":{\"x\":93.9000015258789,\"y\":73.5,\"w\":12,\"h\":12}}"
+        },
+        {
+          "name": "on the paper both bubbles are filled with the paper colour",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the issue-set PDF strokes exactly one bubble with a dash pattern: the superseded one",
+          "ok": true,
+          "detail": "1"
+        },
+        {
+          "name": "the sheet PDF was exported",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the sheet PDF fills both bubbles with the paper colour and strokes them in the same operation (the bare sheet had none)",
+          "ok": true,
+          "detail": "12 against 10 on the bare sheet"
+        },
+        {
+          "name": "the sheet PDF was opened in the app's own viewer and the bubbles cropped out",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800",
+      "scenario": "winansi",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "the sheet PDF is exported although the label holds a character its font cannot draw",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "it prints the label with a question mark in its place",
+          "ok": true,
+          "detail": "[\"Det ? 3\"]"
+        },
+        {
+          "name": "the paper preview shows the same text the PDF prints",
+          "ok": true,
+          "detail": "[\"Det ? 3\",\"S-002\"]"
+        },
+        {
+          "name": "the issue-set PDF is exported and the issue recorded",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the issue-set PDF prints the label as well",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800",
+      "scenario": "legacy",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "Detail 3 is placed at 100, 80",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the saved place is 600, 400 on a 420 x 297 sheet",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the callout is drawn inside the frame, at the nearest place the paper accepts",
+          "ok": true,
+          "detail": "{\"id\":\"f5e5539d-2a87-466b-a982-7e51a48490c5\",\"state\":\"ok\",\"texts\":[\"Detail 3\",\"S-002\"],\"dashed\":false,\"stroke\":\"#26343d\",\"fill\":\"#fffefa\",\"cx\":406,\"cy\":243,\"box\":{\"x\":400,\"y\":237,\"w\":12,\"h\":12}}"
+        },
+        {
+          "name": "the placer reads where the callout is drawn, not the saved place that is beyond the paper",
+          "ok": true,
+          "detail": "Detail 3\nPlaced 406 mm across, 243 mm down\nMove Detail 3\nRemove from sheet"
+        },
+        {
+          "name": "the sheet PDF was exported",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the PDF prints it on the page, where the preview draws it",
+          "ok": true,
+          "detail": "{\"text\":\"Detail 3\",\"x\":1141.7371653543307,\"y\":156.75590551181108}"
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800",
+      "scenario": "unreadable",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "Detail 3 is on the paper",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the references are saved in this browser under one key",
+          "ok": true,
+          "detail": "xray:sheet-references:v1:job-fb2dfeff-97bd-4684-8544-9daee5dd4666"
+        },
+        {
+          "name": "the placer says the saved references cannot be read",
+          "ok": true,
+          "detail": "Callouts on this sheet\n\nPlace a reference on the paper and it prints as a detail callout: a bubble with its tag, the sheet it points to and, if it is pinned, the issued revision. In an issued PDF set, a callout to another sheet of that issue opens its page.\n\nSaved sheet references could not be read. They are preserved; adding or removing references is blocked."
+        },
+        {
+          "name": "no callout is drawn and nothing can be placed",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the sheet PDF is still made",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "it holds no callout text, and the person is told it was made without callouts",
+          "ok": true,
+          "detail": "Saved on this device |  |  | Saved. | Saved sheet references could not be read. They are preserved; adding or removing references is blocked. The sheet was exported without callouts."
+        },
+        {
+          "name": "the issue-set PDF is still made and the issue recorded",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "it holds no callout text either, and says the issue was made without callouts",
+          "ok": true,
+          "detail": "Saved on this device |  |  | Saved. | Issued 2 sheets with an issue register. Saved sheet references could not be read. They are preserved; adding or removing references is blocked. The issue was made without callouts."
+        },
+        {
+          "name": "with the saved references put back the callout is on the paper again",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800",
+      "scenario": "sentence",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "the References panel tells how to print a reference and that a callout in an issued set is a link",
+          "ok": true,
+          "detail": "References from A-101 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. Place a reference on the sheet (Callouts on this sheet) to print it as a callout. In an issued PDF set, a callout to another sheet of that issue is a link."
+        },
+        {
+          "name": "and no longer says they are not links inside the PDF",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "scenario": "armed",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "armed: the paper shows the placing cursor and the placer says where to click",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the change of sheet cleared the armed callout: no placing cursor and no 'Click on the paper' line",
+          "ok": true,
+          "detail": "null"
+        },
+        {
+          "name": "a click on S-002's paper placed nothing there and did not say a callout was placed",
+          "ok": true,
+          "detail": "Saved on this device |  |  | Saved."
+        },
+        {
+          "name": "back on A-101 Detail 3 is still not placed, and nothing is drawn",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the saved design holds no placement",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "a click for a reference that was removed in the meantime is refused, saying it no longer exists",
+          "ok": true,
+          "detail": "That reference no longer exists, so it cannot be placed."
+        },
+        {
+          "name": "and nothing was saved for it, and no success was reported",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "scenario": "paper",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "the paper is A1 (841 x 594)",
+          "ok": true,
+          "detail": "0 0 841 594"
+        },
+        {
+          "name": "both callouts were placed where they were clicked on A1, far beyond an A3 sheet",
+          "ok": true,
+          "detail": "[[\"Detail 3\",598.4,399.1],[\"Section A\",298.4,529.9]]"
+        },
+        {
+          "name": "the paper is A3 (420 x 297)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the sheet says how many callouts were moved inside the frame of the new paper",
+          "ok": true,
+          "detail": "Saved on this device |  |  | Saved. | 2 callouts were moved inside the frame of the new paper size."
+        },
+        {
+          "name": "both bubbles, with their text, lie inside the A3 frame and above the title block rule",
+          "ok": true,
+          "detail": "[[\"Detail 3\",{\"x\":400,\"y\":237,\"w\":12,\"h\":12}],[\"Section A\",{\"x\":292.3999938964844,\"y\":237,\"w\":12,\"h\":12}]]"
+        },
+        {
+          "name": "the placer reads the places they now have",
+          "ok": true,
+          "detail": "Detail 3\nPlaced 406 mm across, 243 mm down\nMove Detail 3\nRemove from sheet || Section A\nPlaced 298 mm across, 243 mm down\nMove Section A\nRemove from sheet"
+        },
+        {
+          "name": "the sheet PDF was exported",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the PDF prints both bubbles on the page, not beyond its edge",
+          "ok": true,
+          "detail": "[{\"text\":\"Detail 3\",\"x\":1141.7371653543307,\"y\":156.75590551181108},{\"text\":\"Section A\",\"x\":834.3325984251969,\"y\":156.75590551181108}]"
+        },
+        {
+          "name": "the Undo button names the whole step: the paper and the callouts",
+          "ok": true,
+          "detail": "Undo: change sheet layout and callouts"
+        },
+        {
+          "name": "Undo gives back the A1 paper",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "and the callouts at the places they had on it",
+          "ok": true,
+          "detail": "[[\"Detail 3\",598.4,399.1],[\"Section A\",298.4,529.9]]"
+        },
+        {
+          "name": "the Redo button names it too",
+          "ok": true,
+          "detail": "Redo: change sheet layout and callouts"
+        },
+        {
+          "name": "Redo puts the A3 paper and the moved callouts back",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "scenario": "archived",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "Detail 3 is on the paper and trusted",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "S-002 is archived and A-101 is the active sheet",
+          "ok": true,
+          "detail": "A-101 | A-101"
+        },
+        {
+          "name": "the callout now reads TARGET ARCHIVED and is dashed in the warning colour",
+          "ok": true,
+          "detail": "{\"id\":\"c354c1a0-3e95-42b8-bc7b-fa02cd159678\",\"state\":\"unavailable\",\"texts\":[\"Detail 3\",\"S-002\",\"TARGET ARCHIVED\"],\"dashed\":true,\"stroke\":\"#a61f1f\",\"fill\":\"#fffefa\",\"cx\":99.6,\"cy\":79.6,\"box\":{\"x\":89.93037414550781,\"y\":73.5999984741211,\"w\":18.762939453125,\"h\":15.396980285644531}}"
+        },
+        {
+          "name": "clicking it says the callout cannot be opened and why",
+          "ok": true,
+          "detail": "Detail 3 cannot be opened. The sheet Drawing sheet 2 is archived. Recover it from Archived drawing sheets to open it."
+        },
+        {
+          "name": "nothing was opened: A-101 is still the active sheet and no 'Opened' report appears",
+          "ok": true,
+          "detail": "Saved on this device |  |  | Saved."
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "scenario": "missing",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "Rev A was issued",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "while Rev A is in the history the callout is trusted: solid, no warning",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "two Undo steps took back the placing and then the issue",
+          "ok": true,
+          "detail": "Undo: change callouts | Undo: change design settings"
+        },
+        {
+          "name": "the references list says it cannot be opened, and why",
+          "ok": true,
+          "detail": "Cross-sheet references\n\nReferences from A-101 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. Place a reference on the sheet (Callouts on this sheet) to print it as a callout. In an issued PDF set, a callout to another sheet of that issue is a link.\n\nGone ref to Drawing sheet 2 (issued revision)\nCannot open: The issued revision this points to is no longer in the project's issue history.\nOpen Gone ref\nRemove Gone ref\nLabel\nPoints to\nDrawing sheet 2\nRevision\nLive sheet\nAdd reference"
+        },
+        {
+          "name": "placed again, the callout reads TARGET MISSING and is dashed in the warning colour",
+          "ok": true,
+          "detail": "{\"id\":\"b3a6a1aa-f34c-4bd3-8a0c-d5e0a94db6c0\",\"state\":\"unavailable\",\"texts\":[\"Gone ref\",\"?\",\"TARGET MISSING\"],\"dashed\":true,\"stroke\":\"#a61f1f\",\"fill\":\"#fffefa\",\"cx\":99.6,\"cy\":79.6,\"box\":{\"x\":90.77093505859375,\"y\":73.5999984741211,\"w\":16.969863891601562,\"h\":15.396980285644531}}"
+        },
+        {
+          "name": "clicking it says the callout cannot be opened and why",
+          "ok": true,
+          "detail": "Gone ref cannot be opened. The issued revision this points to is no longer in the project's issue history."
+        },
+        {
+          "name": "nothing was opened: no issued-sheet banner, no way back to the live design, and no 'Opened' report",
+          "ok": true,
+          "detail": "Saved on this device |  | "
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "scenario": "limit",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "Rev A was issued",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the pinned callout was placed near the lowest place the rules allow on A3",
+          "ok": true,
+          "detail": "{\"id\":\"458f64be-78ce-42f3-a034-ebade3526885\",\"state\":\"ok\",\"texts\":[\"Rev ref\",\"S-002\",\"Rev A\"],\"dashed\":false,\"stroke\":\"#26343d\",\"fill\":\"#fffefa\",\"cx\":199.2,\"cy\":240.3,\"box\":{\"x\":193.1999969482422,\"y\":234.3000030517578,\"w\":12,\"h\":15.396957397460938}}"
+        },
+        {
+          "name": "a place lower than that, where its captions would cross the title block, is refused with the frame message",
+          "ok": true,
+          "detail": "Place the callout inside the sheet's frame, above the title block."
+        },
+        {
+          "name": "and the callout stayed where it was",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "Rev B was issued",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the callout pinned to Rev A is superseded: its captions are two lines, Rev A and SUPERSEDED",
+          "ok": true,
+          "detail": "{\"id\":\"458f64be-78ce-42f3-a034-ebade3526885\",\"state\":\"superseded\",\"texts\":[\"Rev ref\",\"S-002\",\"Rev A\",\"SUPERSEDED\"],\"dashed\":true,\"stroke\":\"#a61f1f\",\"fill\":\"#fffefa\",\"cx\":199.2,\"cy\":240.3,\"box\":{\"x\":191.86526489257812,\"y\":234.3000030517578,\"w\":14.09130859375,\"h\":17.796981811523438}}"
+        },
+        {
+          "name": "on the paper both caption lines sit above the title block rule at 255 mm",
+          "ok": true,
+          "detail": "{\"x\":191.86526489257812,\"y\":234.3000030517578,\"w\":14.09130859375,\"h\":17.796981811523438}"
+        },
+        {
+          "name": "the sheet PDF was exported",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "in the PDF the last caption line is printed above the title block rule (42 mm from the bottom edge)",
+          "ok": true,
+          "detail": "{\"text\":\"SUPERSEDED\",\"x\":546.1072440944882,\"y\":129.54330708661416}"
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "scenario": "superseded",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "the bare sheet was exported, to count what the callouts add",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "Rev A was issued",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "while Rev A is the current issue the pinned callout is trusted: solid, no warning",
+          "ok": true,
+          "detail": "{\"id\":\"7a7e03c6-51c3-41db-9d65-32f2302c3e77\",\"state\":\"ok\",\"texts\":[\"Rev ref\",\"S-002\",\"Rev A\"],\"dashed\":false,\"stroke\":\"#26343d\",\"fill\":\"#fffefa\",\"cx\":229.5,\"cy\":79.5,\"box\":{\"x\":223.5,\"y\":73.5,\"w\":12,\"h\":15.396980285644531}}"
+        },
+        {
+          "name": "Rev B was issued",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the callout pinned to Rev A is superseded: dashed, in the warning colour, with the red SUPERSEDED line",
+          "ok": true,
+          "detail": "{\"id\":\"7a7e03c6-51c3-41db-9d65-32f2302c3e77\",\"state\":\"superseded\",\"texts\":[\"Rev ref\",\"S-002\",\"Rev A\",\"SUPERSEDED\"],\"dashed\":true,\"stroke\":\"#a61f1f\",\"fill\":\"#fffefa\",\"cx\":229.5,\"cy\":79.5,\"box\":{\"x\":222.16526794433594,\"y\":73.5,\"w\":14.091293334960938,\"h\":17.796981811523438}}"
+        },
+        {
+          "name": "the callout to the live sheet beside it is still solid",
+          "ok": true,
+          "detail": "{\"id\":\"9e7fe377-5a18-4c0a-ae4c-efab3bbc9749\",\"state\":\"ok\",\"texts\":[\"Detail 3\",\"S-002\"],\"dashed\":false,\"stroke\":\"#26343d\",\"fill\":\"#fffefa\",\"cx\":99.6,\"cy\":79.6,\"box\":{\"x\":93.5999984741211,\"y\":73.5999984741211,\"w\":12,\"h\":12}}"
+        },
+        {
+          "name": "on the paper both bubbles are filled with the paper colour",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the issue-set PDF strokes exactly one bubble with a dash pattern: the superseded one",
+          "ok": true,
+          "detail": "1"
+        },
+        {
+          "name": "the sheet PDF was exported",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the sheet PDF fills both bubbles with the paper colour and strokes them in the same operation (the bare sheet had none)",
+          "ok": true,
+          "detail": "12 against 10 on the bare sheet"
+        },
+        {
+          "name": "the sheet PDF was opened in the app's own viewer and the bubbles cropped out",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "scenario": "winansi",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "the sheet PDF is exported although the label holds a character its font cannot draw",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "it prints the label with a question mark in its place",
+          "ok": true,
+          "detail": "[\"Det ? 3\"]"
+        },
+        {
+          "name": "the paper preview shows the same text the PDF prints",
+          "ok": true,
+          "detail": "[\"Det ? 3\",\"S-002\"]"
+        },
+        {
+          "name": "the issue-set PDF is exported and the issue recorded",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the issue-set PDF prints the label as well",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "scenario": "legacy",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "Detail 3 is placed at 100, 80",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the saved place is 600, 400 on a 420 x 297 sheet",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the callout is drawn inside the frame, at the nearest place the paper accepts",
+          "ok": true,
+          "detail": "{\"id\":\"67aa8493-b9ec-4487-a7e9-925345913b67\",\"state\":\"ok\",\"texts\":[\"Detail 3\",\"S-002\"],\"dashed\":false,\"stroke\":\"#26343d\",\"fill\":\"#fffefa\",\"cx\":406,\"cy\":243,\"box\":{\"x\":400,\"y\":237,\"w\":12,\"h\":12}}"
+        },
+        {
+          "name": "the placer reads where the callout is drawn, not the saved place that is beyond the paper",
+          "ok": true,
+          "detail": "Detail 3\nPlaced 406 mm across, 243 mm down\nMove Detail 3\nRemove from sheet"
+        },
+        {
+          "name": "the sheet PDF was exported",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the PDF prints it on the page, where the preview draws it",
+          "ok": true,
+          "detail": "{\"text\":\"Detail 3\",\"x\":1141.7371653543307,\"y\":156.75590551181108}"
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "scenario": "unreadable",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "Detail 3 is on the paper",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the references are saved in this browser under one key",
+          "ok": true,
+          "detail": "xray:sheet-references:v1:job-e29d4c22-56f8-4f09-bec7-853b05f96c3e"
+        },
+        {
+          "name": "the placer says the saved references cannot be read",
+          "ok": true,
+          "detail": "Callouts on this sheet\n\nPlace a reference on the paper and it prints as a detail callout: a bubble with its tag, the sheet it points to and, if it is pinned, the issued revision. In an issued PDF set, a callout to another sheet of that issue opens its page.\n\nSaved sheet references could not be read. They are preserved; adding or removing references is blocked."
+        },
+        {
+          "name": "no callout is drawn and nothing can be placed",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the sheet PDF is still made",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "it holds no callout text, and the person is told it was made without callouts",
+          "ok": true,
+          "detail": "Saved on this device |  |  | Saved. | Saved sheet references could not be read. They are preserved; adding or removing references is blocked. The sheet was exported without callouts."
+        },
+        {
+          "name": "the issue-set PDF is still made and the issue recorded",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "it holds no callout text either, and says the issue was made without callouts",
+          "ok": true,
+          "detail": "Saved on this device |  |  | Saved. | Issued 2 sheets with an issue register. Saved sheet references could not be read. They are preserved; adding or removing references is blocked. The issue was made without callouts."
+        },
+        {
+          "name": "with the saved references put back the callout is on the paper again",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "scenario": "sentence",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "the References panel tells how to print a reference and that a callout in an issued set is a link",
+          "ok": true,
+          "detail": "References from A-101 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. Place a reference on the sheet (Callouts on this sheet) to print it as a callout. In an issued PDF set, a callout to another sheet of that issue is a link."
+        },
+        {
+          "name": "and no longer says they are not links inside the PDF",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    }
+  ],
+  "finishedAt": "2026-10-28T04:20:12.556Z"
+}
