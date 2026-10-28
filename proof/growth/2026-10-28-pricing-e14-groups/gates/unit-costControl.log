@@ -1,0 +1,21 @@
+✔ the baseline is the sealed total and cost-to-complete starts equal to it (20.6314ms)
+✔ approved variations and costs reconcile: cost-to-complete is the approved total minus cost to date (12.999ms)
+✔ an issued quote is byte-identical after a variation, a decision and a cost are added (3.4624ms)
+✔ each event references the quote's hash and the events are append-only through persistence (4.009ms)
+✔ a variation is decided once, and only a proposed one can be decided (6.0656ms)
+✔ only an intact sealed quote can be a baseline (3.8305ms)
+✔ every input is typed and sourced: label, reason, source, decider, amount and date are required and bounded (9.8191ms)
+✔ spending beyond the approved total is flagged as an overrun with a negative cost-to-complete (3.5881ms)
+✔ a sealed quote with several currencies needs an explicit currency, which must exist (2.6592ms)
+✔ the independent check catches a tampered reconciliation (2.5352ms)
+✔ a sealed quote with two tax groups in one currency measures against both: 1650.00 + 3000.00 = 4650.00, with the parts listed (3.0163ms)
+✔ the independent check refuses an original budget that is not the sum of its listed parts (0.9403ms)
+✔ the cost control panel shows the parts of an original budget made of several tax groups (0.9383ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 396.6747

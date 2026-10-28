@@ -1,0 +1,29 @@
+{
+  "file": "src/studio/pricing/costControl.ts",
+  "suite": "src/studio/pricing/costControl.test.ts",
+  "mutations": [
+    {
+      "name": "only the first group of the currency (the Chrome QA finding)",
+      "failCount": 2,
+      "failing": [
+        "a sealed quote with two tax groups in one currency measures against both: 1650.00 + 3000.00 = 4650.00, with the parts listed",
+        "the independent check refuses an original budget that is not the sum of its listed parts"
+      ]
+    },
+    {
+      "name": "two groups in one currency counted as two currencies",
+      "failCount": 2,
+      "failing": [
+        "a sealed quote with two tax groups in one currency measures against both: 1650.00 + 3000.00 = 4650.00, with the parts listed",
+        "the independent check refuses an original budget that is not the sum of its listed parts"
+      ]
+    },
+    {
+      "name": "the check ignores the parts",
+      "failCount": 1,
+      "failing": [
+        "the independent check refuses an original budget that is not the sum of its listed parts"
+      ]
+    }
+  ]
+}
