@@ -1,0 +1,72 @@
+{
+  "schema": "xray.hvac.topology/v1",
+  "baseUrl": "http://127.0.0.1:8131/",
+  "expectRed": true,
+  "startedAt": "2026-10-28T04:37:40.371Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "53911888581dba429969ef46980aa4163c67e795",
+    "subject": "proof(hvac): H-02 journey also drives the fitting rules: elbow against the ceiling void, an oversized radius refused, the elbow kept across a reload",
+    "srcChanges": "M src/studio/industries/hvac/hvacNetwork.ts"
+  },
+  "input": "Playwright locator clicks and select choices (trusted mouse events at the control) and keyboard fill followed by Tab; headless installed Chrome; fresh on-disk profile per viewport",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [],
+      "screenshots": [
+        {
+          "file": "runs-red/desktop-1280x800/topology-00-sample-review.png",
+          "label": "Sample review: S-1 beam, S-1 plenum, J-1 transition",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 123244,
+          "sha256": "3bee0c4c8c3352631b08476dbacd1eb8ccedb13a3bf7f308aadfb4e34a2ffaac",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [],
+      "screenshots": [
+        {
+          "file": "runs-red/tablet-834x1112/topology-00-sample-review.png",
+          "label": "Sample review: S-1 beam, S-1 plenum, J-1 transition",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 78747,
+          "sha256": "0d3501e7287de85ef08b57eccee87ba3af20ddb6c45871d112a152f6568f052a",
+          "width": 834,
+          "height": 1112
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "failures": [
+    {
+      "run": "desktop-1280x800",
+      "error": "the sample network must report its beam clash, its ceiling void and its unreduced size change + actual - expected    [     'S-1: beam',     'S-1: plenum',"
+    },
+    {
+      "run": "tablet-834x1112",
+      "error": "the sample network must report its beam clash, its ceiling void and its unreduced size change + actual - expected    [     'S-1: beam',     'S-1: plenum',"
+    }
+  ],
+  "result": "RED-AS-EXPECTED"
+}

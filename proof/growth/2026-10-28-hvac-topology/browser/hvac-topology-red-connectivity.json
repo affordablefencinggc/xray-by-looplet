@@ -1,0 +1,116 @@
+{
+  "schema": "xray.hvac.topology/v1",
+  "baseUrl": "http://127.0.0.1:8131/",
+  "expectRed": true,
+  "startedAt": "2026-10-28T04:37:27.469Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "53911888581dba429969ef46980aa4163c67e795",
+    "subject": "proof(hvac): H-02 journey also drives the fitting rules: elbow against the ceiling void, an oversized radius refused, the elbow kept across a reload",
+    "srcChanges": "M src/studio/industries/hvac/hvacNetwork.ts"
+  },
+  "input": "Playwright locator clicks and select choices (trusted mouse events at the control) and keyboard fill followed by Tab; headless installed Chrome; fresh on-disk profile per viewport",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "sample-faults",
+          "pass": true,
+          "issues": [
+            "S-1: beam",
+            "S-1: plenum",
+            "J-1: transition"
+          ]
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-red/desktop-1280x800/topology-00-sample-review.png",
+          "label": "Sample review: S-1 beam, S-1 plenum, J-1 transition",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 126224,
+          "sha256": "f872cca75017be9eeeba59b75d01625d8c4364c9c5f2973b611f4ead0c85c7c3",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-red/desktop-1280x800/topology-01-disconnected.png",
+          "label": "Terminal node-1b563765 added with no run: disconnected",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 126283,
+          "sha256": "8a92659bd713c418c9fc87aedb376d2d54ceda2520c8e0927a8e80dbf550a669",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "sample-faults",
+          "pass": true,
+          "issues": [
+            "S-1: beam",
+            "S-1: plenum",
+            "J-1: transition"
+          ]
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-red/tablet-834x1112/topology-00-sample-review.png",
+          "label": "Sample review: S-1 beam, S-1 plenum, J-1 transition",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 81923,
+          "sha256": "69c49d91003ffa8997b4e194ce6dd39630f3781cfa32ccee4e388004b6fe2350",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-red/tablet-834x1112/topology-01-disconnected.png",
+          "label": "Terminal node-e4d1ef08 added with no run: disconnected",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 81913,
+          "sha256": "2d3239456b8eec123b5abab50e3f7b6214945d497a962e18ac6d3c4c03a0fdef",
+          "width": 834,
+          "height": 1112
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "failures": [
+    {
+      "run": "desktop-1280x800",
+      "error": "the new terminal must be reported disconnected: S-1: beam | S-1: plenum | J-1: transition"
+    },
+    {
+      "run": "tablet-834x1112",
+      "error": "the new terminal must be reported disconnected: S-1: beam | S-1: plenum | J-1: transition"
+    }
+  ],
+  "result": "RED-AS-EXPECTED"
+}
