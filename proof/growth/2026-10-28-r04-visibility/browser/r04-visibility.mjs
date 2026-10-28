@@ -166,9 +166,23 @@ try {
         console.log(`${viewport.name} green reconstruction: ${initial.length} initial IDs, ${hiddenSet.length} after ${facetKey}; exact set restored after reload.`);
       } else {
         await openDesignWorkspace(page);
+        await page.locator(".alteration-panel summary").click();
+        for (const [name, status, reference] of [
+          ["Wall 1", "existing", "Synthetic visibility fixture S01"],
+          ["Wall 2", "new", "Synthetic visibility fixture N01"],
+        ]) {
+          await page.getByRole("button", { name: new RegExp(name) }).click();
+          await page.getByLabel("Alteration work status").selectOption(status);
+          await page.locator(".alteration-panel textarea").first().fill(reference);
+          await page.getByRole("button", { name: "Apply work status" }).click();
+          await page.waitForTimeout(500);
+        }
+        const assignedRows = await page.locator(".alteration-panel tbody").innerText();
+        assert.match(assignedRows, /Wall 1[\s\S]*Existing[\s\S]*Synthetic visibility fixture S01/);
+        assert.match(assignedRows, /Wall 2[\s\S]*New[\s\S]*Synthetic visibility fixture N01/);
         const phase = page.locator('[data-visibility-group="phase"]');
         const phases = await phase.locator("button").evaluateAll((nodes) => nodes.map((node) => ({ label: node.getAttribute("aria-label"), key: node.getAttribute("data-visibility-facet"), pressed: node.getAttribute("aria-pressed") })));
-        assert.ok(phases.length >= 2, `designed scene has explicit lifecycle phase facets: ${JSON.stringify(phases)}`);
+        assert.ok(phases.some((facet) => facet.key === "phase:before") && phases.some((facet) => facet.key === "phase:proposed"), `synthetic assignments expose before and proposed lifecycle facets: ${JSON.stringify(phases)}`);
         const proposed = phase.locator('[data-visibility-facet="phase:proposed"]');
         assert.equal(await proposed.count(), 1, "the authored model exposes a proposed phase filter");
         const initial = await visibleIds(page);
@@ -176,7 +190,13 @@ try {
         const hiddenSet = await visibleIds(page);
         assert.ok(hiddenSet.length > 0 && hiddenSet.length < initial.length && hiddenSet.every((id) => initial.includes(id)), "hiding proposed geometry changes the stable visible identity set");
         assert.equal(await phase.locator('[data-visibility-facet="phase:proposed"]').getAttribute("aria-pressed"), "false");
-        const storage = await page.evaluate(() => Object.entries(localStorage).filter(([key]) => key.startsWith("xray.model-visibility/v1:")));
+        const currentProject = await page.evaluate(async () => {
+          const { useStudio } = await import("/src/studio/store.ts");
+          const projectId = useStudio.getState().job.id;
+          const project = JSON.parse(localStorage.getItem(`xray:architect:v1:${encodeURIComponent(projectId)}`));
+          return { projectId, revision: project.revision };
+        });
+        const storage = await page.evaluate(({ projectId, revision }) => Object.entries(localStorage).filter(([key]) => key === `xray.model-visibility/v1:${encodeURIComponent(projectId)}:${revision}`), currentProject);
         assert.equal(storage.length, 1, "visibility is stored for this authored project revision");
         assert.ok(storage[0][1].includes('"phase:proposed"'), "stored visibility records the proposed facet");
         await page.reload({ waitUntil: "domcontentloaded" });
@@ -184,11 +204,21 @@ try {
         await page.getByRole("button", { name: "Design", exact: true }).click();
         await page.getByRole("button", { name: "Architectural workspace", exact: true }).click();
         await page.locator(canvasSelector).waitFor({ timeout: 90000 });
+        await page.locator(".alteration-panel summary").click();
+        const persistedRows = await page.locator(".alteration-panel tbody").innerText();
+        assert.match(persistedRows, /Wall 1[\s\S]*Existing[\s\S]*Synthetic visibility fixture S01/);
+        assert.match(persistedRows, /Wall 2[\s\S]*New[\s\S]*Synthetic visibility fixture N01/);
         await page.waitForFunction(({ selector, ids }) => JSON.stringify(JSON.parse(document.querySelector(selector).dataset.visibleObjectIds ?? "[]")) === JSON.stringify(ids), { selector: canvasSelector, ids: hiddenSet }, { timeout: 30000 });
         assert.equal(await page.locator('[data-visibility-group="phase"] [data-visibility-facet="phase:proposed"]').getAttribute("aria-pressed"), "false", "the same project revision reloads with proposed hidden");
         assert.equal((await visibleIds(page)).join("|"), hiddenSet.join("|"), "phase filter restores the exact visible IDs after reload");
+        await page.locator('[data-testid="architect-model-visibility"]').scrollIntoViewIfNeeded();
+        const layout = await page.evaluate(() => Object.fromEntries(['[data-testid="architect-model-visibility"]', 'canvas[aria-label="Live architectural 3D model"]'].map((selector) => {
+          const rect = document.querySelector(selector)?.getBoundingClientRect();
+          return [selector, rect ? { top: Math.round(rect.top), bottom: Math.round(rect.bottom) } : null];
+        })));
+        console.log(`${viewport.name} authored model layout for phase capture: ${JSON.stringify(layout)}`);
         await page.screenshot({ path: join(outputDir, `design-phase-restored-${viewport.name}.png`) });
-        console.log(`${viewport.name} green design: ${phases.length} phase facets, ${initial.length} initial IDs, ${hiddenSet.length} after hiding proposed; exact set restored after reload.`);
+        console.log(`${viewport.name} green design: ${phases.length} phase facets from two UI-assigned synthetic lifecycle records, ${initial.length} initial IDs, ${hiddenSet.length} after hiding proposed; assignments and exact set restored after reload.`);
       }
       assert.deepEqual(errors, [], `${viewport.name} has no browser errors`);
     } finally {
