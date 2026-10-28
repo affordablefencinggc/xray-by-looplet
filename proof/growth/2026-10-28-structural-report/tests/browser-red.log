@@ -1,0 +1,30 @@
+Expected-red run at f1a2d287c: the review fingerprint ignores the inputs
+ src/studio/industries/structural/structuralReport.ts | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+{
+  "result": "RED-AS-EXPECTED",
+  "failures": [
+    {
+      "run": "desktop-1280x800",
+      "error": "The input did not match the regular expression /Check out of date: QA Checker \\(typed, not verified\\) on 2026-10-28 checked different inputs\\. Check again\\./. Input:  'Checked by QA Checker (typed, not verified) on 2026-10-28, against these exact inputs.' "
+    },
+    {
+      "run": "tablet-834x1112",
+      "error": "The input did not match the regular expression /Check out of date: QA Checker \\(typed, not verified\\) on 2026-10-28 checked different inputs\\. Check again\\./. Input:  'Checked by QA Checker (typed, not verified) on 2026-10-28, against these exact inputs.' "
+    }
+  ],
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "checks": 2,
+      "screenshots": 3
+    },
+    {
+      "name": "tablet-834x1112",
+      "checks": 2,
+      "screenshots": 3
+    }
+  ],
+  "browserErrors": 0
+}
+exit=0

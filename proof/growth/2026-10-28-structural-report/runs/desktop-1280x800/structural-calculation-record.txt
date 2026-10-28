@@ -1,0 +1,22 @@
+Structural calculation record
+Draft arithmetic over the values supplied. Not a design, a member check or a compliance statement. No standard is encoded.
+Worksheet version: x-ray-structural-worksheet-1 (2026-10-28)
+Input fingerprint: e21ccf62fe6db007
+Reviewed by QA Checker (typed, not verified) on 2026-10-28 (typed name, not a verified sign-in), against these exact inputs.
+
+== Member schedule
+Ruleset: structural-member-schedule-v1
+Inputs:
+  Section UC (Universal column): mass per metre 23.4 kg/m [QA synthetic section table, revision A]
+  Member M1: section UC, length 3.2 m [QA synthetic frame drawing]
+  Member M2: section UC, length 4.8 m [QA synthetic frame drawing]
+Equations:
+  total length (m) = sum of member lengths (m) for each section
+  order length (m) = total length rounded up to a whole metre
+  mass (kg) = total length (m) x mass per metre (kg/m)
+Units:
+  length: m
+  mass per metre: kg/m
+  mass: kg
+Results:
+  UC: 2 members, total 8 m, order 8 m, mass 187.2 kg
