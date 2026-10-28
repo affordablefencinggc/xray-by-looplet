@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Download, FileSearch } from "lucide-react";
 import { useStudio } from "./store";
 import { activePlanForCurrentProject } from "./activePlanScope";
@@ -82,11 +82,26 @@ export function ConnectionTrialPanel() {
   }, [projectId]);
   const sessionIsCurrent = connectionTrialSessionIsCurrent(session, projectId);
   const saved = sessionIsCurrent && session ? session.value.reviews.find(r => r.id === selected) : undefined;
+  // What the form held and what it was compared against at the last render: when the saved review is replaced (Retry restore after a failed save, or a newer
+  // copy from another window) the person's unsaved text must not vanish. An unchanged saved review keeps the form as it is; a different one loads into the form
+  // and the unsaved text is kept in view with a button to put it back.
+  const formRef = useRef({ note, reviewed, savedNote: "", savedReviewed: false, savedId: "", savedRevision: -1, projectId: "" });
+  formRef.current.note = note; formRef.current.reviewed = reviewed;
+  const [unsaved, setUnsaved] = useState<{ note: string; reviewed: boolean } | null>(null);
   useEffect(() => {
     if (!sessionIsCurrent) return;
-    setNote(saved?.note ?? "");
-    setReviewed(saved?.reviewed ?? false);
-  }, [projectId, saved, sessionIsCurrent]);
+    const before = formRef.current;
+    const sameReview = before.projectId === projectId && before.savedId === saved?.id;
+    const wasDirty = sameReview && (before.note !== before.savedNote || before.reviewed !== before.savedReviewed);
+    if (sameReview && saved && saved.revision === before.savedRevision && wasDirty) { /* the saved review is the same: keep what is being typed */ }
+    else {
+      if (wasDirty && saved && saved.revision !== before.savedRevision) setUnsaved({ note: before.note, reviewed: before.reviewed });
+      else if (!sameReview) setUnsaved(null);
+      setNote(saved?.note ?? "");
+      setReviewed(saved?.reviewed ?? false);
+    }
+    formRef.current = { ...formRef.current, savedNote: saved?.note ?? "", savedReviewed: saved?.reviewed ?? false, savedId: saved?.id ?? "", savedRevision: saved?.revision ?? -1, projectId };
+  }, [projectId, saved?.id, saved?.revision, sessionIsCurrent]);
   if (!sessionIsCurrent || !session || !saved) return <p role="status">Restoring connection review…</p>;
   const active = s.job.documents.find(d => d.id === s.job.activeDocumentId);
   const source = activePlanForCurrentProject(s);
@@ -134,6 +149,8 @@ export function ConnectionTrialPanel() {
       <div className="takeoff-boundary"><b>How the count is derived</b><p>8 beams × 2 ends × 2 bolts = 32 bolts. Detail 1/S5.1 uses the lesser nominal depth: W10 meeting W24 gives D = 10″. The 8–11″ row on S0.6 specifies two bolts. Repeated detail views are supporting evidence for the same connection.</p><p>{CONNECTION_EXCLUSIONS}</p></div>
     </div><aside className="takeoff-inspector" aria-label="Connection inspector"><span className="kicker">Physical connection</span><h2>Beam {connection.beam} · {connection.end === "N" ? "north" : "south"} end</h2><code className="takeoff-hash">{connection.id}</code><p>W10×22 to W24×94 · single shear plate<br /><b>2 × 7/8″ ASTM A325N bolts</b></p><p>Revision {saved.revision} · {saved.reviewed ? "Count reviewed" : "Needs review"}</p>
       <div className="takeoff-editor"><label>Review note<textarea aria-label="Review note" value={note} maxLength={2000} disabled={session.blocked || !sourceReady} onChange={e => { setNote(e.target.value); setReviewed(false); }} placeholder="Record the sheet and detail checked, and any exception." /></label><label className="takeoff-check"><input type="checkbox" checked={reviewed} disabled={session.blocked || !sourceReady || !note.trim()} onChange={e => setReviewed(e.target.checked)} />I checked this connection count against the source</label><div className="takeoff-actions"><button className="pill" disabled={session.blocked || !sourceReady || !dirty} onClick={save}>Save connection review</button>{dirty && <button className="pill" onClick={() => { setNote(saved.note); setReviewed(saved.reviewed); }}>Cancel edit</button>}</div></div>
+      {unsaved && <div role="status" className="takeoff-notice" data-testid="connection-unsaved-text">The saved review changed while you were typing. Your unsaved text is kept here: <q>{unsaved.note}</q>{" "}<button className="pill" onClick={() => { setNote(unsaved.note); setReviewed(unsaved.reviewed); setUnsaved(null); }}>Put my text back in the form</button><button className="pill" onClick={() => setUnsaved(null)}>Discard it</button></div>}
+      {session.error && <p role="alert" className="takeoff-warning" data-testid="connection-save-failure">{session.error}</p>}
       <p role="status" className="takeoff-save-status">{dirty ? "Unsaved review — save or cancel before selecting another connection or exporting." : message || (session.raw ? "Saved review restored." : "Prepared source count; review pending.")}</p>
       <details open><summary>Unresolved material information</summary><ul>{CONNECTION_UNKNOWN.map(item => <li key={item}>{item}: <b>unknown</b></li>)}</ul><p>These quantities are not established by this trial’s references. Unknown values are exported as null, never zero. No purchasing total is released.</p></details>
       <details><summary>Document identity & scope</summary><a href={CONNECTION_SOURCE.url} target="_blank" rel="noreferrer">Official City of Thornton drawing set</a><p>{CONNECTION_SOURCE.pages} pages · issue {CONNECTION_SOURCE.issue}</p><p className="takeoff-hash">SHA-256 {CONNECTION_SOURCE.sha256}</p><p>Source coordinates are evidence markers, not scaled measurements. No high-rise reconstruction is inferred from this test.</p></details>

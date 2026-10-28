@@ -17,9 +17,10 @@ function wrapText(context: CanvasRenderingContext2D, value: string, width: numbe
 }
 
 /** Make a PNG copy with a readable saved-view note footer; the viewer canvas is never modified. */
-export function withRecordedViewNote(source: HTMLCanvasElement, note: string): HTMLCanvasElement | null {
+export function withRecordedViewNote(source: HTMLCanvasElement, note: string, pixelScale?: number): HTMLCanvasElement | null {
   const cssWidth = source.getBoundingClientRect().width || source.width;
-  const scale = Math.max(1, source.width / cssWidth);
+  const measuredScale = source.width / cssWidth;
+  const scale = Math.max(1, Number.isFinite(pixelScale) && pixelScale! > 0 ? pixelScale! : measuredScale);
   const fontSize = 11 * scale, lineHeight = 15 * scale, margin = 12 * scale;
   const measureCanvas = document.createElement("canvas"), measure = measureCanvas.getContext("2d");
   if (!measure) return null;

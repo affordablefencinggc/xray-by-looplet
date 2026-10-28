@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { storageWriteFailure } from "../../lib/storageFailure.ts";
 
 export const CONNECTION_SOURCE = {
   sha256: "28fe1e51d38cbb1347e5875870b60bcd4ed9a9a0b9dc66e1bf5a611ce3f693f6",
@@ -76,7 +77,7 @@ export function saveTrial(storage: StoragePort, session: TrialSession, value: Co
     const raw = JSON.stringify(parsed);
     storage.setItem(key, raw);
     return { value: parsed, raw, blocked: false, error: null };
-  } catch (error) { return { ...session, error: `Review was not saved: ${error instanceof Error ? error.message : String(error)}` }; }
+  } catch (error) { return { ...session, error: storageWriteFailure("The review", error) }; }
 }
 export function trialExport(value: ConnectionTrial) {
   const parsed = trialSchema.parse(value);

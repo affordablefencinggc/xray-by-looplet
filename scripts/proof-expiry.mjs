@@ -28,7 +28,9 @@ const summary = summarise(results);
 const strictRegister = process.argv.includes("--strict-register");
 let register = null;
 if (process.argv.includes("--register") || strictRegister) {
-  const ticked = registerRows(readFileSync(join(root, "PROFESSIONAL-A-Z-CHECKLIST.md"), "utf8"));
+  // Of several commits in one citation, the newest (by commit date) is the one the claim rests on.
+  const newest = (shas) => { if (shas.length < 2) return shas[0]; try { return git(["rev-list", "--no-walk=sorted", ...shas]).split(/\r?\n/)[0] || shas.at(-1); } catch { return shas.at(-1); } };
+  const ticked = registerRows(readFileSync(join(root, "PROFESSIONAL-A-Z-CHECKLIST.md"), "utf8"), newest);
   const commitExists = (sha) => { try { execFileSync("git", ["cat-file", "-e", `${sha}^{commit}`], { cwd: root, stdio: "ignore" }); return true; } catch { return false; } };
   const registerResults = evaluateRegisterExpiry(ticked, new Set(Object.keys(rows)), changedFiles, commitExists);
   for (const r of registerResults.filter((x) => x.status === "expired")) r.commits = git(["log", "--format=%h %s", `${r.h0}..HEAD`, "--", ...r.changed]).split(/\r?\n/).filter(Boolean).slice(0, 3);

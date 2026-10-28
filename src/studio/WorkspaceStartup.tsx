@@ -3,6 +3,10 @@ import { executeWorkspaceRestore, type RestoreOperation } from "./workspaceResto
 import { browserRestorePorts, finishPendingRestore, readPendingRestore } from "./workspaceRestoreStorage";
 import { readProjectBackup } from "./projectBackupStorage";
 import { recoverStoredJournal } from "./persistence/recoveryJournal";
+import { describeInterruptedSave, forgetInterruptedSave, readInterruptedSaveNote, rememberInterruptedSave, type InterruptedSaveNote } from "./persistence/interruptedSave";
+import { InterruptedSaveNotice } from "./persistence/InterruptedSaveNotice";
+import { ProjectNoteCard } from "./persistence/ProjectNoteCard";
+import { PROJECT_NOTE_EVENT, noteFromEvent, type ProjectNoteContent } from "./persistence/projectNote";
 import {
   browserLockBackend,
   browserLockBus,
@@ -67,6 +71,16 @@ export function WorkspaceStartup({ children }: { children: ReactNode }) {
   const [boundProjectId, setBoundProjectId] = useState<string | null>(null);
   const sessionRef = useRef<WorkspaceLockSession | null>(null);
   const takeoverBusy = useRef(false);
+  const [interruptedNote, setInterruptedNote] = useState<InterruptedSaveNote | null>(null);
+  const [projectNote, setProjectNote] = useState<ProjectNoteContent | null>(null);
+  // The project dialog closes when a copy opens, so what the copy did and did not carry is shown here, over the page.
+  useEffect(() => {
+    const listen = (event: Event) => { const note = noteFromEvent(event); if (note) setProjectNote(note); };
+    window.addEventListener(PROJECT_NOTE_EVENT, listen);
+    return () => window.removeEventListener(PROJECT_NOTE_EVENT, listen);
+  }, []);
+  // A reload of the same tab keeps the note until it is dismissed; read after mount so server and client render the same first frame.
+  useEffect(() => { try { setInterruptedNote(current => current ?? readInterruptedSaveNote(window.sessionStorage)); } catch { /* storage blocked: the note is only shown when it is first produced */ } }, []);
 
   useEffect(() => {
     let disposed = false;
@@ -117,6 +131,11 @@ export function WorkspaceStartup({ children }: { children: ReactNode }) {
     async function start() {
       const recovery = recoverStoredJournal(storage);
       if (disposed) return;
+      if (recovery.status === "rolled-back") {
+        const note = describeInterruptedSave(recovery.interrupted, key => { try { return storage.getItem(key) !== null; } catch { return false; } });
+        try { rememberInterruptedSave(window.sessionStorage, note); } catch { /* shown for this load only */ }
+        setInterruptedNote(note);
+      }
       if (recovery.status === "quarantined") {
         paused = true;
         setQuarantined(true);
@@ -207,8 +226,12 @@ export function WorkspaceStartup({ children }: { children: ReactNode }) {
     }
   }
 
-  if (canMountStudio({ ready, readOnly, quarantined }) && boundProjectId === projectId) return <>{children}</>;
-  return <WorkspaceRecoveryScreen
+  const notice = (interruptedNote || projectNote) && <div className="page-notes">
+    {interruptedNote && <InterruptedSaveNotice note={interruptedNote} onDismiss={() => { try { forgetInterruptedSave(window.sessionStorage); } catch { /* nothing stored */ } setInterruptedNote(null); }} />}
+    {projectNote && <ProjectNoteCard note={projectNote} onDismiss={() => setProjectNote(null)} />}
+  </div>;
+  if (canMountStudio({ ready, readOnly, quarantined }) && boundProjectId === projectId) return <>{children}{notice}</>;
+  return <>{notice}<WorkspaceRecoveryScreen
     busy={busy}
     error={error}
     operation={operation}
@@ -226,5 +249,5 @@ export function WorkspaceStartup({ children }: { children: ReactNode }) {
         .then((value) => download(value.serialized, "Before restore"))
         .catch((failure) => setError(String(failure)));
     }}
-  />;
+  /></>;
 }

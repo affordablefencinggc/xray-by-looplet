@@ -1,0 +1,591 @@
+{
+  "schema": "xray.c04.chrome-retest/v1",
+  "startedAt": "2026-10-27T19:12:33.617Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "browser": "Chrome over existing CDP endpoint; isolated incognito contexts per viewport",
+  "browserVersion": "155.0.8059.82",
+  "baseUrl": "http://127.0.0.1:8080/",
+  "networkPolicy": {
+    "loopback": "allowed",
+    "staticFontHosts": [
+      "fonts.googleapis.com",
+      "fonts.gstatic.com"
+    ],
+    "externalScripts": "fulfilled with an empty JavaScript body; not fetched or executed",
+    "allOtherExternalRequests": "blocked"
+  },
+  "sourceCommit": "e6fe47a508a9a9bf39b011c5035370049bbd6e91",
+  "sourceTreeClean": true,
+  "sourceFiles": [
+    "src/studio/architect/precision.ts",
+    "src/studio/architect/ArchitectWorkspace.tsx",
+    "src/studio/architect/typedEntry.test.ts"
+  ],
+  "dependencyRoot": "C:\\repos\\xray-engine",
+  "runs": [
+    {
+      "name": "desktop-1280x800-r2",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "length-and-angle",
+          "pass": true,
+          "wall": {
+            "a": [
+              0,
+              0
+            ],
+            "b": [
+              3897.114,
+              2250
+            ]
+          },
+          "length": 4499.999725443991,
+          "angle": 30.000002018275623
+        },
+        {
+          "id": "relative-offset",
+          "pass": true,
+          "wall": {
+            "a": [
+              3897.114,
+              2250
+            ],
+            "b": [
+              3097.114,
+              2850
+            ]
+          },
+          "length": 1000
+        },
+        {
+          "id": "negative-angle-and-absolute",
+          "pass": true,
+          "walls": [
+            {
+              "a": [
+                3097.114,
+                2850
+              ],
+              "b": [
+                3097.114,
+                -150
+              ]
+            },
+            {
+              "a": [
+                3097.114,
+                -150
+              ],
+              "b": [
+                1200,
+                3400
+              ]
+            }
+          ]
+        },
+        {
+          "id": "refusals",
+          "pass": true,
+          "firstMessage": "Type a length (4500), a length and angle (4500<30), coordinates (1200,3400) or an offset from the last point (@4000,0).\n×",
+          "wallCount": 4
+        },
+        {
+          "id": "length-along-polar-aim",
+          "pass": true,
+          "wall": {
+            "a": [
+              1200,
+              3400
+            ],
+            "b": [
+              3365.064,
+              4650
+            ]
+          },
+          "length": 2500.000424819164,
+          "angle": 29.99999437883919,
+          "aimAngle": 39.99999999999999,
+          "snappedTo": 30
+        },
+        {
+          "id": "reload",
+          "pass": true,
+          "wallCount": 5,
+          "walls": [
+            {
+              "a": [
+                0,
+                0
+              ],
+              "b": [
+                3897.114,
+                2250
+              ]
+            },
+            {
+              "a": [
+                3897.114,
+                2250
+              ],
+              "b": [
+                3097.114,
+                2850
+              ]
+            },
+            {
+              "a": [
+                3097.114,
+                2850
+              ],
+              "b": [
+                3097.114,
+                -150
+              ]
+            },
+            {
+              "a": [
+                3097.114,
+                -150
+              ],
+              "b": [
+                1200,
+                3400
+              ]
+            },
+            {
+              "a": [
+                1200,
+                3400
+              ],
+              "b": [
+                3365.064,
+                4650
+              ]
+            }
+          ]
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800-r2/01-length-and-angle.png",
+          "label": "A wall typed from 0,0 then 4500<30 measures 4500 mm at 30 degrees",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 136421,
+          "sha256": "2fc033b107b27aebdc3036fe327f9b880ef0c1841e52bb7d1436943f2ecf1b47",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800-r2/02-relative-offset.png",
+          "label": "A wall typed as @-800,600 keeps the negative X offset and joins the previous endpoint",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 138800,
+          "sha256": "8bea258c692896d6571879fdaf77b88332c73209ff92dc7253d043a151290788",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800-r2/03-refused-entry.png",
+          "label": "An invalid entry explains the format and adds no wall",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 144364,
+          "sha256": "11110150ff8a8b94222bd3bba7843ef2bb1c8e3685d401d6750bf53dc1fbd8dd",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800-r2/04-aimed-length.png",
+          "label": "A 2500 mm entry follows the real pointer aim and snaps to the 30 degree polar step",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 143920,
+          "sha256": "e696f5a395224b8a99a43dc42628e8f33b2e310fd0af244dfc68c73d6267009d",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800-r2/05-after-reload.png",
+          "label": "All five typed walls are unchanged after a page reload",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 138021,
+          "sha256": "deb886697d010927008e562b2435fd8bbd77e55be8929013b8b9d2ae5538b030",
+          "width": 1280,
+          "height": 800
+        }
+      ],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "allowedStaticRequests": [
+        {
+          "origin": "https://fonts.googleapis.com",
+          "path": "/css2",
+          "resourceType": "stylesheet"
+        },
+        {
+          "origin": "https://fonts.gstatic.com",
+          "path": "/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxeKYY.woff2",
+          "resourceType": "font"
+        },
+        {
+          "origin": "https://fonts.gstatic.com",
+          "path": "/s/ibmplexmono/v20/-F6qfjptAgt5VM-kVkqdyU8n3twJwlBFgg.woff2",
+          "resourceType": "font"
+        },
+        {
+          "origin": "https://fonts.gstatic.com",
+          "path": "/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxeKYY.woff2",
+          "resourceType": "font"
+        },
+        {
+          "origin": "https://fonts.gstatic.com",
+          "path": "/s/ibmplexmono/v20/-F63fjptAgt5VM-kVkqdyU8n1i8q1w.woff2",
+          "resourceType": "font"
+        },
+        {
+          "origin": "https://fonts.gstatic.com",
+          "path": "/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxeKYY.woff2",
+          "resourceType": "font"
+        },
+        {
+          "origin": "https://fonts.googleapis.com",
+          "path": "/css2",
+          "resourceType": "stylesheet"
+        },
+        {
+          "origin": "https://fonts.gstatic.com",
+          "path": "/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxeKYY.woff2",
+          "resourceType": "font"
+        },
+        {
+          "origin": "https://fonts.gstatic.com",
+          "path": "/s/ibmplexmono/v20/-F6qfjptAgt5VM-kVkqdyU8n3twJwlBFgg.woff2",
+          "resourceType": "font"
+        },
+        {
+          "origin": "https://fonts.gstatic.com",
+          "path": "/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxeKYY.woff2",
+          "resourceType": "font"
+        },
+        {
+          "origin": "https://fonts.gstatic.com",
+          "path": "/s/ibmplexmono/v20/-F63fjptAgt5VM-kVkqdyU8n1i8q1w.woff2",
+          "resourceType": "font"
+        },
+        {
+          "origin": "https://fonts.gstatic.com",
+          "path": "/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxeKYY.woff2",
+          "resourceType": "font"
+        }
+      ],
+      "stubbedExternalScripts": [
+        {
+          "origin": "https://grok.com",
+          "path": "/grok-app-builder/extensions.js",
+          "reason": "external code not fetched or executed during isolated QA"
+        },
+        {
+          "origin": "https://grok.com",
+          "path": "/grok-app-builder/extensions.js",
+          "reason": "external code not fetched or executed during isolated QA"
+        }
+      ],
+      "blockedExternalRequests": []
+    },
+    {
+      "name": "tablet-834x1112-r2",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "length-and-angle",
+          "pass": true,
+          "wall": {
+            "a": [
+              0,
+              0
+            ],
+            "b": [
+              3897.114,
+              2250
+            ]
+          },
+          "length": 4499.999725443991,
+          "angle": 30.000002018275623
+        },
+        {
+          "id": "relative-offset",
+          "pass": true,
+          "wall": {
+            "a": [
+              3897.114,
+              2250
+            ],
+            "b": [
+              3097.114,
+              2850
+            ]
+          },
+          "length": 1000
+        },
+        {
+          "id": "negative-angle-and-absolute",
+          "pass": true,
+          "walls": [
+            {
+              "a": [
+                3097.114,
+                2850
+              ],
+              "b": [
+                3097.114,
+                -150
+              ]
+            },
+            {
+              "a": [
+                3097.114,
+                -150
+              ],
+              "b": [
+                1200,
+                3400
+              ]
+            }
+          ]
+        },
+        {
+          "id": "refusals",
+          "pass": true,
+          "firstMessage": "Type a length (4500), a length and angle (4500<30), coordinates (1200,3400) or an offset from the last point (@4000,0).\n×",
+          "wallCount": 4
+        },
+        {
+          "id": "length-along-polar-aim",
+          "pass": true,
+          "wall": {
+            "a": [
+              1200,
+              3400
+            ],
+            "b": [
+              3365.064,
+              4650
+            ]
+          },
+          "length": 2500.000424819164,
+          "angle": 29.99999437883919,
+          "aimAngle": 40.00000000000002,
+          "snappedTo": 30
+        },
+        {
+          "id": "reload",
+          "pass": true,
+          "wallCount": 5,
+          "walls": [
+            {
+              "a": [
+                0,
+                0
+              ],
+              "b": [
+                3897.114,
+                2250
+              ]
+            },
+            {
+              "a": [
+                3897.114,
+                2250
+              ],
+              "b": [
+                3097.114,
+                2850
+              ]
+            },
+            {
+              "a": [
+                3097.114,
+                2850
+              ],
+              "b": [
+                3097.114,
+                -150
+              ]
+            },
+            {
+              "a": [
+                3097.114,
+                -150
+              ],
+              "b": [
+                1200,
+                3400
+              ]
+            },
+            {
+              "a": [
+                1200,
+                3400
+              ],
+              "b": [
+                3365.064,
+                4650
+              ]
+            }
+          ]
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112-r2/01-length-and-angle.png",
+          "label": "A wall typed from 0,0 then 4500<30 measures 4500 mm at 30 degrees",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 132681,
+          "sha256": "f4fc8591a2679d0a1bc5f20c515303e5a5ee96a2ae6134e354d2f3e31e0993f8",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112-r2/02-relative-offset.png",
+          "label": "A wall typed as @-800,600 keeps the negative X offset and joins the previous endpoint",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 136385,
+          "sha256": "cc7e96ee77a816d3d04c18446a8412cc299db82b029238d181c30acbd005ddd4",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112-r2/03-refused-entry.png",
+          "label": "An invalid entry explains the format and adds no wall",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 133778,
+          "sha256": "26f9e67d615f2aa9a7a8425adf384212753c77543d91488d8894e318d503803c",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112-r2/04-aimed-length.png",
+          "label": "A 2500 mm entry follows the real pointer aim and snaps to the 30 degree polar step",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 135684,
+          "sha256": "ba8c1b61d3b0a7c0b556d1b7b0135bd44e8532d5f385e5328b18f781968e33fe",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112-r2/05-after-reload.png",
+          "label": "All five typed walls are unchanged after a page reload",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 128086,
+          "sha256": "708235826ed146390edd1c9e78f43e818ccb5ff25c2276e41ebb5710c0aefdc7",
+          "width": 834,
+          "height": 1112
+        }
+      ],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "allowedStaticRequests": [
+        {
+          "origin": "https://fonts.googleapis.com",
+          "path": "/css2",
+          "resourceType": "stylesheet"
+        },
+        {
+          "origin": "https://fonts.gstatic.com",
+          "path": "/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxeKYY.woff2",
+          "resourceType": "font"
+        },
+        {
+          "origin": "https://fonts.gstatic.com",
+          "path": "/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxeKYY.woff2",
+          "resourceType": "font"
+        },
+        {
+          "origin": "https://fonts.gstatic.com",
+          "path": "/s/ibmplexmono/v20/-F63fjptAgt5VM-kVkqdyU8n1i8q1w.woff2",
+          "resourceType": "font"
+        },
+        {
+          "origin": "https://fonts.gstatic.com",
+          "path": "/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxeKYY.woff2",
+          "resourceType": "font"
+        },
+        {
+          "origin": "https://fonts.googleapis.com",
+          "path": "/css2",
+          "resourceType": "stylesheet"
+        },
+        {
+          "origin": "https://fonts.gstatic.com",
+          "path": "/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxeKYY.woff2",
+          "resourceType": "font"
+        },
+        {
+          "origin": "https://fonts.gstatic.com",
+          "path": "/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxeKYY.woff2",
+          "resourceType": "font"
+        },
+        {
+          "origin": "https://fonts.gstatic.com",
+          "path": "/s/ibmplexmono/v20/-F63fjptAgt5VM-kVkqdyU8n1i8q1w.woff2",
+          "resourceType": "font"
+        },
+        {
+          "origin": "https://fonts.gstatic.com",
+          "path": "/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxeKYY.woff2",
+          "resourceType": "font"
+        }
+      ],
+      "stubbedExternalScripts": [
+        {
+          "origin": "https://grok.com",
+          "path": "/grok-app-builder/extensions.js",
+          "reason": "external code not fetched or executed during isolated QA"
+        },
+        {
+          "origin": "https://grok.com",
+          "path": "/grok-app-builder/extensions.js",
+          "reason": "external code not fetched or executed during isolated QA"
+        }
+      ],
+      "blockedExternalRequests": []
+    }
+  ],
+  "finishedAt": "2026-10-27T19:12:50.918Z"
+}

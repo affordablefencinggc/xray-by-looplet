@@ -74,7 +74,8 @@ I have built nothing unwired, because every row ends in a held file. Options:
 
 - `ArchitectInspector.tsx` 785: the "Design objects" heading counts walls, openings, slabs and roofs only, while the list below it also holds lines, circles, arcs and dimensions.
   The count and the list disagree. It sits in a held file; a one-line fix for whoever holds it next.
-- `takeoffItems.ts` holds a raw NUL byte (the key separator) and git treats it as binary; the fix you asked for waits for T-08 and T-05 to merge.
+- `takeoffItems.ts` holds a raw NUL byte (the key separator), so grep and ripgrep read it as binary; the fix you asked for waits for T-08 and T-05 to merge. (Correction, 2026-10-28: this
+  line first said that git treats the file as binary. It does not: git's own diff and merge read it as text. See `proof/growth/2026-10-28-nul-key/`.)
 - The takeoff side already has more than the register says for U-10, T-14 and C-07 (toggle group selection, one-step delete of measurements with their item assignments restored on
   undo). None of it is a window or crossing selection, a preview, or a bulk edit; the register states stay right, the text could mention it. It also has less than one would
   assume: item add, edit and removal and every assign or unassign are not undoable at all (T-14 row above), which a bulk edit and a reclassification both depend on.

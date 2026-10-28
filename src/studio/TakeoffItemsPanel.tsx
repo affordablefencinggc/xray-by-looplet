@@ -8,7 +8,7 @@ import type { TakeoffMeasurement } from "./takeoffItems.ts";
 import type { SourceModelPartOption } from "./SourceModelPartsContext.tsx";
 import { getModelPartAssociationState, modelPartExportReferences } from "./takeoffModelPartAssociation.ts";
 import { calibrationLineageForSheet } from "./calibrationRevision.ts";
-import { logExport } from "./exportLogBrowser.ts";
+import { EXPORT_LOGGED_EVENT, EXPORT_NOT_LOGGED_EVENT, EXPORT_NOT_LOGGED_NOTE, logExport } from "./exportLogBrowser.ts";
 import {
   resolveTakeoffSourceTarget,
   sameTakeoffSourceTarget,
@@ -26,6 +26,12 @@ function safeFileName(name: string): string {
  */
 export function TakeoffItemsPanel() {
   const [sourceNavigationStatus, setSourceNavigationStatus] = useState("");
+  const [exportNote, setExportNote] = useState("");
+  useEffect(() => {
+    const notLogged = () => setExportNote(EXPORT_NOT_LOGGED_NOTE), logged = () => setExportNote("");
+    window.addEventListener(EXPORT_NOT_LOGGED_EVENT, notLogged); window.addEventListener(EXPORT_LOGGED_EVENT, logged);
+    return () => { window.removeEventListener(EXPORT_NOT_LOGGED_EVENT, notLogged); window.removeEventListener(EXPORT_LOGGED_EVENT, logged); };
+  }, []);
   const [pendingSourceFocus, setPendingSourceFocus] = useState<{ requestId: string; page: number } | null>(null);
   const job = useStudio(state => state.job);
   const binary = useStudio(state => state.activePlanBinary);
@@ -234,6 +240,7 @@ export function TakeoffItemsPanel() {
       modelPartAssociations={modelPartAssociations}
       drawingName={drawingName}
       sourceNavigationStatus={sourceNavigationStatus}
+      exportNote={exportNote}
       error={error}
       onAdd={(draft) => addTakeoffItem(draft) !== null}
       onUpdate={(id, patch) => { updateTakeoffItem(id, patch); }}

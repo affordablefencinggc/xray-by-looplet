@@ -60,6 +60,8 @@ export type TakeoffItemsViewProps = {
   modelPartAssociations: ReadonlyMap<string, readonly ModelPartAssociationDisplay[]>;
   drawingName: string;
   sourceNavigationStatus: string;
+  /** Shown beside the downloads when a file was downloaded but its entry could not be stored in the export list. */
+  exportNote?: string;
   error: string | null;
   /** Returns false when the add was refused: the form then keeps what was typed so it can be corrected. */
   onAdd: (draft: TakeoffItemDraft) => boolean | void;
@@ -392,6 +394,7 @@ export function TakeoffItemsView(props: TakeoffItemsViewProps) {
         <button type="button" className="pill" onClick={props.onExportEvidence} disabled={items.length === 0 && measurements.length === 0}>
           Download evidence CSV
         </button>
+        {props.exportNote ? <p role="status" className="takeoff-warning" data-testid="export-not-logged">{props.exportNote}</p> : null}
         <span className="takeoff-muted">
           Lengths are in metres, areas in square metres, counts in each; waste is added when ordering. The evidence export includes individual measurements and only verified source regions. A related part ID appears only for an operator link to the exact current source model; it never supplies the quantity.
         </span>

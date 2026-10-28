@@ -660,7 +660,7 @@ function createBuildingScene(
         source.height + 54 * scale,
         output.width - 32 * scale,
       );
-      const exported = recordedView ? withRecordedViewNote(output, recordedView.annotation) : output;
+      const exported = recordedView ? withRecordedViewNote(output, recordedView.annotation, scale) : output;
       if (!exported) { onError("The recorded-view note could not be added to this image export."); return; }
       anchor.href = exported.toDataURL("image/png");
       anchor.click();

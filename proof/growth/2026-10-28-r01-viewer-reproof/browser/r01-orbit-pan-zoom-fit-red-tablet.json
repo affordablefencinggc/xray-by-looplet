@@ -1,0 +1,142 @@
+{
+  "schema": "xray.r01.orbit-pan-zoom-fit/v1",
+  "baseUrl": "http://127.0.0.1:8122/",
+  "mode": "red",
+  "startedAt": "2026-10-28T00:39:46.554Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "Synthetic-Printed-Scale-Plan.pdf": {
+      "path": "proof/growth/2026-10-25-plan-trace-always-ask/fixture/Synthetic-Printed-Scale-Plan.pdf",
+      "sha256": "c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198"
+    }
+  },
+  "source": {
+    "commit": "fdeaa64374584ed437654ee2be5e1ca912987948",
+    "subject": "proof(r01): record expiry gate and chief repin boundary # checkpoint: r01-expiry-note",
+    "changes": "M src/studio/SourceModelViewer.tsx"
+  },
+  "runs": [
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112 / plan-trace",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "model": "traced synthetic plan (Visualise)",
+          "steps": [
+            {
+              "id": "opens-with-the-whole-model-in-view",
+              "pass": true,
+              "text": "box 159,262-686,509 centre 423,386 in a 832x667 canvas"
+            },
+            {
+              "id": "orbit-drag-turns-the-model",
+              "pass": true,
+              "text": "hash 911655443 -> 482092858; box 193,170-686,603 centre 440,387 in a 832x667 canvas"
+            },
+            {
+              "id": "pan-drag-moves-the-model",
+              "pass": true,
+              "text": "centre x 440 -> 584"
+            },
+            {
+              "id": "wheel-zooms-in",
+              "pass": true,
+              "text": "box area 208065 -> 303912"
+            },
+            {
+              "id": "wheel-zooms-out",
+              "pass": true,
+              "text": "box area 303912 -> 86832"
+            },
+            {
+              "id": "fit-restores-the-opening-view",
+              "pass": false,
+              "text": "box 362,228-685,495 centre 524,362 in a 832x667 canvas; opened with centre 423,386"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "traced synthetic plan (Visualise): as it opens",
+      "file": "runs-red-tablet/tablet-834x1112/plan-trace-01-opens.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 103072,
+      "sha256": "51c1436a59a34d303edff0c091d155c26c7a0ae8e981b0c4a1a6082671503d35"
+    },
+    {
+      "kind": "traced synthetic plan (Visualise): after an orbit drag, a pan and wheel zoom",
+      "file": "runs-red-tablet/tablet-834x1112/plan-trace-02-orbited-panned-zoomed.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 105457,
+      "sha256": "64442c196e14b6e63b485c27fbcb7b45faeedcc7450b909cdaef2f0783ab6ba4"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "tablet-834x1112 / plan-trace",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "model": "traced synthetic plan (Visualise)",
+      "steps": [
+        {
+          "id": "opens-with-the-whole-model-in-view",
+          "pass": true,
+          "text": "box 159,262-686,509 centre 423,386 in a 832x667 canvas"
+        },
+        {
+          "id": "orbit-drag-turns-the-model",
+          "pass": true,
+          "text": "hash 911655443 -> 482092858; box 193,170-686,603 centre 440,387 in a 832x667 canvas"
+        },
+        {
+          "id": "pan-drag-moves-the-model",
+          "pass": true,
+          "text": "centre x 440 -> 584"
+        },
+        {
+          "id": "wheel-zooms-in",
+          "pass": true,
+          "text": "box area 208065 -> 303912"
+        },
+        {
+          "id": "wheel-zooms-out",
+          "pass": true,
+          "text": "box area 303912 -> 86832"
+        },
+        {
+          "id": "fit-restores-the-opening-view",
+          "pass": false,
+          "text": "box 362,228-685,495 centre 524,362 in a 832x667 canvas; opened with centre 423,386"
+        }
+      ]
+    }
+  ],
+  "failure": "tablet-834x1112 / plan-trace: fit-restores-the-opening-view: box 362,228-685,495 centre 524,362 in a 832x667 canvas; opened with centre 423,386",
+  "finishedAt": "2026-10-28T00:40:07.966Z"
+}
