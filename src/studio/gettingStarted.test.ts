@@ -76,3 +76,22 @@ test("the closed Live assistant launcher draws its keyboard focus inside itself,
 test("the open assistant's message frame shows a dark ring while its box has keyboard focus", () => {
   assert.match(read("./assistantPanel.css"), /\.live-assistant-composer:has\(textarea:focus-visible\) \{[^}]*outline: 2px solid var\(--assistant-ink\);/);
 });
+
+// K-13 (2026-10-29): once a drawing is in, the getting-started card goes and the "What next" card is the guide. It listed three of the
+// steps and dropped Check and export, and the guide's last step did not say where anything is exported.
+import { NEXT_STEPS } from "./nextSteps.ts";
+test("the What next card keeps the guide's order after the drawing is in, through Check and export", () => {
+  assert.deepEqual(NEXT_STEPS.map((s) => s.id), GETTING_STARTED_STEPS.filter((s) => s.id !== "open" && s.id !== "scale").map((s) => s.id));
+  const check = NEXT_STEPS.find((s) => s.id === "check");
+  assert.equal(check?.action, "Check and export");
+  assert.equal(check?.pane, "review");
+});
+test("the guide and the card say where the quote and the takeoff are exported", () => {
+  const guide = GETTING_STARTED_STEPS.find((s) => s.id === "check")!.detail;
+  const card = NEXT_STEPS.find((s) => s.id === "check")!.detail;
+  for (const text of [guide, card]) {
+    assert.match(text, /Estimate > Costs & pricing/, "the draft quote PDF lives in Estimate");
+    assert.match(text, /draft quote PDF/);
+  }
+  assert.match(guide, /Takeoff > Measure/, "the takeoff CSVs live under Takeoff items on Measure");
+});

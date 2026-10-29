@@ -9,5 +9,5 @@ export const GETTING_STARTED_STEPS: readonly GettingStartedStep[] = [
   { id: "scale", title: "Set the scale", detail: "Takeoff > Measure: enter a known distance, pick its two ends, lock the scale.", pane: "measure" },
   { id: "measure", title: "Measure", detail: "Takeoff > Measure: runs, areas, gates and markers. Name what you are taking off in Takeoff items.", pane: "measure" },
   { id: "price", title: "Price it", detail: "Estimate > Costs & pricing: type your own rate for a line (no price sheet needed), or import a supplier price sheet.", pane: "cost" },
-  { id: "check", title: "Check and export", detail: "Checks lists what is still open before you export.", pane: "review" },
+  { id: "check", title: "Check and export", detail: "Checks lists what is still open. Export the draft quote PDF from Estimate > Costs & pricing and the takeoff CSVs from Takeoff > Measure.", pane: "review" },
 ];
