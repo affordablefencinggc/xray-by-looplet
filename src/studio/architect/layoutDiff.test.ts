@@ -60,7 +60,5 @@ test("the review pane shows the changes overlay with its summary, beside the two
   assert.match(source, /const changes = activeProposal \? layoutChanges\(p, activeProposal\.design, levelId\) : null;/);
   assert.match(source, /aria-label="Changes on this level: kept, removed and added"/);
   assert.match(source, /data-layout-changes=\{changes\.summary\}/);
-  assert.match(source, /
-\s+\{changes && \(
-\s+<figure className="arch-ai-changes"/, "the overlay is rendered whenever there is a proposal");
+  assert.match(source, /\n\s+\{changes && \(\n\s+<figure className="arch-ai-changes"/, "the overlay is rendered whenever there is a proposal");
 });
