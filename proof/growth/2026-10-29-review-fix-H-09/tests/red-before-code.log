@@ -1,0 +1,46 @@
+✔ an empty worksheet reports nothing at all, not a zero (6.3242ms)
+✔ a zone is covered when its heads add up to at least its area, and equal is covered (11.0962ms)
+✔ a zone with no heads is reported and never treated as covered (0.7116ms)
+✔ coverage adds in exact hundredths: ten heads of 0.1 m2 cover exactly 1 m2 (3.2407ms)
+✔ pipe length is Unknown when not recorded, never zero, and its order length rounds up (3.1054ms)
+✔ heads and hydrants in a zone that is not listed, and repeated ids, are reported and not counted (2.8828ms)
+✔ bad values are refused in plain words naming the row and field (2.0793ms)
+✔ blank rows are skipped (1.3253ms)
+✔ the stored form schema is strict, and the screen helper never throws (3.3378ms)
+✔ calculating does not change the form it is given (1.1388ms)
+✔ demand is the cited density over the area of operation plus the hose allowance, kept with its basis (3.8666ms)
+✔ a supply below the demand is reported, compared exactly (1.3295ms)
+✔ a missing supply is not stated, a half-entered demand is refused, and no demand reports none (0.7757ms)
+✔ a calculation with no stated standard, edition and jurisdiction says so (0.8748ms)
+✔ a review is bound to the inputs and the basis: any later change puts it out of date (31.2029ms)
+✖ H-09: a review needs figures: a basis alone cannot be reviewed, and a stored review of no figures never reads reviewed (30.5565ms)
+✔ a review needs a stated basis and a reviewer name, and an old draft without the new fields still opens (1.4647ms)
+✔ Q-09: no service worksheet claims compliance, certification or conformance (16.4839ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 17
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1223.2777
+
+✖ failing tests:
+
+test at src\studio\industries\fire\fireForm.test.ts:187:1
+✖ H-09: a review needs figures: a basis alone cannot be reviewed, and a stored review of no figures never reads reviewed (30.5565ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-services/src/studio/industries/fire/fireForm.test.ts:190:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /Enter the figures before recording a review/,
+    operator: 'throws',
+    diff: 'simple'
+  }

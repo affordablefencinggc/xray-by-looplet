@@ -201,3 +201,23 @@ describe("bill of materials state against a second writer and a full browser", (
     assert.equal(storage.values.get(bomStorageKey("job-1")), before);
   });
 });
+
+// ---------------------------------------------------------------- B-02: a BOM state write that fails is reported, so the header says so
+import { moduleSaveFailuresFor, resetModuleSaveStatus } from "./persistence/moduleSaveStatus.ts";
+
+describe("B-02 BOM state save status", () => {
+  it("a failed write is reported under the bill of materials in plain words; the next confirmed write clears it", () => {
+    resetModuleSaveStatus();
+    const jobId = "job-bom-b02";
+    const values = new Map<string, string>();
+    const ok: BomStorageLike = { getItem: (k) => values.get(k) ?? null, setItem: (k, v) => { values.set(k, v); }, removeItem: (k) => { values.delete(k); } };
+    const full: BomStorageLike = { ...ok, setItem: () => { throw Object.assign(new Error("Setting the value exceeded the quota."), { name: "QuotaExceededError" }); } };
+    assert.equal(saveBomState(createBomState(jobId), full).ok, false);
+    const failures = moduleSaveFailuresFor(jobId);
+    assert.deepEqual(failures.map((f) => f.module), ["bom"]);
+    assert.match(failures[0].message, /^The bill of materials was not saved\. This browser's storage is full/);
+    assert.equal(saveBomState(createBomState(jobId), ok).ok, true);
+    assert.deepEqual(moduleSaveFailuresFor(jobId), []);
+    resetModuleSaveStatus();
+  });
+});

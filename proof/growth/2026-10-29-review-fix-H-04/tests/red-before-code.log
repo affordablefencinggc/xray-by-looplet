@@ -1,0 +1,78 @@
+✔ empty draft has no invented measurements and cannot calculate (4.8326ms)
+✔ explicit rectangular inputs calculate 16 square metres and supplied 64 kg (5.4055ms)
+✔ round input ignores hidden rectangle values and optional unchecked mass (4.85ms)
+✔ mixed explicit sections do not invent missing mass totals (1.4745ms)
+✔ rejects empty, nondecimal, nonfinite, nonpositive and missing-reference operands (2.949ms)
+✔ duplicate names and unexpected persisted fields are rejected; drafts round trip (2.527ms)
+✔ legacy saved section remains valid with wrap off and no thickness defaults (1.0021ms)
+✔ rectangular external wrap adds thickness and explicit lap without altering metal (2.4999ms)
+✔ round external wrap accepts referenced zero lap and selects only enabled sections (1.8038ms)
+✔ enabled wrap rejects missing thickness, implicit zero lap and missing references (0.9753ms)
+✔ an unbound worksheet still calculates and is labelled unverified (0.7523ms)
+✔ incomplete supplied mass stays unknown through the evaluator (0.3301ms)
+✔ a binding built from explicit inputs round-trips through the duct form schema (55.8479ms)
+✔ an empty or non-numeric page index is refused rather than defaulting to 0 (0.65ms)
+✔ a stale binding withholds the result and names every reason (0.8284ms)
+✔ a declared binding is never described as source-verified (1.0137ms)
+✔ source-derived evidence cannot be bound without its calibration (0.4554ms)
+✔ H-04: a zone's heating and cooling loads are its fabric and ventilation terms at the cited design temperatures (2.8239ms)
+✖ H-04: loads are compared with a cited benchmark within a stated tolerance (2.1371ms)
+✖ H-04: each benchmark row cites its own source: the cooling row never shows the heating benchmark's source (6.2165ms)
+✔ H-04: a winter design temperature that is not below the indoor one gives no heating load and says so (0.6118ms)
+✔ H-04: every operand needs a value and its source; gains and ventilation may be left out; two zones total (1.658ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 20
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 791.7122
+
+✖ failing tests:
+
+test at src\studio\industries\hvac\ductForm.test.ts:196:1
+✖ H-04: loads are compared with a cited benchmark within a stated tolerance (2.1371ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - 'QA synthetic benchmark case 4'
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-services/src/studio/industries/hvac/ductForm.test.ts:203:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'QA synthetic benchmark case 4',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\industries\hvac\ductForm.test.ts:210:1
+✖ H-04: each benchmark row cites its own source: the cooling row never shows the heating benchmark's source (6.2165ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - 'Winter schedule A'
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-services/src/studio/industries/hvac/ductForm.test.ts:214:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'Winter schedule A',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

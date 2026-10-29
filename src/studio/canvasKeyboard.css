@@ -5,4 +5,12 @@
 .canvas-keyboard-crosshair::before { left: -16px; top: -1px; width: 32px; height: 2px; }
 .canvas-keyboard-crosshair::after { left: -1px; top: -16px; width: 2px; height: 32px; }
 .canvas-keyboard-status { position: absolute; left: 8px; top: 8px; max-width: min(70%, 520px); margin: 0; padding: 4px 8px; border-radius: 4px; background: rgba(13, 27, 42, 0.92); color: #ffffff; font-size: 12px; line-height: 1.4; pointer-events: none; z-index: 7; }
+/* A drag on the Design plan is a marquee, never a text selection. Without this, a drag across the plan's own labels (the section
+   marks "A") selected them, and the next drag started the browser's drag-and-drop of that text, which cancelled the marquee. */
+.architect-plan { -webkit-user-select: none; user-select: none; }
+/* U-05 on the Design plan: the cross-hair is drawn in the plan itself, a red mark on a white halo, the same size at any zoom. */
+.arch-keyboard-crosshair line { vector-effect: non-scaling-stroke; stroke-linecap: square; }
+.arch-keyboard-crosshair .halo line { stroke: #ffffff; stroke-width: 4px; }
+.arch-keyboard-crosshair .mark line { stroke: #b42318; stroke-width: 2px; }
+.arch-keyboard-status { flex-basis: 100%; margin: 0; padding: 3px 8px; border-radius: 4px; background: rgba(13, 27, 42, 0.92); color: #ffffff; font-size: 12px; line-height: 1.4; }
 .canvas-keyboard-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

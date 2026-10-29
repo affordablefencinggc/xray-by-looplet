@@ -1,0 +1,228 @@
+{
+  "schema": "xray.e15.percent-items/v1",
+  "baseUrl": "http://127.0.0.1:8125/",
+  "mode": "red",
+  "startedAt": "2026-10-29T12:11:07.912Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "6007838b189b578ae5b4e02d0e6c5049022dabd7",
+    "subject": "fix(e15): preliminary item rows are indented muted detail in the estimate breakdown table; the \"not already inside a measured rate\" checkbox is sized like the keep checkboxes (it drew as a 44 px box); test # checkpoint: e15-percent-items-h0b",
+    "changes": "M src/studio/pricing/estimateComposition.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "the-percentage-item-shows-its-amount-and-basis",
+              "pass": true,
+              "text": "Scaffolding allowance: AUD 34.64 Percentage of measured cost: 3.33% of measured AUD 1039.99 | tax excluded (10%) | source: Synthetic allowance sheet Remove"
+            },
+            {
+              "id": "the-declaration-checkbox-is-checkbox-sized",
+              "pass": true,
+              "text": "{\"x\":309,\"y\":830.453125,\"width\":22,\"height\":22}"
+            },
+            {
+              "id": "a-percentage-of-an-empty-group-is-refused",
+              "pass": true,
+              "text": "Not added. What you typed is still here.\n\nNo measured lines are priced in AUD, tax included, so a percentage has nothing to apply to."
+            },
+            {
+              "id": "the-review-lists-each-item-under-the-preliminaries-subtotal",
+              "pass": false,
+              "text": "[[\"subtotal\",\"Subtotal AUD\",\"1039.99\"],[\"subtotal\",\"Preliminaries and site allowances\",\"534.64\"],[\"escalation\",\"Escalation\",\"+0.00\"],[\"discount\",\"Discount 0%\",\"+0.00\"],[\"contingency\",\"Contingency 0%\",\"+0.00\"],[\"margin\",\"Margin 0%\",\"+0.00\"],[\"tax\",\"Tax 10% (once, on the final net)\",\"+157.46\"],[\"total\",\"Total AUD\",\"1732.09\"]]"
+            }
+          ],
+          "failure": "desktop-1280x800: the-review-lists-each-item-under-the-preliminaries-subtotal: [[\"subtotal\",\"Subtotal AUD\",\"1039.99\"],[\"subtotal\",\"Preliminaries and site allowances\",\"534.64\"],[\"escalation\",\"Escalation\",\"+0.00\"],[\"discount\",\"Discount 0%\",\"+0.00\"],[\"contingency\",\"Contingency 0%\",\"+0.00\"],[\"margin\",\"Margin 0%\",\"+0.00\"],[\"tax\",\"Tax 10% (once, on the final net)\",\"+157.46\"],[\"total\",\"Total AUD\",\"1732.09\"]]"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "the-percentage-item-shows-its-amount-and-basis",
+              "pass": true,
+              "text": "Scaffolding allowance: AUD 34.64 Percentage of measured cost: 3.33% of measured AUD 1039.99 | tax excluded (10%) | source: Synthetic allowance sheet Remove"
+            },
+            {
+              "id": "the-declaration-checkbox-is-checkbox-sized",
+              "pass": true,
+              "text": "{\"x\":49,\"y\":1082.0625,\"width\":22,\"height\":22}"
+            },
+            {
+              "id": "a-percentage-of-an-empty-group-is-refused",
+              "pass": true,
+              "text": "Not added. What you typed is still here.\n\nNo measured lines are priced in AUD, tax included, so a percentage has nothing to apply to."
+            },
+            {
+              "id": "the-review-lists-each-item-under-the-preliminaries-subtotal",
+              "pass": false,
+              "text": "[[\"subtotal\",\"Subtotal AUD\",\"1039.99\"],[\"subtotal\",\"Preliminaries and site allowances\",\"534.64\"],[\"escalation\",\"Escalation\",\"+0.00\"],[\"discount\",\"Discount 0%\",\"+0.00\"],[\"contingency\",\"Contingency 0%\",\"+0.00\"],[\"margin\",\"Margin 0%\",\"+0.00\"],[\"tax\",\"Tax 10% (once, on the final net)\",\"+157.46\"],[\"total\",\"Total AUD\",\"1732.09\"]]"
+            }
+          ],
+          "failure": "tablet-834x1112: the-review-lists-each-item-under-the-preliminaries-subtotal: [[\"subtotal\",\"Subtotal AUD\",\"1039.99\"],[\"subtotal\",\"Preliminaries and site allowances\",\"534.64\"],[\"escalation\",\"Escalation\",\"+0.00\"],[\"discount\",\"Discount 0%\",\"+0.00\"],[\"contingency\",\"Contingency 0%\",\"+0.00\"],[\"margin\",\"Margin 0%\",\"+0.00\"],[\"tax\",\"Tax 10% (once, on the final net)\",\"+157.46\"],[\"total\",\"Total AUD\",\"1732.09\"]]"
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "Scaffolding allowance: AUD 34.64, 3.33% of measured AUD 1039.99, under Site establishment 500.00",
+      "file": "runs-red-items-not-listed/desktop-1280x800/01-percentage-item.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 121308,
+      "sha256": "6636b1b9da86c84f06c3753d63cb52af87feaf1d288e461138402fc8d200d6cd"
+    },
+    {
+      "kind": "a 2% item in AUD tax included is refused: no measured line is in that group",
+      "file": "runs-red-items-not-listed/desktop-1280x800/02-empty-group-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 111409,
+      "sha256": "9101688cb3e75b17302225a0d49aa922e6f1b3fd1f3bf7d50e23169ef5b6d67d"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-items-not-listed/desktop-1280x800/99-state-at-the-failing-check.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 120684,
+      "sha256": "dfd370a920caa58d494111a0a150aeaf8b916665e7dd7407510a76d802d1d6cb"
+    },
+    {
+      "kind": "Scaffolding allowance: AUD 34.64, 3.33% of measured AUD 1039.99, under Site establishment 500.00",
+      "file": "runs-red-items-not-listed/tablet-834x1112/01-percentage-item.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 105732,
+      "sha256": "b56f9db1dc6f6c1a430b7801fd6271f2dc34eb0aa1eb7c1f4491293942b10ff3"
+    },
+    {
+      "kind": "a 2% item in AUD tax included is refused: no measured line is in that group",
+      "file": "runs-red-items-not-listed/tablet-834x1112/02-empty-group-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 88702,
+      "sha256": "06b46e2ed60a854412a9e3de79077533e41396b5a1016c33bc1280da6cb6fa80"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-items-not-listed/tablet-834x1112/99-state-at-the-failing-check.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 83197,
+      "sha256": "4af2ce844b5fdc3a5805a4b8ab068c8bddbfc4cf41c87d3f044e0976b25b13c5"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "the-percentage-item-shows-its-amount-and-basis",
+          "pass": true,
+          "text": "Scaffolding allowance: AUD 34.64 Percentage of measured cost: 3.33% of measured AUD 1039.99 | tax excluded (10%) | source: Synthetic allowance sheet Remove"
+        },
+        {
+          "id": "the-declaration-checkbox-is-checkbox-sized",
+          "pass": true,
+          "text": "{\"x\":309,\"y\":830.453125,\"width\":22,\"height\":22}"
+        },
+        {
+          "id": "a-percentage-of-an-empty-group-is-refused",
+          "pass": true,
+          "text": "Not added. What you typed is still here.\n\nNo measured lines are priced in AUD, tax included, so a percentage has nothing to apply to."
+        },
+        {
+          "id": "the-review-lists-each-item-under-the-preliminaries-subtotal",
+          "pass": false,
+          "text": "[[\"subtotal\",\"Subtotal AUD\",\"1039.99\"],[\"subtotal\",\"Preliminaries and site allowances\",\"534.64\"],[\"escalation\",\"Escalation\",\"+0.00\"],[\"discount\",\"Discount 0%\",\"+0.00\"],[\"contingency\",\"Contingency 0%\",\"+0.00\"],[\"margin\",\"Margin 0%\",\"+0.00\"],[\"tax\",\"Tax 10% (once, on the final net)\",\"+157.46\"],[\"total\",\"Total AUD\",\"1732.09\"]]"
+        }
+      ],
+      "failure": "desktop-1280x800: the-review-lists-each-item-under-the-preliminaries-subtotal: [[\"subtotal\",\"Subtotal AUD\",\"1039.99\"],[\"subtotal\",\"Preliminaries and site allowances\",\"534.64\"],[\"escalation\",\"Escalation\",\"+0.00\"],[\"discount\",\"Discount 0%\",\"+0.00\"],[\"contingency\",\"Contingency 0%\",\"+0.00\"],[\"margin\",\"Margin 0%\",\"+0.00\"],[\"tax\",\"Tax 10% (once, on the final net)\",\"+157.46\"],[\"total\",\"Total AUD\",\"1732.09\"]]"
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "the-percentage-item-shows-its-amount-and-basis",
+          "pass": true,
+          "text": "Scaffolding allowance: AUD 34.64 Percentage of measured cost: 3.33% of measured AUD 1039.99 | tax excluded (10%) | source: Synthetic allowance sheet Remove"
+        },
+        {
+          "id": "the-declaration-checkbox-is-checkbox-sized",
+          "pass": true,
+          "text": "{\"x\":49,\"y\":1082.0625,\"width\":22,\"height\":22}"
+        },
+        {
+          "id": "a-percentage-of-an-empty-group-is-refused",
+          "pass": true,
+          "text": "Not added. What you typed is still here.\n\nNo measured lines are priced in AUD, tax included, so a percentage has nothing to apply to."
+        },
+        {
+          "id": "the-review-lists-each-item-under-the-preliminaries-subtotal",
+          "pass": false,
+          "text": "[[\"subtotal\",\"Subtotal AUD\",\"1039.99\"],[\"subtotal\",\"Preliminaries and site allowances\",\"534.64\"],[\"escalation\",\"Escalation\",\"+0.00\"],[\"discount\",\"Discount 0%\",\"+0.00\"],[\"contingency\",\"Contingency 0%\",\"+0.00\"],[\"margin\",\"Margin 0%\",\"+0.00\"],[\"tax\",\"Tax 10% (once, on the final net)\",\"+157.46\"],[\"total\",\"Total AUD\",\"1732.09\"]]"
+        }
+      ],
+      "failure": "tablet-834x1112: the-review-lists-each-item-under-the-preliminaries-subtotal: [[\"subtotal\",\"Subtotal AUD\",\"1039.99\"],[\"subtotal\",\"Preliminaries and site allowances\",\"534.64\"],[\"escalation\",\"Escalation\",\"+0.00\"],[\"discount\",\"Discount 0%\",\"+0.00\"],[\"contingency\",\"Contingency 0%\",\"+0.00\"],[\"margin\",\"Margin 0%\",\"+0.00\"],[\"tax\",\"Tax 10% (once, on the final net)\",\"+157.46\"],[\"total\",\"Total AUD\",\"1732.09\"]]"
+    }
+  ],
+  "failure": "desktop-1280x800: the-review-lists-each-item-under-the-preliminaries-subtotal: [[\"subtotal\",\"Subtotal AUD\",\"1039.99\"],[\"subtotal\",\"Preliminaries and site allowances\",\"534.64\"],[\"escalation\",\"Escalation\",\"+0.00\"],[\"discount\",\"Discount 0%\",\"+0.00\"],[\"contingency\",\"Contingency 0%\",\"+0.00\"],[\"margin\",\"Margin 0%\",\"+0.00\"],[\"tax\",\"Tax 10% (once, on the final net)\",\"+157.46\"],[\"total\",\"Total AUD\",\"1732.09\"]] || tablet-834x1112: the-review-lists-each-item-under-the-preliminaries-subtotal: [[\"subtotal\",\"Subtotal AUD\",\"1039.99\"],[\"subtotal\",\"Preliminaries and site allowances\",\"534.64\"],[\"escalation\",\"Escalation\",\"+0.00\"],[\"discount\",\"Discount 0%\",\"+0.00\"],[\"contingency\",\"Contingency 0%\",\"+0.00\"],[\"margin\",\"Margin 0%\",\"+0.00\"],[\"tax\",\"Tax 10% (once, on the final net)\",\"+157.46\"],[\"total\",\"Total AUD\",\"1732.09\"]]",
+  "finishedAt": "2026-10-29T12:11:40.980Z"
+}

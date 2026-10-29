@@ -1,7 +1,8 @@
 import { z } from "zod";
-import { isStorageFullFailure } from "../lib/storageFailure.ts";
+import { isStorageFullFailure, storeFailureText } from "../lib/storageFailure.ts";
 import { bomRecipeSetSchema, type BomRecipeSet } from "./bomContract.ts";
 import { verifyRecipeSetDigest } from "./fencingRecipes.ts";
+import { reportModuleSaveFailure, reportModuleSaved } from "./persistence/moduleSaveStatus.ts";
 
 export const FENCING_RECIPE_STATE_SCHEMA = "xray.fencing-recipe-state/v1" as const;
 const STORAGE_PREFIX = "xray:fencing-recipe-state:v1:";
@@ -59,6 +60,18 @@ export async function saveFencingRecipeSet(
   recipeSet: BomRecipeSet,
   storageInput?: RecipeStorageLike | null,
   options: RecipeSaveOptions = {},
+): Promise<{ ok: true } | { ok: false; reason: "unavailable" | "invalid" | "digest-mismatch" | "write-failed" | "stale"; full?: boolean }> {
+  const result = await writeFencingRecipeSet(jobId, recipeSet, storageInput, options);
+  // B-02: the header reads this, so recipes that did not save are never shown as "Saved".
+  if (result.ok) reportModuleSaved(jobId, "recipes");
+  else reportModuleSaveFailure(jobId, "recipes", storeFailureText("The fencing recipes", result).replace("The fencing recipes was not saved.", "The fencing recipes were not saved."));
+  return result;
+}
+async function writeFencingRecipeSet(
+  jobId: string,
+  recipeSet: BomRecipeSet,
+  storageInput: RecipeStorageLike | null | undefined,
+  options: RecipeSaveOptions,
 ): Promise<{ ok: true } | { ok: false; reason: "unavailable" | "invalid" | "digest-mismatch" | "write-failed" | "stale"; full?: boolean }> {
   const storage = resolveStorage(storageInput);
   if (!storage) return { ok: false, reason: "unavailable" };

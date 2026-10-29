@@ -1,0 +1,13 @@
+diff --git a/src/studio/industries/hvac/hvacLoads.ts b/src/studio/industries/hvac/hvacLoads.ts
+index 6d719c294..56269a6a5 100644
+--- a/src/studio/industries/hvac/hvacLoads.ts
++++ b/src/studio/industries/hvac/hvacLoads.ts
+@@ -109,7 +109,7 @@ export function calculateHvacLoadsForm(input: unknown) {
+       const differencePercent = Math.abs(computed - bench.value) / bench.value * 100;
+       const within = differencePercent <= tolerance.value + 1e-9;
+       if (!within) issues.push({ kind: "load-differs-from-benchmark", zoneId, load, computedW: computed, benchmarkW: bench.value, differencePercent: round(differencePercent, 2), tolerancePercent: tolerance.value });
+-      return { computedW: computed, benchmarkW: bench.value, differencePercent, status: within ? "matches" as const : "differs" as const, sourceReference: bench.sourceReference };
++      return { computedW: computed, benchmarkW: bench.value, differencePercent, status: within ? "matches" as const : "differs" as const, sourceReference: (benchHeating ?? bench).sourceReference };
+     };
+     const benchmark = benchHeating === null && benchCooling === null ? null : {
+       heating: compare("heating", heating?.totalW ?? null, benchHeating),
