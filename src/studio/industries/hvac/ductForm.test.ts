@@ -172,6 +172,8 @@ test("source-derived evidence cannot be bound without its calibration", () => {
 // H-04: steady-state sensible heating and cooling loads from cited weather, zone and fabric
 // inputs, compared with a benchmark the designer cites. Nothing is defaulted.
 import { calculateHvacLoadsForm, createEmptyHvacLoads, createEmptyLoadElement, createEmptyLoadZone, evaluateHvacLoadsForm } from "./hvacLoads.ts";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 const cite = (value: string, sourceReference = "QA synthetic load brief") => ({ value, sourceReference });
 const blank = () => ({ value: "", sourceReference: "" });
 const element = (elementId: string, area: string, u: string) => ({ ...createEmptyLoadElement(), elementId, area: cite(area), uValue: cite(u, "QA synthetic U-value schedule") });
@@ -198,10 +200,28 @@ test("H-04: loads are compared with a cited benchmark within a stated tolerance"
   assert.ok(Math.abs(b.heating.differencePercent! - 0.9523809523809524) < 1e-9);
   assert.equal(b.cooling.status, "differs");
   assert.ok(Math.abs(b.cooling.differencePercent! - 8.88888888888889) < 1e-9);
-  assert.equal(b.reference, "QA synthetic benchmark case 4");
+  assert.equal(b.heating.sourceReference, "QA synthetic benchmark case 4");
+  assert.equal(b.cooling.sourceReference, "QA synthetic benchmark case 4");
   assert.deepEqual(result.issues, [{ kind: "load-differs-from-benchmark", zoneId: "Z1", load: "cooling", computedW: 1960, benchmarkW: 1800, differencePercent: 8.89, tolerancePercent: 2 }]);
   const noTolerance = calculateHvacLoadsForm(loads({ zones: [loadZone({ benchmarkHeatingW: cite("2100") })] }))!;
   assert.equal(noTolerance.zones[0].benchmark!.heating.status, "not-comparable");
+});
+
+test("H-04: each benchmark row cites its own source: the cooling row never shows the heating benchmark's source", () => {
+  // Codex A review 2026-10-29, finding 2: one reference per zone, the heating one first, was printed on both rows.
+  const result = calculateHvacLoadsForm(loads({ zones: [loadZone({ benchmarkHeatingW: cite("2100", "Winter schedule A"), benchmarkCoolingW: cite("1800", "Summer schedule B"), benchmarkTolerancePercent: cite("2", "QA synthetic tolerance note") })] }))!;
+  const b = result.zones[0].benchmark!;
+  assert.equal(b.heating.sourceReference, "Winter schedule A");
+  assert.equal(b.cooling.sourceReference, "Summer schedule B");
+  assert.equal(b.toleranceSourceReference, "QA synthetic tolerance note");
+  assert.equal("reference" in b, false, "no single zone-wide reference that one row could borrow");
+  const coolingOnly = calculateHvacLoadsForm(loads({ zones: [loadZone({ benchmarkCoolingW: cite("1800", "Summer schedule B"), benchmarkTolerancePercent: cite("2", "QA synthetic tolerance note") })] }))!.zones[0].benchmark!;
+  assert.equal(coolingOnly.heating.status, "not-checked");
+  assert.equal(coolingOnly.heating.sourceReference, null);
+  assert.equal(coolingOnly.cooling.sourceReference, "Summer schedule B");
+  // The panel prints each row's own source, not a zone-wide one.
+  const panel = readFileSync(join(import.meta.dirname, "HvacLoadsPanel.tsx"), "utf8");
+  assert.ok(panel.includes("{c.sourceReference}") && !panel.includes("zone.benchmark!.reference"), "the comparison table's source cell is the row's own");
 });
 
 test("H-04: a winter design temperature that is not below the indoor one gives no heating load and says so", () => {
