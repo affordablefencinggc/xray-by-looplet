@@ -3,7 +3,7 @@ import { readReportedTokenCap } from './usageCost';
 import { readRetryCount, withProviderRetries, type RetryNotice } from './providerRetry';
 import { requestArchitectTool } from './architectBridge';
 import { latestRejectableChange, appliedDesignChange, rejectionNote, type RejectedMark } from './rejectChange';
-import { recordRejectionInJournal } from './rejectionJournal';
+import { recordRejectionInJournal, rejectionRecordNote } from './rejectionJournal';
 import { prohibitsAllTools } from './discussionOnly.ts';
 import { useEffect } from 'react';
 import { create } from 'zustand';
@@ -309,10 +309,11 @@ export function useAssistantChat(jobId: string) {
       const at = new Date().toISOString();
       update(jobId, value => ({ ...value, entries: value.entries.map(item => item.id === entryId ? { ...item, rejected: { at, fromRevision: applied.designRevision, toRevision: toRevision as number } } : item) }));
       // X-12: the rejection is also an event in the audit journal of the task that made the change; the chat's copy of that task record is kept current.
-      const journalled = await recordRejectionInJournal(jobId, applied, { fromRevision: applied.designRevision, toRevision: toRevision as number, at, chatEntryId: entryId }).catch(() => null);
-      update(jobId, value => ({ ...value, workPacket: journalled && value.workPacket?.id === journalled.id ? journalled : value.workPacket,
-        entries: value.entries.map(item => item.id === entryId && item.rejected ? { ...item, rejected: { ...item.rejected, recordedInTask: journalled !== null } } : item) }));
-      return { ok: true, message: `Rejected. The design is back to what it was before this change (design revision ${toRevision}).${journalled ? ' Recorded in the task record.' : ' The task that made it is not in this device\'s task records, so the rejection is recorded in this chat only.'}` };
+      // A compare-and-swap conflict with another action or window is retried after reading the task again (review finding 7).
+      const journal = await recordRejectionInJournal(jobId, applied, { fromRevision: applied.designRevision, toRevision: toRevision as number, at, chatEntryId: entryId });
+      update(jobId, value => ({ ...value, workPacket: journal.status === 'recorded' && value.workPacket?.id === journal.packet.id ? journal.packet : value.workPacket,
+        entries: value.entries.map(item => item.id === entryId && item.rejected ? { ...item, rejected: { ...item.rejected, recordedInTask: journal.status === 'recorded', journal: journal.status } } : item) }));
+      return { ok: true, message: `Rejected. The design is back to what it was before this change (design revision ${toRevision}). ${rejectionRecordNote(journal.status)}` };
     } catch (error) { return { ok: false, message: safeErrorText(error instanceof Error ? error.message : '', 'The change could not be rejected.') }; }
   };
   const postLocalExchange = (userText: string, assistantReply: string, toolEvent?: { toolName: string; text: string; failed?: boolean }) => {
