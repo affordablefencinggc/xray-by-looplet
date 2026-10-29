@@ -173,6 +173,8 @@ function createBuildingScene(
   let camera: THREE.PerspectiveCamera | THREE.OrthographicCamera = perspective;
   let controls: OrbitControls<THREE.PerspectiveCamera | THREE.OrthographicCamera> =
     new OrbitControls(camera, renderer.domElement);
+  // R-07: the Visual settings this scene is showing, published with every view so a recorded view keeps them.
+  let currentAppearance: BuildingAppearance | undefined;
   let options: ViewOptions = {
     wireframe: false,
     roof: true,
@@ -214,6 +216,7 @@ function createBuildingScene(
       visibility: options.visibility,
       section: options.section ?? createModelSection(model.bounds),
       selection: selected,
+      appearance: currentAppearance,
       camera: {
         projection: camera instanceof THREE.PerspectiveCamera ? "perspective" : "orthographic",
         position: camera.position.toArray() as [number, number, number],
@@ -606,6 +609,7 @@ function createBuildingScene(
       invalidate();
     },
     appearance(value) {
+      currentAppearance = value;
       environment.set(value);
       const palette = MODEL_PALETTES.find(p => p.id === value.modelPalette);
       for (const material of materials.values()) {
@@ -690,7 +694,7 @@ function createBuildingScene(
     },
     png() {
       renderer.render(scene, camera);
-      publishModelView({ ...binding, sourceSha256: model.source.sha256, view: { wireframe: options.wireframe, roof: options.roof, cutaway: options.cutaway, explode: options.explode, plan: options.plan, level: options.level }, visibility: options.visibility, section: options.section ?? createModelSection(model.bounds), selection: selected,
+      publishModelView({ ...binding, sourceSha256: model.source.sha256, view: { wireframe: options.wireframe, roof: options.roof, cutaway: options.cutaway, explode: options.explode, plan: options.plan, level: options.level }, visibility: options.visibility, section: options.section ?? createModelSection(model.bounds), selection: selected, appearance: currentAppearance,
         camera: { projection: camera instanceof THREE.PerspectiveCamera ? "perspective" : "orthographic",
           position: camera.position.toArray() as [number, number, number], target: controls.target.toArray() as [number, number, number],
           up: camera.up.toArray() as [number, number, number], zoom: camera.zoom, near: camera.near, far: camera.far,
@@ -991,6 +995,8 @@ function CatalogBuildingViewer({ useDesigned }: { useDesigned: boolean }) {
   const appearance = appearanceForCurrentProject(appearanceSession, job.id);
   const appearanceLoaded = appearanceSessionIsCurrent(appearanceSession, job.id);
   const preferenceWarning = appearanceWarning.projectId === job.id ? appearanceWarning.value : null;
+  // R-07: restoring a recorded view applies its Visual settings to the scene at once and makes them the project's settings.
+  const restoreAppearance = (value: Readonly<BuildingAppearance>) => { const next = { ...value }; api.current?.appearance(next); setAppearance(next); };
   const setAppearance = (value: BuildingAppearance) => {
     const projectId = job.id;
     setAppearanceSession((current) => current.projectId === projectId
@@ -1207,6 +1213,8 @@ function CatalogBuildingViewer({ useDesigned }: { useDesigned: boolean }) {
     const pending = pendingViewRestore();
     if (!pending || !api.current || !model || !sceneDigest || (!matched && !previewMode && !designed)) return;
     if (pending.projectId !== job.id || pending.sceneSha256 !== sceneDigest || pending.documentId !== (designed ? "designed" : binary?.documentId ?? config.id)) return;
+    // R-07: a record that kept Visual settings puts them back too (they are the project's settings again from here), before the camera.
+    if (pending.appearance) restoreAppearance(pending.appearance);
     const restoredOptions: ViewOptions = { ...pending.view, visibility: pending.visibility ?? EMPTY_MODEL_VISIBILITY, section: pending.section ? sectionForModelBounds(pending.section, model.bounds) : createModelSection(model.bounds), sectionScope: optionsScope };
     api.current.options(restoredOptions);
     setOptions(restoredOptions);

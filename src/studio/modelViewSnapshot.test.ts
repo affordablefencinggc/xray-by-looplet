@@ -401,3 +401,61 @@ test("R-04: a stored visibility set round-trips and the old v3 view shape reads 
   storage.setItem(RECORD_KEY_FOR_PROJECT, JSON.stringify(legacyV3));
   assert.deepEqual(readStoredModelView(storage, project, "plan-a", source)?.visibility, { hidden: [] });
 });
+
+// R-07 (w-services, 2026-10-29): "Export matches saved camera and material settings". The record now keeps the Visual settings in force when it was taken
+// (preset, colours, wire opacity, lighting, shadows, model palette, environment and weather), Restore puts them back, and the note goes on an export only while
+// the live view's settings still match the record's.
+import { DEFAULT_APPEARANCE } from "./buildingAppearance.ts";
+const studioLook = { ...DEFAULT_APPEARANCE };
+const stormLook = { ...DEFAULT_APPEARANCE, preset: "custom", background: "#14255F", wire: "#DBE4FF", lighting: 1.6, shadows: false, environment: "storm" as const, weatherIntensity: 0.3, animateWeather: false };
+test("R-07: a recorded view keeps the Visual settings in force, and they read back from storage", () => {
+  invalidateModelViews(null, null, null);
+  publishModelView({ ...input(), selection: "wall-3", appearance: stormLook });
+  const record = recordModelView(project, "plan-a", source, "Storm look");
+  assert.deepEqual(record.appearance, stormLook);
+  const storage = fakeStorage();
+  assert.equal(writeStoredModelView(storage, record), true);
+  const back = readStoredModelView(storage, project, "plan-a", source);
+  assert.deepEqual(back?.appearance, stormLook, "lighting, weather, environment, colours and palette survive storage");
+  assert.ok(Object.isFrozen(back?.appearance), "what is read back is immutable");
+});
+test("R-07: the note is exportable only while the live Visual settings still match the record's", () => {
+  invalidateModelViews(null, null, null);
+  publishModelView({ ...input(), appearance: stormLook });
+  const record = recordModelView(project, "plan-a", source, "Storm look");
+  assert.equal(recordedViewForExport(), record, "same camera and same settings: the export is of the recorded view");
+  publishModelView({ ...input(), appearance: { ...stormLook, lighting: 1.0 } });
+  assert.equal(recordedViewForExport(), null, "lighting changed: the export is no longer the recorded view");
+  publishModelView({ ...input(), appearance: { ...stormLook, environment: "daylight" as const } });
+  assert.equal(recordedViewForExport(), null, "weather/environment changed");
+  publishModelView({ ...input(), appearance: studioLook });
+  assert.equal(recordedViewForExport(), null, "preset and colours changed");
+  publishModelView({ ...input(), appearance: stormLook });
+  assert.equal(recordedViewForExport(), record, "settings put back: the recorded view again");
+});
+test("R-07: an older record without settings still reads and restores its camera; a record with damaged settings is not adopted", () => {
+  invalidateModelViews(null, null, null);
+  publishModelView({ ...input() });
+  const older = recordModelView(project, "plan-a", source, "");
+  assert.equal(older.appearance, undefined);
+  const storage = fakeStorage();
+  assert.equal(writeStoredModelView(storage, older), true);
+  assert.equal(readStoredModelView(storage, project, "plan-a", source)?.appearance, undefined);
+  const damaged = JSON.parse(storage.getItem(RECORD_KEY_FOR_PROJECT)!);
+  damaged.appearance = { ...stormLook, lighting: "bright" };
+  const bad = fakeStorage({ [RECORD_KEY_FOR_PROJECT]: JSON.stringify(damaged) });
+  assert.equal(readStoredModelView(bad, project, "plan-a", source), null);
+  assert.throws(() => publishModelView({ ...input(), appearance: { ...stormLook, weatherIntensity: 4 } as never }), /appearance|Invalid/);
+});
+test("R-07: a restore request carries the recorded Visual settings, and the building viewer applies them before the camera", async () => {
+  invalidateModelViews(null, null, null);
+  publishModelView({ ...input(), appearance: stormLook });
+  const record = recordModelView(project, "plan-a", source, "");
+  requestViewRestore(record);
+  assert.deepEqual(pendingViewRestore()?.appearance, stormLook);
+  clearViewRestore();
+  const { readFileSync } = await import("node:fs");
+  const viewer = readFileSync(new URL("./SourceBuildingViewer.tsx", import.meta.url), "utf8");
+  assert.match(viewer, /if \(pending\.appearance\) restoreAppearance\(pending\.appearance\);[\s\S]*api\.current\.restoreCamera\(pending\.camera\)/, "settings are put back before the camera");
+  assert.match(viewer, /appearance: currentAppearance/, "the viewer publishes the settings it is showing");
+});
