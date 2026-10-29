@@ -1,0 +1,207 @@
+{
+  "schema": "xray.c08.transforms/v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "mode": "expect-red",
+  "startedAt": "2026-10-29T11:54:46.678Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "d705dcb01eb2b8f6abffc40d92bb7a8df53f4494",
+    "subject": "refactor(C-08): the transform tests live in transforms.test.ts, the panel style in transformPanel.css and the length rounding in displayNumbers.ts, so architect.test.ts, architect.css and precision.ts are as the integration tip has them and the rows that list those files do not expire for nothing",
+    "changes": "M src/studio/architect/ArchitectInspector.tsx"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "scenario": "length",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "a click on the inner wall selects wall 5 alone",
+              "ok": true,
+              "detail": "[\"0fb43257-9529-4b0d-b93e-02e03a042b9f\"]"
+            },
+            {
+              "name": "the Move, rotate, scale or copy panel is in the inspector",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "wall 5 is now turned 30 degrees about 1000,1000: its ends are not on a whole number and its length is still 6000 to a millionth",
+              "ok": true,
+              "detail": "[[5830.127019,2633.974596],[2830.127019,7830.127019],6000.000000254065]"
+            },
+            {
+              "name": "the Wall length field reads 6000, not 6000 followed by a string of digits",
+              "ok": false,
+              "detail": "6000.000000254065"
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "the Wall length field reads 6000, not 6000 followed by a string of digits",
+          "failure": "the Wall length field reads 6000, not 6000 followed by a string of digits: 6000.000000254065"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "scenario": "length",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "a click on the inner wall selects wall 5 alone",
+              "ok": true,
+              "detail": "[\"9536651c-8248-43c2-a542-d0a02bee7521\"]"
+            },
+            {
+              "name": "the Move, rotate, scale or copy panel is in the inspector",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "wall 5 is now turned 30 degrees about 1000,1000: its ends are not on a whole number and its length is still 6000 to a millionth",
+              "ok": true,
+              "detail": "[[5830.127019,2633.974596],[2830.127019,7830.127019],6000.000000254065]"
+            },
+            {
+              "name": "the Wall length field reads 6000, not 6000 followed by a string of digits",
+              "ok": false,
+              "detail": "6000.000000254065"
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "the Wall length field reads 6000, not 6000 followed by a string of digits",
+          "failure": "the Wall length field reads 6000, not 6000 followed by a string of digits: 6000.000000254065"
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-length/desktop-1280x800/red-state-length.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 148924,
+      "sha256": "8f6fd36fa0411ab7b89b18a37260126532641a7b7a30047599d47672f7fb75bf"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-length/tablet-834x1112/red-state-length.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 144622,
+      "sha256": "2d342a9f2a02b65fbca7cbf2c50deb5527818e9a3cee1d01760c052145b4bd83"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "redFailures": [
+    {
+      "vp": "desktop-1280x800",
+      "name": "length",
+      "failedAt": "the Wall length field reads 6000, not 6000 followed by a string of digits"
+    },
+    {
+      "vp": "tablet-834x1112",
+      "name": "length",
+      "failedAt": "the Wall length field reads 6000, not 6000 followed by a string of digits"
+    }
+  ],
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "scenario": "length",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "a click on the inner wall selects wall 5 alone",
+          "ok": true,
+          "detail": "[\"0fb43257-9529-4b0d-b93e-02e03a042b9f\"]"
+        },
+        {
+          "name": "the Move, rotate, scale or copy panel is in the inspector",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "wall 5 is now turned 30 degrees about 1000,1000: its ends are not on a whole number and its length is still 6000 to a millionth",
+          "ok": true,
+          "detail": "[[5830.127019,2633.974596],[2830.127019,7830.127019],6000.000000254065]"
+        },
+        {
+          "name": "the Wall length field reads 6000, not 6000 followed by a string of digits",
+          "ok": false,
+          "detail": "6000.000000254065"
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "the Wall length field reads 6000, not 6000 followed by a string of digits",
+      "failure": "the Wall length field reads 6000, not 6000 followed by a string of digits: 6000.000000254065"
+    },
+    {
+      "name": "tablet-834x1112",
+      "scenario": "length",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "a click on the inner wall selects wall 5 alone",
+          "ok": true,
+          "detail": "[\"9536651c-8248-43c2-a542-d0a02bee7521\"]"
+        },
+        {
+          "name": "the Move, rotate, scale or copy panel is in the inspector",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "wall 5 is now turned 30 degrees about 1000,1000: its ends are not on a whole number and its length is still 6000 to a millionth",
+          "ok": true,
+          "detail": "[[5830.127019,2633.974596],[2830.127019,7830.127019],6000.000000254065]"
+        },
+        {
+          "name": "the Wall length field reads 6000, not 6000 followed by a string of digits",
+          "ok": false,
+          "detail": "6000.000000254065"
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "the Wall length field reads 6000, not 6000 followed by a string of digits",
+      "failure": "the Wall length field reads 6000, not 6000 followed by a string of digits: 6000.000000254065"
+    }
+  ],
+  "finishedAt": "2026-10-29T11:55:20.142Z"
+}
