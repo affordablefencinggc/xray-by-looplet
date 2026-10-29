@@ -1157,7 +1157,8 @@ function historyEntryFor(
   };
 }
 
-/** T-14: one undoable step for a change to takeoff items or their assignments. */
+/** T-14: one undoable step for a change to takeoff items or their assignments. Undo and redo apply only the difference between the two
+ * recorded snapshots, so the snapshots are kept as recorded: a change made outside the history in between is left as it is. */
 function takeoffHistory(stack: TraceHistoryEntry[], before: FencingJob, after: FencingJob, summary: string) {
   const snapshot = (job: FencingJob): TakeoffSnapshot => ({ items: job.takeoffItems ?? [], assignments: job.takeoffAssignments ?? [] });
   const entry: TraceHistoryEntry = {
@@ -2791,7 +2792,6 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
         ...entry,
         previous: traceStateFromJob(applied.job),
         ...(entry.annotations ? { annotations: { previous: applied.job.annotations ?? [], next: entry.annotations.next } } : {}),
-        ...(entry.takeoff ? { takeoff: { previous: { items: applied.job.takeoffItems ?? [], assignments: applied.job.takeoffAssignments ?? [] }, next: entry.takeoff.next } } : {}),
       };
       set({
         ...applied,
@@ -2819,7 +2819,6 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
         ...entry,
         next: traceStateFromJob(applied.job),
         ...(entry.annotations ? { annotations: { previous: entry.annotations.previous, next: applied.job.annotations ?? [] } } : {}),
-        ...(entry.takeoff ? { takeoff: { previous: entry.takeoff.previous, next: { items: applied.job.takeoffItems ?? [], assignments: applied.job.takeoffAssignments ?? [] } } } : {}),
       };
       set({
         ...applied,

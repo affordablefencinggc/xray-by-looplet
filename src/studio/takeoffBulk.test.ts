@@ -133,6 +133,19 @@ describe("T-14 in the store: one undo restores every item and assignment a step 
     assert.match(state().takeoffItemError ?? "", /measures area/);
     assert.equal(JSON.stringify(state().job.takeoffAssignments ?? []), before);
   });
+  it("undo and redo apply only what the step changed, so a change made in between survives both", () => {
+    const fence = state().addTakeoffItem({ name: "Fence", kind: "length" })!;
+    const rail = state().addTakeoffItem({ name: "Rail", kind: "length" })!;
+    const [r1, r2, r3] = runs();
+    state().bulkAssignTakeoff([r1], fence);
+    state().bulkAssignTakeoff([r2], rail);
+    // A change made outside the history (as another window would): r3 assigned to Fence.
+    useStudio.setState({ job: { ...state().job, takeoffAssignments: [...(state().job.takeoffAssignments ?? []), { entityType: "run", entityId: r3.entityId, itemId: fence }] } });
+    state().undoTrace();
+    assert.deepEqual(assignment(), [[r1.entityId, "Fence"], [r3.entityId, "Fence"]]);
+    state().redoTrace();
+    assert.deepEqual(assignment(), [[r1.entityId, "Fence"], [r2.entityId, "Rail"], [r3.entityId, "Fence"]]);
+  });
   it("an undo that would overwrite a later change is refused and skipped, not applied", () => {
     const fence = state().addTakeoffItem({ name: "Fence", kind: "length" })!;
     const rail = state().addTakeoffItem({ name: "Rail", kind: "length" })!;
