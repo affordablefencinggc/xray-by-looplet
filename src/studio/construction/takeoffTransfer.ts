@@ -8,6 +8,20 @@ export const BACKUP_LIMIT_BYTES = 25 * 1024 * 1024;
 export const CSV_HEADERS = ["Stock code", "Description", "Stock quantity", "Unit", "Units per package", "Package length m", "Package width m", "Package height m", "Specified kg", "Weight basis", "Source reference"];
 export const materialCsvTemplate = () => CSV_HEADERS.join(",") + "\r\n";
 const allowedHeaders = [...CSV_HEADERS, "Package count", "Capacity of counted packages", "Storage m3", "Calculated weight kg", "Revision", "Project", "Drawing SHA-256", "Text encoding"].map(h => h.toLowerCase());
+const exportedHeaderAliases: Record<string, string> = {
+  "stock quantity (in unit column)": "stock quantity",
+  "package length (m)": "package length m",
+  "package width (m)": "package width m",
+  "package height (m)": "package height m",
+  "capacity of counted packages (in unit column)": "capacity of counted packages",
+  "storage (m3)": "storage m3",
+  "specified weight (kg)": "specified kg",
+  "calculated weight (kg)": "calculated weight kg",
+};
+const canonicalHeader = (header: string) => {
+  const value = header.trim().toLowerCase();
+  return exportedHeaderAliases[value] ?? value;
+};
 function sizeCheck(text: string, limit = TRANSFER_LIMIT_BYTES) {
   if (new TextEncoder().encode(text).length > limit) throw Error(`File exceeds the ${limit / 1024 / 1024} MB import limit.`);
 }
@@ -35,7 +49,7 @@ export function parseCsv(text: string): string[][] {
 export function parseMaterialCsv(text: string, makeId: () => string = () => crypto.randomUUID()): MaterialLine[] {
   const [head, ...rows] = parseCsv(text);
   if (!head || !rows.length) throw Error("CSV needs a header and at least one material line.");
-  const headers = head.map(h => h.trim().toLowerCase());
+  const headers = head.map(canonicalHeader);
   if (new Set(headers).size !== headers.length) throw Error("CSV contains duplicate column headings.");
   for (const header of headers) if (!allowedHeaders.includes(header)) throw Error(`Unknown CSV column: ${header}. Use the template headings.`);
   for (const required of ["stock code", "description", "unit", "source reference"]) if (!headers.includes(required)) throw Error(`Missing CSV column: ${required}.`);

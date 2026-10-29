@@ -262,6 +262,7 @@ const FILE_ENTRIES: Record<string, { opens: string; parser: string; covered: str
   "studio/TakeoffTransferPanel.tsx": { opens: "a materials CSV, a takeoff backup", parser: "parseMaterialCsv, parseTakeoffBackup", covered: "studio/construction/takeoffTransfer.test.ts, studio/persistence/adversarialCancelFiles.test.ts" },
   "studio/SiteImport.tsx": { opens: "a 3D site (.glb)", parser: "inspectSiteFile", covered: "studio/siteFile.test.ts, studio/persistence/adversarialCancelFiles.test.ts" },
   "studio/architect/ArchitectCadExchange.tsx": { opens: "a DXF or DWG", parser: "importDxf", covered: "studio/persistence/adversarialCancelFiles.test.ts" },
+  "studio/architect/GeoJsonExchangeControls.tsx": { opens: "X-Ray GeoJSON reference lines (.geojson or .json)", parser: "importReferenceGeoJson (file size checked before reading)", covered: "studio/architect/geoJsonExchange.test.ts, studio/persistence/adversarialCancelFiles.test.ts" },
   "studio/architect/ArchitectWorkspace.tsx": { opens: "a saved design (.json)", parser: "validateProject", covered: "studio/persistence/adversarialCancelFiles.test.ts" },
   "studio/pricing/PriceBookPanel.tsx": { opens: "a supplier price sheet (.csv, .tsv, .xlsx)", parser: "parsePriceCsv, readPriceWorkbook", covered: "studio/pricing/priceWorkbook.test.ts, studio/pricing/priceBooks.test.ts" },
   "studio/AiMaterialReviewPanel.tsx": { opens: "a benchmark answer file (.json)", parser: "a strict schema; sets screen state only, writes nothing", covered: "none needed: it stores nothing" },

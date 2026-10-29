@@ -51,10 +51,10 @@ test("edits advance revision and reject a stale material editor", () => {
 });
 test("CSV preserves quantities, escaping, unknown blanks and source identity without formulas", () => {
   const csv = materialRegisterCsv([{ ...fixture(), description: '=HYPERLINK("x")', reference: 'Sheet 1, line 2\nQA' }], { projectId: "job", sourceSha256: "source-hash" });
-  assert.ok(csv.startsWith('\uFEFF"Stock code"'));
+  assert.ok(csv.startsWith('"Stock code"'));
   assert.ok(csv.includes('"\'=HYPERLINK(""x"")"'));
   assert.ok(csv.includes('"Sheet 1, line 2\nQA"'));
-  assert.ok(csv.includes('"3","30","3","4","unit","92"'));
+  assert.ok(csv.includes('3,30,3,4,"unit",92'));
   assert.ok(csv.includes('"job","source-hash"'));
 });
 test("validated v1 upgrade preserves existing rows/reviews/stock and does not write on restore", () => {

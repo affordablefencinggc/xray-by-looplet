@@ -1,0 +1,550 @@
+TAP version 13
+# Subtest: voltage-drop section names every missing source reference and calculates independently
+ok 1 - voltage-drop section names every missing source reference and calculates independently
+  ---
+  duration_ms: 3.6314
+  type: 'test'
+  ...
+# Subtest: N-01 renames refuse local record collisions but blank rows can adopt their ids
+ok 2 - N-01 renames refuse local record collisions but blank rows can adopt their ids
+  ---
+  duration_ms: 4.4271
+  type: 'test'
+  ...
+# Subtest: N-01 circuit id duplicates compare without case but imported mentions remain external facts
+ok 3 - N-01 circuit id duplicates compare without case but imported mentions remain external facts
+  ---
+  duration_ms: 0.31
+  type: 'test'
+  ...
+# Subtest: N-01 case-only re-casing updates the selected circuit's linked records
+ok 4 - N-01 case-only re-casing updates the selected circuit's linked records
+  ---
+  duration_ms: 0.2757
+  type: 'test'
+  ...
+# Subtest: N-01 ambiguous duplicate row can adopt its same-board schedule id without changing records
+ok 5 - N-01 ambiguous duplicate row can adopt its same-board schedule id without changing records
+  ---
+  duration_ms: 0.4708
+  type: 'test'
+  ...
+# Subtest: N-01 voltage-drop refusal names Run 2 when Run 1 is blank
+ok 6 - N-01 voltage-drop refusal names Run 2 when Run 1 is blank
+  ---
+  duration_ms: 1.9032
+  type: 'test'
+  ...
+# Subtest: an empty worksheet reports nothing at all, not a zero
+ok 7 - an empty worksheet reports nothing at all, not a zero
+  ---
+  duration_ms: 0.9739
+  type: 'test'
+  ...
+# Subtest: N-13 form checks sourced tag, loop and document rows as an unverified draft
+ok 8 - N-13 form checks sourced tag, loop and document rows as an unverified draft
+  ---
+  duration_ms: 3.7393
+  type: 'test'
+  ...
+# Subtest: older electrical drafts default the instrumentation lists to empty
+ok 9 - older electrical drafts default the instrumentation lists to empty
+  ---
+  duration_ms: 0.3235
+  type: 'test'
+  ...
+# Subtest: N-09 controls I/O mappings calculate as exact, sourced, unverified rows
+ok 10 - N-09 controls I/O mappings calculate as exact, sourced, unverified rows
+  ---
+  duration_ms: 1.1736
+  type: 'test'
+  ...
+# Subtest: N-10 form joins sourced telecom records and supplied loss inputs into an unverified budget
+ok 11 - N-10 form joins sourced telecom records and supplied loss inputs into an unverified budget
+  ---
+  duration_ms: 3.9228
+  type: 'test'
+  ...
+# Subtest: N-11 form accepts sourced device coverage and a separate restricted-record existence flag
+ok 12 - N-11 form accepts sourced device coverage and a separate restricted-record existence flag
+  ---
+  duration_ms: 1.5184
+  type: 'test'
+  ...
+# Subtest: a blank row is skipped, a half-filled row is an error naming the row and the field
+ok 13 - a blank row is skipped, a half-filled row is an error naming the row and the field
+  ---
+  duration_ms: 0.411
+  type: 'test'
+  ...
+# Subtest: blank load, board and way rows are skipped in every section, not reported
+ok 14 - blank load, board and way rows are skipped in every section, not reported
+  ---
+  duration_ms: 1.176
+  type: 'test'
+  ...
+# Subtest: a value with no source reference is refused rather than calculated
+ok 15 - a value with no source reference is refused rather than calculated
+  ---
+  duration_ms: 0.1365
+  type: 'test'
+  ...
+# Subtest: the voltage drop worksheet reports the drop in volts and percent against the entered limit
+ok 16 - the voltage drop worksheet reports the drop in volts and percent against the entered limit
+  ---
+  duration_ms: 0.3905
+  type: 'test'
+  ...
+# Subtest: zero, negative, signed and non-decimal values are refused in plain words
+ok 17 - zero, negative, signed and non-decimal values are refused in plain words
+  ---
+  duration_ms: 0.7337
+  type: 'test'
+  ...
+# Subtest: a blank diversity factor leaves demand unknown, never zero; a reference with no value is refused
+ok 18 - a blank diversity factor leaves demand unknown, never zero; a reference with no value is refused
+  ---
+  duration_ms: 1.7721
+  type: 'test'
+  ...
+# Subtest: N-07 form phases reconcile circuit and way and retain sourced equipment on the way
+ok 19 - N-07 form phases reconcile circuit and way and retain sourced equipment on the way
+  ---
+  duration_ms: 2.8626
+  type: 'test'
+  ...
+# Subtest: a diversity factor above 1 is refused by the engine and reported as one plain sentence by the screen helper
+ok 20 - a diversity factor above 1 is refused by the engine and reported as one plain sentence by the screen helper
+  ---
+  duration_ms: 0.5803
+  type: 'test'
+  ...
+# Subtest: the board schedule reports spare ways and flags a way used twice; ways must be whole numbers
+ok 21 - the board schedule reports spare ways and flags a way used twice; ways must be whole numbers
+  ---
+  duration_ms: 1.1337
+  type: 'test'
+  ...
+# Subtest: listing circuit ways with no board is refused, and a board needs its source reference
+ok 22 - listing circuit ways with no board is refused, and a board needs its source reference
+  ---
+  duration_ms: 0.5308
+  type: 'test'
+  ...
+# Subtest: the stored form schema is strict: extra keys and numbers in place of text are refused
+ok 23 - the stored form schema is strict: extra keys and numbers in place of text are refused
+  ---
+  duration_ms: 0.4958
+  type: 'test'
+  ...
+# Subtest: legacy electrical forms default optional protection revision records
+ok 24 - legacy electrical forms default optional protection revision records
+  ---
+  duration_ms: 0.1083
+  type: 'test'
+  ...
+# Subtest: protection output names the supplied curve table revision and records when its values change
+ok 25 - protection output names the supplied curve table revision and records when its values change
+  ---
+  duration_ms: 1.9902
+  type: 'test'
+  ...
+# Subtest: fault assumption revision and circuit fault inputs are named and snapshotted together
+ok 26 - fault assumption revision and circuit fault inputs are named and snapshotted together
+  ---
+  duration_ms: 0.3624
+  type: 'test'
+  ...
+# Subtest: a protection comparison without a revisioned fault assumption set does not pass as consistent
+ok 27 - a protection comparison without a revisioned fault assumption set does not pass as consistent
+  ---
+  duration_ms: 0.2253
+  type: 'test'
+  ...
+# Subtest: the screen helper never throws and returns the same result as the calculation
+ok 28 - the screen helper never throws and returns the same result as the calculation
+  ---
+  duration_ms: 0.3388
+  type: 'test'
+  ...
+# Subtest: calculating does not change the form it is given
+ok 29 - calculating does not change the form it is given
+  ---
+  duration_ms: 0.1828
+  type: 'test'
+  ...
+# Subtest: the lighting section reports the average against the target, with the target carried in the result
+ok 30 - the lighting section reports the average against the target, with the target carried in the result
+  ---
+  duration_ms: 1.4994
+  type: 'test'
+  ...
+# Subtest: the lighting result names the supplied fixture table and keeps the synthetic source label
+ok 31 - the lighting result names the supplied fixture table and keeps the synthetic source label
+  ---
+  duration_ms: 0.5635
+  type: 'test'
+  ...
+# Subtest: a supplied fixture table requires its identity, revision and source
+ok 32 - a supplied fixture table requires its identity, revision and source
+  ---
+  duration_ms: 0.147
+  type: 'test'
+  ...
+# Subtest: a blank factor leaves the lighting average unknown, never assumed to be 1; a reference with no value is refused
+ok 33 - a blank factor leaves the lighting average unknown, never assumed to be 1; a reference with no value is refused
+  ---
+  duration_ms: 0.2519
+  type: 'test'
+  ...
+# Subtest: zero fixtures is a real answer (0 lux, below target), not an error and not blank
+ok 34 - zero fixtures is a real answer (0 lux, below target), not an error and not blank
+  ---
+  duration_ms: 0.178
+  type: 'test'
+  ...
+# Subtest: lighting inputs that are wrong are refused in plain words naming the room and the field
+ok 35 - lighting inputs that are wrong are refused in plain words naming the room and the field
+  ---
+  duration_ms: 0.8721
+  type: 'test'
+  ...
+# Subtest: rooms need fixture types and fixture types need rooms; blank lighting rows are skipped
+ok 36 - rooms need fixture types and fixture types need rooms; blank lighting rows are skipped
+  ---
+  duration_ms: 0.2589
+  type: 'test'
+  ...
+# Subtest: a draft saved before the lighting sections existed still opens, with those sections empty
+ok 37 - a draft saved before the lighting sections existed still opens, with those sections empty
+  ---
+  duration_ms: 0.3312
+  type: 'test'
+  ...
+# Subtest: the protection section is consistent when the figures sit inside the limits entered, and says what it is not
+ok 38 - the protection section is consistent when the figures sit inside the limits entered, and says what it is not
+  ---
+  duration_ms: 0.2639
+  type: 'test'
+  ...
+# Subtest: protection figures that disagree are reported by the engine, and a blank upstream means no upstream device
+ok 39 - protection figures that disagree are reported by the engine, and a blank upstream means no upstream device
+  ---
+  duration_ms: 0.5025
+  type: 'test'
+  ...
+# Subtest: a half-filled protection row is refused in plain words; circuits need devices and devices need circuits
+ok 40 - a half-filled protection row is refused in plain words; circuits need devices and devices need circuits
+  ---
+  duration_ms: 0.5144
+  type: 'test'
+  ...
+# Subtest: blank protection rows are skipped, and a draft saved before the protection arrays existed still opens
+ok 41 - blank protection rows are skipped, and a draft saved before the protection arrays existed still opens
+  ---
+  duration_ms: 0.1704
+  type: 'test'
+  ...
+# Subtest: the earthing section compares conductor size, electrode resistance and the bond lists with what was entered
+ok 42 - the earthing section compares conductor size, electrode resistance and the bond lists with what was entered
+  ---
+  duration_ms: 1.4328
+  type: 'test'
+  ...
+# Subtest: the electrical form returns a sourced test point linked to a named conductor
+ok 43 - the electrical form returns a sourced test point linked to a named conductor
+  ---
+  duration_ms: 0.6361
+  type: 'test'
+  ...
+# Subtest: a blank conductor size means none recorded, reported and never taken as adequate
+ok 44 - a blank conductor size means none recorded, reported and never taken as adequate
+  ---
+  duration_ms: 0.2392
+  type: 'test'
+  ...
+# Subtest: half-filled earthing rows are refused in plain words, and blank rows and bond names are skipped
+ok 45 - half-filled earthing rows are refused in plain words, and blank rows and bond names are skipped
+  ---
+  duration_ms: 0.2803
+  type: 'test'
+  ...
+# Subtest: bond lists alone are enough to run the earthing section, and a draft from before the earthing arrays still opens
+ok 46 - bond lists alone are enough to run the earthing section, and a draft from before the earthing arrays still opens
+  ---
+  duration_ms: 0.1895
+  type: 'test'
+  ...
+# Subtest: earthing circuit records from before conductor ids and test points still open
+ok 47 - earthing circuit records from before conductor ids and test points still open
+  ---
+  duration_ms: 0.7351
+  type: 'test'
+  ...
+# Subtest: containment totals segments plus the supplied allowance and gives each circuit a cable length rounded up
+ok 48 - containment totals segments plus the supplied allowance and gives each circuit a cable length rounded up
+  ---
+  duration_ms: 1.9769
+  type: 'test'
+  ...
+# Subtest: a segment length of 1.005 is read exactly and rounds up
+ok 49 - a segment length of 1.005 is read exactly and rounds up
+  ---
+  duration_ms: 0.1796
+  type: 'test'
+  ...
+# Subtest: electrical form derives a plan-linked route from live geometry and reports supplied fill and clearance checks
+ok 50 - electrical form derives a plan-linked route from live geometry and reports supplied fill and clearance checks
+  ---
+  duration_ms: 2.0962
+  type: 'test'
+  ...
+# Subtest: containment references without their measured values are refused
+ok 51 - containment references without their measured values are refused
+  ---
+  duration_ms: 0.2875
+  type: 'test'
+  ...
+# Subtest: bad containment values are refused in plain words naming the row and field
+ok 52 - bad containment values are refused in plain words naming the row and field
+  ---
+  duration_ms: 0.631
+  type: 'test'
+  ...
+# Subtest: blank containment rows are skipped and an older saved draft without them still opens
+ok 53 - blank containment rows are skipped and an older saved draft without them still opens
+  ---
+  duration_ms: 0.1635
+  type: 'test'
+  ...
+# Subtest: the load schedule and the board ways are compared with no extra input
+ok 54 - the load schedule and the board ways are compared with no extra input
+  ---
+  duration_ms: 0.6143
+  type: 'test'
+  ...
+# Subtest: N-02 form calculates stated-phase connected totals against the sourced threshold and way schedule
+ok 55 - N-02 form calculates stated-phase connected totals against the sourced threshold and way schedule
+  ---
+  duration_ms: 0.5831
+  type: 'test'
+  ...
+# Subtest: N-02 threshold accepts zero with a source and refuses a value without a source
+ok 56 - N-02 threshold accepts zero with a source and refuses a value without a source
+  ---
+  duration_ms: 0.5182
+  type: 'test'
+  ...
+# Subtest: the join runs only when there are both loads and ways
+ok 57 - the join runs only when there are both loads and ways
+  ---
+  duration_ms: 0.2057
+  type: 'test'
+  ...
+# Subtest: circuit identity agrees when every drawing and schedule names the same circuits on the same boards
+ok 58 - circuit identity agrees when every drawing and schedule names the same circuits on the same boards
+  ---
+  duration_ms: 2.5902
+  type: 'test'
+  ...
+# Subtest: circuit identity reports a mismatch, an unknown circuit, a repeat and a circuit on no drawing or schedule
+ok 59 - circuit identity reports a mismatch, an unknown circuit, a repeat and a circuit on no drawing or schedule
+  ---
+  duration_ms: 0.4307
+  type: 'test'
+  ...
+# Subtest: bad identity values are refused in plain words naming the row and field
+ok 60 - bad identity values are refused in plain words naming the row and field
+  ---
+  duration_ms: 1.6318
+  type: 'test'
+  ...
+# Subtest: blank identity rows are skipped and an older saved draft without them still opens
+ok 61 - blank identity rows are skipped and an older saved draft without them still opens
+  ---
+  duration_ms: 0.3147
+  type: 'test'
+  ...
+# Subtest: legacy circuit and way records open with phase and equipment marked not stated
+ok 62 - legacy circuit and way records open with phase and equipment marked not stated
+  ---
+  duration_ms: 0.7351
+  type: 'test'
+  ...
+# Subtest: legacy board and voltage-run records open with supply, submain and power factor marked not stated
+ok 63 - legacy board and voltage-run records open with supply, submain and power factor marked not stated
+  ---
+  duration_ms: 0.6625
+  type: 'test'
+  ...
+# Subtest: board-feed form rolls demand and phases up and adds sourced submain drop to a downstream voltage run
+ok 64 - board-feed form rolls demand and phases up and adds sourced submain drop to a downstream voltage run
+  ---
+  duration_ms: 3.1509
+  type: 'test'
+  ...
+# Subtest: board-feed records refuse a missing listed parent and a cycle with a field-specific message
+ok 65 - board-feed records refuse a missing listed parent and a cycle with a field-specific message
+  ---
+  duration_ms: 1.0708
+  type: 'test'
+  ...
+# Subtest: an older saved electrical draft opens with empty cable sizing state
+ok 66 - an older saved electrical draft opens with empty cable sizing state
+  ---
+  duration_ms: 0.2308
+  type: 'test'
+  ...
+# Subtest: each known electrical issue reads as one plain sentence naming what to look at
+ok 67 - each known electrical issue reads as one plain sentence naming what to look at
+  ---
+  duration_ms: 1.2999
+  type: 'test'
+  ...
+# Subtest: phase imbalance issue names the board, phases, user threshold, source and exact way
+ok 68 - phase imbalance issue names the board, phases, user threshold, source and exact way
+  ---
+  duration_ms: 0.7018
+  type: 'test'
+  ...
+# Subtest: controls I/O findings name the supplied identifiers and sources
+ok 69 - controls I/O findings name the supplied identifiers and sources
+  ---
+  duration_ms: 0.1082
+  type: 'test'
+  ...
+# Subtest: telecom findings name the unresolved identifiers and supplied sources
+ok 70 - telecom findings name the unresolved identifiers and supplied sources
+  ---
+  duration_ms: 0.1502
+  type: 'test'
+  ...
+# Subtest: security schedule findings name supplied device identifiers and sources
+ok 71 - security schedule findings name supplied device identifiers and sources
+  ---
+  duration_ms: 0.0762
+  type: 'test'
+  ...
+# Subtest: the lighting issues read as plain sentences too
+ok 72 - the lighting issues read as plain sentences too
+  ---
+  duration_ms: 0.0703
+  type: 'test'
+  ...
+# Subtest: the protection issues read as plain sentences too
+ok 73 - the protection issues read as plain sentences too
+  ---
+  duration_ms: 0.1143
+  type: 'test'
+  ...
+# Subtest: the earthing issues read as plain sentences too
+ok 74 - the earthing issues read as plain sentences too
+  ---
+  duration_ms: 0.1187
+  type: 'test'
+  ...
+# Subtest: the test record issues read as plain sentences too
+ok 75 - the test record issues read as plain sentences too
+  ---
+  duration_ms: 0.122
+  type: 'test'
+  ...
+# Subtest: the solar, battery and charging issues read as plain sentences too
+ok 76 - the solar, battery and charging issues read as plain sentences too
+  ---
+  duration_ms: 0.1714
+  type: 'test'
+  ...
+# Subtest: a way used twice still reads sensibly when the circuit list is missing
+ok 77 - a way used twice still reads sensibly when the circuit list is missing
+  ---
+  duration_ms: 0.0676
+  type: 'test'
+  ...
+# Subtest: an issue this does not know is still shown by its kind and fields, never hidden or blank
+ok 78 - an issue this does not know is still shown by its kind and fields, never hidden or blank
+  ---
+  duration_ms: 0.0888
+  type: 'test'
+  ...
+# Subtest: no known sentence contains raw JSON or the issue kind
+ok 79 - no known sentence contains raw JSON or the issue kind
+  ---
+  duration_ms: 0.1222
+  type: 'test'
+  ...
+# Subtest: each circuit-to-board join issue reads as one plain sentence
+ok 80 - each circuit-to-board join issue reads as one plain sentence
+  ---
+  duration_ms: 0.0491
+  type: 'test'
+  ...
+# Subtest: each circuit identity issue reads as one plain sentence
+ok 81 - each circuit identity issue reads as one plain sentence
+  ---
+  duration_ms: 0.0735
+  type: 'test'
+  ...
+# Subtest: phase reconciliation issues name the circuit, board, way and phase in one sentence
+ok 82 - phase reconciliation issues name the circuit, board, way and phase in one sentence
+  ---
+  duration_ms: 0.0607
+  type: 'test'
+  ...
+# Subtest: instrumentation schedule findings read as actionable sentences
+ok 83 - instrumentation schedule findings read as actionable sentences
+  ---
+  duration_ms: 0.2545
+  type: 'test'
+  ...
+# Subtest: a reused controls terminal identifies its device, terminal, mappings, sources and next step
+ok 84 - a reused controls terminal identifies its device, terminal, mappings, sources and next step
+  ---
+  duration_ms: 0.1915
+  type: 'test'
+  ...
+# Subtest: security coverage keeps supplied rows as an unverified schedule and records no credential details
+ok 85 - security coverage keeps supplied rows as an unverified schedule and records no credential details
+  ---
+  duration_ms: 2.5441
+  type: 'test'
+  ...
+# Subtest: security schedule reports incomplete supplied rows and duplicate device identifiers
+ok 86 - security schedule reports incomplete supplied rows and duplicate device identifiers
+  ---
+  duration_ms: 0.2512
+  type: 'test'
+  ...
+# Subtest: security CSV imports only fixed columns and preserves file and line sources
+ok 87 - security CSV imports only fixed columns and preserves file and line sources
+  ---
+  duration_ms: 1.5164
+  type: 'test'
+  ...
+# Subtest: unknown credential columns refuse the whole file without returning cell contents
+ok 88 - unknown credential columns refuse the whole file without returning cell contents
+  ---
+  duration_ms: 0.1666
+  type: 'test'
+  ...
+# Subtest: security CSV import is atomic and bounded by row, file, and list limits
+ok 89 - security CSV import is atomic and bounded by row, file, and list limits
+  ---
+  duration_ms: 14.2468
+  type: 'test'
+  ...
+# Subtest: reimporting the same named file and line is refused
+ok 90 - reimporting the same named file and line is refused
+  ---
+  duration_ms: 0.3356
+  type: 'test'
+  ...
+1..90
+# tests 90
+# suites 0
+# pass 90
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 298.5424

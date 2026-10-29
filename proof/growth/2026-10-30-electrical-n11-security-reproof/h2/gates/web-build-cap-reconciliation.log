@@ -1,0 +1,4 @@
+web-build-cap.json path correction: the first runner receipt duplicated the word web- in its stdout/stderr path strings; the actual files were written to web-build.stdout.log and web-build.stderr.log as configured by the helper paths.
+stdout bytes=18101 sha256=105A2F9423CB81F3FA666D74E63FE423D0B11D94A9B495A133E5F789B1CBFB97
+stderr bytes=1760 sha256=F449F10C273053881BF2AD2F19E5996E51EFDE04D880FE09BD1A825A678A2A79
+Corrected web-build-cap.json and the reusable helper path metadata only. The raw runner output remains web-build-runner.log. Build command and result are unchanged: direct Vite build exit 0, CPU hard cap 2000/10000 applied and read back before resume, 0 active job processes after exit.

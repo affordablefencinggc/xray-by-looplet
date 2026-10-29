@@ -4,6 +4,7 @@ import { beforeEach, describe, it } from "node:test";
 import { createUnverifiedCalibration } from "./calibration.ts";
 import { createDefaultJob, fencingJobSchema } from "./domain.ts";
 import { useStudio } from "./store.ts";
+import { parseCsv } from "./construction/takeoffTransfer.ts";
 import { verifiedPlanRuntime } from "./testPlanRuntime.ts";
 import { MARKER_DUPLICATE_DISTANCE, computeTakeoffTotals, listTakeoffMeasurements, markerGroupKey, takeoffEvidenceCsv, takeoffItemsCsv } from "./takeoffItems.ts";
 
@@ -120,15 +121,15 @@ describe("T-08 count-marker duplicate review", () => {
     doorsWith([[100, 100], [100.5, 100], [300, 300]]);
     let totals = totalsOf();
     let job = useStudio.getState().job;
-    let summary = takeoffItemsCsv(totals, "Synthetic").replace("﻿", "");
-    assert.match(summary, /"all","1","1","0","1","0","2","2","0","0"/, "1 counted, 2 held, 0 excluded");
+    let summary = parseCsv(takeoffItemsCsv(totals, "Synthetic"));
+    assert.deepEqual(summary.find(row => row[1] === "Doors" && row[4] === "all")?.slice(4, 14), ["all", "1", "1", "0", "1", "0", "2", "2", "0", "0"], "1 counted, 2 held, 0 excluded");
     let evidence = takeoffEvidenceCsv(totals, { measurements: listTakeoffMeasurements(job, { sourceReady: true }), sourceLinks: new Map() });
     assert.equal((evidence.match(/Held pending operator review/g) ?? []).length, 2, "both close markers are listed as held");
     useStudio.getState().reviewTakeoffOverlap(totals.overlapPairs[0].id, "exclude-left");
     totals = totalsOf();
     job = useStudio.getState().job;
-    summary = takeoffItemsCsv(totals, "Synthetic").replace("﻿", "");
-    assert.match(summary, /"all","2","2","0","2","0","0","0","1","1"/, "2 counted, none held, 1 excluded");
+    summary = parseCsv(takeoffItemsCsv(totals, "Synthetic"));
+    assert.deepEqual(summary.find(row => row[1] === "Doors" && row[4] === "all")?.slice(4, 14), ["all", "2", "2", "0", "2", "0", "0", "0", "1", "1"], "2 counted, none held, 1 excluded");
     evidence = takeoffEvidenceCsv(totals, { measurements: listTakeoffMeasurements(job, { sourceReady: true }), sourceLinks: new Map() });
     assert.match(evidence, /Excluded by operator as duplicate/);
     assert.match(evidence, /no · duplicate excluded/);

@@ -1,0 +1,64 @@
+import assert from "node:assert/strict";
+import { readFileSync, mkdirSync, writeFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { chromium } from "playwright";
+
+const packageDir = resolve(import.meta.dirname, "..");
+const mvaDir = resolve(packageDir, "mva");
+mkdirSync(mvaDir, { recursive: true });
+const mvaSource = readFileSync("C:/Users/danie/.agents/skills/multi-view-audit/inject.js", "utf8");
+const browser = await chromium.launch({ headless: true });
+const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+const page = await context.newPage();
+const errors = [];
+page.on("console", message => { if (message.type() === "error") errors.push(`console: ${message.text()}`); });
+page.on("pageerror", error => errors.push(`page: ${error.message}`));
+await page.goto("http://127.0.0.1:8136/", { waitUntil: "domcontentloaded" });
+await page.locator('.workbench[data-hydration-status="ready"]').waitFor({ timeout: 30000 });
+const title = await page.evaluate(source => (0, eval)(source), mvaSource);
+assert.match(title, /multi-view audit on: Phone/);
+await page.locator("#__multi_view_audit iframe").waitFor();
+await page.waitForTimeout(1800);
+await page.screenshot({ path: resolve(mvaDir, "01-overview-desktop-phone.png"), fullPage: false });
+await page.evaluate(() => window.__mva.tablet());
+await page.waitForTimeout(1800);
+await page.screenshot({ path: resolve(mvaDir, "02-overview-desktop-tablet.png"), fullPage: false });
+await page.getByRole("button", { name: "Takeoff", exact: true }).click();
+await page.getByRole("button", { name: "Measure", exact: true }).click();
+await page.waitForTimeout(1800);
+await page.evaluate(() => window.__mva.phone());
+await page.waitForTimeout(1800);
+await page.screenshot({ path: resolve(mvaDir, "03-measure-desktop-phone.png"), fullPage: false });
+await page.evaluate(() => window.__mva.tablet());
+await page.waitForTimeout(1800);
+await page.screenshot({ path: resolve(mvaDir, "04-measure-desktop-tablet.png"), fullPage: false });
+await page.getByRole("button", { name: "Quantities & components", exact: true }).click();
+await page.waitForTimeout(1200);
+await page.evaluate(() => window.__mva.phone());
+await page.waitForTimeout(1200);
+await page.screenshot({ path: resolve(mvaDir, "05-components-desktop-phone.png"), fullPage: false });
+await page.evaluate(() => window.__mva.tablet());
+await page.waitForTimeout(1200);
+await page.screenshot({ path: resolve(mvaDir, "06-components-desktop-tablet.png"), fullPage: false });
+await page.evaluate(() => window.__mva.minimize());
+await page.getByRole("button", { name: "Estimate", exact: true }).click();
+await page.getByRole("button", { name: "Costs & pricing", exact: true }).click();
+await page.waitForTimeout(1200);
+await page.evaluate(() => window.__mva.restore());
+await page.evaluate(() => window.__mva.phone());
+await page.waitForTimeout(1200);
+await page.screenshot({ path: resolve(mvaDir, "07-estimate-desktop-phone.png"), fullPage: false });
+await page.evaluate(() => window.__mva.tablet());
+await page.waitForTimeout(1200);
+await page.screenshot({ path: resolve(mvaDir, "08-estimate-desktop-tablet.png"), fullPage: false });
+const result = {
+  url: page.url(), viewport: page.viewportSize(), multiView: await page.evaluate(() => window.__mva.state()),
+  visibleButtons: await page.getByRole("button").allTextContents(), pageText: (await page.locator("body").innerText()).slice(0, 12000), errors,
+  captures: ["mva/01-overview-desktop-phone.png", "mva/02-overview-desktop-tablet.png", "mva/03-measure-desktop-phone.png", "mva/04-measure-desktop-tablet.png", "mva/05-components-desktop-phone.png", "mva/06-components-desktop-tablet.png", "mva/07-estimate-desktop-phone.png", "mva/08-estimate-desktop-tablet.png"],
+};
+writeFileSync(resolve(packageDir, "mva-inspect.json"), JSON.stringify(result, null, 2) + "\n");
+await page.evaluate(() => window.__mva.close());
+await context.close();
+await browser.close();
+assert.deepEqual(errors, []);
+console.log(JSON.stringify(result, null, 2));
