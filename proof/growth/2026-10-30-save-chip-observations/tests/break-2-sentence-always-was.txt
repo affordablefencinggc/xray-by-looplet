@@ -1,0 +1,97 @@
+break: src/studio/projectIdentity.ts
+  - ${failure.plural ? "were" : "was"} not
+  + was not
+exit 1
+
+▶ Resolve before generating
+  ✔ drops an assumption the reviewer has accepted since the check, and keeps everything else (1.021ms)
+  ✔ once every listed assumption is accepted the list is empty, so the panel leaves its issue list (0.5193ms)
+  ✔ the panel is given the current list, and a missing reviewer is a recipe notice, not a failed build (0.6825ms)
+✔ Resolve before generating (2.9738ms)
+▶ the header save chip
+  ✔ names one module record that did not save, as before (0.8049ms)
+  ✖ says how many when two or three did not save, and keeps every name and sentence in the hover text and the details (0.7192ms)
+  ✖ a sentence about a plural name agrees with it (0.1663ms)
+  ✔ a project record failure, a restore and a clean save are unchanged, with no details (2.5106ms)
+  ✖ the chip takes focus and points at a details box that lists every sentence (3.9315ms)
+  ✔ the header uses it, keeps the chip markup in place, and shows the details only while the chip has focus (0.6579ms)
+✖ the header save chip (9.6372ms)
+ℹ tests 9
+ℹ suites 2
+ℹ pass 6
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 134.0547
+
+✖ failing tests:
+
+test at src\studio\saveChip.test.ts:26:3
+✖ says how many when two or three did not save, and keeps every name and sentence in the hover text and the details (0.7192ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + "The project record is saved, but the bill of materials was not: The bill of materials was not saved. This browser's storage is full. The project record is saved, but the fencing recipes was not: The fencing recipes were not saved. This browser's storage is full."
+  - "The project record is saved, but the bill of materials was not: The bill of materials was not saved. This browser's storage is full. The project record is saved, but the fencing recipes were not: The fencing recipes were not saved. This browser's storage is full."
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/saveChip.test.ts:31:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1869:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "The project record is saved, but the bill of materials was not: The bill of materials was not saved. This browser's storage is full. The project record is saved, but the fencing recipes was not: The fencing recipes were not saved. This browser's storage is full.",
+    expected: "The project record is saved, but the bill of materials was not: The bill of materials was not saved. This browser's storage is full. The project record is saved, but the fencing recipes were not: The fencing recipes were not saved. This browser's storage is full.",
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\saveChip.test.ts:39:3
+✖ a sentence about a plural name agrees with it (0.1663ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + "The project record is saved, but the fencing recipes was not: The fencing recipes were not saved. This browser's storage is full."
+  - "The project record is saved, but the fencing recipes were not: The fencing recipes were not saved. This browser's storage is full."
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/saveChip.test.ts:40:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "The project record is saved, but the fencing recipes was not: The fencing recipes were not saved. This browser's storage is full.",
+    expected: "The project record is saved, but the fencing recipes were not: The fencing recipes were not saved. This browser's storage is full.",
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\saveChip.test.ts:62:3
+✖ the chip takes focus and points at a details box that lists every sentence (3.9315ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(html.includes("the fencing recipes were not: The fencing recipes were not saved."))
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/saveChip.test.ts:68:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
