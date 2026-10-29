@@ -1,0 +1,54 @@
+break: src/studio/showDesignInViewer.ts
+  - return savedDigest !== null && savedDigest !== boundDesignDigest;
+  + return false;
+exit 1
+
+▶ a recorded view of the source-linked components
+  ✔ belongs to the open CAD drawing, and only while the model on screen is that drawing's (1.9494ms)
+  ✔ is a view the record store accepts, with its own scene id, which a trace viewer never takes and the components viewer always does (1.4451ms)
+  ✔ its model revision is what the engine read: the same reading gives the same digest, another reading another (6.3494ms)
+  ✔ the viewer records the components under that binding, and the page no longer says they cannot be recorded (0.6977ms)
+✔ a recorded view of the source-linked components (11.4304ms)
+▶ Show my design
+  ✔ mounts the same scene the assistant's tool builds, from the saved design when Design is not open (45.71ms)
+  ✔ reads the open Design workspace first, so unsaved live state is what is shown (5.9064ms)
+  ✔ refuses with the tool's sentences and mounts nothing (9.3692ms)
+  ✖ the button is offered only while there is a design the viewer does not already show (1.2435ms)
+  ✔ the sentences are the assistant tool's, and the viewer renders the button in its model source row (1.1128ms)
+✖ Show my design (64.2633ms)
+▶ the section bounds of a source-linked model
+  ✔ are the model's bounds in the viewer's axes, and a section box can be made from them (1.043ms)
+  ✔ are none for a model with no parts, a flat model or non-finite bounds, which createModelSection would refuse (0.3042ms)
+  ✔ the viewer uses it (0.5546ms)
+✔ the section bounds of a source-linked model (2.578ms)
+ℹ tests 12
+ℹ suites 3
+ℹ pass 11
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 370.277
+
+✖ failing tests:
+
+test at src\studio\showDesignInViewer.test.ts:52:3
+✖ the button is offered only while there is a design the viewer does not already show (1.2435ms)
+  AssertionError [ERR_ASSERTION]: no design shown yet
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/showDesignInViewer.test.ts:57:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,56 @@
+break: src/studio/traceRecord.ts
+  - !(mode === "components" ? isComponentsSceneId(pending.sceneId) : isTraceSceneId(pending.sceneId))
+  + !(isComponentsSceneId(pending.sceneId) || isTraceSceneId(pending.sceneId))
+exit 1
+
+▶ a recorded view of the source-linked components
+  ✔ belongs to the open CAD drawing, and only while the model on screen is that drawing's (1.086ms)
+  ✖ is a view the record store accepts, with its own scene id, which a trace viewer never takes and the components viewer always does (3.1023ms)
+  ✔ its model revision is what the engine read: the same reading gives the same digest, another reading another (6.936ms)
+  ✔ the viewer records the components under that binding, and the page no longer says they cannot be recorded (0.7152ms)
+✖ a recorded view of the source-linked components (12.943ms)
+▶ Show my design
+  ✔ mounts the same scene the assistant's tool builds, from the saved design when Design is not open (40.1898ms)
+  ✔ reads the open Design workspace first, so unsaved live state is what is shown (7.377ms)
+  ✔ refuses with the tool's sentences and mounts nothing (7.0579ms)
+  ✔ the button is offered only while there is a design the viewer does not already show (0.6017ms)
+  ✔ the sentences are the assistant tool's, and the viewer renders the button in its model source row (1.1464ms)
+✔ Show my design (57.1988ms)
+▶ the section bounds of a source-linked model
+  ✔ are the model's bounds in the viewer's axes, and a section box can be made from them (1.2807ms)
+  ✔ are none for a model with no parts, a flat model or non-finite bounds, which createModelSection would refuse (0.3142ms)
+  ✔ the viewer uses it (0.5781ms)
+✔ the section bounds of a source-linked model (2.8778ms)
+ℹ tests 12
+ℹ suites 3
+ℹ pass 11
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 375.5714
+
+✖ failing tests:
+
+test at src\studio\componentsRecord.test.ts:29:3
+✖ is a view the record store accepts, with its own scene id, which a trace viewer never takes and the components viewer always does (3.1023ms)
+  AssertionError [ERR_ASSERTION]: a trace viewer does not take a components record
+  
+  'wait' !== 'ignore'
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/componentsRecord.test.ts:40:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1869:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'wait',
+    expected: 'ignore',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
