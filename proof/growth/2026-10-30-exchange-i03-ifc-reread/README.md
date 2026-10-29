@@ -45,7 +45,7 @@ per-view notes are in `capture-review.md`.
 | --- | --- |
 | Focused I-03 reader/browser checks | 6/6 green checks across the three viewport runs |
 | Expected-red negative control | Caught the deliberate `5 !== 6` wall-count assertion |
-| Source tests | 103 passed, 0 failed |
+| Source tests | 5,519 total: 5,518 passed, 1 skipped, 0 failed (533 files in 14 batches) |
 | TypeScript (`tsc --noEmit`) | Exit 0 |
 | Production build | Exit 0; database migration skipped because `DATABASE_URL` is unset |
 | Planning/governance tests | 70 passed, 0 failed |
