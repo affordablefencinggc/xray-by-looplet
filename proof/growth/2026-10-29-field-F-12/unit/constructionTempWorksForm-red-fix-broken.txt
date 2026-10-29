@@ -1,0 +1,51 @@
+✔ a checked, approved item and a lift within capacity raise nothing; capacity is read at the first radius at or beyond the lift (9.0843ms)
+✔ a hook load equal to the capacity is within it, one gram more is over, and decimal kilograms do not drift (0.7245ms)
+✔ a radius beyond the chart and an unknown crane give no capacity, never a guess (0.3648ms)
+✔ an item with no checker, the designer as checker, no approval, or approval after first use is reported (0.9255ms)
+✔ bad values are refused in plain words naming the row and field (1.7119ms)
+✔ blank rows are skipped and an older saved draft without these fields still opens (2.4004ms)
+✔ each temporary works and lift issue reads as one plain sentence (0.9385ms)
+✔ F-12: an item linked to a confirmed-current package whose file still matches is checked, and the engine's own findings are unchanged (0.3545ms)
+✖ F-12: no package, a package not yet reviewed, one marked older, a changed file and a removed entry are each reported (1.159ms)
+✔ F-12: each calculation package finding reads as one plain sentence (0.1434ms)
+✔ F-12: the project records list supporting documents with their review state and whether the file still matches (0.2014ms)
+✔ F-12: an older draft without package links opens unlinked (0.0994ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 11
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 206.384
+
+✖ failing tests:
+
+test at src\studio\industries\construction\constructionTempWorksForm.test.ts:129:1
+✖ F-12: no package, a package not yet reviewed, one marked older, a changed file and a removed entry are each reported (1.159ms)
+  AssertionError [ERR_ASSERTION]: not-reviewed
+  + actual - expected
+  
+  + []
+  - [
+  -   {
+  -     itemId: 'TW-1',
+  -     kind: 'calculation-package-not-reviewed',
+  -     title: 'TW-1 propping calculations'
+  -   }
+  - ]
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/constructionTempWorksForm.test.ts:140:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ { kind: 'calculation-package-not-reviewed', itemId: 'TW-1', title: 'TW-1 propping calculations' } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

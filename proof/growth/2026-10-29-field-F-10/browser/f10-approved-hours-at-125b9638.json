@@ -1,0 +1,241 @@
+{
+  "schema": "xray.field.f10-approved-hours/v1",
+  "baseUrl": "http://127.0.0.1:8137/",
+  "startedAt": "2026-10-29T08:25:58.858Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "125b9638cf93478666ede2f695b986d9da21aade",
+    "srcChanges": ""
+  },
+  "fixture": {
+    "name": "Synthetic-T11-Room.pdf",
+    "from": "proof/growth/2026-10-22-t11-stock-lengths-packs/fixture/",
+    "bytes": 1716,
+    "sha256": "665319350285a0316ab3b155b79a313267c73c970afacdf677cdfa4cdfa2e06d",
+    "mPerPt": 0.025,
+    "installedM": 17.5
+  },
+  "input": "Playwright page.mouse (trusted pointer events) on the drawing for the scale and the runs; locator clicks, typing and native select choice for the forms; installed Chrome, headless, a fresh on-disk profile per run.",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "installed-work-measured",
+          "pass": true,
+          "runs": [
+            "Run 01",
+            "Run 02"
+          ],
+          "expectedM": 17.5
+        },
+        {
+          "id": "entries-and-linked-output",
+          "pass": true,
+          "entries": 4,
+          "options": [
+            "Typed below (not from the project's takeoff)",
+            "Framing installed (m)"
+          ]
+        },
+        {
+          "id": "approved-hours-against-measured",
+          "pass": true,
+          "total": 19,
+          "approved": 14,
+          "notApproved": 5,
+          "installed": 17.5,
+          "perApprovedHour": 1.25
+        },
+        {
+          "id": "approval-moves-productivity",
+          "pass": true,
+          "approved": 16,
+          "perApprovedHour": 1.094
+        },
+        {
+          "id": "survives-reload",
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-f10-approved-hours-at-125b9638/desktop-1280x800/01-takeoff-measured.png",
+          "label": "Takeoff: scale locked, Run 01 (10 m) and Run 02 (7.5 m) traced on the synthetic room and assigned to Framing installed",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 101592,
+          "sha256": "e2e414bd385d80445e0e93d0d2ab2f9cc697fbabbdc7f100c7cd3eec547cc15d",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-f10-approved-hours-at-125b9638/desktop-1280x800/02-entries-and-link.png",
+          "label": "Timesheet entry 4 (Kim, not approved) and Output 1: FRAME measured by the project's takeoff item Framing installed",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 106909,
+          "sha256": "e690ffed22816bde2e88309d477e82204a1b10c9cfe77a8f09069520f0dda232",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-f10-approved-hours-at-125b9638/desktop-1280x800/03-result.png",
+          "label": "19 hours, 14 approved, 5 not approved; 17.5 m installed from the takeoff; 1.25 m per approved hour; Jo's self-approval reported",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 138086,
+          "sha256": "355995ddbf971af5c5d306070fe928af9eb697cdae8423fda6e7fdce8e4c49bc",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-f10-approved-hours-at-125b9638/desktop-1280x800/04-after-approval.png",
+          "label": "Kim's 2 hours approved: 16 approved, 3 not approved (Jo), 1.094 m per approved hour",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 138357,
+          "sha256": "bed17146250325916e5a3a3da2070f94bd2e0c29e7aa05facc6f95146ff777c2",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-f10-approved-hours-at-125b9638/desktop-1280x800/05-after-reload.png",
+          "label": "After a reload: approvals and the takeoff link kept; the same result",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 138357,
+          "sha256": "bed17146250325916e5a3a3da2070f94bd2e0c29e7aa05facc6f95146ff777c2",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "installed-work-measured",
+          "pass": true,
+          "runs": [
+            "Run 01",
+            "Run 02"
+          ],
+          "expectedM": 17.5
+        },
+        {
+          "id": "entries-and-linked-output",
+          "pass": true,
+          "entries": 4,
+          "options": [
+            "Typed below (not from the project's takeoff)",
+            "Framing installed (m)"
+          ]
+        },
+        {
+          "id": "approved-hours-against-measured",
+          "pass": true,
+          "total": 19,
+          "approved": 14,
+          "notApproved": 5,
+          "installed": 17.5,
+          "perApprovedHour": 1.25
+        },
+        {
+          "id": "approval-moves-productivity",
+          "pass": true,
+          "approved": 16,
+          "perApprovedHour": 1.094
+        },
+        {
+          "id": "survives-reload",
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-f10-approved-hours-at-125b9638/tablet-834x1112/01-takeoff-measured.png",
+          "label": "Takeoff: scale locked, Run 01 (10 m) and Run 02 (7.5 m) traced on the synthetic room and assigned to Framing installed",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 66615,
+          "sha256": "8758d314c5a07be68c4e0694595946a16a9afbfb20bdbe9954c76ab2fe8d8157",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-f10-approved-hours-at-125b9638/tablet-834x1112/02-entries-and-link.png",
+          "label": "Timesheet entry 4 (Kim, not approved) and Output 1: FRAME measured by the project's takeoff item Framing installed",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 55402,
+          "sha256": "4846bf958dd1df5e925fcfdedb8a984bdf8f0fc8ff0e14ca0db9b6e8e7287c43",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-f10-approved-hours-at-125b9638/tablet-834x1112/03-result.png",
+          "label": "19 hours, 14 approved, 5 not approved; 17.5 m installed from the takeoff; 1.25 m per approved hour; Jo's self-approval reported",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 97917,
+          "sha256": "06c50517565a4ee8ab785f0515eb8c8d6b7bbb232d3a6f77dea6a8d2085e7c4f",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-f10-approved-hours-at-125b9638/tablet-834x1112/04-after-approval.png",
+          "label": "Kim's 2 hours approved: 16 approved, 3 not approved (Jo), 1.094 m per approved hour",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 98228,
+          "sha256": "e89d50a5afcbec8cd3f67c962a31f770017a662855c7caff9e48bc2e0ac1ee3b",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-f10-approved-hours-at-125b9638/tablet-834x1112/05-after-reload.png",
+          "label": "After a reload: approvals and the takeoff link kept; the same result",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 98228,
+          "sha256": "e89d50a5afcbec8cd3f67c962a31f770017a662855c7caff9e48bc2e0ac1ee3b",
+          "width": 834,
+          "height": 1112
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "completedAt": "2026-10-29T08:26:39.885Z",
+  "result": "PASS"
+}
