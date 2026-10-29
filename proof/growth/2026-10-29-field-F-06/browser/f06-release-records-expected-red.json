@@ -1,0 +1,60 @@
+{
+  "schema": "xray.field.f06-release-records/v1",
+  "baseUrl": "http://127.0.0.1:8137/",
+  "startedAt": "2026-10-29T09:23:52.207Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "98401dcfb64407046e7e16273160bf0e01fbdb18",
+    "srcChanges": "M src/studio/industries/construction/constructionForm.ts"
+  },
+  "fixture": {
+    "file": "Synthetic-H1-release.svg",
+    "sha256": "00581e04849c910f27b37a6ddd247b0e036ebed5d993f8d1a4cf9a6b26e8cc67",
+    "note": "a synthetic SVG written by this script and imported through the app's own import function"
+  },
+  "input": "Playwright locator clicks (trusted mouse events), typing and native select choice; installed Chrome, headless, a fresh on-disk profile per run.",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "record-in-supporting-documents",
+          "pass": true,
+          "title": "H1 pre-pour inspection record",
+          "state": "Needs review"
+        },
+        {
+          "id": "hold-released-on-record",
+          "pass": true,
+          "recordOptions": [
+            "None (the typed release only)",
+            "H1 pre-pour inspection record - Synthetic-H1-release.svg (needs review)"
+          ]
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-f06-release-records-expected-red/desktop-1280x800/01-hold-on-record.png",
+          "label": "Hold point H1 released by the Engineer, its release resting on the inspection record from the project's supporting documents",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 110250,
+          "sha256": "c5b6ff27d020af40c375c5b4cd00f370775cf2d5b4a8365a2bceae1c02c37f10",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "completedAt": "2026-10-29T09:24:04.790Z",
+  "result": "FAIL",
+  "failure": "AssertionError [ERR_ASSERTION]: Inspection test plan ITP-1 2 steps, 1 hold point. No hold point is blocking later work. Hold point H1: release record H1 pre-pour inspection record (Synthetic-H1-release.svg), fingerprint 00581e04849c...: the release does not count. Hold point H1's release rests on H1 pre-pour inspection record, which is not confirmed as current in the project's supporting documents, so the release is not counted. A release resting on a project record counts only while that record is confirmed current and unchanged; a typed release is a record you typed, not a verified inspection, and nothing proves who released it (no sign-in). Names are matched exactly as typed and times are compared as moments, whatever time zone each is written in.\n    at runOne (file:///C:/repos/xray-engine-w-reprove/proof/growth/2026-10-29-field-F-06/browser/f06-release-records.mjs:133:12)\n    at async file:///C:/repos/xray-engine-w-reprove/proof/growth/2026-10-29-field-F-06/browser/f06-release-records.mjs:174:28"
+}
