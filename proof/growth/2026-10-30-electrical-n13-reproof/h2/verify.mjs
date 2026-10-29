@@ -5,9 +5,10 @@ import { join, resolve, dirname } from "node:path";
 import { execFileSync } from "node:child_process";
 
 const root = process.cwd();
-const base = "d39b1ab417829f0332b68ac2ad2c8b7823e1dca2";
+const base = "cc3e40ed7a9fc4be721f6495d37b63e5faa476b5";
 const h0 = "71bda4aa266e38a0a691aced7b44542b66ecdde4";
-const h1 = "a63a40a9427893d80ed190f3cccb3577c6201b81";
+const mergeCommit = "4997be5b175566d11aeec3b68d54625bf8e01a18";
+const h1 = "5d859aa815996f12675f287e0cf3412d8c11c55e";
 const branch = "feature/electrical-n13-instrumentation-loop";
 const proofDir = "proof/growth/2026-10-30-electrical-n13-reproof";
 const gateDir = join(proofDir, "h2/gates");
@@ -20,7 +21,8 @@ assert.equal(git("branch", "--show-current"), branch);
 assert.equal(git("rev-parse", base), base);
 assert.equal(git("rev-parse", h0), h0);
 assert.equal(git("rev-parse", h1), h1);
-assert.equal(git("show", "-s", "--format=%P", h1), base, "H1 proof commit must be based on the pinned integration commit");
+assert.ok(git("show", "-s", "--format=%P", mergeCommit).split(" ").includes(base), "Proof merge commit must include the pinned integration as a parent");
+assert.equal(git("show", "-s", "--format=%P", h1), mergeCommit, "Final H1 reproof commit must follow the latest-integration merge");
 assert.equal(git("merge-base", "--is-ancestor", h1, "HEAD"), "", "H1 proof commit must be an ancestor of the final proof tip");
 check("branch and commits", `${branch}; integration ${base}; H0 ${h0}; H1 ${h1}`);
 
@@ -36,7 +38,7 @@ function parseSummaries(text, name) {
 }
 const sourceLog = read(rel("h2/gates/source-tests.log"));
 const totals = Object.fromEntries(["tests", "pass", "fail", "skipped"].map((name) => [name, parseSummaries(sourceLog, name).reduce((a, b) => a + b, 0)]));
-assert.deepEqual(totals, { tests: 5505, pass: 5504, fail: 0, skipped: 1 });
+assert.deepEqual(totals, { tests: 5514, pass: 5513, fail: 0, skipped: 1 });
 assert.equal(parseSummaries(sourceLog, "tests").length, 14);
 check("source suite", `${totals.tests} tests; ${totals.pass} passed; ${totals.skipped} skipped; ${totals.fail} failed`);
 
@@ -46,7 +48,7 @@ check("TypeScript", "exact npx tsc --noEmit exited 0");
 
 const build = JSON.parse(read(rel("h2/gates/npm-build-cap.json")));
 assert.equal(build.command, "npm run build");
-assert.equal(build.sourceCommit, base);
+assert.equal(build.sourceCommit, mergeCommit);
 assert.equal(build.hardCapPercent, 20);
 assert.equal(build.cpuRateHundredthsOfPercent, 2000);
 assert.equal(build.capReadBackBeforeResume, true);
@@ -74,7 +76,7 @@ function verifyBrowser(file, expected) {
   const result = JSON.parse(read(resultPath));
   assert.equal(result.source.branch, branch);
   assert.equal(result.source.headCommit, base);
-  assert.equal(result.sourceFilesMatchPinnedBlobs, undefined);
+  assert.equal(result.source.h0Commit, h0);
   assert.equal(result.source.sourceFilesMatchPinnedBlobs, true);
   assert.equal(result.browserErrors.length, 0);
   assert.equal(result.runs.length, 2);
@@ -104,13 +106,13 @@ function verifyBrowser(file, expected) {
   assert.equal(result.screenshots.length, captures);
   return { result, captures };
 }
-const red = verifyBrowser("N-13-red-r3.json", {
+const red = verifyBrowser("N-13-red-r5.json", {
   "desktop-1280x800": { viewport: { width: 1280, height: 800 }, checks: 4, captures: 3 },
   "tablet-834x1112": { viewport: { width: 834, height: 1112 }, checks: 1, captures: 1 },
 });
 assert.match(red.result.result, /^EXPECTED RED:/);
 assert.equal(red.result.source.reviewCommit, "5a929941281d5a9770e71aaad9fa58a7abe50d8b");
-const green = verifyBrowser("N-13-green-r3.json", {
+const green = verifyBrowser("N-13-green-r5.json", {
   "desktop-1280x800": { viewport: { width: 1280, height: 800 }, checks: 10, captures: 9 },
   "tablet-834x1112": { viewport: { width: 834, height: 1112 }, checks: 7, captures: 7 },
 });
@@ -127,6 +129,9 @@ assert.match(focused, /tests 13[\s\S]*pass 13[\s\S]*fail 0/);
 check("step record", "all 20 final captures linked; focused N-13 tests passed 13/13");
 
 console.log(`N-13 H2 verification passed at ${git("rev-parse", "HEAD")}. No application source, test manifest, register, or public coverage changed on this branch.`);
+
+
+
 
 
 
