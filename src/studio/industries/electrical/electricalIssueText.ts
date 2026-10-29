@@ -96,6 +96,8 @@ export function electricalIssueSentence(issue: Issue): string {
       return `Device ${num(issue.deviceId)} is rated ${num(issue.ratingA)} A, above the cable capacity of ${num(issue.cableCapacityA)} A.`;
     case "breaking-capacity-below-fault-level":
       return `Device ${num(issue.deviceId)} has a breaking capacity of ${num(issue.breakingCapacityKa)} kA, below the stated fault level of ${num(issue.prospectiveFaultKa)} kA.`;
+    case "fault-assumption-set-not-recorded":
+      return "No revisioned fault assumption set is attached. Add the supplied set id, revision and source reference before treating this comparison as version-bound.";
     case "downstream-rating-not-below-upstream":
       return `Device ${num(issue.deviceId)} (${num(issue.ratingA)} A) is not rated below its upstream device ${num(issue.upstreamDeviceId)} (${num(issue.upstreamRatingA)} A).`;
     case "duplicate-electrode-id":

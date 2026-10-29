@@ -5,7 +5,12 @@ import { checkProtectionDraft } from "./protectionCheck.ts";
 const op = (value: number) => ({ value, sourceReference: "Synthetic data sheet, revision A" });
 const circuit = (circuitId: string, design = 16, cable = 25, fault = 6) => ({ circuitId, designCurrentA: op(design), cableCapacityA: op(cable), prospectiveFaultKa: op(fault) });
 const device = (deviceId: string, circuitId: string, rating = 20, breaking = 10, upstreamDeviceId?: string) => ({ deviceId, circuitId, ratingA: op(rating), breakingCapacityKa: op(breaking), ...(upstreamDeviceId ? { upstreamDeviceId } : {}) });
-const input = (circuits: unknown[], devices: unknown[]) => ({ circuits, devices });
+const faultAssumptionSet = {
+  setId: "SYNTHETIC-FAULT-ASSUMPTIONS",
+  revision: "A",
+  sourceReference: "SYNTHETIC TEST FAULT ASSUMPTIONS - not a design reference",
+};
+const input = (circuits: unknown[], devices: unknown[]) => ({ circuits, devices, faultAssumptionSet });
 
 test("a device between design current and cable capacity with enough breaking capacity raises nothing", () => {
   const result = checkProtectionDraft(input([circuit("C1")], [device("D1", "C1")]));
@@ -111,4 +116,29 @@ test("a supplied curve table reports devices without a curve and rejects unsourc
       deviceCurves: [{ deviceId: "D1", points: [{ faultCurrentKa: { value: 2 }, tripTimeMs: op(100) }] }],
     },
   }));
+});
+
+test("fault assumptions are attached to a sourced set id and revision", () => {
+  const result = checkProtectionDraft({
+    ...input([circuit("C1")], [device("D1", "C1")]),
+    faultAssumptionSet: {
+      setId: "SYNTHETIC-FAULT-ASSUMPTIONS",
+      revision: "B",
+      sourceReference: "SYNTHETIC TEST FAULT ASSUMPTIONS - not a design reference",
+    },
+  });
+
+  assert.equal(result.faultAssumptionSet?.setId, "SYNTHETIC-FAULT-ASSUMPTIONS");
+  assert.equal(result.faultAssumptionSet?.revision, "B");
+  assert.equal(result.faultAssumptionSet?.sourceReference, "SYNTHETIC TEST FAULT ASSUMPTIONS - not a design reference");
+  assert.equal(result.faultAssumptionSet?.circuitCount, 1);
+  assert.equal(result.consistent, true);
+  assert.deepEqual(result.issues, []);
+});
+
+test("missing a revisioned fault assumption set is reported instead of passing as consistent", () => {
+  const result = checkProtectionDraft({ circuits: [circuit("C1")], devices: [device("D1", "C1")] });
+
+  assert.equal(result.consistent, false);
+  assert.deepEqual(result.issues, [{ kind: "fault-assumption-set-not-recorded" }]);
 });

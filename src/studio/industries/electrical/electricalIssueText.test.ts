@@ -63,6 +63,7 @@ test("the lighting issues read as plain sentences too", () => {
 });
 
 test("the protection issues read as plain sentences too", () => {
+  assert.equal(electricalIssueSentence({ kind: "fault-assumption-set-not-recorded" }), "No revisioned fault assumption set is attached. Add the supplied set id, revision and source reference before treating this comparison as version-bound.");
   assert.equal(electricalIssueSentence({ kind: "duplicate-circuit-id", circuitId: "C1" }), "Circuit C1 is listed more than once. Only the first entry is used.");
   assert.equal(electricalIssueSentence({ kind: "duplicate-device-id", deviceId: "D1" }), "Device D1 is listed more than once. Only the first entry is used.");
   assert.equal(electricalIssueSentence({ kind: "device-for-unknown-circuit", deviceId: "D1", circuitId: "C9" }), "Device D1 protects circuit C9, which is not in the list of circuits.");
