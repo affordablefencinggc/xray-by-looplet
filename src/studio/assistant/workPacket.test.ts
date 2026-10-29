@@ -385,7 +385,7 @@ test('the authority refusal is separable from the packet integrity checks', () =
   const runtime = fs.readFileSync(new URL('./workPacketRuntime.ts', import.meta.url), 'utf8');
   assert.ok(runtime.indexOf('const intakeSnapshot = readLiveProjectSnapshot(projectId);') < runtime.indexOf('const existing = await listWorkPackets(projectId);'),
     'capture immutable source scope before awaiting saved task recovery');
-  const prepareStart = runtime.indexOf('async prepare(request: AssistantRequest)');
+  const prepareStart = runtime.indexOf('async prepare(request: AssistantRequest, cap?: number | null)');
   const scopeGate = runtime.indexOf('assertWorkPacketSourceScope(packet, liveSnapshot);', prepareStart);
   const refreshAtPrepare = runtime.indexOf('packet = refreshWorkPacket(packet, liveSnapshot);', prepareStart);
   assert.ok(scopeGate > prepareStart && scopeGate < refreshAtPrepare,
@@ -398,7 +398,7 @@ test('the authority refusal is separable from the packet integrity checks', () =
     'recheck immutable source scope after attachment listing and durable checkpoint, before returning the model request');
   assert.ok(dispatchGuard >= 0, 'the governed runtime exposes a final source check at model dispatch');
   const chat = fs.readFileSync(new URL('./useAssistantChat.ts', import.meta.url), 'utf8');
-  const prepareAtCaller = chat.indexOf('const prepared = await governed!.prepare(request);');
+  const prepareAtCaller = chat.indexOf('const prepared = await governed!.prepare(request, readReportedTokenCap(localStorage));');
   const modelDispatchAtCaller = chat.indexOf('governed!.dispatchModelRequest(() => assistantTurn(prepared, signal, provider))', prepareAtCaller);
   assert.ok(prepareAtCaller >= 0 && modelDispatchAtCaller > prepareAtCaller,
     'the chat checks source scope synchronously at the provider handoff after asynchronous preparation');

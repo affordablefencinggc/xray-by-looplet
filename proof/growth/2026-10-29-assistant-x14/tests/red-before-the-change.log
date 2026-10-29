@@ -1,0 +1,38 @@
+# tip 9b956b401, before the X-14 code change (tests written first)
+✖ X-14: a trace repeated under a new call ID at the project revision it left is refused, and a different trace still runs (45.9233ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1519.5538
+
+✖ failing tests:
+
+test at src\studio\assistant\takeoffTools.test.ts:645:1
+✖ X-14: a trace repeated under a new call ID at the project revision it left is refused, and a different trace still runs (45.9233ms)
+  AssertionError [ERR_ASSERTION]: the first trace and the different one, not the repeat
+  
+  3 !== 2
+  
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 3,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+C:\repos\xray-engine-w-assistant\src\studio\assistant\replayGuard.test.ts:7
+import { REPLAY_GUARDS, changeFingerprint, executedChangesIn, findReplayedChange, recordActions, runConversation, type ChatEvent, type GuardedState } from './conversation.ts';
+         ^
+SyntaxError: The requested module './conversation.ts' does not provide an export named 'REPLAY_GUARDS'
+
+Node.js v24.19.0
+✖ src\studio\assistant\replayGuard.test.ts (776.2424ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0

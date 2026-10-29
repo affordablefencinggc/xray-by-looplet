@@ -792,3 +792,36 @@ test("PDF font: when the TrueType file cannot be loaded, or is not a font, the s
   }
   assert.equal((await textKit(await PDFDocument.create())).path, "unicode", "with the loader put back, the TrueType font is used again");
 });
+
+test("PDF font: the kit also loads when its modules are compiled as CommonJS, as several test harnesses compile what they import: it uses no import.meta and takes the library from the module itself when that has no default export", async () => {
+  const ts = (await import("typescript")).default, { mkdirSync, mkdtempSync, rmSync, writeFileSync } = await import("node:fs");
+  const { createRequire } = await import("node:module"), { join, resolve } = await import("node:path");
+  mkdirSync(resolve("node_modules/.cache"), { recursive: true });
+  const cache = mkdtempSync(resolve("node_modules/.cache/pdf-fonts-commonjs-"));
+  try {
+    for (const file of ["pdfFonts.ts", "pdfText.ts", "pdfCoverage.ts"]) {
+      const source = readFileSync(new URL(`./${file}`, import.meta.url), "utf8");
+      const code = ts.transpileModule(source, { fileName: file, compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS } }).outputText
+        .replace(/require\("\.\/(\w+)\.ts"\)/g, (_match, name: string) => `require("./${name}.cjs")`);
+      writeFileSync(join(cache, file.replace(/\.ts$/, ".cjs")), code);
+    }
+    const compiled = createRequire(import.meta.url)(join(cache, "pdfFonts.cjs")) as typeof import("./pdfFonts.ts");
+    const kit = await compiled.textKit(await PDFDocument.create(), { key: "commonjs" });
+    assert.equal(kit.path, "unicode", "the TrueType font was found and embedded from the compiled module");
+    assert.equal(kit.printable(`${String.fromCharCode(0x14c)}tara`), `${String.fromCharCode(0x14c)}tara`);
+  } finally {
+    rmSync(cache, { recursive: true, force: true });
+  }
+});
+
+test("PDF font: the font file is found from a folder below the project root too: the loader walks up from the working directory", async () => {
+  const { fileURLToPath } = await import("node:url"), start = process.cwd();
+  try {
+    process.chdir(fileURLToPath(new URL("./", import.meta.url)));
+    setPdfFontLoader(null);
+    assert.equal((await textKit(await PDFDocument.create(), { key: "walk-up" })).path, "unicode", "from src/studio/architect, three levels below the root");
+  } finally {
+    process.chdir(start);
+    setPdfFontLoader(null);
+  }
+});

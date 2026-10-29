@@ -23,11 +23,20 @@ export const BACKUP_PREVIOUS_V2_FORMAT = "xray.workspace-backup/v2";
 export const BACKUP_LEGACY_FORMAT = "xray.workspace-backup/v1";
 export const isRestorableBackupFormat = (format: string) => format === BACKUP_FORMAT || format === BACKUP_PREVIOUS_FORMAT || format === BACKUP_PREVIOUS_V2_FORMAT;
 export const MAX_BACKUP_BYTES = 200 * 1024 * 1024;
+/**
+ * What a backup does not carry, in the person's words. Measured by restoring a full project into a fresh browser profile
+ * (B-09, proof/growth/2026-10-29-b09-complete-restore); projectBackup.test.ts names every family left behind.
+ */
 export const BACKUP_EXCLUSIONS = [
-  "Assistant conversations and tool history (existing conversations stay on this device)",
+  "Assistant conversations, tool history, task records, attached files and context notes (they stay on this device)",
   "Separate construction-runtime jobs and their history",
+  "Saved site models",
+  "Framing defaults (set them again after restoring)",
+  "The workspace colour, panel layout and the last screen shown",
+  "3D view display settings (section cuts and hidden layers)",
   "Source-model location notes and appearance settings",
-  "Unsaved form edits, undo history, accounts and credentials",
+  "Project reference rates, unless you choose to restore them in the restore review",
+  "Unsaved form edits, the design's undo history, accounts and credentials",
 ] as const;
 const text = z.string().min(1).max(300);
 const raw = z.string().max(30 * 1024 * 1024).nullable();
@@ -200,6 +209,18 @@ export async function validateProjectBackup(input: unknown): Promise<ProjectBack
         throw Error(`Material source “${source.name}” is missing from the project plans. Import that original before backing up.`);
   }
   return value;
+}
+/**
+ * Q-12: why a file opened through Import backup was refused, in the person's words. The parser's own sentence ("Unexpected token
+ * ...", a schema path) is never shown; a refusal that is already a plain sentence (the size limit, an older format) is kept.
+ */
+export function backupImportProblem(error: unknown): string {
+  const tail = "Nothing was imported and your backups are unchanged.";
+  if (error instanceof SyntaxError) return `This file is not an X-Ray backup package (it is not a backup file). ${tail}`;
+  if (error instanceof Error && (error.name === "ZodError" || /^\s*\[\s*\{/.test(error.message)))
+    return `This file is not an X-Ray backup package X-Ray can read (it does not match the backup format). ${tail}`;
+  if (error instanceof Error && error.message.trim()) return error.message;
+  return `The file could not be read as a backup. ${tail}`;
 }
 export async function parseProjectBackup(serialized: string): Promise<ProjectBackup> {
   if (serialized.length > MAX_BACKUP_BYTES || new Blob([serialized]).size > MAX_BACKUP_BYTES) throw Error("Backup exceeds the 200 MB package limit.");

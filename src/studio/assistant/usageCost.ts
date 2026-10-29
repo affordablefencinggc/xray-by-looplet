@@ -124,3 +124,22 @@ export function saveReportedTokenCap(storage: Pick<Storage, 'setItem' | 'removeI
 export function reportedCapReached(usage: TokenUsage | undefined, cap: number | null): boolean {
   return cap !== null && usage !== undefined && usage.total >= cap;
 }
+
+/** The fewest output tokens a capped request may be sent with: the execution budget's own minimum for an answer. */
+export const MIN_CAPPED_OUTPUT_TOKENS = 1024;
+export type CapBound = { send: true; maxOutputTokens: number; bounded: boolean } | { send: false; reason: string };
+/**
+ * X-11: a cap on reported tokens also bounds the next request, the first of a task included. The answer may use only what the cap
+ * leaves after the tokens the provider has already reported and the request's own estimated input; the provider enforces that
+ * output limit. A request that would leave fewer than MIN_CAPPED_OUTPUT_TOKENS is not sent. The input is the app's estimate
+ * (contextBudget.ts: about four characters a token), so the total can pass the cap only by the error in that estimate.
+ */
+export function boundOutputToCap({ cap, reported, estimatedInput, maxOutput }: { cap: number | null; reported: number; estimatedInput: number; maxOutput: number }): CapBound {
+  if (cap === null) return { send: true, maxOutputTokens: maxOutput, bounded: false };
+  const room = cap - reported - estimatedInput;
+  if (room < MIN_CAPPED_OUTPUT_TOKENS) {
+    const n = (value: number) => Math.max(0, value).toLocaleString('en-US');
+    return { send: false, reason: `this request is estimated at ${n(estimatedInput)} input tokens; with the ${n(reported)} tokens the provider has already reported for this task, that leaves ${n(room)} of your cap of ${n(cap)} for the answer, fewer than the ${n(MIN_CAPPED_OUTPUT_TOKENS)} an answer needs` };
+  }
+  return room < maxOutput ? { send: true, maxOutputTokens: room, bounded: true } : { send: true, maxOutputTokens: maxOutput, bounded: false };
+}

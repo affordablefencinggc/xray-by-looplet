@@ -1,7 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { z } from "zod";
-import { PDFArray, PDFDocument, PDFRawStream, decodePDFRawStream } from "pdf-lib";
+import { PDFDocument } from "pdf-lib";
+import { pdfFontNames, pdfTextRuns } from "../../architect/pdfTestReader.ts";
+import { setPdfFontLoader } from "../../architect/pdfFonts.ts";
 import { unzipSync, zipSync } from "fflate";
 import { calculateQsCostPlan, canonicalQsJson, qsCostInputSchema, type QsCostSnapshot } from "./qsRateBook.ts";
 import { qsItemBindingSchema } from "./qsItemBinding.ts";
@@ -78,19 +80,11 @@ async function reseal(files: Record<string, Uint8Array>) {
   files["manifest.json"] = encodeJson({ ...core, sealSha256: await qsPackageDigest(canonicalQsJson(core)) });
   return zipSync(files, { level: 0 });
 }
-function pdfStrings(doc: PDFDocument, index: number) {
-  const contents = doc.getPage(index).node.Contents();
-  const entries = contents instanceof PDFArray ? contents.asArray() : contents ? [contents] : [];
-  return entries.map(entry => {
-    const stream = doc.context.lookup(entry);
-    assert.ok(stream instanceof PDFRawStream);
-    const operators = new TextDecoder().decode(decodePDFRawStream(stream).decode());
-    return [...operators.matchAll(/<([0-9a-f]+)>\s*Tj/gi)].map(match => {
-      const bytes = match[1].match(/../g)!.map(pair => Number.parseInt(pair, 16));
-      return String.fromCharCode(...bytes);
-    }).join("\n");
-  }).join("\n");
+/** The words drawn on one page, one string per line of the PDF, read the way a viewer reads them (the PDF holds glyph numbers of an embedded font, not characters). */
+async function pdfStrings(bytes: Uint8Array, index: number) {
+  return (await pdfTextRuns(bytes, index)).map(run => run.text).join("\n");
 }
+const allPages = (bytes: Uint8Array, doc: PDFDocument) => Promise.all(doc.getPageIndices().map(index => pdfStrings(bytes, index)));
 function csvRows(text: string) {
   const rows: string[][] = []; let row: string[] = [], field = "", quoted = false;
   for (let i = 0; i < text.length; i++) {
@@ -126,7 +120,7 @@ test("SC11-02 identical snapshots produce identical PDF, CSV and package bytes",
 test("SC11-03 PDF is a multi-page vector document containing summary, breakdown, variance and provenance", async () => {
   const { exported } = await build(fixture(2)), doc = await PDFDocument.load(exported.pdf);
   assert.ok(doc.getPageCount() >= 5);
-  const texts = doc.getPageIndices().map(index => pdfStrings(doc, index));
+  const texts = await allPages(exported.pdf, doc);
   assert.ok(texts.some(text => text.includes("Executive summary")));
   assert.ok(texts.some(text => text.includes("Elements and trade breakdown")));
   assert.ok(texts.some(text => text.includes("Cost variance report")));
@@ -239,7 +233,7 @@ test("SC11-14 long basis text paginates and Unicode remains explicit and recover
   assert.deepEqual(value.basisOfEstimate, originalBasis.map(note => note.trim()));
   assert.deepEqual(input.basisOfEstimate, originalBasis);
   assert.ok(doc.getPageCount() > 5);
-  const text = doc.getPageIndices().map(index => pdfStrings(doc, index)).join("\n");
+  const text = (await allPages(exported.pdf, doc)).join("\n");
   assert.match(text, /\\u\{1f3e0\}/);
   assert.ok(text.includes("8: Source basis paragraph"));
   const reopened = await parseQsCostPlanPackage(exported.bytes, parseWorksheet);
@@ -272,7 +266,7 @@ test("SC11-16 PDF wraps ordinary title and basis words at word boundaries", asyn
   input.transmittal.title = "Synthetic cost plan qualification - previous/current revisions, accepted and proposed options, long source references and pagination";
   input.basisOfEstimate = ["Synthetic measured geometry is pinned to exact drawing, calibration and geometry identities. Historical supplier revisions remain immutable and accessible. ".repeat(4).trim()];
   const { exported } = await build(input), doc = await PDFDocument.load(exported.pdf);
-  const plain = doc.getPageIndices().map(index => pdfStrings(doc, index)).join(" ").replace(/\s+/g, " ");
+  const plain = (await allPages(exported.pdf, doc)).join(" ").replace(/\s+/g, " ");
   assert.ok(plain.includes(input.transmittal.title), "a line break must not insert whitespace inside an ordinary title word");
   assert.ok(plain.includes(input.basisOfEstimate[0]), "ordinary basis words must remain whole across wrapped lines");
 });
@@ -289,11 +283,49 @@ test("SC11-17 oversized audit blocks repeat the exact item identity before conti
   input.worksheet.pricing.rateBook = priced.snapshot.input.rateBook;
   input.worksheet.pricing.snapshots = [priced.snapshot];
   const { exported } = await build(input), doc = await PDFDocument.load(exported.pdf);
-  const pages = doc.getPageIndices().map(index => pdfStrings(doc, index).split("\n"));
+  const pages = (await allPages(exported.pdf, doc)).map(text => text.split("\n"));
   const continued = pages.filter(lines => lines.includes("Source and rate audit trail (continued)"));
   assert.ok(continued.length > 0, "fixture must overflow one audit page");
   for (const lines of continued) assert.equal(lines[2], "Item item-1 (continued)", "continuation begins with the exact priced item identity");
   assert.equal(pages.flat().filter(line => line.includes("PROVENANCE-END")).length, 2, "material and labour source tails are retained");
   const reopened = await parseQsCostPlanPackage(exported.bytes, parseWorksheet);
   assert.equal(reopened.current.items[0].itemId, "item-1");
+});
+
+// ---- the cost-plan PDF is drawn in Liberation Sans and ZapfDingbats (2026-10-29) ---------------------------------------------------------------------------------------------------------------
+
+const TICK = String.fromCharCode(0x2713), O_MACRON = String.fromCharCode(0x14c), A_MACRON = String.fromCharCode(0x101), E_ACUTE = String.fromCharCode(0xe9);
+const HOUSE = String.fromCodePoint(0x1f3e0), NBSP = String.fromCharCode(0xa0), COMBINING_ACUTE = String.fromCharCode(0x301);
+
+test("PDF font: a title, a recipient and a basis note with macron letters and a tick print as typed; a character neither font has, a non-breaking space, a lone combining accent and a backslash stay explicit and recoverable", async () => {
+  const input = fixture();
+  input.transmittal.title = `Cost plan for ${O_MACRON}t${A_MACRON}huhu ${TICK}`;
+  input.transmittal.recipient = `Wh${A_MACRON}nau Trust`;
+  input.basisOfEstimate = [`A${NBSP}B ${HOUSE} x${COMBINING_ACUTE} C:\\temp ${E_ACUTE}`];
+  const { value, exported } = await build(input), doc = await PDFDocument.load(exported.pdf);
+  const text = (await allPages(exported.pdf, doc)).join("\n");
+  assert.ok(text.includes(`Cost plan for ${O_MACRON}t${A_MACRON}huhu ${TICK}`), "the title as typed: " + text.slice(0, 200));
+  assert.ok(text.includes(`Wh${A_MACRON}nau Trust`), "the recipient as typed");
+  for (const explicit of ["A\\u{a0}B", "\\u{1f3e0}", "x\\u{301}", "C:\\\\temp"]) assert.ok(text.includes(explicit), `${explicit} stays explicit: ` + text.slice(text.indexOf("Basis"), text.indexOf("Basis") + 300));
+  assert.ok(text.includes(`C:\\\\temp ${E_ACUTE}`), "a letter the font has is drawn, not escaped");
+  const reopened = await parseQsCostPlanPackage(exported.bytes, parseWorksheet);
+  assert.deepEqual(reopened.basisOfEstimate, value.basisOfEstimate, "the sealed JSON keeps every character exactly");
+  assert.equal(reopened.transmittal.title, input.transmittal.title);
+  const fonts = await pdfFontNames(exported.pdf);
+  assert.ok(fonts.some((name) => /^[A-Z]{6}\+LiberationSans$/.test(name)) && fonts.some((name) => /^[A-Z]{6}\+LiberationSans-Bold$/.test(name)) && fonts.includes("ZapfDingbats"), fonts.join(", "));
+});
+
+test("PDF font: when the TrueType file cannot be loaded the cost-plan PDF is still made, in Helvetica, with a macron explicit, and equal packages are still equal byte for byte", async () => {
+  setPdfFontLoader(async () => { throw Error("offline"); });
+  try {
+    const input = fixture();
+    input.transmittal.title = `Plan ${O_MACRON} ${E_ACUTE}`;
+    const a = await build(input), b = await build(input);
+    assert.deepEqual(a.exported.bytes, b.exported.bytes);
+    const doc = await PDFDocument.load(a.exported.pdf), text = (await allPages(a.exported.pdf, doc)).join("\n");
+    assert.deepEqual(await pdfFontNames(a.exported.pdf), ["Helvetica", "Helvetica-Bold"]);
+    assert.ok(text.includes(`Plan \\u{14c} ${E_ACUTE}`), "the macron is explicit, the e with an acute accent is in Helvetica: " + text.slice(0, 200));
+  } finally {
+    setPdfFontLoader(null);
+  }
 });

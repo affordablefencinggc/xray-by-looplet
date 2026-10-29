@@ -1,0 +1,99 @@
+{
+  "schema": "xray.z09.oversized-inputs/v1",
+  "baseUrl": "http://127.0.0.1:8126/",
+  "mode": "red",
+  "startedAt": "2026-10-29T10:50:49.287Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "9865d5a172e3b13e11e8b5e68b8dbb858ba86ba7",
+    "subject": "proof(V-01): the harness writes the app's curly quotes as character codes so the file is ASCII; the string it waits for is unchanged # checkpoint: v01-ascii",
+    "changes": "M src/studio/documents.ts"
+  },
+  "runs": [],
+  "screenshots": [
+    {
+      "kind": "an SVG over the 100 MB plan limit refused in words",
+      "file": "runs-red/desktop-1280x800/01-oversized-drawing-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 121380,
+      "sha256": "4d9a665f1cd2e84fa2dedfe6f0801283e6643be8e1a636951b5f2b3c8ea12256"
+    },
+    {
+      "kind": "a photo over the 25 MiB limit refused in words",
+      "file": "runs-red/desktop-1280x800/02-oversized-photo-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 97403,
+      "sha256": "692b883595fe46c57c60b8747e57ac6b942d04ed4c6e803c69206e0237d03e7c"
+    },
+    {
+      "kind": "a price sheet over 2 MB refused in words",
+      "file": "runs-red/desktop-1280x800/03-oversized-price-sheet-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 140150,
+      "sha256": "33f9e784016d4349c372c90db63608b936ad4bad655ddf52b7bef7599cb642c2"
+    },
+    {
+      "kind": "a backup over 200 MB refused in words",
+      "file": "runs-red/desktop-1280x800/04-oversized-backup-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 96633,
+      "sha256": "ab7631321c98660a729fa2941fd6697c2e50c7e055f6e91b928b6e69ed70745e"
+    },
+    {
+      "kind": "the drawing store full (injected QuotaExceededError): what the person is told",
+      "file": "runs-red/desktop-1280x800/05-full-storage-drawing-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 118691,
+      "sha256": "b679ef34c77894821e9a8a630e1e01b1b329cde2489a75098e2be8108a05a7d6"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "files": {
+    "priceSheet": {
+      "name": "Oversized-rates.csv",
+      "bytes": 2097153
+    },
+    "photo": {
+      "name": "Oversized-photo.png",
+      "bytes": 26214401
+    },
+    "svg": {
+      "name": "Oversized-plan.svg",
+      "bytes": 105906176
+    },
+    "dxf": {
+      "name": "Oversized-plan.dxf",
+      "bytes": 105906176
+    },
+    "backup": {
+      "name": "Oversized-backup.json",
+      "bytes": 210763776
+    }
+  },
+  "failure": "the drawing refusal is the plain storage-full sentence @ z09-oversized-inputs.mjs:162:12",
+  "finishedAt": "2026-10-29T10:51:17.578Z"
+}

@@ -14,6 +14,7 @@ import { inLiberation, printable, printableWinAnsi } from "./pdfText.ts";
  *
  * Liberation Sans is metric-compatible with Arial, and Arial with Helvetica, so a line of ASCII text is as wide in the new font as it was in the old one and every fit keeps its place.
  */
+type FontkitLibrary = Parameters<PDFDocument["registerFontkit"]>[0];
 export type FontFile = "LiberationSans-Regular.ttf" | "LiberationSans-Bold.ttf";
 export type FontLoader = (file: FontFile) => Promise<Uint8Array>;
 
@@ -23,10 +24,16 @@ const defaultLoader: FontLoader = async (file) => {
     if (!response.ok) throw Error(`The font file ${file} could not be loaded (${response.status}).`);
     return new Uint8Array(await response.arrayBuffer());
   }
-  // Outside a browser (the tests, a script) the same file is read from the public folder. Both names are held apart from the call so the browser bundle neither resolves nor copies them.
-  const specifier = "node:fs/promises", relative = "../../../public/pdfjs/standard_fonts/" + file;
-  const { readFile } = (await import(/* @vite-ignore */ specifier)) as typeof import("node:fs/promises");
-  return new Uint8Array(await readFile(new URL(relative, import.meta.url)));
+  // Outside a browser (the tests, a script) the same file is read from the public folder, found by walking up from the working directory (import.meta is avoided: a test harness that compiles this
+  // module as CommonJS cannot parse it). The module names are held apart from the calls so the browser bundle neither resolves nor copies them.
+  const fsSpecifier = "node:fs/promises", pathSpecifier = "node:path";
+  const { readFile } = (await import(/* @vite-ignore */ fsSpecifier)) as typeof import("node:fs/promises");
+  const { dirname, join } = (await import(/* @vite-ignore */ pathSpecifier)) as typeof import("node:path");
+  let directory = process.cwd();
+  for (let up = 0; up < 8; up++, directory = dirname(directory)) {
+    try { return new Uint8Array(await readFile(join(directory, "public", "pdfjs", "standard_fonts", file))); } catch { /* not in this folder: try the one above */ }
+  }
+  throw Error(`The font file ${file} was not found.`);
 };
 let loader: FontLoader = defaultLoader;
 const loaded = new Map<FontFile, Promise<Uint8Array>>();
@@ -149,8 +156,9 @@ export async function textKit(doc: PDFDocument, options: { bold?: boolean; key?:
   const bold = Boolean(options.bold);
   try {
     const bytes = await fontBytes(bold ? "LiberationSans-Bold.ttf" : "LiberationSans-Regular.ttf");
-    const { default: fontkit } = await import("@pdf-lib/fontkit");
-    doc.registerFontkit(fontkit);
+    // An ES module hands over the library as its default export, a CommonJS module (a test harness that compiles this file so) as the module itself.
+    const fontkitModule = (await import("@pdf-lib/fontkit")) as unknown as FontkitLibrary & { default?: FontkitLibrary };
+    doc.registerFontkit(fontkitModule.default ?? fontkitModule);
     const main = await doc.embedFont(bytes, { subset: true, customName: `${subsetTag(options.key ?? "")}+${bold ? "LiberationSans-Bold" : "LiberationSans"}` });
     let dingbats: PDFFont | null = null;
     const secondary = () => (dingbats ??= doc.embedStandardFont(StandardFonts.ZapfDingbats));
