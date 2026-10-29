@@ -1,12 +1,19 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { BUILDING_CATALOG, parseSourceBuilding, type SourceBuilding } from "./sourceBuilding.ts";
-import { federationAlignmentSummary, type FederationMember, type FederationAlignment } from "./modelFederation.ts";
+import {
+  createFederationRecord, federationAlignmentSummary, federationExtentRelation, federationMemberState, readFederationRecord, writeFederationRecord,
+  FEDERATION_DISCIPLINES, type FederationAlignment, type FederationMember, type FederationMemberState, type FederationRecord, type FederationRecordMember,
+} from "./modelFederation.ts";
+import { FederatedModelView, type FederatedViewMember } from "./FederatedModelView.tsx";
 
 type Triple = [string, string, string];
 type MemberForm = { version: string; discipline: string; origin: Triple; rotation: Triple };
 const zeroForm = (version: string, discipline: string): MemberForm => ({ version, discipline, origin: ["0", "0", "0"], rotation: ["0", "0", "0"] });
 const axisLabels = ["X", "Y", "Z"] as const;
 const numberLabel = (value: number) => `${Object.is(value, -0) ? 0 : value.toFixed(3)} m`;
+const short = (sha: string) => sha.slice(0, 12);
+const COLORS = ["#2f8f86", "#d9822b"] as const;
+const DISCIPLINE_LIST_ID = "federation-disciplines";
 
 function triple(values: Triple, label: string): [number, number, number] {
   const numbers = values.map(value => value.trim() ? Number(value) : Number.NaN);
@@ -14,21 +21,36 @@ function triple(values: Triple, label: string): [number, number, number] {
   return numbers as [number, number, number];
 }
 
+async function sha256Hex(bytes: ArrayBuffer): Promise<string> {
+  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+  return Array.from(digest, byte => byte.toString(16).padStart(2, "0")).join("");
+}
+
+/** The identity a loaded model is federated under: the SHA-256 of the scene file the viewer draws (for a designed model, its scene digest). */
+async function catalogScene(url: string, signal: AbortSignal): Promise<{ model: SourceBuilding; sceneSha256: string }> {
+  const response = await fetch(url, { signal });
+  if (!response.ok) throw Error(`The model could not be loaded (${response.status}).`);
+  const bytes = await response.arrayBuffer();
+  const sceneSha256 = await sha256Hex(bytes);
+  return { model: parseSourceBuilding(JSON.parse(new TextDecoder().decode(bytes))), sceneSha256 };
+}
+
 function makeMember(id: string, model: SourceBuilding, form: MemberForm): FederationMember {
   return {
     id, name: model.source.title ?? model.source.name, version: form.version, discipline: form.discipline,
-    units: "m", origin: triple(form.origin, "Origin"), rotationDeg: triple(form.rotation, "Rotation"), bounds: model.bounds,
+    units: model.units, origin: triple(form.origin, "Origin"), rotationDeg: triple(form.rotation, "Rotation"), bounds: model.bounds,
   };
 }
 
-function MemberFields({ title, form, setForm }: { title: string; form: MemberForm; setForm: (update: (current: MemberForm) => MemberForm) => void }) {
+function MemberFields({ title, form, setForm, identity, units }: { title: string; form: MemberForm; setForm: (update: (current: MemberForm) => MemberForm) => void; identity: string | null; units: string }) {
   const update = (field: "origin" | "rotation", axis: number, value: string) => setForm(current => ({
     ...current, [field]: current[field].map((entry, index) => index === axis ? value : entry) as Triple,
   }));
   return <fieldset className="grid gap-2 rounded border border-line p-2" aria-label={`${title} federation metadata`}>
     <legend className="px-1 text-sm font-semibold">{title}</legend>
+    <p className="text-xs text-muted" data-federation-identity={identity ?? ""}>Model revision (scene SHA-256): {identity ? short(identity) : "reading…"} · units: {units}, from the model file</p>
     <label className="grid gap-1 text-xs">Version<input className="rounded border border-line bg-field px-2 py-1.5 text-field-ink" maxLength={100} value={form.version} onChange={event => setForm(current => ({ ...current, version: event.target.value }))} /></label>
-    <label className="grid gap-1 text-xs">Discipline<input className="rounded border border-line bg-field px-2 py-1.5 text-field-ink" maxLength={100} value={form.discipline} onChange={event => setForm(current => ({ ...current, discipline: event.target.value }))} /></label>
+    <label className="grid gap-1 text-xs">Discipline<input className="rounded border border-line bg-field px-2 py-1.5 text-field-ink" maxLength={100} list={DISCIPLINE_LIST_ID} value={form.discipline} onChange={event => setForm(current => ({ ...current, discipline: event.target.value }))} /></label>
     <div className="grid gap-2 sm:grid-cols-3">
       {axisLabels.map((axis, index) => <label key={`origin-${axis}`} className="grid gap-1 text-xs">Origin {axis} (m)<input type="number" step="any" className="min-w-0 rounded border border-line bg-field px-2 py-1.5 text-field-ink" value={form.origin[index]} onChange={event => update("origin", index, event.target.value)} /></label>)}
     </div>
@@ -57,28 +79,59 @@ function ExtentPreview({ summary }: { summary: FederationAlignment }) {
   </svg>;
 }
 
+const stateText: Record<FederationMemberState, string> = {
+  matches: "matches the model loaded now",
+  "model-changed": "has changed since this alignment was saved",
+  "different-model": "is not the model loaded in its place now",
+};
+
+function SavedAlignment({ record, states, live, onUse, canUse }: { record: FederationRecord; states: [FederationMemberState | null, FederationMemberState | null]; live: [string | null, string | null]; onUse: () => void; canUse: boolean }) {
+  const current = states.every(state => state === "matches"), pending = states.some(state => state === null);
+  return <div className="grid gap-1 rounded border border-line p-2 text-xs" data-testid="federation-saved" data-federation-current={pending ? "pending" : current ? "true" : "false"}>
+    <p className="font-semibold">Saved alignment · {record.savedAt}</p>
+    {record.members.map((member, index) => {
+      const state = states[index];
+      return <p key={member.modelId} data-federation-saved-member={index ? "B" : "A"} data-federation-state={state ?? "unknown"}>
+        {index ? "B" : "A"} · {member.title} · version {member.version} · {member.discipline} · origin {member.origin.map(numberLabel).join(", ")} · rotation {member.rotationDeg.map(value => `${value}°`).join(", ")} · revision {short(member.sceneSha256)}
+        {state === "model-changed" ? <strong> · {stateText[state]} (saved revision {short(member.sceneSha256)}, now {live[index] ? short(live[index]!) : "unknown"})</strong> : state ? ` · ${stateText[state]}` : ""}
+      </p>;
+    })}
+    <p data-testid="federation-saved-verdict">{pending ? "Reading the loaded models' identities…" : current ? "This saved alignment still describes both loaded models." : "Out of date: align again and save, or load the models it was saved with."}</p>
+    <div><button type="button" className="pill" disabled={!canUse} onClick={onUse}>Use saved alignment</button></div>
+  </div>;
+}
+
 export function ModelFederationControls({ projectId, currentId, current }: { projectId: string; currentId: string; current: SourceBuilding }) {
   const options = useMemo(() => BUILDING_CATALOG.filter(item => item.id !== currentId), [currentId]);
   const [otherId, setOtherId] = useState<string>(options[0]?.id ?? "");
-  const [other, setOther] = useState<SourceBuilding | null>(null);
+  const [other, setOther] = useState<{ id: string; model: SourceBuilding; sceneSha256: string } | null>(null);
+  const [currentIdentity, setCurrentIdentity] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [primaryForm, setPrimaryForm] = useState(() => zeroForm(current.source.sha256.slice(0, 16), "Architecture"));
   const [otherForm, setOtherForm] = useState(() => zeroForm("", "Services"));
   const [summary, setSummary] = useState<FederationAlignment | null>(null);
+  const [saved, setSaved] = useState<{ record: FederationRecord | null; unreadable: boolean }>({ record: null, unreadable: false });
+  // The fields a saved alignment fills for model B, kept until B has finished loading so the load does not reset them.
+  const pendingOtherForm = useRef<{ modelId: string; form: MemberForm } | null>(null);
+
+  const storage = () => { try { return window.localStorage; } catch { return null; } };
+  const loadSaved = () => {
+    try { setSaved({ record: readFederationRecord(storage(), projectId), unreadable: false }); }
+    catch { setSaved({ record: null, unreadable: true }); }
+  };
+  useEffect(loadSaved, [projectId]);
 
   useEffect(() => {
     const catalogItem = options.find(item => item.id === otherId);
     if (!catalogItem) { setOther(null); return; }
     const controller = new AbortController();
     setOther(null); setSummary(null); setError(null); setStatus(`Loading ${catalogItem.title} model…`);
-    void fetch(catalogItem.sceneUrl, { signal: controller.signal }).then(response => {
-      if (!response.ok) throw Error(`The ${catalogItem.title} model could not be loaded (${response.status}).`);
-      return response.json();
-    }).then(value => {
-      const loaded = parseSourceBuilding(value);
+    void catalogScene(catalogItem.sceneUrl, controller.signal).then(loaded => {
       if (controller.signal.aborted) return;
-      setOther(loaded); setOtherForm(zeroForm(loaded.source.sha256.slice(0, 16), "Services")); setStatus(null);
+      const pending = pendingOtherForm.current?.modelId === catalogItem.id ? pendingOtherForm.current.form : null;
+      pendingOtherForm.current = null;
+      setOther({ id: catalogItem.id, ...loaded }); setOtherForm(pending ?? zeroForm(loaded.model.source.sha256.slice(0, 16), "Services")); setStatus(null);
     }).catch(failure => {
       if (controller.signal.aborted) return;
       setError(failure instanceof Error ? failure.message : "The second model could not be loaded."); setStatus(null);
@@ -88,48 +141,101 @@ export function ModelFederationControls({ projectId, currentId, current }: { pro
 
   useEffect(() => {
     setPrimaryForm(zeroForm(current.source.sha256.slice(0, 16), "Architecture"));
-    setSummary(null);
+    setSummary(null); setCurrentIdentity(null);
+    // A designed model's scene digest is its source identity; a catalogued model is identified by the SHA-256 of its scene file, as the viewer does.
+    if (currentId === "designed") { setCurrentIdentity(current.source.sha256); return; }
+    const entry = BUILDING_CATALOG.find(item => item.id === currentId);
+    if (!entry) { setCurrentIdentity(current.source.sha256); return; }
+    const controller = new AbortController();
+    void catalogScene(entry.sceneUrl, controller.signal).then(loaded => { if (!controller.signal.aborted) setCurrentIdentity(loaded.sceneSha256); })
+      .catch(() => { if (!controller.signal.aborted) setError("The current model's identity could not be read."); });
+    return () => controller.abort();
   }, [currentId, current.source.sha256]);
+
+  const viewMembers = useMemo<FederatedViewMember[] | null>(() => {
+    if (!summary || !other) return null;
+    const [a, b] = summary.members;
+    return [
+      { key: a.id, label: `A · ${a.name}`, color: COLORS[0], model: current, placement: a },
+      { key: b.id, label: `B · ${b.name}`, color: COLORS[1], model: other.model, placement: b },
+    ];
+  }, [summary, other, current]);
 
   function align() {
     if (!other) return;
     try {
-      const first = makeMember(currentId, current, primaryForm), second = makeMember(otherId, other, otherForm);
-      setSummary(federationAlignmentSummary(first, second)); setError(null); setStatus("Both model extents are transformed into the shared metre coordinate frame.");
+      const first = makeMember(currentId, current, primaryForm), second = makeMember(otherId, other.model, otherForm);
+      setSummary(federationAlignmentSummary(first, second)); setError(null); setStatus("Both models are placed in the shared metre coordinate frame.");
     } catch (failure) { setError(failure instanceof Error ? failure.message : "The model alignment could not be calculated."); setSummary(null); }
   }
   function copyPrimaryFrame() {
     setOtherForm(current => ({ ...current, origin: [...primaryForm.origin], rotation: [...primaryForm.rotation] }));
     setStatus("Model B origin and rotation now match model A. Recalculate to update the extents."); setSummary(null);
   }
+  function saveAlignment() {
+    if (!summary || !other || !currentIdentity) return;
+    const member = (placed: FederationMember, model: SourceBuilding, sceneSha256: string): FederationRecordMember => ({
+      modelId: placed.id, title: placed.name, sourceSha256: model.source.sha256, sceneSha256, version: placed.version.trim(), discipline: placed.discipline.trim(),
+      units: placed.units, origin: [...placed.origin] as [number, number, number], rotationDeg: [...placed.rotationDeg] as [number, number, number],
+    });
+    try {
+      const record = createFederationRecord(projectId, [member(summary.members[0], current, currentIdentity), member(summary.members[1], other.model, other.sceneSha256)], new Date().toISOString());
+      if (!writeFederationRecord(storage(), record)) { setError("The alignment could not be saved on this device. A saved alignment that cannot be read is kept as it is and not overwritten."); return; }
+      setError(null); setStatus("Alignment saved for this project, with the identity of both models."); loadSaved();
+    } catch (failure) { setError(failure instanceof Error ? failure.message : "The alignment could not be saved."); }
+  }
+  function applySavedAlignment() {
+    const record = saved.record;
+    if (!record) return;
+    const [a, b] = record.members;
+    const form = (member: FederationRecordMember): MemberForm => ({ version: member.version, discipline: member.discipline, origin: member.origin.map(String) as Triple, rotation: member.rotationDeg.map(String) as Triple });
+    setPrimaryForm(form(a)); setOtherForm(form(b)); setSummary(null);
+    if (b.modelId !== otherId && options.some(item => item.id === b.modelId)) { pendingOtherForm.current = { modelId: b.modelId, form: form(b) }; setOtherId(b.modelId); }
+    setStatus("The saved origins, rotations, versions and disciplines are in the fields. Calculate alignment to place the models.");
+  }
+
+  const savedStates: [FederationMemberState | null, FederationMemberState | null] = saved.record ? [
+    currentIdentity ? federationMemberState(saved.record.members[0], { modelId: currentId, sceneSha256: currentIdentity }) : null,
+    other ? federationMemberState(saved.record.members[1], { modelId: other.id, sceneSha256: other.sceneSha256 }) : null,
+  ] : [null, null];
+  const relation = summary ? federationExtentRelation(summary.members[0].bounds, summary.members[1].bounds) : null;
 
   return <section className="building-part-evidence mt-3" aria-label="Federated model coordination" data-testid="model-federation-controls" data-project-id={projectId}>
     <details>
       <summary className="cursor-pointer font-semibold">Federate model extents</summary>
       <div className="mt-3 grid gap-3">
-        <p className="text-xs text-muted">Load a second bundled model, enter both model versions, disciplines, shared origins and XYZ rotations. Origins are metres; rotations are degrees applied X, then Y, then Z. The preview transforms model extents only; it does not merge or edit model geometry.</p>
+        <p className="text-xs text-muted">Load a second bundled model, enter both model versions, disciplines, shared origins and XYZ rotations. Origins are metres; rotations are degrees applied X, then Y, then Z. Y is the vertical axis of these models, so a plan rotation is Rotation Y. Each model keeps its own identity (the SHA-256 of the scene it draws); nothing is merged or edited.</p>
+        <datalist id={DISCIPLINE_LIST_ID}>{FEDERATION_DISCIPLINES.map(item => <option key={item} value={item} />)}</datalist>
+        {saved.unreadable && <p role="alert" className="text-sm">The saved alignment on this device cannot be read. It is kept as it is and will not be overwritten.</p>}
+        {saved.record && <SavedAlignment record={saved.record} states={savedStates} live={[currentIdentity, other?.sceneSha256 ?? null]} onUse={applySavedAlignment} canUse={!!other} />}
         <label className="grid gap-1 text-sm">Model B<select className="rounded-panel border border-line bg-field px-2 py-2 text-field-ink" value={otherId} onChange={event => setOtherId(event.target.value)} data-testid="federation-model-b">
           {options.map(item => <option key={item.id} value={item.id}>{item.title}</option>)}
         </select></label>
         <p className="text-xs text-muted">Model A: {current.source.title ?? current.source.name} · {current.source.sha256.slice(0, 16)}<br />Project {projectId}</p>
         <div className="grid gap-2">
-          <MemberFields title="Model A · current model" form={primaryForm} setForm={setPrimaryForm} />
-          <MemberFields title="Model B · loaded model" form={otherForm} setForm={setOtherForm} />
+          <MemberFields title="Model A · current model" form={primaryForm} setForm={setPrimaryForm} identity={currentIdentity} units={current.units} />
+          <MemberFields title="Model B · loaded model" form={otherForm} setForm={setOtherForm} identity={other?.sceneSha256 ?? null} units={other?.model.units ?? "m"} />
         </div>
         <div className="flex flex-wrap gap-2">
           <button type="button" className="pill" disabled={!other} onClick={align} data-testid="federation-align">Calculate alignment</button>
           <button type="button" className="pill" disabled={!other} onClick={copyPrimaryFrame}>Copy A origin and rotation to B</button>
+          <button type="button" className="pill" disabled={!summary || !other || !currentIdentity} onClick={saveAlignment} data-testid="federation-save">Save alignment</button>
         </div>
         {status && <p className="text-xs text-muted" role="status">{status}</p>}
         {error && <p className="text-sm" role="alert">{error}</p>}
         {summary && <div className="grid gap-2" data-testid="federation-summary">
-          <p className="text-xs">A · {summary.members[0].name} · version {summary.members[0].version} · {summary.members[0].discipline}<br />
+          <p className="text-xs">A · {summary.members[0].name} · version {summary.members[0].version} · {summary.members[0].discipline} · revision {currentIdentity ? short(currentIdentity) : "unknown"}<br />
             Origin {summary.members[0].origin.map(numberLabel).join(", ")} · rotation {summary.members[0].rotationDeg.map(value => `${value.toFixed(2)}°`).join(", ")}<br />
-            B · {summary.members[1].name} · version {summary.members[1].version} · {summary.members[1].discipline}<br />
+            B · {summary.members[1].name} · version {summary.members[1].version} · {summary.members[1].discipline} · revision {other ? short(other.sceneSha256) : "unknown"}<br />
             Origin {summary.members[1].origin.map(numberLabel).join(", ")} · rotation {summary.members[1].rotationDeg.map(value => `${value.toFixed(2)}°`).join(", ")}<br />
             B−A origin delta {summary.originDelta.map(numberLabel).join(", ")} · XYZ angle component delta {summary.rotationDeltaDeg.map(value => `${value.toFixed(2)}°`).join(", ")}</p>
+          <p className="text-xs" data-testid="federation-extents-text">
+            {summary.members.map((member, index) => `${index ? "B" : "A"} extents ${member.bounds.min.map(numberLabel).join(", ")} to ${member.bounds.max.map(numberLabel).join(", ")}`).join("; ")}.{" "}
+            {relation && (relation.overlaps ? `The extents overlap by ${relation.overlap.map(numberLabel).join(" x ")}.` : `The extents do not overlap: the gap is ${relation.gap.map(numberLabel).join(", ")} along X, Y, Z.`)}
+          </p>
           <ExtentPreview summary={summary} />
-          <p className="text-xs text-muted">Top-down transformed extents: A is teal, B is amber. This alignment view does not overlay mesh faces or verify a real-world survey origin.</p>
+          {viewMembers && <FederatedModelView members={viewMembers} />}
+          <p className="text-xs text-muted">Top-down transformed extents: A is teal, B is amber; the 3D view draws both meshes, each placed by its own stated units, rotation and origin. This view does not verify a real-world survey origin.</p>
         </div>}
       </div>
     </details>
