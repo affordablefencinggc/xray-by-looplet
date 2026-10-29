@@ -4,6 +4,7 @@ import { primitives } from "./drawing.ts";
 import { DEFAULT_LAYER_ID, layerIndex } from "./drawingLayers.ts";
 import { dxfLayerNames, dxfLayerTable, importedLayers, readDxfLayerTable, withEveryLayerShown } from "./dxfLayers.ts";
 import { dxfShift, localOriginsFromUcs, readDxfUcsTable, rebaseFor, ucsTable } from "./dxfOrigins.ts";
+import { curveEntities, readSpline } from "./dxfCurves.ts";
 const hash = async (s: string) =>
   Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s))))
     .map((b) => b.toString(16).padStart(2, "0"))
@@ -17,10 +18,14 @@ export async function exportDxf(project: ArchitectProject) {
     drawn = withEveryLayerShown(p),
     onLayer = layerIndex(p),
     // C-05: with a project origin the drawing is written in world coordinates (millimetres east, north and up); without one the shift is zero and the file is as it always was.
-    shift = dxfShift(p);
+    shift = dxfShift(p),
+    layerFor = (id: string | undefined, level: { name: string }) => (names ? names.get(onLayer.get(id ?? "") ?? DEFAULT_LAYER_ID)! : "LEVEL_" + level.name.replace(/[^a-z0-9_-]/gi, "_")),
+    // C-01 and C-02: a polyline and a spline are written as their own entities below, not as the straight pieces the plan draws them with.
+    curves = new Set([...(p.polylines ?? []), ...(p.splines ?? [])].map((e) => e.id));
   for (const l of p.levels)
     for (const item of primitives(drawn, l.id, "plan")) {
-      const layer = names ? names.get(onLayer.get(item.id ?? "") ?? DEFAULT_LAYER_ID)! : "LEVEL_" + l.name.replace(/[^a-z0-9_-]/gi, "_"),
+      if (item.id && curves.has(item.id)) continue;
+      const layer = layerFor(item.id, l),
         at = (pt: Point) => [10, shift.dx + pt[0], 20, shift.dy - pt[1], 30, shift.dz + l.elevation];
       if (item.kind === "line")
         put(
@@ -91,6 +96,7 @@ export async function exportDxf(project: ArchitectProject) {
           (item.text ?? "").replace(/[\r\n]/g, " "),
         );
     }
+  out.push(...curveEntities(p, layerFor, shift));
   const body = out.join("\n") + "\n",
     payload = JSON.stringify({ hash: await hash(body), project: p }),
     encoded = btoa(unescape(encodeURIComponent(payload))),
@@ -280,7 +286,15 @@ export async function importDxf(text: string, jobId: string) {
         },
         e.layer,
       );
-    else warnings.add(e.type + " entities are not editable reference geometry and were skipped.");
+    else if (e.type === "SPLINE") {
+      // C-02: read as straight segments within a millimetre of the curve (see dxfCurves.ts); one that cannot be evaluated is named and left out.
+      const curve = readSpline(e, factor);
+      if (typeof curve === "string") warnings.add(curve);
+      else {
+        warnings.add("Splines were read as straight segments within 1 mm of the curve; X-Ray keeps spline control points only in a drawing it wrote and that has not changed.");
+        for (let i = 1; i < curve.length; i++) if (Math.hypot(curve[i]![0] - curve[i - 1]![0], curve[i]![1] - curve[i - 1]![1]) >= 1) keep(p.lines, { id: uuid(), revision: 1, levelId: level, a: curve[i - 1]!, b: curve[i]! }, e.layer);
+      }
+    } else warnings.add(e.type + " entities are not editable reference geometry and were skipped.");
   }
   if (!p.lines.length && !p.circles.length && !p.arcs.length)
     throw Error("No supported reference geometry found.");

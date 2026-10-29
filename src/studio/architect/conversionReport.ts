@@ -26,7 +26,8 @@ const present = (entries: (ReportEntry | false)[]) => entries.filter((e): e is R
 const entry = (id: string, count: number | null, short: string, detail: string): ReportEntry => ({ id, count, short, detail });
 
 const liveSheets = (p: ArchitectProject) => authoredSheets(p).sheets.filter((s) => !s.archived).length;
-const drafting = (p: ArchitectProject) => p.lines.length + p.circles.length + p.arcs.length;
+const curves = (p: ArchitectProject) => (p.polylines?.length ?? 0) + (p.splines?.length ?? 0);
+const drafting = (p: ArchitectProject) => p.lines.length + p.circles.length + p.arcs.length + curves(p);
 const dimensionCount = (p: ArchitectProject) => p.dimensions.length + (p.freeDimensions?.length ?? 0);
 const doors = (p: ArchitectProject) => p.openings.filter((o) => o.kind === "door").length;
 
@@ -50,7 +51,7 @@ export function ifcReport(p: ArchitectProject): ConversionReport {
       entry("rooms", p.roomTags.length, plural(p.roomTags.length, "room tag"), "no IfcSpace is written, so room names and areas stay in X-Ray"),
       entry("dimensions", dimensionCount(p), plural(dimensionCount(p), "dimension"), "annotation is not written to the model"),
       entry("grids", p.grids.length, plural(p.grids.length, "grid line"), "no IfcGrid is written"),
-      entry("drafting", drafting(p), plural(drafting(p), "drafted line, circle or arc", "drafted lines, circles and arcs"), "2D drafting is not part of the model"),
+      entry("drafting", drafting(p), (curves(p) ? plural(drafting(p), "drafted line, circle, arc, polyline or spline", "drafted lines, circles, arcs, polylines and splines") : plural(drafting(p), "drafted line, circle or arc", "drafted lines, circles and arcs")), "2D drafting is not part of the model"),
       entry("door-operation", doors(p), `hinge side and swing of ${plural(doors(p), "door")}`, "written as the NOTDEFINED operation type; the plan swing is not in the model"),
       entry("lifecycle", statused, `existing, new, demolished or repaired status of ${plural(statused, "element")}`, "no phase or status property is written"),
       entry("demolition", p.openings.filter((o) => o.demolitionDisposition).length, plural(p.openings.filter((o) => o.demolitionDisposition).length, "demolition disposition"), "infill or retained-void intent is not written"),
@@ -84,6 +85,8 @@ export function dxfReport(p: ArchitectProject): ConversionReport {
       entry("plan", p.levels.length, `the plan of ${plural(p.levels.length, "level")}`, `walls, openings and swings, slab outlines, room names and areas, dimensions, grids and drafting, on ${layers ? "the layer each object is on (levels are told apart by their elevation)" : "layer LEVEL_<level name>"}`),
       origin !== undefined && entry("coordinates", null, "the project's world coordinates", `written in world coordinates: the project origin (E ${origin.easting} m, N ${origin.northing} m, height ${origin.height} m) is added to every point, in millimetres`),
       origins.length > 0 && entry("local-origins", origins.length, plural(origins.length, "local origin"), "each written as a named UCS (user coordinate system) at its place in the file's coordinates"),
+      entry("polylines", p.polylines?.length ?? 0, plural(p.polylines?.length ?? 0, "polyline"), "each written as one LWPOLYLINE with its vertices exact, open or closed"),
+      entry("splines", p.splines?.length ?? 0, plural(p.splines?.length ?? 0, "spline"), "each written as one SPLINE of degree 3 with its control points, knots and tolerance (as the fit tolerance); a changed drawing is read back as straight segments within 1 mm"),
       layers !== undefined && entry("layers", layers.length, plural(layers.length, "drawing layer"), "each written as a DXF layer of the same name: a hidden layer frozen and a locked layer locked, with everything on a hidden layer still in the file"),
       entry("embedded-design", null, "the full X-Ray design", "embedded and bound to the drawing by a SHA-256 hash: X-Ray restores it exactly while the drawn entities are unchanged; other CAD applications ignore it"),
     ]),
@@ -101,6 +104,7 @@ export function dwgReport(p: ArchitectProject): ConversionReport {
     ]),
     lost: [
       entry("editable-design", null, "the editable X-Ray design", "the translator keeps drawing entities only; keep the DXF or a backup to reopen the design in X-Ray"),
+      ...present([entry("splines-dwg", p.splines?.length ?? 0, plural(p.splines?.length ?? 0, "spline"), "written to the DXF as SPLINE; whether the desktop translator keeps a SPLINE as a spline has not been checked, so keep the DXF if the curve matters")]),
       ...drawingLosses(p),
     ],
   };

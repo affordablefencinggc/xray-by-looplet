@@ -21,6 +21,7 @@ import {
 } from "./geometry.ts";
 import type { PlotRole } from "./plotStyles.ts";
 import { hiddenIds } from "./drawingLayers.ts";
+import { flattenSpline, polylineSegments } from "./draftingCurves.ts";
 export type View = "plan" | "north" | "south" | "east" | "west" | "section" | "schedule";
 export type Primitive = {
   kind: "path" | "line" | "circle" | "text" | "arc";
@@ -64,6 +65,8 @@ export function projectBounds(p: ArchitectProject) {
         ] as Point[],
     ),
     ...p.lines.flatMap((l) => [l.a, l.b]),
+    ...(p.polylines ?? []).flatMap((e) => e.points),
+    ...(p.splines ?? []).flatMap((e) => e.controlPoints),
     ...p.circles.flatMap(
       (c) =>
         [
@@ -194,6 +197,12 @@ function drawPrimitives(p: ArchitectProject, levelId: string, view: View): Primi
       text(add(mul(add(a, b), 0.5), mul(n, 150)), distance(d.a, d.b).toFixed(0), 130, d.id);
     }
     for (const l of p.lines.filter((l) => l.levelId === levelId)) line("drawn", l.a, l.b, l.id, 12);
+    // C-01 and C-02: a polyline is drawn as its segments and a spline as its curve cut into straight pieces within its tolerance, every mark carrying the object's id.
+    for (const e of (p.polylines ?? []).filter((e) => e.levelId === levelId)) for (const [a, b] of polylineSegments(e)) line("drawn", a, b, e.id, 12);
+    for (const e of (p.splines ?? []).filter((e) => e.levelId === levelId)) {
+      const curve = flattenSpline(e);
+      for (let i = 1; i < curve.length; i++) line("drawn", curve[i - 1]!, curve[i]!, e.id, 12);
+    }
     for (const c of p.circles.filter((c) => c.levelId === levelId))
       out.push({
         kind: "circle",

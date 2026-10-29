@@ -13,6 +13,8 @@ const ENTITY_BUCKETS: EntityBucket[] = [
   { key: "lines", singular: "line", plural: "lines" },
   { key: "circles", singular: "circle", plural: "circles" },
   { key: "arcs", singular: "arc", plural: "arcs" },
+  { key: "polylines", singular: "polyline", plural: "polylines" },
+  { key: "splines", singular: "spline", plural: "splines" },
   { key: "grids", singular: "grid", plural: "grids" },
   { key: "roomTags", singular: "room tag", plural: "room tags" },
   { key: "dimensions", singular: "dimension", plural: "dimensions" },
