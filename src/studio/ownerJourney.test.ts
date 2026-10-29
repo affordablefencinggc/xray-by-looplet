@@ -157,11 +157,15 @@ import { describeSourceIdentity } from "./sourceIdentityLabel.ts";
 
 test("Z-01 the source line names the commit and says whether there were uncommitted changes", () => {
   const commit = "0123456789abcdef0123456789abcdef01234567";
+  // The sentence abbreviates; the full commit and changes SHA-256 are on a line of their own, so a copy can be matched to its build record.
   assert.deepEqual(describeSourceIdentity({ VITE_XRAY_SOURCE_COMMIT: commit, VITE_XRAY_SOURCE_CHANGED_FILES: "0" }),
-    { known: true, commit, clean: true, text: "Built from commit 0123456789ab, with no uncommitted changes." });
+    { known: true, commit, clean: true, text: "Built from commit 0123456789ab, with no uncommitted changes.", full: `Commit ${commit}` });
   const diff = "f".repeat(64);
   assert.deepEqual(describeSourceIdentity({ VITE_XRAY_SOURCE_COMMIT: commit, VITE_XRAY_SOURCE_CHANGED_FILES: "3", VITE_XRAY_SOURCE_DIFF_SHA256: diff }),
-    { known: true, commit, clean: false, text: "Built from commit 0123456789ab plus uncommitted changes in 3 files (changes SHA-256 ffffffffffff)." });
+    { known: true, commit, clean: false, text: "Built from commit 0123456789ab plus uncommitted changes in 3 files (changes SHA-256 ffffffffffff).",
+      full: `Commit ${commit}; 3 changed files; changes SHA-256 ${diff}` });
+  const about = readFileSync(new URL("./AboutBuildSection.tsx", import.meta.url), "utf8");
+  assert.match(about, /\{source\.full \? <p data-testid="about-this-copy-full" style=\{\{[^}]*overflowWrap: "anywhere"[^}]*\}\}>\{source\.full\}<\/p> : null\}/, "About shows the full line");
   assert.equal(describeSourceIdentity({ VITE_XRAY_SOURCE_COMMIT: commit, VITE_XRAY_SOURCE_CHANGED_FILES: "1", VITE_XRAY_SOURCE_DIFF_SHA256: diff }).text,
     "Built from commit 0123456789ab plus uncommitted changes in 1 file (changes SHA-256 ffffffffffff).");
   for (const env of [{}, { VITE_XRAY_SOURCE_COMMIT: "not-a-commit" }, { VITE_XRAY_SOURCE_COMMIT: commit, VITE_XRAY_SOURCE_CHANGED_FILES: "2" }]) {
