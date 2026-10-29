@@ -1,0 +1,177 @@
+✔ voltage-drop section names every missing source reference and calculates independently (5.1392ms)
+✔ N-01 renames refuse local record collisions but blank rows can adopt their ids (5.8293ms)
+✔ N-01 circuit id duplicates compare without case but imported mentions remain external facts (0.2277ms)
+✔ N-01 case-only re-casing updates the selected circuit's linked records (0.1973ms)
+✔ N-01 ambiguous duplicate row can adopt its same-board schedule id without changing records (0.4066ms)
+✔ N-01 voltage-drop refusal names Run 2 when Run 1 is blank (1.2296ms)
+✔ an empty worksheet reports nothing at all, not a zero (0.712ms)
+✔ N-13 form checks sourced tag, loop and document rows as an unverified draft (2.9267ms)
+✔ older electrical drafts default the instrumentation lists to empty (0.335ms)
+✔ N-09 controls I/O mappings calculate as exact, sourced, unverified rows (1.2838ms)
+✔ N-10 form joins sourced telecom records and supplied loss inputs into an unverified budget (6.9685ms)
+✔ N-11 form accepts sourced device coverage and a separate restricted-record existence flag (1.6406ms)
+✔ a blank row is skipped, a half-filled row is an error naming the row and the field (0.4585ms)
+✔ blank load, board and way rows are skipped in every section, not reported (1.3305ms)
+✔ a value with no source reference is refused rather than calculated (0.1554ms)
+✔ the voltage drop worksheet reports the drop in volts and percent against the entered limit (0.2514ms)
+✔ zero, negative, signed and non-decimal values are refused in plain words (0.394ms)
+✔ a blank diversity factor leaves demand unknown, never zero; a reference with no value is refused (1.5694ms)
+✔ N-07 form phases reconcile circuit and way and retain sourced equipment on the way (2.3489ms)
+✔ a diversity factor above 1 is refused by the engine and reported as one plain sentence by the screen helper (0.4786ms)
+✔ the board schedule reports spare ways and flags a way used twice; ways must be whole numbers (1.3418ms)
+✔ listing circuit ways with no board is refused, and a board needs its source reference (0.541ms)
+✔ the stored form schema is strict: extra keys and numbers in place of text are refused (1.4453ms)
+✔ legacy electrical forms default optional protection revision records (0.3006ms)
+✔ protection output names the supplied curve table revision and records when its values change (3.1271ms)
+✔ fault assumption revision and circuit fault inputs are named and snapshotted together (0.4943ms)
+✔ a protection comparison without a revisioned fault assumption set does not pass as consistent (0.268ms)
+✔ the screen helper never throws and returns the same result as the calculation (0.4418ms)
+✔ calculating does not change the form it is given (0.2294ms)
+✔ the lighting section reports the average against the target, with the target carried in the result (1.8865ms)
+✔ the lighting result names the supplied fixture table and keeps the synthetic source label (0.7064ms)
+✔ a supplied fixture table requires its identity, revision and source (0.2009ms)
+✔ a blank factor leaves the lighting average unknown, never assumed to be 1; a reference with no value is refused (0.4524ms)
+✔ zero fixtures is a real answer (0 lux, below target), not an error and not blank (0.2314ms)
+✔ lighting inputs that are wrong are refused in plain words naming the room and the field (1.005ms)
+✔ rooms need fixture types and fixture types need rooms; blank lighting rows are skipped (0.2855ms)
+✔ a draft saved before the lighting sections existed still opens, with those sections empty (0.2164ms)
+✔ the protection section is consistent when the figures sit inside the limits entered, and says what it is not (0.2442ms)
+✔ protection figures that disagree are reported by the engine, and a blank upstream means no upstream device (0.5334ms)
+✔ a half-filled protection row is refused in plain words; circuits need devices and devices need circuits (0.5094ms)
+✔ blank protection rows are skipped, and a draft saved before the protection arrays existed still opens (0.2054ms)
+✔ the earthing section compares conductor size, electrode resistance and the bond lists with what was entered (1.8487ms)
+✔ the electrical form returns a sourced test point linked to a named conductor (0.7315ms)
+✔ a blank conductor size means none recorded, reported and never taken as adequate (0.2834ms)
+✔ half-filled earthing rows are refused in plain words, and blank rows and bond names are skipped (0.6759ms)
+✔ bond lists alone are enough to run the earthing section, and a draft from before the earthing arrays still opens (0.4051ms)
+✔ earthing circuit records from before conductor ids and test points still open (0.7455ms)
+✔ containment totals segments plus the supplied allowance and gives each circuit a cable length rounded up (2.0989ms)
+✔ a segment length of 1.005 is read exactly and rounds up (0.2419ms)
+✔ electrical form derives a plan-linked route from live geometry and reports supplied fill and clearance checks (2.3769ms)
+✔ containment references without their measured values are refused (0.3465ms)
+✔ bad containment values are refused in plain words naming the row and field (0.8013ms)
+✔ blank containment rows are skipped and an older saved draft without them still opens (0.1894ms)
+✔ the load schedule and the board ways are compared with no extra input (1.071ms)
+✔ N-02 form calculates stated-phase connected totals against the sourced threshold and way schedule (0.9451ms)
+✔ N-02 threshold accepts zero with a source and refuses a value without a source (0.6104ms)
+✖ N-02 accepts a sourced zero circuit factor and keeps an absent factor unknown (0.2305ms)
+✖ N-02 accepts a sourced zero child-board feed factor (0.1457ms)
+✔ the join runs only when there are both loads and ways (0.2561ms)
+✔ circuit identity agrees when every drawing and schedule names the same circuits on the same boards (4.2971ms)
+✔ circuit identity reports a mismatch, an unknown circuit, a repeat and a circuit on no drawing or schedule (0.559ms)
+✔ bad identity values are refused in plain words naming the row and field (1.0976ms)
+✔ blank identity rows are skipped and an older saved draft without them still opens (0.4272ms)
+✔ legacy circuit and way records open with phase and equipment marked not stated (0.8437ms)
+✔ legacy board and voltage-run records open with supply, submain and power factor marked not stated (0.677ms)
+✔ board-feed form rolls demand and phases up and adds sourced submain drop to a downstream voltage run (2.6259ms)
+✔ board-feed records refuse a missing listed parent and a cycle with a field-specific message (0.845ms)
+✔ an older saved electrical draft opens with empty cable sizing state (0.1292ms)
+✔ connected load sums per board and across boards (4.3414ms)
+✔ demand applies each supplied diversity factor (0.7377ms)
+✖ a sourced zero circuit diversity factor produces zero demand (0.9807ms)
+✔ a missing factor leaves demand unknown, never zero (0.3068ms)
+✔ a missing factor stays unknown even when later loads have factors (0.3471ms)
+✔ an unknown factor on one board does not hide another board's demand (0.3108ms)
+✔ declared board totals reconcile or are reported (1.6935ms)
+✔ a duplicated circuit is counted once and reported (0.307ms)
+✔ negative, over-1 factors and extra keys are rejected (0.7579ms)
+✔ N-02 reports connected load by stated phase and the largest imbalance against the sourced threshold (4.1091ms)
+✔ N-02 accepts a zero threshold, and an unstated phase makes per-phase totals and balance unknown (0.9306ms)
+✔ N-02 divides a three-phase connected kW total evenly for the displayed balance estimate (0.4778ms)
+✔ a board feed rolls child connected and phase totals up without double-counting the all-board total (1.8118ms)
+✔ a missing child diversity factor leaves its parent demand unknown while connected roll-up remains known (0.4363ms)
+✖ a sourced zero child-board feed diversity factor produces zero parent demand (0.4125ms)
+✔ board feed references must form a tree over listed boards (0.6865ms)
+✔ schedule current uses the typed phase, voltage and power factor without applying a standard value (1.0968ms)
+ℹ tests 85
+ℹ suites 0
+ℹ pass 81
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 869.5893
+
+✖ failing tests:
+
+test at src\studio\industries\electrical\electricalForm.test.ts:820:1
+✖ N-02 accepts a sourced zero circuit factor and keeps an absent factor unknown (0.2305ms)
+  Error: Load 1 diversity factor: enter a value greater than zero.
+      at operandFrom (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.ts:441:27)
+      at optionalOperandFrom (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.ts:455:10)
+      at file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.ts:1083:27
+      at Array.map (<anonymous>)
+      at calculateElectricalForm (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.ts:1082:20)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.test.ts:821:16)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+
+test at src\studio\industries\electrical\electricalForm.test.ts:836:1
+✖ N-02 accepts a sourced zero child-board feed factor (0.1457ms)
+  Error: Board 2 feed diversity factor: enter a value greater than zero.
+      at operandFrom (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.ts:441:27)
+      at optionalOperandFrom (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.ts:455:10)
+      at file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.ts:646:29
+      at Array.flatMap (<anonymous>)
+      at parseBoardFeedRows (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.ts:642:24)
+      at calculateElectricalForm (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.ts:764:22)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.test.ts:837:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+
+test at src\studio\industries\electrical\loadSchedule.test.ts:25:1
+✖ a sourced zero circuit diversity factor produces zero demand (0.9807ms)
+  ZodError: [
+    {
+      "origin": "number",
+      "code": "too_small",
+      "minimum": 0,
+      "inclusive": false,
+      "path": [
+        "loads",
+        0,
+        "diversityFactor",
+        "value"
+      ],
+      "message": "Too small: expected number to be >0"
+    }
+  ]
+      at calculateLoadScheduleDraft (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/loadSchedule.ts:171:42)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/loadSchedule.test.ts:26:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\electrical\loadSchedule.test.ts:177:1
+✖ a sourced zero child-board feed diversity factor produces zero parent demand (0.4125ms)
+  ZodError: [
+    {
+      "origin": "number",
+      "code": "too_small",
+      "minimum": 0,
+      "inclusive": false,
+      "path": [
+        "boardFeeds",
+        1,
+        "diversityFactor",
+        "value"
+      ],
+      "message": "Too small: expected number to be >0"
+    }
+  ]
+      at calculateLoadScheduleDraft (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/loadSchedule.ts:171:42)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/loadSchedule.test.ts:178:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+N-02 focused tests exit=1

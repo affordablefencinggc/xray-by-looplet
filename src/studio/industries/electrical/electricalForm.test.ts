@@ -817,6 +817,38 @@ test("N-02 threshold accepts zero with a source and refuses a value without a so
   assert.throws(() => calculateElectricalForm(form({ loads, boards: [{ ...jboard, phaseBalanceThreshold: op("101", "Synthetic balance schedule, revision A") }] })), /phase-balance threshold: enter a percentage from 0 to 100/);
 });
 
+test("N-02 accepts a sourced zero circuit factor and keeps an absent factor unknown", () => {
+  const zero = calculateElectricalForm(form({
+    loads: [{ ...jload("C1", "DB-1"), diversityFactor: op("0", "Synthetic demand schedule, revision A") }],
+  }));
+  assert.equal(zero.loadSchedule!.connectedKw, 2);
+  assert.equal(zero.loadSchedule!.demandKw, 0);
+
+  const missing = calculateElectricalForm(form({ loads: [jload("C1", "DB-1")] }));
+  assert.equal(missing.loadSchedule!.connectedKw, 2);
+  assert.equal(missing.loadSchedule!.demandKw, null);
+
+  assert.throws(() => calculateElectricalForm(form({
+    loads: [{ ...jload("C1", "DB-1"), diversityFactor: op("0", "") }],
+  })), /Load 1 diversity factor: enter the source reference/);
+});
+
+test("N-02 accepts a sourced zero child-board feed factor", () => {
+  const result = calculateElectricalForm(form({
+    loads: [{ ...jload("C1", "SB-2"), diversityFactor: op("1", "Synthetic circuit demand, revision A") }],
+    boards: [
+      { ...jboard, boardId: "MB-1", feedType: "supply", feedFromBoardId: "" },
+      { ...jboard, boardId: "SB-2", feedType: "board", feedFromBoardId: "MB-1", feedDiversityFactor: op("0", "Synthetic feeder schedule, revision A") },
+    ],
+  }));
+  const main = result.loadSchedule!.boards.find((board) => board.boardId === "MB-1")!;
+  const sub = result.loadSchedule!.boards.find((board) => board.boardId === "SB-2")!;
+  assert.equal(sub.demandKw, 2);
+  assert.equal(main.connectedKw, 2);
+  assert.equal(main.demandKw, 0);
+  assert.equal(result.loadSchedule!.demandKw, 0);
+});
+
 test("the join runs only when there are both loads and ways", () => {
   assert.equal(calculateElectricalForm(form({ loads: [jload("C1", "DB-1")] })).circuitBoardJoin, null);
   assert.equal(calculateElectricalForm(form({ boards: [jboard], assignments: [jway("DB-1", "C1", "1")] })).circuitBoardJoin, null);
