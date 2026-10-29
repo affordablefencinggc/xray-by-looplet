@@ -70,6 +70,7 @@ const VIEW_ONLY: Record<string, string> = {
   "lib/cadView.server.ts": "server side of the CAD preview; nothing stored",
   "studio/cadView.ts": "builds a CAD preview; no caller passes a signal, so it cannot be cancelled",
   "studio/sheetSuggestionsPdf.ts": "suggests sheet names; applied only when the person accepts",
+  "studio/sheetOcr.ts": "reads a scanned page by OCR for a suggested sheet name; applied only when the person accepts",
   "studio/sourceBuilding.ts": "fetches a building model for display",
 };
 // The operations above that store the person's work and have no test of their own that proves a cancelled run leaves it untouched. This list can only shrink.
