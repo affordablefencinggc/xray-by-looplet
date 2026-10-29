@@ -1,0 +1,169 @@
+{
+  "note": "Each break was applied alone to the committed source at 93ae1877b (unchanged at 6007838b1 for these files except PreliminariesSection.tsx and priceBooks.css, which no mutation touches), preliminaries.test.ts was run, and the file was restored. Every break turned at least one test red.",
+  "total": 13,
+  "red": 13,
+  "mutations": [
+    {
+      "file": "src/studio/pricing/preliminaries.ts",
+      "test": "src/studio/pricing/preliminaries.test.ts",
+      "name": "a percentage rounds down",
+      "from": "  return (numerator + denominator - 1n) / denominator;",
+      "to": "  return numerator / denominator;",
+      "failCount": 5,
+      "failingTests": [
+        "E-15 percent: an item can be a percentage of the measured cost in its own currency and tax group, rounded up to the cent",
+        "E-15 percent: the item composes exactly as a fixed item of the amount it works out to",
+        "E-15 percent: the amount follows the measured lines, and an item with no measured lines in its group is refused",
+        "E-15 items: the breakdown lists each preliminary under its subtotal as detail, and the rows still reconcile",
+        "E-15 items: the sealed quote PDF prints each preliminary item, indented under its subtotal"
+      ]
+    },
+    {
+      "file": "src/studio/pricing/preliminaries.ts",
+      "test": "src/studio/pricing/preliminaries.test.ts",
+      "name": "the base ignores its decimals",
+      "from": "denominator = 10n ** BigInt(base.decimals) * 10000n;",
+      "to": "denominator = 100n * 10000n;",
+      "failCount": 1,
+      "failingTests": [
+        "E-15 percent: an item can be a percentage of the measured cost in its own currency and tax group, rounded up to the cent"
+      ]
+    },
+    {
+      "file": "src/studio/pricing/preliminaries.ts",
+      "test": "src/studio/pricing/preliminaries.test.ts",
+      "name": "the base takes every currency",
+      "from": "    const key = groupKey(line as Pick<Preliminary, \"currency\" | \"taxBasis\" | \"taxPercent\">), seen = bases.get(key);",
+      "to": "    const key = groupKey({ currency: \"AUD\", taxBasis: \"exclusive\", taxPercent: 10 } as Pick<Preliminary, \"currency\" | \"taxBasis\" | \"taxPercent\">), seen = bases.get(key);",
+      "failCount": 5,
+      "failingTests": [
+        "E-15 percent: an item can be a percentage of the measured cost in its own currency and tax group, rounded up to the cent",
+        "E-15 percent: the item composes exactly as a fixed item of the amount it works out to",
+        "E-15 percent: the amount follows the measured lines, and an item with no measured lines in its group is refused",
+        "E-15 items: the breakdown lists each preliminary under its subtotal as detail, and the rows still reconcile",
+        "E-15 items: the sealed quote PDF prints each preliminary item, indented under its subtotal"
+      ]
+    },
+    {
+      "file": "src/studio/pricing/preliminaries.ts",
+      "test": "src/studio/pricing/preliminaries.test.ts",
+      "name": "the base is before escalation",
+      "from": "bases.set(key, { minor: (seen?.minor ?? 0n) + BigInt(line.escalatedMinor), decimals: line.decimals });",
+      "to": "bases.set(key, { minor: (seen?.minor ?? 0n) + BigInt(line.baseMinor), decimals: line.decimals });",
+      "failCount": 5,
+      "failingTests": [
+        "E-15 percent: an item can be a percentage of the measured cost in its own currency and tax group, rounded up to the cent",
+        "E-15 percent: the item composes exactly as a fixed item of the amount it works out to",
+        "E-15 percent: the amount follows the measured lines, and an item with no measured lines in its group is refused",
+        "E-15 items: the breakdown lists each preliminary under its subtotal as detail, and the rows still reconcile",
+        "E-15 items: the sealed quote PDF prints each preliminary item, indented under its subtotal"
+      ]
+    },
+    {
+      "file": "src/studio/pricing/preliminaries.ts",
+      "test": "src/studio/pricing/preliminaries.test.ts",
+      "name": "an empty group is not refused",
+      "from": "    if (!found || found.minor <= 0n) throw Error(`No measured lines are priced in ${groupName(item)}, so a percentage has nothing to apply to.`);\n",
+      "to": "",
+      "failCount": 1,
+      "failingTests": [
+        "E-15 percent: the amount follows the measured lines, and an item with no measured lines in its group is refused"
+      ]
+    },
+    {
+      "file": "src/studio/pricing/preliminaries.ts",
+      "test": "src/studio/pricing/preliminaries.test.ts",
+      "name": "a percentage item may carry an amount",
+      "from": "  if (item.kind === \"percent-of-measured\" && (item.amount !== undefined || item.weeklyRate !== undefined || item.weeks !== undefined))",
+      "to": "  if (false)",
+      "failCount": 1,
+      "failingTests": [
+        "E-15 percent: the item needs its percentage and nothing else; zero, more than 100 and three decimals are refused"
+      ]
+    },
+    {
+      "file": "src/studio/pricing/preliminaries.ts",
+      "test": "src/studio/pricing/preliminaries.test.ts",
+      "name": "the basis text drops the base",
+      "from": "basis: `${item.percent}% of measured ${item.currency} ${formatMinor(base.minor, base.decimals)}` });",
+      "to": "basis: `${item.percent}% of measured` });",
+      "failCount": 3,
+      "failingTests": [
+        "E-15 percent: an item can be a percentage of the measured cost in its own currency and tax group, rounded up to the cent",
+        "E-15 items: the breakdown lists each preliminary under its subtotal as detail, and the rows still reconcile",
+        "E-15 items: the sealed quote PDF prints each preliminary item, indented under its subtotal"
+      ]
+    },
+    {
+      "file": "src/studio/pricing/estimateComposition.ts",
+      "test": "src/studio/pricing/preliminaries.test.ts",
+      "name": "items are added to the reconciling sum",
+      "from": "  const sum = rows.filter(r => r.kind !== \"item\").reduce((s, r) => s + r.minor, 0);",
+      "to": "  const sum = rows.reduce((s, r) => s + r.minor, 0);",
+      "failCount": 2,
+      "failingTests": [
+        "the breakdown lists preliminaries on their own line and still reconciles to the total",
+        "E-15 items: the breakdown lists each preliminary under its subtotal as detail, and the rows still reconcile"
+      ]
+    },
+    {
+      "file": "src/studio/pricing/estimateComposition.ts",
+      "test": "src/studio/pricing/preliminaries.test.ts",
+      "name": "items are not checked against their subtotal",
+      "from": "  if (group.components.some(c => c.items && c.items.reduce((s, item) => s + item.minor, 0) !== c.baseMinor)) return false;\n",
+      "to": "",
+      "failCount": 1,
+      "failingTests": [
+        "E-15 items: a changed item amount fails the check; a group sealed before items were listed still verifies and prints its old rows"
+      ]
+    },
+    {
+      "file": "src/studio/pricing/estimateComposition.ts",
+      "test": "src/studio/pricing/preliminaries.test.ts",
+      "name": "items are not listed",
+      "from": "    for (const item of c.items ?? []) rows.push(",
+      "to": "    for (const item of [] as typeof c.items & []) rows.push(",
+      "failCount": 2,
+      "failingTests": [
+        "E-15 items: the breakdown lists each preliminary under its subtotal as detail, and the rows still reconcile",
+        "E-15 items: the sealed quote PDF prints each preliminary item, indented under its subtotal"
+      ]
+    },
+    {
+      "file": "src/studio/pricing/estimateComposition.ts",
+      "test": "src/studio/pricing/preliminaries.test.ts",
+      "name": "a converted item is not marked with its currency",
+      "from": ", ...(converted ? { currency: c.currency } : {}) });",
+      "to": " });",
+      "failCount": 2,
+      "failingTests": [
+        "E-15 items: the breakdown lists each preliminary under its subtotal as detail, and the rows still reconcile",
+        "E-15 items: the sealed quote PDF prints each preliminary item, indented under its subtotal"
+      ]
+    },
+    {
+      "file": "src/studio/pricing/estimateComposition.ts",
+      "test": "src/studio/pricing/preliminaries.test.ts",
+      "name": "items are not kept on the component",
+      "from": "{ preliminary: true as const, items: source.items }",
+      "to": "{ preliminary: true as const }",
+      "failCount": 3,
+      "failingTests": [
+        "E-15 items: the breakdown lists each preliminary under its subtotal as detail, and the rows still reconcile",
+        "E-15 items: a changed item amount fails the check; a group sealed before items were listed still verifies and prints its old rows",
+        "E-15 items: the sealed quote PDF prints each preliminary item, indented under its subtotal"
+      ]
+    },
+    {
+      "file": "src/studio/pricing/quotePdf.ts",
+      "test": "src/studio/pricing/preliminaries.test.ts",
+      "name": "the PDF prints a converted item in the group currency",
+      "from": "text(`${row.currency ?? group.currency} ${row.amount}`, cols[4].x, 9);",
+      "to": "text(`${group.currency} ${row.amount}`, cols[4].x, 9);",
+      "failCount": 1,
+      "failingTests": [
+        "E-15 items: the sealed quote PDF prints each preliminary item, indented under its subtotal"
+      ]
+    }
+  ]
+}
