@@ -1,0 +1,110 @@
+✔ an empty worksheet reports nothing at all, not a zero (9.0919ms)
+✔ RFIs are counted by status and an open one past its due date is overdue by whole days (5.0226ms)
+✔ a question on a superseded revision, an unknown drawing and out-of-order dates are reported (0.8667ms)
+✔ the date is the one typed: an RFI due today is not overdue, and the clock is never read (0.475ms)
+✔ bad values are refused in plain words naming the row and field (1.8021ms)
+✔ blank rows are skipped, and an RFI count is not changed by them (0.5588ms)
+✔ the stored form schema is strict, and the screen helper never throws (2.2944ms)
+✔ calculating does not change the form it is given (0.2575ms)
+✔ the project records list each registered drawing with its revisions, their status and the confirmed current issue (0.1857ms)
+✖ an RFI linked to a superseded register issue is reported against the register's current issue, with no typed drawing list (1.3634ms)
+✖ the register decides the current issue of a linked drawing: a typed current revision for it is not used (0.4657ms)
+✖ a link to an issue no longer in the register, and a drawing with no confirmed current issue, are reported in words (0.3963ms)
+✔ without the project records a linked RFI is not trusted: it is reported as missing from the register (0.2009ms)
+✔ a draft saved before RFIs could be linked still opens, unlinked (0.2768ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 11
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 338.5513
+
+✖ failing tests:
+
+test at src\studio\industries\construction\constructionForm.test.ts:119:1
+✖ an RFI linked to a superseded register issue is reported against the register's current issue, with no typed drawing list (1.3634ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      {
+  -     askedRevision: 'P1',
+  -     currentRevision: 'P2',
+        drawingId: 'A-101',
+  +     kind: 'unknown-drawing',
+  -     kind: 'superseded-revision',
+        rfiId: 'RFI-1'
+      }
+    ]
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/constructionForm.test.ts:121:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { kind: 'unknown-drawing', rfiId: 'RFI-1', drawingId: 'A-101' } ],
+    expected: [ { kind: 'superseded-revision', rfiId: 'RFI-1', drawingId: 'A-101', askedRevision: 'P1', currentRevision: 'P2' } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\industries\construction\constructionForm.test.ts:125:1
+✖ the register decides the current issue of a linked drawing: a typed current revision for it is not used (0.4657ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   {
+  +     drawingId: 'A-101',
+  +     kind: 'unknown-drawing',
+  +     rfiId: 'RFI-1'
+  +   }
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/constructionForm.test.ts:127:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { kind: 'unknown-drawing', rfiId: 'RFI-1', drawingId: 'A-101' } ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\industries\construction\constructionForm.test.ts:131:1
+✖ a link to an issue no longer in the register, and a drawing with no confirmed current issue, are reported in words (0.3963ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'linked-revision-missing',
+  +   'unknown-drawing',
+      'current-revision-unconfirmed'
+    ]
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/constructionForm.test.ts:133:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'linked-revision-missing', 'unknown-drawing', 'current-revision-unconfirmed' ],
+    expected: [ 'linked-revision-missing', 'current-revision-unconfirmed' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
