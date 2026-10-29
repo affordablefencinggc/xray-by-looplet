@@ -7,8 +7,10 @@ import type { ModelPartAssociationDisplay } from "./TakeoffItemsView";
 import type { TakeoffMeasurement } from "./takeoffItems.ts";
 import type { SourceModelPartOption } from "./SourceModelPartsContext.tsx";
 import { getModelPartAssociationState, modelPartExportReferences } from "./takeoffModelPartAssociation.ts";
+import { itemAreaBases } from "./takeoffAreaBasis.ts";
 import { WORKSHEET_PLACE, classificationFor, classificationReport, classificationTree, itemClassificationState, classificationCells, orderedTree, readClassificationHierarchy, type ClassificationRead } from "./takeoffClassification.ts";
 import "./takeoffClassification.css";
+import "./takeoffAreaBasis.css";
 import { industryDraftKey } from "./industries/draftStorage.ts";
 import { previewBulkAssign, previewBulkClassify } from "./takeoffBulk.ts";
 import { groupBreakdown, groupNames, previewReclassify } from "./takeoffTrades.ts";
@@ -100,6 +102,8 @@ export function TakeoffItemsPanel() {
   const classification = useMemo(() => classificationReport(totals, classificationNodes), [totals, classificationNodes]);
   // T-06: totals by trade and by work package, from the same item totals (overlap holds and exclusions already applied).
   const groupBreakdowns = useMemo(() => ({ trade: groupBreakdown(totals, "trade"), workPackage: groupBreakdown(totals, "workPackage") }), [totals]);
+  // T-05: what each area item's counted areas rest on, from the same totals (overlap holds and exclusions already applied).
+  const areaBases = useMemo(() => itemAreaBases(totals, measurements), [totals, measurements]);
   const itemGroupNames = useMemo(() => ({ trade: groupNames(job.takeoffItems ?? [], "trade"), workPackage: groupNames(job.takeoffItems ?? [], "workPackage") }), [job.takeoffItems]);
   const classificationOptions = useMemo(() => classificationNodes ? orderedTree(classificationNodes) : [], [classificationNodes]);
   const classificationStates = useMemo(() => new Map(classification.items.map((state) => [state.itemId, state])), [classification]);
@@ -314,6 +318,7 @@ export function TakeoffItemsPanel() {
       onBulkClassify={bulkClassify}
       groupBreakdowns={groupBreakdowns}
       groupNames={itemGroupNames}
+      areaBases={areaBases}
       previewReclassify={(itemIds, change) => previewReclassify(totals, itemIds, change)}
       onReclassify={reclassifyTakeoffItems}
       takeoffUndo={takeoffUndo}

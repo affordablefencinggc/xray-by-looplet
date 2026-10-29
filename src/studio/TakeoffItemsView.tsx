@@ -6,6 +6,7 @@ import type { PublishedSourceModel, SourceModelPartOption } from "./SourceModelP
 import type {
   MeasurementEntityType,
   MeasurementKind,
+  TakeoffAreaBasis,
   TakeoffItemDraft,
   TakeoffMeasurement,
   TakeoffTotals,
@@ -18,6 +19,7 @@ import type { CalibrationLineage } from "./calibrationRevision.ts";
 import type { ClassificationRead, ClassificationReport, ItemClassificationState, TreeNode, UnitQuantity } from "./takeoffClassification.ts";
 import type { BulkAssignPreview, BulkClassifyRow, MeasurementRef } from "./takeoffBulk.ts";
 import type { GroupBreakdown, GroupField, ReclassifyChange, ReclassifyPreview } from "./takeoffTrades.ts";
+import type { ItemAreaBasis } from "./takeoffAreaBasis.ts";
 
 /** T-06 words; kept here (not imported) so this view stays free of the takeoff rules, as its render test compiles it alone. */
 const GROUP_NOUN: Record<GroupField, string> = { trade: "trade", workPackage: "work package" };
@@ -114,6 +116,8 @@ export type TakeoffItemsViewProps = {
   onBulkClassify?: (itemIds: string[], nodeKey: string | null) => boolean;
   /** T-06: each item's trade and work package, the totals by each, and moving items between them as one undoable step. Optional so older callers still render. */
   groupBreakdowns?: { trade: GroupBreakdown; workPackage: GroupBreakdown };
+  /** T-05: what each area item's counted areas rest on (plan areas, sloped roof surfaces or both). Optional so older callers still render. */
+  areaBases?: ReadonlyMap<string, ItemAreaBasis>;
   groupNames?: { trade: readonly string[]; workPackage: readonly string[] };
   previewReclassify?: (itemIds: string[], change: ReclassifyChange) => ReclassifyPreview;
   onReclassify?: (itemIds: string[], change: ReclassifyChange) => boolean;
@@ -325,6 +329,7 @@ export function TakeoffItemsView(props: TakeoffItemsViewProps) {
                           Sheet {row.sheet + 1}: {show(row.quantity, total.unit)}
                         </span>
                       ))}
+                  {props.areaBases?.get(total.item.id) && <ItemAreaBasisNote basis={props.areaBases.get(total.item.id)!} show={show} />}
                   {total.uncounted > 0 && (
                     <span className="takeoff-warning">{total.uncounted} not counted yet (see below)</span>
                   )}
@@ -509,6 +514,7 @@ export function TakeoffItemsView(props: TakeoffItemsViewProps) {
                         {measurement.quantity === null
                           ? <span className="takeoff-warning" title={measurement.reason ?? undefined}>not counted</span>
                           : <>{show(measurement.quantity, measurement.unit)}</>}
+                        {measurement.areaBasis && <AreaBasisNote basis={measurement.areaBasis} />}
                         {overlap.status !== "clear" && <small className={overlap.status === "needs-review" || overlap.status === "scan-incomplete" || overlap.status === "excluded-duplicate" ? "takeoff-warning" : "takeoff-muted"}>{overlapStatus[overlap.status]}</small>}
                       </td>
                       <td>
@@ -591,6 +597,32 @@ export function TakeoffItemsView(props: TakeoffItemsViewProps) {
       </footer>
     </section>
   );
+}
+
+/** T-05: what an area's quantity rests on, printed under it. An area without a quantity says why its basis is not established. */
+function AreaBasisNote({ basis }: { basis: TakeoffAreaBasis }) {
+  if (basis.basis === "plan") return <small className="takeoff-muted" data-area-basis="plan">Plan area</small>;
+  if (basis.basis === "sloped-surface") {
+    const pitch = basis.pitchDegrees === null ? "" : ` at ${Number(basis.pitchDegrees.toFixed(2))}° pitch`;
+    return <small className="takeoff-muted" data-area-basis="sloped-surface">{`Sloped roof surface${pitch}`}</small>;
+  }
+  return <small className="takeoff-warning" data-area-basis="not-established">
+    {basis.projectedAreaM2 === null ? "Basis not established" : "Roof surface not established: the plan area is not the quantity"}
+  </small>;
+}
+
+/** T-05: what an item's counted areas rest on; an item that adds plan areas and sloped roof surfaces is flagged. */
+function ItemAreaBasisNote({ basis, show }: { basis: ItemAreaBasis; show: (quantity: number, unit: string) => string }) {
+  if (basis.mixed) {
+    const plan = `${basis.plan.count} plan ${basis.plan.count === 1 ? "area" : "areas"} (${show(basis.plan.areaM2, "m²")})`;
+    const sloped = `${basis.sloped.count} sloped roof ${basis.sloped.count === 1 ? "surface" : "surfaces"} (${show(basis.sloped.areaM2, "m²")})`;
+    return <span className="takeoff-warning" data-item-area-basis="mixed">
+      {`Adds ${plan} and ${sloped}. A plan area and a sloped roof surface are different measures: check that this item should add them.`}
+    </span>;
+  }
+  return basis.plan.count > 0
+    ? <span className="takeoff-muted" data-item-area-basis="plan">Basis: plan area</span>
+    : <span className="takeoff-muted" data-item-area-basis="sloped-surface">Basis: sloped roof surface</span>;
 }
 
 function ModelPartLinkControl({
