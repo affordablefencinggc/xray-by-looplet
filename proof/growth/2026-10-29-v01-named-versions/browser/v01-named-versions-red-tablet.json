@@ -1,0 +1,72 @@
+{
+  "schema": "xray.v01.named-versions/v1",
+  "baseUrl": "http://127.0.0.1:8126/",
+  "mode": "red",
+  "startedAt": "2026-10-29T10:37:27.233Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "rates": {
+      "path": "proof/growth/2026-10-22-b03-duplicate-price-books/fixtures/b03-rates.csv",
+      "sha256": "ec7e6a50031093d7a69efed645ad8007f375b28732fd11eb4b0adb578631d807"
+    },
+    "plan": {
+      "path": "proof/growth/2026-10-25-plan-trace-always-ask/fixture/Synthetic-Printed-Scale-Plan.pdf",
+      "sha256": "c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198"
+    }
+  },
+  "source": {
+    "commit": "082a404960d35965ec2b976d138705f0d93d07b0",
+    "subject": "proof(B-09,V-03,Z-07,Q-12,B-10): a full project handed over as a downloaded backup and restored into a fresh profile, every record compared and every left-behind family named on screen; Q-12 import refusal in words; B-10 re-run after ProjectBackups.tsx changed # checkpoint: b09-q12-b10-proof",
+    "changes": "M src/studio/workspaceRestorePlan.ts"
+  },
+  "runs": [],
+  "screenshots": [
+    {
+      "kind": "Backups lists the two named versions of the project",
+      "file": "runs-red/tablet-834x1112/00-two-named-versions-listed.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 91424,
+      "sha256": "f7d1386d65fd2a8fdc2bf8da9faef4c4c46d53e181f9ff5b32cb151f04bca82c"
+    },
+    {
+      "kind": "the restore review of 'Issued for quote' against the open later version",
+      "file": "runs-red/tablet-834x1112/01-versions-listed-restoring-issued.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 99654,
+      "sha256": "3da7bb33de67a304324d43b3254745590e8ea1714c9f78c48f7c3cd345536f75"
+    },
+    {
+      "kind": "version 'Issued for quote' reopened: its project name, sheet name and drawing",
+      "file": "runs-red/tablet-834x1112/02-issued-version-open.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 94340,
+      "sha256": "fb5d95898a15f69d933e365a52d935733727a510eac9124a44c65662270aa4c5"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "versionsListed": {
+    "tablet-834x1112": [
+      "Revised after site visit",
+      "Issued for quote"
+    ]
+  },
+  "failure": "the supplier price books and priced worksheet are byte for byte version 1's\n+ actual - expected\n\n+ '{\"schema\":\"xray.price-books/v1\",\"jobId\":\"job-f6f12467-cfe8-4ee5-aa22-2af54bfe67e3\",\"revision\":3,\"books\":[{\"id\":\"bb6fe14b-ed85-4efe-a536-9063c7d13e1c\",\"name\":\"QA supplier rates\",\"archived\":false,\"revisions\":[{\"metadata\":{\"supplier\":\"QA synthetic supplier\",\"currency\":\"AUD\",\"amountDecimals\":2,\"taxBasis\":\"exclusive\",\"taxPercent\":10,\"effectiveDate\":\"2026-10-29\",\"sourceReference\":\"Synthetic V-01 fixture\"},\"source\":{\"fileName\":\"b03-rates.csv\",\"sha256\":\"ec7e6a50031093d7a69efed645ad8007f375b28732fd11eb4b0adb578631d807\",\"sizeBytes\":136,\"delimiter\":\",\",\"kind\":\"csv\",\"headerRow\":1,\"headers\":[\"Code\",\"Description\",\"Unit\",\"Rate\"],\"mapping\":{\"stockCode\":0,\"description\":1,\"unit\":2,\"rate\":3}},\"rows\":[{\"sourceLine\":2,\"stockCode\":\"QA-POST\",\"description\":\"Synthetic treated pine post 100x100x2400mm\",\"unit\":\"ea\",\"rate\":18.5},{\"sourceLine\":3,\"stockCode\":\"QA-PALING\",\"description\":\"Synthetic paling 150x12x1800mm\",\"unit\":\"ea\",\"rate\":3}],\"revision\":1,\"importedAt\":\"2026-10-29T10:37:37.111Z\"}]}],\"worksheet\":[{\"id\":\"295803ca-1633-4102-91f7-ea4d8136a105\",\"bookId\":\"bb6fe14b-ed85-4efe-a536-9063c7d13e1c\",\"bookRevision\":1,\"sourceLine\":2,\"quantity\":\"2\",\"addedAt\":\"2026-10-29T10:37:39.227Z\"},{\"id\":\"0e6936c5-2e95-4536-ba77-ad0016852d31\",\"bookId\":\"bb6fe14b-ed85-4efe-a536-9063c7d13e1c\",\"bookRevision\":1,\"sourceLine\":2,\"quantity\":\"5\",\"addedAt\":\"2026-10-29T10:37:46.244Z\"}]}'\n- '{\"schema\":\"xray.price-books/v1\",\"jobId\":\"job-f6f12467-cfe8-4ee5-aa22-2af54bfe67e3\",\"revision\":2,\"books\":[{\"id\":\"bb6fe14b-ed85-4efe-a536-9063c7d13e1c\",\"name\":\"QA supplier rates\",\"archived\":false,\"revisions\":[{\"metadata\":{\"supplier\":\"QA synthetic supplier\",\"currency\":\"AUD\",\"amountDecimals\":2,\"taxBasis\":\"exclusive\",\"taxPercent\":10,\"effectiveDate\":\"2026-10-29\",\"sourceReference\":\"Synthetic V-01 fixture\"},\"source\":{\"fileName\":\"b03-rates.csv\",\"sha256\":\"ec7e6a50031093d7a69efed645ad8007f375b28732fd11eb4b0adb578631d807\",\"sizeBytes\":136,\"delimiter\":\",\",\"kind\":\"csv\",\"headerRow\":1,\"headers\":[\"Code\",\"Description\",\"Unit\",\"Rate\"],\"mapping\":{\"stockCode\":0,\"description\":1,\"unit\":2,\"rate\":3}},\"rows\":[{\"sourceLine\":2,\"stockCode\":\"QA-POST\",\"description\":\"Synthetic treated pine post 100x100x2400mm\",\"unit\":\"ea\",\"rate\":18.5},{\"sourceLine\":3,\"stockCode\":\"QA-PALING\",\"description\":\"Synthetic paling 150x12x1800mm\",\"unit\":\"ea\",\"rate\":3}],\"revision\":1,\"importedAt\":\"2026-10-29T10:37:37.111Z\"}]}],\"worksheet\":[{\"id\":\"295803ca-1633-4102-91f7-ea4d8136a105\",\"bookId\":\"bb6fe14b-ed85-4efe-a536-9063c7d13e1c\",\"bookRevision\":1,\"sourceLine\":2,\"quantity\":\"2\",\"addedAt\":\"2026-10-29T10:37:39.227Z\"}]}'\n @ v01-named-versions.mjs:167:12",
+  "finishedAt": "2026-10-29T10:37:56.384Z"
+}

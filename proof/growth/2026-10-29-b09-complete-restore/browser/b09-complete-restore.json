@@ -1,0 +1,464 @@
+{
+  "schema": "xray.b09.complete-restore/v1",
+  "baseUrl": "http://127.0.0.1:8126/",
+  "mode": "green",
+  "startedAt": "2026-10-29T10:15:24.861Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "rates": {
+      "path": "proof/growth/2026-10-22-b03-duplicate-price-books/fixtures/b03-rates.csv",
+      "sha256": "ec7e6a50031093d7a69efed645ad8007f375b28732fd11eb4b0adb578631d807"
+    },
+    "plan": {
+      "path": "proof/growth/2026-10-25-plan-trace-always-ask/fixture/Synthetic-Printed-Scale-Plan.pdf",
+      "sha256": "c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198"
+    }
+  },
+  "source": {
+    "commit": "2cd5f5a2f6c193aefa5fdab1c9465c6ed0b1fe56",
+    "subject": "fix(q12): a file that is not a backup, opened through Import backup, is refused in plain words instead of the JSON parser's sentence; nothing is imported # checkpoint: q12-h0",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "found": {
+        "sender": {
+          "keys": 24,
+          "rows": {
+            "materials": 1,
+            "chat": 1,
+            "context-log": 1,
+            "assistant-files": 1,
+            "work-packets": 1,
+            "sites": 1
+          },
+          "plans": [
+            {
+              "name": "Garden-plan.pdf",
+              "sha256": "c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198"
+            }
+          ],
+          "photos": [
+            {
+              "name": "gate-post.png",
+              "sha256": "497790947d4666760ce38f3c00e852c71fdb66cae849bae8e9ede352719e1581"
+            }
+          ],
+          "job": {
+            "id": "job-cfcf2f91-014c-4ffd-9d92-3559b0f2c41f",
+            "name": "New project",
+            "revision": 3
+          }
+        },
+        "screenNotIncluded": "What this package includes Current job, document workspaces, calibration, measurements, annotations and evidence; saved design, sheet layout, quantities, recipes, reviews, materials, reference rates and recorded model views; every referenced original plan and photo. Missing or corrupt originals or recorded views block the backup. Not included: Assistant conversations, tool history, task records, attached files and context notes (they stay on this device) Separate construction-runtime jobs and their history Saved site models Framing defaults (set them again after restoring) The workspace colour, panel layout and the last screen shown 3D view display settings (section cuts and hidden layers) Source-model location notes and appearance settings Project reference rates, unless you choose to restore them in the restore review Unsaved form edits, the design's undo history, accounts and credentials New v4 packages also include saved source sheet names, order and archive state, supplier price books and their priced worksheet, recorded model views, and 3D issue records with comment threads. Existing v2 and v3 packages can still be reviewed and restored; older v1 packages can be inspected and imported but not restored. Import adds a verified package to this library. Review a v2 snapshot before restoring it; restoration preserves a recovery copy and reloads the workspace. Stored backups are not cloud sync or a staff delivery receipt.",
+        "package": {
+          "file": "Handoff package B-09.xray-backup.json",
+          "bytes": 34262,
+          "sha256": "f6444f3e663dbf2dc1c3040a512ee216ecbca1218edf60275c7750daa604029d"
+        },
+        "contentsList": [
+          "Job, document workspaces, measurements and evidence",
+          "Architectural design and sheet layout",
+          "BOM and review state",
+          "Component inventory",
+          "Fencing recipes",
+          "Source takeoff and material rates",
+          "Connection review",
+          "Project materials and evidence",
+          "Project reference price sheet (unapplied)",
+          "Source sheet names, order and archive state",
+          "Supplier price books and priced worksheet",
+          "Industry drafts"
+        ],
+        "recipientScreen": "X-Ray workspace Restore project Restored project and original files verified. Open the workspace to continue. Open workspace Retry Download requested backup Download recovery copy",
+        "recipient": {
+          "keys": 13,
+          "rows": {
+            "materials": 1,
+            "chat": 0,
+            "context-log": 0,
+            "assistant-files": 0,
+            "work-packets": 0,
+            "sites": 0
+          },
+          "plans": [
+            {
+              "name": "Garden-plan.pdf",
+              "sha256": "c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198"
+            }
+          ],
+          "photos": [
+            {
+              "name": "gate-post.png",
+              "sha256": "497790947d4666760ce38f3c00e852c71fdb66cae849bae8e9ede352719e1581"
+            }
+          ],
+          "job": {
+            "id": "job-cfcf2f91-014c-4ffd-9d92-3559b0f2c41f",
+            "name": "New project",
+            "revision": 3
+          },
+          "ownProjectKept": "job-84ae03cb-d4d8-43b9-a2a0-6bf2578df0e2"
+        },
+        "familiesNotCarried": [
+          "xray.model-section/v1:<id>:...",
+          "xray.model-visibility/v1:<id>:...",
+          "xray:architect:history:v1:<id>",
+          "xray:design-mode:v1:<id>",
+          "xray:framing-defaults:v3:<id>",
+          "xray:last-pane:v1:<id>",
+          "xray:project-workspace-settings:v1:<id>"
+        ],
+        "rowsNotCarried": [
+          "chat (1)",
+          "context-log (1)",
+          "assistant-files (1)",
+          "work-packets (1)",
+          "sites (1)"
+        ],
+        "differentBytes": [
+          "xray.industry-drafts.v1:<id>"
+        ],
+        "identical": [
+          "xray.sheet-lifecycle.v1:[<id>,...]",
+          "xray:architect:v1:<id>",
+          "xray:bom-state:v1:<id>",
+          "xray:component-inventory:v1:<id>",
+          "xray:connection-trial:<id>:...",
+          "xray:fencing-recipe-state:v1:<id>",
+          "xray:price-books:v1:<id>",
+          "xray:reference-price-sheet:v2:<id>",
+          "xray:source-takeoff:v1:<id>:...",
+          "xray:top-row:v2:<id>:...",
+          "xray:top-row:v2:<id>:...",
+          "xray:top-row:v2:<id>:..."
+        ],
+        "recipientLibraryKeepsOwnProject": true,
+        "notCarriedNamedBy": [
+          {
+            "family": "xray.model-section/v1:<id>:...",
+            "named": "3D view display settings",
+            "onScreen": true
+          },
+          {
+            "family": "xray.model-visibility/v1:<id>:...",
+            "named": "3D view display settings",
+            "onScreen": true
+          },
+          {
+            "family": "xray:architect:history:v1:<id>",
+            "named": "undo history",
+            "onScreen": true
+          },
+          {
+            "family": "xray:design-mode:v1:<id>",
+            "named": "workspace colour, panel layout and the last screen shown",
+            "onScreen": true
+          },
+          {
+            "family": "xray:framing-defaults:v3:<id>",
+            "named": "framing defaults",
+            "onScreen": true
+          },
+          {
+            "family": "xray:last-pane:v1:<id>",
+            "named": "workspace colour, panel layout and the last screen shown",
+            "onScreen": true
+          },
+          {
+            "family": "xray:project-workspace-settings:v1:<id>",
+            "named": "workspace colour, panel layout and the last screen shown",
+            "onScreen": true
+          },
+          {
+            "family": "chat (1)",
+            "named": "assistant conversations, tool history, task records, attached files and context notes",
+            "onScreen": true
+          },
+          {
+            "family": "context-log (1)",
+            "named": "assistant conversations, tool history, task records, attached files and context notes",
+            "onScreen": true
+          },
+          {
+            "family": "assistant-files (1)",
+            "named": "assistant conversations, tool history, task records, attached files and context notes",
+            "onScreen": true
+          },
+          {
+            "family": "work-packets (1)",
+            "named": "assistant conversations, tool history, task records, attached files and context notes",
+            "onScreen": true
+          },
+          {
+            "family": "sites (1)",
+            "named": "saved site models",
+            "onScreen": true
+          }
+        ]
+      },
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "found": {
+        "sender": {
+          "keys": 24,
+          "rows": {
+            "materials": 1,
+            "chat": 1,
+            "context-log": 1,
+            "assistant-files": 1,
+            "work-packets": 1,
+            "sites": 1
+          },
+          "plans": [
+            {
+              "name": "Garden-plan.pdf",
+              "sha256": "c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198"
+            }
+          ],
+          "photos": [
+            {
+              "name": "gate-post.png",
+              "sha256": "497790947d4666760ce38f3c00e852c71fdb66cae849bae8e9ede352719e1581"
+            }
+          ],
+          "job": {
+            "id": "job-755090d2-0184-4d3c-be64-82528165de40",
+            "name": "New project",
+            "revision": 3
+          }
+        },
+        "screenNotIncluded": "What this package includes Current job, document workspaces, calibration, measurements, annotations and evidence; saved design, sheet layout, quantities, recipes, reviews, materials, reference rates and recorded model views; every referenced original plan and photo. Missing or corrupt originals or recorded views block the backup. Not included: Assistant conversations, tool history, task records, attached files and context notes (they stay on this device) Separate construction-runtime jobs and their history Saved site models Framing defaults (set them again after restoring) The workspace colour, panel layout and the last screen shown 3D view display settings (section cuts and hidden layers) Source-model location notes and appearance settings Project reference rates, unless you choose to restore them in the restore review Unsaved form edits, the design's undo history, accounts and credentials New v4 packages also include saved source sheet names, order and archive state, supplier price books and their priced worksheet, recorded model views, and 3D issue records with comment threads. Existing v2 and v3 packages can still be reviewed and restored; older v1 packages can be inspected and imported but not restored. Import adds a verified package to this library. Review a v2 snapshot before restoring it; restoration preserves a recovery copy and reloads the workspace. Stored backups are not cloud sync or a staff delivery receipt.",
+        "package": {
+          "file": "Handoff package B-09.xray-backup.json",
+          "bytes": 34262,
+          "sha256": "c1b3158e30e67ba8b1e538abcdf7d95a8288e75579b7f157b929eca864fcf69e"
+        },
+        "contentsList": [
+          "Job, document workspaces, measurements and evidence",
+          "Architectural design and sheet layout",
+          "BOM and review state",
+          "Component inventory",
+          "Fencing recipes",
+          "Source takeoff and material rates",
+          "Connection review",
+          "Project materials and evidence",
+          "Project reference price sheet (unapplied)",
+          "Source sheet names, order and archive state",
+          "Supplier price books and priced worksheet",
+          "Industry drafts"
+        ],
+        "recipientScreen": "X-Ray workspace Restore project Restored project and original files verified. Open the workspace to continue. Open workspace Retry Download requested backup Download recovery copy",
+        "recipient": {
+          "keys": 13,
+          "rows": {
+            "materials": 1,
+            "chat": 0,
+            "context-log": 0,
+            "assistant-files": 0,
+            "work-packets": 0,
+            "sites": 0
+          },
+          "plans": [
+            {
+              "name": "Garden-plan.pdf",
+              "sha256": "c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198"
+            }
+          ],
+          "photos": [
+            {
+              "name": "gate-post.png",
+              "sha256": "497790947d4666760ce38f3c00e852c71fdb66cae849bae8e9ede352719e1581"
+            }
+          ],
+          "job": {
+            "id": "job-755090d2-0184-4d3c-be64-82528165de40",
+            "name": "New project",
+            "revision": 3
+          },
+          "ownProjectKept": "job-c7ae0800-c6ee-497f-94c5-604aba8addbd"
+        },
+        "familiesNotCarried": [
+          "xray.model-section/v1:<id>:...",
+          "xray.model-visibility/v1:<id>:...",
+          "xray:architect:history:v1:<id>",
+          "xray:design-mode:v1:<id>",
+          "xray:framing-defaults:v3:<id>",
+          "xray:last-pane:v1:<id>",
+          "xray:project-workspace-settings:v1:<id>"
+        ],
+        "rowsNotCarried": [
+          "chat (1)",
+          "context-log (1)",
+          "assistant-files (1)",
+          "work-packets (1)",
+          "sites (1)"
+        ],
+        "differentBytes": [
+          "xray.industry-drafts.v1:<id>"
+        ],
+        "identical": [
+          "xray.sheet-lifecycle.v1:[<id>,...]",
+          "xray:architect:v1:<id>",
+          "xray:bom-state:v1:<id>",
+          "xray:component-inventory:v1:<id>",
+          "xray:connection-trial:<id>:...",
+          "xray:fencing-recipe-state:v1:<id>",
+          "xray:price-books:v1:<id>",
+          "xray:reference-price-sheet:v2:<id>",
+          "xray:source-takeoff:v1:<id>:...",
+          "xray:top-row:v2:<id>:...",
+          "xray:top-row:v2:<id>:...",
+          "xray:top-row:v2:<id>:..."
+        ],
+        "recipientLibraryKeepsOwnProject": true,
+        "notCarriedNamedBy": [
+          {
+            "family": "xray.model-section/v1:<id>:...",
+            "named": "3D view display settings",
+            "onScreen": true
+          },
+          {
+            "family": "xray.model-visibility/v1:<id>:...",
+            "named": "3D view display settings",
+            "onScreen": true
+          },
+          {
+            "family": "xray:architect:history:v1:<id>",
+            "named": "undo history",
+            "onScreen": true
+          },
+          {
+            "family": "xray:design-mode:v1:<id>",
+            "named": "workspace colour, panel layout and the last screen shown",
+            "onScreen": true
+          },
+          {
+            "family": "xray:framing-defaults:v3:<id>",
+            "named": "framing defaults",
+            "onScreen": true
+          },
+          {
+            "family": "xray:last-pane:v1:<id>",
+            "named": "workspace colour, panel layout and the last screen shown",
+            "onScreen": true
+          },
+          {
+            "family": "xray:project-workspace-settings:v1:<id>",
+            "named": "workspace colour, panel layout and the last screen shown",
+            "onScreen": true
+          },
+          {
+            "family": "chat (1)",
+            "named": "assistant conversations, tool history, task records, attached files and context notes",
+            "onScreen": true
+          },
+          {
+            "family": "context-log (1)",
+            "named": "assistant conversations, tool history, task records, attached files and context notes",
+            "onScreen": true
+          },
+          {
+            "family": "assistant-files (1)",
+            "named": "assistant conversations, tool history, task records, attached files and context notes",
+            "onScreen": true
+          },
+          {
+            "family": "work-packets (1)",
+            "named": "assistant conversations, tool history, task records, attached files and context notes",
+            "onScreen": true
+          },
+          {
+            "family": "sites (1)",
+            "named": "saved site models",
+            "onScreen": true
+          }
+        ]
+      },
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "sender: the backup saved and what the package includes and does not",
+      "file": "runs/desktop-1280x800/01-sender-backup-saved-and-scope.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 112898,
+      "sha256": "36238164c3abd517f81e82302f57b5b25d023efa349a91063a00e80d50dc32bf"
+    },
+    {
+      "kind": "recipient (fresh profile): the downloaded package imported and reviewed before restoring",
+      "file": "runs/desktop-1280x800/02-recipient-imported-package-reviewed.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 122146,
+      "sha256": "1427a936d97fdd271fc94ff126df8548aafd6dd9db11a422f19fb51d0b02ff52"
+    },
+    {
+      "kind": "recipient: the restored project open",
+      "file": "runs/desktop-1280x800/03-recipient-project-open.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 62625,
+      "sha256": "c17078fab578b54b4df5c84cbb7967f199db35a7a7e642d25e6ea9ce75da39ad"
+    },
+    {
+      "kind": "sender: the backup saved and what the package includes and does not",
+      "file": "runs/tablet-834x1112/01-sender-backup-saved-and-scope.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 114452,
+      "sha256": "c4235bf7686993ad183cd5f0c3f0d0434394eda449db6b6e5cbfcff5e5277a0f"
+    },
+    {
+      "kind": "recipient (fresh profile): the downloaded package imported and reviewed before restoring",
+      "file": "runs/tablet-834x1112/02-recipient-imported-package-reviewed.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 97572,
+      "sha256": "f8e3d135ecf4e789a8d43a7c6f03f1e2e3edbd2c91f4e3ac5bd95b3b2f47b425"
+    },
+    {
+      "kind": "recipient: the restored project open",
+      "file": "runs/tablet-834x1112/03-recipient-project-open.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 58935,
+      "sha256": "5ab7fcf768adb977fbf6d89f170cd3ae7136451057525ad691f9e127c72a3820"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "finishedAt": "2026-10-29T10:16:33.638Z"
+}
