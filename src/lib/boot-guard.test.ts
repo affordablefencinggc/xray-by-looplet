@@ -103,10 +103,13 @@ function workerWorld(network: (url: string) => Promise<Response>, timing: { wait
   const listeners: Record<string, (event: unknown) => void> = {};
   const self = { __xrayShellNetworkWaitMs: timing.waitMs, __xrayShellOfflineHoldMs: timing.holdMs, location: new URL(SITE + "/xray-sw.js"), addEventListener: (type: string, fn: (event: unknown) => void) => { listeners[type] = fn; }, skipWaiting: async () => undefined, clients: { claim: async () => undefined } };
   const fetch = (input: string | { url: string }) => network(keyOf(input));
-  runInNewContext(WORKER_SOURCE, { self, caches, fetch, URL, Request, Response, Headers, Promise, Array, String, Date, setTimeout, clearTimeout });
+  /** Every network wait the worker arms is recorded, so a test can tell "answered at once" from "waited first" without timing. */
+  const waits: number[] = [];
+  const armWait = (fn: () => void, ms: number) => { waits.push(ms); return setTimeout(fn, ms); };
+  runInNewContext(WORKER_SOURCE, { self, caches, fetch, URL, Request, Response, Headers, Promise, Array, String, Date, setTimeout: armWait, clearTimeout });
   const settle = async (p: unknown) => { await p; await new Promise((r) => setTimeout(r, 0)); };
   return {
-    stores,
+    stores, waits,
     async fetchEvent(request: FakeRequest): Promise<{ handled: boolean; response?: Response; error?: Error }> {
       let answer: Promise<Response> | null = null;
       listeners.fetch({ request, respondWith: (p: Promise<Response>) => { answer = p; } });
@@ -189,15 +192,15 @@ test("B05-08 a new worker version removes only its own older copies", async () =
 });
 test("B05-12 a connection that hangs instead of failing: after the wait the kept copy answers, and the next files do not wait again", async () => {
   let mode: "online" | "hang" = "online"; let calls = 0;
-  const w = workerWorld((url) => { calls++; return mode === "online" ? ok("v1:" + url) : new Promise<Response>(() => {}); }, { waitMs: 60, holdMs: 10000 });
+  const w = workerWorld((url) => { calls++; return mode === "online" ? ok("v1:" + url) : new Promise<Response>(() => {}); }, { waitMs: 60, holdMs: 60000 });
   await w.fetchEvent(req("/assets/a.js")); await w.fetchEvent(req("/assets/b.js"));
   mode = "hang";
-  const started = Date.now();
+  const armedBefore = w.waits.length;
   assert.equal(await text(await w.fetchEvent(req("/assets/a.js"))), "v1:" + SITE + "/assets/a.js");
-  assert.ok(Date.now() - started >= 50, "the network was given its wait first");
-  const second = Date.now();
+  assert.deepEqual(w.waits.slice(armedBefore), [60], "the network was given its wait first");
+  const armedAfter = w.waits.length;
   assert.equal(await text(await w.fetchEvent(req("/assets/b.js"))), "v1:" + SITE + "/assets/b.js");
-  assert.ok(Date.now() - second < 40, "the next file is answered from the copy at once");
+  assert.equal(w.waits.length, armedAfter, "the next file is answered from the copy without a wait");
   assert.ok(calls >= 4, "the network is still tried in the background");
 });
 test("B05-13 a hanging connection with no kept copy keeps waiting for the network instead of inventing an answer", async () => {
