@@ -1,0 +1,59 @@
+✔ hours total per cost code and overall, and productivity is quantity per approved hour (3.513ms)
+✔ an unrecorded installed quantity leaves productivity null, never zero (0.2511ms)
+✔ hours add exactly in hundredths, not as floats (0.2061ms)
+✔ a worker over 24 hours in a day is reported but still counted (0.257ms)
+✔ exactly 24 hours in a day is not over (0.119ms)
+✔ the same worker, day and code twice is reported once, and duplicate entry ids are skipped (0.1604ms)
+✔ outputs for an unknown cost code and duplicate output codes are reported; names match as exact text (0.1851ms)
+✔ zero or over-24 hours, three-decimal hours, impossible dates, empty entries and extra keys are rejected, input unchanged (0.9436ms)
+✔ F-10: unapproved hours are counted and shown but productivity uses approved hours only (0.2084ms)
+✖ F-10: an approval dated before the work, a worker approving their own hours and a half-entered approval are reported and not counted as approved (1.0895ms)
+✔ F-10: with no approved hours productivity is null, never a figure from unapproved hours (0.2298ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 10
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 170.8918
+
+✖ failing tests:
+
+test at src\studio\industries\construction\crewTimesheets.test.ts:92:1
+✖ F-10: an approval dated before the work, a worker approving their own hours and a half-entered approval are reported and not counted as approved (1.0895ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+  
+    [
+      {
+        approvedOn: '2026-10-19',
+        entryId: 'E1',
+        kind: 'approved-before-worked',
+  ...
+      {
+  -     entryId: 'E2',
+  -     kind: 'self-approved',
+  -     worker: 'Bob'
+  -   },
+  -   {
+        entryId: 'E3',
+        kind: 'approval-incomplete'
+      }
+    ]
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/crewTimesheets.test.ts:99:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { kind: 'approved-before-worked', entryId: 'E1', workDate: '2026-10-20', approvedOn: '2026-10-19' }, { kind: 'approval-incomplete', entryId: 'E3' } ],
+    expected: [ { kind: 'approved-before-worked', entryId: 'E1', workDate: '2026-10-20', approvedOn: '2026-10-19' }, { kind: 'self-approved', entryId: 'E2', worker: 'Bob' }, { kind: 'approval-incomplete', entryId: 'E3' } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

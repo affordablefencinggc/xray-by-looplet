@@ -1,0 +1,19 @@
+✔ hours total per cost code and overall, and productivity is quantity per approved hour (3.7324ms)
+✔ an unrecorded installed quantity leaves productivity null, never zero (0.2804ms)
+✔ hours add exactly in hundredths, not as floats (0.243ms)
+✔ a worker over 24 hours in a day is reported but still counted (0.272ms)
+✔ exactly 24 hours in a day is not over (0.1356ms)
+✔ the same worker, day and code twice is reported once, and duplicate entry ids are skipped (0.179ms)
+✔ outputs for an unknown cost code and duplicate output codes are reported; names match as exact text (0.1933ms)
+✔ zero or over-24 hours, three-decimal hours, impossible dates, empty entries and extra keys are rejected, input unchanged (1.0852ms)
+✔ F-10: unapproved hours are counted and shown but productivity uses approved hours only (0.2871ms)
+✔ F-10: an approval dated before the work, a worker approving their own hours and a half-entered approval are reported and not counted as approved (0.4785ms)
+✔ F-10: with no approved hours productivity is null, never a figure from unapproved hours (0.4338ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 205.4426

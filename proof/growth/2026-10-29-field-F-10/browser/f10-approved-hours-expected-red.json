@@ -1,0 +1,79 @@
+{
+  "schema": "xray.field.f10-approved-hours/v1",
+  "baseUrl": "http://127.0.0.1:8137/",
+  "startedAt": "2026-10-29T07:58:19.342Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "ac6cc74027b7fe52c218f020607bf111d4406350",
+    "srcChanges": "M src/studio/industries/construction/crewTimesheets.ts"
+  },
+  "fixture": {
+    "name": "Synthetic-T11-Room.pdf",
+    "from": "proof/growth/2026-10-22-t11-stock-lengths-packs/fixture/",
+    "bytes": 1716,
+    "sha256": "665319350285a0316ab3b155b79a313267c73c970afacdf677cdfa4cdfa2e06d",
+    "mPerPt": 0.025,
+    "installedM": 17.5
+  },
+  "input": "Playwright page.mouse (trusted pointer events) on the drawing for the scale and the runs; locator clicks, typing and native select choice for the forms; installed Chrome, headless, a fresh on-disk profile per run.",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "installed-work-measured",
+          "pass": true,
+          "runs": [
+            "Run 01",
+            "Run 02"
+          ],
+          "expectedM": 17.5
+        },
+        {
+          "id": "entries-and-linked-output",
+          "pass": true,
+          "entries": 4,
+          "options": [
+            "Typed below (not from the project's takeoff)",
+            "Framing installed (m)"
+          ]
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-f10-approved-hours-expected-red/desktop-1280x800/01-takeoff-measured.png",
+          "label": "Takeoff: scale locked, Run 01 (10 m) and Run 02 (7.5 m) traced on the synthetic room and assigned to Framing installed",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 101592,
+          "sha256": "e2e414bd385d80445e0e93d0d2ab2f9cc697fbabbdc7f100c7cd3eec547cc15d",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-f10-approved-hours-expected-red/desktop-1280x800/02-entries-and-link.png",
+          "label": "Timesheet entry 4 (Kim, not approved) and Output 1: FRAME measured by the project's takeoff item Framing installed",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 106909,
+          "sha256": "e690ffed22816bde2e88309d477e82204a1b10c9cfe77a8f09069520f0dda232",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "completedAt": "2026-10-29T07:58:39.322Z",
+  "result": "FAIL",
+  "failure": "AssertionError [ERR_ASSERTION]: Crew timesheets 19 hours in total, 17 approved. Hours and productivity for each cost code Cost code Hours Approved Not approved Unit Installed Per approved hour FRAME 19 17 2 m 17.5 (measured: Framing installed) 1.029 No issues reported by this check. Hours are added in exact hundredths. Productivity is the installed quantity divided by the approved hours: it is Unknown, not zero, without an installed quantity or approved hours. A linked cost code reads its installed quantity from the project's takeoff, counting only measurements on a locked scale on the verified source drawing. An approval is a typed name and date, not a sign-in; nothing verifies attendance or work done.\n    at runOne (file:///C:/repos/xray-engine-w-reprove/proof/growth/2026-10-29-field-F-10/browser/f10-approved-hours.mjs:165:12)\n    at async file:///C:/repos/xray-engine-w-reprove/proof/growth/2026-10-29-field-F-10/browser/f10-approved-hours.mjs:205:28"
+}
