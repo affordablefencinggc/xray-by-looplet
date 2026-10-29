@@ -1,10 +1,14 @@
 import type { ArchitectProject } from './model.ts';
 import type { IssueRecord } from './issueHistory.ts';
+import { DEFAULT_LAYER_ID, DEFAULT_LAYER_NAME, layersOf } from './drawingLayers.ts';
 
 const categories = {
   lines: 'Line', circles: 'Circle', arcs: 'Arc', grids: 'Grid',
   roomTags: 'Room tag', dimensions: 'Dimension',
+  polylines: 'Polyline', splines: 'Spline',
 } as const;
+/** Polylines and splines came after the first issues, so a revision that holds no list of them saved none: for these two an absent list is an empty one. For every other kind it is never assumed. */
+const ABSENT_IS_EMPTY: ReadonlySet<string> = new Set(['polylines', 'splines']);
 
 export type AnnotationChange = {
   id: string;
@@ -18,6 +22,9 @@ export type AnnotationDelta = {
   counts: { added: number; removed: number; changed: number };
 };
 
+type Drafting = ArchitectProject | NonNullable<IssueRecord['snapshot']> | undefined;
+type Loose = Record<string, any>;
+
 function canonical(value: unknown): string {
   if (Array.isArray(value)) return `[${value.map(canonical).join(',')}]`;
   if (value !== null && typeof value === 'object') {
@@ -26,21 +33,67 @@ function canonical(value: unknown): string {
   return JSON.stringify(value) ?? 'unavailable';
 }
 
+/** The name of a layer in one revision: an object with no layer id is on the default layer. */
+function nameIn(data: Drafting, id: string): string {
+  return layersOf({ drawingLayers: data?.drawingLayers }).find(layer => layer.id === id)?.name ?? (id === DEFAULT_LAYER_ID ? DEFAULT_LAYER_NAME : id);
+}
+
+/** What changed in one field of an object, said briefly: a long list of points is counted, not listed, and a layer is named, not shown as an id. */
+function fieldChange(field: string, a: Loose | undefined, b: Loose | undefined, before: Drafting, after: Drafting): string | null {
+  if (field === 'layerId') {
+    const was = a ? a.layerId ?? DEFAULT_LAYER_ID : undefined, now = b ? b.layerId ?? DEFAULT_LAYER_ID : undefined;
+    return was === now ? null : `layer: ${was ? nameIn(before, was) : 'absent'} → ${now ? nameIn(after, now) : 'absent'}`;
+  }
+  const x = a?.[field], y = b?.[field];
+  if ((field === 'points' || field === 'controlPoints') && Array.isArray(x) && Array.isArray(y)) {
+    if (canonical(x) === canonical(y)) return null;
+    const noun = field === 'points' ? 'points' : 'control points';
+    return x.length !== y.length
+      ? `${field}: ${x.length} → ${y.length} ${noun}`
+      : `${field}: ${x.filter((point, index) => canonical(point) !== canonical(y[index])).length} of ${x.length} ${noun} moved`;
+  }
+  return canonical(x) === canonical(y) ? null : `${field}: ${a ? canonical(x) : 'absent'} → ${b ? canonical(y) : 'absent'}`;
+}
+
+/** A polyline or spline that was added or removed is told in one line (a polyline with hundreds of points is not listed point by point); every other kind lists its fields as before. */
+function told(key: string, item: Loose, data: Drafting): string[] | null {
+  const layer = item.layerId && item.layerId !== DEFAULT_LAYER_ID ? `, layer ${nameIn(data, item.layerId)}` : '';
+  if (key === 'polylines') return [`${item.points.length} points, ${item.closed ? 'closed' : 'open'}${layer}`];
+  if (key === 'splines') return [`${item.controlPoints.length} control points, tolerance ${item.tolerance} mm${layer}`];
+  return null;
+}
+
 /** Compare saved drafting data; missing historical fields are never treated as empty. */
 export function compareAnnotations(baseline: ArchitectProject | IssueRecord, target: ArchitectProject | IssueRecord): AnnotationDelta {
   const data = (source: ArchitectProject | IssueRecord) => 'schema' in source ? source : source.snapshot;
   const before = data(baseline), after = data(target);
+  const listOf = (source: Drafting, key: keyof typeof categories): Loose[] | undefined => (source?.[key] as Loose[] | undefined) ?? (source && ABSENT_IS_EMPTY.has(key) ? [] : undefined);
   const items: AnnotationChange[] = [], unavailable: string[] = [];
   for (const [key, label] of Object.entries(categories) as [keyof typeof categories, string][]) {
-    const left = before?.[key], right = after?.[key];
+    const left = listOf(before, key), right = listOf(after, key);
     if (!Array.isArray(left) || !Array.isArray(right)) { unavailable.push(`${label} comparison unavailable: a revision has no saved ${key}.`); continue; }
     const leftMap = new Map(left.map(item => [item.id, item]));
     const rightMap = new Map(right.map(item => [item.id, item]));
     for (const id of [...new Set([...leftMap.keys(), ...rightMap.keys()])].sort()) {
       const a = leftMap.get(id), b = rightMap.get(id);
       const fields = [...new Set([...Object.keys(a ?? {}), ...Object.keys(b ?? {})])].filter(k => k !== 'id' && k !== 'revision').sort();
-      const changes = fields.filter(k => canonical(a?.[k]) !== canonical(b?.[k])).map(k => `${k}: ${a ? canonical(a[k]) : 'absent'} → ${b ? canonical(b[k]) : 'absent'}`);
+      const changes = (!a || !b ? told(key, (a ?? b)!, a ? before : after) : null) ?? fields.map(k => fieldChange(k, a, b, before, after)).filter((change): change is string => change !== null);
       if (!a || !b || changes.length) items.push({ id: `${key}:${id}`, category: label, status: !a ? 'added' : !b ? 'removed' : 'changed', changes });
+    }
+  }
+  // C-06: the drawing layers. What a sheet prints depends on which layers are shown, so a layer shown, hidden, locked, renamed, added or removed between two revisions is a change of the drawing.
+  // No table means the one default layer, so a revision that has none is compared as that.
+  if (before && after) {
+    const left = new Map(layersOf(before).map(layer => [layer.id, layer])), right = new Map(layersOf(after).map(layer => [layer.id, layer]));
+    for (const id of [...new Set([...left.keys(), ...right.keys()])].sort()) {
+      const a = left.get(id), b = right.get(id), changes: string[] = [];
+      if (a && b) {
+        if (a.name !== b.name) changes.push(`${a.name}: renamed to ${b.name}`);
+        if (a.visible !== b.visible) changes.push(`${b.name}: ${a.visible ? 'shown' : 'hidden'} → ${b.visible ? 'shown' : 'hidden'}`);
+        if (a.locked !== b.locked) changes.push(`${b.name}: ${a.locked ? 'locked' : 'unlocked'} → ${b.locked ? 'locked' : 'unlocked'}`);
+      } else if (b) changes.push(`${b.name}: added, ${b.visible ? 'shown' : 'hidden'}, ${b.locked ? 'locked' : 'unlocked'}`);
+      else if (a) changes.push(`${a.name}: removed`);
+      if (changes.length) items.push({ id: `drawingLayers:${id}`, category: 'Layer', status: !a ? 'added' : !b ? 'removed' : 'changed', changes });
     }
   }
   for (const [key, label] of [['notes', 'Project notes'], ['section', 'Section marker']] as const) {
