@@ -182,6 +182,7 @@ export function addLayer(p: ArchitectProject, name: string, makeId: () => string
 }
 export function renameLayer(p: ArchitectProject, id: string, name: string): ArchitectProject {
   need(p, id);
+  if (id === DEFAULT_LAYER_ID) throw Error(`The default layer is always called ${DEFAULT_LAYER_NAME}; it cannot be renamed.`);
   const clean = checkName(p, name, id);
   return withTable(p, (table) => table.map((l) => (l.id === id ? { ...l, name: clean } : l)));
 }

@@ -12,6 +12,7 @@ import { printable } from "./pdfText.ts";
 import { paperSize, sheetViewports, viewportBox } from "./sheets.ts";
 import { calloutGlyph, type Callout } from "./sheetCallouts.ts";
 import type { Primitive } from "./drawing.ts";
+import { hiddenIds } from "./drawingLayers.ts";
 
 export type ConversionFormat = "dxf" | "dwg" | "ifc" | "pdf";
 /** One line of a report: `short` is the counted phrase used in the summary sentence, `detail` says why or how. */
@@ -72,12 +73,15 @@ function drawingLosses(p: ArchitectProject): ReportEntry[] {
 }
 
 export function dxfReport(p: ArchitectProject): ConversionReport {
+  // C-06: a design with a layer table is written one DXF layer per drawing layer; a design without one keeps a LEVEL_ layer per level.
+  const layers = p.drawingLayers;
   return {
     format: "dxf",
     name: "DXF",
-    scope: "ASCII DXF (AC1027) in millimetres: the plan of each level as lines, polylines, circles, arcs and text on one layer per level, with the X-Ray design embedded for X-Ray to restore while the drawing is unchanged.",
+    scope: `ASCII DXF (AC1027) in millimetres: the plan of each level as lines, polylines, circles, arcs and text on ${layers ? "one layer per drawing layer" : "one layer per level"}, with the X-Ray design embedded for X-Ray to restore while the drawing is unchanged.`,
     kept: present([
-      entry("plan", p.levels.length, `the plan of ${plural(p.levels.length, "level")}`, "walls, openings and swings, slab outlines, room names and areas, dimensions, grids and drafting, on layer LEVEL_<level name>"),
+      entry("plan", p.levels.length, `the plan of ${plural(p.levels.length, "level")}`, `walls, openings and swings, slab outlines, room names and areas, dimensions, grids and drafting, on ${layers ? "the layer each object is on (levels are told apart by their elevation)" : "layer LEVEL_<level name>"}`),
+      layers !== undefined && entry("layers", layers.length, plural(layers.length, "drawing layer"), "each written as a DXF layer of the same name: a hidden layer frozen and a locked layer locked, with everything on a hidden layer still in the file"),
       entry("embedded-design", null, "the full X-Ray design", "embedded and bound to the drawing by a SHA-256 hash: X-Ray restores it exactly while the drawn entities are unchanged; other CAD applications ignore it"),
     ]),
     lost: drawingLosses(p),
@@ -135,6 +139,7 @@ export function pdfReport(p: ArchitectProject, options: { callouts?: readonly Ca
       entry("characters", unprintable.length, plural(unprintable.length, "text"), "the PDF font has no glyph for some characters, which print as a question mark: " + unprintable.map((t) => `"${t}" prints as "${printable(t)}"`).join("; ")),
       entry("levels", missing.length, plural(missing.length, "level"), "with drawn elements and no plan viewport on this sheet: " + missing.map((l) => l.name).join(", ")),
       entry("clipped", clipped.size, plural(clipped.size, "drawn element"), "run past their viewport frame and are cut off at it; choose a smaller scale or a larger viewport"),
+      entry("hidden-layers", hiddenIds(p).size, plural(hiddenIds(p).size, "object on a hidden layer", "objects on hidden layers"), "a hidden layer is not drawn on the sheet; show the layer to print what is on it"),
     ]),
   };
 }

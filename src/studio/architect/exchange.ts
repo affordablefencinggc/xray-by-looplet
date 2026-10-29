@@ -1,6 +1,8 @@
 ﻿import DxfParser from "dxf-parser";
 import { emptyProject, validateProject, uuid, type ArchitectProject, type Point } from "./model.ts";
 import { primitives } from "./drawing.ts";
+import { DEFAULT_LAYER_ID, layerIndex } from "./drawingLayers.ts";
+import { dxfLayerNames, dxfLayerTable, importedLayers, readDxfLayerTable, withEveryLayerShown } from "./dxfLayers.ts";
 const hash = async (s: string) =>
   Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s))))
     .map((b) => b.toString(16).padStart(2, "0"))
@@ -9,9 +11,13 @@ export async function exportDxf(project: ArchitectProject) {
   const p = validateProject(project),
     out: string[] = [],
     put = (...values: (string | number)[]) => out.push(...values.map(String));
+  // C-06: a design with a layer table is written one DXF layer per drawing layer (a hidden layer too, as a frozen one); without one, one LEVEL_ layer per level, as it always was.
+  const names = dxfLayerNames(p),
+    drawn = withEveryLayerShown(p),
+    onLayer = layerIndex(p);
   for (const l of p.levels)
-    for (const item of primitives(p, l.id, "plan")) {
-      const layer = "LEVEL_" + l.name.replace(/[^a-z0-9_-]/gi, "_"),
+    for (const item of primitives(drawn, l.id, "plan")) {
+      const layer = names ? names.get(onLayer.get(item.id ?? "") ?? DEFAULT_LAYER_ID)! : "LEVEL_" + l.name.replace(/[^a-z0-9_-]/gi, "_"),
         at = (pt: Point) => [10, pt[0], 20, -pt[1], 30, l.elevation];
       if (item.kind === "line")
         put(
@@ -86,7 +92,7 @@ export async function exportDxf(project: ArchitectProject) {
     payload = JSON.stringify({ hash: await hash(body), project: p }),
     encoded = btoa(unescape(encodeURIComponent(payload))),
     chunks = encoded.match(/.{1,180}/g) ?? [],
-    layers = [...new Set(p.levels.map((l) => "LEVEL_" + l.name.replace(/[^a-z0-9_-]/gi, "_")))];
+    layers = dxfLayerTable(p, names);
   return [
     "0",
     "SECTION",
@@ -145,7 +151,7 @@ export async function exportDxf(project: ArchitectProject) {
     "AcDbSymbolTable",
     "70",
     String(layers.length),
-    ...layers.flatMap((name) => [
+    ...layers.flatMap(({ name, flags, colour }) => [
       "0",
       "LAYER",
       "100",
@@ -155,9 +161,9 @@ export async function exportDxf(project: ArchitectProject) {
       "2",
       name,
       "70",
-      "0",
+      String(flags),
       "62",
-      "7",
+      String(colour),
       "6",
       "CONTINUOUS",
     ]),
@@ -222,6 +228,12 @@ export async function importDxf(text: string, jobId: string) {
     warnings.add(
       "DXF vectors changed: embedded design discarded. Imported actual geometry as references.",
     );
+  // C-06: each object is put on the drawing layer of its DXF layer once all of them are read (see importedLayers).
+  const fromLayer = new Map<{ id: string; layerId?: string }, string | undefined>(),
+    keep = <T extends { id: string; layerId?: string }>(list: T[], item: T, layer: unknown) => {
+      list.push(item);
+      fromLayer.set(item, typeof layer === "string" ? layer : undefined);
+    };
   const pt = (v: { x: number; y: number }): Point => [v.x * factor, -v.y * factor];
   for (const entity of doc.entities) {
     const e = entity as any;
@@ -235,31 +247,46 @@ export async function importDxf(text: string, jobId: string) {
         const a = pt(vertices[i]),
           b = pt(vertices[(i + 1) % vertices.length]);
         if (Math.hypot(a[0] - b[0], a[1] - b[1]) >= 1)
-          p.lines.push({ id: uuid(), revision: 1, levelId: level, a, b });
+          keep(p.lines, { id: uuid(), revision: 1, levelId: level, a, b }, e.layer);
       }
     } else if (e.type === "CIRCLE")
-      p.circles.push({
-        id: uuid(),
-        revision: 1,
-        levelId: level,
-        center: pt(e.center),
-        radius: e.radius * factor,
-      });
+      keep(
+        p.circles,
+        {
+          id: uuid(),
+          revision: 1,
+          levelId: level,
+          center: pt(e.center),
+          radius: e.radius * factor,
+        },
+        e.layer,
+      );
     else if (e.type === "ARC")
-      p.arcs.push({
-        id: uuid(),
-        revision: 1,
-        levelId: level,
-        center: pt(e.center),
-        radius: e.radius * factor,
-        startAngle: -e.endAngle,
-        endAngle: -e.startAngle,
-        clockwise: false,
-      });
+      keep(
+        p.arcs,
+        {
+          id: uuid(),
+          revision: 1,
+          levelId: level,
+          center: pt(e.center),
+          radius: e.radius * factor,
+          startAngle: -e.endAngle,
+          endAngle: -e.startAngle,
+          clockwise: false,
+        },
+        e.layer,
+      );
     else warnings.add(e.type + " entities are not editable reference geometry and were skipped.");
   }
   if (!p.lines.length && !p.circles.length && !p.arcs.length)
     throw Error("No supported reference geometry found.");
+  const layers = importedLayers(readDxfLayerTable(normalized), [...fromLayer.values()], parts.length > 0, uuid);
+  for (const [item, name] of fromLayer) {
+    const layerId = layers.layerIdFor(name);
+    if (layerId) item.layerId = layerId;
+  }
+  if (layers.drawingLayers) p.drawingLayers = layers.drawingLayers;
+  for (const warning of layers.warnings) warnings.add(warning);
   warnings.add("External CAD vectors are references, not inferred wall assemblies.");
   return { project: validateProject(p), warnings: [...warnings], parametric: false };
 }

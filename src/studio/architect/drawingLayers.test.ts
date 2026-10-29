@@ -45,8 +45,9 @@ test("C-06: an earlier design has the one default layer implied, round-trips byt
   const added = addLayer(demo, "Existing");
   assert.equal(added.draft.drawingLayers!.length, 2);
   assert.equal(JSON.stringify(removeLayer(added.draft, added.layerId)), text, "no table is stored when only the untouched default layer is left");
-  const renamed = renameLayer(demo, DEFAULT_LAYER_ID, "Base");
-  assert.equal(renamed.drawingLayers![0]!.name, "Base", "the default layer can be renamed, and then it is a table worth storing");
+  assert.throws(() => renameLayer(demo, DEFAULT_LAYER_ID, "Base"), /default layer is always called General; it cannot be renamed/, "the default layer keeps its name, so a CAD file's General layer is always the default layer");
+  const hidden = setLayerVisible(demo, DEFAULT_LAYER_ID, false);
+  assert.equal(hidden.drawingLayers![0]!.visible, false, "hiding the default layer is a table worth storing");
 });
 
 test("C-06: a layer needs a name that no other layer has (without regard to case), at most 60 characters and at most 100 layers; the default layer cannot be deleted and a layer that holds objects cannot either", () => {
