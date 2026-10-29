@@ -1,0 +1,17 @@
+# T-03 harness, measured lengths and areas per sheet [length m, area m2] at desktop and tablet, 2026-10-30 01:44-02:00.
+# 'tip' = feature/takeoff-t05-t08-boundaries at 1cfd2681; 'reverted' = TakeoffItemsView.tsx and TakeoffItemsPanel.tsx as integration e5f51062 has them.
+# The fixture's exact figures are [[32.5,62.5],[25,37.5],[47.5,0]]; every run passed the harness's own checks (exit 0).
+
+First pair:
+tip run 1 exit 0 desktop [[32.5,62.5],[25,37.5],[47.5,0]] | tablet [[32.5,62.5],[25,37.5],[47.5,0]]
+tip run 2 exit 0 desktop [[32.5,62.5],[25.004747667115126,37.517798094845304],[47.5,0]] | tablet [[32.5,62.5],[25,37.5],[47.5,0]]
+reverted run 1 exit 0 desktop [[32.5,62.5],[25,37.5],[47.5,0]] | tablet [[32.5,62.5],[25,37.5],[47.5,0]]
+reverted run 2 exit 0 desktop [[32.5,62.5],[25,37.5],[47.5,0]] | tablet [[32.5,62.5],[25,37.5],[47.5,0]]
+
+Interleaved rounds:
+round 1 tip      exit 0 OFF desktop [[32.5,62.5],[25,37.5],[47.5,0]] | tablet [[32.5045,62.5222],[25.0042,37.5153],[47.5085,0]]
+round 1 reverted exit 0 OFF desktop [[32.5,62.5],[25,37.5],[47.5,0]] | tablet [[32.4903,62.452],[24.9923,37.4712],[47.5085,0]]
+round 2 tip      exit 0 OFF desktop [[32.5,62.5],[25.0095,37.5356],[47.5,0]] | tablet [[32.4992,62.4965],[25.0078,37.5292],[47.5,0]]
+round 2 reverted exit 0 OFF desktop [[32.5102,62.551],[24.9928,37.4731],[47.5,0]] | tablet [[32.5045,62.5222],[25.0078,37.5292],[47.4922,0]]
+round 3 tip      exit 0 OFF desktop [[32.5,62.5],[25,37.5],[47.4928,0]] | tablet [[32.4903,62.452],[25.0078,37.5292],[47.5085,0]]
+round 3 reverted exit 0 OFF desktop [[32.5006,62.5031],[25,37.5],[47.5,0]] | tablet [[32.5,62.5],[25,37.5],[47.5,0]]
