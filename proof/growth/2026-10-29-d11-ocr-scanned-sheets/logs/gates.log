@@ -1,0 +1,10 @@
+# gates at adab98886 (2026-10-29T04:41:45Z). A first run at 7be46ae90 had 1 failure: the cancel register did not list the new studio/sheetOcr.ts; it is now listed as view-only.
+run-src-tests: tests 4863, pass 4862, fail 0, skipped 1 in 13 batches; src exit 0
+tsc --noEmit exit 0
+npm run build exit 0
+python suite: Ran 460 tests in 14.874s  OK (skipped=1) 
+planning suites: # tests 34 # pass 34 # fail 0 
+proof-expiry: 15 verified rows: 15 current, 0 expired, 0 unpinned. 43 partial rows with a pinned proof: 15 fresh, 28 stale (they still say partial; what they were proved against has moved).
+D-11  stale     changed since ab137009: src/studio/SheetManager.tsx, src/studio/sheetSuggestions.test.ts, src/studio/sheetSuggestions.ts, src/studio/sheetSuggestionsPdf.ts
+        d65a25df2 feat(d-11): a scanned page with no text layer has its printed text read by the bundled OCR, offered as a name labelled OCR with its confidence; text OCR is unsure of is not offered and OCR text is never mixed into page text # checkpoint: d11-ocr-h0
+(python suite, planning suites and proof-expiry above are from the first run at 7be46ae90; only a test file changed since)

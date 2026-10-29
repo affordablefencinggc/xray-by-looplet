@@ -26,10 +26,13 @@ export function SheetManager() {
     if (planBinary.kind !== "pdf") { setError("Name suggestions are read from the text of a PDF; this source is not a PDF."); return; }
     setSuggesting(true); setError(""); setMessage("");
     try {
-      const list = await suggestNamesFromPdf(planBinary.bytes);
+      const list = await suggestNamesFromPdf(planBinary.bytes, undefined, setMessage);
       setSuggestions(Object.fromEntries(list.map((entry, index) => [index, entry])));
       const found = list.filter(entry => entry.state === "suggested").length;
-      setMessage(`${found} of ${list.length} pages have a suggested name from their printed text. Nothing was renamed.`);
+      const byOcr = list.filter(entry => entry.state === "suggested" && entry.basis === "OCR").length;
+      const unread = list.filter(entry => entry.state === "none" && entry.reason === "no text found on this page").length;
+      setMessage(byOcr === 0 && unread === 0 ? `${found} of ${list.length} pages have a suggested name from their printed text. Nothing was renamed.`
+        : `${found} of ${list.length} pages have a suggested name: ${found - byOcr} from their printed text, ${byOcr} read by OCR from a scanned page image.${unread ? ` ${unread} more ${unread === 1 ? "page has" : "pages have"} no text and ${unread === 1 ? "was" : "were"} not read by OCR (at most 20 pages are read at a time).` : ""} Nothing was renamed.`);
     } catch (failure) { setError(failure instanceof Error ? failure.message : "Suggestions could not be read from this drawing."); }
     finally { setSuggesting(false); }
   }
@@ -78,7 +81,7 @@ export function SheetManager() {
     const entry = suggestions[pageIndex];
     if (!entry) return null;
     if (entry.state === "none") return <p className="sheet-suggestion" data-suggestion="none">No suggested name: {entry.reason}.</p>;
-    return <p className="sheet-suggestion" data-suggestion="suggested">Suggested name from the page text (not confirmed): <strong>{entry.text}</strong>
+    return <p className="sheet-suggestion" data-suggestion="suggested" data-basis={entry.basis}>{entry.basis === "OCR" ? <>Suggested name read by OCR from the page image (not confirmed, OCR confidence {entry.confidence}%): </> : <>Suggested name from the page text (not confirmed): </>}<strong>{entry.text}</strong>
       <span className="sheet-manager-actions"><button className="pill" disabled={busy} onClick={() => { void mutate({ type: "rename", pageIndex, name: entry.text }); setSuggestions(({ [pageIndex]: _gone, ...rest }) => rest); }}>Accept</button>
         <button className="pill" disabled={busy} onClick={() => { setRenaming(pageIndex); setName(entry.text); setDiscipline(current?.pages.find(p => p.pageIndex === pageIndex)?.discipline ?? ""); }}>Edit first</button>
         <button className="pill" disabled={busy} onClick={() => setSuggestions(({ [pageIndex]: _gone, ...rest }) => rest)}>Ignore</button></span></p>;
@@ -108,7 +111,7 @@ export function SheetManager() {
   useEffect(() => { if (archiveReview) document.querySelector(".sheet-archive-review")?.scrollIntoView({ block: "nearest" }); }, [archiveReview]);
   return <section className="sheet-manager" aria-label="Manage source sheets">
     <div className="sheet-manager-heading"><div><h2>Sheet register</h2><p>Name, arrange and archive pages for this project. Original page numbers stay fixed for evidence links.</p></div>
-      <div className="sheet-manager-actions"><button className="pill" onClick={() => void suggest()} disabled={busy || suggesting || !current} title="Reads the text printed on each page. Nothing is renamed until you accept a suggestion.">{suggesting ? "Reading page text..." : "Suggest names from page text"}</button><button className="pill" onClick={refresh} disabled={busy}>Reload list</button></div></div>
+      <div className="sheet-manager-actions"><button className="pill" onClick={() => void suggest()} disabled={busy || suggesting || !current} title="Reads the text printed on each page, and a scanned page with no text by OCR on this device. Nothing is renamed until you accept a suggestion.">{suggesting ? "Reading pages..." : "Suggest names from page text"}</button><button className="pill" onClick={refresh} disabled={busy}>Reload list</button></div></div>
     {documents.length > 0 && <label>Source drawing<select aria-label="Source drawing" value={job.activeDocumentId ?? ""} onChange={e => void selectSource(e.target.value)} disabled={busy || !hydrated}>{documents.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}</select></label>}
     {error && <p role="alert" className="sheet-manager-notice">{error}</p>}
     {message && <p role="status" className="sheet-manager-notice">{message}</p>}

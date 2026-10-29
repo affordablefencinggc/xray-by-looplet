@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { suggestSheetName } from "./sheetSuggestions.ts";
+import { OCR_MIN_CONFIDENCE, ocrLines, suggestSheetName, suggestSheetNameFromOcr } from "./sheetSuggestions.ts";
 
 // D-11: a suggestion is the largest usable printed text, labelled as from the page text; a page without text says so; nothing is invented.
 test("the largest usable printed text is suggested, first in reading order on a tie, and carries no confidence score", () => {
@@ -23,4 +23,34 @@ test("the sheet register offers Accept, Edit first and Ignore, and never renames
   assert.ok(source.includes('>Accept</button>') && source.includes('>Edit first</button>') && source.includes('>Ignore</button>'));
   const suggestFn = source.slice(source.indexOf("async function suggest()"), source.indexOf("finally { setSuggesting(false); }"));
   assert.ok(!suggestFn.includes("mutate("), "reading the page text does not rename anything");
+});
+
+// D-11 with the bundled OCR: a scanned page (no text layer) has its printed text read from the page image. The suggestion says it was read by OCR and
+// with what confidence; text OCR is unsure of is not offered; the page text, when there is any, is always preferred.
+test("OCR lines become a suggestion labelled as OCR with its confidence: the tallest line OCR is sure of", () => {
+  const s = suggestSheetNameFromOcr([{ text: "Note: all sizes in mm", confidence: 93.2, height: 14 }, { text: "  SCANNED   SITE PLAN ", confidence: 88.6, height: 52 }, { text: "%%#!", confidence: 95, height: 80 }]);
+  assert.deepEqual(s, { state: "suggested", text: "SCANNED SITE PLAN", basis: "OCR", confidence: 89 });
+});
+test("text OCR is unsure of is never offered, and a page image with nothing readable says so", () => {
+  assert.deepEqual(suggestSheetNameFromOcr([]), { state: "none", reason: "OCR found no text on the page image" });
+  assert.deepEqual(suggestSheetNameFromOcr([{ text: "GR0UND FL00R", confidence: 41, height: 60 }]), { state: "none", reason: "OCR found no text it is sure of" });
+  // an unsure tall line does not hide a sure smaller one
+  assert.deepEqual(suggestSheetNameFromOcr([{ text: "GR0UND FL00R", confidence: 41, height: 60 }, { text: "Roof plan", confidence: 90, height: 20 }]), { state: "suggested", text: "Roof plan", basis: "OCR", confidence: 90 });
+  assert.equal(OCR_MIN_CONFIDENCE, 60);
+});
+test("tesseract's blocks are flattened to lines with their height in image pixels", () => {
+  const line = (text: string, confidence: number, y0: number, y1: number) => ({ text, confidence, bbox: { x0: 0, y0, x1: 10, y1 } });
+  const lines = ocrLines([{ paragraphs: [{ lines: [line("A-101\n", 80, 10, 30), line("Ground floor plan", 91, 40, 100)] }] }, { paragraphs: [] }]);
+  assert.deepEqual(lines, [{ text: "A-101", confidence: 80, height: 20 }, { text: "Ground floor plan", confidence: 91, height: 60 }]);
+  assert.deepEqual(ocrLines(null), []);
+});
+test("OCR is asked only for pages with no text layer, its result is labelled OCR in the register, and it is never mixed into the page text", () => {
+  const pdf = readFileSync(new URL("./sheetSuggestionsPdf.ts", import.meta.url), "utf8");
+  assert.match(pdf, /entry\.state === "none" && entry\.reason === "no text found on this page"/, "only a page with no text layer is read by OCR");
+  const manager = readFileSync(new URL("./SheetManager.tsx", import.meta.url), "utf8");
+  assert.match(manager, /Suggested name read by OCR from the page image \(not confirmed, OCR confidence \{entry\.confidence\}%\)/);
+  const suggestFn = manager.slice(manager.indexOf("async function suggest()"), manager.indexOf("finally { setSuggesting(false); }"));
+  assert.ok(!suggestFn.includes("mutate("), "reading the pages, by text or by OCR, renames nothing");
+  const ocr = readFileSync(new URL("./sheetOcr.ts", import.meta.url), "utf8");
+  for (const local of ['"/ocr/worker.min.js"', 'corePath: new URL("/ocr"', 'langPath: new URL("/ocr"']) assert.ok(ocr.includes(local), `the bundled OCR files are used (${local}), nothing is fetched from elsewhere`);
 });
