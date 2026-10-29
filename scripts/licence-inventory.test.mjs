@@ -1,0 +1,100 @@
+// Z-05: the third-party inventory counts what the app ships and carries every notice; a package that cannot be accounted for is named.
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import test from "node:test";
+import { fileURLToPath } from "node:url";
+import { buildInventory, licenceReviewed, renderNotices } from "./licence-inventory.mjs";
+
+function fixtureRoot() {
+  const root = mkdtempSync(join(tmpdir(), "xray-licences-"));
+  const pkg = (name, manifest, files = {}) => {
+    const dir = join(root, "node_modules", name);
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, "package.json"), JSON.stringify({ name, ...manifest }));
+    for (const [file, body] of Object.entries(files)) { mkdirSync(join(dir, file, ".."), { recursive: true }); writeFileSync(join(dir, file), body); }
+  };
+  pkg("left-pad", { version: "1.0.0", license: "MIT" }, { LICENSE: "MIT licence of left-pad, Copyright (c) Pad Author" });
+  pkg("dev-only", { version: "2.0.0", license: "MIT" }, { LICENSE: "dev" });
+  pkg("readme-only", { version: "3.0.0", license: "MIT", author: "Readme Author" }, { "README.md": "# readme-only\n\nUse it.\n\n## License\n\nMIT\n\n## Other\n\nnot this" });
+  pkg("copyleft", { version: "4.0.0", license: "GPL-3.0" }, { LICENSE: "GPL text" });
+  pkg("apache-bare", { version: "5.0.0", license: "Apache-2.0" });
+  pkg("engine", { version: "6.0.0", license: "MIT", optionalDependencies: { "engine-win32": "6.0.0", "engine-linux": "6.0.0" } }, { LICENSE: "engine licence" });
+  pkg("engine-win32", { version: "6.0.0", license: "MIT" });
+  pkg("vendors", { version: "7.0.0", license: "MIT AND ISC", author: "Vendor Co" }, { "lib-vendor/tiny/LICENSE": "ISC licence of tiny" });
+  const lock = { lockfileVersion: 3, packages: {
+    "": { name: "app" },
+    "node_modules/left-pad": { version: "1.0.0", license: "MIT" },
+    "node_modules/dev-only": { version: "2.0.0", license: "MIT", dev: true },
+    "node_modules/readme-only": { version: "3.0.0", license: "MIT" },
+    "node_modules/copyleft": { version: "4.0.0", license: "GPL-3.0" },
+    "node_modules/apache-bare": { version: "5.0.0", license: "Apache-2.0" },
+    "node_modules/engine": { version: "6.0.0", license: "MIT", optionalDependencies: { "engine-win32": "6.0.0", "engine-linux": "6.0.0" } },
+    "node_modules/engine-win32": { version: "6.0.0", license: "MIT", optional: true },
+    "node_modules/engine-linux": { version: "6.0.0", license: "MIT", optional: true },
+    "node_modules/vendors": { version: "7.0.0", license: "MIT AND ISC" },
+  } };
+  writeFileSync(join(root, "package-lock.json"), JSON.stringify(lock));
+  return root;
+}
+
+test("Z-05 production packages are counted, dev ones are not, and platform binaries are described from the lockfile alone", () => {
+  const root = fixtureRoot();
+  try {
+    const inventory = buildInventory(root);
+    const names = inventory.packages.map((p) => p.name);
+    assert.ok(!names.includes("dev-only"));
+    assert.deepEqual(names, ["apache-bare", "copyleft", "engine", "engine-linux", "engine-win32", "left-pad", "readme-only", "vendors"]);
+    const linux = inventory.packages.find((p) => p.name === "engine-linux");
+    assert.equal(linux.installed, false);
+    assert.equal(linux.platform, true, "a platform binary is described from the lockfile, the same on every operating system");
+    assert.equal(inventory.packages.find((p) => p.name === "engine-win32").installed, false, "even the one installed here is not read from node_modules");
+    assert.equal(linux.licence, "MIT", "its lockfile licence is kept");
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test("Z-05 every notice is carried: licence files, vendored licences, README sections with the standard MIT text, and a platform binary's parent", () => {
+  const root = fixtureRoot();
+  try {
+    const inventory = buildInventory(root);
+    const text = renderNotices(root, inventory);
+    assert.match(text, /MIT licence of left-pad, Copyright \(c\) Pad Author/);
+    assert.match(text, /\[lib-vendor\/tiny\/LICENSE\]\nISC licence of tiny/);
+    assert.match(text, /---- readme-only 3\.0\.0 \(MIT\)\n\[README\.md, licence section\]\n## License\n\nMIT\n\[standard MIT licence text/);
+    assert.match(text, /Copyright \(c\) Readme Author\n\nPermission is hereby granted/);
+    assert.doesNotMatch(text, /not this/, "the README section stops at the next heading");
+    assert.match(text, /---- engine-win32 6\.0\.0 \(MIT\)\nPlatform binary installed by engine/);
+    assert.match(text, /Copyright \(c\) Vendor Co/, "a package whose only licence files are vendored still gets its own MIT notice");
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test("Z-05 what cannot be accounted for is named under Needs review", () => {
+  const root = fixtureRoot();
+  try {
+    const { problems } = buildInventory(root);
+    assert.deepEqual(problems, [
+      "apache-bare@5.0.0: Apache-2.0 asks for its notice to be carried; the package has no licence file",
+      "copyleft@4.0.0: licence \"GPL-3.0\" is not in the reviewed list",
+    ]);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test("Z-05 licence expressions: an OR needs one reviewed choice, an AND needs every part", () => {
+  assert.equal(licenceReviewed("MIT"), true);
+  assert.equal(licenceReviewed("Apache-2.0 OR MIT"), true);
+  assert.equal(licenceReviewed("GPL-3.0 OR MIT"), true);
+  assert.equal(licenceReviewed("(MIT AND Zlib)"), true);
+  assert.equal(licenceReviewed("MIT AND GPL-3.0"), false);
+  assert.equal(licenceReviewed("GPL-3.0"), false);
+  assert.equal(licenceReviewed(""), false);
+  assert.equal(licenceReviewed(null), false);
+});
+
+test("Z-05 the notices shipped in public/ are current for this repository's lockfile and node_modules", () => {
+  const script = fileURLToPath(new URL("./licence-inventory.mjs", import.meta.url));
+  const result = spawnSync(process.execPath, [script, "--check"], { encoding: "utf8" });
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.match(result.stdout, /Third-party notices current: \d+ packages, 2 asset groups, 0 needing review\./);
+});
