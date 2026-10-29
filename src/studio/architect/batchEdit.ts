@@ -66,6 +66,9 @@ export function deleteSelection(p: ArchitectProject, ids: readonly string[]): Ar
   if (q.freeDimensions) q.freeDimensions = q.freeDimensions.filter((d) => !gone.has(d.id) && !(d.aRef && gone.has(d.aRef.id)) && !(d.bRef && gone.has(d.bRef.id)));
   for (const key of ["slabs", "roofs", "lines", "circles", "arcs", "grids", "roomTags"] as const)
     (q[key] as { id: string }[]) = (q[key] as { id: string }[]).filter((e) => !gone.has(e.id));
+  // C-01, C-02: a selection that holds a polyline or a spline deletes it too.
+  if (q.polylines) q.polylines = q.polylines.filter((e) => !gone.has(e.id));
+  if (q.splines) q.splines = q.splines.filter((e) => !gone.has(e.id));
   return q;
 }
 

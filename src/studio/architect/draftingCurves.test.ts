@@ -6,7 +6,7 @@ import {
   polylineLength, polylineSegments, removePolylinePoint, removeSplinePoint, setPolylineClosed, setSplineTolerance, snapSource, splineLength,
 } from "./draftingCurves.ts";
 import { addLayer, hiddenIds, layerIdOf, moveToLayer, setLayerLocked, setLayerVisible } from "./drawingLayers.ts";
-import { primitives } from "./drawing.ts";
+import { primitives, projectBounds } from "./drawing.ts";
 import { exportDxf, importDxf } from "./exchange.ts";
 import { snapPoint } from "./precision.ts";
 import { idsOfKind, kindOf, rectOf, selectInRect, entityLabel } from "./selection.ts";
@@ -15,6 +15,7 @@ import { describeArchitectChange } from "./editingFeedback.ts";
 import { dxfReport, dwgReport, ifcReport } from "./conversionReport.ts";
 import { readSpline } from "./dxfCurves.ts";
 import { designBackupPreview } from "./importPreview.ts";
+import { deleteSelection, diffDesigns } from "./batchEdit.ts";
 import { addLocalOrigin, setProjectOrigin } from "./coordinateSystems.ts";
 
 /**
@@ -160,7 +161,15 @@ test("C-01 and C-02: both are drawn on the plan as marks that carry their own id
   assert.ok(!selectInRect(p, level(p), rectOf([2000, 800], [3000, 1200]), "window").includes("pl"), "a window round one side does not");
   assert.ok(selectInRect(p, level(p), rectOf([2000, 800], [3000, 1200]), "crossing").includes("pl"), "a crossing box takes it by touching it");
   assert.equal(removeEntity(p, "pl").polylines!.length, 0);
+  const both = deleteSelection(p, ["pl", "sp"]);
+  assert.deepEqual([both.polylines!.length, both.splines!.length], [0, 0], "a selection of several deletes both");
+  assert.deepEqual(diffDesigns(p, both).map((x) => [x.kind, x.effect]), [["polyline", "removed"], ["spline", "removed"]], "and the preview of that delete names both");
   assert.equal(removeEntity(p, "sp").splines!.length, 0);
+  const far = revise(demo, addPolyline(demo, level(demo), [[40000, 0], [41000, 500]], false, () => "far").draft);
+  assert.equal(projectBounds(far).max[0], 41000, "the view fits a polyline beyond the walls");
+  assert.equal(projectBounds(p).max[0], 27000, "and the far control point of a spline");
+  const edited = revise(p, movePolylinePoint(p, "pl", 0, [0, 0]));
+  assert.deepEqual([edited.polylines![0]!.revision, edited.splines![0]!.revision, p.polylines![0]!.revision], [2, 1, 1], "a changed polyline is a new revision of it and nothing else is");
   assert.equal(describeArchitectChange(demo, a.draft), "add polyline");
   assert.equal(describeArchitectChange(a.draft, b.draft), "add spline");
   assert.equal(describeArchitectChange(p, revise(p, movePolylinePoint(p, "pl", 0, [0, 0]))), "edit polyline");

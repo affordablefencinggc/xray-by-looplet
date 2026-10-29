@@ -20,6 +20,23 @@ const EASTING = 503210.5, NORTHING = 6945120.25, HEIGHT = 12.5;
 /** A repeatable stream of numbers in [0, 1), so the points below are the same on every run. */
 const stream = (seed: number) => () => ((seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296);
 const level = (p: ArchitectProject) => p.levels[0]!.id;
+/** The x and y of every entity of a type in a DXF text, as numbers. */
+function entityGroups(dxf: string, type: string) {
+  const rows = dxf.split("\n"), start = rows.findIndex((row, i) => row === "ENTITIES" && rows[i - 1] === "2"), out: { xs: number[]; ys: number[] }[] = [];
+  let current: { xs: number[]; ys: number[] } | null = null, inside = false;
+  for (let i = start + 1; i + 1 < rows.length; i += 2) {
+    if (rows[i] === "0") {
+      if (rows[i + 1] === "ENDSEC") break;
+      inside = rows[i + 1] === type;
+      current = inside ? { xs: [], ys: [] } : null;
+      if (current) out.push(current);
+    } else if (inside && current) {
+      if (rows[i] === "10") current.xs.push(Number(rows[i + 1]));
+      if (rows[i] === "20") current.ys.push(Number(rows[i + 1]));
+    }
+  }
+  return out;
+}
 /** An empty design with a few lines and a circle and two local origins, at a project origin of a Brisbane survey grid. */
 function surveyed() {
   const base = emptyProject("c05");
@@ -116,6 +133,8 @@ test("C-05: the cursor reads in the design always, in the world when the project
     ["design", "Design", "X 2200.0 · Y 2400.0 mm"], ["world", "World", "E 503212.700 · N 6945117.850 m"], ["local", "Grid A", "U 1366.0 · V 366.0 mm"],
   ], "the same point in the three systems; Grid A is turned 30 degrees");
   assert.equal(cursorReadout(p, [1200, 3400], a).at(-1)!.text, "U 0.0 · V 0.0 mm");
+  const turned = revise(p, updateLocalOrigin(p, a, { rotation: 0 }));
+  assert.equal(cursorReadout(turned, [1200, 3400.04], a).at(-1)!.text, "U 0.0 · V 0.0 mm", "a reading of -0.04 mm is 0.0, not -0.0");
   assert.equal(cursorReadout(p, [1200, 3400], "gone").length, 2, "a local origin that is gone is not read");
 });
 
@@ -133,6 +152,10 @@ test("C-05: with a project origin the DXF is written in world coordinates, each 
   near(Math.atan2(table[0]!.xaxis[1], table[0]!.xaxis[0]) * 180 / Math.PI, 30, 1e-9, "Grid A's x axis, degrees");
   assert.deepEqual(table[1]!.xaxis, [0, -1], "Slab corner is turned -90 degrees: its x axis runs south, exact at a quarter turn");
   assert.equal(a === b, false);
+  // The outlines of the walls are polylines of the file: every vertex is in world coordinates too.
+  const demo = demonstration("c05-walls"), worldDemo = revise(demo, setProjectOrigin(demo, { easting: EASTING, northing: NORTHING, height: HEIGHT })), outlines = entityGroups(await exportDxf(worldDemo), "LWPOLYLINE");
+  assert.ok(outlines.length >= 5, "the wall outlines");
+  assert.ok(outlines.every((o) => o.xs.every((x) => x >= EASTING * 1000 - 200 && x <= EASTING * 1000 + 9200) && o.ys.every((y) => y <= NORTHING * 1000 + 200 && y >= NORTHING * 1000 - 6200)), "every wall outline vertex is within the design's 9000 by 6000 mm of the project origin, north up");
   const plain = demonstration("c05-plain"), plainDxf = await exportDxf(plain);
   assert.ok(!plainDxf.includes("AcDbUCSTableRecord"), "no local origins, no UCS table");
   // The unchanged file restores the design with its origins, bit for bit.

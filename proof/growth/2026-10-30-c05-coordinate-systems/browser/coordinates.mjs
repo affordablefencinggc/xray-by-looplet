@@ -33,7 +33,7 @@ const SOURCE_PATHS = [A + "coordinateSystems.ts", A + "dxfOrigins.ts", A + "Coor
 const BREAKS = {
   readout: { file: A + "coordinateSystems.ts", from: "northing: origin.northing - y / 1000", to: "northing: origin.northing + y / 1000", what: "the world northing runs the wrong way: north is added to y instead of taken from it" },
   export: { file: A + "exchange.ts", from: "put(10, shift.dx + pt[0], 20, shift.dy - pt[1]);", to: "put(10, pt[0], 20, -pt[1]);", what: "a polyline's vertices are written without the project origin" },
-  import: { file: A + "dxfOrigins.ts", from: "return { easting, northing, moveX: -easting * 1000, moveY: northing * 1000 };", to: "return { easting, northing, moveX: -easting * 1000, moveY: -northing * 1000 };", what: "a drawing brought back to the origin is moved the wrong way in y" },
+  import: { file: A + "dxfOrigins.ts", from: "return { easting, northing, moveX: -easting * 1000, moveY: northing * 1000 };", to: "return { easting, northing, moveX: -easting * 1000 + 1, moveY: northing * 1000 };", what: "a drawing brought back to the origin is moved 1 mm too far east: a drift of one millimetre" },
 };
 
 const evidence = makeEvidence({ schema: "xray.c05-coordinate-systems.v1", baseUrl, mode: red ? "expect-red" : "green", repoRoot, sourcePaths: SOURCE_PATHS });
