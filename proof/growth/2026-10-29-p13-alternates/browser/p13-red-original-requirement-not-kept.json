@@ -1,0 +1,213 @@
+{
+  "schema": "xray.p13.alternates/v1",
+  "baseUrl": "http://127.0.0.1:8125/",
+  "mode": "red",
+  "startedAt": "2026-10-29T05:05:38.290Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "csv": {
+      "path": "proof/growth/2026-10-29-p04-product-matching/fixture/p04-synthetic-steel.csv",
+      "sha256": "32acab3d9f5e3def9455106460982b58c9cc48a6742e56e79239a61454023dee"
+    }
+  },
+  "source": {
+    "commit": "326315199a4bbc26f1e20a7d7a86afaf6e24cabb",
+    "subject": "test(p13): the action's own refusal wording, and a stored alternative that now matches exactly is rejected",
+    "changes": "M src/studio/pricing/procurementActions.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "steel-schedule-saved",
+              "pass": true,
+              "text": "3 synthetic rates"
+            },
+            {
+              "id": "requested-item-states-its-requirements",
+              "pass": true,
+              "text": "Grade: C450 | Size: 65x65x2.5 | Finish: Galvanised"
+            },
+            {
+              "id": "a-grade-mismatch-offers-a-named-approval",
+              "pass": true,
+              "text": "accept enabled: false | approval form: 1"
+            },
+            {
+              "id": "approval-needs-a-reason-and-an-approver",
+              "pass": true,
+              "text": "enabled before typing: false"
+            }
+          ],
+          "failure": "locator.innerText: Timeout 60000ms exceeded.\nCall log:\n?[2m  - waiting for locator('[aria-label=\"Requested items and product matching\"]').locator('[data-requested-item=\\'Fence post\\']').locator('[data-alternative=\\'approved\\']')?[22m\n"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "steel-schedule-saved",
+              "pass": true,
+              "text": "3 synthetic rates"
+            },
+            {
+              "id": "requested-item-states-its-requirements",
+              "pass": true,
+              "text": "Grade: C450 | Size: 65x65x2.5 | Finish: Galvanised"
+            },
+            {
+              "id": "a-grade-mismatch-offers-a-named-approval",
+              "pass": true,
+              "text": "accept enabled: false | approval form: 1"
+            },
+            {
+              "id": "approval-needs-a-reason-and-an-approver",
+              "pass": true,
+              "text": "enabled before typing: false"
+            }
+          ],
+          "failure": "locator.innerText: Timeout 60000ms exceeded.\nCall log:\n?[2m  - waiting for locator('[aria-label=\"Requested items and product matching\"]').locator('[data-requested-item=\\'Fence post\\']').locator('[data-alternative=\\'approved\\']')?[22m\n"
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "C350 against a C450 requirement: Accept disabled, the approval form with a reason and an approver",
+      "file": "runs-red-original-requirement-not-kept/desktop-1280x800/01-alternative-approval-form.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 130246,
+      "sha256": "2ff41ca833bb61b975752ce7f2bb92b5f81ae2c2eae064ed490d68ebc2dd0277"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-original-requirement-not-kept/desktop-1280x800/99-state-at-the-failing-check.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 131475,
+      "sha256": "5de824a7eff32303326c9c8ee38e2e9e74c2f030ecdb8410506ffd7ad11e7afa"
+    },
+    {
+      "kind": "C350 against a C450 requirement: Accept disabled, the approval form with a reason and an approver",
+      "file": "runs-red-original-requirement-not-kept/tablet-834x1112/01-alternative-approval-form.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 102412,
+      "sha256": "b4e573d8b2159389464373f5fcae48cce3a52972e8ed18328df9b3bcc342f4b2"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-original-requirement-not-kept/tablet-834x1112/99-state-at-the-failing-check.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 102000,
+      "sha256": "3e50850d8c8ab85f31b339431689784b315b1770b9c262f80a4764f709926650"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "steel-schedule-saved",
+          "pass": true,
+          "text": "3 synthetic rates"
+        },
+        {
+          "id": "requested-item-states-its-requirements",
+          "pass": true,
+          "text": "Grade: C450 | Size: 65x65x2.5 | Finish: Galvanised"
+        },
+        {
+          "id": "a-grade-mismatch-offers-a-named-approval",
+          "pass": true,
+          "text": "accept enabled: false | approval form: 1"
+        },
+        {
+          "id": "approval-needs-a-reason-and-an-approver",
+          "pass": true,
+          "text": "enabled before typing: false"
+        }
+      ],
+      "failure": "locator.innerText: Timeout 60000ms exceeded.\nCall log:\n?[2m  - waiting for locator('[aria-label=\"Requested items and product matching\"]').locator('[data-requested-item=\\'Fence post\\']').locator('[data-alternative=\\'approved\\']')?[22m\n"
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "steel-schedule-saved",
+          "pass": true,
+          "text": "3 synthetic rates"
+        },
+        {
+          "id": "requested-item-states-its-requirements",
+          "pass": true,
+          "text": "Grade: C450 | Size: 65x65x2.5 | Finish: Galvanised"
+        },
+        {
+          "id": "a-grade-mismatch-offers-a-named-approval",
+          "pass": true,
+          "text": "accept enabled: false | approval form: 1"
+        },
+        {
+          "id": "approval-needs-a-reason-and-an-approver",
+          "pass": true,
+          "text": "enabled before typing: false"
+        }
+      ],
+      "failure": "locator.innerText: Timeout 60000ms exceeded.\nCall log:\n?[2m  - waiting for locator('[aria-label=\"Requested items and product matching\"]').locator('[data-requested-item=\\'Fence post\\']').locator('[data-alternative=\\'approved\\']')?[22m\n"
+    }
+  ],
+  "failure": "locator.innerText: Timeout 60000ms exceeded.\nCall log:\n?[2m  - waiting for locator('[aria-label=\"Requested items and product matching\"]').locator('[data-requested-item=\\'Fence post\\']').locator('[data-alternative=\\'approved\\']')?[22m\n || locator.innerText: Timeout 60000ms exceeded.\nCall log:\n?[2m  - waiting for locator('[aria-label=\"Requested items and product matching\"]').locator('[data-requested-item=\\'Fence post\\']').locator('[data-alternative=\\'approved\\']')?[22m\n",
+  "finishedAt": "2026-10-29T05:08:11.064Z"
+}
