@@ -16,7 +16,8 @@ async function openPdf(bytes: Uint8Array) {
 /**
  * The text drawn on one page (default the first), one run per drawn string, in drawing order, with the position and size it was drawn at (points from the page's bottom-left corner). A string drawn in
  * more than one font (a tick between words) is several pieces that touch end to end; they are joined back into the one string that was drawn. The characters are exactly what the PDF maps its glyphs
- * to: pdf.js's own clean-up of look-alike characters is switched off.
+ * to: pdf.js's own clean-up of look-alike characters is switched off. pdf.js itself also joins two strings that sit close together on one baseline into one with a space between (the grid letters
+ * A and B over a plan come back as "A B"), so a test looks for text that stands on a baseline of its own, and several spaces in a row are read back as one.
  */
 export async function pdfTextRuns(bytes: Uint8Array, pageIndex = 0): Promise<PdfTextRun[]> {
   const { doc, close } = await openPdf(bytes);
