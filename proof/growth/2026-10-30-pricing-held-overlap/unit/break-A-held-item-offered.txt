@@ -1,0 +1,101 @@
+# Break A-held-item-offered in src/studio/pricing/takeoffQuantities.ts
+# - if (total.overlapHeld > 0) return null;
+# + if (false && total.overlapHeld > 0) return null; // BREAK A
+
+✔ a takeoff item is offered as a quantity in the unit a rate is written in, without float noise, and only when something is counted (1.0944ms)
+✔ an item with measurements not countable yet says so, so the person knows the figure is partial (0.1457ms)
+✖ held for overlap review: the item is not offered for pricing until the review is done (0.7385ms)
+✖ held for overlap review: a line priced from the item reads missing and names the hold, also with the 3D model's offers added (14.5673ms)
+✖ held for overlap review: the quote refuses to issue, naming the item and the hold (3.4881ms)
+✔ a line is current while the takeoff still reads its quantity, changed when it moves, missing when the item goes (0.3169ms)
+✔ a typed line made from a takeoff item remembers it, a typed line does not, and an old library without links still opens (2.4909ms)
+✔ the lines whose takeoff moved are found, and the quote is refused with a sentence that names them (3.8282ms)
+✔ updating a line to the takeoff changes its quantity and amount at its own rate, in one library revision, and touches nothing else (1.7537ms)
+✔ unlinking keeps the quantity as typed and ends the warnings for that line (1.544ms)
+✔ a link is recorded only when the quantity is the takeoff's own; a figure the person typed over it is theirs (0.1479ms)
+✔ link, update and unlink each save as exactly one library revision, through the same lock and check as every other change (0.9844ms)
+✔ a traced measurement that is in no item is offered on its own, so a builder who only traced a run can price it (walk 45 L2) (0.2011ms)
+✔ a line priced from a lone measurement follows it, and says so when the measurement has gone into an item (0.6324ms)
+✔ the wall runs of the automatic-trace 3D model are offered as one quantity in metres (walk 37 L1) (0.3216ms)
+✔ a wall run with no length is named and left out, and no model, another kind of model or no walls offers nothing (0.1142ms)
+✔ a line priced from the 3D model's walls follows it, is updated when the model is re-read, and is not refused while the model is simply not open (0.919ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 14
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 320.3778
+
+✖ failing tests:
+
+test at src\studio\pricing\takeoffQuantities.test.ts:43:1
+✖ held for overlap review: the item is not offered for pricing until the review is done (0.7385ms)
+  AssertionError [ERR_ASSERTION]: only the item with nothing held is offered
+  + actual - expected
+  
+    [
+  +   'w',
+      'g'
+    ]
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/pricing/takeoffQuantities.test.ts:45:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'w', 'g' ],
+    expected: [ 'g' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\pricing\takeoffQuantities.test.ts:51:1
+✖ held for overlap review: a line priced from the item reads missing and names the hold, also with the 3D model's offers added (14.5673ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  -   held: 2,
+      label: 'Walls',
+  +   now: '10',
+  +   state: 'changed',
+  +   unit: 'm',
+  +   was: '22.13'
+  -   state: 'missing'
+    }
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/pricing/takeoffQuantities.test.ts:55:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { state: 'changed', label: 'Walls', unit: 'm', was: '22.13', now: '10' },
+    expected: { state: 'missing', label: 'Walls', held: 2 },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\pricing\takeoffQuantities.test.ts:66:1
+✖ held for overlap review: the quote refuses to issue, naming the item and the hold (3.4881ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'The takeoff changed after this line was priced (Walls). Open Estimate > Priced worksheet and update it to the takeoff quantity, then prepare the quote.'
+  - 'The takeoff withholds Walls: 2 measurements are held for overlap review, and a quote cannot carry a quantity the takeoff withholds. Review them in Takeoff, then update the priced line and prepare the quote.'
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/pricing/takeoffQuantities.test.ts:70:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'The takeoff changed after this line was priced (Walls). Open Estimate > Priced worksheet and update it to the takeoff quantity, then prepare the quote.',
+    expected: 'The takeoff withholds Walls: 2 measurements are held for overlap review, and a quote cannot carry a quantity the takeoff withholds. Review them in Takeoff, then update the priced line and prepare the quote.',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
