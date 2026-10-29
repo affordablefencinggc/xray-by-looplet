@@ -6,6 +6,7 @@ import { useCurrentUserState } from "../lib/auth/use-current-user";
 import { authEnabled, signOut } from "../lib/auth/client";
 import { getDiscipline, listDisciplines } from "../lib/disciplines";
 import { FramingSettingsSection } from "./FramingSettings";
+import { UnitChoice } from "./UnitChoice";
 import { AboutBuildSection } from "./AboutBuildSection";
 import { ROLE_PRESETS, loadRolePreset, saveRolePreset, type RolePreset } from "./rolePreset";
 import { clearLastPanes } from "./lastPane";
@@ -221,6 +222,7 @@ export function SettingsRail({
         )}
         {section === "Measurement" && (
           <>
+            <UnitChoice />
             <h3>Drawing controls</h3>
             <label>
               <input

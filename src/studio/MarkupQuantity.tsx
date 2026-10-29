@@ -1,5 +1,6 @@
 import type { Markup } from "./store.ts";
 import type { TakeoffMeasurement } from "./takeoffItems.ts";
+import { formatArea, formatLength, useUnitSystem } from "./units.ts";
 
 export type MarkupMeasuredQuantity = Pick<TakeoffMeasurement, "entityType" | "entityId" | "quantity">;
 
@@ -36,14 +37,17 @@ export function MarkupQuantity({
   areaQuantity: number | null;
   countQuantity: number | null;
 }) {
+  const units = useUnitSystem();
   if (markup.kind === "sketch" || markup.kind === "length") {
-    return !sourceReady || lengthQuantity == null ? "Unverified length" : `${lengthQuantity.toFixed(2)} m`;
+    return !sourceReady || lengthQuantity == null ? "Unverified length" : formatLength(lengthQuantity, units);
   }
   if (markup.kind === "area") {
-    return areaQuantity == null ? "Unverified area" : `${areaQuantity.toFixed(2)} m²`;
+    return areaQuantity == null ? "Unverified area" : formatArea(areaQuantity, units);
   }
   if (markup.kind === "count" || markup.kind === "marker") {
     return countQuantity == null ? "Unverified count" : `${countQuantity.toFixed(0)} ea`;
   }
+  if (markup.unit === "m") return formatLength(markup.value, units);
+  if (markup.unit === "m²") return formatArea(markup.value, units);
   return `${markup.value.toFixed(markup.kind === "angle" ? 1 : 2)} ${markup.unit}`;
 }

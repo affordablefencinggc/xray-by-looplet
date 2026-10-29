@@ -1166,7 +1166,8 @@ function purchaseCells(total: ItemTotal, round: (n: number) => number): unknown[
 /** One row per item per sheet, plus an item total and the unassigned remainder. */
 export function takeoffItemsCsv(totals: TakeoffTotals, drawingName: string): string {
   const rows: unknown[][] = [
-    ["Drawing", "Item", "Measures", "Unit", "Sheet", "Measurements", "Quantity", "WastePercent", "OrderQuantity", "Uncounted", "OverlapHeldMeasurements", "OverlapHeldQuantity", "OverlapExcludedMeasurements", "OverlapExcludedQuantity", "PackSize", "PacksToBuy", "PurchasedQuantity", "SurplusQuantity"],
+    // U-11: values are always metric; each quantity column names its unit (the Unit column says which, row by row).
+    ["Drawing", "Item", "Measures", "Unit", "Sheet", "Measurements", "Quantity (m or m2 or ea per Unit)", "WastePercent", "OrderQuantity (m or m2 or ea per Unit)", "Uncounted", "OverlapHeldMeasurements", "OverlapHeldQuantity (m or m2 or ea per Unit)", "OverlapExcludedMeasurements", "OverlapExcludedQuantity (m or m2 or ea per Unit)", "PackSize (m or m2 or ea per Unit)", "PacksToBuy", "PurchasedQuantity (m or m2 or ea per Unit)", "SurplusQuantity (m or m2 or ea per Unit)"],
   ];
   const round = (n: number) => Math.round(n * 1000) / 1000;
   for (const total of totals.items) {
@@ -1227,11 +1228,11 @@ export function takeoffEvidenceCsv(
   const drawingLabel = "Active drawing";
   const rows: unknown[][] = [[
     "Record type", "Drawing", "Item", "Measurement", "Entity type", "Entity ID", "Unit", "Sheet",
-    "Measurement count", "Quantity", "Waste percent", "Order quantity", "Uncounted", "Evidence status",
+    "Measurement count", "Quantity (m or m2 or ea per Unit)", "Waste percent", "Order quantity (m or m2 or ea per Unit)", "Uncounted", "Evidence status",
     "Source page", "Source region", "Related part ID", "Related part status", "Review reason", "Rounding rule", "Quantity origin",
-    "Overlap review", "Overlap partners", "Included in total", "Overlap held measurement count", "Overlap held quantity",
-    "Overlap excluded measurement count", "Overlap excluded quantity",
-    "Pack size", "Packs to buy", "Purchased quantity", "Surplus quantity",
+    "Overlap review", "Overlap partners", "Included in total", "Overlap held measurement count", "Overlap held quantity (m or m2 or ea per Unit)",
+    "Overlap excluded measurement count", "Overlap excluded quantity (m or m2 or ea per Unit)",
+    "Pack size (m or m2 or ea per Unit)", "Packs to buy", "Purchased quantity (m or m2 or ea per Unit)", "Surplus quantity (m or m2 or ea per Unit)",
     "Area basis", "Plan (projected) area m2", "Roof pitch degrees", "Area formula",
   ]];
   const round = (n: number) => Math.round(n * 1000) / 1000;

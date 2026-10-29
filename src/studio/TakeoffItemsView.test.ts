@@ -43,10 +43,15 @@ writeFileSync(
     fileName: "ScrollableTable.tsx",
   }).outputText.replaceAll("./scrollCue.ts", "./scrollCue.cjs"),
 );
+// U-11: the view reads the unit choice from units.ts, compiled beside it.
+writeFileSync(join(dir, "units.cjs"), ts.transpileModule(readFileSync(join(here, "units.ts"), "utf8"), {
+  compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, esModuleInterop: true },
+  fileName: "units.ts",
+}).outputText);
 const compiledView = ts.transpileModule(source, {
   compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true },
   fileName: "TakeoffItemsView.tsx",
-}).outputText.replaceAll("./takeoffOverlapReview.ts", "./takeoffOverlapReview.cjs").replaceAll("./ScrollableTable.tsx", "./ScrollableTable.cjs");
+}).outputText.replaceAll("./takeoffOverlapReview.ts", "./takeoffOverlapReview.cjs").replaceAll("./ScrollableTable.tsx", "./ScrollableTable.cjs").replaceAll("./units.ts", "./units.cjs");
 writeFileSync(
   join(dir, "TakeoffItemsView.cjs"),
   compiledView,
@@ -158,6 +163,44 @@ describe("TakeoffItemsView", () => {
     assert.match(html, /<strong>25\.00<\/strong> m/);
     assert.match(html, /<strong>27\.50<\/strong> m/, "10% allowance on 25 m");
     assert.match(html, /Length \(m\) · 3 measurements/);
+  });
+
+  it("U-11: with imperial chosen, the same item shows feet and inches and square feet; the stored figures are untouched", () => {
+    const units = require(join(dir, "units.cjs"));
+    const measurements = [
+      measurement({ entityId: "r1", sheet: 0, quantity: 5, itemId: "i-fence" }),
+      measurement({ entityId: "r2", label: "Run 02", sheet: 0, quantity: 10, itemId: "i-fence" }),
+      measurement({ entityId: "r3", label: "Run 03", sheet: 1, quantity: 10, itemId: "i-fence" }),
+    ];
+    let html = "";
+    try { units.chooseUnitSystem("imperial"); html = render({}, [fence, slab], measurements); }
+    finally { units.chooseUnitSystem("metric"); }
+    const q = (text: string) => text.replaceAll("'", "&#x27;").replaceAll('"', "&quot;");
+    // 15 m = 590.551 in = 49 ft 2.551 in, x16 = 40.8 -> 41/16 = 2 9/16 in.
+    assert.ok(html.includes(`Sheet 1: ${q(`49' 2 9/16"`)}`), html);
+    // 10 m = 393.701 in = 32 ft 9.701 in, x16 = 155.2 -> 155/16 = 9 11/16 in.
+    assert.ok(html.includes(`Sheet 2: ${q(`32' 9 11/16"`)}`));
+    // 25 m = 984.252 in = 82 ft 0.252 in, x16 = 4.03 -> 4/16 = 1/4 in.
+    assert.ok(html.includes(`<strong>${q(`82' 1/4"`)}</strong>`));
+    // 27.5 m (10% on 25 m) = 1082.677 in = 90 ft 2.677 in, x16 = 42.8 -> 43/16 = 2 11/16 in.
+    assert.ok(html.includes(`<strong>${q(`90' 2 11/16"`)}</strong>`));
+    assert.ok(html.includes("<strong>0.00 sq ft</strong>"));
+    assert.match(html, /Length \(ft-in\) · 3 measurements/);
+    assert.match(html, /Area \(sq ft\) · 0 measurements/);
+    assert.ok(html.includes(`<td class="takeoff-number">${q(`16' 4 7/8"`)}</td>`), "5 m = 196.85 in = 16 ft 4.85 in, x16 = 77.6 -> 78/16 = 4 7/8 in");
+    assert.equal(measurements[0].quantity, 5, "the measurement itself stays in metres");
+  });
+
+  it("U-11: a pack size typed in the shown units is stored in metric", () => {
+    const { readPackSize } = require(join(dir, "TakeoffItemsView.cjs"));
+    const near = (got: { ok: boolean; value?: number | null }, want: number) => { assert.ok(got.ok); assert.ok(Math.abs((got.value as number) - want) < 1e-12, String(got.value)); };
+    near(readPackSize("20'", "length", "imperial"), 6.096);
+    near(readPackSize("20", "length", "imperial"), 6.096);
+    near(readPackSize("100", "area", "imperial"), 9.290304);
+    near(readPackSize("6", "length", "metric"), 6);
+    near(readPackSize("12", "count", "imperial"), 12);
+    assert.deepEqual(readPackSize("", "length", "imperial"), { ok: true, value: null });
+    assert.equal(readPackSize("abc", "length", "imperial").ok, false);
   });
 
   it("shows the creation origin of each quantity and keeps missing legacy origins explicit", () => {

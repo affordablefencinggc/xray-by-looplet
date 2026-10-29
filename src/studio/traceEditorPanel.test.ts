@@ -25,7 +25,12 @@ const compiled = ts.transpileModule(source, {
   },
   fileName: "TraceEditorPanel.tsx",
 }).outputText;
-writeFileSync(compiledPath, compiled);
+// U-11: the view reads the unit choice from units.ts, compiled beside it.
+writeFileSync(join(compiledDir, "units.cjs"), ts.transpileModule(readFileSync(join(here, "units.ts"), "utf8"), {
+  compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, esModuleInterop: true },
+  fileName: "units.ts",
+}).outputText);
+writeFileSync(compiledPath, compiled.replaceAll('require("./units")', 'require("./units.cjs")'));
 const require = createRequire(import.meta.url);
 const { TraceEditorPanel, canRemoveRunVertex, canSplitRunAt } = require(compiledPath) as typeof import("./TraceEditorPanel");
 
@@ -125,6 +130,21 @@ describe("trace editor panel", () => {
     assert.match(markup, /Merge selected endpoints/);
     assert.match(markup, /aria-pressed="true">Move vertex/);
     assert.match(markup, /Split here/);
+  });
+
+  it("U-11: with imperial chosen the run's gross, gate deduction and net show in feet and inches", () => {
+    const units = require(join(compiledDir, "units.cjs"));
+    let markup = "";
+    try { units.chooseUnitSystem("imperial"); markup = render({ selectedRun: run(), selectedVertexIndex: 1, editMode: "move", canUndo: true }); }
+    finally { units.chooseUnitSystem("metric"); }
+    const q = (text: string) => text.replaceAll("'", "&#x27;").replaceAll('"', "&quot;");
+    // 12 m = 472.441 in = 39 ft 4.441 in, x16 = 71.06 -> 71/16 = 4 7/16 in.
+    assert.ok(markup.includes(q(`39' 4 7/16"`)), markup);
+    // 1.5 m = 59.055 in = 4 ft 11.055 in, x16 = 176.9 -> 177/16 = 11 1/16 in.
+    assert.ok(markup.includes(`−${q(`4' 11 1/16"`)}`));
+    // 10.5 m = 413.386 in = 34 ft 5.386 in, x16 = 86.2 -> 86/16 = 5 3/8 in.
+    assert.ok(markup.includes(q(`34' 5 3/8"`)));
+    assert.doesNotMatch(markup, /12\.00 m/);
   });
 
   it("renders controlled gate type, width and run association fields", () => {
