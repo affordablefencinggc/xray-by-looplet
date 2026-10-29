@@ -22,6 +22,7 @@ import { electricalFormSchema, createEmptyElectricalForm } from './electrical/el
 import { industrySourceRecordsFrom } from './sourceBinding.ts';
 import { industryProjectRecordsFrom } from './projectRecords.ts';
 import { industryProjectTakeoffFrom, takeoffSourceReady } from './projectTakeoff.ts';
+import { readVerifiedProjectPlan } from '../documents';
 import { useStudio } from '../store';
 import type { IndustryDraftId } from './draftStorage';
 import { OPEN_WORKSHEET_EVENT, readIndustryChoice, writeIndustryChoice } from './industryChoice';
@@ -68,6 +69,21 @@ export function IndustryDraftWorkbench({ projectId, projectName, documents, acti
   const projectRecords = useMemo(() => construction
     ? { ...industryProjectRecordsFrom({ sourceDrawingRegister: job.sourceDrawingRegister, supportingDocumentRegister: job.supportingDocumentRegister, documents, workspaces: job, photos: job.photos }), takeoff: industryProjectTakeoffFrom(job, takeoffReady) }
     : undefined, [construction, job, documents, takeoffReady]);
+  // What this device's own storage holds of the project's files: each one read back and hash-checked against its record.
+  // A file that is missing, unreadable or no longer matches is simply not returned.
+  const checkDeviceCopies = async (documentIds: readonly string[]) => {
+    const current = useStudio.getState().job;
+    const found: Array<{ documentId: string; sha256: string; sizeBytes: string }> = [];
+    for (const documentId of documentIds) {
+      const revision = current.documents.find((entry) => entry.id === documentId);
+      if (!revision) continue;
+      try {
+        const verified = await readVerifiedProjectPlan(current.id, revision);
+        found.push({ documentId, sha256: verified.binary.sha256, sizeBytes: String(verified.binary.sizeBytes) });
+      } catch { /* not held on this device, or no longer matching: left out */ }
+    }
+    return found;
+  };
   const openSourceDocument = async (documentId: string) => {
     await useStudio.getState().selectDocument(documentId);
     useStudio.getState().setPane('measure');
@@ -96,7 +112,7 @@ export function IndustryDraftWorkbench({ projectId, projectName, documents, acti
       {industry === 'hvac' && <IndustryDraftHost key={`${projectId}:hvac`} projectId={projectId} projectName={projectName} industry="hvac" schema={ductFormSchema} createEmpty={createEmptyDuctForm} Panel={HvacDraftPanel} {...records} />}
       {industry === 'quantity-surveying' && <IndustryDraftHost key={`${projectId}:quantity-surveying`} projectId={projectId} projectName={projectName} industry="quantity-surveying" schema={quantityFormSchema} createEmpty={createEmptyQuantityForm} Panel={QuantityDraftPanel} {...records} />}
       {industry === 'residential-building' && <IndustryDraftHost key={`${projectId}:residential-building`} projectId={projectId} projectName={projectName} industry="residential-building" schema={residentialBuildingFormSchema} createEmpty={createEmptyResidentialBuildingForm} Panel={ResidentialBuildingDraftPanel} {...records} />}
-      {industry === 'construction' && <IndustryDraftHost key={`${projectId}:construction`} projectId={projectId} projectName={projectName} industry="construction" schema={constructionFormSchema} createEmpty={createEmptyConstructionForm} Panel={ConstructionDraftPanel} projectRecords={projectRecords} openSourceDocument={openSourceDocument} {...records} />}
+      {industry === 'construction' && <IndustryDraftHost key={`${projectId}:construction`} projectId={projectId} projectName={projectName} industry="construction" schema={constructionFormSchema} createEmpty={createEmptyConstructionForm} Panel={ConstructionDraftPanel} projectRecords={projectRecords} openSourceDocument={openSourceDocument} checkDeviceCopies={checkDeviceCopies} {...records} />}
       {industry === 'fire' && <IndustryDraftHost key={`${projectId}:fire`} projectId={projectId} projectName={projectName} industry="fire" schema={fireFormSchema} createEmpty={createEmptyFireForm} Panel={FireDraftPanel} {...records} />}
       {industry === 'structural' && <IndustryDraftHost key={`${projectId}:structural`} projectId={projectId} projectName={projectName} industry="structural" schema={structuralFormSchema} createEmpty={createEmptyStructuralForm} Panel={StructuralDraftPanel} {...records} />}
       {industry === 'electrical' && <IndustryDraftHost key={`${projectId}:electrical`} projectId={projectId} projectName={projectName} industry="electrical" schema={electricalFormSchema} createEmpty={createEmptyElectricalForm} Panel={ElectricalDraftPanel} planRoutes={planRoutes} {...records} />}

@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { priceBookError, type PriceBookLibrary } from "./priceBooks.ts";
-import { PROCUREMENT_ATTRIBUTES, PROCUREMENT_ATTRIBUTE_LABELS, compareRfqOffers, type ProcurementAttribute, type Rfq } from "./procurement.ts";
+import { PROCUREMENT_ATTRIBUTES, PROCUREMENT_ATTRIBUTE_LABELS, compareRfqOffers, formatMinor, type ProcurementAttribute, type Rfq } from "./procurement.ts";
 import { addRfqOffer, cleanAttributes, prepareRfq, removeRfq, removeRfqOffer, rfqText } from "./procurementActions.ts";
 
-const money = (minor: number) => `${Math.floor(minor / 100).toLocaleString("en-AU")}.${String(minor % 100).padStart(2, "0")}`;
+const money = (minor: bigint) => formatMinor(minor);
 const lines = (text: string) => text.split(String.fromCharCode(10)).map(s => s.trim()).filter(Boolean);
 const statusLabel = { matched: "Matched", differs: "Differs from the request", "not-quoted": "Not priced" } as const;
 type Save = (next: PriceBookLibrary, message: string) => Promise<boolean>;
@@ -69,7 +69,7 @@ function RfqCard({ library, rfq, disabled, onSave }: { library: PriceBookLibrary
     {!!rfq.offers.length && <div className="price-table-wrap"><table aria-label={`Offer comparison ${rfq.reference}`}><thead><tr><th>Supplier</th><th>Scope</th>{rfq.lines.map(l => <th key={l.itemId}>{l.description}</th>)}<th>Matched total ({rfq.currency})</th><th>Exclusions</th><th><span className="sr-only">Action</span></th></tr></thead>
       <tbody>{comparison.offers.map(o => <tr key={o.offerId} data-offer={o.supplier} data-full-scope={o.fullScope ? "yes" : "no"}><th scope="row">{o.supplier}<small> {o.supplierReference}</small></th><td>{o.matchedLines} of {comparison.lineCount} lines</td>
         {o.lines.map(l => <td key={l.itemId} data-line-status={l.status}>{statusLabel[l.status]}{l.amountMinor !== null && <> · {money(l.amountMinor)}</>}{l.leadTime && <> · {l.leadTime}</>}{l.status === "differs" && <small> {l.problems.join(" ")}</small>}</td>)}
-        <td data-matched-total={o.matchedTotalMinor}>{money(o.matchedTotalMinor)}</td><td>{o.exclusions.length ? o.exclusions.join("; ") : "None stated"}</td>
+        <td data-matched-total={String(o.matchedTotalMinor)}>{money(o.matchedTotalMinor)}</td><td>{o.exclusions.length ? o.exclusions.join("; ") : "None stated"}</td>
         <td><button className="pill" disabled={disabled} aria-label={`Remove offer from ${o.supplier}`} onClick={() => run(() => removeRfqOffer(library, rfq.id, o.offerId), `Offer from ${o.supplier} removed.`)}>Remove</button></td></tr>)}</tbody></table></div>}
     {!!rfq.offers.length && <p data-rfq-verdict>{comparison.lowest ? `Lowest like-for-like offer: ${comparison.lowest.supplier}, ${rfq.currency} ${money(comparison.lowest.totalMinor)} (compared: ${comparison.likeForLike.join(", ")}).` : "No offers can be compared on price yet."}</p>}
     {comparison.warnings.map(w => <p key={w} className="price-help" data-rfq-warning>{w}</p>)}

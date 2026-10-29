@@ -11,7 +11,7 @@ import { createEmptyInventory } from "./construction/inventory.ts";
 import { changeAuthoredSheets, reviewAuthoredSheetArchive } from "./architect/authoredSheetSet.ts";
 import { createSheetLifecycle, changeSheetLifecycle, sheetSourceIdentity } from "./sheetLifecycle.ts";
 import { emptyPriceBookLibrary } from "./pricing/priceBooks.ts";
-import { BACKUP_FORMAT, backupContents, backupDigest, captureProjectBackup, decodeBackupBytes, emptyBackupRecords, parseProjectBackup, validateProjectBackup, type BackupCapturePort } from "./projectBackup.ts";
+import { BACKUP_EXCLUSIONS, BACKUP_FORMAT, backupContents, backupImportProblem, backupDigest, captureProjectBackup, decodeBackupBytes, emptyBackupRecords, parseProjectBackup, validateProjectBackup, type BackupCapturePort } from "./projectBackup.ts";
 import { addModelIssueComment, createModelIssue, filterModelIssues, modelIssueArchive, modelIssueStorageKey, modelIssuesCsv, parseModelIssueArchive, readModelIssues, writeModelIssues } from "./modelIssues.ts";
 import { parseStoredModelViewRecord } from "./modelViewSnapshot.ts";
 import { browserRestorePorts } from "./workspaceRestoreStorage.ts";
@@ -462,4 +462,52 @@ it("captures industry drafts, validates project identity and retains omitted leg
   await assert.rejects(validateProjectBackup(wrong), /another project/);
   delete backup.records.industryDrafts;
   assert.equal(Object.hasOwn((await parseProjectBackup(JSON.stringify(backup))).records, "industryDrafts"), false);
+});
+
+// B-09: a backup restored into a fresh profile was measured in a real browser (proof/growth/2026-10-29-b09-complete-restore). Every record
+// family the sender had and the recipient did not get is listed here with the words the Backups screen must use for it, so the
+// "Not included" list cannot again leave out something a backup does not carry.
+describe("B-09 the Not included list names every record family a backup leaves behind", () => {
+  const leftBehind: Array<[family: string, words: RegExp]> = [
+    ["assistant conversations (IndexedDB xray-chat-history-v1)", /assistant conversations/i],
+    ["assistant context notes (IndexedDB xray-assistant-context-v1)", /context notes/i],
+    ["assistant files (IndexedDB xray-assistant-files-v1)", /attached files/i],
+    ["assistant task records (IndexedDB xray-governed-work-v1)", /task records/i],
+    ["saved site models (IndexedDB xray-project-sites-v1)", /saved site models/i],
+    ["framing defaults (xray:framing-defaults:v3:<id>)", /framing defaults/i],
+    ["workspace colour and layout (xray:project-workspace-settings:v1:<id>, xray:top-row:v2:...)", /workspace colour/i],
+    ["the last screen shown (xray:last-pane:v1:<id>, xray:design-mode:v1:<id>)", /last screen shown/i],
+    ["3D view display settings (xray.model-section/v1, xray.model-visibility/v1)", /3D view display settings/i],
+    ["the design's undo history (xray:architect:history:v1:<id>)", /undo history/i],
+    ["project reference rates unless chosen in the restore review (xray:reference-price-sheet:v2:<id>)", /reference rates, unless you choose to restore them/i],
+    ["source-model location notes and appearance settings", /location notes and appearance settings/i],
+  ];
+  for (const [family, words] of leftBehind) it(`names ${family}`, () => {
+    assert.ok(BACKUP_EXCLUSIONS.some((line) => words.test(line)), `Not included must name ${family}: ${BACKUP_EXCLUSIONS.join(" | ")}`);
+  });
+});
+
+// Q-12: a file that is not a backup, opened through Backups > Import backup, is refused in words, never with the parser's own sentence.
+describe("Q-12 importing a file that is not a backup says so in words", () => {
+  const refuse = async (text: string) => { try { await parseProjectBackup(text); } catch (error) { return backupImportProblem(error); } return "accepted"; };
+  it("a text file named .json", async () => {
+    const message = await refuse("hello, this is a shopping list");
+    assert.equal(message, "This file is not an X-Ray backup package (it is not a backup file). Nothing was imported and your backups are unchanged.");
+  });
+  it("a JSON file that is not a backup", async () => {
+    const message = await refuse(JSON.stringify({ hello: 1 }));
+    assert.equal(message, "This file is not an X-Ray backup package X-Ray can read (it does not match the backup format). Nothing was imported and your backups are unchanged.");
+  });
+  it("an empty file", async () => {
+    assert.match(await refuse(""), /^This file is not an X-Ray backup package \(it is not a backup file\)/);
+  });
+  it("a refusal that is already in plain words is kept", () => {
+    assert.equal(backupImportProblem(Error("Backup exceeds the 200 MB package limit.")), "Backup exceeds the 200 MB package limit.");
+  });
+  it("never shows the parser's own sentence", async () => {
+    for (const text of ["{", "[1,2", String.fromCharCode(0, 1), "<html></html>"]) {
+      const message = await refuse(text);
+      assert.doesNotMatch(message, /Unexpected|JSON|token|position|Zod|expected/i, text);
+    }
+  });
 });

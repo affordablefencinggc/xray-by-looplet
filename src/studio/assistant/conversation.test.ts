@@ -565,8 +565,11 @@ test('the chat passes the call IDs of its full saved history, not of the shorten
 });
 
 // X-14 (second pass): the same drawing sent again under a new call ID is refused while the design is still exactly what that drawing left.
-import { drawFingerprint, executedDrawsIn, findReplayedDraw } from './conversation.ts';
+import { drawFingerprint, executedChangesIn, findReplayedChange, type ExecutedChange } from './conversation.ts';
 const DRAW = 'draw_architect_elements';
+// X-14 (third pass) made the guard general (replayGuard.test.ts); these drawing tests read it through two drawing-only views.
+const executedDrawsIn = (contents: AssistantContent[]) => executedChangesIn(contents).filter(change => change.tool === DRAW);
+const findReplayedDraw = (executed: readonly ExecutedChange[], args: Record<string, unknown>, revision: number | null) => findReplayedChange(executed, DRAW, args, revision);
 const drawDeclaration = { name: DRAW, description: 'Draw design elements', parametersJsonSchema: { type: 'object' } };
 const wall = (ref: string) => ({ kind: 'wall', levelId: 'level-1', a: [0, 2000], b: [4000, 2000], ref });
 const drawArgs = (revision: number, ops: unknown[] = [wall('retry-wall')]) => ({ expectedJobId: 'job-1', expectedRevision: revision, operations: ops });
@@ -588,7 +591,7 @@ test('only drawings that were saved are remembered, with the design revision eac
   const history = [...initial, ...drawn('c1', drawArgs(1), 2), ...drawn('c2', drawArgs(2, [{ ...wall('y'), b: [5000, 2000] }]), 3, true), { role: 'model' as const, parts: [{ text: 'Done.' }] }];
   const found = executedDrawsIn(history);
   assert.equal(found.length, 1);
-  assert.equal(found[0].designRevision, 2);
+  assert.equal(found[0].revision, 2);
   assert.equal(found[0].fingerprint, drawFingerprint(drawArgs(1)));
   // A receipt without a design revision, or with unreadable text, remembers nothing.
   const unreadable: AssistantContent[] = [{ role: 'model', parts: [{ functionCall: { name: DRAW, args: drawArgs(1), id: 'c3' } }] }, { role: 'user', parts: [{ functionResponse: { name: DRAW, id: 'c3', response: { isError: false, text: 'ok' } } }] }];
@@ -607,7 +610,7 @@ test('a provider that replays a saved drawing under a new call ID after a failed
   let executions = 0, round = 0;
   const events: ChatEvent[] = [];
   const history = [...initial, ...drawn('replay-call-1', drawArgs(1), 2)];
-  await runConversation({ contents: initial, knownCallIds: ['replay-call-1'], executedDraws: executedDrawsIn(history), currentDesignRevision: () => 2,
+  await runConversation({ contents: initial, knownCallIds: ['replay-call-1'], executedChanges: executedDrawsIn(history), currentRevision: () => 2,
     declarations: [drawDeclaration], signal: new AbortController().signal, assertContext: () => {}, checkpoint: () => {}, emit: e => events.push(e),
     turn: async request => ++round === 1 ? response(request, [{ functionCall: { name: DRAW, args: drawArgs(2), id: 'a-brand-new-id' } }]) : response(request, [{ text: 'It was already drawn.' }]),
     call: async () => { executions++; return { content: [{ type: 'text', text: 'Actual action' }] }; },
@@ -622,7 +625,7 @@ test('the same drawing a second time in one reply or one task is refused, and a 
   let executions = 0, round = 0;
   const events: ChatEvent[] = [];
   let revision = 1;
-  await runConversation({ contents: initial, executedDraws: [], currentDesignRevision: () => revision,
+  await runConversation({ contents: initial, executedChanges: [], currentRevision: () => revision,
     declarations: [drawDeclaration], signal: new AbortController().signal, assertContext: () => {}, checkpoint: () => {}, emit: e => events.push(e),
     turn: async request => {
       round++;
@@ -638,7 +641,7 @@ test('the same drawing a second time in one reply or one task is refused, and a 
 
 test('a drawing that failed is not remembered, so it can be retried', async () => {
   let executions = 0, round = 0;
-  await runConversation({ contents: initial, executedDraws: executedDrawsIn([...initial, ...drawn('c1', drawArgs(1), 2, true)]), currentDesignRevision: () => 1,
+  await runConversation({ contents: initial, executedChanges: executedDrawsIn([...initial, ...drawn('c1', drawArgs(1), 2, true)]), currentRevision: () => 1,
     declarations: [drawDeclaration], signal: new AbortController().signal, assertContext: () => {}, checkpoint: () => {}, emit: () => {},
     turn: async request => ++round === 1 ? response(request, [{ functionCall: { name: DRAW, args: drawArgs(1), id: 'retry' } }]) : response(request, [{ text: 'Done.' }]),
     call: async () => { executions++; return { content: [{ type: 'text', text: JSON.stringify({ designRevision: 2, saved: true }) }] }; },
@@ -649,8 +652,9 @@ test('a drawing that failed is not remembered, so it can be retried', async () =
 test('the chat gives the conversation the drawings in its full saved history and the live design revision', async () => {
   const { readFileSync } = await import('node:fs');
   const chat = readFileSync(new URL('./useAssistantChat.ts', import.meta.url), 'utf8');
-  assert.match(chat, /executedDraws: known\.draws/);
-  assert.match(chat, /currentDesignRevision: \(\) => readLiveProjectSnapshot\(jobId\)\.designRevision/);
+  assert.match(chat, /executedChanges: known\.changes/);
+  assert.match(chat, /currentRevision: state => liveRevision\(jobId, state\)/);
+  assert.match(chat, /state === 'design' \? snapshot\.designRevision/);
 });
 
 // Review finding 1: each send rebuilds the saved transcript on shortInteraction, which drops every tool call and result, so the
@@ -671,8 +675,8 @@ test('a drawing two messages back is still remembered once the transcript has be
   // Message 3 again starts from a shortened transcript.
   const message3 = [...shortInteraction(message2), asked('Thanks')];
   ledger = recordActions(ledger, message3);
-  assert.equal(ledger.draws.length, 1);
-  assert.ok(findReplayedDraw(ledger.draws, drawArgs(3), 3), 'a replay in message 3 is recognised');
+  assert.equal(ledger.changes.length, 1);
+  assert.ok(findReplayedDraw(ledger.changes, drawArgs(3), 3), 'a replay in message 3 is recognised');
   assert.ok(ledger.callIds.includes('first-call'), 'and so is the call ID');
 });
 
@@ -680,7 +684,7 @@ test('a second replay after a refused one is still refused, and the ledger is bo
   const ledger = recordActions(undefined, [asked('Draw a wall'), ...drawn('first-call', drawArgs(2), 3)]);
   for (const id of ['replay-one', 'replay-two']) {
     let executions = 0, round = 0;
-    await runConversation({ contents: [asked('Please draw it again')], knownCallIds: ledger.callIds, executedDraws: ledger.draws, currentDesignRevision: () => 3,
+    await runConversation({ contents: [asked('Please draw it again')], knownCallIds: ledger.callIds, executedChanges: ledger.changes, currentRevision: () => 3,
       declarations: [drawDeclaration], signal: new AbortController().signal, assertContext: () => {}, checkpoint: () => {}, emit: () => {},
       turn: async request => ++round === 1 ? response(request, [{ functionCall: { name: DRAW, args: drawArgs(3), id } }]) : response(request, [{ text: 'Refused.' }]),
       call: async () => { executions++; return { content: [{ type: 'text', text: JSON.stringify({ designRevision: 4, saved: true }) }] }; },
@@ -688,7 +692,7 @@ test('a second replay after a refused one is still refused, and the ledger is bo
     assert.equal(executions, 0, id + ' was refused');
   }
   const again = recordActions(ledger, [asked('x'), ...drawn('first-call', drawArgs(2), 3)]);
-  assert.equal(again.draws.length, 1, 'the same drawing is kept once');
+  assert.equal(again.changes.length, 1, 'the same drawing is kept once');
   assert.equal(again.callIds.filter(id => id === 'first-call').length, 1);
   let big = recordActions(undefined, []);
   for (let i = 0; i < 2100; i++) big = recordActions(big, [{ role: 'model', parts: [{ functionCall: { name: 'read', args: {}, id: 'c' + i } }] }]);
@@ -700,7 +704,7 @@ test('the chat seeds the run from the ledger plus the transcript, and keeps the 
   const { readFileSync } = await import('node:fs');
   const chat = readFileSync(new URL('./useAssistantChat.ts', import.meta.url), 'utf8');
   assert.match(chat, /const known = recordActions\(initial\.actions, initial\.contents\)/);
-  assert.match(chat, /knownCallIds: known\.callIds, executedDraws: known\.draws/);
+  assert.match(chat, /knownCallIds: known\.callIds, executedChanges: known\.changes/);
   assert.match(chat, /actions: recordActions\(value\.actions, savedContents\(history\)\)/);
   assert.match(readFileSync(new URL('./chatHistory.ts', import.meta.url), 'utf8'), /actions: actionLedgerSchema\.optional\(\)/);
 });

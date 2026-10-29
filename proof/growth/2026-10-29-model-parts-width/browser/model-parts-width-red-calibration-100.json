@@ -1,0 +1,173 @@
+{
+  "schema": "xray.takeoff.measurement-columns/v1",
+  "baseUrl": "http://127.0.0.1:8125/",
+  "mode": "red",
+  "startedAt": "2026-10-29T10:17:30.442Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "seed": {
+      "path": "proof/growth/2026-10-22-e08-e09-build-up/browser/seed-source.mjs",
+      "sha256": "37f374261b8300f4f0d1ec42fe4871afee09b7abca4cd22c3f5516244434c150"
+    }
+  },
+  "source": {
+    "commit": "e9c5b14f0a1e505adf7394358be7db8d42774e51",
+    "subject": "fix(takeoff): every measurements-table column has its own width (the Calibration column shifted them and left Model parts 0 px wide, so rows were ~525 px tall); test that each column has a width and they make up the minimum width # checkpoint: model-parts-width-h0",
+    "changes": "M src/styles.css"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "setup-seeded",
+              "pass": true,
+              "text": "SC10: a calibrated 5 m run and a 4 m run"
+            },
+            {
+              "id": "seven-columns-each-with-room",
+              "pass": false,
+              "text": "[{\"name\":\"Measurement\",\"width\":204},{\"name\":\"Sheet\",\"width\":60},{\"name\":\"Calibration\",\"width\":107},{\"name\":\"Quantity\",\"width\":107},{\"name\":\"Item\",\"width\":171},{\"name\":\"Source\",\"width\":169},{\"name\":\"Model parts\",\"width\":236}]"
+            }
+          ],
+          "failure": "desktop-1280x800: seven-columns-each-with-room: [{\"name\":\"Measurement\",\"width\":204},{\"name\":\"Sheet\",\"width\":60},{\"name\":\"Calibration\",\"width\":107},{\"name\":\"Quantity\",\"width\":107},{\"name\":\"Item\",\"width\":171},{\"name\":\"Source\",\"width\":169},{\"name\":\"Model parts\",\"width\":236}]"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "setup-seeded",
+              "pass": true,
+              "text": "SC10: a calibrated 5 m run and a 4 m run"
+            },
+            {
+              "id": "seven-columns-each-with-room",
+              "pass": false,
+              "text": "[{\"name\":\"Measurement\",\"width\":204},{\"name\":\"Sheet\",\"width\":60},{\"name\":\"Calibration\",\"width\":107},{\"name\":\"Quantity\",\"width\":107},{\"name\":\"Item\",\"width\":171},{\"name\":\"Source\",\"width\":169},{\"name\":\"Model parts\",\"width\":236}]"
+            }
+          ],
+          "failure": "tablet-834x1112: seven-columns-each-with-room: [{\"name\":\"Measurement\",\"width\":204},{\"name\":\"Sheet\",\"width\":60},{\"name\":\"Calibration\",\"width\":107},{\"name\":\"Quantity\",\"width\":107},{\"name\":\"Item\",\"width\":171},{\"name\":\"Source\",\"width\":169},{\"name\":\"Model parts\",\"width\":236}]"
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "the measurements table: both runs on rows of normal height, Measurement to Item in view",
+      "file": "runs-red-calibration-100/desktop-1280x800/01-measurements-table.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 130136,
+      "sha256": "bf8c9f53c136e5e5f829816c4a6399e89ddef0e1ccd23eb2b2c24c2b804fbfe6"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-calibration-100/desktop-1280x800/99-state-at-the-failing-check.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 130136,
+      "sha256": "bf8c9f53c136e5e5f829816c4a6399e89ddef0e1ccd23eb2b2c24c2b804fbfe6"
+    },
+    {
+      "kind": "the measurements table: both runs on rows of normal height, Measurement to Item in view",
+      "file": "runs-red-calibration-100/tablet-834x1112/01-measurements-table.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 113762,
+      "sha256": "41897155037a7bf41b3c7c8308a95270449b4475ae0dc397f881d1e9c96f2559"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-calibration-100/tablet-834x1112/99-state-at-the-failing-check.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 113762,
+      "sha256": "41897155037a7bf41b3c7c8308a95270449b4475ae0dc397f881d1e9c96f2559"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "setup-seeded",
+          "pass": true,
+          "text": "SC10: a calibrated 5 m run and a 4 m run"
+        },
+        {
+          "id": "seven-columns-each-with-room",
+          "pass": false,
+          "text": "[{\"name\":\"Measurement\",\"width\":204},{\"name\":\"Sheet\",\"width\":60},{\"name\":\"Calibration\",\"width\":107},{\"name\":\"Quantity\",\"width\":107},{\"name\":\"Item\",\"width\":171},{\"name\":\"Source\",\"width\":169},{\"name\":\"Model parts\",\"width\":236}]"
+        }
+      ],
+      "failure": "desktop-1280x800: seven-columns-each-with-room: [{\"name\":\"Measurement\",\"width\":204},{\"name\":\"Sheet\",\"width\":60},{\"name\":\"Calibration\",\"width\":107},{\"name\":\"Quantity\",\"width\":107},{\"name\":\"Item\",\"width\":171},{\"name\":\"Source\",\"width\":169},{\"name\":\"Model parts\",\"width\":236}]"
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "setup-seeded",
+          "pass": true,
+          "text": "SC10: a calibrated 5 m run and a 4 m run"
+        },
+        {
+          "id": "seven-columns-each-with-room",
+          "pass": false,
+          "text": "[{\"name\":\"Measurement\",\"width\":204},{\"name\":\"Sheet\",\"width\":60},{\"name\":\"Calibration\",\"width\":107},{\"name\":\"Quantity\",\"width\":107},{\"name\":\"Item\",\"width\":171},{\"name\":\"Source\",\"width\":169},{\"name\":\"Model parts\",\"width\":236}]"
+        }
+      ],
+      "failure": "tablet-834x1112: seven-columns-each-with-room: [{\"name\":\"Measurement\",\"width\":204},{\"name\":\"Sheet\",\"width\":60},{\"name\":\"Calibration\",\"width\":107},{\"name\":\"Quantity\",\"width\":107},{\"name\":\"Item\",\"width\":171},{\"name\":\"Source\",\"width\":169},{\"name\":\"Model parts\",\"width\":236}]"
+    }
+  ],
+  "failure": "desktop-1280x800: seven-columns-each-with-room: [{\"name\":\"Measurement\",\"width\":204},{\"name\":\"Sheet\",\"width\":60},{\"name\":\"Calibration\",\"width\":107},{\"name\":\"Quantity\",\"width\":107},{\"name\":\"Item\",\"width\":171},{\"name\":\"Source\",\"width\":169},{\"name\":\"Model parts\",\"width\":236}] || tablet-834x1112: seven-columns-each-with-room: [{\"name\":\"Measurement\",\"width\":204},{\"name\":\"Sheet\",\"width\":60},{\"name\":\"Calibration\",\"width\":107},{\"name\":\"Quantity\",\"width\":107},{\"name\":\"Item\",\"width\":171},{\"name\":\"Source\",\"width\":169},{\"name\":\"Model parts\",\"width\":236}]",
+  "finishedAt": "2026-10-29T10:17:48.097Z"
+}

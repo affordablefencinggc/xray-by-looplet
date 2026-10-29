@@ -1,0 +1,449 @@
+# node --experimental-strip-types --test --test-reporter=tap src/studio/backupRestorePreflight.test.ts src/studio/workspaceRestoreStorage.test.ts src/studio/projectBackup.test.ts src/studio/referencedFiles.test.ts
+# tree a7420756b (identical to ea5de14b outside proof/), 2026-10-29T11:02:35Z
+TAP version 13
+# Subtest: read-only backup restore impact
+    # Subtest: validates originals, inventories exact addresses and leaves every byte/record untouched
+    ok 1 - validates originals, inventories exact addresses and leaves every byte/record untouched
+      ---
+      duration_ms: 44.0703
+      type: 'test'
+      ...
+    # Subtest: blocks cross-project restore review when a current-project recorded view is corrupt
+    ok 2 - blocks cross-project restore review when a current-project recorded view is corrupt
+      ---
+      duration_ms: 7.5715
+      type: 'test'
+      ...
+    # Subtest: preserves legacy global bytes and scopes explicitly requested reference rates to the snapshot project
+    ok 3 - preserves legacy global bytes and scopes explicitly requested reference rates to the snapshot project
+      ---
+      duration_ms: 8.7902
+      type: 'test'
+      ...
+    # Subtest: shows target collisions and null-record removal without changing unrelated current-project modules
+    ok 4 - shows target collisions and null-record removal without changing unrelated current-project modules
+      ---
+      duration_ms: 6.5155
+      type: 'test'
+      ...
+    # Subtest: shows recorded-view replacement and removal at exact project, drawing and source keys
+    ok 5 - shows recorded-view replacement and removal at exact project, drawing and source keys
+      ---
+      duration_ms: 8.655
+      type: 'test'
+      ...
+    # Subtest: treats omitted view lists in v2 packages as unsupported and preserves existing view records
+    ok 6 - treats omitted view lists in v2 packages as unsupported and preserves existing view records
+      ---
+      duration_ms: 4.2667
+      type: 'test'
+      ...
+    # Subtest: marks legacy omitted sheet/pricing records unsupported instead of assuming deletion
+    ok 7 - marks legacy omitted sheet/pricing records unsupported instead of assuming deletion
+      ---
+      duration_ms: 3.2731
+      type: 'test'
+      ...
+    # Subtest: rejects corrupt backup originals and modules before reading any destination
+    ok 8 - rejects corrupt backup originals and modules before reading any destination
+      ---
+      duration_ms: 2.1755
+      type: 'test'
+      ...
+    # Subtest: blocks a plan ID reused for different valid bytes, even with a truthful new stored hash
+    ok 9 - blocks a plan ID reused for different valid bytes, even with a truthful new stored hash
+      ---
+      duration_ms: 4.3593
+      type: 'test'
+      ...
+    # Subtest: keeps matching document IDs separate across current and target project namespaces
+    ok 10 - keeps matching document IDs separate across current and target project namespaces
+      ---
+      duration_ms: 5.5443
+      type: 'test'
+      ...
+    # Subtest: checks photo metadata as well as actual bytes; a claimed hash does not conceal corruption
+    ok 11 - checks photo metadata as well as actual bytes; a claimed hash does not conceal corruption
+      ---
+      duration_ms: 5.1755
+      type: 'test'
+      ...
+    # Subtest: reports absent destination originals as additions without inserting them
+    ok 12 - reports absent destination originals as additions without inserting them
+      ---
+      duration_ms: 2.7799
+      type: 'test'
+      ...
+    # Subtest: blocks missing originals referenced by the current job even when the incoming backup contains them
+    ok 13 - blocks missing originals referenced by the current job even when the incoming backup contains them
+      ---
+      duration_ms: 3.0225
+      type: 'test'
+      ...
+    # Subtest: checks current-job originals in their own namespace separately from the incoming project's originals
+    ok 14 - checks current-job originals in their own namespace separately from the incoming project's originals
+      ---
+      duration_ms: 4.6968
+      type: 'test'
+      ...
+    # Subtest: blocks corrupt and wrong-owner destination modules while preserving their exact contents
+    ok 15 - blocks corrupt and wrong-owner destination modules while preserving their exact contents
+      ---
+      duration_ms: 4.0147
+      type: 'test'
+      ...
+    # Subtest: detects destination changes during asynchronous review
+    ok 16 - detects destination changes during asynchronous review
+      ---
+      duration_ms: 4.2857
+      type: 'test'
+      ...
+    # Subtest: rejects an earlier fingerprint after a target value changes, and accepts an unchanged repeated review
+    ok 17 - rejects an earlier fingerprint after a target value changes, and accepts an unchanged repeated review
+      ---
+      duration_ms: 7.0761
+      type: 'test'
+      ...
+    # Subtest: blocks a saved main job newer than the open workspace and storage-read failures
+    ok 18 - blocks a saved main job newer than the open workspace and storage-read failures
+      ---
+      duration_ms: 6.1167
+      type: 'test'
+      ...
+    1..18
+ok 1 - read-only backup restore impact
+  ---
+  duration_ms: 135.1726
+  type: 'suite'
+  ...
+# Subtest: includes industry drafts in impact fingerprints and preserves uncaptured older records
+ok 2 - includes industry drafts in impact fingerprints and preserves uncaptured older records
+  ---
+  duration_ms: 10.1628
+  type: 'test'
+  ...
+# Subtest: portable main workspace backups
+    # Subtest: keeps v1, v2 and v3 packages readable while version-binding newer records
+    ok 1 - keeps v1, v2 and v3 packages readable while version-binding newer records
+      ---
+      duration_ms: 41.6216
+      type: 'test'
+      ...
+    # Subtest: captures only validated recorded views bound to the backed-up project's current document hashes
+    ok 2 - captures only validated recorded views bound to the backed-up project's current document hashes
+      ---
+      duration_ms: 9.0431
+      type: 'test'
+      ...
+    # Subtest: keeps model issues bound to their exact saved view and preserves threaded comments
+    ok 3 - keeps model issues bound to their exact saved view and preserves threaded comments
+      ---
+      duration_ms: 8.1291
+      type: 'test'
+      ...
+    # Subtest: backs up and restores model issues only with their matching project and model view
+    ok 4 - backs up and restores model issues only with their matching project and model view
+      ---
+      duration_ms: 6.0891
+      type: 'test'
+      ...
+    # Subtest: round-trips source-bound sheet organisation and job-bound pricing without accepting mismatched records
+    ok 5 - round-trips source-bound sheet organisation and job-bound pricing without accepting mismatched records
+      ---
+      duration_ms: 9.9201
+      type: 'test'
+      ...
+    # Subtest: round-trips two source documents, inactive-plan photo evidence and the full architectural design
+    ok 6 - round-trips two source documents, inactive-plan photo evidence and the full architectural design
+      ---
+      duration_ms: 4.8591
+      type: 'test'
+      ...
+    # Subtest: captures and restores an explicitly confirmed source-drawing revision chain with its project
+    ok 7 - captures and restores an explicitly confirmed source-drawing revision chain with its project
+      ---
+      duration_ms: 6.9606
+      type: 'test'
+      ...
+    # Subtest: round-trips supporting-document evidence bound to the exact registered drawing issue
+    ok 8 - round-trips supporting-document evidence bound to the exact registered drawing issue
+      ---
+      duration_ms: 12.9155
+      type: 'test'
+      ...
+    # Subtest: preserves every authored sheet layout, active selection, managed order and archived sheet through capture and parsing
+    ok 9 - preserves every authored sheet layout, active selection, managed order and archived sheet through capture and parsing
+      ---
+      duration_ms: 9.3228
+      type: 'test'
+      ...
+    # Subtest: refuses a missing inactive-plan photo instead of producing an incomplete backup
+    ok 10 - refuses a missing inactive-plan photo instead of producing an incomplete backup
+      ---
+      duration_ms: 3.0316
+      type: 'test'
+      ...
+    # Subtest: rejects missing plans, duplicate assets and unreferenced assets
+    ok 11 - rejects missing plans, duplicate assets and unreferenced assets
+      ---
+      duration_ms: 3.3299
+      type: 'test'
+      ...
+    # Subtest: rejects modified source bytes, mismatched MIME types and page counts
+    ok 12 - rejects modified source bytes, mismatched MIME types and page counts
+      ---
+      duration_ms: 4.7877
+      type: 'test'
+      ...
+    # Subtest: rejects an oversized original before the restore port opens the IndexedDB asset store
+    ok 13 - rejects an oversized original before the restore port opens the IndexedDB asset store
+      ---
+      duration_ms: 16.1151
+      type: 'test'
+      ...
+    # Subtest: rejects invalid encoding, future formats and unexpected top-level data
+    ok 14 - rejects invalid encoding, future formats and unexpected top-level data
+      ---
+      duration_ms: 5.0727
+      type: 'test'
+      ...
+    # Subtest: rejects another project's design and corrupt saved modules
+    ok 15 - rejects another project's design and corrupt saved modules
+      ---
+      duration_ms: 6.1772
+      type: 'test'
+      ...
+    # Subtest: rejects a schema-valid component inventory belonging to another project
+    ok 16 - rejects a schema-valid component inventory belonging to another project
+      ---
+      duration_ms: 2.5708
+      type: 'test'
+      ...
+    # Subtest: rejects changes to the job or another saved module during capture
+    ok 17 - rejects changes to the job or another saved module during capture
+      ---
+      duration_ms: 3.8647
+      type: 'test'
+      ...
+    # Subtest: rejects a job change that completes during the final asynchronous module read
+    ok 18 - rejects a job change that completes during the final asynchronous module read
+      ---
+      duration_ms: 2.9843
+      type: 'test'
+      ...
+    # Subtest: refuses a removed or silently changed original even when job and module records stay unchanged
+    ok 19 - refuses a removed or silently changed original even when job and module records stay unchanged
+      ---
+      duration_ms: 3.4208
+      type: 'test'
+      ...
+    # Subtest: rechecks inactive-document photo bytes before returning the package
+    ok 20 - rechecks inactive-document photo bytes before returning the package
+      ---
+      duration_ms: 2.1058
+      type: 'test'
+      ...
+    # Subtest: does not conceal a stored original's wrong identity, kind or byte length
+    ok 21 - does not conceal a stored original's wrong identity, kind or byte length
+      ---
+      duration_ms: 1.8957
+      type: 'test'
+      ...
+    # Subtest: refuses plan bytes returned from a different project namespace
+    ok 22 - refuses plan bytes returned from a different project namespace
+      ---
+      duration_ms: 1.7015
+      type: 'test'
+      ...
+    # Subtest: accepts an empty job with clear zero-original coverage and trims its backup label
+    ok 23 - accepts an empty job with clear zero-original coverage and trims its backup label
+      ---
+      duration_ms: 0.35
+      type: 'test'
+      ...
+    1..23
+ok 3 - portable main workspace backups
+  ---
+  duration_ms: 168.6225
+  type: 'suite'
+  ...
+# Subtest: captures industry drafts, validates project identity and retains omitted legacy records
+ok 4 - captures industry drafts, validates project identity and retains omitted legacy records
+  ---
+  duration_ms: 5.8508
+  type: 'test'
+  ...
+# Subtest: B-09 the Not included list names every record family a backup leaves behind
+    # Subtest: names assistant conversations (IndexedDB xray-chat-history-v1)
+    ok 1 - names assistant conversations (IndexedDB xray-chat-history-v1)
+      ---
+      duration_ms: 0.243
+      type: 'test'
+      ...
+    # Subtest: names assistant context notes (IndexedDB xray-assistant-context-v1)
+    ok 2 - names assistant context notes (IndexedDB xray-assistant-context-v1)
+      ---
+      duration_ms: 0.0405
+      type: 'test'
+      ...
+    # Subtest: names assistant files (IndexedDB xray-assistant-files-v1)
+    ok 3 - names assistant files (IndexedDB xray-assistant-files-v1)
+      ---
+      duration_ms: 0.0261
+      type: 'test'
+      ...
+    # Subtest: names assistant task records (IndexedDB xray-governed-work-v1)
+    ok 4 - names assistant task records (IndexedDB xray-governed-work-v1)
+      ---
+      duration_ms: 0.0253
+      type: 'test'
+      ...
+    # Subtest: names saved site models (IndexedDB xray-project-sites-v1)
+    ok 5 - names saved site models (IndexedDB xray-project-sites-v1)
+      ---
+      duration_ms: 0.0565
+      type: 'test'
+      ...
+    # Subtest: names framing defaults (xray:framing-defaults:v3:<id>)
+    ok 6 - names framing defaults (xray:framing-defaults:v3:<id>)
+      ---
+      duration_ms: 0.0326
+      type: 'test'
+      ...
+    # Subtest: names workspace colour and layout (xray:project-workspace-settings:v1:<id>, xray:top-row:v2:...)
+    ok 7 - names workspace colour and layout (xray:project-workspace-settings:v1:<id>, xray:top-row:v2:...)
+      ---
+      duration_ms: 0.0266
+      type: 'test'
+      ...
+    # Subtest: names the last screen shown (xray:last-pane:v1:<id>, xray:design-mode:v1:<id>)
+    ok 8 - names the last screen shown (xray:last-pane:v1:<id>, xray:design-mode:v1:<id>)
+      ---
+      duration_ms: 0.03
+      type: 'test'
+      ...
+    # Subtest: names 3D view display settings (xray.model-section/v1, xray.model-visibility/v1)
+    ok 9 - names 3D view display settings (xray.model-section/v1, xray.model-visibility/v1)
+      ---
+      duration_ms: 0.03
+      type: 'test'
+      ...
+    # Subtest: names the design's undo history (xray:architect:history:v1:<id>)
+    ok 10 - names the design's undo history (xray:architect:history:v1:<id>)
+      ---
+      duration_ms: 0.0282
+      type: 'test'
+      ...
+    # Subtest: names project reference rates unless chosen in the restore review (xray:reference-price-sheet:v2:<id>)
+    ok 11 - names project reference rates unless chosen in the restore review (xray:reference-price-sheet:v2:<id>)
+      ---
+      duration_ms: 0.0443
+      type: 'test'
+      ...
+    # Subtest: names source-model location notes and appearance settings
+    ok 12 - names source-model location notes and appearance settings
+      ---
+      duration_ms: 0.0371
+      type: 'test'
+      ...
+    1..12
+ok 5 - B-09 the Not included list names every record family a backup leaves behind
+  ---
+  duration_ms: 0.7807
+  type: 'suite'
+  ...
+# Subtest: Q-12 importing a file that is not a backup says so in words
+    # Subtest: a text file named .json
+    ok 1 - a text file named .json
+      ---
+      duration_ms: 0.2091
+      type: 'test'
+      ...
+    # Subtest: a JSON file that is not a backup
+    ok 2 - a JSON file that is not a backup
+      ---
+      duration_ms: 0.2629
+      type: 'test'
+      ...
+    # Subtest: an empty file
+    ok 3 - an empty file
+      ---
+      duration_ms: 0.0997
+      type: 'test'
+      ...
+    # Subtest: a refusal that is already in plain words is kept
+    ok 4 - a refusal that is already in plain words is kept
+      ---
+      duration_ms: 0.0539
+      type: 'test'
+      ...
+    # Subtest: never shows the parser's own sentence
+    ok 5 - never shows the parser's own sentence
+      ---
+      duration_ms: 0.1904
+      type: 'test'
+      ...
+    1..5
+ok 6 - Q-12 importing a file that is not a backup says so in words
+  ---
+  duration_ms: 0.9081
+  type: 'suite'
+  ...
+# Subtest: every referenced original is listed with its status; sample drawings are not project files
+ok 7 - every referenced original is listed with its status; sample drawings are not project files
+  ---
+  duration_ms: 6.9467
+  type: 'test'
+  ...
+# Subtest: a missing original and one whose stored bytes no longer match are both reported, by name, together
+ok 8 - a missing original and one whose stored bytes no longer match are both reported, by name, together
+  ---
+  duration_ms: 0.4301
+  type: 'test'
+  ...
+# Subtest: what depends on each file is named: runs, gates, annotations, the drawing register, supporting documents, the open drawing and its workspace
+ok 9 - what depends on each file is named: runs, gates, annotations, the drawing register, supporting documents, the open drawing and its workspace
+  ---
+  duration_ms: 0.5645
+  type: 'test'
+  ...
+# Subtest: photos are referenced files too, with the runs and gates that cite them
+ok 10 - photos are referenced files too, with the runs and gates that cite them
+  ---
+  duration_ms: 0.3215
+  type: 'test'
+  ...
+# Subtest: a store that cannot be read is reported as unreadable, not as present
+ok 11 - a store that cannot be read is reported as unreadable, not as present
+  ---
+  duration_ms: 0.3
+  type: 'test'
+  ...
+# Subtest: the Backups dialog shows the check, and saving a backup runs it first and names every missing file
+ok 12 - the Backups dialog shows the check, and saving a backup runs it first and names every missing file
+  ---
+  duration_ms: 0.4813
+  type: 'test'
+  ...
+# Subtest: one referenced file reads as one: 'The referenced file is stored ... and matches its recorded identity'
+ok 13 - one referenced file reads as one: 'The referenced file is stored ... and matches its recorded identity'
+  ---
+  duration_ms: 0.2305
+  type: 'test'
+  ...
+# Subtest: draft restore CAS runs inside the same key lock as queued autosaves
+ok 14 - draft restore CAS runs inside the same key lock as queued autosaves
+  ---
+  duration_ms: 4.6948
+  type: 'test'
+  ...
+1..14
+# tests 68
+# suites 4
+# pass 68
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 624.4739
+# exit 0

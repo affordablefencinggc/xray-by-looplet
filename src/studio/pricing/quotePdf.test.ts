@@ -132,3 +132,59 @@ test("the PDF is a readable draft carrying the lines, totals and not-sent markin
     assert.equal((await doc.getMetadata()).info && (await doc.getMetadata() as { info: { Title?: string } }).info.Title, "Draft quote Q-TEST-1");
   } finally { await task.destroy(); }
 });
+
+// ---- the quote PDF is drawn in Liberation Sans and ZapfDingbats (2026-10-29) -------------------------------------------------------------------------------------------------------------------
+
+import { pdfFontNames, pdfTexts } from "../architect/pdfTestReader.ts";
+import { setPdfFontLoader } from "../architect/pdfFonts.ts";
+
+const TICK = String.fromCharCode(0x2713), O_MACRON = String.fromCharCode(0x14c), A_MACRON = String.fromCharCode(0x101), EN_DASH = String.fromCharCode(0x2013), MULT = String.fromCharCode(0xd7);
+const ELLIPSIS = String.fromCharCode(0x2026), LEFT_QUOTE = String.fromCharCode(0x201c), RIGHT_QUOTE = String.fromCharCode(0x201d), HAN = String.fromCharCode(0x56fe);
+type QuoteWords = { from: string; customer: string; site: string; description: string; notes: string };
+/** A library with one priced line, and the details of a quote, holding the given words. */
+function wordedQuote(words: QuoteWords) {
+  const incoming: PriceImport = { ...rates, rows: [{ sourceLine: 2, stockCode: "FEN-M002", description: words.description, unit: "ea", rate: 18.5 }] };
+  let library = appendPriceBookRevision(emptyPriceBookLibrary("job-font"), incoming, "AFGC", null, () => bookId, now);
+  library = addPricedLine(library, bookId, 1, 2, "3", makeId, now);
+  return { library, quoteDetails: { ...details, from: words.from, customer: words.customer, siteAddress: words.site, notes: words.notes } };
+}
+const quoteText = async (bytes: Uint8Array) => (await pdfTexts(bytes)).join(" ").replace(/\s+/g, " ");
+
+test("PDF font: a sender, customer, site, description and note with macron letters, a tick and typographic punctuation print as typed in the draft quote and the issued quote, in both faces", async () => {
+  const words: QuoteWords = { from: `Ng${A_MACRON}i Tahu Fencing`, customer: `Wh${A_MACRON}nau ${TICK} Ltd`, site: `12 M${A_MACRON}ngere Bridge Rd, ${O_MACRON}tara`,
+    description: `Post ${O_MACRON}tara 100${MULT}100 ${EN_DASH} treated ${ELLIPSIS}`, notes: `${LEFT_QUOTE}As built${RIGHT_QUOTE} gate ${EN_DASH} left` };
+  const { library, quoteDetails } = wordedQuote(words);
+  const draft = buildQuoteDraft(library, quoteDetails, null, new Date(now)), issued = issueQuote(library, quoteDetails, null, new Date(now), makeId).issuedQuotes![0];
+  for (const [label, quote] of [["draft", draft], ["issued", issued]] as const) {
+    const bytes = await quoteDraftPdf(quote), text = await quoteText(bytes);
+    assert.ok(text.includes(words.from), `${label}: the sender: ${text.slice(0, 200)}`);
+    assert.ok(text.includes(words.customer), `${label}: the customer`);
+    assert.ok(text.includes(words.site), `${label}: the site`);
+    assert.ok(text.includes(`${words.description} (FEN-M002)`), `${label}: the line description: ${text.slice(200, 500)}`);
+    assert.ok(text.includes(words.notes), `${label}: the note`);
+    const fonts = await pdfFontNames(bytes);
+    assert.ok(fonts.some((name) => /^[A-Z]{6}\+LiberationSans$/.test(name)) && fonts.some((name) => /^[A-Z]{6}\+LiberationSans-Bold$/.test(name)), `${label}: both faces of Liberation Sans: ${fonts.join(", ")}`);
+    assert.ok(fonts.includes("ZapfDingbats"), `${label}: the tick is in ZapfDingbats`);
+  }
+});
+
+test("PDF font: a character neither font has is a question mark in the quote, and a line break in a note is a space, not a question mark", async () => {
+  const { library, quoteDetails } = wordedQuote({ from: "QA Fencing", customer: `A ${HAN} B`, site: "Site", description: "Post", notes: "First line\nsecond line" });
+  const bytes = await quoteDraftPdf(buildQuoteDraft(library, quoteDetails, null, new Date(now))), text = await quoteText(bytes);
+  assert.ok(text.includes("A ? B"), "the customer: " + text.slice(0, 160));
+  assert.ok(text.includes("First line second line"), "the note reads as one paragraph: " + text.slice(text.indexOf("Notes"), text.indexOf("Notes") + 80));
+  assert.ok(!(await pdfFontNames(bytes)).includes("ZapfDingbats"), "no sign needed ZapfDingbats");
+});
+
+test("PDF font: when the TrueType file cannot be loaded the quote is still made, in Helvetica: a macron and a tick are question marks, punctuation Helvetica has prints as typed", async () => {
+  const { library, quoteDetails } = wordedQuote({ from: "QA Fencing", customer: `Wh${A_MACRON}nau ${TICK} Ltd`, site: "Site", description: `Post ${EN_DASH} treated`, notes: `${LEFT_QUOTE}as built${RIGHT_QUOTE}` });
+  setPdfFontLoader(async () => { throw Error("offline"); });
+  try {
+    const bytes = await quoteDraftPdf(buildQuoteDraft(library, quoteDetails, null, new Date(now))), text = await quoteText(bytes);
+    assert.deepEqual(await pdfFontNames(bytes), ["Helvetica", "Helvetica-Bold"]);
+    assert.ok(text.includes("Wh?nau ? Ltd"), text.slice(0, 200));
+    assert.ok(text.includes(`Post ${EN_DASH} treated`) && text.includes(`${LEFT_QUOTE}as built${RIGHT_QUOTE}`), "the en dash and the curly quotes are in Helvetica's character set");
+  } finally {
+    setPdfFontLoader(null);
+  }
+});
