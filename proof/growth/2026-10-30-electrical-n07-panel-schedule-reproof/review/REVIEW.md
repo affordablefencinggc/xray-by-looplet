@@ -27,3 +27,13 @@ Use synthetic board and CSV records only. Re-run focused source tests, a headles
 No schedule is derived from a drawing; no wiring standard is encoded; equipment is not selected; no discrimination study or qualified electrical review is supplied. Synthetic equipment ratings are not a standard or manufacturer table. N-07 remains partial and unchecked. There is no production, native, hardware, safety or compliance claim.
 
 Decision taken: this is a proof-only current-integration recheck because the relevant calculations and imports already exist and the row remains partial for the boundaries above. If the current browser run exposes a product defect, pause this proof-only plan and claim the affected source paths before changing them.
+
+## Reproof results
+
+- The scoped expected-red mutation removed only the 3-phase unknown-way guidance return. The focused test failed only on the missing sentence (9 pass, 1 expected fail), the expected-red browser assertions passed at 1280x800 and 834x1112, and the source was restored byte-for-byte.
+- Current integration green browser runs passed at 1280x800 and 834x1112 with real import, calculation, save/reload and result checks. The focused electrical suites passed 96/96; the repository source suite passed 103/103; the planning verifiers and planning test files passed 70/70; `npx tsc --noEmit` exited 0.
+- `npm run build` exited 0 under a Windows Job Object hard cap of 20 percent. The cap was read back before the process resumed, and no child processes remained at exit. The build skipped database migration because `DATABASE_URL` was not set.
+- Twenty captured PNGs were opened, reviewed and hash-checked by the H2 verifier. The manual result check is 19 kW total, L1/L2/L3 11/5/3 kW, 72.7 percent imbalance against the entered 20 percent threshold, and DB-1 with 6 ways, 4 used and spare ways 5 and 6.
+- The global multi-view-audit phone and MVA tablet frames displayed the existing workspace Read-Only Mode lease. The lease was not taken over. Those frames therefore do not verify the electrical result at phone or MVA tablet size; the direct 834x1112 tablet run is separate evidence.
+
+Decision remains proof-only: no application source changed, and N-07 remains partial and unchecked. No register, coverage output or shared test manifest was changed.

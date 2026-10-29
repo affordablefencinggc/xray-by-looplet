@@ -1,0 +1,228 @@
+{
+  "schema": "xray.electrical.n07-three-phase-unknown-wording/v1",
+  "mode": "green",
+  "baseUrl": "http://127.0.0.1:8117/",
+  "startedAt": "2026-10-29T19:52:54.117Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "branch": "feature/electrical-n07-panel-schedule-reproof",
+    "commit": "b614b730c6094de2b12fa9868b89c87b63eecc19",
+    "checkoutCommit": "79775db83e2b27293362acb4a6e75692f129285a",
+    "mode": "current integration code pin b614b730c6094de2b12fa9868b89c87b63eecc19",
+    "fileStatus": ""
+  },
+  "syntheticInput": {
+    "boardCsv": "board,total ways\nDB-1,3",
+    "loadCsv": "one 3-phase C3 circuit on DB-1 way 1, with way phase not stated"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "synthetic-board-imported",
+          "pass": true,
+          "boardId": "DB-1",
+          "totalWays": 3
+        },
+        {
+          "id": "synthetic-3-phase-way-imported",
+          "pass": true,
+          "circuit": "C3",
+          "circuitPhase": "3-phase",
+          "wayPhase": "not stated"
+        },
+        {
+          "id": "3-phase-arrangement-guidance-visible",
+          "pass": true,
+          "visibleSentence": "Phase comparison for circuit C3 at board DB-1 way 1 could not be checked: circuit phase 3-phase, way phase not stated. For a 3-phase circuit, record three ways, one each for L1, L2 and L3, or identify the 3-pole device in the way equipment fields. The supplied records do not show which arrangement applies, so this tool cannot tell. This compares the circuits"
+        },
+        {
+          "id": "synthetic-circuit-and-way-survive-reload",
+          "pass": true
+        },
+        {
+          "id": "3-phase-arrangement-guidance-visible",
+          "pass": true,
+          "visibleSentence": "Phase comparison for circuit C3 at board DB-1 way 1 could not be checked: circuit phase 3-phase, way phase not stated. For a 3-phase circuit, record three ways, one each for L1, L2 and L3, or identify the 3-pole device in the way equipment fields. The supplied records do not show which arrangement applies, so this tool cannot tell. This compares the circuits"
+        },
+        {
+          "id": "no-page-width-horizontal-overflow",
+          "pass": true,
+          "overflow": false,
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          }
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800/00-phase-unknown.png",
+          "label": "3-phase finding explains the records needed and what the tool cannot tell",
+          "bytes": 147219,
+          "sha256": "0d1be8306a0cd790e18fe460510372d1b607abb28ee4cecfd06c4bfec806d888",
+          "width": 1280,
+          "height": 800,
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          }
+        },
+        {
+          "file": "runs/desktop-1280x800/01-after-reload.png",
+          "label": "The same uncertainty guidance remains after reload",
+          "bytes": 146896,
+          "sha256": "b2e2aeca6fcdc228f74897820e385007a9558ce64501f4ba2a1ade3de072f852",
+          "width": 1280,
+          "height": 800,
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          }
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "synthetic-board-imported",
+          "pass": true,
+          "boardId": "DB-1",
+          "totalWays": 3
+        },
+        {
+          "id": "synthetic-3-phase-way-imported",
+          "pass": true,
+          "circuit": "C3",
+          "circuitPhase": "3-phase",
+          "wayPhase": "not stated"
+        },
+        {
+          "id": "3-phase-arrangement-guidance-visible",
+          "pass": true,
+          "visibleSentence": "Phase comparison for circuit C3 at board DB-1 way 1 could not be checked: circuit phase 3-phase, way phase not stated. For a 3-phase circuit, record three ways, one each for L1, L2 and L3, or identify the 3-pole device in the way equipment fields. The supplied records do not show which arrangement applies, so this tool cannot tell. This compares the circuits"
+        },
+        {
+          "id": "synthetic-circuit-and-way-survive-reload",
+          "pass": true
+        },
+        {
+          "id": "3-phase-arrangement-guidance-visible",
+          "pass": true,
+          "visibleSentence": "Phase comparison for circuit C3 at board DB-1 way 1 could not be checked: circuit phase 3-phase, way phase not stated. For a 3-phase circuit, record three ways, one each for L1, L2 and L3, or identify the 3-pole device in the way equipment fields. The supplied records do not show which arrangement applies, so this tool cannot tell. This compares the circuits"
+        },
+        {
+          "id": "no-page-width-horizontal-overflow",
+          "pass": true,
+          "overflow": false,
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          }
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112/00-phase-unknown.png",
+          "label": "3-phase finding explains the records needed and what the tool cannot tell",
+          "bytes": 109270,
+          "sha256": "63f33e88636a3895d259fd8e02f0af2febfc01bb3c4fc062f2ad80bc331cb39b",
+          "width": 834,
+          "height": 1112,
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          }
+        },
+        {
+          "file": "runs/tablet-834x1112/01-after-reload.png",
+          "label": "The same uncertainty guidance remains after reload",
+          "bytes": 109156,
+          "sha256": "5a3c808d0becb16184d267df6323f2fd253e8d28c5157536d010ce187ab89ccf",
+          "width": 834,
+          "height": 1112,
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          }
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "finishedAt": "2026-10-29T19:53:01.959Z",
+  "result": "PASS",
+  "screenshots": [
+    {
+      "file": "runs/desktop-1280x800/00-phase-unknown.png",
+      "label": "3-phase finding explains the records needed and what the tool cannot tell",
+      "bytes": 147219,
+      "sha256": "0d1be8306a0cd790e18fe460510372d1b607abb28ee4cecfd06c4bfec806d888",
+      "width": 1280,
+      "height": 800,
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      }
+    },
+    {
+      "file": "runs/desktop-1280x800/01-after-reload.png",
+      "label": "The same uncertainty guidance remains after reload",
+      "bytes": 146896,
+      "sha256": "b2e2aeca6fcdc228f74897820e385007a9558ce64501f4ba2a1ade3de072f852",
+      "width": 1280,
+      "height": 800,
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      }
+    },
+    {
+      "file": "runs/tablet-834x1112/00-phase-unknown.png",
+      "label": "3-phase finding explains the records needed and what the tool cannot tell",
+      "bytes": 109270,
+      "sha256": "63f33e88636a3895d259fd8e02f0af2febfc01bb3c4fc062f2ad80bc331cb39b",
+      "width": 834,
+      "height": 1112,
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      }
+    },
+    {
+      "file": "runs/tablet-834x1112/01-after-reload.png",
+      "label": "The same uncertainty guidance remains after reload",
+      "bytes": 109156,
+      "sha256": "5a3c808d0becb16184d267df6323f2fd253e8d28c5157536d010ce187ab89ccf",
+      "width": 834,
+      "height": 1112,
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      }
+    }
+  ]
+}
