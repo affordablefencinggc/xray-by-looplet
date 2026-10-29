@@ -41,8 +41,9 @@ and printed its synthetic digest as "Source SHA-256", which does not describe a 
   - `tests/footer-red-before-code.log`: red with the module returning the old wording for every model (1 failing).
   - `tests/footer-red-fix-broken.diff` / `.log`: the designed branch disabled: red (1 failing).
   - `tests/footer-green.log`: 38 of 38 with `SourceBuildingViewer.scope.test.ts`.
-- Not changed: the downloaded file is still named "<name>-reconstruction.png" ("Designed model (no source drawing)-reconstruction.png");
-  this harness expects that name, so renaming it is left for a decision.
+- Not changed: the downloaded file is still named "<name>-reconstruction.png" ("Designed model (no source drawing)-reconstruction.png").
+  The chief's decision (2026-10-29): leave it, so `SourceBuildingViewer.tsx` does not change again and expire R-01 and R-02; it is fixed
+  the next time that file has to change. It is a remaining item in the wording below.
 
 ## Re-run at the wave 12 merge (1d8b7ab31)
 
@@ -63,4 +64,5 @@ partial (my recommendation: the row title includes video export, which does not 
 viewer and the Design 3D view, at desktop 1280x800 and tablet 834x1112, the canvas is reached with Tab and driven with the keyboard (pan,
 orbit, zoom, fit, Plan, Fly), and each view exports a PNG of the canvas that is decoded and compared with what the canvas shows; a designed
 model's PNG says it was designed with no source drawing and names its model revision. Re-run at 1d8b7ab31:
-proof/growth/2026-10-29-review3d-R-14/README.md. Remaining: no video export; the AI render download and screen readers are not walked."
+proof/growth/2026-10-29-review3d-R-14/README.md. Remaining: no video export; the AI render download and screen readers are not walked; a
+designed model's PNG still downloads as '<name>-reconstruction.png'."
