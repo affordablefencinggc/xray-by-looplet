@@ -1,0 +1,19 @@
+owner=Codex B task cleanup
+observed_at=2026-10-29T19:56:31.8669620+10:00
+pid=96252
+created=2026-10-28 10:14:27
+executable=node.exe
+command=node ./node_modules/vite/bin/vite.js dev --host 127.0.0.1 --port 8122
+loaded_module=C:\repos\xray-engine-codex-b\node_modules\lightningcss-win32-x64-msvc\lightningcss.win32-x64-msvc.node
+listener=127.0.0.1:8122
+established_connections=0
+reason=stale same-clone Vite process locked npm ci native dependency
+
+N-04 browser proof cleanup (verified 2026-10-29 20:34 +10:00):
+- Vite listener PID 84300, created 2026-10-29 20:06:42, command was this clone's Vite on loopback port 8111. Sent SIGINT after the final browser run; PID and 12072 npm launcher no longer existed at follow-up, and port 8111 had no listener.
+- Headless Chrome PID 33036, created 2026-10-29 20:07:33, profile C:\Users\danie\AppData\Local\Temp\xray-n04-cdp-profile-4c5b44280fd84050a4172f77251db871. Sent CDP Browser.close. PID 33036 was later observed as Robocopy with a different executable and command line; it was left untouched. A profile-path process search and port 8111 listener check found no remaining N-04 browser or server process.
+- No other process was stopped.
+Pinned H0 browser proof cleanup (verified 2026-10-29 20:39 +10:00):
+- Vite listener PID 102644, created 2026-10-29 20:36:01, and wrapper PID 86424 were launched for this clone on loopback port 8111. Ctrl+C closed the attached launcher session; the verified Vite child remained, so it received SIGINT. Follow-up found neither PID and no port 8111 listener (only TIME_WAIT sockets).
+- Headless Chrome PID 112120, created 2026-10-29 20:36:20, profile C:\Users\danie\AppData\Local\Temp\xray-n04-pinned-cdp-20261029-2034. CDP Browser.close was sent. Follow-up found no process with that profile or PID.
+- No other process was stopped.
