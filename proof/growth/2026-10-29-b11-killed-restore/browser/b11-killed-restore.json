@@ -1,0 +1,157 @@
+{
+  "schema": "xray.b11.killed-restore/v1",
+  "baseUrl": "http://127.0.0.1:8126/",
+  "mode": "green",
+  "startedAt": "2026-10-29T09:46:08.892Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "5bf545356b42ecde39d8c795277d55c4a5035dd2",
+    "subject": "proof(B-05): offline browser restart at both sizes: the app opens from its own copy with the drawing and the photo's original bytes, no network answer; red with the worker switched off reproduces ERR_INTERNET_DISCONNECTED # checkpoint: b05-proof",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "found": {
+        "beforeRestore": {
+          "name": "Later state 9M3GJ",
+          "revision": 3,
+          "sha256": "2da9c1219c067210c841c415b9f401511cb3e75c2cec56f17dd1298f50e91975"
+        },
+        "stoppedAfterWriting": "xray:fencing-job:v2",
+        "storedAtStop": {
+          "name": "Backed up state TWMQ8",
+          "sameBytesAsTheBackedUpSave": true,
+          "sha256": "6df4723d4678dae38da197788fbbc088fdb0944f613e828d482b5a5d03a3ac11"
+        },
+        "flushMs": 51540,
+        "diskAfterKill": {
+          "found": true,
+          "table": "map_entries",
+          "tables": null,
+          "head": "{\"schemaVersion\":2,\"id\":\"job-96985496-4f43-43c9-94eb-a88a6b6",
+          "name": "Backed up state TWMQ8"
+        },
+        "killed": "process 90676 tree killed with taskkill /F while the page was stopped inside the restore",
+        "screenAfterRestart": "X-Ray workspace Restore project Previous saved workspace recovered. An earlier restore was interrupted. Open workspace Retry Download requested backup Download recovery copy",
+        "afterRestart": {
+          "name": "Later state 9M3GJ",
+          "sha256": "2da9c1219c067210c841c415b9f401511cb3e75c2cec56f17dd1298f50e91975"
+        },
+        "headerName": "Later state 9M3GJ",
+        "backupStillListed": true
+      },
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "found": {
+        "beforeRestore": {
+          "name": "Later state QCGPI",
+          "revision": 3,
+          "sha256": "74ae600b421adeafc2e652945d2e692f32525bcf8a900b4cee6f96836c2b5872"
+        },
+        "stoppedAfterWriting": "xray:fencing-job:v2",
+        "storedAtStop": {
+          "name": "Backed up state CXW36",
+          "sameBytesAsTheBackedUpSave": true,
+          "sha256": "010188d65653dd29a5614f6333e66f1fe9b012371c51d511d708cc856c339de8"
+        },
+        "flushMs": 50428,
+        "diskAfterKill": {
+          "found": true,
+          "table": "map_entries",
+          "tables": null,
+          "head": "{\"schemaVersion\":2,\"id\":\"job-632aeeec-c9ab-4b58-8640-ab52b5b",
+          "name": "Backed up state CXW36"
+        },
+        "killed": "process 46012 tree killed with taskkill /F while the page was stopped inside the restore",
+        "screenAfterRestart": "X-Ray workspace Restore project Previous saved workspace recovered. An earlier restore was interrupted. Open workspace Retry Download requested backup Download recovery copy",
+        "afterRestart": {
+          "name": "Later state QCGPI",
+          "sha256": "74ae600b421adeafc2e652945d2e692f32525bcf8a900b4cee6f96836c2b5872"
+        },
+        "headerName": "Later state QCGPI",
+        "backupStillListed": true
+      },
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "the restore impact review, just before Restore this snapshot and reload is pressed",
+      "file": "runs/desktop-1280x800/01-restore-reviewed-before-the-kill.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 112645,
+      "sha256": "d41e21943f6830a8d8c0eed8043ee26905176da088d89bf448d0b012fbd0222f"
+    },
+    {
+      "kind": "after the restart: the interrupted restore is rolled back and the screen says so",
+      "file": "runs/desktop-1280x800/02-after-restart-restore-rolled-back.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 21224,
+      "sha256": "f639dc97cfb42e715ed591b6a72ad64ac64a344eb7e8f9769ee6fd3b6c8d85c7"
+    },
+    {
+      "kind": "the workspace open at the project state from before the restore",
+      "file": "runs/desktop-1280x800/03-workspace-open-at-the-state-before-the-restore.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 112670,
+      "sha256": "8bc604d2827302922071ccfe966f643dfc5354632e528be52ba56b6603a45fbe"
+    },
+    {
+      "kind": "the restore impact review, just before Restore this snapshot and reload is pressed",
+      "file": "runs/tablet-834x1112/01-restore-reviewed-before-the-kill.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 98989,
+      "sha256": "b2feaa3a584fa05d6bfd05ead95ce0ac20caf0750905802201e79d638b21a9fe"
+    },
+    {
+      "kind": "after the restart: the interrupted restore is rolled back and the screen says so",
+      "file": "runs/tablet-834x1112/02-after-restart-restore-rolled-back.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 21734,
+      "sha256": "87fcc1f726fa00ea4ee9f7d3351f1e3a5bff3af415168311dcbf5e93438b212b"
+    },
+    {
+      "kind": "the workspace open at the project state from before the restore",
+      "file": "runs/tablet-834x1112/03-workspace-open-at-the-state-before-the-restore.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 108659,
+      "sha256": "7c9b3d5640cea60d86f8a5a95b6effc4450b989b399fa515fe675ac8a4e5ac81"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "browserVersion": "151.0.7922.34",
+  "finishedAt": "2026-10-29T09:48:34.797Z"
+}
