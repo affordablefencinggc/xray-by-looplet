@@ -83,6 +83,7 @@ import { modelLineProvenance, modelProvenanceSummary, registerStatusLabel } from
 import { restoreMaterialDatabase } from "../projectMaterialsPersistence";
 import type { ProjectMaterials } from "../construction/projectMaterials";
 import { DrawingPrimitives } from "./DrawingPrimitives";
+import { unusedBoundaryName, unusedGridLabel, unusedOpeningTag } from "./entityNames.ts";
 import { Architect3D } from "./Architect3D";
 import { PlanModelSplit } from './PlanModelSplit';
 import { ArchitectInspector, NumberField } from "./ArchitectInspector";
@@ -436,9 +437,7 @@ export function ArchitectWorkspace() {
           id,
           revision: 1,
           levelId,
-          name:
-            (tool === "roof" ? "Roof " : "Slab ") +
-            (tool === "roof" ? q.roofs.length + 1 : q.slabs.length + 1),
+          name: unusedBoundaryName(q, tool === "roof" ? "roof" : "slab"),
           points,
         };
         if (tool === "roof")
@@ -521,11 +520,7 @@ export function ArchitectWorkspace() {
             width / 2,
             Math.min(distance(host.w.a, host.at), distance(host.w.a, host.w.b) - width / 2),
           );
-        let tag =
-          (kind === "door" ? "D" : "W") +
-          String(p.openings.filter((o) => o.kind === kind).length + 1).padStart(2, "0");
-        while (p.openings.some((o) => o.tag === tag))
-          tag = (kind === "door" ? "D" : "W") + Math.floor(Math.random() * 999);
+        const tag = unusedOpeningTag(p, kind);
         if (
           apply((q) =>
             q.openings.push({
@@ -554,10 +549,7 @@ export function ArchitectWorkspace() {
           q.grids.push({
             id,
             revision: 1,
-            label:
-              gridAxis === "x"
-                ? String.fromCharCode(65 + q.grids.filter((g) => g.axis === "x").length)
-                : String(1 + q.grids.filter((g) => g.axis === "y").length),
+            label: unusedGridLabel(q, gridAxis),
             axis: gridAxis,
             position: pt[gridAxis === "x" ? 0 : 1],
           }),
