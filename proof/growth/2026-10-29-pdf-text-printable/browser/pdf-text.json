@@ -1,0 +1,540 @@
+{
+  "schema": "xray.pdf-text.printable/v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "mode": "green",
+  "startedAt": "2026-10-28T16:56:30.305Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "bac01042266f9f1dfcbf106fa6e64cd6fb86bd7e",
+    "subject": "fix(Q-10, D-13): the recreated issued sheet is made when its revision, the revision that replaced it or its sign-off holds a character the font cannot draw",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "scenario": "title",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "the paper preview shows the name, address and level as they were typed, with the check mark and the macron letters",
+              "ok": true,
+              "detail": "[\"Ground slab\",\"PLAN / Ground ? / 1:50\",\"Harbour Studio ?\",\"12 ?t?huhu Road, Auckland\"]"
+            },
+            {
+              "name": "and the sheet number and revision as typed",
+              "ok": true,
+              "detail": "[\"DESIGN REVIEW / not for construction\",\"A?1 / REV B? / A3\"]"
+            },
+            {
+              "name": "the title block is in view, clear of the page header and the bars at the foot",
+              "ok": true,
+              "detail": "{\"x\":121.5404052734375,\"y\":564.451904296875,\"width\":70.66542053222656,\"height\":10}"
+            },
+            {
+              "name": "the sheet PDF is exported although the title block holds characters the font cannot draw",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "it is a one-page PDF",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the PDF prints the design name with a question mark where the check mark was",
+              "ok": true,
+              "detail": "[\"Harbour Studio ?\"]"
+            },
+            {
+              "name": "it prints the address with a question mark for each macron letter",
+              "ok": true,
+              "detail": "[\"12 ?t?huhu Road, Auckland\"]"
+            },
+            {
+              "name": "it prints the sheet number and revision with question marks",
+              "ok": true,
+              "detail": "[\"DESIGN REVIEW / not for construction\",\"A?1 | REV B? | A3\"]"
+            },
+            {
+              "name": "it prints the viewport caption with the level name's question mark",
+              "ok": true,
+              "detail": "[\"PLAN / Ground ? / 1:50\",\"0                         5 m / 1:50\"]"
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800",
+          "scenario": "issue",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "the review shows the purpose and the sign-off as they were typed",
+              "ok": true,
+              "detail": "Checked by Dana ? (typed, not verified). Declared limitations: Plans only ?"
+            },
+            {
+              "name": "the issue-set PDF is exported although the register page holds characters the font cannot draw",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "it has the register page and the two sheets",
+              "ok": true,
+              "detail": "3"
+            },
+            {
+              "name": "the register page prints the purpose with a question mark",
+              "ok": true,
+              "detail": "[\"Purpose: Tender ?\"]"
+            },
+            {
+              "name": "it lists the sheet by its name with a question mark",
+              "ok": true,
+              "detail": "[\"  1  A-101      A3        1  1:50 @ A3       Ground ? plan\"]"
+            },
+            {
+              "name": "the sign-off note prints the checker's name and the declared limitations with question marks",
+              "ok": true,
+              "detail": "[\"CHECKED BY: Dana ? (name typed by the issuer; not an authenticated identity). DECLARED LIMITATIONS: Plans only ?\"]"
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "scenario": "title",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "the paper preview shows the name, address and level as they were typed, with the check mark and the macron letters",
+              "ok": true,
+              "detail": "[\"Ground slab\",\"PLAN / Ground ? / 1:50\",\"Harbour Studio ?\",\"12 ?t?huhu Road, Auckland\"]"
+            },
+            {
+              "name": "and the sheet number and revision as typed",
+              "ok": true,
+              "detail": "[\"DESIGN REVIEW / not for construction\",\"A?1 / REV B? / A3\"]"
+            },
+            {
+              "name": "the title block is in view, clear of the page header and the bars at the foot",
+              "ok": true,
+              "detail": "{\"x\":48.57196807861328,\"y\":847.728271484375,\"width\":44.50190734863281,\"height\":6}"
+            },
+            {
+              "name": "the sheet PDF is exported although the title block holds characters the font cannot draw",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "it is a one-page PDF",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the PDF prints the design name with a question mark where the check mark was",
+              "ok": true,
+              "detail": "[\"Harbour Studio ?\"]"
+            },
+            {
+              "name": "it prints the address with a question mark for each macron letter",
+              "ok": true,
+              "detail": "[\"12 ?t?huhu Road, Auckland\"]"
+            },
+            {
+              "name": "it prints the sheet number and revision with question marks",
+              "ok": true,
+              "detail": "[\"DESIGN REVIEW / not for construction\",\"A?1 | REV B? | A3\"]"
+            },
+            {
+              "name": "it prints the viewport caption with the level name's question mark",
+              "ok": true,
+              "detail": "[\"PLAN / Ground ? / 1:50\",\"0                         5 m / 1:50\"]"
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "tablet-834x1112",
+          "scenario": "issue",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "the review shows the purpose and the sign-off as they were typed",
+              "ok": true,
+              "detail": "Checked by Dana ? (typed, not verified). Declared limitations: Plans only ?"
+            },
+            {
+              "name": "the issue-set PDF is exported although the register page holds characters the font cannot draw",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "it has the register page and the two sheets",
+              "ok": true,
+              "detail": "3"
+            },
+            {
+              "name": "the register page prints the purpose with a question mark",
+              "ok": true,
+              "detail": "[\"Purpose: Tender ?\"]"
+            },
+            {
+              "name": "it lists the sheet by its name with a question mark",
+              "ok": true,
+              "detail": "[\"  1  A-101      A3        1  1:50 @ A3       Ground ? plan\"]"
+            },
+            {
+              "name": "the sign-off note prints the checker's name and the declared limitations with question marks",
+              "ok": true,
+              "detail": "[\"CHECKED BY: Dana ? (name typed by the issuer; not an authenticated identity). DECLARED LIMITATIONS: Plans only ?\"]"
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    }
+  ],
+  "exports": [
+    {
+      "kind": "sheet PDF whose title block holds a check mark and macron letters",
+      "file": "runs/desktop-1280x800/sheet-with-odd-characters.pdf",
+      "viewport": "desktop-1280x800",
+      "bytes": 6240,
+      "sha256": "1b61100e3b7b4b200c67a6428fbb45e427edfc4595b95595d92d25f21bf8d7cc"
+    },
+    {
+      "kind": "issue-set PDF whose register page and sign-off note hold a check mark",
+      "file": "runs/desktop-1280x800/issue-set-with-odd-characters.pdf",
+      "viewport": "desktop-1280x800",
+      "bytes": 12525,
+      "sha256": "41f67f30f2e393275ead9b076a31fc148ab0f2907dc5597dcdd09e0f09ca5426"
+    },
+    {
+      "kind": "sheet PDF whose title block holds a check mark and macron letters",
+      "file": "runs/tablet-834x1112/sheet-with-odd-characters.pdf",
+      "viewport": "tablet-834x1112",
+      "bytes": 6240,
+      "sha256": "07a36fd2e1e02359e51373219683ba1fc9605ca99a2a30bf0b48d60faa877903"
+    },
+    {
+      "kind": "issue-set PDF whose register page and sign-off note hold a check mark",
+      "file": "runs/tablet-834x1112/issue-set-with-odd-characters.pdf",
+      "viewport": "tablet-834x1112",
+      "bytes": 12526,
+      "sha256": "a81b97291a905c2f434a0cae4d536516e52fddc9956e57934f2e509546004997"
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "the title block and the caption of the plan on the paper after a design name, address, sheet number, revision and level name holding a check mark and macron letters were typed: the screen draws them as typed (the address line is too small to read in the capture; its text is checked in the page)",
+      "file": "runs/desktop-1280x800/01-title-block-as-typed.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 74808,
+      "sha256": "7292eab84289ec756845c558ae62d8d80cd4a997fa3f6ee2d831024471d9c1ec"
+    },
+    {
+      "kind": "the issue review with a purpose, a checker name and declared limitations holding a check mark: the screen shows them as typed",
+      "file": "runs/desktop-1280x800/02-issue-review-as-typed.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 59803,
+      "sha256": "a985d95e1b6b27030dea0a5bd2da40260897aa9c0cf14c171d226ea79983fd2e"
+    },
+    {
+      "kind": "the title block and the caption of the plan on the paper after a design name, address, sheet number, revision and level name holding a check mark and macron letters were typed: the screen draws them as typed (the address line is too small to read in the capture; its text is checked in the page)",
+      "file": "runs/tablet-834x1112/01-title-block-as-typed.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 92018,
+      "sha256": "3e2d2fdffcfb4c71bdebd5aaf382877036b7f4f9b5d8300f38e04884eae7b756"
+    },
+    {
+      "kind": "the issue review with a purpose, a checker name and declared limitations holding a check mark: the screen shows them as typed",
+      "file": "runs/tablet-834x1112/02-issue-review-as-typed.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 78394,
+      "sha256": "3437d0247390843974da3ea27ca51be579b49628fe943fa732e03c03e58e3f91"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "scenario": "title",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "the paper preview shows the name, address and level as they were typed, with the check mark and the macron letters",
+          "ok": true,
+          "detail": "[\"Ground slab\",\"PLAN / Ground ? / 1:50\",\"Harbour Studio ?\",\"12 ?t?huhu Road, Auckland\"]"
+        },
+        {
+          "name": "and the sheet number and revision as typed",
+          "ok": true,
+          "detail": "[\"DESIGN REVIEW / not for construction\",\"A?1 / REV B? / A3\"]"
+        },
+        {
+          "name": "the title block is in view, clear of the page header and the bars at the foot",
+          "ok": true,
+          "detail": "{\"x\":121.5404052734375,\"y\":564.451904296875,\"width\":70.66542053222656,\"height\":10}"
+        },
+        {
+          "name": "the sheet PDF is exported although the title block holds characters the font cannot draw",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "it is a one-page PDF",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the PDF prints the design name with a question mark where the check mark was",
+          "ok": true,
+          "detail": "[\"Harbour Studio ?\"]"
+        },
+        {
+          "name": "it prints the address with a question mark for each macron letter",
+          "ok": true,
+          "detail": "[\"12 ?t?huhu Road, Auckland\"]"
+        },
+        {
+          "name": "it prints the sheet number and revision with question marks",
+          "ok": true,
+          "detail": "[\"DESIGN REVIEW / not for construction\",\"A?1 | REV B? | A3\"]"
+        },
+        {
+          "name": "it prints the viewport caption with the level name's question mark",
+          "ok": true,
+          "detail": "[\"PLAN / Ground ? / 1:50\",\"0                         5 m / 1:50\"]"
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800",
+      "scenario": "issue",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "the review shows the purpose and the sign-off as they were typed",
+          "ok": true,
+          "detail": "Checked by Dana ? (typed, not verified). Declared limitations: Plans only ?"
+        },
+        {
+          "name": "the issue-set PDF is exported although the register page holds characters the font cannot draw",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "it has the register page and the two sheets",
+          "ok": true,
+          "detail": "3"
+        },
+        {
+          "name": "the register page prints the purpose with a question mark",
+          "ok": true,
+          "detail": "[\"Purpose: Tender ?\"]"
+        },
+        {
+          "name": "it lists the sheet by its name with a question mark",
+          "ok": true,
+          "detail": "[\"  1  A-101      A3        1  1:50 @ A3       Ground ? plan\"]"
+        },
+        {
+          "name": "the sign-off note prints the checker's name and the declared limitations with question marks",
+          "ok": true,
+          "detail": "[\"CHECKED BY: Dana ? (name typed by the issuer; not an authenticated identity). DECLARED LIMITATIONS: Plans only ?\"]"
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "scenario": "title",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "the paper preview shows the name, address and level as they were typed, with the check mark and the macron letters",
+          "ok": true,
+          "detail": "[\"Ground slab\",\"PLAN / Ground ? / 1:50\",\"Harbour Studio ?\",\"12 ?t?huhu Road, Auckland\"]"
+        },
+        {
+          "name": "and the sheet number and revision as typed",
+          "ok": true,
+          "detail": "[\"DESIGN REVIEW / not for construction\",\"A?1 / REV B? / A3\"]"
+        },
+        {
+          "name": "the title block is in view, clear of the page header and the bars at the foot",
+          "ok": true,
+          "detail": "{\"x\":48.57196807861328,\"y\":847.728271484375,\"width\":44.50190734863281,\"height\":6}"
+        },
+        {
+          "name": "the sheet PDF is exported although the title block holds characters the font cannot draw",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "it is a one-page PDF",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the PDF prints the design name with a question mark where the check mark was",
+          "ok": true,
+          "detail": "[\"Harbour Studio ?\"]"
+        },
+        {
+          "name": "it prints the address with a question mark for each macron letter",
+          "ok": true,
+          "detail": "[\"12 ?t?huhu Road, Auckland\"]"
+        },
+        {
+          "name": "it prints the sheet number and revision with question marks",
+          "ok": true,
+          "detail": "[\"DESIGN REVIEW / not for construction\",\"A?1 | REV B? | A3\"]"
+        },
+        {
+          "name": "it prints the viewport caption with the level name's question mark",
+          "ok": true,
+          "detail": "[\"PLAN / Ground ? / 1:50\",\"0                         5 m / 1:50\"]"
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "scenario": "issue",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "the review shows the purpose and the sign-off as they were typed",
+          "ok": true,
+          "detail": "Checked by Dana ? (typed, not verified). Declared limitations: Plans only ?"
+        },
+        {
+          "name": "the issue-set PDF is exported although the register page holds characters the font cannot draw",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "it has the register page and the two sheets",
+          "ok": true,
+          "detail": "3"
+        },
+        {
+          "name": "the register page prints the purpose with a question mark",
+          "ok": true,
+          "detail": "[\"Purpose: Tender ?\"]"
+        },
+        {
+          "name": "it lists the sheet by its name with a question mark",
+          "ok": true,
+          "detail": "[\"  1  A-101      A3        1  1:50 @ A3       Ground ? plan\"]"
+        },
+        {
+          "name": "the sign-off note prints the checker's name and the declared limitations with question marks",
+          "ok": true,
+          "detail": "[\"CHECKED BY: Dana ? (name typed by the issuer; not an authenticated identity). DECLARED LIMITATIONS: Plans only ?\"]"
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    }
+  ],
+  "finishedAt": "2026-10-28T16:57:48.636Z"
+}

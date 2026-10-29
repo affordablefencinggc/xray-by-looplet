@@ -1,0 +1,196 @@
+{
+  "suites": [
+    "src/studio/architect/sheetExport.test.ts",
+    "src/studio/architect/issuedDrawingPdf.test.ts"
+  ],
+  "baseline": {
+    "pass": 35,
+    "fail": 0,
+    "failed": []
+  },
+  "mutations": [
+    {
+      "mutation": "text is not composed first (a base letter and a combining accent stay two characters)",
+      "file": "src/studio/architect/pdfText.ts",
+      "pass": 32,
+      "fail": 3,
+      "failed": [
+        "D-12: printable() keeps exactly the characters the PDF's standard font can draw, measured against the font itself (after composing), and turns every other one into a question mark",
+        "PDF text: a macron (a Maori place name) prints as a question mark, and a letter typed as a base letter and a combining accent prints as the one letter the font has",
+        "PDF text: printable() composes first: a base letter and a combining accent become the one letter the font has, a sign that composes to a letter is that letter, and the sheet callouts use the same function"
+      ]
+    },
+    {
+      "mutation": "the last Latin-1 letter (y with a diaeresis) is no longer kept",
+      "file": "src/studio/architect/pdfText.ts",
+      "pass": 34,
+      "fail": 1,
+      "failed": [
+        "D-12: printable() keeps exactly the characters the PDF's standard font can draw, measured against the font itself (after composing), and turns every other one into a question mark"
+      ]
+    },
+    {
+      "mutation": "the euro sign is no longer kept",
+      "file": "src/studio/architect/pdfText.ts",
+      "pass": 34,
+      "fail": 1,
+      "failed": [
+        "D-12: printable() keeps exactly the characters the PDF's standard font can draw, measured against the font itself (after composing), and turns every other one into a question mark"
+      ]
+    },
+    {
+      "mutation": "the delete character (0x7f) is treated as drawable",
+      "file": "src/studio/architect/pdfText.ts",
+      "pass": 34,
+      "fail": 1,
+      "failed": [
+        "D-12: printable() keeps exactly the characters the PDF's standard font can draw, measured against the font itself (after composing), and turns every other one into a question mark"
+      ]
+    },
+    {
+      "mutation": "a character the font has not got is kept, so the font refuses it",
+      "file": "src/studio/architect/pdfText.ts",
+      "pass": 23,
+      "fail": 12,
+      "failed": [
+        "PDF text: a recreated issued sheet is made when its revision, the revision that replaced it or its sign-off holds a character the font cannot draw: each prints a question mark",
+        "D-12: printable() keeps exactly the characters the PDF's standard font can draw, measured against the font itself (after composing), and turns every other one into a question mark",
+        "PDF text: every field of the title block may hold a character the font cannot draw: the sheet PDF is made and prints a question mark in its place",
+        "PDF text: a field that is too long is fitted after its unusable characters are replaced, so a long name with one still ends with the usual ellipsis inside its column",
+        "PDF text: a macron (a Maori place name) prints as a question mark, and a letter typed as a base letter and a combining accent prints as the one letter the font has",
+        "PDF text: a room label and a level name with a character the font cannot draw print with a question mark in the plan and in the viewport caption",
+        "PDF text: the issue register page, a sheet name in it and the sign-off note make the issue-set PDF whatever the names hold",
+        "PDF text: the material snapshot PDF is made for a wall named, and a slab keyed, with a character the font cannot draw",
+        "PDF text: printable() composes first: a base letter and a combining accent become the one letter the font has, a sign that composes to a letter is that letter, and the sheet callouts use the same function",
+        "PDF text: a callout handed to the sheet PDF with a character the font cannot draw in its tag or number is drawn with a question mark, not refused"
+      ]
+    },
+    {
+      "mutation": "a character the font has not got is dropped instead of printing a question mark",
+      "file": "src/studio/architect/pdfText.ts",
+      "pass": 23,
+      "fail": 12,
+      "failed": [
+        "PDF text: a recreated issued sheet is made when its revision, the revision that replaced it or its sign-off holds a character the font cannot draw: each prints a question mark",
+        "D-12: printable() keeps exactly the characters the PDF's standard font can draw, measured against the font itself (after composing), and turns every other one into a question mark",
+        "PDF text: every field of the title block may hold a character the font cannot draw: the sheet PDF is made and prints a question mark in its place",
+        "PDF text: a field that is too long is fitted after its unusable characters are replaced, so a long name with one still ends with the usual ellipsis inside its column",
+        "PDF text: a macron (a Maori place name) prints as a question mark, and a letter typed as a base letter and a combining accent prints as the one letter the font has",
+        "PDF text: a room label and a level name with a character the font cannot draw print with a question mark in the plan and in the viewport caption",
+        "PDF text: the issue register page, a sheet name in it and the sign-off note make the issue-set PDF whatever the names hold",
+        "PDF text: the material snapshot PDF is made for a wall named, and a slab keyed, with a character the font cannot draw",
+        "PDF text: printable() composes first: a base letter and a combining accent become the one letter the font has, a sign that composes to a letter is that letter, and the sheet callouts use the same function",
+        "PDF text: a callout handed to the sheet PDF with a character the font cannot draw in its tag or number is drawn with a question mark, not refused"
+      ]
+    },
+    {
+      "mutation": "the title block / caption text helper does not make its string printable",
+      "file": "src/studio/architect/sheets.ts",
+      "pass": 34,
+      "fail": 1,
+      "failed": [
+        "PDF text: a room label and a level name with a character the font cannot draw print with a question mark in the plan and in the viewport caption"
+      ]
+    },
+    {
+      "mutation": "a text item of the drawing (a room label, a tag, a dimension) is measured and drawn as typed",
+      "file": "src/studio/architect/sheets.ts",
+      "pass": 34,
+      "fail": 1,
+      "failed": [
+        "PDF text: a room label and a level name with a character the font cannot draw print with a question mark in the plan and in the viewport caption"
+      ]
+    },
+    {
+      "mutation": "the title block fit measures the string as typed",
+      "file": "src/studio/architect/sheets.ts",
+      "pass": 30,
+      "fail": 5,
+      "failed": [
+        "PDF text: a recreated issued sheet is made when its revision, the revision that replaced it or its sign-off holds a character the font cannot draw: each prints a question mark",
+        "PDF text: every field of the title block may hold a character the font cannot draw: the sheet PDF is made and prints a question mark in its place",
+        "PDF text: a field that is too long is fitted after its unusable characters are replaced, so a long name with one still ends with the usual ellipsis inside its column",
+        "PDF text: a macron (a Maori place name) prints as a question mark, and a letter typed as a base letter and a combining accent prints as the one letter the font has",
+        "PDF text: the issue register page, a sheet name in it and the sign-off note make the issue-set PDF whatever the names hold"
+      ]
+    },
+    {
+      "mutation": "a line of the issue register page is drawn as typed",
+      "file": "src/studio/architect/sheets.ts",
+      "pass": 34,
+      "fail": 1,
+      "failed": [
+        "PDF text: the issue register page, a sheet name in it and the sign-off note make the issue-set PDF whatever the names hold"
+      ]
+    },
+    {
+      "mutation": "the sign-off note is drawn as typed",
+      "file": "src/studio/architect/sheets.ts",
+      "pass": 34,
+      "fail": 1,
+      "failed": [
+        "PDF text: the issue register page, a sheet name in it and the sign-off note make the issue-set PDF whatever the names hold"
+      ]
+    },
+    {
+      "mutation": "a row name of the material snapshot is drawn as typed",
+      "file": "src/studio/architect/sheets.ts",
+      "pass": 34,
+      "fail": 1,
+      "failed": [
+        "PDF text: the material snapshot PDF is made for a wall named, and a slab keyed, with a character the font cannot draw"
+      ]
+    },
+    {
+      "mutation": "the physical design key of the material snapshot is drawn as typed",
+      "file": "src/studio/architect/sheets.ts",
+      "pass": 34,
+      "fail": 1,
+      "failed": [
+        "PDF text: the material snapshot PDF is made for a wall named, and a slab keyed, with a character the font cannot draw"
+      ]
+    },
+    {
+      "mutation": "a callout's text is measured and drawn as given",
+      "file": "src/studio/architect/sheets.ts",
+      "pass": 34,
+      "fail": 1,
+      "failed": [
+        "PDF text: a callout handed to the sheet PDF with a character the font cannot draw in its tag or number is drawn with a question mark, not refused"
+      ]
+    },
+    {
+      "mutation": "the revision stamp of a recreated issued sheet is measured and drawn as typed",
+      "file": "src/studio/architect/issuedDrawingPdf.ts",
+      "pass": 34,
+      "fail": 1,
+      "failed": [
+        "PDF text: a recreated issued sheet is made when its revision, the revision that replaced it or its sign-off holds a character the font cannot draw: each prints a question mark"
+      ]
+    },
+    {
+      "mutation": "the line naming the revision that replaced it is measured and drawn as typed",
+      "file": "src/studio/architect/issuedDrawingPdf.ts",
+      "pass": 34,
+      "fail": 1,
+      "failed": [
+        "PDF text: a recreated issued sheet is made when its revision, the revision that replaced it or its sign-off holds a character the font cannot draw: each prints a question mark"
+      ]
+    },
+    {
+      "mutation": "the sign-off line of a recreated issued sheet is measured and drawn as typed",
+      "file": "src/studio/architect/issuedDrawingPdf.ts",
+      "pass": 34,
+      "fail": 1,
+      "failed": [
+        "PDF text: a recreated issued sheet is made when its revision, the revision that replaced it or its sign-off holds a character the font cannot draw: each prints a question mark"
+      ]
+    }
+  ],
+  "restored": {
+    "pass": 35,
+    "fail": 0,
+    "failed": []
+  },
+  "everyMutationCaught": true
+}

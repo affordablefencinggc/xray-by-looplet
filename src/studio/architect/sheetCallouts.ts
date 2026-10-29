@@ -4,6 +4,7 @@ import type { ArchitectProject } from "./model.ts";
 import { referenceStatus, type SheetReference } from "./sheetReferenceRules.ts";
 import { CALLOUT_RADIUS_MM, CAPTION_FIRST_MM, CAPTION_STEP_MM } from "./sheetCalloutGeometry.ts";
 import { clampCalloutPlacements, type CalloutPlacement } from "./sheetCalloutPlacements.ts";
+import { printable } from "./pdfText.ts";
 
 /**
  * D-12: a placed cross-sheet reference as it is printed, and the one drawing of it that the paper preview and the PDF both use.
@@ -46,17 +47,8 @@ const PAPER_FILL = "#fffefa";
 /** Shorten to at most `max` characters with two dots (plain ASCII, which the PDF's standard font has). */
 export const fitCalloutText = (text: string, max: number) => (text.length <= max ? text : `${text.slice(0, max - 2)}..`);
 
-/**
- * What the PDF's standard font can draw: the Latin-1 letters and signs and the 27 extra signs of Windows code page 1252 (the euro, curly quotes, dashes and a few
- * more). Any other character prints as a question mark. The font refuses a character it does not have, and a reference label is free text, so without this one
- * such character stops the sheet PDF and, with it, every issue-set PDF that contains the sheet. Checked against the font itself, character by character, in
- * sheetExport.test.ts.
- */
-const WIN_ANSI_EXTRA = new Set([0x152, 0x153, 0x160, 0x161, 0x178, 0x17d, 0x17e, 0x192, 0x2c6, 0x2dc, 0x2013, 0x2014, 0x2018, 0x2019, 0x201a, 0x201c, 0x201d, 0x201e, 0x2020, 0x2021, 0x2022, 0x2026, 0x2030, 0x2039, 0x203a, 0x20ac, 0x2122]);
-export const printable = (text: string) => Array.from(text, (character) => {
-  const code = character.codePointAt(0)!;
-  return (code >= 0x20 && code <= 0x7e) || (code >= 0xa0 && code <= 0xff) || WIN_ANSI_EXTRA.has(code) ? character : "?";
-}).join("");
+/** What the PDF's standard font can draw, and the one rule that makes any other text drawable, is in pdfText.ts; a callout's text passes through it like every other string of the sheet. */
+export { printable };
 
 /**
  * The issue that is being made while these callouts print. Recording an issue supersedes every sheet of an earlier, still-current issue that shares a sheet

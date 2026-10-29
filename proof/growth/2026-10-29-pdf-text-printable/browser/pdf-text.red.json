@@ -1,0 +1,369 @@
+{
+  "schema": "xray.pdf-text.printable/v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "mode": "expect-red",
+  "startedAt": "2026-10-28T16:57:55.119Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "bac01042266f9f1dfcbf106fa6e64cd6fb86bd7e",
+    "subject": "fix(Q-10, D-13): the recreated issued sheet is made when its revision, the revision that replaced it or its sign-off holds a character the font cannot draw",
+    "changes": "M src/studio/architect/sheetCallouts.ts\n M src/studio/architect/sheets.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "scenario": "title",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "the paper preview shows the name, address and level as they were typed, with the check mark and the macron letters",
+              "ok": true,
+              "detail": "[\"Ground slab\",\"PLAN / Ground ? / 1:50\",\"Harbour Studio ?\",\"12 ?t?huhu Road, Auckland\"]"
+            },
+            {
+              "name": "and the sheet number and revision as typed",
+              "ok": true,
+              "detail": "[\"DESIGN REVIEW / not for construction\",\"A?1 / REV B? / A3\"]"
+            },
+            {
+              "name": "the title block is in view, clear of the page header and the bars at the foot",
+              "ok": true,
+              "detail": "{\"x\":121.5404052734375,\"y\":564.451904296875,\"width\":70.66542053222656,\"height\":10}"
+            },
+            {
+              "name": "the sheet PDF is exported although the title block holds characters the font cannot draw",
+              "ok": false,
+              "detail": "Error: WinAnsi cannot encode \"?\" (0x2713)\nx"
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "the sheet PDF is exported although the title block holds characters the font cannot draw",
+          "failure": "the sheet PDF is exported although the title block holds characters the font cannot draw: Error: WinAnsi cannot encode \"?\" (0x2713)\nx"
+        },
+        {
+          "name": "desktop-1280x800",
+          "scenario": "issue",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "the review shows the purpose and the sign-off as they were typed",
+              "ok": true,
+              "detail": "Checked by Dana ? (typed, not verified). Declared limitations: Plans only ?"
+            },
+            {
+              "name": "the issue-set PDF is exported although the register page holds characters the font cannot draw",
+              "ok": false,
+              "detail": "WinAnsi cannot encode \"?\" (0x2713)\nx | WinAnsi cannot encode \"?\" (0x2713)"
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "the issue-set PDF is exported although the register page holds characters the font cannot draw",
+          "failure": "the issue-set PDF is exported although the register page holds characters the font cannot draw: WinAnsi cannot encode \"?\" (0x2713)\nx | WinAnsi cannot encode \"?\" (0x2713)"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "scenario": "title",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "the paper preview shows the name, address and level as they were typed, with the check mark and the macron letters",
+              "ok": true,
+              "detail": "[\"Ground slab\",\"PLAN / Ground ? / 1:50\",\"Harbour Studio ?\",\"12 ?t?huhu Road, Auckland\"]"
+            },
+            {
+              "name": "and the sheet number and revision as typed",
+              "ok": true,
+              "detail": "[\"DESIGN REVIEW / not for construction\",\"A?1 / REV B? / A3\"]"
+            },
+            {
+              "name": "the title block is in view, clear of the page header and the bars at the foot",
+              "ok": true,
+              "detail": "{\"x\":48.57196807861328,\"y\":847.728271484375,\"width\":44.50190734863281,\"height\":6}"
+            },
+            {
+              "name": "the sheet PDF is exported although the title block holds characters the font cannot draw",
+              "ok": false,
+              "detail": "Error: WinAnsi cannot encode \"?\" (0x2713)\nx"
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "the sheet PDF is exported although the title block holds characters the font cannot draw",
+          "failure": "the sheet PDF is exported although the title block holds characters the font cannot draw: Error: WinAnsi cannot encode \"?\" (0x2713)\nx"
+        },
+        {
+          "name": "tablet-834x1112",
+          "scenario": "issue",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "the review shows the purpose and the sign-off as they were typed",
+              "ok": true,
+              "detail": "Checked by Dana ? (typed, not verified). Declared limitations: Plans only ?"
+            },
+            {
+              "name": "the issue-set PDF is exported although the register page holds characters the font cannot draw",
+              "ok": false,
+              "detail": "WinAnsi cannot encode \"?\" (0x2713)\nx | WinAnsi cannot encode \"?\" (0x2713)"
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "the issue-set PDF is exported although the register page holds characters the font cannot draw",
+          "failure": "the issue-set PDF is exported although the register page holds characters the font cannot draw: WinAnsi cannot encode \"?\" (0x2713)\nx | WinAnsi cannot encode \"?\" (0x2713)"
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "the title block and the caption of the plan on the paper after a design name, address, sheet number, revision and level name holding a check mark and macron letters were typed: the screen draws them as typed (the address line is too small to read in the capture; its text is checked in the page)",
+      "file": "runs-red/desktop-1280x800/01-title-block-as-typed.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 74808,
+      "sha256": "7292eab84289ec756845c558ae62d8d80cd4a997fa3f6ee2d831024471d9c1ec"
+    },
+    {
+      "kind": "the page at the check that failed, with the alert the app raised in view if there is one",
+      "file": "runs-red/desktop-1280x800/red-state-title.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 93375,
+      "sha256": "f0f66b21de95d5fe939f3661105ab5bb550a4e13cd0ec4e6c60b9277f86cdd1f"
+    },
+    {
+      "kind": "the issue review with a purpose, a checker name and declared limitations holding a check mark: the screen shows them as typed",
+      "file": "runs-red/desktop-1280x800/02-issue-review-as-typed.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 59803,
+      "sha256": "a985d95e1b6b27030dea0a5bd2da40260897aa9c0cf14c171d226ea79983fd2e"
+    },
+    {
+      "kind": "the page at the check that failed, with the alert the app raised in view if there is one",
+      "file": "runs-red/desktop-1280x800/red-state-issue.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 94529,
+      "sha256": "a2d63a504ef736fd651d5da7ce15acd6bd52bb07006969891c904379e5de3a96"
+    },
+    {
+      "kind": "the title block and the caption of the plan on the paper after a design name, address, sheet number, revision and level name holding a check mark and macron letters were typed: the screen draws them as typed (the address line is too small to read in the capture; its text is checked in the page)",
+      "file": "runs-red/tablet-834x1112/01-title-block-as-typed.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 92018,
+      "sha256": "3e2d2fdffcfb4c71bdebd5aaf382877036b7f4f9b5d8300f38e04884eae7b756"
+    },
+    {
+      "kind": "the page at the check that failed, with the alert the app raised in view if there is one",
+      "file": "runs-red/tablet-834x1112/red-state-title.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 106415,
+      "sha256": "0d7cad5d67025e606f513fb8a5f22443743da761ee07807097ef1c2cb4339485"
+    },
+    {
+      "kind": "the issue review with a purpose, a checker name and declared limitations holding a check mark: the screen shows them as typed",
+      "file": "runs-red/tablet-834x1112/02-issue-review-as-typed.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 78394,
+      "sha256": "3437d0247390843974da3ea27ca51be579b49628fe943fa732e03c03e58e3f91"
+    },
+    {
+      "kind": "the page at the check that failed, with the alert the app raised in view if there is one",
+      "file": "runs-red/tablet-834x1112/red-state-issue.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 105441,
+      "sha256": "3a205b3bd251ae82884144c3575f41e084ec20d09461bf9d537ece9458ada888"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "redFailures": [
+    {
+      "vp": "desktop-1280x800",
+      "name": "title",
+      "failedAt": "the sheet PDF is exported although the title block holds characters the font cannot draw"
+    },
+    {
+      "vp": "desktop-1280x800",
+      "name": "issue",
+      "failedAt": "the issue-set PDF is exported although the register page holds characters the font cannot draw"
+    },
+    {
+      "vp": "tablet-834x1112",
+      "name": "title",
+      "failedAt": "the sheet PDF is exported although the title block holds characters the font cannot draw"
+    },
+    {
+      "vp": "tablet-834x1112",
+      "name": "issue",
+      "failedAt": "the issue-set PDF is exported although the register page holds characters the font cannot draw"
+    }
+  ],
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "scenario": "title",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "the paper preview shows the name, address and level as they were typed, with the check mark and the macron letters",
+          "ok": true,
+          "detail": "[\"Ground slab\",\"PLAN / Ground ? / 1:50\",\"Harbour Studio ?\",\"12 ?t?huhu Road, Auckland\"]"
+        },
+        {
+          "name": "and the sheet number and revision as typed",
+          "ok": true,
+          "detail": "[\"DESIGN REVIEW / not for construction\",\"A?1 / REV B? / A3\"]"
+        },
+        {
+          "name": "the title block is in view, clear of the page header and the bars at the foot",
+          "ok": true,
+          "detail": "{\"x\":121.5404052734375,\"y\":564.451904296875,\"width\":70.66542053222656,\"height\":10}"
+        },
+        {
+          "name": "the sheet PDF is exported although the title block holds characters the font cannot draw",
+          "ok": false,
+          "detail": "Error: WinAnsi cannot encode \"?\" (0x2713)\nx"
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "the sheet PDF is exported although the title block holds characters the font cannot draw",
+      "failure": "the sheet PDF is exported although the title block holds characters the font cannot draw: Error: WinAnsi cannot encode \"?\" (0x2713)\nx"
+    },
+    {
+      "name": "desktop-1280x800",
+      "scenario": "issue",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "the review shows the purpose and the sign-off as they were typed",
+          "ok": true,
+          "detail": "Checked by Dana ? (typed, not verified). Declared limitations: Plans only ?"
+        },
+        {
+          "name": "the issue-set PDF is exported although the register page holds characters the font cannot draw",
+          "ok": false,
+          "detail": "WinAnsi cannot encode \"?\" (0x2713)\nx | WinAnsi cannot encode \"?\" (0x2713)"
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "the issue-set PDF is exported although the register page holds characters the font cannot draw",
+      "failure": "the issue-set PDF is exported although the register page holds characters the font cannot draw: WinAnsi cannot encode \"?\" (0x2713)\nx | WinAnsi cannot encode \"?\" (0x2713)"
+    },
+    {
+      "name": "tablet-834x1112",
+      "scenario": "title",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "the paper preview shows the name, address and level as they were typed, with the check mark and the macron letters",
+          "ok": true,
+          "detail": "[\"Ground slab\",\"PLAN / Ground ? / 1:50\",\"Harbour Studio ?\",\"12 ?t?huhu Road, Auckland\"]"
+        },
+        {
+          "name": "and the sheet number and revision as typed",
+          "ok": true,
+          "detail": "[\"DESIGN REVIEW / not for construction\",\"A?1 / REV B? / A3\"]"
+        },
+        {
+          "name": "the title block is in view, clear of the page header and the bars at the foot",
+          "ok": true,
+          "detail": "{\"x\":48.57196807861328,\"y\":847.728271484375,\"width\":44.50190734863281,\"height\":6}"
+        },
+        {
+          "name": "the sheet PDF is exported although the title block holds characters the font cannot draw",
+          "ok": false,
+          "detail": "Error: WinAnsi cannot encode \"?\" (0x2713)\nx"
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "the sheet PDF is exported although the title block holds characters the font cannot draw",
+      "failure": "the sheet PDF is exported although the title block holds characters the font cannot draw: Error: WinAnsi cannot encode \"?\" (0x2713)\nx"
+    },
+    {
+      "name": "tablet-834x1112",
+      "scenario": "issue",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "the review shows the purpose and the sign-off as they were typed",
+          "ok": true,
+          "detail": "Checked by Dana ? (typed, not verified). Declared limitations: Plans only ?"
+        },
+        {
+          "name": "the issue-set PDF is exported although the register page holds characters the font cannot draw",
+          "ok": false,
+          "detail": "WinAnsi cannot encode \"?\" (0x2713)\nx | WinAnsi cannot encode \"?\" (0x2713)"
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "the issue-set PDF is exported although the register page holds characters the font cannot draw",
+      "failure": "the issue-set PDF is exported although the register page holds characters the font cannot draw: WinAnsi cannot encode \"?\" (0x2713)\nx | WinAnsi cannot encode \"?\" (0x2713)"
+    }
+  ],
+  "finishedAt": "2026-10-28T17:01:25.081Z"
+}
