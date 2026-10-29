@@ -16,6 +16,7 @@ import { CONTROLS_IO_IMPORT_COLUMNS, MAX_CONTROLS_IO_IMPORT_CHARS, parseControls
 import { MAX_TELECOM_IMPORT_CHARS, TELECOM_IMPORT_COLUMNS, TELECOM_IMPORT_OPTIONAL_COLUMNS, parseTelecomCsv } from "./telecomImport.ts";
 import { MAX_SECURITY_COVERAGE_IMPORT_CHARS, SECURITY_COVERAGE_IMPORT_COLUMNS, parseSecurityCoverageCsv } from "./securityCoverageImport.ts";
 import { INSTRUMENTATION_TAG_IMPORT_COLUMNS, MAX_INSTRUMENTATION_TAG_IMPORT_CHARS, parseInstrumentationTagCsv } from "./instrumentationLoopImport.ts";
+import { LIGHTING_FIXTURE_IMPORT_COLUMNS, MAX_LIGHTING_FIXTURE_IMPORT_CHARS, parseLightingFixtureCsv } from "./lightingFixtureImport.ts";
 import { previewInstrumentationTagRename, renameInstrumentationTag } from "./instrumentationLoopSchedule.ts";
 import { estimateElectricalLoadCurrent } from "./loadSchedule.ts";
 import { containmentPlanRouteBindingFromSource, containmentPlanRouteIssue } from "./containmentRoute.ts";
@@ -656,13 +657,34 @@ export function ElectricalDraftPanel({ value, onChange, disabled, projectId = ""
 
     <fieldset disabled={disabled}>
       <legend>Lighting</legend>
-      <p className="industry-note">Average light level by the lumen method: fixtures x light output x utilisation factor x maintenance factor, divided by the room area. Enter each fixture and its light output from the supplied data. Leave a factor blank if you do not have it: the result then shows Unknown, not a guess. This is an average over the room, not a layout or a check against measured illuminance.</p>
+      <p className="industry-note">Average light level by the lumen method: fixtures x light output x utilisation factor x maintenance factor, divided by the room area. Enter each fixture and its light output from the supplied data. Leave a factor blank if you do not have it: the result then shows Unknown, not a guess. This is an average over the room, not a layout. You can compare it with an average lux value and tolerance you supply; it does not take or calibrate a measurement.</p>
       {value.fixtureTable ? <fieldset>
         <legend>Supplied fixture table</legend>
-        <p className="industry-note">Attach the table identity to keep the room calculation linked to the source you entered from. Fixture rows are typed manually; this does not check measured illuminance or approve the table.</p>
+        <p className="industry-note">Enter the id, revision and source from your fixture table. The CSV reader accepts only the named columns below and keeps each lumen value tied to its file and line. This does not check measured illuminance or approve the table.</p>
         {textField("lighting-fixture-table-id", "Table id", value.fixtureTable.tableId, tableId => change({ ...value, fixtureTable: { ...value.fixtureTable!, tableId } }))}
         {textField("lighting-fixture-table-revision", "Table revision", value.fixtureTable.revision, revision => change({ ...value, fixtureTable: { ...value.fixtureTable!, revision } }))}
         {textField("lighting-fixture-table-source", "Table source", value.fixtureTable.sourceReference, sourceReference => change({ ...value, fixtureTable: { ...value.fixtureTable!, sourceReference } }))}
+        <CsvImportBox marker="lighting-fixture-import" legend="Import fixture types from your table" pasteLabel="Fixture table CSV (paste)" uploadLabel="Or upload a fixture table CSV" buttonLabel="Import fixture types" maxChars={MAX_LIGHTING_FIXTURE_IMPORT_CHARS} existingSources={value.fixtureTypes.map(type => type.luminousFluxLm.sourceReference)}
+          note={`Required columns: ${LIGHTING_FIXTURE_IMPORT_COLUMNS.join(", ")}. Lumens must be positive whole numbers from 1 to 10,000,000. This replaces the current fixture type list only after every row passes; no catalogue values or column aliases are built in.`}
+          run={(text, fileName) => {
+            const result = parseLightingFixtureCsv(text, {
+              fileName,
+              tableId: value.fixtureTable!.tableId,
+              revision: value.fixtureTable!.revision,
+              sourceReference: value.fixtureTable!.sourceReference,
+            });
+            if (!result.ok) return { ok: false, lines: result.problems };
+            change({
+              ...value,
+              fixtureTable: result.fixtureTable,
+              fixtureTypes: result.fixtureTypes.map((type) => ({
+                ...createEmptyElectricalFixtureType(),
+                fixtureTypeId: type.fixtureTypeId,
+                luminousFluxLm: type.luminousFluxLm,
+              })),
+            });
+            return { ok: true, lines: [result.sentence] };
+          }} />
         <button type="button" onClick={() => change({ ...value, fixtureTable: null })}>Remove supplied fixture table</button>
       </fieldset> : <div className="industry-actions"><button type="button" onClick={() => change({ ...value, fixtureTable: createEmptyElectricalLightingFixtureTable() })}>Add supplied fixture table</button></div>}
       {value.fixtureTypes.map((type, index) => <fieldset key={index}>
@@ -675,6 +697,8 @@ export function ElectricalDraftPanel({ value, onChange, disabled, projectId = ""
       {value.rooms.map((room, index) => {
         const uf = room.utilisationFactor ?? { value: "", sourceReference: "" };
         const mf = room.maintenanceFactor ?? { value: "", sourceReference: "" };
+        const measured = room.measuredAverageLux ?? { value: "", sourceReference: "" };
+        const tolerance = room.referenceToleranceLux ?? { value: "", sourceReference: "" };
         return <fieldset key={index}>
           <legend>Room {index + 1}</legend>
           <div className="industry-fields">
@@ -686,6 +710,9 @@ export function ElectricalDraftPanel({ value, onChange, disabled, projectId = ""
           {operandFields(`room-${index}-target`, "Target (lux)", room.targetLux, next => change({ ...value, rooms: value.rooms.map((entry, i) => i === index ? { ...entry, targetLux: next } : entry) }))}
           {operandFields(`room-${index}-uf`, "Utilisation factor (0 to 1, optional)", uf, next => change({ ...value, rooms: value.rooms.map((entry, i) => i === index ? { ...entry, utilisationFactor: next } : entry) }))}
           {operandFields(`room-${index}-mf`, "Maintenance factor (0 to 1, optional)", mf, next => change({ ...value, rooms: value.rooms.map((entry, i) => i === index ? { ...entry, maintenanceFactor: next } : entry) }))}
+          <p className="industry-note">Optional comparison with an average illuminance value you supply. Enter both values with sources; this does not take or calibrate a measurement.</p>
+          {operandFields(`room-${index}-measured-average`, "Supplied measured average (lux)", measured, next => change({ ...value, rooms: value.rooms.map((entry, i) => i === index ? { ...entry, measuredAverageLux: next } : entry) }))}
+          {operandFields(`room-${index}-reference-tolerance`, "Supplied reference tolerance (lux)", tolerance, next => change({ ...value, rooms: value.rooms.map((entry, i) => i === index ? { ...entry, referenceToleranceLux: next } : entry) }))}
           <button type="button" onClick={() => change({ ...value, rooms: value.rooms.filter((_, i) => i !== index) })}>Remove room {index + 1}</button>
         </fieldset>;
       })}

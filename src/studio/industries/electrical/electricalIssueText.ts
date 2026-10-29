@@ -76,6 +76,10 @@ export function electricalIssueSentence(issue: Issue): string {
       return `Room ${num(issue.roomId)}: the average is ${num(Number(Number(issue.averageLux).toFixed(1)))} lux, below your target of ${num(issue.targetLux)} lux.`;
     case "factors-missing-result-unknown":
       return `Room ${num(issue.roomId)}: no result, because the utilisation or maintenance factor was not entered. It is not assumed to be 1.`;
+    case "reference-average-lux-outside-tolerance":
+      return `Room ${num(issue.roomId)}: the calculated average is ${num(Number(Number(issue.averageLux).toFixed(1)))} lux, which differs from the supplied measured average of ${num(issue.measuredAverageLux)} lux by more than the supplied tolerance of ${num(issue.toleranceLux)} lux.`;
+    case "reference-average-lux-result-unknown":
+      return `Room ${num(issue.roomId)}: the supplied measured average cannot be compared because the lumen-method average is unknown. Enter the missing fixture and calculation inputs first.`;
     case "duplicate-circuit-id":
       return `Circuit ${num(issue.circuitId)} is listed more than once. Only the first entry is used.`;
     case "duplicate-device-id":
