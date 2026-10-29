@@ -19,7 +19,8 @@ export type ElectricalControlsIoIssue =
   | { kind: "incomplete-control-channel"; device: string; terminal: string; channel: string; missingFields: Array<"device" | "terminal" | "channel">; sourceReference: string }
   | { kind: "missing-control-source"; tag: string; device: string; terminal: string; channel: string }
   | { kind: "duplicate-control-tag"; tag: string; sourceReferences: string[] }
-  | { kind: "duplicate-control-channel"; device: string; channel: string; tags: string[]; sourceReferences: string[] };
+  | { kind: "duplicate-control-channel"; device: string; channel: string; tags: string[]; sourceReferences: string[] }
+  | { kind: "duplicate-control-terminal"; device: string; terminal: string; tags: string[]; channels: string[]; sourceReferences: string[] };
 
 const missingMappingFields = (entry: ElectricalControlsIoEntry) =>
   (["device", "terminal", "channel"] as const).filter((field) => entry[field] === "");
@@ -31,6 +32,7 @@ export function checkControlsIoSchedule(input: unknown) {
   const issues: ElectricalControlsIoIssue[] = [];
   const byTag = new Map<string, ElectricalControlsIoEntry[]>();
   const byDeviceChannel = new Map<string, ElectricalControlsIoEntry[]>();
+  const byDeviceTerminal = new Map<string, ElectricalControlsIoEntry[]>();
 
   for (const entry of entries) {
     const missing = missingMappingFields(entry);
@@ -51,6 +53,10 @@ export function checkControlsIoSchedule(input: unknown) {
       const key = entry.device + "\u0000" + entry.channel;
       byDeviceChannel.set(key, [...(byDeviceChannel.get(key) ?? []), entry]);
     }
+    if (entry.device !== "" && entry.terminal !== "") {
+      const key = entry.device + "\u0000" + entry.terminal;
+      byDeviceTerminal.set(key, [...(byDeviceTerminal.get(key) ?? []), entry]);
+    }
   }
 
   for (const [tag, rows] of byTag) {
@@ -60,6 +66,19 @@ export function checkControlsIoSchedule(input: unknown) {
     if (rows.length > 1) {
       const [device, channel] = key.split("\u0000");
       issues.push({ kind: "duplicate-control-channel", device, channel, tags: rows.map((row) => row.tag).filter(Boolean), sourceReferences: rows.map((row) => row.sourceReference) });
+    }
+  }
+  for (const [key, rows] of byDeviceTerminal) {
+    if (rows.length > 1) {
+      const [device, terminal] = key.split("\u0000");
+      issues.push({
+        kind: "duplicate-control-terminal",
+        device,
+        terminal,
+        tags: rows.map((row) => row.tag).filter(Boolean),
+        channels: rows.map((row) => row.channel).filter(Boolean),
+        sourceReferences: rows.map((row) => row.sourceReference).filter(Boolean),
+      });
     }
   }
 

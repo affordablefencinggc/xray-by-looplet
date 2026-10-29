@@ -1,0 +1,13 @@
+diff --git a/src/studio/modelComparison.ts b/src/studio/modelComparison.ts
+index 54e96833b..abf26db28 100644
+--- a/src/studio/modelComparison.ts
++++ b/src/studio/modelComparison.ts
+@@ -122,7 +122,7 @@ export function diffModelRevisions(baselineInput: ModelRevision, currentInput: M
+   for (const [id, object] of after) {
+     const previous = before.get(id);
+     if (!previous) added.push(object);
+-    else if (previous.fingerprint !== object.fingerprint) changed.push({ id, baseline: previous, current: object });
++    else if (previous.label !== object.label) changed.push({ id, baseline: previous, current: object });
+     else unchangedCount++;
+   }
+   for (const [id, object] of before) if (!after.has(id)) removed.push(object);

@@ -457,6 +457,13 @@ export function emptyProject(projectId: string): ArchitectProject {
       "Authored design. Dimensions and assemblies require design review; no compliance certification.",
   };
 }
+/** "Wall N" with the first N from the wall count up that no wall already uses: a wall drawn after a deletion or a rename never repeats a name. */
+function unusedWallName(p: ArchitectProject) {
+  const taken = new Set(p.walls.map((w) => w.name));
+  let n = p.walls.length + 1;
+  while (taken.has("Wall " + n)) n++;
+  return "Wall " + n;
+}
 export function newWall(
   p: ArchitectProject,
   levelId: string,
@@ -468,7 +475,7 @@ export function newWall(
     id: uuid(),
     revision: 1,
     levelId,
-    name: "Wall " + (p.walls.length + 1),
+    name: unusedWallName(p),
     a,
     b,
     height: p.levels.find((l) => l.id === levelId)!.height,

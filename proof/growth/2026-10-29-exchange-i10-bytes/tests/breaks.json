@@ -1,0 +1,54 @@
+{
+  "tip": "9aa75eecbd8d9ed33c52982c2091a301345e2285",
+  "results": [
+    {
+      "kind": "browser",
+      "tag": "bytes-trusted",
+      "file": "src/studio/referencedFiles.ts",
+      "what": "a plan's stored bytes are not hashed (the code before this fix)",
+      "test": null,
+      "red": true,
+      "said": "I-10 bytes red run failed as expected at every viewport: desktop-1280x800: page.waitForFunction: Timeout 30000ms exceeded. || tablet-834x1112: page.waitForFunction: Timeout 30000ms exceeded."
+    },
+    {
+      "kind": "unit",
+      "tag": null,
+      "file": "src/studio/referencedFiles.ts",
+      "what": "a plan's stored bytes are not hashed",
+      "test": "src/studio/referencedFiles.test.ts",
+      "red": true,
+      "said": "bytes replaced by different bytes of the same length, under the same recorded SHA-256, are reported as not matching"
+    },
+    {
+      "kind": "unit",
+      "tag": null,
+      "file": "src/studio/referencedFiles.ts",
+      "what": "a photo's stored bytes are not hashed",
+      "test": "src/studio/referencedFiles.test.ts",
+      "red": true,
+      "said": "a photo whose stored bytes were replaced under the same recorded SHA-256 is reported as not matching"
+    },
+    {
+      "kind": "unit",
+      "tag": null,
+      "file": "src/studio/referencedFiles.ts",
+      "what": "the digest is compared with the project's hash only, not the stored record's",
+      "test": "src/studio/referencedFiles.test.ts",
+      "red": true,
+      "said": "a drawing with no SHA-256 in the project record is still hashed against its stored record"
+    },
+    {
+      "kind": "unit",
+      "tag": null,
+      "file": "src/studio/referencedFiles.ts",
+      "what": "without secure hashing the bytes are taken as matching",
+      "test": "src/studio/referencedFiles.test.ts",
+      "red": true,
+      "said": "without secure hashing a stored file is reported as unreadable, never as present on a guess"
+    }
+  ],
+  "summary": {
+    "breaks": 5,
+    "red": 5
+  }
+}

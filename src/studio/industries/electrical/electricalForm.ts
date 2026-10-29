@@ -105,8 +105,18 @@ const protectionCurveTableForm = z.object({
   sourceReference: text,
   deviceCurves: z.array(protectionDeviceCurveForm).max(100),
 }).strict();
+const protectionFaultAssumptionSetForm = z.object({
+  setId: text,
+  revision: text,
+  sourceReference: text,
+}).strict();
 const protectionCurveUseForm = z.object({
   tableId: text,
+  revision: text,
+  fingerprint: z.string().max(200_000),
+}).strict();
+const protectionFaultAssumptionUseForm = z.object({
+  setId: text,
   revision: text,
   fingerprint: z.string().max(200_000),
 }).strict();
@@ -226,6 +236,8 @@ export const electricalFormSchema = z.object({
   protectionDevices: z.array(protectionDeviceForm).max(500).default([]),
   protectionCurveTable: protectionCurveTableForm.nullable().default(null),
   protectionCurveLastUsed: protectionCurveUseForm.nullable().default(null),
+  protectionFaultAssumptionSet: protectionFaultAssumptionSetForm.nullable().default(null),
+  protectionFaultAssumptionLastUsed: protectionFaultAssumptionUseForm.nullable().default(null),
   earthingCircuits: z.array(earthingCircuitForm).max(500).default([]),
   electrodes: z.array(electrodeForm).max(100).default([]),
   earthingTestPoints: z.array(earthingTestPointForm).max(1000).default([]),
@@ -273,6 +285,8 @@ export type ElectricalProtectionCircuitForm = ElectricalForm["protectionCircuits
 export type ElectricalProtectionDeviceForm = ElectricalForm["protectionDevices"][number];
 export type ElectricalProtectionCurveTableForm = z.infer<typeof protectionCurveTableForm>;
 export type ElectricalProtectionCurveUseForm = z.infer<typeof protectionCurveUseForm>;
+export type ElectricalProtectionFaultAssumptionSetForm = z.infer<typeof protectionFaultAssumptionSetForm>;
+export type ElectricalProtectionFaultAssumptionUseForm = z.infer<typeof protectionFaultAssumptionUseForm>;
 export type ElectricalEarthingCircuitForm = ElectricalForm["earthingCircuits"][number];
 export type ElectricalElectrodeForm = ElectricalForm["electrodes"][number];
 export type ElectricalBondForm = ElectricalForm["requiredBonds"][number];
@@ -317,11 +331,28 @@ export const createEmptyElectricalProtectionDeviceCurve = (): ElectricalProtecti
 export const createEmptyElectricalProtectionCurveTable = (): ElectricalProtectionCurveTableForm => ({
   tableId: "", revision: "", sourceReference: "", deviceCurves: [createEmptyElectricalProtectionDeviceCurve()],
 });
+export const createEmptyElectricalProtectionFaultAssumptionSet = (): ElectricalProtectionFaultAssumptionSetForm => ({ setId: "", revision: "", sourceReference: "" });
 export function snapshotProtectionCurveTable(table: ElectricalProtectionCurveTableForm | null): ElectricalProtectionCurveUseForm | null {
   return table === null ? null : { tableId: table.tableId.trim(), revision: table.revision.trim(), fingerprint: JSON.stringify(table) };
 }
 export function protectionCurveTableIsStale(table: ElectricalProtectionCurveTableForm | null, used: ElectricalProtectionCurveUseForm | null): boolean {
   return used !== null && JSON.stringify(table) !== used.fingerprint;
+}
+function protectionFaultFingerprint(set: ElectricalProtectionFaultAssumptionSetForm, circuits: ElectricalProtectionCircuitForm[]): string {
+  return JSON.stringify({ set, circuits: circuits.map(({ circuitId, prospectiveFaultKa }) => ({ circuitId, prospectiveFaultKa })) });
+}
+export function snapshotProtectionFaultAssumptionSet(
+  set: ElectricalProtectionFaultAssumptionSetForm | null,
+  circuits: ElectricalProtectionCircuitForm[],
+): ElectricalProtectionFaultAssumptionUseForm | null {
+  return set === null ? null : { setId: set.setId.trim(), revision: set.revision.trim(), fingerprint: protectionFaultFingerprint(set, circuits) };
+}
+export function protectionFaultAssumptionSetIsStale(
+  set: ElectricalProtectionFaultAssumptionSetForm | null,
+  circuits: ElectricalProtectionCircuitForm[],
+  used: ElectricalProtectionFaultAssumptionUseForm | null,
+): boolean {
+  return used !== null && (set === null || protectionFaultFingerprint(set, circuits) !== used.fingerprint);
 }
 export const createEmptyElectricalEarthingCircuit = (): ElectricalEarthingCircuitForm => ({ circuitId: "", conductorId: "", protectiveConductorMm2: emptyOperand(), requiredMinimumMm2: emptyOperand() });
 export const createEmptyElectricalElectrode = (): ElectricalElectrodeForm => ({ electrodeId: "", resistanceOhm: emptyOperand(), limitOhm: emptyOperand() });
@@ -362,6 +393,8 @@ export const createEmptyElectricalForm = (): ElectricalForm => ({
   protectionDevices: [],
   protectionCurveTable: null,
   protectionCurveLastUsed: null,
+  protectionFaultAssumptionSet: null,
+  protectionFaultAssumptionLastUsed: null,
   earthingCircuits: [],
   electrodes: [],
   earthingTestPoints: [],
@@ -978,6 +1011,11 @@ export function calculateElectricalForm(form: unknown, planRoutes?: ContainmentP
         })),
       })),
     };
+    const faultAssumptionSet = parsed.protectionFaultAssumptionSet === null ? undefined : {
+      setId: requiredText(parsed.protectionFaultAssumptionSet.setId, "Protection fault assumption set id"),
+      revision: requiredText(parsed.protectionFaultAssumptionSet.revision, "Protection fault assumption set revision"),
+      sourceReference: requiredText(parsed.protectionFaultAssumptionSet.sourceReference, "Protection fault assumption set source reference"),
+    };
     return checkProtectionDraft({
       circuits: protectionCircuits.map((entry, index) => ({
         circuitId: requiredText(entry.circuitId, `Protection circuit ${index + 1} id`),
@@ -996,6 +1034,7 @@ export function calculateElectricalForm(form: unknown, planRoutes?: ContainmentP
         };
       }),
       ...(curveTable === undefined ? {} : { curveTable }),
+      ...(faultAssumptionSet === undefined ? {} : { faultAssumptionSet }),
     });
   };
   const lighting = (): ReturnType<typeof checkLightingDraft> | null => {

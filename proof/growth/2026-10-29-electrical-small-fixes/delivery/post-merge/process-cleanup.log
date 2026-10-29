@@ -1,0 +1,7 @@
+Post-merge browser proof process cleanup
+
+- Local Vite development server: 127.0.0.1:8112, PID 42512. It was started by this clone at 2026-10-29 21:10:16 Australia/Brisbane.
+- After N-03 and N-09 merged-tip captures, Ctrl+C was sent to exec session 3513. The Vite child process remained bound to the port.
+- Stopped PID 42512 after confirming it was the same node process and port owner.
+- Follow-up `Get-NetTCPConnection -State Listen -LocalPort 8112` and `Get-Process -Id 42512` returned no listener or process.
+- The server emitted the `THREE.WebGLShadowMap: PCFSoftShadowMap has been deprecated` warning during rendering. Both browser result JSON files report zero console errors and zero page errors.

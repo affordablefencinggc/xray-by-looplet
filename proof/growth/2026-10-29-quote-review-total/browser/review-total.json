@@ -1,0 +1,163 @@
+{
+  "schema": "xray.quote-review-total/v1",
+  "baseUrl": "http://127.0.0.1:8125/",
+  "mode": "green",
+  "startedAt": "2026-10-29T12:28:45.537Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "6f77f75350dd939a5f1e5b564ded26b89100ed81",
+    "subject": "proof(quote review): the harness writes the middle dot as an escape, so the file is ASCII # checkpoint: quote-review-total-h1c",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "measured-lines-only-the-line-total-is-shown-and-is-the-estimate",
+              "pass": true,
+              "text": "{\"lineTotals\":[\"AUD 1143.99 | including AUD 104.00 tax (subtotal 1039.99)\"],\"note\":null,\"total\":\"1143.99\"}"
+            },
+            {
+              "id": "with-preliminaries-the-line-total-is-hidden-and-the-review-says-why",
+              "pass": true,
+              "text": "{\"lineTotals\":[],\"note\":\"These are the measured lines only. The total to approve is the estimate breakdown below.\",\"total\":\"1732.09\"}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "measured-lines-only-the-line-total-is-shown-and-is-the-estimate",
+              "pass": true,
+              "text": "{\"lineTotals\":[\"AUD 1143.99 | including AUD 104.00 tax (subtotal 1039.99)\"],\"note\":null,\"total\":\"1143.99\"}"
+            },
+            {
+              "id": "with-preliminaries-the-line-total-is-hidden-and-the-review-says-why",
+              "pass": true,
+              "text": "{\"lineTotals\":[],\"note\":\"These are the measured lines only. The total to approve is the estimate breakdown below.\",\"total\":\"1732.09\"}"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "measured lines only: AUD 1143.99 under the line table, the same as the breakdown total",
+      "file": "runs/desktop-1280x800/01-lines-only-total-shown.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 118741,
+      "sha256": "9c299689daa1b72f01199408b8e9e2349a422c0ca0de80e18c043a354e3fdac8"
+    },
+    {
+      "kind": "with preliminaries: no line total; the note says these are the measured lines only and the breakdown below totals 1732.09",
+      "file": "runs/desktop-1280x800/02-preliminaries-lines-only-note.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 118342,
+      "sha256": "4c7d975a7ce39c6f36c2225538f66804fd6825a113a563f9c829977bebbd1920"
+    },
+    {
+      "kind": "measured lines only: AUD 1143.99 under the line table, the same as the breakdown total",
+      "file": "runs/tablet-834x1112/01-lines-only-total-shown.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 79532,
+      "sha256": "b6f09925197ad66744f68ce297a0d32c492742464b9f48492f680b9319201529"
+    },
+    {
+      "kind": "with preliminaries: no line total; the note says these are the measured lines only and the breakdown below totals 1732.09",
+      "file": "runs/tablet-834x1112/02-preliminaries-lines-only-note.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 87649,
+      "sha256": "6880ccbdbaf7e9da03ec142ff13987eab4594c35ca990f35dd9e780b5f278508"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "measured-lines-only-the-line-total-is-shown-and-is-the-estimate",
+          "pass": true,
+          "text": "{\"lineTotals\":[\"AUD 1143.99 | including AUD 104.00 tax (subtotal 1039.99)\"],\"note\":null,\"total\":\"1143.99\"}"
+        },
+        {
+          "id": "with-preliminaries-the-line-total-is-hidden-and-the-review-says-why",
+          "pass": true,
+          "text": "{\"lineTotals\":[],\"note\":\"These are the measured lines only. The total to approve is the estimate breakdown below.\",\"total\":\"1732.09\"}"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "measured-lines-only-the-line-total-is-shown-and-is-the-estimate",
+          "pass": true,
+          "text": "{\"lineTotals\":[\"AUD 1143.99 | including AUD 104.00 tax (subtotal 1039.99)\"],\"note\":null,\"total\":\"1143.99\"}"
+        },
+        {
+          "id": "with-preliminaries-the-line-total-is-hidden-and-the-review-says-why",
+          "pass": true,
+          "text": "{\"lineTotals\":[],\"note\":\"These are the measured lines only. The total to approve is the estimate breakdown below.\",\"total\":\"1732.09\"}"
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-10-29T12:30:09.969Z"
+}

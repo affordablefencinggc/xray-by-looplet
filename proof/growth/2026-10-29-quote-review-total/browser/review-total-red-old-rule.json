@@ -1,0 +1,168 @@
+{
+  "schema": "xray.quote-review-total/v1",
+  "baseUrl": "http://127.0.0.1:8125/",
+  "mode": "red",
+  "startedAt": "2026-10-29T12:19:23.858Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "a3fd6e52268c06caa7480aecac287a1c566ce6d6",
+    "subject": "test(quote review): a tax-included preliminary with no measured lines in its group adds a composed group of its own, so the line totals are not the estimate # checkpoint: quote-review-total-h0d",
+    "changes": "M src/studio/pricing/PriceBookPanel.tsx"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "measured-lines-only-the-line-total-is-shown-and-is-the-estimate",
+              "pass": true,
+              "text": "{\"lineTotals\":[\"AUD 1143.99 | including AUD 104.00 tax (subtotal 1039.99)\"],\"note\":null,\"total\":\"1143.99\"}"
+            },
+            {
+              "id": "with-preliminaries-the-line-total-is-hidden-and-the-review-says-why",
+              "pass": false,
+              "text": "{\"lineTotals\":[\"AUD 1143.99 | including AUD 104.00 tax (subtotal 1039.99)\"],\"note\":null,\"total\":\"1732.09\"}"
+            }
+          ],
+          "failure": "desktop-1280x800: with-preliminaries-the-line-total-is-hidden-and-the-review-says-why: {\"lineTotals\":[\"AUD 1143.99 | including AUD 104.00 tax (subtotal 1039.99)\"],\"note\":null,\"total\":\"1732.09\"}"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "measured-lines-only-the-line-total-is-shown-and-is-the-estimate",
+              "pass": true,
+              "text": "{\"lineTotals\":[\"AUD 1143.99 | including AUD 104.00 tax (subtotal 1039.99)\"],\"note\":null,\"total\":\"1143.99\"}"
+            },
+            {
+              "id": "with-preliminaries-the-line-total-is-hidden-and-the-review-says-why",
+              "pass": false,
+              "text": "{\"lineTotals\":[\"AUD 1143.99 | including AUD 104.00 tax (subtotal 1039.99)\"],\"note\":null,\"total\":\"1732.09\"}"
+            }
+          ],
+          "failure": "tablet-834x1112: with-preliminaries-the-line-total-is-hidden-and-the-review-says-why: {\"lineTotals\":[\"AUD 1143.99 | including AUD 104.00 tax (subtotal 1039.99)\"],\"note\":null,\"total\":\"1732.09\"}"
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "measured lines only: AUD 1143.99 under the line table, the same as the breakdown total",
+      "file": "runs-red-old-rule/desktop-1280x800/01-lines-only-total-shown.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 118741,
+      "sha256": "9c299689daa1b72f01199408b8e9e2349a422c0ca0de80e18c043a354e3fdac8"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-old-rule/desktop-1280x800/99-state-at-the-failing-check.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 118802,
+      "sha256": "dba97af00b9eb8934dfdb08db8b54838ea9fb09fb635b1d681d1473c9e0b6b37"
+    },
+    {
+      "kind": "measured lines only: AUD 1143.99 under the line table, the same as the breakdown total",
+      "file": "runs-red-old-rule/tablet-834x1112/01-lines-only-total-shown.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 79532,
+      "sha256": "b6f09925197ad66744f68ce297a0d32c492742464b9f48492f680b9319201529"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-old-rule/tablet-834x1112/99-state-at-the-failing-check.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 87882,
+      "sha256": "21cb2c02e7b05f817c32fa82e41973d36b51d2d83c984953d11626cc7da3e965"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "measured-lines-only-the-line-total-is-shown-and-is-the-estimate",
+          "pass": true,
+          "text": "{\"lineTotals\":[\"AUD 1143.99 | including AUD 104.00 tax (subtotal 1039.99)\"],\"note\":null,\"total\":\"1143.99\"}"
+        },
+        {
+          "id": "with-preliminaries-the-line-total-is-hidden-and-the-review-says-why",
+          "pass": false,
+          "text": "{\"lineTotals\":[\"AUD 1143.99 | including AUD 104.00 tax (subtotal 1039.99)\"],\"note\":null,\"total\":\"1732.09\"}"
+        }
+      ],
+      "failure": "desktop-1280x800: with-preliminaries-the-line-total-is-hidden-and-the-review-says-why: {\"lineTotals\":[\"AUD 1143.99 | including AUD 104.00 tax (subtotal 1039.99)\"],\"note\":null,\"total\":\"1732.09\"}"
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "measured-lines-only-the-line-total-is-shown-and-is-the-estimate",
+          "pass": true,
+          "text": "{\"lineTotals\":[\"AUD 1143.99 | including AUD 104.00 tax (subtotal 1039.99)\"],\"note\":null,\"total\":\"1143.99\"}"
+        },
+        {
+          "id": "with-preliminaries-the-line-total-is-hidden-and-the-review-says-why",
+          "pass": false,
+          "text": "{\"lineTotals\":[\"AUD 1143.99 | including AUD 104.00 tax (subtotal 1039.99)\"],\"note\":null,\"total\":\"1732.09\"}"
+        }
+      ],
+      "failure": "tablet-834x1112: with-preliminaries-the-line-total-is-hidden-and-the-review-says-why: {\"lineTotals\":[\"AUD 1143.99 | including AUD 104.00 tax (subtotal 1039.99)\"],\"note\":null,\"total\":\"1732.09\"}"
+    }
+  ],
+  "failure": "desktop-1280x800: with-preliminaries-the-line-total-is-hidden-and-the-review-says-why: {\"lineTotals\":[\"AUD 1143.99 | including AUD 104.00 tax (subtotal 1039.99)\"],\"note\":null,\"total\":\"1732.09\"} || tablet-834x1112: with-preliminaries-the-line-total-is-hidden-and-the-review-says-why: {\"lineTotals\":[\"AUD 1143.99 | including AUD 104.00 tax (subtotal 1039.99)\"],\"note\":null,\"total\":\"1732.09\"}",
+  "finishedAt": "2026-10-29T12:20:02.005Z"
+}

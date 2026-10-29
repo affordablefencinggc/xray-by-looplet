@@ -1,0 +1,114 @@
+# src/studio/referencedFiles.ts as on integration 07a71cc8 (before the fix); src/studio/referencedFiles.test.ts as in the fix commit 9aa75eec (tests written first)
+✔ every referenced original is listed with its status; sample drawings are not project files (4.2612ms)
+✔ a missing original and one whose stored bytes no longer match are both reported, by name, together (0.37ms)
+✔ what depends on each file is named: runs, gates, annotations, the drawing register, supporting documents, the open drawing and its workspace (0.3321ms)
+✔ photos are referenced files too, with the runs and gates that cite them (0.2456ms)
+✔ a store that cannot be read is reported as unreadable, not as present (0.2632ms)
+✔ the Backups dialog shows the check, and saving a backup runs it first and names every missing file (0.9274ms)
+✔ one referenced file reads as one: 'The referenced file is stored ... and matches its recorded identity' (0.5652ms)
+✖ bytes replaced by different bytes of the same length, under the same recorded SHA-256, are reported as not matching (2.0428ms)
+✖ a photo whose stored bytes were replaced under the same recorded SHA-256 is reported as not matching (0.9372ms)
+✖ a drawing with no SHA-256 in the project record is still hashed against its stored record (0.7476ms)
+✖ without secure hashing a stored file is reported as unreadable, never as present on a guess (0.6251ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 7
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 204.3223
+
+✖ failing tests:
+
+test at src\studio\referencedFiles.test.ts:100:1
+✖ bytes replaced by different bytes of the same length, under the same recorded SHA-256, are reported as not matching (2.0428ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      [
+        'doc-a',
+  +     'present'
+  -     'mismatch'
+      ],
+      [
+        'doc-b',
+        'present'
+      ]
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-assistant/src/studio/referencedFiles.test.ts:102:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ [ 'doc-a', 'present' ], [ 'doc-b', 'present' ] ],
+    expected: [ [ 'doc-a', 'mismatch' ], [ 'doc-b', 'present' ] ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\referencedFiles.test.ts:106:1
+✖ a photo whose stored bytes were replaced under the same recorded SHA-256 is reported as not matching (0.9372ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'present'
+  -   'mismatch'
+    ]
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-assistant/src/studio/referencedFiles.test.ts:111:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'present' ],
+    expected: [ 'mismatch' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\referencedFiles.test.ts:114:1
+✖ a drawing with no SHA-256 in the project record is still hashed against its stored record (0.7476ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'present'
+  -   'mismatch'
+    ]
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-assistant/src/studio/referencedFiles.test.ts:118:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'present' ],
+    expected: [ 'mismatch' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\referencedFiles.test.ts:121:1
+✖ without secure hashing a stored file is reported as unreadable, never as present on a guess (0.6251ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'present',
+  +   'present'
+  -   'unreadable',
+  -   'unreadable'
+    ]
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-assistant/src/studio/referencedFiles.test.ts:126:12)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'present', 'present' ],
+    expected: [ 'unreadable', 'unreadable' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
