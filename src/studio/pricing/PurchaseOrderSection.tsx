@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { priceBookError, type PriceBookLibrary } from "./priceBooks.ts";
-import { checkProductMatch, committedQuantity, fromMicro, lineAmountMinor, micro, orderTotalMinor, type PurchaseOrder } from "./procurement.ts";
+import { checkProductMatch, committedQuantity, formatMinor, fromMicro, lineAmountMinor, micro, orderTotalMinor, type PurchaseOrder } from "./procurement.ts";
 import { approvePurchaseOrder, createPurchaseOrder, issuePurchaseOrder, purchaseOrderText, removePurchaseOrder, setPurchaseOrderQuantities } from "./procurementActions.ts";
 
-const money = (minor: number) => `${Math.floor(minor / 100).toLocaleString("en-AU")}.${String(minor % 100).padStart(2, "0")}`;
+const money = (minor: bigint) => formatMinor(minor);
 type Save = (next: PriceBookLibrary, message: string) => Promise<boolean>;
 
 /** P-12: purchase orders from a supplier's offer. Only lines that match the request can be ordered, at the offered rate, within what is
@@ -48,7 +48,7 @@ function OrderCard({ library, order, currency, disabled, onSave }: { library: Pr
     <h3>{order.number} to {order.supplier} · {status === "issued" ? "Issued" : status === "approved" ? "Approved, not issued" : "Draft"}</h3>
     <div className="price-table-wrap"><table aria-label={`Lines of ${order.number}`}><thead><tr><th>Item</th><th>Quantity</th><th>Rate</th><th>Amount ({currency})</th></tr></thead>
       <tbody>{order.lines.map(l => <tr key={l.itemId} data-order-line={l.description}><td>{l.description}</td><td>{l.quantity} {l.unit}</td><td>{l.rate}</td><td>{money(lineAmountMinor(l.rate, l.quantity))}</td></tr>)}</tbody>
-      <tfoot><tr><th scope="row" colSpan={3}>Total</th><td data-order-total={orderTotalMinor(order)}>{money(orderTotalMinor(order))}</td></tr></tfoot></table></div>
+      <tfoot><tr><th scope="row" colSpan={3}>Total</th><td data-order-total={String(orderTotalMinor(order))}>{money(orderTotalMinor(order))}</td></tr></tfoot></table></div>
     {order.approval && <p className="price-help" data-order-approval>Approved by {order.approval.approvedBy} on {order.approval.approvedAt.slice(0, 10)} for exactly these quantities and rates.</p>}
     {order.issue ? <><p data-order-issued>Issued by {order.issue.issuedBy} on {order.issue.issuedAt.slice(0, 10)}. This order is kept as issued.</p>
       <details><summary>Order text</summary><pre>{purchaseOrderText(order, currency)}</pre></details></> : <>

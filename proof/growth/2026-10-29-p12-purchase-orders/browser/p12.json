@@ -2,13 +2,13 @@
   "schema": "xray.p12.purchase-orders/v1",
   "baseUrl": "http://127.0.0.1:8125/",
   "mode": "green",
-  "startedAt": "2026-10-29T05:36:15.619Z",
+  "startedAt": "2026-10-29T10:55:53.629Z",
   "host": "Daniels",
   "node": "v24.19.0",
   "fixtures": {},
   "source": {
-    "commit": "14edad08b27df01bfdb4e938e4b249fa6fd69572",
-    "subject": "feat(p12): purchase orders from matched offer lines at the offered rate; issued only with an approval of the exact quantities and rates, then kept as issued",
+    "commit": "c947b53f5a11435e433ee3c49f6e988ab7035486",
+    "subject": "fix(procurement): line amounts, offer totals, the lowest offer and order totals are exact bigint cents (they passed through a Number and could be a cent out, or name the dearer offer lowest, past 9 x 10^15 cents); exact money text; test with the review's input # checkpoint: procurement-exact-cents-h0",
     "changes": ""
   },
   "runs": [
@@ -150,8 +150,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 119902,
-      "sha256": "dec04bec5ce2ae9f27c53105a95dac5c3e9f985dda3d795514c6023528a1cac1"
+      "bytes": 119914,
+      "sha256": "3857e06e7bc46868c453b00eb4eeae2c49bec768e9a69566ab04239cabfab17b"
     },
     {
       "kind": "PO-001 with 50 rails against 40 asked: refused with the reason",
@@ -339,5 +339,5 @@
       ]
     }
   ],
-  "finishedAt": "2026-10-29T05:37:12.977Z"
+  "finishedAt": "2026-10-29T10:57:05.912Z"
 }
