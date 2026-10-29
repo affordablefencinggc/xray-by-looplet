@@ -61,7 +61,8 @@ import {
   MAX_ARCHITECT_HISTORY_STEPS,
 } from "./history.ts";
 import { describeArchitectChange, roomBoundariesChanged, wallDeletionEffects } from "./editingFeedback.ts";
-import { combineSelection, describeSelection, rectOf, selectInRect } from "./selection.ts";
+import { combineSelection, describeSelection, entityLabel, rectOf, selectInRect } from "./selection.ts";
+import { anchorAt, dimensionsFollowing } from "./dimensionAnchors.ts";
 import { describeDesignError } from "./designProblems.ts";
 import {
   snapPoint,
@@ -338,6 +339,18 @@ export function ArchitectWorkspace() {
     if (!id) return;
     const effect = wallDeletionEffects(p, id);
     const next = removeEntity(p, id);
+    if (!effect) {
+      // C-12: a free dimension follows the element it was picked on, so deleting a line, circle or curve takes the dimensions that follow it: say so first.
+      const followers = dimensionsFollowing(p, new Set([id])).length;
+      if (followers) {
+        const confirmed = await confirmDesign(`Delete this ${entityLabel(p, id).toLowerCase()}? This also removes ${followers} ${followers === 1 ? "dimension that follows" : "dimensions that follow"} it. Undo remains available. Continue?`);
+        if (!confirmed) return;
+        if (selected !== id) {
+          setError("The selection changed while confirming. Select it again before deleting it.");
+          return;
+        }
+      }
+    }
     if (effect) {
       const beforeRooms = rooms(p, effect.levelId);
       const afterRooms = rooms(next, effect.levelId);
@@ -580,7 +593,11 @@ export function ArchitectWorkspace() {
             center: anchor,
             radius: distance(anchor, pt),
           });
-        else if (tool === "freedim") q.freeDimensions = [...(q.freeDimensions ?? []), { id, revision: 1, levelId, a: anchor, b: pt, offset: 650 }];
+        else if (tool === "freedim") {
+          // C-12: an end picked on the end of a wall or line, the centre of a circle or a curve, or the end of a curve follows it, so the reading changes when that geometry does.
+          const aRef = anchorAt(q, levelId, anchor), bRef = anchorAt(q, levelId, pt);
+          q.freeDimensions = [...(q.freeDimensions ?? []), { id, revision: 1, levelId, a: anchor, b: pt, offset: 650, ...(aRef ? { aRef } : {}), ...(bRef ? { bRef } : {}) }];
+        }
         else if (tool === "section") q.section = { a: anchor, b: pt };
       })
     ) {

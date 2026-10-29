@@ -1,7 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { demonstration, emptyProject, removeEntity, validateProject, type ArchitectProject } from "./model.ts";
+import { demonstration, emptyProject, newWall, removeEntity, revise, validateProject, type ArchitectProject } from "./model.ts";
 import { primitives } from "./drawing.ts";
+import { deleteSelection, previewDelete } from "./batchEdit.ts";
+import { wallDeletionEffects } from "./editingFeedback.ts";
 import { anchorAt, describeAnchor, detachAnchors, dimensionsFollowing, followAnchors, resolveAnchor, type AnchorGeometry, type Followable } from "./dimensionAnchors.ts";
 
 // C-12: a free-standing linear dimension between two picked points: stored, validated, drawn with its measured length, and removable.
@@ -132,4 +134,116 @@ test("what an end follows is told in words, the dimensions that follow an elemen
   assert.ok(!("aRef" in detached.freeDimensions[0]) && !("bRef" in detached.freeDimensions[0]), "no undefined-valued keys are left behind");
   assert.deepEqual(detached.freeDimensions[2].bRef, { id: "circle-1", end: "center" }, "another dimension is untouched");
   assert.ok(dims[0].aRef, "and the design it was made from is not changed");
+});
+
+// ---- C-12 part 1 in the design: the references are stored, followed on every validation, refused when they cannot be followed, and go with the element they follow --------------------------------------------
+
+const FD = "00000000-0000-4000-8000-0000000000f2";
+type Refs = { aRef?: unknown; bRef?: unknown };
+/** The demonstration with one free dimension whose ends follow what `refs` picks from it (wall 1 runs from 0,0 to 9000,0). */
+function following(refs: (p: ArchitectProject) => Refs, a: [number, number] = [0, 0], b: [number, number] = [9000, 0]): ArchitectProject {
+  const p = demonstration("job-c12-follow");
+  return { ...p, freeDimensions: [{ id: FD, revision: 1, levelId: p.levels[0].id, a, b, offset: 650, ...refs(p) }] } as ArchitectProject;
+}
+const bothEnds = (p: ArchitectProject): Refs => ({ aRef: { id: p.walls[0].id, end: "a" }, bRef: { id: p.walls[0].id, end: "b" } });
+const readingOf = (p: ArchitectProject) => primitives(p, p.levels[0].id, "plan").find((item) => item.kind === "text" && item.id === FD)?.text;
+
+test("C-12: a free dimension whose ends follow a wall reads the wall's new length when the wall is edited, and still follows after save and reload", () => {
+  const both = validateProject(following(bothEnds));
+  assert.ok(both.freeDimensions![0].aRef && both.freeDimensions![0].bRef, "the references are stored");
+  assert.equal(readingOf(both), "9000");
+  const draft = structuredClone(both);
+  draft.walls[0].b = [9500, 0];
+  const next = revise(both, draft);
+  assert.deepEqual([next.freeDimensions![0].a, next.freeDimensions![0].b], [[0, 0], [9500, 0]], "both ends took the wall's points");
+  assert.equal(readingOf(next), "9500", "the drawn reading is the new length");
+  assert.equal(readingOf(both), "9000", "the design it was edited from is not changed");
+  const again = validateProject(JSON.parse(JSON.stringify(next)));
+  assert.deepEqual(again.freeDimensions, next.freeDimensions, "the references and the points survive a save and a reload");
+  const tilted = structuredClone(next);
+  tilted.walls[0].a = [0, 500];
+  assert.equal(readingOf(revise(next, tilted)), "9513", "a wall that is no longer square to the sheet gives the length along it: the square root of 9500 squared plus 500 squared");
+});
+
+test("C-12: a free dimension with fixed points stays where it was picked when the wall moves, an end that follows moves, and a design with no references is unchanged by following", () => {
+  const fixed = validateProject(following(() => ({})));
+  const draft = structuredClone(fixed);
+  draft.walls[0].b = [9500, 0];
+  const next = revise(fixed, draft);
+  assert.deepEqual([next.freeDimensions![0].a, next.freeDimensions![0].b], [[0, 0], [9000, 0]], "fixed numbers stay");
+  assert.equal(readingOf(next), "9000");
+  const one = validateProject(following((p) => ({ bRef: { id: p.walls[0].id, end: "b" } })));
+  const edited = structuredClone(one);
+  edited.walls[0].b = [9500, 0];
+  const after = revise(one, edited);
+  assert.deepEqual([after.freeDimensions![0].a, after.freeDimensions![0].b], [[0, 0], [9500, 0]], "an end that follows moves, an end that was picked anywhere else does not");
+  assert.deepEqual(validateProject(JSON.parse(JSON.stringify(demonstration("job-c12-old")))).freeDimensions, undefined, "a record from before C-12 has no list and stays valid");
+});
+
+test("C-12: a dimension may follow the end of a reference line, the centre of a circle and the ends of a curve", () => {
+  const p = demonstration("job-c12-kinds"), level = p.levels[0].id;
+  p.lines.push({ id: "c12-line", revision: 1, levelId: level, a: [1000, 1000], b: [3000, 1000] });
+  p.circles.push({ id: "c12-circle", revision: 1, levelId: level, center: [2000, 4000], radius: 500 });
+  p.arcs.push({ id: "c12-arc", revision: 1, levelId: level, center: [7000, 4000], radius: 800, startAngle: 0, endAngle: Math.PI / 2, clockwise: false });
+  p.freeDimensions = [
+    { id: "fd-line", revision: 1, levelId: level, a: [1000, 1000], b: [3000, 1000], offset: 300, aRef: { id: "c12-line", end: "a" }, bRef: { id: "c12-line", end: "b" } },
+    { id: "fd-circle", revision: 1, levelId: level, a: [2000, 4000], b: [3000, 4000], offset: 300, aRef: { id: "c12-circle", end: "center" } },
+    { id: "fd-arc", revision: 1, levelId: level, a: [7800, 4000], b: [7000, 4800], offset: 300, aRef: { id: "c12-arc", end: "start" }, bRef: { id: "c12-arc", end: "end" } },
+  ];
+  const v = validateProject(p);
+  const draft = structuredClone(v);
+  draft.lines[0].b = [3500, 1000];
+  draft.circles[0].center = [2000, 4500];
+  draft.arcs[0].radius = 1000;
+  const next = revise(v, draft);
+  const at = (id: string) => next.freeDimensions!.find((d) => d.id === id)!;
+  assert.deepEqual([at("fd-line").a, at("fd-line").b], [[1000, 1000], [3500, 1000]], "the line's end");
+  assert.deepEqual(at("fd-circle").a, [2000, 4500], "the circle's centre");
+  assert.deepEqual(at("fd-circle").b, [3000, 4000], "and its fixed end stays");
+  assert.deepEqual([at("fd-arc").a, at("fd-arc").b], [[8000, 4000], [7000, 5000]], "the curve's start and end at the new radius");
+});
+
+test("C-12: a reference to an element that is not there, is on another level or has no such end is refused with a message, and so is an edit that would shrink a dimension below 1 mm", () => {
+  assert.throws(() => validateProject(following(() => ({ aRef: { id: "no-such-element", end: "a" } }))), /not in the design/);
+  assert.throws(() => validateProject(following((p) => ({ aRef: { id: p.walls[0].id, end: "center" } }))), /not in the design/, "a wall has no centre");
+  const up = demonstration("job-c12-level");
+  up.levels.push({ id: "level-up", name: "Upper", elevation: 2800, height: 2700 });
+  const upper = newWall(up, "level-up", [0, 0], [4000, 0]);
+  up.walls.push(upper);
+  up.freeDimensions = [{ id: FD, revision: 1, levelId: up.levels[0].id, a: [0, 0], b: [9000, 0], offset: 650, aRef: { id: upper.id, end: "a" } }];
+  assert.throws(() => validateProject(up), /another level/, "the wall is on the upper level, the dimension on the ground floor");
+  assert.throws(() => validateProject(following((p) => ({ aRef: { id: p.walls[0].id, end: "a" }, bRef: { id: p.walls[0].id, end: "a" } }))), /at least 1 mm/, "both ends on the same point");
+  const ok = validateProject(following((p) => ({ aRef: { id: p.walls[0].id, end: "a" }, bRef: { id: p.walls[1].id, end: "b" } }), [0, 0], [9000, 6000]));
+  const crush = structuredClone(ok);
+  crush.walls[1].b = [0, 0];
+  assert.throws(() => revise(ok, crush), /at least 1 mm/, "an edit that would put the two ends on one point is refused, and the design is not changed");
+});
+
+test("C-12: deleting an element takes the dimensions that follow it and nothing else, in the single delete, the batch delete and the preview, and the wall delete counts them", () => {
+  const p = demonstration("job-c12-delete"), level = p.levels[0].id, wall = p.walls[0], other = p.walls[2];
+  p.freeDimensions = [
+    { id: "fd-a", revision: 1, levelId: level, a: [0, 0], b: [9000, 0], offset: 650, aRef: { id: wall.id, end: "a" }, bRef: { id: wall.id, end: "b" } },
+    { id: "fd-b", revision: 1, levelId: level, a: [0, 0], b: [9000, 6000], offset: 650, aRef: { id: wall.id, end: "a" }, bRef: { id: other.id, end: "a" } },
+    { id: "fd-fixed", revision: 1, levelId: level, a: [100, 100], b: [900, 100], offset: 650 },
+  ];
+  const v = validateProject(p);
+  assert.deepEqual((removeEntity(v, wall.id).freeDimensions ?? []).map((d) => d.id), ["fd-fixed"], "both dimensions that followed the wall go, the fixed one stays");
+  assert.deepEqual(removeEntity(v, other.id).freeDimensions!.map((d) => d.id), ["fd-a", "fd-fixed"], "a dimension that followed only one end of the other wall goes with it, the rest stay");
+  assert.deepEqual((deleteSelection(v, [wall.id]).freeDimensions ?? []).map((d) => d.id), ["fd-fixed"], "the batch delete says the same");
+  const preview = previewDelete(v, [wall.id]);
+  assert.ok(preview.items.some((i) => i.id === "fd-a" && i.effect === "removed") && preview.items.some((i) => i.id === "fd-b" && i.effect === "removed"), "the preview lists the dimensions that go: " + preview.items.map((i) => i.label + ":" + i.effect).join(", "));
+  assert.ok(!preview.items.some((i) => i.id === "fd-fixed"), "and not the fixed one");
+  assert.equal(wallDeletionEffects(v, wall.id)!.dimensions, 1 + 2, "the confirmation counts the dimension the wall hosts and the two that follow it");
+  assert.equal(wallDeletionEffects(v, other.id)!.dimensions, 1 + 1, "and for the other wall the one that follows its start (it hosts one too)");
+});
+
+test("C-12: stopping a dimension following keeps its points, and the next edit of the wall leaves it where it was", () => {
+  const v = validateProject(following(bothEnds));
+  const stopped = validateProject(detachAnchors(v, FD));
+  assert.ok(!("aRef" in stopped.freeDimensions![0]) && !("bRef" in stopped.freeDimensions![0]), "no references are left");
+  const draft = structuredClone(stopped);
+  draft.walls[0].b = [9500, 0];
+  const next = revise(stopped, draft);
+  assert.deepEqual([next.freeDimensions![0].a, next.freeDimensions![0].b], [[0, 0], [9000, 0]], "it stays at 9000");
+  assert.equal(readingOf(next), "9000");
 });
