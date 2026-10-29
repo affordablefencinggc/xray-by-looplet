@@ -1,0 +1,229 @@
+{
+  "schema": "xray.no-grok-script/v1",
+  "baseUrl": "http://127.0.0.1:8139/",
+  "mode": "red",
+  "startedAt": "2026-10-29T07:07:03.566Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "ce91a4b335fb7bd2880a57e5f432aec823416e67",
+    "subject": "proof(no-grok-script): red/green test logs and the network-record walk # checkpoint: no-grok-script-harness",
+    "changes": "M scripts/grok-pwa-shared.mjs"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "dev server",
+          "steps": [
+            {
+              "id": "the-served-html-names-no-extensions-script",
+              "pass": false,
+              "text": "extensions.js in the HTML: true; grok.com in the HTML: true"
+            },
+            {
+              "id": "the-manifest-link-is-kept-and-served",
+              "pass": true,
+              "text": "manifest link in the HTML: true; /__grok/manifest.webmanifest 200 application/manifest+json; charset=utf-8"
+            },
+            {
+              "id": "the-home-screen-icon-is-kept-and-served",
+              "pass": true,
+              "text": "/__grok/icon-180.png 200 image/png"
+            },
+            {
+              "id": "no-request-to-grok",
+              "pass": false,
+              "text": "requests to a grok host or an extensions script: [\"https://grok.com/grok-app-builder/extensions.js\"]"
+            },
+            {
+              "id": "other-hosts-the-page-contacts-are-listed",
+              "pass": true,
+              "text": "hosts other than the app: {\"grok.com\":1,\"fonts.googleapis.com\":1,\"fonts.gstatic.com\":3}"
+            }
+          ],
+          "otherHosts": {
+            "grok.com": 1,
+            "fonts.googleapis.com": 1,
+            "fonts.gstatic.com": 3
+          }
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "model": "dev server",
+          "steps": [
+            {
+              "id": "the-served-html-names-no-extensions-script",
+              "pass": false,
+              "text": "extensions.js in the HTML: true; grok.com in the HTML: true"
+            },
+            {
+              "id": "the-manifest-link-is-kept-and-served",
+              "pass": true,
+              "text": "manifest link in the HTML: true; /__grok/manifest.webmanifest 200 application/manifest+json; charset=utf-8"
+            },
+            {
+              "id": "the-home-screen-icon-is-kept-and-served",
+              "pass": true,
+              "text": "/__grok/icon-180.png 200 image/png"
+            },
+            {
+              "id": "no-request-to-grok",
+              "pass": false,
+              "text": "requests to a grok host or an extensions script: [\"https://grok.com/grok-app-builder/extensions.js\"]"
+            },
+            {
+              "id": "other-hosts-the-page-contacts-are-listed",
+              "pass": true,
+              "text": "hosts other than the app: {\"grok.com\":1,\"fonts.googleapis.com\":1,\"fonts.gstatic.com\":2}"
+            }
+          ],
+          "otherHosts": {
+            "grok.com": 1,
+            "fonts.googleapis.com": 1,
+            "fonts.gstatic.com": 2
+          }
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "The app loaded from the dev server, Drawings open",
+      "file": "runs-red-dev-old-injector/desktop-1280x800/01-app-loaded.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 112047,
+      "sha256": "69b25ed75b3229e0ca34d63d6303c821d82156d2d4f8e2f2429948002d8fb252"
+    },
+    {
+      "kind": "The app loaded from the dev server, Drawings open",
+      "file": "runs-red-dev-old-injector/tablet-834x1112/01-app-loaded.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 108214,
+      "sha256": "365de3defb7163ed66329e108460b3618d3e77fc7002684a5f604be44c8e55d1"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "server": "dev",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "dev server",
+      "steps": [
+        {
+          "id": "the-served-html-names-no-extensions-script",
+          "pass": false,
+          "text": "extensions.js in the HTML: true; grok.com in the HTML: true"
+        },
+        {
+          "id": "the-manifest-link-is-kept-and-served",
+          "pass": true,
+          "text": "manifest link in the HTML: true; /__grok/manifest.webmanifest 200 application/manifest+json; charset=utf-8"
+        },
+        {
+          "id": "the-home-screen-icon-is-kept-and-served",
+          "pass": true,
+          "text": "/__grok/icon-180.png 200 image/png"
+        },
+        {
+          "id": "no-request-to-grok",
+          "pass": false,
+          "text": "requests to a grok host or an extensions script: [\"https://grok.com/grok-app-builder/extensions.js\"]"
+        },
+        {
+          "id": "other-hosts-the-page-contacts-are-listed",
+          "pass": true,
+          "text": "hosts other than the app: {\"grok.com\":1,\"fonts.googleapis.com\":1,\"fonts.gstatic.com\":3}"
+        }
+      ],
+      "otherHosts": {
+        "grok.com": 1,
+        "fonts.googleapis.com": 1,
+        "fonts.gstatic.com": 3
+      }
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "model": "dev server",
+      "steps": [
+        {
+          "id": "the-served-html-names-no-extensions-script",
+          "pass": false,
+          "text": "extensions.js in the HTML: true; grok.com in the HTML: true"
+        },
+        {
+          "id": "the-manifest-link-is-kept-and-served",
+          "pass": true,
+          "text": "manifest link in the HTML: true; /__grok/manifest.webmanifest 200 application/manifest+json; charset=utf-8"
+        },
+        {
+          "id": "the-home-screen-icon-is-kept-and-served",
+          "pass": true,
+          "text": "/__grok/icon-180.png 200 image/png"
+        },
+        {
+          "id": "no-request-to-grok",
+          "pass": false,
+          "text": "requests to a grok host or an extensions script: [\"https://grok.com/grok-app-builder/extensions.js\"]"
+        },
+        {
+          "id": "other-hosts-the-page-contacts-are-listed",
+          "pass": true,
+          "text": "hosts other than the app: {\"grok.com\":1,\"fonts.googleapis.com\":1,\"fonts.gstatic.com\":2}"
+        }
+      ],
+      "otherHosts": {
+        "grok.com": 1,
+        "fonts.googleapis.com": 1,
+        "fonts.gstatic.com": 2
+      }
+    }
+  ],
+  "failure": "4 checks failed, e.g. desktop-1280x800: the-served-html-names-no-extensions-script | desktop-1280x800: no-request-to-grok | tablet-834x1112: the-served-html-names-no-extensions-script",
+  "finishedAt": "2026-10-29T07:08:00.653Z"
+}
