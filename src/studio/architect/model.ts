@@ -8,6 +8,7 @@ import { validateAlterationIssues } from "./alterationIssues.ts";
 import { plotStylesSchema } from "./plotStyles.ts";
 import { followAnchors } from "./dimensionAnchors.ts";
 import { describeLockedViolations, drawingLayerSchema, lockedViolations, validateDrawingLayers } from "./drawingLayers.ts";
+import { coordinateSystemsSchema, validateCoordinateSystems } from "./coordinateSystems.ts";
 export type Point = [number, number];
 const n = z.number().finite().min(-1e6).max(1e6),
   positive = z.number().finite().positive().max(1e6),
@@ -187,6 +188,8 @@ const schema = z
     freeDimensions: z.array(z.object({ ...entity, levelId: id, a: point, b: point, offset: n, aRef: anchorRefSchema.optional(), bRef: anchorRefSchema.optional() }).strict()).max(3000).optional(),
     // C-06: the drawing layers (name, visible, locked); the default layer is always in it. Optional so earlier records stay valid: no table means the one default layer.
     drawingLayers: z.array(drawingLayerSchema).min(1).max(100).optional(),
+    // C-05: where the design's (0, 0) is in the world, and named local origins (user coordinate systems). Optional so earlier records stay valid.
+    coordinateSystems: coordinateSystemsSchema.optional(),
     // C-13: a pen colour and a paper line weight per drawing role, honoured by the sheet preview and the PDF. Optional so earlier records stay valid.
     plotStyles: plotStylesSchema.optional(),
     section: z.object({ a: point, b: point }).strict(),
@@ -280,6 +283,7 @@ export function validateProject(value: unknown): ArchitectProject {
         throw Error("Entity refers to a missing level.");
     }
   validateDrawingLayers(p);
+  validateCoordinateSystems(p);
   for (const w of p.walls) {
     if (distance(w.a, w.b) < 1) throw Error("A wall must be at least 1 mm long.");
     // A before-alteration shape is meaningless unless the wall is authored as

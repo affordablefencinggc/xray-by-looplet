@@ -23,15 +23,20 @@ export const dxfSafeName = (name: string): string => name.replace(FORBIDDEN, "_"
  */
 export function dxfLayerNames(p: Pick<ArchitectProject, "drawingLayers">): Map<string, string> | null {
   if (!p.drawingLayers) return null;
-  const used = new Set<string>(["0"]), names = new Map<string, string>();
-  for (const layer of p.drawingLayers) {
-    const safe = dxfSafeName(layer.name), base = /^LEVEL_/i.test(safe) ? "_" + safe : safe;
+  const unique = uniqueSafeNames(p.drawingLayers.map((l) => l.name), { reserved: ["0"], escapeLevel: true });
+  return new Map(p.drawingLayers.map((l, i) => [l.id, unique[i]!]));
+}
+
+/** Names a CAD reader accepts, each different from the others without regard to case (a repeat gets _2, _3, ...). `reserved` names are never taken; `escapeLevel` keeps X-Ray's own LEVEL_ prefix to itself. */
+export function uniqueSafeNames(names: readonly string[], options: { reserved?: readonly string[]; escapeLevel?: boolean } = {}): string[] {
+  const used = new Set((options.reserved ?? []).map((n) => n.toLowerCase()));
+  return names.map((raw) => {
+    const safe = dxfSafeName(raw), base = options.escapeLevel && /^LEVEL_/i.test(safe) ? "_" + safe : safe;
     let name = base, n = 1;
     while (used.has(name.toLowerCase())) name = `${base}_${++n}`;
     used.add(name.toLowerCase());
-    names.set(layer.id, name);
-  }
-  return names;
+    return name;
+  });
 }
 
 /** One record of the DXF layer table as it is written: group 70 is 1 when frozen and 4 when locked, group 62 is the colour (7, white or black). */

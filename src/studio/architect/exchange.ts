@@ -3,6 +3,7 @@ import { emptyProject, validateProject, uuid, type ArchitectProject, type Point 
 import { primitives } from "./drawing.ts";
 import { DEFAULT_LAYER_ID, layerIndex } from "./drawingLayers.ts";
 import { dxfLayerNames, dxfLayerTable, importedLayers, readDxfLayerTable, withEveryLayerShown } from "./dxfLayers.ts";
+import { dxfShift, localOriginsFromUcs, readDxfUcsTable, rebaseFor, ucsTable } from "./dxfOrigins.ts";
 const hash = async (s: string) =>
   Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s))))
     .map((b) => b.toString(16).padStart(2, "0"))
@@ -14,11 +15,13 @@ export async function exportDxf(project: ArchitectProject) {
   // C-06: a design with a layer table is written one DXF layer per drawing layer (a hidden layer too, as a frozen one); without one, one LEVEL_ layer per level, as it always was.
   const names = dxfLayerNames(p),
     drawn = withEveryLayerShown(p),
-    onLayer = layerIndex(p);
+    onLayer = layerIndex(p),
+    // C-05: with a project origin the drawing is written in world coordinates (millimetres east, north and up); without one the shift is zero and the file is as it always was.
+    shift = dxfShift(p);
   for (const l of p.levels)
     for (const item of primitives(drawn, l.id, "plan")) {
       const layer = names ? names.get(onLayer.get(item.id ?? "") ?? DEFAULT_LAYER_ID)! : "LEVEL_" + l.name.replace(/[^a-z0-9_-]/gi, "_"),
-        at = (pt: Point) => [10, pt[0], 20, -pt[1], 30, l.elevation];
+        at = (pt: Point) => [10, shift.dx + pt[0], 20, shift.dy - pt[1], 30, shift.dz + l.elevation];
       if (item.kind === "line")
         put(
           0,
@@ -31,11 +34,11 @@ export async function exportDxf(project: ArchitectProject) {
           "AcDbLine",
           ...at(item.points![0]),
           11,
-          item.points![1][0],
+          shift.dx + item.points![1][0],
           21,
-          -item.points![1][1],
+          shift.dy - item.points![1][1],
           31,
-          l.elevation,
+          shift.dz + l.elevation,
         );
       else if (item.kind === "path") {
         for (const ring of item.rings!) {
@@ -43,8 +46,8 @@ export async function exportDxf(project: ArchitectProject) {
             ring.length > 1 && ring[0][0] === ring.at(-1)![0] && ring[0][1] === ring.at(-1)![1]
               ? ring.slice(0, -1)
               : ring;
-          put(0, "LWPOLYLINE", 100, "AcDbEntity", 8, layer, 100, "AcDbPolyline", 90, pts.length, 70, 1, 38, l.elevation);
-          for (const pt of pts) put(10, pt[0], 20, -pt[1]);
+          put(0, "LWPOLYLINE", 100, "AcDbEntity", 8, layer, 100, "AcDbPolyline", 90, pts.length, 70, 1, 38, shift.dz + l.elevation);
+          for (const pt of pts) put(10, shift.dx + pt[0], 20, shift.dy - pt[1]);
         }
       } else if (item.kind === "circle")
         put(0, "CIRCLE", 100, "AcDbEntity", 8, layer, 100, "AcDbCircle", ...at(item.center!), 40, item.radius!);
@@ -169,6 +172,7 @@ export async function exportDxf(project: ArchitectProject) {
     ]),
     "0",
     "ENDTAB",
+    ...ucsTable(p, shift),
     "0",
     "ENDSEC",
     "0",
@@ -280,6 +284,23 @@ export async function importDxf(text: string, jobId: string) {
   }
   if (!p.lines.length && !p.circles.length && !p.arcs.length)
     throw Error("No supported reference geometry found.");
+  // C-05: a drawing farther from the origin than a design reaches (a survey DXF) is brought back to it, and the project origin records where it was; a UCS becomes a local origin.
+  const far = rebaseFor([...p.lines.flatMap((l) => [l.a, l.b]), ...p.circles.map((c) => c.center), ...p.arcs.map((a) => a.center)]),
+    move = far ?? { moveX: 0, moveY: 0 },
+    moved = (q: Point): Point => [q[0] + move.moveX, q[1] + move.moveY];
+  if (far) {
+    for (const l of p.lines) [l.a, l.b] = [moved(l.a), moved(l.b)];
+    for (const c of p.circles) c.center = moved(c.center);
+    for (const a of p.arcs) a.center = moved(a.center);
+    p.coordinateSystems = { project: { easting: far.easting, northing: far.northing, height: 0 }, local: [] };
+    warnings.add(`The drawing lies farther from the origin than a design reaches, so it was moved back to the origin and the project origin set to E ${far.easting} m, N ${far.northing} m. Exporting it puts it back where it is in the file.`);
+  }
+  const ucs = localOriginsFromUcs(readDxfUcsTable(normalized), factor, move, uuid);
+  if (ucs.origins.length) {
+    p.coordinateSystems = { ...p.coordinateSystems, local: ucs.origins };
+    warnings.add(`${ucs.origins.length} user coordinate ${ucs.origins.length === 1 ? "system" : "systems"} read as local ${ucs.origins.length === 1 ? "origin" : "origins"}: ${ucs.origins.slice(0, 3).map((o) => o.name).join(", ")}${ucs.origins.length > 3 ? ` and ${ucs.origins.length - 3} more` : ""}.`);
+  }
+  if (ucs.skipped) warnings.add(`${ucs.skipped} user coordinate ${ucs.skipped === 1 ? "system was" : "systems were"} not read (CAD's own, a repeated name, or too far out).`);
   const layers = importedLayers(readDxfLayerTable(normalized), [...fromLayer.values()], parts.length > 0, uuid);
   for (const [item, name] of fromLayer) {
     const layerId = layers.layerIdFor(name);

@@ -13,6 +13,7 @@ import { paperSize, sheetViewports, viewportBox } from "./sheets.ts";
 import { calloutGlyph, type Callout } from "./sheetCallouts.ts";
 import type { Primitive } from "./drawing.ts";
 import { hiddenIds } from "./drawingLayers.ts";
+import { localOriginsOf, projectOriginOf } from "./coordinateSystems.ts";
 
 export type ConversionFormat = "dxf" | "dwg" | "ifc" | "pdf";
 /** One line of a report: `short` is the counted phrase used in the summary sentence, `detail` says why or how. */
@@ -74,13 +75,15 @@ function drawingLosses(p: ArchitectProject): ReportEntry[] {
 
 export function dxfReport(p: ArchitectProject): ConversionReport {
   // C-06: a design with a layer table is written one DXF layer per drawing layer; a design without one keeps a LEVEL_ layer per level.
-  const layers = p.drawingLayers;
+  const layers = p.drawingLayers, origin = projectOriginOf(p), origins = localOriginsOf(p);
   return {
     format: "dxf",
     name: "DXF",
     scope: `ASCII DXF (AC1027) in millimetres: the plan of each level as lines, polylines, circles, arcs and text on ${layers ? "one layer per drawing layer" : "one layer per level"}, with the X-Ray design embedded for X-Ray to restore while the drawing is unchanged.`,
     kept: present([
       entry("plan", p.levels.length, `the plan of ${plural(p.levels.length, "level")}`, `walls, openings and swings, slab outlines, room names and areas, dimensions, grids and drafting, on ${layers ? "the layer each object is on (levels are told apart by their elevation)" : "layer LEVEL_<level name>"}`),
+      origin !== undefined && entry("coordinates", null, "the project's world coordinates", `written in world coordinates: the project origin (E ${origin.easting} m, N ${origin.northing} m, height ${origin.height} m) is added to every point, in millimetres`),
+      origins.length > 0 && entry("local-origins", origins.length, plural(origins.length, "local origin"), "each written as a named UCS (user coordinate system) at its place in the file's coordinates"),
       layers !== undefined && entry("layers", layers.length, plural(layers.length, "drawing layer"), "each written as a DXF layer of the same name: a hidden layer frozen and a locked layer locked, with everything on a hidden layer still in the file"),
       entry("embedded-design", null, "the full X-Ray design", "embedded and bound to the drawing by a SHA-256 hash: X-Ray restores it exactly while the drawn entities are unchanged; other CAD applications ignore it"),
     ]),
