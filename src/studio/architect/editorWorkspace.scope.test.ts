@@ -55,3 +55,10 @@ test("C-06, C-05, C-01, C-02: the Layers and Coordinates panels and the polyline
   assert.doesNotMatch(workspace, /X \{cursor\[0\]\.toFixed\(1\)\}/, "the status bar's own X and Y line is the readout's first line now");
   assert.match(workspace, /currentLayerId, setCurrentLayerId\] = useState\(DEFAULT_LAYER_ID\)/);
 });
+
+test("C-06: what is on a hidden layer does not stay selected, and what is on a locked layer does", () => {
+  const effect = after("const hiddenNow = useMemo(", 400);
+  assert.match(effect, /hiddenNow = useMemo\(\(\) => hiddenIds\(p\), \[p\]\)/);
+  assert.match(effect, /setSelection\(\(current\) => \(current\.some\(\(id\) => hiddenNow\.has\(id\)\) \? current\.filter\(\(id\) => !hiddenNow\.has\(id\)\) : current\)\)/);
+  assert.doesNotMatch(effect, /lockedIds/, "a locked object is drawn and can be selected");
+});

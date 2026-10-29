@@ -65,7 +65,7 @@ import { describeArchitectChange, roomBoundariesChanged, wallDeletionEffects } f
 import { combineSelection, describeSelection, entityLabel, rectOf, selectInRect } from "./selection.ts";
 import { anchorAt, dimensionsFollowing } from "./dimensionAnchors.ts";
 import { describeDesignError } from "./designProblems.ts";
-import { DEFAULT_LAYER_ID, currentLayerOf, placeOnCurrentLayer } from "./drawingLayers.ts";
+import { DEFAULT_LAYER_ID, currentLayerOf, hiddenIds, placeOnCurrentLayer } from "./drawingLayers.ts";
 import { addPolyline, addSpline, snapSource } from "./draftingCurves.ts";
 import { LayerPanel } from "./LayerPanel";
 import { CoordinatesPanel } from "./CoordinatesPanel";
@@ -230,6 +230,11 @@ export function ArchitectWorkspace() {
   const nextForRedo = redo.current.at(-1);
   const undoLabel = previousForUndo ? describeArchitectChange(previousForUndo, p) : "last design change";
   const redoLabel = nextForRedo ? describeArchitectChange(p, nextForRedo) : "last undone change";
+  // C-06: what is on a hidden layer is not drawn, so it does not stay selected (a locked object does: it is drawn and can be selected).
+  const hiddenNow = useMemo(() => hiddenIds(p), [p]);
+  useEffect(() => {
+    if (hiddenNow.size) setSelection((current) => (current.some((id) => hiddenNow.has(id)) ? current.filter((id) => !hiddenNow.has(id)) : current));
+  }, [hiddenNow]);
   useEffect(() => {
     // A nested Project Library switch preserves this component instance. Clear
     // every in-progress drawing and visible status before the replacement
