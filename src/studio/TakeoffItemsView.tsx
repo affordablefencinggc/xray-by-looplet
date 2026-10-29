@@ -14,6 +14,7 @@ import type { TakeoffOverlapDecision } from "./domain.ts";
 import type { TakeoffSourceTarget } from "./takeoffSourceLink.ts";
 import type { ModelPartAssociationState } from "./takeoffModelPartAssociation.ts";
 import type { CalibrationLineage } from "./calibrationRevision.ts";
+import type { ClassificationRead, ClassificationReport, ItemClassificationState, TreeNode, UnitQuantity } from "./takeoffClassification.ts";
 
 const KIND_LABEL: Record<MeasurementKind, string> = { length: "Length (m)", area: "Area (m²)", count: "Count (ea)" };
 const ENTITY_LABEL: Record<MeasurementEntityType, string> = {
@@ -37,6 +38,7 @@ const ORIGIN_DETAIL: Record<QuantityOrigin, string> = {
 function format(quantity: number, unit: string): string {
   return unit === "ea" ? String(Math.round(quantity)) : quantity.toFixed(2);
 }
+const quantities = (list: readonly UnitQuantity[]) => list.length ? list.map((entry) => `${format(entry.quantity, entry.unit)} ${entry.unit}`).join(" + ") : "nothing yet";
 
 function calibrationLineageLabel(lineage: CalibrationLineage): string {
   if (lineage.state === "conflict") return "Scale conflict · paused";
@@ -68,6 +70,17 @@ export type TakeoffItemsViewProps = {
   onUpdate: (id: string, patch: Partial<Pick<TakeoffItem, "name" | "wastePercent">> & { packSize?: number | null }) => void;
   onRemove: (id: string) => void;
   onAssign: (entityType: MeasurementEntityType, entityId: string, itemId: string | null) => void;
+  /** T-15: the project's classification hierarchy as read from the Quantity classification worksheet. Optional so older callers still render. */
+  classificationRead?: ClassificationRead;
+  /** The worksheet's classifications in reading order (parents before children). */
+  classificationOptions?: readonly TreeNode[];
+  /** Where each item stands now, by item id. */
+  classificationStates?: ReadonlyMap<string, ItemClassificationState>;
+  classification?: ClassificationReport;
+  /** Where the hierarchy is edited, in words. */
+  classificationPlace?: string;
+  onClassify?: (itemId: string, nodeKey: string | null) => void;
+  onRefreshClassification?: () => void;
   onReviewOverlap: (pairId: string, decision: TakeoffOverlapDecision | null) => void;
   onOpenSource: (target: TakeoffSourceTarget) => void;
   onAssociateModelPart: (measurement: TakeoffMeasurement, part: SourceModelPartOption) => void;
@@ -222,6 +235,7 @@ export function TakeoffItemsView(props: TakeoffItemsViewProps) {
                 <td>
                   <ItemNameField item={total.item} onCommit={(value) => props.onUpdate(total.item.id, { name: value })} />
                   <small>{KIND_LABEL[total.item.kind]} · {total.measurements} {total.measurements === 1 ? "measurement" : "measurements"}</small>
+                  <ItemClassificationControl item={total.item} read={props.classificationRead} options={props.classificationOptions ?? []} state={props.classificationStates?.get(total.item.id)} onClassify={props.onClassify} />
                 </td>
                 <td>
                   {total.bySheet.length === 0
@@ -284,6 +298,10 @@ export function TakeoffItemsView(props: TakeoffItemsViewProps) {
           </tbody>
         </table>
         </ScrollableTable>
+      )}
+
+      {props.classificationRead && props.classification && (
+        <ClassificationSummary read={props.classificationRead} report={props.classification} options={props.classificationOptions ?? []} place={props.classificationPlace ?? "the Quantity classification worksheet"} hasItems={items.length > 0} onRefresh={props.onRefreshClassification} />
       )}
 
       {totals.uncounted.length > 0 && (
@@ -466,6 +484,65 @@ function ModelPartLinkControl({
       </div>}
     </details>
   </div>;
+}
+
+/** T-15: choose the worksheet classification an item belongs to. */
+function ItemClassificationControl({ item, read, options, state, onClassify }: {
+  item: TakeoffItem; read?: ClassificationRead; options: readonly TreeNode[]; state?: ItemClassificationState; onClassify?: (itemId: string, nodeKey: string | null) => void;
+}) {
+  if (!read || !onClassify || !state) return null;
+  if (read.state !== "ready") {
+    return state.state === "unclassified" ? null : <small className="takeoff-warning" data-item-classification="missing">{state.message}</small>;
+  }
+  return <span className="takeoff-classify" data-item-classification={state.state}>
+    <label>
+      <span className="sr-only">Classification for {item.name}</span>
+      <select aria-label={`Classification for ${item.name}`} value={state.state === "classified" ? item.classification!.nodeKey : ""}
+        onChange={(event) => onClassify(item.id, event.target.value || null)}>
+        <option value="">Not classified</option>
+        {options.map((node) => <option key={node.key} value={node.key} disabled={Boolean(node.problem)}>
+          {"\u00a0\u00a0".repeat(node.depth)}{node.code} {node.label}{node.problem ? " (cannot be used)" : ""}
+        </option>)}
+      </select>
+    </label>
+    {state.state === "missing" && <small className="takeoff-warning">{state.message}</small>}
+  </span>;
+}
+
+/** T-15: what each classification adds up to, and what is left unclassified. */
+function ClassificationSummary({ read, report, options, place, hasItems, onRefresh }: { read: ClassificationRead; report: ClassificationReport; options: readonly TreeNode[]; place: string; hasItems: boolean; onRefresh?: () => void }) {
+  return <section className="takeoff-classification" aria-label="Classification of takeoff items" data-classification-complete={report.complete ? "yes" : "no"}>
+    <h3>Classification</h3>
+    {read.state !== "ready" ? <p className="takeoff-muted">{read.message}</p> : <>
+      <p>Hierarchy <strong>{read.hierarchy.hierarchyId || "(unnamed)"}</strong>{read.hierarchy.hierarchyRevision ? <> revision {read.hierarchy.hierarchyRevision}</> : null}, from {place}. Each item takes one classification; quantities roll up to every level above it.</p>
+      <p data-classification-residue className={report.complete ? "takeoff-ok" : "takeoff-warning"}>
+        {report.complete
+          ? `Every measured quantity is classified: ${report.classifiedMeasuredItems} of ${report.measuredItems} measured items, no unclassified residue.`
+          : !hasItems && report.residue.unassignedMeasurements === 0
+            ? "Nothing measured yet, so there is nothing to classify."
+            : `Unclassified residue: ${report.residue.items.length} measured ${report.residue.items.length === 1 ? "item is" : "items are"} not classified${report.residue.items.length ? ` (${report.residue.items.map((entry) => `${entry.name}, ${format(entry.quantity, entry.unit)} ${entry.unit}`).join("; ")})` : ""}, and ${report.residue.unassignedMeasurements} ${report.residue.unassignedMeasurements === 1 ? "measurement belongs" : "measurements belong"} to no item${report.residue.unassignedMeasurements ? ` (${quantities(report.residue.unassignedQuantities)})` : ""}. ${report.classifiedMeasuredItems} of ${report.measuredItems} measured items are classified.`}
+      </p>
+      <ScrollableTable wrapClass="takeoff-measurements-table-scroll" hintClass="takeoff-items-scroll-hint" label="Quantities by classification (scrolls sideways)">
+        <table className="takeoff-items-table takeoff-classification-table">
+          <caption className="sr-only">Quantities by classification</caption>
+          <thead><tr><th>Classification</th><th>Items</th><th>Own items</th><th>Including everything beneath</th></tr></thead>
+          <tbody>
+            {options.map((node) => {
+              const row = report.nodes.find((entry) => entry.key === node.key);
+              if (!row) return null;
+              return <tr key={node.key} data-classification-node={node.code}>
+                <td style={{ paddingLeft: `${0.5 + node.depth}rem` }}>{node.code} {node.label}{node.problem ? <small className="takeoff-warning">{node.problem}</small> : null}</td>
+                <td className="takeoff-number">{row.itemCount}</td>
+                <td className="takeoff-number" data-direct>{quantities(row.direct)}</td>
+                <td className="takeoff-number" data-rollup>{quantities(row.rollup)}</td>
+              </tr>;
+            })}
+          </tbody>
+        </table>
+      </ScrollableTable>
+    </>}
+    {onRefresh && <button type="button" className="pill" onClick={onRefresh}>Read the worksheet again</button>}
+  </section>;
 }
 
 /** Rename in place; commits when the field loses focus or Enter is pressed. */

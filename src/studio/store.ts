@@ -492,7 +492,7 @@ type StudioState = {
   addTakeoffItem: (draft: TakeoffItemDraft) => string | null;
   updateTakeoffItem: (
     id: string,
-    patch: Partial<Pick<TakeoffItem, "name" | "kind" | "wastePercent" | "note">> & { packSize?: number | null },
+    patch: Partial<Pick<TakeoffItem, "name" | "kind" | "wastePercent" | "note">> & { packSize?: number | null; classification?: TakeoffItem["classification"] | null },
   ) => boolean;
   removeTakeoffItem: (id: string) => boolean;
   /** itemId null removes the assignment. Returns false with takeoffItemError set when refused. */
@@ -2999,10 +2999,11 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       const { job } = get();
       const items = updateItemInList(job.takeoffItems ?? [], job.takeoffAssignments ?? [], id, patch);
       const renamed = patch.name !== undefined ? ` and renamed it to "${patch.name.trim()}"` : "";
+      const classified = patch.classification === null ? " and removed its classification" : patch.classification ? ` and classified it as ${patch.classification.pathAtBinding.slice(0, 200)}` : "";
       set({
         job: appendJobRevision(
           { ...job, takeoffItems: items },
-          { entityType: "job", entityId: job.id, action: "update", summary: `Updated takeoff item${renamed}.` },
+          { entityType: "job", entityId: job.id, action: "update", summary: `Updated takeoff item${renamed}${classified}.` },
         ),
         takeoffItemError: null,
       });

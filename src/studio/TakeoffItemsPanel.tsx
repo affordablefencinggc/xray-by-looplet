@@ -7,6 +7,11 @@ import type { ModelPartAssociationDisplay } from "./TakeoffItemsView";
 import type { TakeoffMeasurement } from "./takeoffItems.ts";
 import type { SourceModelPartOption } from "./SourceModelPartsContext.tsx";
 import { getModelPartAssociationState, modelPartExportReferences } from "./takeoffModelPartAssociation.ts";
+import { WORKSHEET_PLACE, classificationFor, classificationReport, classificationTree, itemClassificationState, classificationCells, orderedTree, readClassificationHierarchy, type ClassificationRead } from "./takeoffClassification.ts";
+import "./takeoffClassification.css";
+import { industryDraftKey } from "./industries/draftStorage.ts";
+import type { TakeoffCsvClassification } from "./takeoffItems.ts";
+import type { TakeoffItem } from "./domain.ts";
 import { calibrationLineageForSheet } from "./calibrationRevision.ts";
 import { EXPORT_LOGGED_EVENT, EXPORT_NOT_LOGGED_EVENT, EXPORT_NOT_LOGGED_NOTE, logExport } from "./exportLogBrowser.ts";
 import {
@@ -50,6 +55,21 @@ export function TakeoffItemsPanel() {
   const associateTakeoffModelPart = useStudio(state => state.associateTakeoffModelPart);
   const removeTakeoffModelPartAssociation = useStudio(state => state.removeTakeoffModelPartAssociation);
   const sourceModel = useSourceModelParts().current;
+  // T-15: the hierarchy is read from the project's Quantity classification worksheet, never copied. It is read again when this
+  // screen opens, when the window regains focus and when the estimator asks, so edits made in the worksheet show up here.
+  const [classificationTick, setClassificationTick] = useState(0);
+  useEffect(() => {
+    const refresh = () => setClassificationTick((tick) => tick + 1);
+    const visible = () => { if (window.document.visibilityState === "visible") refresh(); };
+    window.addEventListener("focus", refresh); window.document.addEventListener("visibilitychange", visible);
+    return () => { window.removeEventListener("focus", refresh); window.document.removeEventListener("visibilitychange", visible); };
+  }, []);
+  const classificationRead = useMemo<ClassificationRead>(() => {
+    try { return readClassificationHierarchy(window.localStorage.getItem(industryDraftKey(job.id)), job.id); }
+    catch { return { state: "error", message: "The classification worksheet could not be read in this browser." }; }
+  }, [job.id, classificationTick]);
+  const classificationNodes = useMemo(() => classificationRead.state === "ready" ? classificationTree(classificationRead.hierarchy.nodes) : null,
+    [classificationRead]);
 
   useEffect(() => {
     if (!pendingSourceFocus || sourceFocusOutcome?.requestId !== pendingSourceFocus.requestId) return;
@@ -68,6 +88,21 @@ export function TakeoffItemsPanel() {
   );
   const measurements = useMemo(() => listTakeoffMeasurements(job, { sourceReady }), [job, sourceReady]);
   const totals = useMemo(() => computeTakeoffTotals(job, measurements), [job, measurements]);
+  const classification = useMemo(() => classificationReport(totals, classificationNodes), [totals, classificationNodes]);
+  const classificationOptions = useMemo(() => classificationNodes ? orderedTree(classificationNodes) : [], [classificationNodes]);
+  const classificationStates = useMemo(() => new Map(classification.items.map((state) => [state.itemId, state])), [classification]);
+  /** CSV cells for an item; only when the project has a hierarchy, so earlier exports keep their exact columns. */
+  const csvClassification = (items: readonly TakeoffItem[]): TakeoffCsvClassification | undefined => classificationNodes ? (itemId) => {
+    const item = itemId ? items.find((candidate) => candidate.id === itemId) : undefined;
+    return classificationCells(item ? itemClassificationState(item, classificationNodes) : null);
+  } : undefined;
+  function classify(itemId: string, nodeKey: string | null) {
+    if (classificationRead.state !== "ready" || !classificationNodes) return;
+    try {
+      const value = nodeKey === null ? null : classificationFor(classificationNodes, classificationRead.hierarchy, nodeKey, new Date().toISOString());
+      updateTakeoffItem(itemId, { classification: value });
+    } catch (cause) { useStudio.setState({ takeoffItemError: cause instanceof Error ? cause.message : "That classification could not be used." }); }
+  }
   const calibrationLineages = useMemo(() => new Map(
     [...new Set(measurements.map((measurement) => measurement.sheet))]
       .map((sheet) => [sheet, calibrationLineageForSheet(job, sheet)] as const),
@@ -153,12 +188,13 @@ export function TakeoffItemsPanel() {
   }
 
   function exportCsv() {
-    const blob = new Blob([takeoffItemsCsv(totals, drawingName)], { type: "text/csv;charset=utf-8" });
+    const csv = takeoffItemsCsv(totals, drawingName, csvClassification(job.takeoffItems ?? []));
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
     const link = window.document.createElement("a");
     link.href = URL.createObjectURL(blob);
     link.download = `takeoff-items-${safeFileName(drawingName)}.csv`;
     link.click();
-    logExport("takeoff-summary-csv", job.id, link.download, job.revision, takeoffItemsCsv(totals, drawingName));
+    logExport("takeoff-summary-csv", job.id, link.download, job.revision, csv);
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   }
 
@@ -200,6 +236,7 @@ export function TakeoffItemsPanel() {
       measurements: currentMeasurements,
       sourceLinks: currentLinks,
       relatedParts,
+      classification: csvClassification(currentJob.takeoffItems ?? []),
     });
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
     const link = window.document.createElement("a");
@@ -244,6 +281,13 @@ export function TakeoffItemsPanel() {
       error={error}
       onAdd={(draft) => addTakeoffItem(draft) !== null}
       onUpdate={(id, patch) => { updateTakeoffItem(id, patch); }}
+      classificationRead={classificationRead}
+      classificationOptions={classificationOptions}
+      classificationStates={classificationStates}
+      classificationPlace={WORKSHEET_PLACE}
+      classification={classification}
+      onClassify={classify}
+      onRefreshClassification={() => setClassificationTick((tick) => tick + 1)}
       onRemove={(id) => { removeTakeoffItem(id); }}
       onAssign={(entityType, entityId, itemId) => { assignTakeoffItem(entityType, entityId, itemId); }}
       onReviewOverlap={(pairId, decision) => { reviewTakeoffOverlap(pairId, decision); }}
