@@ -13,7 +13,8 @@ import { useStudio } from '../store';
 import { assistantTurn } from './transport';
 import { providerSupportsTool, useAssistantProvider } from './provider';
 import { callAssistantTool, getAssistantMcp } from './session';
-import { appendChatEvent, runConversation, recordActions, type ChatEvent, type ChatImage } from './conversation';
+import { appendChatEvent, runConversation, recordActions, type ChatEvent, type ChatImage, type GuardedState } from './conversation';
+import { readBrowserPriceBooks } from '../pricing/priceBooks';
 import type { AssistantContent } from './contract';
 import { assistantToolAllowed } from './skills';
 import { safeErrorText } from '../../lib/credentialShapes';
@@ -65,6 +66,15 @@ if (runtime.created && typeof window !== 'undefined') {
       if (state.job.id !== projectId || state.persistenceRecoveryBlocked) controller.abort();
     }
   });
+}
+/**
+ * X-14: the live revision of the state a guarded action changes (conversation.ts REPLAY_GUARDS): the design, the project record
+ * or the project's price book library. Null when the library cannot be read, so nothing is refused on a guess.
+ */
+function liveRevision(projectId: string, state: GuardedState): number | null {
+  if (state === 'library') { const books = readBrowserPriceBooks(projectId); return books.blocked ? null : books.value.revision; }
+  const snapshot = readLiveProjectSnapshot(projectId);
+  return state === 'design' ? snapshot.designRevision : snapshot.projectRevision;
 }
 const saved = (value: Conversation): SavedChat => ({id:value.id,startedAt:value.startedAt,updatedAt:new Date().toISOString(),entries:value.entries,contents:value.contents,busy:value.busy,error:value.error,...(value.workPacket?{workPacket:value.workPacket}:{}),...(value.actions?{actions:value.actions}:{})});
 const restored = (value: SavedChat): Conversation => {
@@ -209,12 +219,13 @@ export function useAssistantChat(jobId: string) {
       governed = await beginGovernedWork(jobId, text, today, workPacket => update(jobId, value => ({ ...value, workPacket })), initial.contents, reviewOnly, noTools);
       const session = await getAssistantMcp();
       await runConversation({
-        contents, knownCallIds: known.callIds, executedDraws: known.draws, currentDesignRevision: () => readLiveProjectSnapshot(jobId).designRevision, signal: controller.signal, execution: readExecutionBudget(localStorage),
+        contents, knownCallIds: known.callIds, executedChanges: known.changes, currentRevision: state => liveRevision(jobId, state), signal: controller.signal, execution: readExecutionBudget(localStorage),
         declarations: noTools ? [] : session.tools.filter(tool => assistantToolAllowed(tool.name, editsDeclared) && providerSupportsTool(provider, tool.name)).map(tool => ({ name: tool.name, description: tool.description || tool.name, parametersJsonSchema: tool.inputSchema })),
         turn: async (request, signal) => {
           // X-11: the provider's own reported tokens for this task are checked against the operator's cap before every further request.
           await governed!.assertReportedCap(readReportedTokenCap(localStorage));
-          const prepared = await governed!.prepare(request);
+          // X-11: and the request itself is bounded: its answer may use only what the cap leaves after its estimated input.
+          const prepared = await governed!.prepare(request, readReportedTokenCap(localStorage));
           // X-14: a provider outage is tried again a bounded number of times, each retry announced in the chat and saved in the task record.
           const response = await withProviderRetries({ retries: readRetryCount(localStorage), signal,
             send: () => governed!.dispatchModelRequest(() => assistantTurn(prepared, signal, provider)),

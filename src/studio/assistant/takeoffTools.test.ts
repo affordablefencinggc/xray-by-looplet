@@ -637,3 +637,28 @@ test("review approval can succeed while an unverified calibration still withhold
   assert.equal(approved.lengthM, null);
   assert.match(approved.quantityReason ?? "", /Lock a calibration tied to the active source drawing/i);
 });
+
+// X-14 (third pass): the real trace tool through the conversation loop. A provider that repeats a trace under a new call ID, at the
+// project revision that trace left, is refused before it runs; a different trace still runs.
+import { runConversation, type ChatEvent } from "./conversation.ts";
+import type { AssistantRequest, AssistantResponse } from "./contract.ts";
+test("X-14: a trace repeated under a new call ID at the project revision it left is refused, and a different trace still runs", async () => {
+  const f = fakePort(importedJob());
+  calibrateSheet(f.port, calibrateArgs(f.get(), 0));
+  const events: ChatEvent[] = [], TRACE = "trace_takeoff_run";
+  const reply = (request: AssistantRequest, parts: AssistantResponse["content"]["parts"]): AssistantResponse => ({ requestId: request.requestId, content: { role: "model", parts }, model: "gemini-test", sources: [] });
+  let round = 0;
+  await runConversation({ contents: [{ role: "user", parts: [{ text: "Trace the boundary" }] }], executedChanges: [], currentRevision: state => state === "project" ? f.get().job.revision : null,
+    declarations: [{ name: TRACE, description: "Trace a run", parametersJsonSchema: { type: "object" } }], signal: new AbortController().signal, assertContext: () => {}, checkpoint: () => {}, emit: e => events.push(e),
+    turn: async request => {
+      round++;
+      if (round === 1) return reply(request, [{ functionCall: { name: TRACE, args: traceArgs(f.get(), 0), id: "trace-first" } }]);
+      if (round === 2) return reply(request, [{ functionCall: { name: TRACE, args: traceArgs(f.get(), 0), id: "trace-replayed-under-a-new-id" } }]);
+      if (round === 3) return reply(request, [{ functionCall: { name: TRACE, args: traceArgs(f.get(), 0, [{ x: 0, y: 500 }, { x: 600, y: 500 }]), id: "trace-different" } }]);
+      return reply(request, [{ text: "Done." }]);
+    },
+    call: async (_name, args) => ({ content: [{ type: "text", text: JSON.stringify(traceRun(f.port, traceRunSchema.parse(args))) }] }),
+  });
+  assert.equal(f.get().job.runs.length, 2, "the first trace and the different one, not the repeat");
+  assert.match(events.find(e => e.kind === "tool" && e.failed)?.text ?? "", /Same trace already drawn; not executed\. This exact trace was saved at project revision 4/);
+});
