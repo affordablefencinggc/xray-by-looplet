@@ -1,0 +1,380 @@
+{
+  "schema": "xray.field.f14-field-copies/v1",
+  "baseUrl": "http://127.0.0.1:8137/",
+  "startedAt": "2026-10-29T10:50:16.402Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "334d16411ddbd3911ecf3d81176d8653143f8ce3",
+    "srcChanges": ""
+  },
+  "devices": "two separate browser contexts in one headless Chromium (separate cookies, localStorage and IndexedDB): the office and the site tablet",
+  "input": "Playwright locator clicks (trusted mouse events), typing, native select choices, real downloads and the file input",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "office-field-copy-saved",
+          "pass": true,
+          "copyId": "31cd391a-c3f5-4902-a76d-291048026d6f"
+        },
+        {
+          "id": "tablet-opened-field-copy",
+          "pass": true
+        },
+        {
+          "id": "tablet-return-saved",
+          "pass": true
+        },
+        {
+          "id": "brought-back-three-way",
+          "pass": true,
+          "rows": [
+            [
+              "Task 1 assignee",
+              "Lee (office)",
+              "Sam (site)"
+            ]
+          ]
+        },
+        {
+          "id": "result-says-waiting",
+          "pass": true
+        },
+        {
+          "id": "chosen-and-other-kept",
+          "pass": true,
+          "keptLines": [
+            "Punch list: the field copy's version, chosen, from Site tablet, kept 2026-10-29T10:50:48.792Z, decided 2026-10-29T10:50:51.057Z.",
+            "Punch list: a version not chosen, kept, from Office laptop, kept 2026-10-29T10:50:51.057Z, decided 2026-10-29T10:50:51.057Z."
+          ]
+        },
+        {
+          "id": "kept-after-reload",
+          "pass": true,
+          "keptValues": [
+            "Lee (office)",
+            "Sam (site)"
+          ]
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800/01-office-field-copy-saved.png",
+          "label": "Office: the worksheet's field copy saved as a file",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 137758,
+          "sha256": "4299813faacfc46fae0f31fda4c12f25e64cf67a84dd40f840530d60f708f023",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/02-tablet-field-copy-opened.png",
+          "label": "Site tablet: the project restored from the handoff backup and the field copy opened",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 146449,
+          "sha256": "f4be2e8a82ba50c90a95c66712f9de60c07173328cca060ea28b8b6f8759343d",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/03-tablet-return-saved.png",
+          "label": "Site tablet: T1 reassigned, a daily site report added, and the field copy saved to return it",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 140078,
+          "sha256": "ce57cad948a39d2a022def8697e69df754eff6e2b7de4442e780d2ad9a68d999",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/04a-office-brought-back-message.png",
+          "label": "Office: the return brought back; what was taken, kept, the same and changed on both",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 136628,
+          "sha256": "d49cfbe1f75fd448071cce57cac14f92aac742f5deee854525bdb1cfca29a104",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/04-office-brought-back.png",
+          "label": "Office: the return brought back; the punch list changed on both devices, shown side by side",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 139878,
+          "sha256": "27643065da8043847f1aa128758c09cffd790307414e43dcf94e5c1f325b9609",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/05-office-result.png",
+          "label": "Office: Calculate says the punch list waits for a choice, both versions kept",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 163078,
+          "sha256": "7989d0060699f5825f89fd1812021703c51e57b7d2f182089d055f3d32f7ac24",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/06-office-chosen-kept.png",
+          "label": "Office: the field copy's version used; the office's own version kept",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 141785,
+          "sha256": "802ab19606faab3b9a61d0cd7c11ebb7d70b5c59719b348e102138e994d2fbfa",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/07-office-after-reload.png",
+          "label": "Office after a reload: both versions still kept, nothing waiting",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 160479,
+          "sha256": "629dac57f973766fc35ad00c00329527ecafa987c9c13f33093893220bfbbd55",
+          "width": 1280,
+          "height": 800
+        }
+      ],
+      "found": {
+        "projectId": "job-025fe6b9-5c96-48af-965e-fc763e7001bf",
+        "handoffBackup": {
+          "bytes": 3544,
+          "sha256": "bcd9e739bff034960e3b9da4b2adcebb5111239fa362ff00fd5323793a00c35a"
+        },
+        "fieldCopy": {
+          "suggested": "New project field copy 202610291050.xray-field-copy.json",
+          "bytes": 4059,
+          "sha256": "8754cdc0375f9d697110c10e8ac3608356120056aa155d10c07e0570348eeb2f",
+          "copyId": "31cd391a-c3f5-4902-a76d-291048026d6f"
+        },
+        "fieldReturn": {
+          "suggested": "New project field copy return 202610291050.xray-field-copy.json",
+          "bytes": 4487,
+          "sha256": "3184efec954e5eeb9c75efdfc2d94bbd74fd8700baa5a2bd2f15775057c9afd6"
+        },
+        "keptAfterReload": [
+          {
+            "section": "punch-list",
+            "state": "chosen",
+            "from": "Site tablet"
+          },
+          {
+            "section": "punch-list",
+            "state": "not-chosen",
+            "from": "Office laptop"
+          }
+        ]
+      }
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "office-field-copy-saved",
+          "pass": true,
+          "copyId": "d343c3dd-b8f7-44ba-998c-d34b3a2124c6"
+        },
+        {
+          "id": "tablet-opened-field-copy",
+          "pass": true
+        },
+        {
+          "id": "tablet-return-saved",
+          "pass": true
+        },
+        {
+          "id": "brought-back-three-way",
+          "pass": true,
+          "rows": [
+            [
+              "Task 1 assignee",
+              "Lee (office)",
+              "Sam (site)"
+            ]
+          ]
+        },
+        {
+          "id": "result-says-waiting",
+          "pass": true
+        },
+        {
+          "id": "chosen-and-other-kept",
+          "pass": true,
+          "keptLines": [
+            "Punch list: the field copy's version, chosen, from Site tablet, kept 2026-10-29T10:51:22.121Z, decided 2026-10-29T10:51:24.198Z.",
+            "Punch list: a version not chosen, kept, from Office laptop, kept 2026-10-29T10:51:24.198Z, decided 2026-10-29T10:51:24.198Z."
+          ]
+        },
+        {
+          "id": "kept-after-reload",
+          "pass": true,
+          "keptValues": [
+            "Lee (office)",
+            "Sam (site)"
+          ]
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112/01-office-field-copy-saved.png",
+          "label": "Office: the worksheet's field copy saved as a file",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 96167,
+          "sha256": "ccbacce8593b8148cf6db9e259517c2e372ce828532a95e87a86326fb34fe4b9",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/02-tablet-field-copy-opened.png",
+          "label": "Site tablet: the project restored from the handoff backup and the field copy opened",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 108975,
+          "sha256": "2cbe3ea9045ab4fe94b638aa3f59d18ce600a8e60471fb5bdc28fef770da7e18",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/03-tablet-return-saved.png",
+          "label": "Site tablet: T1 reassigned, a daily site report added, and the field copy saved to return it",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 102844,
+          "sha256": "d89ad5099426020d9bdb3b10ec5d2a58b29cc053c27c292507aed7356b9f0799",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/04a-office-brought-back-message.png",
+          "label": "Office: the return brought back; what was taken, kept, the same and changed on both",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 100732,
+          "sha256": "549fd59ac4a9dd3e35ee695db19399517a35ac760a4728c39a3e53c49c76465d",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/04-office-brought-back.png",
+          "label": "Office: the return brought back; the punch list changed on both devices, shown side by side",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 117202,
+          "sha256": "996e365651fc45d3420557f2cccd92f2a88fed8efff78cb8171945795fa09286",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/05-office-result.png",
+          "label": "Office: Calculate says the punch list waits for a choice, both versions kept",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 126073,
+          "sha256": "35b86ca5dd19eca1457f84041addf6873d9f6f5595941a189a462e5dd37ff371",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/06-office-chosen-kept.png",
+          "label": "Office: the field copy's version used; the office's own version kept",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 91419,
+          "sha256": "3a56d56a02ab1b653fb7f09a543c3305346eefafb7e812c13c3ac087941e21c3",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/07-office-after-reload.png",
+          "label": "Office after a reload: both versions still kept, nothing waiting",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 123263,
+          "sha256": "30f9c9a8c39bf54183d39e768069f247bbe789b7162a9beae04f4c1293fbb615",
+          "width": 834,
+          "height": 1112
+        }
+      ],
+      "found": {
+        "projectId": "job-14ed41c3-4416-4a65-a2c4-65d491e40d38",
+        "handoffBackup": {
+          "bytes": 3544,
+          "sha256": "01326157c534370cabcd8d9f32397bd4e7d0a1994fab3e4335f21e4743fd0196"
+        },
+        "fieldCopy": {
+          "suggested": "New project field copy 202610291051.xray-field-copy.json",
+          "bytes": 4059,
+          "sha256": "b9759722faecaac0f4d105a46430e90ae01d47e9eed74829dadfea75fa5742dd",
+          "copyId": "d343c3dd-b8f7-44ba-998c-d34b3a2124c6"
+        },
+        "fieldReturn": {
+          "suggested": "New project field copy return 202610291051.xray-field-copy.json",
+          "bytes": 4487,
+          "sha256": "42b9323c5b956085df04f4f5fe4c4f16ac9e860b3b6e3fccc4e50e0fa60a9160"
+        },
+        "keptAfterReload": [
+          {
+            "section": "punch-list",
+            "state": "chosen",
+            "from": "Site tablet"
+          },
+          {
+            "section": "punch-list",
+            "state": "not-chosen",
+            "from": "Office laptop"
+          }
+        ]
+      }
+    }
+  ],
+  "browserErrors": [],
+  "completedAt": "2026-10-29T10:51:29.819Z",
+  "result": "PASS"
+}
