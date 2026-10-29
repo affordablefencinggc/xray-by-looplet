@@ -16,11 +16,12 @@ const runRoot = resolve(packageRoot, `h1/browser/${mode}`);
 const mvaScript = readFileSync("C:/Users/danie/.agents/skills/multi-view-audit/inject.js", "utf8");
 const h0 = "dd2aac77d6136c7315c9a7183ed4e6e6f19b7951";
 const codeTip = "00bb53ac65667738f2f238d311d05e4722540506";
+const proofTip = "28ec9f495024c6afe785a342fc13a22c3091ad32";
 const sourcePath = "src/studio/industries/electrical/circuitRegistry.ts";
 const source = readFileSync(resolve(repoRoot, sourcePath), "utf8");
 const git = args => execFileSync("git", args, { cwd: repoRoot, encoding: "utf8", timeout: 30000 }).trim();
 const head = git(["rev-parse", "HEAD"]);
-assert.equal(head, codeTip, "browser proof must run from the committed N-01 H1 code tip");
+assert.equal(head, proofTip, "browser proof must run from the committed N-01 tip after latest-integration merge");
 if (red) assert.match(source, /const matchedCircuitId = reference\.circuitId;/, "expected-red mode requires the deliberate alias-resolution break");
 else assert.match(source, /aliasToCircuit\.get\(aliasKey\(document\.documentId, reference\.circuitId\)\)/, "green mode requires the restored alias resolver");
 
@@ -37,7 +38,7 @@ const results = {
   node: process.version,
   browser: "Playwright Chromium headless",
   baseUrl,
-  source: { branch: git(["branch", "--show-current"]), h0, codeTip: head, path: sourcePath, sha256: createHash("sha256").update(source).digest("hex"), expectedAliasResolverPresent: !red },
+  source: { branch: git(["branch", "--show-current"]), h0, codeTip, proofTip: head, path: sourcePath, sha256: createHash("sha256").update(source).digest("hex"), expectedAliasResolverPresent: !red },
   fixture: "Synthetic only: two circuits on DB-1, one drawing E-101, one schedule S-01, and E-101 alias OLD-C1 -> C1 with a synthetic source note.",
   runs: [],
   browserErrors: [],
