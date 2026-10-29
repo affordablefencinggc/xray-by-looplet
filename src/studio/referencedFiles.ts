@@ -69,12 +69,14 @@ export async function checkReferencedFiles(job: FencingJob, ports: ReferencedFil
   }
   const missing = entries.filter((e) => e.status !== "present");
   const summary = !entries.length ? "This project refers to no original files yet."
-    : missing.length ? `${missing.length} of ${entries.length} referenced files cannot be used: ${missing.map(problem).join("; ")}.`
-      : `All ${plural(entries.length, "referenced file")} ${entries.length === 1 ? "is" : "are"} stored on this device and match their recorded identity.`;
+    : missing.length ? `${missing.length} of ${plural(entries.length, "referenced file")} cannot be used: ${missing.map(problem).join("; ")}.`
+      : entries.length === 1 ? "The 1 referenced file is stored on this device and matches its recorded identity."
+        : `All ${entries.length} referenced files are stored on this device and match their recorded identity.`;
   return { projectId: job.id, entries, missing, summary };
 }
 
 /** The refusal shown when a backup is asked for while referenced files cannot be used: every one of them, not only the first. */
 export function missingFilesSentence(report: ReferencedFilesReport): string {
-  return `${plural(report.missing.length, "referenced file")} cannot be used: ${report.missing.map(problem).join("; ")}. Nothing was saved. Restore them from a backup that holds them, or remove what depends on them.`;
+  const them = report.missing.length === 1 ? "it" : "them";
+  return `${plural(report.missing.length, "referenced file")} cannot be used: ${report.missing.map(problem).join("; ")}. Nothing was saved. Restore ${them} from a backup that holds ${them}, or remove what depends on ${them}.`;
 }

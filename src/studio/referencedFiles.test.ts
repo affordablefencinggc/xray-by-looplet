@@ -73,3 +73,13 @@ test("the Backups dialog shows the check, and saving a backup runs it first and 
   assert.match(backups, /<ReferencedFiles job=\{job\} report=\{referenceReport\} onCheck=\{\(\) => void recheck\(job\.id\)\} \/>/);
   assert.match(backups, /const report = await checkReferencedFiles\(state\.job, referencePorts\(\)\);\s*if \(report\.missing\.length\) throw Error\(missingFilesSentence\(report\)\);/);
 });
+
+test("one referenced file reads as one: 'The referenced file is stored ... and matches its recorded identity'", async () => {
+  const j = job();
+  j.documents = j.documents.slice(0, 1);
+  const report = await checkReferencedFiles(j, ports());
+  assert.equal(report.summary, "The 1 referenced file is stored on this device and matches its recorded identity.");
+  const one = await checkReferencedFiles(j, ports({ "doc-a": "missing" }));
+  assert.equal(one.summary, "1 of 1 referenced file cannot be used: Ground plan.pdf is missing.");
+  assert.equal(missingFilesSentence(one), "1 referenced file cannot be used: Ground plan.pdf is missing. Nothing was saved. Restore it from a backup that holds it, or remove what depends on it.");
+});
