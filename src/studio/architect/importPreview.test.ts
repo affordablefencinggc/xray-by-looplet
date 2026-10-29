@@ -23,7 +23,7 @@ test("an external DXF is previewed as reference geometry: what it holds, its ext
   const candidate = await importDxf(SYNTHETIC_DXF, current.id);
   const preview = importPreview(candidate, current, "DXF");
   assert.equal(preview.kind, "reference");
-  assert.deepEqual(preview.holds, [{ label: "lines", count: 4 }, { label: "circles", count: 1 }, { label: "arcs", count: 1 }]);
+  assert.deepEqual(preview.holds.map((h) => [h.label, h.count]), [["lines", 4], ["circles", 1], ["arcs", 1]]);
   assert.deepEqual([preview.extent?.widthMm, preview.extent?.heightMm], [6000, 4000], "the outline is 6000 x 4000 mm; the circle and arc lie inside it");
   assert.ok(preview.skipped.some((s) => /^TEXT entities .* skipped\.$/.test(s)) && preview.skipped.some((s) => /^POINT entities .* skipped\.$/.test(s)), "skipped: " + preview.skipped.join(" | "));
   assert.equal(preview.replaces, "It replaces the current design (5 walls, 3 openings, 1 slab, 1 roof). Undo remains available.");
@@ -54,9 +54,31 @@ test("previewing changes nothing: the current design and the candidate are left 
 test("the import confirmation carries the drawn preview, and the dialog shows it above the two choices", () => {
   const exchange = readFileSync(new URL("./ArchitectCadExchange.tsx", import.meta.url), "utf8");
   const dialog = readFileSync(new URL("./useDesignConfirmation.tsx", import.meta.url), "utf8");
-  assert.match(exchange, /const preview = importPreview\(result, snapshot, isDwg \? "DWG" : "DXF"\);/);
+  assert.match(exchange, /const preview = importPreview\(/);
   assert.match(exchange, /<ImportPreviewFigure preview=\{preview\} \/>/);
   assert.match(exchange, /confirm: \(message: string, detail\?: ReactNode\) => Promise<boolean>;/);
   assert.match(dialog, /const confirmDesign = \(text: string, detail\?: ReactNode\) =>/);
   assert.match(dialog, /<p>\{message\.text\}<\/p>\s*\{message\.detail\}/);
+});
+
+test("after an import is confirmed the CAD footer is usable again: its busy state is cleared by identity, not only while the revision is unchanged", () => {
+  // The import itself changes the design revision, so a clear that required the starting revision never ran and the footer stayed "Converting CAD..." with every export disabled.
+  const exchange = readFileSync(new URL("./ArchitectCadExchange.tsx", import.meta.url), "utf8");
+  assert.match(exchange, /if \(mounted\.current\) setBusyOperation\(\(current\) => \(current === scope \? null : current\)\);/);
+  assert.doesNotMatch(exchange, /if \(operationIsCurrent\(scope\)\) setBusyOperation\(null\);/);
+});
+
+test("the preview counts read as words: one circle, two lines", async () => {
+  const current = demonstration("i13-current");
+  const preview = importPreview(await importDxf(SYNTHETIC_DXF, current.id), current, "DXF");
+  assert.deepEqual(preview.holds.map((h) => h.text), ["4 lines", "1 circle", "1 arc"]);
+  const own = importPreview(await importDxf(await exportDxf(demonstration("x")), current.id), current, "DXF");
+  assert.deepEqual(own.holds.map((h) => h.text), ["1 level", "5 walls", "3 doors and windows", "1 slab", "1 roof", "2 room tags", "4 dimensions"]);
+});
+
+test("the confirmation sentence does not repeat the counts or the skipped list; the preview lists what the file could not bring, not what the DWG conversion reported", () => {
+  const exchange = readFileSync(new URL("./ArchitectCadExchange.tsx", import.meta.url), "utf8");
+  assert.doesNotMatch(exchange, /" circles and "/);
+  assert.match(exchange, /const fileWarnings = \[\.\.\.result\.warnings\];/);
+  assert.match(exchange, /importPreview\(\{ \.\.\.result, warnings: fileWarnings \}, snapshot, isDwg \? "DWG" : "DXF"\)/);
 });

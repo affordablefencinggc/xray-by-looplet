@@ -14,7 +14,8 @@ export type ImportPreview = {
   source: ImportSource;
   /** "design": an unchanged X-Ray DXF restores its full parametric design; "reference": external vectors become reference lines, circles and arcs. */
   kind: "design" | "reference";
-  holds: { label: string; count: number }[];
+  /** `label` is a stable key; `text` is the count in words ("1 circle", "4 lines"). */
+  holds: { label: string; count: number; text: string }[];
   /** The drawing's extent in millimetres, or null when it holds nothing drawable. */
   extent: { min: Point; max: Point; widthMm: number; heightMm: number } | null;
   skipped: string[];
@@ -51,10 +52,11 @@ function describe(p: ArchitectProject) {
 export function importPreview(candidate: ImportCandidate, current: ArchitectProject, source: ImportSource): ImportPreview {
   const p = candidate.project;
   const items = candidate.parametric ? p.levels.flatMap((l) => primitives(p, l.id, "plan")) : referenceItems(p);
+  const held = (label: string, count: number, one: string, many = one + "s") => ({ label, count, text: count === 1 ? `1 ${one}` : `${count} ${many}` });
   const holds = candidate.parametric
-    ? [{ label: "levels", count: p.levels.length }, { label: "walls", count: p.walls.length }, { label: "doors and windows", count: p.openings.length }, { label: "slabs", count: p.slabs.length },
-      { label: "roofs", count: p.roofs.length }, { label: "room tags", count: p.roomTags.length }, { label: "dimensions", count: p.dimensions.length + (p.freeDimensions?.length ?? 0) }]
-    : [{ label: "lines", count: p.lines.length }, { label: "circles", count: p.circles.length }, { label: "arcs", count: p.arcs.length }];
+    ? [held("levels", p.levels.length, "level"), held("walls", p.walls.length, "wall"), held("doors and windows", p.openings.length, "door or window", "doors and windows"), held("slabs", p.slabs.length, "slab"),
+      held("roofs", p.roofs.length, "roof"), held("room tags", p.roomTags.length, "room tag"), held("dimensions", p.dimensions.length + (p.freeDimensions?.length ?? 0), "dimension")]
+    : [held("lines", p.lines.length, "line"), held("circles", p.circles.length, "circle"), held("arcs", p.arcs.length, "arc")];
   return {
     source,
     kind: candidate.parametric ? "design" : "reference",

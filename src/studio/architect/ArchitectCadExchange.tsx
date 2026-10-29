@@ -202,7 +202,8 @@ export function ArchitectCadExchange({
       else reportError(scope, error);
     } finally {
       if (pending.current?.scope === scope) pending.current = null;
-      if (operationIsCurrent(scope)) setBusyOperation(null);
+      // By identity: a confirmed import changes the design revision, so "current" would be false and the footer would stay busy for good.
+      if (mounted.current) setBusyOperation((current) => (current === scope ? null : current));
     }
   }
 
@@ -306,6 +307,8 @@ export function ArchitectCadExchange({
                 snapshot.id,
               );
               assertOperationCurrent(scope, signal);
+              // What the file itself could not bring (skipped entity types, bulges): the preview lists these as not imported.
+              const fileWarnings = [...result.warnings];
               if (isDwg) {
                 result.project.name = "Imported DWG reference geometry";
                 if (converted)
@@ -327,17 +330,12 @@ export function ArchitectCadExchange({
                   );
               }
               assertOperationCurrent(scope, signal);
+              // The counts and what was not imported are in the preview below; the sentence keeps only what the DWG conversion itself reported.
               const summary = result.parametric
                 ? "This restores the X-Ray parametric design."
-                : result.project.lines.length +
-                  " lines, " +
-                  result.project.circles.length +
-                  " circles and " +
-                  result.project.arcs.length +
-                  " arcs. " +
-                  result.warnings.join(" ");
+                : [...result.warnings.filter((w) => !fileWarnings.includes(w)), "What this file holds and what was not imported are shown below."].join(" ");
               // I-13: the confirmation shows what the file would bring, drawn, before anything is replaced; Cancel drops the candidate and the design stays as it was.
-              const preview = importPreview(result, snapshot, isDwg ? "DWG" : "DXF");
+              const preview = importPreview({ ...result, warnings: fileWarnings }, snapshot, isDwg ? "DWG" : "DXF");
               if (
                 !(await confirm(
                   summary +

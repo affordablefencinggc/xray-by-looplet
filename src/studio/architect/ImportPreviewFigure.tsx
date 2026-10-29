@@ -14,7 +14,7 @@ export function ImportPreviewFigure({ preview }: { preview: ImportPreview }) {
       ) : <p>Nothing drawable.</p>}
       <figcaption>
         <p data-import-kind={preview.kind}>{preview.kind === "design" ? `This ${preview.source} restores an X-Ray design.` : `This ${preview.source} becomes reference geometry, not walls or rooms.`}{e ? ` Extent ${e.widthMm.toLocaleString("en-AU")} x ${e.heightMm.toLocaleString("en-AU")} mm.` : ""}</p>
-        <ul className="import-preview-holds">{preview.holds.map((h) => <li key={h.label} data-holds={h.label}><strong>{h.count}</strong> {h.label}</li>)}</ul>
+        <ul className="import-preview-holds">{preview.holds.map((h) => <li key={h.label} data-holds={h.label} data-count={h.count}>{h.text}</li>)}</ul>
         {preview.skipped.length > 0 && <>
           <p className="import-preview-heading">Not imported</p>
           <ul data-import-skipped="">{preview.skipped.map((s) => <li key={s}>{s}</li>)}</ul>
