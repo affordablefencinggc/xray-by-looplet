@@ -18,6 +18,7 @@ if (outputIndex < 0 || !process.argv[outputIndex + 1]) throw new Error("Pass --o
 const output = resolve(process.argv[outputIndex + 1]);
 const mvaPath = "C:/Users/danie/.codex/skills/multi-view-audit/inject.js";
 const mvaSource = readFileSync(mvaPath, "utf8");
+const implementationPatch = readFileSync(join(proof, "h1", "implementation.patch"));
 const digest = (value) => createHash("sha256").update(value).digest("hex");
 const git = (...args) => execFileSync("git", args, { cwd: repo, encoding: "utf8" }).trim();
 const sourceCommit = git("rev-parse", "HEAD");
@@ -34,6 +35,7 @@ const evidence = {
   sourceBranch: git("branch", "--show-current"),
   sourceCommit,
   productCodeCommit: expectRed ? "c81c9a84b3891defa976cb535394a8eb88288e02" : "8adbbf907176fd3043b9d3c5a2b8d96afa32f10a",
+  implementationPatchSha256: digest(implementationPatch),
   harnessSha256: digest(readFileSync(fileURLToPath(import.meta.url))),
   trackedTreeClean,
   untrackedArtifactCount: statusLines.filter((line) => line.startsWith("??")).length,
