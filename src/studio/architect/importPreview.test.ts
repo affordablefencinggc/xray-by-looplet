@@ -82,3 +82,11 @@ test("the confirmation sentence does not repeat the counts or the skipped list; 
   assert.match(exchange, /const fileWarnings = \[\.\.\.result\.warnings\];/);
   assert.match(exchange, /importPreview\(\{ \.\.\.result, warnings: fileWarnings \}, snapshot, isDwg \? "DWG" : "DXF"\)/);
 });
+
+test("the extent covers a circle's full diameter, not only its centre", async () => {
+  const current = demonstration("i13-current");
+  const circleOnly = ["0", "SECTION", "2", "HEADER", "9", "$INSUNITS", "70", "4", "0", "ENDSEC", "0", "SECTION", "2", "ENTITIES",
+    "0", "CIRCLE", "8", "0", "10", "1000", "20", "1000", "30", "0", "40", "750", "0", "ENDSEC", "0", "EOF", ""].join("\n");
+  const preview = importPreview(await importDxf(circleOnly, current.id), current, "DXF");
+  assert.deepEqual([preview.extent?.widthMm, preview.extent?.heightMm], [1500, 1500]);
+});
