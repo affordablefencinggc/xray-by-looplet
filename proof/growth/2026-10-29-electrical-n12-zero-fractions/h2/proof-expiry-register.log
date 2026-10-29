@@ -59,20 +59,22 @@ E-15  stale     changed since 66424b8b: src/studio/pricing/PreliminariesSection.
 E-11  current   code unchanged since 60daad7c
 E-01  current   code unchanged since 60daad7c
 E-02  current   code unchanged since 60daad7c
-X-12  current   code unchanged since 07a71cc8
+X-12  current   code unchanged since 05643554
 X-10  stale     changed since 1f0e5f71: src/lib/architectAi.server.test.ts, src/lib/architectAi.server.ts, src/lib/assistantAi.server.test.ts, src/lib/assistantAi.server.ts, src/lib/materialAi.server.test.ts, src/lib/materialAi.server.ts, src/lib/minimaxAi.server.test.ts, src/lib/minimaxAi.server.ts, src/lib/pricingResearch.server.test.ts, src/lib/pricingResearch.server.ts, src/lib/secretBoundary.test.ts, src/lib/secretBoundary.ts
+        56f4f9842 fix(X-11): the usage cap holds against what the provider counts: a capped request's input is the provider's own count where it gives one before sending (web Gemini, countTokens), otherwise its size in UTF-8 bytes, which a byte-level tokenizer never exceeds; the basis is saved in the task record (review finding 10)
         4263aa15f test(X-11): the MiniMax route sends the bounded output limit as max_tokens
         efc55c2b3 test(secrets): a run of digits alone is not a piece of a key (X-10, review finding 5) # checkpoint: x10-review-test
         90069ccb8 fix(replay): a ledger of executed call IDs and drawings kept beside the shortened transcript, labels renamed with their references in the fingerprint, only a failed connection marked retryable (X-14, review findings 1, 7 and 8) # checkpoint: x14-review-fixes
         8b55109c1 fix(secrets): the render route gets the full secret check; key pieces only from single-layer spellings and never digits alone, so number lists are not refused (X-10, review findings 2 and 5) # checkpoint: x10-review-fixes
         15150ce28 test(secrets): write the zero-width separator as an escape, not a raw invisible character # checkpoint: x10-h0b
-        eee0a8029 feat(retry): bounded visible retry after a provider outage and a refusal to repeat a saved drawing sent under a new call ID (X-14) # checkpoint: x14-h0
-X-13  current   code unchanged since ea5de14b
-X-11  current   code unchanged since 07a71cc8
-X-14  current   code unchanged since 07a71cc8
+X-13  current   code unchanged since 05643554
+X-11  stale     changed since 07a71cc8: src/lib/assistantAi.server.test.ts, src/lib/assistantAi.server.ts, src/routes/api.assistant-ai.ts, src/studio/assistant/capBound.test.ts, src/studio/assistant/contract.ts, src/studio/assistant/providerRetry.ts, src/studio/assistant/transport.ts, src/studio/assistant/usageCost.ts, src/studio/assistant/useAssistantChat.ts, src/studio/assistant/workPacketRuntime.ts
+        56f4f9842 fix(X-11): the usage cap holds against what the provider counts: a capped request's input is the provider's own count where it gives one before sending (web Gemini, countTokens), otherwise its size in UTF-8 bytes, which a byte-level tokenizer never exceeds; the basis is saved in the task record (review finding 10)
+        47d2ea84e fix(X-12): a rejection whose journal save meets a compare-and-swap conflict is retried after reading the task again (up to 3 tries); if it still fails the chat says the task was found but the rejection could not be recorded (review finding 7)
+X-14  current   code unchanged since 05643554
 X-06  current   code unchanged since 7c8da890
 X-07  current   code unchanged since 07a71cc8
-X-08  current   code unchanged since 7c8da890
+X-08  current   code unchanged since 05643554
 Q-02  stale     changed since 75db2492: scripts/smoke-all-screens.mjs, scripts/smoke-screens-lib.mjs, scripts/smoke-screens-lib.test.mjs
         f3ad23d8b fix(q02): an application that is gone after its state was set up is a reported failure, not a crash of the gate
         97fab00ee fix(q02): the gate closes a drawer that stays open after Escape, so later dialogs are captured without it
@@ -118,7 +120,8 @@ U-11  stale     changed since f3359398: src/studio/SettingsRail.tsx
         b962107aa test(storage): a register of every cancellable operation and of every file chooser; the cancel and hostile-file paths that had no test are driven; a wrong file is refused in words
         92d755ceb fix(storage): a damaged scale note or a full browser is said in words when Apply scale is clicked; an unsaved display choice is carried by the next save; the source takeoff refusal sits beside its button
         19263f5f8 fix(storage): a window that was away cannot put older settings, framing choices, recipe decisions or BOM state over a newer copy; typed work survives Retry restore; refusals say why
-U-04  fresh     code unchanged since a70954ea
+U-04  stale     changed since a70954ea: src/studio/DocumentPreview.tsx, src/studio/documentPreview.test.ts
+        87ddeac02 fix(plan-trace): a page chosen before See it in 3D is traced and kept; each sheet tag is shown against its opening; a page's blob: URL outlives the image loading it # checkpoint: ruffles-p20-h0
 U-03  fresh     code unchanged since d2532d4f
 U-06  stale     changed since b13d9c82: src/studio/architect/architect.css
         76d66abd0 feat(C-07, U-10): window and crossing selection on the plan, shift to add and control to toggle, Select all of a kind, batch edit and batch delete that list what they will change before they change it
@@ -140,6 +143,7 @@ Z-12  stale     changed since b13d9c82: scripts/proof-expiry-lib.mjs, scripts/pr
         289a807ee fix(proof): the register-wide expiry check reads plural 'Code commits' citations and judges a row against the newest commit cited
         e6fe47a50 Merge w-plan feature/plan-opening-evidence (windows read from drawn glazing) # checkpoint: merge-w-plan
 Z-08  stale     changed since e66bb627: src/lib/credentialShapes.test.ts, src/lib/credentialShapes.ts, src/studio/assistant/transport.ts
+        56f4f9842 fix(X-11): the usage cap holds against what the provider counts: a capped request's input is the provider's own count where it gives one before sending (web Gemini, countTokens), otherwise its size in UTF-8 bytes, which a byte-level tokenizer never exceeds; the basis is saved in the task record (review finding 10)
         40293b461 fix(retry): a JSON error that does not say whether trying again can help is not guessed at; keep the X-13 regression run # checkpoint: x14-h0b
         f23873448 test: tighten three tests that stayed green when their fix was broken (JWT as a whole, a key straddling the diagnostics line limit, operation labels in the drawing fingerprint) # checkpoint: weak-tests
         eee0a8029 feat(retry): bounded visible retry after a provider outage and a refusal to repeat a saved drawing sent under a new call ID (X-14) # checkpoint: x14-h0
@@ -238,7 +242,7 @@ R-07  stale     changed since b13d9c82: src/studio/SourceBuildingViewer.tsx, src
         3dda57778 test(storage): U-11 the unit choice is a display preference key, not a data store
         012c405c0 fix(R-10/R-11/R-13): preserve invalid review archives # checkpoint: R10-R13-store-h0
 
-19 verified rows: 19 current, 0 expired, 0 unpinned. 39 partial rows with a pinned proof: 3 fresh, 36 stale (they still say partial; what they were proved against has moved).
+18 verified rows: 18 current, 0 expired, 0 unpinned. 40 partial rows with a pinned proof: 2 fresh, 38 stale (they still say partial; what they were proved against has moved).
 
 Ticked rows outside the pricing-rows package (judged from the code commit and files their register text names):
 
