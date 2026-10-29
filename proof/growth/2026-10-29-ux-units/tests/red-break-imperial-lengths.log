@@ -1,0 +1,23 @@
+Break 1 at 254ce45e9: lengths ignore the imperial choice
+-  if (system === "metric") return `${metres.toFixed(2)} m`;
++  if (system === "metric" || true) return `${metres.toFixed(2)} m`;
+== units
+not ok 3 - imperial lengths show feet and inches to the nearest sixteenth, fractions reduced, carrying into the next foot
+not ok 5 - a quantity in a takeoff unit is shown in the chosen system; counts never change
+# pass 8
+# fail 2
+== TakeoffItemsView
+    not ok 4 - U-11: with imperial chosen, the same item shows feet and inches and square feet; the stored figures are untouched
+not ok 1 - TakeoffItemsView
+# pass 20
+# fail 1
+== traceEditorPanel
+    not ok 3 - U-11: with imperial chosen the run's gross, gate deduction and net show in feet and inches
+not ok 1 - trace editor panel
+# pass 4
+# fail 1
+== MarkupQuantity
+    not ok 4 - U-11: with imperial chosen, a measured length shows feet and inches and an area square feet; metric is unchanged
+not ok 1 - MarkupQuantity
+# pass 6
+# fail 1
