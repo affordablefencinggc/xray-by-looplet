@@ -273,4 +273,6 @@ test("Estimate shows the removal section beside the apply section, with its prev
   assert.equal((host.match(/\{removal\}/g) ?? []).length, 2, "shown both when an apply is possible and when it is not");
   for (const wanted of ["Preview removal", "Keep this line", "Undo last removal", "applyPriceBookRemoval(library, plan, undefined, { archive: archive && !plan.archiveBlocked })", "undoPriceBookRemoval(library)",
     "removalHistory(library)", "data-removal-history", "Archive the book after removing"]) assert.ok(section.includes(wanted), wanted);
+  // The archive checkbox sits directly in the section, not in a line card; it is sized like the keep checkboxes (it drew as a 44 px box).
+  assert.match(readFileSync(new URL("./priceBooks.css", import.meta.url), "utf8"), /\.price-review label\.price-keep input\[type="checkbox"\] \{ width: 22px; height: 22px;/);
 });
