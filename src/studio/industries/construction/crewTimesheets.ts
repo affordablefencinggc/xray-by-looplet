@@ -21,6 +21,10 @@ const entrySchema = z.object({
   workDate: calendarDate,
   costCode: text,
   hours,
+  // Who approved the hours and when. Both or neither; an approval counts only when it is by someone other than the
+  // worker and dated on or after the day worked. Without one the hours are shown but not counted as approved.
+  approvedBy: text.optional(),
+  approvedOn: calendarDate.optional(),
 }).strict();
 
 const outputSchema = z.object({
@@ -40,12 +44,15 @@ export type TimesheetIssue =
   | { kind: "worker-over-24-hours-in-a-day"; worker: string; workDate: string; totalHours: number }
   | { kind: "same-worker-day-and-code-twice"; worker: string; workDate: string; costCode: string }
   | { kind: "output-for-unknown-cost-code"; costCode: string }
-  | { kind: "duplicate-output-cost-code"; costCode: string };
+  | { kind: "duplicate-output-cost-code"; costCode: string }
+  | { kind: "approved-before-worked"; entryId: string; workDate: string; approvedOn: string }
+  | { kind: "self-approved"; entryId: string; worker: string }
+  | { kind: "approval-incomplete"; entryId: string };
 
 /**
  * Totals crew hours per worker-day and per cost code in exact hundredths, and derives productivity
- * (installed quantity per hour) only where both hours and an installed quantity were recorded; an
- * unrecorded quantity leaves productivity null, never zero. A worker's hours over 24 in one day are
+ * (installed quantity per approved hour) only where an installed quantity was recorded and some hours
+ * are approved; otherwise productivity is null, never zero. Unapproved hours are still totalled and shown. A worker's hours over 24 in one day are
  * reported but still counted, so the figure is visible rather than dropped. Names match as exact text.
  */
 export function summariseTimesheets(input: unknown) {
@@ -55,6 +62,7 @@ export function summariseTimesheets(input: unknown) {
   const ids = new Set<string>();
   const perWorkerDay = new Map<string, number>();
   const perCode = new Map<string, number>();
+  const approvedPerCode = new Map<string, number>();
   const seenWorkerDayCode = new Set<string>();
   const reportedWorkerDayCode = new Set<string>();
   for (const entry of parsed.entries) {
@@ -67,6 +75,14 @@ export function summariseTimesheets(input: unknown) {
     const dayKey = `${entry.worker}\u0000${entry.workDate}`;
     perWorkerDay.set(dayKey, (perWorkerDay.get(dayKey) ?? 0) + centiHours);
     perCode.set(entry.costCode, (perCode.get(entry.costCode) ?? 0) + centiHours);
+    let isApproved = false;
+    if ((entry.approvedBy === undefined) !== (entry.approvedOn === undefined)) issues.push({ kind: "approval-incomplete", entryId: entry.entryId });
+    else if (entry.approvedBy !== undefined && entry.approvedOn !== undefined) {
+      if (entry.approvedOn < entry.workDate) issues.push({ kind: "approved-before-worked", entryId: entry.entryId, workDate: entry.workDate, approvedOn: entry.approvedOn });
+      else if (entry.approvedBy === entry.worker) issues.push({ kind: "self-approved", entryId: entry.entryId, worker: entry.worker });
+      else isApproved = true;
+    }
+    if (isApproved) approvedPerCode.set(entry.costCode, (approvedPerCode.get(entry.costCode) ?? 0) + centiHours);
     const triple = `${dayKey}\u0000${entry.costCode}`;
     if (seenWorkerDayCode.has(triple) && !reportedWorkerDayCode.has(triple)) {
       issues.push({ kind: "same-worker-day-and-code-twice", worker: entry.worker, workDate: entry.workDate, costCode: entry.costCode });
@@ -94,13 +110,16 @@ export function summariseTimesheets(input: unknown) {
   const byCostCode = [...perCode.entries()].map(([costCode, totalCenti]) => {
     const output = outputs.get(costCode);
     const installedQty = output?.installedMilli == null ? null : output.installedMilli / 1000;
+    const approvedCenti = approvedPerCode.get(costCode) ?? 0;
     return {
       costCode,
       totalHours: totalCenti / 100,
+      approvedHours: approvedCenti / 100,
+      unapprovedHours: (totalCenti - approvedCenti) / 100,
       unit: output?.unit ?? null,
       installedQty,
-      // Quantity per hour, only when a quantity was recorded. Hours are always positive here.
-      productivityPerHour: installedQty === null ? null : installedQty / (totalCenti / 100),
+      // Quantity per approved hour, only when a quantity was recorded and some hours are approved; otherwise null.
+      productivityPerHour: installedQty === null || approvedCenti === 0 ? null : installedQty / (approvedCenti / 100),
     };
   });
 
@@ -109,6 +128,7 @@ export function summariseTimesheets(input: unknown) {
     label: TIMESHEET_LABEL,
     ruleset: "construction-crew-timesheets-v1" as const,
     totalHours: [...perCode.values()].reduce((sum, value) => sum + value, 0) / 100,
+    approvedHours: [...approvedPerCode.values()].reduce((sum, value) => sum + value, 0) / 100,
     byCostCode,
     issues,
   };

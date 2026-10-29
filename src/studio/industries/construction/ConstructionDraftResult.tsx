@@ -79,18 +79,18 @@ export function ConstructionDraftResult({ result }: { result: ConstructionFormRe
 
     {result.crewTimesheets && <div data-construction-section="crew-timesheets">
       <h3>Crew timesheets</h3>
-      <p>{result.crewTimesheets.totalHours} hours in total.</p>
+      <p>{result.crewTimesheets.totalHours} hours in total, {result.crewTimesheets.approvedHours} approved.</p>
       <div className="industry-table-wrap" tabIndex={0} role="region" aria-label="Hours by cost code"><table>
         <caption>Hours and productivity for each cost code</caption>
-        <thead><tr><th>Cost code</th><th>Hours</th><th>Unit</th><th>Installed</th><th>Per hour</th></tr></thead>
-        <tbody>{result.crewTimesheets.byCostCode.map((row) => <tr key={row.costCode}>
-          <td>{row.costCode}</td><td>{row.totalHours}</td><td>{row.unit ?? "Unknown"}</td>
-          <td>{row.installedQty === null ? "Unknown" : row.installedQty}</td>
+        <thead><tr><th>Cost code</th><th>Hours</th><th>Approved</th><th>Not approved</th><th>Unit</th><th>Installed</th><th>Per approved hour</th></tr></thead>
+        <tbody>{result.crewTimesheets.byCostCode.map((row) => <tr key={row.costCode} data-timesheet-code={row.costCode}>
+          <td>{row.costCode}</td><td>{row.totalHours}</td><td>{row.approvedHours}</td><td>{row.unapprovedHours}</td><td>{row.unit ?? "Unknown"}</td>
+          <td>{row.installedQty === null ? "Unknown" : row.installedQty}{row.installedFrom ? ` (measured: ${row.installedFrom.takeoffName})` : ""}</td>
           <td>{row.productivityPerHour === null ? "Unknown" : Number(row.productivityPerHour.toFixed(3))}</td>
         </tr>)}</tbody>
       </table></div>
       {issueList(result.crewTimesheets.issues)}
-      <p className="industry-note">Hours are added in exact hundredths. Productivity is the installed quantity divided by the hours and only appears where you entered an installed quantity: otherwise it is Unknown, not zero. These total what you typed; they do not verify attendance or work done.</p>
+      <p className="industry-note">Hours are added in exact hundredths. Productivity is the installed quantity divided by the approved hours: it is Unknown, not zero, without an installed quantity or approved hours. A linked cost code reads its installed quantity from the project's takeoff, counting only measurements on a locked scale on the verified source drawing. An approval is a typed name and date, not a sign-in; nothing verifies attendance or work done.</p>
     </div>}
 
     {result.siteSafety && <div data-construction-section="site-safety">

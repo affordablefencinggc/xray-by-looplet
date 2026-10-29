@@ -122,6 +122,22 @@ export function constructionIssueSentence(issue: Issue): string {
       return `Claim ${num(issue.claimNumber)} states less complete for item ${num(issue.itemCode)} than the claim before it. The fall is shown as a negative amount.`;
     case "claimed-more-than-contract":
       return `Claim ${num(issue.claimNumber)} states more complete for item ${num(issue.itemCode)} than the contract quantity. It is shown, not capped.`;
+    case "approved-before-worked":
+      return `Timesheet entry ${num(issue.entryId)} is dated as approved on ${num(issue.approvedOn)}, before the work on ${num(issue.workDate)}. Its hours are not counted as approved.`;
+    case "self-approved":
+      return `Timesheet entry ${num(issue.entryId)} is approved by ${num(issue.worker)}, the worker it is for. Its hours are not counted as approved.`;
+    case "approval-incomplete":
+      return `Timesheet entry ${num(issue.entryId)} has only part of an approval: enter both who approved it and the date. Its hours are not counted as approved.`;
+    case "output-takeoff-item-missing":
+      return `Cost code ${num(issue.costCode)} was linked to a takeoff item that is no longer in the project, so its installed quantity is unknown.`;
+    case "output-unit-differs-from-takeoff":
+      return `Cost code ${num(issue.costCode)} is in ${num(issue.unit)} but takeoff item ${num(issue.takeoffName)} measures in ${num(issue.takeoffUnit)}, so its installed quantity is not used and nothing is converted.`;
+    case "output-measured-evidence-unavailable":
+      return `Cost code ${num(issue.costCode)} cannot read its installed quantity from the project's takeoff: ${num(issue.reason)}`;
+    case "output-nothing-measured":
+      return `Takeoff item ${num(issue.takeoffName)} measures nothing yet, so the installed quantity for cost code ${num(issue.costCode)} is unknown.`;
+    case "output-measurements-not-counted":
+      return `Takeoff item ${num(issue.takeoffName)} has ${num(issue.count)} ${Number(issue.count) === 1 ? "measurement that is" : "measurements that are"} not counted yet, so the installed quantity for cost code ${num(issue.costCode)} leaves ${Number(issue.count) === 1 ? "it" : "them"} out.`;
     case "claimed-more-than-measured":
       return `Claim ${num(issue.claimNumber)} claims ${num(issue.claimedQty)} ${num(issue.unit)} of item ${num(issue.itemCode)} to date, more than the ${num(issue.measuredQty)} ${num(issue.unit)} measured for takeoff item ${num(issue.takeoffName)} in the project's takeoff.`;
     case "takeoff-item-missing":

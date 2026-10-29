@@ -58,8 +58,10 @@ const deliveryOrderLineForm = z.object({ orderId: text, itemCode: text, unit: te
 const deliveryDocketForm = z.object({ docketNumber: text, orderId: text, deliveredOn: text, receivedBy: text }).strict();
 const deliveryDocketLineForm = z.object({ docketNumber: text, itemCode: text, unit: text, deliveredQty: text, rejectedQty: text }).strict();
 
-const timesheetEntryForm = z.object({ entryId: text, worker: text, workDate: text, costCode: text, hours: text }).strict();
-const timesheetOutputForm = z.object({ costCode: text, unit: text, installedQty: text }).strict();
+// approvedBy and approvedOn record who approved the hours and when; takeoffItemId links a cost code's installed quantity to
+// one of the project's takeoff items. All default to empty so a draft saved before them opens unapproved and unlinked.
+const timesheetEntryForm = z.object({ entryId: text, worker: text, workDate: text, costCode: text, hours: text, approvedBy: text.default(""), approvedOn: text.default("") }).strict();
+const timesheetOutputForm = z.object({ costCode: text, unit: text, installedQty: text, takeoffItemId: text.default("") }).strict();
 
 const safetyPermitForm = z.object({
   permitId: text, permitType: text, holder: text, validFrom: text, validTo: text, conditions: text, acknowledgedConditions: text, issuedBy: text,
@@ -170,8 +172,8 @@ export const createEmptyConstructionDeliveryOrder = (): ConstructionForm["delive
 export const createEmptyConstructionDeliveryOrderLine = (): ConstructionForm["deliveryOrderLines"][number] => ({ orderId: "", itemCode: "", unit: "", orderedQty: "" });
 export const createEmptyConstructionDeliveryDocket = (): ConstructionForm["deliveryDockets"][number] => ({ docketNumber: "", orderId: "", deliveredOn: "", receivedBy: "" });
 export const createEmptyConstructionDeliveryDocketLine = (): ConstructionForm["deliveryDocketLines"][number] => ({ docketNumber: "", itemCode: "", unit: "", deliveredQty: "", rejectedQty: "" });
-export const createEmptyConstructionTimesheetEntry = (): ConstructionForm["timesheetEntries"][number] => ({ entryId: "", worker: "", workDate: "", costCode: "", hours: "" });
-export const createEmptyConstructionTimesheetOutput = (): ConstructionForm["timesheetOutputs"][number] => ({ costCode: "", unit: "", installedQty: "" });
+export const createEmptyConstructionTimesheetEntry = (): ConstructionForm["timesheetEntries"][number] => ({ entryId: "", worker: "", workDate: "", costCode: "", hours: "", approvedBy: "", approvedOn: "" });
+export const createEmptyConstructionTimesheetOutput = (): ConstructionForm["timesheetOutputs"][number] => ({ costCode: "", unit: "", installedQty: "", takeoffItemId: "" });
 export const createEmptyConstructionSafetyPermit = (): ConstructionForm["safetyPermits"][number] => ({ permitId: "", permitType: "", holder: "", validFrom: "", validTo: "", conditions: "", acknowledgedConditions: "", issuedBy: "" });
 export const createEmptyConstructionSafetyWork = (): ConstructionForm["safetyWork"][number] => ({ workId: "", description: "", workDate: "", requiredPermitTypes: "" });
 export const createEmptyConstructionSafetyObservation = (): ConstructionForm["safetyObservations"][number] => ({ observationId: "", raisedOn: "", raisedBy: "", severity: "low", description: "", correctiveActionDueOn: "", closedOn: "", closedBy: "", evidenceSha256: "" });
@@ -361,13 +363,27 @@ export type ConstructionClaimsResult = Omit<ReturnType<typeof summariseProgressC
   measured: ConstructionClaimMeasured[];
 };
 
+/** Where a cost code's installed quantity came from when it is read from the project's takeoff. */
+export type ConstructionTimesheetInstalledFrom = { takeoffItemId: string; takeoffName: string; documentName: string | null; countedMeasurements: number };
+export type ConstructionTimesheetBindingIssue =
+  | { kind: "output-takeoff-item-missing"; costCode: string; takeoffItemId: string }
+  | { kind: "output-unit-differs-from-takeoff"; costCode: string; unit: string; takeoffUnit: string; takeoffName: string }
+  | { kind: "output-measured-evidence-unavailable"; costCode: string; reason: string }
+  | { kind: "output-nothing-measured"; costCode: string; takeoffName: string }
+  | { kind: "output-measurements-not-counted"; costCode: string; takeoffName: string; count: number };
+type TimesheetSummary = ReturnType<typeof summariseTimesheets>;
+export type ConstructionTimesheetResult = Omit<TimesheetSummary, "issues" | "byCostCode"> & {
+  issues: Array<TimesheetSummary["issues"][number] | ConstructionTimesheetBindingIssue>;
+  byCostCode: Array<TimesheetSummary["byCostCode"][number] & { installedFrom: ConstructionTimesheetInstalledFrom | null }>;
+};
+
 export type ConstructionFormResult = {
   rfiRegister: ConstructionRfiResult | null;
   submittalRegister: ReturnType<typeof checkSubmittalRegister> | null;
   inspectionTestPlan: ReturnType<typeof checkInspectionTestPlan> | null;
   asBuiltMarkup: ReturnType<typeof checkAsBuiltMarkup> | null;
   deliveryReceiving: ReturnType<typeof checkDeliveryReceiving> | null;
-  crewTimesheets: ReturnType<typeof summariseTimesheets> | null;
+  crewTimesheets: ConstructionTimesheetResult | null;
   siteSafety: ReturnType<typeof checkSiteSafety> | null;
   progressClaims: ConstructionClaimsResult | null;
   temporaryWorksAndLifts: ReturnType<typeof checkTemporaryWorksAndLifts> | null;
@@ -617,32 +633,54 @@ export function calculateConstructionForm(form: unknown, records: IndustryProjec
       }),
     });
   };
-  const timesheetEntryRows = parsed.timesheetEntries.filter((entry) => !rowIsBlank([entry.entryId, entry.worker, entry.workDate, entry.costCode, entry.hours]));
-  const timesheetOutputRows = parsed.timesheetOutputs.filter((entry) => !rowIsBlank([entry.costCode, entry.unit, entry.installedQty]));
-  const crewTimesheets = (): ReturnType<typeof summariseTimesheets> | null => {
+  const timesheetEntryRows = parsed.timesheetEntries.filter((entry) => !rowIsBlank([entry.entryId, entry.worker, entry.workDate, entry.costCode, entry.hours, entry.approvedBy, entry.approvedOn]));
+  const timesheetOutputRows = parsed.timesheetOutputs.filter((entry) => !rowIsBlank([entry.costCode, entry.unit, entry.installedQty, entry.takeoffItemId]));
+  const crewTimesheets = (): ConstructionTimesheetResult | null => {
     if (timesheetEntryRows.length === 0 && timesheetOutputRows.length === 0) return null;
     if (timesheetEntryRows.length === 0) throw Error("Crew timesheets: enter at least one timesheet entry.");
-    return summariseTimesheets({
+    const bindingIssues: ConstructionTimesheetBindingIssue[] = [];
+    const installedFrom = new Map<string, ConstructionTimesheetInstalledFrom>();
+    const summary = summariseTimesheets({
       entries: timesheetEntryRows.map((entry, index) => {
         const label = `Timesheet entry ${index + 1}`;
+        const approvedBy = entry.approvedBy.trim();
+        const approvedOn = entry.approvedOn.trim() === "" ? undefined : dateFrom(entry.approvedOn, `${label} approved date`);
         return {
           entryId: requiredText(entry.entryId, `${label} id`),
           worker: requiredText(entry.worker, `${label} worker`),
           workDate: dateFrom(entry.workDate, `${label} date`),
           costCode: requiredText(entry.costCode, `${label} cost code`),
           hours: hoursFrom(entry.hours, `${label} hours`),
+          ...(approvedBy === "" ? {} : { approvedBy }),
+          ...(approvedOn === undefined ? {} : { approvedOn }),
         };
       }),
       outputs: timesheetOutputRows.map((entry, index) => {
         const label = `Output ${index + 1}`;
+        const costCode = requiredText(entry.costCode, `${label} cost code`);
+        const unit = requiredText(entry.unit, `${label} unit`);
+        const takeoffItemId = entry.takeoffItemId.trim();
+        if (takeoffItemId !== "") {
+          // A linked cost code takes its installed quantity from the project's takeoff only: what is typed is not used.
+          const found = records.takeoff?.items.find((candidate) => candidate.itemId === takeoffItemId);
+          if (!records.takeoff || !found) { bindingIssues.push({ kind: "output-takeoff-item-missing", costCode, takeoffItemId }); return { costCode, unit }; }
+          if (found.unit !== unit) { bindingIssues.push({ kind: "output-unit-differs-from-takeoff", costCode, unit, takeoffUnit: found.unit, takeoffName: found.name }); return { costCode, unit }; }
+          if (records.takeoff.unavailableReason) { bindingIssues.push({ kind: "output-measured-evidence-unavailable", costCode, reason: records.takeoff.unavailableReason }); return { costCode, unit }; }
+          const measuredMilli = Math.round(found.measuredQty * 1000);
+          if (found.notCounted > 0) bindingIssues.push({ kind: "output-measurements-not-counted", costCode, takeoffName: found.name, count: found.notCounted });
+          if (measuredMilli <= 0) { bindingIssues.push({ kind: "output-nothing-measured", costCode, takeoffName: found.name }); return { costCode, unit }; }
+          installedFrom.set(costCode, { takeoffItemId, takeoffName: found.name, documentName: records.takeoff.documentName, countedMeasurements: found.countedMeasurements });
+          return { costCode, unit, installedQty: measuredMilli / 1000 };
+        }
         const installed = entry.installedQty.trim() === "" ? undefined : quantityFrom(entry.installedQty, `${label} installed quantity`, false);
-        return {
-          costCode: requiredText(entry.costCode, `${label} cost code`),
-          unit: requiredText(entry.unit, `${label} unit`),
-          ...(installed === undefined ? {} : { installedQty: installed }),
-        };
+        return { costCode, unit, ...(installed === undefined ? {} : { installedQty: installed }) };
       }),
     });
+    return {
+      ...summary,
+      issues: [...summary.issues, ...bindingIssues],
+      byCostCode: summary.byCostCode.map((row) => ({ ...row, installedFrom: installedFrom.get(row.costCode) ?? null })),
+    };
   };
   const permitRows = parsed.safetyPermits.filter((entry) => !rowIsBlank([entry.permitId, entry.permitType, entry.holder, entry.validFrom, entry.validTo, entry.conditions, entry.acknowledgedConditions, entry.issuedBy]));
   const workRows = parsed.safetyWork.filter((entry) => !rowIsBlank([entry.workId, entry.description, entry.workDate, entry.requiredPermitTypes]));

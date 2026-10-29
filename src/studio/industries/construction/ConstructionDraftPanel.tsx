@@ -305,7 +305,10 @@ export function ConstructionDraftPanel({ value, onChange, disabled, projectRecor
 
     <fieldset disabled={disabled}>
       <legend>Crew timesheets</legend>
-      <p className="industry-note">List each entry with the worker, date, cost code and hours (up to two decimals, no more than 24 in one entry). Then, for each cost code you want productivity for, the unit and the installed quantity from the progress record. Leave the installed quantity blank if you do not have it: productivity then shows Unknown, not zero.</p>
+      <p className="industry-note">List each entry with the worker, date, cost code and hours (up to two decimals, no more than 24 in one entry), and who approved the hours and when. Only hours approved by someone other than the worker, on or after the day worked, count towards productivity; the rest are shown as not approved. Then, for each cost code you want productivity for, link the takeoff item that measures the installed work, or type the unit and installed quantity. Without an installed quantity or approved hours, productivity shows Unknown, not zero.</p>
+      <p className="industry-note" data-timesheet-takeoff-note="true">{takeoffItems.length > 0
+        ? `A cost code can take its installed quantity from one of the ${takeoffItems.length} takeoff ${takeoffItems.length === 1 ? "item" : "items"} in this project${records.takeoff?.documentName ? `, as measured on ${records.takeoff.documentName}` : ""}.`
+        : "This project has no takeoff items yet, so installed quantities are typed."}</p>
       {value.timesheetEntries.map((entry, index) => {
         const setItem = (patch: Partial<typeof entry>) => change({ ...value, timesheetEntries: value.timesheetEntries.map((row, i) => i === index ? { ...row, ...patch } : row) });
         return <fieldset key={index}>
@@ -316,6 +319,8 @@ export function ConstructionDraftPanel({ value, onChange, disabled, projectRecor
             {textField(`te-${index}-date`, "Timesheet date", entry.workDate, next => setItem({ workDate: next }))}
             {textField(`te-${index}-code`, "Timesheet cost code", entry.costCode, next => setItem({ costCode: next }))}
             {textField(`te-${index}-hours`, "Timesheet hours", entry.hours, next => setItem({ hours: next }))}
+            {textField(`te-${index}-appby`, "Timesheet approved by", entry.approvedBy, next => setItem({ approvedBy: next }))}
+            {textField(`te-${index}-appon`, "Timesheet approved date", entry.approvedOn, next => setItem({ approvedOn: next }))}
           </div>
           <button type="button" onClick={() => change({ ...value, timesheetEntries: value.timesheetEntries.filter((_, i) => i !== index) })}>Remove timesheet entry {index + 1}</button>
         </fieldset>;
@@ -327,8 +332,20 @@ export function ConstructionDraftPanel({ value, onChange, disabled, projectRecor
           <legend>Output {index + 1}</legend>
           <div className="industry-fields">
             {textField(`to-${index}-code`, "Output cost code", entry.costCode, next => setItem({ costCode: next }))}
-            {textField(`to-${index}-unit`, "Output unit", entry.unit, next => setItem({ unit: next }))}
-            {textField(`to-${index}-qty`, "Output installed quantity (optional)", entry.installedQty, next => setItem({ installedQty: next }))}
+            <label htmlFor={`${prefix}-to-${index}-takeoff`}>Output measured by<select id={`${prefix}-to-${index}-takeoff`} aria-label="Output measured by" value={entry.takeoffItemId} onChange={event => {
+              const picked = takeoffItems.find((candidate) => candidate.itemId === event.target.value);
+              setItem(picked ? { takeoffItemId: picked.itemId, unit: picked.unit, installedQty: "" } : { takeoffItemId: "" });
+            }}>
+              <option value="">Typed below (not from the project's takeoff)</option>
+              {entry.takeoffItemId !== "" && !takeoffItems.some((candidate) => candidate.itemId === entry.takeoffItemId) && <option value={entry.takeoffItemId}>A takeoff item no longer in the project</option>}
+              {takeoffItems.map((candidate) => <option key={candidate.itemId} value={candidate.itemId}>{candidate.name} ({candidate.unit})</option>)}
+            </select></label>
+            {entry.takeoffItemId !== "" && takeoffItems.some((candidate) => candidate.itemId === entry.takeoffItemId)
+              ? <p className="industry-note" data-output-linked={entry.takeoffItemId}>Unit {entry.unit} and the installed quantity come from the linked takeoff item.</p>
+              : <>
+                {textField(`to-${index}-unit`, "Output unit", entry.unit, next => setItem({ unit: next }))}
+                {textField(`to-${index}-qty`, "Output installed quantity (optional)", entry.installedQty, next => setItem({ installedQty: next }))}
+              </>}
           </div>
           <button type="button" onClick={() => change({ ...value, timesheetOutputs: value.timesheetOutputs.filter((_, i) => i !== index) })}>Remove output {index + 1}</button>
         </fieldset>;
