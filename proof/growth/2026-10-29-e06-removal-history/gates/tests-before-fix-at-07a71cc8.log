@@ -1,0 +1,122 @@
+ok preview lists rate change, unit mismatch, missing code and keeps manual overrides, without mutating (10.0366ms)
+ok a different currency is never applied (1.5789ms)
+ok apply re-pins only changing lines and undo restores the previous pins exactly (3.5759ms)
+ok undo refuses when a line was re-pinned or removed after the apply, but keeps later quantity edits (1.659ms)
+ok a stale plan is refused (1.2983ms)
+ok an archived or missing revision cannot be applied (3.3479ms)
+ok the undo record survives a save and reload through the persistence layer (1.8784ms)
+ok lines priced from the material register are skipped, so a later material sync cannot silently undo an apply (4.648ms)
+ok removing a price book: the preview lists every line from it, kept lines and material-register lines stay, nothing changes until it is applied (1.2507ms)
+not ok apply removes the lines and records an exact undo; undo puts the same lines back in the same places; the undo survives a reload (2.3865ms)
+not ok several removals are kept and undone newest first, each putting its lines back exactly, also after a reload (2.324ms)
+not ok the 10 most recent removals are kept; an older one drops out of the history and its lines stay removed (0.3089ms)
+not ok a removal can archive the book it emptied; undo puts the lines back and makes the book active again (0.7716ms)
+not ok the book is not archived while anything still uses it, or when it is archived already; a refused archive changes nothing (0.8633ms)
+not ok a removal saved before the history existed (lastRemoval) still loads and undoes, and a new removal keeps it in the history (0.7949ms)
+ok removal is refused when nothing would go, when the preview is stale, and undo refuses when a removed line's identity is back (1.5961ms)
+not ok Estimate shows the removal section beside the apply section, with its preview, keep, remove and undo controls (1.1063ms)
+# tests 17
+# suites 0
+# pass 10
+# fail 7
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 216.7246
+
+not ok failing tests:
+
+test at src\studio\pricing\priceBookApply.test.ts:143:1
+not ok apply removes the lines and records an exact undo; undo puts the same lines back in the same places; the undo survives a reload (2.3865ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  undefined !== 2
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-quality/src/studio/pricing/priceBookApply.test.ts:148:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\pricing\priceBookApply.test.ts:162:1
+not ok several removals are kept and undone newest first, each putting its lines back exactly, also after a reload (2.324ms)
+  TypeError: removalHistory is not a function
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-quality/src/studio/pricing/priceBookApply.test.ts:175:20)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\pricing\priceBookApply.test.ts:192:1
+not ok the 10 most recent removals are kept; an older one drops out of the history and its lines stay removed (0.3089ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  undefined !== 10
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-quality/src/studio/pricing/priceBookApply.test.ts:194:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 10,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\pricing\priceBookApply.test.ts:207:1
+not ok a removal can archive the book it emptied; undo puts the lines back and makes the book active again (0.7716ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - null
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-quality/src/studio/pricing/priceBookApply.test.ts:211:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\pricing\priceBookApply.test.ts:224:1
+not ok the book is not archived while anything still uses it, or when it is archived already; a refused archive changes nothing (0.8633ms)
+  AssertionError [ERR_ASSERTION]: The "string" argument must be of type string. Received type undefined (undefined)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-quality/src/studio/pricing/priceBookApply.test.ts:230:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /1 line you keep still uses Book/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at src\studio\pricing\priceBookApply.test.ts:241:1
+not ok a removal saved before the history existed (lastRemoval) still loads and undoes, and a new removal keeps it in the history (0.7949ms)
+  TypeError: removalHistory is not a function
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-quality/src/studio/pricing/priceBookApply.test.ts:248:20)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\pricing\priceBookApply.test.ts:269:1
+not ok Estimate shows the removal section beside the apply section, with its preview, keep, remove and undo controls (1.1063ms)
+  AssertionError [ERR_ASSERTION]: applyPriceBookRemoval(library, plan, undefined, { archive: archive && !plan.archiveBlocked })
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-quality/src/studio/pricing/priceBookApply.test.ts:275:99)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

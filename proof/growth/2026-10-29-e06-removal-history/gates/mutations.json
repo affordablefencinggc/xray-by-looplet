@@ -1,0 +1,121 @@
+{
+  "note": "Each break was applied alone to the committed priceBookApply.ts at 53730aae9 (unchanged at 4c361b60a), priceBookApply.test.ts was run, and the file was restored. Every break turned at least one test red.",
+  "total": 10,
+  "red": 10,
+  "mutations": [
+    {
+      "file": "src/studio/pricing/priceBookApply.ts",
+      "test": "src/studio/pricing/priceBookApply.test.ts",
+      "name": "only the last removal is kept",
+      "from": "export const PRICE_BOOK_REMOVAL_HISTORY = 10;",
+      "to": "export const PRICE_BOOK_REMOVAL_HISTORY = 1;",
+      "failCount": 3,
+      "failingTests": [
+        "several removals are kept and undone newest first, each putting its lines back exactly, also after a reload",
+        "the 10 most recent removals are kept; an older one drops out of the history and its lines stay removed",
+        "a removal saved before the history existed (lastRemoval) still loads and undoes, and a new removal keeps it in the history"
+      ]
+    },
+    {
+      "file": "src/studio/pricing/priceBookApply.ts",
+      "test": "src/studio/pricing/priceBookApply.test.ts",
+      "name": "the history keeps the oldest instead of the newest",
+      "from": "removals: history.slice(-PRICE_BOOK_REMOVAL_HISTORY)",
+      "to": "removals: history.slice(0, PRICE_BOOK_REMOVAL_HISTORY)",
+      "failCount": 1,
+      "failingTests": [
+        "the 10 most recent removals are kept; an older one drops out of the history and its lines stay removed"
+      ]
+    },
+    {
+      "file": "src/studio/pricing/priceBookApply.ts",
+      "test": "src/studio/pricing/priceBookApply.test.ts",
+      "name": "undo takes the oldest removal",
+      "from": "history = removalHistory(current), undo = history.at(-1);",
+      "to": "history = removalHistory(current), undo = history[0];",
+      "failCount": 3,
+      "failingTests": [
+        "several removals are kept and undone newest first, each putting its lines back exactly, also after a reload",
+        "the 10 most recent removals are kept; an older one drops out of the history and its lines stay removed",
+        "a removal saved before the history existed (lastRemoval) still loads and undoes, and a new removal keeps it in the history"
+      ]
+    },
+    {
+      "file": "src/studio/pricing/priceBookApply.ts",
+      "test": "src/studio/pricing/priceBookApply.test.ts",
+      "name": "the legacy record is dropped",
+      "from": "return [...(library.lastRemoval ? [library.lastRemoval] : []), ...(library.removals ?? [])];",
+      "to": "return [...(library.removals ?? [])];",
+      "failCount": 1,
+      "failingTests": [
+        "a removal saved before the history existed (lastRemoval) still loads and undoes, and a new removal keeps it in the history"
+      ]
+    },
+    {
+      "file": "src/studio/pricing/priceBookApply.ts",
+      "test": "src/studio/pricing/priceBookApply.test.ts",
+      "name": "undo does not make the book active again",
+      "from": "books: undo.archivedBook ? current.books.map(b => b.id === undo.bookId ? { ...b, archived: false } : b) : current.books });",
+      "to": "books: current.books });",
+      "failCount": 1,
+      "failingTests": [
+        "a removal can archive the book it emptied; undo puts the lines back and makes the book active again"
+      ]
+    },
+    {
+      "file": "src/studio/pricing/priceBookApply.ts",
+      "test": "src/studio/pricing/priceBookApply.test.ts",
+      "name": "the archive option is ignored",
+      "from": "books: options.archive ? current.books.map(b => b.id === plan.bookId ? { ...b, archived: true } : b) : current.books });",
+      "to": "books: current.books });",
+      "failCount": 1,
+      "failingTests": [
+        "a removal can archive the book it emptied; undo puts the lines back and makes the book active again"
+      ]
+    },
+    {
+      "file": "src/studio/pricing/priceBookApply.ts",
+      "test": "src/studio/pricing/priceBookApply.test.ts",
+      "name": "a kept line does not block the archive",
+      "from": "    : counts.keptManual ? `${plural(counts.keptManual)} you keep still ${counts.keptManual === 1 ? \"uses\" : \"use\"} ${book.name}, so it stays active.`\n",
+      "to": "",
+      "failCount": 1,
+      "failingTests": [
+        "the book is not archived while anything still uses it, or when it is archived already; a refused archive changes nothing"
+      ]
+    },
+    {
+      "file": "src/studio/pricing/priceBookApply.ts",
+      "test": "src/studio/pricing/priceBookApply.test.ts",
+      "name": "a material mapping does not block the archive",
+      "from": "    : (current.bomMappings ?? []).some(m => m.bookId === book.id) ? `A material register mapping still uses ${book.name}, so it stays active.`\n",
+      "to": "",
+      "failCount": 1,
+      "failingTests": [
+        "the book is not archived while anything still uses it, or when it is archived already; a refused archive changes nothing"
+      ]
+    },
+    {
+      "file": "src/studio/pricing/priceBookApply.ts",
+      "test": "src/studio/pricing/priceBookApply.test.ts",
+      "name": "an already archived book is not reported",
+      "from": "const archiveBlocked = book.archived ? `${book.name} is already archived.`\n    : counts.keptManual",
+      "to": "const archiveBlocked = counts.keptManual",
+      "failCount": 1,
+      "failingTests": [
+        "the book is not archived while anything still uses it, or when it is archived already; a refused archive changes nothing"
+      ]
+    },
+    {
+      "file": "src/studio/pricing/priceBookApply.ts",
+      "test": "src/studio/pricing/priceBookApply.test.ts",
+      "name": "a blocked archive still removes",
+      "from": "  if (options.archive && plan.archiveBlocked) throw Error(`The book cannot be archived: ${plan.archiveBlocked} Nothing was removed.`);\n",
+      "to": "",
+      "failCount": 1,
+      "failingTests": [
+        "the book is not archived while anything still uses it, or when it is archived already; a refused archive changes nothing"
+      ]
+    }
+  ]
+}
