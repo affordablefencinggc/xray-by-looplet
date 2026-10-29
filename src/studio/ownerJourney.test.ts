@@ -125,7 +125,12 @@ describe("B-02 module save status", () => {
     assert.equal(one.label, "Not saved: needs attention (the design)");
     assert.match(one.title, /The project record is saved, but the design was not: Design was not saved: this browser's storage is full\./);
     const two = saveStateOf({ ...base, moduleFailures: [{ label: "the bill of materials", message: "a" }, { label: "the design", message: "b" }] });
-    assert.equal(two.label, "Not saved: needs attention (the bill of materials, the design)");
+    // The header's wording (saveChip.ts, wave 23): more than one is counted, not listed; the names stay in the hover text.
+    assert.equal(two.label, "Not saved: 2 parts need attention");
+    assert.equal(two.title, "The project record is saved, but the bill of materials was not: a The project record is saved, but the design was not: b");
+    const three = saveStateOf({ ...base, moduleFailures: [{ label: "the bill of materials", message: "a" }, { label: "the design", message: "b" }, { label: "the fencing recipes", message: "c", plural: true }] });
+    assert.equal(three.label, "Not saved: 3 parts need attention");
+    assert.match(three.title, /but the fencing recipes were not: c$/);
     assert.equal(saveStateOf({ ...base, error: true, moduleFailures: [{ label: "the design", message: "x" }] }).title,
       "The project could not be saved on this device. Open the Project menu to see why.", "a project record failure is still said first");
     assert.equal(saveStateOf({ ...base, hydrated: false, moduleFailures: [{ label: "the design", message: "x" }] }).state, "restoring");
