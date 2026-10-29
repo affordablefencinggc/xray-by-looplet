@@ -47,6 +47,8 @@ const focusedLog = read(`${pkg}/h0/focused-tests-current-integration.log`).toStr
 assert.match(focusedLog, /tests 81/);
 assert.match(focusedLog, /pass 81/);
 assert.match(focusedLog, /fail 0/);
+assert.match(focusedLog, /imported routes are judged by the same containment check as typed routes, with identical results and issue lists/);
+assert.match(focusedLog, /a circuit on two routes sums them in series/);
 assert.equal(read(`${pkg}/h2/gates/source-tests.exit.txt`).toString("utf8").trim(), "0");
 const sourceLog = read(`${pkg}/h2/gates/source-tests.log`).toString("utf8");
 const totals = [...sourceLog.matchAll(/tests (\d+)/g)].map((match) => Number(match[1]));

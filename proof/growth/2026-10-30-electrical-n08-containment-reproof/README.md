@@ -11,6 +11,12 @@ This package rechecks the integrated N-08 containment-route behavior at `5be5420
 - Hand check: two 10 mm cables have area `2*pi*10^2/4 = 157.0796 mm2`, shown as 157.08 mm2. Against the supplied 500 mm2 containment area the fill is 31.4159%, shown as 31.42%, below the supplied 50% limit. The supplied 100 mm clearance exceeds the supplied 75 mm criterion by 25 mm.
 - The green run refuses an unlocked scale with `Set the scale first`. These results use entered synthetic inputs. No installed obstruction/support-spacing check, bend-radius check, encoded-standard evaluation, qualified engineering review, safety/compliance conclusion, or production/native/hardware claim is made.
 
+## N-08 acceptance coverage
+
+This reproof draws a three-point polyline on the active synthetic plan, binds it to that sheet and its locked scale, recalculates segment lengths, links the route to a circuit, and rounds its order length up to a whole metre. It carries the supplied cable diameter, tray area, maximum fill, and typed clearance values and their source notes into arithmetic and comparisons. The existing typed and CSV route-input calculation paths remain in the integration; the focused suite checks imported and typed inputs produce the same result and issue list. This browser reproof focuses on the plan-drawn route.
+
+The row remains partial because the worksheet does not capture installed obstructions or derive clearance from plan geometry. It also does not check support spacing or bend radius, select cables or containment, encode a standard or approved design criteria, or provide a compliance, safety, or qualified-review finding.
+
 ## Viewports and limits
 
 - Desktop: the actual electrical plan and result journey passed at 1280x800. The injected MVA phone and tablet frames rendered the application's exclusive-session read-only screen, so those frames do not show the electrical result. The look-only audit did not take over the editing lease.
