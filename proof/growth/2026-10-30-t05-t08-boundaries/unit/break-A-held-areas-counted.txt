@@ -1,0 +1,91 @@
+# Break A-held-areas-counted in src/studio/takeoffAreaBasis.ts
+# - if (status !== "clear" && status !== "reviewed-included") continue;
+# + if (false && status !== "clear" && status !== "reviewed-included") continue; // BREAK A
+
+▶ TakeoffItemsView
+  ✔ shows source-linked actions and held totals for an unresolved overlap (20.8086ms)
+  ✔ tells a new user what to do first (1.6054ms)
+  ✔ shows each item with its sheet breakdown, total and quantity with waste (10.8585ms)
+  ✔ U-11: with imperial chosen, the same item shows feet and inches and square feet; the stored figures are untouched (7.0209ms)
+  ✔ U-11: a pack size typed in the shown units is stored in metric (2.556ms)
+  ✔ shows the creation origin of each quantity and keeps missing legacy origins explicit (8.4625ms)
+  ✔ keeps the measurement columns in place when measurements can be chosen for a bulk assign (4.3445ms)
+  ✔ offers only exact-source model parts and labels the operator link separately from quantity origin (5.7929ms)
+  ✔ asks the user to open Model before linking when the matching model is unavailable (5.2767ms)
+  ✔ keeps a saved model link visibly stale when its exact source is no longer active (5.4974ms)
+  ✔ does not call a saved model link current when source identity cannot be verified (6.6628ms)
+  ✔ shows exact registered drawing and calibration lineage beside each sheet measurement (7.8372ms)
+  ✔ offers a measurement only the items that can take it (6.519ms)
+  ✔ marks the selected item and says what is still unassigned (10.0362ms)
+  ✔ shows an uncountable measurement with its reason rather than a number (4.828ms)
+  ✔ shows a refused edit as an alert with its reason (6.8229ms)
+  ✔ offers a page-and-region source link only for verified measurement sources (5.7548ms)
+  ✔ marks a source as unavailable instead of offering a stale navigation action (4.4844ms)
+  ✔ counts are whole numbers and the add button needs a name (5.9851ms)
+  ✔ keeps the summary download and adds a separate evidence export (4.4219ms)
+  ✔ escapes item names rather than injecting them (3.098ms)
+✔ TakeoffItemsView (141.1336ms)
+▶ T-06: trade and work package
+  ✔ shows each item's trade and work package fields, and the totals by each with the check that they add up (15.7175ms)
+  ✔ shows nothing of it to a caller that does not offer reclassification (6.4112ms)
+✔ T-06: trade and work package (22.4735ms)
+▶ U-09: a refused add keeps what was typed
+  ✔ clears the form only when the add was accepted, and the panel reports acceptance (1.0882ms)
+✔ U-09: a refused add keeps what was typed (1.5094ms)
+▶ T-05: the basis beside each counted area
+  ✔ prints each area's basis under its quantity in the measurement list (9.9023ms)
+  ✔ says in the item row what its counted areas rest on, and flags an item that adds plan areas and sloped roof surfaces (15.6337ms)
+✔ T-05: the basis beside each counted area (25.741ms)
+▶ T-05: the basis of the areas an item counts
+  ✔ says an item counts only plan areas, or only sloped roof surfaces, with their number and sum (1.0818ms)
+  ✔ flags an item that adds plan areas and sloped roof surfaces together (0.1469ms)
+  ✔ counts an area as the item's total does: not one without a quantity, not established, unassigned or not an area (0.1531ms)
+  ✖ leaves out an area held for overlap review or excluded as a duplicate, and counts one reviewed as distinct (0.9687ms)
+✖ T-05: the basis of the areas an item counts (3.1468ms)
+ℹ tests 30
+ℹ suites 5
+ℹ pass 29
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 801.8521
+
+✖ failing tests:
+
+test at src\studio\takeoffAreaBasis.test.ts:52:3
+✖ leaves out an area held for overlap review or excluded as a duplicate, and counts one reviewed as distinct (0.9687ms)
+  AssertionError [ERR_ASSERTION]: both areas of an undecided pair are held
+  + actual - expected
+  
+    {
+  +   mixed: true,
+  -   mixed: false,
+      plan: {
+  +     areaM2: 20,
+  +     count: 1
+  -     areaM2: 0,
+  -     count: 0
+      },
+      sloped: {
+  +     areaM2: 51,
+  +     count: 2
+  -     areaM2: 26,
+  -     count: 1
+      }
+    }
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/takeoffAreaBasis.test.ts:55:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { plan: { count: 1, areaM2: 20 }, sloped: { count: 2, areaM2: 51 }, mixed: true },
+    expected: { plan: { count: 0, areaM2: 0 }, sloped: { count: 1, areaM2: 26 }, mixed: false },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
