@@ -132,7 +132,7 @@ test("the Render page counts the note, refuses an over-long one with a reason an
   assert.match(page, /data-testid="snapshot-note-count"/);
   assert.match(page, /disabled=\{!available \|\| !!noteProblem\} title=\{blockedReason \?\? noteProblem/);
   assert.match(page, /data-testid="record-blocked-reason">\{offReason\}/, "every cause of Record camera being off is a line on the page, not only a hover title");
-  assert.match(page, /const offReason = blockedReason \?\? noteProblem \?\? \(!source \?/);
+  assert.match(page, /const offReason = blockedReason \?\? noteProblem \?\? \(!target \?/, "the record target: the open drawing, or the authored design shown in Model (renderViewTarget.ts)");
   assert.match(page, /data-testid="record-unreadable"/);
   assert.match(page, /pruneStoredModelViews\(s\.job\.id, s\.job\.documents\.map/);
   assert.match(page, /if \(s\.persistenceHydrated\) pruneStoredModelViews/, "nothing is pruned before the project has loaded");
