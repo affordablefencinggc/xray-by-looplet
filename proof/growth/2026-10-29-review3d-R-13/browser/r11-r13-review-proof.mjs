@@ -11,6 +11,7 @@ import { dirname, join } from "node:path";
 import { chromium } from "playwright";
 import { boot, clean, finish, makeEvidence, openDesignInVisualise, openDesignWorkspace, openPlanTrace, repoRootOf, viewports } from "../../2026-10-25-r01-orbit-pan-zoom-fit/browser/walk-lib.mjs";
 
+const DOT = String.fromCharCode(0xb7), DEG = String.fromCharCode(0xb0); // the middle dot and degree sign in the panel labels
 const repoRoot = repoRootOf(import.meta.url);
 const packageDir = join(repoRoot, "proof/growth/2026-10-29-review3d-R-13/browser");
 const resultPath = join(packageDir, "r11-r13-review-proof.json");
@@ -151,12 +152,12 @@ for (const vp of viewports) {
       await federation.locator("summary").click();
       await page.getByTestId("federation-align").waitFor({ state: "visible" });
       await page.waitForFunction(() => !document.querySelector('[data-testid="federation-align"]')?.disabled);
-      const modelA = page.locator('fieldset[aria-label="Model A · current model federation metadata"]');
-      const modelB = page.locator('fieldset[aria-label="Model B · loaded model federation metadata"]');
+      const modelA = page.locator(`fieldset[aria-label="Model A ${DOT} current model federation metadata"]`);
+      const modelB = page.locator(`fieldset[aria-label="Model B ${DOT} loaded model federation metadata"]`);
       await modelA.getByLabel("Version", { exact: true }).fill("A-2026.10");
       await modelA.getByLabel("Discipline", { exact: true }).fill("Architecture");
       await modelA.getByLabel("Origin X (m)", { exact: true }).fill("10");
-      await modelA.getByLabel("Rotation Z (°)", { exact: true }).fill("90");
+      await modelA.getByLabel(`Rotation Z (${DEG})`, { exact: true }).fill("90");
       await modelB.getByLabel("Version", { exact: true }).fill("B-2026.10");
       await modelB.getByLabel("Discipline", { exact: true }).fill("Electrical");
       await modelB.getByLabel("Origin X (m)", { exact: true }).fill("12");

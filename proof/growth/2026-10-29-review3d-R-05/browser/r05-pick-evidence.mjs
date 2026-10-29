@@ -15,6 +15,7 @@ import { join } from "node:path";
 import { chromium } from "playwright";
 import { boot, openRuffles, repoRootOf, scrollCanvasIntoView, sha, viewports, RUFFLES_PDF } from "../../2026-10-25-r01-orbit-pan-zoom-fit/browser/walk-lib.mjs";
 
+const DOT = String.fromCharCode(0xb7); // the middle dot between a page and its evidence state
 const repoRoot = repoRootOf(import.meta.url), packageDir = join(import.meta.dirname, "..");
 const baseUrl = process.argv.find((value) => value.startsWith("http")) ?? "http://127.0.0.1:8131/";
 const red = process.argv.includes("--expect-red");
@@ -73,7 +74,7 @@ async function runOne(browser, vp) {
       const expectedRegion = { left: (ref.region[0] / sheet.width) * 100, top: (ref.region[1] / sheet.height) * 100, width: ((ref.region[2] - ref.region[0]) / sheet.width) * 100, height: ((ref.region[3] - ref.region[1]) / sheet.height) * 100 };
       run.picks.push({ point: [fx, fy], id, heading, options, shown: { ...shown, evidenceText: shown.evidenceText.slice(0, 200) }, expected: { label: part.label, page: ref.page, image: sheet.image, region: expectedRegion, note: ref.note } });
       assert.equal(heading, part.label, "the inspector names the picked part");
-      assert.deepEqual(options, part.sourceRefs.map((r) => `Page ${r.page} · ${r.evidenceState}`), "the evidence list is the part's own source references");
+      assert.deepEqual(options, part.sourceRefs.map((r) => `Page ${r.page} ${DOT} ${r.evidenceState}`), "the evidence list is the part's own source references");
       assert.equal(shown.label, `Page ${ref.page}`, "the sheet shown is the referenced page");
       assert.equal(shown.image, sheet.image, "the sheet image is that page");
       assert.ok(shown.style, "the referenced region is highlighted on the sheet");

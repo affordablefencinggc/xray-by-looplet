@@ -16,6 +16,7 @@ import { join, resolve } from "node:path";
 import { chromium } from "playwright";
 import { boot, dragOn, openPlanTrace, viewports } from "../../2026-10-25-r01-orbit-pan-zoom-fit/browser/walk-lib.mjs";
 
+const DOT = String.fromCharCode(0xb7); // the middle dot after the author in an issue row
 const repoRoot = resolve(import.meta.dirname, "..", "..", "..", "..");
 const packageDir = resolve(import.meta.dirname, "..");
 const baseUrl = process.argv.find(value => value.startsWith("http")) ?? "http://127.0.0.1:8214/";
@@ -203,7 +204,7 @@ try {
       const restoredText = (await northRestored.innerText()).replace(/\s+/g, " ");
       assert.equal(await northRestored.getByRole("combobox", { name: "Status for North wall review" }).inputValue(), "in-progress");
       assert.equal(await northRestored.getByLabel("Due date for North wall review").inputValue(), "2026-11-06", "the due date changed after creation is what came back");
-      assert.ok(restoredText.includes("Alex Builder ·"), `author after restore: ${restoredText}`);
+      assert.ok(restoredText.includes(`Alex Builder ${DOT}`), `author after restore: ${restoredText}`);
       assert.ok(restoredText.includes(`Objects: ${objectIds[0]}`), `object reference after restore: ${restoredText}`);
       assert.ok(restoredText.includes(`Model revision: ${northSaved.modelRevision}`), `model revision after restore: ${restoredText}`);
       assert.ok(restoredText.includes("Sam Reviewer"), `comment author after restore: ${restoredText}`);
