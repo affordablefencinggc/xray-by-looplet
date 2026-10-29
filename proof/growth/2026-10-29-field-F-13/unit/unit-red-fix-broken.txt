@@ -1,0 +1,103 @@
+✔ a claim is the difference of cumulative amounts, in exact whole cents from rates typed in currency units (9.7382ms)
+✔ an item left out of a later claim is carried at its previous figure and flagged, never treated as zero (4.5517ms)
+✔ rates of 0.29 and 0.01 are read exactly and a half cent rounds up once per item (0.9193ms)
+✔ a rate with one decimal or none is read as cents correctly: 12.5 is 12.50, not 12.05 (1.1973ms)
+✔ claiming more than the contract or less than before is shown and reported, not capped or hidden (1.0532ms)
+✔ a period that does not move on, an unknown item and a repeated line are reported (0.5222ms)
+✔ bad values are refused in plain words naming the row and field (1.3664ms)
+✔ blank rows are skipped and an older saved draft without claim fields still opens (0.2962ms)
+✔ each progress claim issue reads as one plain sentence (0.4604ms)
+✖ F-13: the latest claim's cumulative quantity is checked against the linked takeoff item's measured quantity (1.2421ms)
+✖ F-13: a claim within the measured quantity raises nothing, and only the latest claim is compared (0.4904ms)
+✖ F-13: the measured quantity is compared in thousandths, so float noise is not an over-claim (2.4914ms)
+✔ F-13: measured evidence that cannot be counted, a missing takeoff item and a unit mismatch are each reported, never compared (0.7288ms)
+✔ F-13: measurements of the linked item that are not counted yet are said, because the measured figure leaves them out (0.2425ms)
+✔ F-13: an older draft without takeoff links opens unlinked and an unlinked item is never compared (0.1739ms)
+✔ F-13: the project's takeoff is read as the Takeoff screen counts it, and a sample or unverified drawing counts nothing (4.7771ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 13
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 259.7577
+
+✖ failing tests:
+
+test at src\studio\industries\construction\constructionClaimsForm.test.ts:131:1
+✖ F-13: the latest claim's cumulative quantity is checked against the linked takeoff item's measured quantity (1.2421ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + undefined
+  - {
+  -   claimNumber: 2,
+  -   claimedQty: 70,
+  -   itemCode: 'PIPE',
+  -   kind: 'claimed-more-than-measured',
+  -   measuredQty: 62.5,
+  -   takeoffName: 'Pipe installed',
+  -   unit: 'm'
+  - }
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/constructionClaimsForm.test.ts:138:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: { kind: 'claimed-more-than-measured', claimNumber: 2, itemCode: 'PIPE', claimedQty: 70, measuredQty: 62.5, unit: 'm', takeoffName: 'Pipe installed' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\industries\construction\constructionClaimsForm.test.ts:144:1
+✖ F-13: a claim within the measured quantity raises nothing, and only the latest claim is compared (0.4904ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   2
+  - ]
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/constructionClaimsForm.test.ts:149:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 2 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\industries\construction\constructionClaimsForm.test.ts:152:1
+✖ F-13: the measured quantity is compared in thousandths, so float noise is not an over-claim (2.4914ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(issueKinds(under).includes("claimed-more-than-measured"))
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/constructionClaimsForm.test.ts:157:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

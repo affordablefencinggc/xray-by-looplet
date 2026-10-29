@@ -130,3 +130,10 @@ and the full text is in the list and in the linked sentence.
 
 If the chief reads the acceptance as met (it asks for the link and the tracking, not for sending), the same text works as a tick
 with "State: verified" and the "Remaining" sentence moved to a stated limit.
+
+## Re-run on the F-13 tip (`6b7636b2`)
+
+The F-13 branch (stacked on this one) changes `constructionForm.ts`, the panel and the host, all of which this row lists. The same
+journey was re-run on `6b7636b2`: **PASS**, 9 checks and 9 captures at each size, 0 browser errors, `srcChanges` empty
+(`browser/f02-rfi-register-at-6b7636b2.json`, captures under `runs-f02-rfi-register-at-6b7636b2/`; `05-result-superseded.png`
+read at both sizes). If F-02 and F-13 are merged together, cite Code commit `6b7636b2` for F-02 with this re-run.

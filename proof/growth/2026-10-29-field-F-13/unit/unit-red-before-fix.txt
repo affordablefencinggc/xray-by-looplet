@@ -1,0 +1,166 @@
+✔ a claim is the difference of cumulative amounts, in exact whole cents from rates typed in currency units (76.3486ms)
+✔ an item left out of a later claim is carried at its previous figure and flagged, never treated as zero (1.9876ms)
+✔ rates of 0.29 and 0.01 are read exactly and a half cent rounds up once per item (1.3259ms)
+✔ a rate with one decimal or none is read as cents correctly: 12.5 is 12.50, not 12.05 (1.347ms)
+✔ claiming more than the contract or less than before is shown and reported, not capped or hidden (1.4971ms)
+✔ a period that does not move on, an unknown item and a repeated line are reported (0.792ms)
+✔ bad values are refused in plain words naming the row and field (2.2081ms)
+✔ blank rows are skipped and an older saved draft without claim fields still opens (0.5136ms)
+✔ each progress claim issue reads as one plain sentence (0.7684ms)
+✖ F-13: the latest claim's cumulative quantity is checked against the linked takeoff item's measured quantity (1.4571ms)
+✖ F-13: a claim within the measured quantity raises nothing, and only the latest claim is compared (0.4406ms)
+✖ F-13: the measured quantity is compared in thousandths, so float noise is not an over-claim (0.2621ms)
+✖ F-13: measured evidence that cannot be counted, a missing takeoff item and a unit mismatch are each reported, never compared (0.3295ms)
+✖ F-13: measurements of the linked item that are not counted yet are said, because the measured figure leaves them out (0.2643ms)
+✖ F-13: an older draft without takeoff links opens unlinked and an unlinked item is never compared (1.2351ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 9
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1296.8776
+
+✖ failing tests:
+
+test at src\studio\industries\construction\constructionClaimsForm.test.ts:129:1
+✖ F-13: the latest claim's cumulative quantity is checked against the linked takeoff item's measured quantity (1.4571ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "takeoffItemId"
+      ],
+      "path": [
+        "claimItems",
+        0
+      ],
+      "message": "Unrecognized key: \"takeoffItemId\""
+    }
+  ]
+      at calculateConstructionForm (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/constructionForm.ts:365:41)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/constructionClaimsForm.test.ts:130:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\construction\constructionClaimsForm.test.ts:142:1
+✖ F-13: a claim within the measured quantity raises nothing, and only the latest claim is compared (0.4406ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "takeoffItemId"
+      ],
+      "path": [
+        "claimItems",
+        0
+      ],
+      "message": "Unrecognized key: \"takeoffItemId\""
+    }
+  ]
+      at calculateConstructionForm (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/constructionForm.ts:365:41)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/constructionClaimsForm.test.ts:143:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\construction\constructionClaimsForm.test.ts:150:1
+✖ F-13: the measured quantity is compared in thousandths, so float noise is not an over-claim (0.2621ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "takeoffItemId"
+      ],
+      "path": [
+        "claimItems",
+        0
+      ],
+      "message": "Unrecognized key: \"takeoffItemId\""
+    }
+  ]
+      at calculateConstructionForm (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/constructionForm.ts:365:41)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/constructionClaimsForm.test.ts:151:17)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\construction\constructionClaimsForm.test.ts:158:1
+✖ F-13: measured evidence that cannot be counted, a missing takeoff item and a unit mismatch are each reported, never compared (0.3295ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "takeoffItemId"
+      ],
+      "path": [
+        "claimItems",
+        0
+      ],
+      "message": "Unrecognized key: \"takeoffItemId\""
+    }
+  ]
+      at calculateConstructionForm (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/constructionForm.ts:365:41)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/constructionClaimsForm.test.ts:160:23)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\construction\constructionClaimsForm.test.ts:178:1
+✖ F-13: measurements of the linked item that are not counted yet are said, because the measured figure leaves them out (0.2643ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "takeoffItemId"
+      ],
+      "path": [
+        "claimItems",
+        0
+      ],
+      "message": "Unrecognized key: \"takeoffItemId\""
+    }
+  ]
+      at calculateConstructionForm (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/constructionForm.ts:365:41)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/constructionClaimsForm.test.ts:179:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\construction\constructionClaimsForm.test.ts:185:1
+✖ F-13: an older draft without takeoff links opens unlinked and an unlinked item is never compared (1.2351ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  undefined !== ''
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/constructionClaimsForm.test.ts:189:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: '',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
