@@ -31,6 +31,46 @@ test("matching registry, drawing and schedule is consistent but stays draft", ()
   assert.equal(result.verifiedQuoteEligible, false);
 });
 
+test("an explicit sourced alias matches drawing and schedule mentions without changing their source ids", () => {
+  const input = {
+    ...clean(),
+    aliases: [{ aliasId: "OLD-C1", circuitId: "C1", sourceReference: "Synthetic drawing key note 4" }],
+  };
+  input.drawings[0].references = [ref("OLD-C1"), ref("C2")];
+  input.schedules[0].references = [ref("OLD-C1"), ref("C2")];
+  const before = structuredClone(input);
+
+  const result = checkCircuitIdentity(input);
+
+  assert.equal(result.consistent, true);
+  assert.deepEqual(result.issues, []);
+  assert.deepEqual(result.aliasMappings, input.aliases);
+  assert.deepEqual(input, before, "matching must not rewrite the supplied drawing or schedule ids");
+});
+
+test("duplicate, dangling and circuit-colliding aliases are reported instead of guessed", () => {
+  const input = {
+    ...clean(),
+    aliases: [
+      { aliasId: "LEGACY", circuitId: "C1", sourceReference: "Synthetic note 1" },
+      { aliasId: "LEGACY", circuitId: "C2", sourceReference: "Synthetic note 2" },
+      { aliasId: "ORPHAN", circuitId: "MISSING", sourceReference: "Synthetic note 3" },
+      { aliasId: "C2", circuitId: "C1", sourceReference: "Synthetic note 4" },
+    ],
+  };
+  input.drawings[0].references = [ref("LEGACY")];
+
+  const result = checkCircuitIdentity(input);
+
+  assert.equal(result.consistent, false);
+  assert.deepEqual(result.issues.filter(issue => issue.kind.endsWith("alias") || issue.kind.includes("alias-")).map(issue => issue.kind), [
+    "duplicate-alias",
+    "unknown-alias-circuit",
+    "alias-collides-with-circuit",
+  ]);
+  assert.ok(result.issues.some(issue => issue.kind === "unknown-circuit" && issue.circuitId === "LEGACY"));
+});
+
 test("a circuit missing from the schedule is reported", () => {
   const input = clean();
   input.schedules[0].references = [ref("C1")];
