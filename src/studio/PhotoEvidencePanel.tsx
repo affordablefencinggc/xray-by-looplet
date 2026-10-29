@@ -35,6 +35,17 @@ export function PhotoEvidencePanel({
   disabled = false,
 }: PhotoEvidencePanelProps) {
   const inputRef = useRef<HTMLInputElement>(null);
+  // A phone or tablet can take the photo with its camera through a picker of its own; a mouse-driven desktop is not offered it.
+  const cameraRef = useRef<HTMLInputElement>(null);
+  const [coarsePointer, setCoarsePointer] = useState(false);
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
+    const query = window.matchMedia("(pointer: coarse)");
+    const update = () => setCoarsePointer(query.matches);
+    update();
+    query.addEventListener?.("change", update);
+    return () => query.removeEventListener?.("change", update);
+  }, []);
   const [pending, setPending] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const [selectedPhoto, setSelectedPhoto] = useState<string | null>(null);
@@ -99,6 +110,7 @@ export function PhotoEvidencePanel({
     } finally {
       setPending(false);
       if (inputRef.current) inputRef.current.value = "";
+      if (cameraRef.current) cameraRef.current.value = "";
     }
   }
 
@@ -142,6 +154,16 @@ export function PhotoEvidencePanel({
         multiple
         disabled={interactionDisabled}
         aria-label="Choose site evidence photos"
+        onChange={(event) => void selectFiles(event.currentTarget.files)}
+      />
+      <input
+        ref={cameraRef}
+        className="sr-only"
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        capture="environment"
+        disabled={interactionDisabled}
+        aria-label="Take a site evidence photo with the camera"
         onChange={(event) => void selectFiles(event.currentTarget.files)}
       />
       {visibleError ? (
@@ -192,8 +214,9 @@ export function PhotoEvidencePanel({
                     {formatFileSize(photo.sizeBytes)} · {photo.source} ·{" "}
                     {photo.sha256 ? `SHA ${photo.sha256.slice(0, 10)}…` : "Hash pending"}
                   </span>
+                  {photo.capturedAt ? <span className="photo-card-meta" data-photo-captured={photo.id}>Taken {photo.capturedAt}</span> : null}
                   {photo.sha256 ? (
-                    <code className="photo-card-hash" title={photo.sha256}>
+                    <code className="photo-card-hash" title={photo.sha256} style={{ display: "block", overflowWrap: "anywhere" }}>
                       SHA-256 {photo.sha256}
                     </code>
                   ) : (
@@ -280,6 +303,11 @@ export function PhotoEvidencePanel({
           </button>
         </>
       )}
+      {coarsePointer ? (
+        <button className="photo-add-more" type="button" disabled={interactionDisabled} onClick={() => cameraRef.current?.click()}>
+          <ImagePlus className="size-4" aria-hidden="true" /> Take photo
+        </button>
+      ) : null}
       {activePhoto && !projectSwitching && (
         <WorkspaceDialog title="Inspection photo viewer" onClose={() => setSelectedPhoto(null)}>
           <EvidenceGallery
@@ -395,7 +423,7 @@ export function PhotoEvidencePanel({
                     {formatFileSize(activePhoto.sizeBytes)} · Revision {activePhoto.revision}
                   </p>
                   <p>{activePhoto.source}</p>
-                  <code>SHA-256 {activePhoto.sha256 ?? "Unavailable"}</code>
+                  <code style={{ display: "block", overflowWrap: "anywhere" }}>SHA-256 {activePhoto.sha256 ?? "Unavailable"}</code>
                 </div>
               </div>
             }
