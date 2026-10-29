@@ -22,6 +22,13 @@ test("demand applies each supplied diversity factor", () => {
   assert.equal(result.demandKw, 9);
 });
 
+test("a sourced zero circuit diversity factor produces zero demand", () => {
+  const result = calculateLoadScheduleDraft({ loads: [load("C1", 10, "DB-1", 0)] });
+  assert.equal(result.boards[0].connectedKw, 10);
+  assert.equal(result.boards[0].demandKw, 0);
+  assert.equal(result.demandKw, 0);
+});
+
 test("a missing factor leaves demand unknown, never zero", () => {
   const result = calculateLoadScheduleDraft({ loads: [load("C1", 10, "DB-1", 0.5), load("C2", 4, "DB-1")] });
   assert.equal(result.boards[0].demandKw, null);
@@ -58,10 +65,9 @@ test("a duplicated circuit is counted once and reported", () => {
   assert.deepEqual(result.issues, [{ kind: "duplicate-circuit", circuitId: "C1" }]);
 });
 
-test("zero, negative, over-1 factors and extra keys are rejected", () => {
+test("negative, over-1 factors and extra keys are rejected", () => {
   assert.throws(() => calculateLoadScheduleDraft({ loads: [load("C1", 0)] }));
   assert.throws(() => calculateLoadScheduleDraft({ loads: [load("C1", 1, "DB-1", 1.2)] }));
-  assert.throws(() => calculateLoadScheduleDraft({ loads: [load("C1", 1, "DB-1", 0)] }));
   assert.throws(() => calculateLoadScheduleDraft({ loads: [load("C1", 1)], extra: true }));
 });
 
@@ -166,6 +172,22 @@ test("a missing child diversity factor leaves its parent demand unknown while co
   assert.equal(main.demandKw, null);
   assert.equal(result.connectedKw, 17);
   assert.equal(result.demandKw, null);
+});
+
+test("a sourced zero child-board feed diversity factor produces zero parent demand", () => {
+  const result = calculateLoadScheduleDraft({
+    loads: [load("C1", 10, "SB-2", 1)],
+    boardFeeds: [
+      { boardId: "MB-1", feedType: "supply", feedFromBoardId: "" },
+      { boardId: "SB-2", feedType: "board", feedFromBoardId: "MB-1", diversityFactor: operand(0) },
+    ],
+  });
+  const main = result.boards.find((board) => board.boardId === "MB-1")!;
+  const sub = result.boards.find((board) => board.boardId === "SB-2")!;
+  assert.equal(sub.demandKw, 10);
+  assert.equal(main.connectedKw, 10);
+  assert.equal(main.demandKw, 0);
+  assert.equal(result.demandKw, 0);
 });
 
 test("board feed references must form a tree over listed boards", () => {

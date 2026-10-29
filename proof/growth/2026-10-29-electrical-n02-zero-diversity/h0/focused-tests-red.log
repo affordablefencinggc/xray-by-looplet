@@ -1,0 +1,81 @@
+✔ connected load sums per board and across boards (2.9043ms)
+✔ demand applies each supplied diversity factor (0.3868ms)
+✖ a sourced zero circuit diversity factor produces zero demand (0.5243ms)
+✔ a missing factor leaves demand unknown, never zero (0.177ms)
+✔ a missing factor stays unknown even when later loads have factors (0.1704ms)
+✔ an unknown factor on one board does not hide another board's demand (0.1261ms)
+✔ declared board totals reconcile or are reported (0.9117ms)
+✔ a duplicated circuit is counted once and reported (0.1688ms)
+✔ negative, over-1 factors and extra keys are rejected (0.3891ms)
+✔ N-02 reports connected load by stated phase and the largest imbalance against the sourced threshold (0.7696ms)
+✔ N-02 accepts a zero threshold, and an unstated phase makes per-phase totals and balance unknown (0.2021ms)
+✔ N-02 divides a three-phase connected kW total evenly for the displayed balance estimate (0.0877ms)
+✔ a board feed rolls child connected and phase totals up without double-counting the all-board total (0.9871ms)
+✔ a missing child diversity factor leaves its parent demand unknown while connected roll-up remains known (0.1614ms)
+✖ a sourced zero child-board feed diversity factor produces zero parent demand (0.2208ms)
+✔ board feed references must form a tree over listed boards (0.3716ms)
+✔ schedule current uses the typed phase, voltage and power factor without applying a standard value (0.5769ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 15
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 191.7644
+
+✖ failing tests:
+
+test at src\studio\industries\electrical\loadSchedule.test.ts:25:1
+✖ a sourced zero circuit diversity factor produces zero demand (0.5243ms)
+  ZodError: [
+    {
+      "origin": "number",
+      "code": "too_small",
+      "minimum": 0,
+      "inclusive": false,
+      "path": [
+        "loads",
+        0,
+        "diversityFactor",
+        "value"
+      ],
+      "message": "Too small: expected number to be >0"
+    }
+  ]
+      at calculateLoadScheduleDraft (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/loadSchedule.ts:171:42)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/loadSchedule.test.ts:26:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\electrical\loadSchedule.test.ts:177:1
+✖ a sourced zero child-board feed diversity factor produces zero parent demand (0.2208ms)
+  ZodError: [
+    {
+      "origin": "number",
+      "code": "too_small",
+      "minimum": 0,
+      "inclusive": false,
+      "path": [
+        "boardFeeds",
+        1,
+        "diversityFactor",
+        "value"
+      ],
+      "message": "Too small: expected number to be >0"
+    }
+  ]
+      at calculateLoadScheduleDraft (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/loadSchedule.ts:171:42)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/loadSchedule.test.ts:178:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+node --test loadSchedule.test.ts exit=1
