@@ -15,6 +15,7 @@ import type { PublishedSourceModel, SourceModelPartOption } from "./SourceModelP
 import type { ModelPartAssociationDisplay } from "./TakeoffItemsView.tsx";
 import type { CalibrationLineage } from "./calibrationRevision.ts";
 import { groupBreakdown } from "./takeoffTrades.ts";
+import { itemAreaBases } from "./takeoffAreaBasis.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const cacheRoot = resolve("node_modules/.cache");
@@ -444,5 +445,64 @@ describe("T-05: the basis beside each counted area", () => {
     const sloped = render({ areaBases: new Map([[roof.id, { plan: { count: 0, areaM2: 0 }, sloped: { count: 3, areaM2: 90 }, mixed: false }]]) }, [roof], []);
     assert.match(sloped, /data-item-area-basis="sloped-surface">Basis: sloped roof surface<\/span>/);
     assert.doesNotMatch(render({}, [slab], []), /data-item-area-basis/, "nothing is said without the bases");
+  });
+});
+
+// T-05 (2026-10-30): the module behind the item row's basis. Its tests live here so no new suite is added to the shared manifest.
+const basisFloor: TakeoffItem = { id: "i-floor", name: "Floor", kind: "area", wastePercent: 0, note: "" };
+const basisRoof: TakeoffItem = { id: "i-roof", name: "Roof", kind: "area", wastePercent: 0, note: "" };
+const basisFence: TakeoffItem = { id: "i-fence", name: "Fence", kind: "length", wastePercent: 0, note: "" };
+
+const basisArea = (id: string, itemId: string | null, basis: "plan" | "sloped-surface" | "not-established", quantity: number | null): TakeoffMeasurement => ({
+  entityType: "area", entityId: id, label: id, sheet: 0, kind: "area", unit: "m²", quantity, quantityOrigin: "manual", reason: quantity === null ? "not measured" : null, itemId,
+  areaBasis: { basis, projectedAreaM2: basis === "not-established" ? null : 10, pitchDegrees: basis === "sloped-surface" ? 22.5 : null, formula: "" },
+});
+
+const basisTotals = (items: TakeoffItem[], over: Partial<Pick<TakeoffTotals, "overlapPairs" | "overlapIssues">> = {}) =>
+  ({ items: items.map((item) => ({ item })), overlapPairs: [], overlapIssues: [], ...over }) as unknown as Pick<TakeoffTotals, "items" | "overlapPairs" | "overlapIssues">;
+
+const basisPair = (left: string, right: string, decision: TakeoffOverlapPair["decision"]): TakeoffOverlapPair => ({
+  id: `${left}-${right}`, projectId: "p", documentId: "d", sourceSha256: "a".repeat(64), sheet: 0, itemId: basisFloor.id,
+  left: { entityType: "area", entityId: left, label: left, quantity: 10, geometryFingerprint: "b".repeat(64) },
+  right: { entityType: "area", entityId: right, label: right, quantity: 10, geometryFingerprint: "c".repeat(64) },
+  decision,
+});
+
+describe("T-05: the basis of the areas an item counts (takeoffAreaBasis.ts)", () => {
+  it("says an item counts only plan areas, or only sloped roof surfaces, with their number and sum", () => {
+    const bases = itemAreaBases(basisTotals([basisFloor, basisRoof]), [basisArea("a1", basisFloor.id, "plan", 20), basisArea("a2", basisFloor.id, "plan", 12.5), basisArea("a3", basisRoof.id, "sloped-surface", 32.47)]);
+    assert.deepEqual(bases.get(basisFloor.id), { plan: { count: 2, areaM2: 32.5 }, sloped: { count: 0, areaM2: 0 }, mixed: false });
+    assert.deepEqual(bases.get(basisRoof.id), { plan: { count: 0, areaM2: 0 }, sloped: { count: 1, areaM2: 32.47 }, mixed: false });
+  });
+
+  it("flags an item that adds plan areas and sloped roof surfaces together", () => {
+    const bases = itemAreaBases(basisTotals([basisFloor]), [basisArea("a1", basisFloor.id, "plan", 20), basisArea("a2", basisFloor.id, "sloped-surface", 32.47)]);
+    assert.deepEqual(bases.get(basisFloor.id), { plan: { count: 1, areaM2: 20 }, sloped: { count: 1, areaM2: 32.47 }, mixed: true });
+  });
+
+  it("counts an area as the item's total does: not one without a quantity, not established, unassigned or not an area", () => {
+    const run: TakeoffMeasurement = { entityType: "run", entityId: "r1", label: "r1", sheet: 0, kind: "length", unit: "m", quantity: 5, quantityOrigin: "manual", reason: null, itemId: basisFence.id };
+    const bases = itemAreaBases(basisTotals([basisFloor, basisFence]), [
+      basisArea("a1", basisFloor.id, "plan", 20),
+      basisArea("a2", basisFloor.id, "sloped-surface", null),
+      basisArea("a3", basisFloor.id, "not-established", null),
+      basisArea("a4", null, "sloped-surface", 30),
+      basisArea("a5", "i-gone", "sloped-surface", 30),
+      run,
+    ]);
+    assert.deepEqual([...bases.keys()], [basisFloor.id]);
+    assert.deepEqual(bases.get(basisFloor.id), { plan: { count: 1, areaM2: 20 }, sloped: { count: 0, areaM2: 0 }, mixed: false });
+  });
+
+  it("leaves out an area held for overlap review or excluded as a duplicate, and counts one reviewed as distinct", () => {
+    const measurements = [basisArea("a1", basisFloor.id, "plan", 20), basisArea("a2", basisFloor.id, "sloped-surface", 25), basisArea("a3", basisFloor.id, "sloped-surface", 26)];
+    const held = itemAreaBases(basisTotals([basisFloor], { overlapPairs: [basisPair("a1", "a2", null)] }), measurements);
+    assert.deepEqual(held.get(basisFloor.id), { plan: { count: 0, areaM2: 0 }, sloped: { count: 1, areaM2: 26 }, mixed: false }, "both areas of an undecided pair are held");
+    const excluded = itemAreaBases(basisTotals([basisFloor], { overlapPairs: [basisPair("a2", "a3", "exclude-left")] }), measurements);
+    assert.deepEqual(excluded.get(basisFloor.id), { plan: { count: 1, areaM2: 20 }, sloped: { count: 1, areaM2: 26 }, mixed: true }, "the excluded one is left out");
+    const distinct = itemAreaBases(basisTotals([basisFloor], { overlapPairs: [basisPair("a1", "a2", "include-both")] }), measurements);
+    assert.deepEqual(distinct.get(basisFloor.id), { plan: { count: 1, areaM2: 20 }, sloped: { count: 2, areaM2: 51 }, mixed: true });
+    const incomplete = itemAreaBases(basisTotals([basisFloor], { overlapIssues: [{ entityKeys: ["area:a1", "area:a2", "area:a3"] }] as never }), measurements);
+    assert.equal(incomplete.get(basisFloor.id), undefined, "an incomplete scan holds them all");
   });
 });

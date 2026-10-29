@@ -3,45 +3,45 @@
 # + if (false && status !== "clear" && status !== "reviewed-included") continue; // BREAK A
 
 ▶ TakeoffItemsView
-  ✔ shows source-linked actions and held totals for an unresolved overlap (20.8086ms)
-  ✔ tells a new user what to do first (1.6054ms)
-  ✔ shows each item with its sheet breakdown, total and quantity with waste (10.8585ms)
-  ✔ U-11: with imperial chosen, the same item shows feet and inches and square feet; the stored figures are untouched (7.0209ms)
-  ✔ U-11: a pack size typed in the shown units is stored in metric (2.556ms)
-  ✔ shows the creation origin of each quantity and keeps missing legacy origins explicit (8.4625ms)
-  ✔ keeps the measurement columns in place when measurements can be chosen for a bulk assign (4.3445ms)
-  ✔ offers only exact-source model parts and labels the operator link separately from quantity origin (5.7929ms)
-  ✔ asks the user to open Model before linking when the matching model is unavailable (5.2767ms)
-  ✔ keeps a saved model link visibly stale when its exact source is no longer active (5.4974ms)
-  ✔ does not call a saved model link current when source identity cannot be verified (6.6628ms)
-  ✔ shows exact registered drawing and calibration lineage beside each sheet measurement (7.8372ms)
-  ✔ offers a measurement only the items that can take it (6.519ms)
-  ✔ marks the selected item and says what is still unassigned (10.0362ms)
-  ✔ shows an uncountable measurement with its reason rather than a number (4.828ms)
-  ✔ shows a refused edit as an alert with its reason (6.8229ms)
-  ✔ offers a page-and-region source link only for verified measurement sources (5.7548ms)
-  ✔ marks a source as unavailable instead of offering a stale navigation action (4.4844ms)
-  ✔ counts are whole numbers and the add button needs a name (5.9851ms)
-  ✔ keeps the summary download and adds a separate evidence export (4.4219ms)
-  ✔ escapes item names rather than injecting them (3.098ms)
-✔ TakeoffItemsView (141.1336ms)
+  ✔ shows source-linked actions and held totals for an unresolved overlap (11.2255ms)
+  ✔ tells a new user what to do first (0.9737ms)
+  ✔ shows each item with its sheet breakdown, total and quantity with waste (2.9414ms)
+  ✔ U-11: with imperial chosen, the same item shows feet and inches and square feet; the stored figures are untouched (4.5615ms)
+  ✔ U-11: a pack size typed in the shown units is stored in metric (1.5849ms)
+  ✔ shows the creation origin of each quantity and keeps missing legacy origins explicit (5.4572ms)
+  ✔ keeps the measurement columns in place when measurements can be chosen for a bulk assign (2.5616ms)
+  ✔ offers only exact-source model parts and labels the operator link separately from quantity origin (3.1234ms)
+  ✔ asks the user to open Model before linking when the matching model is unavailable (2.4277ms)
+  ✔ keeps a saved model link visibly stale when its exact source is no longer active (2.4845ms)
+  ✔ does not call a saved model link current when source identity cannot be verified (3.7332ms)
+  ✔ shows exact registered drawing and calibration lineage beside each sheet measurement (3.5353ms)
+  ✔ offers a measurement only the items that can take it (3.5866ms)
+  ✔ marks the selected item and says what is still unassigned (4.761ms)
+  ✔ shows an uncountable measurement with its reason rather than a number (3.9106ms)
+  ✔ shows a refused edit as an alert with its reason (3.6782ms)
+  ✔ offers a page-and-region source link only for verified measurement sources (3.6155ms)
+  ✔ marks a source as unavailable instead of offering a stale navigation action (3.0728ms)
+  ✔ counts are whole numbers and the add button needs a name (6.3384ms)
+  ✔ keeps the summary download and adds a separate evidence export (3.6406ms)
+  ✔ escapes item names rather than injecting them (2.6079ms)
+✔ TakeoffItemsView (81.3989ms)
 ▶ T-06: trade and work package
-  ✔ shows each item's trade and work package fields, and the totals by each with the check that they add up (15.7175ms)
-  ✔ shows nothing of it to a caller that does not offer reclassification (6.4112ms)
-✔ T-06: trade and work package (22.4735ms)
+  ✔ shows each item's trade and work package fields, and the totals by each with the check that they add up (12.8185ms)
+  ✔ shows nothing of it to a caller that does not offer reclassification (5.2257ms)
+✔ T-06: trade and work package (18.2152ms)
 ▶ U-09: a refused add keeps what was typed
-  ✔ clears the form only when the add was accepted, and the panel reports acceptance (1.0882ms)
-✔ U-09: a refused add keeps what was typed (1.5094ms)
+  ✔ clears the form only when the add was accepted, and the panel reports acceptance (0.5485ms)
+✔ U-09: a refused add keeps what was typed (0.6393ms)
 ▶ T-05: the basis beside each counted area
-  ✔ prints each area's basis under its quantity in the measurement list (9.9023ms)
-  ✔ says in the item row what its counted areas rest on, and flags an item that adds plan areas and sloped roof surfaces (15.6337ms)
-✔ T-05: the basis beside each counted area (25.741ms)
-▶ T-05: the basis of the areas an item counts
-  ✔ says an item counts only plan areas, or only sloped roof surfaces, with their number and sum (1.0818ms)
-  ✔ flags an item that adds plan areas and sloped roof surfaces together (0.1469ms)
-  ✔ counts an area as the item's total does: not one without a quantity, not established, unassigned or not an area (0.1531ms)
-  ✖ leaves out an area held for overlap review or excluded as a duplicate, and counts one reviewed as distinct (0.9687ms)
-✖ T-05: the basis of the areas an item counts (3.1468ms)
+  ✔ prints each area's basis under its quantity in the measurement list (5.6946ms)
+  ✔ says in the item row what its counted areas rest on, and flags an item that adds plan areas and sloped roof surfaces (10.6712ms)
+✔ T-05: the basis beside each counted area (16.4818ms)
+▶ T-05: the basis of the areas an item counts (takeoffAreaBasis.ts)
+  ✔ says an item counts only plan areas, or only sloped roof surfaces, with their number and sum (0.3921ms)
+  ✔ flags an item that adds plan areas and sloped roof surfaces together (0.0833ms)
+  ✔ counts an area as the item's total does: not one without a quantity, not established, unassigned or not an area (0.1094ms)
+  ✖ leaves out an area held for overlap review or excluded as a duplicate, and counts one reviewed as distinct (1.0112ms)
+✖ T-05: the basis of the areas an item counts (takeoffAreaBasis.ts) (1.7324ms)
 ℹ tests 30
 ℹ suites 5
 ℹ pass 29
@@ -49,12 +49,12 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 801.8521
+ℹ duration_ms 712.3774
 
 ✖ failing tests:
 
-test at src\studio\takeoffAreaBasis.test.ts:52:3
-✖ leaves out an area held for overlap review or excluded as a duplicate, and counts one reviewed as distinct (0.9687ms)
+test at src\studio\TakeoffItemsView.test.ts:497:3
+✖ leaves out an area held for overlap review or excluded as a duplicate, and counts one reviewed as distinct (1.0112ms)
   AssertionError [ERR_ASSERTION]: both areas of an undecided pair are held
   + actual - expected
   
@@ -75,7 +75,7 @@ test at src\studio\takeoffAreaBasis.test.ts:52:3
       }
     }
   
-      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/takeoffAreaBasis.test.ts:55:12)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/TakeoffItemsView.test.ts:500:12)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1382:25)
       at Suite.processPendingSubtests (node:internal/test_runner/test:960:18)

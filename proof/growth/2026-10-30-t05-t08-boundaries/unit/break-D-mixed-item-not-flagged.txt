@@ -3,45 +3,45 @@
 # + if (false && basis.mixed) { // BREAK D
 
 ▶ TakeoffItemsView
-  ✔ shows source-linked actions and held totals for an unresolved overlap (10.3335ms)
-  ✔ tells a new user what to do first (1.1777ms)
-  ✔ shows each item with its sheet breakdown, total and quantity with waste (3.3463ms)
-  ✔ U-11: with imperial chosen, the same item shows feet and inches and square feet; the stored figures are untouched (4.0722ms)
-  ✔ U-11: a pack size typed in the shown units is stored in metric (1.2322ms)
-  ✔ shows the creation origin of each quantity and keeps missing legacy origins explicit (3.5861ms)
-  ✔ keeps the measurement columns in place when measurements can be chosen for a bulk assign (2.3089ms)
-  ✔ offers only exact-source model parts and labels the operator link separately from quantity origin (2.7033ms)
-  ✔ asks the user to open Model before linking when the matching model is unavailable (2.0539ms)
-  ✔ keeps a saved model link visibly stale when its exact source is no longer active (2.3366ms)
-  ✔ does not call a saved model link current when source identity cannot be verified (3.2171ms)
-  ✔ shows exact registered drawing and calibration lineage beside each sheet measurement (4.3048ms)
-  ✔ offers a measurement only the items that can take it (4.0468ms)
-  ✔ marks the selected item and says what is still unassigned (3.5171ms)
-  ✔ shows an uncountable measurement with its reason rather than a number (5.0914ms)
-  ✔ shows a refused edit as an alert with its reason (4.0403ms)
-  ✔ offers a page-and-region source link only for verified measurement sources (4.7773ms)
-  ✔ marks a source as unavailable instead of offering a stale navigation action (3.4231ms)
-  ✔ counts are whole numbers and the add button needs a name (6.5924ms)
-  ✔ keeps the summary download and adds a separate evidence export (2.8898ms)
-  ✔ escapes item names rather than injecting them (1.8529ms)
-✔ TakeoffItemsView (78.3268ms)
+  ✔ shows source-linked actions and held totals for an unresolved overlap (10.2842ms)
+  ✔ tells a new user what to do first (0.8677ms)
+  ✔ shows each item with its sheet breakdown, total and quantity with waste (2.8729ms)
+  ✔ U-11: with imperial chosen, the same item shows feet and inches and square feet; the stored figures are untouched (3.4507ms)
+  ✔ U-11: a pack size typed in the shown units is stored in metric (1.0949ms)
+  ✔ shows the creation origin of each quantity and keeps missing legacy origins explicit (3.3307ms)
+  ✔ keeps the measurement columns in place when measurements can be chosen for a bulk assign (2.2755ms)
+  ✔ offers only exact-source model parts and labels the operator link separately from quantity origin (2.7049ms)
+  ✔ asks the user to open Model before linking when the matching model is unavailable (3.0519ms)
+  ✔ keeps a saved model link visibly stale when its exact source is no longer active (2.451ms)
+  ✔ does not call a saved model link current when source identity cannot be verified (3.4325ms)
+  ✔ shows exact registered drawing and calibration lineage beside each sheet measurement (3.5218ms)
+  ✔ offers a measurement only the items that can take it (3.4776ms)
+  ✔ marks the selected item and says what is still unassigned (4.8865ms)
+  ✔ shows an uncountable measurement with its reason rather than a number (3.4262ms)
+  ✔ shows a refused edit as an alert with its reason (2.4011ms)
+  ✔ offers a page-and-region source link only for verified measurement sources (4.4398ms)
+  ✔ marks a source as unavailable instead of offering a stale navigation action (2.7722ms)
+  ✔ counts are whole numbers and the add button needs a name (2.6778ms)
+  ✔ keeps the summary download and adds a separate evidence export (3.8103ms)
+  ✔ escapes item names rather than injecting them (2.0935ms)
+✔ TakeoffItemsView (70.683ms)
 ▶ T-06: trade and work package
-  ✔ shows each item's trade and work package fields, and the totals by each with the check that they add up (10.5158ms)
-  ✔ shows nothing of it to a caller that does not offer reclassification (4.7152ms)
-✔ T-06: trade and work package (15.3836ms)
+  ✔ shows each item's trade and work package fields, and the totals by each with the check that they add up (9.0947ms)
+  ✔ shows nothing of it to a caller that does not offer reclassification (6.11ms)
+✔ T-06: trade and work package (15.3573ms)
 ▶ U-09: a refused add keeps what was typed
-  ✔ clears the form only when the add was accepted, and the panel reports acceptance (0.5024ms)
-✔ U-09: a refused add keeps what was typed (0.5841ms)
+  ✔ clears the form only when the add was accepted, and the panel reports acceptance (0.6532ms)
+✔ U-09: a refused add keeps what was typed (0.7407ms)
 ▶ T-05: the basis beside each counted area
-  ✔ prints each area's basis under its quantity in the measurement list (6.1342ms)
-  ✖ says in the item row what its counted areas rest on, and flags an item that adds plan areas and sloped roof surfaces (5.4319ms)
-✖ T-05: the basis beside each counted area (11.7716ms)
-▶ T-05: the basis of the areas an item counts
-  ✔ says an item counts only plan areas, or only sloped roof surfaces, with their number and sum (1.8713ms)
-  ✔ flags an item that adds plan areas and sloped roof surfaces together (0.2103ms)
-  ✔ counts an area as the item's total does: not one without a quantity, not established, unassigned or not an area (0.2737ms)
-  ✔ leaves out an area held for overlap review or excluded as a duplicate, and counts one reviewed as distinct (0.3472ms)
-✔ T-05: the basis of the areas an item counts (3.6043ms)
+  ✔ prints each area's basis under its quantity in the measurement list (7.1922ms)
+  ✖ says in the item row what its counted areas rest on, and flags an item that adds plan areas and sloped roof surfaces (4.0692ms)
+✖ T-05: the basis beside each counted area (11.5736ms)
+▶ T-05: the basis of the areas an item counts (takeoffAreaBasis.ts)
+  ✔ says an item counts only plan areas, or only sloped roof surfaces, with their number and sum (0.2869ms)
+  ✔ flags an item that adds plan areas and sloped roof surfaces together (0.0765ms)
+  ✔ counts an area as the item's total does: not one without a quantity, not established, unassigned or not an area (0.108ms)
+  ✔ leaves out an area held for overlap review or excluded as a duplicate, and counts one reviewed as distinct (0.2134ms)
+✔ T-05: the basis of the areas an item counts (takeoffAreaBasis.ts) (0.8201ms)
 ℹ tests 30
 ℹ suites 5
 ℹ pass 29
@@ -49,17 +49,17 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 682.2427
+ℹ duration_ms 649.0437
 
 ✖ failing tests:
 
-test at src\studio\TakeoffItemsView.test.ts:435:3
-✖ says in the item row what its counted areas rest on, and flags an item that adds plan areas and sloped roof surfaces (5.4319ms)
+test at src\studio\TakeoffItemsView.test.ts:436:3
+✖ says in the item row what its counted areas rest on, and flags an item that adds plan areas and sloped roof surfaces (4.0692ms)
   AssertionError [ERR_ASSERTION]: The input did not match the regular expression /<span class="takeoff-warning" data-item-area-basis="mixed">Adds 1 plan area \(20\.00 m²\) and 1 sloped roof surface \(32\.47 m²\)\. A plan area and a sloped roof surface are different measures: check that this item should add them\.<\/span>/. Input:
   
   '<section class="takeoff-items" aria-label="Takeoff items"><header><h2>Takeoff items</h2><p>Name what you are taking off, then assign measurements to it. Totals are for house.dxf.</p></header><section class="takeoff-origin-summary" aria-label="Quantity origin key"><h3>Quantity origins</h3><p>Origin records how the quantity geometry was created; it is not approval. A model-part link is a separate operator reference and never changes the measured quantity.</p><ul><li><span>Manual</span><strong>0</strong></li><li><span>AI assistant</span><strong>0</strong></li><li><span>Model-linked</span><strong>0</strong></li><li><span>Mixed origins</span><strong>0</strong></li><li><span>Origin not recorded</span><strong>1</strong></li></ul></section><form class="takeoff-item-form" aria-label="Add a takeoff item"><label><span>Item name</span><input maxLength="120" placeholder="e.g. Boundary fence" value=""/></label><label><span>Measures</span><select><option value="length" selected="">Length (m)</option><option value="area">Area (m²)</option><option value="count">Count (ea)</option></select></label><label><span>Waste %</span><input type="number" min="0" max="100" step="0.5" value="0"/></label><label><span>Stock length / pack (optional)</span><input type="number" min="0" step="any" placeholder="e.g. 6 m length, 10 m2 pack" value=""/></label><button type="submit" class="pill-dark" disabled="">Add item</button></form><div class="takeoff-measurements-table-scroll takeoff-items-table-scroll" tabindex="0" role="region" aria-label="Quantities by item (scrolls sideways)"><table class="takeoff-items-table"><caption class="sr-only">Quantities by item</caption><thead><tr><th>Item</th><th>By sheet</th><th>Quantity</th><th>With waste</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody><tr><td><input class="takeoff-item-name" aria-label="Name of Slab" maxLength="120" value="Slab"/><small>Area (m²) · 1 measurement</small></td><td><span class="takeoff-sheet-quantity">Sheet 1: 20.00 m²</span><span class="takeoff-muted" data-item-area-basis="plan">Basis: plan area</span></td><td class="takeoff-number"><strong>20.00</strong> m²</td><td class="takeoff-number"><strong>20.00</strong> m²<label class="takeoff-waste"><span class="sr-only">Waste percent for Slab</span><input type="number" min="0" max="100" step="0.5" value="0"/>%</label><label class="takeoff-waste"><span class="sr-only">Stock length or pack size for Slab</span><input type="number" min="0" step="any" placeholder="pack" value=""/> m²</label></td><td><button type="button" class="pill" aria-label="Remove Slab">Remove</button></td></tr><tr><td><input class="takeoff-item-name" aria-label="Name of Roof" maxLength="120" value="Roof"/><small>Area (m²) · 0 measurements</small></td><td><span class="takeoff-muted">Nothing counted yet</span><span class="takeoff-muted" data-item-area-basis="plan">Basis: plan area</span></td><td class="takeoff-number"><strong>0.00</strong> m²</td><td class="takeoff-number"><strong>0.00</strong> m²<label class="takeoff-waste"><span class="sr-only">Waste percent for Roof</span><input type="number" min="0" max="100" step="0.5" value="0"/>%</label><label class="takeoff-waste"><span class="sr-only">Stock length or pack size for Roof</span><input type="number" min="0" step="any" placeholder="pack" value=""/> m²</label></td><td><button type="button" class="pill" aria-label="Remove Roof">Remove</button></td></tr></tbody></table></div><section aria-label="Measurements on this drawing"><h3>Measurements on this drawing</h3><div class="takeoff-measurements-table-scroll" role="region" aria-label="Measurements table" tabindex="0"><table class="takeoff-items-table takeoff-measurements-table"><thead><tr><th>Measurement</th><th>Sheet</th><th>Calibration</th><th>Quantity</th><th>Item</th><th>Source</th><th>Model parts</th></tr></thead><tbody><tr><td>Room A <small>Area</small><span class="takeoff-origin-badge takeoff-origin-unrecorded" aria-label="Origin: Origin not recorded" title="Older record; origin was not saved. None is assumed.">Origin not recorded</span><small>Older record; origin was not saved. None is assumed.</small></td><td>1</td><td class="takeoff-calibration-cell"><span class="takeoff-muted">Lineage unavailable</span></td><td class="takeoff-number">20.00 m²<small class="takeoff-muted" data-area-basis="plan">Plan area</small></td><td><select aria-label="Item for Room A"><option value="">Not assigned</option><option value="i-slab" selected="">Slab</option><option value="i-roof">Roof</option></select></td><td class="takeoff-source-cell"><span class="takeoff-muted">Source revision unavailable</span></td><td class="takeoff-model-parts-cell"><div class="takeoff-model-part-links" data-testid="model-part-links-area-Room A"><span class="takeoff-muted">No part linked</span><details><summary>Link a model part</summary><div class="takeoff-model-part-picker"><p class="takeoff-muted">Generate this drawing&#x27;s source-linked model before selecting a part. Saved links remain tied to their own project and drawing.</p><button type="button" class="pill">Open Model</button></div></details></div></td></tr></tbody></table></div></section><footer><button type="button" class="pill">Download summary CSV</button><button type="button" class="pill">Download evidence CSV</button><span class="takeoff-muted">Lengths are in metres, areas in square metres, counts in each; waste is added when ordering. The evidence export includes individual measurements and only verified source regions. A related part ID appears only for an operator link to the exact current source model; it never supplies the quantity.</span></footer></section>'
   
-      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/TakeoffItemsView.test.ts:443:12)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/TakeoffItemsView.test.ts:444:12)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1382:25)
       at Suite.processPendingSubtests (node:internal/test_runner/test:960:18)
