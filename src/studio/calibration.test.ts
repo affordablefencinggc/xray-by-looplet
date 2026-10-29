@@ -347,6 +347,13 @@ describe("T-02 separate scales across and down a stretched scan", () => {
     assert.match(sourceBoundCalibrationIssue({ ...locked, candidates: [across, otherSource] }, expected) ?? "", /both references/);
   });
 
+  it("while two references conflict, the paused-measurement sentence names separate scales only when they could be used", () => {
+    const expected = { sheet: 0, documentId: "doc-1", sourceSha256: "a".repeat(64) };
+    assert.equal(sourceBoundCalibrationIssue(reconciled(stretched()), expected), "Calibration candidates conflict; select one explicitly, or lock separate scales across and down for a stretched scan, before measuring.");
+    const sameWay = reference("along", [{ x: 0, y: 500 }, { x: 300, y: 500 }], 3.09);
+    assert.equal(sourceBoundCalibrationIssue(reconciled({ ...stretched(), candidates: [across, sameWay] }), expected), "Calibration candidates conflict; select one explicitly before measuring.");
+  });
+
   it("keeps the record honest: an ordinary lock, an unlock and a choice of one reference clear the two scales", () => {
     const locked = lockCalibrationAxes(reconciled(stretched()), ["across", "down"]);
     assert.equal("axisScales" in unlockCalibration(locked), false);

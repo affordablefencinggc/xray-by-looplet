@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { solveAxisScales } from "./calibrationAxes.ts";
+import { axisLockOffer, solveAxisScales } from "./calibrationAxes.ts";
 
 const finiteNumber = z.number().finite();
 
@@ -241,7 +241,11 @@ export function sourceBoundCalibrationIssue(
   expected: { sheet: number; documentId: string; sourceSha256: string },
 ): string | null {
   if (calibration?.conflict) {
-    return "Calibration candidates conflict; select one explicitly before measuring.";
+    // T-02: when the two conflicting references could be one scale across and one down, say that this is a choice too.
+    const offer = axisLockOffer(calibration);
+    return offer && "x" in offer
+      ? "Calibration candidates conflict; select one explicitly, or lock separate scales across and down for a stretched scan, before measuring."
+      : "Calibration candidates conflict; select one explicitly before measuring.";
   }
   const candidate = calibration?.candidates.find((entry) => entry.id === calibration.selectedCandidateId);
   if (!calibration?.locked || calibration.coordinateSpace !== "source-page-v1" || !candidate) {
