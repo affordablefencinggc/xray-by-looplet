@@ -138,9 +138,9 @@ All on `3fe46217` (`gates/`):
 ## Limits and points for the chief
 
 - Finding 6 covers supporting documents (releases, permits, submission files, temporary-works packages, all through `fileMatches`) and observation photos.
-  - Photos chosen as punch-list evidence (F-05) and as daily site report attachments (F-04) still use the listed photo's hash; they are not yet checked against verified bytes.
-  - An observation whose chosen photo was *removed* from the project still closes with the fingerprint stored when it was chosen. That is F-11's documented behaviour, which this change keeps. It is the same question in another form, so you may want it changed too.
+  - Photos chosen as punch-list evidence (F-05) and as daily site report attachments (F-04) still used the listed photo's hash on this branch. The chief asked for the same treatment (point 1); it is done in `proof/growth/2026-10-29-field-photo-bytes/README.md`.
+  - An observation whose chosen photo was *removed* from the project still closed with the fingerprint stored when it was chosen. The chief asked for that to change (point 2: evidence that no longer exists proves nothing); it is done in the same follow-up.
 - The supporting documents are read back when the construction worksheet opens and whenever the register or the documents change. Until the read-back finishes, a file is "unchecked" and counts for nothing.
-- Finding 11 needs the issuing device's record. A copy issued before this fix has no recorded base, so its return keeps every differing section twice, by design (fail closed).
+- Copies issued before the finding 11 fix fail closed. The issuing device keeps no record of the base it gave out for them, so when such a copy is brought back nothing is taken on the file's word: every section that differs is kept twice, as a conflict, for the office to resolve by hand (the chief agreed, point 3).
 - The finding 6 browser run injects the fault by writing to IndexedDB from the page, as a stand-in for a lost or altered file on a real device.
 - Headless Chromium on a development server. No production, native or hardware claim. Jev review pending.

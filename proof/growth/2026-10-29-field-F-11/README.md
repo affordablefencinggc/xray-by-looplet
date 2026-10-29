@@ -113,3 +113,14 @@ Codex found that a permit document and a closing photo counted on their metadata
 The proof is in `proof/growth/2026-10-29-field-review-fixes/README.md`. This journey was re-run unchanged on `3fe46217`: **PASS**,
 5 checks at each size, 0 browser errors (`browser/f11-permit-records-at-3fe46217.json`, captures under
 `runs-f11-permit-records-at-3fe46217/`; desktop `03-confirmed.png` read).
+
+## Chief point 2 (2026-10-29): a removed closing photo closes nothing
+
+An observation whose chosen photo was removed from the project used to close on the fingerprint stored when it was chosen. From
+`d3cb9d5b` on `feature/field-photo-bytes` it is not closed: "Observation O1's closing photo is no longer in the project, so the
+observation is not closed." The proof is `proof/growth/2026-10-29-field-photo-bytes/README.md` (steps 4 and 5, with an expected
+red). This journey, which does not remove the photo, was re-run unchanged on `e0e05f81`: **PASS** at both sizes, 0 browser errors,
+`srcChanges` empty (`browser/f11-permit-records-at-e0e05f81.json`, captures under `runs-f11-permit-records-at-e0e05f81/`; desktop
+`03-confirmed.png` read, with the note's new sentence on photos). Proposed wording: replace "a photo no longer in the project is said with the stored fingerprint kept" (in the change list above)
+by "a photo no longer in the project, or one whose bytes this device does not hold verified, is said and the observation is not
+closed". Code commits `d3cb9d5b` and `78a70f76`.

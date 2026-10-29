@@ -1,0 +1,174 @@
+✔ labour hours are workers times hours each, plant hours add, and the weather is Unknown unless the author stated it (18.6322ms)
+✔ hours add in exact hundredths with no floating-point drift (4.4239ms)
+✔ two reports for one site and date, an attachment outside the date, a repeated attachment and an empty report are reported (0.9862ms)
+✔ bad values are refused in plain words naming the row and field (3.7984ms)
+✔ blank rows are skipped and an older saved draft without report fields still opens (0.8319ms)
+✔ each daily site report issue reads as one plain sentence (0.6551ms)
+✔ F-04: an attachment linked to a stored photo takes its file name and fingerprint from the project; a typed capture time (with its zone) is kept (0.8011ms)
+✔ F-04: with no capture time typed, the stored photo's recorded time is used as recorded, and the report's date rule applies to it (0.9325ms)
+✖ F-04: a photo no longer in the project is said and is not counted as an attachment (1.2969ms)
+✖ F-04 point 1: an attachment's stored photo counts only when this device holds its verified bytes (2.8691ms)
+✔ F-04: the project records list stored photos with their fingerprint and capture time (1.0002ms)
+✔ tasks are counted by status, and a closed task keeps who closed it, when, and its evidence (17.8491ms)
+✔ an open task past its due date is overdue by whole days, due today is not, and a closed task is never overdue (0.9336ms)
+✔ an open task with no one assigned is reported (0.4537ms)
+✔ a closed task needs who closed it, when, and at least one piece of evidence; an open one may carry none of them (2.1983ms)
+✔ bad values are refused in plain words naming the row and field (5.0943ms)
+✔ a plan point may be zero or negative, and blank rows are skipped (1.2849ms)
+✔ an older saved draft without punch list fields still opens (0.6386ms)
+✔ each punch list issue reads as one plain sentence, and the RFI and submittal overdue sentences are unchanged (1.1657ms)
+✔ F-05: a closed task's evidence is a photo stored in the project, read by its fingerprint and file name (1.2734ms)
+✔ F-05: a task's location is a mark drawn on the project's drawing issue, in the drawing's own units (0.7712ms)
+✖ F-05: a photo no longer in the project, a mark no longer on the issue and an issue no longer in the register are each said (1.2972ms)
+✖ F-05 point 1: an evidence photo counts only when this device holds its verified bytes; a task left with no evidence that counts is not closed (0.8109ms)
+✔ F-05: a photo with a recorded capture time uses it; without one the typed capture time is needed (0.4669ms)
+✔ F-05: an older draft opens with tasks unlocated and evidence typed (0.3073ms)
+✔ work covered by a fully acknowledged permit raises nothing, and a permit covers its first and last day (11.3216ms)
+✔ work that relies on a permit with an unacknowledged condition cannot rely on it yet (0.8741ms)
+✔ an acknowledgement of a condition the permit does not have is reported (0.5931ms)
+✔ observations are counted, an open high-severity one is always reported, and overdue is by the typed date (5.9685ms)
+✔ closing before raising is reported (0.7715ms)
+✔ bad values are refused in plain words naming the row and field (2.8472ms)
+✔ blank rows are skipped and an older saved draft without safety fields still opens (0.5055ms)
+✔ each site safety issue reads as one plain sentence (0.9719ms)
+✔ F-11: a permit resting on its confirmed, unchanged document covers its work, and the document is listed (0.5623ms)
+✔ F-11: a permit whose document is not confirmed, changed or gone does not cover work, so the work is reported (0.5171ms)
+✖ F-11: an observation closes with a photo stored in the project; a photo no longer there is said and closes nothing (0.7498ms)
+✔ F-11: typed permits and evidence behave as before, and an older draft opens unlinked (0.2448ms)
+✔ F-11 finding 6: a permit whose confirmed document is missing or changed on this device covers no work; an observation whose photo is missing or damaged is not closed (0.9191ms)
+ℹ tests 38
+ℹ suites 0
+ℹ pass 33
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 463.2566
+
+✖ failing tests:
+
+test at src\studio\industries\construction\constructionDsrForm.test.ts:116:1
+✖ F-04: a photo no longer in the project is said and is not counted as an attachment (1.2969ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/constructionDsrForm.test.ts:119:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\industries\construction\constructionDsrForm.test.ts:128:1
+✖ F-04 point 1: an attachment's stored photo counts only when this device holds its verified bytes (2.8691ms)
+  AssertionError [ERR_ASSERTION]: missing: the listed fingerprint is not used
+  + actual - expected
+  
+  + [
+  +   {
+  +     capturedAt: '2026-10-20T09:30:00+10:00',
+  +     name: 'Synthetic-frame-L1.png',
+  +     photoId: 'ph-9',
+  +     reportId: 'DSR-1',
+  +     sha256: 'cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc'
+  +   }
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/constructionDsrForm.test.ts:142:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ { reportId: 'DSR-1', photoId: 'ph-9', name: 'Synthetic-frame-L1.png', sha256: 'cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc', capturedAt: '2026-10-20T09:30:00+10:00' } ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\industries\construction\constructionPunchForm.test.ts:119:1
+✖ F-05: a photo no longer in the project, a mark no longer on the issue and an issue no longer in the register are each said (1.2972ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+      'in-progress': 0,
+  +   closed: 1,
+  +   open: 0
+  -   closed: 0,
+  -   open: 1
+    }
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/constructionPunchForm.test.ts:123:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { open: 0, 'in-progress': 0, closed: 1 },
+    expected: { open: 1, 'in-progress': 0, closed: 0 },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\industries\construction\constructionPunchForm.test.ts:140:1
+✖ F-05 point 1: an evidence photo counts only when this device holds its verified bytes; a task left with no evidence that counts is not closed (0.8109ms)
+  AssertionError [ERR_ASSERTION]: missing: the task is not closed
+  + actual - expected
+  
+    {
+      'in-progress': 0,
+  +   closed: 1,
+  +   open: 0
+  -   closed: 0,
+  -   open: 1
+    }
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/constructionPunchForm.test.ts:153:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { open: 0, 'in-progress': 0, closed: 1 },
+    expected: { open: 1, 'in-progress': 0, closed: 0 },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\industries\construction\constructionSafetyForm.test.ts:134:1
+✖ F-11: an observation closes with a photo stored in the project; a photo no longer there is said and closes nothing (0.7498ms)
+  AssertionError [ERR_ASSERTION]: the observation stays open
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/constructionSafetyForm.test.ts:142:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
