@@ -14,6 +14,8 @@ import { copySelection, selectionCentre, transformSelection } from "./transforms
 import { describeArchitectChange } from "./editingFeedback.ts";
 import { dxfReport, dwgReport, ifcReport } from "./conversionReport.ts";
 import { readSpline } from "./dxfCurves.ts";
+import { designBackupPreview } from "./importPreview.ts";
+import { addLocalOrigin, setProjectOrigin } from "./coordinateSystems.ts";
 
 /**
  * C-01 and C-02: the polyline is one object whose vertices are exact, and the spline is a cubic B-spline of control points and a tolerance, drawn within that tolerance and written to a DXF
@@ -278,4 +280,16 @@ test("C-01 and C-02: the reports say what each exchange carries: a DXF keeps bot
   assert.equal(ifcReport(p).lost.find((e) => e.id === "drafting")!.short, "2 drafted lines, circles, arcs, polylines and splines", "IFC does not carry drafting, and the count includes them");
   assert.match(dwgReport(p).lost.find((e) => e.id === "splines-dwg")!.detail, /has not been checked/);
   assert.equal(dwgReport(base).lost.some((e) => e.id === "splines-dwg"), false);
+});
+
+test("C-01, C-02, C-05, C-06: the restore preview counts polylines, splines, drawing layers and local origins among what the design being replaced and the backup hold", () => {
+  const base = emptyProject("c-preview"), l = level(base);
+  let p = revise(base, addSpline(revise(base, addPolyline(base, l, SQUARE, true).draft), l, WAVE).draft);
+  const layered = addLayer(p, "Existing");
+  p = revise(p, layered.draft);
+  p = revise(p, setProjectOrigin(p, { easting: 500000, northing: 6900000, height: 0 }));
+  p = revise(p, addLocalOrigin(p, "Grid A", 0, 0, 0).draft);
+  const preview = designBackupPreview(emptyProject("c-preview"), p), held = (side: "incoming" | "current", label: string) => preview[side].holds.find((h) => h.label === label);
+  assert.deepEqual([held("incoming", "polylines")?.text, held("incoming", "splines")?.text, held("incoming", "drawing layers")?.text, held("incoming", "local origins")?.text], ["1 polyline", "1 spline", "2 drawing layers", "1 local origin"]);
+  assert.deepEqual([held("current", "polylines")?.count, held("current", "splines")?.count, held("current", "drawing layers")?.count, held("current", "local origins")?.count], [0, 0, 1, 0], "an empty design holds none, and one default layer");
 });
