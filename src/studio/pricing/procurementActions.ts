@@ -1,5 +1,5 @@
 import { priceBookLibrarySchema, type PriceBookLibrary } from "./priceBooks.ts";
-import { PROCUREMENT_ATTRIBUTES, PROCUREMENT_ATTRIBUTE_LABELS, alternativeRefusal, checkProductMatch, lineAmountMinor, orderLineProblems, orderTotalMinor, procurementAttributesSchema, purchaseOrderSchema, requestedItemSchema, rfqOfferSchema, rfqSchema, sameOrderLines, type MatchCheck, type Procurement, type ProcurementAttributes, type ProductMatch, type PurchaseOrder, type Rfq } from "./procurement.ts";
+import { PROCUREMENT_ATTRIBUTES, PROCUREMENT_ATTRIBUTE_LABELS, alternativeRefusal, checkProductMatch, formatMinor, lineAmountMinor, orderLineProblems, orderTotalMinor, procurementAttributesSchema, purchaseOrderSchema, requestedItemSchema, rfqOfferSchema, rfqSchema, sameOrderLines, type MatchCheck, type Procurement, type ProcurementAttributes, type ProductMatch, type PurchaseOrder, type Rfq } from "./procurement.ts";
 
 /** Changes to the procurement records. Each one is a new library revision; the library schema re-checks every match. */
 const empty = (): Procurement => ({ items: [], matches: [] });
@@ -193,7 +193,7 @@ export function removePurchaseOrder(library: PriceBookLibrary, orderId: string):
 
 /** P-12: the issued order as plain text. */
 export function purchaseOrderText(order: PurchaseOrder, currency: string): string {
-  const nl = String.fromCharCode(10), money = (minor: number) => `${Math.floor(minor / 100)}.${String(minor % 100).padStart(2, "0")}`;
+  const nl = String.fromCharCode(10), money = (minor: bigint) => formatMinor(minor, false);
   return [`Purchase order ${order.number} to ${order.supplier}`, order.issue ? `Issued by ${order.issue.issuedBy} on ${order.issue.issuedAt.slice(0, 10)}; approved by ${order.approval!.approvedBy}.` : "Draft: not issued.", "",
     ...order.lines.map((l, i) => `${i + 1}. ${l.description}: ${l.quantity} ${l.unit} at ${l.rate} = ${currency} ${money(lineAmountMinor(l.rate, l.quantity))}`),
     `Total ${currency} ${money(orderTotalMinor(order))}`].join(nl);

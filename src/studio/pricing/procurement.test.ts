@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { appendPriceBookRevision, emptyPriceBookLibrary, parsePriceBookLibrary, priceBookLibrarySchema, type PriceImport } from "./priceBooks.ts";
-import { checkProductMatch, compareRfqOffers, lineAmountMinor, orderTotalMinor } from "./procurement.ts";
+import { checkProductMatch, compareRfqOffers, formatMinor, lineAmountMinor, orderTotalMinor, type Rfq } from "./procurement.ts";
 import { acceptProductMatch, addRequestedItem, addRfqOffer, approveAlternative, approvePurchaseOrder, cleanAttributes, createPurchaseOrder, issuePurchaseOrder, prepareRfq, previewProductMatch, purchaseOrderText, removeProductMatch, removePurchaseOrder, removeRequestedItem, removeRfqOffer, rfqText, setPurchaseOrderQuantities } from "./procurementActions.ts";
 
 /** Synthetic procurement fixture: invented supplier, products and ids only. */
@@ -143,9 +143,9 @@ test("P-11: an RFQ freezes its lines, and offers are compared over matched scope
   library = offer(library, "Supplier C", { rate: "40" }, null, []);
   const reread = parsePriceBookLibrary(JSON.stringify(library), "job-p04");
   const result = compareRfqOffers(reread.procurement!.rfqs![0]);
-  assert.deepEqual(result.offers.map(o => [o.supplier, o.matchedLines, o.fullScope, o.matchedTotalMinor]), [["Supplier A", 2, true, 165200], ["Supplier B", 2, true, 160000], ["Supplier C", 1, false, 96000]]);
+  assert.deepEqual(result.offers.map(o => [o.supplier, o.matchedLines, o.fullScope, o.matchedTotalMinor]), [["Supplier A", 2, true, 165200n], ["Supplier B", 2, true, 160000n], ["Supplier C", 1, false, 96000n]]);
   assert.deepEqual(result.likeForLike, ["Supplier A", "Supplier B"]);
-  assert.deepEqual(result.lowest, { supplier: "Supplier B", totalMinor: 160000 }, "the cheaper partial offer from C is never ranked lowest");
+  assert.deepEqual(result.lowest, { supplier: "Supplier B", totalMinor: 160000n }, "the cheaper partial offer from C is never ranked lowest");
   assert.deepEqual(result.warnings, ["Supplier C covers 1 of 2 lines as asked, so it is not compared on price."]);
   assert.deepEqual(result.offers[2].lines.map(l => [l.status, l.problems]), [["matched", []], ["not-quoted", ["Not priced in this offer."]]]);
   // Later changes to the requested items do not change what was asked.
@@ -157,8 +157,8 @@ test("P-11: a different grade is not matched scope, and different exclusions are
   let library = offer(withRfq(), "Supplier A", { rate: "48" }, "12.5", ["Delivery"]);
   library = offer(library, "Supplier B", { rate: "30", grade: "C350" }, "12", ["Delivery"]);
   let result = compareRfqOffers(library.procurement!.rfqs![0]);
-  assert.deepEqual(result.offers[1].lines[0], { itemId, description: "Fence post", status: "differs", amountMinor: 72000, problems: ["Grade differs: requested C450, offered C350."], leadTime: "5 days" });
-  assert.deepEqual(result.lowest, { supplier: "Supplier A", totalMinor: 165200 });
+  assert.deepEqual(result.offers[1].lines[0], { itemId, description: "Fence post", status: "differs", amountMinor: 72000n, problems: ["Grade differs: requested C450, offered C350."], leadTime: "5 days" });
+  assert.deepEqual(result.lowest, { supplier: "Supplier A", totalMinor: 165200n });
   library = removeRfqOffer(library, rfqId, library.procurement!.rfqs![0].offers[1].id);
   library = offer(library, "Supplier B", { rate: "45" }, "13", []);
   result = compareRfqOffers(library.procurement!.rfqs![0]);
@@ -177,8 +177,29 @@ test("P-11: offers are refused from suppliers not asked, twice from one supplier
   assert.throws(() => prepareRfq(withRfq(), { reference: "rfq-001", currency: "AUD", taxBasis: "exclusive", dueDate: "2026-11-05", suppliers: ["A"], itemIds: [itemId], preparedBy: "E" }, undefined, now), /own identity and reference/);
   assert.throws(() => prepareRfq(withItem(), { reference: "RFQ-2", currency: "AUD", taxBasis: "exclusive", dueDate: "2026-10-01", suppliers: ["A"], itemIds: [itemId], preparedBy: "E" }, undefined, now), /already past/);
   assert.throws(() => prepareRfq(withItem(), { reference: "RFQ-2", currency: "AUD", taxBasis: "exclusive", dueDate: "2026-11-05", suppliers: ["A", "a"], itemIds: [itemId], preparedBy: "E" }, undefined, now), /names a supplier twice/);
-  assert.equal(lineAmountMinor("0.125", "3"), 38, "0.375 rounds half up to 0.38");
-  assert.equal(lineAmountMinor("12.345678", "2.5"), 3086, "30.864195 rounds to 30.86");
+  assert.equal(lineAmountMinor("0.125", "3"), 38n, "0.375 rounds half up to 0.38");
+  assert.equal(lineAmountMinor("12.345678", "2.5"), 3086n, "30.864195 rounds to 30.86");
+});
+
+test("P-11/P-12: amounts are exact integer cents beyond Number's safe range, so totals and the lowest offer are right to the cent", () => {
+  // Independent review 2026-10-29, finding 1: both inputs pass the schemas, and 999999999.99 x 90073 = 90,072,999,999,099.27 exactly.
+  assert.equal(lineAmountMinor("999999999.99", "90073"), 9007299999909927n, "as a Number this was 9007299999909928, a cent high");
+  const big = "00000000-0000-4000-8000-0000000000e1", sundry = "00000000-0000-4000-8000-0000000000e2";
+  const line = (itemId: string, description: string, quantity: string) => ({ itemId, description, quantity, unit: "ea", attributes: {} });
+  const quote = (id: string, supplier: string, sundryRate: string) => ({ id, supplier, supplierReference: `${supplier}-1`, receivedAt: now, exclusions: [],
+    lines: [{ itemId: big, rate: "999999999.99", offered: {} }, { itemId: sundry, rate: sundryRate, offered: {} }] });
+  const rfq: Rfq = { id: "00000000-0000-4000-8000-0000000000e0", reference: "RFQ-BIG", currency: "AUD", taxBasis: "exclusive", dueDate: "2026-11-05",
+    suppliers: ["Supplier A", "Supplier B"], lines: [line(big, "Bulk item", "90073"), line(sundry, "Sundry", "1")], preparedAt: now, preparedBy: "Estimator",
+    offers: [quote("00000000-0000-4000-8000-0000000000e3", "Supplier B", "0.05"), quote("00000000-0000-4000-8000-0000000000e4", "Supplier A", "0.03")] };
+  const result = compareRfqOffers(rfq);
+  assert.deepEqual(result.offers.map(o => [o.supplier, o.matchedTotalMinor]), [["Supplier B", 9007299999909932n], ["Supplier A", 9007299999909930n]]);
+  assert.deepEqual(result.lowest, { supplier: "Supplier A", totalMinor: 9007299999909930n },
+    "A is two cents cheaper; as Numbers both totals were 9007299999909932, and B, listed first, was named lowest");
+  const order = { lines: [{ itemId: big, description: "Bulk item", quantity: "90073", unit: "ea", rate: "999999999.99" }, { itemId: sundry, description: "Sundry", quantity: "1", unit: "ea", rate: "0.03" }] };
+  assert.equal(orderTotalMinor(order), 9007299999909930n);
+  assert.equal(formatMinor(9007299999909930n), "90,072,999,999,099.30");
+  assert.equal(formatMinor(9007299999909930n, false), "90072999999099.30");
+  assert.deepEqual([formatMinor(5n), formatMinor(160000n), formatMinor(0n)], ["0.05", "1,600.00", "0.00"]);
 });
 
 test("P-11: a blank rate is a line not priced, and a stored offer from a supplier not asked is rejected on load", () => {
@@ -206,7 +227,7 @@ test("P-12: an order takes the offer's rates, is approved as it stands, and only
   let library = draft(offers());
   let order = library.procurement!.orders![0];
   assert.deepEqual(order.lines.map(l => [l.description, l.quantity, l.unit, l.rate]), [["Fence post", "24", "ea", "45"], ["Fence rail", "40", "ea", "13"]]);
-  assert.equal(orderTotalMinor(order), 160000);
+  assert.equal(orderTotalMinor(order), 160000n);
   assert.throws(() => issuePurchaseOrder(library, orderId, "Buyer"), /Approve PO-001 before issuing it\. Only approved quantities and rates are issued\./);
   library = approvePurchaseOrder(library, orderId, "Project manager", now);
   library = issuePurchaseOrder(library, orderId, "Buyer", now);
