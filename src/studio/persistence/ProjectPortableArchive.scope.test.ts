@@ -286,6 +286,22 @@ describe("Portable archive project scope", () => {
     assert.equal(builds, 0);
   });
 
+  it("a Stop click queued while collecting held the page still counts before packing starts", async () => {
+    const scope = harness.createPortableArchiveOperationScope(backupA.job.id);
+    const operation = scope.capture();
+    let stop = false, builds = 0;
+    const result = await harness.exportPortableArchiveInScope(
+      scope, operation, () => ({ job: { id: backupA.job.id } }),
+      // The click arrives as a queued task: it runs only once the export gives the queue a turn.
+      async () => { setTimeout(() => { stop = true; }, 0); return backupA; },
+      async () => { builds += 1; return { bytes: new Uint8Array([1]) }; },
+      () => "blob:unexpected", () => undefined, () => undefined, () => undefined, () => undefined,
+      () => stop,
+    );
+    assert.equal(result, false);
+    assert.equal(builds, 0, "the queued stop is seen before packing");
+  });
+
   it("the panel shows the step and a Stop export button while exporting, and says when a stop downloaded nothing", () => {
     assert.match(componentSource, /aria-label="Stop archive export"/);
     assert.match(componentSource, /collecting saved records and original drawings/);

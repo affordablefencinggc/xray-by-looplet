@@ -88,12 +88,17 @@ export async function exportPortableArchiveInScope(
   const current = () => portableArchiveOperationIsCurrent(scope, operation, currentState()) && !stopped();
   if (!current()) return false;
 
+  // Collecting and packing hold the page for a second or more with a large drawing. A click on Stop export made meanwhile
+  // waits in the browser's queue; giving the queue one turn before each check lets that click count at this boundary.
+  const queueTurn = () => new Promise<void>(resolve => { setTimeout(resolve, 0); });
   onStep("collecting");
   const backup = await captureBackup();
+  await queueTurn();
   if (!current()) return false;
 
   onStep("packing");
   const archive = await buildArchive(backup);
+  await queueTurn();
   if (!current()) return false;
 
   const url = createObjectUrl(new Blob([Uint8Array.from(archive.bytes).buffer], { type: "application/zip" }));
