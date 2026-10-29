@@ -115,8 +115,12 @@ export function ConstructionDraftResult({ result }: { result: ConstructionFormRe
     {result.siteSafety && <div data-construction-section="site-safety">
       <h3>Site safety records</h3>
       <p>As of {result.siteSafety.asOf}: {result.siteSafety.permitCount} {result.siteSafety.permitCount === 1 ? "permit" : "permits"}, {result.siteSafety.observationCounts.open} open and {result.siteSafety.observationCounts.closed} closed observations.</p>
+      {(result.siteSafety.permitDocuments.length > 0 || result.siteSafety.observationPhotos.length > 0) && <ul data-safety-records="true">
+        {result.siteSafety.permitDocuments.map((entry) => <li key={`permit-${entry.permitId}`} data-permit-document={entry.permitId} data-permit-document-status={entry.status}>Permit {entry.permitId}: {entry.title ?? "a document no longer in the project"}{entry.fileName ? ` (${entry.fileName})` : ""}{entry.sha256 ? `, fingerprint ${entry.sha256.slice(0, 12)}...` : ""}: {entry.status === "confirmed" ? "confirmed current and unchanged." : "covers no work until it is confirmed current and unchanged."}</li>)}
+        {result.siteSafety.observationPhotos.map((entry) => <li key={`photo-${entry.observationId}`} data-observation-photo-row={entry.observationId}>Observation {entry.observationId} was closed with stored photo {entry.name} (fingerprint {entry.sha256.slice(0, 12)}...).</li>)}
+      </ul>}
       {issueList(result.siteSafety.issues)}
-      <p className="industry-note">A permit covers its first and last day. An observation closes only with a hashed evidence file. An open high-severity observation is always reported. This compares the records you typed; it does not assess safety or judge any condition.</p>
+      <p className="industry-note">A permit resting on its document covers work only while that document is confirmed current in the project and unchanged. A permit covers its first and last day. An observation closes only with a hashed evidence file. An open high-severity observation is always reported. This compares the records you typed; it does not assess safety or judge any condition.</p>
     </div>}
 
     {result.progressClaims && <div data-construction-section="progress-claims">

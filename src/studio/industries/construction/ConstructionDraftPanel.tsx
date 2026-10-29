@@ -481,6 +481,11 @@ export function ConstructionDraftPanel({ value, onChange, disabled, projectRecor
           </div>
           {textField(`sp-${index}-cond`, "Permit conditions", entry.conditions, next => setItem({ conditions: next }))}
           {textField(`sp-${index}-ack`, "Permit conditions acknowledged", entry.acknowledgedConditions, next => setItem({ acknowledgedConditions: next }))}
+          <label htmlFor={`${prefix}-sp-${index}-doc`}>Permit document<select id={`${prefix}-sp-${index}-doc`} aria-label="Permit document" value={entry.permitEntryId} onChange={event => setItem({ permitEntryId: event.target.value })}>
+            <option value="">None (the typed permit only)</option>
+            {entry.permitEntryId !== "" && !supportingDocuments.some((candidate) => candidate.entryId === entry.permitEntryId) && <option value={entry.permitEntryId}>A document no longer in the project</option>}
+            {supportingDocuments.map((candidate) => <option key={candidate.entryId} value={candidate.entryId}>{candidate.title}{candidate.fileName ? ` - ${candidate.fileName}` : ""} ({candidate.reviewState === "confirmed-current" ? "confirmed current" : candidate.reviewState === "superseded" ? "older evidence" : "needs review"})</option>)}
+          </select></label>
           <button type="button" onClick={() => change({ ...value, safetyPermits: value.safetyPermits.filter((_, i) => i !== index) })}>Remove permit {index + 1}</button>
         </fieldset>;
       })}
@@ -514,7 +519,17 @@ export function ConstructionDraftPanel({ value, onChange, disabled, projectRecor
             {textField(`so-${index}-due`, "Observation corrective action due date (optional)", entry.correctiveActionDueOn, next => setItem({ correctiveActionDueOn: next }))}
             {textField(`so-${index}-closed`, "Observation closed date", entry.closedOn, next => setItem({ closedOn: next }))}
             {textField(`so-${index}-closedby`, "Observation closed by", entry.closedBy, next => setItem({ closedBy: next }))}
-            {textField(`so-${index}-hash`, "Observation closing evidence fingerprint (SHA-256)", entry.evidenceSha256, next => setItem({ evidenceSha256: next }))}
+            <label htmlFor={`${prefix}-so-${index}-photo`}>Observation closing photo<select id={`${prefix}-so-${index}-photo`} aria-label="Observation closing photo" value={entry.evidencePhotoId} onChange={event => {
+              const picked = photos.find((candidate) => candidate.photoId === event.target.value);
+              setItem(picked ? { evidencePhotoId: picked.photoId, evidenceSha256: picked.sha256 ?? entry.evidenceSha256 } : { evidencePhotoId: "" });
+            }}>
+              <option value="">Typed fingerprint (no photo stored in the project)</option>
+              {entry.evidencePhotoId !== "" && !photos.some((candidate) => candidate.photoId === entry.evidencePhotoId) && <option value={entry.evidencePhotoId}>A photo no longer in the project</option>}
+              {photos.map((candidate) => <option key={candidate.photoId} value={candidate.photoId}>{candidate.name}{candidate.caption ? ` - ${candidate.caption}` : ""}</option>)}
+            </select></label>
+            {storedPhoto(entry.evidencePhotoId)
+              ? <p className="industry-note" data-observation-photo={entry.evidencePhotoId}>Stored photo {storedPhoto(entry.evidencePhotoId)!.name}, fingerprint {(storedPhoto(entry.evidencePhotoId)!.sha256 ?? "").slice(0, 12)}..., kept in this project.</p>
+              : textField(`so-${index}-hash`, "Observation closing evidence fingerprint (SHA-256)", entry.evidenceSha256, next => setItem({ evidenceSha256: next }))}
           </div>
           <button type="button" onClick={() => change({ ...value, safetyObservations: value.safetyObservations.filter((_, i) => i !== index) })}>Remove observation {index + 1}</button>
         </fieldset>;

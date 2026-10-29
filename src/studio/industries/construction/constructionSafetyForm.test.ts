@@ -10,6 +10,7 @@ import {
   type ConstructionForm,
 } from "./constructionForm.ts";
 import { constructionIssueSentence } from "./constructionIssueText.ts";
+import { EMPTY_PROJECT_RECORDS, type IndustryProjectRecords, type ProjectPhoto, type ProjectSupportingDocument } from "../projectRecords.ts";
 
 const hash = "c".repeat(64);
 const permit = (over = {}) => ({ ...createEmptyConstructionSafetyPermit(), permitId: "P1", permitType: "hot work", holder: "Welder", validFrom: "2026-10-20", validTo: "2026-10-22", conditions: "fire watch; extinguisher", acknowledgedConditions: "fire watch; extinguisher", issuedBy: "Supervisor", ...over });
@@ -95,4 +96,58 @@ test("each site safety issue reads as one plain sentence", () => {
   assert.equal(constructionIssueSentence({ kind: "observation-closed-before-raised", observationId: "O1" }), "Observation O1 is dated as closed before it was raised.");
   assert.equal(constructionIssueSentence({ kind: "open-observation-overdue", observationId: "O1", severity: "low", dueOn: "2026-10-12", daysOverdue: 10 }), "Observation O1 (low severity) had its corrective action due on 2026-10-12 and is still open, 10 days overdue.");
   assert.equal(constructionIssueSentence({ kind: "open-high-severity-observation", observationId: "O2" }), "Observation O2 is high severity and still open.");
+});
+
+// F-11: a permit is its document in the project's supporting documents; an observation closes with a photo stored in the project.
+const permitDoc = (over: Partial<ProjectSupportingDocument> = {}): ProjectSupportingDocument => ({
+  entryId: "sup-p1", documentId: "doc-p1", title: "Hot work permit P1", type: "approval", reviewState: "confirmed-current",
+  sha256: "e".repeat(64), fileName: "Synthetic-P1-hot-work.pdf", fileMatches: true, ...over,
+});
+const photo: ProjectPhoto = { photoId: "ph-o1", name: "Synthetic-cable-fixed.png", sha256: "f".repeat(64), capturedAt: null, addedAt: "2026-10-21T00:00:00.000Z", caption: "" };
+const recordsWith = (documents: ProjectSupportingDocument[], photos: ProjectPhoto[] = []): IndustryProjectRecords => ({ ...EMPTY_PROJECT_RECORDS, supportingDocuments: documents, photos });
+
+test("F-11: a permit resting on its confirmed, unchanged document covers its work, and the document is listed", () => {
+  const result = calculateConstructionForm(form({ safetyPermits: [permit({ permitEntryId: "sup-p1" })] }), recordsWith([permitDoc()]));
+  assert.deepEqual(result.siteSafety!.issues, []);
+  assert.equal(result.siteSafety!.permitCount, 1);
+  assert.equal(calculateConstructionForm(form({ safetyPermits: [permit({ permitEntryId: "sup-p1" })] }), recordsWith([])).siteSafety!.permitCount, 1, "a permit that covers no work is still counted");
+  assert.deepEqual(result.siteSafety!.permitDocuments, [{ permitId: "P1", entryId: "sup-p1", title: "Hot work permit P1", fileName: "Synthetic-P1-hot-work.pdf", sha256: "e".repeat(64), status: "confirmed" }]);
+});
+
+test("F-11: a permit whose document is not confirmed, changed or gone does not cover work, so the work is reported", () => {
+  const cases: Array<[IndustryProjectRecords, string, string]> = [
+    [recordsWith([permitDoc({ reviewState: "needs-review" })]), "permit-document-not-confirmed", "not-confirmed"],
+    [recordsWith([permitDoc({ fileMatches: false })]), "permit-document-file-changed", "file-changed"],
+    [recordsWith([]), "permit-document-missing", "missing"],
+  ];
+  for (const [records, kind, status] of cases) {
+    const result = calculateConstructionForm(form({ safetyPermits: [permit({ permitEntryId: "sup-p1" })] }), records);
+    const kinds: string[] = result.siteSafety!.issues.map((issue) => issue.kind);
+    assert.ok(kinds.includes(kind) && kinds.includes("work-without-a-covering-permit"), `${kind}: ${kinds}`);
+    assert.equal(result.siteSafety!.permitDocuments[0].status, status);
+  }
+  assert.equal(constructionIssueSentence({ kind: "permit-document-not-confirmed", permitId: "P1", title: "Hot work permit P1" }), "Permit P1 rests on Hot work permit P1, which is not confirmed as current in the project's supporting documents, so it covers no work.");
+  assert.equal(constructionIssueSentence({ kind: "permit-document-file-changed", permitId: "P1", title: "Hot work permit P1" }), "Permit P1 rests on Hot work permit P1, whose file no longer matches the fingerprint recorded when it was added, so it covers no work.");
+  assert.equal(constructionIssueSentence({ kind: "permit-document-missing", permitId: "P1", entryId: "sup-p1" }), "Permit P1 rests on a document that is no longer in the project's supporting documents, so it covers no work.");
+});
+
+test("F-11: an observation closes with a photo stored in the project; a photo no longer there is said and the stored fingerprint kept", () => {
+  const closed = observation({ severity: "high" as const, closedOn: "2026-10-21", closedBy: "Supervisor", evidencePhotoId: "ph-o1", evidenceSha256: "f".repeat(64) });
+  const result = calculateConstructionForm(form({ safetyObservations: [closed] }), recordsWith([], [photo]));
+  assert.deepEqual(result.siteSafety!.issues, []);
+  assert.deepEqual(result.siteSafety!.observationPhotos, [{ observationId: "O1", photoId: "ph-o1", name: "Synthetic-cable-fixed.png", sha256: "f".repeat(64) }]);
+  const gone = calculateConstructionForm(form({ safetyObservations: [closed] }), recordsWith([], []));
+  const missing = gone.siteSafety!.issues.find((issue) => issue.kind === "observation-photo-missing");
+  assert.deepEqual(missing, { kind: "observation-photo-missing", observationId: "O1", photoId: "ph-o1" });
+  assert.equal(constructionIssueSentence(missing!), "Observation O1's closing photo is no longer in the project, so the fingerprint stored when it was chosen is kept instead.");
+});
+
+test("F-11: typed permits and evidence behave as before, and an older draft opens unlinked", () => {
+  assert.deepEqual(calculateConstructionForm(form(), recordsWith([permitDoc()])).siteSafety!.issues, []);
+  const { permitEntryId, ...olderPermit } = createEmptyConstructionSafetyPermit();
+  void permitEntryId;
+  const { evidencePhotoId, ...olderObservation } = createEmptyConstructionSafetyObservation();
+  void evidencePhotoId;
+  const parsed = constructionFormSchema.parse({ ...createEmptyConstructionForm(), safetyPermits: [olderPermit], safetyObservations: [olderObservation] });
+  assert.deepEqual([parsed.safetyPermits[0].permitEntryId, parsed.safetyObservations[0].evidencePhotoId], ["", ""]);
 });
