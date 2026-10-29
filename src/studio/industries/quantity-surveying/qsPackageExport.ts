@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf-lib";
+import { PDFDocument, rgb, type PDFPage } from "pdf-lib";
+import { textKit, type TextKit } from "../../architect/pdfFonts.ts";
 import { Unzip, UnzipInflate, zipSync } from "fflate";
 import { deliveryRecordSchema, type DeliveryRecord } from "../deliveryRecord.ts";
 import { classifyQuantities } from "./classification.ts";
@@ -173,21 +174,21 @@ function csv<T extends Record<string, unknown>>(value: QsVerifiedPackage<T>): st
   return [columns, ...rows].map(row => row.map(csvCell).join(",")).join("\r\n") + "\r\n";
 }
 
-/** Standard-font PDFs encode unsupported glyphs explicitly, never silently drop
- * identifiers. Exact Unicode remains in the sealed JSON and CSV. */
-const pdfText = (value: string) => [...value].map(char => char === "\\" ? "\\\\" : char === "\n" ? "\n" : char >= " " && char <= "~" ? char : `\\u{${char.codePointAt(0)!.toString(16)}}`).join("");
-function wrap(value: string, font: PDFFont, size: number, width: number): string[] {
+/** The PDF draws what its fonts can draw as it was typed (a letter with a macron, a tick) and encodes any other character explicitly, never silently dropping
+ * identifiers. A space that is not a plain space, a soft hyphen and the like are encoded too, so that they stay visible. Exact Unicode remains in the sealed JSON and CSV. */
+const pdfText = (value: string, kit: TextKit) => [...value].map(char => char === "\\" ? "\\\\" : char === "\n" ? "\n" : (char >= " " && char <= "~") || (kit.printable(char) === char && /[\p{L}\p{M}\p{N}\p{P}\p{S}]/u.test(char)) ? char : `\\u{${char.codePointAt(0)!.toString(16)}}`).join("");
+function wrap(value: string, kit: TextKit, size: number, width: number): string[] {
   const lines: string[] = [];
-  for (const paragraph of pdfText(value).split("\n")) {
+  for (const paragraph of pdfText(value, kit).split("\n")) {
     let line = "";
     for (const word of paragraph.match(/\S+/g) ?? []) {
       const candidate = line ? `${line} ${word}` : word;
-      if (font.widthOfTextAtSize(candidate, size) <= width) { line = candidate; continue; }
+      if (kit.width(candidate, size) <= width) { line = candidate; continue; }
       if (line) { lines.push(line); line = ""; }
       // Prefer word boundaries. Only an individual over-width identifier (for
       // example a long JSON/URL token) needs a lossless character fallback.
       for (const char of word) {
-        if (line && font.widthOfTextAtSize(line + char, size) > width) { lines.push(line); line = ""; }
+        if (line && kit.width(line + char, size) > width) { lines.push(line); line = ""; }
         line += char;
       }
     }
@@ -196,7 +197,8 @@ function wrap(value: string, font: PDFFont, size: number, width: number): string
   return lines;
 }
 async function pdf<T extends Record<string, unknown>>(value: QsVerifiedPackage<T>): Promise<Uint8Array> {
-  const doc = await PDFDocument.create(), regular = await doc.embedFont(StandardFonts.Helvetica), bold = await doc.embedFont(StandardFonts.HelveticaBold);
+  // The font subsets are named after the package they belong to (see subsetTag in pdfFonts.ts), which keeps equal packages byte for byte equal.
+  const doc = await PDFDocument.create(), key = `qs|${value.delivery.contentSha256}`, regular = await textKit(doc, { key }), bold = await textKit(doc, { bold: true, key });
   const created = new Date(value.transmittal.createdAt);
   doc.setTitle(value.transmittal.title); doc.setAuthor(value.transmittal.preparedBy); doc.setCreator("X-Ray cost plan"); doc.setProducer("X-Ray vector cost plan v1");
   doc.setCreationDate(created); doc.setModificationDate(created);
@@ -206,12 +208,12 @@ async function pdf<T extends Record<string, unknown>>(value: QsVerifiedPackage<T
     if (doc.getPageCount() >= 250) throw Error("Cost plan exceeds the 250-page export limit; split the issue into bounded packages.");
     section = title.replace(/(?: \(continued\))+$/, ""); page = doc.addPage([width, height]);
     page.drawRectangle({ x: 0, y: height - 78, width, height: 78, color: rgb(0.118, 0.161, 0.231) });
-    page.drawText("X-RAY  /  COST PLAN", { x: margin, y: height - 25, size: 10, font: bold, color: rgb(0.68, 0.83, 0.94) });
-    page.drawText(title, { x: margin, y: height - 51, size: 20, font: bold, color: rgb(1, 1, 1) });
+    bold.draw(page, "X-RAY  /  COST PLAN", { x: margin, y: height - 25, size: 10, color: rgb(0.68, 0.83, 0.94) });
+    bold.draw(page, title, { x: margin, y: height - 51, size: 20, color: rgb(1, 1, 1) });
     y = height - 99;
     if (auditContinuation) {
       for (const line of wrap(auditContinuation, bold, 10, usable)) {
-        page.drawText(line, { x: margin, y, size: 10, font: bold, color: rgb(0.13, 0.18, 0.25) }); y -= 15;
+        bold.draw(page, line, { x: margin, y, size: 10, color: rgb(0.13, 0.18, 0.25) }); y -= 15;
       }
       y -= 5;
     }
@@ -220,7 +222,7 @@ async function pdf<T extends Record<string, unknown>>(value: QsVerifiedPackage<T
     const font = strong ? bold : regular;
     for (const line of wrap(value, font, size, usable)) {
       if (y < 52) newPage(section + " (continued)");
-      page.drawText(line, { x: margin, y, size, font, color: rgb(0.13, 0.18, 0.25) }); y -= size + 5;
+      font.draw(page, line, { x: margin, y, size, color: rgb(0.13, 0.18, 0.25) }); y -= size + 5;
     }
     y -= 5;
   };
@@ -228,7 +230,7 @@ async function pdf<T extends Record<string, unknown>>(value: QsVerifiedPackage<T
     const header = () => {
       page.drawRectangle({ x: margin, y: y - 22, width: usable, height: 25, color: rgb(0.9, 0.94, 0.97) });
       let x = margin;
-      headers.forEach((name, i) => { page.drawText(name, { x: x + 5, y: y - 13, size: 8, font: bold }); x += widths[i]; }); y -= 29;
+      headers.forEach((name, i) => { bold.draw(page, name, { x: x + 5, y: y - 13, size: 8 }); x += widths[i]; }); y -= 29;
     };
     if (y < 85) newPage(section + " (continued)");
     header();
@@ -238,7 +240,7 @@ async function pdf<T extends Record<string, unknown>>(value: QsVerifiedPackage<T
       for (let line = 0; line < count; line++) {
         if (y < 53) { newPage(section + " (continued)"); header(); }
         let x = margin;
-        cells.forEach((cell, i) => { if (cell[line]) page.drawText(cell[line], { x: x + 5, y, size: 8, font: regular }); x += widths[i]; });
+        cells.forEach((cell, i) => { if (cell[line]) regular.draw(page, cell[line], { x: x + 5, y, size: 8 }); x += widths[i]; });
         y -= 11;
       }
       page.drawLine({ start: { x: margin, y: y + 4 }, end: { x: width - margin, y: y + 4 }, thickness: 0.3, color: rgb(0.78, 0.82, 0.87) }); y -= 9;
@@ -318,9 +320,10 @@ async function pdf<T extends Record<string, unknown>>(value: QsVerifiedPackage<T
     auditContinuation = null;
   }
   doc.getPages().forEach((sheet, index) => {
-    sheet.drawText(`${value.delivery.state} | Revision ${value.delivery.revision} | ${value.delivery.contentSha256.slice(0, 16)}`, { x: margin, y: 22, font: regular, size: 8, color: rgb(0.35, 0.4, 0.46) });
-    sheet.drawText(`${index + 1} / ${doc.getPageCount()}`, { x: width - margin - 40, y: 22, font: regular, size: 8 });
+    regular.draw(sheet, `${value.delivery.state} | Revision ${value.delivery.revision} | ${value.delivery.contentSha256.slice(0, 16)}`, { x: margin, y: 22, size: 8, color: rgb(0.35, 0.4, 0.46) });
+    regular.draw(sheet, `${index + 1} / ${doc.getPageCount()}`, { x: width - margin - 40, y: 22, size: 8 });
   });
+  await regular.finish(); await bold.finish();
   return doc.save({ useObjectStreams: false, updateFieldAppearances: false });
 }
 

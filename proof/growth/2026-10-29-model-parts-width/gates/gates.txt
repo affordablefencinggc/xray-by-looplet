@@ -1,0 +1,23 @@
+Gates for feature/quality-model-parts-width at e9c5b14f0 (branched from integration c3f7cbc17), 2026-10-29
+The tree had no uncommitted source changes (head.txt).
+
+run-src-tests                    With src/studio/takeoffMeasurementsLayout.test.ts added to the list, because the chief registers it at
+                                 merge (scratchpad copy of the repo runner, which edits nothing): 520 files, 5213 tests, 0 fail.
+npx tsc --noEmit                 exit 0 (tsc.log is empty)
+npm run build                    exit 0 (build.log keeps the tail)
+planning suites                  34 tests, 0 fail (planning.log)
+node scripts/proof-expiry.mjs --register   (proof-expiry-register.log)
+                                 15 verified rows: 15 current, 0 expired, 0 unpinned.
+                                 Ticked rows outside the pricing package: 45 current, 0 expired.
+                                 This change expires no ticked row. U-05 (partial) lists src/styles.css and was already stale.
+unit                             takeoffMeasurementsLayout (3), TakeoffItemsView and focusContrast: 28/28 (unit.log).
+                                 5 break-on-purpose mutations of styles.css, all red (mutations.json).
+browser                          browser/model-parts-width.json: PASS, 2 runs, 10 checks, 4 captures, 0 browser errors, source e9c5b14f0
+                                 with no uncommitted changes.
+red runs                         browser/model-parts-width-red-old-widths.json (styles.css as it is at c3f7cbc17) and
+                                 browser/model-parts-width-red-calibration-100.json fail at both sizes, as expected.
+NEW TEST FILE TO REGISTER        src/studio/takeoffMeasurementsLayout.test.ts
+LOGS                             Tool output kept as ASCII: check marks became "ok", the info sign "#", box lines "|" and dashes "-".
+SETUP NOTE                       Integration c3f7cbc17 added @pdf-lib/fontkit. This clone lacked it, so the app did not hydrate.
+                                 It was added with `npm install --no-save --ignore-scripts @pdf-lib/fontkit@1.1.1` (the chief's
+                                 instruction, under Daniel's recorded approval); package.json and package-lock.json are unchanged.

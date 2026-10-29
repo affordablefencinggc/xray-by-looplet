@@ -1,0 +1,270 @@
+{
+  "schema": "xray.x14.replay-other-tools/v1",
+  "baseUrl": "http://127.0.0.1:8133/",
+  "mode": "red",
+  "startedAt": "2026-10-29T10:28:53.749Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "4f4f270544176128996cd6df19c28e0883b7f3c7",
+    "subject": "feat(X-14): the content replay guard covers a trace, a backup and a price import as well as a drawing",
+    "changes": "M src/studio/assistant/conversation.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "the-library-starts-empty",
+              "pass": true,
+              "text": "{\"revision\":0,\"books\":[]}"
+            },
+            {
+              "id": "the-import-asked-once-and-was-allowed",
+              "pass": true,
+              "text": "[\"The assistant wants to: Import a price book\"] trail [\"user message\",\"read_workflow_route\",\"read_project_context\",\"read_price_books\",\"import_price_book\",\"import_price_book\",\"read_price_books\",\"import_price_book (error: Same price book import already done; not executed. This exact list was saved at price book)\"]"
+            },
+            {
+              "id": "the-provider-really-replayed-under-a-new-call-id",
+              "pass": true,
+              "text": "[\"import-first\",\"import-replay-7\"]"
+            },
+            {
+              "id": "the-retry-happened-by-itself",
+              "pass": true,
+              "text": "8 provider requests, one of them the injected failure"
+            },
+            {
+              "id": "exactly-one-book-after-the-failure-retry-and-replay",
+              "pass": true,
+              "text": "{\"revision\":1,\"books\":[{\"name\":\"Synthetic timber\",\"revisions\":1,\"rows\":[3]}]}"
+            },
+            {
+              "id": "the-refusal-is-visible-and-names-the-library-revision",
+              "pass": true,
+              "text": "Imported a price book\nSame price book import already done; not executed. This exact list was saved at price book library revision 1 and the library has not changed since. Read the price books to confirm what is there befo...\nin New project | revision 2"
+            },
+            {
+              "id": "a-later-message-repeating-the-import-is-refused-before-it-asks",
+              "pass": false,
+              "text": "books {\"revision\":2,\"books\":[{\"name\":\"Synthetic timber\",\"revisions\":1,\"rows\":[3]},{\"name\":\"Synthetic timber\",\"revisions\":1,\"rows\":[3]}]}; prompts [\"The assistant wants to: Import a price book\"]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "the-library-starts-empty",
+              "pass": true,
+              "text": "{\"revision\":0,\"books\":[]}"
+            },
+            {
+              "id": "the-import-asked-once-and-was-allowed",
+              "pass": true,
+              "text": "[\"The assistant wants to: Import a price book\"] trail [\"user message\",\"read_workflow_route\",\"read_project_context\",\"read_price_books\",\"import_price_book\",\"import_price_book\",\"read_price_books\",\"import_price_book (error: Same price book import already done; not executed. This exact list was saved at price book)\"]"
+            },
+            {
+              "id": "the-provider-really-replayed-under-a-new-call-id",
+              "pass": true,
+              "text": "[\"import-first\",\"import-replay-7\"]"
+            },
+            {
+              "id": "the-retry-happened-by-itself",
+              "pass": true,
+              "text": "8 provider requests, one of them the injected failure"
+            },
+            {
+              "id": "exactly-one-book-after-the-failure-retry-and-replay",
+              "pass": true,
+              "text": "{\"revision\":1,\"books\":[{\"name\":\"Synthetic timber\",\"revisions\":1,\"rows\":[3]}]}"
+            },
+            {
+              "id": "the-refusal-is-visible-and-names-the-library-revision",
+              "pass": true,
+              "text": "Imported a price book\nSame price book import already done; not executed. This exact list was saved at price book library revision 1 and the library has not changed since. Read the price books to confirm what is there befo...\nin New project | revision 2"
+            },
+            {
+              "id": "a-later-message-repeating-the-import-is-refused-before-it-asks",
+              "pass": false,
+              "text": "books {\"revision\":2,\"books\":[{\"name\":\"Synthetic timber\",\"revisions\":1,\"rows\":[3]},{\"name\":\"Synthetic timber\",\"revisions\":1,\"rows\":[3]}]}; prompts [\"The assistant wants to: Import a price book\"]"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "a price list was imported, the provider failed, and its retry repeated the import under a new call ID: refused with no second prompt; one book",
+      "file": "runs-red-ledger-drawings-only/desktop-1280x800/01-import-replay-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 144379,
+      "sha256": "d568be954f6a6b94ab94744627f0dbcb5f8b585801d05992292318a5c649ddd4"
+    },
+    {
+      "kind": "what the page showed when the check failed: desktop-1280x800: a-later-message-repeating-the-import-is-refused-before-it-asks: books {\"revision\":2,\"books\":[{\"name\":\"Synthetic timber\",\"r",
+      "file": "runs-red-ledger-drawings-only/desktop-1280x800/red-at-the-failed-check.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 137162,
+      "sha256": "c83ba59aa101d3ac814f444cf1d7a6b0d2c3da97e97bb66d36c9232c9d0fd90f"
+    },
+    {
+      "kind": "a price list was imported, the provider failed, and its retry repeated the import under a new call ID: refused with no second prompt; one book",
+      "file": "runs-red-ledger-drawings-only/tablet-834x1112/01-import-replay-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 139074,
+      "sha256": "02dadf6801691ea56d503fcd60d8406c5b298372bc785df2cb2a883e6a8fbce8"
+    },
+    {
+      "kind": "what the page showed when the check failed: tablet-834x1112: a-later-message-repeating-the-import-is-refused-before-it-asks: books {\"revision\":2,\"books\":[{\"name\":\"Synthetic timber\",\"re",
+      "file": "runs-red-ledger-drawings-only/tablet-834x1112/red-at-the-failed-check.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 133853,
+      "sha256": "da4dd90d1bf76cc14bf76ae3e4b8de676c5c3077751a8606209032f03e43c055"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "provider": "scripted stand-in behind /api/minimax-ai (no live model)",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "the-library-starts-empty",
+          "pass": true,
+          "text": "{\"revision\":0,\"books\":[]}"
+        },
+        {
+          "id": "the-import-asked-once-and-was-allowed",
+          "pass": true,
+          "text": "[\"The assistant wants to: Import a price book\"] trail [\"user message\",\"read_workflow_route\",\"read_project_context\",\"read_price_books\",\"import_price_book\",\"import_price_book\",\"read_price_books\",\"import_price_book (error: Same price book import already done; not executed. This exact list was saved at price book)\"]"
+        },
+        {
+          "id": "the-provider-really-replayed-under-a-new-call-id",
+          "pass": true,
+          "text": "[\"import-first\",\"import-replay-7\"]"
+        },
+        {
+          "id": "the-retry-happened-by-itself",
+          "pass": true,
+          "text": "8 provider requests, one of them the injected failure"
+        },
+        {
+          "id": "exactly-one-book-after-the-failure-retry-and-replay",
+          "pass": true,
+          "text": "{\"revision\":1,\"books\":[{\"name\":\"Synthetic timber\",\"revisions\":1,\"rows\":[3]}]}"
+        },
+        {
+          "id": "the-refusal-is-visible-and-names-the-library-revision",
+          "pass": true,
+          "text": "Imported a price book\nSame price book import already done; not executed. This exact list was saved at price book library revision 1 and the library has not changed since. Read the price books to confirm what is there befo...\nin New project | revision 2"
+        },
+        {
+          "id": "a-later-message-repeating-the-import-is-refused-before-it-asks",
+          "pass": false,
+          "text": "books {\"revision\":2,\"books\":[{\"name\":\"Synthetic timber\",\"revisions\":1,\"rows\":[3]},{\"name\":\"Synthetic timber\",\"revisions\":1,\"rows\":[3]}]}; prompts [\"The assistant wants to: Import a price book\"]"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "the-library-starts-empty",
+          "pass": true,
+          "text": "{\"revision\":0,\"books\":[]}"
+        },
+        {
+          "id": "the-import-asked-once-and-was-allowed",
+          "pass": true,
+          "text": "[\"The assistant wants to: Import a price book\"] trail [\"user message\",\"read_workflow_route\",\"read_project_context\",\"read_price_books\",\"import_price_book\",\"import_price_book\",\"read_price_books\",\"import_price_book (error: Same price book import already done; not executed. This exact list was saved at price book)\"]"
+        },
+        {
+          "id": "the-provider-really-replayed-under-a-new-call-id",
+          "pass": true,
+          "text": "[\"import-first\",\"import-replay-7\"]"
+        },
+        {
+          "id": "the-retry-happened-by-itself",
+          "pass": true,
+          "text": "8 provider requests, one of them the injected failure"
+        },
+        {
+          "id": "exactly-one-book-after-the-failure-retry-and-replay",
+          "pass": true,
+          "text": "{\"revision\":1,\"books\":[{\"name\":\"Synthetic timber\",\"revisions\":1,\"rows\":[3]}]}"
+        },
+        {
+          "id": "the-refusal-is-visible-and-names-the-library-revision",
+          "pass": true,
+          "text": "Imported a price book\nSame price book import already done; not executed. This exact list was saved at price book library revision 1 and the library has not changed since. Read the price books to confirm what is there befo...\nin New project | revision 2"
+        },
+        {
+          "id": "a-later-message-repeating-the-import-is-refused-before-it-asks",
+          "pass": false,
+          "text": "books {\"revision\":2,\"books\":[{\"name\":\"Synthetic timber\",\"revisions\":1,\"rows\":[3]},{\"name\":\"Synthetic timber\",\"revisions\":1,\"rows\":[3]}]}; prompts [\"The assistant wants to: Import a price book\"]"
+        }
+      ]
+    }
+  ],
+  "failure": "desktop-1280x800: desktop-1280x800: a-later-message-repeating-the-import-is-refused-before-it-asks: books {\"revision\":2,\"books\":[{\"name\":\"Synthetic timber\",\"revisions\":1,\"rows\":[3]},{\"name\":\"Synthetic timber\",\"revisions\":1,\"rows\":[3]}]}; prompts [\"The assistant wants to: Import a price book\"] || tablet-834x1112: tablet-834x1112: a-later-message-repeating-the-import-is-refused-before-it-asks: books {\"revision\":2,\"books\":[{\"name\":\"Synthetic timber\",\"revisions\":1,\"rows\":[3]},{\"name\":\"Synthetic timber\",\"revisions\":1,\"rows\":[3]}]}; prompts [\"The assistant wants to: Import a price book\"]",
+  "finishedAt": "2026-10-29T10:29:58.015Z"
+}

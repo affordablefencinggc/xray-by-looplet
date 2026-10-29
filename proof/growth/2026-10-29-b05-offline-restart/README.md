@@ -38,6 +38,7 @@ B-05's named boundary: "an airplane-mode restart has not been executed as a decl
 - The worker is scoped to the site's address; on a development machine another app later served on the same address and port would pass through it (network first, so it sees its own answers while its server runs).
 - An automated browser registers the worker only with the opt-in; the run sets it before the app loads. Nothing else differs from a person's browser.
 - Fonts from Google Fonts are not on the device offline; the app falls back to the system font.
+- The development server was started directly with Vite rather than through `scripts/with-app-env.mjs`, so sign-in was on and its session call (`/api/auth/get-session`) answered 404 online; the harness filters "Failed to load resource" lines, as every lifecycle harness does. Nothing in this row depends on sign-in.
 
 ## Proposed register wording
 

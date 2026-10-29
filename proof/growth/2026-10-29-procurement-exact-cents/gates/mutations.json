@@ -1,0 +1,74 @@
+{
+  "note": "Each break was applied alone to the committed procurement.ts (c947b53f5), procurement.test.ts was run, and the file was restored. Every break turned at least one test red.",
+  "total": 6,
+  "red": 6,
+  "mutations": [
+    {
+      "file": "src/studio/pricing/procurement.ts",
+      "test": "src/studio/pricing/procurement.test.ts",
+      "name": "line amount passed through a Number again",
+      "from": "  return (product + divisor / 2n) / divisor;\n}",
+      "to": "  return BigInt(Number((product + divisor / 2n) / divisor));\n}",
+      "failCount": 1,
+      "failingTests": [
+        "P-11/P-12: amounts are exact integer cents beyond Number's safe range, so totals and the lowest offer are right to the cent"
+      ]
+    },
+    {
+      "file": "src/studio/pricing/procurement.ts",
+      "test": "src/studio/pricing/procurement.test.ts",
+      "name": "half up dropped",
+      "from": "  return (product + divisor / 2n) / divisor;\n}",
+      "to": "  return product / divisor;\n}",
+      "failCount": 1,
+      "failingTests": [
+        "P-11: offers are refused from suppliers not asked, twice from one supplier, or for items not asked; amounts round half up"
+      ]
+    },
+    {
+      "file": "src/studio/pricing/procurement.ts",
+      "test": "src/studio/pricing/procurement.test.ts",
+      "name": "offer total summed as Numbers",
+      "from": "matched.reduce((sum, l) => sum + (l.amountMinor ?? 0n), 0n)",
+      "to": "matched.reduce((sum, l) => BigInt(Number(sum) + Number(l.amountMinor ?? 0n)), 0n)",
+      "failCount": 1,
+      "failingTests": [
+        "P-11/P-12: amounts are exact integer cents beyond Number's safe range, so totals and the lowest offer are right to the cent"
+      ]
+    },
+    {
+      "file": "src/studio/pricing/procurement.ts",
+      "test": "src/studio/pricing/procurement.test.ts",
+      "name": "order total summed as Numbers",
+      "from": "order.lines.reduce((sum, l) => sum + lineAmountMinor(l.rate, l.quantity), 0n)",
+      "to": "order.lines.reduce((sum, l) => BigInt(Number(sum) + Number(lineAmountMinor(l.rate, l.quantity))), 0n)",
+      "failCount": 1,
+      "failingTests": [
+        "P-11/P-12: amounts are exact integer cents beyond Number's safe range, so totals and the lowest offer are right to the cent"
+      ]
+    },
+    {
+      "file": "src/studio/pricing/procurement.ts",
+      "test": "src/studio/pricing/procurement.test.ts",
+      "name": "cents not padded",
+      "from": "(value % 100n).toString().padStart(2, \"0\")",
+      "to": "(value % 100n).toString()",
+      "failCount": 2,
+      "failingTests": [
+        "P-11/P-12: amounts are exact integer cents beyond Number's safe range, so totals and the lowest offer are right to the cent",
+        "P-12: an order takes the offer's rates, is approved as it stands, and only then issued"
+      ]
+    },
+    {
+      "file": "src/studio/pricing/procurement.ts",
+      "test": "src/studio/pricing/procurement.test.ts",
+      "name": "grouping ignored",
+      "from": "grouped ? whole.toLocaleString(\"en-AU\") : whole.toString()",
+      "to": "whole.toString()",
+      "failCount": 1,
+      "failingTests": [
+        "P-11/P-12: amounts are exact integer cents beyond Number's safe range, so totals and the lowest offer are right to the cent"
+      ]
+    }
+  ]
+}

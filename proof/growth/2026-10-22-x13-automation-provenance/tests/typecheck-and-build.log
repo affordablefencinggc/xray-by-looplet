@@ -1,29 +1,29 @@
 2026-10-22-x13-automation-provenance H0 typecheck and build
-captured: 2026-10-28T16:09:37.203Z
-source.commit: 7c8da890ba565f4929867081c696cfe632a402dd
-source.subject: Merge feature/editor-plotstyles-issue-snapshot (C-13 review fixes) # checkpoint: merge-c13-fixes
+captured: 2026-10-29T11:00:52.031Z
+source.commit: ea5de14b697d1ff9ee37a7fc0514728f9438aaa9
+source.subject: Merge w-field F-14 at the delivered commit bcb77811 (field copies and three-way section compare; carries F-01) # checkpoint: merge-w-field-f14
 source.changes: (clean)
 $ npm run typecheck
-started: 2026-10-28T16:03:50.678Z
-finished: 2026-10-28T16:05:14.032Z
+started: 2026-10-29T10:59:21.782Z
+finished: 2026-10-29T11:00:03.976Z
 exit: 0
 
 
 
 $ vite build (no db:migrate)
-started: 2026-10-28T16:05:14.032Z
-finished: 2026-10-28T16:07:41.827Z
+started: 2026-10-29T11:00:03.977Z
+finished: 2026-10-29T11:00:12.394Z
 exit: 0
 
-  - @tailwindcss/vite:generate:build transform (56%, 36.8s, 64 calls)
-  - vite:asset load (36%, 23.5s, 1 call)
-  - tanstack-start-core:import-protection-transform-cache transform (5%, 3.0s, 804 calls)
-  - vite:prepare-out-dir renderStart (2%, 1.6s, 1 call)
-  - vite:css transform (2%, 1.3s, 64 calls)
-These rows add up to more than the total. Callbacks can overlap, so the same time counts for more than one row.
-2 hooks are listed without a time. Their calls overlapped, so the time inside one call includes work from other calls. To find their cost, profile the build with `node --cpu-prof`:
-  - tanstack-start-core:import-protection resolveId (2763 calls)
-  - tanstack-start-core::server-fn:ssr transform (10 calls)
-See https://rolldown.rs/reference/InputOptions.checks#plugintimings for more details.
+[33m[33m[INEFFECTIVE_DYNAMIC_IMPORT] [0mnode_modules/three/examples/jsm/loaders/GLTFLoader.js is dynamically imported by src/studio/SiteImport.tsx but also statically imported by src/studio/FirstPersonArm.ts, dynamic import will not move module into another chunk.
+[39m
+[33m[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+[33m[33m[INEFFECTIVE_DYNAMIC_IMPORT] [0msrc/studio/assistant/workPacketStore.ts is dynamically imported by src/studio/assistant/rejectionJournal.ts but also statically imported by src/studio/assistant/WorkPacketPanel.tsx, src/studio/assistant/appTools.ts, src/studio/assistant/useAssistantChat.ts, src/studio/assistant/workPacketRuntime.ts, dynamic import will not move module into another chunk.
+[39m
+[33m[33m[INEFFECTIVE_DYNAMIC_IMPORT] [0msrc/studio/assistant/workPacketStore.ts is dynamically imported by src/studio/assistant/rejectionJournal.ts but also statically imported by src/studio/assistant/WorkPacketPanel.tsx, src/studio/assistant/appTools.ts, src/studio/assistant/useAssistantChat.ts, src/studio/assistant/workPacketRuntime.ts, dynamic import will not move module into another chunk.
 [39m
 

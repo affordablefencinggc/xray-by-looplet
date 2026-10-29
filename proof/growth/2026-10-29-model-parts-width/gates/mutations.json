@@ -1,0 +1,66 @@
+{
+  "note": "Each break was applied alone to the committed styles.css, the layout test was run, and the file was restored. Every break turned at least one test red.",
+  "total": 5,
+  "red": 5,
+  "mutations": [
+    {
+      "file": "src/styles.css",
+      "test": "src/studio/takeoffMeasurementsLayout.test.ts",
+      "name": "Model parts column has no width rule",
+      "from": ".takeoff-measurements-table th:nth-child(7), .takeoff-measurements-table td:nth-child(7) { width: 220px; }",
+      "to": "",
+      "failCount": 3,
+      "failingTests": [
+        "every measurements-table column has its own fixed width",
+        "the widths make up the table's minimum width, so no column is squeezed to nothing",
+        "each column is wide enough for what it holds"
+      ]
+    },
+    {
+      "file": "src/styles.css",
+      "test": "src/studio/takeoffMeasurementsLayout.test.ts",
+      "name": "Calibration back to 100 px",
+      "from": "td:nth-child(3) { width: 170px; }",
+      "to": "td:nth-child(3) { width: 100px; }",
+      "failCount": 2,
+      "failingTests": [
+        "the widths make up the table's minimum width, so no column is squeezed to nothing",
+        "each column is wide enough for what it holds"
+      ]
+    },
+    {
+      "file": "src/styles.css",
+      "test": "src/studio/takeoffMeasurementsLayout.test.ts",
+      "name": "minimum width left at the old 884 px",
+      "from": "min-width: 1054px;",
+      "to": "min-width: 884px;",
+      "failCount": 1,
+      "failingTests": [
+        "the widths make up the table's minimum width, so no column is squeezed to nothing"
+      ]
+    },
+    {
+      "file": "src/styles.css",
+      "test": "src/studio/takeoffMeasurementsLayout.test.ts",
+      "name": "fluid width left at the old 884 px",
+      "from": "width: max(100%, 1054px);",
+      "to": "width: max(100%, 884px);",
+      "failCount": 1,
+      "failingTests": [
+        "the widths make up the table's minimum width, so no column is squeezed to nothing"
+      ]
+    },
+    {
+      "file": "src/styles.css",
+      "test": "src/studio/takeoffMeasurementsLayout.test.ts",
+      "name": "Model parts squeezed to 120 px",
+      "from": "td:nth-child(7) { width: 220px; }",
+      "to": "td:nth-child(7) { width: 120px; }",
+      "failCount": 2,
+      "failingTests": [
+        "the widths make up the table's minimum width, so no column is squeezed to nothing",
+        "each column is wide enough for what it holds"
+      ]
+    }
+  ]
+}

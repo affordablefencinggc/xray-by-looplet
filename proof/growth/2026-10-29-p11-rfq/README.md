@@ -127,3 +127,7 @@ Proposed text: "A request for quotation is prepared from chosen requested items.
 - Code: `7fae2fb87`, `1bc407bc2`, `138b271ee`.
 - Proof: `proof/growth/2026-10-29-p11-rfq/README.md`.
 - Remaining: "Requests are not sent or exported as PDF. Offers are typed, in one currency and unit, with no validity dates."
+
+## Re-run after exact cents (2026-10-29)
+
+`browser/p11.json` and the green captures in `runs/*` were made again at `c947b53f5` on `feature/procurement-exact-cents` (from integration `0c23bdb0b`). That commit makes procurement amounts exact bigint cents (independent review 2026-10-29, finding 1); see `proof/growth/2026-10-29-procurement-exact-cents/README.md`. The result is PASS at both sizes, with 14 checks, 6 captures, 0 browser errors and no uncommitted source. Every amount and the verdict read as before: B lowest at 1,600.00. I inspected all six captures. The red runs in `runs-red-*` and `browser/p11-red-*.json` are from the original delivery and were not repeated.

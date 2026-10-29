@@ -1,0 +1,271 @@
+# node --experimental-strip-types --test --test-reporter=tap src/studio/architect/issueSet.test.ts src/studio/architect/issuedDrawingPdf.test.ts src/studio/architect/issueSignOff.test.ts src/studio/architect/issueHistory.test.ts
+# tree a7420756b (identical to ea5de14b outside proof/), 2026-10-29T11:02:46Z
+TAP version 13
+# Subtest: recordDrawingIssue creates an initial current issue record with frozen layouts
+ok 1 - recordDrawingIssue creates an initial current issue record with frozen layouts
+  ---
+  duration_ms: 16.7169
+  type: 'test'
+  ...
+# Subtest: stale review is refused when recording an issue
+ok 2 - stale review is refused when recording an issue
+  ---
+  duration_ms: 1.8796
+  type: 'test'
+  ...
+# Subtest: recording a subsequent issue (Rev B) supersedes the prior issue and overlapping sheets
+ok 3 - recording a subsequent issue (Rev B) supersedes the prior issue and overlapping sheets
+  ---
+  duration_ms: 2.7438
+  type: 'test'
+  ...
+# Subtest: deleted or modified active sheets remain intact and retrievable in past issue records
+ok 4 - deleted or modified active sheets remain intact and retrievable in past issue records
+  ---
+  duration_ms: 2.57
+  type: 'test'
+  ...
+# Subtest: three sequential issues maintain chronological supersession lineage
+ok 5 - three sequential issues maintain chronological supersession lineage
+  ---
+  duration_ms: 1.8535
+  type: 'test'
+  ...
+# Subtest: retrieveIssue returns undefined for nonexistent issue id
+ok 6 - retrieveIssue returns undefined for nonexistent issue id
+  ---
+  duration_ms: 0.6368
+  type: 'test'
+  ...
+# Subtest: modifying active sheet viewports or names does not mutate frozen historical issue layouts
+ok 7 - modifying active sheet viewports or names does not mutate frozen historical issue layouts
+  ---
+  duration_ms: 0.8609
+  type: 'test'
+  ...
+# Subtest: validateProject rejects invalid or malformed issue records fail-closed
+ok 8 - validateProject rejects invalid or malformed issue records fail-closed
+  ---
+  duration_ms: 3.3052
+  type: 'test'
+  ...
+# Subtest: a single-sheet design can be issued
+ok 9 - a single-sheet design can be issued
+  ---
+  duration_ms: 10.7664
+  type: 'test'
+  ...
+# Subtest: sheets print in the design's managed order, not selection order
+ok 10 - sheets print in the design's managed order, not selection order
+  ---
+  duration_ms: 2.7525
+  type: 'test'
+  ...
+# Subtest: an explicit order is honoured when the caller asks for it
+ok 11 - an explicit order is honoured when the caller asks for it
+  ---
+  duration_ms: 1.2125
+  type: 'test'
+  ...
+# Subtest: a subset issues without dragging in the rest
+ok 12 - a subset issues without dragging in the rest
+  ---
+  duration_ms: 1.0614
+  type: 'test'
+  ...
+# Subtest: an empty selection is refused
+ok 13 - an empty selection is refused
+  ---
+  duration_ms: 1.0078
+  type: 'test'
+  ...
+# Subtest: a duplicated sheet is refused rather than printed twice
+ok 14 - a duplicated sheet is refused rather than printed twice
+  ---
+  duration_ms: 1.2157
+  type: 'test'
+  ...
+# Subtest: a purpose is required and bounded
+ok 15 - a purpose is required and bounded
+  ---
+  duration_ms: 0.8242
+  type: 'test'
+  ...
+# Subtest: an archived sheet cannot be issued
+ok 16 - an archived sheet cannot be issued
+  ---
+  duration_ms: 0.8913
+  type: 'test'
+  ...
+# Subtest: an unknown sheet id is refused
+ok 17 - an unknown sheet id is refused
+  ---
+  duration_ms: 0.7664
+  type: 'test'
+  ...
+# Subtest: a review is refused once the design changes underneath it
+ok 18 - a review is refused once the design changes underneath it
+  ---
+  duration_ms: 1.1511
+  type: 'test'
+  ...
+# Subtest: a review is refused when one of its sheets was archived after review
+ok 19 - a review is refused when one of its sheets was archived after review
+  ---
+  duration_ms: 0.9337
+  type: 'test'
+  ...
+# Subtest: the register records position, identity and the issue's own revision
+ok 20 - the register records position, identity and the issue's own revision
+  ---
+  duration_ms: 2.5953
+  type: 'test'
+  ...
+# Subtest: too many sheets in one issue is refused
+ok 21 - too many sheets in one issue is refused
+  ---
+  duration_ms: 0.8306
+  type: 'test'
+  ...
+# Subtest: the file name carries the project, revision and date, and is filesystem safe
+ok 22 - the file name carries the project, revision and date, and is filesystem safe
+  ---
+  duration_ms: 1.6763
+  type: 'test'
+  ...
+# Subtest: a project named only with punctuation still yields a usable file name
+ok 23 - a project named only with punctuation still yields a usable file name
+  ---
+  duration_ms: 0.4127
+  type: 'test'
+  ...
+# Subtest: an issue exports one page per sheet plus the register
+ok 24 - an issue exports one page per sheet plus the register
+  ---
+  duration_ms: 215.8505
+  type: 'test'
+  ...
+# Subtest: the register page is first
+ok 25 - the register page is first
+  ---
+  duration_ms: 37.7757
+  type: 'test'
+  ...
+# Subtest: a subset issues only the sheets selected
+ok 26 - a subset issues only the sheets selected
+  ---
+  duration_ms: 51.9094
+  type: 'test'
+  ...
+# Subtest: exporting a stale review is refused rather than producing a wrong issue
+ok 27 - exporting a stale review is refused rather than producing a wrong issue
+  ---
+  duration_ms: 1.4738
+  type: 'test'
+  ...
+# Subtest: the exported issue carries its purpose and revision in metadata
+ok 28 - the exported issue carries its purpose and revision in metadata
+  ---
+  duration_ms: 48.3603
+  type: 'test'
+  ...
+# Subtest: exporting does not mutate the stored design
+ok 29 - exporting does not mutate the stored design
+  ---
+  duration_ms: 61.2439
+  type: 'test'
+  ...
+# Subtest: sheets of mixed paper sizes issue together
+ok 30 - sheets of mixed paper sizes issue together
+  ---
+  duration_ms: 48.6787
+  type: 'test'
+  ...
+# Subtest: D-12: in an issue-set PDF a callout to a sheet in the same issue is a link to that sheet's page; one to a sheet outside the issue is drawn but goes nowhere
+ok 31 - D-12: in an issue-set PDF a callout to a sheet in the same issue is a link to that sheet's page; one to a sheet outside the issue is drawn but goes nowhere
+  ---
+  duration_ms: 315.1367
+  type: 'test'
+  ...
+# Subtest: D-12: a callout pinned to an older issued revision prints that revision and is not a link, because the older sheet is not in this PDF
+ok 32 - D-12: a callout pinned to an older issued revision prints that revision and is not a link, because the older sheet is not in this PDF
+  ---
+  duration_ms: 78.2998
+  type: 'test'
+  ...
+# Subtest: a sign-off needs both a name and limitations, both blank means none, and whitespace is tidied
+ok 33 - a sign-off needs both a name and limitations, both blank means none, and whitespace is tidied
+  ---
+  duration_ms: 1.1471
+  type: 'test'
+  ...
+# Subtest: the review carries the sign-off and the recorded issue freezes it with the time of issue; no sign-off leaves no key
+ok 34 - the review carries the sign-off and the recorded issue freezes it with the time of issue; no sign-off leaves no key
+  ---
+  duration_ms: 14.9575
+  type: 'test'
+  ...
+# Subtest: the issue register page and the recreated issued sheet both print the checker, the limitations and that the name is not verified
+ok 35 - the issue register page and the recreated issued sheet both print the checker, the limitations and that the name is not verified
+  ---
+  duration_ms: 367.5922
+  type: 'test'
+  ...
+# Subtest: an issue without a sign-off says so on both outputs instead of staying silent
+ok 36 - an issue without a sign-off says so on both outputs instead of staying silent
+  ---
+  duration_ms: 82.4494
+  type: 'test'
+  ...
+# Subtest: issued PDF preserves original geometry, metadata, dimensions and a recreated-file label
+ok 37 - issued PDF preserves original geometry, metadata, dimensions and a recreated-file label
+  ---
+  duration_ms: 344.6666
+  type: 'test'
+  ...
+# Subtest: superseded PDF carries a watermark and replacement reference, including A1 paper
+ok 38 - superseded PDF carries a watermark and replacement reference, including A1 paper
+  ---
+  duration_ms: 43.2322
+  type: 'test'
+  ...
+# Subtest: incomplete or tampered issue records cannot be exported
+ok 39 - incomplete or tampered issue records cannot be exported
+  ---
+  duration_ms: 1.425
+  type: 'test'
+  ...
+# Subtest: PDF text: a recreated issued sheet is made when its revision, the revision that replaced it or its sign-off holds a character no font here can draw: each prints a question mark
+ok 40 - PDF text: a recreated issued sheet is made when its revision, the revision that replaced it or its sign-off holds a character no font here can draw: each prints a question mark
+  ---
+  duration_ms: 50.4676
+  type: 'test'
+  ...
+# Subtest: PDF font: a recreated issued sheet prints a macron and a tick as themselves in the stamp, the line naming its replacement and the sign-off, in the bold face and in the regular one
+ok 41 - PDF font: a recreated issued sheet prints a macron and a tick as themselves in the stamp, the line naming its replacement and the sign-off, in the bold face and in the regular one
+  ---
+  duration_ms: 112.9793
+  type: 'test'
+  ...
+# Subtest: PDF font: a recreated issued sheet is still made, in Helvetica, when the TrueType font cannot be loaded, and then prints the old character set
+ok 42 - PDF font: a recreated issued sheet is still made, in Helvetica, when the TrueType font cannot be loaded, and then prints the old character set
+  ---
+  duration_ms: 37.8857
+  type: 'test'
+  ...
+# Subtest: PDF layout: the sign-off line of a recreated issued sheet is inside the sheet frame, clear of the frame's bottom edge and of the scale bar, even at its longest, and the line naming the replacement stays in the margin below
+ok 43 - PDF layout: the sign-off line of a recreated issued sheet is inside the sheet frame, clear of the frame's bottom edge and of the scale bar, even at its longest, and the line naming the replacement stays in the margin below
+  ---
+  duration_ms: 225.8345
+  type: 'test'
+  ...
+1..43
+# tests 43
+# suites 0
+# pass 43
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2354.1802
+# exit 0

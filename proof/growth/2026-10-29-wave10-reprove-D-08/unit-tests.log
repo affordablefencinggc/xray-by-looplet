@@ -1,0 +1,271 @@
+# node --experimental-strip-types --test --test-reporter=tap src/studio/architect/sheetExport.test.ts
+# tree a7420756b (identical to ea5de14b outside proof/), 2026-10-29T11:02:38Z
+TAP version 13
+# Subtest: a normal project exports a readable single-page PDF
+ok 1 - a normal project exports a readable single-page PDF
+  ---
+  duration_ms: 117.5823
+  type: 'test'
+  ...
+# Subtest: the exported title block keeps a maximum-length address inside its column
+ok 2 - the exported title block keeps a maximum-length address inside its column
+  ---
+  duration_ms: 232.8607
+  type: 'test'
+  ...
+# Subtest: A1 has room for the same address that A3 must truncate
+ok 3 - A1 has room for the same address that A3 must truncate
+  ---
+  duration_ms: 146.6505
+  type: 'test'
+  ...
+# Subtest: a long project name does not prevent export
+ok 4 - a long project name does not prevent export
+  ---
+  duration_ms: 39.9704
+  type: 'test'
+  ...
+# Subtest: export still carries the project name and sheet number in its metadata
+ok 5 - export still carries the project name and sheet number in its metadata
+  ---
+  duration_ms: 16.1958
+  type: 'test'
+  ...
+# Subtest: a schedule view emits the level's openings as a titled table with a heading rule
+ok 6 - a schedule view emits the level's openings as a titled table with a heading rule
+  ---
+  duration_ms: 1.7388
+  type: 'test'
+  ...
+# Subtest: a schedule view on a level with no openings says so instead of printing an empty table
+ok 7 - a schedule view on a level with no openings says so instead of printing an empty table
+  ---
+  duration_ms: 0.6699
+  type: 'test'
+  ...
+# Subtest: D-12: a callout's place is part of the design: earlier records stay valid, a place round-trips, is replaced when placed again, is refused off the sheet, and a reference has one place
+ok 8 - D-12: a callout's place is part of the design: earlier records stay valid, a place round-trips, is replaced when placed again, is refused off the sheet, and a reference has one place
+  ---
+  duration_ms: 3.6127
+  type: 'test'
+  ...
+# Subtest: D-12: a reference is drawn only once it is placed, on its own sheet, with the target's printed number, its revision and whether it can be trusted
+ok 9 - D-12: a reference is drawn only once it is placed, on its own sheet, with the target's printed number, its revision and whether it can be trusted
+  ---
+  duration_ms: 5.7415
+  type: 'test'
+  ...
+# Subtest: D-12: the glyph is a bubble split in two with its text shortened to fit, and a target that cannot be trusted is dashed and says so in red
+ok 10 - D-12: the glyph is a bubble split in two with its text shortened to fit, and a target that cannot be trusted is dashed and says so in red
+  ---
+  duration_ms: 1.0711
+  type: 'test'
+  ...
+# Subtest: D-12: a placed callout is drawn on the exported sheet where it was placed, with its tag and number; with none placed the sheet is as before
+ok 11 - D-12: a placed callout is drawn on the exported sheet where it was placed, with its tag and number; with none placed the sheet is as before
+  ---
+  duration_ms: 51.9017
+  type: 'test'
+  ...
+# Subtest: D-12: Undo and Redo name a change to where callouts are placed, not 'change design settings'
+ok 12 - D-12: Undo and Redo name a change to where callouts are placed, not 'change design settings'
+  ---
+  duration_ms: 1.0032
+  type: 'test'
+  ...
+# Subtest: D-12: a callout to a superseded revision is dashed and red like one to an archived or missing sheet, and a trustworthy one is solid, in the glyph and in the PDF
+ok 13 - D-12: a callout to a superseded revision is dashed and red like one to an archived or missing sheet, and a trustworthy one is solid, in the glyph and in the PDF
+  ---
+  duration_ms: 39.6511
+  type: 'test'
+  ...
+# Subtest: D-12: the bubble is filled with paper colour in the PDF as on the paper preview, so a line under it does not run through its text
+ok 14 - D-12: the bubble is filled with paper colour in the PDF as on the paper preview, so a line under it does not run through its text
+  ---
+  duration_ms: 47.0725
+  type: 'test'
+  ...
+# Subtest: D-12: a label or a sheet name with a character no PDF font here can draw does not stop the sheet PDF or the issue-set PDF: the character prints as a question mark
+ok 15 - D-12: a label or a sheet name with a character no PDF font here can draw does not stop the sheet PDF or the issue-set PDF: the character prints as a question mark
+  ---
+  duration_ms: 135.4097
+  type: 'test'
+  ...
+# Subtest: D-12: the lowest place a callout can be put keeps its caption lines above the title block, on A3 and on A1
+ok 16 - D-12: the lowest place a callout can be put keeps its caption lines above the title block, on A3 and on A1
+  ---
+  duration_ms: 3.0936
+  type: 'test'
+  ...
+# Subtest: D-12: callouts are kept on the sheet: a smaller paper brings that sheet's places inside the new frame, others are left alone, and one still off the sheet is brought back when it prints
+ok 17 - D-12: callouts are kept on the sheet: a smaller paper brings that sheet's places inside the new frame, others are left alone, and one still off the sheet is brought back when it prints
+  ---
+  duration_ms: 0.9975
+  type: 'test'
+  ...
+# Subtest: D-12: a callout armed on one sheet cannot be put on another: the placement is refused naming why
+ok 18 - D-12: a callout armed on one sheet cannot be put on another: the placement is refused naming why
+  ---
+  duration_ms: 0.1566
+  type: 'test'
+  ...
+# Subtest: D-12: an issue being made supersedes a pinned callout on either half of the rule recordDrawingIssue uses: the same sheet identity, or the same printed number
+ok 19 - D-12: an issue being made supersedes a pinned callout on either half of the rule recordDrawingIssue uses: the same sheet identity, or the same printed number
+  ---
+  duration_ms: 1.1312
+  type: 'test'
+  ...
+# Subtest: D-12: printable() keeps exactly the characters the PDF's fonts can draw, Liberation Sans in both faces and ZapfDingbats, measured against the fonts themselves (after composing), and turns every other one into a question mark
+ok 20 - D-12: printable() keeps exactly the characters the PDF's fonts can draw, Liberation Sans in both faces and ZapfDingbats, measured against the fonts themselves (after composing), and turns every other one into a question mark
+  ---
+  duration_ms: 2123.89
+  type: 'test'
+  ...
+# Subtest: D-12: printableWinAnsi(), the rule when the TrueType font cannot be loaded, keeps exactly the characters the standard Helvetica font can draw, measured against the font itself (after composing)
+ok 21 - D-12: printableWinAnsi(), the rule when the TrueType font cannot be loaded, keeps exactly the characters the standard Helvetica font can draw, measured against the font itself (after composing)
+  ---
+  duration_ms: 1530.7141
+  type: 'test'
+  ...
+# Subtest: D-12: Undo and Redo name a paper change that also moved callouts as both, not as 'change callouts' alone
+ok 22 - D-12: Undo and Redo name a paper change that also moved callouts as both, not as 'change callouts' alone
+  ---
+  duration_ms: 1.2268
+  type: 'test'
+  ...
+# Subtest: D-12: the revision a callout is pinned to is printed in characters the PDF fonts have too: an issue whose revision held a character no font has does not stop a later sheet's PDF, and a check mark prints as itself
+ok 23 - D-12: the revision a callout is pinned to is printed in characters the PDF fonts have too: an issue whose revision held a character no font has does not stop a later sheet's PDF, and a check mark prints as itself
+  ---
+  duration_ms: 68.4999
+  type: 'test'
+  ...
+# Subtest: D-12: the issue-set PDF prints each sheet's callouts on that sheet's own paper: one saved beyond an A3 sheet is brought onto its page, one on an A1 sheet is left where it was put
+ok 24 - D-12: the issue-set PDF prints each sheet's callouts on that sheet's own paper: one saved beyond an A3 sheet is brought onto its page, one on an A1 sheet is left where it was put
+  ---
+  duration_ms: 72.3876
+  type: 'test'
+  ...
+# Subtest: PDF text: every field of the title block may hold a character no font here can draw: the sheet PDF is made and prints a question mark in its place
+ok 25 - PDF text: every field of the title block may hold a character no font here can draw: the sheet PDF is made and prints a question mark in its place
+  ---
+  duration_ms: 33.5357
+  type: 'test'
+  ...
+# Subtest: PDF text: a field that is too long is fitted after its unusable characters are replaced, so a long name with one still ends with the usual ellipsis inside its column
+ok 26 - PDF text: a field that is too long is fitted after its unusable characters are replaced, so a long name with one still ends with the usual ellipsis inside its column
+  ---
+  duration_ms: 34.8345
+  type: 'test'
+  ...
+# Subtest: PDF text: a room label and a level name with a character no font here can draw print with a question mark in the plan and in the viewport caption
+ok 27 - PDF text: a room label and a level name with a character no font here can draw print with a question mark in the plan and in the viewport caption
+  ---
+  duration_ms: 23.5718
+  type: 'test'
+  ...
+# Subtest: PDF text: the issue register page, a sheet name in it and the sign-off note make the issue-set PDF whatever the names hold
+ok 28 - PDF text: the issue register page, a sheet name in it and the sign-off note make the issue-set PDF whatever the names hold
+  ---
+  duration_ms: 77.368
+  type: 'test'
+  ...
+# Subtest: PDF text: the material snapshot PDF is made for a wall named, and a slab keyed, with a character no font here can draw
+ok 29 - PDF text: the material snapshot PDF is made for a wall named, and a slab keyed, with a character no font here can draw
+  ---
+  duration_ms: 73.365
+  type: 'test'
+  ...
+# Subtest: PDF text: printable() composes first: a base letter and a combining accent become the one letter the font has, a sign that composes to a letter is that letter, and the sheet callouts use the same function
+ok 30 - PDF text: printable() composes first: a base letter and a combining accent become the one letter the font has, a sign that composes to a letter is that letter, and the sheet callouts use the same function
+  ---
+  duration_ms: 0.1792
+  type: 'test'
+  ...
+# Subtest: PDF text: a callout handed to the sheet PDF with a character no font here can draw in its tag or number is drawn with a question mark, not refused
+ok 31 - PDF text: a callout handed to the sheet PDF with a character no font here can draw in its tag or number is drawn with a question mark, not refused
+  ---
+  duration_ms: 23.3285
+  type: 'test'
+  ...
+# Subtest: PDF font: a Maori place name prints as itself wherever a name is drawn: the title block, the plan, the viewport caption, the issue register, its sign-off, a callout and the material snapshot
+ok 32 - PDF font: a Maori place name prints as itself wherever a name is drawn: the title block, the plan, the viewport caption, the issue register, its sign-off, a callout and the material snapshot
+  ---
+  duration_ms: 216.6833
+  type: 'test'
+  ...
+# Subtest: PDF font: a tick, a heavy tick, a ballot cross and a star print as themselves, drawn in ZapfDingbats, and are read back as the sign and not as the letter or digit the font keeps it at
+ok 33 - PDF font: a tick, a heavy tick, a ballot cross and a star print as themselves, drawn in ZapfDingbats, and are read back as the sign and not as the letter or digit the font keeps it at
+  ---
+  duration_ms: 26.2925
+  type: 'test'
+  ...
+# Subtest: PDF font: ZapfDingbats is in the file only when a sign needs it, and a subset of Liberation Sans is, with the tag of its own document
+ok 34 - PDF font: ZapfDingbats is in the file only when a sign needs it, and a subset of Liberation Sans is, with the tag of its own document
+  ---
+  duration_ms: 30.9671
+  type: 'test'
+  ...
+# Subtest: PDF font: a character neither font has still prints as a question mark, in the title block, and the file still names no Dingbats font
+ok 35 - PDF font: a character neither font has still prints as a question mark, in the title block, and the file still names no Dingbats font
+  ---
+  duration_ms: 48.4061
+  type: 'test'
+  ...
+# Subtest: PDF font: the same design exports to the same page operators and font names twice, and the material snapshot, whose bytes are recorded, to the same bytes, with names that need both fonts
+ok 36 - PDF font: the same design exports to the same page operators and font names twice, and the material snapshot, whose bytes are recorded, to the same bytes, with names that need both fonts
+  ---
+  duration_ms: 166.6239
+  type: 'test'
+  ...
+# Subtest: PDF font: each document's font subset has a name of its own, so a PDF made of several never holds two different subsets under one name
+ok 37 - PDF font: each document's font subset has a name of its own, so a PDF made of several never holds two different subsets under one name
+  ---
+  duration_ms: 81.7101
+  type: 'test'
+  ...
+# Subtest: PDF font: Liberation Sans is as wide as Helvetica for the characters Helvetica has, so every fit and column of the sheet keeps its place
+ok 38 - PDF font: Liberation Sans is as wide as Helvetica for the characters Helvetica has, so every fit and column of the sheet keeps its place
+  ---
+  duration_ms: 5.7566
+  type: 'test'
+  ...
+# Subtest: PDF font: the kit measures a run drawn in ZapfDingbats in that font, wraps at spaces, and breaks a word wider than a line by characters without losing any
+ok 39 - PDF font: the kit measures a run drawn in ZapfDingbats in that font, wraps at spaces, and breaks a word wider than a line by characters without losing any
+  ---
+  duration_ms: 261.328
+  type: 'test'
+  ...
+# Subtest: PDF font: the sign-off note on the issue register is wrapped in the fonts it is drawn in, one line per baseline, with every word of it
+ok 40 - PDF font: the sign-off note on the issue register is wrapped in the fonts it is drawn in, one line per baseline, with every word of it
+  ---
+  duration_ms: 77.4744
+  type: 'test'
+  ...
+# Subtest: PDF font: when the TrueType file cannot be loaded, or is not a font, the sheet, the issue set and the material snapshot are still made, in Helvetica, with the old character set
+ok 41 - PDF font: when the TrueType file cannot be loaded, or is not a font, the sheet, the issue set and the material snapshot are still made, in Helvetica, with the old character set
+  ---
+  duration_ms: 228.4972
+  type: 'test'
+  ...
+# Subtest: PDF font: the kit also loads when its modules are compiled as CommonJS, as several test harnesses compile what they import: it uses no import.meta and takes the library from the module itself when that has no default export
+ok 42 - PDF font: the kit also loads when its modules are compiled as CommonJS, as several test harnesses compile what they import: it uses no import.meta and takes the library from the module itself when that has no default export
+  ---
+  duration_ms: 329.7348
+  type: 'test'
+  ...
+# Subtest: PDF font: the font file is found from a folder below the project root too: the loader walks up from the working directory
+ok 43 - PDF font: the font file is found from a folder below the project root too: the loader walks up from the working directory
+  ---
+  duration_ms: 2.9727
+  type: 'test'
+  ...
+1..43
+# tests 43
+# suites 0
+# pass 43
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6701.0185
+# exit 0

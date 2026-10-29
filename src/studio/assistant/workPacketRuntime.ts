@@ -17,7 +17,7 @@ import { useAssistantProvider } from './provider';
 import { WORK_PACKET_POLICY } from './workPacket';
 import { WORKFLOW_VERSION, emptyWorkflow, nextToolStep, recordWorkflowResult, completionStep, routingBrief, type RoutingContext } from './workflowRouting';
 import { parseCompletionPreflight, completionStepForObjective, type CompletionRequirement } from './completionPreflight';
-import { addResponseUsage, reportedCapReached } from './usageCost';
+import { addResponseUsage, boundOutputToCap, reportedCapReached } from './usageCost';
 export { shortInteraction } from './shortInteraction.ts';
 
 function routingContext(snapshot: ProjectSnapshot): RoutingContext {
@@ -90,7 +90,7 @@ export async function beginGovernedWork(projectId: string, objective: string, in
     await write('model-preparation-blocked-source-change', { boundary, modelRequestSent: false });
   };
   return {
-    async prepare(request: AssistantRequest): Promise<AssistantRequest> {
+    async prepare(request: AssistantRequest, cap?: number | null): Promise<AssistantRequest> {
       const liveSnapshot = readPreparationSnapshot();
       assertWorkPacketSourceScope(packet, liveSnapshot);
       packet = refreshWorkPacket(packet, liveSnapshot);
@@ -128,8 +128,23 @@ export async function beginGovernedWork(projectId: string, objective: string, in
         await write('budget-blocked', { nextAction: packet.nextAction });
         throw Error('Task checkpoint saved. This work packet needs a narrower source selection before it can fit safely.');
       }
+      // X-11: with a cap on reported tokens, this request's answer may use only what the cap leaves after the tokens already reported
+      // and this request's own estimated input (the first request of a task included); the provider enforces the output limit sent.
+      const execution = request.execution ?? DEFAULT_EXECUTION_BUDGET;
+      const bound = boundOutputToCap({ cap: cap ?? null, reported: packet.tokenUsage?.total ?? 0, estimatedInput: estimatedInputTokens(contents), maxOutput: execution.maxOutputTokens });
+      if (!bound.send) {
+        const limit = cap!.toLocaleString('en-US');
+        packet = { ...packet, state: 'blocked', nextAction: `Stopped before the next provider request: ${bound.reason}. Nothing was sent. Raise the cap of ${limit} in Assistant settings > Execution limits, or start a smaller task.` };
+        await write('usage-cap-reached', { cap, reportedTokens: packet.tokenUsage?.total ?? 0, estimatedInputTokens: estimatedInputTokens(contents), modelRequestSent: false });
+        throw Error(packet.nextAction);
+      }
       packet = { ...packet, state: 'working' };
-      return { ...request, contents };
+      if (!bound.bounded) return { ...request, contents };
+      await write('usage-cap-bound', { cap, reportedTokens: packet.tokenUsage?.total ?? 0, estimatedInputTokens: estimatedInputTokens(contents), maxOutputTokens: bound.maxOutputTokens });
+      const boundedExecution = { ...execution, maxOutputTokens: bound.maxOutputTokens };
+      // The model is told the limit it is actually given.
+      const told = contents.map(content => content === prefix[0] ? { ...content, parts: content.parts.map(part => part.text?.startsWith('Execution settings for this message: ') ? { ...part, text: 'Execution settings for this message: ' + JSON.stringify(boundedExecution) } : part) } : content);
+      return { ...request, contents: told, execution: boundedExecution };
     },
     async dispatchModelRequest<T>(dispatch: () => Promise<T>): Promise<T> {
       return dispatchWorkPacketWithinSourceScope(packet, readPreparationSnapshot, dispatch,

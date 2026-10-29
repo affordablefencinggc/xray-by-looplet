@@ -1,0 +1,60 @@
+✔ a push from the current version applies cleanly and needs no one (10.8344ms)
+✔ two devices changing a record from the current version differently disagree and neither is applied (0.5809ms)
+✔ an edit from an old version is a conflict when it differs and stale with nothing lost when it matches the server (0.3995ms)
+✔ a push for an unknown record, from a version the server does not have, or sent twice is rejected or flagged (0.5884ms)
+✔ bad values are refused in plain words naming the row and field (1.9252ms)
+✔ blank rows are skipped and an older saved draft without sync fields still opens (0.275ms)
+✔ each synchronisation issue reads as one plain sentence (0.5968ms)
+✔ F-14: every worksheet field either travels in one section or stays on this device (0.1823ms)
+✔ F-14: a field copy carries every section with its SHA-256, and another project's or a broken file is refused (7.7417ms)
+✔ F-14: opening a field copy takes its sections and keeps this device's own differing sections (3.9587ms)
+✖ F-14: on return each section is taken, kept, the same, or kept twice for a person to choose (2.9759ms)
+✖ F-14: choosing a version keeps the other one, either way (2.5496ms)
+✖ F-14: a second return from the same copy takes what changed since the first (2.4552ms)
+✔ F-14: a field copy is not brought back as a return, nor a return opened as a copy (1.9561ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 11
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 387.9559
+
+✖ failing tests:
+
+test at src\studio\industries\construction\constructionSyncForm.test.ts:153:1
+✖ F-14: on return each section is taken, kept, the same, or kept twice for a person to choose (2.9759ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'rfi-register',
+      'daily-site-reports',
+  +   'punch-list'
+    ]
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/constructionSyncForm.test.ts:158:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'rfi-register', 'daily-site-reports', 'punch-list' ],
+    expected: [ 'daily-site-reports' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\industries\construction\constructionSyncForm.test.ts:175:1
+✖ F-14: choosing a version keeps the other one, either way (2.5496ms)
+  TypeError: Cannot read properties of undefined (reading 'keptId')
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/constructionSyncForm.test.ts:178:61)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\construction\constructionSyncForm.test.ts:193:1
+✖ F-14: a second return from the same copy takes what changed since the first (2.4552ms)
+  TypeError: Cannot read properties of undefined (reading 'keptId')
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/constructionSyncForm.test.ts:195:122)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)

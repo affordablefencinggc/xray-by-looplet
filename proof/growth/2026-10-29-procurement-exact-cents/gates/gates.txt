@@ -1,0 +1,20 @@
+Gates for feature/procurement-exact-cents at c947b53f5 (branched from integration 0c23bdb0b), 2026-10-29
+No source file was uncommitted (head.txt lists only the P-11/P-12 re-run evidence and the proof folders).
+
+run-src-tests                    node scripts/run-src-tests.mjs (no new test file): 523 files in 14 batches, 5272 tests, 0 fail (src-tests.log).
+npx tsc --noEmit                 exit 0 (tsc.log is empty)
+npm run build                    exit 0 (build.log keeps the tail)
+planning suites                  34 tests, 0 fail (planning.log)
+node scripts/proof-expiry.mjs --register   (proof-expiry-register.log)
+                                 15 verified rows: 15 current, 0 expired, 0 unpinned.
+                                 Ticked rows outside the pricing package: 45 current, 0 expired.
+                                 This change expires no ticked or verified row. P-11 and P-12 are not ticked; their journeys were re-run.
+unit                             procurement, priceBooks, QuantityReportView and QSCostPlanPackagePanel: 60/60 (unit.log).
+                                 6 break-on-purpose mutations of procurement.ts, all red (mutations.json).
+before the fix                   before-fix-at-0c23bdb0.txt: the review's input and the two-offer case run against the module at 0c23bdb0b.
+browser                          browser/exact-cents.json: PASS, 2 runs, 12 checks, 4 captures, 0 browser errors, source c947b53f5 with no
+                                 uncommitted changes.
+red runs                         browser/exact-cents-red-line-through-number.json and browser/exact-cents-red-total-through-number.json fail at
+                                 both sizes, as expected.
+re-runs                          P-11 (p11.json: PASS, 14 checks, 6 captures) and P-12 (p12.json: PASS, 18 checks, 8 captures) at c947b53f5.
+LOGS                             Tool output kept as ASCII: check marks became "ok", the info sign "#", box lines "|" and dashes "-".

@@ -1,0 +1,109 @@
+{
+  "schema": "xray.field.f14-field-copies/v1",
+  "baseUrl": "http://127.0.0.1:8137/",
+  "startedAt": "2026-10-29T10:53:30.493Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "334d16411ddbd3911ecf3d81176d8653143f8ce3",
+    "srcChanges": "M src/studio/industries/construction/fieldCopies.ts"
+  },
+  "devices": "two separate browser contexts in one headless Chromium (separate cookies, localStorage and IndexedDB): the office and the site tablet",
+  "input": "Playwright locator clicks (trusted mouse events), typing, native select choices, real downloads and the file input",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "office-field-copy-saved",
+          "pass": true,
+          "copyId": "473e4cf0-3a67-4898-846f-eee930ca385f"
+        },
+        {
+          "id": "tablet-opened-field-copy",
+          "pass": true
+        },
+        {
+          "id": "tablet-return-saved",
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-f14-field-copies-expected-red/desktop-1280x800/01-office-field-copy-saved.png",
+          "label": "Office: the worksheet's field copy saved as a file",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 137758,
+          "sha256": "4299813faacfc46fae0f31fda4c12f25e64cf67a84dd40f840530d60f708f023",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-f14-field-copies-expected-red/desktop-1280x800/02-tablet-field-copy-opened.png",
+          "label": "Site tablet: the project restored from the handoff backup and the field copy opened",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 146447,
+          "sha256": "9d938f33e5d6402bdf3a747d04904566a16a3eab4c57a669c2f76b51b96e8dd1",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-f14-field-copies-expected-red/desktop-1280x800/03-tablet-return-saved.png",
+          "label": "Site tablet: T1 reassigned, a daily site report added, and the field copy saved to return it",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 140094,
+          "sha256": "5077fb7193425cf79cd841de00341bda89cc28e93ec236e03887d566516fa384",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-f14-field-copies-expected-red/desktop-1280x800/04a-office-brought-back-message.png",
+          "label": "Office: the return brought back; what was taken, kept, the same and changed on both",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 141243,
+          "sha256": "6669d2439138ae66a124042535e5d26dc5e44ed0b7c8d029bd78e78b68139116",
+          "width": 1280,
+          "height": 800
+        }
+      ],
+      "found": {
+        "projectId": "job-8de07016-8701-4e84-89a6-841f6366df5c",
+        "handoffBackup": {
+          "bytes": 3544,
+          "sha256": "d9439aa4e39eb91b2bf49538e11c92c7a310634c99b7c49f2961fca8f535cb13"
+        },
+        "fieldCopy": {
+          "suggested": "New project field copy 202610291053.xray-field-copy.json",
+          "bytes": 4059,
+          "sha256": "6637906789a5313b8c3c7f3c98bbb1db9308f0619709055711d46a06d09d9eba",
+          "copyId": "473e4cf0-3a67-4898-846f-eee930ca385f"
+        },
+        "fieldReturn": {
+          "suggested": "New project field copy return 202610291053.xray-field-copy.json",
+          "bytes": 4487,
+          "sha256": "090c4535af355419144ee44edb615682f058ccee8d3da2cf11d448434243df82"
+        }
+      }
+    }
+  ],
+  "browserErrors": [],
+  "completedAt": "2026-10-29T10:53:58.553Z",
+  "result": "FAIL",
+  "failure": "AssertionError [ERR_ASSERTION]: The field copy from Site tablet was brought back at 2026-10-29T10:53:57.666Z. Taken from the field copy: RFI register, Daily site reports, Punch list. Kept from this device: none. Changed on both, both versions kept for your choice: none. The same on both: 10 sections.\n    at runOne (file:///C:/repos/xray-engine-w-reprove/proof/growth/2026-10-29-field-F-14/browser/f14-field-copies.mjs:202:12)\n    at async file:///C:/repos/xray-engine-w-reprove/proof/growth/2026-10-29-field-F-14/browser/f14-field-copies.mjs:265:28"
+}

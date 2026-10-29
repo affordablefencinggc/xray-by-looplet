@@ -7,6 +7,7 @@ import { checkDailySiteReports } from "./dailySiteReport.ts";
 import { checkOfflinePackage } from "./offlinePackage.ts";
 import { checkPunchList } from "./punchList.ts";
 import { checkSyncConflicts } from "./syncConflicts.ts";
+import { fieldSectionLabel } from "./fieldSections.ts";
 import { checkTemporaryWorksAndLifts } from "./temporaryWorksAndLifts.ts";
 import { summariseTimesheets } from "./crewTimesheets.ts";
 import { checkDeliveryReceiving } from "./deliveryReceiving.ts";
@@ -105,6 +106,19 @@ const offlineExpectedForm = z.object({ itemId: text, sha256: text }).strict();
 
 const syncServerForm = z.object({ recordId: text, version: text, sha256: text }).strict();
 const syncPushForm = z.object({ device: text, recordId: text, baseVersion: text, sha256: text, editedAt: text }).strict();
+// F-14: a field copy's state on this device. Each section's SHA-256 as the copy was taken; copies kept when a section was
+// replaced or changed differently on both devices (never deleted); and each exchange of copies.
+const fieldPrintForm = z.object({ sectionId: text, sha256: text }).strict();
+const fieldCopyOfForm = z.object({ copyId: text, takenAt: text, takenBy: text, base: z.array(fieldPrintForm).max(100) }).strict();
+const fieldKeptForm = z.object({
+  keptId: text, sectionId: text, state: z.enum(["awaiting-review", "chosen", "not-chosen", "before-field-copy"]),
+  from: text, keptAt: text, resolvedAt: text.default(""), value: z.string().max(1_000_000),
+}).strict();
+const fieldExchangeForm = z.object({
+  at: text, kind: z.enum(["saved-copy", "saved-return", "opened", "brought-back"]), from: text, copyId: text,
+  taken: z.array(text).max(100), kept: z.array(text).max(100), same: z.array(text).max(100), conflicts: z.array(text).max(100),
+  prints: z.array(fieldPrintForm).max(100).default([]),
+}).strict();
 
 const dsrReportForm = z.object({
   reportId: text, siteId: text, reportDate: text, authorName: text, authorRole: text, createdAt: text, weatherConditions: text, weatherHoursLost: text,
@@ -146,6 +160,16 @@ export const constructionFormSchema = z.object({
   offlineRequired: z.array(offlineRequiredForm).max(20000).default([]),
   offlineBundled: z.array(offlineBundledForm).max(20000).default([]),
   offlineExpected: z.array(offlineExpectedForm).max(20000).default([]),
+  // From the project: the required list is the project's current drawings and confirmed documents, and what is held is what this
+  // device's own storage held when it was last checked. Older drafts open typed.
+  offlineFromProject: z.boolean().default(false),
+  offlineDeviceCheckedAt: text.default(""),
+  offlineDeviceCopies: z.array(z.object({ documentId: text, sha256: text, sizeBytes: text }).strict()).max(20000).default([]),
+  // F-14: this device's own name and field-copy state; none of it travels in a copy. Older drafts open without it.
+  fieldDeviceName: text.default(""),
+  fieldCopyOf: fieldCopyOfForm.nullable().default(null),
+  fieldKept: z.array(fieldKeptForm).max(2000).default([]),
+  fieldExchanges: z.array(fieldExchangeForm).max(2000).default([]),
   twItems: z.array(twItemForm).max(5000).default([]),
   twCranes: z.array(twCraneForm).max(500).default([]),
   twChart: z.array(twChartForm).max(20000).default([]),
@@ -246,6 +270,9 @@ export const createEmptyConstructionForm = (): ConstructionForm => ({
   offlineRequired: [],
   offlineBundled: [],
   offlineExpected: [],
+  offlineFromProject: false,
+  offlineDeviceCheckedAt: "",
+  offlineDeviceCopies: [],
   twItems: [],
   twCranes: [],
   twChart: [],
@@ -272,6 +299,10 @@ export const createEmptyConstructionForm = (): ConstructionForm => ({
   itpPlanId: "",
   itpReleasers: "",
   itpSteps: [],
+  fieldDeviceName: "",
+  fieldCopyOf: null,
+  fieldKept: [],
+  fieldExchanges: [],
   calculated: false,
 });
 
@@ -498,6 +529,37 @@ export type ConstructionSafetyResult = Omit<ReturnType<typeof checkSiteSafety>, 
   observationPhotos: Array<{ observationId: string; photoId: string; name: string; sha256: string }>;
 };
 
+/** One file the crew needs offline, read from the project's records. */
+export type OfflineProjectItem = { itemId: string; kind: "drawing" | "checklist"; revision: string; documentId: string; sha256: string; fileName: string | null };
+export type ConstructionOfflineBindingIssue =
+  | { kind: "offline-not-on-device"; itemId: string; itemKind: "drawing" | "checklist"; revision: string }
+  | { kind: "offline-device-not-checked" }
+  | { kind: "offline-drawing-unconfirmed"; itemId: string };
+export type ConstructionOfflineResult = Omit<ReturnType<typeof checkOfflinePackage>, "issues"> & {
+  issues: Array<ReturnType<typeof checkOfflinePackage>["issues"][number] | ConstructionOfflineBindingIssue>;
+  deviceCheck: { checkedAt: string; items: Array<{ itemId: string; kind: "drawing" | "checklist"; revision: string; fileName: string | null; onDevice: boolean }> } | null;
+};
+
+/** The current issue of every drawing in the project's register and every supporting document confirmed current there. */
+export function offlineProjectItems(records: IndustryProjectRecords): OfflineProjectItem[] {
+  const drawings = records.drawings.flatMap((drawing) => {
+    const current = drawing.revisions.find((revision) => revision.documentId === drawing.currentDocumentId && revision.status === "current");
+    return current ? [{ itemId: drawing.label, kind: "drawing" as const, revision: projectRevisionLabel(current), documentId: current.documentId, sha256: current.sha256, fileName: current.fileName }] : [];
+  });
+  const documents = records.supportingDocuments.filter((entry) => entry.reviewState === "confirmed-current").map((entry) => ({
+    itemId: entry.title, kind: "checklist" as const, revision: "as registered", documentId: entry.documentId, sha256: entry.sha256, fileName: entry.fileName,
+  }));
+  return [...drawings, ...documents];
+}
+
+export type ConstructionFieldCopiesResult = {
+  fieldCopyOf: ConstructionForm["fieldCopyOf"];
+  lastExchange: ConstructionForm["fieldExchanges"][number] | null;
+  awaiting: Array<{ keptId: string; sectionId: string; sectionLabel: string; from: string; keptAt: string }>;
+  keptCount: number;
+  issues: Array<{ kind: "field-conflict-awaiting"; sectionLabel: string; from: string }>;
+};
+
 export type ConstructionFormResult = {
   rfiRegister: ConstructionRfiResult | null;
   submittalRegister: ConstructionSubmittalResult | null;
@@ -508,8 +570,9 @@ export type ConstructionFormResult = {
   siteSafety: ConstructionSafetyResult | null;
   progressClaims: ConstructionClaimsResult | null;
   temporaryWorksAndLifts: ConstructionTemporaryWorksResult | null;
-  offlinePackage: ReturnType<typeof checkOfflinePackage> | null;
+  offlinePackage: ConstructionOfflineResult | null;
   syncConflicts: ReturnType<typeof checkSyncConflicts> | null;
+  fieldCopies: ConstructionFieldCopiesResult | null;
   dailySiteReports: ConstructionDsrResult | null;
   punchList: ConstructionPunchResult | null;
 };
@@ -1141,10 +1204,44 @@ export function calculateConstructionForm(form: unknown, records: IndustryProjec
   const offlineRequiredRows = parsed.offlineRequired.filter((entry) => !rowIsBlank([entry.itemId, entry.revision]));
   const offlineBundledRows = parsed.offlineBundled.filter((entry) => !rowIsBlank([entry.itemId, entry.revision, entry.sha256, entry.sizeBytes]));
   const offlineExpectedRows = parsed.offlineExpected.filter((entry) => !rowIsBlank([entry.itemId, entry.sha256]));
-  const offlinePackage = (): ReturnType<typeof checkOfflinePackage> | null => {
+  const offlinePackage = (): ConstructionOfflineResult | null => {
+    if (parsed.offlineFromProject) {
+      const items = offlineProjectItems(records);
+      const offlineIssues: ConstructionOfflineBindingIssue[] = records.drawings
+        .filter((drawing) => !items.some((item) => item.kind === "drawing" && item.itemId === drawing.label))
+        .map((drawing) => ({ kind: "offline-drawing-unconfirmed" as const, itemId: drawing.label }));
+      if (items.length === 0) throw Error("Offline package: this project has no current drawing or confirmed document to take offline yet.");
+      const checkedAt = parsed.offlineDeviceCheckedAt.trim();
+      const copies = new Map(parsed.offlineDeviceCopies.map((copy) => [copy.documentId, copy]));
+      const held = checkedAt === "" ? [] : items.filter((item) => copies.has(item.documentId));
+      const checked = checkOfflinePackage({
+        required: items.map((item) => ({ itemId: item.itemId, kind: item.kind, revision: item.revision })),
+        bundled: held.map((item) => {
+          const copy = copies.get(item.documentId)!;
+          return { itemId: item.itemId, revision: item.revision, sha256: fingerprintFrom(copy.sha256, `Device copy of ${item.itemId} fingerprint`), sizeBytes: Number(copy.sizeBytes) || 0 };
+        }),
+        expectedHashes: items.map((item) => ({ itemId: item.itemId, sha256: item.sha256 })),
+      });
+      // A file the check did not find on this device is said as such; before any check, one sentence says so instead.
+      const engineIssues = checkedAt === ""
+        ? []
+        : checked.issues.map((issue) => {
+          if (issue.kind !== "missing-from-package") return issue;
+          const item = items.find((candidate) => candidate.itemId === issue.itemId)!;
+          return { kind: "offline-not-on-device" as const, itemId: item.itemId, itemKind: item.kind, revision: item.revision };
+        });
+      if (checkedAt === "") offlineIssues.unshift({ kind: "offline-device-not-checked" });
+      const issues = [...offlineIssues, ...engineIssues];
+      return {
+        ...checked,
+        complete: issues.length === 0,
+        issues,
+        deviceCheck: checkedAt === "" ? null : { checkedAt, items: items.map((item) => ({ itemId: item.itemId, kind: item.kind, revision: item.revision, fileName: item.fileName, onDevice: copies.has(item.documentId) })) },
+      };
+    }
     if (offlineRequiredRows.length === 0 && offlineBundledRows.length === 0 && offlineExpectedRows.length === 0) return null;
     if (offlineRequiredRows.length === 0) throw Error("Offline package: enter at least one required item.");
-    return checkOfflinePackage({
+    const typedPackage = checkOfflinePackage({
       required: offlineRequiredRows.map((entry, index) => ({
         itemId: requiredText(entry.itemId, `Required item ${index + 1} id`),
         kind: entry.kind,
@@ -1162,6 +1259,7 @@ export function calculateConstructionForm(form: unknown, records: IndustryProjec
         sha256: fingerprintFrom(entry.sha256, `Expected fingerprint ${index + 1}`),
       })),
     });
+    return { ...typedPackage, deviceCheck: null };
   };
   const syncServerRows = parsed.syncServer.filter((entry) => !rowIsBlank([entry.recordId, entry.version, entry.sha256]));
   const syncPushRows = parsed.syncPushes.filter((entry) => !rowIsBlank([entry.device, entry.recordId, entry.baseVersion, entry.sha256, entry.editedAt]));
@@ -1185,6 +1283,19 @@ export function calculateConstructionForm(form: unknown, records: IndustryProjec
         };
       }),
     });
+  };
+  // F-14: what the field copies left on this device: each section changed differently on both devices waits for a person.
+  const fieldCopies = (): ConstructionFieldCopiesResult | null => {
+    if (parsed.fieldExchanges.length === 0 && parsed.fieldKept.length === 0 && parsed.fieldCopyOf === null) return null;
+    const awaiting = parsed.fieldKept.filter((entry) => entry.state === "awaiting-review")
+      .map((entry) => ({ keptId: entry.keptId, sectionId: entry.sectionId, sectionLabel: fieldSectionLabel(entry.sectionId), from: entry.from, keptAt: entry.keptAt }));
+    return {
+      fieldCopyOf: parsed.fieldCopyOf,
+      lastExchange: parsed.fieldExchanges.at(-1) ?? null,
+      awaiting,
+      keptCount: parsed.fieldKept.length,
+      issues: awaiting.map((entry) => ({ kind: "field-conflict-awaiting" as const, sectionLabel: entry.sectionLabel, from: entry.from })),
+    };
   };
   const dsrReportRows = parsed.dsrReports.filter((entry) => !rowIsBlank([entry.reportId, entry.siteId, entry.reportDate, entry.authorName, entry.authorRole, entry.createdAt, entry.weatherConditions, entry.weatherHoursLost]));
   const dsrLabourRows = parsed.dsrLabour.filter((entry) => !rowIsBlank([entry.reportId, entry.trade, entry.workers, entry.hoursEach]));
@@ -1346,7 +1457,7 @@ export function calculateConstructionForm(form: unknown, records: IndustryProjec
     });
     return { ...punchChecked, issues: [...punchChecked.issues, ...punchIssues], locations: punchLocations, photos: punchPhotos };
   };
-  return { rfiRegister: rfiRegister(), submittalRegister: submittalRegister(), inspectionTestPlan: inspectionTestPlan(), asBuiltMarkup: asBuiltMarkup(), deliveryReceiving: deliveryReceiving(), crewTimesheets: crewTimesheets(), siteSafety: siteSafety(), progressClaims: progressClaims(), temporaryWorksAndLifts: temporaryWorksAndLifts(), offlinePackage: offlinePackage(), syncConflicts: syncConflicts(), dailySiteReports: dailySiteReports(), punchList: punchList() };
+  return { rfiRegister: rfiRegister(), submittalRegister: submittalRegister(), inspectionTestPlan: inspectionTestPlan(), asBuiltMarkup: asBuiltMarkup(), deliveryReceiving: deliveryReceiving(), crewTimesheets: crewTimesheets(), siteSafety: siteSafety(), progressClaims: progressClaims(), temporaryWorksAndLifts: temporaryWorksAndLifts(), offlinePackage: offlinePackage(), syncConflicts: syncConflicts(), fieldCopies: fieldCopies(), dailySiteReports: dailySiteReports(), punchList: punchList() };
 }
 
 /** The same calculation for a screen: never throws, and turns a schema refusal into one plain sentence. */
