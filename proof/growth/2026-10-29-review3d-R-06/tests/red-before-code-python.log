@@ -1,0 +1,18 @@
+New R-06 Python test at 7870a5e36, before the fix
+test_all_roof_surfaces_coplanar_and_source_pitches (xray.test_caroline_building.CarolineTests.test_all_roof_surfaces_coplanar_and_source_pitches) ... ok
+test_exact_floor_datums_nominal_trace_tolerance (xray.test_caroline_building.CarolineTests.test_exact_floor_datums_nominal_trace_tolerance) ... ok
+test_finite_nondegenerate_meshes_and_original_page_bounds (xray.test_caroline_building.CarolineTests.test_finite_nondegenerate_meshes_and_original_page_bounds) ... ok
+test_foundation_supports_present_and_levels_explicit (xray.test_caroline_building.CarolineTests.test_foundation_supports_present_and_levels_explicit) ... ok
+test_front_steps_descend_away_and_join_deck (xray.test_caroline_building.CarolineTests.test_front_steps_descend_away_and_join_deck) ... ok
+test_gable_closes_against_actual_roof (xray.test_caroline_building.CarolineTests.test_gable_closes_against_actual_roof) ... ok
+test_invalid_opening_interval_rejected (xray.test_caroline_building.CarolineTests.test_invalid_opening_interval_rejected) ... ok
+test_rear_gable_closes_against_both_lower_roof_planes (xray.test_caroline_building.CarolineTests.test_rear_gable_closes_against_both_lower_roof_planes) ... ok
+test_roof_edge_flashing_is_not_doubled_on_shared_ridges_and_hips (xray.test_caroline_building.CarolineTests.test_roof_edge_flashing_is_not_doubled_on_shared_ridges_and_hips) ... FAIL
+test_source_identity_copy_and_rejection (xray.test_caroline_building.CarolineTests.test_source_identity_copy_and_rejection) ... ok
+test_true_upper_stairwell_and_raised_platform (xray.test_caroline_building.CarolineTests.test_true_upper_stairwell_and_raised_platform) ... ok
+test_wall_meshes_preserve_all_source_openings (xray.test_caroline_building.CarolineTests.test_wall_meshes_preserve_all_source_openings) ... ok
+FAIL: test_roof_edge_flashing_is_not_doubled_on_shared_ridges_and_hips (xray.test_caroline_building.CarolineTests.test_roof_edge_flashing_is_not_doubled_on_shared_ridges_and_hips)
+    self.assertNotIn(key,strips,o['id']+' duplicates '+strips.get(key,''))
+AssertionError: ((-0.1524, 7.0254, 2.4303), (-0.1524, 7.0254, 2.4803), (7.4676, 7.0254, 2.4303), (7.4676, 7.0254, 2.4803)) unexpectedly found in {((-0.1524, 5.349, -0.2519), (-0.1524, 5.349, -0.2019), (7.4676, 5.349, -0.2519), (7.4676, 5.349, -0.2019)): 'main-roof-north-flashing-0', ((7.4426, 5.349, -0.2269), (7.4426, 7.0254, 2.4553), (7.4926, 5.349, -0.2269), (7.4926, 7.0254, 2.4553)): 'main-roof-north-flashing-1', ((-0.1524, 7.0254, 2.4303), (-0.1524, 7.0254, 2.4803), (7.4676, 7.0254, 2.4303), (7.4676, 7.0254, 2.4803)): 'main-roof-north-flashing-2', ((-0.1774, 5.349, -0.2269), (-0.1774, 7.0254, 2.4553), (-0.1274, 5.349, -0.2269), (-0.1274, 7.0254, 2.4553)): 'main-roof-north-flashing-3'} : main-roof-south-flashing-0 duplicates main-roof-north-flashing-2
+Ran 12 tests in 0.088s
+FAILED (failures=1)

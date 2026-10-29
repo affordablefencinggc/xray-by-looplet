@@ -98,3 +98,24 @@ The same journey with the EXIF reader returning nothing (`browser/f07-photo-capt
 > pending; no production, native or hardware claim. Code commit `7ee183d1`. Code: `src/studio/evidence.ts`;
 > `src/studio/PhotoEvidencePanel.tsx`; `src/studio/evidence.test.ts`; `src/studio/photoEvidencePanel.test.ts`. Proof:
 > `proof/growth/2026-10-29-field-F-07/README.md`.
+
+## Review finding 8 (2026-10-29): a malformed EXIF offset leaves the time unknown, and the photo imports
+
+Codex found that an offset such as +24:00 was kept, failed the photo record's own rule and made a valid photo be refused. This is
+fixed in `3fe46217` on `feature/field-review-fixes`. An offset outside -12:00 to +14:00, or with minutes over 59, gives capturedAt
+null, and the capture time is checked by the photo record's own rule before it is stored. The proof is in
+`proof/growth/2026-10-29-field-review-fixes/README.md`. This journey was re-run unchanged on `3fe46217`: **PASS**, 0 browser errors
+(`browser/f07-photo-capture-at-3fe46217.json`, captures under `runs-f07-photo-capture-at-3fe46217/`; desktop `02-photo-card.png` read:
+"Taken 2026-10-20T09:30:15+10:00").
+
+## Review finding 13 (2026-10-30): the whole offset is bounded
+
+Codex found that the finding 8 fix bounded the offset's hour and its minutes separately, so +14:30 and -12:30 were still kept,
+beyond the documented -12:00 to +14:00. Fixed in `1f08d79a` on `feature/takeoff-t02-axes`, folded into the T-02 and T-06 delivery
+at the chief's request. The whole offset is bounded in minutes; +14:30, -12:30, +14:01, -12:01 and +14:59 leave the capture time
+unknown and the photo still imports, while +05:45, +12:45, +13:45, -09:30, +09:30 and -03:30 are kept. Red, two breaks and green
+are in `proof/growth/2026-10-29-t02-stretched-scans/finding13/`, described in that package's README. This journey was re-run
+unchanged on `1f08d79a`: **PASS**, 2 checks at each of three sizes, 0 browser errors (`browser/f07-photo-capture-at-1f08d79a.json`,
+captures under `runs-f07-photo-capture-at-1f08d79a/`; desktop `02-photo-card.png` read: "Taken 2026-10-20T09:30:15+10:00").
+Proposed addition to the row: "an EXIF offset beyond -12:00 to +14:00 as a whole leaves the capture time unknown". Code commit
+`1f08d79a`.

@@ -7,10 +7,13 @@ import type { ModelPartAssociationDisplay } from "./TakeoffItemsView";
 import type { TakeoffMeasurement } from "./takeoffItems.ts";
 import type { SourceModelPartOption } from "./SourceModelPartsContext.tsx";
 import { getModelPartAssociationState, modelPartExportReferences } from "./takeoffModelPartAssociation.ts";
+import { itemAreaBases } from "./takeoffAreaBasis.ts";
 import { WORKSHEET_PLACE, classificationFor, classificationReport, classificationTree, itemClassificationState, classificationCells, orderedTree, readClassificationHierarchy, type ClassificationRead } from "./takeoffClassification.ts";
 import "./takeoffClassification.css";
+import "./takeoffAreaBasis.css";
 import { industryDraftKey } from "./industries/draftStorage.ts";
 import { previewBulkAssign, previewBulkClassify } from "./takeoffBulk.ts";
+import { groupBreakdown, groupNames, previewReclassify } from "./takeoffTrades.ts";
 import type { TakeoffCsvClassification } from "./takeoffItems.ts";
 import type { TakeoffItem } from "./domain.ts";
 import { calibrationLineageForSheet } from "./calibrationRevision.ts";
@@ -53,6 +56,7 @@ export function TakeoffItemsPanel() {
   const assignTakeoffItem = useStudio(state => state.assignTakeoffItem);
   const bulkAssignTakeoff = useStudio(state => state.bulkAssignTakeoff);
   const bulkClassifyTakeoffItems = useStudio(state => state.bulkClassifyTakeoffItems);
+  const reclassifyTakeoffItems = useStudio(state => state.reclassifyTakeoffItems);
   const undoTrace = useStudio(state => state.undoTrace);
   // T-14: the last step is offered for undo here when it was a takeoff change; Ctrl+Z and the Trace details Undo do the same.
   const lastStep = useStudio(state => state.traceUndoStack.at(-1));
@@ -96,6 +100,11 @@ export function TakeoffItemsPanel() {
   const measurements = useMemo(() => listTakeoffMeasurements(job, { sourceReady }), [job, sourceReady]);
   const totals = useMemo(() => computeTakeoffTotals(job, measurements), [job, measurements]);
   const classification = useMemo(() => classificationReport(totals, classificationNodes), [totals, classificationNodes]);
+  // T-06: totals by trade and by work package, from the same item totals (overlap holds and exclusions already applied).
+  const groupBreakdowns = useMemo(() => ({ trade: groupBreakdown(totals, "trade"), workPackage: groupBreakdown(totals, "workPackage") }), [totals]);
+  // T-05: what each area item's counted areas rest on, from the same totals (overlap holds and exclusions already applied).
+  const areaBases = useMemo(() => itemAreaBases(totals, measurements), [totals, measurements]);
+  const itemGroupNames = useMemo(() => ({ trade: groupNames(job.takeoffItems ?? [], "trade"), workPackage: groupNames(job.takeoffItems ?? [], "workPackage") }), [job.takeoffItems]);
   const classificationOptions = useMemo(() => classificationNodes ? orderedTree(classificationNodes) : [], [classificationNodes]);
   const classificationStates = useMemo(() => new Map(classification.items.map((state) => [state.itemId, state])), [classification]);
   /** CSV cells for an item; only when the project has a hierarchy, so earlier exports keep their exact columns. */
@@ -307,6 +316,11 @@ export function TakeoffItemsPanel() {
       previewBulkClassify={(itemIds, nodeKey) => previewBulkClassify(job.takeoffItems ?? [], itemIds,
         nodeKey && classificationNodes?.get(nodeKey) ? { nodeKey, path: classificationNodes.get(nodeKey)!.path } : null)}
       onBulkClassify={bulkClassify}
+      groupBreakdowns={groupBreakdowns}
+      groupNames={itemGroupNames}
+      areaBases={areaBases}
+      previewReclassify={(itemIds, change) => previewReclassify(totals, itemIds, change)}
+      onReclassify={reclassifyTakeoffItems}
       takeoffUndo={takeoffUndo}
       onUndoTakeoff={undoTrace}
       onRemove={(id) => { removeTakeoffItem(id); }}

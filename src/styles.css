@@ -388,6 +388,11 @@
   .calibration-capture-active span,
   .calibration-empty span,
   .calibration-conflict span { display: block; color: var(--color-muted); }
+  /* T-02: a second reference for a scan that may be stretched, the separate-scales offer, and what a stretched sheet does not feed. */
+  .calibration-second { display: grid; gap: 6px; margin-top: 10px; }
+  .calibration-second-hint, .calibration-stretched-note { margin: 0; color: var(--color-muted); font-size: 11px; line-height: 1.4; overflow-wrap: anywhere; }
+  .calibration-stretched-note { margin-top: 10px; }
+  .calibration-lock-axes { margin-top: 8px; }
   .calibration-point-progress { display: flex !important; flex-direction: row !important; gap: 4px; }
   .calibration-point-progress span { width: 18px; height: 3px; background: var(--color-line); }
   .calibration-point-progress span.complete { background: var(--color-navy); }
@@ -1260,13 +1265,16 @@
 .takeoff-item-form input, .takeoff-item-form select, .takeoff-items-table select, .takeoff-item-name, .takeoff-waste input { min-height: 36px; padding: 4px 8px; border: 1px solid var(--color-line); border-radius: 8px; background: var(--color-paper); color: var(--color-ink); font: inherit; }
 .takeoff-items-table { width: 100%; border-collapse: collapse; font-size: 13px; }
 .takeoff-measurements-table-scroll { width: 100%; max-width: 100%; overflow-x: auto; overscroll-behavior-inline: contain; scrollbar-width: thin; }
-.takeoff-measurements-table { width: max(100%, 884px); min-width: 884px; table-layout: fixed; }
+/* One fixed width per column (Measurement, Sheet, Calibration, Quantity, Item, Source, Model parts); together they are the
+   minimum width. A column added without its own width gets 0 px here (takeoffMeasurementsLayout.test.ts). */
+.takeoff-measurements-table { width: max(100%, 1054px); min-width: 1054px; table-layout: fixed; }
 .takeoff-measurements-table th:nth-child(1), .takeoff-measurements-table td:nth-child(1) { width: 190px; }
 .takeoff-measurements-table th:nth-child(2), .takeoff-measurements-table td:nth-child(2) { width: 56px; }
-.takeoff-measurements-table th:nth-child(3), .takeoff-measurements-table td:nth-child(3) { width: 100px; }
-.takeoff-measurements-table th:nth-child(4), .takeoff-measurements-table td:nth-child(4) { width: 160px; }
-.takeoff-measurements-table th:nth-child(5), .takeoff-measurements-table td:nth-child(5) { width: 158px; }
-.takeoff-measurements-table th:nth-child(6), .takeoff-measurements-table td:nth-child(6) { width: 220px; }
+.takeoff-measurements-table th:nth-child(3), .takeoff-measurements-table td:nth-child(3) { width: 170px; }
+.takeoff-measurements-table th:nth-child(4), .takeoff-measurements-table td:nth-child(4) { width: 100px; }
+.takeoff-measurements-table th:nth-child(5), .takeoff-measurements-table td:nth-child(5) { width: 160px; }
+.takeoff-measurements-table th:nth-child(6), .takeoff-measurements-table td:nth-child(6) { width: 158px; }
+.takeoff-measurements-table th:nth-child(7), .takeoff-measurements-table td:nth-child(7) { width: 220px; }
 .takeoff-measurements-table td { overflow-wrap: anywhere; }
 .takeoff-model-parts-cell { min-width: 220px; }
 .takeoff-items-table th { padding: 6px 8px; text-align: left; font-family: var(--font-mono); font-size: 11px; font-weight: 500; color: var(--color-muted); border-bottom: 1px solid var(--color-line); }

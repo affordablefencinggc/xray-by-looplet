@@ -31,16 +31,64 @@ async function defaultPorts(): Promise<JournalPorts> {
   return { listWorkPackets: store.listWorkPackets, readWorkEvents: store.readWorkEvents, saveWorkEvent: store.saveWorkEvent };
 }
 
-/** Records the rejection in the matching task's journal and returns that task's record as saved, or null when no task matches. */
-export async function recordRejectionInJournal(projectId: string, change: RejectedChange, rejection: Rejection, ports?: JournalPorts): Promise<WorkPacket | null> {
-  const io = ports ?? await defaultPorts();
-  for (const packet of await io.listWorkPackets(projectId)) {
-    const events = await io.readWorkEvents(packet.id);
-    const made = events.some((event) => event.kind === 'tool-result' && (event.payload as { tool?: unknown })?.tool === change.tool
-      && receiptRevision((event.payload as { result?: unknown }).result) === change.designRevision);
-    if (!made) continue;
-    return io.saveWorkEvent(packet, 'person-rejected-change', { tool: change.tool, fromDesignRevision: rejection.fromRevision, toDesignRevision: rejection.toRevision,
-      at: rejection.at, chatEntryId: rejection.chatEntryId, how: 'undo of exactly this change, at the design revision it left' });
+/** How many saves are tried when another action or window keeps advancing the task between this tab's read and its save. */
+export const JOURNAL_ATTEMPTS = 3;
+/**
+ * What happened to the rejection in the task journal. `no-task`: no task on this device holds the change. `not-recorded`: the task
+ * was found but every save was refused (review finding 7: another action or window advanced it each time). `unreadable`: the task
+ * records could not be read, so whether a task holds the change is not known.
+ */
+export type JournalOutcome =
+  | { status: 'recorded'; packet: WorkPacket; attempts: number }
+  | { status: 'no-task' }
+  | { status: 'not-recorded'; packetId: string; attempts: number; reason: string }
+  | { status: 'unreadable'; reason: string };
+export type JournalStatus = JournalOutcome['status'];
+
+const reasonOf = (error: unknown) => error instanceof Error ? error.message : String(error);
+const rejectionOf = (events: WorkEvent[], chatEntryId: string) => events.some((event) => event.kind === 'person-rejected-change' && (event.payload as { chatEntryId?: unknown })?.chatEntryId === chatEntryId);
+
+/**
+ * Records the rejection in the matching task's journal. The save is a compare-and-swap on the task's sequence and audit head; when
+ * another action or window advanced the task in between, the task is read again and the save retried, up to JOURNAL_ATTEMPTS times.
+ * A rejection already in the journal (recorded by another window) is not recorded twice.
+ */
+export async function recordRejectionInJournal(projectId: string, change: RejectedChange, rejection: Rejection, ports?: JournalPorts): Promise<JournalOutcome> {
+  let io: JournalPorts, found: WorkPacket | null = null;
+  try {
+    io = ports ?? await defaultPorts();
+    for (const packet of await io.listWorkPackets(projectId)) {
+      const events = await io.readWorkEvents(packet.id);
+      const made = events.some((event) => event.kind === 'tool-result' && (event.payload as { tool?: unknown })?.tool === change.tool
+        && receiptRevision((event.payload as { result?: unknown }).result) === change.designRevision);
+      if (made) { found = packet; break; }
+    }
+  } catch (error) { return { status: 'unreadable', reason: reasonOf(error) }; }
+  if (!found) return { status: 'no-task' };
+  const payload = { tool: change.tool, fromDesignRevision: rejection.fromRevision, toDesignRevision: rejection.toRevision,
+    at: rejection.at, chatEntryId: rejection.chatEntryId, how: 'undo of exactly this change, at the design revision it left' };
+  let packet: WorkPacket = found, reason = '';
+  for (let attempt = 1; attempt <= JOURNAL_ATTEMPTS; attempt++) {
+    try { return { status: 'recorded', packet: await io.saveWorkEvent(packet, 'person-rejected-change', payload), attempts: attempt }; }
+    catch (error) { reason = reasonOf(error); }
+    if (attempt === JOURNAL_ATTEMPTS) break;
+    // Read the task again: its new sequence and audit head are what the next save must start from.
+    try {
+      const fresh = (await io.listWorkPackets(projectId)).find((item) => item.id === found!.id);
+      if (!fresh) break;
+      if (rejectionOf(await io.readWorkEvents(fresh.id), rejection.chatEntryId)) return { status: 'recorded', packet: fresh, attempts: attempt };
+      packet = fresh;
+    } catch (error) { reason = reasonOf(error); break; }
   }
-  return null;
+  return { status: 'not-recorded', packetId: found.id, attempts: JOURNAL_ATTEMPTS, reason };
+}
+
+/** The sentence the receipt and the chat give for where the rejection is recorded. */
+export function rejectionRecordNote(status: JournalStatus): string {
+  switch (status) {
+    case 'recorded': return 'Recorded in the task record.';
+    case 'no-task': return "Recorded in this chat only: the task that made it is not in this device's task records.";
+    case 'not-recorded': return 'The task that made it was found, but the rejection could not be recorded in its task record (it kept changing in another action or window); the rejection is recorded in this chat.';
+    case 'unreadable': return "This device's task records could not be read, so the rejection is recorded in this chat only.";
+  }
 }

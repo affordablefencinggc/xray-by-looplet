@@ -1,4 +1,4 @@
-import { calibrationSchema, canvasPointToDocument, sourceBoundCalibrationIssue } from "./calibration.ts";
+import { axisScalesOf, calibrationSchema, canvasPointToDocument, sourceBoundCalibrationIssue } from "./calibration.ts";
 import { sourceDrawingRevisionContext } from "./calibrationRevision.ts";
 import { sourceAnnotationSchema, type FencingJob, type SourceAreaMeasurement } from "./domain.ts";
 
@@ -40,14 +40,17 @@ function intersects(a: Point, b: Point, c: Point, d: Point): boolean {
     || onSegment(c, d, a) || onSegment(c, d, b);
 }
 
-/** Origin-relative triangulation avoids cancellation from large page offsets. */
-function area(ring: readonly Point[], scale = 1): number {
+/** A scale written into a formula: 12 significant digits, so 0.103 does not read 0.10300000000000001. The quantity keeps full precision. */
+const shown = (scale: number) => Number(scale.toPrecision(12));
+
+/** Origin-relative triangulation avoids cancellation from large page offsets. T-02: a stretched sheet scales across and down apart. */
+function area(ring: readonly Point[], scale = 1, scaleDown = scale): number {
   let twice = 0;
   for (let i = 1; i < ring.length - 1; i++) {
     // Convert each relative length before multiplying. This is dimensional
     // conversion, not rounding a finished area or a displayed quantity.
-    const ax = (ring[i].x - ring[0].x) * scale, ay = (ring[i].y - ring[0].y) * scale;
-    const bx = (ring[i + 1].x - ring[0].x) * scale, by = (ring[i + 1].y - ring[0].y) * scale;
+    const ax = (ring[i].x - ring[0].x) * scale, ay = (ring[i].y - ring[0].y) * scaleDown;
+    const bx = (ring[i + 1].x - ring[0].x) * scale, by = (ring[i + 1].y - ring[0].y) * scaleDown;
     twice += ax * by - ay * bx;
   }
   return Math.abs(twice) / 2;
@@ -154,10 +157,12 @@ export function measureSourceArea(job: FencingJob, annotation: SourceAnnotation,
   if (!prepared.ok) return unavailable(prepared.reason);
   const { current, measurement, document, calibration, outer, holes } = prepared;
   if (!measurement) return unavailable("Explicitly classify this source area as a room area or roof plane.");
-  const projectedAreaM2 = area(outer, calibration.metresPerUnit)
-    - holes.reduce((sum, hole) => sum + area(hole, calibration.metresPerUnit), 0);
+  const { x: across, y: down } = axisScalesOf(calibration);
+  const projectedAreaM2 = area(outer, across, down)
+    - holes.reduce((sum, hole) => sum + area(hole, across, down), 0);
   if (!Number.isFinite(projectedAreaM2) || projectedAreaM2 <= 0) return unavailable("The net projected area must be positive and finite.");
-  const projectedFormula = `(outer ${area(outer)} − holes ${holes.reduce((sum, hole) => sum + area(hole), 0)}) × ${calibration.metresPerUnit}²`;
+  const pageArea = `(outer ${area(outer)} − holes ${holes.reduce((sum, hole) => sum + area(hole), 0)})`;
+  const projectedFormula = calibration.axisScales ? `${pageArea} x ${shown(across)} across x ${shown(down)} down` : `${pageArea} × ${calibration.metresPerUnit}²`;
   if (measurement.entityType === "room-area") return { value: projectedAreaM2, projectedAreaM2, unit: "m²", formula: projectedFormula, reason: null, basis: "plan", pitchDegrees: null };
   const slope = measurement.roofSlope;
   if (!slope) return unavailable("Record an explicit source-linked roof pitch and azimuth before using true surface area.", projectedAreaM2);
@@ -201,16 +206,17 @@ export function measureSourcePerimeter(job: FencingJob, annotation: SourceAnnota
     return { value: null, withHolesM: null, unit: "m", formula: "", reason: "A roof plane's edges slope, so its plan outline is not an edge length. Trace the eaves, ridge and rakes as runs." };
   }
   const { calibration, outer, holes } = prepared;
+  const { x: across, y: down } = axisScalesOf(calibration);
   const length = (ring: readonly Point[]) => {
     let total = 0;
     for (let i = 0; i < ring.length; i++) {
       const a = ring[i], b = ring[(i + 1) % ring.length];
-      total += Math.hypot((b.x - a.x) * calibration.metresPerUnit, (b.y - a.y) * calibration.metresPerUnit);
+      total += Math.hypot((b.x - a.x) * across, (b.y - a.y) * down);
     }
     return total;
   };
   const value = length(outer);
   if (!Number.isFinite(value) || value <= 0) return { value: null, withHolesM: null, unit: "m", formula: "", reason: "The boundary length must be positive and finite." };
   const withHolesM = value + holes.reduce((sum, hole) => sum + length(hole), 0);
-  return { value, withHolesM, unit: "m", formula: `outer boundary × ${calibration.metresPerUnit}`, reason: null };
+  return { value, withHolesM, unit: "m", formula: calibration.axisScales ? `outer boundary, each edge at ${shown(across)} across, ${shown(down)} down` : `outer boundary × ${calibration.metresPerUnit}`, reason: null };
 }

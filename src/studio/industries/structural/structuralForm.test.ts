@@ -289,6 +289,26 @@ test("S-14: a review is bound to the inputs: any change puts it out of date, and
   assert.throws(() => recordStructuralReview(createEmptyStructuralForm(), "QA Checker", "2026-10-28"), /Enter the figures/);
   assert.equal(structuralFormSchema.safeParse({ ...reportForm(), review: undefined }).success, true);
 });
+test("S-14: a mass case's record shows its conversion into the kN it reports", () => {
+  // Codex A review 2026-10-29, finding 4: the equation said mass x gravity "in N" while the case and result are in kN.
+  const f = lform({ loadCases: [lcase({ caseId: "M1", description: "Plant mass", magnitude: "", massKg: "1000", gravityMPerS2: "9.81" })], combinationFactors: [lfactor({ caseId: "M1", factor: op("1", "Synthetic basis") })] });
+  const record = buildStructuralCalculationRecord(f, calculateStructuralForm(f));
+  const calc = record.calculations.find(c => c.ruleset === "structural-load-combinations-v1")!;
+  assert.ok(calc.equations.includes("a mass case's value (kN) = mass (kg) x gravity (m/s2) / 1000 (mass x gravity is in N; 1 kN = 1000 N)"), calc.equations.join(" | "));
+  assert.ok(!calc.equations.some(line => /, in N$/.test(line)), "no equation leaves a mass case in N");
+  assert.ok(calc.units.includes("a mass case: kN (mass x gravity in N, divided by 1000)"), calc.units.join(" | "));
+  assert.ok(calc.inputs.includes("Case M1 (Plant mass): mass 1000 kg x gravity 9.81 m/s2 = 9810 N = 9.81 kN [Synthetic loads schedule]"), calc.inputs.join(" | "));
+  assert.ok(calc.results.includes("C1: 9.81 kN"), calc.results.join(" | "));
+  // Exact for awkward values: 0.001 kg x 0.001 m/s2 is 0.000001 N, 0.000000001 kN.
+  const tiny = lform({ loadCases: [lcase({ caseId: "M2", description: "Tiny", magnitude: "", massKg: "0.001", gravityMPerS2: "0.001" })], combinationFactors: [lfactor({ caseId: "M2", factor: op("1", "Synthetic basis") })] });
+  const tinyCalc = buildStructuralCalculationRecord(tiny, calculateStructuralForm(tiny)).calculations.find(c => c.ruleset === "structural-load-combinations-v1")!;
+  assert.ok(tinyCalc.inputs.includes("Case M2 (Tiny): mass 0.001 kg x gravity 0.001 m/s2 = 0.000001 N = 0.000000001 kN [Synthetic loads schedule]"), tinyCalc.inputs.join(" | "));
+  // A magnitude case is unchanged.
+  const plain = lform();
+  const plainCalc = buildStructuralCalculationRecord(plain, calculateStructuralForm(plain)).calculations.find(c => c.ruleset === "structural-load-combinations-v1")!;
+  assert.ok(plainCalc.inputs.includes("Case DL (Dead load): 10 kN [Synthetic loads schedule]"), plainCalc.inputs.join(" | "));
+});
+
 test("S-14: the report text carries every part, in plain ASCII", () => {
   const reviewed = recordStructuralReview(reportForm(), "QA Checker (typed, not verified)", "2026-10-28");
   const text = structuralReportText(buildStructuralCalculationRecord(reviewed, calculateStructuralForm(reviewed)));

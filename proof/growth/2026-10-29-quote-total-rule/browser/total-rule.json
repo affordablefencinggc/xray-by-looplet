@@ -1,0 +1,249 @@
+{
+  "schema": "xray.quote-total-rule/v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "mode": "green",
+  "startedAt": "2026-10-29T12:03:06.453Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "16c20378ae9150e488a3e67a9d223602a1276291",
+    "subject": "fix(quote PDF): the rule over the totals clears the letters: 11 pt bold Total was 0.4 pt under it in an issued quote and the 10 pt Subtotal 0.8 pt in a draft; a test measures the gap from the font's own capital height and descender",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "scenario": "rules",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "sealed: the rule over the totals is at least 2.5 pt clear of the capitals under it",
+              "ok": true,
+              "detail": "3.58 pt over \"Total AUD 61.05\" (11 pt, baseline 556.89), rule at 568.39"
+            },
+            {
+              "name": "sealed: and at least 2.5 pt clear of the descenders over it",
+              "ok": true,
+              "detail": "3.24 pt under \"Tax 10% (once, on the final net) AUD +5.55\" (9 pt, baseline 573.89)"
+            },
+            {
+              "name": "draft: the rule over the totals is at least 2.5 pt clear of the capitals under it",
+              "ok": true,
+              "detail": "3.77 pt over \"Subtotal (plus tax 10%) AUD 55.50\" (10 pt, baseline 623.89), rule at 634.89"
+            },
+            {
+              "name": "draft: and at least 2.5 pt clear of the descenders over it",
+              "ok": true,
+              "detail": "6.74 pt under \"Treated pine post (FEN-M002) 3 ea 18.50 AUD 55.50\" (9 pt, baseline 643.89)"
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "scenario": "rules",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "sealed: the rule over the totals is at least 2.5 pt clear of the capitals under it",
+              "ok": true,
+              "detail": "3.58 pt over \"Total AUD 61.05\" (11 pt, baseline 556.89), rule at 568.39"
+            },
+            {
+              "name": "sealed: and at least 2.5 pt clear of the descenders over it",
+              "ok": true,
+              "detail": "3.24 pt under \"Tax 10% (once, on the final net) AUD +5.55\" (9 pt, baseline 573.89)"
+            },
+            {
+              "name": "draft: the rule over the totals is at least 2.5 pt clear of the capitals under it",
+              "ok": true,
+              "detail": "3.77 pt over \"Subtotal (plus tax 10%) AUD 55.50\" (10 pt, baseline 623.89), rule at 634.89"
+            },
+            {
+              "name": "draft: and at least 2.5 pt clear of the descenders over it",
+              "ok": true,
+              "detail": "6.74 pt under \"Treated pine post (FEN-M002) 3 ea 18.50 AUD 55.50\" (9 pt, baseline 643.89)"
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "the issued (sealed) quote drawn by pdf.js, two regions stacked: left, the Tax row, the rule and the bold Total line; right, the amounts on the same three lines",
+      "file": "runs/desktop-1280x800/01-issued-quote-total-rule.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 17439,
+      "sha256": "0e9eeda64d36f0ea491ef6c38293665a2d411649a2c9051ecf0c1d85ace17324"
+    },
+    {
+      "kind": "the draft quote drawn by pdf.js, two regions stacked: left, the last line item, the rule over the totals and the bold Subtotal line; right, the amounts on the same lines",
+      "file": "runs/desktop-1280x800/02-draft-quote-subtotal-rule.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 21357,
+      "sha256": "e6e0118a0e27ea56bd29edea7c9ad830c24bb8e3fc294445caf867aa892a2c33"
+    },
+    {
+      "kind": "the issued (sealed) quote drawn by pdf.js, two regions stacked: left, the Tax row, the rule and the bold Total line; right, the amounts on the same three lines",
+      "file": "runs/tablet-834x1112/01-issued-quote-total-rule.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 17439,
+      "sha256": "0e9eeda64d36f0ea491ef6c38293665a2d411649a2c9051ecf0c1d85ace17324"
+    },
+    {
+      "kind": "the draft quote drawn by pdf.js, two regions stacked: left, the last line item, the rule over the totals and the bold Subtotal line; right, the amounts on the same lines",
+      "file": "runs/tablet-834x1112/02-draft-quote-subtotal-rule.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 21357,
+      "sha256": "e6e0118a0e27ea56bd29edea7c9ad830c24bb8e3fc294445caf867aa892a2c33"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "measurements": [
+    {
+      "viewport": "desktop-1280x800",
+      "what": "sealed: rule at 568.39, 3.58 pt clear of the capitals of \"Total AUD 61.05\" (11 pt, baseline 556.89), 3.24 pt clear of the descenders of \"Tax 10% (once, on the final net) AUD +5.\" (9 pt, baseline 573.89)",
+      "pdfBytes": 31655
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "what": "draft: rule at 634.89, 3.77 pt clear of the capitals of \"Subtotal (plus tax 10%) AUD 55.50\" (10 pt, baseline 623.89), 6.74 pt clear of the descenders of \"Treated pine post (FEN-M002) 3 ea 18.50 \" (9 pt, baseline 643.89)",
+      "pdfBytes": 29633
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "what": "sealed: rule at 568.39, 3.58 pt clear of the capitals of \"Total AUD 61.05\" (11 pt, baseline 556.89), 3.24 pt clear of the descenders of \"Tax 10% (once, on the final net) AUD +5.\" (9 pt, baseline 573.89)",
+      "pdfBytes": 31656
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "what": "draft: rule at 634.89, 3.77 pt clear of the capitals of \"Subtotal (plus tax 10%) AUD 55.50\" (10 pt, baseline 623.89), 6.74 pt clear of the descenders of \"Treated pine post (FEN-M002) 3 ea 18.50 \" (9 pt, baseline 643.89)",
+      "pdfBytes": 29634
+    }
+  ],
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "scenario": "rules",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "sealed: the rule over the totals is at least 2.5 pt clear of the capitals under it",
+          "ok": true,
+          "detail": "3.58 pt over \"Total AUD 61.05\" (11 pt, baseline 556.89), rule at 568.39"
+        },
+        {
+          "name": "sealed: and at least 2.5 pt clear of the descenders over it",
+          "ok": true,
+          "detail": "3.24 pt under \"Tax 10% (once, on the final net) AUD +5.55\" (9 pt, baseline 573.89)"
+        },
+        {
+          "name": "draft: the rule over the totals is at least 2.5 pt clear of the capitals under it",
+          "ok": true,
+          "detail": "3.77 pt over \"Subtotal (plus tax 10%) AUD 55.50\" (10 pt, baseline 623.89), rule at 634.89"
+        },
+        {
+          "name": "draft: and at least 2.5 pt clear of the descenders over it",
+          "ok": true,
+          "detail": "6.74 pt under \"Treated pine post (FEN-M002) 3 ea 18.50 AUD 55.50\" (9 pt, baseline 643.89)"
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "scenario": "rules",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "sealed: the rule over the totals is at least 2.5 pt clear of the capitals under it",
+          "ok": true,
+          "detail": "3.58 pt over \"Total AUD 61.05\" (11 pt, baseline 556.89), rule at 568.39"
+        },
+        {
+          "name": "sealed: and at least 2.5 pt clear of the descenders over it",
+          "ok": true,
+          "detail": "3.24 pt under \"Tax 10% (once, on the final net) AUD +5.55\" (9 pt, baseline 573.89)"
+        },
+        {
+          "name": "draft: the rule over the totals is at least 2.5 pt clear of the capitals under it",
+          "ok": true,
+          "detail": "3.77 pt over \"Subtotal (plus tax 10%) AUD 55.50\" (10 pt, baseline 623.89), rule at 634.89"
+        },
+        {
+          "name": "draft: and at least 2.5 pt clear of the descenders over it",
+          "ok": true,
+          "detail": "6.74 pt under \"Treated pine post (FEN-M002) 3 ea 18.50 AUD 55.50\" (9 pt, baseline 643.89)"
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    }
+  ],
+  "finishedAt": "2026-10-29T12:03:10.776Z"
+}

@@ -1,0 +1,148 @@
+{
+  "schema": "xray.field.f14-field-copies/v1",
+  "baseUrl": "http://127.0.0.1:8137/",
+  "startedAt": "2026-10-29T10:37:34.783Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "e74c17acb93e684013132de3eb53b94ce1242132",
+    "srcChanges": ""
+  },
+  "devices": "two separate browser contexts in one headless Chromium (separate cookies, localStorage and IndexedDB): the office and the site tablet",
+  "input": "Playwright locator clicks (trusted mouse events), typing, native select choices, real downloads and the file input",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "office-field-copy-saved",
+          "pass": true,
+          "copyId": "cb83f930-421f-4954-9562-cd2b10c3bd4a"
+        },
+        {
+          "id": "tablet-opened-field-copy",
+          "pass": true
+        },
+        {
+          "id": "tablet-return-saved",
+          "pass": true
+        },
+        {
+          "id": "brought-back-three-way",
+          "pass": true,
+          "rows": [
+            [
+              "Task 1 assignee",
+              "Lee (office)",
+              "Sam (site)"
+            ]
+          ]
+        },
+        {
+          "id": "result-says-waiting",
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-f14-field-copies-before-decided-fix/desktop-1280x800/01-office-field-copy-saved.png",
+          "label": "Office: the worksheet's field copy saved as a file",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 137758,
+          "sha256": "4299813faacfc46fae0f31fda4c12f25e64cf67a84dd40f840530d60f708f023",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-f14-field-copies-before-decided-fix/desktop-1280x800/02-tablet-field-copy-opened.png",
+          "label": "Site tablet: the project restored from the handoff backup and the field copy opened",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 146249,
+          "sha256": "8edf8d615c091fd17eb713b7bdb287cb43e24d9ba93099eedf6bd4938f94ac5e",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-f14-field-copies-before-decided-fix/desktop-1280x800/03-tablet-return-saved.png",
+          "label": "Site tablet: T1 reassigned, a daily site report added, and the field copy saved to return it",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 139972,
+          "sha256": "e5cbce57fbf43d3559b25815f89206012ab07446ed5a20ba47bc660f3e098e81",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-f14-field-copies-before-decided-fix/desktop-1280x800/04a-office-brought-back-message.png",
+          "label": "Office: the return brought back; what was taken, kept, the same and changed on both",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 136690,
+          "sha256": "eaa0fa1738db873c19677c31927cb4195465d34e7f6e45170dd35fa9fddc826d",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-f14-field-copies-before-decided-fix/desktop-1280x800/04-office-brought-back.png",
+          "label": "Office: the return brought back; the punch list changed on both devices, shown side by side",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 139956,
+          "sha256": "4e05af7c3b9f8973b5c77e27b748c9c9602f4d22c75e89f21cbcb32759735d4c",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-f14-field-copies-before-decided-fix/desktop-1280x800/05-office-result.png",
+          "label": "Office: Calculate says the punch list waits for a choice, both versions kept",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 163160,
+          "sha256": "54c0a653094aca1ea9e92b7aa963759bc01a09b85da2867a9ee3ea334f0292f7",
+          "width": 1280,
+          "height": 800
+        }
+      ],
+      "found": {
+        "projectId": "job-5c9158ed-4bf6-43d0-b648-47b0d52fa151",
+        "handoffBackup": {
+          "bytes": 3544,
+          "sha256": "e3a54d473ff70df74ccfe355ad621243cc471f28d80b8e953f339dea61fa8624"
+        },
+        "fieldCopy": {
+          "suggested": "New project field copy 202610291037.xray-field-copy.json",
+          "bytes": 4059,
+          "sha256": "a6e7cd7ae01b139a7d22f6d4cc82337ce3edd45ff7af39c87d5a20f0dacba5e0",
+          "copyId": "cb83f930-421f-4954-9562-cd2b10c3bd4a"
+        },
+        "fieldReturn": {
+          "suggested": "New project field copy return 202610291037.xray-field-copy.json",
+          "bytes": 4487,
+          "sha256": "dea4b4b537d1e517eb88a14abb784fae726a856bbea0ffd3f6f5e7b127238e0e"
+        }
+      }
+    }
+  ],
+  "browserErrors": [],
+  "completedAt": "2026-10-29T10:37:56.152Z",
+  "result": "FAIL",
+  "failure": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^Punch list: the field copy's version, chosen, from Site tablet, kept \\S+, decided \\S+\\.$/. Input:\n\n\"Punch list: the field copy's version, chosen, from Site tablet, kept 2026-10-29T10:37:53.534Z, chosen 2026-10-29T10:37:55.565Z.\"\n\n    at runOne (file:///C:/repos/xray-engine-w-reprove/proof/growth/2026-10-29-field-F-14/browser/f14-field-copies.mjs:232:12)\n    at async file:///C:/repos/xray-engine-w-reprove/proof/growth/2026-10-29-field-F-14/browser/f14-field-copies.mjs:265:28"
+}

@@ -1,0 +1,131 @@
+{
+  "schema": "xray.r05.pick-opens-evidence/v1",
+  "baseUrl": "http://127.0.0.1:8131/",
+  "mode": "expected-red",
+  "startedAt": "2026-10-29T10:14:37.085Z",
+  "source": {
+    "commit": "f861e37f0dc7584b84ab902d744b3c8947a818d8",
+    "srcChanges": "M src/studio/SourceBuildingViewer.tsx"
+  },
+  "fixtures": {
+    "pdf": {
+      "path": "public/models/ruffles/source.pdf",
+      "sha256": "7bc2b13848091c42d8601d9acc8d8b8888cff193c32b416c9d61478887864a33"
+    },
+    "model": {
+      "path": "public/models/ruffles/source-building.json",
+      "sha256": "a0f9599211ab89e0f1f48b09e3b97965285ae8d91c9a91c45b75187cc3290dd5"
+    }
+  },
+  "input": "Playwright bundled Chromium headless; real pointer clicks on the canvas; real click on the assumptions summary",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "picks": [
+        {
+          "point": [
+            0.5,
+            0.5
+          ],
+          "id": "roof-main-east",
+          "heading": "main east roof plane",
+          "options": [
+            "Page 16 · inferred",
+            "Page 18 · dimensioned"
+          ],
+          "shown": {
+            "label": "Page 18",
+            "image": "/models/ruffles/source-page-18.png",
+            "style": {
+              "left": 6.46516,
+              "top": 2.96912,
+              "width": 38.707,
+              "height": 23.5154
+            },
+            "unavailable": null,
+            "evidenceText": "Evidence referencePage 16 · inferredPage 18 · dimensionedApproximate 22.5-degree pitch and 2.72 m ceiling."
+          },
+          "expected": {
+            "label": "main east roof plane",
+            "page": 16,
+            "image": "/models/ruffles/source-page-16.png",
+            "region": {
+              "left": 26.616288832913522,
+              "top": 39.01425178147269,
+              "width": 16.876574307304786,
+              "height": 37.94536817102138
+            },
+            "note": "Source-bound roof mass extent; exact planar hip intersections inferred from approximate 22.5-degree pitch. Mass junctions are inferred, not surveyed."
+          }
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "picks": [
+        {
+          "point": [
+            0.5,
+            0.5
+          ],
+          "id": "roof-main-east",
+          "heading": "main east roof plane",
+          "options": [
+            "Page 16 · inferred",
+            "Page 18 · dimensioned"
+          ],
+          "shown": {
+            "label": "Page 18",
+            "image": "/models/ruffles/source-page-18.png",
+            "style": {
+              "left": 6.46516,
+              "top": 2.96912,
+              "width": 38.707,
+              "height": 23.5154
+            },
+            "unavailable": null,
+            "evidenceText": "Evidence referencePage 16 · inferredPage 18 · dimensionedApproximate 22.5-degree pitch and 2.72 m ceiling."
+          },
+          "expected": {
+            "label": "main east roof plane",
+            "page": 16,
+            "image": "/models/ruffles/source-page-16.png",
+            "region": {
+              "left": 26.616288832913522,
+              "top": 39.01425178147269,
+              "width": 16.876574307304786,
+              "height": 37.94536817102138
+            },
+            "note": "Source-bound roof mass extent; exact planar hip intersections inferred from approximate 22.5-degree pitch. Mass junctions are inferred, not surveyed."
+          }
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "runs-red/desktop-1280x800/01-pick-roof-main-east.png",
+      "label": "Pointer pick on roof-main-east: inspector names the part and shows its referenced sheet and region",
+      "bytes": 180306,
+      "sha256": "30efd4cef2203b25bbe6be242d456096c8b67c14f6fac89c1b168ecca58f947c"
+    },
+    {
+      "file": "runs-red/tablet-834x1112/01-pick-roof-main-east.png",
+      "label": "Pointer pick on roof-main-east: inspector names the part and shows its referenced sheet and region",
+      "bytes": 146118,
+      "sha256": "cb41cad4f8486eac0646e5ea3b26041553daa4528d8f1efbb4883bad740ff7c8"
+    }
+  ],
+  "failures": [
+    {
+      "viewport": "desktop-1280x800",
+      "error": "the sheet shown is the referenced page + actual - expected  + 'Page 18'"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "error": "the sheet shown is the referenced page + actual - expected  + 'Page 18'"
+    }
+  ],
+  "browserErrors": [],
+  "result": "RED-AS-EXPECTED"
+}

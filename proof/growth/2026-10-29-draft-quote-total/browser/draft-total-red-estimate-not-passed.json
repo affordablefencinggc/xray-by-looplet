@@ -1,0 +1,181 @@
+{
+  "schema": "xray.draft-quote-total/v1",
+  "baseUrl": "http://127.0.0.1:8125/",
+  "mode": "red",
+  "startedAt": "2026-10-29T13:06:14.249Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "f5fc21bdd79a70826343d0dc5336abec9d908b18",
+    "subject": "test(draft quote total): a draft with a currency left unconverted prints the note that says it is shown separately # checkpoint: draft-quote-total-h0c",
+    "changes": "M src/studio/pricing/PriceBookPanel.tsx"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "the-review-total",
+              "pass": true,
+              "text": "1732.09"
+            },
+            {
+              "id": "the-draft-pdf-prints-the-composed-breakdown-and-the-review-total",
+              "pass": false,
+              "text": "missing [\"Estimate - draft, not yet approved\",\"Preliminaries and site allowances AUD 534.64\",\"of which: Site establishment (fixed) AUD 500.00\",\"of which: Scaffolding allowance (3.33% of measured AUD 1039.99) AUD 34.64\",\"Tax 10% (once, on the final net) AUD +157.46\",\"Total AUD 1732.09\"] | Synthetic fence 7 each 148.57 AUD 1039.99 Subtotal (plus tax 10%) AUD 1039.99 Tax AUD 104.00 Total AUD 1143.99 Basis of this draft Price library revision: 3 - Typed rate: Synthetic fence (each) revision 1 | rate entered by the estimator, effective 2026-10-29; not from a supplier price sheet - All quantities entered by the estimator. - No waste, delivery, labour, margin or site conditions are added unless listed above. Quantities require site verification. This quote is not an engineering or compliance approval. Draft quote Q-DRAFT - page 1 of 1"
+            }
+          ],
+          "failure": "desktop-1280x800: the-draft-pdf-prints-the-composed-breakdown-and-the-review-total: missing [\"Estimate - draft, not yet approved\",\"Preliminaries and site allowances AUD 534.64\",\"of which: Site establishment (fixed) AUD 500.00\",\"of which: Scaffolding allowance (3.33% of measured AUD 1039.99) AUD 34.64\",\"Tax 10% (once, on the final net) AUD +157.46\",\"Total AUD 1732.09\"] | Synthetic fence 7 each 148.57 AUD 1039.99 Subtotal (plus tax 10%) AUD 1039.99 Tax AUD 104.00 Total AUD 1143.99 Basis of this draft Price library revision: 3 - Typed rate: Synthetic fence (each) revision 1 | rate entered by the estimator, effective 2026-10-29; not from a supplier price sheet - All quantities entered by the estimator. - No waste, delivery, labour, margin or site conditions are added unless listed above. Quantities require site verification. This quote is not an engineering or compliance approval. Draft quote Q-DRAFT - page 1 of 1"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "the-review-total",
+              "pass": true,
+              "text": "1732.09"
+            },
+            {
+              "id": "the-draft-pdf-prints-the-composed-breakdown-and-the-review-total",
+              "pass": false,
+              "text": "missing [\"Estimate - draft, not yet approved\",\"Preliminaries and site allowances AUD 534.64\",\"of which: Site establishment (fixed) AUD 500.00\",\"of which: Scaffolding allowance (3.33% of measured AUD 1039.99) AUD 34.64\",\"Tax 10% (once, on the final net) AUD +157.46\",\"Total AUD 1732.09\"] | Synthetic fence 7 each 148.57 AUD 1039.99 Subtotal (plus tax 10%) AUD 1039.99 Tax AUD 104.00 Total AUD 1143.99 Basis of this draft Price library revision: 3 - Typed rate: Synthetic fence (each) revision 1 | rate entered by the estimator, effective 2026-10-29; not from a supplier price sheet - All quantities entered by the estimator. - No waste, delivery, labour, margin or site conditions are added unless listed above. Quantities require site verification. This quote is not an engineering or compliance approval. Draft quote Q-DRAFT - page 1 of 1"
+            }
+          ],
+          "failure": "tablet-834x1112: the-draft-pdf-prints-the-composed-breakdown-and-the-review-total: missing [\"Estimate - draft, not yet approved\",\"Preliminaries and site allowances AUD 534.64\",\"of which: Site establishment (fixed) AUD 500.00\",\"of which: Scaffolding allowance (3.33% of measured AUD 1039.99) AUD 34.64\",\"Tax 10% (once, on the final net) AUD +157.46\",\"Total AUD 1732.09\"] | Synthetic fence 7 each 148.57 AUD 1039.99 Subtotal (plus tax 10%) AUD 1039.99 Tax AUD 104.00 Total AUD 1143.99 Basis of this draft Price library revision: 3 - Typed rate: Synthetic fence (each) revision 1 | rate entered by the estimator, effective 2026-10-29; not from a supplier price sheet - All quantities entered by the estimator. - No waste, delivery, labour, margin or site conditions are added unless listed above. Quantities require site verification. This quote is not an engineering or compliance approval. Draft quote Q-DRAFT - page 1 of 1"
+        }
+      ]
+    }
+  ],
+  "exports": [
+    {
+      "viewport": "desktop-1280x800",
+      "name": "Q-DRAFT-draft-quote.pdf",
+      "bytes": 28637,
+      "check": "text read back with pdfjs; page 1 drawn with pdf.js and captured"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "name": "Q-DRAFT-draft-quote.pdf",
+      "bytes": 28637,
+      "check": "text read back with pdfjs; page 1 drawn with pdf.js and captured"
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "the draft quote PDF, page 1 (captured before the check, so a failing run shows what was printed), drawn with pdf.js: Estimate - draft, not yet approved, with the items and Total AUD 1732.09",
+      "file": "runs-red-estimate-not-passed/desktop-1280x800/01-draft-pdf-page-1.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 77664,
+      "sha256": "04a49bdc6f45e819297e6d6a845b324a115fcdb4cebd593dec1d3f2bf06315af"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-estimate-not-passed/desktop-1280x800/99-state-at-the-failing-check.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 129110,
+      "sha256": "1a6388784373c9a3a698ee6131087ef3dfcd0f344439902e01cd145a511e3df4"
+    },
+    {
+      "kind": "the draft quote PDF, page 1 (captured before the check, so a failing run shows what was printed), drawn with pdf.js: Estimate - draft, not yet approved, with the items and Total AUD 1732.09",
+      "file": "runs-red-estimate-not-passed/tablet-834x1112/01-draft-pdf-page-1.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 39643,
+      "sha256": "23b0b9e1fe3d9be902073530f2228a88a1a430292c01a73cbd1b726ccc777c4a"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-estimate-not-passed/tablet-834x1112/99-state-at-the-failing-check.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 104784,
+      "sha256": "89f48d15b88bb691c21e356080f0090741d148a227284c27a075af6b7fae1d00"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "the-review-total",
+          "pass": true,
+          "text": "1732.09"
+        },
+        {
+          "id": "the-draft-pdf-prints-the-composed-breakdown-and-the-review-total",
+          "pass": false,
+          "text": "missing [\"Estimate - draft, not yet approved\",\"Preliminaries and site allowances AUD 534.64\",\"of which: Site establishment (fixed) AUD 500.00\",\"of which: Scaffolding allowance (3.33% of measured AUD 1039.99) AUD 34.64\",\"Tax 10% (once, on the final net) AUD +157.46\",\"Total AUD 1732.09\"] | Synthetic fence 7 each 148.57 AUD 1039.99 Subtotal (plus tax 10%) AUD 1039.99 Tax AUD 104.00 Total AUD 1143.99 Basis of this draft Price library revision: 3 - Typed rate: Synthetic fence (each) revision 1 | rate entered by the estimator, effective 2026-10-29; not from a supplier price sheet - All quantities entered by the estimator. - No waste, delivery, labour, margin or site conditions are added unless listed above. Quantities require site verification. This quote is not an engineering or compliance approval. Draft quote Q-DRAFT - page 1 of 1"
+        }
+      ],
+      "failure": "desktop-1280x800: the-draft-pdf-prints-the-composed-breakdown-and-the-review-total: missing [\"Estimate - draft, not yet approved\",\"Preliminaries and site allowances AUD 534.64\",\"of which: Site establishment (fixed) AUD 500.00\",\"of which: Scaffolding allowance (3.33% of measured AUD 1039.99) AUD 34.64\",\"Tax 10% (once, on the final net) AUD +157.46\",\"Total AUD 1732.09\"] | Synthetic fence 7 each 148.57 AUD 1039.99 Subtotal (plus tax 10%) AUD 1039.99 Tax AUD 104.00 Total AUD 1143.99 Basis of this draft Price library revision: 3 - Typed rate: Synthetic fence (each) revision 1 | rate entered by the estimator, effective 2026-10-29; not from a supplier price sheet - All quantities entered by the estimator. - No waste, delivery, labour, margin or site conditions are added unless listed above. Quantities require site verification. This quote is not an engineering or compliance approval. Draft quote Q-DRAFT - page 1 of 1"
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "the-review-total",
+          "pass": true,
+          "text": "1732.09"
+        },
+        {
+          "id": "the-draft-pdf-prints-the-composed-breakdown-and-the-review-total",
+          "pass": false,
+          "text": "missing [\"Estimate - draft, not yet approved\",\"Preliminaries and site allowances AUD 534.64\",\"of which: Site establishment (fixed) AUD 500.00\",\"of which: Scaffolding allowance (3.33% of measured AUD 1039.99) AUD 34.64\",\"Tax 10% (once, on the final net) AUD +157.46\",\"Total AUD 1732.09\"] | Synthetic fence 7 each 148.57 AUD 1039.99 Subtotal (plus tax 10%) AUD 1039.99 Tax AUD 104.00 Total AUD 1143.99 Basis of this draft Price library revision: 3 - Typed rate: Synthetic fence (each) revision 1 | rate entered by the estimator, effective 2026-10-29; not from a supplier price sheet - All quantities entered by the estimator. - No waste, delivery, labour, margin or site conditions are added unless listed above. Quantities require site verification. This quote is not an engineering or compliance approval. Draft quote Q-DRAFT - page 1 of 1"
+        }
+      ],
+      "failure": "tablet-834x1112: the-draft-pdf-prints-the-composed-breakdown-and-the-review-total: missing [\"Estimate - draft, not yet approved\",\"Preliminaries and site allowances AUD 534.64\",\"of which: Site establishment (fixed) AUD 500.00\",\"of which: Scaffolding allowance (3.33% of measured AUD 1039.99) AUD 34.64\",\"Tax 10% (once, on the final net) AUD +157.46\",\"Total AUD 1732.09\"] | Synthetic fence 7 each 148.57 AUD 1039.99 Subtotal (plus tax 10%) AUD 1039.99 Tax AUD 104.00 Total AUD 1143.99 Basis of this draft Price library revision: 3 - Typed rate: Synthetic fence (each) revision 1 | rate entered by the estimator, effective 2026-10-29; not from a supplier price sheet - All quantities entered by the estimator. - No waste, delivery, labour, margin or site conditions are added unless listed above. Quantities require site verification. This quote is not an engineering or compliance approval. Draft quote Q-DRAFT - page 1 of 1"
+    }
+  ],
+  "failure": "desktop-1280x800: the-draft-pdf-prints-the-composed-breakdown-and-the-review-total: missing [\"Estimate - draft, not yet approved\",\"Preliminaries and site allowances AUD 534.64\",\"of which: Site establishment (fixed) AUD 500.00\",\"of which: Scaffolding allowance (3.33% of measured AUD 1039.99) AUD 34.64\",\"Tax 10% (once, on the final net) AUD +157.46\",\"Total AUD 1732.09\"] | Synthetic fence 7 each 148.57 AUD 1039.99 Subtotal (plus tax 10%) AUD 1039.99 Tax AUD 104.00 Total AUD 1143.99 Basis of this draft Price library revision: 3 - Typed rate: Synthetic fence (each) revision 1 | rate entered by the estimator, effective 2026-10-29; not from a supplier price sheet - All quantities entered by the est || tablet-834x1112: the-draft-pdf-prints-the-composed-breakdown-and-the-review-total: missing [\"Estimate - draft, not yet approved\",\"Preliminaries and site allowances AUD 534.64\",\"of which: Site establishment (fixed) AUD 500.00\",\"of which: Scaffolding allowance (3.33% of measured AUD 1039.99) AUD 34.64\",\"Tax 10% (once, on the final net) AUD +157.46\",\"Total AUD 1732.09\"] | Synthetic fence 7 each 148.57 AUD 1039.99 Subtotal (plus tax 10%) AUD 1039.99 Tax AUD 104.00 Total AUD 1143.99 Basis of this draft Price library revision: 3 - Typed rate: Synthetic fence (each) revision 1 | rate entered by the estimator, effective 2026-10-29; not from a supplier price sheet - All quantities entered by the esti",
+  "finishedAt": "2026-10-29T13:06:45.368Z"
+}

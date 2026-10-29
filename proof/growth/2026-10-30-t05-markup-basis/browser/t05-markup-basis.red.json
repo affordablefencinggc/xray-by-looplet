@@ -1,0 +1,388 @@
+{
+  "schema": "xray.t05.markup-basis/v1",
+  "baseUrl": "http://127.0.0.1:8137/",
+  "mode": "expect-red",
+  "startedAt": "2026-10-29T16:54:17.519Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "sheet": {
+      "path": "proof/growth/2026-10-22-t08-area-duplicates/fixture/Synthetic-T08-Room.pdf",
+      "sha256": "5754c1ec73db6ce0b820183192717c1c5e5aeefa38e8ddc774427c52026b11e8"
+    }
+  },
+  "source": {
+    "commit": "0aa014015366e6a5f54a01e69035ae1b092008d4",
+    "subject": "feat(T-05): the markup list beside the plan prints each area's basis line with the same words as the Takeoff items list; the logic is in takeoffAreaBasis.ts and Studio.tsx renders it with one element # checkpoint: t05-markup-basis-h0",
+    "changes": "M src/studio/Studio.tsx"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "Room: the four corner taps were taken as corners",
+              "ok": true,
+              "detail": "4"
+            },
+            {
+              "name": "Roof 22.5: the four corner taps were taken as corners",
+              "ok": true,
+              "detail": "4"
+            },
+            {
+              "name": "Roof no pitch: the four corner taps were taken as corners",
+              "ok": true,
+              "detail": "4"
+            },
+            {
+              "name": "three areas are stored: a room area and two roof planes, one with pitch evidence",
+              "ok": true,
+              "detail": "[[\"Room\",\"room-area\",null],[\"Roof 22.5\",\"roof-plane\",{\"pitch\":22.5,\"azimuth\":90,\"reference\":\"Roof plan note 3\"}],[\"Roof no pitch\",\"roof-plane\",null]]"
+            },
+            {
+              "name": "the markup row for Room prints its basis line under the label",
+              "ok": false,
+              "detail": "{\"markup\":[],\"list\":[{\"basis\":\"plan\",\"text\":\"Plan area\",\"warning\":false}],\"row\":\"Room | sheet 1 | perimeter 22.17 m\\n25.07 m?x\"}"
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "the markup row for Room prints its basis line under the label",
+          "failure": "the markup row for Room prints its basis line under the label: {\"markup\":[],\"list\":[{\"basis\":\"plan\",\"text\":\"Plan area\",\"warning\":false}],\"row\":\"Room | sheet 1 | perimeter 22.17 m\\n25.07 m?x\"}"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "Room: the four corner taps were taken as corners",
+              "ok": true,
+              "detail": "4"
+            },
+            {
+              "name": "Roof 22.5: the four corner taps were taken as corners",
+              "ok": true,
+              "detail": "4"
+            },
+            {
+              "name": "Roof no pitch: the four corner taps were taken as corners",
+              "ok": true,
+              "detail": "4"
+            },
+            {
+              "name": "three areas are stored: a room area and two roof planes, one with pitch evidence",
+              "ok": true,
+              "detail": "[[\"Room\",\"room-area\",null],[\"Roof 22.5\",\"roof-plane\",{\"pitch\":22.5,\"azimuth\":90,\"reference\":\"Roof plan note 3\"}],[\"Roof no pitch\",\"roof-plane\",null]]"
+            },
+            {
+              "name": "the markup row for Room prints its basis line under the label",
+              "ok": false,
+              "detail": "{\"markup\":[],\"list\":[{\"basis\":\"plan\",\"text\":\"Plan area\",\"warning\":false}],\"row\":\"Room | sheet 1 | perimeter 16.34 m\\n13.62 m?x\"}"
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "the markup row for Room prints its basis line under the label",
+          "failure": "the markup row for Room prints its basis line under the label: {\"markup\":[],\"list\":[{\"basis\":\"plan\",\"text\":\"Plan area\",\"warning\":false}],\"row\":\"Room | sheet 1 | perimeter 16.34 m\\n13.62 m?x\"}"
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red/desktop-1280x800/red-state.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 117170,
+      "sha256": "66906e790502b99140df0a880159d9b03fda967de9d16d8c8bfcd8982d627c10"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red/tablet-834x1112/red-state.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 94045,
+      "sha256": "016ae1e438ce1477895029b778a8e3daf3712c6e1111823ae4811db3ef91e63e"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "stored": {
+    "desktop-1280x800": {
+      "roomPlanM2": 25.066229315147364,
+      "roofSlopedM2": 21.102270856688047,
+      "slopeFactor": 1.082392200292394,
+      "areas": [
+        {
+          "label": "Room",
+          "family": "room-area",
+          "points": [
+            [
+              21.117021276595743,
+              42.1442536507407
+            ],
+            [
+              337.8723404255319,
+              42.1442536507407
+            ],
+            [
+              337.8723404255319,
+              168.75922893195528
+            ],
+            [
+              21.117021276595743,
+              168.75922893195528
+            ]
+          ],
+          "slope": null
+        },
+        {
+          "label": "Roof 22.5",
+          "family": "roof-plane",
+          "points": [
+            [
+              21.117021276595743,
+              284.8229562730687
+            ],
+            [
+              316.75531914893617,
+              284.8229562730687
+            ],
+            [
+              316.75531914893617,
+              390.3354356740808
+            ],
+            [
+              21.117021276595743,
+              390.3354356740808
+            ]
+          ],
+          "slope": {
+            "pitch": 22.5,
+            "azimuth": 90,
+            "reference": "Roof plan note 3"
+          }
+        },
+        {
+          "label": "Roof no pitch",
+          "family": "roof-plane",
+          "points": [
+            [
+              549.0425531914893,
+              94.9004933512468
+            ],
+            [
+              971.3829787234042,
+              94.9004933512468
+            ],
+            [
+              971.3829787234042,
+              305.9254521532711
+            ],
+            [
+              549.0425531914893,
+              305.9254521532711
+            ]
+          ],
+          "slope": null
+        }
+      ]
+    },
+    "tablet-834x1112": {
+      "roomPlanM2": 13.615096105740552,
+      "roofSlopedM2": 11.462012979732718,
+      "slopeFactor": 1.082392200292394,
+      "areas": [
+        {
+          "label": "Room",
+          "family": "room-area",
+          "points": [
+            [
+              15.554990757855823,
+              31.08479423008154
+            ],
+            [
+              249.0115526802218,
+              31.08479423008154
+            ],
+            [
+              249.0115526802218,
+              124.39617339974916
+            ],
+            [
+              15.554990757855823,
+              124.39617339974916
+            ]
+          ],
+          "slope": null
+        },
+        {
+          "label": "Roof 22.5",
+          "family": "roof-plane",
+          "points": [
+            [
+              15.554990757855823,
+              209.93160430527786
+            ],
+            [
+              233.4477818853974,
+              209.93160430527786
+            ],
+            [
+              233.4477818853974,
+              287.69108694666755
+            ],
+            [
+              15.554990757855823,
+              287.69108694666755
+            ]
+          ],
+          "slope": {
+            "pitch": 22.5,
+            "azimuth": 90,
+            "reference": "Roof plan note 3"
+          }
+        },
+        {
+          "label": "Roof no pitch",
+          "family": "roof-plane",
+          "points": [
+            [
+              404.6492606284658,
+              69.96453555077639
+            ],
+            [
+              715.9246765249537,
+              69.96453555077639
+            ],
+            [
+              715.9246765249537,
+              225.48350083355578
+            ],
+            [
+              404.6492606284658,
+              225.48350083355578
+            ]
+          ],
+          "slope": null
+        }
+      ]
+    }
+  },
+  "redFailures": [
+    {
+      "viewport": "desktop-1280x800",
+      "failedAt": "the markup row for Room prints its basis line under the label"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "failedAt": "the markup row for Room prints its basis line under the label"
+    }
+  ],
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "Room: the four corner taps were taken as corners",
+          "ok": true,
+          "detail": "4"
+        },
+        {
+          "name": "Roof 22.5: the four corner taps were taken as corners",
+          "ok": true,
+          "detail": "4"
+        },
+        {
+          "name": "Roof no pitch: the four corner taps were taken as corners",
+          "ok": true,
+          "detail": "4"
+        },
+        {
+          "name": "three areas are stored: a room area and two roof planes, one with pitch evidence",
+          "ok": true,
+          "detail": "[[\"Room\",\"room-area\",null],[\"Roof 22.5\",\"roof-plane\",{\"pitch\":22.5,\"azimuth\":90,\"reference\":\"Roof plan note 3\"}],[\"Roof no pitch\",\"roof-plane\",null]]"
+        },
+        {
+          "name": "the markup row for Room prints its basis line under the label",
+          "ok": false,
+          "detail": "{\"markup\":[],\"list\":[{\"basis\":\"plan\",\"text\":\"Plan area\",\"warning\":false}],\"row\":\"Room | sheet 1 | perimeter 22.17 m\\n25.07 m?x\"}"
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "the markup row for Room prints its basis line under the label",
+      "failure": "the markup row for Room prints its basis line under the label: {\"markup\":[],\"list\":[{\"basis\":\"plan\",\"text\":\"Plan area\",\"warning\":false}],\"row\":\"Room | sheet 1 | perimeter 22.17 m\\n25.07 m?x\"}"
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "Room: the four corner taps were taken as corners",
+          "ok": true,
+          "detail": "4"
+        },
+        {
+          "name": "Roof 22.5: the four corner taps were taken as corners",
+          "ok": true,
+          "detail": "4"
+        },
+        {
+          "name": "Roof no pitch: the four corner taps were taken as corners",
+          "ok": true,
+          "detail": "4"
+        },
+        {
+          "name": "three areas are stored: a room area and two roof planes, one with pitch evidence",
+          "ok": true,
+          "detail": "[[\"Room\",\"room-area\",null],[\"Roof 22.5\",\"roof-plane\",{\"pitch\":22.5,\"azimuth\":90,\"reference\":\"Roof plan note 3\"}],[\"Roof no pitch\",\"roof-plane\",null]]"
+        },
+        {
+          "name": "the markup row for Room prints its basis line under the label",
+          "ok": false,
+          "detail": "{\"markup\":[],\"list\":[{\"basis\":\"plan\",\"text\":\"Plan area\",\"warning\":false}],\"row\":\"Room | sheet 1 | perimeter 16.34 m\\n13.62 m?x\"}"
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "the markup row for Room prints its basis line under the label",
+      "failure": "the markup row for Room prints its basis line under the label: {\"markup\":[],\"list\":[{\"basis\":\"plan\",\"text\":\"Plan area\",\"warning\":false}],\"row\":\"Room | sheet 1 | perimeter 16.34 m\\n13.62 m?x\"}"
+    }
+  ],
+  "finishedAt": "2026-10-29T16:54:53.165Z"
+}

@@ -1,0 +1,55 @@
+✔ empty draft has no invented measurements and cannot calculate (4.4695ms)
+✔ explicit rectangular inputs calculate 16 square metres and supplied 64 kg (4.0765ms)
+✔ round input ignores hidden rectangle values and optional unchecked mass (2.6546ms)
+✔ mixed explicit sections do not invent missing mass totals (0.6088ms)
+✔ rejects empty, nondecimal, nonfinite, nonpositive and missing-reference operands (0.9997ms)
+✔ duplicate names and unexpected persisted fields are rejected; drafts round trip (1.9948ms)
+✔ legacy saved section remains valid with wrap off and no thickness defaults (0.4143ms)
+✔ rectangular external wrap adds thickness and explicit lap without altering metal (3.3898ms)
+✔ round external wrap accepts referenced zero lap and selects only enabled sections (0.5884ms)
+✔ enabled wrap rejects missing thickness, implicit zero lap and missing references (0.7694ms)
+✔ an unbound worksheet still calculates and is labelled unverified (0.7767ms)
+✔ incomplete supplied mass stays unknown through the evaluator (0.3547ms)
+✔ a binding built from explicit inputs round-trips through the duct form schema (3.9944ms)
+✔ an empty or non-numeric page index is refused rather than defaulting to 0 (1.2512ms)
+✔ a stale binding withholds the result and names every reason (0.5565ms)
+✔ a declared binding is never described as source-verified (1.0212ms)
+✔ source-derived evidence cannot be bound without its calibration (0.4843ms)
+✔ H-04: a zone's heating and cooling loads are its fabric and ventilation terms at the cited design temperatures (3.0158ms)
+✔ H-04: loads are compared with a cited benchmark within a stated tolerance (0.8836ms)
+✖ H-04: each benchmark row cites its own source: the cooling row never shows the heating benchmark's source (1.4326ms)
+✔ H-04: a winter design temperature that is not below the indoor one gives no heating load and says so (0.482ms)
+✔ H-04: every operand needs a value and its source; gains and ventilation may be left out; two zones total (0.9207ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 21
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 255.6077
+
+✖ failing tests:
+
+test at src\studio\industries\hvac\ductForm.test.ts:210:1
+✖ H-04: each benchmark row cites its own source: the cooling row never shows the heating benchmark's source (1.4326ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'Winter schedule A'
+  - 'Summer schedule B'
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-services/src/studio/industries/hvac/ductForm.test.ts:215:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Winter schedule A',
+    expected: 'Summer schedule B',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

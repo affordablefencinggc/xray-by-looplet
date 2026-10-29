@@ -47,4 +47,8 @@ export type IndustryDraftPanelProps<T> = {
   projectRecords?: IndustryProjectRecords;
   /** Opens one of the project's drawing issues in Measure. Supplied by the host; a panel never reads the store. */
   openSourceDocument?: (documentId: string) => Promise<void>;
+  /** T-15: the takeoff items classified under each node of the Quantity classification worksheet, by name; supplied by the host. */
+  classificationInUse?: ReadonlyMap<string, readonly string[]>;
+  /** Reads which of these project files this device's own storage holds, each hash-checked; supplied by the host. */
+  checkDeviceCopies?: (documentIds: readonly string[]) => Promise<Array<{ documentId: string; sha256: string; sizeBytes: string }>>;
 };

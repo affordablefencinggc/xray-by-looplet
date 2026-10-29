@@ -1,0 +1,698 @@
+{
+  "schema": "xray.pdf-font-writers/v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "mode": "green",
+  "startedAt": "2026-10-29T10:20:21.022Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "1e99efecb66bece3eb23e2011e76cf6fa6879189",
+    "subject": "merge integration c3f7cbc17 (wave 8) into feature/editor-pdf-font-writers: the two QS render harnesses keep both module lists (procurement.ts from p04, the font modules from this branch) # checkpoint: writers-merge-wave8",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "scenario": "quote",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "the quote form holds what was typed",
+              "ok": true,
+              "detail": "WhU+0101nau U+2713 Ltd"
+            },
+            {
+              "name": "the draft quote PDF is downloaded",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the PDF prints the business name as typed",
+              "ok": true,
+              "detail": "DRAFT QUOTE For review - not sent to the customer NgU+0101i Tahu Fencing Customer: WhU+0101nau U+2713 Ltd Site: 12 MU+0101ngere Bridge Rd, U+014Ctara Reference: Q-FONT-1 Prepared: 2026-"
+            },
+            {
+              "name": "it prints the customer as typed, with the macron letter and the check mark",
+              "ok": true,
+              "detail": "DRAFT QUOTE For review - not sent to the customer NgU+0101i Tahu Fencing Customer: WhU+0101nau U+2713 Ltd Site: 12 MU+0101ngere Bridge Rd, U+014Ctara Reference: Q-FONT-1 Prepared: 2026-10-29 Valid for: 30 days from the prepared date Description Qty Unit Rate Amount Post U+014Ctara 100x100 "
+            },
+            {
+              "name": "it prints the site address as typed",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "it prints the line description as imported, with the macron letter and the en dash",
+              "ok": true,
+              "detail": "ed date Description Qty Unit Rate Amount Post U+014Ctara 100x100 U+2013 treated (QA-1) 3 ea 18.50 AUD 55.50 Subtotal (plus tax 10%) AUD 55.50 Tax AUD 5.55 Total AUD 61.05 Notes U+201CAs builtU+201D gate U+2013 left Second line of the note Basis "
+            },
+            {
+              "name": "it prints the note as typed, the curly quotes and the en dash kept and the line break a space",
+              "ok": true,
+              "detail": "Notes U+201CAs builtU+201D gate U+2013 left Second line of the note Basis of this draft Price library revision: 2 - QA macron rates rev"
+            },
+            {
+              "name": "the file names both faces of Liberation Sans and ZapfDingbats for the check mark",
+              "ok": true,
+              "detail": "RJUIPP+LiberationSans, RJUIPP+LiberationSans-Bold, ZapfDingbats"
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800",
+          "scenario": "issued",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "the issue-set PDF is exported (this records the issue)",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the recreated issued sheet is exported",
+              "ok": true,
+              "detail": "HISTORICAL ISSUEU+000AViewing issued drawing for Rev BU+2713 (\"Tender\") issued on 2026-10-29.U+000AReturn to live design"
+            },
+            {
+              "name": "the sign-off line is on the sheet",
+              "ok": true,
+              "detail": "[\"0 5 m / 1:50\",\"Checked by Mere U+014CtU+0101ne (typed, not verifi\"]"
+            },
+            {
+              "name": "it is 10 mm up, inside the frame and clear of the frame's bottom edge at 8 mm",
+              "ok": true,
+              "detail": "10.00"
+            },
+            {
+              "name": "it ends before the scale bar begins",
+              "ok": true,
+              "detail": "295.8 mm against 306.0 mm"
+            },
+            {
+              "name": "it is shortened with an ellipsis because the limitations are longer than the room",
+              "ok": true,
+              "detail": " traffic. Plans of structure, service..."
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800",
+          "scenario": "hvac",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "the HVAC PDF prints the first zone as typed, the macron letter and the check mark",
+              "ok": true,
+              "detail": "HVAC equipment and commissioning draftU+000AEstimate - not engineering sign-offU+000AUNVERIFIED - no measured results, certification or verified quote eligibility.U+000AProject: project-font | Source: M-102 | declaredU+000ASHA-256: 90b2e07e538bc08219b4f686df958ecdfd84eec7e9dd8242c348238a7cc74e0aU+000AIntegrity seal identifies content, not engineering approval.U+000AEquipment / terminal schedule: design L/s; allowable test rang"
+            },
+            {
+              "name": "it prints the second zone with a question mark for the Han character, which neither font has",
+              "ok": true,
+              "detail": "HVAC equipment and commissioning draftU+000AEstimate - not engineering sign-offU+000AUNVERIFIED - no measured results, certification or verified quote eligibility.U+000AProject: project-font | Source: M-102 | declaredU+000ASHA-256: 90b2e07e538bc08219b4f686df958ecdfd84eec7e9dd8242c348238a7cc74e0aU+000AIntegrity seal identifies content, not engineering approval.U+000AEquipment / terminal schedule: design L/s; allowable test rang"
+            },
+            {
+              "name": "the file names a subset of Liberation Sans and ZapfDingbats",
+              "ok": true,
+              "detail": "CPOZIG+LiberationSans, ZapfDingbats"
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "scenario": "quote",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "the quote form holds what was typed",
+              "ok": true,
+              "detail": "WhU+0101nau U+2713 Ltd"
+            },
+            {
+              "name": "the draft quote PDF is downloaded",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the PDF prints the business name as typed",
+              "ok": true,
+              "detail": "DRAFT QUOTE For review - not sent to the customer NgU+0101i Tahu Fencing Customer: WhU+0101nau U+2713 Ltd Site: 12 MU+0101ngere Bridge Rd, U+014Ctara Reference: Q-FONT-1 Prepared: 2026-"
+            },
+            {
+              "name": "it prints the customer as typed, with the macron letter and the check mark",
+              "ok": true,
+              "detail": "DRAFT QUOTE For review - not sent to the customer NgU+0101i Tahu Fencing Customer: WhU+0101nau U+2713 Ltd Site: 12 MU+0101ngere Bridge Rd, U+014Ctara Reference: Q-FONT-1 Prepared: 2026-10-29 Valid for: 30 days from the prepared date Description Qty Unit Rate Amount Post U+014Ctara 100x100 "
+            },
+            {
+              "name": "it prints the site address as typed",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "it prints the line description as imported, with the macron letter and the en dash",
+              "ok": true,
+              "detail": "ed date Description Qty Unit Rate Amount Post U+014Ctara 100x100 U+2013 treated (QA-1) 3 ea 18.50 AUD 55.50 Subtotal (plus tax 10%) AUD 55.50 Tax AUD 5.55 Total AUD 61.05 Notes U+201CAs builtU+201D gate U+2013 left Second line of the note Basis "
+            },
+            {
+              "name": "it prints the note as typed, the curly quotes and the en dash kept and the line break a space",
+              "ok": true,
+              "detail": "Notes U+201CAs builtU+201D gate U+2013 left Second line of the note Basis of this draft Price library revision: 2 - QA macron rates rev"
+            },
+            {
+              "name": "the file names both faces of Liberation Sans and ZapfDingbats for the check mark",
+              "ok": true,
+              "detail": "USQNNK+LiberationSans, USQNNK+LiberationSans-Bold, ZapfDingbats"
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "tablet-834x1112",
+          "scenario": "issued",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "the issue-set PDF is exported (this records the issue)",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the recreated issued sheet is exported",
+              "ok": true,
+              "detail": "HISTORICAL ISSUEU+000AViewing issued drawing for Rev BU+2713 (\"Tender\") issued on 2026-10-29.U+000AReturn to live design"
+            },
+            {
+              "name": "the sign-off line is on the sheet",
+              "ok": true,
+              "detail": "[\"0 5 m / 1:50\",\"Checked by Mere U+014CtU+0101ne (typed, not verifi\"]"
+            },
+            {
+              "name": "it is 10 mm up, inside the frame and clear of the frame's bottom edge at 8 mm",
+              "ok": true,
+              "detail": "10.00"
+            },
+            {
+              "name": "it ends before the scale bar begins",
+              "ok": true,
+              "detail": "295.8 mm against 306.0 mm"
+            },
+            {
+              "name": "it is shortened with an ellipsis because the limitations are longer than the room",
+              "ok": true,
+              "detail": " traffic. Plans of structure, service..."
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "tablet-834x1112",
+          "scenario": "hvac",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "the HVAC PDF prints the first zone as typed, the macron letter and the check mark",
+              "ok": true,
+              "detail": "HVAC equipment and commissioning draftU+000AEstimate - not engineering sign-offU+000AUNVERIFIED - no measured results, certification or verified quote eligibility.U+000AProject: project-font | Source: M-102 | declaredU+000ASHA-256: 90b2e07e538bc08219b4f686df958ecdfd84eec7e9dd8242c348238a7cc74e0aU+000AIntegrity seal identifies content, not engineering approval.U+000AEquipment / terminal schedule: design L/s; allowable test rang"
+            },
+            {
+              "name": "it prints the second zone with a question mark for the Han character, which neither font has",
+              "ok": true,
+              "detail": "HVAC equipment and commissioning draftU+000AEstimate - not engineering sign-offU+000AUNVERIFIED - no measured results, certification or verified quote eligibility.U+000AProject: project-font | Source: M-102 | declaredU+000ASHA-256: 90b2e07e538bc08219b4f686df958ecdfd84eec7e9dd8242c348238a7cc74e0aU+000AIntegrity seal identifies content, not engineering approval.U+000AEquipment / terminal schedule: design L/s; allowable test rang"
+            },
+            {
+              "name": "the file names a subset of Liberation Sans and ZapfDingbats",
+              "ok": true,
+              "detail": "CPOZIG+LiberationSans, ZapfDingbats"
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    }
+  ],
+  "exports": [
+    {
+      "kind": "draft quote PDF whose customer, site, business name, description and note hold macron letters and a check mark",
+      "file": "runs/desktop-1280x800/draft-quote-with-macrons.pdf",
+      "viewport": "desktop-1280x800",
+      "bytes": 32189,
+      "sha256": "53fb579b3afeaf6c6ad8873375670dcd360ea915193a91a26ede0c4356cb4e77"
+    },
+    {
+      "kind": "recreated issued sheet whose checker and limitations run past the room for the sign-off line",
+      "file": "runs/desktop-1280x800/recreated-issued-sheet-long-sign-off.pdf",
+      "viewport": "desktop-1280x800",
+      "bytes": 36849,
+      "sha256": "fc2e499d2f8243d43c95deaa378f73af73bdb32dd9baae18286fbfcbd43c0e50"
+    },
+    {
+      "kind": "HVAC package PDF whose zones hold a macron letter, a check mark and a Han character",
+      "file": "runs/desktop-1280x800/hvac-package-with-macrons.pdf",
+      "viewport": "desktop-1280x800",
+      "bytes": 24359,
+      "sha256": "05dc1808853668de31014219a2919fc8e587af19e3f90338c9aaf8b91f724e2a"
+    },
+    {
+      "kind": "draft quote PDF whose customer, site, business name, description and note hold macron letters and a check mark",
+      "file": "runs/tablet-834x1112/draft-quote-with-macrons.pdf",
+      "viewport": "tablet-834x1112",
+      "bytes": 32189,
+      "sha256": "892dadaa3862788cfc6f83a9fa2d75d360d157f35ff26b1c88f5a893b9014a75"
+    },
+    {
+      "kind": "recreated issued sheet whose checker and limitations run past the room for the sign-off line",
+      "file": "runs/tablet-834x1112/recreated-issued-sheet-long-sign-off.pdf",
+      "viewport": "tablet-834x1112",
+      "bytes": 36855,
+      "sha256": "423c8232b87e55fc82485676f1372479acb671dd4cff8be4778026b62aa242b0"
+    },
+    {
+      "kind": "HVAC package PDF whose zones hold a macron letter, a check mark and a Han character",
+      "file": "runs/tablet-834x1112/hvac-package-with-macrons.pdf",
+      "viewport": "tablet-834x1112",
+      "bytes": 24359,
+      "sha256": "5b63bc434fb4c274ed7bc0a7a9fd82462fa3503b78bf7774bb87de7df8f7afc9"
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "the draft quote form with a business name, customer, site address and note holding macron letters, a check mark, curly quotes and an en dash: the screen shows them as typed",
+      "file": "runs/desktop-1280x800/01-quote-form-as-typed.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 128126,
+      "sha256": "d9f73347ebe0a71945cbbaf5f02eae86dab510aa2e0d261b0855f98547d7e6f4"
+    },
+    {
+      "kind": "the draft quote PDF drawn by pdf.js on a canvas, three regions stacked with a grey strip between: the business name, customer, site and reference at the top; the first priced line; the note",
+      "file": "runs/desktop-1280x800/02-quote-pdf-drawn-by-pdfjs.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 35899,
+      "sha256": "e34c12e92b48e212f5a521e1e2d388b52eaae52cb709ebcb4c1ff7ca411e2353"
+    },
+    {
+      "kind": "the foot of the recreated issued sheet drawn by pdf.js, two regions stacked: the left foot (title block text, the sign-off line and the sheet frame's bottom edge) and the right foot (scale bar, bar label and north arrow)",
+      "file": "runs/desktop-1280x800/03-recreated-sheet-foot-drawn-by-pdfjs.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 25959,
+      "sha256": "2a1eb2bf5c2ee26e31c3cc1364d521d94d4fccb0be90175178e981d0896a4579"
+    },
+    {
+      "kind": "the first page of the HVAC package PDF drawn by pdf.js, two regions stacked: the heading lines, and the equipment schedule rows whose zones hold a macron letter, a check mark and a Han character",
+      "file": "runs/desktop-1280x800/04-hvac-pdf-drawn-by-pdfjs.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 37195,
+      "sha256": "92aab988372b87a46ba27f547dba890b489c00fc85570c3440887a6e9e0533bb"
+    },
+    {
+      "kind": "the draft quote form with a business name, customer, site address and note holding macron letters, a check mark, curly quotes and an en dash: the screen shows them as typed",
+      "file": "runs/tablet-834x1112/01-quote-form-as-typed.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 100346,
+      "sha256": "0a6c5569a8fb6d2562613c72c21323dfe54d4d8e4b37b5e638508fd7f342e127"
+    },
+    {
+      "kind": "the draft quote PDF drawn by pdf.js on a canvas, three regions stacked with a grey strip between: the business name, customer, site and reference at the top; the first priced line; the note",
+      "file": "runs/tablet-834x1112/02-quote-pdf-drawn-by-pdfjs.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 35899,
+      "sha256": "e34c12e92b48e212f5a521e1e2d388b52eaae52cb709ebcb4c1ff7ca411e2353"
+    },
+    {
+      "kind": "the foot of the recreated issued sheet drawn by pdf.js, two regions stacked: the left foot (title block text, the sign-off line and the sheet frame's bottom edge) and the right foot (scale bar, bar label and north arrow)",
+      "file": "runs/tablet-834x1112/03-recreated-sheet-foot-drawn-by-pdfjs.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 25959,
+      "sha256": "2a1eb2bf5c2ee26e31c3cc1364d521d94d4fccb0be90175178e981d0896a4579"
+    },
+    {
+      "kind": "the first page of the HVAC package PDF drawn by pdf.js, two regions stacked: the heading lines, and the equipment schedule rows whose zones hold a macron letter, a check mark and a Han character",
+      "file": "runs/tablet-834x1112/04-hvac-pdf-drawn-by-pdfjs.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 37195,
+      "sha256": "92aab988372b87a46ba27f547dba890b489c00fc85570c3440887a6e9e0533bb"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "scenario": "quote",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "the quote form holds what was typed",
+          "ok": true,
+          "detail": "WhU+0101nau U+2713 Ltd"
+        },
+        {
+          "name": "the draft quote PDF is downloaded",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the PDF prints the business name as typed",
+          "ok": true,
+          "detail": "DRAFT QUOTE For review - not sent to the customer NgU+0101i Tahu Fencing Customer: WhU+0101nau U+2713 Ltd Site: 12 MU+0101ngere Bridge Rd, U+014Ctara Reference: Q-FONT-1 Prepared: 2026-"
+        },
+        {
+          "name": "it prints the customer as typed, with the macron letter and the check mark",
+          "ok": true,
+          "detail": "DRAFT QUOTE For review - not sent to the customer NgU+0101i Tahu Fencing Customer: WhU+0101nau U+2713 Ltd Site: 12 MU+0101ngere Bridge Rd, U+014Ctara Reference: Q-FONT-1 Prepared: 2026-10-29 Valid for: 30 days from the prepared date Description Qty Unit Rate Amount Post U+014Ctara 100x100 "
+        },
+        {
+          "name": "it prints the site address as typed",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "it prints the line description as imported, with the macron letter and the en dash",
+          "ok": true,
+          "detail": "ed date Description Qty Unit Rate Amount Post U+014Ctara 100x100 U+2013 treated (QA-1) 3 ea 18.50 AUD 55.50 Subtotal (plus tax 10%) AUD 55.50 Tax AUD 5.55 Total AUD 61.05 Notes U+201CAs builtU+201D gate U+2013 left Second line of the note Basis "
+        },
+        {
+          "name": "it prints the note as typed, the curly quotes and the en dash kept and the line break a space",
+          "ok": true,
+          "detail": "Notes U+201CAs builtU+201D gate U+2013 left Second line of the note Basis of this draft Price library revision: 2 - QA macron rates rev"
+        },
+        {
+          "name": "the file names both faces of Liberation Sans and ZapfDingbats for the check mark",
+          "ok": true,
+          "detail": "RJUIPP+LiberationSans, RJUIPP+LiberationSans-Bold, ZapfDingbats"
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800",
+      "scenario": "issued",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "the issue-set PDF is exported (this records the issue)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the recreated issued sheet is exported",
+          "ok": true,
+          "detail": "HISTORICAL ISSUEU+000AViewing issued drawing for Rev BU+2713 (\"Tender\") issued on 2026-10-29.U+000AReturn to live design"
+        },
+        {
+          "name": "the sign-off line is on the sheet",
+          "ok": true,
+          "detail": "[\"0 5 m / 1:50\",\"Checked by Mere U+014CtU+0101ne (typed, not verifi\"]"
+        },
+        {
+          "name": "it is 10 mm up, inside the frame and clear of the frame's bottom edge at 8 mm",
+          "ok": true,
+          "detail": "10.00"
+        },
+        {
+          "name": "it ends before the scale bar begins",
+          "ok": true,
+          "detail": "295.8 mm against 306.0 mm"
+        },
+        {
+          "name": "it is shortened with an ellipsis because the limitations are longer than the room",
+          "ok": true,
+          "detail": " traffic. Plans of structure, service..."
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800",
+      "scenario": "hvac",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "the HVAC PDF prints the first zone as typed, the macron letter and the check mark",
+          "ok": true,
+          "detail": "HVAC equipment and commissioning draftU+000AEstimate - not engineering sign-offU+000AUNVERIFIED - no measured results, certification or verified quote eligibility.U+000AProject: project-font | Source: M-102 | declaredU+000ASHA-256: 90b2e07e538bc08219b4f686df958ecdfd84eec7e9dd8242c348238a7cc74e0aU+000AIntegrity seal identifies content, not engineering approval.U+000AEquipment / terminal schedule: design L/s; allowable test rang"
+        },
+        {
+          "name": "it prints the second zone with a question mark for the Han character, which neither font has",
+          "ok": true,
+          "detail": "HVAC equipment and commissioning draftU+000AEstimate - not engineering sign-offU+000AUNVERIFIED - no measured results, certification or verified quote eligibility.U+000AProject: project-font | Source: M-102 | declaredU+000ASHA-256: 90b2e07e538bc08219b4f686df958ecdfd84eec7e9dd8242c348238a7cc74e0aU+000AIntegrity seal identifies content, not engineering approval.U+000AEquipment / terminal schedule: design L/s; allowable test rang"
+        },
+        {
+          "name": "the file names a subset of Liberation Sans and ZapfDingbats",
+          "ok": true,
+          "detail": "CPOZIG+LiberationSans, ZapfDingbats"
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "scenario": "quote",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "the quote form holds what was typed",
+          "ok": true,
+          "detail": "WhU+0101nau U+2713 Ltd"
+        },
+        {
+          "name": "the draft quote PDF is downloaded",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the PDF prints the business name as typed",
+          "ok": true,
+          "detail": "DRAFT QUOTE For review - not sent to the customer NgU+0101i Tahu Fencing Customer: WhU+0101nau U+2713 Ltd Site: 12 MU+0101ngere Bridge Rd, U+014Ctara Reference: Q-FONT-1 Prepared: 2026-"
+        },
+        {
+          "name": "it prints the customer as typed, with the macron letter and the check mark",
+          "ok": true,
+          "detail": "DRAFT QUOTE For review - not sent to the customer NgU+0101i Tahu Fencing Customer: WhU+0101nau U+2713 Ltd Site: 12 MU+0101ngere Bridge Rd, U+014Ctara Reference: Q-FONT-1 Prepared: 2026-10-29 Valid for: 30 days from the prepared date Description Qty Unit Rate Amount Post U+014Ctara 100x100 "
+        },
+        {
+          "name": "it prints the site address as typed",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "it prints the line description as imported, with the macron letter and the en dash",
+          "ok": true,
+          "detail": "ed date Description Qty Unit Rate Amount Post U+014Ctara 100x100 U+2013 treated (QA-1) 3 ea 18.50 AUD 55.50 Subtotal (plus tax 10%) AUD 55.50 Tax AUD 5.55 Total AUD 61.05 Notes U+201CAs builtU+201D gate U+2013 left Second line of the note Basis "
+        },
+        {
+          "name": "it prints the note as typed, the curly quotes and the en dash kept and the line break a space",
+          "ok": true,
+          "detail": "Notes U+201CAs builtU+201D gate U+2013 left Second line of the note Basis of this draft Price library revision: 2 - QA macron rates rev"
+        },
+        {
+          "name": "the file names both faces of Liberation Sans and ZapfDingbats for the check mark",
+          "ok": true,
+          "detail": "USQNNK+LiberationSans, USQNNK+LiberationSans-Bold, ZapfDingbats"
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "scenario": "issued",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "the issue-set PDF is exported (this records the issue)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the recreated issued sheet is exported",
+          "ok": true,
+          "detail": "HISTORICAL ISSUEU+000AViewing issued drawing for Rev BU+2713 (\"Tender\") issued on 2026-10-29.U+000AReturn to live design"
+        },
+        {
+          "name": "the sign-off line is on the sheet",
+          "ok": true,
+          "detail": "[\"0 5 m / 1:50\",\"Checked by Mere U+014CtU+0101ne (typed, not verifi\"]"
+        },
+        {
+          "name": "it is 10 mm up, inside the frame and clear of the frame's bottom edge at 8 mm",
+          "ok": true,
+          "detail": "10.00"
+        },
+        {
+          "name": "it ends before the scale bar begins",
+          "ok": true,
+          "detail": "295.8 mm against 306.0 mm"
+        },
+        {
+          "name": "it is shortened with an ellipsis because the limitations are longer than the room",
+          "ok": true,
+          "detail": " traffic. Plans of structure, service..."
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "scenario": "hvac",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "the HVAC PDF prints the first zone as typed, the macron letter and the check mark",
+          "ok": true,
+          "detail": "HVAC equipment and commissioning draftU+000AEstimate - not engineering sign-offU+000AUNVERIFIED - no measured results, certification or verified quote eligibility.U+000AProject: project-font | Source: M-102 | declaredU+000ASHA-256: 90b2e07e538bc08219b4f686df958ecdfd84eec7e9dd8242c348238a7cc74e0aU+000AIntegrity seal identifies content, not engineering approval.U+000AEquipment / terminal schedule: design L/s; allowable test rang"
+        },
+        {
+          "name": "it prints the second zone with a question mark for the Han character, which neither font has",
+          "ok": true,
+          "detail": "HVAC equipment and commissioning draftU+000AEstimate - not engineering sign-offU+000AUNVERIFIED - no measured results, certification or verified quote eligibility.U+000AProject: project-font | Source: M-102 | declaredU+000ASHA-256: 90b2e07e538bc08219b4f686df958ecdfd84eec7e9dd8242c348238a7cc74e0aU+000AIntegrity seal identifies content, not engineering approval.U+000AEquipment / terminal schedule: design L/s; allowable test rang"
+        },
+        {
+          "name": "the file names a subset of Liberation Sans and ZapfDingbats",
+          "ok": true,
+          "detail": "CPOZIG+LiberationSans, ZapfDingbats"
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    }
+  ],
+  "finishedAt": "2026-10-29T10:22:43.824Z"
+}

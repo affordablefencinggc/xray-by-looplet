@@ -1,6 +1,13 @@
 type Issue = { kind: string } & Record<string, unknown>;
 
 const num = (value: unknown) => String(value);
+/** Review finding 6: why a supporting document's file does not count, in words. Absent means other bytes, as before. */
+const fileWords = (state: unknown) => state === "missing" ? "is not in this device's storage"
+  : state === "unchecked" ? "has not yet been read back and checked on this device" : "no longer matches the fingerprint recorded when it was added";
+/** Review finding 6: why a stored photo's bytes do not count on this device, in words. */
+const photoBytesWords = (bytes: unknown) => bytes === "missing" ? "is not in this device's storage"
+  : bytes === "corrupt" ? "no longer matches the fingerprint recorded with it"
+    : bytes === "unreadable" ? "could not be read back and checked on this device" : "has not yet been checked on this device";
 
 /**
  * One plain sentence for each issue a construction check can raise. An issue kind this does not know is
@@ -129,24 +136,36 @@ export function constructionIssueSentence(issue: Issue): string {
       return `Redline ${num(issue.redlineId)} changes an object that is no longer recorded on that drawing issue, so it is not linked.`;
     case "redline-mark-missing":
       return `Redline ${num(issue.redlineId)} takes its position from a mark that is no longer on that drawing issue, so it is not linked.`;
+    case "offline-not-on-device":
+      return `${issue.itemKind === "drawing" ? "Drawing" : "Document"} ${num(issue.itemId)}${issue.itemKind === "drawing" ? ` revision ${num(issue.revision)}` : ""} is not held on this device, so it will not open without a connection.`;
+    case "field-conflict-awaiting":
+      return `${num(issue.sectionLabel)} was changed differently on this device and in the field copy from ${num(issue.from)}; both versions are kept until you choose one.`;
+    case "offline-device-not-checked":
+      return "This device has not been checked yet: use Check what this device holds.";
+    case "offline-drawing-unconfirmed":
+      return `Drawing ${num(issue.itemId)} has no confirmed current issue in the project's drawing register, so which issue the crew needs offline is not known.`;
     case "permit-document-not-confirmed":
       return `Permit ${num(issue.permitId)} rests on ${num(issue.title)}, which is not confirmed as current in the project's supporting documents, so it covers no work.`;
     case "permit-document-file-changed":
-      return `Permit ${num(issue.permitId)} rests on ${num(issue.title)}, whose file no longer matches the fingerprint recorded when it was added, so it covers no work.`;
+      return `Permit ${num(issue.permitId)} rests on ${num(issue.title)}, whose file ${fileWords(issue.fileState)}, so it covers no work.`;
     case "permit-document-missing":
       return `Permit ${num(issue.permitId)} rests on a document that is no longer in the project's supporting documents, so it covers no work.`;
+    case "observation-photo-unverified":
+      return `Observation ${num(issue.observationId)}'s closing photo ${photoBytesWords(issue.bytes)}, so the observation is not closed.`;
     case "observation-photo-missing":
-      return `Observation ${num(issue.observationId)}'s closing photo is no longer in the project, so the fingerprint stored when it was chosen is kept instead.`;
+      return `Observation ${num(issue.observationId)}'s closing photo is no longer in the project, so the observation is not closed.`;
     case "release-record-not-confirmed":
       return `Hold point ${num(issue.stepId)}'s release rests on ${num(issue.title)}, which is not confirmed as current in the project's supporting documents, so the release is not counted.`;
     case "release-record-file-changed":
-      return `Hold point ${num(issue.stepId)}'s release rests on ${num(issue.title)}, whose file no longer matches the fingerprint recorded when it was added, so the release is not counted.`;
+      return `Hold point ${num(issue.stepId)}'s release rests on ${num(issue.title)}, whose file ${fileWords(issue.fileState)}, so the release is not counted.`;
     case "release-record-missing":
       return `Hold point ${num(issue.stepId)}'s release rests on an inspection record that is no longer in the project's supporting documents, so the release is not counted.`;
     case "submission-file-missing":
       return `Submittal ${num(issue.submittalId)} revision ${num(issue.revisionNumber)} was linked to a file that is no longer in the project's supporting documents, so the fingerprint stored when it was linked is used instead.`;
     case "submission-file-changed":
-      return `Submittal ${num(issue.submittalId)} revision ${num(issue.revisionNumber)}'s file ${num(issue.title)} no longer matches the fingerprint recorded when it was added to the project.`;
+      return issue.fileState === "missing" || issue.fileState === "unchecked"
+        ? `Submittal ${num(issue.submittalId)} revision ${num(issue.revisionNumber)}'s file ${num(issue.title)} ${fileWords(issue.fileState)}.`
+        : `Submittal ${num(issue.submittalId)} revision ${num(issue.revisionNumber)}'s file ${num(issue.title)} no longer matches the fingerprint recorded when it was added to the project.`;
     case "punch-revision-missing":
       return `Task ${num(issue.taskId)} was located on a drawing issue that is no longer in the project's drawing register.`;
     case "punch-mark-missing":
@@ -154,9 +173,15 @@ export function constructionIssueSentence(issue: Issue): string {
     case "punch-location-superseded":
       return `Task ${num(issue.taskId)} is located on drawing ${num(issue.drawingLabel)} revision ${num(issue.revisionLabel)}, which is not the current issue in the project's drawing register.`;
     case "evidence-photo-missing":
-      return `Task ${num(issue.taskId)}'s evidence photo ${num(issue.name)} is no longer in the project, so the fingerprint stored when it was chosen is kept instead.`;
+      return `Task ${num(issue.taskId)}'s evidence photo ${num(issue.name)} is no longer in the project, so it is not counted as evidence.`;
+    case "evidence-photo-unverified":
+      return `Task ${num(issue.taskId)}'s evidence photo ${num(issue.name)} ${photoBytesWords(issue.bytes)}, so it is not counted as evidence.`;
+    case "closed-task-without-counted-evidence":
+      return `Task ${num(issue.taskId)} is marked closed, but none of its evidence counts, so it is counted as open.`;
     case "attachment-photo-missing":
-      return `Report ${num(issue.reportId)}'s attachment ${num(issue.name)} is no longer in the project, so the details stored when it was chosen are kept instead.`;
+      return `Report ${num(issue.reportId)}'s attachment ${num(issue.name)} is no longer in the project, so it is not counted as an attachment.`;
+    case "attachment-photo-unverified":
+      return `Report ${num(issue.reportId)}'s attachment ${num(issue.name)} ${photoBytesWords(issue.bytes)}, so it is not counted as an attachment.`;
     case "no-calculation-package":
       return `Temporary works item ${num(issue.itemId)} has no calculation package linked from the project's supporting documents.`;
     case "calculation-package-not-reviewed":
@@ -164,7 +189,9 @@ export function constructionIssueSentence(issue: Issue): string {
     case "calculation-package-superseded":
       return `Temporary works item ${num(issue.itemId)} relies on ${num(issue.title)}, which is marked as older evidence in the project's supporting documents.`;
     case "calculation-package-file-changed":
-      return `Temporary works item ${num(issue.itemId)} relies on ${num(issue.title)}, but the file in the project no longer matches the fingerprint recorded when it was registered.`;
+      return issue.fileState === "missing" || issue.fileState === "unchecked"
+        ? `Temporary works item ${num(issue.itemId)} relies on ${num(issue.title)}, whose file ${fileWords(issue.fileState)}.`
+        : `Temporary works item ${num(issue.itemId)} relies on ${num(issue.title)}, but the file in the project no longer matches the fingerprint recorded when it was registered.`;
     case "calculation-package-missing":
       return `Temporary works item ${num(issue.itemId)} was linked to a calculation package that is no longer in the project's supporting documents.`;
     case "rejection-without-reason":

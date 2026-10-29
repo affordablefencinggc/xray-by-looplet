@@ -1,0 +1,107 @@
+{
+  "schema": "xray.r07-r08.design-views/v1",
+  "baseUrl": "http://127.0.0.1:8137/",
+  "mode": "red",
+  "startedAt": "2026-10-29T18:48:31.436Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "a077f6c4c9fb23d48b11e1b80fcba597e0f53904",
+    "subject": "feat(R-07/R-08): an authored design records a view like the reconstruction. While the design is the model last shown in Model, the Render page records, reads back and restores its view (camera, selection, display options, Visual settings, scene SHA-256, note) under the design's identity; the drawings' clean-up keeps the design record and drops only an earlier design revision's once a later one is shown. Logic in renderViewTarget.ts; RenderStudio.tsx and modelViewSnapshot.ts make calls # checkpoint: r07-r08-design-views-h0",
+    "changes": "M src/studio/RenderStudio.tsx\n M src/studio/modelViewSnapshot.ts"
+  },
+  "runs": [
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "model": "the demonstration design shown as Authored design in Visualise",
+          "steps": [
+            {
+              "id": "the-authored-design-is-the-model-in-model",
+              "pass": true,
+              "text": "scene dcdf4f9aa13f8b21; latest view {\"documentId\":\"designed\",\"sceneId\":\"designed\"}"
+            },
+            {
+              "id": "a-click-on-the-canvas-selects-a-design-part",
+              "pass": true,
+              "text": "selected part: slab-a69565ed-ca96-48b8-8687-14912bcde3cf"
+            },
+            {
+              "id": "the-design-is-in-a-changed-state-before-recording",
+              "pass": true,
+              "text": "wireframe wireframe, roof false, selected slab-a69565ed-ca96-48b8-8687-14912bcde3cf, camera 5.36, 16.31, -0.56, look custom/storm/1.4"
+            },
+            {
+              "id": "the-render-page-offers-to-record-the-design",
+              "pass": false,
+              "text": "target line: \"\"; blocked: \"The model on screen in Model is not this drawing's. Show this drawing's model in Model (Visualise > 3D viewer), adjust the view, then come back to record it.\""
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "The authored design before recording: a part selected, wireframe, roof off, orbited and zoomed, a storm look",
+      "file": "runs-red-integration/tablet-834x1112/01-design-recorded-state.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 199536,
+      "sha256": "12e2796b1a0ddb65cd5d3dd5141aaee9661725c675306b4fdfaa51cf694b66b9"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "model": "the demonstration design shown as Authored design in Visualise",
+      "steps": [
+        {
+          "id": "the-authored-design-is-the-model-in-model",
+          "pass": true,
+          "text": "scene dcdf4f9aa13f8b21; latest view {\"documentId\":\"designed\",\"sceneId\":\"designed\"}"
+        },
+        {
+          "id": "a-click-on-the-canvas-selects-a-design-part",
+          "pass": true,
+          "text": "selected part: slab-a69565ed-ca96-48b8-8687-14912bcde3cf"
+        },
+        {
+          "id": "the-design-is-in-a-changed-state-before-recording",
+          "pass": true,
+          "text": "wireframe wireframe, roof false, selected slab-a69565ed-ca96-48b8-8687-14912bcde3cf, camera 5.36, 16.31, -0.56, look custom/storm/1.4"
+        },
+        {
+          "id": "the-render-page-offers-to-record-the-design",
+          "pass": false,
+          "text": "target line: \"\"; blocked: \"The model on screen in Model is not this drawing's. Show this drawing's model in Model (Visualise > 3D viewer), adjust the view, then come back to record it.\""
+        }
+      ]
+    }
+  ],
+  "failure": "tablet-834x1112: the-render-page-offers-to-record-the-design: target line: \"\"; blocked: \"The model on screen in Model is not this drawing's. Show this drawing's model in Model (Visualise > 3D viewer), adjust the view, then come back to record it.\"",
+  "finishedAt": "2026-10-29T18:49:59.110Z"
+}

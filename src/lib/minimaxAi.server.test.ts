@@ -323,3 +323,10 @@ test("a malformed MiniMax answer or a body that is not UTF-8 is not marked retry
   assert.equal((await outcome(async () => new Response(new Uint8Array([0x7b, 0xff, 0xfe, 0x7d]), { status: 200 })))?.retryable, false, "a body that is not UTF-8");
   assert.equal((await outcome(async () => { throw new TypeError("fetch failed"); }))?.retryable, true, "a dropped connection");
 });
+
+test("X-11: the output limit the app sends for a capped request reaches the provider as max_tokens", async () => {
+  const execution = { maxRounds: 64, maxToolCalls: 256, maxOutputTokens: 3456, timeoutMs: 300000, contextTokens: 600000 };
+  let sent: unknown = null;
+  await minimaxAiTurn(raw({ execution }), { env, fetcher: async (_url, init) => { sent = JSON.parse(String(init?.body)).max_tokens; return reply({ content: "ok" }); } });
+  assert.equal(sent, 3456);
+});

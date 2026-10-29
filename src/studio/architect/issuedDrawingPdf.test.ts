@@ -6,8 +6,8 @@ import { authoredSheets } from "./authoredSheetSet.ts";
 import { recordDrawingIssue } from "./issueHistory.ts";
 import { reviewIssueSet } from "./issueSet.ts";
 import { exportIssuedDrawingPdf } from "./issuedDrawingPdf.ts";
-import { pdfFontNames, pdfTexts } from "./pdfTestReader.ts";
-import { setPdfFontLoader } from "./pdfFonts.ts";
+import { pdfFontNames, pdfTextRuns, pdfTexts } from "./pdfTestReader.ts";
+import { setPdfFontLoader, textKit } from "./pdfFonts.ts";
 
 async function inspect(bytes: Uint8Array) {
   const doc = await PDFDocument.load(bytes), page = doc.getPage(0);
@@ -108,4 +108,19 @@ test("PDF font: a recreated issued sheet is still made, in Helvetica, when the T
   } finally {
     setPdfFontLoader(null);
   }
+});
+
+test("PDF layout: the sign-off line of a recreated issued sheet is inside the sheet frame, clear of the frame's bottom edge and of the scale bar, even at its longest, and the line naming the replacement stays in the margin below", async () => {
+  const MM = 72 / 25.4;
+  const limits = "Plans of structure, services and fire only; ".repeat(12).trim().slice(0, 500);
+  const { issue, id } = supersededIssue("A", "B", "C".repeat(120), limits);
+  const bytes = (await exportIssuedDrawingPdf(issue, id)).bytes, runs = await pdfTextRuns(bytes);
+  const signOff = runs.find((run) => run.text.startsWith("Checked by")), scale = runs.find((run) => /5 m \/ 1:/.test(run.text)), replacement = runs.find((run) => run.text.startsWith("Superseded by"));
+  assert.ok(signOff && scale && replacement, "the sign-off, the scale bar label and the replacement line are on the sheet");
+  assert.ok(Math.abs(signOff.y - 10 * MM) < 0.05 && Math.abs(signOff.x - 12 * MM) < 0.05, `the sign-off is at 12 mm across and 10 mm up: ${signOff.x / MM}, ${signOff.y / MM}`);
+  assert.ok(signOff.y - 8 * MM > 1.5 * MM, "so it is clear above the frame's bottom edge, 8 mm up");
+  const bold = await textKit(await PDFDocument.create(), { bold: true });
+  assert.ok(signOff.x + bold.width(signOff.text, 6.5) < scale.x - 1 * MM, "and it ends before the scale bar begins, even when truncated at its longest");
+  assert.ok(signOff.text.endsWith("..."), "a sign-off that is longer than its room is shortened with an ellipsis: " + signOff.text.slice(-30));
+  assert.ok(replacement.y < 8 * MM && replacement.y > 2 * MM, "the line naming the replacement stays in the margin below the frame");
 });

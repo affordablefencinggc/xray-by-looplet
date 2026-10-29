@@ -42,11 +42,17 @@ const curveTableSchema = z.object({
   sourceReference: text,
   deviceCurves: z.array(deviceCurveSchema).min(1).max(100),
 }).strict();
+const faultAssumptionSetSchema = z.object({
+  setId: text,
+  revision: text,
+  sourceReference: text,
+}).strict();
 
 export const protectionInputSchema = z.object({
   circuits: z.array(circuitSchema).min(1),
   devices: z.array(deviceSchema).min(1),
   curveTable: curveTableSchema.optional(),
+  faultAssumptionSet: faultAssumptionSetSchema.optional(),
 }).strict();
 
 export type ProtectionIssue =
@@ -63,7 +69,8 @@ export type ProtectionIssue =
   | { kind: "downstream-rating-not-below-upstream"; deviceId: string; ratingA: number; upstreamDeviceId: string; upstreamRatingA: number }
   | { kind: "curve-not-recorded-for-device"; deviceId: string; tableId: string }
   | { kind: "curve-for-unknown-device"; deviceId: string; tableId: string }
-  | { kind: "duplicate-curve-device"; deviceId: string; tableId: string };
+  | { kind: "duplicate-curve-device"; deviceId: string; tableId: string }
+  | { kind: "fault-assumption-set-not-recorded" };
 
 /**
  * Compares supplied figures only: design current <= device rating <= cable capacity, device breaking
@@ -72,11 +79,14 @@ export type ProtectionIssue =
  * discrimination or back-up protection, check earth fault loop impedance, or select any device. An optional
  * sourced curve table is linked to the listed device IDs and its identity is returned; its curve shape is not
  * evaluated. Passing
- * these comparisons is not a coordination study and not compliance with any standard.
+ * these comparisons is not a coordination study and not compliance with any standard. A fault
+ * assumption set records the supplied id, revision and source; the form snapshots those values
+ * together with circuit fault operands so edits make the last result stale.
  */
 export function checkProtectionDraft(input: unknown) {
   const parsed = protectionInputSchema.parse(input);
   const issues: ProtectionIssue[] = [];
+  if (!parsed.faultAssumptionSet) issues.push({ kind: "fault-assumption-set-not-recorded" });
 
   const circuits = new Map<string, (typeof parsed.circuits)[number]>();
   for (const circuit of parsed.circuits) {
@@ -162,6 +172,12 @@ export function checkProtectionDraft(input: unknown) {
       sourceReference: parsed.curveTable.sourceReference,
       deviceCount: parsed.curveTable.deviceCurves.length,
       pointCount: parsed.curveTable.deviceCurves.reduce((count, curve) => count + curve.points.length, 0),
+    } : null,
+    faultAssumptionSet: parsed.faultAssumptionSet ? {
+      setId: parsed.faultAssumptionSet.setId,
+      revision: parsed.faultAssumptionSet.revision,
+      sourceReference: parsed.faultAssumptionSet.sourceReference,
+      circuitCount: parsed.circuits.length,
     } : null,
     consistent: issues.length === 0,
     issues,

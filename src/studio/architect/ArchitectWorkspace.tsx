@@ -9,11 +9,14 @@ import { ArchitectSheets } from "./ArchitectSheets";
 import { tableCsv, type Table } from "../tabular";
 import { designQuantitiesTable, openingScheduleTable } from "./designTables";
 import { ArchitectCadExchange } from "./ArchitectCadExchange";
+import { designBackupPreview } from "./importPreview.ts";
 import {
   useEffect,
+  useId,
   useMemo,
   useRef,
   useState,
+  type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import {
@@ -59,7 +62,8 @@ import {
   MAX_ARCHITECT_HISTORY_STEPS,
 } from "./history.ts";
 import { describeArchitectChange, roomBoundariesChanged, wallDeletionEffects } from "./editingFeedback.ts";
-import { combineSelection, describeSelection, rectOf, selectInRect } from "./selection.ts";
+import { combineSelection, describeSelection, entityLabel, rectOf, selectInRect } from "./selection.ts";
+import { anchorAt, dimensionsFollowing } from "./dimensionAnchors.ts";
 import { describeDesignError } from "./designProblems.ts";
 import {
   snapPoint,
@@ -80,10 +84,13 @@ import { modelLineProvenance, modelProvenanceSummary, registerStatusLabel } from
 import { restoreMaterialDatabase } from "../projectMaterialsPersistence";
 import type { ProjectMaterials } from "../construction/projectMaterials";
 import { DrawingPrimitives } from "./DrawingPrimitives";
+import { unusedBoundaryName, unusedGridLabel, unusedOpeningTag } from "./entityNames.ts";
 import { Architect3D } from "./Architect3D";
 import { PlanModelSplit } from './PlanModelSplit';
 import { ArchitectInspector, NumberField } from "./ArchitectInspector";
 import { revealCanvas } from "../orbitKeyboard";
+import { KEYBOARD_DESIGN_HELP, describeDesignCursor, designPlacementHead, keyboardIntent, planToScreen, stepPlanPoint, type DesignPlacementState } from "../canvasKeyboard.ts";
+import "../canvasKeyboard.css";
 import "./architect.css";
 import { projectNameLabel } from "../projectIdentity";
 type Tool =
@@ -334,6 +341,18 @@ export function ArchitectWorkspace() {
     if (!id) return;
     const effect = wallDeletionEffects(p, id);
     const next = removeEntity(p, id);
+    if (!effect) {
+      // C-12: a free dimension follows the element it was picked on, so deleting a line, circle or curve takes the dimensions that follow it: say so first.
+      const followers = dimensionsFollowing(p, new Set([id])).length;
+      if (followers) {
+        const confirmed = await confirmDesign(`Delete this ${entityLabel(p, id).toLowerCase()}? This also removes ${followers} ${followers === 1 ? "dimension that follows" : "dimensions that follow"} it. Undo remains available. Continue?`);
+        if (!confirmed) return;
+        if (selected !== id) {
+          setError("The selection changed while confirming. Select it again before deleting it.");
+          return;
+        }
+      }
+    }
     if (effect) {
       const beforeRooms = rooms(p, effect.levelId);
       const afterRooms = rooms(next, effect.levelId);
@@ -419,9 +438,7 @@ export function ArchitectWorkspace() {
           id,
           revision: 1,
           levelId,
-          name:
-            (tool === "roof" ? "Roof " : "Slab ") +
-            (tool === "roof" ? q.roofs.length + 1 : q.slabs.length + 1),
+          name: unusedBoundaryName(q, tool === "roof" ? "roof" : "slab"),
           points,
         };
         if (tool === "roof")
@@ -504,11 +521,7 @@ export function ArchitectWorkspace() {
             width / 2,
             Math.min(distance(host.w.a, host.at), distance(host.w.a, host.w.b) - width / 2),
           );
-        let tag =
-          (kind === "door" ? "D" : "W") +
-          String(p.openings.filter((o) => o.kind === kind).length + 1).padStart(2, "0");
-        while (p.openings.some((o) => o.tag === tag))
-          tag = (kind === "door" ? "D" : "W") + Math.floor(Math.random() * 999);
+        const tag = unusedOpeningTag(p, kind);
         if (
           apply((q) =>
             q.openings.push({
@@ -537,10 +550,7 @@ export function ArchitectWorkspace() {
           q.grids.push({
             id,
             revision: 1,
-            label:
-              gridAxis === "x"
-                ? String.fromCharCode(65 + q.grids.filter((g) => g.axis === "x").length)
-                : String(1 + q.grids.filter((g) => g.axis === "y").length),
+            label: unusedGridLabel(q, gridAxis),
             axis: gridAxis,
             position: pt[gridAxis === "x" ? 0 : 1],
           }),
@@ -576,7 +586,11 @@ export function ArchitectWorkspace() {
             center: anchor,
             radius: distance(anchor, pt),
           });
-        else if (tool === "freedim") q.freeDimensions = [...(q.freeDimensions ?? []), { id, revision: 1, levelId, a: anchor, b: pt, offset: 650 }];
+        else if (tool === "freedim") {
+          // C-12: an end picked on the end of a wall or line, the centre of a circle or a curve, or the end of a curve follows it, so the reading changes when that geometry does.
+          const aRef = anchorAt(q, levelId, anchor), bRef = anchorAt(q, levelId, pt);
+          q.freeDimensions = [...(q.freeDimensions ?? []), { id, revision: 1, levelId, a: anchor, b: pt, offset: 650, ...(aRef ? { aRef } : {}), ...(bRef ? { bRef } : {}) }];
+        }
         else if (tool === "section") q.section = { a: anchor, b: pt };
       })
     ) {
@@ -613,14 +627,77 @@ export function ArchitectWorkspace() {
     setMarquee(null);
     if (!g) return;
     if (!g.dragging) {
-      if (g.target) setSelection(combineSelection(selection, [g.target], g.how));
-      else if (g.how === "replace") setSelection([]);
+      pickAt(g.target, g.how);
       return;
     }
     const mode = e.clientX >= g.startClient[0] ? "window" : "crossing";
     setSelection(combineSelection(selection, selectInRect(p, levelId, rectOf(g.start, toPoint(e)), mode), g.how));
   }
+  /** A click in the Select tool, by mouse or by Enter at the keyboard cross-hair: an object is picked (shift adds it, control toggles it); the empty plan clears the selection unless shift or control is held. */
+  function pickAt(target: string | null, how: "replace" | "add" | "toggle") {
+    if (target) setSelection(combineSelection(selection, [target], how));
+    else if (how === "replace") setSelection([]);
+  }
+  // U-05: keyboard point placement on the Design plan (canvasKeyboard.ts). The cross-hair is a drawing point in millimetres. Enter
+  // goes through place(), the function a click calls, so snapping, tracking, typed lengths and every placement rule are the click's
+  // own; in Select it picks what is under the cross-hair as a click there would. Window and crossing selection stay pointer drags.
+  const keyboardHelpId = useId();
+  const [kbPoint, setKbPoint] = useState<Point | null>(null);
+  const kbMoved = useRef(false);
+  const kbPending = useRef<{ before: DesignPlacementState; tool: Tool; point: Point; anchor: Point | null } | null>(null);
+  const [kbTick, setKbTick] = useState(0);
+  const [kbAnnouncement, setKbAnnouncement] = useState("");
+  const placementState = (): DesignPlacementState => ({
+    revision: p.revision, anchor, boundaryPoints: points.length, error, selection: selection.length ? describeSelection(p, selection) : "",
+  });
+  function planKeyDown(e: ReactKeyboardEvent<SVGSVGElement>) {
+    const el = svg.current, m = el?.getScreenCTM();
+    if (!el || !m) return;
+    const intent = keyboardIntent(e, { cursor: kbPoint ? { x: kbPoint[0], y: kbPoint[1] } : null, movedSincePlace: kbMoved.current, placementActive: view === "plan" && !session.blocked });
+    if (intent.kind === "move") {
+      e.preventDefault();
+      e.stopPropagation();
+      const next = stepPlanPoint(kbPoint, intent.dx, intent.dy, m, el.getBoundingClientRect());
+      kbMoved.current = true;
+      kbPending.current = null;
+      setKbPoint(next);
+      const r = resolved(next);
+      setCursor(r.point);
+      setSnapKind(r.kind);
+      setKbAnnouncement(describeDesignCursor({ point: r.point, snapKind: r.kind, anchor }));
+    } else if (intent.kind === "place" && kbPoint) {
+      e.preventDefault();
+      e.stopPropagation();
+      const at = planToScreen(kbPoint, m), hit = document.elementFromPoint(at.clientX, at.clientY);
+      const target = hit && el.contains(hit) ? hit.closest("[data-entity-id]")?.getAttribute("data-entity-id") ?? null : null;
+      kbPending.current = { before: placementState(), tool, point: resolved(kbPoint).point, anchor };
+      kbMoved.current = false;
+      if (tool === "select") pickAt(target, e.shiftKey ? "add" : "replace");
+      else place(kbPoint, target);
+      setKbTick((n) => n + 1);
+    } else if (intent.kind === "cancel") {
+      // The cross-hair goes; Escape then reaches the workspace as it always has, which ends the drawing in progress.
+      setKbPoint(null);
+      kbMoved.current = false;
+      kbPending.current = null;
+      setKbAnnouncement("Cross-hair removed. Escape also ends the drawing in progress and returns to Select.");
+    }
+  }
+  useEffect(() => {
+    // After an Enter, say what it did, read from the state it left (designPlacementHead), and where the point went.
+    const pending = kbPending.current;
+    if (!pending) return;
+    kbPending.current = null;
+    const head = designPlacementHead({ name: toolNames[pending.tool], selecting: pending.tool === "select" }, pending.before, placementState(),
+      pending.anchor ? distance(pending.anchor, pending.point) : null);
+    setKbAnnouncement(describeDesignCursor({ point: pending.point, head }));
+  }, [kbTick]);
   function pointerMove(e: ReactPointerEvent<SVGSVGElement>) {
+    // A real mouse move takes over from the keyboard cross-hair.
+    if (e.nativeEvent.isTrusted && kbPoint) {
+      setKbPoint(null);
+      kbMoved.current = false;
+    }
     if (pan.current) {
       const scale = svg.current?.getScreenCTM()?.a ?? 0.1;
       setViewBox([
@@ -872,12 +949,26 @@ export function ArchitectWorkspace() {
               try {
                 if (f.size > 8 * 1024 * 1024) throw Error("Design backup exceeds 8 MB.");
                 const incoming = validateProject(JSON.parse(await f.text()));
-                if (
-                  !(await confirmDesign(
-                    "Replace this design with the validated backup? The current saved snapshot will be preserved for recovery.",
-                  ))
-                )
-                  return;
+                const preview = designBackupPreview(p, incoming);
+                const previewDetails = (
+                  <figure className="import-preview" data-design-backup-preview="" aria-label="Design backup contents and replacement">
+                    <figcaption>
+                      <p className="import-preview-heading">Backup to restore</p>
+                      <p data-backup-incoming="">{preview.incoming.name} | revision {preview.incoming.revision}</p>
+                      <ul className="import-preview-holds">{preview.incoming.holds.map((item) => <li key={item.label} data-holds={item.label} data-count={item.count}>{item.text}</li>)}</ul>
+                      <p className="import-preview-heading">Current design to be replaced</p>
+                      <p data-backup-current="">{preview.current.name} | revision {preview.current.revision}</p>
+                      <ul className="import-preview-holds">{preview.current.holds.map((item) => <li key={item.label} data-current-holds={item.label} data-count={item.count}>{item.text}</li>)}</ul>
+                      <p className="import-preview-replaces">{preview.recovery}</p>
+                      <p>{preview.scope}</p>
+                    </figcaption>
+                  </figure>
+                );
+                const accepted = await confirmDesign(
+                  "Review the design backup before replacing the current design.",
+                  previewDetails,
+                );
+                if (!accepted) return;
                 const q = { ...incoming, id: p.id };
                 if (commit(q, true, true)) {
                   setLevelId(q.levels[0].id);
@@ -1165,6 +1256,9 @@ export function ArchitectWorkspace() {
                   />{" "}
                   All levels in 3D
                 </label>
+                {/* U-05: right above the plan at every size, so a keyboard user sees where the cross-hair is and what Enter did. */}
+                <span id={keyboardHelpId} className="canvas-keyboard-hidden">{KEYBOARD_DESIGN_HELP}</span>
+                <span className={kbPoint ? "arch-keyboard-status" : "canvas-keyboard-hidden"} role="status" aria-live="polite" data-keyboard-announcement="">{kbAnnouncement}</span>
               </div>
               <PlanModelSplit plan={
                 <svg
@@ -1173,6 +1267,9 @@ export function ArchitectWorkspace() {
                   role="img"
                   aria-label="Editable architectural plan"
                   tabIndex={0}
+                  aria-describedby={keyboardHelpId}
+                  onKeyDown={planKeyDown}
+                  data-keyboard-cursor={kbPoint ? kbPoint.map((n) => Math.round(n * 10) / 10).join(",") : undefined}
                   viewBox={viewBox.join(" ")}
                   onPointerDown={pointerDown}
                   onPointerMove={pointerMove}
@@ -1255,6 +1352,7 @@ export function ArchitectWorkspace() {
                     />
                   )}
                   {snapKind && (
+                    // The snap marker is a mark only: its outline must never take a click (or an Enter) meant for the object under it.
                     <rect
                       x={cursor[0] - 45}
                       y={cursor[1] - 45}
@@ -1263,8 +1361,15 @@ export function ArchitectWorkspace() {
                       fill="none"
                       stroke="#287e75"
                       strokeWidth="14"
+                      pointerEvents="none"
                     />
                   )}
+                  {kbPoint && (() => {
+                    // 16 screen pixels each way, whatever the zoom; never in the way of a pick.
+                    const r = 16 / Math.max(svg.current?.getScreenCTM()?.a ?? 0.1, 1e-6);
+                    const lines = <><line x1={kbPoint[0] - r} y1={kbPoint[1]} x2={kbPoint[0] + r} y2={kbPoint[1]} /><line x1={kbPoint[0]} y1={kbPoint[1] - r} x2={kbPoint[0]} y2={kbPoint[1] + r} /></>;
+                    return <g className="arch-keyboard-crosshair" aria-hidden="true" pointerEvents="none"><g className="halo">{lines}</g><g className="mark">{lines}</g></g>;
+                  })()}
                 </svg>
                 } model={show3D && (
                   <Architect3D

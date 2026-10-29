@@ -1,0 +1,288 @@
+{
+  "schema": "xray.i10.referenced-files/v1",
+  "baseUrl": "http://127.0.0.1:8133/",
+  "mode": "green",
+  "startedAt": "2026-10-29T12:17:19.083Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "9aa75eecbd8d9ed33c52982c2091a301345e2285",
+    "subject": "fix(I-10): the referenced-file check hashes the stored bytes; bytes replaced under an unchanged recorded SHA-256 are reported as not matching (review finding 5)",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "three-drawings-are-in-the-project",
+              "pass": true,
+              "text": "Synthetic-Ground-Plan.svg, Synthetic-Site-Survey.svg, Synthetic-Roof-Plan.svg"
+            },
+            {
+              "id": "all-referenced-files-are-listed-as-stored-and-verified",
+              "pass": true,
+              "text": "{\"summary\":\"All 3 referenced files are stored on this device and match their recorded identity.\",\"state\":\"ok\",\"files\":[{\"name\":\"Synthetic-Ground-Plan.svg\",\"status\":\"present\",\"text\":\"Synthetic-Ground-Plan.svg drawing Stored and verifiedUsed by its saved workspace (scale and view).\"},{\"name\":\"Synthetic-Site-Survey.svg\",\"status\":\"present\",\"text\":\"Synthetic-Site-Survey.svg drawing Stored and verifiedUsed by its saved workspace (scale and view).\"},{\"name\":\"Synthetic-Roof-Plan.svg\",\"status\":\"present\",\"text\":\"Synthetic-Roof-Plan.svg drawing Stored and verifiedUsed by the open drawing.\"}]}"
+            },
+            {
+              "id": "the-open-drawing-is-named-as-a-dependant",
+              "pass": true,
+              "text": "Synthetic-Roof-Plan.svg drawing Stored and verifiedUsed by the open drawing."
+            },
+            {
+              "id": "both-missing-files-are-reported-by-name",
+              "pass": true,
+              "text": "{\"summary\":\"2 of 3 referenced files cannot be used: Synthetic-Ground-Plan.svg is missing; Synthetic-Site-Survey.svg is missing.\",\"state\":\"problems\",\"files\":[{\"name\":\"Synthetic-Ground-Plan.svg\",\"status\":\"missing\",\"text\":\"Synthetic-Ground-Plan.svg drawing MissingUsed by its saved workspace (scale and view).\"},{\"name\":\"Synthetic-Site-Survey.svg\",\"status\":\"missing\",\"text\":\"Synthetic-Site-Survey.svg drawing MissingUsed by its saved workspace (scale and view).\"},{\"name\":\"Synthetic-Roof-Plan.svg\",\"status\":\"present\",\"text\":\"Synthetic-Roof-Plan.svg drawing Stored and verifiedUsed by the open drawing.\"}]}"
+            },
+            {
+              "id": "saving-a-backup-is-refused-naming-every-missing-file",
+              "pass": true,
+              "text": "2 referenced files cannot be used: Synthetic-Ground-Plan.svg is missing; Synthetic-Site-Survey.svg is missing. Nothing was saved. Restore them from a backup that holds them, or remove what depends on them. | backups 0 -> 0"
+            },
+            {
+              "id": "after-a-reload-the-same-files-are-reported",
+              "pass": true,
+              "text": "2 of 3 referenced files cannot be used: Synthetic-Ground-Plan.svg is missing; Synthetic-Site-Survey.svg is missing."
+            },
+            {
+              "id": "no-unexpected-browser-errors",
+              "pass": true,
+              "text": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "three-drawings-are-in-the-project",
+              "pass": true,
+              "text": "Synthetic-Ground-Plan.svg, Synthetic-Site-Survey.svg, Synthetic-Roof-Plan.svg"
+            },
+            {
+              "id": "all-referenced-files-are-listed-as-stored-and-verified",
+              "pass": true,
+              "text": "{\"summary\":\"All 3 referenced files are stored on this device and match their recorded identity.\",\"state\":\"ok\",\"files\":[{\"name\":\"Synthetic-Ground-Plan.svg\",\"status\":\"present\",\"text\":\"Synthetic-Ground-Plan.svg drawing Stored and verifiedUsed by its saved workspace (scale and view).\"},{\"name\":\"Synthetic-Site-Survey.svg\",\"status\":\"present\",\"text\":\"Synthetic-Site-Survey.svg drawing Stored and verifiedUsed by its saved workspace (scale and view).\"},{\"name\":\"Synthetic-Roof-Plan.svg\",\"status\":\"present\",\"text\":\"Synthetic-Roof-Plan.svg drawing Stored and verifiedUsed by the open drawing.\"}]}"
+            },
+            {
+              "id": "the-open-drawing-is-named-as-a-dependant",
+              "pass": true,
+              "text": "Synthetic-Roof-Plan.svg drawing Stored and verifiedUsed by the open drawing."
+            },
+            {
+              "id": "both-missing-files-are-reported-by-name",
+              "pass": true,
+              "text": "{\"summary\":\"2 of 3 referenced files cannot be used: Synthetic-Ground-Plan.svg is missing; Synthetic-Site-Survey.svg is missing.\",\"state\":\"problems\",\"files\":[{\"name\":\"Synthetic-Ground-Plan.svg\",\"status\":\"missing\",\"text\":\"Synthetic-Ground-Plan.svg drawing MissingUsed by its saved workspace (scale and view).\"},{\"name\":\"Synthetic-Site-Survey.svg\",\"status\":\"missing\",\"text\":\"Synthetic-Site-Survey.svg drawing MissingUsed by its saved workspace (scale and view).\"},{\"name\":\"Synthetic-Roof-Plan.svg\",\"status\":\"present\",\"text\":\"Synthetic-Roof-Plan.svg drawing Stored and verifiedUsed by the open drawing.\"}]}"
+            },
+            {
+              "id": "saving-a-backup-is-refused-naming-every-missing-file",
+              "pass": true,
+              "text": "2 referenced files cannot be used: Synthetic-Ground-Plan.svg is missing; Synthetic-Site-Survey.svg is missing. Nothing was saved. Restore them from a backup that holds them, or remove what depends on them. | backups 0 -> 0"
+            },
+            {
+              "id": "after-a-reload-the-same-files-are-reported",
+              "pass": true,
+              "text": "2 of 3 referenced files cannot be used: Synthetic-Ground-Plan.svg is missing; Synthetic-Site-Survey.svg is missing."
+            },
+            {
+              "id": "no-unexpected-browser-errors",
+              "pass": true,
+              "text": ""
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "Project backups: the three referenced drawings, stored and verified",
+      "file": "runs/desktop-1280x800/01-all-referenced-files-present.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 117595,
+      "sha256": "9ae336b19ef00929d52d3908bfd959f9799aa35e8504a16cdd0097298d62e59d"
+    },
+    {
+      "kind": "after two originals are gone: both reported missing, by name, with what uses them",
+      "file": "runs/desktop-1280x800/02-two-files-missing.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 119363,
+      "sha256": "aa7104713d723630f7317cc236ab79d8ffbbb9b2a0e54c00fc21c3c45e587f1a"
+    },
+    {
+      "kind": "Save project backup refused, naming both missing files; no backup added",
+      "file": "runs/desktop-1280x800/03-backup-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 117961,
+      "sha256": "e1a152ac4ee8545ff9a5cb7a31730b6945813de2105830395cbacc201fe8befb"
+    },
+    {
+      "kind": "Project backups: the three referenced drawings, stored and verified",
+      "file": "runs/tablet-834x1112/01-all-referenced-files-present.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 97350,
+      "sha256": "3781f174400cd7143db0334cdfa0791e3e9fa092e21844eca34f7d493880036b"
+    },
+    {
+      "kind": "after two originals are gone: both reported missing, by name, with what uses them",
+      "file": "runs/tablet-834x1112/02-two-files-missing.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 99003,
+      "sha256": "8b93a003e2653280fe9500683886c0ca67f3e682b70a12b9d30e3a3bb1844153"
+    },
+    {
+      "kind": "Save project backup refused, naming both missing files; no backup added",
+      "file": "runs/tablet-834x1112/03-backup-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 106405,
+      "sha256": "8e67a48fc1d0c5f2eae19295548e974945e978d2d4e6d5a81afb7f9179bbd838"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "three-drawings-are-in-the-project",
+          "pass": true,
+          "text": "Synthetic-Ground-Plan.svg, Synthetic-Site-Survey.svg, Synthetic-Roof-Plan.svg"
+        },
+        {
+          "id": "all-referenced-files-are-listed-as-stored-and-verified",
+          "pass": true,
+          "text": "{\"summary\":\"All 3 referenced files are stored on this device and match their recorded identity.\",\"state\":\"ok\",\"files\":[{\"name\":\"Synthetic-Ground-Plan.svg\",\"status\":\"present\",\"text\":\"Synthetic-Ground-Plan.svg drawing Stored and verifiedUsed by its saved workspace (scale and view).\"},{\"name\":\"Synthetic-Site-Survey.svg\",\"status\":\"present\",\"text\":\"Synthetic-Site-Survey.svg drawing Stored and verifiedUsed by its saved workspace (scale and view).\"},{\"name\":\"Synthetic-Roof-Plan.svg\",\"status\":\"present\",\"text\":\"Synthetic-Roof-Plan.svg drawing Stored and verifiedUsed by the open drawing.\"}]}"
+        },
+        {
+          "id": "the-open-drawing-is-named-as-a-dependant",
+          "pass": true,
+          "text": "Synthetic-Roof-Plan.svg drawing Stored and verifiedUsed by the open drawing."
+        },
+        {
+          "id": "both-missing-files-are-reported-by-name",
+          "pass": true,
+          "text": "{\"summary\":\"2 of 3 referenced files cannot be used: Synthetic-Ground-Plan.svg is missing; Synthetic-Site-Survey.svg is missing.\",\"state\":\"problems\",\"files\":[{\"name\":\"Synthetic-Ground-Plan.svg\",\"status\":\"missing\",\"text\":\"Synthetic-Ground-Plan.svg drawing MissingUsed by its saved workspace (scale and view).\"},{\"name\":\"Synthetic-Site-Survey.svg\",\"status\":\"missing\",\"text\":\"Synthetic-Site-Survey.svg drawing MissingUsed by its saved workspace (scale and view).\"},{\"name\":\"Synthetic-Roof-Plan.svg\",\"status\":\"present\",\"text\":\"Synthetic-Roof-Plan.svg drawing Stored and verifiedUsed by the open drawing.\"}]}"
+        },
+        {
+          "id": "saving-a-backup-is-refused-naming-every-missing-file",
+          "pass": true,
+          "text": "2 referenced files cannot be used: Synthetic-Ground-Plan.svg is missing; Synthetic-Site-Survey.svg is missing. Nothing was saved. Restore them from a backup that holds them, or remove what depends on them. | backups 0 -> 0"
+        },
+        {
+          "id": "after-a-reload-the-same-files-are-reported",
+          "pass": true,
+          "text": "2 of 3 referenced files cannot be used: Synthetic-Ground-Plan.svg is missing; Synthetic-Site-Survey.svg is missing."
+        },
+        {
+          "id": "no-unexpected-browser-errors",
+          "pass": true,
+          "text": ""
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "three-drawings-are-in-the-project",
+          "pass": true,
+          "text": "Synthetic-Ground-Plan.svg, Synthetic-Site-Survey.svg, Synthetic-Roof-Plan.svg"
+        },
+        {
+          "id": "all-referenced-files-are-listed-as-stored-and-verified",
+          "pass": true,
+          "text": "{\"summary\":\"All 3 referenced files are stored on this device and match their recorded identity.\",\"state\":\"ok\",\"files\":[{\"name\":\"Synthetic-Ground-Plan.svg\",\"status\":\"present\",\"text\":\"Synthetic-Ground-Plan.svg drawing Stored and verifiedUsed by its saved workspace (scale and view).\"},{\"name\":\"Synthetic-Site-Survey.svg\",\"status\":\"present\",\"text\":\"Synthetic-Site-Survey.svg drawing Stored and verifiedUsed by its saved workspace (scale and view).\"},{\"name\":\"Synthetic-Roof-Plan.svg\",\"status\":\"present\",\"text\":\"Synthetic-Roof-Plan.svg drawing Stored and verifiedUsed by the open drawing.\"}]}"
+        },
+        {
+          "id": "the-open-drawing-is-named-as-a-dependant",
+          "pass": true,
+          "text": "Synthetic-Roof-Plan.svg drawing Stored and verifiedUsed by the open drawing."
+        },
+        {
+          "id": "both-missing-files-are-reported-by-name",
+          "pass": true,
+          "text": "{\"summary\":\"2 of 3 referenced files cannot be used: Synthetic-Ground-Plan.svg is missing; Synthetic-Site-Survey.svg is missing.\",\"state\":\"problems\",\"files\":[{\"name\":\"Synthetic-Ground-Plan.svg\",\"status\":\"missing\",\"text\":\"Synthetic-Ground-Plan.svg drawing MissingUsed by its saved workspace (scale and view).\"},{\"name\":\"Synthetic-Site-Survey.svg\",\"status\":\"missing\",\"text\":\"Synthetic-Site-Survey.svg drawing MissingUsed by its saved workspace (scale and view).\"},{\"name\":\"Synthetic-Roof-Plan.svg\",\"status\":\"present\",\"text\":\"Synthetic-Roof-Plan.svg drawing Stored and verifiedUsed by the open drawing.\"}]}"
+        },
+        {
+          "id": "saving-a-backup-is-refused-naming-every-missing-file",
+          "pass": true,
+          "text": "2 referenced files cannot be used: Synthetic-Ground-Plan.svg is missing; Synthetic-Site-Survey.svg is missing. Nothing was saved. Restore them from a backup that holds them, or remove what depends on them. | backups 0 -> 0"
+        },
+        {
+          "id": "after-a-reload-the-same-files-are-reported",
+          "pass": true,
+          "text": "2 of 3 referenced files cannot be used: Synthetic-Ground-Plan.svg is missing; Synthetic-Site-Survey.svg is missing."
+        },
+        {
+          "id": "no-unexpected-browser-errors",
+          "pass": true,
+          "text": ""
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-10-29T12:17:40.696Z"
+}

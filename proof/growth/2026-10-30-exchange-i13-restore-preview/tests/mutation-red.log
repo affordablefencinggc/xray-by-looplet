@@ -1,0 +1,287 @@
+✔ an external DXF is previewed as reference geometry: what it holds, its extent, what was skipped and what it replaces (16.8169ms)
+✔ an unchanged X-Ray DXF is previewed as the design it restores (23.8353ms)
+✔ previewing changes nothing: the current design and the candidate are left as they were (1.7695ms)
+✔ the import confirmation carries the drawn preview, and the dialog shows it above the two choices (1.1001ms)
+✔ after an import is confirmed the CAD footer is usable again: its busy state is cleared by identity, not only while the revision is unchanged (0.5217ms)
+✔ the preview counts read as words: one circle, two lines (9.4064ms)
+✔ the confirmation sentence does not repeat the counts or the skipped list; the preview lists what the file could not bring, not what the DWG conversion reported (0.4085ms)
+✔ the extent covers a circle's full diameter, not only its centre (0.6454ms)
+✖ a design backup restore previews the incoming model and the current design before confirmation (3.1935ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 8
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 506.3183
+
+✖ failing tests:
+
+test at src\studio\architect\importPreview.test.ts:95:1
+✖ a design backup restore previews the incoming model and the current design before confirmation (3.1935ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /confirmDesign\(\s*"Review the design backup before replacing the current design\.",\s*previewDetails/. Input:
+  
+  'import { AdjustableTopRow } from "../AdjustableTopRow";\r\n' +
+    'import { useDesignConfirmation } from "./useDesignConfirmation";\r\n' +
+    'import { historyKeyAllowed } from "./historyKeys.ts";\r\n' +
+    'import { SyncDesignMaterials } from "./SyncDesignMaterials";\r\n' +
+    'import { prepareArchitectEdits, prepareArchitectElements, registerArchitectController } from "../assistant/architectBridge.ts";\r\n' +
+    'import { ArchitectAi } from "./ArchitectAi";\r\n' +
+    'import { AlterationStagePreview } from "./AlterationStagePreview";\r\n' +
+    'import { ArchitectSheets } from "./ArchitectSheets";\r\n' +
+    'import { tableCsv, type Table } from "../tabular";\r\n' +
+    'import { designQuantitiesTable, openingScheduleTable } from "./designTables";\r\n' +
+    'import { ArchitectCadExchange } from "./ArchitectCadExchange";\r\n' +
+    'import { designBackupPreview } from "./importPreview.ts";\r\n' +
+    'import {\r\n' +
+    '  useEffect,\r\n' +
+    '  useId,\r\n' +
+    '  useMemo,\r\n' +
+    '  useRef,\r\n' +
+    '  useState,\r\n' +
+    '  type KeyboardEvent as ReactKeyboardEvent,\r\n' +
+    '  type PointerEvent as ReactPointerEvent,\r\n' +
+    '} from "react";\r\n' +
+    'import {\r\n' +
+    '  MousePointer2,\r\n' +
+    '  PenTool,\r\n' +
+    '  DoorOpen,\r\n' +
+    '  AppWindow,\r\n' +
+    '  Layers,\r\n' +
+    '  Home,\r\n' +
+    '  Undo2,\r\n' +
+    '  Redo2,\r\n' +
+    '  Maximize,\r\n' +
+    '  Download,\r\n' +
+    '  Upload,\r\n' +
+    '  Plus,\r\n' +
+    '  Save,\r\n' +
+    '  Scissors,\r\n' +
+    '  MoveHorizontal,\r\n' +
+    '  FlipHorizontal,\r\n' +
+    '} from "lucide-react";\r\n' +
+    'import { useStudio } from "../store";\r\n' +
+    'import {\r\n' +
+    '  emptyProject,\r\n' +
+    '  demonstration,\r\n' +
+    '  validateProject,\r\n' +
+    '  revise,\r\n' +
+    '  removeEntity,\r\n' +
+    '  newWall,\r\n' +
+    '  uuid,\r\n' +
+    '  distance,\r\n' +
+    '  projectPoint,\r\n' +
+    '  add,\r\n' +
+    '  sub,\r\n' +
+    '  mul,\r\n' +
+    '  unit,\r\n' +
+    '  type Point,\r\n' +
+    '  type ArchitectProject,\r\n' +
+    '} from "./model";\r\n' +
+    'import { architectKey, loadArchitect, saveArchitect, type ArchitectSession } from "./persistence";\r\n' +
+    'import {\r\n' +
+    '  loadArchitectHistory,\r\n' +
+    '  saveArchitectHistory,\r\n' +
+    '  MAX_ARCHITECT_HISTORY_STEPS,\r\n' +
+    '} from "./history.ts";\r\n' +
+    'import { describeArchitectChange, roomBoundariesChanged, wallDeletionEffects } from "./editingFeedback.ts";\r\n' +
+    'import { combineSelection, describeSelection, entityLabel, rectOf, selectInRect } from "./selection.ts";\r\n' +
+    'import { anchorAt, dimensionsFollowing } from "./dimensionAnchors.ts";\r\n' +
+    'import { describeDesignError } from "./designProblems.ts";\r\n' +
+    'import {\r\n' +
+    '  snapPoint,\r\n' +
+    '  constrainPoint,\r\n' +
+    '  parseTypedEntry,\r\n' +
+    '  SNAP_KINDS,\r\n' +
+    '  offsetSegment,\r\n' +
+    '  mirrorPoint,\r\n' +
+    '  trimSegment,\r\n' +
+    '  extendSegment,\r\n' +
+    '  fillet,\r\n' +
+    '  type SnapKind,\r\n' +
+    '} from "./precision";\r\n' +
+    'import { primitives, projectBounds, type View } from "./drawing";\r\n' +
+    'import { rooms, designQuantities } from "./geometry";\r\n' +
+    'import { designAssemblyBreakdown } from "./assemblyBreakdown";\r\n' +
+    'import { modelLineProvenance, modelProvenanceSummary, registerStatusLabel } from "./quantityProvenance";\r\n' +
+    'import { restoreMaterialDatabase } from "../projectMaterialsPersistence";\r\n' +
+    'import type { ProjectMaterials } from "../construction/projectMaterials";\r\n' +
+    'import { DrawingPrimitives } from "./DrawingPrimitives";\r\n' +
+    'import { unusedBoundaryName, unusedGridLabel, unusedOpeningTag } from "./entityNames.ts";\r\n' +
+    'import { Architect3D } from "./Architect3D";\r\n' +
+    "import { PlanModelSplit } from './PlanModelSplit';\r\n" +
+    'import { ArchitectInspector, NumberField } from "./ArchitectInspector";\r\n' +
+    'import { revealCanvas } from "../orbitKeyboard";\r\n' +
+    'import { KEYBOARD_DESIGN_HELP, describeDesignCursor, designPlacementHead, keyboardIntent, planToScreen, stepPlanPoint, type DesignPlacementState } from "../canvasKeyboard.ts";\r\n' +
+    'import "../canvasKeyboard.css";\r\n' +
+    'import "./architect.css";\r\n' +
+    'import { projectNameLabel } from "../projectIdentity";\r\n' +
+    'type Tool =\r\n' +
+    '  | "select"\r\n' +
+    '  | "wall"\r\n' +
+    '  | "door"\r\n' +
+    '  | "window"\r\n' +
+    '  | "slab"\r\n' +
+    '  | "roof"\r\n' +
+    '  | "line"\r\n' +
+    '  | "circle"\r\n' +
+    '  | "dimension"\r\n' +
+    '  | "freedim"\r\n' +
+    '  | "room"\r\n' +
+    '  | "section"\r\n' +
+    '  | "grid";\r\n' +
+    'const toolNames: Record<Tool, string> = {\r\n' +
+    '  select: "Select",\r\n' +
+    '  wall: "Wall",\r\n' +
+    '  door: "Door",\r\n' +
+    '  window: "Window",\r\n' +
+    '  slab: "Slab",\r\n' +
+    '  roof: "Roof",\r\n' +
+    '  line: "Line",\r\n' +
+    '  circle: "Circle",\r\n' +
+    '  dimension: "Dimension",\r\n' +
+    '  freedim: "Free dimension",\r\n' +
+    '  room: "Room tag",\r\n' +
+    '  section: "Section",\r\n' +
+    '  grid: "Grid",\r\n' +
+    '};\r\n' +
+    'function download(data: string, name: string, type = "application/json") {\r\n' +
+    '  const url = URL.createObjectURL(new Blob([data], { type })),\r\n' +
+    '    a = document.createElement("a");\r\n' +
+    '  a.href = url;\r\n' +
+    '  a.download = name;\r\n' +
+    '  a.click();\r\n' +
+    '  setTimeout(() => URL.revokeObjectURL(url), 1000);\r\n' +
+    '}\r\n' +
+    '/** I-09: an XLSX copy of a typed table. The workbook library loads only when someone asks for a workbook. */\r\n' +
+    'async function downloadXlsx(sheets: { name: string; table: Table }[], name: string) {\r\n' +
+    '  const { tableXlsx } = await import("../tabularXlsx");\r\n' +
+    '  const bytes = tableXlsx(sheets);\r\n' +
+    '  const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })),\r\n' +
+    '    a = document.createElement("a");\r\n' +
+    '  a.href = url;\r\n' +
+    '  a.download = name;\r\n' +
+    '  a.click();\r\n' +
+    '  setTimeout(() => URL.revokeObjectURL(url), 1000);\r\n' +
+    '}\r\n' +
+    'function loadBrowserArchitect(jobId: string): ArchitectSession {\r\n' +
+    '  try { return loadArchitect(jobId, window.localStorage); }\r\n' +
+    '  catch (error) {\r\n' +
+    '    return { value: emptyProject(jobId), raw: null, blocked: true,\r\n' +
+    '      error: "Saved design storage is unavailable. Editing and autosave are blocked. " + (error instanceof Error ? error.message : String(error)) };\r\n' +
+    '  }\r\n' +
+    '}\r\n' +
+    '\r\n' +
+    '/**\r\n' +
+    ' * A workspace render may receive a new Studio job before its project-scoped\r\n' +
+    ' * browser session has been restored. Never treat the prior session as content\r\n' +
+    ' * for the new job during that transition.\r\n' +
+    ' */\r\n' +
+    'export function architectSessionForJob<T extends { value: { id: string } }>(\r\n' +
+    '  session: T | null | undefined,\r\n' +
+    '  jobId: string,\r\n' +
+    '): T | null {\r\n' +
+    '  return session && session.value.id === jobId ? session : null;\r\n' +
+    '}\r\n' +
+    '\r\n' +
+    'export function ArchitectWorkspace() {\r\n' +
+    '  const { confirmDesign, confirmation } = useDesignConfirmation();\r\n' +
+    '  const jobId = useStudio((s) => s.job.id),\r\n' +
+    '    projectName = useStudio((s) => s.job.name),\r\n' +
+    '    [session, setSession] = useState<ArchitectSession>(() => ({\r\n' +
+    '      value: emptyProject(jobId),\r\n' +
+    '      raw: null,\r\n' +
+    '      blocked: true,\r\n' +
+    '      error: null,\r\n' +
+    '    })),\r\n' +
+    '    [ready, setReady] = useState(false),\r\n' +
+    '    [tool, setTool] = useState<Tool>("select"),\r\n' +
+    '    [selection, setSelection] = useState<string[]>([]),\r\n' +
+    '    [levelId, setLevelId] = useState(""),\r\n' +
+    '    [view, setView] = useState<View>("plan"),\r\n' +
+    '    [panel, setPanel] = useState<"draw" | "schedule" | "materials" | "sheets" | "ai">("draw"),\r\n' +
+    '    [show3D, setShow3D] = useState(true),\r\n' +
+    '    [showRoof, setShowRoof] = useState(true),\r\n' +
+    '    [allLevels, setAllLevels] = useState(false),\r\n' +
+    '    [fitToken, setFitToken] = useState(0),\r\n' +
+    '    [error, setError] = useState<string | null>(null),\r\n' +
+    '    [notice, setNotice] = useState(""),\r\n' +
+    '    [anchor, setAnchor] = useState<Point | null>(null),\r\n' +
+    '    [points, setPoints] = useState<Point[]>([]),\r\n' +
+    '    [cursor, setCursor] = useState<Point>([0, 0]),\r\n' +
+    '    [snapKind, setSnapKind] = useState<string | null>(null),\r\n' +
+    '    [tracking, setTracking] = useState<"free" | "ortho" | "polar">("ortho"),\r\n' +
+    '    [angle, setAngle] = useState(45),\r\n' +
+    '    [length, setLength] = useState(""),\r\n' +
+    '    [snaps, setSnaps] = useState<SnapKind[]>(SNAP_KINDS),\r\n' +
+    '    [viewBox, setViewBox] = useState([-1500, -1500, 12000, 9000]),\r\n' +
+    '    [operationDistance, setOperationDistance] = useState(1500),\r\n' +
+    '    [boundary, setBoundary] = useState(""),\r\n' +
+    '    [gridAxis, setGridAxis] = useState<"x" | "y">("x"),\r\n' +
+    '    [deleteRequest, setDeleteRequest] = useState(0),\r\n' +
+    '    [marquee, setMarquee] = useState<{ a: Point; b: Point } | null>(null);\r\n' +
+    '  // C-07: a selection is a list of ids. One object selected is the single selection the screens have always had (`selected`); several are edited together by the inspector selection panel.\r\n' +
+    '  const selected = selection.length === 1 ? selection[0] : null;\r\n' +
+    '  const setSelected = (id: string | null) => setSelection(id ? [id] : []);\r\n' +
+    '  const selectionSet = useMemo(() => new Set(selection), [selection]);\r\n' +
+    '  /** A press on the plan in the Select tool is a click or the start of a marquee; which it was is known when the pointer has moved or is released. */\r\n' +
+    '  const gesture = useRef<{ start: Point; startClient: [number, number]; target: string | null; how: "replace" | "add" | "toggle"; dragging: boolean } | null>(null);\r\n' +
+    '  const svg = useRef<SVGSVGElement>(null),\r\n' +
+    '    restore = useRef<HTMLInputElement>(null),\r\n' +
+    '    undo = useRef<ArchitectProject[]>([]),\r\n' +
+    '    redo = useRef<ArchitectProject[]>([]),\r\n' +
+    '    sessionRef = useRef(session);\r\n' +
+    '  sessionRef.current = session;\r\n' +
+    '  const activeSession = architectSessionForJob(session, jobId);\r\n' +
+    '  // The fallback keeps pre-render hooks safe; the render boundary below keeps\r\n' +
+    '  // every visible Design surface hidden until the matching session is ready.\r\n' +
+    '  const p = activeSession?.value ?? emptyProject(jobId);\r\n' +
+    '  const previousForUndo = undo.current.at(-1);\r\n' +
+    '  const nextForRedo = redo.current.at(-1);\r\n' +
+    '  const undoLabel = previousForUndo ? describeArchitectChange(previousForUndo, p) : "last design change";\r\n' +
+    '  const redoLabel = nextForRedo ? describeArchitectChange(p, nextForRedo) : "last undone change";\r\n' +
+    '  useEffect(() => {\r\n' +
+    '    // A nested Project Library switch preserves this component instance. Clear\r\n' +
+    '    // every in-progress drawing and visible status before the replacement\r\n' +
+    '    // project becomes interactive.\r\n' +
+    '    setSelected(null);\r\n' +
+    '    setError(null);\r\n' +
+    '    setNotice("");\r\n' +
+    '    setAnchor(null);\r\n' +
+    '    setPoints([]);\r\n' +
+    '    setCursor([0, 0]);\r\n' +
+    '    setSnapKind(null);\r\n' +
+    '    setLength("");\r\n' +
+    '    setBoundary("");\r\n' +
+    '    setTool("select");\r\n' +
+    '    setView("plan");\r\n' +
+    '    setPanel("draw");\r\n' +
+    '    setViewBox([-1500, -1500, 12000, 9000]);\r\n' +
+    '    const s = loadBrowserArchitect(jobId);\r\n' +
+    '    // Delayed callbacks must see the new session identity even before the\r\n' +
+    '    // following state update has rendered.\r\n' +
+    '    sessionRef.current = s;\r\n' +
+    '    setSession(s);\r\n' +
+    '    setLevelId(s.value.levels[0].id);\r\n' +
+    '    setReady(true);\r\n' +
+    '    const restoredHistory = loadArchitectHistory(s.value, window.localStorage);\r\n' +
+    '    undo.current = restoredHistory.undo;\r\n' +
+    '    redo.current = restoredHistory.redo;\r\n' +
+    '  }, [jobId]);\r\n' +
+    '  useEffect(() => {\r\n' +
+    '    const listener = (e: StorageEvent) => {\r\n' +
+    '      if (\r\n' +
+    '        e.key === "xray:architect:v1:" + encodeURIComponent(jobId) &&\r\n' +
+    '        e.ne'... 67481 more characters
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-1/src/studio/architect/importPreview.test.ts:119:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'import { AdjustableTopRow } from "../AdjustableTopRow";\r\nimport { useDesignConfirmation } from "./useDesignConfirmation";\r\nimport { historyKeyAllowed } from "./historyKeys.ts";\r\nimport { SyncDesignMaterials } from "./SyncDesignMaterials";\r\nimport { prepareArchitectEdits, prepareArchitectElements, registerArchitectController } from "../assistant/architectBridge.ts";\r\nimport { ArchitectAi } from "./ArchitectAi";\r\nimport { AlterationStagePreview } from "./AlterationStagePreview";\r\nimport { ArchitectSheets } from "./ArchitectSheets";\r\nimport { tableCsv, type Table } from "../tabular";\r\nimport { designQuantitiesTable, openingScheduleTable } from "./designTables";\r\nimport { ArchitectCadExchange } from "./ArchitectCadExchange";\r\nimport { designBackupPreview } from "./importPreview.ts";\r\nimport {\r\n  useEffect,\r\n  useId,\r\n  useMemo,\r\n  useRef,\r\n  useState,\r\n  type KeyboardEvent as ReactKeyboardEvent,\r\n  type PointerEvent as ReactPointerEvent,\r\n} from "react";\r\nimport {\r\n  MousePointer2,\r\n  PenTool,\r\n  DoorOpen,\r\n  AppWindow,\r\n  Layers,\r\n  Home,\r\n  Undo2,\r\n  Redo2,\r\n  Maximize,\r\n  Download,\r\n  Upload,\r\n  Plus,\r\n  Save,\r\n  Scissors,\r\n  MoveHorizontal,\r\n  FlipHorizontal,\r\n} from "lucide-react";\r\nimport { useStudio } from "../store";\r\nimport {\r\n  emptyProject,\r\n  demonstration,\r\n  validateProject,\r\n  revise,\r\n  removeEntity,\r\n  newWall,\r\n  uuid,\r\n  distance,\r\n  projectPoint,\r\n  add,\r\n  sub,\r\n  mul,\r\n  unit,\r\n  type Point,\r\n  type ArchitectProject,\r\n} from "./model";\r\nimport { architectKey, loadArchitect, saveArchitect, type ArchitectSession } from "./persistence";\r\nimport {\r\n  loadArchitectHistory,\r\n  saveArchitectHistory,\r\n  MAX_ARCHITECT_HISTORY_STEPS,\r\n} from "./history.ts";\r\nimport { describeArchitectChange, roomBoundariesChanged, wallDeletionEffects } from "./editingFeedback.ts";\r\nimport { combineSelection, describeSelection, entityLabel, rectOf, selectInRect } from "./selection.ts";\r\nimport { anchorAt, dimensionsFollowing } from "./dimensionAnchors.ts";\r\nimport { describeDesignError } from "./designProblems.ts";\r\nimport {\r\n  snapPoint,\r\n  constrainPoint,\r\n  parseTypedEntry,\r\n  SNAP_KINDS,\r\n  offsetSegment,\r\n  mirrorPoint,\r\n  trimSegment,\r\n  extendSegment,\r\n  fillet,\r\n  type SnapKind,\r\n} from "./precision";\r\nimport { primitives, projectBounds, type View } from "./drawing";\r\nimport { rooms, designQuantities } from "./geometry";\r\nimport { designAssemblyBreakdown } from "./assemblyBreakdown";\r\nimport { modelLineProvenance, modelProvenanceSummary, registerStatusLabel } from "./quantityProvenance";\r\nimport { restoreMaterialDatabase } from "../projectMaterialsPersistence";\r\nimport type { ProjectMaterials } from "../construction/projectMaterials";\r\nimport { DrawingPrimitives } from "./DrawingPrimitives";\r\nimport { unusedBoundaryName, unusedGridLabel, unusedOpeningTag } from "./entityNames.ts";\r\nimport { Architect3D } from "./Architect3D";\r\nimport { PlanModelSplit } from \'./PlanModelSplit\';\r\nimport { ArchitectInspector, NumberField } from "./ArchitectInspector";\r\nimport { revealCanvas } from "../orbitKeyboard";\r\nimport { KEYBOARD_DESIGN_HELP, describeDesignCursor, designPlacementHead, keyboardIntent, planToScreen, stepPlanPoint, type DesignPlacementState } from "../canvasKeyboard.ts";\r\nimport "../canvasKeyboard.css";\r\nimport "./architect.css";\r\nimport { projectNameLabel } from "../projectIdentity";\r\ntype Tool =\r\n  | "select"\r\n  | "wall"\r\n  | "door"\r\n  | "window"\r\n  | "slab"\r\n  | "roof"\r\n  | "line"\r\n  | "circle"\r\n  | "dimension"\r\n  | "freedim"\r\n  | "room"\r\n  | "section"\r\n  | "grid";\r\nconst toolNames: Record<Tool, string> = {\r\n  select: "Select",\r\n  wall: "Wall",\r\n  door: "Door",\r\n  window: "Window",\r\n  slab: "Slab",\r\n  roof: "Roof",\r\n  line: "Line",\r\n  circle: "Circle",\r\n  dimension: "Dimension",\r\n  freedim: "Free dimension",\r\n  room: "Room tag",\r\n  section: "Section",\r\n  grid: "Grid",\r\n};\r\nfunction download(data: string, name: string, type = "application/json") {\r\n  const url = URL.createObjectURL(new Blob([data], { type })),\r\n    a = document.createElement("a");\r\n  a.href = url;\r\n  a.download = name;\r\n  a.click();\r\n  setTimeout(() => URL.revokeObjectURL(url), 1000);\r\n}\r\n/** I-09: an XLSX copy of a typed table. The workbook library loads only when someone asks for a workbook. */\r\nasync function downloadXlsx(sheets: { name: string; table: Table }[], name: string) {\r\n  const { tableXlsx } = await import("../tabularXlsx");\r\n  const bytes = tableXlsx(sheets);\r\n  const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })),\r\n    a = document.createElement("a");\r\n  a.href = url;\r\n  a.download = name;\r\n  a.click();\r\n  setTimeout(() => URL.revokeObjectURL(url), 1000);\r\n}\r\nfunction loadBrowserArchitect(jobId: string): ArchitectSession {\r\n  try { return loadArchitect(jobId, window.localStorage); }\r\n  catch (error) {\r\n    return { value: emptyProject(jobId), raw: null, blocked: true,\r\n      error: "Saved design storage is unavailable. Editing and autosave are blocked. " + (error instanceof Error ? error.message : String(error)) };\r\n  }\r\n}\r\n\r\n/**\r\n * A workspace render may receive a new Studio job before its project-scoped\r\n * browser session has been restored. Never treat the prior session as content\r\n * for the new job during that transition.\r\n */\r\nexport function architectSessionForJob<T extends { value: { id: string } }>(\r\n  session: T | null | undefined,\r\n  jobId: string,\r\n): T | null {\r\n  return session && session.value.id === jobId ? session : null;\r\n}\r\n\r\nexport function ArchitectWorkspace() {\r\n  const { confirmDesign, confirmation } = useDesignConfirmation();\r\n  const jobId = useStudio((s) => s.job.id),\r\n    projectName = useStudio((s) => s.job.name),\r\n    [session, setSession] = useState<ArchitectSession>(() => ({\r\n      value: emptyProject(jobId),\r\n      raw: null,\r\n      blocked: true,\r\n      error: null,\r\n    })),\r\n    [ready, setReady] = useState(false),\r\n    [tool, setTool] = useState<Tool>("select"),\r\n    [selection, setSelection] = useState<string[]>([]),\r\n    [levelId, setLevelId] = useState(""),\r\n    [view, setView] = useState<View>("plan"),\r\n    [panel, setPanel] = useState<"draw" | "schedule" | "materials" | "sheets" | "ai">("draw"),\r\n    [show3D, setShow3D] = useState(true),\r\n    [showRoof, setShowRoof] = useState(true),\r\n    [allLevels, setAllLevels] = useState(false),\r\n    [fitToken, setFitToken] = useState(0),\r\n    [error, setError] = useState<string | null>(null),\r\n    [notice, setNotice] = useState(""),\r\n    [anchor, setAnchor] = useState<Point | null>(null),\r\n    [points, setPoints] = useState<Point[]>([]),\r\n    [cursor, setCursor] = useState<Point>([0, 0]),\r\n    [snapKind, setSnapKind] = useState<string | null>(null),\r\n    [tracking, setTracking] = useState<"free" | "ortho" | "polar">("ortho"),\r\n    [angle, setAngle] = useState(45),\r\n    [length, setLength] = useState(""),\r\n    [snaps, setSnaps] = useState<SnapKind[]>(SNAP_KINDS),\r\n    [viewBox, setViewBox] = useState([-1500, -1500, 12000, 9000]),\r\n    [operationDistance, setOperationDistance] = useState(1500),\r\n    [boundary, setBoundary] = useState(""),\r\n    [gridAxis, setGridAxis] = useState<"x" | "y">("x"),\r\n    [deleteRequest, setDeleteRequest] = useState(0),\r\n    [marquee, setMarquee] = useState<{ a: Point; b: Point } | null>(null);\r\n  // C-07: a selection is a list of ids. One object selected is the single selection the screens have always had (`selected`); several are edited together by the inspector selection panel.\r\n  const selected = selection.length === 1 ? selection[0] : null;\r\n  const setSelected = (id: string | null) => setSelection(id ? [id] : []);\r\n  const selectionSet = useMemo(() => new Set(selection), [selection]);\r\n  /** A press on the plan in the Select tool is a click or the start of a marquee; which it was is known when the pointer has moved or is released. */\r\n  const gesture = useRef<{ start: Point; startClient: [number, number]; target: string | null; how: "replace" | "add" | "toggle"; dragging: boolean } | null>(null);\r\n  const svg = useRef<SVGSVGElement>(null),\r\n    restore = useRef<HTMLInputElement>(null),\r\n    undo = useRef<ArchitectProject[]>([]),\r\n    redo = useRef<ArchitectProject[]>([]),\r\n    sessionRef = useRef(session);\r\n  sessionRef.current = session;\r\n  const activeSession = architectSessionForJob(session, jobId);\r\n  // The fallback keeps pre-render hooks safe; the render boundary below keeps\r\n  // every visible Design surface hidden until the matching session is ready.\r\n  const p = activeSession?.value ?? emptyProject(jobId);\r\n  const previousForUndo = undo.current.at(-1);\r\n  const nextForRedo = redo.current.at(-1);\r\n  const undoLabel = previousForUndo ? describeArchitectChange(previousForUndo, p) : "last design change";\r\n  const redoLabel = nextForRedo ? describeArchitectChange(p, nextForRedo) : "last undone change";\r\n  useEffect(() => {\r\n    // A nested Project Library switch preserves this component instance. Clear\r\n    // every in-progress drawing and visible status before the replacement\r\n    // project becomes interactive.\r\n    setSelected(null);\r\n    setError(null);\r\n    setNotice("");\r\n    setAnchor(null);\r\n    setPoints([]);\r\n    setCursor([0, 0]);\r\n    setSnapKind(null);\r\n    setLength("");\r\n    setBoundary("");\r\n    setTool("select");\r\n    setView("plan");\r\n    setPanel("draw");\r\n    setViewBox([-1500, -1500, 12000, 9000]);\r\n    const s = loadBrowserArchitect(jobId);\r\n    // Delayed callbacks must see the new session identity even before the\r\n    // following state update has rendered.\r\n    sessionRef.current = s;\r\n    setSession(s);\r\n    setLevelId(s.value.levels[0].id);\r\n    setReady(true);\r\n    const restoredHistory = loadArchitectHistory(s.value, window.localStorage);\r\n    undo.current = restoredHistory.undo;\r\n    redo.current = restoredHistory.redo;\r\n  }, [jobId]);\r\n  useEffect(() => {\r\n    const listener = (e: StorageEvent) => {\r\n      if (\r\n        e.key === "xray:architect:v1:" + encodeURIComponent(jobId) &&\r\n        e.ne'... 67481 more characters,
+    expected: /confirmDesign\(\s*"Review the design backup before replacing the current design\.",\s*previewDetails/,
+    operator: 'match',
+    diff: 'simple'
+  }

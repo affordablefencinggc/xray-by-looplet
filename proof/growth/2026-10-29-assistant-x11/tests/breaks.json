@@ -1,0 +1,73 @@
+{
+  "tip": "4263aa15f09b8bb3f118b13a2654e8d20dfafe43",
+  "results": [
+    {
+      "kind": "browser",
+      "tag": "no-bound",
+      "file": "src/studio/assistant/useAssistantChat.ts",
+      "what": "the request is not bounded to the cap (the code before this row)",
+      "red": true,
+      "said": "X-11 red run failed as expected at every viewport: desktop-1280x800: desktop-1280x800: only-the-first-request-is-sent: 2 provider request(s) || tablet-834x1112: tablet-834x1112: only-the-first-request-is-sent: 2 provider request(s)"
+    },
+    {
+      "kind": "browser",
+      "tag": "limit-not-sent",
+      "file": "src/studio/assistant/workPacketRuntime.ts",
+      "what": "the bound is worked out but not sent with the request",
+      "red": true,
+      "said": "X-11 red run failed as expected at every viewport: desktop-1280x800: desktop-1280x800: the-first-request-is-bounded-to-the-cap: output limit 32768; harness estimate of its input 26541; cap 30000 || tablet-834x1112: tablet-834x1112: the-first-request-is-bounded-to-the-cap: output limit 32768; harness estimate of its input 26536; cap 30000"
+    },
+    {
+      "kind": "unit",
+      "tag": null,
+      "file": "src/studio/assistant/usageCost.ts",
+      "what": "the tokens already reported are not subtracted",
+      "red": true,
+      "said": "later requests subtract what the provider has already reported"
+    },
+    {
+      "kind": "unit",
+      "tag": null,
+      "file": "src/studio/assistant/usageCost.ts",
+      "what": "the estimated input is not subtracted",
+      "red": true,
+      "said": "the first request of a task is bounded too: the answer may use only what the cap leaves after the estimated input"
+    },
+    {
+      "kind": "unit",
+      "tag": null,
+      "file": "src/studio/assistant/usageCost.ts",
+      "what": "a request that leaves too little is sent anyway",
+      "red": true,
+      "said": "a request that would leave fewer than the minimum answer allowance is not sent, and says why in numbers"
+    },
+    {
+      "kind": "unit",
+      "tag": null,
+      "file": "src/studio/assistant/workPacketRuntime.ts",
+      "what": "the runtime does not bound the request",
+      "red": true,
+      "said": "the runtime bounds every provider request to the cap and saves the bound in the task record"
+    },
+    {
+      "kind": "unit",
+      "tag": null,
+      "file": "src/studio/assistant/workPacketRuntime.ts",
+      "what": "the bound is not saved in the task record",
+      "red": true,
+      "said": "the runtime bounds every provider request to the cap and saves the bound in the task record"
+    },
+    {
+      "kind": "unit",
+      "tag": null,
+      "file": "src/lib/minimaxAi.server.ts",
+      "what": "the MiniMax route ignores the request's output limit",
+      "red": true,
+      "said": "X-11: the output limit the app sends for a capped request reaches the provider as max_tokens"
+    }
+  ],
+  "summary": {
+    "breaks": 8,
+    "red": 8
+  }
+}

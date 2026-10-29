@@ -118,17 +118,51 @@ test("F-05: a task's location is a mark drawn on the project's drawing issue, in
 
 test("F-05: a photo no longer in the project, a mark no longer on the issue and an issue no longer in the register are each said", () => {
   const noPhoto = calculateConstructionForm(form({ punchTasks: [locatedTask()], punchEvidence: [linkedEvidence()] }), projectRecords({ photos: [] }));
+  // Chief point 1 (2026-10-29): evidence that no longer exists proves nothing, so the fingerprint stored when it was chosen is not
+  // used, and a task left with no evidence that counts is not closed.
+  assert.deepEqual(noPhoto.punchList!.counts, { open: 1, "in-progress": 0, closed: 0 });
+  assert.deepEqual(noPhoto.punchList!.photos, []);
   const missing = noPhoto.punchList!.issues.find((issue) => issue.kind === "evidence-photo-missing");
   assert.deepEqual(missing, { kind: "evidence-photo-missing", taskId: "T9", photoId: "ph-1", name: "Synthetic-door-fixed.png" });
-  assert.equal(constructionIssueSentence(missing!), "Task T9's evidence photo Synthetic-door-fixed.png is no longer in the project, so the fingerprint stored when it was chosen is kept instead.");
-  assert.deepEqual(noPhoto.punchList!.photos, []);
+  assert.equal(constructionIssueSentence(missing!), "Task T9's evidence photo Synthetic-door-fixed.png is no longer in the project, so it is not counted as evidence.");
+  assert.deepEqual(noPhoto.punchList!.issues.find((issue) => issue.kind === "closed-task-without-counted-evidence"), { kind: "closed-task-without-counted-evidence", taskId: "T9" });
   const noMark = calculateConstructionForm(form({ punchTasks: [locatedTask()], punchEvidence: [linkedEvidence()] }), projectRecords({ marks: [] }));
   assert.deepEqual(noMark.punchList!.issues.find((issue) => issue.kind === "punch-mark-missing"), { kind: "punch-mark-missing", taskId: "T9", markupEntityKey: "marker:m1" });
   assert.equal(constructionIssueSentence({ kind: "punch-mark-missing", taskId: "T9", markupEntityKey: "marker:m1" }), "Task T9 was located by a mark that is no longer on that drawing issue, so its plan point is not known.");
   const gone = calculateConstructionForm(form({ punchTasks: [locatedTask({ sourceDocumentId: "doc-gone" })], punchEvidence: [linkedEvidence()] }), projectRecords());
   assert.deepEqual(gone.punchList!.issues.find((issue) => issue.kind === "punch-revision-missing"), { kind: "punch-revision-missing", taskId: "T9", documentId: "doc-gone" });
   assert.equal(constructionIssueSentence({ kind: "punch-revision-missing", taskId: "T9", documentId: "doc-gone" }), "Task T9 was located on a drawing issue that is no longer in the project's drawing register.");
-  assert.deepEqual(calculateConstructionForm(form({ punchTasks: [locatedTask()], punchEvidence: [linkedEvidence()] }), EMPTY_PROJECT_RECORDS).punchList!.issues.map((issue) => issue.kind).sort(), ["evidence-photo-missing", "punch-revision-missing"]);
+  assert.deepEqual(calculateConstructionForm(form({ punchTasks: [locatedTask()], punchEvidence: [linkedEvidence()] }), EMPTY_PROJECT_RECORDS).punchList!.issues.map((issue) => issue.kind).sort(), ["closed-task-without-counted-evidence", "evidence-photo-missing", "punch-revision-missing"]);
+});
+
+// Chief point 1 (2026-10-29), after review finding 6: a stored photo counts on the bytes this device holds and has verified against
+// its fingerprint, never on the fingerprint listed in the project's records alone.
+test("F-05 point 1: an evidence photo counts only when this device holds its verified bytes; a task left with no evidence that counts is not closed", () => {
+  const held = calculateConstructionForm(form({ punchTasks: [locatedTask()], punchEvidence: [linkedEvidence()] }), projectRecords({ photos: [photo({ bytes: "verified" })] }));
+  assert.deepEqual(held.punchList!.issues, []);
+  assert.deepEqual(held.punchList!.counts, { open: 0, "in-progress": 0, closed: 1 });
+  assert.equal(held.punchList!.photos.length, 1);
+  const cases = [
+    ["missing", "is not in this device's storage"],
+    ["corrupt", "no longer matches the fingerprint recorded with it"],
+    ["unreadable", "could not be read back and checked on this device"],
+    ["unchecked", "has not yet been checked on this device"],
+  ] as const;
+  for (const [bytes, words] of cases) {
+    const result = calculateConstructionForm(form({ punchTasks: [locatedTask()], punchEvidence: [linkedEvidence()] }), projectRecords({ photos: [photo({ bytes })] }));
+    assert.deepEqual(result.punchList!.counts, { open: 1, "in-progress": 0, closed: 0 }, `${bytes}: the task is not closed`);
+    assert.deepEqual(result.punchList!.photos, [], `${bytes}: the listed fingerprint is not used`);
+    const unverified = result.punchList!.issues.find((issue) => issue.kind === "evidence-photo-unverified");
+    assert.deepEqual(unverified, { kind: "evidence-photo-unverified", taskId: "T9", photoId: "ph-1", name: "Synthetic-door-fixed.png", bytes });
+    assert.equal(constructionIssueSentence(unverified!), `Task T9's evidence photo Synthetic-door-fixed.png ${words}, so it is not counted as evidence.`);
+    const notClosed = result.punchList!.issues.find((issue) => issue.kind === "closed-task-without-counted-evidence");
+    assert.deepEqual(notClosed, { kind: "closed-task-without-counted-evidence", taskId: "T9" });
+    assert.equal(constructionIssueSentence(notClosed!), "Task T9 is marked closed, but none of its evidence counts, so it is counted as open.");
+  }
+  // Typed evidence beside an unverified photo still closes the task; only the photo is not counted.
+  const mixed = calculateConstructionForm(form({ punchTasks: [locatedTask()], punchEvidence: [linkedEvidence(), evidence({ attachmentId: "P2" })] }), projectRecords({ photos: [photo({ bytes: "corrupt" })] }));
+  assert.deepEqual(mixed.punchList!.issues.map((issue) => issue.kind), ["evidence-photo-unverified"]);
+  assert.deepEqual(mixed.punchList!.counts, { open: 0, "in-progress": 0, closed: 1 });
 });
 
 test("F-05: a photo with a recorded capture time uses it; without one the typed capture time is needed", () => {

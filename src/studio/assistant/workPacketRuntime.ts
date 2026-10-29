@@ -17,7 +17,7 @@ import { useAssistantProvider } from './provider';
 import { WORK_PACKET_POLICY } from './workPacket';
 import { WORKFLOW_VERSION, emptyWorkflow, nextToolStep, recordWorkflowResult, completionStep, routingBrief, type RoutingContext } from './workflowRouting';
 import { parseCompletionPreflight, completionStepForObjective, type CompletionRequirement } from './completionPreflight';
-import { addResponseUsage, reportedCapReached } from './usageCost';
+import { addResponseUsage, boundOutputToCap, MIN_CAPPED_OUTPUT_TOKENS, reportedCapReached, utf8InputBound } from './usageCost';
 export { shortInteraction } from './shortInteraction.ts';
 
 function routingContext(snapshot: ProjectSnapshot): RoutingContext {
@@ -71,6 +71,8 @@ export async function beginGovernedWork(projectId: string, objective: string, in
   const instructions = packet.provenance.manualSha256;
   if (uncertain.length) packet.unresolved.push('An earlier work packet has an unconfirmed action. Inspection is allowed; further edits require reconciliation.');
   let journalFailed = false;
+  /** The cap and the reported tokens the last request was prepared under, for the bound a counting route returns with its response. */
+  let capInForce: number | null = null, reportedBefore = 0;
   const write = async (kind: string, payload: unknown) => {
     if (journalFailed) throw Error('Task audit storage failed. Reconcile the durable checkpoint before continuing.');
     try { packet = await saveWorkEvent(packet, kind, payload); notify(packet); }
@@ -90,7 +92,7 @@ export async function beginGovernedWork(projectId: string, objective: string, in
     await write('model-preparation-blocked-source-change', { boundary, modelRequestSent: false });
   };
   return {
-    async prepare(request: AssistantRequest): Promise<AssistantRequest> {
+    async prepare(request: AssistantRequest, cap?: number | null, options: { providerCounts?: boolean } = {}): Promise<AssistantRequest> {
       const liveSnapshot = readPreparationSnapshot();
       assertWorkPacketSourceScope(packet, liveSnapshot);
       packet = refreshWorkPacket(packet, liveSnapshot);
@@ -128,14 +130,47 @@ export async function beginGovernedWork(projectId: string, objective: string, in
         await write('budget-blocked', { nextAction: packet.nextAction });
         throw Error('Task checkpoint saved. This work packet needs a narrower source selection before it can fit safely.');
       }
+      // X-11: with a cap on reported tokens, this request's answer may use only what the cap leaves after the tokens already reported
+      // and this request's own input (the first request of a task included); the provider enforces the output limit sent. The input is
+      // never the app's estimate (review finding 10): a route that counts it with the provider before sending (web Gemini) is given the
+      // tokens the cap still allows and bounds the request itself; otherwise the input is its size in bytes (utf8InputBound).
+      const execution = request.execution ?? DEFAULT_EXECUTION_BUDGET;
+      capInForce = cap ?? null; reportedBefore = packet.tokenUsage?.total ?? 0;
+      if (cap !== null && cap !== undefined && options.providerCounts) {
+        const remainingTokens = cap - reportedBefore;
+        if (remainingTokens < MIN_CAPPED_OUTPUT_TOKENS) {
+          packet = { ...packet, state: 'blocked', nextAction: `Stopped before the next provider request: the provider has reported ${reportedBefore.toLocaleString('en-US')} tokens for this task, which leaves fewer than ${MIN_CAPPED_OUTPUT_TOKENS.toLocaleString('en-US')} of your cap of ${cap.toLocaleString('en-US')}. Nothing was sent. Raise the cap in Assistant settings > Execution limits, or start a smaller task.` };
+          await write('usage-cap-reached', { cap, reportedTokens: reportedBefore, modelRequestSent: false });
+          throw Error(packet.nextAction);
+        }
+        packet = { ...packet, state: 'working' };
+        return { ...request, contents, usageCap: { remainingTokens } };
+      }
+      const inputBound = utf8InputBound({ contents, declarations: request.declarations }, ASSISTANT_SYSTEM_INSTRUCTION);
+      const bound = boundOutputToCap({ cap: cap ?? null, reported: packet.tokenUsage?.total ?? 0, input: inputBound, maxOutput: execution.maxOutputTokens });
+      if (!bound.send) {
+        const limit = cap!.toLocaleString('en-US');
+        packet = { ...packet, state: 'blocked', nextAction: `Stopped before the next provider request: ${bound.reason}. Nothing was sent. Raise the cap of ${limit} in Assistant settings > Execution limits, or start a smaller task.` };
+        await write('usage-cap-reached', { cap, reportedTokens: packet.tokenUsage?.total ?? 0, ...inputBound, modelRequestSent: false });
+        throw Error(packet.nextAction);
+      }
       packet = { ...packet, state: 'working' };
-      return { ...request, contents };
+      if (cap === null || cap === undefined) return { ...request, contents };
+      // The bound and its basis are saved in the task record whether or not it lowered the limit.
+      await write('usage-cap-bound', { cap, reportedTokens: packet.tokenUsage?.total ?? 0, ...inputBound, maxOutputTokens: bound.maxOutputTokens });
+      if (!bound.bounded) return { ...request, contents };
+      const boundedExecution = { ...execution, maxOutputTokens: bound.maxOutputTokens };
+      // The model is told the limit it is actually given.
+      const told = contents.map(content => content === prefix[0] ? { ...content, parts: content.parts.map(part => part.text?.startsWith('Execution settings for this message: ') ? { ...part, text: 'Execution settings for this message: ' + JSON.stringify(boundedExecution) } : part) } : content);
+      return { ...request, contents: told, execution: boundedExecution };
     },
     async dispatchModelRequest<T>(dispatch: () => Promise<T>): Promise<T> {
       return dispatchWorkPacketWithinSourceScope(packet, readPreparationSnapshot, dispatch,
         () => blockStalePreparation('model-dispatch'));
     },
     async response(response: AssistantResponse) {
+      // X-11, review finding 10: a route that counted the input with the provider says how it bounded the request; saved first.
+      if (response.capBound) await write('usage-cap-bound', { cap: capInForce, reportedTokens: reportedBefore, ...response.capBound });
       packet = { ...packet, tokenUsage: addResponseUsage(packet.tokenUsage, response) };
       await write('model-response-unreviewed', response);
     },
@@ -154,6 +189,11 @@ export async function beginGovernedWork(projectId: string, objective: string, in
     /** X-14: an automatic retry after a provider outage is saved in the task record before the wait, so the record shows every attempt. */
     async noteProviderRetry(notice: { attempt: number; of: number; delayMs: number; reason: string }) {
       await write('provider-retry', { attempt: notice.attempt, of: notice.of, delayMs: notice.delayMs, reason: notice.reason, modelRequestSent: false });
+    },
+    /** X-11, review finding 10: a counting route refused the request under the cap; saved in the task record with its basis, as the browser's own refusal is. */
+    async noteCapRefusal(refusal: { basis: string; inputTokens: number; images: number; guaranteed: boolean; remainingTokens: number }, message: string) {
+      packet = { ...packet, state: 'blocked', nextAction: message };
+      await write('usage-cap-reached', { cap: capInForce, reportedTokens: reportedBefore, ...refusal, modelRequestSent: false });
     },
     async reviewFinal(): Promise<CompletionRequirement | null> {
       if (noToolStep) return null; // No tools are declared for this message, so no tool step can be satisfied (D3).

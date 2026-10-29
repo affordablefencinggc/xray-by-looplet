@@ -1,0 +1,190 @@
+{
+  "schema": "xray.r05.pick-every-kind/v1",
+  "baseUrl": "http://127.0.0.1:8137/",
+  "mode": "expected-red",
+  "startedAt": "2026-10-29T18:10:24.632Z",
+  "source": {
+    "commit": "cc3e40ed7a9fc4be721f6495d37b63e5faa476b5",
+    "srcChanges": "M src/studio/SourceBuildingViewer.tsx"
+  },
+  "fixtures": {
+    "pdf": {
+      "path": "public/models/ruffles/source.pdf",
+      "sha256": "7bc2b13848091c42d8601d9acc8d8b8888cff193c32b416c9d61478887864a33"
+    },
+    "model": {
+      "path": "public/models/ruffles/source-building.json",
+      "sha256": "a0f9599211ab89e0f1f48b09e3b97965285ae8d91c9a91c45b75187cc3290dd5"
+    }
+  },
+  "input": "Playwright bundled Chromium headless; real pointer clicks on the canvas at projected points; real clicks on the view buttons and the assumptions summary",
+  "kinds": [
+    "column",
+    "door",
+    "fence",
+    "fixture",
+    "roof",
+    "room",
+    "skylight",
+    "slab",
+    "solar",
+    "trim",
+    "wall",
+    "window"
+  ],
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "picks": [
+        {
+          "kind": "column",
+          "id": "post-0",
+          "view": "opening view",
+          "point": {
+            "x": 589,
+            "y": 632
+          },
+          "heading": "Stone pier",
+          "options": [
+            "Page 13 · traced"
+          ],
+          "shown": {
+            "label": "Page 13",
+            "image": "/models/ruffles/source-page-13.png",
+            "style": {
+              "left": 2.43493,
+              "top": 18.171,
+              "width": 78.0856,
+              "height": 43.8242
+            },
+            "evidenceText": "Evidence referencePage 13 · tracedOutline traced; slab thickness is presentation inference."
+          },
+          "expected": {
+            "label": "Stone pier",
+            "options": [
+              "Page 13 · traced"
+            ],
+            "page": 13,
+            "image": "/models/ruffles/source-page-13.png",
+            "region": {
+              "left": 48.44668345927792,
+              "top": 54.98812351543943,
+              "width": 0.5037783375314862,
+              "height": 0.7125890736342043
+            },
+            "note": "Post location shown; marked porch piers 460 mm wide and 2.2 m high."
+          },
+          "assumptions": {
+            "count": 8,
+            "allShown": true,
+            "sha256Shown": true
+          },
+          "capture": "01-column-post-0.png"
+        }
+      ],
+      "views": [
+        {
+          "view": "opening view",
+          "roof": "true",
+          "cutaway": "false",
+          "projection": "perspective",
+          "visibleParts": 272,
+          "clicks": 0,
+          "picked": [
+            "column:post-0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "picks": [
+        {
+          "kind": "column",
+          "id": "post-0",
+          "view": "opening view",
+          "point": {
+            "x": 436,
+            "y": 798
+          },
+          "heading": "Stone pier",
+          "options": [
+            "Page 13 · traced"
+          ],
+          "shown": {
+            "label": "Page 13",
+            "image": "/models/ruffles/source-page-13.png",
+            "style": {
+              "left": 2.43493,
+              "top": 18.171,
+              "width": 78.0856,
+              "height": 43.8242
+            },
+            "evidenceText": "Evidence referencePage 13 · tracedOutline traced; slab thickness is presentation inference."
+          },
+          "expected": {
+            "label": "Stone pier",
+            "options": [
+              "Page 13 · traced"
+            ],
+            "page": 13,
+            "image": "/models/ruffles/source-page-13.png",
+            "region": {
+              "left": 48.44668345927792,
+              "top": 54.98812351543943,
+              "width": 0.5037783375314862,
+              "height": 0.7125890736342043
+            },
+            "note": "Post location shown; marked porch piers 460 mm wide and 2.2 m high."
+          },
+          "assumptions": {
+            "count": 8,
+            "allShown": true,
+            "sha256Shown": true
+          },
+          "capture": "01-column-post-0.png"
+        }
+      ],
+      "views": [
+        {
+          "view": "opening view",
+          "roof": "true",
+          "cutaway": "false",
+          "projection": "perspective",
+          "visibleParts": 272,
+          "clicks": 0,
+          "picked": [
+            "column:post-0"
+          ]
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "runs-kinds-red/desktop-1280x800/01-column-post-0.png",
+      "label": "Pointer pick on a column (post-0) in the opening view: the inspector names it and shows its referenced sheet and region",
+      "bytes": 202742,
+      "sha256": "fd1d175afe68164902d4e703a7a760e1312a7fe5d2272faea74264c5da948c85"
+    },
+    {
+      "file": "runs-kinds-red/tablet-834x1112/01-column-post-0.png",
+      "label": "Pointer pick on a column (post-0) in the opening view: the inspector names it and shows its referenced sheet and region",
+      "bytes": 242521,
+      "sha256": "e9c046d279666b51dc442bae29627b169dceac1a24085ca270bc254054ee0e4b"
+    }
+  ],
+  "failures": [
+    {
+      "viewport": "desktop-1280x800",
+      "error": "post-0: region left 2.43493 vs 48.44668345927792"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "error": "post-0: region left 2.43493 vs 48.44668345927792"
+    }
+  ],
+  "browserErrors": [],
+  "finishedAt": "2026-10-29T18:11:00.332Z",
+  "result": "RED-AS-EXPECTED"
+}

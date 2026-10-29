@@ -20,8 +20,10 @@ import { ElectricalDraftPanel } from './electrical/ElectricalDraftPanel';
 import { useElectricalContainmentPlan } from './electrical/containmentPlanContext.ts';
 import { electricalFormSchema, createEmptyElectricalForm } from './electrical/electricalForm';
 import { industrySourceRecordsFrom } from './sourceBinding.ts';
-import { industryProjectRecordsFrom } from './projectRecords.ts';
+import { checkProjectDocumentFiles, industryProjectRecordsFrom, type ProjectFileReadback } from './projectRecords.ts';
 import { industryProjectTakeoffFrom, takeoffSourceReady } from './projectTakeoff.ts';
+import { classificationUse } from '../takeoffClassification.ts';
+import { createBrowserPlanStore, readVerifiedProjectPlan } from '../documents';
 import { useStudio } from '../store';
 import type { IndustryDraftId } from './draftStorage';
 import { OPEN_WORKSHEET_EVENT, readIndustryChoice, writeIndustryChoice } from './industryChoice';
@@ -65,9 +67,50 @@ export function IndustryDraftWorkbench({ projectId, projectName, documents, acti
   const construction = industry === 'construction';
   const job = useStudio(s => s.job);
   const takeoffReady = useStudio(s => takeoffSourceReady(s));
+  // T-15: which takeoff items use each classification, so the Quantity classification worksheet does not remove one in use.
+  const classificationInUse = useMemo(() => classificationUse(job.takeoffItems ?? []), [job.takeoffItems]);
+  // Review finding 6: a supporting document counts only by the file this device holds, read back and hashed here, and a photo
+  // only by its bytes as verified when the project opened. Until a file has been read back it is "unchecked" and counts for nothing.
+  const photoStates = useStudio(s => s.assetReadiness.photos);
+  const [documentFiles, setDocumentFiles] = useState<{ key: string; files: Map<string, ProjectFileReadback> } | null>(null);
+  const supportingKey = construction
+    ? JSON.stringify([job.id, (job.supportingDocumentRegister?.entries ?? []).map((entry) => [entry.documentId, entry.sourceSha256]), documents.map((document) => [document.id, document.sha256])])
+    : '';
+  useEffect(() => {
+    if (!construction) return;
+    let cancelled = false;
+    const current = useStudio.getState().job;
+    const ids = (current.supportingDocumentRegister?.entries ?? []).map((entry) => entry.documentId);
+    const store = createBrowserPlanStore();
+    void checkProjectDocumentFiles(ids, async (documentId) => {
+      const revision = current.documents.find((entry) => entry.id === documentId);
+      if (!revision || !store.getReadOnly) return null;
+      const content = await store.getReadOnly(current.id, revision);
+      return content ? new Uint8Array(content.bytes) : null;
+    }).then((files) => { if (!cancelled) setDocumentFiles({ key: supportingKey, files }); });
+    return () => { cancelled = true; };
+  }, [construction, supportingKey]);
+  const checkedFiles = documentFiles?.key === supportingKey ? documentFiles.files : undefined;
   const projectRecords = useMemo(() => construction
-    ? { ...industryProjectRecordsFrom({ sourceDrawingRegister: job.sourceDrawingRegister, supportingDocumentRegister: job.supportingDocumentRegister, documents, workspaces: job, photos: job.photos }), takeoff: industryProjectTakeoffFrom(job, takeoffReady) }
-    : undefined, [construction, job, documents, takeoffReady]);
+    ? { ...industryProjectRecordsFrom({ sourceDrawingRegister: job.sourceDrawingRegister, supportingDocumentRegister: job.supportingDocumentRegister, documents, workspaces: job, photos: job.photos,
+        photoStates: Object.fromEntries(Object.entries(photoStates).map(([id, readiness]) => [id, readiness.state])), ...(checkedFiles ? { documentFiles: checkedFiles } : {}) }),
+      takeoff: industryProjectTakeoffFrom(job, takeoffReady) }
+    : undefined, [construction, job, documents, takeoffReady, photoStates, checkedFiles]);
+  // What this device's own storage holds of the project's files: each one read back and hash-checked against its record.
+  // A file that is missing, unreadable or no longer matches is simply not returned.
+  const checkDeviceCopies = async (documentIds: readonly string[]) => {
+    const current = useStudio.getState().job;
+    const found: Array<{ documentId: string; sha256: string; sizeBytes: string }> = [];
+    for (const documentId of documentIds) {
+      const revision = current.documents.find((entry) => entry.id === documentId);
+      if (!revision) continue;
+      try {
+        const verified = await readVerifiedProjectPlan(current.id, revision);
+        found.push({ documentId, sha256: verified.binary.sha256, sizeBytes: String(verified.binary.sizeBytes) });
+      } catch { /* not held on this device, or no longer matching: left out */ }
+    }
+    return found;
+  };
   const openSourceDocument = async (documentId: string) => {
     await useStudio.getState().selectDocument(documentId);
     useStudio.getState().setPane('measure');
@@ -94,9 +137,9 @@ export function IndustryDraftWorkbench({ projectId, projectName, documents, acti
       </label>
       {industry === 'roofing' && <IndustryDraftHost key={`${projectId}:roofing`} projectId={projectId} projectName={projectName} industry="roofing" schema={roofFormSchema} createEmpty={createEmptyRoofForm} Panel={RoofingDraftPanel} {...records} />}
       {industry === 'hvac' && <IndustryDraftHost key={`${projectId}:hvac`} projectId={projectId} projectName={projectName} industry="hvac" schema={ductFormSchema} createEmpty={createEmptyDuctForm} Panel={HvacDraftPanel} {...records} />}
-      {industry === 'quantity-surveying' && <IndustryDraftHost key={`${projectId}:quantity-surveying`} projectId={projectId} projectName={projectName} industry="quantity-surveying" schema={quantityFormSchema} createEmpty={createEmptyQuantityForm} Panel={QuantityDraftPanel} {...records} />}
+      {industry === 'quantity-surveying' && <IndustryDraftHost key={`${projectId}:quantity-surveying`} projectId={projectId} projectName={projectName} industry="quantity-surveying" schema={quantityFormSchema} createEmpty={createEmptyQuantityForm} Panel={QuantityDraftPanel} classificationInUse={classificationInUse} {...records} />}
       {industry === 'residential-building' && <IndustryDraftHost key={`${projectId}:residential-building`} projectId={projectId} projectName={projectName} industry="residential-building" schema={residentialBuildingFormSchema} createEmpty={createEmptyResidentialBuildingForm} Panel={ResidentialBuildingDraftPanel} {...records} />}
-      {industry === 'construction' && <IndustryDraftHost key={`${projectId}:construction`} projectId={projectId} projectName={projectName} industry="construction" schema={constructionFormSchema} createEmpty={createEmptyConstructionForm} Panel={ConstructionDraftPanel} projectRecords={projectRecords} openSourceDocument={openSourceDocument} {...records} />}
+      {industry === 'construction' && <IndustryDraftHost key={`${projectId}:construction`} projectId={projectId} projectName={projectName} industry="construction" schema={constructionFormSchema} createEmpty={createEmptyConstructionForm} Panel={ConstructionDraftPanel} projectRecords={projectRecords} openSourceDocument={openSourceDocument} checkDeviceCopies={checkDeviceCopies} {...records} />}
       {industry === 'fire' && <IndustryDraftHost key={`${projectId}:fire`} projectId={projectId} projectName={projectName} industry="fire" schema={fireFormSchema} createEmpty={createEmptyFireForm} Panel={FireDraftPanel} {...records} />}
       {industry === 'structural' && <IndustryDraftHost key={`${projectId}:structural`} projectId={projectId} projectName={projectName} industry="structural" schema={structuralFormSchema} createEmpty={createEmptyStructuralForm} Panel={StructuralDraftPanel} {...records} />}
       {industry === 'electrical' && <IndustryDraftHost key={`${projectId}:electrical`} projectId={projectId} projectName={projectName} industry="electrical" schema={electricalFormSchema} createEmpty={createEmptyElectricalForm} Panel={ElectricalDraftPanel} planRoutes={planRoutes} {...records} />}

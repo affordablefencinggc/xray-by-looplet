@@ -397,3 +397,84 @@ describe("studio calibration store", () => {
     assert.equal(useStudio.getState().job.calibrations[0].candidates[0].id, "persisted");
   });
 });
+
+describe("T-02 a second reference, and separate scales across and down in the store", () => {
+  beforeEach(() => resetStore());
+  const state = () => useStudio.getState();
+  const pick = (a: { x: number; y: number }, b: { x: number; y: number }, metres: number, secondReference = false) => {
+    state().startCalibrationCapture(secondReference ? { secondReference: true } : undefined);
+    state().addCalibrationPoint(a);
+    state().addCalibrationPoint(b);
+    state().upsertManualCalibrationCandidate({ coordinateSpace: "source-page-v1", distance: { value: metres, unit: "m" }, provenance: { ...provenance, method: "two-point" } });
+  };
+  // 500 units across are 5 m; 300 units down are 3.09 m: the scan is stretched 3% down the page.
+  const stretchedSheet = () => {
+    pick({ x: 100, y: 100 }, { x: 600, y: 100 }, 5);
+    pick({ x: 100, y: 100 }, { x: 100, y: 400 }, 3.09, true);
+  };
+  const ids: [string, string] = ["manual-sheet-0", "manual-sheet-0-second"];
+
+  it("keeps a second reference beside the first; when they conflict, one scale is refused until the person chooses", () => {
+    stretchedSheet();
+    const calibration = state().currentCalibration;
+    assert.deepEqual(calibration.candidates.map((c) => [c.id, c.provenance.method]), [["manual-sheet-0", "two-point"], ["manual-sheet-0-second", "two-point (second reference)"]]);
+    assert.deepEqual(calibration.conflict?.candidateIds, ids);
+    state().lockCurrentCalibration();
+    assert.equal(state().currentCalibration.locked, false);
+    assert.match(state().calibrationError ?? "", /conflict/i);
+    state().lockCalibrationAxes(ids);
+    const locked = state().currentCalibration;
+    assert.equal(locked.locked, true, state().calibrationError ?? "");
+    assert.ok(Math.abs(locked.axisScales!.x - 0.01) < 1e-15 && Math.abs(locked.axisScales!.y - 0.0103) < 1e-15, JSON.stringify(locked.axisScales));
+    assert.match(state().job.revisionHistory.at(-1)?.summary ?? "", /^Locked separate scales on sheet 1: across 1 unit = 0\.01 m, down 1 unit = 0\.0103 m\.$/);
+    assert.equal(parseFencingJob(JSON.parse(JSON.stringify(state().job))).calibrations[0].axisScales?.candidateIds[1], "manual-sheet-0-second", "kept through a save and load");
+  });
+
+  it("a run, an area and a trace on that sheet use both scales", () => {
+    stretchedSheet();
+    state().lockCalibrationAxes(ids);
+    state().setTool("length");
+    state().addPoint({ x: 0, y: 0 });
+    state().addPoint({ x: 300, y: 400 });
+    state().commitPending();
+    const run = state().job.runs[0];
+    assert.ok(Math.abs(run.lengthM - Math.hypot(3, 4.12)) < 1e-9, `300 across and 400 down: ${run.lengthM}`);
+    state().setTool("area");
+    useStudio.setState({ pending: [{ x: 0, y: 0 }, { x: 500, y: 0 }, { x: 500, y: 500 }, { x: 0, y: 500 }] });
+    state().commitPending();
+    const area = state().markups.find((markup) => markup.kind === "area");
+    assert.ok(Math.abs((area?.value ?? 0) - 25.75) < 1e-9, `500 x 500 units: 5 m x 5.15 m = 25.75 m2: ${area?.value}`);
+    state().setTool("sketch");
+    useStudio.setState({ pending: [{ x: 0, y: 0 }, { x: 0, y: 100 }] });
+    state().commitPending();
+    const trace = state().markups.find((markup) => markup.kind === "sketch");
+    assert.ok(Math.abs((trace?.value ?? 0) - 1.03) < 1e-9, `100 units down: ${trace?.value}`);
+  });
+
+  it("refuses separate scales for references that agree, or without both references", () => {
+    pick({ x: 100, y: 100 }, { x: 600, y: 100 }, 5);
+    pick({ x: 100, y: 100 }, { x: 100, y: 400 }, 3, true);
+    assert.equal(state().currentCalibration.conflict, null, "they agree");
+    state().lockCalibrationAxes(ids);
+    assert.equal(state().currentCalibration.locked, false);
+    assert.match(state().calibrationError ?? "", /only for two references that conflict/);
+    resetStore();
+    pick({ x: 100, y: 100 }, { x: 600, y: 100 }, 5);
+    state().lockCalibrationAxes(ids);
+    assert.equal(state().currentCalibration.locked, false);
+  });
+
+  it("re-picking the first reference keeps the second; unlocking or locking one reference removes the separate scales", () => {
+    stretchedSheet();
+    pick({ x: 100, y: 100 }, { x: 700, y: 100 }, 6);
+    assert.deepEqual(state().currentCalibration.candidates.map((c) => c.id).sort(), ids, "the first is replaced, the second kept");
+    state().lockCalibrationAxes(ids);
+    assert.ok(state().currentCalibration.axisScales);
+    state().unlockCurrentCalibration();
+    assert.equal(state().currentCalibration.axisScales, undefined);
+    state().resolveCalibrationCandidate("manual-sheet-0-second");
+    state().lockCurrentCalibration();
+    assert.equal(state().currentCalibration.locked, true);
+    assert.equal(state().currentCalibration.axisScales, undefined, "one reference chosen: one scale, no separate scales");
+  });
+});

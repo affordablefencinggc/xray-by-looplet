@@ -113,19 +113,52 @@ test("F-04: with no capture time typed, the stored photo's recorded time is used
   assert.throws(() => calculateConstructionForm(form({ dsrAttachments: [linkedAttachment()] }), withPhotos(storedPhoto({ capturedAt: null }))), /Attachment 1 capture time: enter the date and time/);
 });
 
-test("F-04: a photo no longer in the project is said and the stored copy is used", () => {
+test("F-04: a photo no longer in the project is said and is not counted as an attachment", () => {
   const result = calculateConstructionForm(form({ dsrAttachments: [linkedAttachment({ fileName: "Synthetic-frame-L1.png", sha256: PHOTO_SHA, capturedAt: "2026-10-20T09:30:00+10:00" })] }), withPhotos());
+  // Chief point 1 (2026-10-29): evidence that no longer exists proves nothing, so the details stored when it was chosen are not used.
+  assert.equal(row(result).attachmentCount, 0);
+  assert.deepEqual(result.dailySiteReports!.photos, []);
   const missing = result.dailySiteReports!.issues.find((issue) => issue.kind === "attachment-photo-missing");
   assert.deepEqual(missing, { kind: "attachment-photo-missing", reportId: "DSR-1", photoId: "ph-9", name: "Synthetic-frame-L1.png" });
-  assert.equal(constructionIssueSentence(missing!), "Report DSR-1's attachment Synthetic-frame-L1.png is no longer in the project, so the details stored when it was chosen are kept instead.");
-  assert.deepEqual(result.dailySiteReports!.photos, []);
+  assert.equal(constructionIssueSentence(missing!), "Report DSR-1's attachment Synthetic-frame-L1.png is no longer in the project, so it is not counted as an attachment.");
+});
+
+// Chief point 1 (2026-10-29), after review finding 6: a stored photo counts on the bytes this device holds and has verified against
+// its fingerprint, never on the fingerprint listed in the project's records alone.
+test("F-04 point 1: an attachment's stored photo counts only when this device holds its verified bytes", () => {
+  const typedTime = { capturedAt: "2026-10-20T09:30:00+10:00" };
+  const held = calculateConstructionForm(form({ dsrAttachments: [linkedAttachment(typedTime)] }), withPhotos(storedPhoto({ bytes: "verified" })));
+  assert.deepEqual(held.dailySiteReports!.issues, []);
+  assert.equal(row(held).attachmentCount, 1);
+  assert.equal(held.dailySiteReports!.photos.length, 1);
+  const cases = [
+    ["missing", "is not in this device's storage"],
+    ["corrupt", "no longer matches the fingerprint recorded with it"],
+    ["unreadable", "could not be read back and checked on this device"],
+    ["unchecked", "has not yet been checked on this device"],
+  ] as const;
+  for (const [bytes, words] of cases) {
+    const result = calculateConstructionForm(form({ dsrAttachments: [linkedAttachment(typedTime)] }), withPhotos(storedPhoto({ bytes })));
+    assert.deepEqual(result.dailySiteReports!.photos, [], `${bytes}: the listed fingerprint is not used`);
+    assert.equal(row(result).attachmentCount, 0, `${bytes}: not counted`);
+    const unverified = result.dailySiteReports!.issues.find((issue) => issue.kind === "attachment-photo-unverified");
+    assert.deepEqual(unverified, { kind: "attachment-photo-unverified", reportId: "DSR-1", photoId: "ph-9", name: "Synthetic-frame-L1.png", bytes });
+    assert.equal(constructionIssueSentence(unverified!), `Report DSR-1's attachment Synthetic-frame-L1.png ${words}, so it is not counted as an attachment.`);
+  }
+  // A typed attachment beside it still counts.
+  const mixed = calculateConstructionForm(form({ dsrAttachments: [linkedAttachment(typedTime), attachment()] }), withPhotos(storedPhoto({ bytes: "corrupt" })));
+  assert.deepEqual(mixed.dailySiteReports!.issues.map((issue) => issue.kind), ["attachment-photo-unverified"]);
+  assert.equal(row(mixed).attachmentCount, 1);
 });
 
 test("F-04: the project records list stored photos with their fingerprint and capture time", () => {
   const records = industryProjectRecordsFrom({ documents: [], photos: [
     { id: "ph-9", name: "Synthetic-frame-L1.png", sha256: PHOTO_SHA, capturedAt: null, addedAt: "2026-10-20T00:00:00.000Z", caption: "x" },
   ] });
-  assert.deepEqual(records.photos, [{ photoId: "ph-9", name: "Synthetic-frame-L1.png", sha256: PHOTO_SHA, capturedAt: null, addedAt: "2026-10-20T00:00:00.000Z", caption: "x" }]);
+  // Review finding 6: each photo says whether this device holds its verified bytes; unchecked until the project's photos are verified.
+  assert.deepEqual(records.photos, [{ photoId: "ph-9", name: "Synthetic-frame-L1.png", sha256: PHOTO_SHA, capturedAt: null, addedAt: "2026-10-20T00:00:00.000Z", caption: "x", bytes: "unchecked" }]);
+  const states = (state: string) => industryProjectRecordsFrom({ documents: [], photos: [{ id: "ph-9", name: "Synthetic-frame-L1.png", sha256: PHOTO_SHA, capturedAt: null, addedAt: "2026-10-20T00:00:00.000Z", caption: "x" }], photoStates: { "ph-9": state } }).photos[0].bytes;
+  assert.deepEqual(["ready", "missing", "corrupt", "unverified", "loading"].map(states), ["verified", "missing", "corrupt", "unreadable", "unchecked"]);
   const { photoId, ...older } = createEmptyConstructionDsrAttachment();
   void photoId;
   assert.equal(constructionFormSchema.parse({ ...createEmptyConstructionForm(), dsrAttachments: [older] }).dsrAttachments[0].photoId, "");

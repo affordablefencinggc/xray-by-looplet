@@ -1,0 +1,41 @@
+# Ruffles (public/models/ruffles/source.pdf, 24 pages, SHA-256 7bc2b138...) run locally on 2026-10-29 by w-plan. A real plan: numbers only, no capture
+# of it is kept. Development server on 127.0.0.1:8139 (scripts/with-app-env.mjs), headless installed Chrome, real clicks. Diagnostic scripts in the session's
+# scratch folder (not committed): open the PDF, go to page 20, (route A) Drawings > Measure it > Apply printed scale (locks page 20 at 1:100, 35.278 mm per
+# PDF point) > Drawings > See it in 3D; (route B) page 20 > See it in 3D; every /api/plan-trace and HTTP error response logged.
+
+## Before the fix (bdf0a98c; chrome-qa tested 872270a9, whose LiveWireframeViewer.tsx has the same first-trace rule: `discover || floors ? null : page`)
+route A, 1280x800: first request {page: none (check every sheet), scales: [page 20 locked]} answered after 24.1 s: mode automatic, page 9, checked 20, sheets 24, without scale 4,
+  plan sheets 9 (54 wall runs), 11 (44), 12 (24), 13 (53), 14 (22), 20 (8). The view said "Sheet 20 of 24", Source page 20, "Checking drawing scales and tracing plan
+  sheets with the local Python engine...", "Tracing your drawing" for the whole 24 s, then moved to "Plan sheet 9 of 24", Openings: 11 (3 doors, 5 windows, 3 not classified).
+route B, 1280x800 (twice): the same, answered after 18.1 s, page 9. Choosing 20 in Source page while it ran changed nothing (it already said 20); choosing 20 after it had
+  moved to page 9 sent {page: 20}, answered after 4.4 s: Plan sheet 20 of 24, Openings: 4 (3 doors, 1 window, 0 not classified).
+chrome-qa's harness waited 30 s for "Plan sheet 20 of 24" after choosing 20 (already chosen, so nothing happened) and timed out; its rerun capture showed page 9, and
+  the page 9 package's capture showed "Tracing your drawing" on page 20. Both are consistent with the check of every sheet (18 to 24 s here) followed by the move to
+  page 9; how long that check took on chrome-qa's machine was not measured here.
+
+## The engine on page 20 (python -m xray.plan_trace_protocol, page 20, bdf0a98c and after the fix alike)
+traced in 4.4 s: selected page 20, 8 wall runs, openings 4 (3 doors, 1 window, 0 not classified), openingTags {found 3, matched 3, shorthand 3}
+  opening-1 "12-30asw" window, stated 3000 wide x 1200 high, gap 2997.2 mm, head 2100, sill 900
+  opening-2 (no tag) door by swing arc, gap 899.6 mm, head 2100
+  opening-3 "30-30rollerdoor" roller door, stated 3000 x 3000, gap 2999.3 mm, head 2600 (walls 2.7 m)
+  opening-4 "30-30rollerdoor" roller door, stated 3000 x 3000, gap 2997.2 mm, head 2600 (walls 2.7 m)
+  (the turned text of "30-30roller door" is read back without its space; the sheet's own text layer has "30-30roller door")
+before the fix the note of opening-3 and -4 said "Head 2600 mm, the stated door height" (stated is 3000); now "Head 2600 mm: the stated 3000 mm is taller than the
+  walls, which are drawn 2700 mm high (a presentation assumption, not read from the sheet), so the head is drawn 100 mm below their top."
+
+## After the fix (87ddeac0, clean tree)
+route A, 1280x800: first and only request {page: 20, scales: [page 20 locked]} answered after 4.9 s: mode selected, page 20. View: Plan sheet 20 of 24, Source page 20,
+  Openings: 4 (3 doors, 1 window, 0 not classified).
+route A, 834x1112: the same, answered after 4.7 s.
+route B, both sizes: one request {page: 20}; Tags on this sheet and their openings (3):
+  12-30asw: a window, 3000 mm wide and 1200 mm high as stated (shorthand; code ASW usually means a sliding window, no legend). The opening measures 2997 mm. Drawn with
+    its head at 2100 mm and its sill at 900 mm.
+  30-30rollerdoor: a door, 3000 mm wide and 3000 mm high as stated (code ROLLER DOOR usually means a roller door). The opening measures 2999 mm. Drawn 2600 mm high: the
+    stated 3000 mm is taller than the walls, which are drawn 2700 mm high.
+  30-30rollerdoor: the same; the opening measures 2997 mm.
+  Show on plan (12-30asw): "Showing the opening tagged "12-30asw" on the plan (sheet 20)"; the 2D outline writes 3 tags: 12-30asw, 30-30rollerdoor, 30-30rollerdoor.
+
+## Not changed by this work, seen on page 20 before and after
+3 x HTTP 422 from POST /api/wall-framing (optional wall framing), each a console "Failed to load resource" error: "Wall 4: Opening 1: its head (2.565 m) plus a 290 mm
+  lintel is taller than the 2.565 m wall; lower the head or raise the wall height." (wall run 4 holds the roller doors). The 3D model is not affected; framing is
+  shown as not drawn for those walls. Root: the roller doors are tagged 3000 mm high and the model's walls are an assumed 2.7 m.

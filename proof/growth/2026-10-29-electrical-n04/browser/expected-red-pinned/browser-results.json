@@ -1,0 +1,575 @@
+{
+  "schemaVersion": 1,
+  "method": "raw CDP hot-socket declarative opcode batch; fail-fast; reactive readiness",
+  "host": "Daniels",
+  "startedAt": "2026-10-29T10:36:33.931Z",
+  "completedAt": "2026-10-29T10:37:01.408Z",
+  "node": "v24.19.0",
+  "browserVersion": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/155.0.8059.82",
+    "revision": "@c56fe5daef8be123f68808a4bb705ff378cd2019",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+    "jsVersion": "15.5.35.23"
+  },
+  "sourceCommitSha": "ca4845f521c92cf09f890fb65345afe728165a99",
+  "origin": "http://127.0.0.1:8111",
+  "sourceTreeClean": false,
+  "sourceHashes": {
+    "fast-cdp.mjs": "3c4c1b00f32d589fa2fe2808315edf5c45977d3091ec37b240fb2aa5cc201930",
+    "run-fast-cdp.ps1": "75532a226e07f1665fcf9e9c884193badf2f778d553086ab34bd6fdbdbde95dc",
+    "invoke-dans1-fast-cdp.ps1": "29e174494fb34fa4acde2c8b0b8da1e82fd50945a31542f02e52bd2ca21f38e5",
+    "scenario:expected-red.json": "b3196f10eb7d9b2c87982b043834d945437e2ce115a70535463b87ad74c21485"
+  },
+  "scenarioSha256": "b3196f10eb7d9b2c87982b043834d945437e2ce115a70535463b87ad74c21485",
+  "plannedOperations": 46,
+  "completedOperations": 46,
+  "elapsedMs": 27474.144800000002,
+  "verdict": "PASS",
+  "error": null,
+  "browserErrors": [],
+  "expectedCancellations": [
+    {
+      "url": "http://127.0.0.1:8111/api/pricing-research",
+      "maximum": 2,
+      "reason": "The homepage-only pricing research fetch is canceled when the main view and same-origin tablet frame leave Drawings.",
+      "observed": 1
+    }
+  ],
+  "observedCancellations": [
+    {
+      "context": "default",
+      "url": "http://127.0.0.1:8111/api/pricing-research",
+      "reason": "The homepage-only pricing research fetch is canceled when the main view and same-origin tablet frame leave Drawings.",
+      "event": {
+        "requestId": "68736.1025",
+        "timestamp": 1105124.162475,
+        "type": "Fetch",
+        "errorText": "net::ERR_ABORTED",
+        "canceled": true
+      },
+      "timestamp": "2026-10-29T10:36:58.212Z"
+    }
+  ],
+  "screenshots": [
+    {
+      "eventId": "f16b6a1d-3700-48dc-9663-fb7c4d007477",
+      "context": "default",
+      "targetId": "4BBCBE05368FA07C5E054A24D4990959",
+      "file": "desktop-1280x800/no-revisioned-fault-assumption.png",
+      "bytes": 165006,
+      "sha256": "fbafcff2847a09dd2d6eadf4f4e5f34a3c58bc6e6da4539b5e54ddd45279196b"
+    },
+    {
+      "eventId": "0afd4998-e7e9-49a8-a9d5-a60a680f7b09",
+      "context": "default",
+      "targetId": "4BBCBE05368FA07C5E054A24D4990959",
+      "file": "multi-view/desktop-1280x800-with-tablet-frame-read-only-guard.png",
+      "bytes": 139589,
+      "sha256": "11e1d86bca0feb4c7114f99aec9b638255a222ec7b50b5b77f592cf493887268"
+    },
+    {
+      "eventId": "fef4ca8f-f213-4d26-97ff-0bbafcb1ede2",
+      "context": "default",
+      "targetId": "4BBCBE05368FA07C5E054A24D4990959",
+      "file": "tablet-834x1112/no-revisioned-fault-assumption.png",
+      "bytes": 123612,
+      "sha256": "eec1ee8709ef76fa5ceae24044878fe279f0af4bebeab7da62212054a4c8e38a"
+    }
+  ],
+  "cleanup": {
+    "attempted": true,
+    "disposed": [
+      "default"
+    ],
+    "errors": []
+  },
+  "receipts": [
+    {
+      "index": 0,
+      "opcode": "context",
+      "context": "default",
+      "elapsedMs": 339.39750000000004,
+      "value": {
+        "created": "default",
+        "targetId": "4BBCBE05368FA07C5E054A24D4990959"
+      }
+    },
+    {
+      "index": 1,
+      "opcode": "viewport",
+      "context": "default",
+      "elapsedMs": 3.7854999999999563,
+      "value": {
+        "width": 1280,
+        "height": 800,
+        "deviceScaleFactor": 1,
+        "mobile": false
+      }
+    },
+    {
+      "index": 2,
+      "opcode": "navigate",
+      "context": "default",
+      "elapsedMs": 16093.218900000002,
+      "value": {
+        "frameId": "4BBCBE05368FA07C5E054A24D4990959",
+        "url": "http://127.0.0.1:8111"
+      }
+    },
+    {
+      "index": 3,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 7354.2183,
+      "value": true
+    },
+    {
+      "index": 4,
+      "opcode": "expect-cancelled-fetch",
+      "context": "http://127.0.0.1:8111/api/pricing-research",
+      "elapsedMs": 0.10870000000068103,
+      "value": {
+        "url": "http://127.0.0.1:8111/api/pricing-research",
+        "maximum": 2,
+        "reason": "The homepage-only pricing research fetch is canceled when the main view and same-origin tablet frame leave Drawings."
+      }
+    },
+    {
+      "index": 5,
+      "opcode": "click-selector",
+      "context": "default",
+      "elapsedMs": 382.10949999999866,
+      "value": {
+        "selector": "div.workflow-main-tabs button:nth-of-type(5)",
+        "count": 1,
+        "x": 835,
+        "y": 99,
+        "label": "Estimate",
+        "tagName": "button",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 6,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 159.6143000000011,
+      "value": true
+    },
+    {
+      "index": 7,
+      "opcode": "click-selector",
+      "context": "default",
+      "elapsedMs": 96.22550000000047,
+      "value": {
+        "selector": ".industry-workbench > summary",
+        "count": 1,
+        "x": 563,
+        "y": 221,
+        "label": "Industry worksheets",
+        "tagName": "summary",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 8,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 43.69300000000294,
+      "value": true
+    },
+    {
+      "index": 9,
+      "opcode": "select",
+      "context": "default",
+      "elapsedMs": 68.86179999999877,
+      "value": {
+        "selector": "select[aria-label='Industry worksheet']",
+        "value": "electrical",
+        "tagName": "select",
+        "action": "select"
+      }
+    },
+    {
+      "index": 10,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 39.7515999999996,
+      "value": true
+    },
+    {
+      "index": 11,
+      "opcode": "click-selector",
+      "context": "default",
+      "elapsedMs": 129.42280000000028,
+      "value": {
+        "selector": "form[data-electrical-worksheet=\"true\"] > fieldset:nth-of-type(7) > div.industry-actions:nth-of-type(1) > button",
+        "count": 1,
+        "x": 392,
+        "y": 467,
+        "label": "Add protected circuit",
+        "tagName": "button",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 12,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 27.33179999999993,
+      "value": true
+    },
+    {
+      "index": 13,
+      "opcode": "click-selector",
+      "context": "default",
+      "elapsedMs": 109.02620000000024,
+      "value": {
+        "selector": "form[data-electrical-worksheet=\"true\"] > fieldset:nth-of-type(7) > div.industry-actions:nth-of-type(2) > button",
+        "count": 1,
+        "x": 365,
+        "y": 467,
+        "label": "Add device",
+        "tagName": "button",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 14,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 6.246200000001409,
+      "value": true
+    },
+    {
+      "index": 15,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 63.72609999999986,
+      "value": {
+        "selector": "form[data-electrical-worksheet=\"true\"] input[id$=\"-pc-0-id\"]",
+        "value": "C-SYN-1",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 16,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 90.66029999999955,
+      "value": {
+        "selector": "form[data-electrical-worksheet=\"true\"] input[id$=\"-pc-0-design-value\"]",
+        "value": "16",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 17,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 58.830799999999726,
+      "value": {
+        "selector": "form[data-electrical-worksheet=\"true\"] input[id$=\"-pc-0-design-ref\"]",
+        "value": "Synthetic design worksheet, revision A",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 18,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 44.197000000000116,
+      "value": {
+        "selector": "form[data-electrical-worksheet=\"true\"] input[id$=\"-pc-0-cable-value\"]",
+        "value": "25",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 19,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 39.03179999999702,
+      "value": {
+        "selector": "form[data-electrical-worksheet=\"true\"] input[id$=\"-pc-0-cable-ref\"]",
+        "value": "Synthetic cable note, revision A",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 20,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 35.03069999999934,
+      "value": {
+        "selector": "form[data-electrical-worksheet=\"true\"] input[id$=\"-pc-0-fault-value\"]",
+        "value": "6",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 21,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 42.93159999999989,
+      "value": {
+        "selector": "form[data-electrical-worksheet=\"true\"] input[id$=\"-pc-0-fault-ref\"]",
+        "value": "Synthetic fault level, revision A",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 22,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 26.88130000000092,
+      "value": {
+        "selector": "form[data-electrical-worksheet=\"true\"] input[id$=\"-pd-0-id\"]",
+        "value": "D-SYN-1",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 23,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 64.46790000000328,
+      "value": {
+        "selector": "form[data-electrical-worksheet=\"true\"] input[id$=\"-pd-0-circuit\"]",
+        "value": "C-SYN-1",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 24,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 25.05319999999847,
+      "value": {
+        "selector": "form[data-electrical-worksheet=\"true\"] input[id$=\"-pd-0-rating-value\"]",
+        "value": "20",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 25,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 25.00630000000092,
+      "value": {
+        "selector": "form[data-electrical-worksheet=\"true\"] input[id$=\"-pd-0-rating-ref\"]",
+        "value": "Synthetic device sheet, revision A",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 26,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 25.892800000001444,
+      "value": {
+        "selector": "form[data-electrical-worksheet=\"true\"] input[id$=\"-pd-0-break-value\"]",
+        "value": "10",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 27,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 20.78849999999875,
+      "value": {
+        "selector": "form[data-electrical-worksheet=\"true\"] input[id$=\"-pd-0-break-ref\"]",
+        "value": "Synthetic device sheet, revision A",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 28,
+      "opcode": "click-selector",
+      "context": "default",
+      "elapsedMs": 109.11679999999978,
+      "value": {
+        "selector": "form[data-electrical-worksheet=\"true\"] button[type=\"submit\"]",
+        "count": 1,
+        "x": 388,
+        "y": 467,
+        "label": "Calculate electrical draft",
+        "tagName": "button",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 29,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 1.4860000000007858,
+      "value": true
+    },
+    {
+      "index": 30,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 192.3770000000004,
+      "value": true
+    },
+    {
+      "index": 31,
+      "opcode": "assert",
+      "context": "default",
+      "elapsedMs": 22.0653999999995,
+      "value": true
+    },
+    {
+      "index": 32,
+      "opcode": "eval",
+      "context": "default",
+      "elapsedMs": 1.305499999998574,
+      "value": true
+    },
+    {
+      "index": 33,
+      "opcode": "assert",
+      "context": "default",
+      "elapsedMs": 1.0200000000004366,
+      "value": true
+    },
+    {
+      "index": 34,
+      "opcode": "screenshot",
+      "context": "default",
+      "elapsedMs": 172.2572,
+      "value": {
+        "eventId": "f16b6a1d-3700-48dc-9663-fb7c4d007477",
+        "context": "default",
+        "targetId": "4BBCBE05368FA07C5E054A24D4990959",
+        "file": "desktop-1280x800/no-revisioned-fault-assumption.png",
+        "bytes": 165006,
+        "sha256": "fbafcff2847a09dd2d6eadf4f4e5f34a3c58bc6e6da4539b5e54ddd45279196b"
+      }
+    },
+    {
+      "index": 35,
+      "opcode": "eval",
+      "context": "default",
+      "elapsedMs": 53.47889999999825,
+      "value": {
+        "device": "tablet",
+        "landscape": false,
+        "minimized": false,
+        "x": 760,
+        "y": 12,
+        "frameUrl": "http://127.0.0.1:8111/"
+      }
+    },
+    {
+      "index": 36,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 998.7756000000008,
+      "value": true
+    },
+    {
+      "index": 37,
+      "opcode": "assert",
+      "context": "default",
+      "elapsedMs": 4.15650000000096,
+      "value": true
+    },
+    {
+      "index": 38,
+      "opcode": "screenshot",
+      "context": "default",
+      "elapsedMs": 120.5573000000004,
+      "value": {
+        "eventId": "0afd4998-e7e9-49a8-a9d5-a60a680f7b09",
+        "context": "default",
+        "targetId": "4BBCBE05368FA07C5E054A24D4990959",
+        "file": "multi-view/desktop-1280x800-with-tablet-frame-read-only-guard.png",
+        "bytes": 139589,
+        "sha256": "11e1d86bca0feb4c7114f99aec9b638255a222ec7b50b5b77f592cf493887268"
+      }
+    },
+    {
+      "index": 39,
+      "opcode": "eval",
+      "context": "default",
+      "elapsedMs": 5.530500000000757,
+      "value": true
+    },
+    {
+      "index": 40,
+      "opcode": "viewport",
+      "context": "default",
+      "elapsedMs": 155.34970000000249,
+      "value": {
+        "width": 834,
+        "height": 1112,
+        "deviceScaleFactor": 1,
+        "mobile": false
+      }
+    },
+    {
+      "index": 41,
+      "opcode": "eval",
+      "context": "default",
+      "elapsedMs": 4.606199999998353,
+      "value": true
+    },
+    {
+      "index": 42,
+      "opcode": "assert",
+      "context": "default",
+      "elapsedMs": 1.5172999999995227,
+      "value": true
+    },
+    {
+      "index": 43,
+      "opcode": "assert",
+      "context": "default",
+      "elapsedMs": 3.8404999999984284,
+      "value": true
+    },
+    {
+      "index": 44,
+      "opcode": "screenshot",
+      "context": "default",
+      "elapsedMs": 92.71119999999792,
+      "value": {
+        "eventId": "fef4ca8f-f213-4d26-97ff-0bbafcb1ede2",
+        "context": "default",
+        "targetId": "4BBCBE05368FA07C5E054A24D4990959",
+        "file": "tablet-834x1112/no-revisioned-fault-assumption.png",
+        "bytes": 123612,
+        "sha256": "eec1ee8709ef76fa5ceae24044878fe279f0af4bebeab7da62212054a4c8e38a"
+      }
+    },
+    {
+      "index": 45,
+      "opcode": "errors",
+      "context": "default",
+      "elapsedMs": 0.027299999997921987,
+      "value": {
+        "count": 0
+      }
+    }
+  ],
+  "limitations": [
+    "Browser-level CDP is host authority and is never delegated to untrusted workers.",
+    "This runner proves the supplied loopback scenario only; it does not claim deployment or live-device verification."
+  ]
+}

@@ -1,0 +1,635 @@
+{
+  "schema": "xray.c08.transforms/v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "mode": "expect-red",
+  "startedAt": "2026-10-29T11:52:26.732Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "d705dcb01eb2b8f6abffc40d92bb7a8df53f4494",
+    "subject": "refactor(C-08): the transform tests live in transforms.test.ts, the panel style in transformPanel.css and the length rounding in displayNumbers.ts, so architect.test.ts, architect.css and precision.ts are as the integration tip has them and the rows that list those files do not expire for nothing",
+    "changes": "M src/studio/architect/ArchitectInspector.tsx"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "scenario": "move",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "a window dragged over the right half took wall 2, wall 5, the door D02 in wall 5 and the WORKSHOP tag",
+              "ok": true,
+              "detail": "[\"6868d94d-de1a-4d43-babe-3577d7b62ce2\",\"ff2246c8-60d1-450e-80d1-d698e3c016da\",\"5c044471-7f9b-4a52-854f-31f5fbf20e7f\",\"dcc0b819-56c6-4f08-a013-437737006da7\"]"
+            },
+            {
+              "name": "the inspector has the Move, rotate, scale or copy panel",
+              "ok": false,
+              "detail": ""
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "the inspector has the Move, rotate, scale or copy panel",
+          "failure": "the inspector has the Move, rotate, scale or copy panel"
+        },
+        {
+          "name": "desktop-1280x800",
+          "scenario": "turn",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "the Move, rotate, scale or copy panel is in the inspector",
+              "ok": false,
+              "detail": ""
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "the Move, rotate, scale or copy panel is in the inspector",
+          "failure": "the Move, rotate, scale or copy panel is in the inspector"
+        },
+        {
+          "name": "desktop-1280x800",
+          "scenario": "copy",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "a click on wall 1 selects wall 1 alone",
+              "ok": true,
+              "detail": "[\"937e58c1-274d-47ef-8fd5-57eccb75a5fa\"]"
+            },
+            {
+              "name": "the Move, rotate, scale or copy panel is in the inspector",
+              "ok": false,
+              "detail": ""
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "the Move, rotate, scale or copy panel is in the inspector",
+          "failure": "the Move, rotate, scale or copy panel is in the inspector"
+        },
+        {
+          "name": "desktop-1280x800",
+          "scenario": "hosted",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "the door D02 is the only thing selected",
+              "ok": true,
+              "detail": "[\"d3e5b14d-fc40-406f-8fb4-33c1a7979084\"]"
+            },
+            {
+              "name": "the Move, rotate, scale or copy panel is in the inspector",
+              "ok": false,
+              "detail": ""
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "the Move, rotate, scale or copy panel is in the inspector",
+          "failure": "the Move, rotate, scale or copy panel is in the inspector"
+        },
+        {
+          "name": "desktop-1280x800",
+          "scenario": "length",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "a click on the inner wall selects wall 5 alone",
+              "ok": true,
+              "detail": "[\"73ae6f6f-9f90-4419-84e3-0b1c67b69260\"]"
+            },
+            {
+              "name": "the Move, rotate, scale or copy panel is in the inspector",
+              "ok": false,
+              "detail": ""
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "the Move, rotate, scale or copy panel is in the inspector",
+          "failure": "the Move, rotate, scale or copy panel is in the inspector"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "scenario": "move",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "a window dragged over the right half took wall 2, wall 5, the door D02 in wall 5 and the WORKSHOP tag",
+              "ok": true,
+              "detail": "[\"d6efef43-94f9-4f59-844a-903bce377218\",\"8f43fc8a-3306-47c8-a0d5-29c4742ea771\",\"ee943765-ad24-4eb1-ab5d-5d6929ca46ae\",\"08e9dfb0-fdf9-408d-b29b-ec902aedeb8f\"]"
+            },
+            {
+              "name": "the inspector has the Move, rotate, scale or copy panel",
+              "ok": false,
+              "detail": ""
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "the inspector has the Move, rotate, scale or copy panel",
+          "failure": "the inspector has the Move, rotate, scale or copy panel"
+        },
+        {
+          "name": "tablet-834x1112",
+          "scenario": "turn",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "the Move, rotate, scale or copy panel is in the inspector",
+              "ok": false,
+              "detail": ""
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "the Move, rotate, scale or copy panel is in the inspector",
+          "failure": "the Move, rotate, scale or copy panel is in the inspector"
+        },
+        {
+          "name": "tablet-834x1112",
+          "scenario": "copy",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "a click on wall 1 selects wall 1 alone",
+              "ok": true,
+              "detail": "[\"fb898174-9903-407f-92d9-f4b5ae6893ba\"]"
+            },
+            {
+              "name": "the Move, rotate, scale or copy panel is in the inspector",
+              "ok": false,
+              "detail": ""
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "the Move, rotate, scale or copy panel is in the inspector",
+          "failure": "the Move, rotate, scale or copy panel is in the inspector"
+        },
+        {
+          "name": "tablet-834x1112",
+          "scenario": "hosted",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "the door D02 is the only thing selected",
+              "ok": true,
+              "detail": "[\"c8c760dd-36c9-447e-8c37-9424f0b416a4\"]"
+            },
+            {
+              "name": "the Move, rotate, scale or copy panel is in the inspector",
+              "ok": false,
+              "detail": ""
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "the Move, rotate, scale or copy panel is in the inspector",
+          "failure": "the Move, rotate, scale or copy panel is in the inspector"
+        },
+        {
+          "name": "tablet-834x1112",
+          "scenario": "length",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "a click on the inner wall selects wall 5 alone",
+              "ok": true,
+              "detail": "[\"5c7e3f94-6a26-4abc-8a59-3e4b13f3885b\"]"
+            },
+            {
+              "name": "the Move, rotate, scale or copy panel is in the inspector",
+              "ok": false,
+              "detail": ""
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "the Move, rotate, scale or copy panel is in the inspector",
+          "failure": "the Move, rotate, scale or copy panel is in the inspector"
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red/desktop-1280x800/red-state-move.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 149661,
+      "sha256": "dca0d55935b7c69dd8607ea1126cfd06e2ed43678ce65e6144a9deb24cc6b2c3"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red/desktop-1280x800/red-state-turn.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 149661,
+      "sha256": "dca0d55935b7c69dd8607ea1126cfd06e2ed43678ce65e6144a9deb24cc6b2c3"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red/desktop-1280x800/red-state-copy.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 144723,
+      "sha256": "eb047ae95a62812ef5f52fe923bf9e10a9172623c5eb9fbc74e51741969b1624"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red/desktop-1280x800/red-state-hosted.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 144231,
+      "sha256": "8c2e570de88758b7f29bff096427c0c5e59e244f89cc0f197009085f266bbaf0"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red/desktop-1280x800/red-state-length.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 146039,
+      "sha256": "4e19bb74ccef1f90f1d97c37df207a118a2012e2f53f209d346cd77acf87c24e"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red/tablet-834x1112/red-state-move.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 153454,
+      "sha256": "d7f84d4a5892c9baa996194751952bbf54994b9ce54e6aa4b37a0c3798fa4c07"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red/tablet-834x1112/red-state-turn.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 153454,
+      "sha256": "d7f84d4a5892c9baa996194751952bbf54994b9ce54e6aa4b37a0c3798fa4c07"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red/tablet-834x1112/red-state-copy.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 153196,
+      "sha256": "8c7f7df009ab8cd9a7188d312e70c1214529cec6fa753e644ab1946e91f9ae5d"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red/tablet-834x1112/red-state-hosted.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 149525,
+      "sha256": "bf88c9fa82e9224e2dd935c13741fd93fcf9ff4042b2bd113145050b0b7e517d"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red/tablet-834x1112/red-state-length.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 153659,
+      "sha256": "470b18c9785fbe9b9cd8974a3736b323ce225004040c6c8ca7a90085e6ef69ac"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "redFailures": [
+    {
+      "vp": "desktop-1280x800",
+      "name": "move",
+      "failedAt": "the inspector has the Move, rotate, scale or copy panel"
+    },
+    {
+      "vp": "desktop-1280x800",
+      "name": "turn",
+      "failedAt": "the Move, rotate, scale or copy panel is in the inspector"
+    },
+    {
+      "vp": "desktop-1280x800",
+      "name": "copy",
+      "failedAt": "the Move, rotate, scale or copy panel is in the inspector"
+    },
+    {
+      "vp": "desktop-1280x800",
+      "name": "hosted",
+      "failedAt": "the Move, rotate, scale or copy panel is in the inspector"
+    },
+    {
+      "vp": "desktop-1280x800",
+      "name": "length",
+      "failedAt": "the Move, rotate, scale or copy panel is in the inspector"
+    },
+    {
+      "vp": "tablet-834x1112",
+      "name": "move",
+      "failedAt": "the inspector has the Move, rotate, scale or copy panel"
+    },
+    {
+      "vp": "tablet-834x1112",
+      "name": "turn",
+      "failedAt": "the Move, rotate, scale or copy panel is in the inspector"
+    },
+    {
+      "vp": "tablet-834x1112",
+      "name": "copy",
+      "failedAt": "the Move, rotate, scale or copy panel is in the inspector"
+    },
+    {
+      "vp": "tablet-834x1112",
+      "name": "hosted",
+      "failedAt": "the Move, rotate, scale or copy panel is in the inspector"
+    },
+    {
+      "vp": "tablet-834x1112",
+      "name": "length",
+      "failedAt": "the Move, rotate, scale or copy panel is in the inspector"
+    }
+  ],
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "scenario": "move",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "a window dragged over the right half took wall 2, wall 5, the door D02 in wall 5 and the WORKSHOP tag",
+          "ok": true,
+          "detail": "[\"6868d94d-de1a-4d43-babe-3577d7b62ce2\",\"ff2246c8-60d1-450e-80d1-d698e3c016da\",\"5c044471-7f9b-4a52-854f-31f5fbf20e7f\",\"dcc0b819-56c6-4f08-a013-437737006da7\"]"
+        },
+        {
+          "name": "the inspector has the Move, rotate, scale or copy panel",
+          "ok": false,
+          "detail": ""
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "the inspector has the Move, rotate, scale or copy panel",
+      "failure": "the inspector has the Move, rotate, scale or copy panel"
+    },
+    {
+      "name": "desktop-1280x800",
+      "scenario": "turn",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "the Move, rotate, scale or copy panel is in the inspector",
+          "ok": false,
+          "detail": ""
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "the Move, rotate, scale or copy panel is in the inspector",
+      "failure": "the Move, rotate, scale or copy panel is in the inspector"
+    },
+    {
+      "name": "desktop-1280x800",
+      "scenario": "copy",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "a click on wall 1 selects wall 1 alone",
+          "ok": true,
+          "detail": "[\"937e58c1-274d-47ef-8fd5-57eccb75a5fa\"]"
+        },
+        {
+          "name": "the Move, rotate, scale or copy panel is in the inspector",
+          "ok": false,
+          "detail": ""
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "the Move, rotate, scale or copy panel is in the inspector",
+      "failure": "the Move, rotate, scale or copy panel is in the inspector"
+    },
+    {
+      "name": "desktop-1280x800",
+      "scenario": "hosted",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "the door D02 is the only thing selected",
+          "ok": true,
+          "detail": "[\"d3e5b14d-fc40-406f-8fb4-33c1a7979084\"]"
+        },
+        {
+          "name": "the Move, rotate, scale or copy panel is in the inspector",
+          "ok": false,
+          "detail": ""
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "the Move, rotate, scale or copy panel is in the inspector",
+      "failure": "the Move, rotate, scale or copy panel is in the inspector"
+    },
+    {
+      "name": "desktop-1280x800",
+      "scenario": "length",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "a click on the inner wall selects wall 5 alone",
+          "ok": true,
+          "detail": "[\"73ae6f6f-9f90-4419-84e3-0b1c67b69260\"]"
+        },
+        {
+          "name": "the Move, rotate, scale or copy panel is in the inspector",
+          "ok": false,
+          "detail": ""
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "the Move, rotate, scale or copy panel is in the inspector",
+      "failure": "the Move, rotate, scale or copy panel is in the inspector"
+    },
+    {
+      "name": "tablet-834x1112",
+      "scenario": "move",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "a window dragged over the right half took wall 2, wall 5, the door D02 in wall 5 and the WORKSHOP tag",
+          "ok": true,
+          "detail": "[\"d6efef43-94f9-4f59-844a-903bce377218\",\"8f43fc8a-3306-47c8-a0d5-29c4742ea771\",\"ee943765-ad24-4eb1-ab5d-5d6929ca46ae\",\"08e9dfb0-fdf9-408d-b29b-ec902aedeb8f\"]"
+        },
+        {
+          "name": "the inspector has the Move, rotate, scale or copy panel",
+          "ok": false,
+          "detail": ""
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "the inspector has the Move, rotate, scale or copy panel",
+      "failure": "the inspector has the Move, rotate, scale or copy panel"
+    },
+    {
+      "name": "tablet-834x1112",
+      "scenario": "turn",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "the Move, rotate, scale or copy panel is in the inspector",
+          "ok": false,
+          "detail": ""
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "the Move, rotate, scale or copy panel is in the inspector",
+      "failure": "the Move, rotate, scale or copy panel is in the inspector"
+    },
+    {
+      "name": "tablet-834x1112",
+      "scenario": "copy",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "a click on wall 1 selects wall 1 alone",
+          "ok": true,
+          "detail": "[\"fb898174-9903-407f-92d9-f4b5ae6893ba\"]"
+        },
+        {
+          "name": "the Move, rotate, scale or copy panel is in the inspector",
+          "ok": false,
+          "detail": ""
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "the Move, rotate, scale or copy panel is in the inspector",
+      "failure": "the Move, rotate, scale or copy panel is in the inspector"
+    },
+    {
+      "name": "tablet-834x1112",
+      "scenario": "hosted",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "the door D02 is the only thing selected",
+          "ok": true,
+          "detail": "[\"c8c760dd-36c9-447e-8c37-9424f0b416a4\"]"
+        },
+        {
+          "name": "the Move, rotate, scale or copy panel is in the inspector",
+          "ok": false,
+          "detail": ""
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "the Move, rotate, scale or copy panel is in the inspector",
+      "failure": "the Move, rotate, scale or copy panel is in the inspector"
+    },
+    {
+      "name": "tablet-834x1112",
+      "scenario": "length",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "a click on the inner wall selects wall 5 alone",
+          "ok": true,
+          "detail": "[\"5c7e3f94-6a26-4abc-8a59-3e4b13f3885b\"]"
+        },
+        {
+          "name": "the Move, rotate, scale or copy panel is in the inspector",
+          "ok": false,
+          "detail": ""
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "the Move, rotate, scale or copy panel is in the inspector",
+      "failure": "the Move, rotate, scale or copy panel is in the inspector"
+    }
+  ],
+  "finishedAt": "2026-10-29T11:54:45.560Z"
+}

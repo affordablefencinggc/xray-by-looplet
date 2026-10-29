@@ -24,7 +24,10 @@ import {
 import { rooms, designQuantities } from "./geometry";
 import { AlterationPanel } from "./AlterationPanel";
 import { MultiSelectionPanel, SelectAllOfKind } from "./MultiSelectionPanel";
+import { TransformPanel } from "./TransformPanel";
+import { shownMm } from "./displayNumbers.ts";
 import { combineSelection, designObjects } from "./selection.ts";
+import { describeAnchor, detachAnchors } from "./dimensionAnchors.ts";
 import "./designProblems.css";
 
 type ArchitectInspectorDraftScope = { projectId: string; entityId: string };
@@ -365,6 +368,7 @@ export function ArchitectInspector({
       )}
       {onSelection && <SelectAllOfKind project={p} levelId={levelId} selection={picked} onSelection={onSelection} />}
       {many && onSelection && <MultiSelectionPanel project={p} ids={picked} onChange={onChange} onSelection={onSelection} deleteRequest={deleteRequest} />}
+      {onSelection && picked.length > 0 && <TransformPanel project={p} ids={picked} onChange={onChange} onSelection={onSelection} />}
       {w && (
         <>
           <TextField
@@ -396,7 +400,7 @@ export function ArchitectInspector({
           </div>
           <NumberField
             label="Wall length mm"
-            value={distance(w.a, w.b)}
+            value={shownMm(distance(w.a, w.b))}
             onCommit={(v) => change("walls", w.id, { b: add(w.a, mul(unit(w.a, w.b), v)) })}
           />
           <NumberField
@@ -685,6 +689,20 @@ export function ArchitectInspector({
       {freeDimension && (
         <>
           <p className="arch-note">Free dimension: {Math.round(Math.hypot(freeDimension.b[0] - freeDimension.a[0], freeDimension.b[1] - freeDimension.a[1]))} mm between its two picked points.</p>
+          {freeDimension.aRef || freeDimension.bRef ? (
+            <>
+              <p className="arch-note" data-testid="dimension-follows">
+                Point A {freeDimension.aRef ? `follows the ${describeAnchor(p, freeDimension.aRef)}` : "is a fixed point"}; point B {freeDimension.bRef ? `follows the ${describeAnchor(p, freeDimension.bRef)}` : "is a fixed point"}. The reading changes when that geometry changes.
+              </p>
+              <button className="arch-secondary" onClick={() => onChange(detachAnchors(p, freeDimension.id))}>
+                Stop following the drawing
+              </button>
+            </>
+          ) : (
+            <p className="arch-note" data-testid="dimension-follows">
+              Both points are fixed numbers, so the reading does not change when the drawing does. A dimension placed on the end of a wall or a line, or the centre of a circle, follows it.
+            </p>
+          )}
           <NumberField
             label="Free dimension offset mm"
             value={freeDimension.offset}

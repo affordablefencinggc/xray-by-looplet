@@ -1,0 +1,159 @@
+{
+  "schema": "xray-r11-r13-review-proof/v1",
+  "baseUrl": "http://127.0.0.1:8131",
+  "mode": "green-and-expected-red",
+  "startedAt": "2026-10-29T09:45:25.641Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "2a2a33511ee03245fe9925263f4e8d87569e131f",
+    "subject": "test(proof): R-10 re-proof on integration e36bd114: author, changed due date, object reference, model revision and comment author checked after backup restore; red when references are lost",
+    "changes": "M src/studio/modelPresentation.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "row": "R-11",
+          "scenario": "source-linked plan model saves a baseline by stable source object identity",
+          "checks": [
+            {
+              "name": "source-model-review-controls-mounted",
+              "result": "PASS"
+            },
+            {
+              "name": "source-model-baseline-stores-source-object-signatures",
+              "result": "PASS",
+              "sceneId": "plan-trace",
+              "revisionCount": 1,
+              "objectCount": 12
+            },
+            {
+              "name": "source-model-revision-control-presence-assertion",
+              "result": "EXPECTED-FAIL",
+              "assertion": "source-model revision controls are available"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "file": "r11-r13/runs/desktop-1280x800/r11-source-model-baseline.png",
+      "kind": "green-r11-source-model-baseline",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 86845,
+      "sha256": "3ebec76bb98a276e431708ed6d1d53cc393269ed1399742ec40edd442b3b2dd5"
+    },
+    {
+      "file": "r11-r13/runs-red/desktop-1280x800/r11-source-model-controls-hidden-expected-red.png",
+      "kind": "expected-red-r11-source-model-controls-missing",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 96360,
+      "sha256": "80991850d29551fdb9a3ee6c11883d57514ea30d1c9216ff3ccb6680bd67d0e3"
+    },
+    {
+      "file": "r11-r13/runs/desktop-1280x800/r13-revision-bound-presentation.png",
+      "kind": "green-r13-view-comment-decision",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 130123,
+      "sha256": "abdc9f7935a89cef1c714518dcb5d7ea2be181990a47b0eb467137c7d3cbc8c2"
+    },
+    {
+      "file": "r11-r13/runs/desktop-1280x800/r12-two-model-alignment.png",
+      "kind": "green-r12-explicit-federation",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 131947,
+      "sha256": "09fbb4dc589a127a85f5193f19e0004cec6ce5bfddaebfa6924ada7047bb3971"
+    },
+    {
+      "file": "r11-r13/runs/desktop-1280x800/r11-object-diff-highlight.png",
+      "kind": "green-r11-identity-diff-highlight",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 141574,
+      "sha256": "db065a4d4b7e1190942d142da31537371c53492fd7ca63aa1db971c4467e84c7"
+    },
+    {
+      "file": "r11-r13/runs/desktop-1280x800/r11-highlighted-model-canvas.png",
+      "kind": "green-r11-highlighted-model-canvas",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 168905,
+      "sha256": "c0e574724722b308dfc8571f8534203c72ecab5efdc64fe8f7a6688e0bb1e45b"
+    },
+    {
+      "file": "r11-r13/runs/desktop-1280x800/r13-changed-revision-not-presented.png",
+      "kind": "green-r13-changed-revision-has-no-presentation",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 178922,
+      "sha256": "6ce24b4a7d5de6e5ad4ba55641a6a2f584fe5131b90ec6185ad90f7e76050f2b"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "row": "R-11",
+      "scenario": "source-linked plan model saves a baseline by stable source object identity",
+      "checks": [
+        {
+          "name": "source-model-review-controls-mounted",
+          "result": "PASS"
+        },
+        {
+          "name": "source-model-baseline-stores-source-object-signatures",
+          "result": "PASS",
+          "sceneId": "plan-trace",
+          "revisionCount": 1,
+          "objectCount": 12
+        },
+        {
+          "name": "source-model-revision-control-presence-assertion",
+          "result": "EXPECTED-FAIL",
+          "assertion": "source-model revision controls are available"
+        }
+      ]
+    }
+  ],
+  "failure": "the presentation is not shown on a different model revision\n\n1 !== 0\n",
+  "finishedAt": "2026-10-29T09:46:06.909Z"
+}

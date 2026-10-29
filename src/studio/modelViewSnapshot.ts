@@ -1,5 +1,6 @@
 import { EMPTY_MODEL_VISIBILITY, normaliseModelVisibility, type ModelVisibility } from "./modelVisibility.ts";
 import { createModelSection, normaliseModelSection, type ModelSection } from "./modelSection.ts";
+import { parseBuildingAppearance, type BuildingAppearance } from "./buildingAppearance.ts";
 type Vector3 = readonly [number, number, number];
 type ModelViewSnapshotCore = {
   /** A camera is meaningful only inside the project that published it. */
@@ -17,6 +18,11 @@ type ModelViewSnapshotCore = {
   selection: string | null;
   /** R-08: a short note typed by the person when they recorded the view; empty when none. */
   annotation: string;
+  /**
+   * R-07: the Visual settings in force (preset, colours, wire opacity, lighting, shadows, model palette, environment and weather), when the viewer showing
+   * the view has them. Absent on records from viewers without Visual settings and on records taken before this was kept.
+   */
+  appearance?: Readonly<BuildingAppearance>;
   camera: Readonly<{
     projection: "perspective" | "orthographic";
     position: Vector3;
@@ -97,23 +103,26 @@ export function assertValidModelViewInput(input: ModelViewInput): void {
   if (![input.view.wireframe, input.view.roof, input.view.cutaway, input.view.explode, input.view.plan].every(value => typeof value === "boolean") || !(typeof input.view.level === "string" && /^[a-zA-Z0-9_-]{1,80}$/.test(input.view.level))) throw Error("Invalid model view options");
   normaliseModelVisibility(input.visibility ?? EMPTY_MODEL_VISIBILITY);
   normaliseModelSection(input.section ?? createModelSection({ min: [0, 0, 0], max: [1, 1, 1] }));
+  if (input.appearance !== undefined) parseBuildingAppearance(input.appearance);
   if (!["perspective", "orthographic"].includes(camera.projection) || ![camera.position, camera.target, camera.up].every(vector => vector.length === 3 && vector.every(finite)) || camera.up.every(value => value === 0) || !(camera.zoom > 0) || !finite(camera.zoom) || !(camera.near > 0) || !(camera.far > camera.near) || !finite(camera.far) || camera.projectionMatrix.length !== 16 || !camera.projectionMatrix.every(finite)) throw Error("Invalid model view camera");
 }
 /** Only the verified Three.js Model scene publishes this bounded session value. */
 export function publishModelView(input: ModelViewInput): ModelViewSnapshot {
-  const normalizedInput = { ...input, visibility: normaliseModelVisibility(input.visibility ?? EMPTY_MODEL_VISIBILITY), section: normaliseModelSection(input.section ?? createModelSection({ min: [0, 0, 0], max: [1, 1, 1] })) };
+  const normalizedInput = { ...input, visibility: normaliseModelVisibility(input.visibility ?? EMPTY_MODEL_VISIBILITY), section: normaliseModelSection(input.section ?? createModelSection({ min: [0, 0, 0], max: [1, 1, 1] })), appearance: input.appearance === undefined ? undefined : Object.freeze(parseBuildingAppearance(input.appearance)) };
   assertValidModelViewInput(normalizedInput);
   const camera = normalizedInput.camera;
   const key = JSON.stringify(normalizedInput);
   if (latest && key === latestInputKey) return latest;
   const vector = (value: Vector3): Vector3 => Object.freeze([...value]) as unknown as Vector3;
-  latest = Object.freeze({ schema: "xray.model-view/v5", projectId: normalizedInput.projectId, documentId: normalizedInput.documentId, sourceSha256: normalizedInput.sourceSha256, sceneId: normalizedInput.sceneId, sceneSha256: normalizedInput.sceneSha256, view: Object.freeze({ ...normalizedInput.view }), visibility: normalizedInput.visibility!, section: normalizedInput.section!, capturedAt: new Date().toISOString(), selection: normalizedInput.selection, annotation: "", camera: Object.freeze({ ...camera, position: vector(camera.position), target: vector(camera.target), up: vector(camera.up), projectionMatrix: Object.freeze([...camera.projectionMatrix]) }) });
+  latest = Object.freeze({ schema: "xray.model-view/v5", projectId: normalizedInput.projectId, documentId: normalizedInput.documentId, sourceSha256: normalizedInput.sourceSha256, sceneId: normalizedInput.sceneId, sceneSha256: normalizedInput.sceneSha256, view: Object.freeze({ ...normalizedInput.view }), visibility: normalizedInput.visibility!, section: normalizedInput.section!, capturedAt: new Date().toISOString(), selection: normalizedInput.selection, annotation: "", ...(normalizedInput.appearance ? { appearance: normalizedInput.appearance } : {}), camera: Object.freeze({ ...camera, position: vector(camera.position), target: vector(camera.target), up: vector(camera.up), projectionMatrix: Object.freeze([...camera.projectionMatrix]) }) });
   latestInputKey = key; shownRecordable = true; notify(); return latest;
 }
 export const subscribeModelViews = (listener: () => void) => { listeners.add(listener); return () => { listeners.delete(listener); }; };
 export const latestModelView = () => latest;
 export const recordedModelView = () => recorded;
 const CAMERA_MATCH_EPSILON = 0.001;
+const sameAppearance = (live: Readonly<BuildingAppearance> | undefined, saved: Readonly<BuildingAppearance>) =>
+  Boolean(live) && (Object.keys(saved) as (keyof BuildingAppearance)[]).every((key) => live![key] === saved[key]) && Object.keys(live!).length === Object.keys(saved).length;
 const closeVector = (left: readonly number[], right: readonly number[]) => left.length === right.length && left.every((value, index) => Math.abs(value - right[index]) <= CAMERA_MATCH_EPSILON);
 /** The saved note can accompany an export only while the live model still shows the record's view. */
 export function recordedViewForExport(): ModelViewSnapshot | null {
@@ -122,6 +131,8 @@ export function recordedViewForExport(): ModelViewSnapshot | null {
     latest.selection !== recorded.selection || JSON.stringify(latest.view) !== JSON.stringify(recorded.view) ||
     JSON.stringify(latest.visibility ?? EMPTY_MODEL_VISIBILITY) !== JSON.stringify(recorded.visibility ?? EMPTY_MODEL_VISIBILITY) ||
     JSON.stringify(latest.section ?? createModelSection({ min: [0, 0, 0], max: [1, 1, 1] })) !== JSON.stringify(recorded.section ?? createModelSection({ min: [0, 0, 0], max: [1, 1, 1] }))) return null;
+  // R-07: a record that kept Visual settings is the export only while the live view shows the same settings.
+  if (recorded.appearance && !sameAppearance(latest.appearance, recorded.appearance)) return null;
   const live = latest.camera, saved = recorded.camera;
   if (live.projection !== saved.projection || !closeVector(live.position, saved.position) || !closeVector(live.target, saved.target) ||
     !closeVector(live.up, saved.up) || !closeVector(live.projectionMatrix, saved.projectionMatrix) ||
@@ -156,6 +167,15 @@ const LEGACY_RECORD_KEY = "xray:model-view-record:v1:";
 export const MODEL_VIEW_RECORD_MAX_CHARS = 20000;
 /** One record per drawing: the project, the document and the source bytes each name it, so another drawing, project or source never reads or replaces it. */
 export const modelViewRecordKey = (projectId: string, documentId: string, sourceSha256: string) => MODEL_VIEW_RECORD_KEY + JSON.stringify([projectId, documentId, sourceSha256]);
+/**
+ * R-07/R-08: an authored design publishes its views as this document, with its design revision digest as the source bytes. It is not a drawing of the project,
+ * so the drawing list does not decide its record: the prune drops it only once a later design revision is the one shown (its view could not be restored any more),
+ * the same rule as a drawing whose source bytes changed.
+ */
+export const DESIGNED_VIEW_DOCUMENT_ID = "designed";
+const recordKeyParts = (key: string): unknown[] | null => {
+  try { const parts = JSON.parse(key.slice(MODEL_VIEW_RECORD_KEY.length)); return Array.isArray(parts) ? parts : null; } catch { return null; }
+};
 let recordedSaved = false;
 const deviceStorage = (): Storage | null => { try { return typeof localStorage === "undefined" ? null : localStorage; } catch { return null; } };
 /** The two methods the record store uses, so a test double or the browser Storage both fit. */
@@ -186,8 +206,10 @@ function parseRecord(raw: string | null, projectId: string, documentId: string |
     assertValidModelViewInput(input);
     if (!matches(input as unknown as ModelViewSnapshot, projectId, documentId, sourceSha256)) return null;
     const note = normaliseAnnotation(typeof v.annotation === "string" ? v.annotation : "");
+    // R-07: settings, when the record kept them, are read through the same check as live ones; damaged settings make the record unreadable.
+    const appearance = v.appearance === undefined ? undefined : Object.freeze(parseBuildingAppearance(v.appearance));
     const vector = (a: Vector3): Vector3 => Object.freeze([...a]) as unknown as Vector3;
-    return Object.freeze({ schema: "xray.model-view/v5", projectId: input.projectId, documentId: input.documentId, sourceSha256: input.sourceSha256, sceneId: input.sceneId, sceneSha256: input.sceneSha256, view: Object.freeze({ ...input.view }), visibility: normaliseModelVisibility(input.visibility), section: normaliseModelSection(input.section ?? createModelSection({ min: [0, 0, 0], max: [1, 1, 1] })), capturedAt: v.capturedAt, selection: input.selection, annotation: note, camera: Object.freeze({ ...input.camera, position: vector(input.camera.position), target: vector(input.camera.target), up: vector(input.camera.up), projectionMatrix: Object.freeze([...input.camera.projectionMatrix]) }) });
+    return Object.freeze({ schema: "xray.model-view/v5", projectId: input.projectId, documentId: input.documentId, sourceSha256: input.sourceSha256, sceneId: input.sceneId, sceneSha256: input.sceneSha256, view: Object.freeze({ ...input.view }), visibility: normaliseModelVisibility(input.visibility), section: normaliseModelSection(input.section ?? createModelSection({ min: [0, 0, 0], max: [1, 1, 1] })), capturedAt: v.capturedAt, selection: input.selection, annotation: note, ...(appearance ? { appearance } : {}), camera: Object.freeze({ ...input.camera, position: vector(input.camera.position), target: vector(input.camera.target), up: vector(input.camera.up), projectionMatrix: Object.freeze([...input.camera.projectionMatrix]) }) });
   } catch { return null; }
 }
 /** Parse one exact source-bound local record. Returns null on damaged, oversized, mismatched or out-of-bounds bytes. */
@@ -251,7 +273,7 @@ export function loadRecordedModelView(projectId: string, documentId: string | nu
  * Removes stored records of THIS project whose drawing is no longer in it, or whose source bytes changed since the record was made. Nothing else is ever deleted:
  * not another project's record, and not anything when the document list is empty (it may simply not be loaded yet).
  */
-export function pruneStoredModelViews(projectId: string, documents: ReadonlyArray<{ id: string; sha256: string | null | undefined }>): { removed: number } {
+export function pruneStoredModelViews(projectId: string, documents: ReadonlyArray<{ id: string; sha256: string | null | undefined }>, currentDesignSha256?: string | null): { removed: number } {
   const storage = deviceStorage();
   if (!storage || !documents.length || !validId(projectId)) return { removed: 0 };
   const live = new Set(documents.map((d) => modelViewRecordKey(projectId, d.id, d.sha256 ?? "")));
@@ -260,12 +282,18 @@ export function pruneStoredModelViews(projectId: string, documents: ReadonlyArra
     for (let i = 0; i < storage.length; i++) {
       const key = storage.key(i);
       if (!key || !key.startsWith(MODEL_VIEW_RECORD_KEY)) continue;
-      try { const parts = JSON.parse(key.slice(MODEL_VIEW_RECORD_KEY.length)); if (Array.isArray(parts) && parts[0] === projectId) mine.push(key); } catch { /* not ours */ }
+      // An authored design's record is not a drawing's: it goes only when the design now shown is a later revision (see DESIGNED_VIEW_DOCUMENT_ID).
+      const parts = recordKeyParts(key);
+      if (!parts || parts[0] !== projectId) continue;
+      if (parts[1] !== DESIGNED_VIEW_DOCUMENT_ID) mine.push(key);
+      else if (validSha(currentDesignSha256) && parts[2] !== currentDesignSha256) mine.push(key);
     }
   } catch { return { removed: 0 }; }
   let removed = 0;
-  for (const key of mine) if (!live.has(key)) { try { storage.removeItem(key); removed++; } catch { /* leave it */ } }
-  if (removed && recorded && !live.has(modelViewRecordKey(recorded.projectId, recorded.documentId, recorded.sourceSha256)) && recorded.projectId === projectId) { recorded = null; recordedSaved = false; notify(); }
+  const removedKeys = new Set<string>();
+  for (const key of mine) if (!live.has(key)) { try { storage.removeItem(key); removed++; removedKeys.add(key); } catch { /* leave it */ } }
+  const recordedKey = recorded ? modelViewRecordKey(recorded.projectId, recorded.documentId, recorded.sourceSha256) : "";
+  if (recorded && recorded.projectId === projectId && (recorded.documentId === DESIGNED_VIEW_DOCUMENT_ID ? removedKeys.has(recordedKey) : removed > 0 && !live.has(recordedKey))) { recorded = null; recordedSaved = false; notify(); }
   return { removed };
 }
 /** R-08: the Render page asks the Model viewer to reopen the recorded view; the viewer takes the request once it shows the matching scene. */

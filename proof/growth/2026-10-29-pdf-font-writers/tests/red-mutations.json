@@ -1,0 +1,158 @@
+{
+  "suites": [
+    "src/studio/pricing/quotePdf.test.ts",
+    "src/studio/pricing/quoteSeal.test.ts",
+    "src/studio/industries/quantity-surveying/qsPackageExport.test.ts",
+    "src/studio/industries/hvac/hvacSchedules.test.ts",
+    "src/studio/architect/issuedDrawingPdf.test.ts",
+    "src/studio/architect/sheetExport.test.ts"
+  ],
+  "baseline": {
+    "pass": 112,
+    "fail": 0,
+    "failed": []
+  },
+  "mutations": [
+    {
+      "mutation": "the quote prints every character outside ASCII as a question mark, as it did",
+      "file": "src/studio/pricing/quotePdf.ts",
+      "pass": 109,
+      "fail": 3,
+      "failed": [
+        "PDF font: a sender, customer, site, description and note with macron letters, a tick and typographic punctuation print as typed in the draft quote and the issued quote, in both faces",
+        "PDF font: when the TrueType file cannot be loaded the quote is still made, in Helvetica: a macron and a tick are question marks, punctuation Helvetica has prints as typed",
+        "an unsealed quote keeps today's PDF text exactly (golden generated from the HEAD quotePdf.ts)"
+      ]
+    },
+    {
+      "mutation": "a line break in a note is not turned into a space, so it prints as a question mark",
+      "file": "src/studio/pricing/quotePdf.ts",
+      "pass": 111,
+      "fail": 1,
+      "failed": [
+        "PDF font: a character neither font has is a question mark in the quote, and a line break in a note is a space, not a question mark"
+      ]
+    },
+    {
+      "mutation": "the quote does not finish its kits, so a tick reads back as a digit",
+      "file": "src/studio/pricing/quotePdf.ts",
+      "pass": 111,
+      "fail": 1,
+      "failed": [
+        "PDF font: a sender, customer, site, description and note with macron letters, a tick and typographic punctuation print as typed in the draft quote and the issued quote, in both faces"
+      ]
+    },
+    {
+      "mutation": "the package PDF prints a non-breaking space as it is, where it cannot be seen",
+      "file": "src/studio/industries/quantity-surveying/qsPackageExport.ts",
+      "pass": 111,
+      "fail": 1,
+      "failed": [
+        "PDF font: a title, a recipient and a basis note with macron letters and a tick print as typed; a character neither font has, a non-breaking space, a lone combining accent and a backslash stay explicit and recoverable"
+      ]
+    },
+    {
+      "mutation": "the package PDF encodes every character outside ASCII explicitly, so a macron is an escape again",
+      "file": "src/studio/industries/quantity-surveying/qsPackageExport.ts",
+      "pass": 110,
+      "fail": 2,
+      "failed": [
+        "PDF font: a title, a recipient and a basis note with macron letters and a tick print as typed; a character neither font has, a non-breaking space, a lone combining accent and a backslash stay explicit and recoverable",
+        "PDF font: when the TrueType file cannot be loaded the cost-plan PDF is still made, in Helvetica, with a macron explicit, and equal packages are still equal byte for byte"
+      ]
+    },
+    {
+      "mutation": "the package PDF does not double a backslash, so an escape cannot be told from text",
+      "file": "src/studio/industries/quantity-surveying/qsPackageExport.ts",
+      "pass": 111,
+      "fail": 1,
+      "failed": [
+        "PDF font: a title, a recipient and a basis note with macron letters and a tick print as typed; a character neither font has, a non-breaking space, a lone combining accent and a backslash stay explicit and recoverable"
+      ]
+    },
+    {
+      "mutation": "the package PDF does not finish its kits, so a tick reads back as a digit",
+      "file": "src/studio/industries/quantity-surveying/qsPackageExport.ts",
+      "pass": 111,
+      "fail": 1,
+      "failed": [
+        "PDF font: a title, a recipient and a basis note with macron letters and a tick print as typed; a character neither font has, a non-breaking space, a lone combining accent and a backslash stay explicit and recoverable"
+      ]
+    },
+    {
+      "mutation": "the package PDF font key has something random in it, so equal packages differ",
+      "file": "src/studio/industries/quantity-surveying/qsPackageExport.ts",
+      "pass": 105,
+      "fail": 7,
+      "failed": [
+        "SC11-01 package round-trip restores exact typed worksheet, pins and raw decimals without mutation",
+        "SC11-02 identical snapshots produce identical PDF, CSV and package bytes",
+        "SC11-11 compressed packages reopen, while traversal, additional files and truncation fail closed",
+        "SC11-14 long basis text paginates and Unicode remains explicit and recoverable",
+        "SC11-15 exact measured quantity beyond six decimals survives export and editable reopen",
+        "SC11-17 oversized audit blocks repeat the exact item identity before continuation text",
+        "PDF font: a title, a recipient and a basis note with macron letters and a tick print as typed; a character neither font has, a non-breaking space, a lone combining accent and a backslash stay explicit and recoverable"
+      ]
+    },
+    {
+      "mutation": "the HVAC PDF prints every character outside ASCII as a question mark, as it did",
+      "file": "src/studio/industries/hvac/hvacSchedules.ts",
+      "pass": 111,
+      "fail": 1,
+      "failed": [
+        "PDF font: a zone with macron letters and a tick prints as typed in the HVAC PDF, a character neither font has is a question mark, and the JSON attachment keeps the original text"
+      ]
+    },
+    {
+      "mutation": "the HVAC PDF does not finish its kit, so a tick reads back as a digit",
+      "file": "src/studio/industries/hvac/hvacSchedules.ts",
+      "pass": 111,
+      "fail": 1,
+      "failed": [
+        "PDF font: a zone with macron letters and a tick prints as typed in the HVAC PDF, a character neither font has is a question mark, and the JSON attachment keeps the original text"
+      ]
+    },
+    {
+      "mutation": "the sign-off line is back on the frame edge (8 mm up)",
+      "file": "src/studio/architect/issuedDrawingPdf.ts",
+      "pass": 111,
+      "fail": 1,
+      "failed": [
+        "PDF layout: the sign-off line of a recreated issued sheet is inside the sheet frame, clear of the frame's bottom edge and of the scale bar, even at its longest, and the line naming the replacement stays in the margin below"
+      ]
+    },
+    {
+      "mutation": "the sign-off line may run the full width, under the scale bar",
+      "file": "src/studio/architect/issuedDrawingPdf.ts",
+      "pass": 111,
+      "fail": 1,
+      "failed": [
+        "PDF layout: the sign-off line of a recreated issued sheet is inside the sheet frame, clear of the frame's bottom edge and of the scale bar, even at its longest, and the line naming the replacement stays in the margin below"
+      ]
+    },
+    {
+      "mutation": "the kit takes the library only from a default export, so a CommonJS compile falls back to Helvetica",
+      "file": "src/studio/architect/pdfFonts.ts",
+      "pass": 111,
+      "fail": 1,
+      "failed": [
+        "PDF font: the kit also loads when its modules are compiled as CommonJS, as several test harnesses compile what they import: it uses no import.meta and takes the library from the module itself when that has no default export"
+      ]
+    },
+    {
+      "mutation": "the font file is looked for only in the working folder, not above it",
+      "file": "src/studio/architect/pdfFonts.ts",
+      "pass": 111,
+      "fail": 1,
+      "failed": [
+        "PDF font: the font file is found from a folder below the project root too: the loader walks up from the working directory"
+      ]
+    }
+  ],
+  "restored": {
+    "pass": 112,
+    "fail": 0,
+    "failed": []
+  },
+  "everyMutationCaught": true
+}

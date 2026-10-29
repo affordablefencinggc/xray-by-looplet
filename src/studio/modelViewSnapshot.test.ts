@@ -401,3 +401,88 @@ test("R-04: a stored visibility set round-trips and the old v3 view shape reads 
   storage.setItem(RECORD_KEY_FOR_PROJECT, JSON.stringify(legacyV3));
   assert.deepEqual(readStoredModelView(storage, project, "plan-a", source)?.visibility, { hidden: [] });
 });
+
+// R-07 (w-services, 2026-10-29): "Export matches saved camera and material settings". The record now keeps the Visual settings in force when it was taken
+// (preset, colours, wire opacity, lighting, shadows, model palette, environment and weather), Restore puts them back, and the note goes on an export only while
+// the live view's settings still match the record's.
+import { DEFAULT_APPEARANCE } from "./buildingAppearance.ts";
+const studioLook = { ...DEFAULT_APPEARANCE };
+const stormLook = { ...DEFAULT_APPEARANCE, preset: "custom", background: "#14255F", wire: "#DBE4FF", lighting: 1.6, shadows: false, environment: "storm" as const, weatherIntensity: 0.3, animateWeather: false };
+test("R-07: a recorded view keeps the Visual settings in force, and they read back from storage", () => {
+  invalidateModelViews(null, null, null);
+  publishModelView({ ...input(), selection: "wall-3", appearance: stormLook });
+  const record = recordModelView(project, "plan-a", source, "Storm look");
+  assert.deepEqual(record.appearance, stormLook);
+  const storage = fakeStorage();
+  assert.equal(writeStoredModelView(storage, record), true);
+  const back = readStoredModelView(storage, project, "plan-a", source);
+  assert.deepEqual(back?.appearance, stormLook, "lighting, weather, environment, colours and palette survive storage");
+  assert.ok(Object.isFrozen(back?.appearance), "what is read back is immutable");
+});
+test("R-07: the note is exportable only while the live Visual settings still match the record's", () => {
+  invalidateModelViews(null, null, null);
+  publishModelView({ ...input(), appearance: stormLook });
+  const record = recordModelView(project, "plan-a", source, "Storm look");
+  assert.equal(recordedViewForExport(), record, "same camera and same settings: the export is of the recorded view");
+  publishModelView({ ...input(), appearance: { ...stormLook, lighting: 1.0 } });
+  assert.equal(recordedViewForExport(), null, "lighting changed: the export is no longer the recorded view");
+  publishModelView({ ...input(), appearance: { ...stormLook, environment: "daylight" as const } });
+  assert.equal(recordedViewForExport(), null, "weather/environment changed");
+  publishModelView({ ...input(), appearance: studioLook });
+  assert.equal(recordedViewForExport(), null, "preset and colours changed");
+  publishModelView({ ...input(), appearance: stormLook });
+  assert.equal(recordedViewForExport(), record, "settings put back: the recorded view again");
+});
+test("R-07: an older record without settings still reads and restores its camera; a record with damaged settings is not adopted", () => {
+  invalidateModelViews(null, null, null);
+  publishModelView({ ...input() });
+  const older = recordModelView(project, "plan-a", source, "");
+  assert.equal(older.appearance, undefined);
+  const storage = fakeStorage();
+  assert.equal(writeStoredModelView(storage, older), true);
+  assert.equal(readStoredModelView(storage, project, "plan-a", source)?.appearance, undefined);
+  const damaged = JSON.parse(storage.getItem(RECORD_KEY_FOR_PROJECT)!);
+  damaged.appearance = { ...stormLook, lighting: "bright" };
+  const bad = fakeStorage({ [RECORD_KEY_FOR_PROJECT]: JSON.stringify(damaged) });
+  assert.equal(readStoredModelView(bad, project, "plan-a", source), null);
+  assert.throws(() => publishModelView({ ...input(), appearance: { ...stormLook, weatherIntensity: 4 } as never }), /appearance|Invalid/);
+});
+test("R-07: a restore request carries the recorded Visual settings, and the building viewer applies them before the camera", async () => {
+  invalidateModelViews(null, null, null);
+  publishModelView({ ...input(), appearance: stormLook });
+  const record = recordModelView(project, "plan-a", source, "");
+  requestViewRestore(record);
+  assert.deepEqual(pendingViewRestore()?.appearance, stormLook);
+  clearViewRestore();
+  const { readFileSync } = await import("node:fs");
+  const viewer = readFileSync(new URL("./SourceBuildingViewer.tsx", import.meta.url), "utf8");
+  assert.match(viewer, /if \(pending\.appearance\) restoreAppearance\(pending\.appearance\);[\s\S]*api\.current\.restoreCamera\(pending\.camera\)/, "settings are put back before the camera");
+  assert.match(viewer, /appearance: currentAppearance/, "the viewer publishes the settings it is showing");
+});
+
+// (w-services, 2026-10-29) The model PNG's footer says what the model is. A model drawn in Design has no source drawing, so its PNG must not
+// call it a reconstruction converted from source drawings or print its synthetic digest as a source SHA-256; it names the model revision
+// (the scene SHA-256 that issues and comparisons cite). A reconstruction's footer is unchanged.
+import { modelExportFooterLines } from "./modelExportFooter.ts";
+test("the model PNG footer describes a designed model as designed with no source drawing, and keeps a reconstruction's wording", async () => {
+  const revision = "d".repeat(64);
+  const designed = modelExportFooterLines({ name: "Designed model (no source drawing)", sha256: "e".repeat(64), title: "Courtyard studio / demonstration" }, { designed: true, sceneSha256: revision });
+  assert.deepEqual(designed, [
+    "Courtyard studio / demonstration",
+    "Authored design / designed in X-Ray, no source drawing / approximate, not measured from a PDF / not for construction",
+    `Model revision: ${revision}`,
+  ]);
+  assert.ok(designed.every((line) => !/reconstruction|converted|Source SHA-256/i.test(line)), designed.join(" | "));
+  const reconstruction = modelExportFooterLines({ name: "residential-ruffles-seeka.pdf", sha256: "7".repeat(64) }, { designed: false, sceneSha256: revision });
+  assert.deepEqual(reconstruction, [
+    "residential-ruffles-seeka.pdf",
+    "Curated approximate reconstruction / changes: source drawings converted to 3D / not for construction",
+    `Source SHA-256: ${"7".repeat(64)}`,
+  ]);
+  const licensed = modelExportFooterLines({ name: "source.pdf", sha256: "8".repeat(64), title: "Caroline's Farmhouse", author: "Jay Osborne / FreeFarmhouse", license: "CC BY-SA 4.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/" }, { designed: false, sceneSha256: revision });
+  assert.deepEqual(licensed, ["Caroline's Farmhouse / Jay Osborne / FreeFarmhouse / CC BY-SA 4.0", "Curated approximate reconstruction / changes: source drawings converted to 3D / not for construction", "https://creativecommons.org/licenses/by-sa/4.0/"]);
+  const { readFileSync } = await import("node:fs");
+  const viewer = readFileSync(new URL("./SourceBuildingViewer.tsx", import.meta.url), "utf8");
+  assert.match(viewer, /modelExportFooterLines\(model\.source, \{ designed: designedScene, sceneSha256: binding\.sceneSha256 \}\)/, "the viewer's PNG footer comes from these lines");
+  assert.ok(!viewer.includes("source drawings converted to 3D"), "the viewer no longer prints the reconstruction sentence for every model");
+});

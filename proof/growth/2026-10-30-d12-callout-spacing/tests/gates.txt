@@ -1,0 +1,58 @@
+D-12 callout spacing and reader links: gates on the branch tip
+==============================================================
+
+Tip: 1632721d7 on feature/editor-callout-spacing: the integration tip 3d714f1b4 (wave 13a), the feature e9846cae3, the tie fix a18c42554, and integration 8ed455d98 (wave 14) merged in as 1632721d7 (no conflict). The proof package is committed after this tip and changes no source file.
+Run: 2026-10-30, 01:08 to 01:23 Brisbane, one step after another by a script (tests/run-log.txt is its log), each step's output kept. The tracked tree was clean at the start, after the gates, after the previous-code check, after the deliberate breaks, after the green app journey, after the green reader journey, after the red app journey (the three previous files were put back from 3d714f1b4 for it and restored from HEAD straight after) and at the end.
+git merge-tree --write-tree of the branch against the integration tip 8ed455d98 reports no conflict (checked again before the delivery message).
+
+01  The 15 suites around the sheets and the editor
+    node --experimental-strip-types --test --test-reporter=tap
+      src/studio/architect/sheetCalloutSpacing.test.ts sheetExport.test.ts sheetReferenceRules.test.ts ArchitectSheets.scope.test.ts authoredSheetSet.test.ts conversionReport.test.ts issuedDrawing.test.ts issuedDrawingPdf.test.ts
+      pdfStyleParity.test.ts ArchitectWorkspace.scope.test.ts ArchitectInspector.scope.test.ts architect.test.ts freeDimensions.test.ts transforms.test.ts entityNames.test.ts   (all under src/studio/architect)
+    tests 201, pass 201, fail 0, skipped 0, cancelled 0.  exit 0
+
+02  node scripts/run-src-tests.mjs (the whole source suite, 14 batches)
+    tests 5459, pass 5458, fail 0, skipped 1, cancelled 0.  exit 0
+    sheetCalloutSpacing.test.ts is a new suite and scripts/src-test-files.json is the chief's file: run-src-tests refuses a manifest that does not list a test file on disk. For this one run the line
+    "src/studio/architect/sheetCalloutSpacing.test.ts" was added to the manifest by the gate script (it printed "manifest now lists 529 files, including src/studio/architect/sheetCalloutSpacing.test.ts") and the manifest was put back from HEAD straight afterwards (it is not changed in any commit).
+    Without that line the gate fails with "Source test manifest is out of date. Not listed in scripts/src-test-files.json: src/studio/architect/sheetCalloutSpacing.test.ts", which is the answer to give.
+
+03  node node_modules/typescript/bin/tsc --noEmit (what npm run typecheck runs)
+    no output.  exit 0
+
+04  npm run build
+    vite build, db:migrate skipped (DATABASE_URL not set, as in every local build).  exit 0
+
+05  node --test planning/professional-coverage/assessment.test.mjs audit-crosswalk.test.mjs audit-reference-lock.test.mjs evidence-paths.test.mjs planning/industry-work/coordination.test.mjs
+    tests 34, pass 34, fail 0.  exit 0
+
+06  node scripts/proof-expiry.mjs --register
+    exit 0. Pricing rows package: 18 verified rows, 18 current, 0 expired. Ticked rows outside it: 48, 48 current, 0 expired.
+    tests/newly-expired.txt (node tests/newly-expired.mjs 8ed455d98): expired at the branch tip 0, already expired at 8ed455d98 0, newly expired by this branch 0.
+    None of the files this change touches (sheetCallouts.ts, sheetCalloutPlacements.ts, sheetCalloutGeometry.ts, SheetCalloutPlacer.tsx, and the new sheetCalloutSpacing.ts with its test) is listed by a ticked row. ArchitectSheets.tsx (D-03, D-07, D-08, D-13, D-15), sheets.ts (D-08) and issuedDrawingPdf.ts (D-13) are not changed.
+
+07  node proof/growth/2026-10-30-d12-callout-spacing/tests/prior-code-check.mjs 3d714f1b4 (the new tests against the previous sheetCallouts.ts and sheetCalloutPlacements.ts)
+    previous code: 6 pass, 3 fail; restored: 9 pass, 0 fail.  exit 0
+    The three that fail on the previous code are the ones that ask a sheet, a placed-callout list or a PDF for the result; the six that pass test the new module directly and have nothing to be compared with. tests/prior-code-check.out.txt, .json and .tap hold the run.
+
+08  node proof/growth/2026-10-30-d12-callout-spacing/tests/red-mutations.mjs
+    baseline pass 52, fail 0 (sheetCalloutSpacing.test.ts 9 and sheetExport.test.ts 43); 24 mutations, every one turned at least one test red (the fewest failing: 1; the most: 8); restored pass 52, fail 0.  exit 0
+    tests/red-mutations.out.txt is the run's own output; tests/red-mutations.json the same as data.
+
+09  App journey, headless Chromium at 1280x800 and 834x1112 (browser/callout-spacing.mjs, dev server on 127.0.0.1:8127 serving this clone, restarted after the last merge)
+    green on 1632721d7 with a clean tracked tree (browser/callout-spacing.json records commit 1632721d7 and no changes): together 19 checks, moved 6, clear 3, paper 9 at each size, 0 browser errors, 12 captures, 4 exported PDFs.
+    red with sheetCallouts.ts, sheetCalloutPlacements.ts and SheetCalloutPlacer.tsx put back from 3d714f1b4 (browser/callout-spacing.red.json records the three modified files): together, moved and paper fail at each size, each at the check that names the callouts printing apart (clear is not run: it passes on the previous code by design), 6 captures.
+
+10  Reader journey (browser/reader-links.mjs): the issue-set PDF the app exported, followed by real clicks in two readers at both sizes
+    pdf.js viewer (pdfjs-dist 6.3.289 PDFViewer and PDFLinkService, served by the harness, in Playwright's Chromium 151.0.7922.34, headless): 15 checks at each size.
+    Chrome's built-in PDF viewer (the installed Chrome 155.0.8059.82, headless): 12 checks at each size.
+    Both on a copy of the PDF whose first link is pointed at the register page (browser/reader-links.red.json): each reader stops at its destination check at each size (it lands on the register page).
+    All 38 captures of the package were opened and read (README).
+
+Not run
+-------
+    The Python suite (engine/python was not touched).
+    node planning/professional-coverage/generate.mjs (it rewrites public/industry-coverage, a shared folder; the chief applies the register text).
+    No native, installed-app or hardware check; none was claimed. No paper print.
+    No browser run of the crowded state (a paper with no clear place left): it needs more than a hundred callouts on A4; it is covered by unit tests, among them 200 callouts on one spot of an A4 sheet.
+    No reader other than pdf.js and Chrome's built-in viewer: not Acrobat, Preview, Edge, Firefox or a phone reader.

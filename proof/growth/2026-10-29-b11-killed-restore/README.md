@@ -24,6 +24,7 @@ B-11's named boundary: "actual forced process termination mid-write, mixed-versi
 - The stop is at a chosen point (right after the project slot write), not at a random instant; the browser's own write-ahead logging is trusted for the bytes it reports as written.
 - Mixed-version windows (two app versions open against one profile) and native (Tauri) recovery drills are not run here.
 - Development server only.
+- The development server was started directly with Vite rather than through `scripts/with-app-env.mjs`, so sign-in was on and its session call (`/api/auth/get-session`) answered 404 online; the harness filters "Failed to load resource" lines, as every lifecycle harness does. Nothing in this row depends on sign-in.
 
 ## Proposed register wording
 

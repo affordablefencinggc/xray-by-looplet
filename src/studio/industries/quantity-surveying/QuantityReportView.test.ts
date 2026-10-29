@@ -18,7 +18,7 @@ mkdirSync(resolve('node_modules/.cache'), { recursive: true });
 const dir = mkdtempSync(resolve('node_modules/.cache/quantity-report-'));
 // The worksheet panel imports the shared source-binding contract from the parent directory, so that
 // module is transpiled too and its relative require is rewritten alongside the same-directory ones.
-for (const name of ['classification.ts', 'quantityForm.ts', 'report.ts', 'qsReportFormatter.ts', 'qsItemBinding.ts', 'qsEntityHighlight.ts', 'qsMeasuredGeometryContext.ts', 'qsPricingContext.ts', 'qsWorksheetState.ts', 'qsRateBook.ts', 'qsDeltaComparison.ts', 'qsPackageExport.ts', 'QSCostPlanPackagePanel.tsx', 'QSWorksheet.tsx', 'QSItemBindingLedger.tsx', 'QSReportPanel.tsx', 'QuantityReportView.tsx', 'QuantityDraftPanel.tsx', '../sourceBinding.ts', '../draftStorage.ts', '../deliveryRecord.ts', '../../fencingStockContract.ts', '../../pricing/quoteRecord.ts', '../../pricing/unitNormalization.ts', '../../pricing/procurement.ts', '../../pricing/priceBooks.ts']) {
+for (const name of ['classification.ts', 'quantityForm.ts', 'report.ts', 'qsReportFormatter.ts', 'qsItemBinding.ts', 'qsEntityHighlight.ts', 'qsMeasuredGeometryContext.ts', 'qsPricingContext.ts', 'qsWorksheetState.ts', 'qsRateBook.ts', 'qsDeltaComparison.ts', 'qsPackageExport.ts', 'QSCostPlanPackagePanel.tsx', 'QSWorksheet.tsx', 'QSItemBindingLedger.tsx', 'QSReportPanel.tsx', 'QuantityReportView.tsx', 'QuantityDraftPanel.tsx', '../sourceBinding.ts', '../draftStorage.ts', '../deliveryRecord.ts', '../../fencingStockContract.ts', '../../pricing/quoteRecord.ts', '../../pricing/unitNormalization.ts', '../../pricing/procurement.ts', '../../pricing/priceBooks.ts', '../../architect/pdfFonts.ts', '../../architect/pdfText.ts', '../../architect/pdfCoverage.ts']) {
   const code = ts.transpileModule(readFileSync(join(here, name), 'utf8'), {
     compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX }, fileName: name,
   }).outputText
@@ -173,4 +173,21 @@ test('SC10 measured-copy action is distinct from bind-only and disabled before c
     assert.match(html, /maxLength="80" value="0.1"/, 'mounting never copies measurement implicitly');
   }
   assert.doesNotMatch(renderPricing(form, PRICING_SOURCE), /Use measured quantity and rebind/, 'unbound rows must first choose an entity');
+});
+
+// T-15 (2026-10-30): a classification that takeoff items use cannot be removed from the worksheet; the row says which items and where
+// to reclassify them. Without the host's list, or for a node no takeoff item uses, Remove behaves as before.
+test('T-15: Remove is refused for a classification that takeoff items use, and the row says which items', () => {
+  const withFloor: QuantityForm = { ...form, nodes: [...form.nodes, { key: 'f', code: 'Floor', label: 'Floor finishes', parentKey: '' }] };
+  const removeFloor = /<button type="button" aria-label="Remove classification 3"([^>]*)>/;
+  const free = render(withFloor).match(removeFloor)?.[1] ?? '';
+  assert.doesNotMatch(free, /disabled/, 'no takeoff item uses it: it can be removed');
+  const used = renderToStaticMarkup(React.createElement(QuantityDraftPanel, { value: withFloor, disabled: false, source: { projectId: 'p1', sourceRevision: null, calibrationId: null }, onChange() {},
+    classificationInUse: new Map([['f', ['Floor slab', 'Screed']]]) }));
+  assert.match(used.match(removeFloor)?.[1] ?? '', /disabled=""/, 'two takeoff items use it: Remove is disabled');
+  assert.match(used, /<p class="industry-note" data-classification-in-use="f">Takeoff items Floor slab and Screed use this classification\. Reclassify them in Takeoff &gt; Takeoff items before removing it\.<\/p>/);
+  const one = renderToStaticMarkup(React.createElement(QuantityDraftPanel, { value: withFloor, disabled: false, source: { projectId: 'p1', sourceRevision: null, calibrationId: null }, onChange() {},
+    classificationInUse: new Map([['f', ['Floor slab']]]) }));
+  assert.match(one, /Takeoff item Floor slab uses this classification\. Reclassify it in Takeoff &gt; Takeoff items before removing it\./);
+  assert.doesNotMatch(render(withFloor), /data-classification-in-use/, "nothing is said without the host's list");
 });

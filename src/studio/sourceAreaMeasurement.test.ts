@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createScaleCalibrationCandidate, createTwoPointCalibrationCandidate, documentPointToCanvas, lockCalibration } from "./calibration.ts";
+import { createScaleCalibrationCandidate, createTwoPointCalibrationCandidate, createUnverifiedCalibration, documentPointToCanvas, lockCalibration, lockCalibrationAxes, reconcileCalibrationCandidates } from "./calibration.ts";
 import { createDefaultJob, sourceAnnotationSchema, sourceAreaMeasurementSchema, type SourceAreaMeasurement } from "./domain.ts";
-import { measureSourceArea, roofSlopeNotice, UNKNOWN_SLOPE_NOTICE } from "./sourceAreaMeasurement.ts";
+import { measureSourceArea, measureSourcePerimeter, roofSlopeNotice, UNKNOWN_SLOPE_NOTICE } from "./sourceAreaMeasurement.ts";
 
 type Point = { x: number; y: number };
 const rectangle = (x: number, y: number, width: number, height: number): Point[] =>
@@ -255,4 +255,23 @@ test("the area editor says the true roof surface is unverified only for a roof p
   assert.equal(roofSlopeNotice(fixture("room-area").annotation.measurement), UNKNOWN_SLOPE_NOTICE, "a classification with no slope says it");
   assert.equal(roofSlopeNotice(undefined), UNKNOWN_SLOPE_NOTICE, "an area not yet classified says it");
   assert.equal(UNKNOWN_SLOPE_NOTICE, "Unknown slope permits a projected footprint only. The true roof surface remains unverified.", "the sentence itself is unchanged");
+});
+
+test("T-02: on a sheet stretched down, an area is times the scale across and the scale down, and its boundary uses each axis", () => {
+  const { job, annotation } = fixture();
+  const reference = (id: string, points: [Point, Point], metres: number) => createTwoPointCalibrationCandidate({
+    id, source: "manual", points, distance: { value: metres, unit: "m" }, transform: job.calibrations[0].transform, confidence: 1,
+    provenance: { method: "two-point", evidence: `Source dimension ${metres} metres`, documentId: "area-source", sourceSha256: "a".repeat(64) },
+  });
+  // 100 units across are 10 m; 100 units down are 10.3 m (the scan is stretched 3% down the page).
+  const candidates = [reference("across", [{ x: 0, y: 0 }, { x: 100, y: 0 }], 10), reference("down", [{ x: 0, y: 0 }, { x: 0, y: 100 }], 10.3)];
+  const conflicting = reconcileCalibrationCandidates(candidates);
+  job.calibrations = [lockCalibrationAxes({ ...createUnverifiedCalibration(0), coordinateSpace: "source-page-v1", candidates, conflict: conflicting.conflict, selectedCandidateId: null }, ["across", "down"])];
+  const area = measureSourceArea(job, annotation, true);
+  assert.equal(area.reason, null);
+  assert.ok(Math.abs(area.value! - 103) < 1e-9, `100 x 100 units are 10 m x 10.3 m = 103 m2, not 100 or 106.09: ${area.value}`);
+  assert.match(area.formula, /x 0\.1 across x 0\.103 down/);
+  const edge = measureSourcePerimeter(job, annotation, true);
+  assert.ok(Math.abs(edge.value! - 40.6) < 1e-9, `2 x (10 + 10.3) = 40.6 m: ${edge.value}`);
+  assert.match(edge.formula, /0\.1 across, 0\.103 down/);
 });

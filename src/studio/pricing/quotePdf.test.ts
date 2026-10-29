@@ -132,3 +132,95 @@ test("the PDF is a readable draft carrying the lines, totals and not-sent markin
     assert.equal((await doc.getMetadata()).info && (await doc.getMetadata() as { info: { Title?: string } }).info.Title, "Draft quote Q-TEST-1");
   } finally { await task.destroy(); }
 });
+
+// ---- the quote PDF is drawn in Liberation Sans and ZapfDingbats (2026-10-29) -------------------------------------------------------------------------------------------------------------------
+
+import { pdfFontNames, pdfPageOperators, pdfTextRuns, pdfTexts } from "../architect/pdfTestReader.ts";
+import fontkit from "@pdf-lib/fontkit";
+import { readFileSync } from "node:fs";
+import { setPdfFontLoader } from "../architect/pdfFonts.ts";
+
+const TICK = String.fromCharCode(0x2713), O_MACRON = String.fromCharCode(0x14c), A_MACRON = String.fromCharCode(0x101), EN_DASH = String.fromCharCode(0x2013), MULT = String.fromCharCode(0xd7);
+const ELLIPSIS = String.fromCharCode(0x2026), LEFT_QUOTE = String.fromCharCode(0x201c), RIGHT_QUOTE = String.fromCharCode(0x201d), HAN = String.fromCharCode(0x56fe);
+type QuoteWords = { from: string; customer: string; site: string; description: string; notes: string };
+/** A library with one priced line, and the details of a quote, holding the given words. */
+function wordedQuote(words: QuoteWords) {
+  const incoming: PriceImport = { ...rates, rows: [{ sourceLine: 2, stockCode: "FEN-M002", description: words.description, unit: "ea", rate: 18.5 }] };
+  let library = appendPriceBookRevision(emptyPriceBookLibrary("job-font"), incoming, "AFGC", null, () => bookId, now);
+  library = addPricedLine(library, bookId, 1, 2, "3", makeId, now);
+  return { library, quoteDetails: { ...details, from: words.from, customer: words.customer, siteAddress: words.site, notes: words.notes } };
+}
+const quoteText = async (bytes: Uint8Array) => (await pdfTexts(bytes)).join(" ").replace(/\s+/g, " ");
+
+test("PDF font: a sender, customer, site, description and note with macron letters, a tick and typographic punctuation print as typed in the draft quote and the issued quote, in both faces", async () => {
+  const words: QuoteWords = { from: `Ng${A_MACRON}i Tahu Fencing`, customer: `Wh${A_MACRON}nau ${TICK} Ltd`, site: `12 M${A_MACRON}ngere Bridge Rd, ${O_MACRON}tara`,
+    description: `Post ${O_MACRON}tara 100${MULT}100 ${EN_DASH} treated ${ELLIPSIS}`, notes: `${LEFT_QUOTE}As built${RIGHT_QUOTE} gate ${EN_DASH} left` };
+  const { library, quoteDetails } = wordedQuote(words);
+  const draft = buildQuoteDraft(library, quoteDetails, null, new Date(now)), issued = issueQuote(library, quoteDetails, null, new Date(now), makeId).issuedQuotes![0];
+  for (const [label, quote] of [["draft", draft], ["issued", issued]] as const) {
+    const bytes = await quoteDraftPdf(quote), text = await quoteText(bytes);
+    assert.ok(text.includes(words.from), `${label}: the sender: ${text.slice(0, 200)}`);
+    assert.ok(text.includes(words.customer), `${label}: the customer`);
+    assert.ok(text.includes(words.site), `${label}: the site`);
+    assert.ok(text.includes(`${words.description} (FEN-M002)`), `${label}: the line description: ${text.slice(200, 500)}`);
+    assert.ok(text.includes(words.notes), `${label}: the note`);
+    const fonts = await pdfFontNames(bytes);
+    assert.ok(fonts.some((name) => /^[A-Z]{6}\+LiberationSans$/.test(name)) && fonts.some((name) => /^[A-Z]{6}\+LiberationSans-Bold$/.test(name)), `${label}: both faces of Liberation Sans: ${fonts.join(", ")}`);
+    assert.ok(fonts.includes("ZapfDingbats"), `${label}: the tick is in ZapfDingbats`);
+  }
+});
+
+test("PDF font: a character neither font has is a question mark in the quote, and a line break in a note is a space, not a question mark", async () => {
+  const { library, quoteDetails } = wordedQuote({ from: "QA Fencing", customer: `A ${HAN} B`, site: "Site", description: "Post", notes: "First line\nsecond line" });
+  const bytes = await quoteDraftPdf(buildQuoteDraft(library, quoteDetails, null, new Date(now))), text = await quoteText(bytes);
+  assert.ok(text.includes("A ? B"), "the customer: " + text.slice(0, 160));
+  assert.ok(text.includes("First line second line"), "the note reads as one paragraph: " + text.slice(text.indexOf("Notes"), text.indexOf("Notes") + 80));
+  assert.ok(!(await pdfFontNames(bytes)).includes("ZapfDingbats"), "no sign needed ZapfDingbats");
+});
+
+test("PDF font: when the TrueType file cannot be loaded the quote is still made, in Helvetica: a macron and a tick are question marks, punctuation Helvetica has prints as typed", async () => {
+  const { library, quoteDetails } = wordedQuote({ from: "QA Fencing", customer: `Wh${A_MACRON}nau ${TICK} Ltd`, site: "Site", description: `Post ${EN_DASH} treated`, notes: `${LEFT_QUOTE}as built${RIGHT_QUOTE}` });
+  setPdfFontLoader(async () => { throw Error("offline"); });
+  try {
+    const bytes = await quoteDraftPdf(buildQuoteDraft(library, quoteDetails, null, new Date(now))), text = await quoteText(bytes);
+    assert.deepEqual(await pdfFontNames(bytes), ["Helvetica", "Helvetica-Bold"]);
+    assert.ok(text.includes("Wh?nau ? Ltd"), text.slice(0, 200));
+    assert.ok(text.includes(`Post ${EN_DASH} treated`) && text.includes(`${LEFT_QUOTE}as built${RIGHT_QUOTE}`), "the en dash and the curly quotes are in Helvetica's character set");
+  } finally {
+    setPdfFontLoader(null);
+  }
+});
+
+/** The horizontal rules of a page as written, from its drawing operators: how far up the page each is, how long, and how thick. */
+function pageRules(operators: string) {
+  const rules: { y: number; length: number; thickness: number }[] = [];
+  for (const m of operators.matchAll(/([\d.]+) w\s+\[\] 0 d\s+(-?[\d.]+) (-?[\d.]+) m\s+(?:-?[\d.]+ -?[\d.]+ m\s+)?(-?[\d.]+) (-?[\d.]+) l\s+S/g)) {
+    const [, thickness, x1, y1, x2, y2] = m;
+    if (Number(y1) === Number(y2)) rules.push({ y: Number(y1), length: Math.abs(Number(x2) - Number(x1)), thickness: Number(thickness) });
+  }
+  return rules;
+}
+
+test("PDF layout: a rule drawn across a quote clears the capitals under it and the descenders over it by at least 2.5 pt, measured from the font's own capital height and descender", async () => {
+  const file = new URL("../../../public/pdfjs/standard_fonts/LiberationSans-Bold.ttf", import.meta.url);
+  const face = fontkit.create(readFileSync(file));
+  const cap = face.capHeight / face.unitsPerEm, descent = -face.descent / face.unitsPerEm;
+  assert.ok(cap > 0.6 && cap < 0.75 && descent > 0.15 && descent < 0.3, `the test reads the font's own figures: capital height ${cap} em, descender ${descent} em`);
+  const { library, quoteDetails } = wordedQuote({ from: "QA Fencing Co", customer: "QA customer", site: "12 Synthetic Rd", description: "Treated pine post", notes: "Training fixture." });
+  const approval = { approvedBy: "QA approver", basis: "Reviewed against the supplier notice", exclusions: ["Site clearing"], revisionLabel: "Rev A", targetCurrency: "AUD" };
+  const draft = buildQuoteDraft(library, quoteDetails, null, new Date(now));
+  const issued = issueQuote(library, quoteDetails, null, new Date(now), makeId).issuedQuotes![0];
+  const sealed = issueQuote(library, { ...quoteDetails, reference: "Q-RULE-SEALED" }, null, new Date(now), makeId, approval).issuedQuotes![0];
+  for (const [label, quote] of [["draft", draft], ["issued", issued], ["sealed", sealed]] as const) {
+    const bytes = await quoteDraftPdf(quote), runs = await pdfTextRuns(bytes, 0);
+    const rules = pageRules((await pdfPageOperators(bytes))[0]).filter((rule) => rule.length > 400);
+    assert.ok(rules.length >= 2, `${label}: the rule under the column headings and the rule over the totals are both on the first page (found ${rules.length})`);
+    for (const rule of rules) {
+      const below = runs.filter((run) => run.y < rule.y - 0.01).sort((a, b) => b.y - a.y)[0], above = runs.filter((run) => run.y > rule.y + 0.01).sort((a, b) => a.y - b.y)[0];
+      assert.ok(below && above, `${label}: text on both sides of the rule at ${rule.y}`);
+      const underClear = rule.y - rule.thickness / 2 - (below.y + cap * below.size), overClear = above.y - descent * above.size - (rule.y + rule.thickness / 2);
+      assert.ok(underClear >= 2.5, `${label}: the rule at ${rule.y.toFixed(2)} is ${underClear.toFixed(2)} pt clear of the capitals of "${below.text.slice(0, 40)}" (${below.size} pt, baseline ${below.y.toFixed(2)}); it needs 2.5`);
+      assert.ok(overClear >= 2.5, `${label}: the rule at ${rule.y.toFixed(2)} is ${overClear.toFixed(2)} pt clear of the descenders of "${above.text.slice(0, 40)}" (${above.size} pt, baseline ${above.y.toFixed(2)}); it needs 2.5`);
+    }
+  }
+});

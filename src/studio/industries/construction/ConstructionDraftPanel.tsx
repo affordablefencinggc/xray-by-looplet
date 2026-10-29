@@ -43,11 +43,23 @@ import {
   createEmptyConstructionSubmission,
   createEmptyConstructionSubmittal,
   evaluateConstructionForm,
+  offlineProjectItems,
   type ConstructionForm,
 } from "./constructionForm.ts";
 import { EMPTY_PROJECT_RECORDS, projectRevisionLabel } from "../projectRecords.ts";
+import { FIELD_COPY_MAX_BYTES, bringBackFieldCopy, fieldExchangeSentence, fieldKeptStateText, fieldSectionDifferences, openFieldCopy, parseFieldCopyFile, resolveFieldConflict, saveFieldCopy } from "./fieldCopies.ts";
+import { fieldSectionLabel } from "./fieldSections.ts";
 
-export function ConstructionDraftPanel({ value, onChange, disabled, projectRecords, openSourceDocument }: IndustryDraftPanelProps<ConstructionForm>) {
+/** Hands the person a file to keep or carry to another device. */
+function downloadText(text: string, fileName: string) {
+  const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+  const anchor = document.createElement("a");
+  anchor.href = url; anchor.download = fileName; anchor.rel = "noopener";
+  document.body.appendChild(anchor); anchor.click(); anchor.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+export function ConstructionDraftPanel({ value, onChange, disabled, projectId, projectName, projectRecords, openSourceDocument, checkDeviceCopies }: IndustryDraftPanelProps<ConstructionForm>) {
   const records = projectRecords ?? EMPTY_PROJECT_RECORDS;
   const registered = records.drawings.flatMap((drawing) => drawing.revisions.map((revision) => ({ drawing, revision })));
   const takeoffItems = records.takeoff?.items ?? [];
@@ -56,6 +68,62 @@ export function ConstructionDraftPanel({ value, onChange, disabled, projectRecor
   const storedPhoto = (photoId: string) => photoId === "" ? null : photos.find((candidate) => candidate.photoId === photoId) ?? null;
   const prefix = useId();
   const [openError, setOpenError] = useState("");
+  const [deviceChecking, setDeviceChecking] = useState(false);
+  // F-14: field copies travel between devices as files; the outcome of each exchange is said here.
+  const [fieldBusy, setFieldBusy] = useState(false);
+  const [fieldMessage, setFieldMessage] = useState("");
+  const [fieldError, setFieldError] = useState("");
+  const fieldFailed = (failure: unknown) => setFieldError(failure instanceof Error ? failure.message : "The field copy could not be read.");
+  const saveCopy = () => {
+    if (!projectId || fieldBusy) return;
+    setFieldBusy(true); setFieldError(""); setFieldMessage("");
+    saveFieldCopy(value, { projectId, projectName: projectName ?? "", now: new Date().toISOString() })
+      .then(({ file, text, form }) => {
+        const stamp = (file.kind === "field-copy" ? file.takenAt : file.returnedAt).slice(0, 16).replace(/[^0-9]/g, "");
+        const base = (projectName ?? "").replace(/[^a-zA-Z0-9 _-]/g, "_").slice(0, 80) || "Worksheet";
+        downloadText(text, `${base} ${file.kind === "field-copy" ? "field copy" : "field copy return"} ${stamp}.xray-field-copy.json`);
+        change(form);
+        setFieldMessage(file.kind === "field-copy"
+          ? `Field copy saved as a file from ${file.takenBy}. Open it on the other device with Open a copy from another device.`
+          : `Return saved as a file from ${file.returnedBy}. Bring it back on ${file.takenBy} with Open a copy from another device.`);
+      })
+      .catch(fieldFailed)
+      .finally(() => setFieldBusy(false));
+  };
+  const openCopy = (file: File) => {
+    if (!projectId || fieldBusy) return;
+    if (file.size > FIELD_COPY_MAX_BYTES) { setFieldError("This file is not a worksheet field copy: it is larger than a worksheet can be."); return; }
+    setFieldBusy(true); setFieldError(""); setFieldMessage("");
+    file.text()
+      .then(async (text) => {
+        const parsed = parseFieldCopyFile(text, projectId);
+        const now = new Date().toISOString();
+        const outcome = parsed.kind === "field-copy" ? await openFieldCopy(value, parsed, { now }) : await bringBackFieldCopy(value, parsed, { now });
+        change(outcome.form);
+        setFieldMessage(fieldExchangeSentence(outcome.exchange));
+      })
+      .catch(fieldFailed)
+      .finally(() => setFieldBusy(false));
+  };
+  const chooseVersion = (keptId: string, choice: "this-device" | "field-copy") => {
+    setFieldError("");
+    try {
+      const entry = value.fieldKept.find((candidate) => candidate.keptId === keptId);
+      change(resolveFieldConflict(value, keptId, choice, new Date().toISOString()));
+      setFieldMessage(`${fieldSectionLabel(entry?.sectionId ?? "")}: ${choice === "field-copy" ? "the field copy's version is now in the worksheet; this device's is kept" : "this device's version stays; the field copy's is kept"} in the kept copies.`);
+    } catch (failure) { fieldFailed(failure); }
+  };
+  const awaitingConflicts = value.fieldKept.filter((entry) => entry.state === "awaiting-review");
+  const thisDevice = value.fieldDeviceName.trim() || "this device";
+  const offlineItems = offlineProjectItems(records);
+  const checkDevice = () => {
+    if (!checkDeviceCopies || deviceChecking) return;
+    setDeviceChecking(true);
+    checkDeviceCopies(offlineItems.map((item) => item.documentId))
+      .then((copies) => change({ ...value, offlineDeviceCopies: copies, offlineDeviceCheckedAt: new Date().toISOString() }))
+      .catch((failure: unknown) => setOpenError(failure instanceof Error ? failure.message : "This device's storage could not be read."))
+      .finally(() => setDeviceChecking(false));
+  };
   const openIssue = (documentId: string) => {
     if (!openSourceDocument) return;
     setOpenError("");
@@ -661,6 +729,12 @@ export function ConstructionDraftPanel({ value, onChange, disabled, projectRecor
 
     <fieldset disabled={disabled}>
       <legend>Offline field package</legend>
+      <label><input type="checkbox" checked={value.offlineFromProject} onChange={event => change({ ...value, offlineFromProject: event.target.checked })} /> Take this project's current drawings and confirmed documents offline</label>
+      {value.offlineFromProject && <div data-offline-project="true">
+        <p className="industry-note">{offlineItems.length === 0 ? "This project has no current drawing in its register and no confirmed supporting document yet." : `The crew needs ${offlineItems.length} ${offlineItems.length === 1 ? "file" : "files"}: ${offlineItems.map((item) => item.kind === "drawing" ? `${item.itemId} revision ${item.revision}` : item.itemId).join("; ")}.`} {value.offlineDeviceCheckedAt ? `This device was last checked at ${value.offlineDeviceCheckedAt}.` : "This device has not been checked yet."}</p>
+        <div className="industry-actions"><button type="button" disabled={!checkDeviceCopies || deviceChecking || offlineItems.length === 0} onClick={checkDevice}>{deviceChecking ? "Checking this device" : "Check what this device holds"}</button></div>
+      </div>}
+      {!value.offlineFromProject && <>
       <p className="industry-note">List what the field crew must be able to open without a connection, then what was actually bundled with its SHA-256 fingerprint and size in bytes, then the fingerprint each item had when the package was assembled. The check finds missing items, the wrong revision, files changed since assembly and extras.</p>
       {value.offlineRequired.map((entry, index) => {
         const setItem = (patch: Partial<typeof entry>) => change({ ...value, offlineRequired: value.offlineRequired.map((row, i) => i === index ? { ...row, ...patch } : row) });
@@ -699,11 +773,42 @@ export function ConstructionDraftPanel({ value, onChange, disabled, projectRecor
         </fieldset>;
       })}
       <div className="industry-actions"><button type="button" disabled={value.offlineExpected.length >= 20000} onClick={() => change({ ...value, offlineExpected: [...value.offlineExpected, createEmptyConstructionOfflineExpected()] })}>Add assembly fingerprint</button></div>
+      </>}
     </fieldset>
 
     <fieldset disabled={disabled}>
       <legend>Offline synchronisation</legend>
-      <p className="industry-note">List each shared record as the server holds it now (its version number and SHA-256 fingerprint), then each push an offline device wants to send back: the device, the record, the version it edited from, the fingerprint of what it now holds and when it edited (with its time zone). The check never merges and never chooses a winner.</p>
+      <div className="field-copies" data-field-copies="true">
+        <p className="industry-note">Take this worksheet to another device as a file: save a field copy here, open it on the other device, and bring its return back here. Each section is compared with the version the copy was taken from: a section changed on one device only is taken from it, and a section changed differently on both is kept twice until you choose. There is no live sync and no team storage: copies travel as files you move.</p>
+        <div className="industry-fields">{textField("field-device", "This device's name", value.fieldDeviceName, next => change({ ...value, fieldDeviceName: next }))}</div>
+        {value.fieldCopyOf && <p className="industry-note" data-field-copy-of="true">This worksheet is a field copy from {value.fieldCopyOf.takenBy}, taken at {value.fieldCopyOf.takenAt}. Save the field copy to return it, then bring it back on {value.fieldCopyOf.takenBy}.</p>}
+        <div className="industry-actions">
+          <button type="button" disabled={!projectId || fieldBusy} onClick={saveCopy}>{value.fieldCopyOf ? "Save the field copy to return it" : "Save a field copy"}</button>
+          <label className="industry-file-pick">Open a copy from another device<input type="file" accept=".json,application/json" disabled={!projectId || fieldBusy} onChange={event => { const picked = event.target.files?.[0]; event.target.value = ""; if (picked) openCopy(picked); }} /></label>
+        </div>
+        {fieldMessage && <p className="industry-note" role="status" data-field-message="true">{fieldMessage}</p>}
+        {fieldError && <p className="industry-error" role="alert">{fieldError}</p>}
+        {awaitingConflicts.map((entry) => {
+          const label = fieldSectionLabel(entry.sectionId);
+          const differences = fieldSectionDifferences(value, entry);
+          return <section key={entry.keptId} className="field-conflict" data-field-conflict={entry.sectionId} aria-label={`${label}: changed on both devices`}>
+            <p><strong>{label}</strong> was changed differently on this device and in the field copy from {entry.from}. Both versions are kept until you choose one; the one you do not choose stays in the kept copies.</p>
+            <div className="industry-table-wrap" tabIndex={0} role="region" aria-label={`${label}: the two versions`}><table>
+              <thead><tr><th>Where</th><th>This device ({thisDevice})</th><th>Field copy from {entry.from}</th></tr></thead>
+              <tbody>{differences.map((line) => <tr key={line.where}><td>{line.where}</td><td>{line.here}</td><td>{line.there}</td></tr>)}</tbody>
+            </table></div>
+            <div className="industry-actions">
+              <button type="button" onClick={() => chooseVersion(entry.keptId, "this-device")}>Keep this device's version of {label}</button>
+              <button type="button" onClick={() => chooseVersion(entry.keptId, "field-copy")}>Use the field copy's version of {label}</button>
+            </div>
+          </section>;
+        })}
+        {value.fieldKept.length > 0 && <details className="field-kept" data-field-kept="true">
+          <summary>Kept copies on this device ({value.fieldKept.length})</summary>
+          <ul>{value.fieldKept.map((entry) => <li key={entry.keptId} data-kept-state={entry.state} data-kept-section={entry.sectionId}>{fieldSectionLabel(entry.sectionId)}: {fieldKeptStateText[entry.state]}, from {entry.from}, kept {entry.keptAt}{entry.resolvedAt ? `, decided ${entry.resolvedAt}` : ""}.</li>)}</ul>
+        </details>}
+      </div>
+      <p className="industry-note">Or, typed: list each shared record as the server holds it now (its version number and SHA-256 fingerprint), then each push an offline device wants to send back: the device, the record, the version it edited from, the fingerprint of what it now holds and when it edited (with its time zone). The check never merges and never chooses a winner.</p>
       {value.syncServer.map((entry, index) => {
         const setItem = (patch: Partial<typeof entry>) => change({ ...value, syncServer: value.syncServer.map((row, i) => i === index ? { ...row, ...patch } : row) });
         return <fieldset key={index}>

@@ -6,12 +6,14 @@ import { validateAlterationDrafts } from "./alterationDrafts.ts";
 import { alterationIssueRecordSchema } from "./alterationIssueSchema.ts";
 import { validateAlterationIssues } from "./alterationIssues.ts";
 import { plotStylesSchema } from "./plotStyles.ts";
+import { followAnchors } from "./dimensionAnchors.ts";
 export type Point = [number, number];
 const n = z.number().finite().min(-1e6).max(1e6),
   positive = z.number().finite().positive().max(1e6),
   id = z.string().min(1).max(100),
   point = z.tuple([n, n]);
 const entity = { id, revision: z.number().int().positive() };
+const anchorRefSchema = z.object({ id, end: z.enum(["a", "b", "center", "start", "end"]) }).strict();
 const lifecycle = z.object({
   status: z.enum(["existing", "new", "demolished", "repaired"]),
   reference: z.string().trim().min(1).max(500),
@@ -179,7 +181,8 @@ const schema = z
       .max(1000),
     dimensions: z.array(z.object({ ...entity, wallId: id, offset: n }).strict()).max(3000),
     // C-12: a linear dimension between two picked points, not hosted by a wall. Optional so earlier records stay valid.
-    freeDimensions: z.array(z.object({ ...entity, levelId: id, a: point, b: point, offset: n }).strict()).max(3000).optional(),
+    // aRef and bRef (optional too): the wall or line end, circle or curve centre, or curve end that the point was picked on. The point is read from that element again whenever the design is validated (dimensionAnchors.ts).
+    freeDimensions: z.array(z.object({ ...entity, levelId: id, a: point, b: point, offset: n, aRef: anchorRefSchema.optional(), bRef: anchorRefSchema.optional() }).strict()).max(3000).optional(),
     // C-13: a pen colour and a paper line weight per drawing role, honoured by the sheet preview and the PDF. Optional so earlier records stay valid.
     plotStyles: plotStylesSchema.optional(),
     section: z.object({ a: point, b: point }).strict(),
@@ -328,6 +331,8 @@ export function validateProject(value: unknown): ArchitectProject {
           throw Error("Hosted openings overlap.");
       }
   }
+  // C-12: a dimension end that follows an element takes that element's point now, so a reading is never older than the geometry it measures.
+  followAnchors(p);
   for (const d of p.freeDimensions ?? [])
     if (distance(d.a, d.b) < 1) throw Error("A free dimension must span at least 1 mm.");
   for (const d of p.dimensions)
@@ -452,6 +457,13 @@ export function emptyProject(projectId: string): ArchitectProject {
       "Authored design. Dimensions and assemblies require design review; no compliance certification.",
   };
 }
+/** "Wall N" with the first N from the wall count up that no wall already uses: a wall drawn after a deletion or a rename never repeats a name. */
+function unusedWallName(p: ArchitectProject) {
+  const taken = new Set(p.walls.map((w) => w.name));
+  let n = p.walls.length + 1;
+  while (taken.has("Wall " + n)) n++;
+  return "Wall " + n;
+}
 export function newWall(
   p: ArchitectProject,
   levelId: string,
@@ -463,7 +475,7 @@ export function newWall(
     id: uuid(),
     revision: 1,
     levelId,
-    name: "Wall " + (p.walls.length + 1),
+    name: unusedWallName(p),
     a,
     b,
     height: p.levels.find((l) => l.id === levelId)!.height,
@@ -501,7 +513,7 @@ export function removeEntity(p: ArchitectProject, id: string) {
   q.walls = q.walls.filter((w) => w.id !== id);
   q.openings = q.openings.filter((o) => o.id !== id && o.wallId !== id);
   q.dimensions = q.dimensions.filter((d) => d.id !== id && d.wallId !== id);
-  if (q.freeDimensions) q.freeDimensions = q.freeDimensions.filter((d) => d.id !== id);
+  if (q.freeDimensions) q.freeDimensions = q.freeDimensions.filter((d) => d.id !== id && d.aRef?.id !== id && d.bRef?.id !== id);
   for (const k of ["slabs", "roofs", "lines", "circles", "arcs", "grids", "roomTags"] as const)
     (q[k] as { id: string }[]) = (q[k] as { id: string }[]).filter((e) => e.id !== id);
   return revise(p, q);

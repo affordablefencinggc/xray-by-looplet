@@ -15,7 +15,7 @@ export async function exportIssuedDrawingPdf(issue: IssueRecord, sheetId: string
   const status = superseded ? "SUPERSEDED" : "HISTORICAL ISSUE";
   const date = issue.issuedAt.slice(0, 10);
   // The revision and the sign-off were typed by a person: every string below passes through the kit's printable (pdfText.ts), as on the drawing itself, because it may hold a character no font here has.
-  const fit = (value: string, size: number) => fitTextMeasured(kit.printable(value), size, page.getWidth() - 24 * mm, (text, textSize) => kit.width(text, textSize)).text;
+  const fit = (value: string, size: number, available = page.getWidth() - 24 * mm) => fitTextMeasured(kit.printable(value), size, available, (text, textSize) => kit.width(text, textSize)).text;
   kit.draw(page, fit(`${status} | Rev ${issue.designRevision} | issued ${date} | Recreated from saved issue`, 8), { x: 12 * mm, y: page.getHeight() - 6 * mm, size: 8, color: superseded ? rgb(.65, .12, .12) : rgb(.2, .25, .3) });
   if (superseded) {
     const size = page.getWidth() / 13;
@@ -26,7 +26,8 @@ export async function exportIssuedDrawingPdf(issue: IssueRecord, sheetId: string
   const signOff = issue.signOff
     ? `Checked by ${issue.signOff.checker} (typed, not verified) | Limits: ${issue.signOff.limitations}`
     : "No professional sign-off recorded for this issue";
-  kit.draw(page, fit(signOff, 6.5), { x: 12 * mm, y: 8 * mm, size: 6.5, color: rgb(.2, .25, .3) });
+  // The sign-off sits inside the sheet frame (its bottom edge is 8 mm up), left of the scale bar and the north arrow, so the frame line does not run through it.
+  kit.draw(page, fit(signOff, 6.5, page.getWidth() - 135 * mm), { x: 12 * mm, y: 10 * mm, size: 6.5, color: rgb(.2, .25, .3) });
   document.setTitle(`${model.name} / ${sheet.number} / Rev ${issue.designRevision} / ${status}`);
   document.setSubject(`Recreated from saved issue ${issue.id}; issued ${issue.issuedAt}; sheet ${sheet.sheetId}; layout SHA-256 ${sheet.layoutHash}. ${status}. Design review required.`);
   const safe = (value: string) => value.replace(/[^a-zA-Z0-9._-]+/g, "-").slice(0, 80);

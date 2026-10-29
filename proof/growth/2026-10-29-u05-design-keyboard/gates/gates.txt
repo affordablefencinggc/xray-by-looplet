@@ -1,0 +1,20 @@
+Gates for feature/ux-design-keyboard-points at a12ceff24 (branched from integration c3f7cbc17; integration 0c23bdb0b merged in at cf2417069), 2026-10-29
+Code commits: 658f414f4 (keyboard placement), d55a5de00 (the announcement line above the plan), a12ceff24 (the plan is not text-selectable).
+The tree had no uncommitted source changes (head.txt).
+
+run-src-tests                    node scripts/run-src-tests.mjs (no new test file): 523 files, 5275 tests, 0 fail.
+npx tsc --noEmit                 exit 0 (tsc.log is empty)
+npm run build                    exit 0 (build.log keeps the tail)
+planning suites                  34 tests, 0 fail (planning.log)
+node scripts/proof-expiry.mjs --register   (proof-expiry-register.log)
+                                 15 verified rows: 15 current, 0 expired, 0 unpinned.
+                                 Ticked rows outside the pricing package: 39 current, 6 expired:
+                                 C-03 C-04 C-09 C-14 T-07 T-12 (each lists src/studio/architect/ArchitectWorkspace.tsx, pinned at e73ecfd8).
+                                 Partial rows whose pinned files this also touches (already stale): Z-09, C-12, T-05.
+unit                             canvasKeyboard (9), ArchitectWorkspace.scope, selection, focusContrast, canvasContextMenu: 45/45 (unit.log).
+                                 15 break-on-purpose mutations, all red (mutations.json).
+browser                          browser/u05-design.json: PASS, 2 runs, 30 checks, 14 captures, 0 browser errors, source a12ceff24 with no
+                                 uncommitted changes.
+red runs                         browser/u05-design-red-enter-skips-place.json, -snap-marker-takes-picks.json and -plan-text-selectable.json
+                                 fail as expected (the snap-marker one at tablet, where the marker sits within 2 px of the pick point).
+LOGS                             Tool output kept as ASCII: check marks became "ok", the info sign "#", box lines "|" and dashes "-".

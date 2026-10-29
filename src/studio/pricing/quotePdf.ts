@@ -1,6 +1,7 @@
-import { breakdownRows } from "./estimateComposition.ts";
+import { breakdownRows, type ComposedEstimate } from "./estimateComposition.ts";
 import { sealIssuedQuote, type SealInput } from "./quoteSeal.ts";
-import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf-lib";
+import { PDFDocument, rgb, type PDFPage } from "pdf-lib";
+import { textKit, type TextKit } from "../architect/pdfFonts.ts";
 import { priceBookLibrarySchema, pricedWorksheetTotals, resolvePricedLine, type PriceBookLibrary } from "./priceBooks.ts";
 import { quoteRecordSchema, quoteRate, quoteTaxLabel, type QuoteDraft } from "./quoteRecord.ts";
 import { materialPriceCoverage, type BomPricingSource } from "./bomPricing.ts";
@@ -87,49 +88,52 @@ export function issueQuote(library: PriceBookLibrary, details: QuoteDraftDetails
 }
 
 const PAGE = { width: 595.28, height: 841.89, margin: 48 };
+/**
+ * How far above the baseline of a line of text of this size to draw a rule that sits over it: the tallest capital of either face (0.72 em; Liberation Sans Bold is 0.688 em and Helvetica 0.718 em) plus
+ * 3.5 pt, so the rule is clear of the letters. A rule 8 pt over an 11 pt bold line was 0.4 pt from its capitals, which the eye reads as touching (the test measures it from the font's own figures).
+ */
+const ruleOver = (size: number) => Math.ceil((size * 0.72 + 3.5) * 2) / 2;
 const two = (n: number) => String(n).padStart(2, "0");
 /** A tax label that already has a bracket ("tax included (10%)") is written without it where it sits inside one. */
 const inBrackets = (label: string) => label.replace(" (", ", ").replace(")", "");
 /** The reader's own calendar day for a stored UTC instant; the exact UTC instant stays in the record details at the end. */
 const localDay = (iso: string) => { const d = new Date(iso); return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`; };
-function wrap(text: string, font: PDFFont, size: number, width: number): string[] {
-  // A word wider than the whole column (a long code or an unbroken run of letters) is broken at the column edge instead of running off the page.
-  const words = text.replace(/\s+/g, " ").split(" ").flatMap(word => {
-    if (font.widthOfTextAtSize(word, size) <= width) return [word];
-    const pieces: string[] = []; let piece = "";
-    for (const ch of word) { if (piece && font.widthOfTextAtSize(piece + ch, size) > width) { pieces.push(piece); piece = ch; } else piece += ch; }
-    if (piece) pieces.push(piece);
-    return pieces;
-  }), out: string[] = [];
-  let line = "";
-  for (const word of words) {
-    const next = line ? `${line} ${word}` : word;
-    if (font.widthOfTextAtSize(next, size) <= width || !line) line = next; else { out.push(line); line = word; }
-  }
-  if (line) out.push(line);
-  return out;
-}
-/** WinAnsi-safe text for the standard fonts. */
-const safe = (text: string) => text.replace(/[‐-―]/g, "-").replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/×/g, "x").replace(/…/g, "...").replace(/[^\x20-\x7E\xA0-\xFF]/g, "?");
+/**
+ * The text broken into lines no wider than the column in the font it is drawn in. White space, a line break included, counts as one space; a word wider than the whole column (a long code or an
+ * unbroken run of letters) is broken at the column edge instead of running off the page. What a font cannot draw is made printable by the kit (pdfFonts.ts), so a name with a macron prints as typed.
+ */
+const wrapText = (kit: TextKit, text: string, size: number, width: number): string[] => {
+  const lines = kit.wrap(text.replace(/\s+/g, " ").trim(), size, width);
+  return lines.length === 1 && lines[0] === "" ? [] : lines;
+};
 
-export async function quoteDraftPdf(draft: QuoteDraft): Promise<Uint8Array> {
+/**
+ * The quote as a PDF. A sealed quote prints its frozen estimate breakdown. A draft (not issued) prints the composed estimate it is given,
+ * through the same lines, so the review, the draft and the sealed quote show one total (chief, 2026-10-29). The estimate is ignored for a
+ * sealed or issued quote; a draft printed without one, and a quote issued without a seal, print their line totals as before.
+ */
+export async function quoteDraftPdf(draft: QuoteDraft, estimate: ComposedEstimate | null = null): Promise<Uint8Array> {
   draft = quoteRecordSchema.parse(draft);
+  const breakdown = draft.seal ? { heading: `Approved estimate - ${draft.seal.revisionLabel}`, groups: draft.seal.composed.groups, unconverted: draft.seal.composed.unconverted }
+    : !draft.issue && estimate ? { heading: "Estimate - draft, not yet approved", groups: estimate.groups, unconverted: estimate.unconverted } : null;
   const issued = !!draft.issue, title = issued ? "Issued quote" : "Draft quote";
   const pdf = await PDFDocument.create();
   pdf.setTitle(`${title} ${draft.reference}`); pdf.setAuthor(draft.from); pdf.setSubject(issued ? "Issued quote - frozen estimator record" : "Draft quote for review - not sent"); pdf.setCreator("X-Ray by Looplet");
-  const regular = await pdf.embedFont(StandardFonts.Helvetica), bold = await pdf.embedFont(StandardFonts.HelveticaBold);
+  // The font subsets are named after the quote they belong to (see subsetTag in pdfFonts.ts).
+  const key = `quote|${draft.reference}|${draft.issue?.id ?? "draft"}|${draft.preparedAt}`;
+  const regular = await textKit(pdf, { key }), bold = await textKit(pdf, { bold: true, key });
   let page: PDFPage = pdf.addPage([PAGE.width, PAGE.height]), y = PAGE.height - PAGE.margin;
   const width = PAGE.width - PAGE.margin * 2, grey = rgb(0.35, 0.35, 0.35);
   const newPage = () => { page = pdf.addPage([PAGE.width, PAGE.height]); y = PAGE.height - PAGE.margin; };
   const ensure = (needed: number) => { if (y - needed < PAGE.margin + 30) newPage(); };
-  const text = (value: string, x: number, size = 10, font = regular, color = rgb(0, 0, 0)) => page.drawText(safe(value), { x, y, size, font, color });
-  const para = (value: string, size = 10, font = regular, color = rgb(0, 0, 0)) => { for (const line of wrap(safe(value), font, size, width)) { ensure(size + 4); text(line, PAGE.margin, size, font, color); y -= size + 4; } };
+  const text = (value: string, x: number, size = 10, font = regular, color = rgb(0, 0, 0)) => font.draw(page, value, { x, y, size, color });
+  const para = (value: string, size = 10, font = regular, color = rgb(0, 0, 0)) => { for (const line of wrapText(font, value, size, width)) { ensure(size + 4); text(line, PAGE.margin, size, font, color); y -= size + 4; } };
 
   text(issued ? "ISSUED QUOTE" : "DRAFT QUOTE", PAGE.margin, 20, bold); text(issued ? "Frozen issue record" : "For review - not sent to the customer", PAGE.margin + 175, 10, regular, rgb(0.7, 0.1, 0.1)); y -= 28;
   para(draft.from, 12, bold); y -= 6;
   for (const [label, value] of [["Customer", draft.customer], ["Site", draft.siteAddress || "Not recorded"], ["Reference", draft.reference],
     ["Prepared", localDay(draft.preparedAt)], ["Valid for", `${draft.validDays} days from the prepared date`]] as const) {
-    ensure(14); text(`${label}:`, PAGE.margin, 10, bold); for (const [i, line] of wrap(safe(value), regular, 10, width - 80).entries()) { if (i) { y -= 14; ensure(14); } text(line, PAGE.margin + 80, 10); } y -= 14;
+    ensure(14); text(`${label}:`, PAGE.margin, 10, bold); for (const [i, line] of wrapText(regular, value, 10, width - 80).entries()) { if (i) { y -= 14; ensure(14); } text(line, PAGE.margin + 80, 10); } y -= 14;
   }
   if (draft.issue) para(`Issued: ${localDay(draft.issue.issuedAt)}`);
   y -= 10;
@@ -138,14 +142,17 @@ export async function quoteDraftPdf(draft: QuoteDraft): Promise<Uint8Array> {
   const header = () => { ensure(22); for (const c of cols) text(c.label, c.x, 9, bold); y -= 6; page.drawLine({ start: { x: PAGE.margin, y }, end: { x: PAGE.margin + width, y }, thickness: 0.7, color: grey }); y -= 14; };
   header();
   for (const line of draft.lines) {
-    const desc = wrap(safe(line.stockCode ? `${line.description} (${line.stockCode})` : line.description), regular, 9, cols[0].w);
+    const desc = wrapText(regular, line.stockCode ? `${line.description} (${line.stockCode})` : line.description, 9, cols[0].w);
     if (y - desc.length * 12 < PAGE.margin + 30) { newPage(); header(); }
     text(desc[0], cols[0].x, 9); text(line.quantity, cols[1].x, 9); text(line.unit, cols[2].x, 9); text(quoteRate(line.rate), cols[3].x, 9); text(`${line.currency} ${line.amount}`, cols[4].x, 9);
     for (const extra of desc.slice(1)) { y -= 12; text(extra, cols[0].x, 9); }
     if (line.source === "entered") y -= 16; else { y -= 12; text(line.source, cols[0].x, 7, regular, grey); y -= 13; }
   }
-  y -= 4; ensure(20); page.drawLine({ start: { x: PAGE.margin, y: y + 8 }, end: { x: PAGE.margin + width, y: y + 8 }, thickness: 0.7, color: grey });
-  if (!draft.seal) {
+  // The rule over the totals. Under it comes the 10 pt Subtotal line of a quote printed with its line totals, or, with an estimate breakdown (a sealed
+  // quote, or a draft given its composed estimate), the heading of that breakdown 8 pt lower than that, which leaves room already.
+  const totalsRule = breakdown ? 8 : ruleOver(10);
+  y -= 4; ensure(20); page.drawLine({ start: { x: PAGE.margin, y: y + totalsRule }, end: { x: PAGE.margin + width, y: y + totalsRule }, thickness: 0.7, color: grey });
+  if (!breakdown) {
     const several = draft.totals.length > 1;
     if (several) para("Totals by tax treatment. These groups are not added together because the lines are taxed differently.", 9, bold);
     for (const total of draft.totals) {
@@ -157,22 +164,26 @@ export async function quoteDraftPdf(draft: QuoteDraft): Promise<Uint8Array> {
     }
   }
   y -= 8;
-  if (draft.seal) {
-    para(`Approved estimate - ${draft.seal.revisionLabel}`, 11, bold);
-    const severalGroups = draft.seal.composed.groups.length > 1;
+  if (breakdown) {
+    para(breakdown.heading, 11, bold);
+    const severalGroups = breakdown.groups.length > 1;
     if (severalGroups) para("Totals by currency and tax treatment. These groups are not added together.", 9, bold);
-    for (const group of draft.seal.composed.groups) {
+    for (const group of breakdown.groups) {
       const { rows } = breakdownRows(group);
       // A factor that is nothing (0 percent, +0.00) adds no line to what a customer reads; the rows still add to the total without it.
       const shown = rows.filter((row, index) => index === 0 || !/^[+-]?0+(\.0+)?$/.test(row.amount));
-      for (const row of shown) { ensure(14); text(row.label.replace(/^(Subtotal|Total) [A-Z]{3}$/, "$1"), PAGE.margin, 9); text(`${group.currency} ${row.amount}`, cols[4].x, 9); y -= 13; }
-      ensure(18); page.drawLine({ start: { x: PAGE.margin, y: y + 8 }, end: { x: PAGE.margin + width, y: y + 8 }, thickness: 0.7, color: grey });
+      // E-15: a preliminary item is detail under its subtotal, indented, in its own currency when it was converted.
+      for (const row of shown) { ensure(14); text(row.label.replace(/^(Subtotal|Total) [A-Z]{3}$/, "$1"), PAGE.margin + (row.kind === "item" ? 12 : 0), 9); text(`${row.currency ?? group.currency} ${row.amount}`, cols[4].x, 9); y -= 13; }
+      // The rule over the 11 pt bold Total line sits ruleOver(11) above its baseline and the line is 4 pt lower than the last row, so the rule is clear of the capitals under it and of the row above.
+      y -= 4; ensure(24); page.drawLine({ start: { x: PAGE.margin, y: y + ruleOver(11) }, end: { x: PAGE.margin + width, y: y + ruleOver(11) }, thickness: 0.7, color: grey });
       text(`Total${severalGroups || group.taxBasis === "unspecified" ? ` (${inBrackets(quoteTaxLabel(group.taxBasis as "inclusive" | "exclusive" | "unspecified", group.taxPercent))})` : ""}`, PAGE.margin, 11, bold); text(`${group.currency} ${group.total}`, cols[4].x, 11, bold); y -= 18;
     }
-    for (const line of draft.seal.composed.unconverted) para(`${line.currency} ${line.amount} is shown separately. ${line.reason}`, 9);
-    para("Exclusions", 10, bold);
-    for (const line of draft.seal.exclusions) para(`- ${line}`, 9);
-    para(`Approved by ${draft.seal.approval.approvedBy} on ${localDay(draft.seal.approval.approvedAt)}.${draft.seal.approval.basis ? " Basis: " + draft.seal.approval.basis : ""}`, 9);
+    for (const line of breakdown.unconverted) para(`${line.currency} ${line.amount} is shown separately. ${line.reason}`, 9);
+    if (draft.seal) {
+      para("Exclusions", 10, bold);
+      for (const line of draft.seal.exclusions) para(`- ${line}`, 9);
+      para(`Approved by ${draft.seal.approval.approvedBy} on ${localDay(draft.seal.approval.approvedAt)}.${draft.seal.approval.basis ? " Basis: " + draft.seal.approval.basis : ""}`, 9);
+    }
     y -= 6;
   }
   const excluded = draft.materialCoverage?.lines.filter(line => line.status !== "priced") ?? [];
@@ -196,6 +207,7 @@ export async function quoteDraftPdf(draft: QuoteDraft): Promise<Uint8Array> {
     }
   }
   const pages = pdf.getPages();
-  pages.forEach((p, i) => p.drawText(safe(`${title} ${draft.reference} - page ${i + 1} of ${pages.length}`), { x: PAGE.margin, y: 24, size: 8, font: regular, color: grey }));
+  pages.forEach((p, i) => regular.draw(p, `${title} ${draft.reference} - page ${i + 1} of ${pages.length}`, { x: PAGE.margin, y: 24, size: 8, color: grey }));
+  await regular.finish(); await bold.finish();
   return pdf.save();
 }

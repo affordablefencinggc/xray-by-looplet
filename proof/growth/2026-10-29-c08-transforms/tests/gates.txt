@@ -1,0 +1,48 @@
+C-08 move, rotate, scale and copy: gates on the branch tip
+=========================================================
+
+Tip: d705dcb01 on feature/editor-transforms (the integration tip 0c23bdb0b, the C-12 part 1 module 003831c2c, the transforms b17d680c9, a merge of the integration tip 07a71cc8d (wave 10) 242d56494, the wall length display 403ebb28a and the file refactor d705dcb01).
+Run: 2026-10-29, 21:46 to 21:55 Brisbane, one step after another by a script, each log kept. The tracked tree was clean before and after every step (git status --short without untracked files was empty at the end).
+git merge-tree --write-tree of the branch against the integration tip 07a71cc8d reports no conflict (checked before the merge commit and again at the end).
+
+01  The 10 suites around the editor
+    node --experimental-strip-types --test --test-reporter=tap
+      src/studio/architect/transforms.test.ts architect.test.ts freeDimensions.test.ts ArchitectInspector.scope.test.ts ArchitectWorkspace.scope.test.ts
+      precisionSnap.test.ts typedEntry.test.ts pdfStyleParity.test.ts issueHistory.test.ts history.test.ts modelCheck.test.ts   (all under src/studio/architect)
+    tests 138, pass 138, fail 0, skipped 0, cancelled 0.  exit 0
+
+02  node scripts/run-src-tests.mjs (the whole source suite, 14 batches)
+    tests 5348, pass 5347, fail 0, skipped 1, cancelled 0.  exit 0
+    transforms.test.ts is a new suite and scripts/src-test-files.json is the chief's file: run-src-tests refuses a manifest that does not list a test file on disk. For this one run the line
+    "src/studio/architect/transforms.test.ts" was added to the manifest by the gate script and the manifest was put back from HEAD straight afterwards (it is not changed in the commit).
+    Without that line the gate fails with "Source test manifest is out of date. Not listed in scripts/src-test-files.json: src/studio/architect/transforms.test.ts", which is the answer to give the chief.
+
+03  node node_modules/typescript/bin/tsc --noEmit (what npm run typecheck runs)
+    no output.  exit 0
+
+04  npm run build
+    vite build, .vercel/output written, db:migrate skipped (DATABASE_URL not set, as in every local build).  exit 0
+
+05  node --test planning/professional-coverage/assessment.test.mjs audit-crosswalk.test.mjs audit-reference-lock.test.mjs evidence-paths.test.mjs planning/industry-work/coordination.test.mjs
+    tests 34, pass 34, fail 0.  exit 0
+
+06  node scripts/proof-expiry.mjs --register
+    exit 0. Pricing rows package: 15 verified rows, 15 current, 0 expired. Ticked rows outside it: 45, 44 current, 1 expired (D-07, changed since e73ecfd8: src/studio/architect/ArchitectInspector.tsx).
+    tests/newly-expired.txt: expired at the branch tip 1, already expired at 07a71cc8d 0, newly expired by this branch 1 (D-07).
+    R-02 (architect.css), C-03, C-04 and C-09 (architect.test.ts, precision.ts) stay current: an earlier draft of this branch expired them and the files were put back as the integration tip has them.
+    C-12 is a partial row and shows stale (ArchitectInspector.tsx, freeDimensions.test.ts and files this branch does not touch changed since its pin); it still says partial.
+
+07  node proof/growth/2026-10-29-c08-transforms/tests/red-mutations.mjs
+    baseline pass 22, fail 0; 31 mutations, every one turned at least one test red (the fewest failing: 1); restored pass 22, fail 0.  exit 0
+
+08  Browser, headless Chromium at 1280x800 and 834x1112 (tests/../browser/transforms.mjs, dev server on 127.0.0.1:8127 serving this clone)
+    green on d705dcb01 with a clean tracked tree: move 24 checks, turn 16, copy 15, hosted 7, length 5 at each size, 0 browser errors, 18 captures.
+    red with the previous ArchitectInspector.tsx put back: 10 of 10 scenario runs fail at the first panel check.
+    red with only the wall length display put back: the length scenario fails at "the Wall length field reads 6000" at both sizes.
+
+Not run
+-------
+    The Python suite (engine/python was not touched).
+    node planning/professional-coverage/generate.mjs (it rewrites public/industry-coverage, a shared folder; this branch edits no register row).
+    No native, installed-app or hardware check; none was claimed.
+    No paper print, no design other than the demonstration, no designs with alteration drafts or issued sets.

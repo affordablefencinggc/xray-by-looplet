@@ -1,0 +1,62 @@
+{
+  "note": "Each break was applied alone to the committed source at a3fd6e522, preliminaries.test.ts was run (21/21 green before each), and the file was restored. Every break turned the review test red.",
+  "total": 5,
+  "red": 5,
+  "mutations": [
+    {
+      "file": "src/studio/pricing/estimateComposition.ts",
+      "test": "src/studio/pricing/preliminaries.test.ts",
+      "name": "line totals always taken as the estimate",
+      "from": "  if (composed.groups.length !== totals.length) return false;\n  const lines",
+      "to": "  return true;\n  const lines",
+      "failCount": 1,
+      "failingTests": [
+        "quote review: the line totals are shown only when they are the estimate total; otherwise they are called measured lines only"
+      ]
+    },
+    {
+      "file": "src/studio/pricing/estimateComposition.ts",
+      "test": "src/studio/pricing/preliminaries.test.ts",
+      "name": "the tax-included total is compared instead of the total with tax",
+      "from": "`${t.currency} ${t.totalWithTax ?? t.amount}`",
+      "to": "`${t.currency} ${t.amount}`",
+      "failCount": 1,
+      "failingTests": [
+        "quote review: the line totals are shown only when they are the estimate total; otherwise they are called measured lines only"
+      ]
+    },
+    {
+      "file": "src/studio/pricing/estimateComposition.ts",
+      "test": "src/studio/pricing/preliminaries.test.ts",
+      "name": "the count of groups is not compared",
+      "from": "  if (composed.groups.length !== totals.length) return false;",
+      "to": "",
+      "failCount": 1,
+      "failingTests": [
+        "quote review: the line totals are shown only when they are the estimate total; otherwise they are called measured lines only"
+      ]
+    },
+    {
+      "file": "src/studio/pricing/PriceBookPanel.tsx",
+      "test": "src/studio/pricing/preliminaries.test.ts",
+      "name": "the review keeps the old rule",
+      "from": "hideTotals={!linesAreTheTotal}",
+      "to": "hideTotals={!!(library.escalations?.length || library.adjustments || sealCurrency)}",
+      "failCount": 1,
+      "failingTests": [
+        "quote review: the line totals are shown only when they are the estimate total; otherwise they are called measured lines only"
+      ]
+    },
+    {
+      "file": "src/studio/pricing/PriceBookPanel.tsx",
+      "test": "src/studio/pricing/preliminaries.test.ts",
+      "name": "the plain sentence is dropped",
+      "from": "    {hideTotals && !quote.seal && <p className=\"price-help\" data-lines-only>These are the measured lines only. The total to approve is the estimate breakdown below.</p>}\n",
+      "to": "",
+      "failCount": 1,
+      "failingTests": [
+        "quote review: the line totals are shown only when they are the estimate total; otherwise they are called measured lines only"
+      ]
+    }
+  ]
+}

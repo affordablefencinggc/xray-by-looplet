@@ -1,0 +1,2 @@
+-  return validateIssues(archive.issues, projectId);
++  return validateIssues(archive.issues, projectId).map(issue => ({ ...issue, references: [] })); // BREAK: object references lost on read

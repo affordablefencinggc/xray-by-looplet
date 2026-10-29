@@ -1,29 +1,29 @@
 2026-10-22-x08-understandable-reversible H0 typecheck and build
-captured: 2026-10-28T16:02:33.843Z
-source.commit: 7c8da890ba565f4929867081c696cfe632a402dd
-source.subject: Merge feature/editor-plotstyles-issue-snapshot (C-13 review fixes) # checkpoint: merge-c13-fixes
+captured: 2026-10-29T14:15:11.373Z
+source.commit: 05643554cc39832fe42e0d0627492450902a939b
+source.subject: Merge w-plan Ruffles page 20 (trace the chosen sheet), opening tag readout and the blob URL release fix at the delivered commit 0baefb619 # checkpoint: merge-ruffles-p20
 source.changes: (clean)
 $ npm run typecheck
-started: 2026-10-28T16:00:39.702Z
-finished: 2026-10-28T16:01:27.174Z
+started: 2026-10-29T14:12:26.632Z
+finished: 2026-10-29T14:13:08.812Z
 exit: 0
 
 
 
 $ vite build (no db:migrate)
-started: 2026-10-28T16:01:27.174Z
-finished: 2026-10-28T16:01:40.736Z
+started: 2026-10-29T14:13:08.812Z
+finished: 2026-10-29T14:13:15.580Z
 exit: 0
 
+[33m[33m[INEFFECTIVE_DYNAMIC_IMPORT] [0mnode_modules/three/examples/jsm/loaders/GLTFLoader.js is dynamically imported by src/studio/SiteImport.tsx but also statically imported by src/studio/FirstPersonArm.ts, dynamic import will not move module into another chunk.
+[39m
+[33m[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
 - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
-[33m[33m[PLUGIN_TIMINGS] [0mPlugin hooks ran for 2.9s of this 3.4s build (84%).
-The slowest hooks, timed inside each callback (the wait before a callback starts is excluded, the time it awaits is included):
-  - vite:asset load (47%, 1.6s, 1 call)
-Additional hook time came from the hooks below and from hooks under 1s.
-3 hooks are listed without a time. Their calls overlapped, so the time inside one call includes work from other calls. To find their cost, profile the build with `node --cpu-prof`:
-  - tanstack-start-core:import-protection resolveId (2763 calls)
-  - @tailwindcss/vite:generate:build transform (64 calls)
-  - tanstack-start-core::server-fn:ssr transform (10 calls)
-See https://rolldown.rs/reference/InputOptions.checks#plugintimings for more details.
+[33m[33m[INEFFECTIVE_DYNAMIC_IMPORT] [0msrc/studio/assistant/workPacketStore.ts is dynamically imported by src/studio/assistant/rejectionJournal.ts but also statically imported by src/studio/assistant/WorkPacketPanel.tsx, src/studio/assistant/appTools.ts, src/studio/assistant/useAssistantChat.ts, src/studio/assistant/workPacketRuntime.ts, dynamic import will not move module into another chunk.
+[39m
+[33m[33m[INEFFECTIVE_DYNAMIC_IMPORT] [0msrc/studio/assistant/workPacketStore.ts is dynamically imported by src/studio/assistant/rejectionJournal.ts but also statically imported by src/studio/assistant/WorkPacketPanel.tsx, src/studio/assistant/appTools.ts, src/studio/assistant/useAssistantChat.ts, src/studio/assistant/workPacketRuntime.ts, dynamic import will not move module into another chunk.
 [39m
 

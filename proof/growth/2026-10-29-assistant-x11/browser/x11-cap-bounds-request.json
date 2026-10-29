@@ -1,0 +1,290 @@
+{
+  "schema": "xray.x11.cap-bounds-request/v1",
+  "baseUrl": "http://127.0.0.1:8133/",
+  "mode": "green",
+  "startedAt": "2026-10-29T09:52:02.171Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "4263aa15f09b8bb3f118b13a2654e8d20dfafe43",
+    "subject": "test(X-11): the MiniMax route sends the bounded output limit as max_tokens",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "with-no-cap-the-request-keeps-its-own-output-limit",
+              "pass": true,
+              "text": "first request output limit 32768; estimated input 25941"
+            },
+            {
+              "id": "the-cap-is-saved",
+              "pass": true,
+              "text": "Stop a task at this many reported tokens\nChecked before each further request, using the tokens the provider has already reported for the task. Empty means no cap. 1,000 to 1,000,000,000.\n\nA task stops before its next request once the provider has reported 30,000 tokens for it. Applies to your next message."
+            },
+            {
+              "id": "only-the-first-request-is-sent",
+              "pass": true,
+              "text": "1 provider request(s)"
+            },
+            {
+              "id": "the-first-request-is-bounded-to-the-cap",
+              "pass": true,
+              "text": "output limit 3456; harness estimate of its input 26541; cap 30000"
+            },
+            {
+              "id": "the-bound-is-in-the-task-record",
+              "pass": true,
+              "text": "{\"cap\":30000,\"reportedTokens\":0,\"estimatedInputTokens\":26544,\"maxOutputTokens\":3456}"
+            },
+            {
+              "id": "the-refusal-is-in-the-task-record",
+              "pass": true,
+              "text": "{\"cap\":30000,\"reportedTokens\":28000,\"estimatedInputTokens\":26584,\"modelRequestSent\":false}"
+            },
+            {
+              "id": "the-chat-says-why-in-numbers",
+              "pass": true,
+              "text": "Stopped before the next provider request: this request is estimated at 26,584 input tokens; with the 28,000 tokens the provider has already reported for this task, that leaves 0 of your cap of 30,000 for the answer, fewer than the 1,024 an answer needs. Nothing was sent. Raise the cap of 30,000 in Assistant settings > Execution limits, or start a smaller task."
+            },
+            {
+              "id": "no-unexpected-browser-errors",
+              "pass": true,
+              "text": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "with-no-cap-the-request-keeps-its-own-output-limit",
+              "pass": true,
+              "text": "first request output limit 32768; estimated input 25938"
+            },
+            {
+              "id": "the-cap-is-saved",
+              "pass": true,
+              "text": "Stop a task at this many reported tokens\nChecked before each further request, using the tokens the provider has already reported for the task. Empty means no cap. 1,000 to 1,000,000,000.\n\nA task stops before its next request once the provider has reported 30,000 tokens for it. Applies to your next message."
+            },
+            {
+              "id": "only-the-first-request-is-sent",
+              "pass": true,
+              "text": "1 provider request(s)"
+            },
+            {
+              "id": "the-first-request-is-bounded-to-the-cap",
+              "pass": true,
+              "text": "output limit 3460; harness estimate of its input 26536; cap 30000"
+            },
+            {
+              "id": "the-bound-is-in-the-task-record",
+              "pass": true,
+              "text": "{\"cap\":30000,\"reportedTokens\":0,\"estimatedInputTokens\":26540,\"maxOutputTokens\":3460}"
+            },
+            {
+              "id": "the-refusal-is-in-the-task-record",
+              "pass": true,
+              "text": "{\"cap\":30000,\"reportedTokens\":28000,\"estimatedInputTokens\":26580,\"modelRequestSent\":false}"
+            },
+            {
+              "id": "the-chat-says-why-in-numbers",
+              "pass": true,
+              "text": "Stopped before the next provider request: this request is estimated at 26,580 input tokens; with the 28,000 tokens the provider has already reported for this task, that leaves 0 of your cap of 30,000 for the answer, fewer than the 1,024 an answer needs. Nothing was sent. Raise the cap of 30,000 in Assistant settings > Execution limits, or start a smaller task."
+            },
+            {
+              "id": "no-unexpected-browser-errors",
+              "pass": true,
+              "text": ""
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "the cap on reported tokens set to 30,000",
+      "file": "runs/desktop-1280x800/01-cap-set.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 194889,
+      "sha256": "20177541fc86461dc405934aed68528e4d3ec0ff615dc8021d1fc58159c8a06b"
+    },
+    {
+      "kind": "the second request would leave too little of the cap: it is not sent and the chat says why",
+      "file": "runs/desktop-1280x800/02-second-request-not-sent.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 193360,
+      "sha256": "ad08123c5f64ca69233f89ab054eca91838d8d2682ffd710f4c6f9dcdaa686c2"
+    },
+    {
+      "kind": "the cap on reported tokens set to 30,000",
+      "file": "runs/tablet-834x1112/01-cap-set.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 173393,
+      "sha256": "d6580d6865928018ecd798ec687209ff90bf951d2fc549ad7117eb98a2c3d2fa"
+    },
+    {
+      "kind": "the second request would leave too little of the cap: it is not sent and the chat says why",
+      "file": "runs/tablet-834x1112/02-second-request-not-sent.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 176790,
+      "sha256": "7ddbf4764aa4e1ee2b0f37fca7b5f9ba98840c45f1f3f4e47049769b45ffa120"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "provider": "scripted stand-in behind /api/minimax-ai (no live model)",
+  "cap": 30000,
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "with-no-cap-the-request-keeps-its-own-output-limit",
+          "pass": true,
+          "text": "first request output limit 32768; estimated input 25941"
+        },
+        {
+          "id": "the-cap-is-saved",
+          "pass": true,
+          "text": "Stop a task at this many reported tokens\nChecked before each further request, using the tokens the provider has already reported for the task. Empty means no cap. 1,000 to 1,000,000,000.\n\nA task stops before its next request once the provider has reported 30,000 tokens for it. Applies to your next message."
+        },
+        {
+          "id": "only-the-first-request-is-sent",
+          "pass": true,
+          "text": "1 provider request(s)"
+        },
+        {
+          "id": "the-first-request-is-bounded-to-the-cap",
+          "pass": true,
+          "text": "output limit 3456; harness estimate of its input 26541; cap 30000"
+        },
+        {
+          "id": "the-bound-is-in-the-task-record",
+          "pass": true,
+          "text": "{\"cap\":30000,\"reportedTokens\":0,\"estimatedInputTokens\":26544,\"maxOutputTokens\":3456}"
+        },
+        {
+          "id": "the-refusal-is-in-the-task-record",
+          "pass": true,
+          "text": "{\"cap\":30000,\"reportedTokens\":28000,\"estimatedInputTokens\":26584,\"modelRequestSent\":false}"
+        },
+        {
+          "id": "the-chat-says-why-in-numbers",
+          "pass": true,
+          "text": "Stopped before the next provider request: this request is estimated at 26,584 input tokens; with the 28,000 tokens the provider has already reported for this task, that leaves 0 of your cap of 30,000 for the answer, fewer than the 1,024 an answer needs. Nothing was sent. Raise the cap of 30,000 in Assistant settings > Execution limits, or start a smaller task."
+        },
+        {
+          "id": "no-unexpected-browser-errors",
+          "pass": true,
+          "text": ""
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "with-no-cap-the-request-keeps-its-own-output-limit",
+          "pass": true,
+          "text": "first request output limit 32768; estimated input 25938"
+        },
+        {
+          "id": "the-cap-is-saved",
+          "pass": true,
+          "text": "Stop a task at this many reported tokens\nChecked before each further request, using the tokens the provider has already reported for the task. Empty means no cap. 1,000 to 1,000,000,000.\n\nA task stops before its next request once the provider has reported 30,000 tokens for it. Applies to your next message."
+        },
+        {
+          "id": "only-the-first-request-is-sent",
+          "pass": true,
+          "text": "1 provider request(s)"
+        },
+        {
+          "id": "the-first-request-is-bounded-to-the-cap",
+          "pass": true,
+          "text": "output limit 3460; harness estimate of its input 26536; cap 30000"
+        },
+        {
+          "id": "the-bound-is-in-the-task-record",
+          "pass": true,
+          "text": "{\"cap\":30000,\"reportedTokens\":0,\"estimatedInputTokens\":26540,\"maxOutputTokens\":3460}"
+        },
+        {
+          "id": "the-refusal-is-in-the-task-record",
+          "pass": true,
+          "text": "{\"cap\":30000,\"reportedTokens\":28000,\"estimatedInputTokens\":26580,\"modelRequestSent\":false}"
+        },
+        {
+          "id": "the-chat-says-why-in-numbers",
+          "pass": true,
+          "text": "Stopped before the next provider request: this request is estimated at 26,580 input tokens; with the 28,000 tokens the provider has already reported for this task, that leaves 0 of your cap of 30,000 for the answer, fewer than the 1,024 an answer needs. Nothing was sent. Raise the cap of 30,000 in Assistant settings > Execution limits, or start a smaller task."
+        },
+        {
+          "id": "no-unexpected-browser-errors",
+          "pass": true,
+          "text": ""
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-10-29T09:52:49.061Z"
+}

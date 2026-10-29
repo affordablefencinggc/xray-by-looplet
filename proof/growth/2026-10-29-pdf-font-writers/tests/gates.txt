@@ -1,0 +1,41 @@
+PDF font in the other writers: gates on the merged tip
+=====================================================
+
+Tip: 1e99efecb on feature/editor-pdf-font-writers (the font tip ef6d00574, this branch's two code commits 795f5b24b and a48734ad1, and the integration tip c3f7cbc17 merged in).
+Run: 2026-10-29, 20:09 to 20:12 Brisbane, one gate after another by a script, each log kept. Tracked tree clean before and after (git status --short without untracked files was empty at the end).
+The integration tip c3f7cbc17 was still the tip of codex/automatic-live-plan-trace-20261017 when this was written (git fetch origin, then git merge-base --is-ancestor: it is inside this branch), and
+git merge-tree --write-tree origin/codex/automatic-live-plan-trace-20261017 HEAD reports no conflict.
+
+01  The 16 suites that touch the three writers, the recreated sheet and the font kit
+    node --experimental-strip-types --test --test-reporter=tap
+      quotePdf quoteSeal bomPricing typedRate priceBookRevision                          (src/studio/pricing)
+      qsPackageExport qsBuildUpExport QSCostPlanPackagePanel QuantityReportView           (src/studio/industries/quantity-surveying)
+      hvacSchedules hvacPressureLoss                                                      (src/studio/industries/hvac)
+      issuedDrawingPdf issueSignOff sheetExport issueSet pdfStyleParity                   (src/studio/architect)
+    tests 229, pass 229, fail 0, skipped 0, cancelled 0.  exit 0
+
+02  node scripts/run-src-tests.mjs (the whole source suite, 13 batches)
+    tests 5220, pass 5219, fail 0, skipped 1, cancelled 0.  exit 0
+
+03  node node_modules/typescript/bin/tsc --noEmit
+    no output.  exit 0
+
+04  npm run build
+    vite build: 3058 modules transformed, .vercel/output written, db:migrate skipped (DATABASE_URL not set, as in every local build).  exit 0
+    (the one warning is the existing chunk size notice)
+
+05  node --test planning/professional-coverage/assessment.test.mjs audit-crosswalk.test.mjs audit-reference-lock.test.mjs evidence-paths.test.mjs planning/industry-work/coordination.test.mjs
+    tests 34, pass 34, fail 0.  exit 0
+
+06  node scripts/proof-expiry.mjs --register
+    exit 1, as expected: ticked rows whose listed files this branch changes are expired. Against the integration tip c3f7cbc17 the new ones are exactly four (tests/newly-expired.txt):
+      E-13 (quotePdf.ts), E-03 (quotePdf.ts), D-08 (sheetExport.test.ts), D-13 (issuedDrawingPdf.ts).
+    No other ticked row changes state. E-08 (partial, not ticked) is reported stale because qsPackageExport.ts and qsBuildUpExport.test.ts changed; it says partial and still does.
+    Other partial rows (E-06, B-03, B-08, R-07 and more) are reported stale in the same output; the log names the integration commits that changed their files, and this branch is not the cause.
+
+Not run
+-------
+    The Python suite (engine/python was not touched).
+    node planning/professional-coverage/generate.mjs (it rewrites public/industry-coverage, a shared folder; this branch edits no register row).
+    No native, installed-app or hardware check; none was claimed.
+    The step list in NEXT-CHAT-HANDOVER.md names npm run typecheck; that script is tsc --noEmit and was run as node node_modules/typescript/bin/tsc --noEmit (npx was not on the nested shell's PATH).
