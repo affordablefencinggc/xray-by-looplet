@@ -1,0 +1,12 @@
+Break 2 at 254ce45e9: a bare number is read as metres even when imperial is chosen
+-  else if (bare) metres = Number(bare[1]) * (system === "metric" ? 1 : FOOT_M);
++  else if (bare) metres = Number(bare[1]);
+== units
+not ok 6 - typed lengths: feet-inches in every common form, a bare number in the chosen unit, explicit metric always honoured
+# pass 9
+# fail 1
+== TakeoffItemsView
+    not ok 5 - U-11: a pack size typed in the shown units is stored in metric
+not ok 1 - TakeoffItemsView
+# pass 20
+# fail 1

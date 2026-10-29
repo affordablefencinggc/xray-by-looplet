@@ -1,0 +1,180 @@
+{
+  "schema": "xray.ux.units-takeoff/v1",
+  "baseUrl": "http://127.0.0.1:8131/",
+  "expectRed": true,
+  "startedAt": "2026-10-29T07:18:53.684Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixture": {
+    "path": "proof/growth/2026-10-18-audit-to-az/fixtures/rotation-calibration-two-sheet-synthetic.pdf",
+    "bytes": 2594,
+    "sha256": "f598ba9a34bff3081413c576a092d95349090f31f161634b203a79d0c2b2e6e2"
+  },
+  "source": {
+    "commit": "254ce45e914d3b37c3a14f9b53a482c28a0240e5",
+    "subject": "test(proof): U-11 delivery 1 browser journey green at both sizes",
+    "srcChanges": "M src/studio/units.ts"
+  },
+  "input": "real file chooser, Playwright locator clicks, page.mouse picks on the drawing canvas, keyboard typing; headless installed Chrome; fresh on-disk profile per viewport",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "metric-default",
+          "pass": true,
+          "run": "Run 01 · sheet 1 4.00 m×",
+          "item": "Length (m) · 1 measurement Sheet 1: 4.00 m 4.00 m 4.40 m Waste percent for Boundary fence % Stock length or pack size for Boundary fence m Remove",
+          "measurement": "Run 01 Run Manual Created in Measure. 1 Locked · unregistered issue synthetic-two-sheet.pdf Drawing number not registered · Rev not registered SHA-256 · f598ba9a34bf… 4.00 m Not assigned Boundary fence Open region Page 1 · current verified revision No part linked Link a model part",
+          "trace": "Gross 4.00 m Gate deduction −0.00 m Net run 4.00 m"
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-red-imperial-lengths/desktop-1280x800/01-metric.png",
+          "label": "Metric (default): Run 01 and Boundary fence in metres",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 125132,
+          "sha256": "f05ffc6b76a0ca877bc2b9e89495a80e8021c12b82357d6605bca36b095d1c83",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-red-imperial-lengths/desktop-1280x800/02-settings-units.png",
+          "label": "Settings > Measurement > Units: Metric chosen by default",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 133201,
+          "sha256": "9032ce1af8de8821d0ab5647ceac40e102e58c55872bb08ca253ba935ad12edb",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-red-imperial-lengths/desktop-1280x800/03-settings-imperial.png",
+          "label": "Imperial chosen",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 133871,
+          "sha256": "09dc8a3d90630b8154821b46dd3875a0975c236b6c53e0dbd5af2124b0818640",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-red-imperial-lengths/desktop-1280x800/04-imperial-takeoff.png",
+          "label": "Imperial: the run and the item in feet and inches",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 125720,
+          "sha256": "a6134ec30f80574b2bd4fe0fcec4b5e9cce2e7b23c588bc56179d1d3d2a07f96",
+          "width": 1280,
+          "height": 800
+        }
+      ],
+      "imperial": {
+        "run": "Run 01 · sheet 1 4.00 m×",
+        "item": "Length (ft-in) · 1 measurement Sheet 1: 4.00 m 4.00 m 4.40 m Waste percent for Boundary fence % Stock length or pack size for Boundary fence ft-in Remove",
+        "measurement": "Run 01 Run Manual Created in Measure. 1 Locked · unregistered issue synthetic-two-sheet.pdf Drawing number not registered · Rev not registered SHA-256 · f598ba9a34bf… 4.00 m Not assigned Boundary fence Open region Page 1 · current verified revision No part linked Link a model part",
+        "trace": "Gross 4.00 m Gate deduction −0.00 m Net run 4.00 m"
+      }
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "metric-default",
+          "pass": true,
+          "run": "Run 01 · sheet 1 4.00 m×",
+          "item": "Length (m) · 1 measurement Sheet 1: 4.00 m 4.00 m 4.40 m Waste percent for Boundary fence % Stock length or pack size for Boundary fence m Remove",
+          "measurement": "Run 01 Run Manual Created in Measure. 1 Locked · unregistered issue synthetic-two-sheet.pdf Drawing number not registered · Rev not registered SHA-256 · f598ba9a34bf… 4.00 m Not assigned Boundary fence Open region Page 1 · current verified revision No part linked Link a model part",
+          "trace": "Gross 4.00 m Gate deduction −0.00 m Net run 4.00 m"
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-red-imperial-lengths/tablet-834x1112/01-metric.png",
+          "label": "Metric (default): Run 01 and Boundary fence in metres",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 93925,
+          "sha256": "538216e3edeaa7ac901d5e8a526d73c14b5f262c754cd9a136378fc48c29d9c8",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-red-imperial-lengths/tablet-834x1112/02-settings-units.png",
+          "label": "Settings > Measurement > Units: Metric chosen by default",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 124439,
+          "sha256": "84e5eb7be20e50bea6a98458284b0f6d10dce4681a63e9df8636ec097ce6c392",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-red-imperial-lengths/tablet-834x1112/03-settings-imperial.png",
+          "label": "Imperial chosen",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 124429,
+          "sha256": "45c2255d806d82e589251a952fe042eb9358d1de913c991f921922f59775a79c",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-red-imperial-lengths/tablet-834x1112/04-imperial-takeoff.png",
+          "label": "Imperial: the run and the item in feet and inches",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 94823,
+          "sha256": "ca6abca254c3383acc1940391d06e404204d9328d2b4dd77fe7eb67638101408",
+          "width": 834,
+          "height": 1112
+        }
+      ],
+      "imperial": {
+        "run": "Run 01 · sheet 1 4.00 m×",
+        "item": "Length (ft-in) · 1 measurement Sheet 1: 4.00 m 4.00 m 4.40 m Waste percent for Boundary fence % Stock length or pack size for Boundary fence ft-in Remove",
+        "measurement": "Run 01 Run Manual Created in Measure. 1 Locked · unregistered issue synthetic-two-sheet.pdf Drawing number not registered · Rev not registered SHA-256 · f598ba9a34bf… 4.00 m Not assigned Boundary fence Open region Page 1 · current verified revision No part linked Link a model part",
+        "trace": "Gross 4.00 m Gate deduction −0.00 m Net run 4.00 m"
+      }
+    }
+  ],
+  "browserErrors": [],
+  "failures": [
+    {
+      "run": "desktop-1280x800",
+      "error": "run list: Run 01 · sheet 1 4.00 m×"
+    },
+    {
+      "run": "tablet-834x1112",
+      "error": "run list: Run 01 · sheet 1 4.00 m×"
+    }
+  ],
+  "finishedAt": "2026-10-29T07:19:17.367Z",
+  "result": "RED-AS-EXPECTED"
+}

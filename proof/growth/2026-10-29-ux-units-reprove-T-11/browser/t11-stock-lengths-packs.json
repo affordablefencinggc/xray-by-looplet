@@ -1,0 +1,336 @@
+{
+  "schema": "xray.t11.stock-lengths-packs/v1",
+  "baseUrl": "http://127.0.0.1:8131/",
+  "startedAt": "2026-10-29T07:32:46.624Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "3dda57778a84013b22ae965790c7e39bca69f84c",
+    "srcChanges": ""
+  },
+  "fixture": {
+    "name": "Synthetic-T11-Room.pdf",
+    "bytes": 1716,
+    "sha256": "665319350285a0316ab3b155b79a313267c73c970afacdf677cdfa4cdfa2e06d",
+    "mPerPt": 0.025,
+    "expected": {
+      "floor": {
+        "net": 75,
+        "pack": 10,
+        "waste": 0,
+        "order": 75,
+        "packs": 8,
+        "purchased": 80,
+        "surplus": 5
+      },
+      "skirting": {
+        "net": 35,
+        "pack": 6,
+        "waste": 10,
+        "order": 38.5,
+        "packs": 7,
+        "purchased": 42,
+        "surplus": 3.5
+      },
+      "skirtingRepacked": {
+        "net": 35,
+        "pack": 5,
+        "waste": 10,
+        "order": 38.5,
+        "packs": 8,
+        "purchased": 40,
+        "surplus": 1.5
+      },
+      "brackets": {
+        "net": 3,
+        "pack": 2,
+        "waste": 0,
+        "order": 3,
+        "packs": 2,
+        "purchased": 4,
+        "surplus": 1
+      }
+    }
+  },
+  "input": "Playwright page.mouse (CDP Input.dispatchMouseEvent, pointerType mouse) for the scale bar, outline and markers; locator clicks and typing for items",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "purchase-lines-on-screen",
+          "pass": true,
+          "items": {
+            "floor": {
+              "text": "Buy 8 x 10.00 m² = 80.00 m² (4.95 m² left over)",
+              "packs": 8,
+              "pack": 10,
+              "purchased": 80,
+              "surplus": 4.95,
+              "order": 75.05,
+              "net": 75
+            },
+            "skirting": {
+              "text": "Buy 7 x 6.00 m = 42.00 m (3.49 m left over)",
+              "packs": 7,
+              "pack": 6,
+              "purchased": 42,
+              "surplus": 3.49,
+              "order": 38.51,
+              "net": 35
+            },
+            "brackets": {
+              "text": "Buy 2 x 2 ea = 4 ea (1 ea left over)",
+              "packs": 2,
+              "pack": 2,
+              "purchased": 4,
+              "surplus": 1,
+              "order": 3,
+              "net": 3
+            }
+          }
+        },
+        {
+          "id": "csv-exports",
+          "pass": true,
+          "summaryColumns": [
+            "PackSize (m or m2 or ea per Unit)",
+            "PacksToBuy",
+            "PurchasedQuantity (m or m2 or ea per Unit)",
+            "SurplusQuantity (m or m2 or ea per Unit)"
+          ],
+          "evidenceColumns": [
+            "Area basis",
+            "Plan (projected) area m2",
+            "Roof pitch degrees",
+            "Area formula"
+          ]
+        },
+        {
+          "id": "repack-clear-refuse",
+          "pass": true,
+          "repacked": {
+            "text": "Buy 8 x 5.00 m = 40.00 m (1.49 m left over)",
+            "packs": 8,
+            "pack": 5,
+            "purchased": 40,
+            "surplus": 1.49
+          },
+          "bracketsPack": null,
+          "refused": "Not changed A stock length or pack size must be greater than 0. Dismiss",
+          "stateBefore": [
+            10,
+            5,
+            null
+          ]
+        },
+        {
+          "id": "reload",
+          "pass": true,
+          "items": [
+            {
+              "name": "Floor",
+              "kind": "area",
+              "waste": 0,
+              "pack": 10
+            },
+            {
+              "name": "Skirting",
+              "kind": "length",
+              "waste": 10,
+              "pack": 5
+            },
+            {
+              "name": "Brackets",
+              "kind": "count",
+              "waste": 0,
+              "pack": null
+            }
+          ]
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800/01-purchase-lines.png",
+          "label": "Net, order and purchased quantity of three items: Floor 8 packs, Skirting 7 lengths, Brackets 2 packs",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 102947,
+          "sha256": "af47c96c7dd7009771da149a463648c3cfdbe962f964e957877f288a33f20638",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/02-repacked-cleared-refused.png",
+          "label": "Skirting re-packed to 5 m (8 lengths), Brackets cleared, an invalid pack size refused",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 114968,
+          "sha256": "c4cf694fcfa851ce552f23528138c111fe31fb5aaa4b50712446bdc2d18d5a91",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/03-after-reload.png",
+          "label": "After reload the pack sizes and purchase lines are unchanged",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 98324,
+          "sha256": "3a9e7f19708c1199889f35d76cb9d0cefec4d64ad14f24e8284cb1f239b8eb8a",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "purchase-lines-on-screen",
+          "pass": true,
+          "items": {
+            "floor": {
+              "text": "Buy 8 x 10.00 m² = 80.00 m² (5.06 m² left over)",
+              "packs": 8,
+              "pack": 10,
+              "purchased": 80,
+              "surplus": 5.06,
+              "order": 74.94,
+              "net": 75
+            },
+            "skirting": {
+              "text": "Buy 7 x 6.00 m = 42.00 m (3.51 m left over)",
+              "packs": 7,
+              "pack": 6,
+              "purchased": 42,
+              "surplus": 3.51,
+              "order": 38.49,
+              "net": 35
+            },
+            "brackets": {
+              "text": "Buy 2 x 2 ea = 4 ea (1 ea left over)",
+              "packs": 2,
+              "pack": 2,
+              "purchased": 4,
+              "surplus": 1,
+              "order": 3,
+              "net": 3
+            }
+          }
+        },
+        {
+          "id": "csv-exports",
+          "pass": true,
+          "summaryColumns": [
+            "PackSize (m or m2 or ea per Unit)",
+            "PacksToBuy",
+            "PurchasedQuantity (m or m2 or ea per Unit)",
+            "SurplusQuantity (m or m2 or ea per Unit)"
+          ],
+          "evidenceColumns": [
+            "Area basis",
+            "Plan (projected) area m2",
+            "Roof pitch degrees",
+            "Area formula"
+          ]
+        },
+        {
+          "id": "repack-clear-refuse",
+          "pass": true,
+          "repacked": {
+            "text": "Buy 8 x 5.00 m = 40.00 m (1.51 m left over)",
+            "packs": 8,
+            "pack": 5,
+            "purchased": 40,
+            "surplus": 1.51
+          },
+          "bracketsPack": null,
+          "refused": "Not changed A stock length or pack size must be greater than 0. Dismiss",
+          "stateBefore": [
+            10,
+            5,
+            null
+          ]
+        },
+        {
+          "id": "reload",
+          "pass": true,
+          "items": [
+            {
+              "name": "Floor",
+              "kind": "area",
+              "waste": 0,
+              "pack": 10
+            },
+            {
+              "name": "Skirting",
+              "kind": "length",
+              "waste": 10,
+              "pack": 5
+            },
+            {
+              "name": "Brackets",
+              "kind": "count",
+              "waste": 0,
+              "pack": null
+            }
+          ]
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112/01-purchase-lines.png",
+          "label": "Net, order and purchased quantity of three items: Floor 8 packs, Skirting 7 lengths, Brackets 2 packs",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 67814,
+          "sha256": "6d1cc478a110cdc5f8f6a82f9bb1e6fa00190acb9855ed9371dfb12e6f438242",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/02-repacked-cleared-refused.png",
+          "label": "Skirting re-packed to 5 m (8 lengths), Brackets cleared, an invalid pack size refused",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 85724,
+          "sha256": "41e6ac16fa7d05b16fd37e2c571b19d0db88785cb8062ee71f20cde0c301023b",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/03-after-reload.png",
+          "label": "After reload the pack sizes and purchase lines are unchanged",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 66510,
+          "sha256": "c3b5318d7ad838f6d2ca6149df1b4129e2b6b265bcf89de7574fafc775485f52",
+          "width": 834,
+          "height": 1112
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "finishedAt": "2026-10-29T07:34:27.441Z"
+}

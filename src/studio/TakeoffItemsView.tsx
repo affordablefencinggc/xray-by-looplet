@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { ScrollableTable } from "./ScrollableTable.tsx";
+import { SQUARE_FOOT_M2, formatLength, formatQuantityWithUnit, parseArea, parseLength, useUnitSystem, type UnitSystem } from "./units.ts";
 import type { QuantityOrigin, TakeoffItem, TakeoffModelPartAssociation } from "./domain.ts";
 import type { PublishedSourceModel, SourceModelPartOption } from "./SourceModelPartsContext.tsx";
 import type {
@@ -16,6 +17,24 @@ import type { ModelPartAssociationState } from "./takeoffModelPartAssociation.ts
 import type { CalibrationLineage } from "./calibrationRevision.ts";
 
 const KIND_LABEL: Record<MeasurementKind, string> = { length: "Length (m)", area: "Area (m²)", count: "Count (ea)" };
+/** U-11: the same kinds named in the unit the screen shows. */
+const KIND_LABEL_IMPERIAL: Record<MeasurementKind, string> = { length: "Length (ft-in)", area: "Area (sq ft)", count: "Count (ea)" };
+const kindLabel = (kind: MeasurementKind, units: UnitSystem) => (units === "imperial" ? KIND_LABEL_IMPERIAL : KIND_LABEL)[kind];
+/** A pack size typed for an item, read in the shown units (bare numbers too); stored in m, m² or each. */
+export function readPackSize(text: string, kind: MeasurementKind, units: UnitSystem): { ok: true; value: number | null } | { ok: false; reason: string } {
+  const t = text.trim();
+  if (t === "") return { ok: true, value: null };
+  if (kind === "count") { const n = Number(t); return Number.isFinite(n) && n > 0 ? { ok: true, value: n } : { ok: false, reason: "Type a pack count above zero." }; }
+  if (kind === "length") { const read = parseLength(t, units); return read.ok ? { ok: true, value: read.metres } : read; }
+  const read = parseArea(t, units);
+  return read.ok ? { ok: true, value: read.squareMetres } : read;
+}
+/** A stored pack size written back in the shown units, so the field reads what the person typed. */
+function packText(value: number | undefined, kind: MeasurementKind, units: UnitSystem): string {
+  if (value === undefined) return "";
+  if (units === "metric" || kind === "count") return String(value);
+  return kind === "length" ? formatLength(value, "imperial") : String(Number((value / SQUARE_FOOT_M2).toFixed(2)));
+}
 const ENTITY_LABEL: Record<MeasurementEntityType, string> = {
   run: "Run", sketch: "Trace", area: "Area", gate: "Gate", marker: "Marker", perimeter: "Perimeter",
 };
@@ -34,9 +53,6 @@ const ORIGIN_DETAIL: Record<QuantityOrigin, string> = {
   unrecorded: "Older record; origin was not saved. None is assumed.",
 };
 
-function format(quantity: number, unit: string): string {
-  return unit === "ea" ? String(Math.round(quantity)) : quantity.toFixed(2);
-}
 
 function calibrationLineageLabel(lineage: CalibrationLineage): string {
   if (lineage.state === "conflict") return "Scale conflict · paused";
@@ -95,10 +111,20 @@ export function TakeoffItemsView(props: TakeoffItemsViewProps) {
   const [kind, setKind] = useState<MeasurementKind>("length");
   const [waste, setWaste] = useState("0");
   const [pack, setPack] = useState("");
+  const [packError, setPackError] = useState("");
+  const units = useUnitSystem();
+  const show = (quantity: number, unit: string) => formatQuantityWithUnit(quantity, unit as "m" | "m²" | "ea", units);
+  /** A bold figure: metric keeps its unit outside the bold, as before; imperial bolds the whole feet-inches or sq ft figure. */
+  const strong = (quantity: number, unit: string) => units === "metric" || unit === "ea"
+    ? <><strong>{unit === "ea" ? String(Math.round(quantity)) : quantity.toFixed(2)}</strong> {unit}</>
+    : <strong>{show(quantity, unit)}</strong>;
 
   function submit(event: FormEvent) {
     event.preventDefault();
-    const accepted = props.onAdd({ name, kind, wastePercent: Number(waste), ...(pack.trim() === "" ? {} : { packSize: Number(pack) }) });
+    const packSize = readPackSize(pack, kind, units);
+    if (!packSize.ok) { setPackError(packSize.reason); return; }
+    setPackError("");
+    const accepted = props.onAdd({ name, kind, wastePercent: Number(waste), ...(packSize.value === null ? {} : { packSize: packSize.value }) });
     if (accepted === false) return;
     setName("");
     setPack("");
@@ -141,7 +167,7 @@ export function TakeoffItemsView(props: TakeoffItemsViewProps) {
           <span>Measures</span>
           <select value={kind} onChange={(event) => setKind(event.target.value as MeasurementKind)}>
             {(Object.keys(KIND_LABEL) as MeasurementKind[]).map((option) => (
-              <option key={option} value={option}>{KIND_LABEL[option]}</option>
+              <option key={option} value={option}>{kindLabel(option, units)}</option>
             ))}
           </select>
         </label>
@@ -151,8 +177,10 @@ export function TakeoffItemsView(props: TakeoffItemsViewProps) {
         </label>
         <label>
           <span>Stock length / pack (optional)</span>
-          <input type="number" min={0} step="any" value={pack} onChange={(event) => setPack(event.target.value)} placeholder="e.g. 6 m length, 10 m2 pack" />
+          <input type={units === "metric" ? "number" : "text"} min={0} step="any" value={pack} aria-invalid={packError ? true : undefined} onChange={(event) => { setPack(event.target.value); setPackError(""); }}
+            placeholder={units === "metric" ? "e.g. 6 m length, 10 m2 pack" : "e.g. 20' length, 100 sq ft pack"} />
         </label>
+        {packError && <p role="alert" className="takeoff-warning">{packError}</p>}
         <button type="submit" className="pill-dark" disabled={!name.trim()}>Add item</button>
       </form>
 
@@ -185,11 +213,11 @@ export function TakeoffItemsView(props: TakeoffItemsViewProps) {
               </div>
               {pair.left.entityType === "area"
                 ? pair.share === undefined
-                  ? <p><strong>{pair.left.label}</strong> ({format(pair.left.quantity, "m²")} m²) and <strong>{pair.right.label}</strong> ({format(pair.right.quantity, "m²")} m²) cover each other by at least half of the smaller one, so they may measure the same space twice.</p>
-                  : <p><strong>{pair.left.label}</strong> ({format(pair.left.quantity, "m²")} m²) and <strong>{pair.right.label}</strong> ({format(pair.right.quantity, "m²")} m²) now cover each other by {Math.floor(pair.share * 1000) / 10}% of the smaller one, which is less than half, so they are no longer held. You decided earlier that one of them is a duplicate, and that decision still applies.</p>
+                  ? <p><strong>{pair.left.label}</strong> ({show(pair.left.quantity, "m²")}) and <strong>{pair.right.label}</strong> ({show(pair.right.quantity, "m²")}) cover each other by at least half of the smaller one, so they may measure the same space twice.</p>
+                  : <p><strong>{pair.left.label}</strong> ({show(pair.left.quantity, "m²")}) and <strong>{pair.right.label}</strong> ({show(pair.right.quantity, "m²")}) now cover each other by {Math.floor(pair.share * 1000) / 10}% of the smaller one, which is less than half, so they are no longer held. You decided earlier that one of them is a duplicate, and that decision still applies.</p>
                 : pair.left.entityType === "marker"
                 ? <p><strong>{pair.left.label}</strong> and <strong>{pair.right.label}</strong> are count markers on almost exactly the same spot (within about 2 mm on the drawing), so they may count the same item twice. Each is worth 1 ea.</p>
-                : <p><strong>{pair.left.label}</strong> ({format(pair.left.quantity, "m")} m) shares a collinear line segment with <strong>{pair.right.label}</strong> ({format(pair.right.quantity, "m")} m).</p>}
+                : <p><strong>{pair.left.label}</strong> ({show(pair.left.quantity, "m")}) shares a collinear line segment with <strong>{pair.right.label}</strong> ({show(pair.right.quantity, "m")}).</p>}
               <div className="takeoff-overlap-source-links">
                 {leftTarget ? <button type="button" className="takeoff-source-link" onClick={() => props.onOpenSource(leftTarget)}>Open {pair.left.label} source region</button> : <span className="takeoff-muted">{pair.left.label}: source region unavailable</span>}
                 {rightTarget ? <button type="button" className="takeoff-source-link" onClick={() => props.onOpenSource(rightTarget)}>Open {pair.right.label} source region</button> : <span className="takeoff-muted">{pair.right.label}: source region unavailable</span>}
@@ -221,14 +249,14 @@ export function TakeoffItemsView(props: TakeoffItemsViewProps) {
               <tr key={total.item.id}>
                 <td>
                   <ItemNameField item={total.item} onCommit={(value) => props.onUpdate(total.item.id, { name: value })} />
-                  <small>{KIND_LABEL[total.item.kind]} · {total.measurements} {total.measurements === 1 ? "measurement" : "measurements"}</small>
+                  <small>{kindLabel(total.item.kind, units)} · {total.measurements} {total.measurements === 1 ? "measurement" : "measurements"}</small>
                 </td>
                 <td>
                   {total.bySheet.length === 0
                     ? <span className="takeoff-muted">Nothing counted yet</span>
                     : total.bySheet.map((row) => (
                         <span key={row.sheet} className="takeoff-sheet-quantity">
-                          Sheet {row.sheet + 1}: {format(row.quantity, total.unit)} {total.unit}
+                          Sheet {row.sheet + 1}: {show(row.quantity, total.unit)}
                         </span>
                       ))}
                   {total.uncounted > 0 && (
@@ -242,11 +270,11 @@ export function TakeoffItemsView(props: TakeoffItemsViewProps) {
                   )}
                 </td>
                 <td className="takeoff-number">
-                  <strong>{format(total.quantity, total.unit)}</strong> {total.unit}
+                  {strong(total.quantity, total.unit)}
                   {total.overlapHeld > 0 && <small className="takeoff-warning">Partial · overlap review required</small>}
                 </td>
                 <td className="takeoff-number">
-                  {total.overlapHeld > 0 ? <strong className="takeoff-warning">Withheld</strong> : <><strong>{format(total.orderQuantity, total.unit)}</strong> {total.unit}</>}
+                  {total.overlapHeld > 0 ? <strong className="takeoff-warning">Withheld</strong> : strong(total.orderQuantity, total.unit)}
                   <label className="takeoff-waste">
                     <span className="sr-only">Waste percent for {total.item.name}</span>
                     <input
@@ -261,18 +289,21 @@ export function TakeoffItemsView(props: TakeoffItemsViewProps) {
                   <label className="takeoff-waste">
                     <span className="sr-only">Stock length or pack size for {total.item.name}</span>
                     <input
-                      type="number" min={0} step="any" placeholder="pack" defaultValue={total.item.packSize ?? ""}
-                      key={`${total.item.id}:pack:${total.item.packSize ?? ""}:${error ?? ""}`}
+                      type={units === "metric" ? "number" : "text"} min={0} step="any" placeholder="pack" defaultValue={packText(total.item.packSize, total.item.kind, units)}
+                      key={`${total.item.id}:pack:${total.item.packSize ?? ""}:${error ?? ""}:${units}`}
                       onBlur={(event) => {
                         const text = event.target.value.trim();
-                        const value = text === "" ? null : Number(text);
-                        if (value !== (total.item.packSize ?? null)) props.onUpdate(total.item.id, { packSize: value });
+                        if (text === packText(total.item.packSize, total.item.kind, units)) return;
+                        const read = units === "metric" ? { ok: true as const, value: text === "" ? null : Number(text) } : readPackSize(text, total.item.kind, units);
+                        if (!read.ok) { event.target.setCustomValidity(read.reason); event.target.reportValidity(); return; }
+                        event.target.setCustomValidity("");
+                        if (read.value !== (total.item.packSize ?? null)) props.onUpdate(total.item.id, { packSize: read.value });
                       }}
-                    /> {total.unit}
+                    /> {units === "metric" ? total.unit : total.unit === "m" ? "ft-in" : total.unit === "m²" ? "sq ft" : total.unit}
                   </label>
                   {total.overlapHeld === 0 && total.purchase && (
                     <small className="takeoff-purchase">
-                      Buy {total.purchase.packs} x {format(total.purchase.packSize, total.unit)} {total.unit} = {format(total.purchase.purchasedQuantity, total.unit)} {total.unit} ({format(total.purchase.surplusQuantity, total.unit)} {total.unit} left over)
+                      Buy {total.purchase.packs} x {show(total.purchase.packSize, total.unit)} = {show(total.purchase.purchasedQuantity, total.unit)} ({show(total.purchase.surplusQuantity, total.unit)} left over)
                     </small>
                   )}
                 </td>
@@ -340,7 +371,7 @@ export function TakeoffItemsView(props: TakeoffItemsViewProps) {
                       <td className="takeoff-number">
                         {measurement.quantity === null
                           ? <span className="takeoff-warning" title={measurement.reason ?? undefined}>not counted</span>
-                          : <>{format(measurement.quantity, measurement.unit)} {measurement.unit}</>}
+                          : <>{show(measurement.quantity, measurement.unit)}</>}
                         {overlap.status !== "clear" && <small className={overlap.status === "needs-review" || overlap.status === "scan-incomplete" || overlap.status === "excluded-duplicate" ? "takeoff-warning" : "takeoff-muted"}>{overlapStatus[overlap.status]}</small>}
                       </td>
                       <td>
@@ -398,7 +429,7 @@ export function TakeoffItemsView(props: TakeoffItemsViewProps) {
         </button>
         {props.exportNote ? <p role="status" className="takeoff-warning" data-testid="export-not-logged">{props.exportNote}</p> : null}
         <span className="takeoff-muted">
-          Lengths are in metres, areas in square metres, counts in each; waste is added when ordering. The evidence export includes individual measurements and only verified source regions. A related part ID appears only for an operator link to the exact current source model; it never supplies the quantity.
+          {units === "imperial" ? "Downloads stay metric whatever the screen shows: lengths" : "Lengths"} are in metres, areas in square metres, counts in each; waste is added when ordering. The evidence export includes individual measurements and only verified source regions. A related part ID appears only for an operator link to the exact current source model; it never supplies the quantity.
         </span>
       </footer>
     </section>
