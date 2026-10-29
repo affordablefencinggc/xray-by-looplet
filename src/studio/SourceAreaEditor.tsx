@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { FencingJob, SourceAreaMeasurement } from "./domain.ts";
-import { measureSourceArea } from "./sourceAreaMeasurement.ts";
+import { measureSourceArea, roofSlopeNotice } from "./sourceAreaMeasurement.ts";
 import { useStudio } from "./store.ts";
 import "./sourceAreaEditor.css";
 
@@ -63,7 +63,7 @@ function AreaBasisEditor({ annotation, sourceReady, editing, onEdit }: { annotat
         <label className="field"><span>Rise direction (clockwise from page up)</span><input aria-label="Roof rise direction degrees" type="number" min="0" max="359.999" step="any" value={azimuth} onChange={event => { setAzimuth(event.currentTarget.value); setReviewed(false); }} /></label>
         <label className="field"><span>Slope source reference · sheet {annotation.sheet + 1}</span><input aria-label="Roof slope source reference" value={reference} onChange={event => { setReference(event.currentTarget.value); setReviewed(false); }} /></label>
         <label className="source-area-review"><input type="checkbox" checked={reviewed} onChange={event => setReviewed(event.currentTarget.checked)} />I checked the pitch and rise direction against this source sheet.</label>
-        <p>Unknown slope permits a projected footprint only. The true roof surface remains unverified.</p>
+        {roofSlopeNotice(measurement) && <p>{roofSlopeNotice(measurement)}</p>}
       </>}
       <button type="button" className="pill" onClick={apply}>Apply area basis</button>
       <button type="button" className="pill" disabled={!measurement} aria-pressed={editing} onClick={onEdit}>Move area vertices</button>

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createScaleCalibrationCandidate, createTwoPointCalibrationCandidate, documentPointToCanvas, lockCalibration } from "./calibration.ts";
 import { createDefaultJob, sourceAnnotationSchema, sourceAreaMeasurementSchema, type SourceAreaMeasurement } from "./domain.ts";
-import { measureSourceArea } from "./sourceAreaMeasurement.ts";
+import { measureSourceArea, roofSlopeNotice, UNKNOWN_SLOPE_NOTICE } from "./sourceAreaMeasurement.ts";
 
 type Point = { x: number; y: number };
 const rectangle = (x: number, y: number, width: number, height: number): Point[] =>
@@ -246,4 +246,13 @@ test("roof rejects invalid runtime slope metadata without falling back to the ty
   const { job, annotation } = fixture("roof-plane");
   annotation.measurement!.roofSlope!.pitchDegrees = 90;
   assert.equal(measureSourceArea(job, annotation, true).value, null);
+});
+
+test("the area editor says the true roof surface is unverified only for a roof plane that has no pitch evidence", () => {
+  const withPitch = fixture("roof-plane").annotation.measurement!;
+  assert.equal(roofSlopeNotice(withPitch), null, "a roof plane with a pitch, a rise direction and a reference shows its true roof surface, and says nothing against it");
+  assert.equal(roofSlopeNotice({ ...withPitch, roofSlope: null }), UNKNOWN_SLOPE_NOTICE, "the same plane with the evidence removed says it");
+  assert.equal(roofSlopeNotice(fixture("room-area").annotation.measurement), UNKNOWN_SLOPE_NOTICE, "a classification with no slope says it");
+  assert.equal(roofSlopeNotice(undefined), UNKNOWN_SLOPE_NOTICE, "an area not yet classified says it");
+  assert.equal(UNKNOWN_SLOPE_NOTICE, "Unknown slope permits a projected footprint only. The true roof surface remains unverified.", "the sentence itself is unchanged");
 });

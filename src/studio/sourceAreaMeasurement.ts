@@ -1,6 +1,6 @@
 import { calibrationSchema, canvasPointToDocument, sourceBoundCalibrationIssue } from "./calibration.ts";
 import { sourceDrawingRevisionContext } from "./calibrationRevision.ts";
-import { sourceAnnotationSchema, type FencingJob } from "./domain.ts";
+import { sourceAnnotationSchema, type FencingJob, type SourceAreaMeasurement } from "./domain.ts";
 
 type Point = { x: number; y: number };
 type SourceAnnotation = NonNullable<FencingJob["annotations"]>[number];
@@ -168,6 +168,14 @@ export function measureSourceArea(job: FencingJob, annotation: SourceAnnotation,
   if (!Number.isFinite(value) || value <= 0) return unavailable("The true roof surface area must be positive and finite.", projectedAreaM2);
   return { value, projectedAreaM2, unit: "m²", formula: `${projectedFormula} / cos(${slope.pitchDegrees}°)`, reason: null, basis: "sloped-surface", pitchDegrees: slope.pitchDegrees };
 }
+
+/** What the area editor says under a roof plane's slope fields while the plane has no pitch evidence. */
+export const UNKNOWN_SLOPE_NOTICE = "Unknown slope permits a projected footprint only. The true roof surface remains unverified.";
+/**
+ * The notice the editor shows for a roof plane, or null. It is true only while the plane has no pitch evidence on it: with a pitch, a rise direction and a reviewed reference the editor
+ * shows the true roof surface beside it, and saying that surface is unverified would contradict the figure next to it.
+ */
+export const roofSlopeNotice = (measurement: SourceAreaMeasurement | undefined): string | null => (measurement?.roofSlope ? null : UNKNOWN_SLOPE_NOTICE);
 
 export type SourcePerimeterQuantity = {
   /** Length of the outer boundary. */

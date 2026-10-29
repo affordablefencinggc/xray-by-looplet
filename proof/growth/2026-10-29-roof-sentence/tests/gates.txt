@@ -1,0 +1,40 @@
+Roof sentence: gate results on the branch tip (plain text, real numbers)
+
+Branch: feature/editor-roof-sentence in C:\repos\xray-engine-w-editor
+Based on: 3c9f2d913 (the integration tip when the branch was made).
+Code commit: 64ea469da. Tip when the gates ran: 64ea469da, no uncommitted change under src, planning or scripts (the uncommitted files were this change's proof files).
+Machine run: 2026-10-29, Windows 11, node v24.19.0, npm 11.17.0, tsc 5.9.3. No dependency was added.
+
+1. node --experimental-strip-types --test src/studio/sourceAreaMeasurement.test.ts src/studio/sourceAreaStore.test.ts src/studio/sourceAreaChanges.test.ts
+   59 tests, 59 pass, 0 fail. exit 0.
+   The new test is in sourceAreaMeasurement.test.ts (48 tests, 47 before). Written first with the function giving the sentence for every roof plane (the behaviour before the fix): red; green after.
+
+2. node scripts/run-src-tests.mjs
+   exit 0. 13 batches. 4860 tests, 4859 pass, 0 fail, 1 skipped.
+   The manifest was not edited: the test was added to a file that is already registered. No new source file.
+
+3. npx tsc --noEmit
+   exit 0, no diagnostics.
+
+4. npm run build
+   exit 0. db:migrate: "DATABASE_URL not set - skipping (the PGLite fallback migrates itself)".
+
+5. Planning suites (assessment, audit-crosswalk, audit-reference-lock, evidence-paths, industry-work/coordination)
+   34 tests, 34 pass, 0 fail.
+
+6. node scripts/proof-expiry.mjs --register
+   15 verified rows: 15 current, 0 expired, 0 unpinned. 43 partial rows with a pinned proof: 16 fresh, 27 stale (they still say partial; what they were proved against has moved).
+   44 ticked rows outside the pricing-rows package: 28 current, 16 expired (a file they list changed since their proof: the behaviour may be fine, the proof is not current), 0 name no code commit, 0 list no files, 0 name a commit this repository does not have.
+   exit 0.
+   Which of those this branch newly expires (tests/newly-expired.mjs, result in tests/newly-expired.txt, run as if 3c9f2d913 were HEAD): T-03, T-04 (expired at the branch tip: 16 rows; already expired at 3c9f2d913: 14; newly expired by this branch: 2; listed in tests/newly-expired.txt).
+   SourceAreaEditor.tsx is listed as code by T-03 and T-04, and sourceAreaMeasurement.ts by T-04. They need their harness re-run and verify.mjs re-pinned at the merge tip; I did not re-run them.
+
+7. Python engine suite
+   NOT RUN: no file under engine/python changed.
+
+8. Browser journey (headless Chromium, Playwright, own dev server on port 8127 from this clone)
+   Green, commit 64ea469da, no uncommitted change in the source paths it exercises: desktop-1280x800 10 checks, tablet-834x1112 10 checks; every check passed; 0 browser errors (browser/roof-sentence.json). Every capture was opened and described in README.md.
+   Red, with the previous SourceAreaEditor.tsx put back (git show 3c9f2d913:<path>, restored with git show HEAD:<path>; git status under src was empty after): 2 of 2 viewports fail the check that the sentence is not shown for a plane with pitch evidence (browser/roof-sentence.red.json).
+
+9. Mutations (runner tests/red-mutations.mjs, result in tests/red-mutations.json)
+   4 of 4 deliberate breaks in sourceAreaMeasurement.ts (the notice for every plane, inverted, never, the sentence changed) each turn the new test red. The file is restored and the suite is 48/48 afterwards.
