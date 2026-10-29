@@ -273,3 +273,41 @@ test("draft quote total: the Estimate panel hands the review's composed estimate
   const panel = readFileSync(new URL("./PriceBookPanel.tsx", import.meta.url), "utf8");
   assert.match(panel, /await quoteDraftPdf\(draft, snapshot \? null : composeEstimate\(library, sealCurrency \|\| null\)\)/);
 });
+
+// w-editor, 2026-10-29: a long label in the breakdown was drawn as one line, over its own amount and past the page edge.
+async function breakdownGeometry(bytes: Uint8Array) {
+  const { getDocument } = await import("pdfjs-dist/legacy/build/pdf.mjs");
+  const task = getDocument({ data: Uint8Array.from(bytes), verbosity: 0 }), doc = await task.promise, runs: { text: string; x: number; y: number; right: number; page: number }[] = [];
+  for (let p = 1; p <= doc.numPages; p++) for (const item of (await (await doc.getPage(p)).getTextContent()).items)
+    if ("str" in item && item.str.trim()) runs.push({ text: item.str, x: item.transform[4], y: item.transform[5], right: item.transform[4] + item.width, page: p });
+  await task.destroy();
+  return runs;
+}
+const LONG_LABEL = "Temporary site fencing, hoarding and gates around the whole works area including hire, delivery, erection, weekly inspection and removal at the end";
+
+test("quote PDF: a long breakdown label wraps left of its amount, never over it or past the page, on a sealed and a draft quote", async () => {
+  const { buildQuoteDraft, quoteDraftPdf } = await import("./quotePdf.ts");
+  const { composeEstimate } = await import("./estimateComposition.ts");
+  const { addPreliminary } = await import("./preliminaries.ts");
+  assert.ok(LONG_LABEL.length > 126 && LONG_LABEL.length <= 200, "a label the schema allows");
+  let lib = library([["AUD", 100, "10"]]);
+  lib = addPreliminary(lib, { label: LONG_LABEL, kind: "fixed", currency: "AUD", taxBasis: "exclusive", taxPercent: 10, amount: "500.00", source: "Synthetic", notInMeasuredRates: true }, makeId, "2027-01-02T00:00:00.000Z");
+  const sealed = issueQuote(lib, details("Q-LONG-SEALED"), null, now, makeId, seal()).issuedQuotes!.at(-1)!;
+  const draft = buildQuoteDraft(lib, details("Q-LONG-DRAFT"), null, now);
+  for (const [name, bytes] of [["sealed", await quoteDraftPdf(sealed)], ["draft", await quoteDraftPdf(draft, composeEstimate(lib, "AUD"))]] as const) {
+    const runs = await breakdownGeometry(bytes);
+    // The item's first line, and the runs drawn at its indent below it (the subtotal above it carries the same 500.00).
+    const first = runs.find(r => r.text.startsWith("of which: Temporary"))!;
+    assert.ok(first, `${name}: the item label is printed`);
+    const amount = runs.find(r => r.page === first.page && Math.abs(r.y - first.y) < 0.5 && r.x > 400)!;
+    assert.equal(amount?.text, "AUD 500.00", `${name}: the amount sits on the label's first line`);
+    const label = runs.filter(r => r.page === first.page && Math.abs(r.x - first.x) < 0.5 && r.y <= first.y + 0.5 && r.y > first.y - 13 * 4 && r.x < amount.x);
+    assert.ok(label.length >= 2, `${name}: the long label takes more than one line: ${JSON.stringify(label.map(r => r.text))}`);
+    for (const run of label) {
+      assert.ok(run.right <= amount.x - 4, `${name}: "${run.text}" ends at ${run.right.toFixed(1)}, past the amount at ${amount.x} - 4`);
+      assert.ok(run.right <= 595.28 - 48, `${name}: "${run.text}" runs past the page margin`);
+    }
+    for (let i = 1; i < label.length; i++) assert.equal(Math.round((label[i - 1].y - label[i].y) * 10) / 10, 13, `${name}: each extra line is 13 pt lower`);
+    assert.equal(label.map(r => r.text.trim()).join(" "), `of which: ${LONG_LABEL} (fixed)`, `${name}: every word of the label is printed, in order`);
+  }
+});
