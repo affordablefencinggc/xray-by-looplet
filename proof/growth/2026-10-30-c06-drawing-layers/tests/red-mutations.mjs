@@ -7,9 +7,9 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../..");
-const suites = ["src/studio/architect/drawingLayers.test.ts", "src/studio/architect/dxfLayers.test.ts"];
+const suites = ["src/studio/architect/drawingLayers.test.ts", "src/studio/architect/dxfLayers.test.ts", "src/studio/architect/editorWorkspace.scope.test.ts"];
 const A = "src/studio/architect/";
-const L = A + "drawingLayers.ts", M = A + "model.ts", D = A + "drawing.ts", S = A + "selection.ts", F = A + "editingFeedback.ts", X = A + "dxfLayers.ts", E = A + "exchange.ts", R = A + "conversionReport.ts", B = A + "batchEdit.ts";
+const P = A + "LayerPanel.tsx", W = A + "ArchitectWorkspace.tsx", L = A + "drawingLayers.ts", M = A + "model.ts", D = A + "drawing.ts", S = A + "selection.ts", F = A + "editingFeedback.ts", X = A + "dxfLayers.ts", E = A + "exchange.ts", R = A + "conversionReport.ts", B = A + "batchEdit.ts";
 
 const mutations = [
   // which object is on which layer
@@ -41,6 +41,12 @@ const mutations = [
   { name: "every object without a layer id is moved to the current layer, not only the new ones", file: L, from: "if (!before.has(r.id) && r.layerId === undefined)", to: "if (r.layerId === undefined)" },
   { name: "the panel does not isolate: no row is marked isolated", file: L, from: "isolated: table.length > 1 && shown.length === 1 && shown[0]!.id === layer.id", to: "isolated: false" },
   { name: "a hidden current layer is not warned about", file: L, from: "if (!layer.visible) return", to: "if (false) return" },
+  // the workspace and the panel
+  { name: "the layers panel keeps its last message after the design has changed", file: P, from: "{message && message.revision === project.revision && <p role", to: "{message && <p role" },
+  { name: "a layers panel message is not tied to the revision it was made against", file: P, from: "setMessage({ kind: \"ok\", text: done, revision: project.revision + 1 });", to: "setMessage({ kind: \"ok\", text: done, revision: 0 });" },
+  { name: "what is on a hidden layer stays selected", file: W, from: "setSelection((current) => (current.some((id) => hiddenNow.has(id)) ? current.filter((id) => !hiddenNow.has(id)) : current));", to: "void 0;" },
+  { name: "a lock refuses an import or the demonstration", file: W, from: "commit(result.project, true, false, true)", to: "commit(result.project)" },
+  { name: "deleting an object on a locked layer is not caught and rejects unseen", file: W, from: "    try {\n      next = removeEntity(p, id);\n    } catch (failure) {\n      setError(describeDesignError(failure, p));\n      return;\n    }", to: "    next = removeEntity(p, id);" },
   // worded
   { name: "a step that changes only the layers is named as a settings change", file: F, from: "return \"change layers\";", to: "return \"change design settings\";" },
   { name: "the preview words a move without the layers' names", file: B, from: "`layer ${layerShown(before, old[key])} → ${layerShown(after, next[key])}`", to: "`layer`" },

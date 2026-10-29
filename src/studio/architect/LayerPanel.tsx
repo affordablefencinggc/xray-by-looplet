@@ -28,7 +28,8 @@ export function LayerPanel({
   disabled?: boolean;
 }) {
   const [name, setName] = useState(""), [renaming, setRenaming] = useState<{ id: string; text: string } | null>(null), [target, setTarget] = useState<string | null>(null);
-  const [message, setMessage] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
+  // What the panel last said, and the revision of the design it was true of: once the design is any other revision (an Undo, an import, an edit made elsewhere) it is not shown.
+  const [message, setMessage] = useState<{ kind: "ok" | "error"; text: string; revision: number } | null>(null);
   const rows = layerRows(project, selection, currentLayerId), current = currentLayerOf(project, currentLayerId), to = rows.some((r) => r.layer.id === target) ? target! : current;
   const warning = currentLayerWarning(project, currentLayerId), allShown = rows.every((r) => r.layer.visible), full = rows.length >= MAX_DRAWING_LAYERS;
   const word = (n: number) => `${n} ${n === 1 ? "object" : "objects"}`;
@@ -39,15 +40,15 @@ export function LayerPanel({
     try {
       next = make();
     } catch (failure) {
-      setMessage({ kind: "error", text: failure instanceof Error ? failure.message : String(failure) });
+      setMessage({ kind: "error", text: failure instanceof Error ? failure.message : String(failure), revision: project.revision });
       return false;
     }
     if (!onChange(next)) {
-      setMessage({ kind: "error", text: "The layer change was not made. The reason is shown with the drawing." });
+      setMessage({ kind: "error", text: "The layer change was not made. The reason is shown with the drawing.", revision: project.revision });
       return false;
     }
     after?.();
-    setMessage({ kind: "ok", text: done });
+    setMessage({ kind: "ok", text: done, revision: project.revision + 1 });
     return true;
   }
 
@@ -147,7 +148,7 @@ export function LayerPanel({
           onClick={() => {
             const { draft, moved } = moveSelectionToLayer(project, selection, to);
             const layerName = rows.find((r) => r.layer.id === to)!.layer.name;
-            if (moved === 0) setMessage({ kind: "error", text: `The selected objects are on layer "${layerName}" already.` });
+            if (moved === 0) setMessage({ kind: "error", text: `The selected objects are on layer "${layerName}" already.`, revision: project.revision });
             else run(`${word(moved)} moved to layer "${layerName}".`, () => draft);
           }}
         >
@@ -161,7 +162,7 @@ export function LayerPanel({
         </label>
         <button type="submit" disabled={disabled || full || !name.trim()}>Add layer</button>
       </form>
-      {message && <p role={message.kind === "error" ? "alert" : "status"} className={`arch-layer-message is-${message.kind}`}>{message.text}</p>}
+      {message && message.revision === project.revision && <p role={message.kind === "error" ? "alert" : "status"} className={`arch-layer-message is-${message.kind}`}>{message.text}</p>}
       <p className="arch-note">
         Hiding a layer takes its objects off the plan and the sheets and out of picking; nothing is deleted. A locked layer's objects can be seen and selected but not changed.
       </p>

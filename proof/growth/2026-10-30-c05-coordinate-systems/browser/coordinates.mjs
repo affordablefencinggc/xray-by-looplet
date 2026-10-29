@@ -179,6 +179,7 @@ const SCENARIOS = {
     const restored = await storedProject(page);
     check("the unchanged file restores the design: the project origin, Grid A and every object, as they were", JSON.stringify(restored.coordinateSystems) === JSON.stringify(design.coordinateSystems) && JSON.stringify(restored.walls) === JSON.stringify(design.walls) && JSON.stringify(restored.openings) === JSON.stringify(design.openings), restored.coordinateSystems);
     check("the import was a replacement of the whole design, saved as a new revision", restored.revision > back.revision);
+    check("the panel does not keep what it said before the import (a local origin was added): the import takes its last message away", !/Local origin "Grid A" added\./.test(await statuses(page)), await statuses(page));
     await t.panel.scrollIntoViewIfNeeded(); await shot(page, vp.name, "03-after-restore.png", "the Coordinates panel after the unchanged DXF is imported: the project origin and Grid A are back");
   },
 

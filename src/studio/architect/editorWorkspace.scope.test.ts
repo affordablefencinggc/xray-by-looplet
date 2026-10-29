@@ -62,3 +62,15 @@ test("C-06: what is on a hidden layer does not stay selected, and what is on a l
   assert.match(effect, /setSelection\(\(current\) => \(current\.some\(\(id\) => hiddenNow\.has\(id\)\) \? current\.filter\(\(id\) => !hiddenNow\.has\(id\)\) : current\)\)/);
   assert.doesNotMatch(effect, /lockedIds/, "a locked object is drawn and can be selected");
 });
+
+test("C-06, C-05, C-01, C-02: a panel's last message is shown only while the design is the revision it was made against, so an Undo or an import leaves no message that is no longer true", () => {
+  const read = (file: string) => readFileSync(join(here, file), "utf8");
+  const layers = read("LayerPanel.tsx"), origins = read("CoordinatesPanel.tsx"), curves = read("DraftingInspector.tsx");
+  assert.match(layers, /\{message && message\.revision === project\.revision && <p role=\{message\.kind === "error" \? "alert" : "status"\}/, "the Layers panel");
+  assert.match(origins, /\{message && message\.revision === project\.revision && <p role=\{message\.kind === "error" \? "alert" : "status"\}/, "the Coordinates panel");
+  assert.match(curves, /\{message && message\.revision === project\.revision && <p role="alert"/, "the polyline and spline inspector");
+  for (const [name, source] of [["Layers", layers], ["Coordinates", origins]] as const) {
+    assert.match(source, /setMessage\(\{ kind: "ok", text: done, revision: project\.revision \+ 1 \}\)/, `${name}: a change that was made is the next revision of the design`);
+    assert.match(source, /kind: "error", text: failure instanceof Error \? failure\.message : String\(failure\), revision: project\.revision \}/, `${name}: a refusal is of the revision it was refused against`);
+  }
+});

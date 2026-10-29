@@ -34,7 +34,8 @@ function PointRow({ label, point, disabled, onMove, onInsert, onRemove, insertWo
  */
 export function DraftingInspector({ project, selected, onChange, disabled = false }: { project: ArchitectProject; selected: string | null; onChange: (next: ArchitectProject) => boolean; disabled?: boolean }) {
   const poly = (project.polylines ?? []).find((e) => e.id === selected), spline = (project.splines ?? []).find((e) => e.id === selected);
-  const [page, setPage] = useState(0), [message, setMessage] = useState<string | null>(null), [tolerance, setTolerance] = useState("");
+  // The refusal is shown only while the design is the revision it was made against: an Undo, an import or an edit made elsewhere clears it.
+  const [page, setPage] = useState(0), [message, setMessage] = useState<{ text: string; revision: number } | null>(null), [tolerance, setTolerance] = useState("");
   useEffect(() => { setPage(0); setMessage(null); }, [selected]);
   useEffect(() => { if (spline) setTolerance(shown(spline.tolerance)); }, [spline?.tolerance, selected]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!poly && !spline) return null;
@@ -47,10 +48,10 @@ export function DraftingInspector({ project, selected, onChange, disabled = fals
     try {
       next = make();
     } catch (failure) {
-      setMessage(failure instanceof Error ? failure.message : String(failure));
+      setMessage({ text: failure instanceof Error ? failure.message : String(failure), revision: project.revision });
       return;
     }
-    setMessage(onChange(next) ? null : "The change was not made. The reason is shown with the drawing.");
+    setMessage(onChange(next) ? null : { text: "The change was not made. The reason is shown with the drawing.", revision: project.revision });
   }
 
   return (
@@ -101,7 +102,7 @@ export function DraftingInspector({ project, selected, onChange, disabled = fals
           <button type="button" disabled={from + PAGE >= points.length} onClick={() => setPage(from / PAGE + 1)}>Later points</button>
         </p>
       )}
-      {message && <p role="alert" className="arch-drafting-message">{message}</p>}
+      {message && message.revision === project.revision && <p role="alert" className="arch-drafting-message">{message.text}</p>}
     </section>
   );
 }

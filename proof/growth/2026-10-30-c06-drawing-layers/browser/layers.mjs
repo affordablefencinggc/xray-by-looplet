@@ -138,6 +138,7 @@ const SCENARIOS = {
     const label = await t.undo();
     check("the Undo button names the step as a change of layers", /Undo: change layers/.test(label), label);
     check("Undo hides the layer again", layerNamed(await storedProject(page), "Existing").visible === false);
+    check("and the panel does not go on saying the layer was shown: an Undo that changed the design takes the panel's last message away", !/Layer "Existing" shown\./.test(await statuses(page)), await statuses(page));
     await t.open();
     await t.layers.scrollIntoViewIfNeeded(); await shot(page, vp.name, "03-layers-panel.png", "the Layers panel: Existing hidden, General drawn on");
   },
@@ -288,6 +289,7 @@ const SCENARIOS = {
     check("the unchanged file restores the same design: the layers, their states and every object", JSON.stringify(restored.drawingLayers) === JSON.stringify(design.drawingLayers) && objects(restored) === objects(design), restored.drawingLayers);
     check("the panel shows the layers as they were: Existing Hidden, Proposed Locked", (await t.state("Existing")).hidden === "true" && (await t.state("Proposed")).locked === "true", [await t.state("Existing"), await t.state("Proposed")]);
     check("the design is revised by the import and replaced as a whole (a lock does not refuse a confirmed import)", restored.revision > design.revision && before !== (await storedText(page)));
+    check("the panel does not keep what it said before the import (the layer was hidden by its own button): the import takes the last message away", !/Layer "Existing" hidden\./.test(await statuses(page)), await statuses(page));
     // A changed file brings each object back on the layer of its name.
     const edited = exported.text.replace("2\nENTITIES\n", "2\nENTITIES\n0\nLINE\n8\nNEW\n10\n100\n20\n100\n11\n200\n21\n100\n");
     await t.open();

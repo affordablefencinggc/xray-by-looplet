@@ -32,7 +32,8 @@ export function CoordinatesPanel({
   const [fields, setFields] = useState(() => ({ easting: origin ? show(origin.easting) : "", northing: origin ? show(origin.northing) : "", height: origin ? show(origin.height) : "0" }));
   const [fresh, setFresh] = useState({ name: "", x: "0", y: "0", rotation: "0" });
   const [editing, setEditing] = useState<{ id: string; name: string; x: string; y: string; rotation: string } | null>(null);
-  const [message, setMessage] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
+  // What the panel last said, and the revision of the design it was true of: once the design is any other revision (an Undo, an import, an edit made elsewhere) it is not shown.
+  const [message, setMessage] = useState<{ kind: "ok" | "error"; text: string; revision: number } | null>(null);
   const picked = locals.some((o) => o.id === localId) ? localId : "";
   // An undo, a redo or an import changes the project origin from outside: the fields show it.
   useEffect(() => setFields({ easting: origin ? show(origin.easting) : "", northing: origin ? show(origin.northing) : "", height: origin ? show(origin.height) : "0" }), [origin?.easting, origin?.northing, origin?.height]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -43,15 +44,15 @@ export function CoordinatesPanel({
     try {
       next = make();
     } catch (failure) {
-      setMessage({ kind: "error", text: failure instanceof Error ? failure.message : String(failure) });
+      setMessage({ kind: "error", text: failure instanceof Error ? failure.message : String(failure), revision: project.revision });
       return false;
     }
     if (!onChange(next)) {
-      setMessage({ kind: "error", text: "The change was not made. The reason is shown with the drawing." });
+      setMessage({ kind: "error", text: "The change was not made. The reason is shown with the drawing.", revision: project.revision });
       return false;
     }
     after?.();
-    setMessage({ kind: "ok", text: done });
+    setMessage({ kind: "ok", text: done, revision: project.revision + 1 });
     return true;
   }
 
@@ -160,7 +161,7 @@ export function CoordinatesPanel({
           ))}
         </select>
       </label>
-      {message && <p role={message.kind === "error" ? "alert" : "status"} className={`arch-coordinates-message is-${message.kind}`}>{message.text}</p>}
+      {message && message.revision === project.revision && <p role={message.kind === "error" ? "alert" : "status"} className={`arch-coordinates-message is-${message.kind}`}>{message.text}</p>}
       <p className="arch-note">
         The project origin does not turn the design: its x axis is east. A DXF written with a project origin is in world coordinates (millimetres), and a DXF drawn far from the origin is brought
         back to it on import with the project origin set to where it was.

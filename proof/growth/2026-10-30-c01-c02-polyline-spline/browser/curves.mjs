@@ -128,6 +128,11 @@ const SCENARIOS = {
     await press(page, page.getByRole("button", { name: "Remove Point 4", exact: true }));
     await press(page, page.getByRole("button", { name: "Remove Point 3", exact: true }));
     check("a closed polyline cannot go below three points: the sentence says so and the polyline keeps its three", /A closed polyline needs at least 3 points\. Delete the polyline instead\./.test(await alerts(page)) && (await t.only()).poly.points.length === 3, await alerts(page));
+    await t.undo();
+    check("an Undo takes the refusal away: it was made against a design that is not the one shown now", !/A closed polyline needs at least 3 points/.test(await alerts(page)) && (await t.only()).poly.points.length === 4, await alerts(page));
+    await press(page, page.getByRole("button", { name: /^Redo:/ }));
+    check("and a Redo brings the triangle back, with no refusal", (await t.only()).poly.points.length === 3 && !/A closed polyline needs at least 3 points/.test(await alerts(page)), (await t.only()).poly.points.length);
+    await chooseTool(page, "Select"); await dragPlan(page, [-300, -1500], [4000, -300]); // Undo and Redo clear the selection: pick the polyline again
     await press(page, page.getByRole("button", { name: "Add a point after Point 2", exact: true }));
     await t.setPoint("Point 3", POLY[2][0], POLY[2][1]); await t.setPoint("Point 4", POLY[3][0], POLY[3][1]);
     ({ poly } = await t.only());
