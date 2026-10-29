@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { applyPriceBookPlan, planPriceBookApply, undoPriceBookApply } from "./priceBookApply.ts";
 import { priceBookError, type PriceBookLibrary } from "./priceBooks.ts";
 import { quoteRate } from "./quoteRecord.ts";
+import { RemovePriceBookSection } from "./RemovePriceBookSection.tsx";
 
 const statusLabel = { change: "Will change", unchanged: "Already on this revision", skipped: "Kept (cannot apply)", "kept-manual": "Kept (manual rate)" } as const;
 
@@ -18,11 +19,12 @@ export function ApplyRevisionSection({ library, disabled, onSave }: { library: P
   const plan = result?.plan ?? null;
   const last = library.lastApply;
   const lastBook = last && library.books.find(b => b.id === last.bookId);
-  if (!books.length && !last) return <p className="price-help" data-conditional-hint="apply-revision">Applying a newer revision appears when a price book you have priced from has a newer revision. Import the sheet again and choose "New revision of" that book.</p>;
+  const removal = <RemovePriceBookSection library={library} disabled={disabled} onSave={onSave} />;
+  if (!books.length && !last) return <><p className="price-help" data-conditional-hint="apply-revision">Applying a newer revision appears when a price book you have priced from has a newer revision. Import the sheet again and choose "New revision of" that book.</p>{removal}</>;
   const run = (action: () => PriceBookLibrary, message: string) => {
     try { void onSave(action(), message).then(ok => { if (ok) { setPreviewing(false); setKept([]); setError(""); } }); } catch (e) { setError(priceBookError(e)); }
   };
-  return <div className="price-review" aria-label="Apply a price book revision">
+  return <><div className="price-review" aria-label="Apply a price book revision">
     <h3>Apply a price book revision</h3>
     <p className="price-help">Move priced lines to another revision of the same book. Lines are matched by stock code and only change when currency, tax basis and unit agree. Nothing is converted. Review every line, then apply; the last apply can be undone.</p>
     {!!books.length && <div className="price-actions">
@@ -46,5 +48,5 @@ export function ApplyRevisionSection({ library, disabled, onSave }: { library: P
     {last && <div className="price-actions"><p>Last apply: {lastBook?.name ?? "price book"} revision {last.appliedRevision}, {last.lines.length} line{last.lines.length === 1 ? "" : "s"}.</p>
       <button className="pill" disabled={disabled} onClick={() => run(() => undoPriceBookApply(library), "Last price book apply undone. Previous rates restored.")}>Undo last apply</button></div>}
     {error && <p role="alert">{error}</p>}
-  </div>;
+  </div>{removal}</>;
 }

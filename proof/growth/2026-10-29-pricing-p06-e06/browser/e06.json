@@ -1,0 +1,263 @@
+{
+  "schema": "xray.e06.remove-book/v1",
+  "baseUrl": "http://127.0.0.1:8125/",
+  "mode": "green",
+  "startedAt": "2026-10-28T16:04:09.755Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "2f91fa0154d89f27eb4d967e41ab8ede6202b196",
+    "subject": "feat(e06): remove a whole price book from the priced lines, with a preview that keeps chosen lines, and undo",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "three-priced-lines",
+              "pass": true,
+              "text": "{\"lines\":[[\"6ee17220-69fa-4784-9e1c-74c710377224\",\"3\"],[\"0a65a817-c85f-4f06-bf27-29c47f61fd7f\",\"4\"],[\"2d159738-ab0e-4b67-971d-159a642378b9\",\"5\"]],\"lastRemoval\":0}"
+            },
+            {
+              "id": "preview-lists-both-post-lines-and-not-the-rail",
+              "pass": true,
+              "text": "2 will be removed | 0 kept by you | 0 kept (material register)"
+            },
+            {
+              "id": "the-second-card-is-the-quantity-5-line",
+              "pass": true,
+              "text": "No stock code | Will be removed\n\n5 at 20.00\n\nKeep this line"
+            },
+            {
+              "id": "keeping-one-leaves-one-to-remove",
+              "pass": true,
+              "text": "1 will be removed | 1 kept by you | 0 kept (material register)"
+            },
+            {
+              "id": "one-line-removed-the-rail-and-the-kept-post-stay",
+              "pass": true,
+              "text": "{\"lines\":[[\"0a65a817-c85f-4f06-bf27-29c47f61fd7f\",\"4\"],[\"2d159738-ab0e-4b67-971d-159a642378b9\",\"5\"]],\"lastRemoval\":1}"
+            },
+            {
+              "id": "after-a-reload-the-undo-is-still-offered",
+              "pass": true,
+              "text": "Last removal: Typed rate: Synthetic post (each), 1 line."
+            },
+            {
+              "id": "undo-puts-the-line-back-in-its-original-place",
+              "pass": true,
+              "text": "{\"lines\":[[\"6ee17220-69fa-4784-9e1c-74c710377224\",\"3\"],[\"0a65a817-c85f-4f06-bf27-29c47f61fd7f\",\"4\"],[\"2d159738-ab0e-4b67-971d-159a642378b9\",\"5\"]],\"lastRemoval\":0}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "three-priced-lines",
+              "pass": true,
+              "text": "{\"lines\":[[\"6e671a89-cf94-4b08-bac1-4ce9a6d5777f\",\"3\"],[\"68bddd20-b829-4fb6-9cfb-f030ff0f228b\",\"4\"],[\"94f40dd7-548f-42da-a357-e7565a8ad121\",\"5\"]],\"lastRemoval\":0}"
+            },
+            {
+              "id": "preview-lists-both-post-lines-and-not-the-rail",
+              "pass": true,
+              "text": "2 will be removed | 0 kept by you | 0 kept (material register)"
+            },
+            {
+              "id": "the-second-card-is-the-quantity-5-line",
+              "pass": true,
+              "text": "No stock code | Will be removed\n\n5 at 20.00\n\nKeep this line"
+            },
+            {
+              "id": "keeping-one-leaves-one-to-remove",
+              "pass": true,
+              "text": "1 will be removed | 1 kept by you | 0 kept (material register)"
+            },
+            {
+              "id": "one-line-removed-the-rail-and-the-kept-post-stay",
+              "pass": true,
+              "text": "{\"lines\":[[\"68bddd20-b829-4fb6-9cfb-f030ff0f228b\",\"4\"],[\"94f40dd7-548f-42da-a357-e7565a8ad121\",\"5\"]],\"lastRemoval\":1}"
+            },
+            {
+              "id": "after-a-reload-the-undo-is-still-offered",
+              "pass": true,
+              "text": "Last removal: Typed rate: Synthetic post (each), 1 line."
+            },
+            {
+              "id": "undo-puts-the-line-back-in-its-original-place",
+              "pass": true,
+              "text": "{\"lines\":[[\"6e671a89-cf94-4b08-bac1-4ce9a6d5777f\",\"3\"],[\"68bddd20-b829-4fb6-9cfb-f030ff0f228b\",\"4\"],[\"94f40dd7-548f-42da-a357-e7565a8ad121\",\"5\"]],\"lastRemoval\":0}"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "removal preview for the Synthetic post book: two lines, the quantity-5 line kept",
+      "file": "runs/desktop-1280x800/01-removal-preview-one-kept.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 118182,
+      "sha256": "728677b533fa9ff6ae23cbaf6b61168386140f98e74f820e3fbaaf90e51a8ab2"
+    },
+    {
+      "kind": "after the removal and a reload: Last removal, 1 line, with Undo last removal",
+      "file": "runs/desktop-1280x800/02-after-removal-and-reload.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 139299,
+      "sha256": "899009fdd4f361654a46bf5ba46bcb4e55099c1d19a46560b1e7c7823d669976"
+    },
+    {
+      "kind": "removal preview for the Synthetic post book: two lines, the quantity-5 line kept",
+      "file": "runs/tablet-834x1112/01-removal-preview-one-kept.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 81490,
+      "sha256": "6d6086f2d11f3d389c1088f6ba290ba4318d3a90e6c9d8085b46bd1c9762a3c8"
+    },
+    {
+      "kind": "after the removal and a reload: Last removal, 1 line, with Undo last removal",
+      "file": "runs/tablet-834x1112/02-after-removal-and-reload.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 93624,
+      "sha256": "81660f95f2b7000d2ab1adecc267544c4db4dd03855c97af3fb1313b441ed2ef"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "three-priced-lines",
+          "pass": true,
+          "text": "{\"lines\":[[\"6ee17220-69fa-4784-9e1c-74c710377224\",\"3\"],[\"0a65a817-c85f-4f06-bf27-29c47f61fd7f\",\"4\"],[\"2d159738-ab0e-4b67-971d-159a642378b9\",\"5\"]],\"lastRemoval\":0}"
+        },
+        {
+          "id": "preview-lists-both-post-lines-and-not-the-rail",
+          "pass": true,
+          "text": "2 will be removed | 0 kept by you | 0 kept (material register)"
+        },
+        {
+          "id": "the-second-card-is-the-quantity-5-line",
+          "pass": true,
+          "text": "No stock code | Will be removed\n\n5 at 20.00\n\nKeep this line"
+        },
+        {
+          "id": "keeping-one-leaves-one-to-remove",
+          "pass": true,
+          "text": "1 will be removed | 1 kept by you | 0 kept (material register)"
+        },
+        {
+          "id": "one-line-removed-the-rail-and-the-kept-post-stay",
+          "pass": true,
+          "text": "{\"lines\":[[\"0a65a817-c85f-4f06-bf27-29c47f61fd7f\",\"4\"],[\"2d159738-ab0e-4b67-971d-159a642378b9\",\"5\"]],\"lastRemoval\":1}"
+        },
+        {
+          "id": "after-a-reload-the-undo-is-still-offered",
+          "pass": true,
+          "text": "Last removal: Typed rate: Synthetic post (each), 1 line."
+        },
+        {
+          "id": "undo-puts-the-line-back-in-its-original-place",
+          "pass": true,
+          "text": "{\"lines\":[[\"6ee17220-69fa-4784-9e1c-74c710377224\",\"3\"],[\"0a65a817-c85f-4f06-bf27-29c47f61fd7f\",\"4\"],[\"2d159738-ab0e-4b67-971d-159a642378b9\",\"5\"]],\"lastRemoval\":0}"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "three-priced-lines",
+          "pass": true,
+          "text": "{\"lines\":[[\"6e671a89-cf94-4b08-bac1-4ce9a6d5777f\",\"3\"],[\"68bddd20-b829-4fb6-9cfb-f030ff0f228b\",\"4\"],[\"94f40dd7-548f-42da-a357-e7565a8ad121\",\"5\"]],\"lastRemoval\":0}"
+        },
+        {
+          "id": "preview-lists-both-post-lines-and-not-the-rail",
+          "pass": true,
+          "text": "2 will be removed | 0 kept by you | 0 kept (material register)"
+        },
+        {
+          "id": "the-second-card-is-the-quantity-5-line",
+          "pass": true,
+          "text": "No stock code | Will be removed\n\n5 at 20.00\n\nKeep this line"
+        },
+        {
+          "id": "keeping-one-leaves-one-to-remove",
+          "pass": true,
+          "text": "1 will be removed | 1 kept by you | 0 kept (material register)"
+        },
+        {
+          "id": "one-line-removed-the-rail-and-the-kept-post-stay",
+          "pass": true,
+          "text": "{\"lines\":[[\"68bddd20-b829-4fb6-9cfb-f030ff0f228b\",\"4\"],[\"94f40dd7-548f-42da-a357-e7565a8ad121\",\"5\"]],\"lastRemoval\":1}"
+        },
+        {
+          "id": "after-a-reload-the-undo-is-still-offered",
+          "pass": true,
+          "text": "Last removal: Typed rate: Synthetic post (each), 1 line."
+        },
+        {
+          "id": "undo-puts-the-line-back-in-its-original-place",
+          "pass": true,
+          "text": "{\"lines\":[[\"6e671a89-cf94-4b08-bac1-4ce9a6d5777f\",\"3\"],[\"68bddd20-b829-4fb6-9cfb-f030ff0f228b\",\"4\"],[\"94f40dd7-548f-42da-a357-e7565a8ad121\",\"5\"]],\"lastRemoval\":0}"
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-10-28T16:06:12.839Z"
+}

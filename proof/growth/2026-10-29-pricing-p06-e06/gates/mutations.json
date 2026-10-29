@@ -1,0 +1,87 @@
+{
+  "files": [
+    "src/studio/pricing/bomPricing.ts",
+    "src/studio/pricing/quotePdf.ts",
+    "src/studio/pricing/priceBookApply.ts"
+  ],
+  "suites": [
+    "src/studio/pricing/bomPricing.test.ts",
+    "src/studio/pricing/priceBookApply.test.ts"
+  ],
+  "mutations": [
+    {
+      "name": "quoted-only reported as no-rate",
+      "failCount": 1,
+      "failing": [
+        "P-06: a quoted-only material is neither priced nor unavailable, stays unpriced, and keeps its own state through the quote"
+      ]
+    },
+    {
+      "name": "quoted-only not stored",
+      "failCount": 1,
+      "failing": [
+        "P-06: a quoted-only material is neither priced nor unavailable, stays unpriced, and keeps its own state through the quote"
+      ]
+    },
+    {
+      "name": "a plain no-rate record gains a kind",
+      "failCount": 2,
+      "failing": [
+        "no-rate decisions are exclusive, bound to the material and require review after rebuild",
+        "P-06: a quoted-only material is neither priced nor unavailable, stays unpriced, and keeps its own state through the quote"
+      ]
+    },
+    {
+      "name": "any kind accepted",
+      "failCount": 1,
+      "failing": [
+        "P-06: a quoted-only material is neither priced nor unavailable, stays unpriced, and keeps its own state through the quote"
+      ]
+    },
+    {
+      "name": "quote PDF prints quoted-only as No rate",
+      "failCount": 1,
+      "failing": [
+        "P-06: a quoted-only material is neither priced nor unavailable, stays unpriced, and keeps its own state through the quote"
+      ]
+    },
+    {
+      "name": "kept lines removed anyway",
+      "failCount": 3,
+      "failing": [
+        "removing a price book: the preview lists every line from it, kept lines and material-register lines stay, nothing changes until it is applied",
+        "apply removes the lines and records an exact undo; undo puts the same lines back in the same places; the undo survives a reload",
+        "removal is refused when nothing would go, when the preview is stale, and undo refuses when a removed line's identity is back"
+      ]
+    },
+    {
+      "name": "undo appends at the end instead of the original places",
+      "failCount": 1,
+      "failing": [
+        "apply removes the lines and records an exact undo; undo puts the same lines back in the same places; the undo survives a reload"
+      ]
+    },
+    {
+      "name": "stale preview accepted",
+      "failCount": 1,
+      "failing": [
+        "a stale plan is refused"
+      ]
+    },
+    {
+      "name": "undo may duplicate a line",
+      "failCount": 1,
+      "failing": [
+        "removal is refused when nothing would go, when the preview is stale, and undo refuses when a removed line's identity is back"
+      ]
+    },
+    {
+      "name": "removal records no undo",
+      "failCount": 2,
+      "failing": [
+        "apply removes the lines and records an exact undo; undo puts the same lines back in the same places; the undo survives a reload",
+        "removal is refused when nothing would go, when the preview is stale, and undo refuses when a removed line's identity is back"
+      ]
+    }
+  ]
+}

@@ -125,3 +125,56 @@ test("lines priced from the material register are skipped, so a later material s
   const resynced = syncBomPricedLines(lib, source, makeId, "2026-10-03T00:00:00.000Z").library;
   assert.equal(resynced.worksheet[0].bookRevision, 1);
 });
+
+// E-06 (second slice): a whole price book can be removed from the priced lines, with a preview that keeps chosen lines, and the removal can be undone exactly.
+test("removing a price book: the preview lists every line from it, kept lines and material-register lines stay, nothing changes until it is applied", async () => {
+  const { planPriceBookRemoval } = await import("./priceBookApply.ts");
+  let { lib, bookId, lines } = fixture();
+  const other = appendPriceBookRevision(lib, { ...rev1, metadata: { ...rev1.metadata, supplier: "Other supplier" } }, "Other", null, makeId, "2026-10-03T00:00:00.000Z");
+  lib = addPricedLine(other, other.books[1].id, 1, 2, "1", makeId, "2026-10-04T00:00:00.000Z");
+  const before = JSON.stringify(lib);
+  const plan = planPriceBookRemoval(lib, { bookId, keptLineIds: [lines[1]] });
+  assert.equal(JSON.stringify(lib), before);
+  assert.deepEqual(plan.entries.map((e) => [e.lineId, e.status]), [[lines[0], "remove"], [lines[1], "kept-manual"], [lines[2], "remove"]]);
+  assert.deepEqual(plan.counts, { remove: 2, keptManual: 1, skipped: 0 });
+  assert.equal(plan.entries.some((e) => e.lineId === lib.worksheet[3].id), false, "a line from another book is not part of the plan");
+});
+
+test("apply removes the lines and records an exact undo; undo puts the same lines back in the same places; the undo survives a reload", async () => {
+  const { planPriceBookRemoval, applyPriceBookRemoval, undoPriceBookRemoval } = await import("./priceBookApply.ts");
+  const { lib, bookId, lines } = fixture();
+  const removed = applyPriceBookRemoval(lib, planPriceBookRemoval(lib, { bookId, keptLineIds: [lines[1]] }), "2026-11-05T00:00:00.000Z");
+  assert.deepEqual(removed.worksheet.map((l) => l.id), [lines[1]]);
+  assert.equal(removed.lastRemoval?.lines.length, 2);
+  const store = new Map<string, string>(), port = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v) };
+  let session = readPriceBooks(port, lib.jobId);
+  session = persistPriceBooks(port, session, { ...removed, revision: session.value.revision + 1 });
+  const reloaded = readPriceBooks(port, lib.jobId).value;
+  assert.equal(reloaded.lastRemoval?.lines.length, 2, "the undo record is kept with the project");
+  const restored = undoPriceBookRemoval(reloaded);
+  assert.deepEqual(restored.worksheet.map((l) => l.id), lines, "the same lines, in their original order");
+  assert.deepEqual(restored.worksheet, lib.worksheet.map((l) => ({ ...l })), "byte for byte");
+  assert.equal(restored.lastRemoval, undefined);
+  assert.throws(() => undoPriceBookRemoval(restored), /no price book removal to undo/i);
+});
+
+test("removal is refused when nothing would go, when the preview is stale, and undo refuses when a removed line's identity is back", async () => {
+  const { planPriceBookRemoval, applyPriceBookRemoval, undoPriceBookRemoval } = await import("./priceBookApply.ts");
+  const { lib, bookId, lines } = fixture();
+  assert.throws(() => applyPriceBookRemoval(lib, planPriceBookRemoval(lib, { bookId, keptLineIds: lines })), /nothing to remove/i);
+  const plan = planPriceBookRemoval(lib, { bookId });
+  const moved = addPricedLine(lib, bookId, 2, 2, "1", makeId, "2026-11-02T00:00:00.000Z");
+  assert.throws(() => applyPriceBookRemoval(moved, plan), /changed since this preview/i);
+  const removed = applyPriceBookRemoval(lib, plan);
+  const clash = { ...removed, worksheet: [...removed.worksheet, { ...lib.worksheet[0] }] };
+  assert.throws(() => undoPriceBookRemoval(clash), /already back/i);
+  assert.throws(() => planPriceBookRemoval(lib, { bookId: "00000000-0000-4000-8000-0000000000ff" }), /no longer exists/i);
+});
+
+test("Estimate shows the removal section beside the apply section, with its preview, keep, remove and undo controls", async () => {
+  const { readFileSync } = await import("node:fs");
+  const host = readFileSync(new URL("./ApplyRevisionSection.tsx", import.meta.url), "utf8"), section = readFileSync(new URL("./RemovePriceBookSection.tsx", import.meta.url), "utf8");
+  assert.match(host, /<RemovePriceBookSection library=\{library\} disabled=\{disabled\} onSave=\{onSave\} \/>/);
+  assert.equal((host.match(/\{removal\}/g) ?? []).length, 2, "shown both when an apply is possible and when it is not");
+  for (const wanted of ["Preview removal", "Keep this line", "Undo last removal", "applyPriceBookRemoval(library, plan)", "undoPriceBookRemoval(library)"]) assert.ok(section.includes(wanted), wanted);
+});

@@ -1,0 +1,28 @@
+✔ no-rate decisions are exclusive, bound to the material and require review after rebuild (11.4092ms)
+✔ derived quantities use exact decimals and whole-unit rounding up (0.1745ms)
+✔ mapped materials price themselves and a new material commit updates the same lines (2.9967ms)
+✔ an unchanged register is a no-op, and removed materials or mappings drop their linked line (1.4404ms)
+✔ mappings must point at an active saved rate and stay unique per material (1.3358ms)
+Warning: UnknownErrorException: Ensure that the `standardFontDataUrl` API parameter is provided.
+Warning: UnknownErrorException: Ensure that the `standardFontDataUrl` API parameter is provided.
+✔ P-06: a quoted-only material is neither priced nor unavailable, stays unpriced, and keeps its own state through the quote (327.7143ms)
+✔ preview lists rate change, unit mismatch, missing code and keeps manual overrides, without mutating (12.2726ms)
+✔ a different currency is never applied (3.1654ms)
+✔ apply re-pins only changing lines and undo restores the previous pins exactly (3.2738ms)
+✔ undo refuses when a line was re-pinned or removed after the apply, but keeps later quantity edits (4.3201ms)
+✔ a stale plan is refused (0.8698ms)
+✔ an archived or missing revision cannot be applied (0.8098ms)
+✔ the undo record survives a save and reload through the persistence layer (1.6382ms)
+✔ lines priced from the material register are skipped, so a later material sync cannot silently undo an apply (8.0414ms)
+✔ removing a price book: the preview lists every line from it, kept lines and material-register lines stay, nothing changes until it is applied (1.5176ms)
+✔ apply removes the lines and records an exact undo; undo puts the same lines back in the same places; the undo survives a reload (2.3082ms)
+✔ removal is refused when nothing would go, when the preview is stale, and undo refuses when a removed line's identity is back (2.394ms)
+✔ Estimate shows the removal section beside the apply section, with its preview, keep, remove and undo controls (1.0878ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 544.5958

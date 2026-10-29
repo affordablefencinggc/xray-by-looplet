@@ -1,0 +1,212 @@
+{
+  "schema": "xray.p06.quoted-only/v1",
+  "baseUrl": "http://127.0.0.1:8125/",
+  "mode": "green",
+  "startedAt": "2026-10-28T16:02:43.241Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "bomRequest": {
+      "path": "engine/fixtures/bom-contract/colorbond.request.json",
+      "sha256": "0cf6d6eb3d917ad106f36991a88e1bb894d8b445eaa5390ff80a05fde0102c04"
+    },
+    "bomResponse": {
+      "path": "engine/fixtures/bom-contract/colorbond.response.json",
+      "sha256": "4c3cfed76a696f6b6cb93d49184a1ec6344b24d2da5fd6bb9b98e97aea3dddf4"
+    }
+  },
+  "source": {
+    "commit": "2f91fa0154d89f27eb4d967e41ab8ede6202b196",
+    "subject": "feat(e06): remove a whole price book from the priced lines, with a preview that keeps chosen lines, and undo",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "the-synthetic-material-register-is-committed",
+              "pass": true,
+              "text": "{\"ok\":true,\"jobId\":\"job-colorbond\"}"
+            },
+            {
+              "id": "the-summary-counts-quoted-only-apart-from-no-price",
+              "pass": true,
+              "text": "0 priced | 1 with a no-rate reason | 1 priced only on a supplier quote | 9 need review. No-rate materials are excluded from the total and listed in the quote."
+            },
+            {
+              "id": "the-stored-records-say-which-is-which",
+              "pass": true,
+              "text": "[[\"CB-SHEET\",\"quoted-only\",\"Supplier prices sheets only on a written quote\"],[\"CB-POST-END\",null,\"Client supplying end posts\"]]"
+            },
+            {
+              "id": "the-row-shows-its-choice-after-saving",
+              "pass": true,
+              "text": "quoted-only"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "the-synthetic-material-register-is-committed",
+              "pass": true,
+              "text": "{\"ok\":true,\"jobId\":\"job-colorbond\"}"
+            },
+            {
+              "id": "the-summary-counts-quoted-only-apart-from-no-price",
+              "pass": true,
+              "text": "0 priced | 1 with a no-rate reason | 1 priced only on a supplier quote | 9 need review. No-rate materials are excluded from the total and listed in the quote."
+            },
+            {
+              "id": "the-stored-records-say-which-is-which",
+              "pass": true,
+              "text": "[[\"CB-SHEET\",\"quoted-only\",\"Supplier prices sheets only on a written quote\"],[\"CB-POST-END\",null,\"Client supplying end posts\"]]"
+            },
+            {
+              "id": "the-row-shows-its-choice-after-saving",
+              "pass": true,
+              "text": "quoted-only"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "Price from material register: CB-SHEET saved as Price only on a supplier quote with its reason",
+      "file": "runs/desktop-1280x800/01-quoted-only-row.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 108894,
+      "sha256": "0c03de03bf2047adc8137bddb63ac4bb8fc6cc54c5aeed8e5589271f716e365f"
+    },
+    {
+      "kind": "the summary counts 1 with a no-rate reason and 1 priced only on a supplier quote",
+      "file": "runs/desktop-1280x800/02-summary-counts.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 130022,
+      "sha256": "6c8475a70e9b7fd73d191dd9dbc142cb1bcb07a562aa34852f6bde42edf31894"
+    },
+    {
+      "kind": "Price from material register: CB-SHEET saved as Price only on a supplier quote with its reason",
+      "file": "runs/tablet-834x1112/01-quoted-only-row.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 74890,
+      "sha256": "e10b2aef74e69a1c9b504e351d577cb42add7acba4fb917ae7e7e797208f05ed"
+    },
+    {
+      "kind": "the summary counts 1 with a no-rate reason and 1 priced only on a supplier quote",
+      "file": "runs/tablet-834x1112/02-summary-counts.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 91070,
+      "sha256": "3401c27c4c2a4f3b43fd8e85da90dc9a535dbef608d567449ddd23bceefbc9ec"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "the-synthetic-material-register-is-committed",
+          "pass": true,
+          "text": "{\"ok\":true,\"jobId\":\"job-colorbond\"}"
+        },
+        {
+          "id": "the-summary-counts-quoted-only-apart-from-no-price",
+          "pass": true,
+          "text": "0 priced | 1 with a no-rate reason | 1 priced only on a supplier quote | 9 need review. No-rate materials are excluded from the total and listed in the quote."
+        },
+        {
+          "id": "the-stored-records-say-which-is-which",
+          "pass": true,
+          "text": "[[\"CB-SHEET\",\"quoted-only\",\"Supplier prices sheets only on a written quote\"],[\"CB-POST-END\",null,\"Client supplying end posts\"]]"
+        },
+        {
+          "id": "the-row-shows-its-choice-after-saving",
+          "pass": true,
+          "text": "quoted-only"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "the-synthetic-material-register-is-committed",
+          "pass": true,
+          "text": "{\"ok\":true,\"jobId\":\"job-colorbond\"}"
+        },
+        {
+          "id": "the-summary-counts-quoted-only-apart-from-no-price",
+          "pass": true,
+          "text": "0 priced | 1 with a no-rate reason | 1 priced only on a supplier quote | 9 need review. No-rate materials are excluded from the total and listed in the quote."
+        },
+        {
+          "id": "the-stored-records-say-which-is-which",
+          "pass": true,
+          "text": "[[\"CB-SHEET\",\"quoted-only\",\"Supplier prices sheets only on a written quote\"],[\"CB-POST-END\",null,\"Client supplying end posts\"]]"
+        },
+        {
+          "id": "the-row-shows-its-choice-after-saving",
+          "pass": true,
+          "text": "quoted-only"
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-10-28T16:03:21.989Z"
+}
