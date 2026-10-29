@@ -74,6 +74,7 @@ import { qsMeasuredGeometry } from "./industries/quantity-surveying/qsMeasuredGe
 import { SourceAreaEditor } from "./SourceAreaEditor";
 import { measureSourceArea, measureSourcePerimeter } from "./sourceAreaMeasurement";
 import { computeTakeoffTotals, listTakeoffMeasurements } from "./takeoffItems.ts";
+import { MarkupAreaBasis } from "./takeoffAreaBasis.ts";
 import { takeoffQuantityOffers } from "./pricing/takeoffQuantities.ts";
 import { MarkupQuantity, markupQuantityMeasurements } from "./MarkupQuantity.tsx";
 import { invalidateModelViews, markModelShown } from "./modelViewSnapshot";
@@ -1963,6 +1964,7 @@ function MarkupList() {
           <span>
             {m.label} · sheet {m.sheet + 1}
             {edge?.value != null ? <span className="text-muted"> · perimeter {formatLength(edge.value, units)}</span> : null}
+            <MarkupAreaBasis markupId={m.id} measurements={takeoffMeasurements} />
           </span>
           <span>
             <MarkupQuantity
