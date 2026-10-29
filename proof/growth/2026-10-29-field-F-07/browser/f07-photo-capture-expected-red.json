@@ -1,0 +1,33 @@
+{
+  "schema": "xray.field.f07-photo-capture/v1",
+  "baseUrl": "http://127.0.0.1:8137/",
+  "startedAt": "2026-10-29T09:49:49.941Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "7ee183d18ecbcbc88ce0ad5371a55904cb25e543",
+    "srcChanges": "M src/studio/evidence.ts"
+  },
+  "fixture": "A JPEG drawn by the browser canvas (a plain synthetic image), with a synthetic EXIF block inserted by this script; no customer photo.",
+  "input": "Playwright locator clicks (trusted mouse events), typing, native select choice and the photo file choosers; the third run uses a touch-screen context so the camera button shows; installed Chrome, headless, a fresh on-disk profile per run.",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "touch": false,
+      "checks": [],
+      "screenshots": [],
+      "fixture": {
+        "bytes": 996,
+        "sha256": "375c9422a2453b33f42295ab098469ac5c3f5af5fe09e239966b6e3d29fb9975"
+      }
+    }
+  ],
+  "browserErrors": [],
+  "completedAt": "2026-10-29T09:49:56.712Z",
+  "result": "FAIL",
+  "failure": "AssertionError [ERR_ASSERTION]: the capture time the camera recorded is kept with its offset\n+ actual - expected\n\n+ null\n- '2026-10-20T09:30:15+10:00'\n"
+}
