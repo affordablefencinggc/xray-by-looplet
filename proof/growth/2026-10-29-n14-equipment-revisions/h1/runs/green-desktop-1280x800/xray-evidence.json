@@ -1,0 +1,376 @@
+{
+  "schema": "xray-evidence-manifest/v1",
+  "product": "xray-by-looplet",
+  "exportedAt": "2026-10-29T07:27:03.300Z",
+  "job": {
+    "schemaVersion": 2,
+    "id": "job-9030a2f8-c232-4b27-8d9e-0b524f63ffa5",
+    "revision": 1,
+    "name": "New project",
+    "trade": "general",
+    "status": "draft",
+    "createdAt": "2026-10-29T07:26:44.900Z",
+    "updatedAt": "2026-10-29T07:26:44.900Z",
+    "disciplineId": "auto",
+    "site": {
+      "address": "",
+      "estimator": "",
+      "inspectionDate": "",
+      "notes": ""
+    },
+    "documents": [
+      {
+        "id": "doc-sample",
+        "name": "No source plan",
+        "kind": "pdf",
+        "importedAt": "2026-10-29T07:26:44.900Z",
+        "pageCount": 1,
+        "sha256": null,
+        "source": "sample"
+      }
+    ],
+    "activeDocumentId": "doc-sample",
+    "calibrations": [
+      {
+        "sheet": 0,
+        "pageRotationDeg": 0,
+        "metresPerUnit": 1,
+        "source": "unverified",
+        "confidence": 0,
+        "locked": false,
+        "knownDistanceM": null,
+        "points": null,
+        "transform": {
+          "a": 1,
+          "b": 0,
+          "c": 0,
+          "d": 1,
+          "e": 0,
+          "f": 0
+        },
+        "inputDistance": null,
+        "candidates": [],
+        "selectedCandidateId": null,
+        "conflict": null
+      }
+    ],
+    "runs": [],
+    "gates": [],
+    "photos": [],
+    "bom": [],
+    "quoteDraft": null,
+    "revisionHistory": []
+  },
+  "assetReadiness": {
+    "document": {
+      "state": "unverified",
+      "message": "Import a source document before final review."
+    },
+    "photos": {}
+  },
+  "readiness": {
+    "ready": false,
+    "blockers": [
+      {
+        "code": "document",
+        "message": "Import or select a source document."
+      },
+      {
+        "code": "calibration",
+        "message": "Confirm and lock the drawing scale for sheet 1."
+      },
+      {
+        "code": "runs",
+        "message": "Trace at least one takeoff run."
+      }
+    ]
+  },
+  "handover": {
+    "electrical": {
+      "status": "draft-unverified",
+      "draftRevision": 23,
+      "summary": {
+        "schema": "xray-electrical-summary/v1",
+        "status": "draft-unverified",
+        "jobName": "New project",
+        "date": "2026-10-29",
+        "generatedAt": "2026-10-29T07:27:03.300Z",
+        "draftRevision": 23,
+        "boards": [
+          {
+            "boardId": "MB-1",
+            "feedType": "supply",
+            "feedFromBoardId": null,
+            "totalWays": 1,
+            "usedWays": 1,
+            "spareWays": 0,
+            "spareWayNumbers": [],
+            "circuitIds": [
+              "C1"
+            ],
+            "directConnectedKw": 2.4,
+            "connectedKw": 2.4,
+            "directDemandKw": 1.2,
+            "demandKw": 1.2,
+            "directPhaseConnectedKw": {
+              "L1": 2.4,
+              "L2": 0,
+              "L3": 0
+            },
+            "phaseConnectedKw": {
+              "L1": 2.4,
+              "L2": 0,
+              "L3": 0
+            },
+            "phaseBalance": {
+              "largestImbalancePercent": 100,
+              "heaviestPhase": "L1",
+              "lightestPhase": "L2",
+              "thresholdPercent": null,
+              "thresholdSourceReference": null,
+              "withinThreshold": null
+            },
+            "sourceReferences": {
+              "wayCount": "Synthetic board schedule Rev A",
+              "balanceLimit": null,
+              "feedDiversity": null,
+              "incomingSubmainDrop": null
+            }
+          }
+        ],
+        "circuits": [
+          {
+            "circuitId": "C1",
+            "boardIds": [
+              "MB-1"
+            ],
+            "descriptions": [],
+            "phases": [
+              "L1"
+            ],
+            "wayNumbers": [
+              {
+                "boardId": "MB-1",
+                "wayNumber": 1,
+                "phase": "L1",
+                "deviceId": "CB-1",
+                "equipmentRatingA": 32,
+                "equipmentRevision": "REV-A",
+                "sourceReference": null
+              }
+            ],
+            "sourceReferences": []
+          }
+        ],
+        "loads": [
+          {
+            "circuitId": "C1",
+            "boardId": "MB-1",
+            "phase": "L1",
+            "connectedKw": 2.4,
+            "diversityFactor": 0.5,
+            "sourceReference": "Synthetic test schedule",
+            "diversitySourceReference": "Synthetic diversity schedule Rev A"
+          }
+        ],
+        "total": {
+          "connectedKw": 2.4,
+          "demandKw": 1.2
+        },
+        "phaseTotals": {
+          "L1": 2.4,
+          "L2": 0,
+          "L3": 0
+        },
+        "voltageDropRuns": [
+          {
+            "circuitId": "C1",
+            "nominalVoltageV": 230,
+            "loadCurrentA": 10.435,
+            "routeLengthM": 21,
+            "cableMvPerAmpM": 10,
+            "dropV": 2.1913500000000004,
+            "dropPercent": 0.9527608695652174,
+            "upstreamSubmains": [],
+            "totalDropV": 2.1913500000000004,
+            "totalDropPercent": 0.9527608695652174,
+            "maxDropPercent": 5,
+            "withinSuppliedLimit": true,
+            "sourceReferences": {
+              "nominalVoltage": "Synthetic schedule Rev A",
+              "loadCurrent": "Calculated from schedule Synthetic test schedule; voltage Synthetic schedule Rev A; power factor Synthetic schedule Rev A",
+              "routeLength": "Synthetic schedule Rev A",
+              "cableCoefficient": "Synthetic schedule Rev A",
+              "allowedDrop": "Synthetic schedule Rev A"
+            }
+          }
+        ],
+        "diagram": {
+          "status": "unavailable",
+          "message": "No electrical diagram was generated. In Circuit identity, add at least one circuit with a circuit id, board, description and source reference, then calculate the draft.",
+          "svg": null
+        },
+        "limitsStatement": "a record of the figures typed on this worksheet, not a design or a compliance check",
+        "csvRecords": [
+          {
+            "recordType": "summary",
+            "job_name": "New project",
+            "date": "2026-10-29",
+            "draft_revision": 23,
+            "sources": {
+              "status": "draft-unverified"
+            }
+          },
+          {
+            "recordType": "load-total",
+            "job_name": "New project",
+            "date": "2026-10-29",
+            "connected_kw": 2.4,
+            "demand_kw": 1.2,
+            "l1_kw": 2.4,
+            "l2_kw": 0,
+            "l3_kw": 0
+          },
+          {
+            "recordType": "board",
+            "job_name": "New project",
+            "date": "2026-10-29",
+            "board_id": "MB-1",
+            "feed_type": "supply",
+            "fed_from": null,
+            "total_ways": 1,
+            "used_ways": 1,
+            "spare_ways": 0,
+            "spare_way_numbers": [],
+            "circuit_ids": [
+              "C1"
+            ],
+            "direct_connected_kw": 2.4,
+            "connected_kw": 2.4,
+            "demand_kw": 1.2,
+            "direct_l1_kw": 2.4,
+            "direct_l2_kw": 0,
+            "direct_l3_kw": 0,
+            "l1_kw": 2.4,
+            "l2_kw": 0,
+            "l3_kw": 0,
+            "sources": {
+              "wayCount": "Synthetic board schedule Rev A",
+              "balanceLimit": null,
+              "feedDiversity": null,
+              "incomingSubmainDrop": null
+            }
+          },
+          {
+            "recordType": "circuit",
+            "job_name": "New project",
+            "date": "2026-10-29",
+            "circuit_id": "C1",
+            "fed_from": [
+              "MB-1"
+            ],
+            "description": [],
+            "phase": [
+              "L1"
+            ],
+            "way_numbers": [
+              {
+                "boardId": "MB-1",
+                "wayNumber": 1,
+                "phase": "L1",
+                "deviceId": "CB-1",
+                "equipmentRatingA": 32,
+                "equipmentRevision": "REV-A",
+                "sourceReference": null
+              }
+            ],
+            "equipment_revisions": [
+              {
+                "boardId": "MB-1",
+                "wayNumber": 1,
+                "deviceId": "CB-1",
+                "equipmentRatingA": 32,
+                "equipmentRevision": "REV-A",
+                "sourceReference": null
+              }
+            ],
+            "sources": []
+          },
+          {
+            "recordType": "load",
+            "job_name": "New project",
+            "date": "2026-10-29",
+            "board_id": "MB-1",
+            "circuit_id": "C1",
+            "connected_kw": 2.4,
+            "phase": "L1",
+            "sources": {
+              "connectedLoad": "Synthetic test schedule",
+              "diversityFactor": 0.5,
+              "diversitySource": "Synthetic diversity schedule Rev A"
+            }
+          },
+          {
+            "recordType": "phase-total",
+            "job_name": "New project",
+            "date": "2026-10-29",
+            "board_id": "all boards",
+            "connected_kw": 2.4,
+            "demand_kw": 1.2,
+            "l1_kw": 2.4,
+            "l2_kw": 0,
+            "l3_kw": 0
+          },
+          {
+            "recordType": "phase-total",
+            "job_name": "New project",
+            "date": "2026-10-29",
+            "board_id": "MB-1",
+            "l1_kw": 2.4,
+            "l2_kw": 0,
+            "l3_kw": 0
+          },
+          {
+            "recordType": "voltage-drop",
+            "job_name": "New project",
+            "date": "2026-10-29",
+            "circuit_id": "C1",
+            "nominal_voltage_v": 230,
+            "load_current_a": 10.435,
+            "route_length_m": 21,
+            "cable_mv_per_amp_m": 10,
+            "drop_v": 2.1913500000000004,
+            "drop_percent": 0.9527608695652174,
+            "upstream_submains": [],
+            "total_drop_v": 2.1913500000000004,
+            "total_drop_percent": 0.9527608695652174,
+            "allowed_drop_percent": 5,
+            "within_supplied_limit": true,
+            "sources": {
+              "nominalVoltage": "Synthetic schedule Rev A",
+              "loadCurrent": "Calculated from schedule Synthetic test schedule; voltage Synthetic schedule Rev A; power factor Synthetic schedule Rev A",
+              "routeLength": "Synthetic schedule Rev A",
+              "cableCoefficient": "Synthetic schedule Rev A",
+              "allowedDrop": "Synthetic schedule Rev A"
+            }
+          },
+          {
+            "recordType": "diagram-svg",
+            "job_name": "New project",
+            "date": "2026-10-29",
+            "diagram_status": "unavailable",
+            "diagram_svg": null
+          },
+          {
+            "recordType": "limits",
+            "job_name": "New project",
+            "date": "2026-10-29",
+            "limits_statement": "a record of the figures typed on this worksheet, not a design or a compliance check"
+          }
+        ]
+      },
+      "note": "a record of the figures typed on this worksheet, not a design or a compliance check"
+    }
+  },
+  "note": "This manifest records canonical evidence and current blockers. It is not a priced quote."
+}

@@ -32,6 +32,13 @@ export async function startApp({ repoRoot, port = PORT, env = {} }) {
   }
   // Only the process this run started, and its own children.
   const stop = () => { if (!child.pid) return; if (process.platform === "win32") spawnSync("taskkill", ["/pid", String(child.pid), "/T", "/F"], { stdio: "ignore" }); else child.kill("SIGTERM"); };
+  // A fresh dev server compiles the app on its first page load, which can take longer than a journey's own page timeout: load it once first.
+  try {
+    const { chromium } = await import("playwright");
+    const warm = await chromium.launch({ headless: true });
+    try { const page = await warm.newPage(); await page.goto(baseUrl, { timeout: 300000 }); await page.waitForSelector('[data-hydration-status="ready"]', { timeout: 300000 }); }
+    finally { await warm.close(); }
+  } catch (error) { stop(); throw error; }
   return { baseUrl, stop, log };
 }
 

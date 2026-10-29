@@ -1,0 +1,308 @@
+{
+  "schema": "xray.t15.classification/v1",
+  "baseUrl": "http://127.0.0.1:8125/",
+  "mode": "green",
+  "startedAt": "2026-10-29T09:02:32.092Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "seed": {
+      "path": "proof/growth/2026-10-22-e08-e09-build-up/browser/seed-source.mjs",
+      "sha256": "37f374261b8300f4f0d1ec42fe4871afee09b7abca4cd22c3f5516244434c150"
+    }
+  },
+  "source": {
+    "commit": "a5f7a9701a1ec1f8a122d1b3ac3c380baa0de32a",
+    "subject": "test(t15): a loose measurement keeps the report incomplete; evidence measurement rows carry their item's classification",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "setup-seeded",
+              "pass": true,
+              "text": "[\"5\",\"4\"]"
+            },
+            {
+              "id": "hierarchy-built-in-the-worksheet",
+              "pass": true,
+              "text": "B Superstructure; B.2 External walls and B.3 Internal walls under it"
+            },
+            {
+              "id": "the-residue-names-what-is-not-classified",
+              "pass": true,
+              "text": "Unclassified residue: 1 measured item is not classified (External wall, 5.00 m), and 1 measurement belongs to no item (4.00 m). 0 of 1 measured items are classified."
+            },
+            {
+              "id": "quantities-roll-up-to-every-level",
+              "pass": true,
+              "text": "[[\"B\",\"nothing yet\",\"5.00 m\"],[\"B.2\",\"5.00 m\",\"5.00 m\"],[\"B.3\",\"nothing yet\",\"nothing yet\"]]"
+            },
+            {
+              "id": "no-unclassified-residue",
+              "pass": true,
+              "text": "Every measured quantity is classified: 2 of 2 measured items, no unclassified residue. | [[\"B\",\"nothing yet\",\"9.00 m\"],[\"B.2\",\"5.00 m\",\"5.00 m\"],[\"B.3\",\"4.00 m\",\"4.00 m\"]] | complete=yes"
+            },
+            {
+              "id": "the-summary-csv-carries-code-and-path",
+              "pass": true,
+              "text": "[[\"External wall\",\"B.2\",\"B Superstructure > B.2 External walls\"],[\"Partition\",\"B.3\",\"B Superstructure > B.3 Internal walls\"]]"
+            },
+            {
+              "id": "a-worksheet-rename-shows-on-the-takeoff-side",
+              "pass": true,
+              "text": "B.3 Partitions | [[\"B\",\"nothing yet\",\"9.00 m\"],[\"B.2\",\"5.00 m\",\"5.00 m\"],[\"B.3\",\"4.00 m\",\"4.00 m\"]]"
+            },
+            {
+              "id": "after-a-reload-the-items-keep-their-classification",
+              "pass": true,
+              "text": "{\"id\":\"job-t15-classification\",\"items\":[[\"External wall\",\"B Superstructure > B.2 External walls\"],[\"Partition\",\"B Superstructure > B.3 Internal walls\"]]}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "setup-seeded",
+              "pass": true,
+              "text": "[\"5\",\"4\"]"
+            },
+            {
+              "id": "hierarchy-built-in-the-worksheet",
+              "pass": true,
+              "text": "B Superstructure; B.2 External walls and B.3 Internal walls under it"
+            },
+            {
+              "id": "the-residue-names-what-is-not-classified",
+              "pass": true,
+              "text": "Unclassified residue: 1 measured item is not classified (External wall, 5.00 m), and 1 measurement belongs to no item (4.00 m). 0 of 1 measured items are classified."
+            },
+            {
+              "id": "quantities-roll-up-to-every-level",
+              "pass": true,
+              "text": "[[\"B\",\"nothing yet\",\"5.00 m\"],[\"B.2\",\"5.00 m\",\"5.00 m\"],[\"B.3\",\"nothing yet\",\"nothing yet\"]]"
+            },
+            {
+              "id": "no-unclassified-residue",
+              "pass": true,
+              "text": "Every measured quantity is classified: 2 of 2 measured items, no unclassified residue. | [[\"B\",\"nothing yet\",\"9.00 m\"],[\"B.2\",\"5.00 m\",\"5.00 m\"],[\"B.3\",\"4.00 m\",\"4.00 m\"]] | complete=yes"
+            },
+            {
+              "id": "the-summary-csv-carries-code-and-path",
+              "pass": true,
+              "text": "[[\"External wall\",\"B.2\",\"B Superstructure > B.2 External walls\"],[\"Partition\",\"B.3\",\"B Superstructure > B.3 Internal walls\"]]"
+            },
+            {
+              "id": "a-worksheet-rename-shows-on-the-takeoff-side",
+              "pass": true,
+              "text": "B.3 Partitions | [[\"B\",\"nothing yet\",\"9.00 m\"],[\"B.2\",\"5.00 m\",\"5.00 m\"],[\"B.3\",\"4.00 m\",\"4.00 m\"]]"
+            },
+            {
+              "id": "after-a-reload-the-items-keep-their-classification",
+              "pass": true,
+              "text": "{\"id\":\"job-t15-classification\",\"items\":[[\"External wall\",\"B Superstructure > B.2 External walls\"],[\"Partition\",\"B Superstructure > B.3 Internal walls\"]]}"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "Quantity classification worksheet: the hierarchy B, B.2 and B.3 typed in by the estimator",
+      "file": "runs/desktop-1280x800/01-worksheet-hierarchy.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 95838,
+      "sha256": "3a32c835ee27b8c1003d46aa13a3fce2af82d6fa9697369f23ac52a0fbb4b3fc"
+    },
+    {
+      "kind": "Classification: hierarchy read from the worksheet, residue names the unclassified item and the loose 4 m run",
+      "file": "runs/desktop-1280x800/02-residue-before.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 115967,
+      "sha256": "0888b5a2eca1783bd644b8ee09c85d4eb8c6b100983cc1e79346aaf99b9c3a2b"
+    },
+    {
+      "kind": "every measured quantity classified: B rolls up 9.00 m, B.2 5.00 m, B.3 4.00 m, no residue",
+      "file": "runs/desktop-1280x800/03-no-residue.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 112686,
+      "sha256": "53f399cebecf25e92a4124d68cd433120bb809551505c060cf72e16f250ab032"
+    },
+    {
+      "kind": "Quantity classification worksheet: the hierarchy B, B.2 and B.3 typed in by the estimator",
+      "file": "runs/tablet-834x1112/01-worksheet-hierarchy.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 56750,
+      "sha256": "b256cb2ec0df06068f8e6fcfb72d05d6379d7f37985273f9797b06aa5eb79134"
+    },
+    {
+      "kind": "Classification: hierarchy read from the worksheet, residue names the unclassified item and the loose 4 m run",
+      "file": "runs/tablet-834x1112/02-residue-before.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 95347,
+      "sha256": "006f277f4a2ed6bd3087403397aa603f1e2de165e18c3b41bf58695c6d5fc104"
+    },
+    {
+      "kind": "every measured quantity classified: B rolls up 9.00 m, B.2 5.00 m, B.3 4.00 m, no residue",
+      "file": "runs/tablet-834x1112/03-no-residue.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 92003,
+      "sha256": "3ef0f80239ef9b28130fa8d22fea38f435479aaa423d955497f13fc99a29cc54"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "setup-seeded",
+          "pass": true,
+          "text": "[\"5\",\"4\"]"
+        },
+        {
+          "id": "hierarchy-built-in-the-worksheet",
+          "pass": true,
+          "text": "B Superstructure; B.2 External walls and B.3 Internal walls under it"
+        },
+        {
+          "id": "the-residue-names-what-is-not-classified",
+          "pass": true,
+          "text": "Unclassified residue: 1 measured item is not classified (External wall, 5.00 m), and 1 measurement belongs to no item (4.00 m). 0 of 1 measured items are classified."
+        },
+        {
+          "id": "quantities-roll-up-to-every-level",
+          "pass": true,
+          "text": "[[\"B\",\"nothing yet\",\"5.00 m\"],[\"B.2\",\"5.00 m\",\"5.00 m\"],[\"B.3\",\"nothing yet\",\"nothing yet\"]]"
+        },
+        {
+          "id": "no-unclassified-residue",
+          "pass": true,
+          "text": "Every measured quantity is classified: 2 of 2 measured items, no unclassified residue. | [[\"B\",\"nothing yet\",\"9.00 m\"],[\"B.2\",\"5.00 m\",\"5.00 m\"],[\"B.3\",\"4.00 m\",\"4.00 m\"]] | complete=yes"
+        },
+        {
+          "id": "the-summary-csv-carries-code-and-path",
+          "pass": true,
+          "text": "[[\"External wall\",\"B.2\",\"B Superstructure > B.2 External walls\"],[\"Partition\",\"B.3\",\"B Superstructure > B.3 Internal walls\"]]"
+        },
+        {
+          "id": "a-worksheet-rename-shows-on-the-takeoff-side",
+          "pass": true,
+          "text": "B.3 Partitions | [[\"B\",\"nothing yet\",\"9.00 m\"],[\"B.2\",\"5.00 m\",\"5.00 m\"],[\"B.3\",\"4.00 m\",\"4.00 m\"]]"
+        },
+        {
+          "id": "after-a-reload-the-items-keep-their-classification",
+          "pass": true,
+          "text": "{\"id\":\"job-t15-classification\",\"items\":[[\"External wall\",\"B Superstructure > B.2 External walls\"],[\"Partition\",\"B Superstructure > B.3 Internal walls\"]]}"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "setup-seeded",
+          "pass": true,
+          "text": "[\"5\",\"4\"]"
+        },
+        {
+          "id": "hierarchy-built-in-the-worksheet",
+          "pass": true,
+          "text": "B Superstructure; B.2 External walls and B.3 Internal walls under it"
+        },
+        {
+          "id": "the-residue-names-what-is-not-classified",
+          "pass": true,
+          "text": "Unclassified residue: 1 measured item is not classified (External wall, 5.00 m), and 1 measurement belongs to no item (4.00 m). 0 of 1 measured items are classified."
+        },
+        {
+          "id": "quantities-roll-up-to-every-level",
+          "pass": true,
+          "text": "[[\"B\",\"nothing yet\",\"5.00 m\"],[\"B.2\",\"5.00 m\",\"5.00 m\"],[\"B.3\",\"nothing yet\",\"nothing yet\"]]"
+        },
+        {
+          "id": "no-unclassified-residue",
+          "pass": true,
+          "text": "Every measured quantity is classified: 2 of 2 measured items, no unclassified residue. | [[\"B\",\"nothing yet\",\"9.00 m\"],[\"B.2\",\"5.00 m\",\"5.00 m\"],[\"B.3\",\"4.00 m\",\"4.00 m\"]] | complete=yes"
+        },
+        {
+          "id": "the-summary-csv-carries-code-and-path",
+          "pass": true,
+          "text": "[[\"External wall\",\"B.2\",\"B Superstructure > B.2 External walls\"],[\"Partition\",\"B.3\",\"B Superstructure > B.3 Internal walls\"]]"
+        },
+        {
+          "id": "a-worksheet-rename-shows-on-the-takeoff-side",
+          "pass": true,
+          "text": "B.3 Partitions | [[\"B\",\"nothing yet\",\"9.00 m\"],[\"B.2\",\"5.00 m\",\"5.00 m\"],[\"B.3\",\"4.00 m\",\"4.00 m\"]]"
+        },
+        {
+          "id": "after-a-reload-the-items-keep-their-classification",
+          "pass": true,
+          "text": "{\"id\":\"job-t15-classification\",\"items\":[[\"External wall\",\"B Superstructure > B.2 External walls\"],[\"Partition\",\"B Superstructure > B.3 Internal walls\"]]}"
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-10-29T09:03:46.232Z"
+}

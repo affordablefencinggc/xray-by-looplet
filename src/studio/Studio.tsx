@@ -31,7 +31,7 @@ import { inspectPlanBytes } from "./documents";
 import { useStudio, type Pane } from "./store";
 import { GettingStarted } from "./GettingStarted";
 import { NextSteps } from "./NextStepsCard";
-import { formatLength, useUnitSystem } from "./units";
+import { currentUnitSystem, formatLength, useUnitSystem } from "./units";
 import { installPageKeyScroll } from "./pageKeyScroll";
 import { getImportState, importStatusText, setImportState, useImportState } from "./importProgress";
 import { readLastPane, writeLastPane } from "./lastPane";
@@ -87,7 +87,7 @@ import { isProjectActivityBusy, PROJECT_ACTIVITY_BUSY_MESSAGE, useProjectActivit
 import { CONNECTION_SOURCE } from "./construction/connectionTrial";
 import { ALTITUDE_SHA } from "./construction/altitudeTakeoff";
 import { RenderStudio } from "./RenderStudio";
-import { CalibrationPanel } from "./CalibrationPanel";
+import { CalibrationPanel, checkKnownDistance } from "./CalibrationPanel";
 import { calibrationLineageForSheet } from "./calibrationRevision.ts";
 import type { CalibrationLineage } from "./calibrationRevision.ts";
 import { DocumentPreview, SourcePageRotationContext } from "./DocumentPreview";
@@ -701,7 +701,10 @@ function placedGate(gate: GateRecord): PlacedGate {
 function MeasureInspector({ selectedRun, sourceReady = false, legacyReadOnly = false, lineage, editMode, onEditModeChange, verifiedRunQuantity, runQuantityReason }: { selectedRun: EditableFenceRun | null; sourceReady?: boolean; legacyReadOnly?: boolean; lineage: CalibrationLineage; editMode: TraceEditMode; onEditModeChange: (mode: TraceEditMode) => void; verifiedRunQuantity?: number | null; runQuantityReason?: string | null }) {
   const s = useStudio();
   const [distanceValue, setDistanceValue] = useState("");
-  const [unit, setUnit] = useState<CalibrationInputUnit>("m");
+  // U-11 delivery 3: the known distance starts in feet when imperial is chosen, and follows the choice while the default is untouched.
+  const [unit, setUnit] = useState<CalibrationInputUnit>(() => currentUnitSystem() === "imperial" ? "ft" : "m");
+  const unitSystem = useUnitSystem();
+  useEffect(() => { setUnit((current) => unitSystem === "imperial" && current === "m" ? "ft" : unitSystem === "metric" && current === "ft" ? "m" : current); }, [unitSystem]);
   const [mergeTargetRunId, setMergeTargetRunId] = useState<string | null>(null);
   const [mergeFirstEndpoint, setMergeFirstEndpoint] = useState<TraceMergeEndpoint>("end");
   const [mergeSecondEndpoint, setMergeSecondEndpoint] = useState<TraceMergeEndpoint>("start");
@@ -713,7 +716,8 @@ function MeasureInspector({ selectedRun, sourceReady = false, legacyReadOnly = f
   function createCalibrationCandidate() {
     if (s.calibrationCapture?.points.length !== 2) return;
     s.upsertManualCalibrationCandidate({
-      distance: { value: Number(distanceValue), unit },
+      // U-11 delivery 3: feet and inches (13' 1 1/2") are read by the same check that guards the box; a plain number reads as before.
+      distance: { value: (() => { const read = checkKnownDistance(distanceValue, unit); return read.ok ? read.value : Number(distanceValue); })(), unit },
       coordinateSpace: "source-page-v1",
       provenance: { method: "two-point", evidence: `Sheet ${s.sheet + 1} manual known distance`, documentId: s.job.activeDocumentId },
     });

@@ -1,0 +1,29 @@
+Gates for feature/takeoff-t15-classification at 62237c34a (T-14 code 6568f492c, 0bfda2a45, 62237c34a; on top of T-15 9d92825e4, a5f7a9701; branched from integration 004329fad), 2026-10-29
+The tree had no uncommitted source changes (head.txt).
+
+run-src-tests                    With src/studio/takeoffClassification.test.ts and src/studio/takeoffBulk.test.ts added to the list,
+                                 because the chief registers them at merge (scratchpad copy of the repo runner, which edits nothing):
+                                 515 files, 5092 tests, 0 fail.
+npx tsc --noEmit                 exit 0 (tsc.log is empty)
+npm run build                    exit 0 (build.log keeps the tail)
+planning suites                  34 tests, 0 fail (planning.log)
+node scripts/proof-expiry.mjs --register   (proof-expiry-register.log)
+                                 15 verified rows: 15 current, 0 expired, 0 unpinned.
+                                 Ticked rows outside the pricing package: 35 current, 9 expired:
+                                 T-01 T-03 T-04 T-09 T-10 T-11 T-13 D-01 D-09.
+                                 The same 9 as T-15; every row state is the same as in T-15's run.
+                                 Cause: domain.ts, store.ts, takeoffItems.ts, TakeoffItemsView.tsx, TakeoffItemsPanel.tsx and
+                                 (for T-13) TakeoffItemsView.test.ts changed.
+                                 Partial rows whose pinned files these commits also touch (already stale from other commits):
+                                 U-09, Q-07, T-08.
+unit                             takeoffBulk (9), takeoffClassification (6), undoSelection, TakeoffItemsView (one new) and takeoffItems:
+                                 127/127 (unit.log).
+                                 14 break-on-purpose mutations, all red (mutations.json).
+browser                          browser/t14.json: PASS, 2 runs, 22 checks, 8 captures, 0 browser errors, source 62237c34a with no
+                                 uncommitted changes.
+red runs                         browser/t14-red-preview-total.json and browser/t14-red-undo-skips-takeoff.json fail at both sizes, as expected.
+NEW TEST FILES TO REGISTER       src/studio/takeoffBulk.test.ts (T-14) and src/studio/takeoffClassification.test.ts (T-15)
+LOGS                             Tool output kept as ASCII: check marks became "ok", the info sign "#", box lines "|" and dashes "-".
+                                 The T-15 package's logs were made ASCII the same way in this commit.
+CHANGED EXISTING TESTS          src/studio/undoSelection.test.ts (an assignment is now its own undo step, so the test undoes twice);
+                                 src/studio/TakeoffItemsView.test.ts (one test added)

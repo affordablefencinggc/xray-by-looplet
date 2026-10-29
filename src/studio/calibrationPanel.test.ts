@@ -24,7 +24,12 @@ const compiled = ts.transpileModule(source, {
   },
   fileName: "CalibrationPanel.tsx",
 }).outputText;
-writeFileSync(compiledPath, compiled);
+// U-11: the panel reads feet and inches with units.ts, compiled beside it.
+writeFileSync(join(compiledDir, "units.cjs"), ts.transpileModule(readFileSync(join(here, "units.ts"), "utf8"), {
+  compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, esModuleInterop: true },
+  fileName: "units.ts",
+}).outputText);
+writeFileSync(compiledPath, compiled.replaceAll('require("./units")', 'require("./units.cjs")'));
 const require = createRequire(import.meta.url);
 const { CalibrationPanel, deriveCalibrationPanelState, checkKnownDistance, MAX_KNOWN_DISTANCE } = require(compiledPath) as typeof import("./CalibrationPanel");
 
@@ -233,5 +238,33 @@ describe("known distance: a bad value is named, in words, and says how to fix it
 
   it("judges the limit against the unit that is chosen", () => {
     assert.match(render(null, { distanceValue: "2000000", unit: "mm" }), /2000000 mm is more than the 1,000,000 mm limit/);
+  });
+});
+
+describe("known distance in feet and inches (U-11 delivery 3)", () => {
+  it("reads feet and inches when the Unit box is ft or in, exactly", () => {
+    // 13' 1 1/2" = 157.5 in = 13.125 ft.
+    assert.deepEqual(checkKnownDistance("13' 1 1/2\"", "ft"), { ok: true, value: 13.125 });
+    assert.deepEqual(checkKnownDistance("13' 1 1/2\"", "in"), { ok: true, value: 157.5 });
+    assert.deepEqual(checkKnownDistance("6\"", "ft"), { ok: true, value: 0.5 });
+    assert.deepEqual(checkKnownDistance("13.5", "ft"), { ok: true, value: 13.5 }, "a plain number is still read in the Unit box");
+    assert.deepEqual(checkKnownDistance("13 ft 1.5 in", "ft"), { ok: true, value: 13.125 }, "written-out feet and inches too");
+  });
+  it("in a metric Unit box, feet and inches are still a unit typed in the box, and the message says to choose ft", () => {
+    const result = checkKnownDistance("13' 6\"", "m");
+    assert.equal(result.ok, false);
+    assert.match(result.ok ? "" : result.message ?? "", /choose ft in the Unit box/);
+  });
+  it("refuses feet and inches that do not make a length", () => {
+    for (const text of ["12' 13\"", "0'", "1/0\""]) assert.equal(checkKnownDistance(text, "ft").ok, false, text);
+  });
+  it("puts feet first in the Unit box when imperial is chosen, and shows a feet-and-inches example", () => {
+    const units = require(join(compiledDir, "units.cjs"));
+    let markup = "";
+    try { units.chooseUnitSystem("imperial"); markup = render(null, { unit: "ft" }); } finally { units.chooseUnitSystem("metric"); }
+    assert.match(markup, /<select[^>]*><option value="ft" selected="">ft<\/option><option value="in">in<\/option><option value="m">m<\/option>/);
+    assert.match(markup, /placeholder="e.g. 13&#x27; 6&quot; or 13.5"/);
+    const metric = render(null, { unit: "m" });
+    assert.match(metric, /<option value="m" selected="">m<\/option><option value="cm">cm<\/option>/);
   });
 });

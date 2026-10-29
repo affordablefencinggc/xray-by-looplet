@@ -1,0 +1,43 @@
+{
+  "schema": "xray.b11.killed-restore/v1",
+  "baseUrl": "http://127.0.0.1:8126/",
+  "mode": "red",
+  "startedAt": "2026-10-29T09:50:04.271Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "5bf545356b42ecde39d8c795277d55c4a5035dd2",
+    "subject": "proof(B-05): offline browser restart at both sizes: the app opens from its own copy with the drawing and the photo's original bytes, no network answer; red with the worker switched off reproduces ERR_INTERNET_DISCONNECTED # checkpoint: b05-proof",
+    "changes": "M src/studio/workspaceRestore.ts"
+  },
+  "runs": [],
+  "screenshots": [
+    {
+      "kind": "the restore impact review, just before Restore this snapshot and reload is pressed",
+      "file": "runs-red/tablet-834x1112/01-restore-reviewed-before-the-kill.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 98572,
+      "sha256": "30389537827004e92b0db283365f377de9bf8d3f0de779d37f090fceeb68f14a"
+    },
+    {
+      "kind": "after the restart: the interrupted restore is rolled back and the screen says so",
+      "file": "runs-red/tablet-834x1112/02-after-restart-restore-rolled-back.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 18817,
+      "sha256": "7d03f22b81033a934b59ea9b59b5e2699f246fd83c06f691a25330c9f52154fe"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "browserVersion": "151.0.7922.34",
+  "failure": "the screen says the earlier restore was interrupted @ b11-killed-restore.mjs:178:12",
+  "finishedAt": "2026-10-29T09:52:12.476Z"
+}

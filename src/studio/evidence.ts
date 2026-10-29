@@ -50,6 +50,69 @@ export class PhotoImportError extends Error {
 
 let fallbackId = 0;
 
+/**
+ * The capture time a JPEG carries in its EXIF block: DateTimeOriginal with OffsetTimeOriginal, as an ISO time with that offset.
+ * Returns null when either is missing, malformed or impossible: a time without its zone is never guessed. Reads only the bytes
+ * given; nothing is fetched and the photo itself is never changed.
+ */
+export function readJpegCaptureTime(bytes: Uint8Array): string | null {
+  if (bytes.length < 4 || bytes[0] !== 0xff || bytes[1] !== 0xd8) return null;
+  let at = 2;
+  while (at + 4 <= bytes.length && bytes[at] === 0xff) {
+    const marker = bytes[at + 1];
+    if (marker === 0xd9 || marker === 0xda) return null;
+    const length = (bytes[at + 2] << 8) | bytes[at + 3];
+    if (length < 2 || at + 2 + length > bytes.length) return null;
+    const start = at + 4;
+    if (marker === 0xe1 && length >= 8 && String.fromCharCode(...bytes.subarray(start, start + 6)) === "Exif\0\0") {
+      return captureTimeFromTiff(bytes.subarray(start + 6, at + 2 + length));
+    }
+    at += 2 + length;
+  }
+  return null;
+}
+
+function captureTimeFromTiff(tiff: Uint8Array): string | null {
+  if (tiff.length < 8) return null;
+  const little = tiff[0] === 0x49 && tiff[1] === 0x49;
+  if (!little && !(tiff[0] === 0x4d && tiff[1] === 0x4d)) return null;
+  const u16 = (offset: number) => offset + 2 > tiff.length ? null : little ? tiff[offset] | (tiff[offset + 1] << 8) : (tiff[offset] << 8) | tiff[offset + 1];
+  const u32 = (offset: number) => offset + 4 > tiff.length ? null : (little
+    ? (tiff[offset] | (tiff[offset + 1] << 8) | (tiff[offset + 2] << 16)) + tiff[offset + 3] * 0x1000000
+    : tiff[offset] * 0x1000000 + ((tiff[offset + 1] << 16) | (tiff[offset + 2] << 8) | tiff[offset + 3]));
+  if (u16(2) !== 42) return null;
+  const entries = (ifd: number) => {
+    const count = u16(ifd);
+    if (count === null || ifd + 2 + count * 12 > tiff.length) return null;
+    return Array.from({ length: count }, (_, index) => ifd + 2 + index * 12);
+  };
+  const ascii = (entry: number) => {
+    const type = u16(entry + 2), count = u32(entry + 4);
+    if (type !== 2 || count === null || count < 1 || count > 64) return null;
+    const from = count <= 4 ? entry + 8 : u32(entry + 8);
+    if (from === null || from + count > tiff.length) return null;
+    const text = String.fromCharCode(...tiff.subarray(from, from + count));
+    return text.replace(/\0+$/, "");
+  };
+  const ifd0 = u32(4);
+  const top = ifd0 === null ? null : entries(ifd0);
+  const pointer = top?.find((entry) => u16(entry) === 0x8769);
+  const exifIfd = pointer === undefined ? null : u32(pointer + 8);
+  const exif = exifIfd === null ? null : entries(exifIfd);
+  if (!exif) return null;
+  const original = exif.find((entry) => u16(entry) === 0x9003);
+  const offsetTag = exif.find((entry) => u16(entry) === 0x9011);
+  if (original === undefined || offsetTag === undefined) return null;
+  const when = ascii(original), zone = ascii(offsetTag);
+  const parts = when?.match(/^(\d{4}):(\d{2}):(\d{2}) (\d{2}):(\d{2}):(\d{2})$/);
+  if (!parts || !zone || !/^[+-]\d{2}:\d{2}$/.test(zone)) return null;
+  const iso = `${parts[1]}-${parts[2]}-${parts[3]}T${parts[4]}:${parts[5]}:${parts[6]}${zone}`;
+  // Reject an impossible calendar date or time (2026-02-30, 25:00) rather than letting the clock roll it over.
+  const check = new Date(`${parts[1]}-${parts[2]}-${parts[3]}T${parts[4]}:${parts[5]}:${parts[6]}Z`);
+  if (Number.isNaN(check.getTime()) || check.toISOString().slice(0, 19) !== `${parts[1]}-${parts[2]}-${parts[3]}T${parts[4]}:${parts[5]}:${parts[6]}`) return null;
+  return iso;
+}
+
 export async function importPhotoFile(
   file: File,
   order: number,
@@ -126,7 +189,8 @@ export async function importPhotoFile(
     order,
     addedAt: importedAt,
     updatedAt: importedAt,
-    capturedAt: null,
+    // The time the camera recorded with its own offset, when the photo carries one; otherwise unknown.
+    capturedAt: detectedMimeType === "image/jpeg" ? readJpegCaptureTime(bytes) : null,
     source,
     caption: "",
     runIds: [],

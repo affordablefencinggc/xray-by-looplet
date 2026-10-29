@@ -1,0 +1,233 @@
+{
+  "schema": "xray.t15.classification/v1",
+  "baseUrl": "http://127.0.0.1:8125/",
+  "mode": "red",
+  "startedAt": "2026-10-29T09:04:58.671Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "seed": {
+      "path": "proof/growth/2026-10-22-e08-e09-build-up/browser/seed-source.mjs",
+      "sha256": "37f374261b8300f4f0d1ec42fe4871afee09b7abca4cd22c3f5516244434c150"
+    }
+  },
+  "source": {
+    "commit": "a5f7a9701a1ec1f8a122d1b3ac3c380baa0de32a",
+    "subject": "test(t15): a loose measurement keeps the report incomplete; evidence measurement rows carry their item's classification",
+    "changes": "M src/studio/takeoffClassification.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "setup-seeded",
+              "pass": true,
+              "text": "[\"5\",\"4\"]"
+            },
+            {
+              "id": "hierarchy-built-in-the-worksheet",
+              "pass": true,
+              "text": "B Superstructure; B.2 External walls and B.3 Internal walls under it"
+            },
+            {
+              "id": "the-residue-names-what-is-not-classified",
+              "pass": true,
+              "text": "Unclassified residue: 1 measured item is not classified (External wall, 5.00 m), and 1 measurement belongs to no item (4.00 m). 0 of 1 measured items are classified."
+            },
+            {
+              "id": "quantities-roll-up-to-every-level",
+              "pass": false,
+              "text": "[[\"B\",\"nothing yet\",\"nothing yet\"],[\"B.2\",\"5.00 m\",\"5.00 m\"],[\"B.3\",\"nothing yet\",\"nothing yet\"]]"
+            }
+          ],
+          "failure": "desktop-1280x800: quantities-roll-up-to-every-level: [[\"B\",\"nothing yet\",\"nothing yet\"],[\"B.2\",\"5.00 m\",\"5.00 m\"],[\"B.3\",\"nothing yet\",\"nothing yet\"]]"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "setup-seeded",
+              "pass": true,
+              "text": "[\"5\",\"4\"]"
+            },
+            {
+              "id": "hierarchy-built-in-the-worksheet",
+              "pass": true,
+              "text": "B Superstructure; B.2 External walls and B.3 Internal walls under it"
+            },
+            {
+              "id": "the-residue-names-what-is-not-classified",
+              "pass": true,
+              "text": "Unclassified residue: 1 measured item is not classified (External wall, 5.00 m), and 1 measurement belongs to no item (4.00 m). 0 of 1 measured items are classified."
+            },
+            {
+              "id": "quantities-roll-up-to-every-level",
+              "pass": false,
+              "text": "[[\"B\",\"nothing yet\",\"nothing yet\"],[\"B.2\",\"5.00 m\",\"5.00 m\"],[\"B.3\",\"nothing yet\",\"nothing yet\"]]"
+            }
+          ],
+          "failure": "tablet-834x1112: quantities-roll-up-to-every-level: [[\"B\",\"nothing yet\",\"nothing yet\"],[\"B.2\",\"5.00 m\",\"5.00 m\"],[\"B.3\",\"nothing yet\",\"nothing yet\"]]"
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "Quantity classification worksheet: the hierarchy B, B.2 and B.3 typed in by the estimator",
+      "file": "runs-red-no-roll-up/desktop-1280x800/01-worksheet-hierarchy.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 95838,
+      "sha256": "3a32c835ee27b8c1003d46aa13a3fce2af82d6fa9697369f23ac52a0fbb4b3fc"
+    },
+    {
+      "kind": "Classification: hierarchy read from the worksheet, residue names the unclassified item and the loose 4 m run",
+      "file": "runs-red-no-roll-up/desktop-1280x800/02-residue-before.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 115967,
+      "sha256": "0888b5a2eca1783bd644b8ee09c85d4eb8c6b100983cc1e79346aaf99b9c3a2b"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-no-roll-up/desktop-1280x800/99-state-at-the-failing-check.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 117054,
+      "sha256": "f248f046040cd5090d25f2e06dacc91135b83b71de36965d75a32f1cdc3a0a2c"
+    },
+    {
+      "kind": "Quantity classification worksheet: the hierarchy B, B.2 and B.3 typed in by the estimator",
+      "file": "runs-red-no-roll-up/tablet-834x1112/01-worksheet-hierarchy.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 56750,
+      "sha256": "b256cb2ec0df06068f8e6fcfb72d05d6379d7f37985273f9797b06aa5eb79134"
+    },
+    {
+      "kind": "Classification: hierarchy read from the worksheet, residue names the unclassified item and the loose 4 m run",
+      "file": "runs-red-no-roll-up/tablet-834x1112/02-residue-before.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 95347,
+      "sha256": "006f277f4a2ed6bd3087403397aa603f1e2de165e18c3b41bf58695c6d5fc104"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-no-roll-up/tablet-834x1112/99-state-at-the-failing-check.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 93261,
+      "sha256": "9d58c97526ae83a8050beabe48c0ba6cbd88d8f9566a19d4f91ca633fbed6643"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "setup-seeded",
+          "pass": true,
+          "text": "[\"5\",\"4\"]"
+        },
+        {
+          "id": "hierarchy-built-in-the-worksheet",
+          "pass": true,
+          "text": "B Superstructure; B.2 External walls and B.3 Internal walls under it"
+        },
+        {
+          "id": "the-residue-names-what-is-not-classified",
+          "pass": true,
+          "text": "Unclassified residue: 1 measured item is not classified (External wall, 5.00 m), and 1 measurement belongs to no item (4.00 m). 0 of 1 measured items are classified."
+        },
+        {
+          "id": "quantities-roll-up-to-every-level",
+          "pass": false,
+          "text": "[[\"B\",\"nothing yet\",\"nothing yet\"],[\"B.2\",\"5.00 m\",\"5.00 m\"],[\"B.3\",\"nothing yet\",\"nothing yet\"]]"
+        }
+      ],
+      "failure": "desktop-1280x800: quantities-roll-up-to-every-level: [[\"B\",\"nothing yet\",\"nothing yet\"],[\"B.2\",\"5.00 m\",\"5.00 m\"],[\"B.3\",\"nothing yet\",\"nothing yet\"]]"
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "setup-seeded",
+          "pass": true,
+          "text": "[\"5\",\"4\"]"
+        },
+        {
+          "id": "hierarchy-built-in-the-worksheet",
+          "pass": true,
+          "text": "B Superstructure; B.2 External walls and B.3 Internal walls under it"
+        },
+        {
+          "id": "the-residue-names-what-is-not-classified",
+          "pass": true,
+          "text": "Unclassified residue: 1 measured item is not classified (External wall, 5.00 m), and 1 measurement belongs to no item (4.00 m). 0 of 1 measured items are classified."
+        },
+        {
+          "id": "quantities-roll-up-to-every-level",
+          "pass": false,
+          "text": "[[\"B\",\"nothing yet\",\"nothing yet\"],[\"B.2\",\"5.00 m\",\"5.00 m\"],[\"B.3\",\"nothing yet\",\"nothing yet\"]]"
+        }
+      ],
+      "failure": "tablet-834x1112: quantities-roll-up-to-every-level: [[\"B\",\"nothing yet\",\"nothing yet\"],[\"B.2\",\"5.00 m\",\"5.00 m\"],[\"B.3\",\"nothing yet\",\"nothing yet\"]]"
+    }
+  ],
+  "failure": "desktop-1280x800: quantities-roll-up-to-every-level: [[\"B\",\"nothing yet\",\"nothing yet\"],[\"B.2\",\"5.00 m\",\"5.00 m\"],[\"B.3\",\"nothing yet\",\"nothing yet\"]] || tablet-834x1112: quantities-roll-up-to-every-level: [[\"B\",\"nothing yet\",\"nothing yet\"],[\"B.2\",\"5.00 m\",\"5.00 m\"],[\"B.3\",\"nothing yet\",\"nothing yet\"]]",
+  "finishedAt": "2026-10-29T09:06:13.537Z"
+}

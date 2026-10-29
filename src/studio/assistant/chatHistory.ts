@@ -16,7 +16,7 @@ const entrySchema = z.object({ id: z.string(), kind: z.enum(['user','assistant',
   executionOrigin:z.enum(['app-preflight','model']).optional(),
   projectName:z.string().optional(),projectRevision:z.number().int().positive().optional(),
   // X-12: the person rejected this applied design change and the app undid it; `told` once the model has been informed.
-  rejected: z.object({ at: z.string().datetime(), fromRevision: z.number().int().positive(), toRevision: z.number().int().positive(), told: z.boolean().optional() }).strict().optional(),
+  rejected: z.object({ at: z.string().datetime(), fromRevision: z.number().int().positive(), toRevision: z.number().int().positive(), told: z.boolean().optional(), recordedInTask: z.boolean().optional() }).strict().optional(),
 }).strict();
 const actionLedgerSchema = z.object({ callIds: z.array(z.string().max(200)).max(2000), draws: z.array(z.object({ fingerprint: z.string().max(400000), designRevision: z.number().int().positive() }).strict()).max(500) }).strict();
 const threadSchema = z.object({ id: z.string(), startedAt: z.string().datetime().optional(), updatedAt: z.string(), entries: z.array(entrySchema), contents: z.array(assistantContentSchema), error: z.string().nullable(), busy: z.boolean(), workPacket: workPacketSchema.optional(), archivedAt: z.string().optional(), actions: actionLedgerSchema.optional() });

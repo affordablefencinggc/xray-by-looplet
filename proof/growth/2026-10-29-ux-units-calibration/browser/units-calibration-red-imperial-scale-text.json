@@ -1,0 +1,79 @@
+{
+  "schema": "xray.ux.units-calibration/v1",
+  "baseUrl": "http://127.0.0.1:8131/",
+  "expectRed": true,
+  "startedAt": "2026-10-29T09:13:35.724Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixture": {
+    "path": "proof/growth/2026-10-29-ux-units-calibration/fixture/synthetic-imperial-two-sheet.pdf",
+    "bytes": 1197,
+    "sha256": "2a2a803fc86ff77bd16008e1e363f0f24e61205f7132ddd2dc58cd845cfdf4ad",
+    "generator": "proof/growth/2026-10-29-ux-units-calibration/fixture/make-imperial-fixture.mjs"
+  },
+  "source": {
+    "commit": "0c4d122347dc6d34a487669489c43416b038f021",
+    "subject": "test(proof): U-11 delivery 3 journey captures the found-scale note before checking it; green re-run",
+    "srcChanges": "M src/studio/printedScaleText.ts"
+  },
+  "input": "real file chooser, Playwright locator clicks, page.mouse picks on the drawing canvas, keyboard typing; headless installed Chrome; fresh on-disk profile per viewport",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [],
+      "screenshots": [
+        {
+          "file": "runs-red-imperial-scale-text/desktop-1280x800/01-printed-scale-found.png",
+          "label": "Page 1: the card found 1/4\" = 1'-0\" (1:48) and put 48 in the field",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 134355,
+          "sha256": "1d67331487bc412267b1d42ecba9292f28901648aba6770d0ccb54215d2ab5d9",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [],
+      "screenshots": [
+        {
+          "file": "runs-red-imperial-scale-text/tablet-834x1112/01-printed-scale-found.png",
+          "label": "Page 1: the card found 1/4\" = 1'-0\" (1:48) and put 48 in the field",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 97126,
+          "sha256": "50b1f00b8c543848b6d55faef3ff670b92c8216c745b8a0c2161dc52b510f860",
+          "width": 834,
+          "height": 1112
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "failures": [
+    {
+      "run": "desktop-1280x800",
+      "error": "Expected values to be strictly equal: + actual - expected  + 'No scale text was found on this sheet. Type the ratio printed on the drawing.' - `Scale text found on this sheet: 1/4\" = 1'-0\" (1:48). It is in the field; check it against the drawing, then apply it.` "
+    },
+    {
+      "run": "tablet-834x1112",
+      "error": "Expected values to be strictly equal: + actual - expected  + 'No scale text was found on this sheet. Type the ratio printed on the drawing.' - `Scale text found on this sheet: 1/4\" = 1'-0\" (1:48). It is in the field; check it against the drawing, then apply it.` "
+    }
+  ],
+  "finishedAt": "2026-10-29T09:14:25.659Z",
+  "result": "RED-AS-EXPECTED"
+}

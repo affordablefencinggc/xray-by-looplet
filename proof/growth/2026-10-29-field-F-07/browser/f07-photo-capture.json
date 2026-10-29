@@ -1,0 +1,188 @@
+{
+  "schema": "xray.field.f07-photo-capture/v1",
+  "baseUrl": "http://127.0.0.1:8137/",
+  "startedAt": "2026-10-29T09:50:16.404Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "7ee183d18ecbcbc88ce0ad5371a55904cb25e543",
+    "srcChanges": ""
+  },
+  "fixture": "A JPEG drawn by the browser canvas (a plain synthetic image), with a synthetic EXIF block inserted by this script; no customer photo.",
+  "input": "Playwright locator clicks (trusted mouse events), typing, native select choice and the photo file choosers; the third run uses a touch-screen context so the camera button shows; installed Chrome, headless, a fresh on-disk profile per run.",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "touch": false,
+      "checks": [
+        {
+          "id": "capture-time-kept-and-hash-wraps",
+          "pass": true,
+          "capturedAt": "2026-10-20T09:30:15+10:00",
+          "sha256": "375c9422a2453b33f42295ab098469ac5c3f5af5fe09e239966b6e3d29fb9975",
+          "fit": {
+            "cardRight": 854,
+            "hashRight": 843,
+            "hashScroll": 396,
+            "hashClient": 396
+          }
+        },
+        {
+          "id": "worksheet-uses-the-photos-own-time",
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800/02-photo-card.png",
+          "label": "The stored photo card: Taken 2026-10-20T09:30:15+10:00, and the full SHA-256 wrapping inside the card",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 108944,
+          "sha256": "66ec53d6a35037a4beabea4355e152425e4a9859dd7356b556372459d064df60",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/03-worksheet-photo-time.png",
+          "label": "Punch list: T9 closed with the stored photo, its capture time read from the photo, none typed",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 140166,
+          "sha256": "a903d05decd42656da59bb040a65f979a7fc8a1d4812724e9ef562caf199a424",
+          "width": 1280,
+          "height": 800
+        }
+      ],
+      "fixture": {
+        "bytes": 996,
+        "sha256": "375c9422a2453b33f42295ab098469ac5c3f5af5fe09e239966b6e3d29fb9975"
+      }
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "touch": false,
+      "checks": [
+        {
+          "id": "capture-time-kept-and-hash-wraps",
+          "pass": true,
+          "capturedAt": "2026-10-20T09:30:15+10:00",
+          "sha256": "375c9422a2453b33f42295ab098469ac5c3f5af5fe09e239966b6e3d29fb9975",
+          "fit": {
+            "cardRight": 808,
+            "hashRight": 797,
+            "hashScroll": 610,
+            "hashClient": 610
+          }
+        },
+        {
+          "id": "worksheet-uses-the-photos-own-time",
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112/02-photo-card.png",
+          "label": "The stored photo card: Taken 2026-10-20T09:30:15+10:00, and the full SHA-256 wrapping inside the card",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 99901,
+          "sha256": "3d7b22147c96fc987b9a5b76e12c8325fdee0fb77cb0ac6be6064eb2683619ca",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/03-worksheet-photo-time.png",
+          "label": "Punch list: T9 closed with the stored photo, its capture time read from the photo, none typed",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 99786,
+          "sha256": "981c545c3f1d47829d574f41065915a80576045339786fbae0ad3146971d910c",
+          "width": 834,
+          "height": 1112
+        }
+      ],
+      "fixture": {
+        "bytes": 996,
+        "sha256": "375c9422a2453b33f42295ab098469ac5c3f5af5fe09e239966b6e3d29fb9975"
+      }
+    },
+    {
+      "name": "tablet-834x1112-touch",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "touch": true,
+      "checks": [
+        {
+          "id": "camera-offered-on-touch",
+          "pass": true,
+          "button": "Take photo",
+          "capture": "environment"
+        },
+        {
+          "id": "capture-time-kept-and-hash-wraps",
+          "pass": true,
+          "capturedAt": "2026-10-20T09:30:15+10:00",
+          "sha256": "375c9422a2453b33f42295ab098469ac5c3f5af5fe09e239966b6e3d29fb9975",
+          "fit": {
+            "cardRight": 808,
+            "hashRight": 797,
+            "hashScroll": 610,
+            "hashClient": 610
+          }
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112-touch/01-touch-take-photo.png",
+          "label": "Tablet with a touch screen: the Take photo button beside Add photos, its picker set to the rear camera",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 90640,
+          "sha256": "eb88c43749c06578a650b8d2e8526cfa47e2d865970ab89877d5b6a19266ecb4",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112-touch/02-photo-card.png",
+          "label": "The stored photo card: Taken 2026-10-20T09:30:15+10:00, and the full SHA-256 wrapping inside the card",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 100673,
+          "sha256": "c89fecc05ec4e71bc2ea2f0938bd4cd9e0fb611f78431f0fb5cbdfb5578c8b9a",
+          "width": 834,
+          "height": 1112
+        }
+      ],
+      "fixture": {
+        "bytes": 996,
+        "sha256": "375c9422a2453b33f42295ab098469ac5c3f5af5fe09e239966b6e3d29fb9975"
+      }
+    }
+  ],
+  "browserErrors": [],
+  "completedAt": "2026-10-29T09:50:49.355Z",
+  "result": "PASS"
+}

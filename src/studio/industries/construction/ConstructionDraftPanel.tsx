@@ -194,6 +194,7 @@ export function ConstructionDraftPanel({ value, onChange, disabled, projectRecor
     <fieldset disabled={disabled}>
       <legend>Inspection test plan</legend>
       <p className="industry-note">Give the plan, the people allowed to release a hold point (separated by commas), then each step in order. A hold point blocks every later step until it is completed and released by one of those people. Times need their time zone, like 2026-10-20T09:30:00+10:00.</p>
+      <p className="industry-note" data-itp-record-note="true">A hold point's release can rest on an inspection record in this project's supporting documents. It then counts only while that record is confirmed current there and its file is unchanged; otherwise later work is held.</p>
       {textField("itp-plan", "Inspection plan", value.itpPlanId, next => change({ ...value, itpPlanId: next }))}
       {textField("itp-releasers", "People who may release a hold", value.itpReleasers, next => change({ ...value, itpReleasers: next }))}
       {value.itpSteps.map((entry, index) => {
@@ -210,6 +211,11 @@ export function ConstructionDraftPanel({ value, onChange, disabled, projectRecor
             {textField(`is-${index}-by`, "Step completed by", entry.completedBy, next => setItem({ completedBy: next }))}
             {textField(`is-${index}-relby`, "Step released by", entry.releasedBy, next => setItem({ releasedBy: next }))}
             {textField(`is-${index}-relat`, "Step released at", entry.releasedAt, next => setItem({ releasedAt: next }))}
+            {entry.kind === "hold" && <label htmlFor={`${prefix}-is-${index}-record`}>Step release record<select id={`${prefix}-is-${index}-record`} aria-label="Step release record" value={entry.releaseRecordEntryId} onChange={event => setItem({ releaseRecordEntryId: event.target.value })}>
+              <option value="">None (the typed release only)</option>
+              {entry.releaseRecordEntryId !== "" && !supportingDocuments.some((candidate) => candidate.entryId === entry.releaseRecordEntryId) && <option value={entry.releaseRecordEntryId}>A record no longer in the project</option>}
+              {supportingDocuments.map((candidate) => <option key={candidate.entryId} value={candidate.entryId}>{candidate.title}{candidate.fileName ? ` - ${candidate.fileName}` : ""} ({candidate.reviewState === "confirmed-current" ? "confirmed current" : candidate.reviewState === "superseded" ? "older evidence" : "needs review"})</option>)}
+            </select></label>}
           </div>
           <button type="button" onClick={() => change({ ...value, itpSteps: value.itpSteps.filter((_, i) => i !== index) })}>Remove step {index + 1}</button>
         </fieldset>;
@@ -475,6 +481,11 @@ export function ConstructionDraftPanel({ value, onChange, disabled, projectRecor
           </div>
           {textField(`sp-${index}-cond`, "Permit conditions", entry.conditions, next => setItem({ conditions: next }))}
           {textField(`sp-${index}-ack`, "Permit conditions acknowledged", entry.acknowledgedConditions, next => setItem({ acknowledgedConditions: next }))}
+          <label htmlFor={`${prefix}-sp-${index}-doc`}>Permit document<select id={`${prefix}-sp-${index}-doc`} aria-label="Permit document" value={entry.permitEntryId} onChange={event => setItem({ permitEntryId: event.target.value })}>
+            <option value="">None (the typed permit only)</option>
+            {entry.permitEntryId !== "" && !supportingDocuments.some((candidate) => candidate.entryId === entry.permitEntryId) && <option value={entry.permitEntryId}>A document no longer in the project</option>}
+            {supportingDocuments.map((candidate) => <option key={candidate.entryId} value={candidate.entryId}>{candidate.title}{candidate.fileName ? ` - ${candidate.fileName}` : ""} ({candidate.reviewState === "confirmed-current" ? "confirmed current" : candidate.reviewState === "superseded" ? "older evidence" : "needs review"})</option>)}
+          </select></label>
           <button type="button" onClick={() => change({ ...value, safetyPermits: value.safetyPermits.filter((_, i) => i !== index) })}>Remove permit {index + 1}</button>
         </fieldset>;
       })}
@@ -508,7 +519,17 @@ export function ConstructionDraftPanel({ value, onChange, disabled, projectRecor
             {textField(`so-${index}-due`, "Observation corrective action due date (optional)", entry.correctiveActionDueOn, next => setItem({ correctiveActionDueOn: next }))}
             {textField(`so-${index}-closed`, "Observation closed date", entry.closedOn, next => setItem({ closedOn: next }))}
             {textField(`so-${index}-closedby`, "Observation closed by", entry.closedBy, next => setItem({ closedBy: next }))}
-            {textField(`so-${index}-hash`, "Observation closing evidence fingerprint (SHA-256)", entry.evidenceSha256, next => setItem({ evidenceSha256: next }))}
+            <label htmlFor={`${prefix}-so-${index}-photo`}>Observation closing photo<select id={`${prefix}-so-${index}-photo`} aria-label="Observation closing photo" value={entry.evidencePhotoId} onChange={event => {
+              const picked = photos.find((candidate) => candidate.photoId === event.target.value);
+              setItem(picked ? { evidencePhotoId: picked.photoId, evidenceSha256: picked.sha256 ?? entry.evidenceSha256 } : { evidencePhotoId: "" });
+            }}>
+              <option value="">Typed fingerprint (no photo stored in the project)</option>
+              {entry.evidencePhotoId !== "" && !photos.some((candidate) => candidate.photoId === entry.evidencePhotoId) && <option value={entry.evidencePhotoId}>A photo no longer in the project</option>}
+              {photos.map((candidate) => <option key={candidate.photoId} value={candidate.photoId}>{candidate.name}{candidate.caption ? ` - ${candidate.caption}` : ""}</option>)}
+            </select></label>
+            {storedPhoto(entry.evidencePhotoId)
+              ? <p className="industry-note" data-observation-photo={entry.evidencePhotoId}>Stored photo {storedPhoto(entry.evidencePhotoId)!.name}, fingerprint {(storedPhoto(entry.evidencePhotoId)!.sha256 ?? "").slice(0, 12)}..., kept in this project.</p>
+              : textField(`so-${index}-hash`, "Observation closing evidence fingerprint (SHA-256)", entry.evidenceSha256, next => setItem({ evidenceSha256: next }))}
           </div>
           <button type="button" onClick={() => change({ ...value, safetyObservations: value.safetyObservations.filter((_, i) => i !== index) })}>Remove observation {index + 1}</button>
         </fieldset>;

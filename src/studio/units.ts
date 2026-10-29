@@ -240,3 +240,28 @@ export function roundDecimal(text: string, places: number): string {
   const value = parseDecimal(text);
   return value ? decimalText(divideRounded(value, { n: 1n, s: 0 }, places)) : text;
 }
+
+/** U-11 delivery 3: a length typed with feet or inch marks (13' 1 1/2", 6", 12.5'), as inches; a plain number has no mark and is refused here. */
+export function parseFeetAndInches(text: string): { ok: true; inches: number } | { ok: false } {
+  const t = text.trim();
+  const feetInches = t.match(FEET_INCHES), inchesOnly = feetInches ? null : t.match(INCHES_ONLY);
+  let inches: number | null = null;
+  if (feetInches) {
+    const part = inchValue(feetInches[2], feetInches[3], feetInches[4], feetInches[5], feetInches[6]);
+    if (part === null || part >= 12) return { ok: false };
+    inches = Number(feetInches[1]) * 12 + part;
+  } else if (inchesOnly) inches = inchValue(inchesOnly[1], inchesOnly[2], inchesOnly[3], inchesOnly[4], inchesOnly[5]);
+  return inches !== null && Number.isFinite(inches) && inches > 0 ? { ok: true, inches } : { ok: false };
+}
+
+/**
+ * A printed drawing scale as typed in the ratio field: a plain denominator (100), a ratio (1:100), or an imperial scale (1/4" = 1'-0", read as 1:48).
+ * The denominator must be from 1 to 100000, the range the field has always taken.
+ */
+export function readPrintedScale(text: string): { ok: true; denominator: number; imperial: string | null } | { ok: false } {
+  const t = text.trim();
+  const ratio = t.match(/^(?:1\s*:\s*)?(\d+(?:\.\d+)?)$/);
+  const denominator = ratio ? Number(ratio[1]) : parseImperialScale(t);
+  if (denominator === null || !Number.isFinite(denominator) || denominator < 1 || denominator > 100000) return { ok: false };
+  return { ok: true, denominator, imperial: ratio ? null : t };
+}
