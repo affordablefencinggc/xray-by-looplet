@@ -146,3 +146,22 @@ describe("B-02 module save status", () => {
     resetModuleSaveStatus();
   });
 });
+
+// ---------------------------------------------------------------- Z-01: Settings > About this build says which source this copy came from
+import { describeSourceIdentity } from "./sourceIdentityLabel.ts";
+
+test("Z-01 the source line names the commit and says whether there were uncommitted changes", () => {
+  const commit = "0123456789abcdef0123456789abcdef01234567";
+  assert.deepEqual(describeSourceIdentity({ VITE_XRAY_SOURCE_COMMIT: commit, VITE_XRAY_SOURCE_CHANGED_FILES: "0" }),
+    { known: true, commit, clean: true, text: "Built from commit 0123456789ab, with no uncommitted changes." });
+  const diff = "f".repeat(64);
+  assert.deepEqual(describeSourceIdentity({ VITE_XRAY_SOURCE_COMMIT: commit, VITE_XRAY_SOURCE_CHANGED_FILES: "3", VITE_XRAY_SOURCE_DIFF_SHA256: diff }),
+    { known: true, commit, clean: false, text: "Built from commit 0123456789ab plus uncommitted changes in 3 files (changes SHA-256 ffffffffffff)." });
+  assert.equal(describeSourceIdentity({ VITE_XRAY_SOURCE_COMMIT: commit, VITE_XRAY_SOURCE_CHANGED_FILES: "1", VITE_XRAY_SOURCE_DIFF_SHA256: diff }).text,
+    "Built from commit 0123456789ab plus uncommitted changes in 1 file (changes SHA-256 ffffffffffff).");
+  for (const env of [{}, { VITE_XRAY_SOURCE_COMMIT: "not-a-commit" }, { VITE_XRAY_SOURCE_COMMIT: commit, VITE_XRAY_SOURCE_CHANGED_FILES: "2" }]) {
+    const label = describeSourceIdentity(env);
+    assert.equal(label.known, false, JSON.stringify(env));
+    assert.equal(label.text, "The source this copy was built from was not recorded (it was not built through the project's build wrapper).");
+  }
+});
