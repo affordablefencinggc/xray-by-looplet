@@ -222,7 +222,9 @@ if (isMain) {
       ...(fallback ? { noticeFrom: fallback.source === "parent" ? "the package that installs it: " + fallback.parent : fallback.source === "readme" ? "README licence section" + (licence === "MIT" ? " and the standard MIT text" : "") : "the standard MIT text" } : {}) })),
     assets: inventory.assets.map(({ dir, component, licence, files, notices }) => ({ dir, component, licence, files: files.length, notices })),
     publicFiles: inventory.publicServed, problems: inventory.problems }, null, 2) + "\n";
-  const targets = [["public/third-party-notices.txt", text], ["public/third-party-inventory.json", json]];
+  // The licence texts carry curly quotes and dashes. A development server sends .txt as text/plain with no charset, and a browser then
+  // reads UTF-8 as Windows-1252; a byte order mark makes every browser read the file as UTF-8 whatever the content type says.
+  const targets = [["public/third-party-notices.txt", "﻿" + text], ["public/third-party-inventory.json", json]];
   if (process.argv.includes("--check")) {
     const stale = targets.filter(([file, body]) => !existsSync(join(root, file)) || readFileSync(join(root, file), "utf8").replace(/\r\n/g, "\n") !== body);
     if (stale.length) { console.error("Third-party notices are not current: " + stale.map(([f]) => f).join(", ") + ". Run node scripts/licence-inventory.mjs."); process.exit(1); }

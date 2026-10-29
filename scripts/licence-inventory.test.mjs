@@ -125,3 +125,9 @@ test("Z-05 the notices shipped in public/ are current for this repository's lock
   assert.deepEqual(inventory.problems.filter((p) => /not accounted for/.test(p)), []);
   assert.deepEqual(inventory.problems.filter((p) => !p.startsWith("public/")), [], "every package is accounted for");
 });
+
+test("Z-05 the notices file starts with a UTF-8 byte order mark, so a browser reads its curly quotes and dashes as written whatever content type it is served with", () => {
+  const bytes = readFileSync(fileURLToPath(new URL("../public/third-party-notices.txt", import.meta.url)));
+  assert.deepEqual([...bytes.subarray(0, 3)], [0xef, 0xbb, 0xbf]);
+  assert.equal(bytes.subarray(3, 3 + 46).toString("utf8"), "X-Ray by Looplet: third-party software notices");
+});
