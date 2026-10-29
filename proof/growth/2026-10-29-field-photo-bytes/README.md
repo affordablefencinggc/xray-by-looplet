@@ -7,8 +7,10 @@ points raised there:
    Evidence that no longer exists proves nothing."
 3. "Copies issued before the fix fail closed. Say so in the README limits." This is now stated in the review-fixes README's limits.
 
-Branch `feature/field-photo-bytes`, from `ec6869a4` (the review fixes). Code commit `d3cb9d5b`. F-04, F-05 and F-11 are partial
-rows: the register status is the chief's call, and nothing here claims verified. Jev review is pending.
+Branch `feature/field-photo-bytes`, from `ec6869a4` (the review fixes). Code commits `d3cb9d5b` (the rule, the sentences and the
+tests) and `78a70f76` (the result notes). Merged with integration `3d714f1b` (wave 13a) at `e0e05f81`, where every run and gate
+below was made. F-04, F-05 and F-11 are partial rows: the register status is the chief's call, and nothing here claims verified.
+Jev review is pending.
 
 ## The change
 
@@ -88,7 +90,70 @@ code before the fix lists every expectation it misses.
    - "1 open and 0 closed observations" and "Observation O1 is high severity and still open."
 5. Reload: the same.
 
-RESULTS_PLACEHOLDER
+Each section's note now states the rule too, and the journey checks the three notes. For example, the punch list's: "A photo
+counts only while it is still in the project and this device holds its bytes, checked against its fingerprint; a task marked
+closed with no evidence that counts is counted as open."
+
+Runs, all on `e0e05f81`: this branch merged with integration `3d714f1b` (wave 13a), which did not change any construction file.
+- Green: `browser/photo-bytes.json`. **PASS**, 38 of 38 checks at each size, 9 captures each, 0 browser errors, `srcChanges`
+  empty (`runs-photo-bytes/`).
+- Expected red: `browser/photo-bytes-before-fix.json`. The three files this branch changes (`constructionForm.ts`,
+  `constructionIssueText.ts`, `ConstructionDraftResult.tsx`) were put back as integration `3d714f1b` has them; they are
+  byte-identical to `ec6869a4`. **FAIL**: 12 of 38 checks pass at each size and 26 fail, the same 26 at both sizes:
+  - the three notes;
+  - after the bytes changed, T9 is still closed with the photo line, and DSR-1 still counts the photo with its listed
+    fingerprint;
+  - after the photo is removed, and after a reload, T9 is still closed, DSR-1 counts 1 attachment, and O1 is closed ("0 open and 1
+    closed observations", with "the fingerprint stored when it was chosen is kept instead").
+
+  What passes there is what finding 6 already fixed: the photo check reports corrupt, and O1 is not closed on changed bytes.
+
+Captures read:
+- green desktop: 01 intact punch list, 02 intact daily reports, 03 and 04 after the bytes changed, 05 safety after the change, 08
+  safety after removal;
+- green tablet: 04 daily reports after the change, 06 punch list after removal, 08 safety after removal, 09 after reload;
+- expected red desktop: 08, where O1 reads "0 open and 1 closed", DSR-1 counts 1 attachment and T9 is closed after the photo was
+  removed.
+
+## Re-runs on the tip
+
+All on `e0e05f81`, unchanged unless said, headless at desktop 1280x800 and tablet 834x1112, 0 browser errors, `srcChanges` empty:
+- the finding 6 journey (`proof/growth/2026-10-29-field-review-fixes/browser/f06-f11-file-bytes-at-e0e05f81.json`): **PASS**, 4
+  checks at each size;
+- F-05 (`.../field-F-05/browser/f05-f04-photos-at-e0e05f81.json`): **PASS**, 6 checks at each size. Step 6 of this journey asserted
+  the old removed-photo sentences, so it was updated to the new sentences and counts (T9 counted open, DSR-1 0 attachments). Desktop
+  `06-photo-removed.png` read.
+- F-11 (`.../field-F-11/browser/f11-permit-records-at-e0e05f81.json`): **PASS**, 5 checks at each size. Desktop `03-confirmed.png`
+  read, with the new note.
+- F-02 (`.../field-F-02/browser/f02-rfi-register-at-e0e05f81.json`): **PASS**, 9 checks at each size. F-02 is verified, and this
+  branch changes two files it lists; see its README for the re-pin text. Tablet `05-result-superseded.png` read.
+- F-14 (`.../field-F-14/browser/f14-field-copies-at-e0e05f81.json`): **PASS**, 7 checks at each size.
+- F-06 (`.../field-F-06/browser/f06-release-records-at-e0e05f81.json`): **PASS**, 5 checks at each size.
+
+## Gates on `e0e05f81` (`gates/`)
+
+- `node scripts/run-src-tests.mjs`: 5426 tests, 5425 pass, 0 fail, 1 skipped, in 14 batches.
+- `npx tsc --noEmit`: exit 0. `npm run build`: exit 0.
+- Planning suites (assessment, audit-crosswalk, audit-reference-lock, evidence-paths, industry-work coordination): 34 pass, 0 fail.
+- `node scripts/proof-expiry.mjs --register`: 19 of 19 verified rows are current. Of the 48 ticked rows outside the pricing
+  package, 1 is expired: F-02, because `constructionForm.ts` and `ConstructionDraftResult.tsx` changed. It was re-run on the tip
+  (above).
+
+## Proposed register additions (for the chief)
+
+F-04, F-05 and F-11 are partial. Their packages' READMEs now end with a section for this change and the replacement wording (F-05's
+README holds F-04's too). In short:
+- F-04: "a photo counts only while it is in the project and this device holds its verified bytes; one removed or not verified is
+  reported and not counted as an attachment".
+- F-05: "a photo counts only while it is in the project and this device holds its verified bytes; a photo removed or not verified
+  is reported and not counted, and a task left with no evidence that counts is counted open".
+- F-11: "a photo no longer in the project, or one whose bytes this device does not hold verified, is said and the observation is
+  not closed".
+
+Code commits `d3cb9d5b` (rule, sentences, tests) and `78a70f76` (notes). Code: `src/studio/industries/construction/constructionForm.ts`;
+`src/studio/industries/construction/constructionIssueText.ts`; `src/studio/industries/construction/ConstructionDraftResult.tsx`;
+`src/studio/industries/construction/constructionPunchForm.test.ts`; `src/studio/industries/construction/constructionDsrForm.test.ts`;
+`src/studio/industries/construction/constructionSafetyForm.test.ts`. Proof: this README.
 
 ## Limits
 
