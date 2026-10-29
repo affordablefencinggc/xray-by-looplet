@@ -2,205 +2,205 @@ TAP version 13
 # Subtest: all 68 profiles are queued or assigned with disjoint worker ownership
 ok 1 - all 68 profiles are queued or assigned with disjoint worker ownership
   ---
-  duration_ms: 2.1529
+  duration_ms: 0.8668
   type: 'test'
   ...
 # Subtest: rejects nested and duplicate ownership instead of allowing competing writers
 ok 2 - rejects nested and duplicate ownership instead of allowing competing writers
   ---
-  duration_ms: 0.861
+  duration_ms: 0.3298
   type: 'test'
   ...
 # Subtest: report keeps exact reviewed state, tick and evidence references
 ok 3 - report keeps exact reviewed state, tick and evidence references
   ---
-  duration_ms: 2.1791
+  duration_ms: 1.0803
   type: 'test'
   ...
 # Subtest: missing, duplicate, unknown and falsely checked requirements fail closed
 ok 4 - missing, duplicate, unknown and falsely checked requirements fail closed
   ---
-  duration_ms: 0.6752
+  duration_ms: 0.2781
   type: 'test'
   ...
 # Subtest: an unchecked recorded assessment is never promoted to checked
 ok 5 - an unchecked recorded assessment is never promoted to checked
   ---
-  duration_ms: 0.1933
+  duration_ms: 0.0893
   type: 'test'
   ...
 # Subtest: planned rows are accepted only while unchecked and planning code is collected
 ok 6 - planned rows are accepted only while unchecked and planning code is collected
   ---
-  duration_ms: 1.1993
+  duration_ms: 0.5723
   type: 'test'
   ...
 # Subtest: audit crosswalk covers every generated audit reference exactly once
 ok 7 - audit crosswalk covers every generated audit reference exactly once
   ---
-  duration_ms: 2.3693
+  duration_ms: 1.3282
   type: 'test'
   ...
 # Subtest: every audit note separates direct matches, related scope, and uncovered acceptance
 ok 8 - every audit note separates direct matches, related scope, and uncovered acceptance
   ---
-  duration_ms: 0.7259
+  duration_ms: 0.6797
   type: 'test'
   ...
 # Subtest: audit references are grouped by their actual acceptance scope
 ok 9 - audit references are grouped by their actual acceptance scope
   ---
-  duration_ms: 2.9082
+  duration_ms: 2.0862
   type: 'test'
   ...
 # Subtest: compound findings are not marked direct when their complete acceptance remains uncovered
 ok 10 - compound findings are not marked direct when their complete acceptance remains uncovered
   ---
-  duration_ms: 0.1555
+  duration_ms: 0.1326
   type: 'test'
   ...
 # Subtest: compound crosswalk links stay related when their whole acceptance remains uncovered
 ok 11 - compound crosswalk links stay related when their whole acceptance remains uncovered
   ---
-  duration_ms: 0.2177
+  duration_ms: 0.2155
   type: 'test'
   ...
 # Subtest: uncovered audit acceptance keeps its missing evidence and construction-stage details explicit
 ok 12 - uncovered audit acceptance keeps its missing evidence and construction-stage details explicit
   ---
-  duration_ms: 0.2028
+  duration_ms: 0.2053
   type: 'test'
   ...
 # Subtest: compound audit acceptance remains explicit in each mapped finding
 ok 13 - compound audit acceptance remains explicit in each mapped finding
   ---
-  duration_ms: 6.2794
+  duration_ms: 6.6018
   type: 'test'
   ...
 # Subtest: the five positive audit observations are mapped as strengths, not implementation claims
 ok 14 - the five positive audit observations are mapped as strengths, not implementation claims
   ---
-  duration_ms: 0.2269
+  duration_ms: 0.2293
   type: 'test'
   ...
 # Subtest: the current catalogue source contains the counts used by the generated A–Z
 ok 15 - the current catalogue source contains the counts used by the generated A–Z
   ---
-  duration_ms: 0.0885
+  duration_ms: 0.0851
   type: 'test'
   ...
 # Subtest: checklist summary counts match the item-level reviewed states
 ok 16 - checklist summary counts match the item-level reviewed states
   ---
-  duration_ms: 1.4983
+  duration_ms: 0.9583
   type: 'test'
   ...
 # Subtest: current checklist reconciliation prose matches assessed states and checked rows
 ok 17 - current checklist reconciliation prose matches assessed states and checked rows
   ---
-  duration_ms: 0.4766
+  duration_ms: 0.4507
   type: 'test'
   ...
 # Subtest: generated crosswalk preserves catalogue requirement IDs and assessment states
 ok 18 - generated crosswalk preserves catalogue requirement IDs and assessment states
   ---
-  duration_ms: 0.7162
+  duration_ms: 0.8875
   type: 'test'
   ...
 # Subtest: document rows without current row-specific evidence stay not-assessed
 ok 19 - document rows without current row-specific evidence stay not-assessed
   ---
-  duration_ms: 0.5618
+  duration_ms: 0.6906
   type: 'test'
   ...
 # Subtest: A–Z requirement and profile IDs stay aligned across JSON, CSV, and HTML
 ok 20 - A–Z requirement and profile IDs stay aligned across JSON, CSV, and HTML
   ---
-  duration_ms: 5.1348
+  duration_ms: 4.2271
   type: 'test'
   ...
 # Subtest: report explains direct, related, and uncovered audit scope separately
 ok 21 - report explains direct, related, and uncovered audit scope separately
   ---
-  duration_ms: 0.2011
+  duration_ms: 0.1608
   type: 'test'
   ...
 # Subtest: generated A–Z report keeps all rows and displays only reviewed verified ticks
 ok 22 - generated A–Z report keeps all rows and displays only reviewed verified ticks
   ---
-  duration_ms: 0.6747
+  duration_ms: 0.4519
   type: 'test'
   ...
 # Subtest: normalization stabilizes line endings and Unicode composition without stripping wording
 ok 23 - normalization stabilizes line endings and Unicode composition without stripping wording
   ---
-  duration_ms: 1.4871
+  duration_ms: 0.5123
   type: 'test'
   ...
 # Subtest: the lock records anchor, position, and hashes without copying audit text
 ok 24 - the lock records anchor, position, and hashes without copying audit text
   ---
-  duration_ms: 2.9475
+  duration_ms: 1.1681
   type: 'test'
   ...
 # Subtest: an unchanged audit verifies despite CRLF and harmless spacing differences
 ok 25 - an unchanged audit verifies despite CRLF and harmless spacing differences
   ---
-  duration_ms: 1.1519
+  duration_ms: 0.4035
   type: 'test'
   ...
 # Subtest: edited or reordered acceptance text fails at the affected positions
 ok 26 - edited or reordered acceptance text fails at the affected positions
   ---
-  duration_ms: 0.4004
+  duration_ms: 0.1942
   type: 'test'
   ...
 # Subtest: missing anchors and changed reference ordering fail closed
 ok 27 - missing anchors and changed reference ordering fail closed
   ---
-  duration_ms: 0.2582
+  duration_ms: 0.1341
   type: 'test'
   ...
 # Subtest: incomplete or duplicated item positions fail closed
 ok 28 - incomplete or duplicated item positions fail closed
   ---
-  duration_ms: 0.4951
+  duration_ms: 0.2589
   type: 'test'
   ...
 # Subtest: a lifecycle acceptance paragraph is locked separately from the numbered stage list
 ok 29 - a lifecycle acceptance paragraph is locked separately from the numbered stage list
   ---
-  duration_ms: 0.7248
+  duration_ms: 0.3984
   type: 'test'
   ...
 # Subtest: every path a register row names resolves on disk
 ok 30 - every path a register row names resolves on disk
   ---
-  duration_ms: 81.7466
+  duration_ms: 50.061
   type: 'test'
   ...
 # Subtest: every checked register row names both code and evidence
 ok 31 - every checked register row names both code and evidence
   ---
-  duration_ms: 0.3833
+  duration_ms: 0.3513
   type: 'test'
   ...
 # Subtest: the gate passes a complete register and fails closed on a missing path
 ok 32 - the gate passes a complete register and fails closed on a missing path
   ---
-  duration_ms: 0.5952
+  duration_ms: 0.6127
   type: 'test'
   ...
 # Subtest: the gate fails closed when a checked row names no evidence
 ok 33 - the gate fails closed when a checked row names no evidence
   ---
-  duration_ms: 0.1628
+  duration_ms: 0.1826
   type: 'test'
   ...
 # Subtest: the gate fails closed when a checked row names an untracked path
 ok 34 - the gate fails closed when a checked row names an untracked path
   ---
-  duration_ms: 0.2588
+  duration_ms: 0.2454
   type: 'test'
   ...
 1..34
@@ -211,5 +211,5 @@ ok 34 - the gate fails closed when a checked row names an untracked path
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 235.355
+# duration_ms 156.41
 planning exit 0
