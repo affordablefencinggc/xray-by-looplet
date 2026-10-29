@@ -1,0 +1,138 @@
+{
+  "schema": "xray.plan-trace-discovery/v1",
+  "baseUrl": "http://127.0.0.1:8139/",
+  "mode": "green",
+  "startedAt": "2026-10-29T13:34:24.573Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "87ddeac021b0bb5ea55ac36afb8cec471dff8984",
+    "srcChanges": ""
+  },
+  "input": "Playwright real mouse clicks; console messages and network requests recorded",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "first-request-is-discovery",
+          "pass": true,
+          "requests": [
+            {
+              "page": null,
+              "scales": null,
+              "status": 200
+            }
+          ]
+        },
+        {
+          "id": "plan-sheet-found-and-built",
+          "pass": true,
+          "selection": {
+            "mode": "automatic",
+            "page": 2,
+            "checkedPages": 1,
+            "traceablePages": 1,
+            "failedPages": 0,
+            "sheets": 2,
+            "withoutScale": 1,
+            "planSheets": [
+              {
+                "page": 2,
+                "wallRuns": 8
+              }
+            ]
+          },
+          "wallRuns": 8
+        },
+        {
+          "id": "viewer-shows-the-model-for-sheet-2",
+          "pass": true,
+          "liveStatus": "automatic-approximate",
+          "emptyShown": false,
+          "heading": "Untitled project Synthetic-Cover-Then-Plan.pdf · Plan sheet 2 of 2 Source page 1 2 No wall could be framed Interactive 3D 2D source lines Regenerate from current PDF"
+        },
+        {
+          "id": "zero-console-errors",
+          "pass": true,
+          "consoleErrors": []
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800/01-cover-then-plan-builds.png",
+          "label": "A PDF whose sheet 1 is a cover: Visualise finds the plan on sheet 2 and builds the model, nothing locked",
+          "width": 1280,
+          "height": 800,
+          "sha256": "80069288906b3ec5e3d5babcc29dc2eae55d48a076158dd9a8759ef721736159"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "first-request-is-discovery",
+          "pass": true,
+          "requests": [
+            {
+              "page": null,
+              "scales": null,
+              "status": 200
+            }
+          ]
+        },
+        {
+          "id": "plan-sheet-found-and-built",
+          "pass": true,
+          "selection": {
+            "mode": "automatic",
+            "page": 2,
+            "checkedPages": 1,
+            "traceablePages": 1,
+            "failedPages": 0,
+            "sheets": 2,
+            "withoutScale": 1,
+            "planSheets": [
+              {
+                "page": 2,
+                "wallRuns": 8
+              }
+            ]
+          },
+          "wallRuns": 8
+        },
+        {
+          "id": "viewer-shows-the-model-for-sheet-2",
+          "pass": true,
+          "liveStatus": "automatic-approximate",
+          "emptyShown": false,
+          "heading": "Untitled project Synthetic-Cover-Then-Plan.pdf · Plan sheet 2 of 2 Source page 1 2 No wall could be framed Interactive 3D 2D source lines Regenerate from current PDF"
+        },
+        {
+          "id": "zero-console-errors",
+          "pass": true,
+          "consoleErrors": []
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112/01-cover-then-plan-builds.png",
+          "label": "A PDF whose sheet 1 is a cover: Visualise finds the plan on sheet 2 and builds the model, nothing locked",
+          "width": 834,
+          "height": 1112,
+          "sha256": "a73ad65e5396ecb4522f36826df56f139f066078eba68f72fd017461d433aefa"
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-10-29T13:35:53.854Z"
+}

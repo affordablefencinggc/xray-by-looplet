@@ -121,7 +121,7 @@ export function ConstructionDraftResult({ result }: { result: ConstructionFormRe
         {result.siteSafety.observationPhotos.map((entry) => <li key={`photo-${entry.observationId}`} data-observation-photo-row={entry.observationId}>Observation {entry.observationId} was closed with stored photo {entry.name} (fingerprint {entry.sha256.slice(0, 12)}...).</li>)}
       </ul>}
       {issueList(result.siteSafety.issues)}
-      <p className="industry-note">A permit resting on its document covers work only while that document is confirmed current in the project and unchanged. A permit covers its first and last day. An observation closes only with a hashed evidence file. An open high-severity observation is always reported. This compares the records you typed; it does not assess safety or judge any condition.</p>
+      <p className="industry-note">A permit resting on its document covers work only while that document is confirmed current in the project and unchanged. A permit covers its first and last day. An observation closes only with a hashed evidence file; a photo chosen from this project counts only while it is still in the project and this device holds its bytes, checked against its fingerprint. An open high-severity observation is always reported. This compares the records you typed; it does not assess safety or judge any condition.</p>
     </div>}
 
     {result.progressClaims && <div data-construction-section="progress-claims">
@@ -213,7 +213,7 @@ export function ConstructionDraftResult({ result }: { result: ConstructionFormRe
       </table></div>
       {result.dailySiteReports.photos.length > 0 && <ul data-dsr-photos="true">{result.dailySiteReports.photos.map((photo, index) => <li key={`${photo.reportId}-${index}`}>Report {photo.reportId}: stored photo {photo.name} (fingerprint {photo.sha256.slice(0, 12)}...), captured {photo.capturedAt}.</li>)}</ul>}
       {issueList(result.dailySiteReports.issues)}
-      <p className="industry-note">An attachment linked to a stored photo takes its file name and fingerprint from the photo kept in this project. Labour hours are workers times hours each, and all hours are added in exact hundredths. Weather hours lost is Unknown unless the author stated it, and is never filled in from a forecast. An attachment's date is the date as written in its own time zone. This is a record of what you typed, not a verified progress or safety statement.</p>
+      <p className="industry-note">An attachment linked to a stored photo takes its file name and fingerprint from the photo kept in this project, and counts only while that photo is still in the project and this device holds its bytes, checked against its fingerprint. Labour hours are workers times hours each, and all hours are added in exact hundredths. Weather hours lost is Unknown unless the author stated it, and is never filled in from a forecast. An attachment's date is the date as written in its own time zone. This is a record of what you typed, not a verified progress or safety statement.</p>
     </div>}
 
     {result.punchList && <div data-construction-section="punch-list">
@@ -224,7 +224,7 @@ export function ConstructionDraftResult({ result }: { result: ConstructionFormRe
         {result.punchList.photos.map((photo, index) => <li key={`photo-${photo.taskId}-${index}`} data-punch-photo={photo.taskId}>Task {photo.taskId} was closed with stored photo {photo.name} (fingerprint {photo.sha256.slice(0, 12)}...), captured {photo.capturedAt}.</li>)}
       </ul>}
       {issueList(result.punchList.issues)}
-      <p className="industry-note">A task closes only with who closed it, when, and at least one piece of evidence with its fingerprint: a photo kept in this project, or a typed fingerprint. A located task's point is the mark drawn on the drawing issue, in the drawing's own page units. A task due on the as-of date is not overdue. Closure is a recorded claim: this does not check that the evidence shows the defect is fixed.</p>
+      <p className="industry-note">A task closes only with who closed it, when, and at least one piece of evidence with its fingerprint: a photo kept in this project, or a typed fingerprint. A photo counts only while it is still in the project and this device holds its bytes, checked against its fingerprint; a task marked closed with no evidence that counts is counted as open. A located task's point is the mark drawn on the drawing issue, in the drawing's own page units. A task due on the as-of date is not overdue. Closure is a recorded claim: this does not check that the evidence shows the defect is fixed.</p>
     </div>}
 
     {!result.rfiRegister && !result.submittalRegister && !result.inspectionTestPlan && !result.asBuiltMarkup && !result.deliveryReceiving && !result.crewTimesheets && !result.siteSafety && !result.progressClaims && !result.temporaryWorksAndLifts && !result.offlinePackage && !result.syncConflicts && !result.dailySiteReports && !result.punchList && <p className="industry-note">Nothing entered yet. Fill in a row above and press Calculate construction draft.</p>}

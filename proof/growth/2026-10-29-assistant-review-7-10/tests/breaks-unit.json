@@ -1,0 +1,90 @@
+{
+  "tip": "56f4f98422cc9de7a623c183be69e806744f1833",
+  "results": [
+    {
+      "kind": "unit",
+      "tag": null,
+      "file": "src/studio/assistant/usageCost.ts",
+      "what": "the byte bound is the old estimate (characters / 4)",
+      "test": "src/studio/assistant/capBound.test.ts",
+      "red": true,
+      "said": "finding 10, the review's input: estimated at 26,544 and counted at 26,545 by the provider, the cap of 30,000 still holds"
+    },
+    {
+      "kind": "unit",
+      "tag": null,
+      "file": "src/studio/assistant/usageCost.ts",
+      "what": "the declarations are not counted a second time",
+      "test": "src/studio/assistant/capBound.test.ts",
+      "red": true,
+      "said": "the bound counts the declarations twice and adds the framing allowance; images make it not guaranteed"
+    },
+    {
+      "kind": "unit",
+      "tag": null,
+      "file": "src/studio/assistant/usageCost.ts",
+      "what": "no framing allowance",
+      "test": "src/studio/assistant/capBound.test.ts",
+      "red": true,
+      "said": "the bound counts the declarations twice and adds the framing allowance; images make it not guaranteed"
+    },
+    {
+      "kind": "unit",
+      "tag": null,
+      "file": "src/lib/assistantAi.server.ts",
+      "what": "Gemini's count is not asked for",
+      "test": "src/lib/assistantAi.server.test.ts",
+      "red": true,
+      "said": "finding 10: with a cap, Gemini counts the input first and the answer may use only what the cap leaves after that count"
+    },
+    {
+      "kind": "unit",
+      "tag": null,
+      "file": "src/lib/assistantAi.server.ts",
+      "what": "the limit sentence is not counted on top of Gemini's count",
+      "test": "src/lib/assistantAi.server.test.ts",
+      "red": true,
+      "said": "finding 10: with a cap, Gemini counts the input first and the answer may use only what the cap leaves after that count"
+    },
+    {
+      "kind": "unit",
+      "tag": null,
+      "file": "src/studio/assistant/rejectionJournal.ts",
+      "what": "the retry keeps the stale task instead of reading it again",
+      "test": "src/studio/assistant/rejectionJournal.test.ts",
+      "red": true,
+      "said": "finding 7: after a compare-and-swap conflict the task is read again and the rejection is recorded on top of the other window's event"
+    },
+    {
+      "kind": "unit",
+      "tag": null,
+      "file": "src/studio/assistant/rejectionJournal.ts",
+      "what": "a rejection another window recorded is recorded again",
+      "test": "src/studio/assistant/rejectionJournal.test.ts",
+      "red": true,
+      "said": "a rejection another window already recorded is not recorded twice"
+    },
+    {
+      "kind": "unit",
+      "tag": null,
+      "file": "src/studio/assistant/rejectionJournal.ts",
+      "what": "records that cannot be read are reported as no task",
+      "test": "src/studio/assistant/rejectionJournal.test.ts",
+      "red": true,
+      "said": "task records that cannot be read are not reported as 'no task'"
+    },
+    {
+      "kind": "unit",
+      "tag": null,
+      "file": "src/studio/assistant/rejectionJournal.ts",
+      "what": "the found-but-not-recorded case says the task is not on this device",
+      "test": "src/studio/assistant/rejectionJournal.test.ts",
+      "red": true,
+      "said": "finding 7: a conflict on every attempt ends after a bounded number of tries, and says the task was found but the rejection could not be recorded"
+    }
+  ],
+  "summary": {
+    "breaks": 9,
+    "red": 9
+  }
+}
