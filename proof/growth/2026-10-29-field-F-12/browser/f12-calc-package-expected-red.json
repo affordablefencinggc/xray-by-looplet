@@ -1,0 +1,73 @@
+{
+  "schema": "xray.field.f12-calc-package/v1",
+  "baseUrl": "http://127.0.0.1:8137/",
+  "startedAt": "2026-10-29T08:22:11.404Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "f5e4196197fb2158301e64efd71fc1aeecdd1a8c",
+    "srcChanges": "M src/studio/industries/construction/constructionForm.ts"
+  },
+  "fixture": "Synthetic-TW1-Propping-Calcs.svg: a synthetic SVG written by this script and imported through the app's own import function; no customer document.",
+  "input": "Playwright locator clicks (trusted mouse events), typing and native select choice; installed Chrome, headless, a fresh on-disk profile per run.",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "synthetic-fixture-imported",
+          "pass": true,
+          "file": "Synthetic-TW1-Propping-Calcs.svg"
+        },
+        {
+          "id": "package-registered-needs-review",
+          "pass": true,
+          "title": "TW-1 propping calculations",
+          "type": "Engineering report"
+        },
+        {
+          "id": "item-linked-by-choice",
+          "pass": true,
+          "options": [
+            "Not linked",
+            "TW-1 propping calculations - Synthetic-TW1-Propping-Calcs.svg (needs review)"
+          ]
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-f12-calc-package-expected-red/desktop-1280x800/01-package-registered.png",
+          "label": "Project > Supporting documents: the synthetic calculation package added as an Engineering report, Needs review",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 70359,
+          "sha256": "3632a92dd3572f406420b8155749d8bcb573d3ce7b90a5348bcab3ae78dee309",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-f12-calc-package-expected-red/desktop-1280x800/02-item-linked.png",
+          "label": "Temporary works item TW-1 with its calculation package chosen from the project's supporting documents",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 117566,
+          "sha256": "0eb0522148331703b7ea696e7a8f9dc71f60e24d056c7189eb07d46d24ddb215",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "completedAt": "2026-10-29T08:22:20.445Z",
+  "result": "FAIL",
+  "failure": "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    'TW-1',\n    'TW-1 propping calculations (Synthetic-TW1-Propping-Calcs.svg)',"
+}

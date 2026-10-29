@@ -144,7 +144,18 @@ export function ConstructionDraftResult({ result }: { result: ConstructionFormRe
         </tr>)}</tbody>
       </table></div>}
       {issueList(result.temporaryWorksAndLifts.issues)}
-      <p className="industry-note">Hook load is the load plus rigging plus hook block, added in exact grams. Capacity is read from the chart at the first radius at or beyond the planned radius, never interpolated, so it errs towards the lower figure. A hook load equal to the capacity is within it. This compares the figures you typed; it is not a lift plan or an engineering check.</p>
+      {result.temporaryWorksAndLifts.packages.length > 0 && <div className="industry-table-wrap" tabIndex={0} role="region" aria-label="Calculation packages table"><table>
+        <caption>Each temporary works item and the calculation package it relies on</caption>
+        <thead><tr><th>Item</th><th>Calculation package</th><th>In the project</th><th>Status</th></tr></thead>
+        <tbody>{result.temporaryWorksAndLifts.packages.map((row) => <tr key={row.itemId} data-tw-package={row.itemId} data-tw-package-status={row.status}>
+          <td>{row.itemId}</td>
+          <td>{row.title ?? "None linked"}{row.fileName ? ` (${row.fileName})` : ""}</td>
+          <td>{row.reviewState === null ? "-" : row.reviewState === "confirmed-current" ? "Confirmed current" : row.reviewState === "superseded" ? "Older evidence" : "Needs review"}</td>
+          <td>{row.status === "checked" ? "Checked: confirmed current, file unchanged" : row.status === "not-linked" ? "Not linked" : row.status === "missing" ? "No longer in the project" : row.status === "not-reviewed" ? "Not yet confirmed" : row.status === "superseded" ? "Older evidence" : "File changed"}</td>
+        </tr>)}</tbody>
+      </table></div>}
+      {result.temporaryWorksAndLifts.packages.length > 0 && <div data-tw-package-issues="true">{issueList(result.temporaryWorksAndLifts.packageIssues)}</div>}
+      <p className="industry-note">A calculation package is read from the project's supporting documents: it counts as checked only when the operator has confirmed it current there and the file still has the fingerprint it was registered with. Nothing here reads or checks the calculations themselves. Hook load is the load plus rigging plus hook block, added in exact grams. Capacity is read from the chart at the first radius at or beyond the planned radius, never interpolated, so it errs towards the lower figure. A hook load equal to the capacity is within it. This compares the figures you typed; it is not a lift plan or an engineering check.</p>
     </div>}
 
     {result.offlinePackage && <div data-construction-section="offline-package">

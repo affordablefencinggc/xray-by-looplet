@@ -11,6 +11,7 @@ import {
   type ConstructionForm,
 } from "./constructionForm.ts";
 import { constructionIssueSentence } from "./constructionIssueText.ts";
+import { EMPTY_PROJECT_RECORDS, industryProjectRecordsFrom, type IndustryProjectRecords, type ProjectSupportingDocument } from "../projectRecords.ts";
 
 const item = (over = {}) => ({ ...createEmptyConstructionTwItem(), itemId: "TW-1", description: "Slab edge propping", designedBy: "Designer", checkedBy: "Checker", approvedBy: "Engineer", approvedOn: "2026-10-18", inUseFrom: "2026-10-20", ...over });
 const crane = (over = {}) => ({ ...createEmptyConstructionTwCrane(), craneId: "C1", ...over });
@@ -104,4 +105,69 @@ test("each temporary works and lift issue reads as one plain sentence", () => {
   assert.equal(constructionIssueSentence({ kind: "lift-for-unknown-crane", liftId: "L2", craneId: "C9" }), "Lift L2 uses crane C9, which is not in the list of cranes. It has no capacity to compare against.");
   assert.equal(constructionIssueSentence({ kind: "radius-beyond-chart", liftId: "L1", radiusM: 31 }), "Lift L1 is at 31 m, beyond the last radius on the crane's load chart. No capacity is assumed.");
   assert.equal(constructionIssueSentence({ kind: "lift-over-capacity", liftId: "L1", hookLoadKg: 4001, capacityKg: 4000 }), "Lift L1 has a hook load of 4001 kg, over the 4000 kg the chart gives.");
+});
+
+// F-12: a temporary works item links to its calculation package in the project's supporting documents.
+const SHA = "c".repeat(64);
+const pkg = (over: Partial<ProjectSupportingDocument> = {}): ProjectSupportingDocument => ({
+  entryId: "sup-1", documentId: "doc-calc", title: "TW-1 propping calculations", type: "engineering-report", reviewState: "confirmed-current",
+  sha256: SHA, fileName: "Synthetic-TW1-Calcs.pdf", fileMatches: true, ...over,
+});
+const withPackages = (...packages: ProjectSupportingDocument[]): IndustryProjectRecords => ({ ...EMPTY_PROJECT_RECORDS, supportingDocuments: packages });
+const linkedItem = (over = {}) => item({ calcPackageEntryId: "sup-1", ...over });
+
+test("F-12: an item linked to a confirmed-current package whose file still matches is checked, and the engine's own findings are unchanged", () => {
+  const result = calculateConstructionForm(form({ twItems: [linkedItem()] }), withPackages(pkg()));
+  assert.deepEqual(result.temporaryWorksAndLifts!.packages, [{
+    itemId: "TW-1", entryId: "sup-1", title: "TW-1 propping calculations", type: "engineering-report", reviewState: "confirmed-current",
+    fileName: "Synthetic-TW1-Calcs.pdf", sha256: SHA, status: "checked",
+  }]);
+  assert.deepEqual(result.temporaryWorksAndLifts!.packageIssues, []);
+  assert.deepEqual(result.temporaryWorksAndLifts!.issues, []);
+});
+
+test("F-12: no package, a package not yet reviewed, one marked older, a changed file and a removed entry are each reported", () => {
+  const cases: Array<[IndustryProjectRecords, Record<string, unknown>, Record<string, unknown>, string]> = [
+    [withPackages(pkg()), { calcPackageEntryId: "" }, { kind: "no-calculation-package", itemId: "TW-1" }, "not-linked"],
+    [withPackages(pkg({ reviewState: "needs-review" })), {}, { kind: "calculation-package-not-reviewed", itemId: "TW-1", title: "TW-1 propping calculations" }, "not-reviewed"],
+    [withPackages(pkg({ reviewState: "superseded" })), {}, { kind: "calculation-package-superseded", itemId: "TW-1", title: "TW-1 propping calculations" }, "superseded"],
+    [withPackages(pkg({ fileMatches: false })), {}, { kind: "calculation-package-file-changed", itemId: "TW-1", title: "TW-1 propping calculations" }, "file-changed"],
+    [withPackages(), {}, { kind: "calculation-package-missing", itemId: "TW-1", entryId: "sup-1" }, "missing"],
+    [EMPTY_PROJECT_RECORDS, {}, { kind: "calculation-package-missing", itemId: "TW-1", entryId: "sup-1" }, "missing"],
+  ];
+  for (const [records, over, expected, status] of cases) {
+    const result = calculateConstructionForm(form({ twItems: [linkedItem(over)] }), records);
+    assert.deepEqual(result.temporaryWorksAndLifts!.packageIssues, [expected], status);
+    assert.equal(result.temporaryWorksAndLifts!.packages[0].status, status);
+    assert.deepEqual(result.temporaryWorksAndLifts!.issues, [], "package findings are kept apart from the engine's");
+  }
+});
+
+test("F-12: each calculation package finding reads as one plain sentence", () => {
+  assert.equal(constructionIssueSentence({ kind: "no-calculation-package", itemId: "TW-1" }), "Temporary works item TW-1 has no calculation package linked from the project's supporting documents.");
+  assert.equal(constructionIssueSentence({ kind: "calculation-package-not-reviewed", itemId: "TW-1", title: "TW-1 propping calculations" }), "Temporary works item TW-1 relies on TW-1 propping calculations, which is not yet confirmed as current in the project's supporting documents.");
+  assert.equal(constructionIssueSentence({ kind: "calculation-package-superseded", itemId: "TW-1", title: "TW-1 propping calculations" }), "Temporary works item TW-1 relies on TW-1 propping calculations, which is marked as older evidence in the project's supporting documents.");
+  assert.equal(constructionIssueSentence({ kind: "calculation-package-file-changed", itemId: "TW-1", title: "TW-1 propping calculations" }), "Temporary works item TW-1 relies on TW-1 propping calculations, but the file in the project no longer matches the fingerprint recorded when it was registered.");
+  assert.equal(constructionIssueSentence({ kind: "calculation-package-missing", itemId: "TW-1", entryId: "sup-1" }), "Temporary works item TW-1 was linked to a calculation package that is no longer in the project's supporting documents.");
+});
+
+test("F-12: the project records list supporting documents with their review state and whether the file still matches", () => {
+  const records = industryProjectRecordsFrom({
+    documents: [{ id: "doc-calc", name: "Synthetic-TW1-Calcs.pdf", sha256: SHA }, { id: "doc-old", name: "Synthetic-old.pdf", sha256: "d".repeat(64) }],
+    supportingDocumentRegister: { schemaVersion: 1, requirements: [], entries: [
+      { id: "sup-1", documentId: "doc-calc", sourceSha256: SHA, type: "engineering-report", title: "TW-1 propping calculations", reviewState: "confirmed-current", scope: { kind: "project" }, drawingReferences: [], note: "" },
+      { id: "sup-2", documentId: "doc-old", sourceSha256: "e".repeat(64), type: "other", title: "Old", reviewState: "needs-review", scope: { kind: "project" }, drawingReferences: [], note: "" },
+      { id: "sup-3", documentId: "doc-gone", sourceSha256: SHA, type: "other", title: "Gone", reviewState: "confirmed-current", scope: { kind: "project" }, drawingReferences: [], note: "" },
+    ] },
+  });
+  assert.deepEqual(records.supportingDocuments.map((entry) => [entry.entryId, entry.fileName, entry.fileMatches, entry.reviewState]), [
+    ["sup-1", "Synthetic-TW1-Calcs.pdf", true, "confirmed-current"], ["sup-2", "Synthetic-old.pdf", false, "needs-review"], ["sup-3", null, false, "confirmed-current"],
+  ]);
+});
+
+test("F-12: an older draft without package links opens unlinked", () => {
+  const { calcPackageEntryId, ...older } = createEmptyConstructionTwItem();
+  void calcPackageEntryId;
+  const parsed = constructionFormSchema.parse({ ...createEmptyConstructionForm(), twItems: [older] });
+  assert.equal(parsed.twItems[0].calcPackageEntryId, "");
 });

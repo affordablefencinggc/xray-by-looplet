@@ -1,0 +1,125 @@
+✔ a checked, approved item and a lift within capacity raise nothing; capacity is read at the first radius at or beyond the lift (10.6739ms)
+✔ a hook load equal to the capacity is within it, one gram more is over, and decimal kilograms do not drift (0.6481ms)
+✔ a radius beyond the chart and an unknown crane give no capacity, never a guess (0.7184ms)
+✔ an item with no checker, the designer as checker, no approval, or approval after first use is reported (1.1074ms)
+✔ bad values are refused in plain words naming the row and field (4.3704ms)
+✔ blank rows are skipped and an older saved draft without these fields still opens (0.4306ms)
+✔ each temporary works and lift issue reads as one plain sentence (0.5796ms)
+✖ F-12: an item linked to a confirmed-current package whose file still matches is checked, and the engine's own findings are unchanged (0.666ms)
+✖ F-12: no package, a package not yet reviewed, one marked older, a changed file and a removed entry are each reported (0.238ms)
+✖ F-12: each calculation package finding reads as one plain sentence (0.7116ms)
+✖ F-12: the project records list supporting documents with their review state and whether the file still matches (0.1804ms)
+✖ F-12: an older draft without package links opens unlinked (0.2143ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 7
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 202.1597
+
+✖ failing tests:
+
+test at src\studio\industries\construction\constructionTempWorksForm.test.ts:119:1
+✖ F-12: an item linked to a confirmed-current package whose file still matches is checked, and the engine's own findings are unchanged (0.666ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "calcPackageEntryId"
+      ],
+      "path": [
+        "twItems",
+        0
+      ],
+      "message": "Unrecognized key: \"calcPackageEntryId\""
+    }
+  ]
+      at calculateConstructionForm (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/constructionForm.ts:416:41)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/constructionTempWorksForm.test.ts:120:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\construction\constructionTempWorksForm.test.ts:129:1
+✖ F-12: no package, a package not yet reviewed, one marked older, a changed file and a removed entry are each reported (0.238ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "calcPackageEntryId"
+      ],
+      "path": [
+        "twItems",
+        0
+      ],
+      "message": "Unrecognized key: \"calcPackageEntryId\""
+    }
+  ]
+      at calculateConstructionForm (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/constructionForm.ts:416:41)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/constructionTempWorksForm.test.ts:139:20)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\construction\constructionTempWorksForm.test.ts:146:1
+✖ F-12: each calculation package finding reads as one plain sentence (0.7116ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'no-calculation-package (itemId: TW-1)'
+  - "Temporary works item TW-1 has no calculation package linked from the project's supporting documents."
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/constructionTempWorksForm.test.ts:147:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'no-calculation-package (itemId: TW-1)',
+    expected: "Temporary works item TW-1 has no calculation package linked from the project's supporting documents.",
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\industries\construction\constructionTempWorksForm.test.ts:154:1
+✖ F-12: the project records list supporting documents with their review state and whether the file still matches (0.1804ms)
+  TypeError: Cannot read properties of undefined (reading 'map')
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/constructionTempWorksForm.test.ts:163:48)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\construction\constructionTempWorksForm.test.ts:168:1
+✖ F-12: an older draft without package links opens unlinked (0.2143ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  undefined !== ''
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/constructionTempWorksForm.test.ts:172:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: '',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

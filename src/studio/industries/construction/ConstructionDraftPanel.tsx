@@ -51,6 +51,7 @@ export function ConstructionDraftPanel({ value, onChange, disabled, projectRecor
   const records = projectRecords ?? EMPTY_PROJECT_RECORDS;
   const registered = records.drawings.flatMap((drawing) => drawing.revisions.map((revision) => ({ drawing, revision })));
   const takeoffItems = records.takeoff?.items ?? [];
+  const supportingDocuments = records.supportingDocuments;
   const prefix = useId();
   const [openError, setOpenError] = useState("");
   const openIssue = (documentId: string) => {
@@ -532,6 +533,9 @@ export function ConstructionDraftPanel({ value, onChange, disabled, projectRecor
 
     <fieldset disabled={disabled}>
       <legend>Temporary works and crane lifts</legend>
+      <p className="industry-note" data-tw-package-note="true">{supportingDocuments.length > 0
+        ? `Link each temporary works item to its calculation package among the ${supportingDocuments.length} ${supportingDocuments.length === 1 ? "document" : "documents"} in this project's supporting documents; a package counts as checked only once it is confirmed current there and its file is unchanged.`
+        : "This project has no supporting documents yet. Add the calculation package under Project, Supporting documents, to link it here."}</p>
       <p className="industry-note">List each temporary works item with who designed, checked and approved it and when it is first relied on; leave the checker and approval blank if there is none. Then each crane with the points of its load chart (radius and capacity in kilograms, as the manufacturer gives them), then each lift with the crane, radius, load, rigging and hook block masses. Masses have at most three decimals; enter 0 for rigging or hook block if there is none.</p>
       {value.twItems.map((entry, index) => {
         const setItem = (patch: Partial<typeof entry>) => change({ ...value, twItems: value.twItems.map((row, i) => i === index ? { ...row, ...patch } : row) });
@@ -545,6 +549,11 @@ export function ConstructionDraftPanel({ value, onChange, disabled, projectRecor
             {textField(`tw-${index}-app`, "Temporary works approved by (optional)", entry.approvedBy, next => setItem({ approvedBy: next }))}
             {textField(`tw-${index}-appon`, "Temporary works approval date (optional)", entry.approvedOn, next => setItem({ approvedOn: next }))}
             {textField(`tw-${index}-use`, "Temporary works first used on", entry.inUseFrom, next => setItem({ inUseFrom: next }))}
+            <label htmlFor={`${prefix}-tw-${index}-pkg`}>Temporary works calculation package<select id={`${prefix}-tw-${index}-pkg`} aria-label="Temporary works calculation package" value={entry.calcPackageEntryId} onChange={event => setItem({ calcPackageEntryId: event.target.value })}>
+              <option value="">Not linked</option>
+              {entry.calcPackageEntryId !== "" && !supportingDocuments.some((candidate) => candidate.entryId === entry.calcPackageEntryId) && <option value={entry.calcPackageEntryId}>A package no longer in the project</option>}
+              {supportingDocuments.map((candidate) => <option key={candidate.entryId} value={candidate.entryId}>{candidate.title}{candidate.fileName ? ` - ${candidate.fileName}` : ""} ({candidate.reviewState === "confirmed-current" ? "confirmed current" : candidate.reviewState === "superseded" ? "older evidence" : "needs review"})</option>)}
+            </select></label>
           </div>
           <button type="button" onClick={() => change({ ...value, twItems: value.twItems.filter((_, i) => i !== index) })}>Remove temporary works item {index + 1}</button>
         </fieldset>;

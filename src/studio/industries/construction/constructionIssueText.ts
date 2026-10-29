@@ -122,6 +122,16 @@ export function constructionIssueSentence(issue: Issue): string {
       return `Claim ${num(issue.claimNumber)} states less complete for item ${num(issue.itemCode)} than the claim before it. The fall is shown as a negative amount.`;
     case "claimed-more-than-contract":
       return `Claim ${num(issue.claimNumber)} states more complete for item ${num(issue.itemCode)} than the contract quantity. It is shown, not capped.`;
+    case "no-calculation-package":
+      return `Temporary works item ${num(issue.itemId)} has no calculation package linked from the project's supporting documents.`;
+    case "calculation-package-not-reviewed":
+      return `Temporary works item ${num(issue.itemId)} relies on ${num(issue.title)}, which is not yet confirmed as current in the project's supporting documents.`;
+    case "calculation-package-superseded":
+      return `Temporary works item ${num(issue.itemId)} relies on ${num(issue.title)}, which is marked as older evidence in the project's supporting documents.`;
+    case "calculation-package-file-changed":
+      return `Temporary works item ${num(issue.itemId)} relies on ${num(issue.title)}, but the file in the project no longer matches the fingerprint recorded when it was registered.`;
+    case "calculation-package-missing":
+      return `Temporary works item ${num(issue.itemId)} was linked to a calculation package that is no longer in the project's supporting documents.`;
     case "rejection-without-reason":
       return `Docket ${num(issue.docketNumber)} rejects ${num(issue.rejectedQty)} of ${num(issue.itemCode)} with no reason recorded.`;
     case "returned-more-than-accepted":
