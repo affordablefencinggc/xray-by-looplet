@@ -1,0 +1,574 @@
+{
+  "schema": "xray.pdf-font-writers/v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "mode": "expect-red",
+  "startedAt": "2026-10-29T10:23:07.531Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "1e99efecb66bece3eb23e2011e76cf6fa6879189",
+    "subject": "merge integration c3f7cbc17 (wave 8) into feature/editor-pdf-font-writers: the two QS render harnesses keep both module lists (procurement.ts from p04, the font modules from this branch) # checkpoint: writers-merge-wave8",
+    "changes": "M src/studio/architect/issuedDrawingPdf.ts\n M src/studio/industries/hvac/hvacSchedules.ts\n M src/studio/pricing/quotePdf.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "scenario": "quote",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "the quote form holds what was typed",
+              "ok": true,
+              "detail": "WhU+0101nau U+2713 Ltd"
+            },
+            {
+              "name": "the draft quote PDF is downloaded",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the PDF prints the business name as typed",
+              "ok": false,
+              "detail": "DRAFT QUOTE For review - not sent to the customer Ng?i Tahu Fencing Customer: Wh?nau ? Ltd Site: 12 M?ngere Bridge Rd, ?tara Reference: Q-FONT-1 Prepared: 2026-"
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "the PDF prints the business name as typed",
+          "failure": "the PDF prints the business name as typed: DRAFT QUOTE For review - not sent to the customer Ng?i Tahu Fencing Customer: Wh?nau ? Ltd Site: 12 M?ngere Bridge Rd, ?tara Reference: Q-FONT-1 Prepared: 2026-"
+        },
+        {
+          "name": "desktop-1280x800",
+          "scenario": "issued",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "the issue-set PDF is exported (this records the issue)",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the recreated issued sheet is exported",
+              "ok": true,
+              "detail": "HISTORICAL ISSUEU+000AViewing issued drawing for Rev BU+2713 (\"Tender\") issued on 2026-10-29.U+000AReturn to live design"
+            },
+            {
+              "name": "the sign-off line is on the sheet",
+              "ok": true,
+              "detail": "[\"0 5 m / 1:50\",\"Checked by Mere U+014CtU+0101ne (typed, not verifi\"]"
+            },
+            {
+              "name": "it is 10 mm up, inside the frame and clear of the frame's bottom edge at 8 mm",
+              "ok": false,
+              "detail": "8.00"
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "it is 10 mm up, inside the frame and clear of the frame's bottom edge at 8 mm",
+          "failure": "it is 10 mm up, inside the frame and clear of the frame's bottom edge at 8 mm: 8.00"
+        },
+        {
+          "name": "desktop-1280x800",
+          "scenario": "hvac",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "the HVAC PDF prints the first zone as typed, the macron letter and the check mark",
+              "ok": false,
+              "detail": "HVAC equipment and commissioning draftU+000AEstimate - not engineering sign-offU+000AUNVERIFIED - no measured results, certification or verified quote eligibility.U+000AProject: project-font | Source: M-102 | declaredU+000ASHA-256: 90b2e07e538bc08219b4f686df958ecdfd84eec7e9dd8242c348238a7cc74e0aU+000AIntegrity seal identifies content, not engineering approval.U+000AEquipment / terminal schedule: design L/s; allowable test rang"
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "the HVAC PDF prints the first zone as typed, the macron letter and the check mark",
+          "failure": "the HVAC PDF prints the first zone as typed, the macron letter and the check mark: HVAC equipment and commissioning draftU+000AEstimate - not engineering sign-offU+000AUNVERIFIED - no measured results, certification or verified quote eligibility.U+000AProject: project-font | Source: M-102 | declaredU+000ASHA-256: 90b2e07e538bc08219b4f686df958ecdfd84eec7e9dd8242c348238a7cc74e0aU+000AIntegrity seal identifies content, not engineering approval.U+000AEquipment / terminal schedule: design L/s; allowable test rang"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "scenario": "quote",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "the quote form holds what was typed",
+              "ok": true,
+              "detail": "WhU+0101nau U+2713 Ltd"
+            },
+            {
+              "name": "the draft quote PDF is downloaded",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the PDF prints the business name as typed",
+              "ok": false,
+              "detail": "DRAFT QUOTE For review - not sent to the customer Ng?i Tahu Fencing Customer: Wh?nau ? Ltd Site: 12 M?ngere Bridge Rd, ?tara Reference: Q-FONT-1 Prepared: 2026-"
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "the PDF prints the business name as typed",
+          "failure": "the PDF prints the business name as typed: DRAFT QUOTE For review - not sent to the customer Ng?i Tahu Fencing Customer: Wh?nau ? Ltd Site: 12 M?ngere Bridge Rd, ?tara Reference: Q-FONT-1 Prepared: 2026-"
+        },
+        {
+          "name": "tablet-834x1112",
+          "scenario": "issued",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "the issue-set PDF is exported (this records the issue)",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the recreated issued sheet is exported",
+              "ok": true,
+              "detail": "HISTORICAL ISSUEU+000AViewing issued drawing for Rev BU+2713 (\"Tender\") issued on 2026-10-29.U+000AReturn to live design"
+            },
+            {
+              "name": "the sign-off line is on the sheet",
+              "ok": true,
+              "detail": "[\"0 5 m / 1:50\",\"Checked by Mere U+014CtU+0101ne (typed, not verifi\"]"
+            },
+            {
+              "name": "it is 10 mm up, inside the frame and clear of the frame's bottom edge at 8 mm",
+              "ok": false,
+              "detail": "8.00"
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "it is 10 mm up, inside the frame and clear of the frame's bottom edge at 8 mm",
+          "failure": "it is 10 mm up, inside the frame and clear of the frame's bottom edge at 8 mm: 8.00"
+        },
+        {
+          "name": "tablet-834x1112",
+          "scenario": "hvac",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "the HVAC PDF prints the first zone as typed, the macron letter and the check mark",
+              "ok": false,
+              "detail": "HVAC equipment and commissioning draftU+000AEstimate - not engineering sign-offU+000AUNVERIFIED - no measured results, certification or verified quote eligibility.U+000AProject: project-font | Source: M-102 | declaredU+000ASHA-256: 90b2e07e538bc08219b4f686df958ecdfd84eec7e9dd8242c348238a7cc74e0aU+000AIntegrity seal identifies content, not engineering approval.U+000AEquipment / terminal schedule: design L/s; allowable test rang"
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "the HVAC PDF prints the first zone as typed, the macron letter and the check mark",
+          "failure": "the HVAC PDF prints the first zone as typed, the macron letter and the check mark: HVAC equipment and commissioning draftU+000AEstimate - not engineering sign-offU+000AUNVERIFIED - no measured results, certification or verified quote eligibility.U+000AProject: project-font | Source: M-102 | declaredU+000ASHA-256: 90b2e07e538bc08219b4f686df958ecdfd84eec7e9dd8242c348238a7cc74e0aU+000AIntegrity seal identifies content, not engineering approval.U+000AEquipment / terminal schedule: design L/s; allowable test rang"
+        }
+      ]
+    }
+  ],
+  "exports": [
+    {
+      "kind": "draft quote PDF whose customer, site, business name, description and note hold macron letters and a check mark",
+      "file": "runs-red/desktop-1280x800/draft-quote-with-macrons.pdf",
+      "viewport": "desktop-1280x800",
+      "bytes": 2591,
+      "sha256": "925391f6a72ad2e7beaa123f5614833837ea335922d7bdbd87a892bfcaa7477b"
+    },
+    {
+      "kind": "recreated issued sheet whose checker and limitations run past the room for the sign-off line",
+      "file": "runs-red/desktop-1280x800/recreated-issued-sheet-long-sign-off.pdf",
+      "viewport": "desktop-1280x800",
+      "bytes": 36856,
+      "sha256": "40eead74db9ab527707235f172b02769c8d37d48e4938077d2cd00524cb29e44"
+    },
+    {
+      "kind": "HVAC package PDF whose zones hold a macron letter, a check mark and a Han character",
+      "file": "runs-red/desktop-1280x800/hvac-package-with-macrons.pdf",
+      "viewport": "desktop-1280x800",
+      "bytes": 4590,
+      "sha256": "a8fbc3fee088a047bfb5023a48e168b4620952adbec2bd7c748b3be336f3b3e5"
+    },
+    {
+      "kind": "draft quote PDF whose customer, site, business name, description and note hold macron letters and a check mark",
+      "file": "runs-red/tablet-834x1112/draft-quote-with-macrons.pdf",
+      "viewport": "tablet-834x1112",
+      "bytes": 2590,
+      "sha256": "66c80eeee3d4009e5b76d9e49e5d97e365f96f2ad6b96046bc15bc535681c20c"
+    },
+    {
+      "kind": "recreated issued sheet whose checker and limitations run past the room for the sign-off line",
+      "file": "runs-red/tablet-834x1112/recreated-issued-sheet-long-sign-off.pdf",
+      "viewport": "tablet-834x1112",
+      "bytes": 36859,
+      "sha256": "2c7ead3939acca796b6b5784b370b4e1585b57d4088a2b50717c0e36cebd3aca"
+    },
+    {
+      "kind": "HVAC package PDF whose zones hold a macron letter, a check mark and a Han character",
+      "file": "runs-red/tablet-834x1112/hvac-package-with-macrons.pdf",
+      "viewport": "tablet-834x1112",
+      "bytes": 4594,
+      "sha256": "e63a71b70edb4b6f8b666467cedeb381de55d3ad239789dc7202c97eb71a9e79"
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "the draft quote form with a business name, customer, site address and note holding macron letters, a check mark, curly quotes and an en dash: the screen shows them as typed",
+      "file": "runs-red/desktop-1280x800/01-quote-form-as-typed.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 128138,
+      "sha256": "f9549f61c2e1ac3efce0742bc6058a82c014427c64c7266d301ffb68908aa1c8"
+    },
+    {
+      "kind": "the draft quote PDF drawn by pdf.js on a canvas, three regions stacked with a grey strip between: the business name, customer, site and reference at the top; the first priced line; the note",
+      "file": "runs-red/desktop-1280x800/02-quote-pdf-drawn-by-pdfjs.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 48121,
+      "sha256": "5317bf8130c6af81efa99c895e1a9a301912bef7a6a3c1297a21e68053496003"
+    },
+    {
+      "kind": "the page at the check that failed, with the alert the app raised in view if there is one",
+      "file": "runs-red/desktop-1280x800/red-state-quote.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 127730,
+      "sha256": "bf6d736c17212584e807918c33dcfc140c9f7b326932a2beb185ffa97839996e"
+    },
+    {
+      "kind": "the foot of the recreated issued sheet drawn by pdf.js, two regions stacked: the left foot (title block text, the sign-off line and the sheet frame's bottom edge) and the right foot (scale bar, bar label and north arrow)",
+      "file": "runs-red/desktop-1280x800/03-recreated-sheet-foot-drawn-by-pdfjs.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 29196,
+      "sha256": "9e6991b8607b7deb86d53f1e0a8fd177e78a2735399753a84d9a41ee702fbf41"
+    },
+    {
+      "kind": "the page at the check that failed, with the alert the app raised in view if there is one",
+      "file": "runs-red/desktop-1280x800/red-state-issued.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 83376,
+      "sha256": "e42823b4401b063ff9ac9f123a78d4472afa1719c9e18618ce0614ad2cd057d3"
+    },
+    {
+      "kind": "the first page of the HVAC package PDF drawn by pdf.js, two regions stacked: the heading lines, and the equipment schedule rows whose zones hold a macron letter, a check mark and a Han character",
+      "file": "runs-red/desktop-1280x800/04-hvac-pdf-drawn-by-pdfjs.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 55443,
+      "sha256": "c49e65240d13f2676ba21439d366e8e7e409797998be045bdf63df18c6a3dc68"
+    },
+    {
+      "kind": "the page at the check that failed, with the alert the app raised in view if there is one",
+      "file": "runs-red/desktop-1280x800/red-state-hvac.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 116880,
+      "sha256": "19d7956109c61188e09b6a3638eb51a4a20882eee788437b45392aea9af50dc5"
+    },
+    {
+      "kind": "the draft quote form with a business name, customer, site address and note holding macron letters, a check mark, curly quotes and an en dash: the screen shows them as typed",
+      "file": "runs-red/tablet-834x1112/01-quote-form-as-typed.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 100475,
+      "sha256": "b22e0618a7f21a1bfdf8c8bb99bde6a4e4d7884c4665a86fc0b904954ffd4f67"
+    },
+    {
+      "kind": "the draft quote PDF drawn by pdf.js on a canvas, three regions stacked with a grey strip between: the business name, customer, site and reference at the top; the first priced line; the note",
+      "file": "runs-red/tablet-834x1112/02-quote-pdf-drawn-by-pdfjs.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 48121,
+      "sha256": "5317bf8130c6af81efa99c895e1a9a301912bef7a6a3c1297a21e68053496003"
+    },
+    {
+      "kind": "the page at the check that failed, with the alert the app raised in view if there is one",
+      "file": "runs-red/tablet-834x1112/red-state-quote.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 108189,
+      "sha256": "0830d691aa098294bf63915edf2a09ceee8fd1f99caef0a58eb782ccec67357a"
+    },
+    {
+      "kind": "the foot of the recreated issued sheet drawn by pdf.js, two regions stacked: the left foot (title block text, the sign-off line and the sheet frame's bottom edge) and the right foot (scale bar, bar label and north arrow)",
+      "file": "runs-red/tablet-834x1112/03-recreated-sheet-foot-drawn-by-pdfjs.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 29196,
+      "sha256": "9e6991b8607b7deb86d53f1e0a8fd177e78a2735399753a84d9a41ee702fbf41"
+    },
+    {
+      "kind": "the page at the check that failed, with the alert the app raised in view if there is one",
+      "file": "runs-red/tablet-834x1112/red-state-issued.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 106970,
+      "sha256": "646fba3512b3744d630ed6b7c8d5f19960d6757e9929d292092d08658cdb0a9d"
+    },
+    {
+      "kind": "the first page of the HVAC package PDF drawn by pdf.js, two regions stacked: the heading lines, and the equipment schedule rows whose zones hold a macron letter, a check mark and a Han character",
+      "file": "runs-red/tablet-834x1112/04-hvac-pdf-drawn-by-pdfjs.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 55443,
+      "sha256": "c49e65240d13f2676ba21439d366e8e7e409797998be045bdf63df18c6a3dc68"
+    },
+    {
+      "kind": "the page at the check that failed, with the alert the app raised in view if there is one",
+      "file": "runs-red/tablet-834x1112/red-state-hvac.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 112777,
+      "sha256": "8b5a05858ba57bb14ba79a59837d5dfdeed1edb37fade5531b1e343ef48c2354"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "redFailures": [
+    {
+      "vp": "desktop-1280x800",
+      "name": "quote",
+      "failedAt": "the PDF prints the business name as typed"
+    },
+    {
+      "vp": "desktop-1280x800",
+      "name": "issued",
+      "failedAt": "it is 10 mm up, inside the frame and clear of the frame's bottom edge at 8 mm"
+    },
+    {
+      "vp": "desktop-1280x800",
+      "name": "hvac",
+      "failedAt": "the HVAC PDF prints the first zone as typed, the macron letter and the check mark"
+    },
+    {
+      "vp": "tablet-834x1112",
+      "name": "quote",
+      "failedAt": "the PDF prints the business name as typed"
+    },
+    {
+      "vp": "tablet-834x1112",
+      "name": "issued",
+      "failedAt": "it is 10 mm up, inside the frame and clear of the frame's bottom edge at 8 mm"
+    },
+    {
+      "vp": "tablet-834x1112",
+      "name": "hvac",
+      "failedAt": "the HVAC PDF prints the first zone as typed, the macron letter and the check mark"
+    }
+  ],
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "scenario": "quote",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "the quote form holds what was typed",
+          "ok": true,
+          "detail": "WhU+0101nau U+2713 Ltd"
+        },
+        {
+          "name": "the draft quote PDF is downloaded",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the PDF prints the business name as typed",
+          "ok": false,
+          "detail": "DRAFT QUOTE For review - not sent to the customer Ng?i Tahu Fencing Customer: Wh?nau ? Ltd Site: 12 M?ngere Bridge Rd, ?tara Reference: Q-FONT-1 Prepared: 2026-"
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "the PDF prints the business name as typed",
+      "failure": "the PDF prints the business name as typed: DRAFT QUOTE For review - not sent to the customer Ng?i Tahu Fencing Customer: Wh?nau ? Ltd Site: 12 M?ngere Bridge Rd, ?tara Reference: Q-FONT-1 Prepared: 2026-"
+    },
+    {
+      "name": "desktop-1280x800",
+      "scenario": "issued",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "the issue-set PDF is exported (this records the issue)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the recreated issued sheet is exported",
+          "ok": true,
+          "detail": "HISTORICAL ISSUEU+000AViewing issued drawing for Rev BU+2713 (\"Tender\") issued on 2026-10-29.U+000AReturn to live design"
+        },
+        {
+          "name": "the sign-off line is on the sheet",
+          "ok": true,
+          "detail": "[\"0 5 m / 1:50\",\"Checked by Mere U+014CtU+0101ne (typed, not verifi\"]"
+        },
+        {
+          "name": "it is 10 mm up, inside the frame and clear of the frame's bottom edge at 8 mm",
+          "ok": false,
+          "detail": "8.00"
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "it is 10 mm up, inside the frame and clear of the frame's bottom edge at 8 mm",
+      "failure": "it is 10 mm up, inside the frame and clear of the frame's bottom edge at 8 mm: 8.00"
+    },
+    {
+      "name": "desktop-1280x800",
+      "scenario": "hvac",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "the HVAC PDF prints the first zone as typed, the macron letter and the check mark",
+          "ok": false,
+          "detail": "HVAC equipment and commissioning draftU+000AEstimate - not engineering sign-offU+000AUNVERIFIED - no measured results, certification or verified quote eligibility.U+000AProject: project-font | Source: M-102 | declaredU+000ASHA-256: 90b2e07e538bc08219b4f686df958ecdfd84eec7e9dd8242c348238a7cc74e0aU+000AIntegrity seal identifies content, not engineering approval.U+000AEquipment / terminal schedule: design L/s; allowable test rang"
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "the HVAC PDF prints the first zone as typed, the macron letter and the check mark",
+      "failure": "the HVAC PDF prints the first zone as typed, the macron letter and the check mark: HVAC equipment and commissioning draftU+000AEstimate - not engineering sign-offU+000AUNVERIFIED - no measured results, certification or verified quote eligibility.U+000AProject: project-font | Source: M-102 | declaredU+000ASHA-256: 90b2e07e538bc08219b4f686df958ecdfd84eec7e9dd8242c348238a7cc74e0aU+000AIntegrity seal identifies content, not engineering approval.U+000AEquipment / terminal schedule: design L/s; allowable test rang"
+    },
+    {
+      "name": "tablet-834x1112",
+      "scenario": "quote",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "the quote form holds what was typed",
+          "ok": true,
+          "detail": "WhU+0101nau U+2713 Ltd"
+        },
+        {
+          "name": "the draft quote PDF is downloaded",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the PDF prints the business name as typed",
+          "ok": false,
+          "detail": "DRAFT QUOTE For review - not sent to the customer Ng?i Tahu Fencing Customer: Wh?nau ? Ltd Site: 12 M?ngere Bridge Rd, ?tara Reference: Q-FONT-1 Prepared: 2026-"
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "the PDF prints the business name as typed",
+      "failure": "the PDF prints the business name as typed: DRAFT QUOTE For review - not sent to the customer Ng?i Tahu Fencing Customer: Wh?nau ? Ltd Site: 12 M?ngere Bridge Rd, ?tara Reference: Q-FONT-1 Prepared: 2026-"
+    },
+    {
+      "name": "tablet-834x1112",
+      "scenario": "issued",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "the issue-set PDF is exported (this records the issue)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the recreated issued sheet is exported",
+          "ok": true,
+          "detail": "HISTORICAL ISSUEU+000AViewing issued drawing for Rev BU+2713 (\"Tender\") issued on 2026-10-29.U+000AReturn to live design"
+        },
+        {
+          "name": "the sign-off line is on the sheet",
+          "ok": true,
+          "detail": "[\"0 5 m / 1:50\",\"Checked by Mere U+014CtU+0101ne (typed, not verifi\"]"
+        },
+        {
+          "name": "it is 10 mm up, inside the frame and clear of the frame's bottom edge at 8 mm",
+          "ok": false,
+          "detail": "8.00"
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "it is 10 mm up, inside the frame and clear of the frame's bottom edge at 8 mm",
+      "failure": "it is 10 mm up, inside the frame and clear of the frame's bottom edge at 8 mm: 8.00"
+    },
+    {
+      "name": "tablet-834x1112",
+      "scenario": "hvac",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "the HVAC PDF prints the first zone as typed, the macron letter and the check mark",
+          "ok": false,
+          "detail": "HVAC equipment and commissioning draftU+000AEstimate - not engineering sign-offU+000AUNVERIFIED - no measured results, certification or verified quote eligibility.U+000AProject: project-font | Source: M-102 | declaredU+000ASHA-256: 90b2e07e538bc08219b4f686df958ecdfd84eec7e9dd8242c348238a7cc74e0aU+000AIntegrity seal identifies content, not engineering approval.U+000AEquipment / terminal schedule: design L/s; allowable test rang"
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "the HVAC PDF prints the first zone as typed, the macron letter and the check mark",
+      "failure": "the HVAC PDF prints the first zone as typed, the macron letter and the check mark: HVAC equipment and commissioning draftU+000AEstimate - not engineering sign-offU+000AUNVERIFIED - no measured results, certification or verified quote eligibility.U+000AProject: project-font | Source: M-102 | declaredU+000ASHA-256: 90b2e07e538bc08219b4f686df958ecdfd84eec7e9dd8242c348238a7cc74e0aU+000AIntegrity seal identifies content, not engineering approval.U+000AEquipment / terminal schedule: design L/s; allowable test rang"
+    }
+  ],
+  "finishedAt": "2026-10-29T10:29:23.975Z"
+}
