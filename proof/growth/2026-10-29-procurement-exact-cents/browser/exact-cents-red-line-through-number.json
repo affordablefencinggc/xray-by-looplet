@@ -1,0 +1,148 @@
+{
+  "schema": "xray.procurement.exact-cents/v1",
+  "baseUrl": "http://127.0.0.1:8125/",
+  "mode": "red",
+  "startedAt": "2026-10-29T10:53:17.474Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "c947b53f5a11435e433ee3c49f6e988ab7035486",
+    "subject": "fix(procurement): line amounts, offer totals, the lowest offer and order totals are exact bigint cents (they passed through a Number and could be a cent out, or name the dearer offer lowest, past 9 x 10^15 cents); exact money text; test with the review's input # checkpoint: procurement-exact-cents-h0",
+    "changes": "M src/studio/pricing/procurement.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "setup-rfq-prepared",
+              "pass": true,
+              "text": "RFQ-BIG: Bulk item 90073 ea, Sundry 1 ea; Supplier B, Supplier A"
+            },
+            {
+              "id": "each-offer-total-is-exact",
+              "pass": false,
+              "text": "[[\"Supplier B\",\"9007299999909933\",\"90,072,999,999,099.33\"],[\"Supplier A\",\"9007299999909931\",\"90,072,999,999,099.31\"]]"
+            }
+          ],
+          "failure": "desktop-1280x800: each-offer-total-is-exact: [[\"Supplier B\",\"9007299999909933\",\"90,072,999,999,099.33\"],[\"Supplier A\",\"9007299999909931\",\"90,072,999,999,099.31\"]]"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "setup-rfq-prepared",
+              "pass": true,
+              "text": "RFQ-BIG: Bulk item 90073 ea, Sundry 1 ea; Supplier B, Supplier A"
+            },
+            {
+              "id": "each-offer-total-is-exact",
+              "pass": false,
+              "text": "[[\"Supplier B\",\"9007299999909933\",\"90,072,999,999,099.33\"],[\"Supplier A\",\"9007299999909931\",\"90,072,999,999,099.31\"]]"
+            }
+          ],
+          "failure": "tablet-834x1112: each-offer-total-is-exact: [[\"Supplier B\",\"9007299999909933\",\"90,072,999,999,099.33\"],[\"Supplier A\",\"9007299999909931\",\"90,072,999,999,099.31\"]]"
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-line-through-number/desktop-1280x800/99-state-at-the-failing-check.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 127573,
+      "sha256": "53ffcad90df8be887962c6aff29a94e07285f40103f59aee02fc9fb4f6f6db3f"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-line-through-number/tablet-834x1112/99-state-at-the-failing-check.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 86544,
+      "sha256": "172419b0ad044d7fad6e68db75c6c5e8c78cadaed11a26ac6b9dfa1cf766c058"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "setup-rfq-prepared",
+          "pass": true,
+          "text": "RFQ-BIG: Bulk item 90073 ea, Sundry 1 ea; Supplier B, Supplier A"
+        },
+        {
+          "id": "each-offer-total-is-exact",
+          "pass": false,
+          "text": "[[\"Supplier B\",\"9007299999909933\",\"90,072,999,999,099.33\"],[\"Supplier A\",\"9007299999909931\",\"90,072,999,999,099.31\"]]"
+        }
+      ],
+      "failure": "desktop-1280x800: each-offer-total-is-exact: [[\"Supplier B\",\"9007299999909933\",\"90,072,999,999,099.33\"],[\"Supplier A\",\"9007299999909931\",\"90,072,999,999,099.31\"]]"
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "setup-rfq-prepared",
+          "pass": true,
+          "text": "RFQ-BIG: Bulk item 90073 ea, Sundry 1 ea; Supplier B, Supplier A"
+        },
+        {
+          "id": "each-offer-total-is-exact",
+          "pass": false,
+          "text": "[[\"Supplier B\",\"9007299999909933\",\"90,072,999,999,099.33\"],[\"Supplier A\",\"9007299999909931\",\"90,072,999,999,099.31\"]]"
+        }
+      ],
+      "failure": "tablet-834x1112: each-offer-total-is-exact: [[\"Supplier B\",\"9007299999909933\",\"90,072,999,999,099.33\"],[\"Supplier A\",\"9007299999909931\",\"90,072,999,999,099.31\"]]"
+    }
+  ],
+  "failure": "desktop-1280x800: each-offer-total-is-exact: [[\"Supplier B\",\"9007299999909933\",\"90,072,999,999,099.33\"],[\"Supplier A\",\"9007299999909931\",\"90,072,999,999,099.31\"]] || tablet-834x1112: each-offer-total-is-exact: [[\"Supplier B\",\"9007299999909933\",\"90,072,999,999,099.33\"],[\"Supplier A\",\"9007299999909931\",\"90,072,999,999,099.31\"]]",
+  "finishedAt": "2026-10-29T10:54:10.927Z"
+}

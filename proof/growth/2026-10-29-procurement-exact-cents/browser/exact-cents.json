@@ -1,0 +1,243 @@
+{
+  "schema": "xray.procurement.exact-cents/v1",
+  "baseUrl": "http://127.0.0.1:8125/",
+  "mode": "green",
+  "startedAt": "2026-10-29T10:57:06.356Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "c947b53f5a11435e433ee3c49f6e988ab7035486",
+    "subject": "fix(procurement): line amounts, offer totals, the lowest offer and order totals are exact bigint cents (they passed through a Number and could be a cent out, or name the dearer offer lowest, past 9 x 10^15 cents); exact money text; test with the review's input # checkpoint: procurement-exact-cents-h0",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "setup-rfq-prepared",
+              "pass": true,
+              "text": "RFQ-BIG: Bulk item 90073 ea, Sundry 1 ea; Supplier B, Supplier A"
+            },
+            {
+              "id": "each-offer-total-is-exact",
+              "pass": true,
+              "text": "[[\"Supplier B\",\"9007299999909932\",\"90,072,999,999,099.32\"],[\"Supplier A\",\"9007299999909930\",\"90,072,999,999,099.30\"]]"
+            },
+            {
+              "id": "the-bulk-line-is-exact",
+              "pass": true,
+              "text": "Matched | 90,072,999,999,099.27"
+            },
+            {
+              "id": "the-cheaper-offer-by-two-cents-is-lowest",
+              "pass": true,
+              "text": "Lowest like-for-like offer: Supplier A, AUD 90,072,999,999,099.30 (compared: Supplier B, Supplier A)."
+            },
+            {
+              "id": "the-order-lines-and-total-are-exact",
+              "pass": true,
+              "text": "[[\"Bulk item\",\"90,072,999,999,099.27\"],[\"Sundry\",\"0.03\"]] | {\"minor\":\"9007299999909930\",\"text\":\"90,072,999,999,099.30\"}"
+            },
+            {
+              "id": "after-a-reload-the-same",
+              "pass": true,
+              "text": "{\"verdict\":\"Lowest like-for-like offer: Supplier A, AUD 90,072,999,999,099.30 (compared: Supplier B, Supplier A).\",\"total\":\"9007299999909930\"}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "setup-rfq-prepared",
+              "pass": true,
+              "text": "RFQ-BIG: Bulk item 90073 ea, Sundry 1 ea; Supplier B, Supplier A"
+            },
+            {
+              "id": "each-offer-total-is-exact",
+              "pass": true,
+              "text": "[[\"Supplier B\",\"9007299999909932\",\"90,072,999,999,099.32\"],[\"Supplier A\",\"9007299999909930\",\"90,072,999,999,099.30\"]]"
+            },
+            {
+              "id": "the-bulk-line-is-exact",
+              "pass": true,
+              "text": "Matched | 90,072,999,999,099.27"
+            },
+            {
+              "id": "the-cheaper-offer-by-two-cents-is-lowest",
+              "pass": true,
+              "text": "Lowest like-for-like offer: Supplier A, AUD 90,072,999,999,099.30 (compared: Supplier B, Supplier A)."
+            },
+            {
+              "id": "the-order-lines-and-total-are-exact",
+              "pass": true,
+              "text": "[[\"Bulk item\",\"90,072,999,999,099.27\"],[\"Sundry\",\"0.03\"]] | {\"minor\":\"9007299999909930\",\"text\":\"90,072,999,999,099.30\"}"
+            },
+            {
+              "id": "after-a-reload-the-same",
+              "pass": true,
+              "text": "{\"verdict\":\"Lowest like-for-like offer: Supplier A, AUD 90,072,999,999,099.30 (compared: Supplier B, Supplier A).\",\"total\":\"9007299999909930\"}"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "RFQ-BIG: B 90,072,999,999,099.32 and A 90,072,999,999,099.30; A lowest by two cents",
+      "file": "runs/desktop-1280x800/01-offers-to-the-cent.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 130631,
+      "sha256": "3912e899a536c1df3591fc6bc25cd5cff6fd82f2379f88b46bd67abcccbcc5ab"
+    },
+    {
+      "kind": "PO-BIG from A's offer: Bulk item 90,072,999,999,099.27, total 90,072,999,999,099.30",
+      "file": "runs/desktop-1280x800/02-order-to-the-cent.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 109915,
+      "sha256": "f9677f65dbc42948b5c61c88e36e6aa53a02cbfbf1d864a9780108b018358e64"
+    },
+    {
+      "kind": "RFQ-BIG: B 90,072,999,999,099.32 and A 90,072,999,999,099.30; A lowest by two cents",
+      "file": "runs/tablet-834x1112/01-offers-to-the-cent.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 86479,
+      "sha256": "6fa06054c8260744b893a635e8c7c9a27a7678106c404b5c9afa0d3c6487c413"
+    },
+    {
+      "kind": "PO-BIG from A's offer: Bulk item 90,072,999,999,099.27, total 90,072,999,999,099.30",
+      "file": "runs/tablet-834x1112/02-order-to-the-cent.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 70875,
+      "sha256": "84885ccae49ae8e560a05e8e42d4dd45ce0b21d541643ceddd116cfbed136e54"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "setup-rfq-prepared",
+          "pass": true,
+          "text": "RFQ-BIG: Bulk item 90073 ea, Sundry 1 ea; Supplier B, Supplier A"
+        },
+        {
+          "id": "each-offer-total-is-exact",
+          "pass": true,
+          "text": "[[\"Supplier B\",\"9007299999909932\",\"90,072,999,999,099.32\"],[\"Supplier A\",\"9007299999909930\",\"90,072,999,999,099.30\"]]"
+        },
+        {
+          "id": "the-bulk-line-is-exact",
+          "pass": true,
+          "text": "Matched | 90,072,999,999,099.27"
+        },
+        {
+          "id": "the-cheaper-offer-by-two-cents-is-lowest",
+          "pass": true,
+          "text": "Lowest like-for-like offer: Supplier A, AUD 90,072,999,999,099.30 (compared: Supplier B, Supplier A)."
+        },
+        {
+          "id": "the-order-lines-and-total-are-exact",
+          "pass": true,
+          "text": "[[\"Bulk item\",\"90,072,999,999,099.27\"],[\"Sundry\",\"0.03\"]] | {\"minor\":\"9007299999909930\",\"text\":\"90,072,999,999,099.30\"}"
+        },
+        {
+          "id": "after-a-reload-the-same",
+          "pass": true,
+          "text": "{\"verdict\":\"Lowest like-for-like offer: Supplier A, AUD 90,072,999,999,099.30 (compared: Supplier B, Supplier A).\",\"total\":\"9007299999909930\"}"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "setup-rfq-prepared",
+          "pass": true,
+          "text": "RFQ-BIG: Bulk item 90073 ea, Sundry 1 ea; Supplier B, Supplier A"
+        },
+        {
+          "id": "each-offer-total-is-exact",
+          "pass": true,
+          "text": "[[\"Supplier B\",\"9007299999909932\",\"90,072,999,999,099.32\"],[\"Supplier A\",\"9007299999909930\",\"90,072,999,999,099.30\"]]"
+        },
+        {
+          "id": "the-bulk-line-is-exact",
+          "pass": true,
+          "text": "Matched | 90,072,999,999,099.27"
+        },
+        {
+          "id": "the-cheaper-offer-by-two-cents-is-lowest",
+          "pass": true,
+          "text": "Lowest like-for-like offer: Supplier A, AUD 90,072,999,999,099.30 (compared: Supplier B, Supplier A)."
+        },
+        {
+          "id": "the-order-lines-and-total-are-exact",
+          "pass": true,
+          "text": "[[\"Bulk item\",\"90,072,999,999,099.27\"],[\"Sundry\",\"0.03\"]] | {\"minor\":\"9007299999909930\",\"text\":\"90,072,999,999,099.30\"}"
+        },
+        {
+          "id": "after-a-reload-the-same",
+          "pass": true,
+          "text": "{\"verdict\":\"Lowest like-for-like offer: Supplier A, AUD 90,072,999,999,099.30 (compared: Supplier B, Supplier A).\",\"total\":\"9007299999909930\"}"
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-10-29T10:57:48.099Z"
+}
