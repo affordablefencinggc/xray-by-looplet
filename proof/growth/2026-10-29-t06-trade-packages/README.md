@@ -232,3 +232,10 @@ commit `7ca1f639`:
 > - totals are for the active drawing only.
 >
 > No production, native or hardware claim; Jev review pending. Earlier assessment: gap (assessed 2026-09-10).
+
+## Delivered with T-02 (2026-10-30)
+
+T-06 is delivered together with T-02 on `feature/takeoff-t02-axes`, which is stacked on this branch and has merged integration waves
+12, 13a and 14. The same journey was re-run, unchanged, on that branch's tip `1f08d79a`, in its own folder:
+`proof/growth/2026-10-30-t02-t06-reprove-T-06/README.md`. It passes 23 of 23 steps at each size, step for step the same as here.
+The ticked rows the two changes expire were re-run once, for both; see `proof/growth/2026-10-29-t02-stretched-scans/README.md`.
