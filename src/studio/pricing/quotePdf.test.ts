@@ -135,7 +135,9 @@ test("the PDF is a readable draft carrying the lines, totals and not-sent markin
 
 // ---- the quote PDF is drawn in Liberation Sans and ZapfDingbats (2026-10-29) -------------------------------------------------------------------------------------------------------------------
 
-import { pdfFontNames, pdfTexts } from "../architect/pdfTestReader.ts";
+import { pdfFontNames, pdfPageOperators, pdfTextRuns, pdfTexts } from "../architect/pdfTestReader.ts";
+import fontkit from "@pdf-lib/fontkit";
+import { readFileSync } from "node:fs";
 import { setPdfFontLoader } from "../architect/pdfFonts.ts";
 
 const TICK = String.fromCharCode(0x2713), O_MACRON = String.fromCharCode(0x14c), A_MACRON = String.fromCharCode(0x101), EN_DASH = String.fromCharCode(0x2013), MULT = String.fromCharCode(0xd7);
@@ -186,5 +188,39 @@ test("PDF font: when the TrueType file cannot be loaded the quote is still made,
     assert.ok(text.includes(`Post ${EN_DASH} treated`) && text.includes(`${LEFT_QUOTE}as built${RIGHT_QUOTE}`), "the en dash and the curly quotes are in Helvetica's character set");
   } finally {
     setPdfFontLoader(null);
+  }
+});
+
+/** The horizontal rules of a page as written, from its drawing operators: how far up the page each is, how long, and how thick. */
+function pageRules(operators: string) {
+  const rules: { y: number; length: number; thickness: number }[] = [];
+  for (const m of operators.matchAll(/([\d.]+) w\s+\[\] 0 d\s+(-?[\d.]+) (-?[\d.]+) m\s+(?:-?[\d.]+ -?[\d.]+ m\s+)?(-?[\d.]+) (-?[\d.]+) l\s+S/g)) {
+    const [, thickness, x1, y1, x2, y2] = m;
+    if (Number(y1) === Number(y2)) rules.push({ y: Number(y1), length: Math.abs(Number(x2) - Number(x1)), thickness: Number(thickness) });
+  }
+  return rules;
+}
+
+test("PDF layout: a rule drawn across a quote clears the capitals under it and the descenders over it by at least 2.5 pt, measured from the font's own capital height and descender", async () => {
+  const file = new URL("../../../public/pdfjs/standard_fonts/LiberationSans-Bold.ttf", import.meta.url);
+  const face = fontkit.create(readFileSync(file));
+  const cap = face.capHeight / face.unitsPerEm, descent = -face.descent / face.unitsPerEm;
+  assert.ok(cap > 0.6 && cap < 0.75 && descent > 0.15 && descent < 0.3, `the test reads the font's own figures: capital height ${cap} em, descender ${descent} em`);
+  const { library, quoteDetails } = wordedQuote({ from: "QA Fencing Co", customer: "QA customer", site: "12 Synthetic Rd", description: "Treated pine post", notes: "Training fixture." });
+  const approval = { approvedBy: "QA approver", basis: "Reviewed against the supplier notice", exclusions: ["Site clearing"], revisionLabel: "Rev A", targetCurrency: "AUD" };
+  const draft = buildQuoteDraft(library, quoteDetails, null, new Date(now));
+  const issued = issueQuote(library, quoteDetails, null, new Date(now), makeId).issuedQuotes![0];
+  const sealed = issueQuote(library, { ...quoteDetails, reference: "Q-RULE-SEALED" }, null, new Date(now), makeId, approval).issuedQuotes![0];
+  for (const [label, quote] of [["draft", draft], ["issued", issued], ["sealed", sealed]] as const) {
+    const bytes = await quoteDraftPdf(quote), runs = await pdfTextRuns(bytes, 0);
+    const rules = pageRules((await pdfPageOperators(bytes))[0]).filter((rule) => rule.length > 400);
+    assert.ok(rules.length >= 2, `${label}: the rule under the column headings and the rule over the totals are both on the first page (found ${rules.length})`);
+    for (const rule of rules) {
+      const below = runs.filter((run) => run.y < rule.y - 0.01).sort((a, b) => b.y - a.y)[0], above = runs.filter((run) => run.y > rule.y + 0.01).sort((a, b) => a.y - b.y)[0];
+      assert.ok(below && above, `${label}: text on both sides of the rule at ${rule.y}`);
+      const underClear = rule.y - rule.thickness / 2 - (below.y + cap * below.size), overClear = above.y - descent * above.size - (rule.y + rule.thickness / 2);
+      assert.ok(underClear >= 2.5, `${label}: the rule at ${rule.y.toFixed(2)} is ${underClear.toFixed(2)} pt clear of the capitals of "${below.text.slice(0, 40)}" (${below.size} pt, baseline ${below.y.toFixed(2)}); it needs 2.5`);
+      assert.ok(overClear >= 2.5, `${label}: the rule at ${rule.y.toFixed(2)} is ${overClear.toFixed(2)} pt clear of the descenders of "${above.text.slice(0, 40)}" (${above.size} pt, baseline ${above.y.toFixed(2)}); it needs 2.5`);
+    }
   }
 });
