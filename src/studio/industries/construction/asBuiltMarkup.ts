@@ -40,16 +40,19 @@ const redlineSchema = z.object({
 
 export const asBuiltInputSchema = z.object({
   // Current revision of each drawing, and the object ids present in it.
-  sources: z.array(z.object({ drawingId: text, revision: text, objectIds: z.array(text) }).strict()).min(1),
+  sources: z.array(z.object({ drawingId: text, revision: text, objectIds: z.array(text) }).strict()),
+  // Drawings the project's register holds with no confirmed current issue: a redline on one is reported, never guessed.
+  unconfirmedDrawingIds: z.array(text).default([]),
   redlines: z.array(redlineSchema),
-}).strict();
+}).strict().refine((input) => input.sources.length > 0 || input.unconfirmedDrawingIds.length > 0, { message: "Give at least one drawing.", path: ["sources"] });
 
 export type AsBuiltIssue =
   | { kind: "duplicate-redline-id"; redlineId: string }
   | { kind: "unknown-drawing"; redlineId: string; drawingId: string }
   | { kind: "superseded-revision"; redlineId: string; drawingId: string; markedRevision: string; currentRevision: string }
   | { kind: "target-not-in-drawing"; redlineId: string; targetObjectId: string }
-  | { kind: "conflicting-redlines"; targetObjectId: string; redlineIds: string[] };
+  | { kind: "conflicting-redlines"; targetObjectId: string; redlineIds: string[] }
+  | { kind: "current-revision-unconfirmed"; redlineId: string; drawingId: string };
 
 /**
  * Checks as-built redlines against the sources they mark up. A redline links to an exact drawing
@@ -63,6 +66,7 @@ export function checkAsBuiltMarkup(input: unknown) {
   const sources = new Map<string, { revision: string; objects: Set<string> }>();
   for (const source of parsed.sources) sources.set(source.drawingId, { revision: source.revision, objects: new Set(source.objectIds) });
 
+  const unconfirmed = new Set(parsed.unconfirmedDrawingIds);
   const ids = new Set<string>();
   const byTarget = new Map<string, string[]>();
   let accepted = 0;
@@ -74,6 +78,10 @@ export function checkAsBuiltMarkup(input: unknown) {
     ids.add(redline.redlineId);
 
     const source = sources.get(redline.source.drawingId);
+    if (!source && unconfirmed.has(redline.source.drawingId)) {
+      issues.push({ kind: "current-revision-unconfirmed", redlineId: redline.redlineId, drawingId: redline.source.drawingId });
+      continue;
+    }
     if (!source) {
       issues.push({ kind: "unknown-drawing", redlineId: redline.redlineId, drawingId: redline.source.drawingId });
       continue;

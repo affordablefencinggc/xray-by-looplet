@@ -59,8 +59,13 @@ export function ConstructionDraftResult({ result }: { result: ConstructionFormRe
     {result.asBuiltMarkup && <div data-construction-section="as-built-markup">
       <h3>As-built redlines</h3>
       <p>{result.asBuiltMarkup.redlineCount} redlines, {result.asBuiltMarkup.linkedRedlineCount} linked to a current drawing and object.</p>
+      {result.asBuiltMarkup.links.length > 0 && <ul data-redline-links="true">{result.asBuiltMarkup.links.map((link) => {
+        const at = (point: { x: number; y: number } | null) => point === null ? "" : `(${Number(point.x.toFixed(1))}, ${Number(point.y.toFixed(1))})`;
+        const what = link.change === "add" ? `adds an object at ${at(link.to)}` : link.change === "remove" ? `removes ${link.target?.label ?? "an object no longer on the issue"}` : `moves ${link.target?.label ?? "an object no longer on the issue"} from ${at(link.from)} to ${at(link.to)}`;
+        return <li key={link.redlineId} data-redline-link={link.redlineId}>Redline {link.redlineId} on drawing {link.drawingLabel} revision {link.revisionLabel}{link.fileName ? ` (${link.fileName})` : ""}, {link.revisionStatus === "current" ? "the current issue" : link.revisionStatus === "superseded" ? "superseded in the register" : "not confirmed in the register"}: {what}{link.markup ? `, as marked by ${link.markup.label}` : ""}.</li>;
+      })}</ul>}
       {issueList(result.asBuiltMarkup.issues)}
-      <p className="industry-note">A redline is a proposed change, not an approved drawing change. It links to an exact drawing revision and never edits the drawing. Drawing revisions and object names are matched exactly as typed.</p>
+      <p className="industry-note">A redline is a proposed change, not an approved drawing change, and never edits the drawing. A linked redline takes its drawing, revision, object and positions from the project (positions in the drawing's own page units); a typed one is matched exactly as typed.</p>
     </div>}
 
     {result.deliveryReceiving && <div data-construction-section="delivery-receiving">

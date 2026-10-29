@@ -206,7 +206,10 @@ export function ConstructionDraftPanel({ value, onChange, disabled, projectRecor
 
     <fieldset disabled={disabled}>
       <legend>As-built redlines</legend>
-      <p className="industry-note">List each drawing with its current revision and the objects in it (separated by commas), then each redline with the exact drawing revision it marks up. An add needs a position, a move needs from and to, a remove names the object and has no positions. Two redlines on one object are reported as conflicting. Times need their time zone.</p>
+      <p className="industry-note" data-redline-register-note="true">{registered.length > 0
+        ? "A redline can be linked to a drawing issue in this project's drawing register: the object it changes is then chosen from what is recorded on that issue's plan in Measure, and its position from a mark drawn there."
+        : "This project's drawing register is empty, so redlines name their drawing, objects and positions as typed. Register drawings under Project to link them."}</p>
+      <p className="industry-note">For a typed redline, list each drawing with its current revision and the objects in it (separated by commas), then each redline with the exact drawing revision it marks up. An add needs a position, a move needs from and to, a remove names the object and has no positions. Two redlines on one object are reported as conflicting. Times need their time zone.</p>
       {value.asBuiltSources.map((entry, index) => {
         const setItem = (patch: Partial<typeof entry>) => change({ ...value, asBuiltSources: value.asBuiltSources.map((row, i) => i === index ? { ...row, ...patch } : row) });
         return <fieldset key={index}>
@@ -226,16 +229,42 @@ export function ConstructionDraftPanel({ value, onChange, disabled, projectRecor
           <legend>Redline {index + 1}</legend>
           <div className="industry-fields">
             {textField(`rl-${index}-id`, "Redline", entry.redlineId, next => setItem({ redlineId: next }))}
+            <label htmlFor={`${prefix}-rl-${index}-link`}>Redline project drawing issue<select id={`${prefix}-rl-${index}-link`} aria-label="Redline project drawing issue" value={entry.sourceDocumentId} onChange={event => {
+              const picked = registered.find((option) => option.revision.documentId === event.target.value);
+              setItem(picked ? { sourceDocumentId: picked.revision.documentId, drawingId: picked.drawing.label, revision: projectRevisionLabel(picked.revision), targetEntityKey: "", markupEntityKey: "" } : { sourceDocumentId: "", targetEntityKey: "", markupEntityKey: "" });
+            }}>
+              <option value="">Typed (not in the project's drawing register)</option>
+              {entry.sourceDocumentId !== "" && !registered.some((option) => option.revision.documentId === entry.sourceDocumentId) && <option value={entry.sourceDocumentId}>No longer in the register ({entry.drawingId} {entry.revision})</option>}
+              {registered.map(({ drawing, revision }) => <option key={revision.documentId} value={revision.documentId}>{drawing.label} revision {projectRevisionLabel(revision)} ({revision.status === "current" ? "current" : revision.status === "superseded" ? "superseded" : "needs review"}){revision.fileName ? ` - ${revision.fileName}` : ""}</option>)}
+            </select></label>
+            {entry.sourceDocumentId === "" && <>
             {textField(`rl-${index}-dwg`, "Redline drawing", entry.drawingId, next => setItem({ drawingId: next }))}
-            {textField(`rl-${index}-rev`, "Redline drawing revision", entry.revision, next => setItem({ revision: next }))}
+            {textField(`rl-${index}-rev`, "Redline drawing revision", entry.revision, next => setItem({ revision: next }))}</>}
             <label htmlFor={`${prefix}-rl-${index}-change`}>Redline change<select aria-label="Redline change" id={`${prefix}-rl-${index}-change`} value={entry.change} onChange={event => setItem({ change: event.target.value === "remove" ? "remove" : event.target.value === "move" ? "move" : "add" })}><option value="add">Add an object</option><option value="move">Move an object</option><option value="remove">Remove an object</option></select></label>
-            {textField(`rl-${index}-target`, "Redline object", entry.targetObjectId, next => setItem({ targetObjectId: next }))}
+            {entry.sourceDocumentId !== "" ? (() => {
+              const objects = registered.find((option) => option.revision.documentId === entry.sourceDocumentId)?.revision.objects ?? [];
+              const marks = objects.filter((object) => object.kind === "marker" || object.kind === "sketch");
+              const describe = (object: (typeof objects)[number]) => `${object.label} (${object.kind === "run" ? "run" : object.kind === "gate" ? "gate" : object.kind === "marker" ? "marker" : object.kind === "area" ? "area" : "trace"}, sheet ${object.sheet + 1})`;
+              return <>
+                <label htmlFor={`${prefix}-rl-${index}-obj`}>Redline object on the drawing<select id={`${prefix}-rl-${index}-obj`} aria-label="Redline object on the drawing" value={entry.targetEntityKey} onChange={event => setItem({ targetEntityKey: event.target.value })}>
+                  <option value="">None (a new object)</option>
+                  {entry.targetEntityKey !== "" && !objects.some((object) => object.key === entry.targetEntityKey) && <option value={entry.targetEntityKey}>An object no longer on this issue</option>}
+                  {objects.map((object) => <option key={object.key} value={object.key}>{describe(object)}</option>)}
+                </select></label>
+                <label htmlFor={`${prefix}-rl-${index}-mark`}>Redline position mark<select id={`${prefix}-rl-${index}-mark`} aria-label="Redline position mark" value={entry.markupEntityKey} onChange={event => setItem({ markupEntityKey: event.target.value })}>
+                  <option value="">None (a removal)</option>
+                  {entry.markupEntityKey !== "" && !marks.some((object) => object.key === entry.markupEntityKey) && <option value={entry.markupEntityKey}>A mark no longer on this issue</option>}
+                  {marks.map((object) => <option key={object.key} value={object.key}>{describe(object)}</option>)}
+                </select></label>
+                {objects.length === 0 && <p className="industry-note">Nothing is recorded on this drawing issue yet. Open it in Measure, then draw the object and a marker where the change goes.</p>}
+              </>;
+            })() : textField(`rl-${index}-target`, "Redline object", entry.targetObjectId, next => setItem({ targetObjectId: next }))}
           </div>
           <div className="industry-fields">
-            {textField(`rl-${index}-fx`, "Redline from x", entry.fromX, next => setItem({ fromX: next }))}
-            {textField(`rl-${index}-fy`, "Redline from y", entry.fromY, next => setItem({ fromY: next }))}
-            {textField(`rl-${index}-tx`, "Redline to x", entry.toX, next => setItem({ toX: next }))}
-            {textField(`rl-${index}-ty`, "Redline to y", entry.toY, next => setItem({ toY: next }))}
+            {entry.sourceDocumentId === "" && textField(`rl-${index}-fx`, "Redline from x", entry.fromX, next => setItem({ fromX: next }))}
+            {entry.sourceDocumentId === "" && textField(`rl-${index}-fy`, "Redline from y", entry.fromY, next => setItem({ fromY: next }))}
+            {entry.sourceDocumentId === "" && textField(`rl-${index}-tx`, "Redline to x", entry.toX, next => setItem({ toX: next }))}
+            {entry.sourceDocumentId === "" && textField(`rl-${index}-ty`, "Redline to y", entry.toY, next => setItem({ toY: next }))}
           </div>
           <div className="industry-fields">
             {textField(`rl-${index}-by`, "Redline captured by", entry.capturedBy, next => setItem({ capturedBy: next }))}

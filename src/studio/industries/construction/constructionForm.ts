@@ -1,6 +1,6 @@
 import { z, ZodError } from "zod";
 import { checkRfiRegister } from "./rfiRegister.ts";
-import { checkAsBuiltMarkup } from "./asBuiltMarkup.ts";
+import { AS_BUILT_LABEL, checkAsBuiltMarkup } from "./asBuiltMarkup.ts";
 import { checkSiteSafety } from "./permitsAndObservations.ts";
 import { summariseProgressClaims } from "./progressClaims.ts";
 import { checkDailySiteReports } from "./dailySiteReport.ts";
@@ -51,6 +51,9 @@ const asBuiltSourceForm = z.object({ drawingId: text, revision: text, objectIds:
 const asBuiltRedlineForm = z.object({
   redlineId: text, drawingId: text, revision: text, change: z.enum(["add", "remove", "move"]), targetObjectId: text,
   fromX: text, fromY: text, toX: text, toY: text, capturedBy: text, capturedAt: text, note: text,
+  // Linked to the project's records: the drawing issue in the register, the object recorded on it that the redline changes and
+  // the mark drawn on the plan that gives its position. Empty means typed; an older draft opens typed.
+  sourceDocumentId: text.default(""), targetEntityKey: text.default(""), markupEntityKey: text.default(""),
 }).strict();
 
 const deliveryOrderForm = z.object({ orderId: text, orderedOn: text }).strict();
@@ -178,6 +181,7 @@ export const createEmptyConstructionItpStep = (): ConstructionForm["itpSteps"][n
 export const createEmptyConstructionAsBuiltSource = (): ConstructionForm["asBuiltSources"][number] => ({ drawingId: "", revision: "", objectIds: "" });
 export const createEmptyConstructionAsBuiltRedline = (): ConstructionForm["asBuiltRedlines"][number] => ({
   redlineId: "", drawingId: "", revision: "", change: "add", targetObjectId: "", fromX: "", fromY: "", toX: "", toY: "", capturedBy: "", capturedAt: "", note: "",
+  sourceDocumentId: "", targetEntityKey: "", markupEntityKey: "",
 });
 export const createEmptyConstructionDeliveryOrder = (): ConstructionForm["deliveryOrders"][number] => ({ orderId: "", orderedOn: "" });
 export const createEmptyConstructionDeliveryOrderLine = (): ConstructionForm["deliveryOrderLines"][number] => ({ orderId: "", itemCode: "", unit: "", orderedQty: "" });
@@ -414,11 +418,26 @@ export type ConstructionTemporaryWorksResult = ReturnType<typeof checkTemporaryW
   packageIssues: ConstructionCalcPackageIssue[];
 };
 
+/** A redline linked to the project's records, as resolved from them. */
+export type ConstructionRedlineLink = {
+  redlineId: string; documentId: string; drawingLabel: string; revisionLabel: string;
+  revisionStatus: "current" | "superseded" | "needs-review"; fileName: string | null; change: "add" | "move" | "remove";
+  target: { key: string; label: string } | null; markup: { key: string; label: string } | null;
+  from: { x: number; y: number } | null; to: { x: number; y: number } | null;
+};
+export type ConstructionRedlineBindingIssue =
+  | { kind: "redline-revision-missing"; redlineId: string; documentId: string }
+  | { kind: "redline-mark-missing"; redlineId: string; markupEntityKey: string };
+export type ConstructionAsBuiltResult = Omit<ReturnType<typeof checkAsBuiltMarkup>, "issues"> & {
+  issues: Array<ReturnType<typeof checkAsBuiltMarkup>["issues"][number] | ConstructionRedlineBindingIssue>;
+  links: ConstructionRedlineLink[];
+};
+
 export type ConstructionFormResult = {
   rfiRegister: ConstructionRfiResult | null;
   submittalRegister: ReturnType<typeof checkSubmittalRegister> | null;
   inspectionTestPlan: ReturnType<typeof checkInspectionTestPlan> | null;
-  asBuiltMarkup: ReturnType<typeof checkAsBuiltMarkup> | null;
+  asBuiltMarkup: ConstructionAsBuiltResult | null;
   deliveryReceiving: ReturnType<typeof checkDeliveryReceiving> | null;
   crewTimesheets: ConstructionTimesheetResult | null;
   siteSafety: ReturnType<typeof checkSiteSafety> | null;
@@ -580,20 +599,66 @@ export function calculateConstructionForm(form: unknown, records: IndustryProjec
     });
   };
   const asBuiltSourceRows = parsed.asBuiltSources.filter((entry) => !rowIsBlank([entry.drawingId, entry.revision, entry.objectIds]));
-  const asBuiltRedlineRows = parsed.asBuiltRedlines.filter((entry) => !rowIsBlank([entry.redlineId, entry.drawingId, entry.revision, entry.targetObjectId, entry.fromX, entry.fromY, entry.toX, entry.toY, entry.capturedBy, entry.capturedAt, entry.note]));
-  const asBuiltMarkup = (): ReturnType<typeof checkAsBuiltMarkup> | null => {
+  const asBuiltRedlineRows = parsed.asBuiltRedlines.filter((entry) => !rowIsBlank([entry.redlineId, entry.drawingId, entry.revision, entry.targetObjectId, entry.fromX, entry.fromY, entry.toX, entry.toY, entry.capturedBy, entry.capturedAt, entry.note, entry.sourceDocumentId, entry.targetEntityKey, entry.markupEntityKey]));
+  const asBuiltMarkup = (): ConstructionAsBuiltResult | null => {
     if (asBuiltSourceRows.length === 0 && asBuiltRedlineRows.length === 0) return null;
-    if (asBuiltSourceRows.length === 0) throw Error("As-built markup: enter at least one drawing before listing redlines.");
+    const anyLinked = asBuiltRedlineRows.some((entry) => entry.sourceDocumentId.trim() !== "");
+    if (asBuiltSourceRows.length === 0 && !anyLinked) throw Error("As-built markup: enter at least one drawing before listing redlines.");
     const drawingIds = asBuiltSourceRows.map((entry, index) => requiredText(entry.drawingId, `As-built drawing ${index + 1} id`));
     drawingIds.forEach((id, index) => { if (drawingIds.indexOf(id) !== index) throw Error(`As-built drawing ${index + 1}: ${id} is listed more than once.`); });
-    return checkAsBuiltMarkup({
-      sources: asBuiltSourceRows.map((entry, index) => ({
-        drawingId: drawingIds[index],
-        revision: requiredText(entry.revision, `As-built drawing ${index + 1} revision`),
-        objectIds: entry.objectIds.split(",").map((id) => id.trim()).filter((id) => id !== ""),
-      })),
-      redlines: asBuiltRedlineRows.map((entry, index) => {
+    // The register decides the current issue of every drawing it holds, and that issue's recorded objects are the drawing's
+    // objects; a typed drawing with the same label is not used. A drawing with no confirmed current issue is never guessed.
+    const registerLabels = new Set(records.drawings.map((drawing) => drawing.label));
+    const registerSources = records.drawings.filter((drawing) => drawing.currentDocumentId !== null).map((drawing) => ({
+      drawingId: drawing.label,
+      revision: drawing.currentRevisionLabel!,
+      objectIds: (drawing.revisions.find((revision) => revision.documentId === drawing.currentDocumentId)?.objects ?? []).map((object) => object.key),
+    }));
+    const typedSources = asBuiltSourceRows.map((entry, index) => ({
+      drawingId: drawingIds[index],
+      revision: requiredText(entry.revision, `As-built drawing ${index + 1} revision`),
+      objectIds: entry.objectIds.split(",").map((id) => id.trim()).filter((id) => id !== ""),
+    })).filter((source) => !registerLabels.has(source.drawingId));
+    const bindingIssues: ConstructionRedlineBindingIssue[] = [];
+    const links: ConstructionRedlineLink[] = [];
+    const skipped = new Set<number>();
+    const redlines = asBuiltRedlineRows.map((entry, index) => {
         const label = `Redline ${index + 1}`;
+        const documentId = entry.sourceDocumentId.trim();
+        if (documentId !== "") {
+          const redlineId = requiredText(entry.redlineId, `${label} id`);
+          const targetKey = entry.targetEntityKey.trim();
+          const markKey = entry.markupEntityKey.trim();
+          if (entry.change !== "add" && targetKey === "") throw Error(`${label}: a move or remove redline must name the object it changes.`);
+          if (entry.change === "add" && targetKey !== "") throw Error(`${label}: an add redline creates a new object and cannot name an existing one.`);
+          if (entry.change !== "remove" && markKey === "") throw Error(`${label} position: an ${entry.change} redline needs a mark drawn on the plan for its position.`);
+          if (entry.change === "remove" && markKey !== "") throw Error(`${label}: a remove redline carries no position. Clear the mark.`);
+          const found = findProjectRevision(records, documentId);
+          if (!found) { bindingIssues.push({ kind: "redline-revision-missing", redlineId, documentId }); skipped.add(index); return null; }
+          const target = targetKey === "" ? null : found.revision.objects.find((object) => object.key === targetKey) ?? null;
+          const mark = markKey === "" ? null : found.revision.objects.find((object) => object.key === markKey) ?? null;
+          if (markKey !== "" && (!mark || !mark.first)) { bindingIssues.push({ kind: "redline-mark-missing", redlineId, markupEntityKey: markKey }); skipped.add(index); return null; }
+          const revisionLabel = projectRevisionLabel(found.revision);
+          const to = mark?.first ?? null;
+          const from = entry.change === "move" ? target?.first ?? null : null;
+          links.push({
+            redlineId, documentId, drawingLabel: found.drawing.label, revisionLabel, revisionStatus: found.revision.status, fileName: found.revision.fileName,
+            change: entry.change, target: target ? { key: target.key, label: target.label } : null, markup: mark ? { key: mark.key, label: mark.label } : null, from, to,
+          });
+          const note = entry.note.trim();
+          // An object no longer on the issue still goes to the check by its key, so it is reported as not in the drawing.
+          return {
+            redlineId,
+            source: { drawingId: found.drawing.label, revision: revisionLabel },
+            change: entry.change,
+            ...(targetKey === "" ? {} : { targetObjectId: targetKey }),
+            ...(entry.change === "move" ? { from: from ?? { x: 0, y: 0 } } : {}),
+            ...(to === null ? {} : { to }),
+            capturedBy: requiredText(entry.capturedBy, `${label} captured by`),
+            capturedAt: timestampFrom(entry.capturedAt, `${label} capture time`),
+            ...(note === "" ? {} : { note }),
+          };
+        }
         const target = entry.targetObjectId.trim();
         const hasFrom = entry.fromX.trim() !== "" || entry.fromY.trim() !== "";
         const hasTo = entry.toX.trim() !== "" || entry.toY.trim() !== "";
@@ -614,8 +679,18 @@ export function calculateConstructionForm(form: unknown, records: IndustryProjec
           capturedAt: timestampFrom(entry.capturedAt, `${label} capture time`),
           ...(note === "" ? {} : { note }),
         };
-      }),
-    });
+      });
+    const sources = [...registerSources, ...typedSources];
+    const unconfirmedDrawingIds = records.drawings.filter((drawing) => drawing.currentDocumentId === null).map((drawing) => drawing.label);
+    const toCheck = redlines.filter((entry, index): entry is NonNullable<typeof entry> => entry !== null && !skipped.has(index));
+    // With no drawing to check against at all (every linked redline unresolved and nothing typed), each remaining redline is
+    // an unknown drawing; the check itself needs at least one drawing.
+    const checked: ReturnType<typeof checkAsBuiltMarkup> = sources.length === 0 && unconfirmedDrawingIds.length === 0
+      ? { status: "draft-unverified", label: AS_BUILT_LABEL, ruleset: "construction-as-built-markup-v1", redlineCount: toCheck.length, linkedRedlineCount: 0,
+          issues: toCheck.map((entry) => ({ kind: "unknown-drawing" as const, redlineId: entry.redlineId, drawingId: entry.source.drawingId })) }
+      : checkAsBuiltMarkup({ sources, unconfirmedDrawingIds, redlines: toCheck });
+    // A redline whose link could not be resolved is counted, though it is not checked.
+    return { ...checked, redlineCount: checked.redlineCount + skipped.size, issues: [...bindingIssues, ...checked.issues], links };
   };
   const orderRows = parsed.deliveryOrders.filter((entry) => !rowIsBlank([entry.orderId, entry.orderedOn]));
   const orderLineRows = parsed.deliveryOrderLines.filter((entry) => !rowIsBlank([entry.orderId, entry.itemCode, entry.unit, entry.orderedQty]));
