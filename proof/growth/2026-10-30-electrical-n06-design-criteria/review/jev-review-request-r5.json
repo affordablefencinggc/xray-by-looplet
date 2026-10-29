@@ -1,0 +1,299 @@
+{
+  "model": "jev-latest",
+  "state": {
+    "review_purpose": "Content review of the N-06 electrical criteria-links handoff; this is not owner approval, qualified electrical review or a register update.",
+    "branch": "feature/electrical-n06-earthing",
+    "code_commit": "3c9e49a9352755fe6ac264591467a4252a971e13",
+    "proof_commit": "7ebeebf1c1af54acfa789152461c121ca7550ef7",
+    "integration_base": "e5f51062c624c1c02615313eb5a36e06b1e96b24",
+    "proposed_delivery": "# Delivery: N-06 earthing criteria document links\n\n**Branch:** `feature/electrical-n06-earthing`\n\n**Code checkpoint:** `3c9e49a9352755fe6ac264591467a4252a971e13`\n\n**Row state:** partial, unchecked before and after. The register and generated coverage files were not changed.\n\n## What changed\n\nAdded a typed list of user-entered design criteria document records to the electrical worksheet. Each record stores a document id, title, revision, page or source reference, user-reported review status, reviewer reference and review date. Earthing conductor minimums, electrode limits and test-point expected criteria can link to a document id. The draft check reports missing, duplicate, dangling, unreviewed and incomplete review metadata using sentences that name the affected record and next action. The result lists document identities, source references, reported review metadata and the criteria links.\n\nThe check does not read the document, confirm its contents or reviewer identity, judge an actual measurement, select a conductor or design lightning protection. It does not establish a wiring-standard, safety or compliance result. Review details are entered by the user. N-06 remains partial and unchecked.\n\n## Evidence\n\n- Tests-first H0 expected-red focused run is retained at `proof/growth/2026-10-30-electrical-n06-design-criteria/h0/criteria-links-red.log`.\n- The focused post-change suite passed 102/102; full source suite passed 5,496, skipped 1 and failed 0; planning tests passed 34/34.\n- Green and expected-red headless browser flows passed at 1280x800 and 834x1112 with real form events. Green checks: 9/9. Expected-red checks: 7/7. All 16 captures were read. MVA screenshots show the same page with phone 390x844 and tablet 820x1180 frames on desktop; all views fit without horizontal overflow.\n- During MVA, the iframe used a test-only namespaced workspace lock and a read-only localStorage guard. This allowed the same-origin page to render beside desktop while preserving look-only review. The complete localStorage snapshot was unchanged. The test records all blocked writes.\n- `npx tsc --noEmit`: exit 0, log `proof/growth/2026-10-30-electrical-n06-design-criteria/h1/tsc-noEmit.log`.\n- Proof expiry: 50/50 ticked rows current, 0 expired; see the H1 register log. No ticked row expired.\n\nThe synthetic expected test-point value is 0.4 ohm and was checked only for exact preservation as entered. No actual test result or standard value is represented.\n\nProof package: `proof/growth/2026-10-30-electrical-n06-design-criteria/README.md`.\n\nNo package was installed. No production, native or hardware claim is made.\n",
+    "proof_readme": "# N-06: earthing criteria document links\n\n**Delivery state:** partial, unchecked. The register was not edited.\n\n## Change\n\nElectrical earthing records can now refer to a user-entered design criteria document with an id, title, revision, source reference, reported review status, reviewer reference and review date. Conductor minimums, electrode limits and test-point expected criteria can link to that document. The check reports missing, duplicate, dangling, unreviewed or incomplete document references against the relevant circuit, electrode or test point. The result names the supplied document identity and its user-reported review details.\n\nThe link records make supplied criteria traceable within the worksheet. X-Ray does not read or validate the linked document, confirm reviewer identity or decide whether a review is qualified.\n\n## Tests and proof\n\n- Tests first: the H0 focused test run failed on the new criteria-link behavior before the implementation. The post-change focused suite passed 102/102. The full source suite passed 5,496 tests, skipped 1 and failed 0; planning tests passed 34/34. Logs are in `h0/`.\n- `npx tsc --noEmit` exited 0 on the proof tip. Its log is `h1/tsc-noEmit.log`.\n- Headless Chromium exercised real form events at 1280x800 and 834x1112. Green passed 9/9 checks; expected-red confirmed the two unreviewed-link issues in 7/7 checks. All 16 captures were opened and inspected.\n- The multi-view-audit overlay was used on the 1280x800 desktop with the same page in the 390x844 phone frame and the 820x1180 tablet frame. Both green and expected-red states were inspected. The direct tablet run was 834x1112. None of these views had horizontal overflow.\n- To render the second same-origin view without triggering X-Ray's single-window lock, the test harness scopes a distinct workspace Web Lock name to the MVA iframe. It also blocks and records all localStorage writes from that iframe. No MVA inputs are touched, and the full localStorage snapshot stays byte-for-byte unchanged. The recorded attempted writes and frame dimensions are in the two `results.json` files.\n- The synthetic expected test-point value is 0.4 ohm. It is carried through as user-entered test data and is not a measured result or a standard value. No independent calculation is claimed.\n- The harness records zero browser errors, failed HTTP responses or unexpected request failures. It separately records best-effort pricing-research GETs cancelled during navigation or frame teardown.\n\n## Gates\n\n- `node scripts/proof-expiry.mjs`: 18 verified rows current, 0 expired; 40 partial proofs remain partial (2 fresh, 38 stale).\n- `node scripts/proof-expiry.mjs --register`: 50/50 ticked rows current, 0 expired. No ticked row expired.\n\n## Limits\n\nThe worksheet stores user-reported design-document metadata and checks links; it does not confirm the document contents or review. It does not judge measured earthing results, select conductors, provide lightning-protection design, check a wiring standard or establish safety or compliance. N-06 therefore remains partial and unchecked.\n",
+    "evidence_summary": {
+      "focused_tests": {
+        "red_baseline": "h0/criteria-links-red.log, expected exit 1 before implementation",
+        "green": "h0/criteria-links-green.log, 102/102 pass"
+      },
+      "full_source_tests": "h0/source-tests.log: 5,496 pass, 1 skipped, 0 failed",
+      "planning_tests": "h0/planning-tests.log: 34/34 pass",
+      "typecheck": "h1/tsc-noEmit.log: npx tsc --noEmit, exit 0",
+      "browser_green": {
+        "result": "PASS",
+        "viewports": [
+          {
+            "viewport": {
+              "name": "desktop-1280x800",
+              "width": 1280,
+              "height": 800
+            },
+            "checks": 5,
+            "checksPassed": true
+          },
+          {
+            "viewport": {
+              "name": "tablet-834x1112",
+              "width": 834,
+              "height": 1112
+            },
+            "checks": 4,
+            "checksPassed": true
+          }
+        ],
+        "browserErrors": 0,
+        "failedResponses": 0,
+        "unexpectedRequestFailures": 0,
+        "expectedPricingResearchCancellations": 5
+      },
+      "browser_expected_red": {
+        "result": "EXPECTED RED: supplied criteria document is not marked reviewed",
+        "viewports": [
+          {
+            "viewport": {
+              "name": "desktop-1280x800",
+              "width": 1280,
+              "height": 800
+            },
+            "checks": 4,
+            "checksPassed": true
+          },
+          {
+            "viewport": {
+              "name": "tablet-834x1112",
+              "width": 834,
+              "height": 1112
+            },
+            "checks": 3,
+            "checksPassed": true
+          }
+        ],
+        "browserErrors": 0,
+        "failedResponses": 0,
+        "unexpectedRequestFailures": 0,
+        "expectedPricingResearchCancellations": 3
+      },
+      "multi_view_audit": [
+        {
+          "device": "phone",
+          "state": "green",
+          "frameViewport": {
+            "width": 390,
+            "height": 844
+          },
+          "scrollWidth": 390,
+          "reviewStatus": "reviewed",
+          "blockedStorageWriteCount": 13,
+          "screenshot": "h1/mva/green/desktop-1280x800/desktop-with-phone-frame.png"
+        },
+        {
+          "device": "tablet",
+          "state": "green",
+          "frameViewport": {
+            "width": 820,
+            "height": 1180
+          },
+          "scrollWidth": 820,
+          "reviewStatus": "reviewed",
+          "blockedStorageWriteCount": 14,
+          "screenshot": "h1/mva/green/desktop-1280x800/desktop-with-tablet-frame.png"
+        },
+        {
+          "device": "phone",
+          "state": "expected-red",
+          "frameViewport": {
+            "width": 390,
+            "height": 844
+          },
+          "scrollWidth": 390,
+          "reviewStatus": "not-reviewed",
+          "blockedStorageWriteCount": 13,
+          "screenshot": "h1/mva/expected-red/desktop-1280x800/desktop-with-phone-frame.png"
+        },
+        {
+          "device": "tablet",
+          "state": "expected-red",
+          "frameViewport": {
+            "width": 820,
+            "height": 1180
+          },
+          "scrollWidth": 820,
+          "reviewStatus": "not-reviewed",
+          "blockedStorageWriteCount": 14,
+          "screenshot": "h1/mva/expected-red/desktop-1280x800/desktop-with-tablet-frame.png"
+        }
+      ],
+      "inspected_captures": {
+        "count": 16,
+        "allRead": true,
+        "manifest": [
+          {
+            "file": "h1/green/desktop-1280x800/criteria-document-user-review-fields.png",
+            "sha256": "4a7a524439bcc1f0bbb34906e00a132627b6bb90dd9f78cd6d4d0a0fa69c0161",
+            "width": 1280,
+            "height": 800,
+            "label": "Document id, title, revision, source, user-reported review status, reviewer reference and date are editable."
+          },
+          {
+            "file": "h1/green/desktop-1280x800/conductor-and-test-point-document-links.png",
+            "sha256": "8f852c4b82d8f46c965d55f3e44b440c4ca4adb2f5cba33297e3b1cfbe15bdc9",
+            "width": 1280,
+            "height": 800,
+            "label": "The conductor minimum and test-point expected value each select the supplied document id."
+          },
+          {
+            "file": "h1/green/desktop-1280x800/linked-reviewed-criteria-result.png",
+            "sha256": "2439f25184379c7185e7ba1dfe3a8ab727f18274337fc975159445814a6557d2",
+            "width": 1280,
+            "height": 800,
+            "label": "Green draft shows user-reported reviewed criteria links and the document identity."
+          },
+          {
+            "file": "h1/green/desktop-1280x800/criteria-links-after-reload.png",
+            "sha256": "72627dc1f2d41321b2029cae511dc7d1650d96a181d6cd63e23d93f6ba319439",
+            "width": 1280,
+            "height": 800,
+            "label": "Reload restores the user-reported review metadata and both criteria links."
+          },
+          {
+            "file": "h1/mva/green/desktop-1280x800/desktop-with-phone-frame.png",
+            "sha256": "f8ea18d3797ccd9349be9fad1d20ada02ed8a675078fff4f0495202641ae9c0d",
+            "width": 1280,
+            "height": 800,
+            "label": "Desktop 1280x800 with the same page visible in the MVA phone frame; review status reviewed."
+          },
+          {
+            "file": "h1/mva/green/desktop-1280x800/desktop-with-tablet-frame.png",
+            "sha256": "5354b3eb17f74f87a865b82aefb8bd4a6a55a81e3c225c8cc4be6049394a658d",
+            "width": 1280,
+            "height": 800,
+            "label": "Desktop 1280x800 with the same page visible in the MVA tablet frame; review status reviewed."
+          },
+          {
+            "file": "h1/green/tablet-834x1112/criteria-document-user-review-fields.png",
+            "sha256": "ca6411706f95a422152a9cec4540c0c6fed76419c71fea605f0b3e834aec5fc7",
+            "width": 834,
+            "height": 1112,
+            "label": "Document id, title, revision, source, user-reported review status, reviewer reference and date are editable."
+          },
+          {
+            "file": "h1/green/tablet-834x1112/conductor-and-test-point-document-links.png",
+            "sha256": "f731a69abb19104716007177743570a100a66862c4a91704934355c2f736233e",
+            "width": 834,
+            "height": 1112,
+            "label": "The conductor minimum and test-point expected value each select the supplied document id."
+          },
+          {
+            "file": "h1/green/tablet-834x1112/linked-reviewed-criteria-result.png",
+            "sha256": "2859726f4fc884b934bbb844e90f8958edad0b2501e410bc3aff392c2b9f0c76",
+            "width": 834,
+            "height": 1112,
+            "label": "Green draft shows user-reported reviewed criteria links and the document identity."
+          },
+          {
+            "file": "h1/green/tablet-834x1112/criteria-links-after-reload.png",
+            "sha256": "7ceecf288fe5a72e64b3994b8634c97a6ebd7020db2289da9a1574cff6ba16a7",
+            "width": 834,
+            "height": 1112,
+            "label": "Reload restores the user-reported review metadata and both criteria links."
+          },
+          {
+            "file": "h1/expected-red/desktop-1280x800/unreviewed-criteria-document-editor.png",
+            "sha256": "099645c07018937d23f7e2ebfa8f3d5e7ab954439997d8276517a3ab7b76bd57",
+            "width": 1280,
+            "height": 800,
+            "label": "The synthetic criteria document is explicitly marked not reviewed."
+          },
+          {
+            "file": "h1/expected-red/desktop-1280x800/unreviewed-document-links-reported.png",
+            "sha256": "a93d2fec6cb03ab30dcd64cfafe7e135048b9df72f23224d511a2e9d2bfd0a79",
+            "width": 1280,
+            "height": 800,
+            "label": "Both criteria links report that the supplied document is not marked reviewed."
+          },
+          {
+            "file": "h1/mva/expected-red/desktop-1280x800/desktop-with-phone-frame.png",
+            "sha256": "aca1ff141e549bff531b5b45f1b5186885b5a588b84aef5f4d9fa7cf1bb10efc",
+            "width": 1280,
+            "height": 800,
+            "label": "Desktop 1280x800 with the same page visible in the MVA phone frame; review status not-reviewed."
+          },
+          {
+            "file": "h1/mva/expected-red/desktop-1280x800/desktop-with-tablet-frame.png",
+            "sha256": "df259ec2ed4f037305c552119ba8781c7958f42f25232d7e1d16df202385c7c0",
+            "width": 1280,
+            "height": 800,
+            "label": "Desktop 1280x800 with the same page visible in the MVA tablet frame; review status not-reviewed."
+          },
+          {
+            "file": "h1/expected-red/tablet-834x1112/unreviewed-criteria-document-editor.png",
+            "sha256": "396b9142926690b94e59d186e6cbfe9ca91908cdfd3e66e4895c7393cb28406a",
+            "width": 834,
+            "height": 1112,
+            "label": "The synthetic criteria document is explicitly marked not reviewed."
+          },
+          {
+            "file": "h1/expected-red/tablet-834x1112/unreviewed-document-links-reported.png",
+            "sha256": "c5ec708768c8b2303088f9107f84b70358fed355f787c40590ba886343f33b8a",
+            "width": 834,
+            "height": 1112,
+            "label": "Both criteria links report that the supplied document is not marked reviewed."
+          }
+        ]
+      },
+      "expiry": {
+        "verifiedRows": "18 current, 0 expired",
+        "tickedRows": "50 current, 0 expired",
+        "expiredTickedRows": []
+      },
+      "hand_check": "Synthetic expected test-point value 0.4 ohm is preserved exactly as entered; it is not a measured result or standards value.",
+      "no_packages_installed": true,
+      "register_or_coverage_changed": false
+    },
+    "proposed_outbox_intent": "The DELIVERED line will name N-06 partial-to-partial, the code/proof commit, counts and evidence path. It will record the model-review receipt as a receipt and keep Jev review pending; it will not describe the receipt as owner approval."
+  },
+  "questions": {
+    "accuracy": {
+      "type": "choice",
+      "instructions": "Do the N-06 behavior, test totals, viewport results, capture observations, expiry counts and limitations in the supplied delivery match the supplied evidence?",
+      "criteria": {
+        "approve": "All material behavior, evidence and limit claims are supported.",
+        "revise": "A material behavior, number or limitation conflicts with the supplied evidence.",
+        "insufficient_evidence": "The supplied content does not establish one or more material claims."
+      }
+    },
+    "requirement_coverage": {
+      "type": "choice",
+      "instructions": "Does the delivery cover linking conductor minimums, electrode limits and test-point expected criteria to user-entered design-criteria documents, while keeping N-06 partial and unchecked?",
+      "criteria": {
+        "approve": "The requested links and remaining boundaries are accurately covered.",
+        "revise": "A requested link is absent or the row status is overstated.",
+        "insufficient_evidence": "The supplied content does not establish coverage."
+      }
+    },
+    "actionability": {
+      "type": "choice",
+      "instructions": "Can the chief re-gate and merge this handoff from its branch, code commit, proof package and test logs?",
+      "criteria": {
+        "approve": "The branch, commit, evidence paths and follow-up are clear.",
+        "revise": "A branch, commit, path or gate is materially unclear or wrong.",
+        "insufficient_evidence": "The handoff omits information needed to act."
+      }
+    },
+    "evidence_match": {
+      "type": "choice",
+      "instructions": "Does the delivery stay within synthetic supplied data and avoid claims that documents, reviewer identity, measurements, standards, safety, compliance or qualified electrical review were verified?",
+      "criteria": {
+        "approve": "All claims stay within the stated synthetic evidence and limitations.",
+        "revise": "A claim exceeds the evidence or omits a material limit.",
+        "insufficient_evidence": "The evidence does not establish the boundary."
+      }
+    },
+    "owner_rule": {
+      "type": "choice",
+      "instructions": "Does the delivery leave the chief-owned register unchanged and keep Jev review pending until Daniel says a model review receipt counts?",
+      "criteria": {
+        "approve": "The register remains unchanged and Jev review pending; the model receipt is not owner approval or electrical sign-off.",
+        "revise": "The wording changes register status or treats the model receipt as owner approval or sign-off.",
+        "insufficient_evidence": "Status handling is unclear."
+      }
+    }
+  }
+}

@@ -45,6 +45,15 @@ import {
 
 const ref = "Synthetic cable table, revision A";
 const op = (value: string, sourceReference = ref) => ({ value, sourceReference });
+const syntheticEarthingCriteriaDocument = () => ({
+  documentId: "SYNTH-DESIGN-1",
+  title: "Synthetic earthing criteria",
+  revision: "A",
+  sourceReference: "SYNTHETIC TEST DOCUMENT, page 2 - not a standard",
+  reviewStatus: "reviewed" as const,
+  reviewerReference: "SYNTHETIC-REVIEWER-1",
+  reviewedOn: "2026-10-30",
+});
 const faultAssumptionSet = {
   ...createEmptyElectricalProtectionFaultAssumptionSet(),
   setId: "SYNTHETIC-FAULT-ASSUMPTIONS",
@@ -619,17 +628,18 @@ test("blank protection rows are skipped, and a draft saved before the protection
 });
 
 const earthCircuit = (over = {}) => ({
-  ...createEmptyElectricalEarthingCircuit(), circuitId: "C1", requiredMinimumMm2: op("2.5", "Synthetic design basis"),
+  ...createEmptyElectricalEarthingCircuit(), circuitId: "C1", conductorId: "CPC-1", criteriaDocumentId: "SYNTH-DESIGN-1", requiredMinimumMm2: op("2.5", "Synthetic design basis"),
   protectiveConductorMm2: op("2.5", "Synthetic cable schedule"), ...over,
 });
-const electrode = (over = {}) => ({ ...createEmptyElectricalElectrode(), electrodeId: "E1", resistanceOhm: op("8", "Synthetic test"), limitOhm: op("10", "Synthetic design basis"), ...over });
+const electrode = (over = {}) => ({ ...createEmptyElectricalElectrode(), electrodeId: "E1", criteriaDocumentId: "SYNTH-DESIGN-1", resistanceOhm: op("8", "Synthetic test"), limitOhm: op("10", "Synthetic design basis"), ...over });
 const bond = (name: string) => ({ ...createEmptyElectricalBond(), name });
 
 test("the earthing section compares conductor size, electrode resistance and the bond lists with what was entered", () => {
-  const ok = calculateElectricalForm(form({ earthingCircuits: [earthCircuit()], electrodes: [electrode()], requiredBonds: [bond("water")], recordedBonds: [bond("water")] }));
+  const ok = calculateElectricalForm(form({ earthingCriteriaDocuments: [syntheticEarthingCriteriaDocument()], earthingCircuits: [earthCircuit()], electrodes: [electrode()], requiredBonds: [bond("water")], recordedBonds: [bond("water")] }));
   assert.equal(ok.earthing!.consistent, true);
   assert.equal(ok.earthing!.status, "draft-unverified");
   const bad = calculateElectricalForm(form({
+    earthingCriteriaDocuments: [syntheticEarthingCriteriaDocument()],
     earthingCircuits: [earthCircuit({ protectiveConductorMm2: op("1.5", "Synthetic") })],
     electrodes: [electrode({ resistanceOhm: op("12", "Synthetic") })],
     requiredBonds: [bond("water"), bond("gas")], recordedBonds: [bond("water"), bond("Gas")],
@@ -642,10 +652,12 @@ test("the electrical form returns a sourced test point linked to a named conduct
     testPointId: "TP-1",
     location: "Synthetic main earth bar",
     conductorId: "CPC-1",
+    criteriaDocumentId: "SYNTH-DESIGN-1",
     expectedValue: op("0.4", "Synthetic design criterion, revision A"),
     unit: "ohm",
   };
   const result = calculateElectricalForm(form({
+    earthingCriteriaDocuments: [syntheticEarthingCriteriaDocument()],
     earthingCircuits: [earthCircuit({ conductorId: "CPC-1" })],
     earthingTestPoints: [testPoint],
   }));
@@ -657,10 +669,47 @@ test("the electrical form returns a sourced test point linked to a named conduct
   assert.deepEqual(result.earthing!.issues, []);
 });
 
+test("the electrical form carries reviewed-design document links for conductor, electrode and test-point criteria", () => {
+  const result = calculateElectricalForm(form({
+    earthingCriteriaDocuments: [syntheticEarthingCriteriaDocument()],
+    earthingCircuits: [earthCircuit()],
+    electrodes: [electrode()],
+    earthingTestPoints: [{
+      testPointId: "TP-1",
+      location: "Synthetic earth bar",
+      conductorId: "CPC-1",
+      criteriaDocumentId: "SYNTH-DESIGN-1",
+      expectedValue: op("0.4", "Synthetic criteria document, page 2"),
+      unit: "ohm",
+    }],
+  }));
+  assert.equal(result.earthing!.consistent, true);
+  assert.equal(result.earthing!.criteriaDocuments[0].documentId, "SYNTH-DESIGN-1");
+  assert.deepEqual(result.earthing!.criteriaLinks.map(link => [link.targetKind, link.targetId, link.documentId, link.revision]), [
+    ["conductor", "C1", "SYNTH-DESIGN-1", "A"],
+    ["electrode", "E1", "SYNTH-DESIGN-1", "A"],
+    ["test point", "TP-1", "SYNTH-DESIGN-1", "A"],
+  ]);
+});
+
+test("the electrical form reports a criteria document that has not been marked reviewed", () => {
+  const result = calculateElectricalForm(form({
+    earthingCriteriaDocuments: [{ ...syntheticEarthingCriteriaDocument(), reviewStatus: "not-reviewed" }],
+    earthingCircuits: [earthCircuit()],
+    electrodes: [],
+  }));
+  assert.deepEqual(result.earthing!.issues, [{
+    kind: "criteria-document-not-user-reported-reviewed",
+    targetKind: "conductor",
+    targetId: "C1",
+    documentId: "SYNTH-DESIGN-1",
+  }]);
+});
+
 test("a blank conductor size means none recorded, reported and never taken as adequate", () => {
-  const result = calculateElectricalForm(form({ earthingCircuits: [earthCircuit({ protectiveConductorMm2: op("", "") })] }));
+  const result = calculateElectricalForm(form({ earthingCriteriaDocuments: [syntheticEarthingCriteriaDocument()], earthingCircuits: [earthCircuit({ protectiveConductorMm2: op("", "") })] }));
   assert.deepEqual(result.earthing!.issues, [{ kind: "no-protective-conductor-recorded", circuitId: "C1" }]);
-  assert.throws(() => calculateElectricalForm(form({ earthingCircuits: [earthCircuit({ protectiveConductorMm2: op("", "Cable schedule") })] })), /Earthing circuit 1 protective conductor: enter the value for this reference/);
+  assert.throws(() => calculateElectricalForm(form({ earthingCriteriaDocuments: [syntheticEarthingCriteriaDocument()], earthingCircuits: [earthCircuit({ protectiveConductorMm2: op("", "Cable schedule") })] })), /Earthing circuit 1 protective conductor: enter the value for this reference/);
 });
 
 test("half-filled earthing rows are refused in plain words, and blank rows and bond names are skipped", () => {

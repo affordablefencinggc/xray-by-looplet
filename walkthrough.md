@@ -3979,3 +3979,11 @@ The older H2 delivery evidence index contains incorrect paths for the seven refr
 - Z-12 Proof expiry after changes: re-ran the register-wide expiry suite (9/9); initial finding identified seven stale partial rows, all re-proved here; remains partial.
 - C-12 Dimensions, leaders and text: re-ran free-dimension drawing, edit, reload and deletion; 4 focused tests, 4 inspected captures at both viewports; remains partial.
 - T-05 Volumes, slopes and elevations: re-ran pitched and flat roof area-basis checks; 7 focused tests, 4 inspected captures at both viewports; remains partial.
+
+## 2026-10-30 - N-06 earthing criteria document links: partial to partial
+
+- H0 commit `3c9e49a9352755fe6ac264591467a4252a971e13` adds user-entered design criteria document metadata and links for conductor minimums, electrode limits and test-point expected criteria. Missing, duplicate, dangling, unreviewed and incomplete review details are named in the draft findings.
+- Tests first: the H0 red focused suite failed before implementation. The post-change focused suite passed 102/102; full source tests passed 5,496, skipped 1 and failed 0; planning tests passed 34/34. `npx tsc --noEmit` exited 0.
+- Browser evidence is in `proof/growth/2026-10-30-electrical-n06-design-criteria/`. Green passed 9/9 and expected-red 7/7 checks at desktop 1280x800 and tablet 834x1112. All 16 captures were read. Green and expected-red MVA overlays show phone 390x844 and tablet 820x1180 frames beside desktop; the localStorage snapshot remained byte-for-byte unchanged under the read-only frame guard.
+- The 0.4 ohm expected test-point value is synthetic, entered test data; it was checked for exact carry-through only. No measured result or standards-based value is claimed.
+- Proof expiry found 50/50 ticked rows current and 0 expired. N-06 remains partial and unchecked because X-Ray stores user-reported review details but does not read the document, verify reviewer identity, judge measurements or supply lightning-protection design. No safety or compliance claim is made.

@@ -91,6 +91,14 @@ test("the earthing issues read as plain sentences too", () => {
   assert.equal(electricalIssueSentence({ kind: "test-point-conductor-not-found", testPointId: "TP-2", conductorId: "CPC-X" }), "Test point TP-2 links conductor CPC-X, which is not in the conductor list.");
 });
 
+test("earthing criteria document findings say which link or review detail to fix", () => {
+  assert.equal(electricalIssueSentence({ kind: "duplicate-criteria-document-id", documentId: "EL-1" }), "Criteria document EL-1 is listed more than once. Only the first entry is used.");
+  assert.equal(electricalIssueSentence({ kind: "criteria-document-not-linked", targetKind: "conductor", targetId: "C1" }), "The conductor minimum for circuit C1 has no linked design criteria document. Add a document id and revision with its source reference.");
+  assert.equal(electricalIssueSentence({ kind: "criteria-document-not-found", targetKind: "electrode", targetId: "E1", documentId: "EL-9" }), "The limit for electrode E1 links design criteria document EL-9, which is not listed. Add that document record or choose a listed id.");
+  assert.equal(electricalIssueSentence({ kind: "criteria-document-not-user-reported-reviewed", targetKind: "test point", targetId: "TP-1", documentId: "EL-2" }), "Design criteria document EL-2 linked to test point TP-1 is not marked as reviewed by you. Update its review status or choose another document.");
+  assert.equal(electricalIssueSentence({ kind: "criteria-document-review-details-incomplete", targetKind: "conductor", targetId: "C1", documentId: "EL-2" }), "Design criteria document EL-2 linked to the conductor minimum for circuit C1 is marked reviewed but needs a reviewer reference and review date.");
+});
+
 test("the test record issues read as plain sentences too", () => {
   assert.equal(electricalIssueSentence({ kind: "duplicate-requirement", circuitId: "C1", testType: "insulation" }), "The insulation test on circuit C1 is listed as required more than once. Only the first entry is used.");
   assert.equal(electricalIssueSentence({ kind: "duplicate-result-id", resultId: "R1" }), "Test result R1 is listed more than once. Only the first entry is used.");

@@ -1,0 +1,2417 @@
+COMMAND=node --experimental-strip-types --test src/studio/industries/electrical/earthingCheck.test.ts src/studio/industries/electrical/electricalForm.test.ts src/studio/industries/electrical/electricalIssueText.test.ts
+✖ figures inside the supplied limits and matching bond lists raise nothing and stay draft (4.1377ms)
+✖ a protective conductor below the minimum is reported; equal is adequate (0.223ms)
+✖ no protective conductor recorded is reported, never taken as adequate or as zero (0.1723ms)
+✖ electrode resistance above the limit is reported; equal is within it (0.1452ms)
+✖ a required bond not recorded, and a recorded bond nobody required, are reported; names match as exact text (0.1327ms)
+✖ duplicate circuit, electrode and bond entries are reported and counted once (0.1441ms)
+✖ conductors, electrode limits and test points expose links to user-reported reviewed criteria documents (0.5753ms)
+✖ missing, dangling and unreviewed criteria document links are reported against their target (0.2072ms)
+✖ a user-reported reviewed document needs a reviewer reference and review date (0.1535ms)
+✖ duplicate criteria document ids use the first record and are reported (0.1662ms)
+✖ test points keep their id, location, linked conductor and sourced expected value (0.1866ms)
+✖ duplicate conductor and test-point ids and a test point for an unknown conductor are reported (0.1653ms)
+✖ test-point criteria require a sourced nonnegative value, unit and complete identifiers (0.6619ms)
+✔ empty lists are valid, so a design with nothing yet entered is not reported as wrong (0.586ms)
+✖ zero or negative figures, a missing source, an empty bond name and extra keys are rejected, input unchanged (0.4071ms)
+✔ voltage-drop section names every missing source reference and calculates independently (3.3367ms)
+✖ N-01 renames refuse local record collisions but blank rows can adopt their ids (4.9541ms)
+✔ N-01 circuit id duplicates compare without case but imported mentions remain external facts (0.1964ms)
+✔ N-01 case-only re-casing updates the selected circuit's linked records (0.1723ms)
+✔ N-01 ambiguous duplicate row can adopt its same-board schedule id without changing records (0.3002ms)
+✖ N-01 voltage-drop refusal names Run 2 when Run 1 is blank (1.3298ms)
+✔ an empty worksheet reports nothing at all, not a zero (0.6547ms)
+✖ N-13 form checks sourced tag, loop and document rows as an unverified draft (0.7603ms)
+✔ older electrical drafts default the instrumentation lists to empty (0.2869ms)
+✖ N-09 controls I/O mappings calculate as exact, sourced, unverified rows (0.4823ms)
+✖ N-10 form joins sourced telecom records and supplied loss inputs into an unverified budget (0.6361ms)
+✖ N-11 form accepts sourced device coverage and a separate restricted-record existence flag (0.5255ms)
+✖ a blank row is skipped, a half-filled row is an error naming the row and the field (0.3037ms)
+✖ blank load, board and way rows are skipped in every section, not reported (1.1618ms)
+✖ a value with no source reference is refused rather than calculated (0.5411ms)
+✖ the voltage drop worksheet reports the drop in volts and percent against the entered limit (0.2046ms)
+✖ zero, negative, signed and non-decimal values are refused in plain words (0.2467ms)
+✖ a blank diversity factor leaves demand unknown, never zero; a reference with no value is refused (0.1952ms)
+✖ N-07 form phases reconcile circuit and way and retain sourced equipment on the way (0.2315ms)
+✔ a diversity factor above 1 is refused by the engine and reported as one plain sentence by the screen helper (0.2867ms)
+✖ the board schedule reports spare ways and flags a way used twice; ways must be whole numbers (2.022ms)
+✖ listing circuit ways with no board is refused, and a board needs its source reference (0.2791ms)
+✔ the stored form schema is strict: extra keys and numbers in place of text are refused (0.5954ms)
+✔ legacy electrical forms default optional protection revision records (0.1292ms)
+✖ protection output names the supplied curve table revision and records when its values change (0.9413ms)
+✖ fault assumption revision and circuit fault inputs are named and snapshotted together (0.222ms)
+✖ a protection comparison without a revisioned fault assumption set does not pass as consistent (0.1966ms)
+✖ the screen helper never throws and returns the same result as the calculation (0.7376ms)
+✖ calculating does not change the form it is given (0.1868ms)
+✖ the lighting section reports the average against the target, with the target carried in the result (0.7954ms)
+✖ the lighting result names the supplied fixture table and keeps the synthetic source label (0.2986ms)
+✖ a supplied fixture table requires its identity, revision and source (0.2109ms)
+✖ a blank factor leaves the lighting average unknown, never assumed to be 1; a reference with no value is refused (0.1652ms)
+✖ zero fixtures is a real answer (0 lux, below target), not an error and not blank (0.1088ms)
+✖ lighting inputs that are wrong are refused in plain words naming the room and the field (0.265ms)
+✖ rooms need fixture types and fixture types need rooms; blank lighting rows are skipped (0.241ms)
+✔ a draft saved before the lighting sections existed still opens, with those sections empty (0.2225ms)
+✖ the protection section is consistent when the figures sit inside the limits entered, and says what it is not (0.1505ms)
+✖ protection figures that disagree are reported by the engine, and a blank upstream means no upstream device (0.1225ms)
+✖ a half-filled protection row is refused in plain words; circuits need devices and devices need circuits (0.1799ms)
+✖ blank protection rows are skipped, and a draft saved before the protection arrays existed still opens (0.1229ms)
+✖ the earthing section compares conductor size, electrode resistance and the bond lists with what was entered (0.678ms)
+✖ the electrical form returns a sourced test point linked to a named conductor (0.3449ms)
+✖ the electrical form carries reviewed-design document links for conductor, electrode and test-point criteria (0.1789ms)
+✖ the electrical form reports a criteria document that has not been marked reviewed (0.1874ms)
+✖ a blank conductor size means none recorded, reported and never taken as adequate (0.1702ms)
+✖ half-filled earthing rows are refused in plain words, and blank rows and bond names are skipped (0.271ms)
+✖ bond lists alone are enough to run the earthing section, and a draft from before the earthing arrays still opens (0.1283ms)
+✔ earthing circuit records from before conductor ids and test points still open (0.1666ms)
+✖ containment totals segments plus the supplied allowance and gives each circuit a cable length rounded up (1.1766ms)
+✖ a segment length of 1.005 is read exactly and rounds up (0.1993ms)
+✖ electrical form derives a plan-linked route from live geometry and reports supplied fill and clearance checks (1.1683ms)
+✖ containment references without their measured values are refused (0.2984ms)
+✖ bad containment values are refused in plain words naming the row and field (0.2813ms)
+✖ blank containment rows are skipped and an older saved draft without them still opens (0.1217ms)
+✖ the load schedule and the board ways are compared with no extra input (0.2203ms)
+✖ N-02 form calculates stated-phase connected totals against the sourced threshold and way schedule (0.2573ms)
+✖ N-02 threshold accepts zero with a source and refuses a value without a source (0.1676ms)
+✖ the join runs only when there are both loads and ways (0.0817ms)
+✖ circuit identity agrees when every drawing and schedule names the same circuits on the same boards (0.5056ms)
+✖ circuit identity reports a mismatch, an unknown circuit, a repeat and a circuit on no drawing or schedule (0.149ms)
+✖ bad identity values are refused in plain words naming the row and field (0.3048ms)
+✖ blank identity rows are skipped and an older saved draft without them still opens (0.1439ms)
+✖ legacy circuit and way records open with phase and equipment marked not stated (0.2348ms)
+✖ legacy board and voltage-run records open with supply, submain and power factor marked not stated (0.2242ms)
+✖ board-feed form rolls demand and phases up and adds sourced submain drop to a downstream voltage run (0.2572ms)
+✖ board-feed records refuse a missing listed parent and a cycle with a field-specific message (0.1872ms)
+✔ an older saved electrical draft opens with empty cable sizing state (0.1019ms)
+✔ each known electrical issue reads as one plain sentence naming what to look at (1.3364ms)
+✔ phase imbalance issue names the board, phases, user threshold, source and exact way (0.6857ms)
+✔ controls I/O findings name the supplied identifiers and sources (0.1072ms)
+✔ telecom findings name the unresolved identifiers and supplied sources (0.1368ms)
+✔ security schedule findings name supplied device identifiers and sources (0.0723ms)
+✔ the lighting issues read as plain sentences too (0.0949ms)
+✔ the protection issues read as plain sentences too (0.1116ms)
+✔ the earthing issues read as plain sentences too (0.0898ms)
+✖ earthing criteria document findings say which link or review detail to fix (0.6905ms)
+✔ the test record issues read as plain sentences too (0.1794ms)
+✔ the solar, battery and charging issues read as plain sentences too (0.1156ms)
+✔ a way used twice still reads sensibly when the circuit list is missing (0.0682ms)
+✔ an issue this does not know is still shown by its kind and fields, never hidden or blank (0.0541ms)
+✔ no known sentence contains raw JSON or the issue kind (0.107ms)
+✔ each circuit-to-board join issue reads as one plain sentence (0.0502ms)
+✔ each circuit identity issue reads as one plain sentence (0.0755ms)
+✔ phase reconciliation issues name the circuit, board, way and phase in one sentence (0.0599ms)
+✔ instrumentation schedule findings read as actionable sentences (0.1047ms)
+✔ a reused controls terminal identifies its device, terminal, mappings, sources and next step (0.0588ms)
+ℹ tests 102
+ℹ suites 0
+ℹ pass 31
+ℹ fail 71
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 246.4153
+
+✖ failing tests:
+
+test at src\studio\industries\electrical\earthingCheck.test.ts:23:1
+✖ figures inside the supplied limits and matching bond lists raise nothing and stay draft (4.1377ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "criteriaDocumentId"
+      ],
+      "path": [
+        "circuits",
+        0
+      ],
+      "message": "Unrecognized key: \"criteriaDocumentId\""
+    },
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "criteriaDocumentId"
+      ],
+      "path": [
+        "electrodes",
+        0
+      ],
+      "message": "Unrecognized key: \"criteriaDocumentId\""
+    },
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "criteriaDocuments"
+      ],
+      "path": [],
+      "message": "Unrecognized key: \"criteriaDocuments\""
+    }
+  ]
+      at checkEarthingDraft (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/earthingCheck.ts:71:38)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/earthingCheck.test.ts:24:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+
+test at src\studio\industries\electrical\earthingCheck.test.ts:32:1
+✖ a protective conductor below the minimum is reported; equal is adequate (0.223ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "criteriaDocumentId"
+      ],
+      "path": [
+        "circuits",
+        0
+      ],
+      "message": "Unrecognized key: \"criteriaDocumentId\""
+    },
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "criteriaDocumentId"
+      ],
+      "path": [
+        "electrodes",
+        0
+      ],
+      "message": "Unrecognized key: \"criteriaDocumentId\""
+    },
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "criteriaDocuments"
+      ],
+      "path": [],
+      "message": "Unrecognized key: \"criteriaDocuments\""
+    }
+  ]
+      at checkEarthingDraft (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/earthingCheck.ts:71:38)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/earthingCheck.test.ts:33:20)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+
+test at src\studio\industries\electrical\earthingCheck.test.ts:37:1
+✖ no protective conductor recorded is reported, never taken as adequate or as zero (0.1723ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "criteriaDocumentId"
+      ],
+      "path": [
+        "circuits",
+        0
+      ],
+      "message": "Unrecognized key: \"criteriaDocumentId\""
+    },
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "criteriaDocumentId"
+      ],
+      "path": [
+        "electrodes",
+        0
+      ],
+      "message": "Unrecognized key: \"criteriaDocumentId\""
+    },
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "criteriaDocuments"
+      ],
+      "path": [],
+      "message": "Unrecognized key: \"criteriaDocuments\""
+    }
+  ]
+      at checkEarthingDraft (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/earthingCheck.ts:71:38)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/earthingCheck.test.ts:38:20)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\electrical\earthingCheck.test.ts:41:1
+✖ electrode resistance above the limit is reported; equal is within it (0.1452ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "criteriaDocumentId"
+      ],
+      "path": [
+        "circuits",
+        0
+      ],
+      "message": "Unrecognized key: \"criteriaDocumentId\""
+    },
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "criteriaDocumentId"
+      ],
+      "path": [
+        "electrodes",
+        0
+      ],
+      "message": "Unrecognized key: \"criteriaDocumentId\""
+    },
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "criteriaDocuments"
+      ],
+      "path": [],
+      "message": "Unrecognized key: \"criteriaDocuments\""
+    }
+  ]
+      at checkEarthingDraft (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/earthingCheck.ts:71:38)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/earthingCheck.test.ts:42:20)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\electrical\earthingCheck.test.ts:46:1
+✖ a required bond not recorded, and a recorded bond nobody required, are reported; names match as exact text (0.1327ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "criteriaDocumentId"
+      ],
+      "path": [
+        "circuits",
+        0
+      ],
+      "message": "Unrecognized key: \"criteriaDocumentId\""
+    },
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "criteriaDocumentId"
+      ],
+      "path": [
+        "electrodes",
+        0
+      ],
+      "message": "Unrecognized key: \"criteriaDocumentId\""
+    },
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "criteriaDocuments"
+      ],
+      "path": [],
+      "message": "Unrecognized key: \"criteriaDocuments\""
+    }
+  ]
+      at checkEarthingDraft (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/earthingCheck.ts:71:38)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/earthingCheck.test.ts:47:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\electrical\earthingCheck.test.ts:55:1
+✖ duplicate circuit, electrode and bond entries are reported and counted once (0.1441ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "criteriaDocumentId"
+      ],
+      "path": [
+        "circuits",
+        0
+      ],
+      "message": "Unrecognized key: \"criteriaDocumentId\""
+    },
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "criteriaDocumentId"
+      ],
+      "path": [
+        "circuits",
+        1
+      ],
+      "message": "Unrecognized key: \"criteriaDocumentId\""
+    },
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "criteriaDocumentId"
+      ],
+      "path": [
+        "electrodes",
+        0
+      ],
+      "message": "Unrecognized key: \"criteriaDocumentId\""
+    },
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "criteriaDocumentId"
+      ],
+      "path": [
+        "electrodes",
+        1
+      ],
+      "message": "Unrecognized key: \"criteriaDocumentId\""
+    },
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "criteriaDocuments"
+      ],
+      "path": [],
+      "message": "Unrecognized key: \"criteriaDocuments\""
+    }
+  ]
+      at checkEarthingDraft (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/earthingCheck.ts:71:38)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/earthingCheck.test.ts:56:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\electrical\earthingCheck.test.ts:65:1
+✖ conductors, electrode limits and test points expose links to user-reported reviewed criteria documents (0.5753ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "criteriaDocumentId"
+      ],
+      "path": [
+        "circuits",
+        0
+      ],
+      "message": "Unrecognized key: \"criteriaDocumentId\""
+    },
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "criteriaDocumentId"
+      ],
+      "path": [
+        "electrodes",
+        0
+      ],
+      "message": "Unrecognized key: \"criteriaDocumentId\""
+    },
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "criteriaDocumentId"
+      ],
+      "path": [
+        "testPoints",
+        0
+      ],
+      "message": "Unrecognized key: \"criteriaDocumentId\""
+    },
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "criteriaDocuments"
+      ],
+      "path": [],
+      "message": "Unrecognized key: \"criteriaDocuments\""
+    }
+  ]
+      at checkEarthingDraft (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/earthingCheck.ts:71:38)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/earthingCheck.test.ts:66:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\electrical\earthingCheck.test.ts:80:1
+✖ missing, dangling and unreviewed criteria document links are reported against their target (0.2072ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "criteriaDocumentId"
+      ],
+      "path": [
+        "circuits",
+        0
+      ],
+      "message": "Unrecognized key: \"criteriaDocumentId\""
+    },
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "criteriaDocumentId"
+      ],
+      "path": [
+        "electrodes",
+        0
+      ],
+      "message": "Unrecognized key: \"criteriaDocumentId\""
+    },
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "criteriaDocumentId"
+      ],
+      "path": [
+        "testPoints",
+        0
+      ],
+      "message": "Unrecognized key: \"criteriaDocumentId\""
+    },
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "criteriaDocuments"
+      ],
+      "path": [],
+      "message": "Unrecognized key: \"criteriaDocuments\""
+    }
+  ]
+      at checkEarthingDraft (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/earthingCheck.ts:71:38)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/earthingCheck.test.ts:81:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\electrical\earthingCheck.test.ts:98:1
+✖ a user-reported reviewed document needs a reviewer reference and review date (0.1535ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "criteriaDocumentId"
+      ],
+      "path": [
+        "circuits",
+        0
+      ],
+      "message": "Unrecognized key: \"criteriaDocumentId\""
+    },
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "criteriaDocuments"
+      ],
+      "path": [],
+      "message": "Unrecognized key: \"criteriaDocuments\""
+    }
+  ]
+      at checkEarthingDraft (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/earthingCheck.ts:71:38)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/earthingCheck.test.ts:99:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\electrical\earthingCheck.test.ts:113:1
+✖ duplicate criteria document ids use the first record and are reported (0.1662ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "criteriaDocumentId"
+      ],
+      "path": [
+        "circuits",
+        0
+      ],
+      "message": "Unrecognized key: \"criteriaDocumentId\""
+    },
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "criteriaDocuments"
+      ],
+      "path": [],
+      "message": "Unrecognized key: \"criteriaDocuments\""
+    }
+  ]
+      at checkEarthingDraft (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/earthingCheck.ts:71:38)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/earthingCheck.test.ts:114:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\electrical\earthingCheck.test.ts:123:1
+✖ test points keep their id, location, linked conductor and sourced expected value (0.1866ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "criteriaDocumentId"
+      ],
+      "path": [
+        "circuits",
+        0
+      ],
+      "message": "Unrecognized key: \"criteriaDocumentId\""
+    },
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "criteriaDocumentId"
+      ],
+      "path": [
+        "electrodes",
+        0
+      ],
+      "message": "Unrecognized key: \"criteriaDocumentId\""
+    },
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "criteriaDocumentId"
+      ],
+      "path": [
+        "testPoints",
+        0
+      ],
+      "message": "Unrecognized key: \"criteriaDocumentId\""
+    },
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "criteriaDocuments"
+      ],
+      "path": [],
+      "message": "Unrecognized key: \"criteriaDocuments\""
+    }
+  ]
+      at checkEarthingDraft (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/earthingCheck.ts:71:38)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/earthingCheck.test.ts:125:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\electrical\earthingCheck.test.ts:135:1
+✖ duplicate conductor and test-point ids and a test point for an unknown conductor are reported (0.1653ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "criteriaDocumentId"
+      ],
+      "path": [
+        "circuits",
+        0
+      ],
+      "message": "Unrecognized key: \"criteriaDocumentId\""
+    },
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "criteriaDocumentId"
+      ],
+      "path": [
+        "circuits",
+        1
+      ],
+      "message": "Unrecognized key: \"criteriaDocumentId\""
+    },
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "criteriaDocumentId"
+      ],
+      "path": [
+        "electrodes",
+        0
+      ],
+      "message": "Unrecognized key: \"criteriaDocumentId\""
+    },
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "criteriaDocumentId"
+      ],
+      "path": [
+        "testPoints",
+        0
+      ],
+      "message": "Unrecognized key: \"criteriaDocumentId\""
+    },
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "criteriaDocumentId"
+      ],
+      "path": [
+        "testPoints",
+        1
+      ],
+      "message": "Unrecognized key: \"criteriaDocumentId\""
+    },
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "criteriaDocumentId"
+      ],
+      "path": [
+        "testPoints",
+        2
+      ],
+      "message": "Unrecognized key: \"criteriaDocumentId\""
+    },
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "criteriaDocuments"
+      ],
+      "path": [],
+      "message": "Unrecognized key: \"criteriaDocuments\""
+    }
+  ]
+      at checkEarthingDraft (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/earthingCheck.ts:71:38)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/earthingCheck.test.ts:136:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\electrical\earthingCheck.test.ts:150:1
+✖ test-point criteria require a sourced nonnegative value, unit and complete identifiers (0.6619ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "criteriaDocumentId"
+      ],
+      "path": [
+        "circuits",
+        0
+      ],
+      "message": "Unrecognized key: \"criteriaDocumentId\""
+    },
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "criteriaDocumentId"
+      ],
+      "path": [
+        "electrodes",
+        0
+      ],
+      "message": "Unrecognized key: \"criteriaDocumentId\""
+    },
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "criteriaDocumentId"
+      ],
+      "path": [
+        "testPoints",
+        0
+      ],
+      "message": "Unrecognized key: \"criteriaDocumentId\""
+    },
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "criteriaDocuments"
+      ],
+      "path": [],
+      "message": "Unrecognized key: \"criteriaDocuments\""
+    }
+  ]
+      at checkEarthingDraft (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/earthingCheck.ts:71:38)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/earthingCheck.test.ts:155:16)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\electrical\earthingCheck.test.ts:167:1
+✖ zero or negative figures, a missing source, an empty bond name and extra keys are rejected, input unchanged (0.4071ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "criteriaDocumentId"
+      ],
+      "path": [
+        "circuits",
+        0
+      ],
+      "message": "Unrecognized key: \"criteriaDocumentId\""
+    },
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "criteriaDocumentId"
+      ],
+      "path": [
+        "electrodes",
+        0
+      ],
+      "message": "Unrecognized key: \"criteriaDocumentId\""
+    },
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "criteriaDocuments"
+      ],
+      "path": [],
+      "message": "Unrecognized key: \"criteriaDocuments\""
+    }
+  ]
+      at checkEarthingDraft (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/earthingCheck.ts:71:38)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/earthingCheck.test.ts:175:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\electrical\electricalForm.test.ts:95:1
+✖ N-01 renames refuse local record collisions but blank rows can adopt their ids (4.9541ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "earthingCriteriaDocuments"
+      ],
+      "path": [],
+      "message": "Unrecognized key: \"earthingCriteriaDocuments\""
+    }
+  ]
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.test.ts:130:42)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+
+test at src\studio\industries\electrical\electricalForm.test.ts:190:1
+✖ N-01 voltage-drop refusal names Run 2 when Run 1 is blank (1.3298ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /Run 2 nominal voltage: enter the value/. Input:
+
+  'Input: Unrecognized key: "earthingCriteriaDocuments"'
+
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.test.ts:194:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Input: Unrecognized key: "earthingCriteriaDocuments"',
+    expected: /Run 2 nominal voltage: enter the value/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at src\studio\industries\electrical\electricalForm.test.ts:202:1
+✖ N-13 form checks sourced tag, loop and document rows as an unverified draft (0.7603ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "earthingCriteriaDocuments"
+      ],
+      "path": [],
+      "message": "Unrecognized key: \"earthingCriteriaDocuments\""
+    }
+  ]
+      at calculateElectricalForm (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.ts:755:39)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.test.ts:206:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\electrical\electricalForm.test.ts:227:1
+✖ N-09 controls I/O mappings calculate as exact, sourced, unverified rows (0.4823ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "earthingCriteriaDocuments"
+      ],
+      "path": [],
+      "message": "Unrecognized key: \"earthingCriteriaDocuments\""
+    }
+  ]
+      at calculateElectricalForm (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.ts:755:39)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.test.ts:229:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\electrical\electricalForm.test.ts:238:1
+✖ N-10 form joins sourced telecom records and supplied loss inputs into an unverified budget (0.6361ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "earthingCriteriaDocuments"
+      ],
+      "path": [],
+      "message": "Unrecognized key: \"earthingCriteriaDocuments\""
+    }
+  ]
+      at calculateElectricalForm (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.ts:755:39)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.test.ts:246:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\electrical\electricalForm.test.ts:265:1
+✖ N-11 form accepts sourced device coverage and a separate restricted-record existence flag (0.5255ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "earthingCriteriaDocuments"
+      ],
+      "path": [],
+      "message": "Unrecognized key: \"earthingCriteriaDocuments\""
+    }
+  ]
+      at calculateElectricalForm (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.ts:755:39)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.test.ts:282:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\electrical\electricalForm.test.ts:299:1
+✖ a blank row is skipped, a half-filled row is an error naming the row and the field (0.3037ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "earthingCriteriaDocuments"
+      ],
+      "path": [],
+      "message": "Unrecognized key: \"earthingCriteriaDocuments\""
+    }
+  ]
+      at calculateElectricalForm (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.ts:755:39)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.test.ts:300:16)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\electrical\electricalForm.test.ts:304:1
+✖ blank load, board and way rows are skipped in every section, not reported (1.1618ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "earthingCriteriaDocuments"
+      ],
+      "path": [],
+      "message": "Unrecognized key: \"earthingCriteriaDocuments\""
+    }
+  ]
+      at calculateElectricalForm (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.ts:755:39)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.test.ts:306:20)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\electrical\electricalForm.test.ts:312:1
+✖ a value with no source reference is refused rather than calculated (0.5411ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /cable mV\/A\.m: enter the source reference/. Input:
+
+  '[\n' +
+    '  {\n' +
+    '    "code": "unrecognized_keys",\n' +
+    '    "keys": [\n' +
+    '      "earthingCriteriaDocuments"\n' +
+    '    ],\n' +
+    '    "path": [],\n' +
+    '    "message": "Unrecognized key: \\"earthingCriteriaDocuments\\""\n' +
+    '  }\n' +
+    ']'
+
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.test.ts:313:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: ZodError: [
+      {
+        "code": "unrecognized_keys",
+        "keys": [
+          "earthingCriteriaDocuments"
+        ],
+        "path": [],
+        "message": "Unrecognized key: \"earthingCriteriaDocuments\""
+      }
+    ]
+        at calculateElectricalForm (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.ts:755:39)
+        at file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.test.ts:313:23
+        at getActual (node:assert:611:5)
+        at strict.throws (node:assert:759:24)
+        at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.test.ts:313:10)
+        at Test.runInAsyncScope (node:async_hooks:227:14)
+        at Test.run (node:internal/test_runner/test:1382:25)
+        at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+        at Test.postRun (node:internal/test_runner/test:1522:19)
+        at Test.run (node:internal/test_runner/test:1447:12),
+    expected: /cable mV\/A\.m: enter the source reference/,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at src\studio\industries\electrical\electricalForm.test.ts:316:1
+✖ the voltage drop worksheet reports the drop in volts and percent against the entered limit (0.2046ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "earthingCriteriaDocuments"
+      ],
+      "path": [],
+      "message": "Unrecognized key: \"earthingCriteriaDocuments\""
+    }
+  ]
+      at calculateElectricalForm (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.ts:755:39)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.test.ts:317:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\electrical\electricalForm.test.ts:323:1
+✖ zero, negative, signed and non-decimal values are refused in plain words (0.2467ms)
+  AssertionError [ERR_ASSERTION]: value "0" should be refused
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.test.ts:325:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: ZodError: [
+      {
+        "code": "unrecognized_keys",
+        "keys": [
+          "earthingCriteriaDocuments"
+        ],
+        "path": [],
+        "message": "Unrecognized key: \"earthingCriteriaDocuments\""
+      }
+    ]
+        at calculateElectricalForm (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.ts:755:39)
+        at file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.test.ts:325:25
+        at getActual (node:assert:611:5)
+        at strict.throws (node:assert:759:24)
+        at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.test.ts:325:12)
+        at Test.runInAsyncScope (node:async_hooks:227:14)
+        at Test.run (node:internal/test_runner/test:1382:25)
+        at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+        at Test.postRun (node:internal/test_runner/test:1522:19)
+        at Test.run (node:internal/test_runner/test:1447:12),
+    expected: /Run 1 load current:/,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at src\studio\industries\electrical\electricalForm.test.ts:329:1
+✖ a blank diversity factor leaves demand unknown, never zero; a reference with no value is refused (0.1952ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "earthingCriteriaDocuments"
+      ],
+      "path": [],
+      "message": "Unrecognized key: \"earthingCriteriaDocuments\""
+    }
+  ]
+      at calculateElectricalForm (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.ts:755:39)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.test.ts:334:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\electrical\electricalForm.test.ts:342:1
+✖ N-07 form phases reconcile circuit and way and retain sourced equipment on the way (0.2315ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "earthingCriteriaDocuments"
+      ],
+      "path": [],
+      "message": "Unrecognized key: \"earthingCriteriaDocuments\""
+    }
+  ]
+      at calculateElectricalForm (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.ts:755:39)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.test.ts:345:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\electrical\electricalForm.test.ts:360:1
+✖ the board schedule reports spare ways and flags a way used twice; ways must be whole numbers (2.022ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "earthingCriteriaDocuments"
+      ],
+      "path": [],
+      "message": "Unrecognized key: \"earthingCriteriaDocuments\""
+    }
+  ]
+      at calculateElectricalForm (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.ts:755:39)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.test.ts:366:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\electrical\electricalForm.test.ts:375:1
+✖ listing circuit ways with no board is refused, and a board needs its source reference (0.2791ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /enter at least one board/. Input:
+
+  '[\n' +
+    '  {\n' +
+    '    "code": "unrecognized_keys",\n' +
+    '    "keys": [\n' +
+    '      "earthingCriteriaDocuments"\n' +
+    '    ],\n' +
+    '    "path": [],\n' +
+    '    "message": "Unrecognized key: \\"earthingCriteriaDocuments\\""\n' +
+    '  }\n' +
+    ']'
+
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.test.ts:376:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: ZodError: [
+      {
+        "code": "unrecognized_keys",
+        "keys": [
+          "earthingCriteriaDocuments"
+        ],
+        "path": [],
+        "message": "Unrecognized key: \"earthingCriteriaDocuments\""
+      }
+    ]
+        at calculateElectricalForm (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.ts:755:39)
+        at file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.test.ts:376:23
+        at getActual (node:assert:611:5)
+        at strict.throws (node:assert:759:24)
+        at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.test.ts:376:10)
+        at Test.runInAsyncScope (node:async_hooks:227:14)
+        at Test.run (node:internal/test_runner/test:1382:25)
+        at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+        at Test.postRun (node:internal/test_runner/test:1522:19)
+        at Test.run (node:internal/test_runner/test:1447:12),
+    expected: /enter at least one board/,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at src\studio\industries\electrical\electricalForm.test.ts:399:1
+✖ protection output names the supplied curve table revision and records when its values change (0.9413ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "earthingCriteriaDocuments"
+      ],
+      "path": [],
+      "message": "Unrecognized key: \"earthingCriteriaDocuments\""
+    }
+  ]
+      at calculateElectricalForm (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.ts:755:39)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.test.ts:424:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\electrical\electricalForm.test.ts:442:1
+✖ fault assumption revision and circuit fault inputs are named and snapshotted together (0.222ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "earthingCriteriaDocuments"
+      ],
+      "path": [],
+      "message": "Unrecognized key: \"earthingCriteriaDocuments\""
+    }
+  ]
+      at calculateElectricalForm (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.ts:755:39)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.test.ts:457:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\electrical\electricalForm.test.ts:476:1
+✖ a protection comparison without a revisioned fault assumption set does not pass as consistent (0.1966ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "earthingCriteriaDocuments"
+      ],
+      "path": [],
+      "message": "Unrecognized key: \"earthingCriteriaDocuments\""
+    }
+  ]
+      at calculateElectricalForm (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.ts:755:39)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.test.ts:491:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\electrical\electricalForm.test.ts:497:1
+✖ the screen helper never throws and returns the same result as the calculation (0.7376ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'Input: Unrecognized key: "earthingCriteriaDocuments"'
+  - ''
+
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.test.ts:499:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Input: Unrecognized key: "earthingCriteriaDocuments"',
+    expected: '',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\industries\electrical\electricalForm.test.ts:506:1
+✖ calculating does not change the form it is given (0.1868ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "earthingCriteriaDocuments"
+      ],
+      "path": [],
+      "message": "Unrecognized key: \"earthingCriteriaDocuments\""
+    }
+  ]
+      at calculateElectricalForm (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.ts:755:39)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.test.ts:509:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\electrical\electricalForm.test.ts:519:1
+✖ the lighting section reports the average against the target, with the target carried in the result (0.7954ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "earthingCriteriaDocuments"
+      ],
+      "path": [],
+      "message": "Unrecognized key: \"earthingCriteriaDocuments\""
+    }
+  ]
+      at calculateElectricalForm (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.ts:755:39)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.test.ts:520:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\electrical\electricalForm.test.ts:527:1
+✖ the lighting result names the supplied fixture table and keeps the synthetic source label (0.2986ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "earthingCriteriaDocuments"
+      ],
+      "path": [],
+      "message": "Unrecognized key: \"earthingCriteriaDocuments\""
+    }
+  ]
+      at calculateElectricalForm (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.ts:755:39)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.test.ts:529:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\electrical\electricalForm.test.ts:534:1
+✖ a supplied fixture table requires its identity, revision and source (0.2109ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /Lighting fixture table id: enter the identifier\./. Input:
+
+  '[\n' +
+    '  {\n' +
+    '    "code": "unrecognized_keys",\n' +
+    '    "keys": [\n' +
+    '      "earthingCriteriaDocuments"\n' +
+    '    ],\n' +
+    '    "path": [],\n' +
+    '    "message": "Unrecognized key: \\"earthingCriteriaDocuments\\""\n' +
+    '  }\n' +
+    ']'
+
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.test.ts:536:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: ZodError: [
+      {
+        "code": "unrecognized_keys",
+        "keys": [
+          "earthingCriteriaDocuments"
+        ],
+        "path": [],
+        "message": "Unrecognized key: \"earthingCriteriaDocuments\""
+      }
+    ]
+        at calculateElectricalForm (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.ts:755:39)
+        at file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.test.ts:536:23
+        at getActual (node:assert:611:5)
+        at strict.throws (node:assert:759:24)
+        at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.test.ts:536:10)
+        at Test.runInAsyncScope (node:async_hooks:227:14)
+        at Test.run (node:internal/test_runner/test:1382:25)
+        at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+        at Test.postRun (node:internal/test_runner/test:1522:19)
+        at Test.run (node:internal/test_runner/test:1447:12),
+    expected: /Lighting fixture table id: enter the identifier\./,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at src\studio\industries\electrical\electricalForm.test.ts:539:1
+✖ a blank factor leaves the lighting average unknown, never assumed to be 1; a reference with no value is refused (0.1652ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "earthingCriteriaDocuments"
+      ],
+      "path": [],
+      "message": "Unrecognized key: \"earthingCriteriaDocuments\""
+    }
+  ]
+      at calculateElectricalForm (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.ts:755:39)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.test.ts:540:17)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\electrical\electricalForm.test.ts:546:1
+✖ zero fixtures is a real answer (0 lux, below target), not an error and not blank (0.1088ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "earthingCriteriaDocuments"
+      ],
+      "path": [],
+      "message": "Unrecognized key: \"earthingCriteriaDocuments\""
+    }
+  ]
+      at calculateElectricalForm (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.ts:755:39)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.test.ts:547:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\electrical\electricalForm.test.ts:552:1
+✖ lighting inputs that are wrong are refused in plain words naming the room and the field (0.265ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /Room 1 area \(m2\): enter at most 2 decimal places\./. Input:
+
+  '[\n' +
+    '  {\n' +
+    '    "code": "unrecognized_keys",\n' +
+    '    "keys": [\n' +
+    '      "earthingCriteriaDocuments"\n' +
+    '    ],\n' +
+    '    "path": [],\n' +
+    '    "message": "Unrecognized key: \\"earthingCriteriaDocuments\\""\n' +
+    '  }\n' +
+    ']'
+
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.test.ts:564:47)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: ZodError: [
+      {
+        "code": "unrecognized_keys",
+        "keys": [
+          "earthingCriteriaDocuments"
+        ],
+        "path": [],
+        "message": "Unrecognized key: \"earthingCriteriaDocuments\""
+      }
+    ]
+        at calculateElectricalForm (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.ts:755:39)
+        at file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.test.ts:564:60
+        at getActual (node:assert:611:5)
+        at strict.throws (node:assert:759:24)
+        at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.test.ts:564:47)
+        at Test.runInAsyncScope (node:async_hooks:227:14)
+        at Test.run (node:internal/test_runner/test:1382:25)
+        at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+        at Test.postRun (node:internal/test_runner/test:1522:19)
+        at Test.run (node:internal/test_runner/test:1447:12),
+    expected: /Room 1 area \(m2\): enter at most 2 decimal places\./,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at src\studio\industries\electrical\electricalForm.test.ts:568:1
+✖ rooms need fixture types and fixture types need rooms; blank lighting rows are skipped (0.241ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /Lighting: enter at least one fixture type before listing rooms./. Input:
+
+  '[\n' +
+    '  {\n' +
+    '    "code": "unrecognized_keys",\n' +
+    '    "keys": [\n' +
+    '      "earthingCriteriaDocuments"\n' +
+    '    ],\n' +
+    '    "path": [],\n' +
+    '    "message": "Unrecognized key: \\"earthingCriteriaDocuments\\""\n' +
+    '  }\n' +
+    ']'
+
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.test.ts:569:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: ZodError: [
+      {
+        "code": "unrecognized_keys",
+        "keys": [
+          "earthingCriteriaDocuments"
+        ],
+        "path": [],
+        "message": "Unrecognized key: \"earthingCriteriaDocuments\""
+      }
+    ]
+        at calculateElectricalForm (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.ts:755:39)
+        at file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.test.ts:569:23
+        at getActual (node:assert:611:5)
+        at strict.throws (node:assert:759:24)
+        at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.test.ts:569:10)
+        at Test.runInAsyncScope (node:async_hooks:227:14)
+        at Test.run (node:internal/test_runner/test:1382:25)
+        at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+        at Test.postRun (node:internal/test_runner/test:1522:19)
+        at Test.run (node:internal/test_runner/test:1447:12),
+    expected: /Lighting: enter at least one fixture type before listing rooms./,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at src\studio\industries\electrical\electricalForm.test.ts:594:1
+✖ the protection section is consistent when the figures sit inside the limits entered, and says what it is not (0.1505ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "earthingCriteriaDocuments"
+      ],
+      "path": [],
+      "message": "Unrecognized key: \"earthingCriteriaDocuments\""
+    }
+  ]
+      at calculateElectricalForm (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.ts:755:39)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.test.ts:595:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\electrical\electricalForm.test.ts:601:1
+✖ protection figures that disagree are reported by the engine, and a blank upstream means no upstream device (0.1225ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "earthingCriteriaDocuments"
+      ],
+      "path": [],
+      "message": "Unrecognized key: \"earthingCriteriaDocuments\""
+    }
+  ]
+      at calculateElectricalForm (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.ts:755:39)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.test.ts:602:15)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\electrical\electricalForm.test.ts:612:1
+✖ a half-filled protection row is refused in plain words; circuits need devices and devices need circuits (0.1799ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /Protection device 1 circuit: enter the identifier/. Input:
+
+  '[\n' +
+    '  {\n' +
+    '    "code": "unrecognized_keys",\n' +
+    '    "keys": [\n' +
+    '      "earthingCriteriaDocuments"\n' +
+    '    ],\n' +
+    '    "path": [],\n' +
+    '    "message": "Unrecognized key: \\"earthingCriteriaDocuments\\""\n' +
+    '  }\n' +
+    ']'
+
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.test.ts:613:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: ZodError: [
+      {
+        "code": "unrecognized_keys",
+        "keys": [
+          "earthingCriteriaDocuments"
+        ],
+        "path": [],
+        "message": "Unrecognized key: \"earthingCriteriaDocuments\""
+      }
+    ]
+        at calculateElectricalForm (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.ts:755:39)
+        at file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.test.ts:613:23
+        at getActual (node:assert:611:5)
+        at strict.throws (node:assert:759:24)
+        at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.test.ts:613:10)
+        at Test.runInAsyncScope (node:async_hooks:227:14)
+        at Test.run (node:internal/test_runner/test:1382:25)
+        at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+        at Test.postRun (node:internal/test_runner/test:1522:19)
+        at Test.run (node:internal/test_runner/test:1447:12),
+    expected: /Protection device 1 circuit: enter the identifier/,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at src\studio\industries\electrical\electricalForm.test.ts:620:1
+✖ blank protection rows are skipped, and a draft saved before the protection arrays existed still opens (0.1229ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "earthingCriteriaDocuments"
+      ],
+      "path": [],
+      "message": "Unrecognized key: \"earthingCriteriaDocuments\""
+    }
+  ]
+      at calculateElectricalForm (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.ts:755:39)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.test.ts:621:17)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\electrical\electricalForm.test.ts:637:1
+✖ the earthing section compares conductor size, electrode resistance and the bond lists with what was entered (0.678ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "criteriaDocumentId"
+      ],
+      "path": [
+        "earthingCircuits",
+        0
+      ],
+      "message": "Unrecognized key: \"criteriaDocumentId\""
+    },
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "criteriaDocumentId"
+      ],
+      "path": [
+        "electrodes",
+        0
+      ],
+      "message": "Unrecognized key: \"criteriaDocumentId\""
+    },
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "earthingCriteriaDocuments"
+      ],
+      "path": [],
+      "message": "Unrecognized key: \"earthingCriteriaDocuments\""
+    }
+  ]
+      at calculateElectricalForm (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.ts:755:39)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.test.ts:638:14)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\electrical\electricalForm.test.ts:649:1
+✖ the electrical form returns a sourced test point linked to a named conductor (0.3449ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "criteriaDocumentId"
+      ],
+      "path": [
+        "earthingCircuits",
+        0
+      ],
+      "message": "Unrecognized key: \"criteriaDocumentId\""
+    },
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "criteriaDocumentId"
+      ],
+      "path": [
+        "earthingTestPoints",
+        0
+      ],
+      "message": "Unrecognized key: \"criteriaDocumentId\""
+    },
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "earthingCriteriaDocuments"
+      ],
+      "path": [],
+      "message": "Unrecognized key: \"earthingCriteriaDocuments\""
+    }
+  ]
+      at calculateElectricalForm (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.ts:755:39)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.test.ts:658:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\electrical\electricalForm.test.ts:670:1
+✖ the electrical form carries reviewed-design document links for conductor, electrode and test-point criteria (0.1789ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "criteriaDocumentId"
+      ],
+      "path": [
+        "earthingCircuits",
+        0
+      ],
+      "message": "Unrecognized key: \"criteriaDocumentId\""
+    },
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "criteriaDocumentId"
+      ],
+      "path": [
+        "electrodes",
+        0
+      ],
+      "message": "Unrecognized key: \"criteriaDocumentId\""
+    },
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "criteriaDocumentId"
+      ],
+      "path": [
+        "earthingTestPoints",
+        0
+      ],
+      "message": "Unrecognized key: \"criteriaDocumentId\""
+    },
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "earthingCriteriaDocuments"
+      ],
+      "path": [],
+      "message": "Unrecognized key: \"earthingCriteriaDocuments\""
+    }
+  ]
+      at calculateElectricalForm (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.ts:755:39)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.test.ts:671:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\electrical\electricalForm.test.ts:698:1
+✖ the electrical form reports a criteria document that has not been marked reviewed (0.1874ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "criteriaDocumentId"
+      ],
+      "path": [
+        "earthingCircuits",
+        0
+      ],
+      "message": "Unrecognized key: \"criteriaDocumentId\""
+    },
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "earthingCriteriaDocuments"
+      ],
+      "path": [],
+      "message": "Unrecognized key: \"earthingCriteriaDocuments\""
+    }
+  ]
+      at calculateElectricalForm (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.ts:755:39)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.test.ts:699:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\electrical\electricalForm.test.ts:712:1
+✖ a blank conductor size means none recorded, reported and never taken as adequate (0.1702ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "criteriaDocumentId"
+      ],
+      "path": [
+        "earthingCircuits",
+        0
+      ],
+      "message": "Unrecognized key: \"criteriaDocumentId\""
+    },
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "earthingCriteriaDocuments"
+      ],
+      "path": [],
+      "message": "Unrecognized key: \"earthingCriteriaDocuments\""
+    }
+  ]
+      at calculateElectricalForm (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.ts:755:39)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.test.ts:713:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\electrical\electricalForm.test.ts:718:1
+✖ half-filled earthing rows are refused in plain words, and blank rows and bond names are skipped (0.271ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /Earthing circuit 1 required minimum: enter the value/. Input:
+
+  '[\n' +
+    '  {\n' +
+    '    "code": "unrecognized_keys",\n' +
+    '    "keys": [\n' +
+    '      "criteriaDocumentId"\n' +
+    '    ],\n' +
+    '    "path": [\n' +
+    '      "earthingCircuits",\n' +
+    '      0\n' +
+    '    ],\n' +
+    '    "message": "Unrecognized key: \\"criteriaDocumentId\\""\n' +
+    '  },\n' +
+    '  {\n' +
+    '    "code": "unrecognized_keys",\n' +
+    '    "keys": [\n' +
+    '      "earthingCriteriaDocuments"\n' +
+    '    ],\n' +
+    '    "path": [],\n' +
+    '    "message": "Unrecognized key: \\"earthingCriteriaDocuments\\""\n' +
+    '  }\n' +
+    ']'
+
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.test.ts:719:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: ZodError: [
+      {
+        "code": "unrecognized_keys",
+        "keys": [
+          "criteriaDocumentId"
+        ],
+        "path": [
+          "earthingCircuits",
+          0
+        ],
+        "message": "Unrecognized key: \"criteriaDocumentId\""
+      },
+      {
+        "code": "unrecognized_keys",
+        "keys": [
+          "earthingCriteriaDocuments"
+        ],
+        "path": [],
+        "message": "Unrecognized key: \"earthingCriteriaDocuments\""
+      }
+    ]
+        at calculateElectricalForm (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.ts:755:39)
+        at file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.test.ts:719:23
+        at getActual (node:assert:611:5)
+        at strict.throws (node:assert:759:24)
+        at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.test.ts:719:10)
+        at Test.runInAsyncScope (node:async_hooks:227:14)
+        at Test.run (node:internal/test_runner/test:1382:25)
+        at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+        at Test.postRun (node:internal/test_runner/test:1522:19)
+        at Test.run (node:internal/test_runner/test:1447:12),
+    expected: /Earthing circuit 1 required minimum: enter the value/,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at src\studio\industries\electrical\electricalForm.test.ts:726:1
+✖ bond lists alone are enough to run the earthing section, and a draft from before the earthing arrays still opens (0.1283ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "earthingCriteriaDocuments"
+      ],
+      "path": [],
+      "message": "Unrecognized key: \"earthingCriteriaDocuments\""
+    }
+  ]
+      at calculateElectricalForm (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.ts:755:39)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.test.ts:727:21)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\electrical\electricalForm.test.ts:751:1
+✖ containment totals segments plus the supplied allowance and gives each circuit a cable length rounded up (1.1766ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "earthingCriteriaDocuments"
+      ],
+      "path": [],
+      "message": "Unrecognized key: \"earthingCriteriaDocuments\""
+    }
+  ]
+      at calculateElectricalForm (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.ts:755:39)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.test.ts:752:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\electrical\electricalForm.test.ts:762:1
+✖ a segment length of 1.005 is read exactly and rounds up (0.1993ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "earthingCriteriaDocuments"
+      ],
+      "path": [],
+      "message": "Unrecognized key: \"earthingCriteriaDocuments\""
+    }
+  ]
+      at calculateElectricalForm (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.ts:755:39)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.test.ts:763:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\electrical\electricalForm.test.ts:767:1
+✖ electrical form derives a plan-linked route from live geometry and reports supplied fill and clearance checks (1.1683ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "earthingCriteriaDocuments"
+      ],
+      "path": [],
+      "message": "Unrecognized key: \"earthingCriteriaDocuments\""
+    }
+  ]
+      at calculateElectricalForm (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.ts:755:39)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.test.ts:777:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\electrical\electricalForm.test.ts:788:1
+✖ containment references without their measured values are refused (0.2984ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /enter the value for this reference, or clear the reference/i. Input:
+
+  'Input: Unrecognized key: "earthingCriteriaDocuments"'
+
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.test.ts:797:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Input: Unrecognized key: "earthingCriteriaDocuments"',
+    expected: /enter the value for this reference, or clear the reference/i,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at src\studio\industries\electrical\electricalForm.test.ts:800:1
+✖ bad containment values are refused in plain words naming the row and field (0.2813ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /Containment: enter at least one route before listing segments/. Input:
+
+  '[\n' +
+    '  {\n' +
+    '    "code": "unrecognized_keys",\n' +
+    '    "keys": [\n' +
+    '      "earthingCriteriaDocuments"\n' +
+    '    ],\n' +
+    '    "path": [],\n' +
+    '    "message": "Unrecognized key: \\"earthingCriteriaDocuments\\""\n' +
+    '  }\n' +
+    ']'
+
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.test.ts:814:47)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: ZodError: [
+      {
+        "code": "unrecognized_keys",
+        "keys": [
+          "earthingCriteriaDocuments"
+        ],
+        "path": [],
+        "message": "Unrecognized key: \"earthingCriteriaDocuments\""
+      }
+    ]
+        at calculateElectricalForm (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.ts:755:39)
+        at file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.test.ts:814:60
+        at getActual (node:assert:611:5)
+        at strict.throws (node:assert:759:24)
+        at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.test.ts:814:47)
+        at Test.runInAsyncScope (node:async_hooks:227:14)
+        at Test.run (node:internal/test_runner/test:1382:25)
+        at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+        at Test.postRun (node:internal/test_runner/test:1522:19)
+        at Test.run (node:internal/test_runner/test:1447:12),
+    expected: /Containment: enter at least one route before listing segments/,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at src\studio\industries\electrical\electricalForm.test.ts:817:1
+✖ blank containment rows are skipped and an older saved draft without them still opens (0.1217ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "earthingCriteriaDocuments"
+      ],
+      "path": [],
+      "message": "Unrecognized key: \"earthingCriteriaDocuments\""
+    }
+  ]
+      at calculateElectricalForm (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.ts:755:39)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.test.ts:818:16)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\electrical\electricalForm.test.ts:829:1
+✖ the load schedule and the board ways are compared with no extra input (0.2203ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "earthingCriteriaDocuments"
+      ],
+      "path": [],
+      "message": "Unrecognized key: \"earthingCriteriaDocuments\""
+    }
+  ]
+      at calculateElectricalForm (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.ts:755:39)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.test.ts:830:17)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\electrical\electricalForm.test.ts:836:1
+✖ N-02 form calculates stated-phase connected totals against the sourced threshold and way schedule (0.2573ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "earthingCriteriaDocuments"
+      ],
+      "path": [],
+      "message": "Unrecognized key: \"earthingCriteriaDocuments\""
+    }
+  ]
+      at calculateElectricalForm (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.ts:755:39)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.test.ts:848:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\electrical\electricalForm.test.ts:859:1
+✖ N-02 threshold accepts zero with a source and refuses a value without a source (0.1676ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "earthingCriteriaDocuments"
+      ],
+      "path": [],
+      "message": "Unrecognized key: \"earthingCriteriaDocuments\""
+    }
+  ]
+      at calculateElectricalForm (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.ts:755:39)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.test.ts:865:20)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\electrical\electricalForm.test.ts:872:1
+✖ the join runs only when there are both loads and ways (0.0817ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "earthingCriteriaDocuments"
+      ],
+      "path": [],
+      "message": "Unrecognized key: \"earthingCriteriaDocuments\""
+    }
+  ]
+      at calculateElectricalForm (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.ts:755:39)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.test.ts:873:16)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\electrical\electricalForm.test.ts:882:1
+✖ circuit identity agrees when every drawing and schedule names the same circuits on the same boards (0.5056ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "earthingCriteriaDocuments"
+      ],
+      "path": [],
+      "message": "Unrecognized key: \"earthingCriteriaDocuments\""
+    }
+  ]
+      at calculateElectricalForm (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.ts:755:39)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.test.ts:883:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\electrical\electricalForm.test.ts:888:1
+✖ circuit identity reports a mismatch, an unknown circuit, a repeat and a circuit on no drawing or schedule (0.149ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "earthingCriteriaDocuments"
+      ],
+      "path": [],
+      "message": "Unrecognized key: \"earthingCriteriaDocuments\""
+    }
+  ]
+      at calculateElectricalForm (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.ts:755:39)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.test.ts:889:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\electrical\electricalForm.test.ts:896:1
+✖ bad identity values are refused in plain words naming the row and field (0.3048ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /Circuit identity: enter at least one circuit before listing/. Input:
+
+  '[\n' +
+    '  {\n' +
+    '    "code": "unrecognized_keys",\n' +
+    '    "keys": [\n' +
+    '      "earthingCriteriaDocuments"\n' +
+    '    ],\n' +
+    '    "path": [],\n' +
+    '    "message": "Unrecognized key: \\"earthingCriteriaDocuments\\""\n' +
+    '  }\n' +
+    ']'
+
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.test.ts:907:47)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: ZodError: [
+      {
+        "code": "unrecognized_keys",
+        "keys": [
+          "earthingCriteriaDocuments"
+        ],
+        "path": [],
+        "message": "Unrecognized key: \"earthingCriteriaDocuments\""
+      }
+    ]
+        at calculateElectricalForm (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.ts:755:39)
+        at file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.test.ts:907:60
+        at getActual (node:assert:611:5)
+        at strict.throws (node:assert:759:24)
+        at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.test.ts:907:47)
+        at Test.runInAsyncScope (node:async_hooks:227:14)
+        at Test.run (node:internal/test_runner/test:1382:25)
+        at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+        at Test.postRun (node:internal/test_runner/test:1522:19)
+        at Test.run (node:internal/test_runner/test:1447:12),
+    expected: /Circuit identity: enter at least one circuit before listing/,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at src\studio\industries\electrical\electricalForm.test.ts:910:1
+✖ blank identity rows are skipped and an older saved draft without them still opens (0.1439ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "earthingCriteriaDocuments"
+      ],
+      "path": [],
+      "message": "Unrecognized key: \"earthingCriteriaDocuments\""
+    }
+  ]
+      at calculateElectricalForm (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.ts:755:39)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.test.ts:911:16)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\electrical\electricalForm.test.ts:919:1
+✖ legacy circuit and way records open with phase and equipment marked not stated (0.2348ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "earthingCriteriaDocuments"
+      ],
+      "path": [],
+      "message": "Unrecognized key: \"earthingCriteriaDocuments\""
+    }
+  ]
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.test.ts:933:39)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\electrical\electricalForm.test.ts:943:1
+✖ legacy board and voltage-run records open with supply, submain and power factor marked not stated (0.2242ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "earthingCriteriaDocuments"
+      ],
+      "path": [],
+      "message": "Unrecognized key: \"earthingCriteriaDocuments\""
+    }
+  ]
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.test.ts:954:39)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\electrical\electricalForm.test.ts:963:1
+✖ board-feed form rolls demand and phases up and adds sourced submain drop to a downstream voltage run (0.2572ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "earthingCriteriaDocuments"
+      ],
+      "path": [],
+      "message": "Unrecognized key: \"earthingCriteriaDocuments\""
+    }
+  ]
+      at calculateElectricalForm (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.ts:755:39)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.test.ts:970:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\electrical\electricalForm.test.ts:998:1
+✖ board-feed records refuse a missing listed parent and a cycle with a field-specific message (0.1872ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /Board SB-2 feed from: MB-9 is not in the listed boards/. Input:
+
+  '[\n' +
+    '  {\n' +
+    '    "code": "unrecognized_keys",\n' +
+    '    "keys": [\n' +
+    '      "earthingCriteriaDocuments"\n' +
+    '    ],\n' +
+    '    "path": [],\n' +
+    '    "message": "Unrecognized key: \\"earthingCriteriaDocuments\\""\n' +
+    '  }\n' +
+    ']'
+
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.test.ts:999:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: ZodError: [
+      {
+        "code": "unrecognized_keys",
+        "keys": [
+          "earthingCriteriaDocuments"
+        ],
+        "path": [],
+        "message": "Unrecognized key: \"earthingCriteriaDocuments\""
+      }
+    ]
+        at calculateElectricalForm (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.ts:755:39)
+        at file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.test.ts:999:23
+        at getActual (node:assert:611:5)
+        at strict.throws (node:assert:759:24)
+        at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.test.ts:999:10)
+        at Test.runInAsyncScope (node:async_hooks:227:14)
+        at Test.run (node:internal/test_runner/test:1382:25)
+        at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+        at Test.postRun (node:internal/test_runner/test:1522:19)
+        at Test.run (node:internal/test_runner/test:1447:12),
+    expected: /Board SB-2 feed from: MB-9 is not in the listed boards/,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at src\studio\industries\electrical\electricalIssueText.test.ts:94:1
+✖ earthing criteria document findings say which link or review detail to fix (0.6905ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'duplicate-criteria-document-id (documentId: EL-1)'
+  - 'Criteria document EL-1 is listed more than once. Only the first entry is used.'
+
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalIssueText.test.ts:95:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'duplicate-criteria-document-id (documentId: EL-1)',
+    expected: 'Criteria document EL-1 is listed more than once. Only the first entry is used.',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+EXIT_CODE=1
