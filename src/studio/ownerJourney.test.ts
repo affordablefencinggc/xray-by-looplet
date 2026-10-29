@@ -52,9 +52,9 @@ test("clearing the remembered screens removes every project's and nothing else",
   assert.doesNotThrow(() => clearLastPanes({ getItem: () => null, setItem: () => undefined, removeItem: () => { throw Error("blocked"); }, key: () => "xray:last-pane:v1:a", length: 1 }));
 });
 
-test("after the drawing is in, three next steps are offered, each one a real screen, and they can be hidden", () => {
-  assert.deepEqual(NEXT_STEPS.map((s) => s.action), ["See it in 3D", "Measure it", "Price it"]);
-  assert.deepEqual(NEXT_STEPS.map((s) => s.pane), ["model", "measure", "cost"]);
+test("after the drawing is in, four next steps are offered, each one a real screen, and they can be hidden", () => {
+  assert.deepEqual(NEXT_STEPS.map((s) => s.action), ["See it in 3D", "Measure it", "Price it", "Check and export"]);
+  assert.deepEqual(NEXT_STEPS.map((s) => s.pane), ["model", "measure", "cost", "review"]);
   for (const step of NEXT_STEPS) assert.ok(isRestorablePane(step.pane) && step.detail.endsWith("."), step.id);
   const storage = fakeStorage();
   assert.equal(readNextStepsHidden(storage), false);
