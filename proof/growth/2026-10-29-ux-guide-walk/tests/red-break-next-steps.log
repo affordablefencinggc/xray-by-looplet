@@ -1,0 +1,27 @@
+Break B at 26ca9c1df: the What next card drops Check and export again
+-  { id: "check", action: "Check and export", detail: "Checks lists what is still open. The draft quote PDF is made in Estimate > Costs & pricing.", pane: "review" },
+== gettingStarted
+ok 1 - the getting-started steps run in the order a job goes in and every later step points at a real pane
+ok 2 - the card says the project starts empty, and Studio shows it only in the no-drawing branch of the sheets pane
+ok 3 - PageUp, PageDown, Home and End move the main panel by a screen, to the top and to the end, within its bounds
+ok 4 - the keys act only when nothing has focus, and never when a modifier is held or the event was handled
+ok 5 - Studio installs the page keys, pairs the open card with the guide, and the guide sits beside it on a wide screen
+ok 6 - on a narrow screen the closed Live assistant shares the bottom row with Diagnostics instead of floating over the plan
+ok 7 - the closed Live assistant launcher draws its keyboard focus inside itself, in dark ink
+ok 8 - the open assistant's message frame shows a dark ring while its box has keyboard focus
+not ok 9 - the What next card keeps the guide's order after the drawing is in, through Check and export
+not ok 10 - the guide and the card say where the quote and the takeoff are exported
+# pass 8
+# fail 2
+== ownerJourney
+ok 1 - the last screen is remembered per project and only a real screen is accepted back
+ok 2 - every remembered screen name is a real screen of the store
+ok 3 - the app opens on an explicit link, else the screen the person was last on, else their role preset, else Drawings; every later change of screen is remembered
+ok 4 - clearing the remembered screens removes every project's and nothing else
+not ok 5 - after the drawing is in, four next steps are offered, each one a real screen, and they can be hidden
+ok 6 - the first-screen guide names 3D as a step
+ok 7 - a project not yet named shows as untitled, a named one shows its name
+ok 8 - the save state is said in words for every case
+ok 9 - the header shows the editable project name and the save chip, and the name opens the editor already open
+# pass 8
+# fail 1

@@ -1,0 +1,232 @@
+{
+  "schema": "xray.ux.guide-walk/v1",
+  "baseUrl": "http://127.0.0.1:8131/",
+  "expectRed": true,
+  "startedAt": "2026-10-29T04:56:05.176Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixture": {
+    "path": "proof/growth/2026-10-18-audit-to-az/fixtures/rotation-calibration-two-sheet-synthetic.pdf",
+    "bytes": 2594,
+    "sha256": "f598ba9a34bff3081413c576a092d95349090f31f161634b203a79d0c2b2e6e2"
+  },
+  "source": {
+    "commit": "26ca9c1dfbd2530a4c40bda4317bf7840d2fd01a",
+    "subject": "test(proof): K-13 guide-only walk from an empty project to a downloaded draft quote PDF, green at both sizes",
+    "srcChanges": "M src/studio/measureNotice.ts"
+  },
+  "input": "real file chooser, Playwright locator clicks, page.mouse picks on the drawing canvas, keyboard typing; headless installed Chrome; fresh on-disk profile per viewport",
+  "scrolling": "the walker scrolls the panels that hold an instruction or the drawing, never the page itself",
+  "rule": "before each action the instruction for it is rendered on screen and names the control used",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "step": "open",
+          "does": "open a drawing",
+          "instruction": "Open a drawing PDF, DXF or SVG. It is stored with this project. No plan file? Draw it yourself in Design.",
+          "box": [
+            671,
+            292,
+            568,
+            38
+          ]
+        },
+        {
+          "step": "what-next",
+          "does": "go to measuring",
+          "instruction": "Measure it Set the scale, then measure runs and areas.",
+          "box": [
+            532,
+            308,
+            231,
+            84
+          ]
+        },
+        {
+          "step": "set-scale",
+          "does": "set the scale",
+          "instruction": "In Calibration, enter a known distance, pick its two endpoints on the plan, then lock the scale (or apply the scale printed on the PDF). Run and Area will become available. Drawing lineage needs attention: Lock a calibration tied to the active source drawing and sheet.",
+          "box": [
+            353,
+            259,
+            353,
+            87
+          ]
+        },
+        {
+          "step": "measure",
+          "does": "measure a run and finish it",
+          "instruction": null,
+          "box": null
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-red-no-notice/desktop-1280x800/01-open.png",
+          "label": "Instruction for: open a drawing",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 118275,
+          "sha256": "dccd0b3981388e770e4c9605852af3721b9c3e48cdc29551f6d77df684d98d85",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-red-no-notice/desktop-1280x800/02-what-next.png",
+          "label": "Instruction for: go to measuring",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 71949,
+          "sha256": "ba3781c44f75444c6cccc6bace50afe934d310d4be025dd320a1951e954f4b9b",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-red-no-notice/desktop-1280x800/03-set-scale.png",
+          "label": "Instruction for: set the scale",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 131810,
+          "sha256": "b5d933da99974508b5d8865cdce6a2262ff61733ae0e0b09efa199e28f524397",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-red-no-notice/desktop-1280x800/04-measure.png",
+          "label": "Instruction for: measure a run and finish it",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 108947,
+          "sha256": "d4db8a346913a2e97a0db928fdda8a870bd27ad15162dd8d868ce159d7c0eab7",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "step": "open",
+          "does": "open a drawing",
+          "instruction": "Open a drawing PDF, DXF or SVG. It is stored with this project. No plan file? Draw it yourself in Design.",
+          "box": [
+            98,
+            632,
+            638,
+            38
+          ]
+        },
+        {
+          "step": "what-next",
+          "does": "go to measuring",
+          "instruction": "Measure it Set the scale, then measure runs and areas.",
+          "box": [
+            292,
+            308,
+            251,
+            49
+          ]
+        },
+        {
+          "step": "set-scale",
+          "does": "set the scale",
+          "instruction": "In Calibration, enter a known distance, pick its two endpoints on the plan, then lock the scale (or apply the scale printed on the PDF). Run and Area will become available. Drawing lineage needs attention: Lock a calibration tied to the active source drawing and sheet.",
+          "box": [
+            102,
+            259,
+            550,
+            52
+          ]
+        },
+        {
+          "step": "measure",
+          "does": "measure a run and finish it",
+          "instruction": null,
+          "box": null
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-red-no-notice/tablet-834x1112/01-open.png",
+          "label": "Instruction for: open a drawing",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 113935,
+          "sha256": "5c59c6ec8e9ed3bf32e4d417e32934f35072e45b0b83f25d09fbbafe638a128a",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-red-no-notice/tablet-834x1112/02-what-next.png",
+          "label": "Instruction for: go to measuring",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 65958,
+          "sha256": "aa0a057f9e3e9a43841e0f1da9e32f0bd90b876671882391a07346f4ec9d3b34",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-red-no-notice/tablet-834x1112/03-set-scale.png",
+          "label": "Instruction for: set the scale",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 84679,
+          "sha256": "315e7a66f77bba9ffa921e3990fc46f1acb8c525c94a54ddd34b7152fa650e9d",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-red-no-notice/tablet-834x1112/04-measure.png",
+          "label": "Instruction for: measure a run and finish it",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 90559,
+          "sha256": "978d7697fc921fd54c518fc6e42742bbd617f25b56ad3ffd2ab62937d391a37e",
+          "width": 834,
+          "height": 1112
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "failures": [
+    {
+      "run": "desktop-1280x800",
+      "error": "hidden step \"measure\": nothing on screen tells a newcomer to measure a run and finish it (looked for /Run.*click.*Finish trace/)"
+    },
+    {
+      "run": "tablet-834x1112",
+      "error": "hidden step \"measure\": nothing on screen tells a newcomer to measure a run and finish it (looked for /Run.*click.*Finish trace/)"
+    }
+  ],
+  "finishedAt": "2026-10-29T04:56:26.348Z",
+  "result": "RED-AS-EXPECTED"
+}
