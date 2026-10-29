@@ -804,7 +804,7 @@ export function ConstructionDraftPanel({ value, onChange, disabled, projectId, p
         })}
         {value.fieldKept.length > 0 && <details className="field-kept" data-field-kept="true">
           <summary>Kept copies on this device ({value.fieldKept.length})</summary>
-          <ul>{value.fieldKept.map((entry) => <li key={entry.keptId} data-kept-state={entry.state} data-kept-section={entry.sectionId}>{fieldSectionLabel(entry.sectionId)}: {fieldKeptStateText[entry.state]}, from {entry.from}, kept {entry.keptAt}{entry.resolvedAt ? `, chosen ${entry.resolvedAt}` : ""}.</li>)}</ul>
+          <ul>{value.fieldKept.map((entry) => <li key={entry.keptId} data-kept-state={entry.state} data-kept-section={entry.sectionId}>{fieldSectionLabel(entry.sectionId)}: {fieldKeptStateText[entry.state]}, from {entry.from}, kept {entry.keptAt}{entry.resolvedAt ? `, decided ${entry.resolvedAt}` : ""}.</li>)}</ul>
         </details>}
       </div>
       <p className="industry-note">Or, typed: list each shared record as the server holds it now (its version number and SHA-256 fingerprint), then each push an offline device wants to send back: the device, the record, the version it edited from, the fingerprint of what it now holds and when it edited (with its time zone). The check never merges and never chooses a winner.</p>
