@@ -193,6 +193,9 @@ test("C-06: an object on a locked layer cannot be changed, moved to another laye
   // The table itself is not an object: locking, unlocking and renaming are allowed whatever is locked.
   assert.doesNotThrow(() => revise(locked, setLayerLocked(locked, existing, false)));
   assert.doesNotThrow(() => revise(locked, renameLayer(locked, existing, "Retained")));
+  // Undo and redo put an earlier state back whatever the layers say now: the same change that is refused above goes through with ignoreLocks.
+  assert.doesNotThrow(() => revise(locked, edited(locked, "Wall 1", 2900), { ignoreLocks: true }), "undo and redo are not refused by a lock");
+  assert.equal(revise(locked, edited(locked, "Wall 1", 2900), { ignoreLocks: true }).walls.find((w) => w.id === wall1.id)!.height, 2900);
   // Undo and redo put an earlier state back whatever the layers say now.
   const restored = revise(locked, p, { ignoreLocks: true });
   assert.equal(objects(restored), objects(p));
