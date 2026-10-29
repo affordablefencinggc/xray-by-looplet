@@ -135,7 +135,9 @@ test("F-08: a drawing with no confirmed current issue, a mark or object no longe
   assert.deepEqual(noMark.asBuiltMarkup!.issues, [{ kind: "redline-mark-missing", redlineId: "R1", markupEntityKey: "marker:gone" }]);
   assert.equal(constructionIssueSentence(noMark.asBuiltMarkup!.issues[0]), "Redline R1 takes its position from a mark that is no longer on that drawing issue, so it is not linked.");
   const noObject = calculateConstructionForm(asBuiltOnly([linkedRedline({ targetEntityKey: "run:gone" })]), registerRecords());
-  assert.deepEqual(noObject.asBuiltMarkup!.issues, [{ kind: "target-not-in-drawing", redlineId: "R1", targetObjectId: "run:gone" }]);
+  assert.deepEqual(noObject.asBuiltMarkup!.issues, [{ kind: "redline-object-missing", redlineId: "R1", targetEntityKey: "run:gone" }]);
+  assert.equal(constructionIssueSentence(noObject.asBuiltMarkup!.issues[0]), "Redline R1 changes an object that is no longer recorded on that drawing issue, so it is not linked.");
+  assert.equal(noObject.asBuiltMarkup!.linkedRedlineCount, 0);
   const gone = calculateConstructionForm(asBuiltOnly([linkedRedline({ sourceDocumentId: "doc-gone" })]), registerRecords());
   assert.deepEqual(gone.asBuiltMarkup!.issues, [{ kind: "redline-revision-missing", redlineId: "R1", documentId: "doc-gone" }]);
   assert.equal(constructionIssueSentence(gone.asBuiltMarkup!.issues[0]), "Redline R1 was linked to a drawing issue that is no longer in the project's drawing register, so it is not linked.");

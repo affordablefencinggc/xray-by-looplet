@@ -125,6 +125,8 @@ export function constructionIssueSentence(issue: Issue): string {
       return `Claim ${num(issue.claimNumber)} states more complete for item ${num(issue.itemCode)} than the contract quantity. It is shown, not capped.`;
     case "redline-revision-missing":
       return `Redline ${num(issue.redlineId)} was linked to a drawing issue that is no longer in the project's drawing register, so it is not linked.`;
+    case "redline-object-missing":
+      return `Redline ${num(issue.redlineId)} changes an object that is no longer recorded on that drawing issue, so it is not linked.`;
     case "redline-mark-missing":
       return `Redline ${num(issue.redlineId)} takes its position from a mark that is no longer on that drawing issue, so it is not linked.`;
     case "no-calculation-package":

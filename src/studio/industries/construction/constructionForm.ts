@@ -427,7 +427,8 @@ export type ConstructionRedlineLink = {
 };
 export type ConstructionRedlineBindingIssue =
   | { kind: "redline-revision-missing"; redlineId: string; documentId: string }
-  | { kind: "redline-mark-missing"; redlineId: string; markupEntityKey: string };
+  | { kind: "redline-mark-missing"; redlineId: string; markupEntityKey: string }
+  | { kind: "redline-object-missing"; redlineId: string; targetEntityKey: string };
 export type ConstructionAsBuiltResult = Omit<ReturnType<typeof checkAsBuiltMarkup>, "issues"> & {
   issues: Array<ReturnType<typeof checkAsBuiltMarkup>["issues"][number] | ConstructionRedlineBindingIssue>;
   links: ConstructionRedlineLink[];
@@ -637,6 +638,7 @@ export function calculateConstructionForm(form: unknown, records: IndustryProjec
           if (!found) { bindingIssues.push({ kind: "redline-revision-missing", redlineId, documentId }); skipped.add(index); return null; }
           const target = targetKey === "" ? null : found.revision.objects.find((object) => object.key === targetKey) ?? null;
           const mark = markKey === "" ? null : found.revision.objects.find((object) => object.key === markKey) ?? null;
+          if (targetKey !== "" && (!target || (entry.change === "move" && !target.first))) { bindingIssues.push({ kind: "redline-object-missing", redlineId, targetEntityKey: targetKey }); skipped.add(index); return null; }
           if (markKey !== "" && (!mark || !mark.first)) { bindingIssues.push({ kind: "redline-mark-missing", redlineId, markupEntityKey: markKey }); skipped.add(index); return null; }
           const revisionLabel = projectRevisionLabel(found.revision);
           const to = mark?.first ?? null;
@@ -646,13 +648,12 @@ export function calculateConstructionForm(form: unknown, records: IndustryProjec
             change: entry.change, target: target ? { key: target.key, label: target.label } : null, markup: mark ? { key: mark.key, label: mark.label } : null, from, to,
           });
           const note = entry.note.trim();
-          // An object no longer on the issue still goes to the check by its key, so it is reported as not in the drawing.
           return {
             redlineId,
             source: { drawingId: found.drawing.label, revision: revisionLabel },
             change: entry.change,
             ...(targetKey === "" ? {} : { targetObjectId: targetKey }),
-            ...(entry.change === "move" ? { from: from ?? { x: 0, y: 0 } } : {}),
+            ...(from === null ? {} : { from }),
             ...(to === null ? {} : { to }),
             capturedBy: requiredText(entry.capturedBy, `${label} captured by`),
             capturedAt: timestampFrom(entry.capturedAt, `${label} capture time`),
