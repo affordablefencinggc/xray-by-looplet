@@ -1,0 +1,245 @@
+{
+  "schemaVersion": 1,
+  "host": "Daniels",
+  "startedAt": "2026-10-29T11:32:14.817Z",
+  "baseUrl": "http://127.0.0.1:8112/",
+  "sourceCommit": "8c390d94c7c9bcdbd2c9068689f4e78b3663223d",
+  "sourceTreeClean": false,
+  "expectedRed": false,
+  "redMutation": null,
+  "mvaInjectionSha256": "1f71253a71afe5f00bb7d664ecbefafc774698d5cad853b259b522eecc05cc89",
+  "viewports": [
+    {
+      "name": "desktop-1280x800",
+      "width": 1280,
+      "height": 800,
+      "checks": [
+        {
+          "name": "two distinct sourced mappings share only the device/terminal pair",
+          "pass": true,
+          "actual": {
+            "rowCount": 2,
+            "documentWidth": 1280,
+            "viewportWidth": 1280,
+            "note": "List each supplied tag with the device, terminal and channel it maps to, and keep a source reference on every row. A complete channel with no tag is shown as unmapped. These exact identifiers are cross-checked for duplicate tags, duplicate device/channel assignments and duplicate device/terminal assignments; no aliases, PLC catalogue or protocol rules are applied. This is an unverified draft and does not check a PLC project or hardware."
+          },
+          "expected": {
+            "rowCount": 2,
+            "documentWidthAtMost": 1280
+          }
+        },
+        {
+          "name": "both supplied mappings and their sources remain visible",
+          "pass": true,
+          "actual": [
+            [
+              "AI-101",
+              "PLC-SYN-1",
+              "TB-SYN-1",
+              "AI-SYN-01",
+              "Synthetic N-09 QA table, revision A, row 2"
+            ],
+            [
+              "AI-102",
+              "PLC-SYN-1",
+              "TB-SYN-1",
+              "AI-SYN-02",
+              "Synthetic N-09 QA table, revision A, row 3"
+            ]
+          ]
+        },
+        {
+          "name": "result remains explicitly draft and unverified",
+          "pass": true,
+          "actual": true
+        },
+        {
+          "name": "reused device terminal has an actionable sourced finding",
+          "pass": true,
+          "actual": "Device PLC-SYN-1 terminal TB-SYN-1 is mapped more than once to tags AI-101, AI-102 on channels AI-SYN-01, AI-SYN-02 in Synthetic N-09 QA table, revision A, row 2; Synthetic N-09 QA table, revision A, row 3. Check the supplied mapping."
+        },
+        {
+          "name": "controls schedule note explains device/terminal duplicate checks",
+          "pass": true,
+          "actual": "List each supplied tag with the device, terminal and channel it maps to, and keep a source reference on every row. A complete channel with no tag is shown as unmapped. These exact identifiers are cross-checked for duplicate tags, duplicate device/channel assignments and duplicate device/terminal assignments; no aliases, PLC catalogue or protocol rules are applied. This is an unverified draft and does not check a PLC project or hardware."
+        },
+        {
+          "name": "result fits the viewport without page overflow",
+          "pass": true,
+          "actual": {
+            "documentWidth": 1280,
+            "viewportWidth": 1280
+          }
+        }
+      ],
+      "screenshots": [
+        {
+          "path": "desktop-1280x800/01-desktop-with-tablet-frame.png",
+          "bytes": 121514,
+          "sha256": "3d661f2e4ec1826bdf29e5ac32b3b0998fcd908ef8d830b701d7779213e58cf2"
+        },
+        {
+          "path": "desktop-1280x800/02-controls-io-inputs.png",
+          "bytes": 108436,
+          "sha256": "fd9665d983b5bbcfa77d82f0eeeadd90115119cfbc03409ecf5ecb260ba5991f"
+        },
+        {
+          "path": "desktop-1280x800/03-terminal-reuse-result.png",
+          "bytes": 147824,
+          "sha256": "736e7db403ddcdf5c1bc752005b5430df95bf0ee5948bf67fa6c7d1e5298ccac"
+        }
+      ],
+      "multiViewAudit": {
+        "loaded": true,
+        "text": "X-Ray workspace\n\nProject is currently open in another window (Read-Only Mode)\n\nEditing tools stay closed in this window.\n\nTake Over Session\nRetry",
+        "readOnlyGuardVisible": true
+      },
+      "inputLayout": {
+        "rowCount": 2,
+        "documentWidth": 1280,
+        "viewportWidth": 1280,
+        "note": "List each supplied tag with the device, terminal and channel it maps to, and keep a source reference on every row. A complete channel with no tag is shown as unmapped. These exact identifiers are cross-checked for duplicate tags, duplicate device/channel assignments and duplicate device/terminal assignments; no aliases, PLC catalogue or protocol rules are applied. This is an unverified draft and does not check a PLC project or hardware."
+      },
+      "result": {
+        "resultRows": [
+          [
+            "AI-101",
+            "PLC-SYN-1",
+            "TB-SYN-1",
+            "AI-SYN-01",
+            "Synthetic N-09 QA table, revision A, row 2"
+          ],
+          [
+            "AI-102",
+            "PLC-SYN-1",
+            "TB-SYN-1",
+            "AI-SYN-02",
+            "Synthetic N-09 QA table, revision A, row 3"
+          ]
+        ],
+        "issueText": [
+          "Device PLC-SYN-1 terminal TB-SYN-1 is mapped more than once to tags AI-101, AI-102 on channels AI-SYN-01, AI-SYN-02 in Synthetic N-09 QA table, revision A, row 2; Synthetic N-09 QA table, revision A, row 3. Check the supplied mapping."
+        ],
+        "statusDraftUnverified": true
+      },
+      "resultLayout": {
+        "documentWidth": 1280,
+        "viewportWidth": 1280
+      },
+      "browserErrorCount": 0
+    },
+    {
+      "name": "tablet-834x1112",
+      "width": 834,
+      "height": 1112,
+      "checks": [
+        {
+          "name": "two distinct sourced mappings share only the device/terminal pair",
+          "pass": true,
+          "actual": {
+            "rowCount": 2,
+            "documentWidth": 834,
+            "viewportWidth": 834,
+            "note": "List each supplied tag with the device, terminal and channel it maps to, and keep a source reference on every row. A complete channel with no tag is shown as unmapped. These exact identifiers are cross-checked for duplicate tags, duplicate device/channel assignments and duplicate device/terminal assignments; no aliases, PLC catalogue or protocol rules are applied. This is an unverified draft and does not check a PLC project or hardware."
+          },
+          "expected": {
+            "rowCount": 2,
+            "documentWidthAtMost": 834
+          }
+        },
+        {
+          "name": "both supplied mappings and their sources remain visible",
+          "pass": true,
+          "actual": [
+            [
+              "AI-101",
+              "PLC-SYN-1",
+              "TB-SYN-1",
+              "AI-SYN-01",
+              "Synthetic N-09 QA table, revision A, row 2"
+            ],
+            [
+              "AI-102",
+              "PLC-SYN-1",
+              "TB-SYN-1",
+              "AI-SYN-02",
+              "Synthetic N-09 QA table, revision A, row 3"
+            ]
+          ]
+        },
+        {
+          "name": "result remains explicitly draft and unverified",
+          "pass": true,
+          "actual": true
+        },
+        {
+          "name": "reused device terminal has an actionable sourced finding",
+          "pass": true,
+          "actual": "Device PLC-SYN-1 terminal TB-SYN-1 is mapped more than once to tags AI-101, AI-102 on channels AI-SYN-01, AI-SYN-02 in Synthetic N-09 QA table, revision A, row 2; Synthetic N-09 QA table, revision A, row 3. Check the supplied mapping."
+        },
+        {
+          "name": "controls schedule note explains device/terminal duplicate checks",
+          "pass": true,
+          "actual": "List each supplied tag with the device, terminal and channel it maps to, and keep a source reference on every row. A complete channel with no tag is shown as unmapped. These exact identifiers are cross-checked for duplicate tags, duplicate device/channel assignments and duplicate device/terminal assignments; no aliases, PLC catalogue or protocol rules are applied. This is an unverified draft and does not check a PLC project or hardware."
+        },
+        {
+          "name": "result fits the viewport without page overflow",
+          "pass": true,
+          "actual": {
+            "documentWidth": 834,
+            "viewportWidth": 834
+          }
+        }
+      ],
+      "screenshots": [
+        {
+          "path": "tablet-834x1112/01-controls-io-inputs.png",
+          "bytes": 55283,
+          "sha256": "b61cc907fb759189e723bd091de2ab0efc116bd0d0ec57d25d1601d4ac407979"
+        },
+        {
+          "path": "tablet-834x1112/02-terminal-reuse-result.png",
+          "bytes": 121066,
+          "sha256": "92cc4fe10cbd9401e6b3e91c26667f00cbe268eea23b49afb1de1024427338a0"
+        }
+      ],
+      "inputLayout": {
+        "rowCount": 2,
+        "documentWidth": 834,
+        "viewportWidth": 834,
+        "note": "List each supplied tag with the device, terminal and channel it maps to, and keep a source reference on every row. A complete channel with no tag is shown as unmapped. These exact identifiers are cross-checked for duplicate tags, duplicate device/channel assignments and duplicate device/terminal assignments; no aliases, PLC catalogue or protocol rules are applied. This is an unverified draft and does not check a PLC project or hardware."
+      },
+      "result": {
+        "resultRows": [
+          [
+            "AI-101",
+            "PLC-SYN-1",
+            "TB-SYN-1",
+            "AI-SYN-01",
+            "Synthetic N-09 QA table, revision A, row 2"
+          ],
+          [
+            "AI-102",
+            "PLC-SYN-1",
+            "TB-SYN-1",
+            "AI-SYN-02",
+            "Synthetic N-09 QA table, revision A, row 3"
+          ]
+        ],
+        "issueText": [
+          "Device PLC-SYN-1 terminal TB-SYN-1 is mapped more than once to tags AI-101, AI-102 on channels AI-SYN-01, AI-SYN-02 in Synthetic N-09 QA table, revision A, row 2; Synthetic N-09 QA table, revision A, row 3. Check the supplied mapping."
+        ],
+        "statusDraftUnverified": true
+      },
+      "resultLayout": {
+        "documentWidth": 834,
+        "viewportWidth": 834
+      },
+      "browserErrorCount": 0
+    }
+  ],
+  "expectedFailures": [],
+  "browserErrors": [],
+  "completedAt": "2026-10-29T11:32:20.573Z",
+  "verdict": "PASS"
+}
