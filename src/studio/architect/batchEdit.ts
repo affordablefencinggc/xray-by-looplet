@@ -54,14 +54,15 @@ export function editSelection(p: ArchitectProject, ids: readonly string[], kind:
 }
 
 /**
- * A draft of the design with the selected objects removed, and what depends on them: a wall takes the openings and dimensions it hosts. The section line is never removed: a design always has one.
+ * A draft of the design with the selected objects removed, and what depends on them: a wall takes the openings and dimensions it hosts, and any element takes the free dimensions that follow it. The section line is never removed: a design always has one.
  */
 export function deleteSelection(p: ArchitectProject, ids: readonly string[]): ArchitectProject {
   const q = structuredClone(p), gone = new Set(ids.filter((id) => id !== SECTION_ID));
   q.walls = q.walls.filter((w) => !gone.has(w.id));
   q.openings = q.openings.filter((o) => !gone.has(o.id) && !gone.has(o.wallId));
   q.dimensions = q.dimensions.filter((d) => !gone.has(d.id) && !gone.has(d.wallId));
-  if (q.freeDimensions) q.freeDimensions = q.freeDimensions.filter((d) => !gone.has(d.id));
+  // A free dimension that follows an element goes with it (C-12).
+  if (q.freeDimensions) q.freeDimensions = q.freeDimensions.filter((d) => !gone.has(d.id) && !(d.aRef && gone.has(d.aRef.id)) && !(d.bRef && gone.has(d.bRef.id)));
   for (const key of ["slabs", "roofs", "lines", "circles", "arcs", "grids", "roomTags"] as const)
     (q[key] as { id: string }[]) = (q[key] as { id: string }[]).filter((e) => !gone.has(e.id));
   return q;

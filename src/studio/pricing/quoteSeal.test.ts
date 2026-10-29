@@ -168,6 +168,108 @@ test("an unsealed quote keeps today's PDF text exactly (golden generated from th
   const gd = { from: "QA Fencing Co", customer: "QA customer", siteAddress: "Synthetic site", reference: "Q-GOLD-1", validDays: 30, notes: "Synthetic golden." };
   const when = new Date("2027-01-05T10:00:00.000Z");
   const draft = buildQuoteDraft(lib, gd, null, when), issued = issueQuote(lib, gd, null, when, gid).issuedQuotes![0];
-  assert.deepEqual(await pdfText(await quoteDraftPdf(draft)), golden.draft);
+  // Draft quote total (decision a): a draft prints the composed estimate the review shows. golden.draft was updated on purpose for it; golden.issued is unchanged.
+  const { composeEstimate } = await import("./estimateComposition.ts");
+  assert.deepEqual(await pdfText(await quoteDraftPdf(draft, composeEstimate(lib, null))), golden.draft);
   assert.deepEqual(await pdfText(await quoteDraftPdf(issued)), golden.issued);
+});
+
+// Draft quote total (chief, 2026-10-29, decision a): the draft prints the composed breakdown like the sealed quote. The sealed PDF must stay
+// byte for byte as it was: these hashes were taken from quotePdf.ts at 05937e5d9 (fixtures/sealed-quote-pdf-bytes.golden.json), with the clock
+// frozen so pdf-lib's creation and modification dates do not vary.
+async function frozenClock<T>(run: () => Promise<T>): Promise<T> {
+  const Real = Date, fixed = Real.parse("2027-01-05T10:00:00.000Z");
+  globalThis.Date = class extends Real { constructor(...args: unknown[]) { if (args.length) super(...(args as [string])); else super(fixed); } static now() { return fixed; } } as DateConstructor;
+  try { return await run(); } finally { globalThis.Date = Real; }
+}
+async function sealedPdfHashes(): Promise<Record<string, string>> {
+  const { quoteDraftPdf } = await import("./quotePdf.ts");
+  const { addPreliminary } = await import("./preliminaries.ts");
+  const { createHash } = await import("node:crypto");
+  let ids = 7000;
+  const fixedId = () => `00000000-0000-4000-8000-${String(ids++).padStart(12, "0")}` as `${string}-${string}-${string}-${string}-${string}`;
+  const when = new Date("2027-01-05T10:00:00.000Z");
+  // Built here with their own ids, reset for each fixture, so the bytes do not depend on which tests ran before.
+  const build = (specs: [string, number, string][], extras: boolean) => {
+    let lib = emptyPriceBookLibrary("job-e13");
+    specs.forEach(([currency, rate, qty], i) => {
+      lib = appendPriceBookRevision(lib, book(currency, rate), `Book ${i}`, null, fixedId, "2026-10-22T00:00:00.000Z");
+      lib = addPricedLine(lib, lib.books[i].id, 1, 2, qty, fixedId, "2026-10-22T00:00:00.000Z");
+    });
+    if (!extras) return lib;
+    lib = addReviewedEscalation(lib, { label: "Supplier increase", percent: "4", bookId: null, ratesDatedOnOrBefore: "2026-12-31", effectiveDate: "2027-01-01", source: "Synthetic notice", reviewedBy: "QA reviewer" }, fixedId, "2026-12-01T00:00:00.000Z");
+    lib = addReviewedConversion(lib, { from: "USD", to: "AUD", rate: "1.5", toDecimals: 2, source: "Synthetic treasury sheet", effectiveDate: "2026-12-01", reviewedBy: "QA reviewer" }, fixedId, "2026-12-01T00:00:00.000Z");
+    return setEstimateAdjustments(lib, { discountPercent: "10", contingencyPercent: "5", marginPercent: "12", note: "Synthetic" });
+  };
+  const two: [string, number, string][] = [["AUD", 100, "10"], ["USD", 20, "10"]];
+  const withPrelims = (lib: PriceBookLibrary) => {
+    lib = addPreliminary(lib, { label: "Site establishment", kind: "fixed", currency: "AUD", taxBasis: "exclusive", taxPercent: 10, amount: "500.00", source: "Synthetic", notInMeasuredRates: true }, fixedId, "2027-01-02T00:00:00.000Z");
+    lib = addPreliminary(lib, { label: "Scaffolding allowance", kind: "percent-of-measured", currency: "AUD", taxBasis: "exclusive", taxPercent: 10, percent: "3.33", source: "Synthetic", notInMeasuredRates: true }, fixedId, "2027-01-02T00:00:00.000Z");
+    return addPreliminary(lib, { label: "Crane hire", kind: "fixed", currency: "USD", taxBasis: "exclusive", taxPercent: 10, amount: "100.00", source: "Synthetic", notInMeasuredRates: true }, fixedId, "2027-01-02T00:00:00.000Z"); };
+  const fixtures: Record<string, () => PriceBookLibrary> = { converted: () => build(two, true), preliminaries: () => withPrelims(build(two, true)), separate: () => build(two, false) };
+  const out: Record<string, string> = {};
+  for (const [name, make] of Object.entries(fixtures)) {
+    ids = 7000;
+    const lib = make();
+    const quote = issueQuote(lib, details(`Q-BYTES-${name}`), null, when, fixedId, seal({ targetCurrency: name === "separate" ? null : "AUD" })).issuedQuotes!.at(-1)!;
+    out[name] = createHash("sha256").update(await frozenClock(() => quoteDraftPdf(quote))).digest("hex");
+  }
+  return out;
+}
+
+test("draft quote total: a sealed quote PDF is byte for byte the PDF made at 05937e5d9", async () => {
+  const { readFileSync } = await import("node:fs");
+  const golden = JSON.parse(readFileSync(new URL("./fixtures/sealed-quote-pdf-bytes.golden.json", import.meta.url), "utf8")) as { sha256: Record<string, string> };
+  assert.deepEqual(await sealedPdfHashes(), golden.sha256);
+});
+
+test("draft quote total: the draft PDF prints the composed breakdown and the same total as the review and the sealed quote", async () => {
+  const { breakdownRows, composeEstimate } = await import("./estimateComposition.ts");
+  const { buildQuoteDraft, quoteDraftPdf } = await import("./quotePdf.ts");
+  const { addPreliminary } = await import("./preliminaries.ts");
+  let lib = full();
+  lib = addPreliminary(lib, { label: "Site establishment", kind: "fixed", currency: "AUD", taxBasis: "exclusive", taxPercent: 10, amount: "500.00", source: "Synthetic", notInMeasuredRates: true }, makeId, "2027-01-02T00:00:00.000Z");
+  const estimate = composeEstimate(lib, "AUD"), group = estimate.groups[0];
+  const draft = buildQuoteDraft(lib, details("Q-DRAFT-TOTAL"), null, now);
+  const text = (await pdfText(await quoteDraftPdf(draft, estimate))).join(" ");
+  const printed = (label: string) => label.replace(/^(Subtotal|Total) [A-Z]{3}$/, "$1");
+  assert.ok(text.includes("Estimate - draft, not yet approved"), "the breakdown is headed as a draft");
+  for (const row of breakdownRows(group).rows.filter(r => !/^[+-]?0+(\.0+)?$/.test(r.amount))) {
+    assert.ok(text.includes(printed(row.label)), "missing " + row.label); assert.ok(text.includes(`${row.currency ?? "AUD"} ${row.amount}`), "missing " + row.amount);
+  }
+  const flat = (value: string) => value.split(" ").filter(Boolean).join(" ");
+  assert.ok(flat(text).includes(`Total AUD ${group.total}`), "the draft total is the composed total");
+  assert.ok(!text.includes("Subtotal (") && !text.includes("Total with tax"), "the measured-line totals are not printed as the quote's total");
+  assert.ok(!text.includes("Approved estimate"), "a draft is not called approved");
+  const sealed = issueQuote(lib, details("Q-DRAFT-TOTAL-SEALED"), null, now, makeId, seal()).issuedQuotes!.at(-1)!;
+  assert.equal(sealed.seal!.composed.groups[0].total, group.total, "the sealed total is the draft total");
+  assert.ok(flat((await pdfText(await quoteDraftPdf(sealed))).join(" ")).includes(`Total AUD ${group.total}`), "the sealed PDF prints the same total");
+  // A currency with no reviewed conversion is printed as its own group with the note that says why, on a draft as on a sealed quote.
+  const unconverted = library([["AUD", 100, "10"], ["USD", 20, "10"]]), toAud = composeEstimate(unconverted, "AUD");
+  const draftText = flat((await pdfText(await quoteDraftPdf(buildQuoteDraft(unconverted, details("Q-DRAFT-USD"), null, now), toAud))).join(" "));
+  assert.ok(draftText.includes(`USD ${toAud.unconverted[0].amount} is shown separately.`), "the unconverted note is printed on the draft");
+});
+
+test("draft quote total: a draft PDF with its estimate is byte for byte the one made when this change was delivered (67c62ef1e)", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { createHash } = await import("node:crypto");
+  const { buildQuoteDraft, quoteDraftPdf } = await import("./quotePdf.ts");
+  const { composeEstimate } = await import("./estimateComposition.ts");
+  const { addPreliminary } = await import("./preliminaries.ts");
+  let ids = 7500;
+  const fixedId = () => `00000000-0000-4000-8000-${String(ids++).padStart(12, "0")}` as `${string}-${string}-${string}-${string}-${string}`;
+  let lib = emptyPriceBookLibrary("job-draft-bytes");
+  lib = appendPriceBookRevision(lib, book("AUD", 148.57), "Book 0", null, fixedId, "2026-10-22T00:00:00.000Z");
+  lib = addPricedLine(lib, lib.books[0].id, 1, 2, "7", fixedId, "2026-10-22T00:00:00.000Z");
+  lib = addPreliminary(lib, { label: "Site establishment", kind: "fixed", currency: "AUD", taxBasis: "exclusive", taxPercent: 10, amount: "500.00", source: "Synthetic", notInMeasuredRates: true }, fixedId, "2027-01-02T00:00:00.000Z");
+  const draft = buildQuoteDraft(lib, details("Q-DRAFT-BYTES"), null, now);
+  const hash = createHash("sha256").update(await frozenClock(() => quoteDraftPdf(draft, composeEstimate(lib, null)))).digest("hex");
+  const golden = JSON.parse(readFileSync(new URL("./fixtures/sealed-quote-pdf-bytes.golden.json", import.meta.url), "utf8")) as { draftWithEstimate: string };
+  assert.equal(hash, golden.draftWithEstimate);
+});
+
+test("draft quote total: the Estimate panel hands the review's composed estimate to the draft PDF; an issued quote keeps its own", async () => {
+  const { readFileSync } = await import("node:fs");
+  const panel = readFileSync(new URL("./PriceBookPanel.tsx", import.meta.url), "utf8");
+  assert.match(panel, /await quoteDraftPdf\(draft, snapshot \? null : composeEstimate\(library, sealCurrency \|\| null\)\)/);
 });

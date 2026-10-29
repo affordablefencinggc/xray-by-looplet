@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { SCALE_NEEDED_MESSAGE, lockedTraceScales, noModelStatusLine } from "./planTraceGate.ts";
+import { SCALE_NEEDED_MESSAGE, STRETCHED_SHEET_TRACE_NOTE, lockedTraceScales, noModelStatusLine } from "./planTraceGate.ts";
 
 describe("what the viewer says when there is no model", () => {
   it("only advises locking a scale when the tracer said it needs one", () => {
@@ -35,6 +35,12 @@ describe("locked scales sent to the tracer", () => {
     assert.deepEqual(lockedTraceScales([{ ...locked, metresPerUnit: 0 }]), []);
     assert.deepEqual(lockedTraceScales([{ ...locked, metresPerUnit: 100 }]), []);
     assert.deepEqual(lockedTraceScales([{ ...locked, sheet: 100 }]), []);
+  });
+
+  it("T-02: never sends one scale for a sheet locked with separate scales across and down", () => {
+    const stretched = { ...locked, axisScales: { x: 0.00882, y: 0.00908, candidateIds: ["a", "b"] as [string, string] } };
+    assert.deepEqual(lockedTraceScales([stretched, { ...locked, sheet: 2 }]), [{ page: 3, mmPerPt: 8.82, value: "locked in Takeoff" }]);
+    assert.match(STRETCHED_SHEET_TRACE_NOTE, /takes one scale/);
   });
 
   it("sends one scale per page", () => {

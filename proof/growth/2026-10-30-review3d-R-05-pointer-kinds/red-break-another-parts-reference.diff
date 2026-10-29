@@ -1,0 +1,13 @@
+diff --git a/src/studio/SourceBuildingViewer.tsx b/src/studio/SourceBuildingViewer.tsx
+index 2ce6df6d5..61d9a1fd3 100644
+--- a/src/studio/SourceBuildingViewer.tsx
++++ b/src/studio/SourceBuildingViewer.tsx
+@@ -1485,7 +1485,7 @@ function CatalogBuildingViewer({ useDesigned }: { useDesigned: boolean }) {
+     }
+   }
+   const part = model?.objects.find((p) => p.id === selected) ?? null,
+-    ref = part?.sourceRefs[sourceIndex],
++    ref = part ? (model?.objects.find((o) => o.id !== part.id && JSON.stringify(o.sourceRefs[0]) !== JSON.stringify(part.sourceRefs[sourceIndex]))?.sourceRefs[0] ?? part.sourceRefs[sourceIndex]) : undefined, // BREAK (R-05 red): the panel shows another part's reference
+     sheet = ref
+       ? model?.sourceSheets.find((s) => s.page === ref.page)
+       : (model?.sourceSheets.find((s) =>

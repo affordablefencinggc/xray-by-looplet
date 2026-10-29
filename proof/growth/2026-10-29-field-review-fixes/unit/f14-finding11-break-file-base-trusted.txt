@@ -1,0 +1,69 @@
+✔ a push from the current version applies cleanly and needs no one (7.897ms)
+✔ two devices changing a record from the current version differently disagree and neither is applied (0.7721ms)
+✔ an edit from an old version is a conflict when it differs and stale with nothing lost when it matches the server (0.4016ms)
+✔ a push for an unknown record, from a version the server does not have, or sent twice is rejected or flagged (0.6715ms)
+✔ bad values are refused in plain words naming the row and field (5.2945ms)
+✔ blank rows are skipped and an older saved draft without sync fields still opens (0.3044ms)
+✔ each synchronisation issue reads as one plain sentence (0.7072ms)
+✔ F-14: every worksheet field either travels in one section or stays on this device (0.1893ms)
+✔ F-14: a field copy carries every section with its SHA-256, and another project's or a broken file is refused (6.9725ms)
+✔ F-14: opening a field copy takes its sections and keeps this device's own differing sections (3.8523ms)
+✔ F-14: on return each section is taken, kept, the same, or kept twice for a person to choose (3.3972ms)
+✔ F-14: choosing a version keeps the other one, either way (2.5754ms)
+✔ F-14: a second return from the same copy takes what changed since the first (3.2283ms)
+✖ F-14 finding 11: a return whose punch-list base was changed to this device's own edit is a conflict that keeps both (2.9405ms)
+✖ F-14 finding 11: a return of a copy this device has no record of issuing keeps every differing section twice (2.9078ms)
+✔ F-14: a field copy is not brought back as a return, nor a return opened as a copy (2.9135ms)
+✔ F-14: a hostile or oversized file is refused in words, never in the parser's voice, and pollutes nothing (1.2205ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 15
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 268.8176
+
+✖ failing tests:
+
+test at src\studio\industries\construction\constructionSyncForm.test.ts:207:1
+✖ F-14 finding 11: a return whose punch-list base was changed to this device's own edit is a conflict that keeps both (2.9405ms)
+  AssertionError [ERR_ASSERTION]: never taken
+  + actual - expected
+  
+  + []
+  - [
+  -   'punch-list'
+  - ]
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/constructionSyncForm.test.ts:215:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 'punch-list' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\industries\construction\constructionSyncForm.test.ts:224:1
+✖ F-14 finding 11: a return of a copy this device has no record of issuing keeps every differing section twice (2.9078ms)
+  AssertionError [ERR_ASSERTION]: nothing is taken on the file's word alone
+  + actual - expected
+  
+  + [
+  +   'daily-site-reports'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/constructionSyncForm.test.ts:230:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'daily-site-reports' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

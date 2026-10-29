@@ -4,6 +4,7 @@ import type { ArchitectProject } from "./model.ts";
 import { referenceStatus, type SheetReference } from "./sheetReferenceRules.ts";
 import { CALLOUT_RADIUS_MM, CAPTION_FIRST_MM, CAPTION_STEP_MM } from "./sheetCalloutGeometry.ts";
 import { clampCalloutPlacements, type CalloutPlacement } from "./sheetCalloutPlacements.ts";
+import { spaceCallouts } from "./sheetCalloutSpacing.ts";
 import { printable } from "./pdfText.ts";
 
 /**
@@ -32,6 +33,10 @@ export type Callout = {
   caption: string[];
   toSheetId: string;
   toIssueId: string | null;
+  /** Where the person placed it, when it prints somewhere else to keep clear of another callout (sheetCalloutSpacing.ts). */
+  placedAt?: { x: number; y: number };
+  /** There was no clear place left on the paper, so it prints where it was placed, on top of another callout. */
+  crowded?: boolean;
 };
 /** Text in millimetres: x is the centre of the run, y its baseline, size its font size. */
 export type GlyphText = { text: string; x: number; y: number; size: number; red: boolean };
@@ -60,7 +65,8 @@ export type IssueBeingMade = { sheetIds: ReadonlySet<string>; sheetNumbers: Read
 /**
  * Every placed reference that was made on `sheetId`, as it prints against the project as it stands. A placement whose reference is gone draws nothing.
  * With the sheet's paper size (millimetres) given, a place that is outside that paper's frame, or low enough to put the captions in the title block, prints at the
- * nearest place inside it: a sheet made smaller after its callouts were placed still prints every one of them on the paper.
+ * nearest place inside it: a sheet made smaller after its callouts were placed still prints every one of them on the paper. A callout that would print on top of
+ * one placed before it prints at the nearest clear place instead (`placedAt` keeps where it was placed).
  */
 export function calloutsForSheet(
   project: ArchitectProject,
@@ -100,7 +106,13 @@ export function calloutsForSheet(
       caption: caption.map((line) => fitCalloutText(line, CAPTION_CHARS)), toSheetId: ref.toSheetId, toIssueId: ref.toIssueId,
     });
   }
-  return out;
+  if (!paper) return out;
+  // No two callouts print on top of each other (sheetCalloutSpacing.ts): the paper preview, the PDF and the link boxes of an issue set all take their places from here.
+  const spaced = spaceCallouts(out, paper);
+  return out.map((callout, i) => {
+    const s = spaced[i];
+    return s.moved ? { ...callout, x: s.x, y: s.y, placedAt: { x: callout.x, y: callout.y } } : s.crowded ? { ...callout, crowded: true } : callout;
+  });
 }
 
 /** The one drawing of a callout: a circle, a divider across it, and its text. The paper preview and the PDF both draw exactly this. */

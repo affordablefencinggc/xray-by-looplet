@@ -1,0 +1,170 @@
+{
+  "schema": "xray.x11.input-bound/v1",
+  "baseUrl": "http://127.0.0.1:8133/",
+  "mode": "red",
+  "startedAt": "2026-10-29T13:26:48.194Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "56f4f98422cc9de7a623c183be69e806744f1833",
+    "subject": "fix(X-11): the usage cap holds against what the provider counts: a capped request's input is the provider's own count where it gives one before sending (web Gemini, countTokens), otherwise its size in UTF-8 bytes, which a byte-level tokenizer never exceeds; the basis is saved in the task record (review finding 10)",
+    "changes": "M src/studio/assistant/workPacketRuntime.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "the-probe-request-measured",
+              "pass": true,
+              "text": "old estimate 25,941; byte bound 188,605; worst byte-level count 104,205; sent with output limit 32768"
+            },
+            {
+              "id": "cap-a-is-saved",
+              "pass": true,
+              "text": "Stop a task at this many reported tokens\nChecked before each further request, using the tokens the provider has already reported for the task. Empty means no cap. 1,000 to 1,000,000,000.\n\nA task stops before its next request once the provider has reported 30,000 tokens for it. Applies to your next message."
+            },
+            {
+              "id": "task-a-the-provider-reported-total-is-within-the-cap",
+              "pass": false,
+              "text": "1 request(s) sent; reported 30,001 of the cap 30,000"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "the-probe-request-measured",
+              "pass": true,
+              "text": "old estimate 25,938; byte bound 188,596; worst byte-level count 104,196; sent with output limit 32768"
+            },
+            {
+              "id": "cap-a-is-saved",
+              "pass": true,
+              "text": "Stop a task at this many reported tokens\nChecked before each further request, using the tokens the provider has already reported for the task. Empty means no cap. 1,000 to 1,000,000,000.\n\nA task stops before its next request once the provider has reported 30,000 tokens for it. Applies to your next message."
+            },
+            {
+              "id": "task-a-the-provider-reported-total-is-within-the-cap",
+              "pass": false,
+              "text": "1 request(s) sent; reported 30,001 of the cap 30,000"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "what the page showed when the check failed: desktop-1280x800: task-a-the-provider-reported-total-is-within-the-cap: 1 request(s) sent; reported 30,001 of the cap 30,000",
+      "file": "runs-red-estimate-bound/desktop-1280x800/red-at-the-failed-check.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 186579,
+      "sha256": "77e8ee14e69c01ea322449e61bfa913f13833b03f9d6cc6b8f05a263d0f23404"
+    },
+    {
+      "kind": "what the page showed when the check failed: tablet-834x1112: task-a-the-provider-reported-total-is-within-the-cap: 1 request(s) sent; reported 30,001 of the cap 30,000",
+      "file": "runs-red-estimate-bound/tablet-834x1112/red-at-the-failed-check.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 174096,
+      "sha256": "f395cb2183c21942f4fe772bd697fb4d840ed9d6f6adc2a6865b9e77ff2d7ebe"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "provider": "scripted stand-in behind /api/minimax-ai (no live model): counts input as the app's old estimate + 1, writes the whole answer allowed",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "the-probe-request-measured",
+          "pass": true,
+          "text": "old estimate 25,941; byte bound 188,605; worst byte-level count 104,205; sent with output limit 32768"
+        },
+        {
+          "id": "cap-a-is-saved",
+          "pass": true,
+          "text": "Stop a task at this many reported tokens\nChecked before each further request, using the tokens the provider has already reported for the task. Empty means no cap. 1,000 to 1,000,000,000.\n\nA task stops before its next request once the provider has reported 30,000 tokens for it. Applies to your next message."
+        },
+        {
+          "id": "task-a-the-provider-reported-total-is-within-the-cap",
+          "pass": false,
+          "text": "1 request(s) sent; reported 30,001 of the cap 30,000"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "the-probe-request-measured",
+          "pass": true,
+          "text": "old estimate 25,938; byte bound 188,596; worst byte-level count 104,196; sent with output limit 32768"
+        },
+        {
+          "id": "cap-a-is-saved",
+          "pass": true,
+          "text": "Stop a task at this many reported tokens\nChecked before each further request, using the tokens the provider has already reported for the task. Empty means no cap. 1,000 to 1,000,000,000.\n\nA task stops before its next request once the provider has reported 30,000 tokens for it. Applies to your next message."
+        },
+        {
+          "id": "task-a-the-provider-reported-total-is-within-the-cap",
+          "pass": false,
+          "text": "1 request(s) sent; reported 30,001 of the cap 30,000"
+        }
+      ]
+    }
+  ],
+  "failure": "desktop-1280x800: desktop-1280x800: task-a-the-provider-reported-total-is-within-the-cap: 1 request(s) sent; reported 30,001 of the cap 30,000 || tablet-834x1112: tablet-834x1112: task-a-the-provider-reported-total-is-within-the-cap: 1 request(s) sent; reported 30,001 of the cap 30,000",
+  "finishedAt": "2026-10-29T13:27:45.537Z"
+}

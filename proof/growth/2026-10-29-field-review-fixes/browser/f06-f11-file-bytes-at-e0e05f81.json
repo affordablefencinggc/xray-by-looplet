@@ -1,0 +1,203 @@
+{
+  "schema": "xray.field.f06-f11-file-bytes/v1",
+  "baseUrl": "http://127.0.0.1:8137/",
+  "startedAt": "2026-10-29T14:09:28.656Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "e0e05f81a84073da79906045271d5e89b67fdc3d",
+    "srcChanges": ""
+  },
+  "fixture": {
+    "record": {
+      "file": "Synthetic-H1-P1-record.svg",
+      "sha256": "a655657ba5564ac244ab2b8eb8e4a347425755da017136ecf0f3f67fe7f3eb79"
+    },
+    "drawing": "Synthetic-site-plan.svg",
+    "photo": {
+      "name": "Synthetic-cable-fixed.png",
+      "bytes": 70,
+      "sha256": "6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0"
+    }
+  },
+  "input": "Playwright locator clicks (trusted mouse events), typing, native select choices and the photo file chooser; the fault is injected by writing to IndexedDB from the page",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "record-confirmed-and-photo-stored",
+          "pass": true,
+          "title": "H1 and P1 record",
+          "photo": "Synthetic-cable-fixed.png"
+        },
+        {
+          "id": "intact-files-count",
+          "pass": true
+        },
+        {
+          "id": "changed-bytes-count-for-nothing",
+          "pass": true,
+          "photoState": "corrupt"
+        },
+        {
+          "id": "missing-files-count-for-nothing",
+          "pass": true,
+          "photoState": "missing"
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-f06-f11-file-bytes-at-e0e05f81/desktop-1280x800/01-intact.png",
+          "label": "With the record and the photo intact on this device: H1's release counts, P1 covers the welding, O1 is closed; nothing reported",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 147139,
+          "sha256": "7b36bd530738e2b11f7948d91cbd7c3810f74ef881c16d0c35e615a9bc37a3d5",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-f06-f11-file-bytes-at-e0e05f81/desktop-1280x800/02-changed-itp.png",
+          "label": "After the record's bytes changed on this device: H1's release does not count and the pour is reported",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 175346,
+          "sha256": "c0bb674d764d230089b6b9fb450566d7bb156380d5937e5bf095e1b9c0807c55",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-f06-f11-file-bytes-at-e0e05f81/desktop-1280x800/03-changed-safety.png",
+          "label": "After the bytes changed: P1 covers no work, the welding is reported, and O1 is not closed because its photo no longer matches",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 154426,
+          "sha256": "c21552612ba2b128d5f869d105efe54a8ff12ff8720589e4a11141703d0a9f36",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-f06-f11-file-bytes-at-e0e05f81/desktop-1280x800/04-missing-safety.png",
+          "label": "With the files gone from this device: P1 covers no work and O1 stays open, each said in words",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 151544,
+          "sha256": "4f2b88cdc3a3db9a2e29f084d5f203315c10bf65a2e541f565637e10dffcccbe",
+          "width": 1280,
+          "height": 800
+        }
+      ],
+      "found": {
+        "changed": {
+          "photoState": "corrupt"
+        },
+        "missing": {
+          "photoState": "missing"
+        }
+      }
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "record-confirmed-and-photo-stored",
+          "pass": true,
+          "title": "H1 and P1 record",
+          "photo": "Synthetic-cable-fixed.png"
+        },
+        {
+          "id": "intact-files-count",
+          "pass": true
+        },
+        {
+          "id": "changed-bytes-count-for-nothing",
+          "pass": true,
+          "photoState": "corrupt"
+        },
+        {
+          "id": "missing-files-count-for-nothing",
+          "pass": true,
+          "photoState": "missing"
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-f06-f11-file-bytes-at-e0e05f81/tablet-834x1112/01-intact.png",
+          "label": "With the record and the photo intact on this device: H1's release counts, P1 covers the welding, O1 is closed; nothing reported",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 106386,
+          "sha256": "01ed24cd12679381db35f7f107086370bc590104895abd629721ebc50cab2054",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-f06-f11-file-bytes-at-e0e05f81/tablet-834x1112/02-changed-itp.png",
+          "label": "After the record's bytes changed on this device: H1's release does not count and the pour is reported",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 133320,
+          "sha256": "91483a328178adf5250717111d706826c4ca9a7a1bbf8c0fc0be134ed092727d",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-f06-f11-file-bytes-at-e0e05f81/tablet-834x1112/03-changed-safety.png",
+          "label": "After the bytes changed: P1 covers no work, the welding is reported, and O1 is not closed because its photo no longer matches",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 109417,
+          "sha256": "b60ed93cc589a00d17c0ec5b093d31b73275ea29a83246c8a46675d46d2f248c",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-f06-f11-file-bytes-at-e0e05f81/tablet-834x1112/04-missing-safety.png",
+          "label": "With the files gone from this device: P1 covers no work and O1 stays open, each said in words",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 107802,
+          "sha256": "245cf4f220be09d25df5ac4809ef98c1b14f292128ef96bd689a9fe0d91cffd1",
+          "width": 834,
+          "height": 1112
+        }
+      ],
+      "found": {
+        "changed": {
+          "photoState": "corrupt"
+        },
+        "missing": {
+          "photoState": "missing"
+        }
+      }
+    }
+  ],
+  "browserErrors": [],
+  "completedAt": "2026-10-29T14:10:27.537Z",
+  "result": "PASS"
+}

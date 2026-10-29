@@ -1,0 +1,148 @@
+▶ T-14 pure parts
+  ✔ assigns many measurements at once, all or nothing (1.4229ms)
+  ✔ previews every measurement and every item total a bulk assignment moves, changing nothing (0.4878ms)
+  ✔ previews a bulk classification item by item (0.2426ms)
+  ✔ merges a takeoff step back exactly, and refuses when something it changed was changed again (0.4206ms)
+✔ T-14 pure parts (3.4538ms)
+▶ T-14 in the store: one undo restores every item and assignment a step changed
+  ✔ a bulk assignment is one step; undo puts every measurement back, redo applies it again (20.057ms)
+  ✔ removing an item is undoable: the item, its classification and all its assignments come back (6.1391ms)
+  ✔ a bulk classification is one step, and a refused batch changes nothing (6.7043ms)
+  ✔ undo and redo apply only what the step changed, so a change made in between survives both (3.9458ms)
+  ✔ an undo that would overwrite a later change is refused and skipped, not applied (3.158ms)
+✔ T-14 in the store: one undo restores every item and assignment a step changed (40.4611ms)
+▶ T-06 trade and work package: pure parts
+  ✔ reads a group name: trimmed, inner spaces collapsed, blank means none, and control characters or over 120 characters refused (0.3158ms)
+  ✔ keeps one spelling: a name typed in another case joins the group already in use (6.8555ms)
+  ✖ totals by trade and by work package add up to the item totals, unit by unit, with the items that have none in their own row (1.4608ms)
+  ✔ reclassifies chosen items all or nothing, leaving every other field as it was (0.3186ms)
+  ✖ previews a reclassification: each item, each total before and after, and the whole, which does not change (0.7389ms)
+✖ T-06 trade and work package: pure parts (9.9104ms)
+▶ T-06 in the store: reclassification is one undo step and leaves every measurement where it was
+  ✖ moving an item to another trade moves its whole quantity there in one step; undo and redo move it back and forth (5.4738ms)
+  ✔ renaming a trade reclassifies all its items in one step, and a refused change changes nothing (3.2792ms)
+  ✖ whatever is moved, assigned, undone or redone, each counted measurement is in exactly one trade row and one work package row (7.1515ms)
+  ✔ an older item without a trade or work package still loads, and an empty name is never stored (2.0637ms)
+  ✔ both CSV exports carry Trade and WorkPackage only once an item has one, so earlier exports keep their exact columns (4.4248ms)
+✖ T-06 in the store: reclassification is one undo step and leaves every measurement where it was (22.6022ms)
+ℹ tests 19
+ℹ suites 4
+ℹ pass 15
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 528.6405
+
+✖ failing tests:
+
+test at src\studio\takeoffBulk.test.ts:193:3
+✖ totals by trade and by work package add up to the item totals, unit by unit, with the items that have none in their own row (1.4608ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+  
+    [
+      [
+        'Carpentry',
+        'Fascia|Wall frame',
+        5,
+  ...
+        'Downpipe',
+  +     10,
+  +     '42.5 m + 80 m² + 4 ea'
+  -     4,
+  -     '4 ea'
+      ]
+    ]
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/takeoffBulk.test.ts:195:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ [ 'Carpentry', 'Fascia|Wall frame', 5, '42.5 m' ], [ 'Roofing', 'Roof sheet', 1, '80 m²' ], [ null, 'Downpipe', 10, '42.5 m + 80 m² + 4 ea' ] ],
+    expected: [ [ 'Carpentry', 'Fascia|Wall frame', 5, '42.5 m' ], [ 'Roofing', 'Roof sheet', 1, '80 m²' ], [ null, 'Downpipe', 4, '4 ea' ] ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\takeoffBulk.test.ts:222:3
+✖ previews a reclassification: each item, each total before and after, and the whole, which does not change (0.7389ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+  
+    {
+      after: [
+        {
+          quantity: 85,
+          unit: 'm'
+  ...
+      ],
+  +   measurementsAfter: 16,
+  +   measurementsBefore: 16
+  -   measurementsAfter: 10,
+  -   measurementsBefore: 10
+    }
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/takeoffBulk.test.ts:229:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { before: [ [Object], [Object], [Object] ], after: [ [Object], [Object], [Object] ], measurementsBefore: 16, measurementsAfter: 16 },
+    expected: { before: [ [Object], [Object], [Object] ], after: [ [Object], [Object], [Object] ], measurementsBefore: 10, measurementsAfter: 10 },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\takeoffBulk.test.ts:242:3
+✖ moving an item to another trade moves its whole quantity there in one step; undo and redo move it back and forth (5.4738ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'Fencing: 19 m (3)',
+  +   'none: 19 m (3)'
+    ]
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/takeoffBulk.test.ts:250:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1869:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'Fencing: 19 m (3)', 'none: 19 m (3)' ],
+    expected: [ 'Fencing: 19 m (3)' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\takeoffBulk.test.ts:278:3
+✖ whatever is moved, assigned, undone or redone, each counted measurement is in exactly one trade row and one work package row (7.1515ms)
+  AssertionError [ERR_ASSERTION]: step 6 trade
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/takeoffBulk.test.ts:296:16)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

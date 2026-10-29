@@ -90,3 +90,31 @@ test("the extent covers a circle's full diameter, not only its centre", async ()
   const preview = importPreview(await importDxf(circleOnly, current.id), current, "DXF");
   assert.deepEqual([preview.extent?.widthMm, preview.extent?.heightMm], [1500, 1500]);
 });
+
+
+test("a design backup restore previews the incoming model and the current design before confirmation", async () => {
+  const current = demonstration("i13-current"), incoming = demonstration("i13-backup");
+  incoming.name = "Synthetic backup design"; incoming.revision = 7;
+  const module = await import("./importPreview.ts") as unknown as { designBackupPreview?: (current: ReturnType<typeof demonstration>, incoming: ReturnType<typeof demonstration>) => {
+    current: { name: string; revision: number; holds: { label: string; count: number; text: string }[] };
+    incoming: { name: string; revision: number; holds: { label: string; count: number; text: string }[] };
+    recovery: string;
+    scope: string;
+  } };
+  assert.equal(typeof module.designBackupPreview, "function", "a restore must describe the backup before asking to replace the current design");
+  if (!module.designBackupPreview) return;
+  const preview = module.designBackupPreview(current, incoming);
+  assert.equal(preview.incoming.name, "Synthetic backup design");
+  assert.equal(preview.incoming.revision, 7);
+  assert.equal(preview.incoming.holds.find((item) => item.label === "walls")?.count, incoming.walls.length);
+  assert.equal(preview.current.name, current.name);
+  assert.equal(preview.current.revision, current.revision);
+  assert.equal(preview.current.holds.find((item) => item.label === "walls")?.count, current.walls.length);
+  assert.match(preview.recovery, /recovery copy/i);
+  assert.match(preview.scope, /architectural design record only/i);
+  const workspace = readFileSync(new URL("./ArchitectWorkspace.tsx", import.meta.url), "utf8");
+  assert.match(workspace, /designBackupPreview\(p, incoming\)/);
+  assert.match(workspace, /data-design-backup-preview=/);
+  assert.match(workspace, /const accepted = await confirmDesign\(/);
+  assert.match(workspace, /confirmDesign\(\s*"Review the design backup before replacing the current design\.",\s*previewDetails/);
+});

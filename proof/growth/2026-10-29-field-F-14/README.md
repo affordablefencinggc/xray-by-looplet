@@ -212,3 +212,13 @@ sizes each time. The re-pin text is in `proof/growth/2026-10-29-field-F-02/READM
 > `src/studio/industries/construction/syncConflicts.ts`; `src/studio/industries/construction/constructionForm.ts`;
 > `src/studio/industries/construction/ConstructionDraftPanel.tsx`; `src/studio/industries/construction/ConstructionDraftResult.tsx`;
 > `src/studio/industries/construction/constructionSyncForm.test.ts`. Proof: `proof/growth/2026-10-29-field-F-14/README.md`.
+
+## Review finding 11 (2026-10-29): the return's base is not trusted
+
+Codex found that a return file's base hashes were trusted, so editing them could make the field's version win silently. This is
+fixed in `d527f4f6` on `feature/field-review-fixes`. The issuing device records the base it gave out, and bringing a return back
+compares each section with that record, never with the file's base. A mismatch is named, and with no record nothing is taken on
+the file's word. The proof is in `proof/growth/2026-10-29-field-review-fixes/README.md`, which also has a forged-return browser
+journey and its expected red on bdf0a98c. This journey was re-run unchanged on `3fe46217`: **PASS**, 7 checks at each size, 0 browser
+errors (`browser/f14-field-copies-at-3fe46217.json`, captures under `runs-f14-field-copies-at-3fe46217/`; tablet
+`04-office-brought-back.png` read).

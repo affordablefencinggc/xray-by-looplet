@@ -16,11 +16,14 @@ import { z } from 'zod';
 export class AssistantTransportError extends Error {
   readonly retryable: boolean;
   readonly status: number | null;
-  constructor(message: string, options: { retryable?: boolean; status?: number | null } = {}) {
+  /** X-11, review finding 10: the route refused the request under the usage cap; its input bound and basis, for the task record. */
+  readonly capRefusal: { basis: 'provider-count' | 'utf8-bytes'; inputTokens: number; images: number; guaranteed: boolean; remainingTokens: number } | null;
+  constructor(message: string, options: { retryable?: boolean; status?: number | null; capRefusal?: AssistantTransportError['capRefusal'] } = {}) {
     super(message);
     this.name = 'AssistantTransportError';
     this.retryable = options.retryable ?? false;
     this.status = options.status ?? null;
+    this.capRefusal = options.capRefusal ?? null;
   }
 }
 

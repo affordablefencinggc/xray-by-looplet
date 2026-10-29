@@ -127,6 +127,8 @@ const saved = (state: TakeoffState) => state.lastSavedJobRevision === state.job.
 const calibrationSummary = (calibration: Calibration | null) => calibration ? {
   locked: calibration.locked, source: calibration.source, confidence: calibration.confidence, coordinateSpace: calibration.coordinateSpace ?? "legacy-procedural-v0",
   metresPerUnit: calibration.metresPerUnit, knownDistanceM: calibration.knownDistanceM, selectedCandidateId: calibration.selectedCandidateId, candidates: calibration.candidates.length, conflict: calibration.conflict,
+  // T-02: a sheet locked with separate scales across (x) and down (y) says so; metresPerUnit alone is then only the first reference.
+  ...(calibration.axisScales ? { axisScales: { acrossMetresPerUnit: calibration.axisScales.x, downMetresPerUnit: calibration.axisScales.y } } : {}),
 } : null;
 const runSummary = (run: FenceRun, readbackVerified: boolean) => ({
   runId: run.id, revision: run.revision, label: run.label, sheet: run.sheet, originalPage: run.sheet + 1, vertices: run.points.length,

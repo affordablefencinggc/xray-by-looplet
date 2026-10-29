@@ -1,0 +1,22 @@
+Gates for feature/pricing-e14-forecast at 4d70e4bde, 2026-10-29
+The E-14 code was written on a branch from integration 07a71cc8d (commits 8d672e644, 808aba154, 3829570fa); wave 12's code
+05937e5d9 was merged in at 4d70e4bde (no conflict) before the evidence, so the chief takes it with the wave 12 rows.
+The tree had no uncommitted source changes (head.txt). No browser run overlapped this gate run.
+
+run-src-tests                node scripts/run-src-tests.mjs (no new test file): 527 files, 5392 tests, 0 fail (src-tests.log).
+npx tsc --noEmit             exit 0 (tsc.log is empty)
+npm run build                exit 0 (build.log keeps the tail)
+planning suites              34 tests, 0 fail (planning.log)
+node scripts/proof-expiry.mjs --register   (proof-expiry-register.log; exit 1)
+                             At 05937e5d9 the E rows are still pinned before wave 12 (the chief's re-pins follow it), so the log lists wave
+                             12's own expiries too. Against 05937e5d9 this branch changes priceBooks.ts (the cost event schema),
+                             costControl.ts, costControl.test.ts and CostControlSection.tsx. Through priceBooks.ts it expires verified
+                             E-01 E-02 E-04 E-07 E-10 E-11 E-12 and ticked E-03 - all already in the wave 12 set. E-14 itself is partial.
+before the fix               tests-before-fix-at-07a71cc8.log: costControl.test.ts with the new tests against the code at 07a71cc8d:
+                             20 tests, 15 pass, 5 fail (recorded before the forgery assertions were added inside the tamper test).
+unit                         costControl (20) with the quote, preliminaries and composition suites: 75/75 (unit.log).
+                             9 break-on-purpose mutations of costControl.ts, all red (mutations.json).
+browser                      browser/e14-forecast.json: PASS, 2 runs, 12 checks, 8 captures, 0 browser errors, source 4d70e4bde.
+red runs                     browser/e14-forecast-red-later-cost-counted-twice.json and -red-first-forecast-counts.json fail at both
+                             sizes, as expected.
+LOGS                         Tool output kept as ASCII: check marks became "ok", the info sign "#", box lines "|" and dashes "-".

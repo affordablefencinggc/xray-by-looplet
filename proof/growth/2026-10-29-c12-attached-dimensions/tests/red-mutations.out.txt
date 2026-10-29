@@ -1,0 +1,60 @@
+baseline: pass 31, fail 0
+RED  a curve's end is taken at its start angle: 3 tests failing
+      - an anchor resolves to the end of a wall or a line, the centre of a circle, and the centre and ends of a curve, and to nothing for an end the element d
+      - a picked point is matched to the element end under it, on its own level only, wall first, and a point the editor rounded still matches
+      - C-12: a dimension may follow the end of a reference line, the centre of a circle and the ends of a curve
+RED  a point half a millimetre away still matches an element end: 1 tests failing
+      - a picked point is matched to the element end under it, on its own level only, wall first, and a point the editor rounded still matches
+RED  a point matches an element end on any level: 1 tests failing
+      - a picked point is matched to the element end under it, on its own level only, wall first, and a point the editor rounded still matches
+RED  a dimension may follow an element on another level: 2 tests failing
+      - following sets the dimension's points from the elements, leaves a fixed end alone, changes nothing a second time, and refuses a missing element or one
+      - C-12: a reference to an element that is not there, is on another level or has no such end is refused with a message, and so is an edit that would shri
+RED  a reference to an element that is not in the design is ignored: 2 tests failing
+      - following sets the dimension's points from the elements, leaves a fixed end alone, changes nothing a second time, and refuses a missing element or one
+      - C-12: a reference to an element that is not there, is on another level or has no such end is refused with a message, and so is an edit that would shri
+RED  only the first end of a dimension follows: 7 tests failing
+      - following sets the dimension's points from the elements, leaves a fixed end alone, changes nothing a second time, and refuses a missing element or one
+      - C-12: a free dimension whose ends follow a wall reads the wall's new length when the wall is edited, and still follows after save and reload
+      - C-12: a free dimension with fixed points stays where it was picked when the wall moves, an end that follows moves, and a design with no references is 
+      - C-12: a dimension may follow the end of a reference line, the centre of a circle and the ends of a curve
+      - C-12: a reference to an element that is not there, is on another level or has no such end is refused with a message, and so is an edit that would shri
+      - C-12: a drawing recreated from a saved issue keeps a following dimension at the reading it was issued with, though the live wall has since moved
+      - C-08 with C-12: a dimension that follows a wall's ends goes with the wall when it is moved, turned or scaled, and the preview lists it as changed and 
+RED  stopping a dimension following leaves its second reference: 2 tests failing
+      - what an end follows is told in words, the dimensions that follow an element are found, and detaching keeps the points and drops the references
+      - C-12: stopping a dimension following keeps its points, and the next edit of the wall leaves it where it was
+RED  the dimensions that follow an element are found by their first end only: 2 tests failing
+      - what an end follows is told in words, the dimensions that follow an element are found, and detaching keeps the points and drops the references
+      - C-12: deleting an element takes the dimensions that follow it and nothing else, in the single delete, the batch delete and the preview, and the wall d
+RED  validating the design does not follow the elements: 6 tests failing
+      - C-12: a free dimension whose ends follow a wall reads the wall's new length when the wall is edited, and still follows after save and reload
+      - C-12: a free dimension with fixed points stays where it was picked when the wall moves, an end that follows moves, and a design with no references is 
+      - C-12: a dimension may follow the end of a reference line, the centre of a circle and the ends of a curve
+      - C-12: a reference to an element that is not there, is on another level or has no such end is refused with a message, and so is an edit that would shri
+      - C-12: a drawing recreated from a saved issue keeps a following dimension at the reading it was issued with, though the live wall has since moved
+      - C-08 with C-12: a dimension that follows a wall's ends goes with the wall when it is moved, turned or scaled, and the preview lists it as changed and 
+RED  deleting an element leaves the dimensions that follow it: 1 tests failing
+      - C-12: deleting an element takes the dimensions that follow it and nothing else, in the single delete, the batch delete and the preview, and the wall d
+RED  the stored dimension has no second reference: 9 tests failing
+      - C-12: a free dimension whose ends follow a wall reads the wall's new length when the wall is edited, and still follows after save and reload
+      - C-12: a free dimension with fixed points stays where it was picked when the wall moves, an end that follows moves, and a design with no references is 
+      - C-12: a dimension may follow the end of a reference line, the centre of a circle and the ends of a curve
+      - C-12: a reference to an element that is not there, is on another level or has no such end is refused with a message, and so is an edit that would shri
+      - C-12: deleting an element takes the dimensions that follow it and nothing else, in the single delete, the batch delete and the preview, and the wall d
+      - C-12: a drawing recreated from a saved issue keeps a following dimension at the reading it was issued with, though the live wall has since moved
+      - C-12: stopping a dimension following keeps its points, and the next edit of the wall leaves it where it was
+      - C-08 with C-12: a dimension that follows a wall's ends goes with the wall when it is moved, turned or scaled, and the preview lists it as changed and 
+      - C-08 with C-12: a dimension that follows a wall is not moved on its own, moves with the wall when both are selected, and a copy of both follows the co
+RED  the batch delete leaves the dimensions that follow what it removes: 1 tests failing
+      - C-12: deleting an element takes the dimensions that follow it and nothing else, in the single delete, the batch delete and the preview, and the wall d
+RED  a dimension that follows an element that is not selected is moved on its own anyway: 2 tests failing
+      - C-08: a dimension that follows an element is moved only with it, and a copy of one follows the copy of the element when both are copied and otherwise 
+      - C-08 with C-12: a dimension that follows a wall is not moved on its own, moves with the wall when both are selected, and a copy of both follows the co
+RED  a copied dimension keeps following the original's wall: 2 tests failing
+      - C-08: a dimension that follows an element is moved only with it, and a copy of one follows the copy of the element when both are copied and otherwise 
+      - C-08 with C-12: a dimension that follows a wall is not moved on its own, moves with the wall when both are selected, and a copy of both follows the co
+RED  the wall delete confirmation does not count the dimensions that follow the wall: 1 tests failing
+      - C-12: deleting an element takes the dimensions that follow it and nothing else, in the single delete, the batch delete and the preview, and the wall d
+restored: pass 31, fail 0
+exit 0

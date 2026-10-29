@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { axisLockOffer, solveAxisScales } from "./calibrationAxes.ts";
 
 const finiteNumber = z.number().finite();
 
@@ -94,6 +95,16 @@ export const calibrationSchema = z.object({
   candidates: z.array(calibrationCandidateSchema).default([]),
   selectedCandidateId: z.string().min(1).nullable().default(null),
   conflict: calibrationConflictSchema.default(null),
+  /**
+   * T-02: a sheet stretched across or down (a scan) measured with one scale per page axis, metres per unit across (x) and
+   * down (y), solved from two references that conflicted, first of them the selected candidate. Present only on a locked
+   * calibration the person chose this for; absent means one scale, metresPerUnit, both ways.
+   */
+  axisScales: z.object({
+    x: z.number().positive().finite(),
+    y: z.number().positive().finite(),
+    candidateIds: z.tuple([z.string().min(1), z.string().min(1)]),
+  }).strict().optional(),
 }).superRefine((calibration, context) => {
   const ids = calibration.candidates.map((candidate) => candidate.id);
   if (new Set(ids).size !== ids.length) {
@@ -111,6 +122,22 @@ export const calibrationSchema = z.object({
   }
   if (calibration.points && pointsCoincide(calibration.points)) {
     context.addIssue({ code: "custom", path: ["points"], message: "Calibration points must be distinct." });
+  }
+  if (calibration.axisScales) {
+    const [firstId, secondId] = calibration.axisScales.candidateIds;
+    const pair = [firstId, secondId].map((id) => calibration.candidates.find((candidate) => candidate.id === id));
+    if (!calibration.locked) {
+      context.addIssue({ code: "custom", path: ["axisScales"], message: "Separate scales across and down belong only to a locked calibration." });
+    }
+    if (firstId === secondId || pair.some((candidate) => !candidate?.points || candidate.knownDistanceM === null)) {
+      context.addIssue({ code: "custom", path: ["axisScales"], message: "Separate scales need two different references, each measured between two points." });
+    }
+    if (calibration.selectedCandidateId !== firstId) {
+      context.addIssue({ code: "custom", path: ["axisScales"], message: "The first reference of separate scales must be the selected candidate." });
+    }
+    if (pair.some((candidate) => candidate && candidate.pageRotationDeg !== calibration.pageRotationDeg)) {
+      context.addIssue({ code: "custom", path: ["axisScales"], message: "Both references of separate scales must belong to this page orientation." });
+    }
   }
   if (calibration.locked) {
     if (calibration.source === "unverified" || calibration.confidence <= 0) {
@@ -169,10 +196,30 @@ export function canvasPointToDocument(point: CalibrationPoint, transform: Docume
   };
 }
 
+type ScaleSource = Pick<Calibration, "metresPerUnit"> & Partial<Pick<Calibration, "axisScales">>;
+
+/** T-02: metres per unit across (x) and down (y) the page: both the one scale, or the two of a stretched sheet. */
+export function axisScalesOf(calibration: ScaleSource): { x: number; y: number } {
+  return calibration.axisScales ? { x: calibration.axisScales.x, y: calibration.axisScales.y } : { x: calibration.metresPerUnit, y: calibration.metresPerUnit };
+}
+
+/** The real length between two points in page units, with one scale or with the scale of each axis. */
+export function documentLengthM(first: CalibrationPoint, second: CalibrationPoint, calibration: ScaleSource): number {
+  const dx = second.x - first.x, dy = second.y - first.y;
+  if (!calibration.axisScales) return Math.hypot(dx, dy) * calibration.metresPerUnit;
+  return Math.hypot(dx * calibration.axisScales.x, dy * calibration.axisScales.y);
+}
+
+/** The real area of a page area in square page units: times the scale squared, or times the scale across and down. */
+export function areaM2(pageArea: number, calibration: ScaleSource): number {
+  if (!calibration.axisScales) return pageArea * calibration.metresPerUnit * calibration.metresPerUnit;
+  return pageArea * calibration.axisScales.x * calibration.axisScales.y;
+}
+
 export function measureCanvasDistanceM(
   first: CalibrationPoint,
   second: CalibrationPoint,
-  calibration: Pick<Calibration, "sheet" | "metresPerUnit" | "transform">,
+  calibration: Pick<Calibration, "sheet" | "metresPerUnit" | "transform"> & Partial<Pick<Calibration, "axisScales">>,
   sheet = calibration.sheet,
 ): number {
   if (calibration.sheet !== sheet) {
@@ -180,6 +227,7 @@ export function measureCanvasDistanceM(
   }
   const documentFirst = canvasPointToDocument(first, calibration.transform);
   const documentSecond = canvasPointToDocument(second, calibration.transform);
+  if (calibration.axisScales) return documentLengthM(documentFirst, documentSecond, calibration);
   return pointDistance(documentFirst, documentSecond) * calibration.metresPerUnit;
 }
 
@@ -193,7 +241,11 @@ export function sourceBoundCalibrationIssue(
   expected: { sheet: number; documentId: string; sourceSha256: string },
 ): string | null {
   if (calibration?.conflict) {
-    return "Calibration candidates conflict; select one explicitly before measuring.";
+    // T-02: when the two conflicting references could be one scale across and one down, say that this is a choice too.
+    const offer = axisLockOffer(calibration);
+    return offer && "x" in offer
+      ? "Calibration candidates conflict; select one explicitly, or lock separate scales across and down for a stretched scan, before measuring."
+      : "Calibration candidates conflict; select one explicitly before measuring.";
   }
   const candidate = calibration?.candidates.find((entry) => entry.id === calibration.selectedCandidateId);
   if (!calibration?.locked || calibration.coordinateSpace !== "source-page-v1" || !candidate) {
@@ -222,10 +274,16 @@ export function sourceBoundCalibrationIssue(
   ) {
     return "The scale no longer matches its reviewed candidate.";
   }
+  if (calibration.axisScales) {
+    const axisIssue = axisScalesIssue(calibration, candidate, expected);
+    if (axisIssue) return axisIssue;
+  }
   if (candidate.points && candidate.knownDistanceM !== null) {
     try {
       const distance = measureCanvasDistanceM(candidate.points[0], candidate.points[1], calibration, expected.sheet);
-      if (!Number.isFinite(distance) || Math.abs(distance - candidate.knownDistanceM) > Number.EPSILON * 32 * Math.max(distance, candidate.knownDistanceM)) {
+      // Two scales are solved from two references, so the reference checks to solving precision rather than to the last bit.
+      const tolerance = calibration.axisScales ? 1e-9 : Number.EPSILON * 32;
+      if (!Number.isFinite(distance) || Math.abs(distance - candidate.knownDistanceM) > tolerance * Math.max(distance, candidate.knownDistanceM)) {
         return "The calibration transform no longer matches its reviewed distance.";
       }
     } catch {
@@ -243,6 +301,29 @@ export function sourceBoundCalibrationIssue(
     // Scale-only evidence has no point pair with which to check any affine map,
     // so only its canonical identity page mapping can safely produce quantities.
     return "The calibration transform has no reviewed two-point evidence and must remain the source-page identity.";
+  }
+  return null;
+}
+
+/** T-02: the second reference of separate scales is checked like the first, and both scales are solved again from the two. */
+function axisScalesIssue(calibration: Calibration, first: CalibrationCandidate, expected: { sheet: number; documentId: string; sourceSha256: string }): string | null {
+  const axes = calibration.axisScales!;
+  const second = calibration.candidates.find((entry) => entry.id === axes.candidateIds[1]);
+  if (axes.candidateIds[0] !== first.id || !second || !second.points || second.knownDistanceM === null) {
+    return "The separate scales no longer match their two references.";
+  }
+  if (second.pageRotationDeg !== calibration.pageRotationDeg || second.provenance.documentId !== expected.documentId
+    || second.provenance.sourceSha256 !== expected.sourceSha256 || second.source === "inferred" || second.confidence <= 0) {
+    return "Lock separate scales only when both references come from the active source drawing and sheet.";
+  }
+  try {
+    const solved = solveAxisScales(first, second, calibration.transform);
+    const same = (left: number, right: number) => Math.abs(left - right) <= 1e-9 * Math.max(left, right);
+    if (!same(solved.x, axes.x) || !same(solved.y, axes.y)) return "The separate scales no longer match their two references.";
+    const distance = measureCanvasDistanceM(second.points[0], second.points[1], calibration, expected.sheet);
+    if (!same(distance, second.knownDistanceM)) return "The separate scales no longer match their two references.";
+  } catch {
+    return "The separate scales no longer match their two references.";
   }
   return null;
 }
@@ -358,8 +439,14 @@ export function reconcileCalibrationCandidates(
   return { selectedCandidateId: chosen?.id ?? rankCandidates(valid)[0].id, conflict: null };
 }
 
+/** A calibration with the separate scales of an earlier lock removed: they belong only to the lock that chose them. */
+export function withoutAxisScales<T extends { axisScales?: unknown }>(calibration: T): Omit<T, "axisScales"> {
+  const { axisScales: _ignored, ...rest } = calibration;
+  return rest;
+}
+
 export function lockCalibration(calibration: Calibration, explicitCandidateId: string | null = null): Calibration {
-  const parsed = calibrationSchema.parse({ ...calibration, locked: false });
+  const parsed = calibrationSchema.parse({ ...withoutAxisScales(calibration), locked: false });
   const reconciliation = reconcileCalibrationCandidates(parsed.candidates, explicitCandidateId ?? parsed.selectedCandidateId);
   if (reconciliation.conflict || !reconciliation.selectedCandidateId) {
     throw new Error(reconciliation.conflict
@@ -382,7 +469,38 @@ export function lockCalibration(calibration: Calibration, explicitCandidateId: s
 }
 
 export function unlockCalibration(calibration: Calibration): Calibration {
-  return calibrationSchema.parse({ ...calibration, locked: false });
+  return calibrationSchema.parse({ ...withoutAxisScales(calibration), locked: false });
+}
+
+/**
+ * T-02: lock a stretched sheet with one scale across and one down, solved from the two references that conflict. This is
+ * only ever the person's explicit choice, and only for the two references that conflict; otherwise it is refused.
+ */
+export function lockCalibrationAxes(calibration: Calibration, candidateIds: readonly [string, string]): Calibration {
+  const parsed = calibrationSchema.parse({ ...withoutAxisScales(calibration), locked: false });
+  const reconciliation = reconcileCalibrationCandidates(parsed.candidates);
+  const conflicting = [...(reconciliation.conflict?.candidateIds ?? [])].sort();
+  if (conflicting.length !== 2 || JSON.stringify(conflicting) !== JSON.stringify([...candidateIds].sort())) {
+    throw new Error("Separate scales across and down are only for two references that conflict with each other.");
+  }
+  const [first, second] = candidateIds.map((id) => parsed.candidates.find((candidate) => candidate.id === id)!);
+  if (first.pageRotationDeg !== parsed.pageRotationDeg || second.pageRotationDeg !== parsed.pageRotationDeg) {
+    throw new Error("Both references must be picked with the page turned the same way as now.");
+  }
+  const solved = solveAxisScales(first, second, parsed.transform);
+  return calibrationSchema.parse({
+    ...parsed,
+    metresPerUnit: first.metresPerUnit,
+    source: first.source,
+    confidence: Math.min(first.confidence, second.confidence),
+    knownDistanceM: first.knownDistanceM,
+    points: first.points,
+    inputDistance: first.inputDistance,
+    selectedCandidateId: first.id,
+    conflict: null,
+    locked: true,
+    axisScales: { x: solved.x, y: solved.y, candidateIds: [first.id, second.id] },
+  });
 }
 
 export function createUnverifiedCalibration(sheet: number, transform: DocumentToCanvasTransform = IDENTITY_DOCUMENT_TO_CANVAS): Calibration {

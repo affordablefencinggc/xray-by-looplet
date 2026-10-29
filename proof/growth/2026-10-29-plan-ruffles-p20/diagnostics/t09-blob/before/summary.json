@@ -1,0 +1,123 @@
+{
+  "what": "Before the fix: the instrumented copy, 5 runs at 834x1112 on this branch before the DocumentPreview change (that file as at bdf0a98c), development server on 8139.",
+  "runs": 5,
+  "pass": 3,
+  "runsWithAFailedBlobRequest": 2,
+  "failedBlobRequests": 2,
+  "runsWithAnImageRemovedStillLoading": 2,
+  "rows": [
+    {
+      "run": "run-tablet-1",
+      "result": "PASS",
+      "assertions": 28,
+      "failedBlobRequests": 0,
+      "consoleErrors": 0,
+      "blobUrlsCreated": 7,
+      "blobUrlsRevoked": 6,
+      "imagesRemovedStillLoading": 0,
+      "timelines": []
+    },
+    {
+      "run": "run-tablet-2",
+      "result": "PASS",
+      "assertions": 28,
+      "failedBlobRequests": 0,
+      "consoleErrors": 0,
+      "blobUrlsCreated": 7,
+      "blobUrlsRevoked": 6,
+      "imagesRemovedStillLoading": 0,
+      "timelines": []
+    },
+    {
+      "run": "run-tablet-3",
+      "result": "FAIL",
+      "assertions": 26,
+      "failedBlobRequests": 1,
+      "consoleErrors": 1,
+      "blobUrlsCreated": 7,
+      "blobUrlsRevoked": 6,
+      "imagesRemovedStillLoading": 1,
+      "timelines": [
+        [
+          {
+            "op": "create",
+            "ms": 0,
+            "by": "at prepare (/src/studio/DocumentPreview.tsx:257:15)"
+          },
+          {
+            "op": "img-src",
+            "ms": 36,
+            "inPage": true
+          },
+          {
+            "op": "revoke",
+            "ms": 149,
+            "imagesInPageShowingIt": 0,
+            "by": "at /src/studio/DocumentPreview.tsx:329:17"
+          },
+          {
+            "op": "img-removed",
+            "ms": 172,
+            "finished": false
+          },
+          {
+            "op": "img-error",
+            "ms": 231,
+            "inPage": false
+          }
+        ]
+      ]
+    },
+    {
+      "run": "run-tablet-4",
+      "result": "PASS",
+      "assertions": 28,
+      "failedBlobRequests": 0,
+      "consoleErrors": 0,
+      "blobUrlsCreated": 7,
+      "blobUrlsRevoked": 6,
+      "imagesRemovedStillLoading": 0,
+      "timelines": []
+    },
+    {
+      "run": "run-tablet-5",
+      "result": "FAIL",
+      "assertions": 26,
+      "failedBlobRequests": 1,
+      "consoleErrors": 1,
+      "blobUrlsCreated": 7,
+      "blobUrlsRevoked": 6,
+      "imagesRemovedStillLoading": 1,
+      "timelines": [
+        [
+          {
+            "op": "create",
+            "ms": 0,
+            "by": "at prepare (/src/studio/DocumentPreview.tsx:257:15)"
+          },
+          {
+            "op": "img-src",
+            "ms": 33,
+            "inPage": true
+          },
+          {
+            "op": "revoke",
+            "ms": 156,
+            "imagesInPageShowingIt": 0,
+            "by": "at /src/studio/DocumentPreview.tsx:329:17"
+          },
+          {
+            "op": "img-removed",
+            "ms": 184,
+            "finished": false
+          },
+          {
+            "op": "img-error",
+            "ms": 242,
+            "inPage": false
+          }
+        ]
+      ]
+    }
+  ]
+}

@@ -41,8 +41,18 @@ function parseBinding(input: unknown): QsItemBinding | null {
   return result.success ? result.data : null;
 }
 
-export function QuantityDraftPanel({ value, onChange, disabled, source: reportedSource, geometryEntities: suppliedGeometry }: IndustryDraftPanelProps<QuantityForm>) {
+/** T-15: why a classification cannot be removed: the takeoff items that use it, and where to reclassify them. */
+function inUseSentence(names: readonly string[]): string {
+  const list = names.length === 1 ? names[0] : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
+  return names.length === 1
+    ? `Takeoff item ${list} uses this classification. Reclassify it in Takeoff > Takeoff items before removing it.`
+    : `Takeoff items ${list} use this classification. Reclassify them in Takeoff > Takeoff items before removing it.`;
+}
+
+export function QuantityDraftPanel({ value, onChange, disabled, source: reportedSource, geometryEntities: suppliedGeometry, classificationInUse }: IndustryDraftPanelProps<QuantityForm>) {
   const scopedGeometry = useQsMeasuredGeometry();
+  // T-15: a classification that takeoff items use is not removed here; the host says which items use each node.
+  const inUse = (key: string): readonly string[] => classificationInUse?.get(key) ?? [];
   const pricingSource = useQsPricing();
   const geometryEntities = suppliedGeometry ?? scopedGeometry;
   const [error, setError] = useState("");
@@ -292,7 +302,8 @@ export function QuantityDraftPanel({ value, onChange, disabled, source: reported
           <option value="">Top level</option>
           {value.nodes.filter(item => item.key !== node.key).map(item => <option key={item.key} value={item.key}>{nodeName(item.key)}</option>)}
         </select></label>
-        <button type="button" aria-label={`Remove classification ${index + 1}`} disabled={value.nodes.some(item => item.parentKey === node.key) || value.items.some(item => item.nodeKey === node.key)} title="Reassign child classifications and quantities before removing this classification" onClick={() => edit({ ...value, nodes: value.nodes.filter(item => item.key !== node.key) })}>Remove classification</button>
+        <button type="button" aria-label={`Remove classification ${index + 1}`} disabled={value.nodes.some(item => item.parentKey === node.key) || value.items.some(item => item.nodeKey === node.key) || inUse(node.key).length > 0} title="Reassign child classifications and quantities before removing this classification" onClick={() => edit({ ...value, nodes: value.nodes.filter(item => item.key !== node.key) })}>Remove classification</button>
+        {inUse(node.key).length > 0 && <p className="industry-note" data-classification-in-use={node.key}>{inUseSentence(inUse(node.key))}</p>}
       </div>)}
       <button type="button" disabled={value.nodes.length >= 1000} onClick={() => edit({ ...value, nodes: [...value.nodes, { key: crypto.randomUUID(), code: "", label: "", parentKey: "" }] })}>Add classification</button>
     </fieldset>

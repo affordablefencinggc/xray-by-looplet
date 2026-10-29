@@ -1,0 +1,707 @@
+{
+  "schema": "xray.field.photo-bytes/v1",
+  "baseUrl": "http://127.0.0.1:8137/",
+  "startedAt": "2026-10-29T14:15:40.473Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "e0e05f81a84073da79906045271d5e89b67fdc3d",
+    "srcChanges": "M src/studio/industries/construction/ConstructionDraftResult.tsx\n M src/studio/industries/construction/constructionForm.ts\n M src/studio/industries/construction/constructionIssueText.ts"
+  },
+  "fixture": {
+    "drawing": "Synthetic-site-plan.svg",
+    "photo": {
+      "name": "Synthetic-door-fixed.png",
+      "bytes": 70,
+      "sha256": "6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0",
+      "note": "a 1 x 1 synthetic PNG added through the app's photo file picker"
+    }
+  },
+  "input": "Playwright locator clicks (trusted mouse events), typing, native select choices, the photo file chooser and the photo's Remove button; the fault is injected by writing to IndexedDB from the page",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "photo-stored-with-its-fingerprint",
+          "pass": true,
+          "stored": {
+            "id": "photo-824b4dd7-f038-4e39-8074-89409ab4696c",
+            "name": "Synthetic-door-fixed.png",
+            "sha256": "6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0"
+          }
+        },
+        {
+          "id": "intact: T9 closed",
+          "pass": true,
+          "wanted": "As of 2026-10-22: 0 open, 0 in progress, 1 closed."
+        },
+        {
+          "id": "intact: T9 closed with the photo",
+          "pass": true,
+          "wanted": "Task T9 was closed with stored photo Synthetic-door-fixed.png (fingerprint 6b7fa434f92a...), captured 2026-10-20T14:50:00+10:00."
+        },
+        {
+          "id": "intact: punch list reports nothing",
+          "pass": true,
+          "wanted": "No issues reported by this check."
+        },
+        {
+          "id": "intact: DSR-1 counts 1 attachment",
+          "pass": true,
+          "wanted": "DSR-1 SITE-A 2026-10-20 Foreman 0 0 Unknown 1"
+        },
+        {
+          "id": "intact: DSR-1 attaches the photo",
+          "pass": true,
+          "wanted": "Report DSR-1: stored photo Synthetic-door-fixed.png (fingerprint 6b7fa434f92a...), captured 2026-10-20T14:50:00+10:00."
+        },
+        {
+          "id": "intact: reports report nothing",
+          "pass": true,
+          "wanted": "No issues reported by this check."
+        },
+        {
+          "id": "intact: O1 closed",
+          "pass": true,
+          "wanted": "0 open and 1 closed observations."
+        },
+        {
+          "id": "intact: O1 closed with the photo",
+          "pass": true,
+          "wanted": "Observation O1 was closed with stored photo Synthetic-door-fixed.png (fingerprint 6b7fa434f92a...)."
+        },
+        {
+          "id": "note: punch list",
+          "pass": false,
+          "wanted": "A photo counts only while it is still in the project and this device holds its bytes, checked against its fingerprint; a task marked closed with no evidence that counts is counted as open.",
+          "found": "Punch list As of 2026-10-22: 0 open, 0 in progress, 1 closed. Task T9 was closed with stored photo Synthetic-door-fixed.png (fingerprint 6b7fa434f92a...), captured 2026-10-20T14:50:00+10:00. No issues reported by this check. A task closes only with who closed it, when, and at least one piece of evidence with its fingerprint: a photo kept in this project, or a typed fingerprint. A located task's point is the mark drawn on the drawing issue, in the drawing's own page units. A task due on the as-of date is not overdue. Closure is a recorded claim: this does not check that the evidence shows the defect is fixed."
+        },
+        {
+          "id": "note: daily site reports",
+          "pass": false,
+          "wanted": "and counts only while that photo is still in the project and this device holds its bytes, checked against its fingerprint.",
+          "found": "Daily site reports Hours and attachments for each report Report Site Date Author Labour hours Plant hours Weather hours lost Attachments DSR-1 SITE-A 2026-10-20 Foreman 0 0 Unknown 1 Report DSR-1: stored photo Synthetic-door-fixed.png (fingerprint 6b7fa434f92a...), captured 2026-10-20T14:50:00+10:00. No issues reported by this check. An attachment linked to a stored photo takes its file name and fingerprint from the photo kept in this project. Labour hours are workers times hours each, and all hours are added in exact hundredths. Weather hours lost is Unknown unless the author stated it, and is never filled in from a forecast. An attachment's date is the date as written in its own time zone. This is a record of what you typed, not a verified progress or safety statement."
+        },
+        {
+          "id": "note: site safety",
+          "pass": false,
+          "wanted": "a photo chosen from this project counts only while it is still in the project and this device holds its bytes, checked against its fingerprint.",
+          "found": "Site safety records As of 2026-10-22: 0 permits, 0 open and 1 closed observations. Observation O1 was closed with stored photo Synthetic-door-fixed.png (fingerprint 6b7fa434f92a...). No issues reported by this check. A permit resting on its document covers work only while that document is confirmed current in the project and unchanged. A permit covers its first and last day. An observation closes only with a hashed evidence file. An open high-severity observation is always reported. This compares the records you typed; it does not assess safety or judge any condition."
+        },
+        {
+          "id": "changed: the app's own photo check reports corrupt",
+          "pass": true,
+          "photoState": "corrupt"
+        },
+        {
+          "id": "changed: T9 counted open",
+          "pass": false,
+          "wanted": "As of 2026-10-22: 1 open, 0 in progress, 0 closed.",
+          "found": "Punch list As of 2026-10-22: 0 open, 0 in progress, 1 closed. Task T9 was closed with stored photo Synthetic-door-fixed.png (fingerprint 6b7fa434f92a...), captured 2026-10-20T14:50:00+10:00. No issues reported by this check. A task closes only with who closed it, when, and at least one piece of evidence with its fingerprint: a photo kept in this project, or a typed fingerprint. A located task's point is the mark drawn on the drawing issue, in the drawing's own page units. A task due on the as-of date is not overdue. Closure is a recorded claim: this does not check that the evidence shows the defect is fixed."
+        },
+        {
+          "id": "changed: T9's photo not counted, said",
+          "pass": false,
+          "wanted": "Task T9's evidence photo Synthetic-door-fixed.png no longer matches the fingerprint recorded with it, so it is not counted as evidence.",
+          "found": "Punch list As of 2026-10-22: 0 open, 0 in progress, 1 closed. Task T9 was closed with stored photo Synthetic-door-fixed.png (fingerprint 6b7fa434f92a...), captured 2026-10-20T14:50:00+10:00. No issues reported by this check. A task closes only with who closed it, when, and at least one piece of evidence with its fingerprint: a photo kept in this project, or a typed fingerprint. A located task's point is the mark drawn on the drawing issue, in the drawing's own page units. A task due on the as-of date is not overdue. Closure is a recorded claim: this does not check that the evidence shows the defect is fixed."
+        },
+        {
+          "id": "changed: T9 not closed, said",
+          "pass": false,
+          "wanted": "Task T9 is marked closed, but none of its evidence counts, so it is counted as open.",
+          "found": "Punch list As of 2026-10-22: 0 open, 0 in progress, 1 closed. Task T9 was closed with stored photo Synthetic-door-fixed.png (fingerprint 6b7fa434f92a...), captured 2026-10-20T14:50:00+10:00. No issues reported by this check. A task closes only with who closed it, when, and at least one piece of evidence with its fingerprint: a photo kept in this project, or a typed fingerprint. A located task's point is the mark drawn on the drawing issue, in the drawing's own page units. A task due on the as-of date is not overdue. Closure is a recorded claim: this does not check that the evidence shows the defect is fixed."
+        },
+        {
+          "id": "changed: no closing photo line for T9",
+          "pass": false,
+          "unwanted": "Task T9 was closed with stored photo Synthetic-door-fixed.png (fingerprint 6b7fa434f92a...), captured 2026-10-20T14:50:00+10:00.",
+          "found": "Punch list As of 2026-10-22: 0 open, 0 in progress, 1 closed. Task T9 was closed with stored photo Synthetic-door-fixed.png (fingerprint 6b7fa434f92a...), captured 2026-10-20T14:50:00+10:00. No issues reported by this check. A task closes only with who closed it, when, and at least one piece of evidence with its fingerprint: a photo kept in this project, or a typed fingerprint. A located task's point is the mark drawn on the drawing issue, in the drawing's own page units. A task due on the as-of date is not overdue. Closure is a recorded claim: this does not check that the evidence shows the defect is fixed."
+        },
+        {
+          "id": "changed: DSR-1 counts 0 attachments",
+          "pass": false,
+          "wanted": "DSR-1 SITE-A 2026-10-20 Foreman 0 0 Unknown 0",
+          "found": "Daily site reports Hours and attachments for each report Report Site Date Author Labour hours Plant hours Weather hours lost Attachments DSR-1 SITE-A 2026-10-20 Foreman 0 0 Unknown 1 Report DSR-1: stored photo Synthetic-door-fixed.png (fingerprint 6b7fa434f92a...), captured 2026-10-20T14:50:00+10:00. No issues reported by this check. An attachment linked to a stored photo takes its file name and fingerprint from the photo kept in this project. Labour hours are workers times hours each, and all hours are added in exact hundredths. Weather hours lost is Unknown unless the author stated it, and is never filled in from a forecast. An attachment's date is the date as written in its own time zone. This is a record of what you typed, not a verified progress or safety statement."
+        },
+        {
+          "id": "changed: DSR-1's photo not counted, said",
+          "pass": false,
+          "wanted": "Report DSR-1's attachment Synthetic-door-fixed.png no longer matches the fingerprint recorded with it, so it is not counted as an attachment.",
+          "found": "Daily site reports Hours and attachments for each report Report Site Date Author Labour hours Plant hours Weather hours lost Attachments DSR-1 SITE-A 2026-10-20 Foreman 0 0 Unknown 1 Report DSR-1: stored photo Synthetic-door-fixed.png (fingerprint 6b7fa434f92a...), captured 2026-10-20T14:50:00+10:00. No issues reported by this check. An attachment linked to a stored photo takes its file name and fingerprint from the photo kept in this project. Labour hours are workers times hours each, and all hours are added in exact hundredths. Weather hours lost is Unknown unless the author stated it, and is never filled in from a forecast. An attachment's date is the date as written in its own time zone. This is a record of what you typed, not a verified progress or safety statement."
+        },
+        {
+          "id": "changed: no stored photo line for DSR-1",
+          "pass": false,
+          "unwanted": "Report DSR-1: stored photo Synthetic-door-fixed.png (fingerprint 6b7fa434f92a...), captured 2026-10-20T14:50:00+10:00.",
+          "found": "Daily site reports Hours and attachments for each report Report Site Date Author Labour hours Plant hours Weather hours lost Attachments DSR-1 SITE-A 2026-10-20 Foreman 0 0 Unknown 1 Report DSR-1: stored photo Synthetic-door-fixed.png (fingerprint 6b7fa434f92a...), captured 2026-10-20T14:50:00+10:00. No issues reported by this check. An attachment linked to a stored photo takes its file name and fingerprint from the photo kept in this project. Labour hours are workers times hours each, and all hours are added in exact hundredths. Weather hours lost is Unknown unless the author stated it, and is never filled in from a forecast. An attachment's date is the date as written in its own time zone. This is a record of what you typed, not a verified progress or safety statement."
+        },
+        {
+          "id": "changed: O1 not closed, said",
+          "pass": true,
+          "wanted": "Observation O1's closing photo no longer matches the fingerprint recorded with it, so the observation is not closed."
+        },
+        {
+          "id": "changed: O1 open",
+          "pass": true,
+          "wanted": "1 open and 0 closed observations."
+        },
+        {
+          "id": "removed: T9 counted open",
+          "pass": false,
+          "wanted": "As of 2026-10-22: 1 open, 0 in progress, 0 closed.",
+          "found": "Punch list As of 2026-10-22: 0 open, 0 in progress, 1 closed. Task T9's evidence photo Synthetic-door-fixed.png is no longer in the project, so the fingerprint stored when it was chosen is kept instead. A task closes only with who closed it, when, and at least one piece of evidence with its fingerprint: a photo kept in this project, or a typed fingerprint. A located task's point is the mark drawn on the drawing issue, in the drawing's own page units. A task due on the as-of date is not overdue. Closure is a recorded claim: this does not check that the evidence shows the defect is fixed."
+        },
+        {
+          "id": "removed: T9's removed photo not counted, said",
+          "pass": false,
+          "wanted": "Task T9's evidence photo Synthetic-door-fixed.png is no longer in the project, so it is not counted as evidence.",
+          "found": "Punch list As of 2026-10-22: 0 open, 0 in progress, 1 closed. Task T9's evidence photo Synthetic-door-fixed.png is no longer in the project, so the fingerprint stored when it was chosen is kept instead. A task closes only with who closed it, when, and at least one piece of evidence with its fingerprint: a photo kept in this project, or a typed fingerprint. A located task's point is the mark drawn on the drawing issue, in the drawing's own page units. A task due on the as-of date is not overdue. Closure is a recorded claim: this does not check that the evidence shows the defect is fixed."
+        },
+        {
+          "id": "removed: T9 not closed, said",
+          "pass": false,
+          "wanted": "Task T9 is marked closed, but none of its evidence counts, so it is counted as open.",
+          "found": "Punch list As of 2026-10-22: 0 open, 0 in progress, 1 closed. Task T9's evidence photo Synthetic-door-fixed.png is no longer in the project, so the fingerprint stored when it was chosen is kept instead. A task closes only with who closed it, when, and at least one piece of evidence with its fingerprint: a photo kept in this project, or a typed fingerprint. A located task's point is the mark drawn on the drawing issue, in the drawing's own page units. A task due on the as-of date is not overdue. Closure is a recorded claim: this does not check that the evidence shows the defect is fixed."
+        },
+        {
+          "id": "removed: DSR-1 counts 0 attachments",
+          "pass": false,
+          "wanted": "DSR-1 SITE-A 2026-10-20 Foreman 0 0 Unknown 0",
+          "found": "Daily site reports Hours and attachments for each report Report Site Date Author Labour hours Plant hours Weather hours lost Attachments DSR-1 SITE-A 2026-10-20 Foreman 0 0 Unknown 1 Report DSR-1's attachment Synthetic-door-fixed.png is no longer in the project, so the details stored when it was chosen are kept instead. An attachment linked to a stored photo takes its file name and fingerprint from the photo kept in this project. Labour hours are workers times hours each, and all hours are added in exact hundredths. Weather hours lost is Unknown unless the author stated it, and is never filled in from a forecast. An attachment's date is the date as written in its own time zone. This is a record of what you typed, not a verified progress or safety statement."
+        },
+        {
+          "id": "removed: DSR-1's removed photo not counted, said",
+          "pass": false,
+          "wanted": "Report DSR-1's attachment Synthetic-door-fixed.png is no longer in the project, so it is not counted as an attachment.",
+          "found": "Daily site reports Hours and attachments for each report Report Site Date Author Labour hours Plant hours Weather hours lost Attachments DSR-1 SITE-A 2026-10-20 Foreman 0 0 Unknown 1 Report DSR-1's attachment Synthetic-door-fixed.png is no longer in the project, so the details stored when it was chosen are kept instead. An attachment linked to a stored photo takes its file name and fingerprint from the photo kept in this project. Labour hours are workers times hours each, and all hours are added in exact hundredths. Weather hours lost is Unknown unless the author stated it, and is never filled in from a forecast. An attachment's date is the date as written in its own time zone. This is a record of what you typed, not a verified progress or safety statement."
+        },
+        {
+          "id": "removed: O1's removed photo closes nothing, said",
+          "pass": false,
+          "wanted": "Observation O1's closing photo is no longer in the project, so the observation is not closed.",
+          "found": "Site safety records As of 2026-10-22: 0 permits, 0 open and 1 closed observations. Observation O1's closing photo is no longer in the project, so the fingerprint stored when it was chosen is kept instead. A permit resting on its document covers work only while that document is confirmed current in the project and unchanged. A permit covers its first and last day. An observation closes only with a hashed evidence file. An open high-severity observation is always reported. This compares the records you typed; it does not assess safety or judge any condition."
+        },
+        {
+          "id": "removed: O1 open",
+          "pass": false,
+          "wanted": "1 open and 0 closed observations.",
+          "found": "Site safety records As of 2026-10-22: 0 permits, 0 open and 1 closed observations. Observation O1's closing photo is no longer in the project, so the fingerprint stored when it was chosen is kept instead. A permit resting on its document covers work only while that document is confirmed current in the project and unchanged. A permit covers its first and last day. An observation closes only with a hashed evidence file. An open high-severity observation is always reported. This compares the records you typed; it does not assess safety or judge any condition."
+        },
+        {
+          "id": "removed: O1 flagged high severity and open",
+          "pass": false,
+          "wanted": "Observation O1 is high severity and still open.",
+          "found": "Site safety records As of 2026-10-22: 0 permits, 0 open and 1 closed observations. Observation O1's closing photo is no longer in the project, so the fingerprint stored when it was chosen is kept instead. A permit resting on its document covers work only while that document is confirmed current in the project and unchanged. A permit covers its first and last day. An observation closes only with a hashed evidence file. An open high-severity observation is always reported. This compares the records you typed; it does not assess safety or judge any condition."
+        },
+        {
+          "id": "after reload: T9 counted open",
+          "pass": false,
+          "wanted": "As of 2026-10-22: 1 open, 0 in progress, 0 closed.",
+          "found": "Punch list As of 2026-10-22: 0 open, 0 in progress, 1 closed. Task T9's evidence photo Synthetic-door-fixed.png is no longer in the project, so the fingerprint stored when it was chosen is kept instead. A task closes only with who closed it, when, and at least one piece of evidence with its fingerprint: a photo kept in this project, or a typed fingerprint. A located task's point is the mark drawn on the drawing issue, in the drawing's own page units. A task due on the as-of date is not overdue. Closure is a recorded claim: this does not check that the evidence shows the defect is fixed."
+        },
+        {
+          "id": "after reload: T9's removed photo not counted, said",
+          "pass": false,
+          "wanted": "Task T9's evidence photo Synthetic-door-fixed.png is no longer in the project, so it is not counted as evidence.",
+          "found": "Punch list As of 2026-10-22: 0 open, 0 in progress, 1 closed. Task T9's evidence photo Synthetic-door-fixed.png is no longer in the project, so the fingerprint stored when it was chosen is kept instead. A task closes only with who closed it, when, and at least one piece of evidence with its fingerprint: a photo kept in this project, or a typed fingerprint. A located task's point is the mark drawn on the drawing issue, in the drawing's own page units. A task due on the as-of date is not overdue. Closure is a recorded claim: this does not check that the evidence shows the defect is fixed."
+        },
+        {
+          "id": "after reload: T9 not closed, said",
+          "pass": false,
+          "wanted": "Task T9 is marked closed, but none of its evidence counts, so it is counted as open.",
+          "found": "Punch list As of 2026-10-22: 0 open, 0 in progress, 1 closed. Task T9's evidence photo Synthetic-door-fixed.png is no longer in the project, so the fingerprint stored when it was chosen is kept instead. A task closes only with who closed it, when, and at least one piece of evidence with its fingerprint: a photo kept in this project, or a typed fingerprint. A located task's point is the mark drawn on the drawing issue, in the drawing's own page units. A task due on the as-of date is not overdue. Closure is a recorded claim: this does not check that the evidence shows the defect is fixed."
+        },
+        {
+          "id": "after reload: DSR-1 counts 0 attachments",
+          "pass": false,
+          "wanted": "DSR-1 SITE-A 2026-10-20 Foreman 0 0 Unknown 0",
+          "found": "Daily site reports Hours and attachments for each report Report Site Date Author Labour hours Plant hours Weather hours lost Attachments DSR-1 SITE-A 2026-10-20 Foreman 0 0 Unknown 1 Report DSR-1's attachment Synthetic-door-fixed.png is no longer in the project, so the details stored when it was chosen are kept instead. An attachment linked to a stored photo takes its file name and fingerprint from the photo kept in this project. Labour hours are workers times hours each, and all hours are added in exact hundredths. Weather hours lost is Unknown unless the author stated it, and is never filled in from a forecast. An attachment's date is the date as written in its own time zone. This is a record of what you typed, not a verified progress or safety statement."
+        },
+        {
+          "id": "after reload: DSR-1's removed photo not counted, said",
+          "pass": false,
+          "wanted": "Report DSR-1's attachment Synthetic-door-fixed.png is no longer in the project, so it is not counted as an attachment.",
+          "found": "Daily site reports Hours and attachments for each report Report Site Date Author Labour hours Plant hours Weather hours lost Attachments DSR-1 SITE-A 2026-10-20 Foreman 0 0 Unknown 1 Report DSR-1's attachment Synthetic-door-fixed.png is no longer in the project, so the details stored when it was chosen are kept instead. An attachment linked to a stored photo takes its file name and fingerprint from the photo kept in this project. Labour hours are workers times hours each, and all hours are added in exact hundredths. Weather hours lost is Unknown unless the author stated it, and is never filled in from a forecast. An attachment's date is the date as written in its own time zone. This is a record of what you typed, not a verified progress or safety statement."
+        },
+        {
+          "id": "after reload: O1's removed photo closes nothing, said",
+          "pass": false,
+          "wanted": "Observation O1's closing photo is no longer in the project, so the observation is not closed.",
+          "found": "Site safety records As of 2026-10-22: 0 permits, 0 open and 1 closed observations. Observation O1's closing photo is no longer in the project, so the fingerprint stored when it was chosen is kept instead. A permit resting on its document covers work only while that document is confirmed current in the project and unchanged. A permit covers its first and last day. An observation closes only with a hashed evidence file. An open high-severity observation is always reported. This compares the records you typed; it does not assess safety or judge any condition."
+        },
+        {
+          "id": "after reload: O1 open",
+          "pass": false,
+          "wanted": "1 open and 0 closed observations.",
+          "found": "Site safety records As of 2026-10-22: 0 permits, 0 open and 1 closed observations. Observation O1's closing photo is no longer in the project, so the fingerprint stored when it was chosen is kept instead. A permit resting on its document covers work only while that document is confirmed current in the project and unchanged. A permit covers its first and last day. An observation closes only with a hashed evidence file. An open high-severity observation is always reported. This compares the records you typed; it does not assess safety or judge any condition."
+        },
+        {
+          "id": "after reload: O1 flagged high severity and open",
+          "pass": false,
+          "wanted": "Observation O1 is high severity and still open.",
+          "found": "Site safety records As of 2026-10-22: 0 permits, 0 open and 1 closed observations. Observation O1's closing photo is no longer in the project, so the fingerprint stored when it was chosen is kept instead. A permit resting on its document covers work only while that document is confirmed current in the project and unchanged. A permit covers its first and last day. An observation closes only with a hashed evidence file. An open high-severity observation is always reported. This compares the records you typed; it does not assess safety or judge any condition."
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-photo-bytes-before-fix/desktop-1280x800/01-intact-punch.png",
+          "label": "With the photo intact on this device: T9 is closed with the stored photo and nothing is reported",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 140651,
+          "sha256": "b188511cfa072abcfc092ab7686522a7595d249649d4b77c70e69746c18f1ed8",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-photo-bytes-before-fix/desktop-1280x800/02-intact-dsr.png",
+          "label": "With the photo intact: DSR-1 counts 1 attachment, the stored photo",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 155339,
+          "sha256": "9ef86bb878a76190f78149adf5f4f4f91c36781d1201725d952cdaa6b8dc85cf",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-photo-bytes-before-fix/desktop-1280x800/03-changed-punch.png",
+          "label": "After the photo's bytes changed on this device: T9 is counted open, and both reasons are said",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 140194,
+          "sha256": "b3f545a767a8649a6385daf1e21909be1ad731e3cecb1d37fb1e5edcad9438a7",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-photo-bytes-before-fix/desktop-1280x800/04-changed-dsr.png",
+          "label": "After the bytes changed: DSR-1 counts 0 attachments, and the reason is said",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 155149,
+          "sha256": "f6e013bf3bc129b6d7129d436e67883d3651cbaea8c119cdbe166189b5a524fa",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-photo-bytes-before-fix/desktop-1280x800/05-changed-safety.png",
+          "label": "After the bytes changed: O1 is not closed (review finding 6, as before)",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 164739,
+          "sha256": "314ca959d2820e3a266617ae7d05779dfcad7fc44af72385076c7067029355a9",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-photo-bytes-before-fix/desktop-1280x800/06-removed-punch.png",
+          "label": "After the photo is removed from the project: T9 is counted open, and the photo is said to be gone",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 137985,
+          "sha256": "992668820d9e12b52cb971241c5b93d6e765a629f46539a19b0b18a99a340e72",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-photo-bytes-before-fix/desktop-1280x800/07-removed-dsr.png",
+          "label": "After the photo is removed: DSR-1 counts 0 attachments, and the photo is said to be gone",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 152218,
+          "sha256": "72ef53650a8688bd60d5164e9d633e973e33481b5100c3977a22efb2b92f5a1a",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-photo-bytes-before-fix/desktop-1280x800/08-removed-safety.png",
+          "label": "After the photo is removed: O1 is not closed, said in words, and flagged as high severity and open",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 168063,
+          "sha256": "39d208d5a63f054ca0f5a2414802b3cd4d3dbbfb918038f346e61fc090fa38e4",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-photo-bytes-before-fix/desktop-1280x800/09-after-reload-safety.png",
+          "label": "After a reload: O1 is still not closed and the sentence is the same",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 168049,
+          "sha256": "bcb93f3f4483e2a073fa3030fc7f4dbe6e16f58d3652d53d1c50dba5912822a9",
+          "width": 1280,
+          "height": 800
+        }
+      ],
+      "error": "desktop-1280x800: 26 of 38 checks failed: note: punch list; note: daily site reports; note: site safety; changed: T9 counted open; changed: T9's photo not counted, said; changed: T9 not closed, said; changed: no closing photo line for T9; changed: DSR-1 counts 0 attachments; changed: DSR-1's photo not counted, said; changed: no stored photo line for DSR-1; removed: T9 counted open; removed: T9's removed photo not counted, said; removed: T9 not closed, said; removed: DSR-1 counts 0 attachments; removed: DSR-1's removed photo not counted, said; removed: O1's removed photo closes nothing, said; removed: O1 open; removed: O1 flagged high severity and open; after reload: T9 counted open; after reload: T9's removed photo not counted, said; after reload: T9 not closed, said; after reload: DSR-1 counts 0 attachments; after reload: DSR-1's removed photo not counted, said; after reload: O1's removed photo closes nothing, said; after reload: O1 open; after reload: O1 flagged high severity and open"
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "photo-stored-with-its-fingerprint",
+          "pass": true,
+          "stored": {
+            "id": "photo-b66b35af-b167-4c41-9325-0b4c6f389f2f",
+            "name": "Synthetic-door-fixed.png",
+            "sha256": "6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0"
+          }
+        },
+        {
+          "id": "intact: T9 closed",
+          "pass": true,
+          "wanted": "As of 2026-10-22: 0 open, 0 in progress, 1 closed."
+        },
+        {
+          "id": "intact: T9 closed with the photo",
+          "pass": true,
+          "wanted": "Task T9 was closed with stored photo Synthetic-door-fixed.png (fingerprint 6b7fa434f92a...), captured 2026-10-20T14:50:00+10:00."
+        },
+        {
+          "id": "intact: punch list reports nothing",
+          "pass": true,
+          "wanted": "No issues reported by this check."
+        },
+        {
+          "id": "intact: DSR-1 counts 1 attachment",
+          "pass": true,
+          "wanted": "DSR-1 SITE-A 2026-10-20 Foreman 0 0 Unknown 1"
+        },
+        {
+          "id": "intact: DSR-1 attaches the photo",
+          "pass": true,
+          "wanted": "Report DSR-1: stored photo Synthetic-door-fixed.png (fingerprint 6b7fa434f92a...), captured 2026-10-20T14:50:00+10:00."
+        },
+        {
+          "id": "intact: reports report nothing",
+          "pass": true,
+          "wanted": "No issues reported by this check."
+        },
+        {
+          "id": "intact: O1 closed",
+          "pass": true,
+          "wanted": "0 open and 1 closed observations."
+        },
+        {
+          "id": "intact: O1 closed with the photo",
+          "pass": true,
+          "wanted": "Observation O1 was closed with stored photo Synthetic-door-fixed.png (fingerprint 6b7fa434f92a...)."
+        },
+        {
+          "id": "note: punch list",
+          "pass": false,
+          "wanted": "A photo counts only while it is still in the project and this device holds its bytes, checked against its fingerprint; a task marked closed with no evidence that counts is counted as open.",
+          "found": "Punch list As of 2026-10-22: 0 open, 0 in progress, 1 closed. Task T9 was closed with stored photo Synthetic-door-fixed.png (fingerprint 6b7fa434f92a...), captured 2026-10-20T14:50:00+10:00. No issues reported by this check. A task closes only with who closed it, when, and at least one piece of evidence with its fingerprint: a photo kept in this project, or a typed fingerprint. A located task's point is the mark drawn on the drawing issue, in the drawing's own page units. A task due on the as-of date is not overdue. Closure is a recorded claim: this does not check that the evidence shows the defect is fixed."
+        },
+        {
+          "id": "note: daily site reports",
+          "pass": false,
+          "wanted": "and counts only while that photo is still in the project and this device holds its bytes, checked against its fingerprint.",
+          "found": "Daily site reports Hours and attachments for each report Report Site Date Author Labour hours Plant hours Weather hours lost Attachments DSR-1 SITE-A 2026-10-20 Foreman 0 0 Unknown 1 Report DSR-1: stored photo Synthetic-door-fixed.png (fingerprint 6b7fa434f92a...), captured 2026-10-20T14:50:00+10:00. No issues reported by this check. An attachment linked to a stored photo takes its file name and fingerprint from the photo kept in this project. Labour hours are workers times hours each, and all hours are added in exact hundredths. Weather hours lost is Unknown unless the author stated it, and is never filled in from a forecast. An attachment's date is the date as written in its own time zone. This is a record of what you typed, not a verified progress or safety statement."
+        },
+        {
+          "id": "note: site safety",
+          "pass": false,
+          "wanted": "a photo chosen from this project counts only while it is still in the project and this device holds its bytes, checked against its fingerprint.",
+          "found": "Site safety records As of 2026-10-22: 0 permits, 0 open and 1 closed observations. Observation O1 was closed with stored photo Synthetic-door-fixed.png (fingerprint 6b7fa434f92a...). No issues reported by this check. A permit resting on its document covers work only while that document is confirmed current in the project and unchanged. A permit covers its first and last day. An observation closes only with a hashed evidence file. An open high-severity observation is always reported. This compares the records you typed; it does not assess safety or judge any condition."
+        },
+        {
+          "id": "changed: the app's own photo check reports corrupt",
+          "pass": true,
+          "photoState": "corrupt"
+        },
+        {
+          "id": "changed: T9 counted open",
+          "pass": false,
+          "wanted": "As of 2026-10-22: 1 open, 0 in progress, 0 closed.",
+          "found": "Punch list As of 2026-10-22: 0 open, 0 in progress, 1 closed. Task T9 was closed with stored photo Synthetic-door-fixed.png (fingerprint 6b7fa434f92a...), captured 2026-10-20T14:50:00+10:00. No issues reported by this check. A task closes only with who closed it, when, and at least one piece of evidence with its fingerprint: a photo kept in this project, or a typed fingerprint. A located task's point is the mark drawn on the drawing issue, in the drawing's own page units. A task due on the as-of date is not overdue. Closure is a recorded claim: this does not check that the evidence shows the defect is fixed."
+        },
+        {
+          "id": "changed: T9's photo not counted, said",
+          "pass": false,
+          "wanted": "Task T9's evidence photo Synthetic-door-fixed.png no longer matches the fingerprint recorded with it, so it is not counted as evidence.",
+          "found": "Punch list As of 2026-10-22: 0 open, 0 in progress, 1 closed. Task T9 was closed with stored photo Synthetic-door-fixed.png (fingerprint 6b7fa434f92a...), captured 2026-10-20T14:50:00+10:00. No issues reported by this check. A task closes only with who closed it, when, and at least one piece of evidence with its fingerprint: a photo kept in this project, or a typed fingerprint. A located task's point is the mark drawn on the drawing issue, in the drawing's own page units. A task due on the as-of date is not overdue. Closure is a recorded claim: this does not check that the evidence shows the defect is fixed."
+        },
+        {
+          "id": "changed: T9 not closed, said",
+          "pass": false,
+          "wanted": "Task T9 is marked closed, but none of its evidence counts, so it is counted as open.",
+          "found": "Punch list As of 2026-10-22: 0 open, 0 in progress, 1 closed. Task T9 was closed with stored photo Synthetic-door-fixed.png (fingerprint 6b7fa434f92a...), captured 2026-10-20T14:50:00+10:00. No issues reported by this check. A task closes only with who closed it, when, and at least one piece of evidence with its fingerprint: a photo kept in this project, or a typed fingerprint. A located task's point is the mark drawn on the drawing issue, in the drawing's own page units. A task due on the as-of date is not overdue. Closure is a recorded claim: this does not check that the evidence shows the defect is fixed."
+        },
+        {
+          "id": "changed: no closing photo line for T9",
+          "pass": false,
+          "unwanted": "Task T9 was closed with stored photo Synthetic-door-fixed.png (fingerprint 6b7fa434f92a...), captured 2026-10-20T14:50:00+10:00.",
+          "found": "Punch list As of 2026-10-22: 0 open, 0 in progress, 1 closed. Task T9 was closed with stored photo Synthetic-door-fixed.png (fingerprint 6b7fa434f92a...), captured 2026-10-20T14:50:00+10:00. No issues reported by this check. A task closes only with who closed it, when, and at least one piece of evidence with its fingerprint: a photo kept in this project, or a typed fingerprint. A located task's point is the mark drawn on the drawing issue, in the drawing's own page units. A task due on the as-of date is not overdue. Closure is a recorded claim: this does not check that the evidence shows the defect is fixed."
+        },
+        {
+          "id": "changed: DSR-1 counts 0 attachments",
+          "pass": false,
+          "wanted": "DSR-1 SITE-A 2026-10-20 Foreman 0 0 Unknown 0",
+          "found": "Daily site reports Hours and attachments for each report Report Site Date Author Labour hours Plant hours Weather hours lost Attachments DSR-1 SITE-A 2026-10-20 Foreman 0 0 Unknown 1 Report DSR-1: stored photo Synthetic-door-fixed.png (fingerprint 6b7fa434f92a...), captured 2026-10-20T14:50:00+10:00. No issues reported by this check. An attachment linked to a stored photo takes its file name and fingerprint from the photo kept in this project. Labour hours are workers times hours each, and all hours are added in exact hundredths. Weather hours lost is Unknown unless the author stated it, and is never filled in from a forecast. An attachment's date is the date as written in its own time zone. This is a record of what you typed, not a verified progress or safety statement."
+        },
+        {
+          "id": "changed: DSR-1's photo not counted, said",
+          "pass": false,
+          "wanted": "Report DSR-1's attachment Synthetic-door-fixed.png no longer matches the fingerprint recorded with it, so it is not counted as an attachment.",
+          "found": "Daily site reports Hours and attachments for each report Report Site Date Author Labour hours Plant hours Weather hours lost Attachments DSR-1 SITE-A 2026-10-20 Foreman 0 0 Unknown 1 Report DSR-1: stored photo Synthetic-door-fixed.png (fingerprint 6b7fa434f92a...), captured 2026-10-20T14:50:00+10:00. No issues reported by this check. An attachment linked to a stored photo takes its file name and fingerprint from the photo kept in this project. Labour hours are workers times hours each, and all hours are added in exact hundredths. Weather hours lost is Unknown unless the author stated it, and is never filled in from a forecast. An attachment's date is the date as written in its own time zone. This is a record of what you typed, not a verified progress or safety statement."
+        },
+        {
+          "id": "changed: no stored photo line for DSR-1",
+          "pass": false,
+          "unwanted": "Report DSR-1: stored photo Synthetic-door-fixed.png (fingerprint 6b7fa434f92a...), captured 2026-10-20T14:50:00+10:00.",
+          "found": "Daily site reports Hours and attachments for each report Report Site Date Author Labour hours Plant hours Weather hours lost Attachments DSR-1 SITE-A 2026-10-20 Foreman 0 0 Unknown 1 Report DSR-1: stored photo Synthetic-door-fixed.png (fingerprint 6b7fa434f92a...), captured 2026-10-20T14:50:00+10:00. No issues reported by this check. An attachment linked to a stored photo takes its file name and fingerprint from the photo kept in this project. Labour hours are workers times hours each, and all hours are added in exact hundredths. Weather hours lost is Unknown unless the author stated it, and is never filled in from a forecast. An attachment's date is the date as written in its own time zone. This is a record of what you typed, not a verified progress or safety statement."
+        },
+        {
+          "id": "changed: O1 not closed, said",
+          "pass": true,
+          "wanted": "Observation O1's closing photo no longer matches the fingerprint recorded with it, so the observation is not closed."
+        },
+        {
+          "id": "changed: O1 open",
+          "pass": true,
+          "wanted": "1 open and 0 closed observations."
+        },
+        {
+          "id": "removed: T9 counted open",
+          "pass": false,
+          "wanted": "As of 2026-10-22: 1 open, 0 in progress, 0 closed.",
+          "found": "Punch list As of 2026-10-22: 0 open, 0 in progress, 1 closed. Task T9's evidence photo Synthetic-door-fixed.png is no longer in the project, so the fingerprint stored when it was chosen is kept instead. A task closes only with who closed it, when, and at least one piece of evidence with its fingerprint: a photo kept in this project, or a typed fingerprint. A located task's point is the mark drawn on the drawing issue, in the drawing's own page units. A task due on the as-of date is not overdue. Closure is a recorded claim: this does not check that the evidence shows the defect is fixed."
+        },
+        {
+          "id": "removed: T9's removed photo not counted, said",
+          "pass": false,
+          "wanted": "Task T9's evidence photo Synthetic-door-fixed.png is no longer in the project, so it is not counted as evidence.",
+          "found": "Punch list As of 2026-10-22: 0 open, 0 in progress, 1 closed. Task T9's evidence photo Synthetic-door-fixed.png is no longer in the project, so the fingerprint stored when it was chosen is kept instead. A task closes only with who closed it, when, and at least one piece of evidence with its fingerprint: a photo kept in this project, or a typed fingerprint. A located task's point is the mark drawn on the drawing issue, in the drawing's own page units. A task due on the as-of date is not overdue. Closure is a recorded claim: this does not check that the evidence shows the defect is fixed."
+        },
+        {
+          "id": "removed: T9 not closed, said",
+          "pass": false,
+          "wanted": "Task T9 is marked closed, but none of its evidence counts, so it is counted as open.",
+          "found": "Punch list As of 2026-10-22: 0 open, 0 in progress, 1 closed. Task T9's evidence photo Synthetic-door-fixed.png is no longer in the project, so the fingerprint stored when it was chosen is kept instead. A task closes only with who closed it, when, and at least one piece of evidence with its fingerprint: a photo kept in this project, or a typed fingerprint. A located task's point is the mark drawn on the drawing issue, in the drawing's own page units. A task due on the as-of date is not overdue. Closure is a recorded claim: this does not check that the evidence shows the defect is fixed."
+        },
+        {
+          "id": "removed: DSR-1 counts 0 attachments",
+          "pass": false,
+          "wanted": "DSR-1 SITE-A 2026-10-20 Foreman 0 0 Unknown 0",
+          "found": "Daily site reports Hours and attachments for each report Report Site Date Author Labour hours Plant hours Weather hours lost Attachments DSR-1 SITE-A 2026-10-20 Foreman 0 0 Unknown 1 Report DSR-1's attachment Synthetic-door-fixed.png is no longer in the project, so the details stored when it was chosen are kept instead. An attachment linked to a stored photo takes its file name and fingerprint from the photo kept in this project. Labour hours are workers times hours each, and all hours are added in exact hundredths. Weather hours lost is Unknown unless the author stated it, and is never filled in from a forecast. An attachment's date is the date as written in its own time zone. This is a record of what you typed, not a verified progress or safety statement."
+        },
+        {
+          "id": "removed: DSR-1's removed photo not counted, said",
+          "pass": false,
+          "wanted": "Report DSR-1's attachment Synthetic-door-fixed.png is no longer in the project, so it is not counted as an attachment.",
+          "found": "Daily site reports Hours and attachments for each report Report Site Date Author Labour hours Plant hours Weather hours lost Attachments DSR-1 SITE-A 2026-10-20 Foreman 0 0 Unknown 1 Report DSR-1's attachment Synthetic-door-fixed.png is no longer in the project, so the details stored when it was chosen are kept instead. An attachment linked to a stored photo takes its file name and fingerprint from the photo kept in this project. Labour hours are workers times hours each, and all hours are added in exact hundredths. Weather hours lost is Unknown unless the author stated it, and is never filled in from a forecast. An attachment's date is the date as written in its own time zone. This is a record of what you typed, not a verified progress or safety statement."
+        },
+        {
+          "id": "removed: O1's removed photo closes nothing, said",
+          "pass": false,
+          "wanted": "Observation O1's closing photo is no longer in the project, so the observation is not closed.",
+          "found": "Site safety records As of 2026-10-22: 0 permits, 0 open and 1 closed observations. Observation O1's closing photo is no longer in the project, so the fingerprint stored when it was chosen is kept instead. A permit resting on its document covers work only while that document is confirmed current in the project and unchanged. A permit covers its first and last day. An observation closes only with a hashed evidence file. An open high-severity observation is always reported. This compares the records you typed; it does not assess safety or judge any condition."
+        },
+        {
+          "id": "removed: O1 open",
+          "pass": false,
+          "wanted": "1 open and 0 closed observations.",
+          "found": "Site safety records As of 2026-10-22: 0 permits, 0 open and 1 closed observations. Observation O1's closing photo is no longer in the project, so the fingerprint stored when it was chosen is kept instead. A permit resting on its document covers work only while that document is confirmed current in the project and unchanged. A permit covers its first and last day. An observation closes only with a hashed evidence file. An open high-severity observation is always reported. This compares the records you typed; it does not assess safety or judge any condition."
+        },
+        {
+          "id": "removed: O1 flagged high severity and open",
+          "pass": false,
+          "wanted": "Observation O1 is high severity and still open.",
+          "found": "Site safety records As of 2026-10-22: 0 permits, 0 open and 1 closed observations. Observation O1's closing photo is no longer in the project, so the fingerprint stored when it was chosen is kept instead. A permit resting on its document covers work only while that document is confirmed current in the project and unchanged. A permit covers its first and last day. An observation closes only with a hashed evidence file. An open high-severity observation is always reported. This compares the records you typed; it does not assess safety or judge any condition."
+        },
+        {
+          "id": "after reload: T9 counted open",
+          "pass": false,
+          "wanted": "As of 2026-10-22: 1 open, 0 in progress, 0 closed.",
+          "found": "Punch list As of 2026-10-22: 0 open, 0 in progress, 1 closed. Task T9's evidence photo Synthetic-door-fixed.png is no longer in the project, so the fingerprint stored when it was chosen is kept instead. A task closes only with who closed it, when, and at least one piece of evidence with its fingerprint: a photo kept in this project, or a typed fingerprint. A located task's point is the mark drawn on the drawing issue, in the drawing's own page units. A task due on the as-of date is not overdue. Closure is a recorded claim: this does not check that the evidence shows the defect is fixed."
+        },
+        {
+          "id": "after reload: T9's removed photo not counted, said",
+          "pass": false,
+          "wanted": "Task T9's evidence photo Synthetic-door-fixed.png is no longer in the project, so it is not counted as evidence.",
+          "found": "Punch list As of 2026-10-22: 0 open, 0 in progress, 1 closed. Task T9's evidence photo Synthetic-door-fixed.png is no longer in the project, so the fingerprint stored when it was chosen is kept instead. A task closes only with who closed it, when, and at least one piece of evidence with its fingerprint: a photo kept in this project, or a typed fingerprint. A located task's point is the mark drawn on the drawing issue, in the drawing's own page units. A task due on the as-of date is not overdue. Closure is a recorded claim: this does not check that the evidence shows the defect is fixed."
+        },
+        {
+          "id": "after reload: T9 not closed, said",
+          "pass": false,
+          "wanted": "Task T9 is marked closed, but none of its evidence counts, so it is counted as open.",
+          "found": "Punch list As of 2026-10-22: 0 open, 0 in progress, 1 closed. Task T9's evidence photo Synthetic-door-fixed.png is no longer in the project, so the fingerprint stored when it was chosen is kept instead. A task closes only with who closed it, when, and at least one piece of evidence with its fingerprint: a photo kept in this project, or a typed fingerprint. A located task's point is the mark drawn on the drawing issue, in the drawing's own page units. A task due on the as-of date is not overdue. Closure is a recorded claim: this does not check that the evidence shows the defect is fixed."
+        },
+        {
+          "id": "after reload: DSR-1 counts 0 attachments",
+          "pass": false,
+          "wanted": "DSR-1 SITE-A 2026-10-20 Foreman 0 0 Unknown 0",
+          "found": "Daily site reports Hours and attachments for each report Report Site Date Author Labour hours Plant hours Weather hours lost Attachments DSR-1 SITE-A 2026-10-20 Foreman 0 0 Unknown 1 Report DSR-1's attachment Synthetic-door-fixed.png is no longer in the project, so the details stored when it was chosen are kept instead. An attachment linked to a stored photo takes its file name and fingerprint from the photo kept in this project. Labour hours are workers times hours each, and all hours are added in exact hundredths. Weather hours lost is Unknown unless the author stated it, and is never filled in from a forecast. An attachment's date is the date as written in its own time zone. This is a record of what you typed, not a verified progress or safety statement."
+        },
+        {
+          "id": "after reload: DSR-1's removed photo not counted, said",
+          "pass": false,
+          "wanted": "Report DSR-1's attachment Synthetic-door-fixed.png is no longer in the project, so it is not counted as an attachment.",
+          "found": "Daily site reports Hours and attachments for each report Report Site Date Author Labour hours Plant hours Weather hours lost Attachments DSR-1 SITE-A 2026-10-20 Foreman 0 0 Unknown 1 Report DSR-1's attachment Synthetic-door-fixed.png is no longer in the project, so the details stored when it was chosen are kept instead. An attachment linked to a stored photo takes its file name and fingerprint from the photo kept in this project. Labour hours are workers times hours each, and all hours are added in exact hundredths. Weather hours lost is Unknown unless the author stated it, and is never filled in from a forecast. An attachment's date is the date as written in its own time zone. This is a record of what you typed, not a verified progress or safety statement."
+        },
+        {
+          "id": "after reload: O1's removed photo closes nothing, said",
+          "pass": false,
+          "wanted": "Observation O1's closing photo is no longer in the project, so the observation is not closed.",
+          "found": "Site safety records As of 2026-10-22: 0 permits, 0 open and 1 closed observations. Observation O1's closing photo is no longer in the project, so the fingerprint stored when it was chosen is kept instead. A permit resting on its document covers work only while that document is confirmed current in the project and unchanged. A permit covers its first and last day. An observation closes only with a hashed evidence file. An open high-severity observation is always reported. This compares the records you typed; it does not assess safety or judge any condition."
+        },
+        {
+          "id": "after reload: O1 open",
+          "pass": false,
+          "wanted": "1 open and 0 closed observations.",
+          "found": "Site safety records As of 2026-10-22: 0 permits, 0 open and 1 closed observations. Observation O1's closing photo is no longer in the project, so the fingerprint stored when it was chosen is kept instead. A permit resting on its document covers work only while that document is confirmed current in the project and unchanged. A permit covers its first and last day. An observation closes only with a hashed evidence file. An open high-severity observation is always reported. This compares the records you typed; it does not assess safety or judge any condition."
+        },
+        {
+          "id": "after reload: O1 flagged high severity and open",
+          "pass": false,
+          "wanted": "Observation O1 is high severity and still open.",
+          "found": "Site safety records As of 2026-10-22: 0 permits, 0 open and 1 closed observations. Observation O1's closing photo is no longer in the project, so the fingerprint stored when it was chosen is kept instead. A permit resting on its document covers work only while that document is confirmed current in the project and unchanged. A permit covers its first and last day. An observation closes only with a hashed evidence file. An open high-severity observation is always reported. This compares the records you typed; it does not assess safety or judge any condition."
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-photo-bytes-before-fix/tablet-834x1112/01-intact-punch.png",
+          "label": "With the photo intact on this device: T9 is closed with the stored photo and nothing is reported",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 99005,
+          "sha256": "5d33d8d316180275e8d0d7f6c6048dc4b00ea9b7453f7c52899e846d9070c384",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-photo-bytes-before-fix/tablet-834x1112/02-intact-dsr.png",
+          "label": "With the photo intact: DSR-1 counts 1 attachment, the stored photo",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 117646,
+          "sha256": "9a791c02a3d70d9cf4d7cd8a105f4d481c22518d2f099412ad5fc230c0f61478",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-photo-bytes-before-fix/tablet-834x1112/03-changed-punch.png",
+          "label": "After the photo's bytes changed on this device: T9 is counted open, and both reasons are said",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 99036,
+          "sha256": "c5c682338e208a96472e556932331f222c9f86e8de677152c3b420e8276f3f02",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-photo-bytes-before-fix/tablet-834x1112/04-changed-dsr.png",
+          "label": "After the bytes changed: DSR-1 counts 0 attachments, and the reason is said",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 117696,
+          "sha256": "76f6839dd1e74dcfa8c1ffa5463afb7541f53eed535677d4b6d54d41fa4cb088",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-photo-bytes-before-fix/tablet-834x1112/05-changed-safety.png",
+          "label": "After the bytes changed: O1 is not closed (review finding 6, as before)",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 136347,
+          "sha256": "d668f4acb6576bdd760e66a049d3bb4e6507e049e10cae41f2ed16eb02533876",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-photo-bytes-before-fix/tablet-834x1112/06-removed-punch.png",
+          "label": "After the photo is removed from the project: T9 is counted open, and the photo is said to be gone",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 96270,
+          "sha256": "c4ed62de6693716145757ef9cd9d3de03c1f5b3a607e2824a771ce53e6a65203",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-photo-bytes-before-fix/tablet-834x1112/07-removed-dsr.png",
+          "label": "After the photo is removed: DSR-1 counts 0 attachments, and the photo is said to be gone",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 111965,
+          "sha256": "5856abf7314a5ac3716df8b589412146cd784e1f54ab0b2c92634e913230d1ed",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-photo-bytes-before-fix/tablet-834x1112/08-removed-safety.png",
+          "label": "After the photo is removed: O1 is not closed, said in words, and flagged as high severity and open",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 129658,
+          "sha256": "a6f8113bc71423de9ba72598c7e3501ff5e5121063d859c02b89b2511e47ba34",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-photo-bytes-before-fix/tablet-834x1112/09-after-reload-safety.png",
+          "label": "After a reload: O1 is still not closed and the sentence is the same",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 129586,
+          "sha256": "5e2e485e6494555ec9e3ccbc99511cb7703deb94c186bcfef982349807323f5b",
+          "width": 834,
+          "height": 1112
+        }
+      ],
+      "error": "tablet-834x1112: 26 of 38 checks failed: note: punch list; note: daily site reports; note: site safety; changed: T9 counted open; changed: T9's photo not counted, said; changed: T9 not closed, said; changed: no closing photo line for T9; changed: DSR-1 counts 0 attachments; changed: DSR-1's photo not counted, said; changed: no stored photo line for DSR-1; removed: T9 counted open; removed: T9's removed photo not counted, said; removed: T9 not closed, said; removed: DSR-1 counts 0 attachments; removed: DSR-1's removed photo not counted, said; removed: O1's removed photo closes nothing, said; removed: O1 open; removed: O1 flagged high severity and open; after reload: T9 counted open; after reload: T9's removed photo not counted, said; after reload: T9 not closed, said; after reload: DSR-1 counts 0 attachments; after reload: DSR-1's removed photo not counted, said; after reload: O1's removed photo closes nothing, said; after reload: O1 open; after reload: O1 flagged high severity and open"
+    }
+  ],
+  "browserErrors": [],
+  "completedAt": "2026-10-29T14:16:56.600Z",
+  "result": "FAIL",
+  "failure": "Error: desktop-1280x800: 26 of 38 checks failed: note: punch list; note: daily site reports; note: site safety; changed: T9 counted open; changed: T9's photo not counted, said; changed: T9 not closed, said; changed: no closing photo line for T9; changed: DSR-1 counts 0 attachments; changed: DSR-1's photo not counted, said; changed: no stored photo line for DSR-1; removed: T9 counted open; removed: T9's removed photo not counted, said; removed: T9 not closed, said; removed: DSR-1 counts 0 attachments; removed: DSR-1's removed photo not counted, said; removed: O1's removed photo closes nothing, said; removed: O1 open; removed: O1 flagged high severity and open; after reload: T9 counted open; after reload: T9's removed photo not counted, said; after reload: T9 not closed, said; after reload: DSR-1 counts 0 attachments; after reload: DSR-1's removed photo not counted, said; after reload: O1's removed photo closes nothing, said; after reload: O1 open; after reload: O1 flagged high severity and open\n    at runOne (file:///C:/repos/xray-engine-w-reprove/proof/growth/2026-10-29-field-photo-bytes/browser/photo-bytes.mjs:229:32)\n    at async file:///C:/repos/xray-engine-w-reprove/proof/growth/2026-10-29-field-photo-bytes/browser/photo-bytes.mjs:236:11"
+}

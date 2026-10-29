@@ -1,0 +1,306 @@
+{
+  "schema": "xray.pricing.held-overlap/v1",
+  "baseUrl": "http://127.0.0.1:8137/",
+  "mode": "expect-red",
+  "startedAt": "2026-10-29T16:25:18.741Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "sheet": {
+      "path": "proof/growth/2026-10-22-t08-area-duplicates/fixture/Synthetic-T08-Room.pdf",
+      "sha256": "5754c1ec73db6ce0b820183192717c1c5e5aeefa38e8ddc774427c52026b11e8"
+    }
+  },
+  "source": {
+    "commit": "9c042b825d50a42259d7a43ab49a882fb060d38f",
+    "subject": "fix(pricing, chief's T-08 decision): a takeoff item with measurements held for overlap review is not offered for pricing until the review is done; a line priced from it reads as missing and names the hold, updating it is refused, and the quote refuses to issue naming the item and the hold # checkpoint: held-pricing-h0",
+    "changes": "M src/studio/pricing/PriceBookPanel.tsx\n M src/studio/pricing/takeoffQuantities.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "two slabs overlap enough to be held: the Slabs row says 2 held pending overlap review and withholds its total; Slab 3 is counted",
+              "ok": true,
+              "detail": " Area (m?) | 3 measurements Trade Work package Sheet 1: 20.05 m? Basis: plan area 2 held pending overlap review; sheet quantities below are partial 20.05 m? Partial | overlap review required Withheld Waste percent for Slabs % Stock length or pack size for Slabs m? Remove | slab 3 20.05"
+            },
+            {
+              "name": "while two of its slabs are held, the worksheet does not offer Slabs to price, not even its counted part (Slab 3)",
+              "ok": false,
+              "detail": "[\"Type it myself\",\"Slabs: 20.05 m2\",\"Slab 1 perimeter: 22.17 m\",\"Slab 2 perimeter: 16.89 m\",\"Slab 3 perimeter: 19 m\"]"
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "while two of its slabs are held, the worksheet does not offer Slabs to price, not even its counted part (Slab 3)",
+          "failure": "while two of its slabs are held, the worksheet does not offer Slabs to price, not even its counted part (Slab 3): [\"Type it myself\",\"Slabs: 20.05 m2\",\"Slab 1 perimeter: 22.17 m\",\"Slab 2 perimeter: 16.89 m\",\"Slab 3 perimeter: 19 m\"]"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "two slabs overlap enough to be held: the Slabs row says 2 held pending overlap review and withholds its total; Slab 3 is counted",
+              "ok": true,
+              "detail": " Area (m?) | 3 measurements Trade Work package Sheet 1: 10.89 m? Basis: plan area 2 held pending overlap review; sheet quantities below are partial 10.89 m? Partial | overlap review required Withheld Waste percent for Slabs % Stock length or pack size for Slabs m? Remove | slab 3 10.89"
+            },
+            {
+              "name": "while two of its slabs are held, the worksheet does not offer Slabs to price, not even its counted part (Slab 3)",
+              "ok": false,
+              "detail": "[\"Type it myself\",\"Slabs: 10.89 m2\",\"Slab 1 perimeter: 16.34 m\",\"Slab 2 perimeter: 12.45 m\",\"Slab 3 perimeter: 14 m\"]"
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "while two of its slabs are held, the worksheet does not offer Slabs to price, not even its counted part (Slab 3)",
+          "failure": "while two of its slabs are held, the worksheet does not offer Slabs to price, not even its counted part (Slab 3): [\"Type it myself\",\"Slabs: 10.89 m2\",\"Slab 1 perimeter: 16.34 m\",\"Slab 2 perimeter: 12.45 m\",\"Slab 3 perimeter: 14 m\"]"
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red/desktop-1280x800/red-state.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 125388,
+      "sha256": "73a7cac1eae7b30a8a74e95c5efaffa743050296085dde741fbc1cd221f8ee7a"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red/tablet-834x1112/red-state.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 81084,
+      "sha256": "75f173d7e4d498f8d8c9e157fad411e75fbbdb8997e9a1da7932b2e72fb1a998"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "stored": {
+    "desktop-1280x800": {
+      "slabs": [
+        {
+          "label": "Slab 1",
+          "points": [
+            [
+              21.117021276595743,
+              42.1442536507407
+            ],
+            [
+              337.8723404255319,
+              42.1442536507407
+            ],
+            [
+              337.8723404255319,
+              168.75922893195528
+            ],
+            [
+              21.117021276595743,
+              168.75922893195528
+            ]
+          ]
+        },
+        {
+          "label": "Slab 2",
+          "points": [
+            [
+              73.90957446808511,
+              84.34924541114557
+            ],
+            [
+              285.07978723404256,
+              84.34924541114557
+            ],
+            [
+              285.07978723404256,
+              210.9642206923602
+            ],
+            [
+              73.90957446808511,
+              210.9642206923602
+            ]
+          ]
+        },
+        {
+          "label": "Slab 3",
+          "points": [
+            [
+              549.0425531914893,
+              94.9004933512468
+            ],
+            [
+              802.4468085106383,
+              94.9004933512468
+            ],
+            [
+              802.4468085106383,
+              221.51546863246136
+            ],
+            [
+              549.0425531914893,
+              221.51546863246136
+            ]
+          ]
+        }
+      ],
+      "slab1M2": 25.066229315147364,
+      "slab3M2": 20.052983452117903
+    },
+    "tablet-834x1112": {
+      "slabs": [
+        {
+          "label": "Slab 1",
+          "points": [
+            [
+              15.554990757855823,
+              31.08479423008154
+            ],
+            [
+              249.0115526802218,
+              31.08479423008154
+            ],
+            [
+              249.0115526802218,
+              124.39617339974916
+            ],
+            [
+              15.554990757855823,
+              124.39617339974916
+            ]
+          ]
+        },
+        {
+          "label": "Slab 2",
+          "points": [
+            [
+              54.46441774491682,
+              62.18858728663742
+            ],
+            [
+              210.10212569316081,
+              62.18858728663742
+            ],
+            [
+              210.10212569316081,
+              155.49996645630506
+            ],
+            [
+              54.46441774491682,
+              155.49996645630506
+            ]
+          ]
+        },
+        {
+          "label": "Slab 3",
+          "points": [
+            [
+              404.6492606284658,
+              69.96453555077639
+            ],
+            [
+              591.4145101663586,
+              69.96453555077639
+            ],
+            [
+              591.4145101663586,
+              163.275914720444
+            ],
+            [
+              404.6492606284658,
+              163.275914720444
+            ]
+          ]
+        }
+      ],
+      "slab1M2": 13.615096105740552,
+      "slab3M2": 10.89207688459244
+    }
+  },
+  "redFailures": [
+    {
+      "viewport": "desktop-1280x800",
+      "failedAt": "while two of its slabs are held, the worksheet does not offer Slabs to price, not even its counted part (Slab 3)"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "failedAt": "while two of its slabs are held, the worksheet does not offer Slabs to price, not even its counted part (Slab 3)"
+    }
+  ],
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "two slabs overlap enough to be held: the Slabs row says 2 held pending overlap review and withholds its total; Slab 3 is counted",
+          "ok": true,
+          "detail": " Area (m?) | 3 measurements Trade Work package Sheet 1: 20.05 m? Basis: plan area 2 held pending overlap review; sheet quantities below are partial 20.05 m? Partial | overlap review required Withheld Waste percent for Slabs % Stock length or pack size for Slabs m? Remove | slab 3 20.05"
+        },
+        {
+          "name": "while two of its slabs are held, the worksheet does not offer Slabs to price, not even its counted part (Slab 3)",
+          "ok": false,
+          "detail": "[\"Type it myself\",\"Slabs: 20.05 m2\",\"Slab 1 perimeter: 22.17 m\",\"Slab 2 perimeter: 16.89 m\",\"Slab 3 perimeter: 19 m\"]"
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "while two of its slabs are held, the worksheet does not offer Slabs to price, not even its counted part (Slab 3)",
+      "failure": "while two of its slabs are held, the worksheet does not offer Slabs to price, not even its counted part (Slab 3): [\"Type it myself\",\"Slabs: 20.05 m2\",\"Slab 1 perimeter: 22.17 m\",\"Slab 2 perimeter: 16.89 m\",\"Slab 3 perimeter: 19 m\"]"
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "two slabs overlap enough to be held: the Slabs row says 2 held pending overlap review and withholds its total; Slab 3 is counted",
+          "ok": true,
+          "detail": " Area (m?) | 3 measurements Trade Work package Sheet 1: 10.89 m? Basis: plan area 2 held pending overlap review; sheet quantities below are partial 10.89 m? Partial | overlap review required Withheld Waste percent for Slabs % Stock length or pack size for Slabs m? Remove | slab 3 10.89"
+        },
+        {
+          "name": "while two of its slabs are held, the worksheet does not offer Slabs to price, not even its counted part (Slab 3)",
+          "ok": false,
+          "detail": "[\"Type it myself\",\"Slabs: 10.89 m2\",\"Slab 1 perimeter: 16.34 m\",\"Slab 2 perimeter: 12.45 m\",\"Slab 3 perimeter: 14 m\"]"
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "while two of its slabs are held, the worksheet does not offer Slabs to price, not even its counted part (Slab 3)",
+      "failure": "while two of its slabs are held, the worksheet does not offer Slabs to price, not even its counted part (Slab 3): [\"Type it myself\",\"Slabs: 10.89 m2\",\"Slab 1 perimeter: 16.34 m\",\"Slab 2 perimeter: 12.45 m\",\"Slab 3 perimeter: 14 m\"]"
+    }
+  ],
+  "finishedAt": "2026-10-29T16:26:00.682Z"
+}

@@ -1,0 +1,407 @@
+{
+  "schema": "xray.t02.stretched-scan/v1",
+  "baseUrl": "http://127.0.0.1:8137/",
+  "mode": "green",
+  "startedAt": "2026-10-29T14:43:44.406Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "1f08d79adfd712909d57b578a8965216460c0ac3",
+    "srcChanges": ""
+  },
+  "fixture": {
+    "name": "Synthetic-T02-Stretched-Scan.pdf",
+    "bytes": 1780,
+    "sha256": "766593434f7ae60bd288f2c3451e97dc3762c3c3bc80778c08088f1aca22de56",
+    "expected": {
+      "diagonalM": 7.0710678118654755,
+      "areaM2": 25,
+      "perimeterM": 20,
+      "acrossOnly": {
+        "diagonalM": 7.177917525299382,
+        "areaM2": 25.75,
+        "perimeterM": 20.3
+      },
+      "downOnly": {
+        "diagonalM": 6.968851966310078,
+        "areaM2": 24.271844660194173,
+        "perimeterM": 19.70873786407767
+      },
+      "stretch": 0.030000000000000027
+    }
+  },
+  "input": "Playwright page.mouse (CDP Input.dispatchMouseEvent) for every point on the sheet; locator clicks and typing for controls",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "first-reference",
+          "pass": true,
+          "candidates": [
+            "manual-sheet-0"
+          ]
+        },
+        {
+          "id": "second-reference-conflicts-and-offers-separate-scales",
+          "pass": true,
+          "candidates": [
+            "manual-sheet-0",
+            "manual-sheet-0-second"
+          ],
+          "conflict": {
+            "candidateIds": [
+              "manual-sheet-0",
+              "manual-sheet-0-second"
+            ],
+            "maxRelativeDifference": 0.02912621359223308
+          },
+          "offer": "If this is a scanned sheet stretched across or down, the two references give separate scales: across 1 unit = 0.025 m, down 1 unit = 0.024272 m (3% apart)."
+        },
+        {
+          "id": "one-scale-not-lockable-while-they-conflict",
+          "pass": true,
+          "lockScaleDisabled": true
+        },
+        {
+          "id": "locked-with-both-scales",
+          "pass": true,
+          "axisScales": {
+            "x": 0.025,
+            "y": 0.024271844660194174,
+            "candidateIds": [
+              "manual-sheet-0",
+              "manual-sheet-0-second"
+            ]
+          },
+          "lockedScales": "Locked scales across 1 unit = 0.025 m, down 1 unit = 0.024272 m",
+          "note": "Takeoff lengths, areas and perimeters on this sheet use both scales. The automatic plan trace and the fencing bill of materials take one scale, so they are not given this sheet. A circle or arc drawn here has no single diameter or radius."
+        },
+        {
+          "id": "diagonal-run-uses-both-scales",
+          "pass": true,
+          "runM": 7.0710678118654755,
+          "expected": 7.0710678118654755,
+          "acrossOnly": 7.177917525299382,
+          "downOnly": 6.968851966310078
+        },
+        {
+          "id": "room-area-uses-both-scales",
+          "pass": true,
+          "areaM2": 25,
+          "shownArea": 25,
+          "formula": "(outer 41200 − holes 0) x 0.025 across x 0.0242718446602 down",
+          "perimeterM": 20,
+          "expected": {
+            "areaM2": 25,
+            "perimeterM": 20
+          },
+          "acrossOnly": 25.75,
+          "downOnly": 24.271844660194173
+        },
+        {
+          "id": "item-totals",
+          "pass": true,
+          "totals": {
+            "Diagonal brace": "7.07",
+            "Floor": "25.00"
+          }
+        },
+        {
+          "id": "kept-after-reload",
+          "pass": true,
+          "axisScales": {
+            "x": 0.025,
+            "y": 0.024271844660194174,
+            "candidateIds": [
+              "manual-sheet-0",
+              "manual-sheet-0-second"
+            ]
+          },
+          "runM": 7.0710678118654755,
+          "afterTotals": {
+            "Diagonal brace": "7.07",
+            "Floor": "25.00"
+          }
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800/01-first-reference.png",
+          "label": "The dimension across picked as the first reference (5 m over 200 pt); the panel offers Pick a second reference",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 119169,
+          "sha256": "d0df65068bad0b386de80a3ba3cd8464ccc47480667db6384afcda8b4c5d6a70",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/02-conflict-offer.png",
+          "label": "The second reference (5 m over 206 pt) conflicts by 3%; the panel names both scales and offers Lock with separate scales across and down",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 120857,
+          "sha256": "fdcfd00dbe53901ffdd08790d60edf6b134d54fd0fd0989aea20360588d02b80",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/03-locked-separate-scales.png",
+          "label": "Locked with separate scales: across 1 unit = 0.025 m, down 1 unit = 0.024272 m, and which tools take one scale",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 114882,
+          "sha256": "9bedb68ec5b92df4bf868ae5f54d3204685c937a06281f7fc158431a85717396",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/04-diagonal-run.png",
+          "label": "A run along the room's diagonal: 7.07 m (one scale would give 7.18 m or 6.97 m)",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 117245,
+          "sha256": "06a37b822a90f18a2ca715172aff74d9c8b55f1acb50b9362b7979d21eb7851d",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/05-room-area.png",
+          "label": "The room traced and classified: 25.00 m2 with a 20.00 m boundary (one scale would give 25.75 or 24.27 m2)",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 122670,
+          "sha256": "5c961e01c0d16472caa66fa747eff7a726838bea40853831f5d98f53fde51ade",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/06-item-totals.png",
+          "label": "Takeoff items: Diagonal brace 7.07 m, Floor 25.00 m2",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 127696,
+          "sha256": "20155c50fb2595814cf8dfa805a6d73e8274e2d2521cbe4a435c2ec4bf58f59b",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/07-after-reload.png",
+          "label": "After a reload: still locked with both scales; the run and the items unchanged",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 130341,
+          "sha256": "9eabac556803002396fb7425732a75a11745db3ca52239204a4dac6a215bbed2",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "first-reference",
+          "pass": true,
+          "candidates": [
+            "manual-sheet-0"
+          ]
+        },
+        {
+          "id": "second-reference-conflicts-and-offers-separate-scales",
+          "pass": true,
+          "candidates": [
+            "manual-sheet-0",
+            "manual-sheet-0-second"
+          ],
+          "conflict": {
+            "candidateIds": [
+              "manual-sheet-0",
+              "manual-sheet-0-second"
+            ],
+            "maxRelativeDifference": 0.02912621359223308
+          },
+          "offer": "If this is a scanned sheet stretched across or down, the two references give separate scales: across 1 unit = 0.025 m, down 1 unit = 0.024272 m (3% apart)."
+        },
+        {
+          "id": "one-scale-not-lockable-while-they-conflict",
+          "pass": true,
+          "lockScaleDisabled": true
+        },
+        {
+          "id": "locked-with-both-scales",
+          "pass": true,
+          "axisScales": {
+            "x": 0.025,
+            "y": 0.024271844660194174,
+            "candidateIds": [
+              "manual-sheet-0",
+              "manual-sheet-0-second"
+            ]
+          },
+          "lockedScales": "Locked scales across 1 unit = 0.025 m, down 1 unit = 0.024272 m",
+          "note": "Takeoff lengths, areas and perimeters on this sheet use both scales. The automatic plan trace and the fencing bill of materials take one scale, so they are not given this sheet. A circle or arc drawn here has no single diameter or radius."
+        },
+        {
+          "id": "diagonal-run-uses-both-scales",
+          "pass": true,
+          "runM": 7.0710678118654755,
+          "expected": 7.0710678118654755,
+          "acrossOnly": 7.177917525299382,
+          "downOnly": 6.968851966310078
+        },
+        {
+          "id": "room-area-uses-both-scales",
+          "pass": true,
+          "areaM2": 25,
+          "shownArea": 25,
+          "formula": "(outer 41200 − holes 0) x 0.025 across x 0.0242718446602 down",
+          "perimeterM": 20,
+          "expected": {
+            "areaM2": 25,
+            "perimeterM": 20
+          },
+          "acrossOnly": 25.75,
+          "downOnly": 24.271844660194173
+        },
+        {
+          "id": "item-totals",
+          "pass": true,
+          "totals": {
+            "Diagonal brace": "7.07",
+            "Floor": "25.00"
+          }
+        },
+        {
+          "id": "kept-after-reload",
+          "pass": true,
+          "axisScales": {
+            "x": 0.025,
+            "y": 0.024271844660194174,
+            "candidateIds": [
+              "manual-sheet-0",
+              "manual-sheet-0-second"
+            ]
+          },
+          "runM": 7.0710678118654755,
+          "afterTotals": {
+            "Diagonal brace": "7.07",
+            "Floor": "25.00"
+          }
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112/01-first-reference.png",
+          "label": "The dimension across picked as the first reference (5 m over 200 pt); the panel offers Pick a second reference",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 101108,
+          "sha256": "64fd8144a75ca4705f677796a4ab2e2bd3fc7ac65cd5653b0b21e4377b605b86",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/02-conflict-offer.png",
+          "label": "The second reference (5 m over 206 pt) conflicts by 3%; the panel names both scales and offers Lock with separate scales across and down",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 96385,
+          "sha256": "f0af3623ae641472e2e0553305077c101751d4fc580fd9164539174b9e4888e2",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/03-locked-separate-scales.png",
+          "label": "Locked with separate scales: across 1 unit = 0.025 m, down 1 unit = 0.024272 m, and which tools take one scale",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 90390,
+          "sha256": "9b546fc3420438fdd1eced86c2b8cb1e012e8f58dc713f1d82a7c52a2cc0f50e",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/04-diagonal-run.png",
+          "label": "A run along the room's diagonal: 7.07 m (one scale would give 7.18 m or 6.97 m)",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 88342,
+          "sha256": "df6e1437f0276acd0785a82367f8b6dbb475d14241df36902d34fdf06b6e658f",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/05-room-area.png",
+          "label": "The room traced and classified: 25.00 m2 with a 20.00 m boundary (one scale would give 25.75 or 24.27 m2)",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 101781,
+          "sha256": "a7854ab775a3df99356018982750a607dca8c6f8a2b76de7eb9af8598c77283a",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/06-item-totals.png",
+          "label": "Takeoff items: Diagonal brace 7.07 m, Floor 25.00 m2",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 114380,
+          "sha256": "85f320e4161a9280c423244fb43e1407f825467fbbdd2360e19bac86519c1ccf",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/07-after-reload.png",
+          "label": "After a reload: still locked with both scales; the run and the items unchanged",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 90405,
+          "sha256": "45d63bce84ffc4b40120d89538d7da2f14065537acf71c7acf19b726e4d74142",
+          "width": 834,
+          "height": 1112
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "finishedAt": "2026-10-29T14:44:18.318Z",
+  "result": "PASS"
+}

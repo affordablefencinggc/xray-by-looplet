@@ -159,9 +159,11 @@ test("F-12: the project records list supporting documents with their review stat
       { id: "sup-2", documentId: "doc-old", sourceSha256: "e".repeat(64), type: "other", title: "Old", reviewState: "needs-review", scope: { kind: "project" }, drawingReferences: [], note: "" },
       { id: "sup-3", documentId: "doc-gone", sourceSha256: SHA, type: "other", title: "Gone", reviewState: "confirmed-current", scope: { kind: "project" }, drawingReferences: [], note: "" },
     ] },
+    // Review finding 6: what this device's storage holds, each file read back and hashed. A file matches only when its bytes do.
+    documentFiles: new Map([["doc-calc", { state: "present" as const, sha256: SHA }], ["doc-old", { state: "present" as const, sha256: "d".repeat(64) }]]),
   });
-  assert.deepEqual(records.supportingDocuments.map((entry) => [entry.entryId, entry.fileName, entry.fileMatches, entry.reviewState]), [
-    ["sup-1", "Synthetic-TW1-Calcs.pdf", true, "confirmed-current"], ["sup-2", "Synthetic-old.pdf", false, "needs-review"], ["sup-3", null, false, "confirmed-current"],
+  assert.deepEqual(records.supportingDocuments.map((entry) => [entry.entryId, entry.fileName, entry.fileMatches, entry.reviewState, entry.fileState]), [
+    ["sup-1", "Synthetic-TW1-Calcs.pdf", true, "confirmed-current", "matches"], ["sup-2", "Synthetic-old.pdf", false, "needs-review", "changed"], ["sup-3", null, false, "confirmed-current", "missing"],
   ]);
 });
 

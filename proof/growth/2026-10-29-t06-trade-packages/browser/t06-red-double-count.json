@@ -1,0 +1,193 @@
+{
+  "schema": "xray.t06.trade-packages/v1",
+  "baseUrl": "http://127.0.0.1:8137/",
+  "mode": "red",
+  "startedAt": "2026-10-29T11:56:57.939Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "seed": {
+      "path": "proof/growth/2026-10-22-e08-e09-build-up/browser/seed-source.mjs",
+      "sha256": "37f374261b8300f4f0d1ec42fe4871afee09b7abca4cd22c3f5516244434c150"
+    }
+  },
+  "source": {
+    "commit": "7ca1f6398a1a0589d6159c9488b9a6e948593380",
+    "subject": "fix(T-06): the trade, work package and rename fields look like fields, and the totals rows line up # checkpoint: t06-h0b",
+    "changes": "M src/studio/takeoffTrades.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "setup-seeded",
+              "pass": true,
+              "text": "5 m run Measured wall A and 4 m run Measured wall B on a calibrated synthetic drawing"
+            },
+            {
+              "id": "setup-assigned",
+              "pass": true,
+              "text": "[\"run:run-sc10-a=External wall\",\"run:run-sc10-b=Partition\"]"
+            },
+            {
+              "id": "typed-trade-and-package",
+              "pass": true,
+              "text": "[[\"External wall\",\"Carpentry\",\"WP-1 Envelope\"],[\"Partition\",\"Carpentry\",\"WP-2 Fit-out\"]]"
+            },
+            {
+              "id": "one-carpentry-row-holds-both",
+              "pass": false,
+              "text": "{\"rows\":[[\"Carpentry\",\"External wall, Partition\",\"2\",\"9.00 m\"],[\"No trade\",\"External wall, Partition\",\"2\",\"9.00 m\"],[\"All trades\",\"1 trade, and 2 items with none\",\"4\",\"18.00 m\"]],\"check\":\"unbalanced\",\"checkText\":\"The trade rows (18.00 m, 4 measurements) do not add up to the item totals (9.00 m, 2 measurements). Do not rely on these rows until this is resolved.\"}"
+            }
+          ],
+          "failure": "desktop-1280x800: one-carpentry-row-holds-both: {\"rows\":[[\"Carpentry\",\"External wall, Partition\",\"2\",\"9.00 m\"],[\"No trade\",\"External wall, Partition\",\"2\",\"9.00 m\"],[\"All trades\",\"1 trade, and 2 items with none\",\"4\",\"18.00 m\"]],\"check\":\"unbalanced\",\"checkText\":\"The trade rows (18.00 m, 4 measurements) do not add up to the item totals (9.00 m, 2 measurements). Do not rely on these rows until this is resolved.\"}"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "setup-seeded",
+              "pass": true,
+              "text": "5 m run Measured wall A and 4 m run Measured wall B on a calibrated synthetic drawing"
+            },
+            {
+              "id": "setup-assigned",
+              "pass": true,
+              "text": "[\"run:run-sc10-a=External wall\",\"run:run-sc10-b=Partition\"]"
+            },
+            {
+              "id": "typed-trade-and-package",
+              "pass": true,
+              "text": "[[\"External wall\",\"Carpentry\",\"WP-1 Envelope\"],[\"Partition\",\"Carpentry\",\"WP-2 Fit-out\"]]"
+            },
+            {
+              "id": "one-carpentry-row-holds-both",
+              "pass": false,
+              "text": "{\"rows\":[[\"Carpentry\",\"External wall, Partition\",\"2\",\"9.00 m\"],[\"No trade\",\"External wall, Partition\",\"2\",\"9.00 m\"],[\"All trades\",\"1 trade, and 2 items with none\",\"4\",\"18.00 m\"]],\"check\":\"unbalanced\",\"checkText\":\"The trade rows (18.00 m, 4 measurements) do not add up to the item totals (9.00 m, 2 measurements). Do not rely on these rows until this is resolved.\"}"
+            }
+          ],
+          "failure": "tablet-834x1112: one-carpentry-row-holds-both: {\"rows\":[[\"Carpentry\",\"External wall, Partition\",\"2\",\"9.00 m\"],[\"No trade\",\"External wall, Partition\",\"2\",\"9.00 m\"],[\"All trades\",\"1 trade, and 2 items with none\",\"4\",\"18.00 m\"]],\"check\":\"unbalanced\",\"checkText\":\"The trade rows (18.00 m, 4 measurements) do not add up to the item totals (9.00 m, 2 measurements). Do not rely on these rows until this is resolved.\"}"
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-double-count/desktop-1280x800/99-state-at-the-failing-check.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 123224,
+      "sha256": "fd45824c6d4a896a927be11954653e9ed631c364fea25605e3c27d7743b9dbde"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-double-count/tablet-834x1112/99-state-at-the-failing-check.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 108036,
+      "sha256": "24b2e56709440dc19f4e7fcc67b49b79ba37c28e4f1b1f26964089b2c48bb491"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "setup-seeded",
+          "pass": true,
+          "text": "5 m run Measured wall A and 4 m run Measured wall B on a calibrated synthetic drawing"
+        },
+        {
+          "id": "setup-assigned",
+          "pass": true,
+          "text": "[\"run:run-sc10-a=External wall\",\"run:run-sc10-b=Partition\"]"
+        },
+        {
+          "id": "typed-trade-and-package",
+          "pass": true,
+          "text": "[[\"External wall\",\"Carpentry\",\"WP-1 Envelope\"],[\"Partition\",\"Carpentry\",\"WP-2 Fit-out\"]]"
+        },
+        {
+          "id": "one-carpentry-row-holds-both",
+          "pass": false,
+          "text": "{\"rows\":[[\"Carpentry\",\"External wall, Partition\",\"2\",\"9.00 m\"],[\"No trade\",\"External wall, Partition\",\"2\",\"9.00 m\"],[\"All trades\",\"1 trade, and 2 items with none\",\"4\",\"18.00 m\"]],\"check\":\"unbalanced\",\"checkText\":\"The trade rows (18.00 m, 4 measurements) do not add up to the item totals (9.00 m, 2 measurements). Do not rely on these rows until this is resolved.\"}"
+        }
+      ],
+      "failure": "desktop-1280x800: one-carpentry-row-holds-both: {\"rows\":[[\"Carpentry\",\"External wall, Partition\",\"2\",\"9.00 m\"],[\"No trade\",\"External wall, Partition\",\"2\",\"9.00 m\"],[\"All trades\",\"1 trade, and 2 items with none\",\"4\",\"18.00 m\"]],\"check\":\"unbalanced\",\"checkText\":\"The trade rows (18.00 m, 4 measurements) do not add up to the item totals (9.00 m, 2 measurements). Do not rely on these rows until this is resolved.\"}"
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "setup-seeded",
+          "pass": true,
+          "text": "5 m run Measured wall A and 4 m run Measured wall B on a calibrated synthetic drawing"
+        },
+        {
+          "id": "setup-assigned",
+          "pass": true,
+          "text": "[\"run:run-sc10-a=External wall\",\"run:run-sc10-b=Partition\"]"
+        },
+        {
+          "id": "typed-trade-and-package",
+          "pass": true,
+          "text": "[[\"External wall\",\"Carpentry\",\"WP-1 Envelope\"],[\"Partition\",\"Carpentry\",\"WP-2 Fit-out\"]]"
+        },
+        {
+          "id": "one-carpentry-row-holds-both",
+          "pass": false,
+          "text": "{\"rows\":[[\"Carpentry\",\"External wall, Partition\",\"2\",\"9.00 m\"],[\"No trade\",\"External wall, Partition\",\"2\",\"9.00 m\"],[\"All trades\",\"1 trade, and 2 items with none\",\"4\",\"18.00 m\"]],\"check\":\"unbalanced\",\"checkText\":\"The trade rows (18.00 m, 4 measurements) do not add up to the item totals (9.00 m, 2 measurements). Do not rely on these rows until this is resolved.\"}"
+        }
+      ],
+      "failure": "tablet-834x1112: one-carpentry-row-holds-both: {\"rows\":[[\"Carpentry\",\"External wall, Partition\",\"2\",\"9.00 m\"],[\"No trade\",\"External wall, Partition\",\"2\",\"9.00 m\"],[\"All trades\",\"1 trade, and 2 items with none\",\"4\",\"18.00 m\"]],\"check\":\"unbalanced\",\"checkText\":\"The trade rows (18.00 m, 4 measurements) do not add up to the item totals (9.00 m, 2 measurements). Do not rely on these rows until this is resolved.\"}"
+    }
+  ],
+  "failure": "desktop-1280x800: one-carpentry-row-holds-both: {\"rows\":[[\"Carpentry\",\"External wall, Partition\",\"2\",\"9.00 m\"],[\"No trade\",\"External wall, Partition\",\"2\",\"9.00 m\"],[\"All trades\",\"1 trade, and 2 items with none\",\"4\",\"18.00 m\"]],\"check\":\"unbalanced\",\"checkText\":\"The trade rows (18.00 m, 4 measurements) do not add up to the item totals (9.00 m, 2 measurements). Do not rely on these rows until this is resolved.\"} || tablet-834x1112: one-carpentry-row-holds-both: {\"rows\":[[\"Carpentry\",\"External wall, Partition\",\"2\",\"9.00 m\"],[\"No trade\",\"External wall, Partition\",\"2\",\"9.00 m\"],[\"All trades\",\"1 trade, and 2 items with none\",\"4\",\"18.00 m\"]],\"check\":\"unbalanced\",\"checkText\":\"The trade rows (18.00 m, 4 measurements) do not add up to the item totals (9.00 m, 2 measurements). Do not rely on these rows until this is resolved.\"}",
+  "finishedAt": "2026-10-29T11:57:28.003Z"
+}

@@ -13,7 +13,7 @@ import { summariseTimesheets } from "./crewTimesheets.ts";
 import { checkDeliveryReceiving } from "./deliveryReceiving.ts";
 import { checkInspectionTestPlan } from "./inspectionTestPlan.ts";
 import { checkSubmittalRegister } from "./submittalRegister.ts";
-import { EMPTY_PROJECT_RECORDS, findProjectRevision, projectRevisionLabel, type IndustryProjectRecords } from "../projectRecords.ts";
+import { EMPTY_PROJECT_RECORDS, findProjectRevision, projectRevisionLabel, type IndustryProjectRecords, type ProjectPhoto, type ProjectSupportingDocument } from "../projectRecords.ts";
 
 const text = z.string().max(2000);
 
@@ -118,6 +118,8 @@ const fieldExchangeForm = z.object({
   at: text, kind: z.enum(["saved-copy", "saved-return", "opened", "brought-back"]), from: text, copyId: text,
   taken: z.array(text).max(100), kept: z.array(text).max(100), same: z.array(text).max(100), conflicts: z.array(text).max(100),
   prints: z.array(fieldPrintForm).max(100).default([]),
+  /** Review finding 11: on a return brought back, the sections whose base in the file did not match what this device issued. */
+  unmatched: z.array(text).max(100).default([]),
 }).strict();
 
 const dsrReportForm = z.object({
@@ -452,7 +454,7 @@ export type ConstructionCalcPackageIssue =
   | { kind: "calculation-package-missing"; itemId: string; entryId: string }
   | { kind: "calculation-package-not-reviewed"; itemId: string; title: string }
   | { kind: "calculation-package-superseded"; itemId: string; title: string }
-  | { kind: "calculation-package-file-changed"; itemId: string; title: string };
+  | ({ kind: "calculation-package-file-changed"; itemId: string; title: string } & FileProblem);
 export type ConstructionTemporaryWorksResult = ReturnType<typeof checkTemporaryWorksAndLifts> & {
   packages: ConstructionCalcPackageRow[];
   /** Kept apart from the engine's issues, which compare the typed figures. */
@@ -477,8 +479,26 @@ export type ConstructionAsBuiltResult = Omit<ReturnType<typeof checkAsBuiltMarku
 
 /** A photo stored in the project, as used for a report attachment or a task's closing evidence. */
 export type ConstructionStoredPhoto = { photoId: string; name: string; sha256: string; capturedAt: string };
+/** Review finding 6: what this device found for a listed photo whose bytes it does not hold verified. */
+export type ConstructionPhotoBytesProblem = "missing" | "corrupt" | "unreadable" | "unchecked";
+/**
+ * Review finding 6, and the chief's points 1 and 2 (2026-10-29): a photo chosen as evidence counts only while it is still in the
+ * project and this device holds its bytes, verified against its fingerprint. A photo removed from the project, or listed without
+ * verified bytes, proves nothing: neither the fingerprint stored when it was chosen nor the one listed in the records is used.
+ * A record without `bytes` was built by a caller that did not check (every project record built by industryProjectRecordsFrom says).
+ */
+type LinkedPhoto = { state: "none" } | { state: "gone" } | { state: "unverified"; bytes: ConstructionPhotoBytesProblem } | { state: "held"; photo: ProjectPhoto };
+function linkedPhoto(records: IndustryProjectRecords, photoId: string): LinkedPhoto {
+  if (photoId === "") return { state: "none" };
+  const listed = records.photos.find((candidate) => candidate.photoId === photoId);
+  if (!listed) return { state: "gone" };
+  if (listed.bytes !== undefined && listed.bytes !== "verified") return { state: "unverified", bytes: listed.bytes };
+  return { state: "held", photo: listed };
+}
 export type ConstructionDsrResult = Omit<ReturnType<typeof checkDailySiteReports>, "issues"> & {
-  issues: Array<ReturnType<typeof checkDailySiteReports>["issues"][number] | { kind: "attachment-photo-missing"; reportId: string; photoId: string; name: string }>;
+  issues: Array<ReturnType<typeof checkDailySiteReports>["issues"][number]
+    | { kind: "attachment-photo-missing"; reportId: string; photoId: string; name: string }
+    | { kind: "attachment-photo-unverified"; reportId: string; photoId: string; name: string; bytes: ConstructionPhotoBytesProblem }>;
   photos: Array<ConstructionStoredPhoto & { reportId: string }>;
 };
 export type ConstructionPunchLocation = {
@@ -489,7 +509,10 @@ export type ConstructionPunchBindingIssue =
   | { kind: "punch-revision-missing"; taskId: string; documentId: string }
   | { kind: "punch-mark-missing"; taskId: string; markupEntityKey: string }
   | { kind: "punch-location-superseded"; taskId: string; drawingLabel: string; revisionLabel: string }
-  | { kind: "evidence-photo-missing"; taskId: string; photoId: string; name: string };
+  | { kind: "evidence-photo-missing"; taskId: string; photoId: string; name: string }
+  | { kind: "evidence-photo-unverified"; taskId: string; photoId: string; name: string; bytes: ConstructionPhotoBytesProblem }
+  /** A task marked closed whose evidence all failed to count: it is counted as open. */
+  | { kind: "closed-task-without-counted-evidence"; taskId: string };
 export type ConstructionPunchResult = Omit<ReturnType<typeof checkPunchList>, "issues"> & {
   issues: Array<ReturnType<typeof checkPunchList>["issues"][number] | ConstructionPunchBindingIssue>;
   locations: ConstructionPunchLocation[];
@@ -501,15 +524,18 @@ export type ConstructionSubmissionFile = { submittalId: string; revisionNumber: 
 export type ConstructionSubmittalResult = Omit<ReturnType<typeof checkSubmittalRegister>, "issues"> & {
   issues: Array<ReturnType<typeof checkSubmittalRegister>["issues"][number]
     | { kind: "submission-file-missing"; submittalId: string; revisionNumber: number; entryId: string }
-    | { kind: "submission-file-changed"; submittalId: string; revisionNumber: number; title: string }>;
+    | ({ kind: "submission-file-changed"; submittalId: string; revisionNumber: number; title: string } & FileProblem)>;
   files: ConstructionSubmissionFile[];
 };
 
 /** A hold point's release record, as read from the project's supporting documents. */
 export type ConstructionReleaseRecord = { stepId: string; entryId: string; title: string | null; fileName: string | null; sha256: string | null; status: "confirmed" | "not-confirmed" | "file-changed" | "missing" };
+/** Review finding 6: why a supporting document's file does not count: other bytes, not in this device's storage, or not yet checked. */
+type FileProblem = { fileState?: "changed" | "missing" | "unchecked" };
+const fileProblem = (found: Pick<ProjectSupportingDocument, "fileState">): FileProblem => found.fileState && found.fileState !== "matches" ? { fileState: found.fileState } : {};
 export type ConstructionItpBindingIssue =
   | { kind: "release-record-not-confirmed"; stepId: string; title: string }
-  | { kind: "release-record-file-changed"; stepId: string; title: string }
+  | ({ kind: "release-record-file-changed"; stepId: string; title: string } & FileProblem)
   | { kind: "release-record-missing"; stepId: string; entryId: string };
 export type ConstructionItpResult = Omit<ReturnType<typeof checkInspectionTestPlan>, "issues"> & {
   issues: Array<ReturnType<typeof checkInspectionTestPlan>["issues"][number] | ConstructionItpBindingIssue>;
@@ -520,9 +546,11 @@ export type ConstructionItpResult = Omit<ReturnType<typeof checkInspectionTestPl
 export type ConstructionPermitDocument = { permitId: string; entryId: string; title: string | null; fileName: string | null; sha256: string | null; status: "confirmed" | "not-confirmed" | "file-changed" | "missing" };
 export type ConstructionSafetyBindingIssue =
   | { kind: "permit-document-not-confirmed"; permitId: string; title: string }
-  | { kind: "permit-document-file-changed"; permitId: string; title: string }
+  | ({ kind: "permit-document-file-changed"; permitId: string; title: string } & FileProblem)
   | { kind: "permit-document-missing"; permitId: string; entryId: string }
-  | { kind: "observation-photo-missing"; observationId: string; photoId: string };
+  | { kind: "observation-photo-missing"; observationId: string; photoId: string }
+  /** Review finding 6: the chosen photo is listed in the project but this device does not hold its verified bytes, so the observation is not closed. */
+  | { kind: "observation-photo-unverified"; observationId: string; photoId: string; bytes: ConstructionPhotoBytesProblem };
 export type ConstructionSafetyResult = Omit<ReturnType<typeof checkSiteSafety>, "issues"> & {
   issues: Array<ReturnType<typeof checkSiteSafety>["issues"][number] | ConstructionSafetyBindingIssue>;
   permitDocuments: ConstructionPermitDocument[];
@@ -692,7 +720,7 @@ export function calculateConstructionForm(form: unknown, records: IndustryProjec
             const entryId = submission.supportingEntryId.trim();
             const file = entryId === "" ? null : records.supportingDocuments.find((candidate) => candidate.entryId === entryId) ?? null;
             if (entryId !== "" && !file) fileIssues.push({ kind: "submission-file-missing", submittalId: ids[index], revisionNumber, entryId });
-            if (file && !file.fileMatches) fileIssues.push({ kind: "submission-file-changed", submittalId: ids[index], revisionNumber, title: file.title });
+            if (file && !file.fileMatches) fileIssues.push({ kind: "submission-file-changed", submittalId: ids[index], revisionNumber, title: file.title, ...fileProblem(file) });
             if (file) submissionFiles.push({ submittalId: ids[index], revisionNumber, entryId, title: file.title, fileName: file.fileName, sha256: file.sha256 });
             const hash = file ? file.sha256 : submission.fileSha256.trim();
             if (!/^[a-f0-9]{64}$/.test(hash)) throw Error(`Submission ${n} file fingerprint: enter the 64-character lowercase hex SHA-256 of the file.`);
@@ -737,7 +765,7 @@ export function calculateConstructionForm(form: unknown, records: IndustryProjec
           const status: ConstructionReleaseRecord["status"] = !found ? "missing" : !found.fileMatches ? "file-changed" : found.reviewState !== "confirmed-current" ? "not-confirmed" : "confirmed";
           releaseRecords.push({ stepId, entryId: recordId, title: found?.title ?? null, fileName: found?.fileName ?? null, sha256: found?.sha256 ?? null, status });
           if (status === "missing") releaseIssues.push({ kind: "release-record-missing", stepId, entryId: recordId });
-          if (status === "file-changed") releaseIssues.push({ kind: "release-record-file-changed", stepId, title: found!.title });
+          if (status === "file-changed") releaseIssues.push({ kind: "release-record-file-changed", stepId, title: found!.title, ...fileProblem(found!) });
           if (status === "not-confirmed") releaseIssues.push({ kind: "release-record-not-confirmed", stepId, title: found!.title });
           if (status !== "confirmed") released = false;
         }
@@ -1028,7 +1056,7 @@ export function calculateConstructionForm(form: unknown, records: IndustryProjec
       const status: ConstructionPermitDocument["status"] = !found ? "missing" : !found.fileMatches ? "file-changed" : found.reviewState !== "confirmed-current" ? "not-confirmed" : "confirmed";
       permitDocuments.push({ permitId: permit.permitId, entryId, title: found?.title ?? null, fileName: found?.fileName ?? null, sha256: found?.sha256 ?? null, status });
       if (status === "missing") safetyIssues.push({ kind: "permit-document-missing", permitId: permit.permitId, entryId });
-      if (status === "file-changed") safetyIssues.push({ kind: "permit-document-file-changed", permitId: permit.permitId, title: found!.title });
+      if (status === "file-changed") safetyIssues.push({ kind: "permit-document-file-changed", permitId: permit.permitId, title: found!.title, ...fileProblem(found!) });
       if (status === "not-confirmed") safetyIssues.push({ kind: "permit-document-not-confirmed", permitId: permit.permitId, title: found!.title });
       return status === "confirmed";
     });
@@ -1047,9 +1075,14 @@ export function calculateConstructionForm(form: unknown, records: IndustryProjec
       observations: observationRows.map((entry, index) => {
         const label = `Observation ${index + 1}`;
         const photoId = entry.evidencePhotoId.trim();
-        const stored = photoId === "" ? null : records.photos.find((candidate) => candidate.photoId === photoId) ?? null;
-        if (photoId !== "" && !stored) safetyIssues.push({ kind: "observation-photo-missing", observationId: requiredText(entry.observationId, `${label} id`), photoId });
-        // A stored photo gives the closing evidence its fingerprint; without one, the fingerprint typed (or stored when chosen) is used.
+        // Review finding 6 and the chief's point 2: a chosen photo removed from the project, or one whose verified bytes this device
+        // does not hold, cannot close the observation. The fingerprint stored when it was chosen proves nothing on its own.
+        const linked = linkedPhoto(records, photoId);
+        if (linked.state === "gone") safetyIssues.push({ kind: "observation-photo-missing", observationId: requiredText(entry.observationId, `${label} id`), photoId });
+        if (linked.state === "unverified") safetyIssues.push({ kind: "observation-photo-unverified", observationId: requiredText(entry.observationId, `${label} id`), photoId, bytes: linked.bytes });
+        const notHeld = linked.state === "gone" || linked.state === "unverified";
+        const stored = linked.state === "held" ? linked.photo : null;
+        // A stored photo gives the closing evidence its fingerprint; with no photo chosen, the fingerprint typed is used.
         const evidenceSha256 = stored?.sha256 ?? entry.evidenceSha256.trim();
         if (stored && stored.sha256) observationPhotos.push({ observationId: requiredText(entry.observationId, `${label} id`), photoId, name: stored.name, sha256: stored.sha256 });
         const closing = entry.closedOn.trim() !== "" || entry.closedBy.trim() !== "" || evidenceSha256 !== "";
@@ -1062,7 +1095,7 @@ export function calculateConstructionForm(form: unknown, records: IndustryProjec
           severity: entry.severity,
           description: requiredText(entry.description, `${label} description`),
           ...(due === undefined ? {} : { correctiveActionDueOn: due }),
-          ...(!closing ? {} : { closure: { closedOn: dateFrom(entry.closedOn, `${label} closed date`), closedBy: requiredText(entry.closedBy, `${label} closed by`), evidenceSha256 } }),
+          ...(!closing || notHeld ? {} : { closure: { closedOn: dateFrom(entry.closedOn, `${label} closed date`), closedBy: requiredText(entry.closedBy, `${label} closed by`), evidenceSha256 } }),
         };
       }),
     });
@@ -1194,7 +1227,7 @@ export function calculateConstructionForm(form: unknown, records: IndustryProjec
       const found = records.supportingDocuments.find((candidate) => candidate.entryId === entryId);
       if (!found) { packageIssues.push({ kind: "calculation-package-missing", itemId, entryId }); return { itemId, ...none, entryId, status: "missing" }; }
       const row = { itemId, entryId, title: found.title, type: found.type, reviewState: found.reviewState, fileName: found.fileName, sha256: found.sha256 };
-      if (!found.fileMatches) { packageIssues.push({ kind: "calculation-package-file-changed", itemId, title: found.title }); return { ...row, status: "file-changed" }; }
+      if (!found.fileMatches) { packageIssues.push({ kind: "calculation-package-file-changed", itemId, title: found.title, ...fileProblem(found) }); return { ...row, status: "file-changed" }; }
       if (found.reviewState === "superseded") { packageIssues.push({ kind: "calculation-package-superseded", itemId, title: found.title }); return { ...row, status: "superseded" }; }
       if (found.reviewState !== "confirmed-current") { packageIssues.push({ kind: "calculation-package-not-reviewed", itemId, title: found.title }); return { ...row, status: "not-reviewed" }; }
       return { ...row, status: "checked" };
@@ -1353,26 +1386,36 @@ export function calculateConstructionForm(form: unknown, records: IndustryProjec
             const location = line.locationRef.trim();
             return { description: requiredText(line.description, `Work record ${n} description`), ...(location === "" ? {} : { locationRef: location }) };
           }),
-          attachments: dsrAttachmentRows.filter((line) => line.reportId.trim() === reportIds[index]).map((line) => {
+          attachments: dsrAttachmentRows.filter((line) => line.reportId.trim() === reportIds[index]).flatMap((line) => {
             const n = dsrAttachmentRows.indexOf(line) + 1;
             const attachmentId = requiredText(line.attachmentId, `Attachment ${n} id`);
             const photoId = line.photoId.trim();
-            const stored = photoId === "" ? null : records.photos.find((candidate) => candidate.photoId === photoId) ?? null;
-            if (photoId !== "" && !stored) dsrPhotoIssues.push({ kind: "attachment-photo-missing", reportId: reportIds[index], photoId, name: attachmentId });
-            if (stored) {
+            // Chief point 1 (after review finding 6): a linked photo removed from the project, or one whose verified bytes this
+            // device does not hold, is not counted as an attachment; neither its stored nor its listed details are used.
+            const linked = linkedPhoto(records, photoId);
+            if (linked.state === "gone") {
+              dsrPhotoIssues.push({ kind: "attachment-photo-missing", reportId: reportIds[index], photoId, name: attachmentId });
+              return [];
+            }
+            if (linked.state === "unverified") {
+              dsrPhotoIssues.push({ kind: "attachment-photo-unverified", reportId: reportIds[index], photoId, name: attachmentId, bytes: linked.bytes });
+              return [];
+            }
+            if (linked.state === "held") {
+              const stored = linked.photo;
               // A typed capture time keeps its own time zone; otherwise the time recorded with the photo is used as recorded.
               const capturedAt = timestampFrom(line.capturedAt.trim() !== "" ? line.capturedAt : stored.capturedAt ?? "", `Attachment ${n} capture time`);
               const sha256 = stored.sha256 ?? fingerprintFrom(line.sha256, `Attachment ${n} fingerprint`);
               dsrPhotos.push({ reportId: reportIds[index], photoId, name: stored.name, sha256, capturedAt });
-              return { attachmentId, fileName: stored.name, sha256, authorName: requiredText(line.authorName, `Attachment ${n} author`), capturedAt };
+              return [{ attachmentId, fileName: stored.name, sha256, authorName: requiredText(line.authorName, `Attachment ${n} author`), capturedAt }];
             }
-            return {
+            return [{
               attachmentId,
               fileName: requiredText(line.fileName, `Attachment ${n} file name`),
               sha256: fingerprintFrom(line.sha256, `Attachment ${n} fingerprint`),
               authorName: requiredText(line.authorName, `Attachment ${n} author`),
               capturedAt: timestampFrom(line.capturedAt, `Attachment ${n} capture time`),
-            };
+            }];
           }),
         };
       }),
@@ -1424,34 +1467,48 @@ export function calculateConstructionForm(form: unknown, records: IndustryProjec
         }
         const assignee = entry.assignee.trim();
         const dueDate = optionalDateFrom(entry.dueDate, `${label} due date`);
+        const title = requiredText(entry.title, `${label} title`);
+        const location = {
+          area: requiredText(entry.area, `${label} area`),
+          ...(markedPoint !== null ? { planPoint: markedPoint } : !hasX ? {} : { planPoint: { x: pointCoordinateFrom(entry.planX, `${label} plan x`), y: pointCoordinateFrom(entry.planY, `${label} plan y`) } }),
+        };
+        let closure: { closedBy: string; closedAt: string; evidence: Array<{ attachmentId: string; sha256: string; authorName: string; capturedAt: string }> } | null = null;
+        if (entry.status === "closed") {
+          const closedBy = requiredText(entry.closedBy, `${label} closed by`);
+          const closedAt = timestampFrom(entry.closedAt, `${label} closing time`);
+          const counted = evidence.flatMap((item) => {
+            const n = punchEvidenceRows.indexOf(item) + 1;
+            const attachmentId = requiredText(item.attachmentId, `Evidence ${n} id`);
+            const photoId = item.photoId.trim();
+            // Chief point 1 (after review finding 6): a linked photo removed from the project, or one whose verified bytes this
+            // device does not hold, is not counted as evidence; neither its stored nor its listed fingerprint is used.
+            const linked = linkedPhoto(records, photoId);
+            if (linked.state === "gone") {
+              punchIssues.push({ kind: "evidence-photo-missing", taskId: taskIds[index], photoId, name: attachmentId });
+              return [];
+            }
+            if (linked.state === "unverified") {
+              punchIssues.push({ kind: "evidence-photo-unverified", taskId: taskIds[index], photoId, name: attachmentId, bytes: linked.bytes });
+              return [];
+            }
+            const stored = linked.state === "held" ? linked.photo : null;
+            const capturedAt = timestampFrom(item.capturedAt.trim() !== "" || !stored ? item.capturedAt : stored.capturedAt ?? "", `Evidence ${n} capture time`);
+            const sha256 = stored?.sha256 ?? fingerprintFrom(item.sha256, `Evidence ${n} fingerprint`);
+            if (stored) punchPhotos.push({ taskId: taskIds[index], photoId, name: stored.name, sha256, capturedAt });
+            return [{ attachmentId, sha256, authorName: requiredText(item.authorName, `Evidence ${n} author`), capturedAt }];
+          });
+          // A task marked closed with no evidence that counts is not closed: it is counted as open and said.
+          if (counted.length === 0) punchIssues.push({ kind: "closed-task-without-counted-evidence", taskId: taskIds[index] });
+          else closure = { closedBy, closedAt, evidence: counted };
+        }
         return {
           taskId: taskIds[index],
-          title: requiredText(entry.title, `${label} title`),
-          location: {
-            area: requiredText(entry.area, `${label} area`),
-            ...(markedPoint !== null ? { planPoint: markedPoint } : !hasX ? {} : { planPoint: { x: pointCoordinateFrom(entry.planX, `${label} plan x`), y: pointCoordinateFrom(entry.planY, `${label} plan y`) } }),
-          },
+          title,
+          location,
           ...(assignee === "" ? {} : { assignee }),
           ...(dueDate === undefined ? {} : { dueDate }),
-          status: entry.status,
-          ...(entry.status !== "closed" ? {} : {
-            closure: {
-              closedBy: requiredText(entry.closedBy, `${label} closed by`),
-              closedAt: timestampFrom(entry.closedAt, `${label} closing time`),
-              evidence: evidence.map((item) => {
-                const n = punchEvidenceRows.indexOf(item) + 1;
-                const attachmentId = requiredText(item.attachmentId, `Evidence ${n} id`);
-                const photoId = item.photoId.trim();
-                const stored = photoId === "" ? null : records.photos.find((candidate) => candidate.photoId === photoId) ?? null;
-                // A photo no longer in the project: the fingerprint stored when it was chosen is kept and the loss is said.
-                if (photoId !== "" && !stored) punchIssues.push({ kind: "evidence-photo-missing", taskId: taskIds[index], photoId, name: attachmentId });
-                const capturedAt = timestampFrom(item.capturedAt.trim() !== "" || !stored ? item.capturedAt : stored.capturedAt ?? "", `Evidence ${n} capture time`);
-                const sha256 = stored?.sha256 ?? fingerprintFrom(item.sha256, `Evidence ${n} fingerprint`);
-                if (stored) punchPhotos.push({ taskId: taskIds[index], photoId, name: stored.name, sha256, capturedAt });
-                return { attachmentId, sha256, authorName: requiredText(item.authorName, `Evidence ${n} author`), capturedAt };
-              }),
-            },
-          }),
+          status: entry.status === "closed" && closure === null ? "open" as const : entry.status,
+          ...(closure === null ? {} : { closure }),
         };
       }),
     });

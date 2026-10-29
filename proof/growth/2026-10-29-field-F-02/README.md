@@ -225,3 +225,35 @@ with real pointer and keyboard events, 0 browser errors. Code commit `334d1641`.
 `src/studio/industries/construction/constructionForm.ts`; `src/studio/industries/construction/ConstructionDraftPanel.tsx`;
 `src/studio/industries/construction/ConstructionDraftResult.tsx`; `src/studio/industries/construction/constructionForm.test.ts`.
 Re-proof: `proof/growth/2026-10-29-field-F-02/README.md`.
+
+## Re-run and re-pin on `3fe46217` (review fixes for findings 11, 6 and 8, on wave 11 integration `bdf0a98c`)
+
+The review-fix branch `feature/field-review-fixes` changes `projectRecords.ts`, `IndustryDraftWorkbench.tsx` and
+`constructionForm.ts`, which this row lists. The same journey was re-run on `3fe46217`: **PASS**, 9 checks at each size, 0 browser
+errors, `srcChanges` empty (`browser/f02-rfi-register-at-3fe46217.json`, captures under `runs-f02-rfi-register-at-3fe46217/`;
+tablet `05-result-superseded.png` read). Proposed re-pin text if this branch is merged: Re-run and pinned 2026-10-29 (w-field):
+PASS in headless Chrome at desktop 1280x800 and tablet 834x1112 with real pointer and keyboard events, 0 browser errors. Code
+commit `3fe46217`. Code: `src/studio/industries/projectRecords.ts`; `src/studio/industries/IndustryDraftWorkbench.tsx`;
+`src/studio/industries/construction/rfiRegister.ts`; `src/studio/industries/construction/constructionForm.ts`;
+`src/studio/industries/construction/ConstructionDraftPanel.tsx`; `src/studio/industries/construction/ConstructionDraftResult.tsx`;
+`src/studio/industries/construction/constructionForm.test.ts`. Re-proof: `proof/growth/2026-10-29-field-F-02/README.md`.
+
+## Re-run on `e0e05f81` (chief points 1 and 2, `feature/field-photo-bytes`)
+
+That branch changes `constructionForm.ts` and `ConstructionDraftResult.tsx`, which this row lists (punch evidence, report
+attachments, observation photos and three result notes; the RFI code is untouched). The same journey was re-run unchanged on
+`e0e05f81`, the branch merged with integration `3d714f1b` (wave 13a): **PASS**, 9 checks at each size, 0 browser errors,
+`srcChanges` empty (`browser/f02-rfi-register-at-e0e05f81.json`, captures under `runs-f02-rfi-register-at-e0e05f81/`; tablet
+`05-result-superseded.png` read). Proposed re-pin text if that branch
+is merged: as in the re-pin above, with code commit `e0e05f81` (the merged tip run) and the re-proof
+`proof/growth/2026-10-29-field-photo-bytes/README.md` added.
+
+## Re-run on `1b721b25` (T-15: a classification in use cannot be removed, `feature/takeoff-t15-classification-in-use`)
+
+That branch changes `IndustryDraftWorkbench.tsx`, which this row lists. It adds one memo and one prop for the Quantity classification
+worksheet; the construction worksheet is untouched. The same journey was re-run unchanged on `1b721b25`, from integration `418c96e9`
+(wave 18): **PASS**, 9 checks at each size, 0 browser errors, `srcChanges` empty.
+- Record: `browser/f02-rfi-register-at-1b721b25.json`; captures under `runs-f02-rfi-register-at-1b721b25/`; tablet
+  `05-result-superseded.png` read.
+- Proposed re-pin text, if that branch is merged: as in the re-pin above, with code commit `1b721b25` and the re-proof
+  `proof/growth/2026-10-30-t15-classification-in-use/README.md` added.

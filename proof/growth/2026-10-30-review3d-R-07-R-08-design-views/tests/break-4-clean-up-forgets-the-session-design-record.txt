@@ -1,0 +1,77 @@
+break: src/studio/modelViewSnapshot.ts
+  - (recorded.documentId === DESIGNED_VIEW_DOCUMENT_ID ? removedKeys.has(recordedKey) : removed > 0 && !live.has(recordedKey))
+  + (removed > 0 && !live.has(recordedKey))
+exit 1
+
+▶ which model the Render page records
+  ✔ is the authored design while it is the model last shown in Model (1.8662ms)
+  ✔ is the open drawing otherwise: its own model shown, a design of another drawing, an earlier design revision, another project (0.32ms)
+✔ which model the Render page records (2.7443ms)
+▶ a recorded design view on this device
+  ✖ is recorded under the design, read back after the session forgets it, and kept by the drawing clean-up (1.256ms)
+  ✖ an earlier design revision's record goes once a later revision is the design shown; another project's, and the drawing's, stay (0.4329ms)
+✖ a recorded design view on this device (1.8212ms)
+▶ the Render page
+  ✔ records, reads back and restores the target model, and says when it is the authored design (0.45ms)
+✔ the Render page (0.5225ms)
+ℹ tests 5
+ℹ suites 3
+ℹ pass 3
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 131.4991
+
+✖ failing tests:
+
+test at src\studio\renderViewTarget.test.ts:55:3
+✖ is recorded under the design, read back after the session forgets it, and kept by the drawing clean-up (1.256ms)
+  AssertionError [ERR_ASSERTION]: the session keeps the design record
+  + actual - expected
+  
+  + undefined
+  - 'designed'
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/renderViewTarget.test.ts:73:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at node:internal/test_runner/test:1867:71
+      at node:internal/per_context/primordials:504:82
+      at new Promise (<anonymous>)
+      at new SafePromise (node:internal/per_context/primordials:478:3)
+      at node:internal/per_context/primordials:504:9
+      at Array.map (<anonymous>) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'designed',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\renderViewTarget.test.ts:76:3
+✖ an earlier design revision's record goes once a later revision is the design shown; another project's, and the drawing's, stay (0.4329ms)
+  AssertionError [ERR_ASSERTION]: the session keeps the current revision's record
+  + actual - expected
+  
+  + undefined
+  - 'later revision'
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/renderViewTarget.test.ts:86:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1869:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'later revision',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

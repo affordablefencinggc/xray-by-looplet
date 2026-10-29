@@ -1,0 +1,151 @@
+{
+  "schema": "xray.b02.module-save-status/v1",
+  "baseUrl": "http://127.0.0.1:8137/",
+  "mode": "green",
+  "startedAt": "2026-10-29T17:45:19.631Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "be14c5b70abd31b9610ab1283587d7cfaa20cbb9",
+    "subject": "feat(B-02 follow-up): the header save chip keeps to one row when several module records did not save (\"Not saved: 2 parts need attention\"; names and sentences on hover and in a details box shown on focus); a sentence about the fencing recipes says \"were not\"; Accept assumption without a reviewer says plainly that a name is needed and offers no build retry; Resolve before generating drops an accepted assumption at once. Logic in saveChip.ts and bomCurrentIssues.ts; Studio.tsx makes calls # checkpoint: save-chip-observations-h0",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "found": {
+        "start": {
+          "label": "Saved on this device",
+          "state": "saved",
+          "title": "Project record saved on this device. Every change is saved as you make it."
+        },
+        "designBefore": {
+          "stored": false
+        },
+        "filled": {
+          "keys": 15,
+          "bytes": 5239488
+        },
+        "designError": "Design was not saved: this browser's storage is full. Your stored design is unchanged. Free some space (for example delete old projects or backups) and try again. x",
+        "designAfterFailure": {
+          "stored": false
+        },
+        "jobUnchanged": true,
+        "whileFull": {
+          "label": "Not saved: needs attention (the design)",
+          "state": "error",
+          "title": "The project record is saved, but the design was not: Design was not saved: this browser's storage is full. Your stored design is unchanged. Free some space (for example delete old projects or backups) and try again."
+        },
+        "designAfterRecovery": {
+          "stored": true,
+          "walls": 5,
+          "bytes": 5779
+        },
+        "afterRecovery": {
+          "label": "Saved on this device",
+          "state": "saved",
+          "title": "Project record saved on this device. Every change is saved as you make it."
+        }
+      },
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "found": {
+        "start": {
+          "label": "Saved on this device",
+          "state": "saved",
+          "title": "Project record saved on this device. Every change is saved as you make it."
+        },
+        "designBefore": {
+          "stored": false
+        },
+        "filled": {
+          "keys": 15,
+          "bytes": 5239488
+        },
+        "designError": "Design was not saved: this browser's storage is full. Your stored design is unchanged. Free some space (for example delete old projects or backups) and try again. x",
+        "designAfterFailure": {
+          "stored": false
+        },
+        "jobUnchanged": true,
+        "whileFull": {
+          "label": "Not saved: needs attention (the design)",
+          "state": "error",
+          "title": "The project record is saved, but the design was not: Design was not saved: this browser's storage is full. Your stored design is unchanged. Free some space (for example delete old projects or backups) and try again."
+        },
+        "designAfterRecovery": {
+          "stored": true,
+          "walls": 5,
+          "bytes": 5779
+        },
+        "afterRecovery": {
+          "label": "Saved on this device",
+          "state": "saved",
+          "title": "Project record saved on this device. Every change is saved as you make it."
+        }
+      },
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "storage full: the design did not save and the header says Not saved, naming the design",
+      "file": "runs/desktop-1280x800/01-design-not-saved-header-says-so.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 113727,
+      "sha256": "c33c930d60ce78a871cd0999af35c824fa2c59ed622decbfc6375282c6e153aa"
+    },
+    {
+      "kind": "storage free again: the design saved and the header says Saved on this device",
+      "file": "runs/desktop-1280x800/02-design-saved-header-saved.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 126286,
+      "sha256": "56b80f6fed90c96be3d5021dd873c0990ad716166d0a49ccd78282e5eb3b7449"
+    },
+    {
+      "kind": "storage full: the design did not save and the header says Not saved, naming the design",
+      "file": "runs/tablet-834x1112/01-design-not-saved-header-says-so.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 112284,
+      "sha256": "cb8a15fadda87990121538710780ebd632dcce642c396951b30cf6c532b7f971"
+    },
+    {
+      "kind": "storage free again: the design saved and the header says Saved on this device",
+      "file": "runs/tablet-834x1112/02-design-saved-header-saved.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 128781,
+      "sha256": "32cdfe565ee14ad67bc8a9805d96bd2a868837cec86e3545242890ef22025823"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "finishedAt": "2026-10-29T17:45:45.523Z"
+}

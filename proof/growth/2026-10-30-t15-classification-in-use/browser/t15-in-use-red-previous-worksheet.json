@@ -1,0 +1,193 @@
+{
+  "schema": "xray.t15.classification-in-use/v1",
+  "baseUrl": "http://127.0.0.1:8137/",
+  "mode": "red",
+  "startedAt": "2026-10-29T16:43:19.879Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "seed": {
+      "path": "proof/growth/2026-10-22-e08-e09-build-up/browser/seed-source.mjs",
+      "sha256": "37f374261b8300f4f0d1ec42fe4871afee09b7abca4cd22c3f5516244434c150"
+    }
+  },
+  "source": {
+    "commit": "1b721b251a318103ba7ebe8d47624289cf9a60e0",
+    "subject": "feat(T-15): the Quantity classification worksheet does not remove a classification that takeoff items use; the row names the items and where to reclassify them (the host passes which items use each node) # checkpoint: t15-in-use-h0",
+    "changes": "M src/studio/industries/IndustryDraftHost.tsx\n M src/studio/industries/IndustryDraftWorkbench.tsx\n M src/studio/industries/draftPanel.ts\n M src/studio/industries/quantity-surveying/QuantityDraftPanel.tsx\n M src/studio/takeoffClassification.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "setup-seeded",
+              "pass": true,
+              "text": "[\"5\",\"4\"]"
+            },
+            {
+              "id": "before-any-takeoff-item-is-classified-B.2-and-B.3-can-be-removed",
+              "pass": true,
+              "text": ""
+            },
+            {
+              "id": "both-items-are-classified-B.2",
+              "pass": true,
+              "text": "[[\"External wall\",\"B Superstructure > B.2 External walls\"],[\"Partition\",\"B Superstructure > B.2 External walls\"]]"
+            },
+            {
+              "id": "Remove-for-B.2-is-refused-and-the-row-names-both-items",
+              "pass": false,
+              "text": "{\"b2Disabled\":false,\"b3Enabled\":true,\"notes\":[]}"
+            }
+          ],
+          "failure": "desktop-1280x800: Remove-for-B.2-is-refused-and-the-row-names-both-items: {\"b2Disabled\":false,\"b3Enabled\":true,\"notes\":[]}"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "setup-seeded",
+              "pass": true,
+              "text": "[\"5\",\"4\"]"
+            },
+            {
+              "id": "before-any-takeoff-item-is-classified-B.2-and-B.3-can-be-removed",
+              "pass": true,
+              "text": ""
+            },
+            {
+              "id": "both-items-are-classified-B.2",
+              "pass": true,
+              "text": "[[\"External wall\",\"B Superstructure > B.2 External walls\"],[\"Partition\",\"B Superstructure > B.2 External walls\"]]"
+            },
+            {
+              "id": "Remove-for-B.2-is-refused-and-the-row-names-both-items",
+              "pass": false,
+              "text": "{\"b2Disabled\":false,\"b3Enabled\":true,\"notes\":[]}"
+            }
+          ],
+          "failure": "tablet-834x1112: Remove-for-B.2-is-refused-and-the-row-names-both-items: {\"b2Disabled\":false,\"b3Enabled\":true,\"notes\":[]}"
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-previous-worksheet/desktop-1280x800/99-state-at-the-failing-check.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 118519,
+      "sha256": "bf2d6e3f068d687326c2efcf03e3272fe71458c25ddbb6b96e42983c1210e8f9"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-previous-worksheet/tablet-834x1112/99-state-at-the-failing-check.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 69821,
+      "sha256": "a8d6c58fe0aab62f378042548a821cc7ffdc94adb5fce96fe689eb469bd486c4"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "setup-seeded",
+          "pass": true,
+          "text": "[\"5\",\"4\"]"
+        },
+        {
+          "id": "before-any-takeoff-item-is-classified-B.2-and-B.3-can-be-removed",
+          "pass": true,
+          "text": ""
+        },
+        {
+          "id": "both-items-are-classified-B.2",
+          "pass": true,
+          "text": "[[\"External wall\",\"B Superstructure > B.2 External walls\"],[\"Partition\",\"B Superstructure > B.2 External walls\"]]"
+        },
+        {
+          "id": "Remove-for-B.2-is-refused-and-the-row-names-both-items",
+          "pass": false,
+          "text": "{\"b2Disabled\":false,\"b3Enabled\":true,\"notes\":[]}"
+        }
+      ],
+      "failure": "desktop-1280x800: Remove-for-B.2-is-refused-and-the-row-names-both-items: {\"b2Disabled\":false,\"b3Enabled\":true,\"notes\":[]}"
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "setup-seeded",
+          "pass": true,
+          "text": "[\"5\",\"4\"]"
+        },
+        {
+          "id": "before-any-takeoff-item-is-classified-B.2-and-B.3-can-be-removed",
+          "pass": true,
+          "text": ""
+        },
+        {
+          "id": "both-items-are-classified-B.2",
+          "pass": true,
+          "text": "[[\"External wall\",\"B Superstructure > B.2 External walls\"],[\"Partition\",\"B Superstructure > B.2 External walls\"]]"
+        },
+        {
+          "id": "Remove-for-B.2-is-refused-and-the-row-names-both-items",
+          "pass": false,
+          "text": "{\"b2Disabled\":false,\"b3Enabled\":true,\"notes\":[]}"
+        }
+      ],
+      "failure": "tablet-834x1112: Remove-for-B.2-is-refused-and-the-row-names-both-items: {\"b2Disabled\":false,\"b3Enabled\":true,\"notes\":[]}"
+    }
+  ],
+  "failure": "desktop-1280x800: Remove-for-B.2-is-refused-and-the-row-names-both-items: {\"b2Disabled\":false,\"b3Enabled\":true,\"notes\":[]} || tablet-834x1112: Remove-for-B.2-is-refused-and-the-row-names-both-items: {\"b2Disabled\":false,\"b3Enabled\":true,\"notes\":[]}",
+  "finishedAt": "2026-10-29T16:43:56.159Z"
+}

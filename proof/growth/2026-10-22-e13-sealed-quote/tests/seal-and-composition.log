@@ -1,26 +1,30 @@
-✔ the fixed order is escalation, conversion, discount, contingency, margin, then tax once (1.5564ms)
-✔ 1000.00 AUD and 200.00 USD compose to 1574.06 AUD across escalation, conversion, adjustments and GST (14.3988ms)
-✔ an independent cent-level derivation agrees with the composer (1.8212ms)
-✔ without a target currency each currency is composed on its own and never merged (3.7297ms)
-✔ a currency with no reviewed conversion stays separate and is reported, never guessed (2.6333ms)
-✔ tax-included groups are adjusted as gross and no tax is added on top (0.609ms)
-✔ a tampered group fails the independent check (3.9761ms)
-✔ with nothing configured the composed totals equal the plain worksheet totals (0.7954ms)
-✔ a sealed issue freezes approval, exclusions, revision, ONE composed total and the frozen sets under a content hash (24.3251ms)
-✔ one changed byte in the frozen sets fails assertDeliveryContentIntact and the seal verification (4.9288ms)
-✔ later changes to adjustments, escalations or conversions never alter an issued quote, and persistence refuses edits to it (5.3111ms)
-✔ a tax-included group gets no added tax and an unconverted currency stays a separate group in the sealed total (2.5117ms)
-✔ approval, at least one exclusion and a revision label are required to seal (3.2812ms)
-✔ an unsealed issue behaves exactly as before and carries no seal (0.9634ms)
-✔ the canonical form is stable under key order (0.1254ms)
-✔ a sealed quote renders to a PDF and its handover JSON carries the seal (153.6595ms)
-✔ the printed breakdown, including the conversion lines, sums exactly to the sealed 1574.06 (173.7387ms)
-✔ an unsealed quote keeps today's PDF text exactly (golden generated from the HEAD quotePdf.ts) (96.6742ms)
-ℹ tests 18
+✔ the fixed order is escalation, conversion, discount, contingency, margin, then tax once (0.8185ms)
+✔ 1000.00 AUD and 200.00 USD compose to 1574.06 AUD across escalation, conversion, adjustments and GST (10.9621ms)
+✔ an independent cent-level derivation agrees with the composer (1.8137ms)
+✔ without a target currency each currency is composed on its own and never merged (2.7977ms)
+✔ a currency with no reviewed conversion stays separate and is reported, never guessed (1.1938ms)
+✔ tax-included groups are adjusted as gross and no tax is added on top (0.633ms)
+✔ a tampered group fails the independent check (3.5428ms)
+✔ with nothing configured the composed totals equal the plain worksheet totals (0.3557ms)
+✔ a sealed issue freezes approval, exclusions, revision, ONE composed total and the frozen sets under a content hash (22.3105ms)
+✔ one changed byte in the frozen sets fails assertDeliveryContentIntact and the seal verification (4.2209ms)
+✔ later changes to adjustments, escalations or conversions never alter an issued quote, and persistence refuses edits to it (4.1664ms)
+✔ a tax-included group gets no added tax and an unconverted currency stays a separate group in the sealed total (2.676ms)
+✔ approval, at least one exclusion and a revision label are required to seal (3.3127ms)
+✔ an unsealed issue behaves exactly as before and carries no seal (1.1059ms)
+✔ the canonical form is stable under key order (0.1765ms)
+✔ a sealed quote renders to a PDF and its handover JSON carries the seal (119.5509ms)
+✔ the printed breakdown, including the conversion lines, sums exactly to the sealed 1574.06 (173.4537ms)
+✔ an unsealed quote keeps today's PDF text exactly (golden generated from the HEAD quotePdf.ts) (99.3906ms)
+✔ draft quote total: a sealed quote PDF is byte for byte the PDF made at 05937e5d9 (132.4444ms)
+✔ draft quote total: the draft PDF prints the composed breakdown and the same total as the review and the sealed quote (127.6026ms)
+✔ draft quote total: a draft PDF with its estimate is byte for byte the one made when this change was delivered (67c62ef1e) (15.4702ms)
+✔ draft quote total: the Estimate panel hands the review's composed estimate to the draft PDF; an issued quote keeps its own (0.5577ms)
+ℹ tests 22
 ℹ suites 0
-ℹ pass 18
+ℹ pass 22
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 844.4574
+ℹ duration_ms 1023.446

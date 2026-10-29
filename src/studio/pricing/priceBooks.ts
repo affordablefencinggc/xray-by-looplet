@@ -124,6 +124,8 @@ export const costEventSchema = z.discriminatedUnion("type", [
   z.object({ ...costBase, type: z.literal("variation-proposed"), label: z.string().trim().min(1).max(200), amount: variationMoney, reason: z.string().trim().min(1).max(1000), source: z.string().trim().min(1).max(1000) }).strict(),
   z.object({ ...costBase, type: z.literal("variation-decided"), variationId: z.string().uuid(), decision: z.enum(["approved", "rejected"]), decidedBy: z.string().trim().min(1).max(200), source: z.string().trim().min(1).max(1000) }).strict(),
   z.object({ ...costBase, type: z.literal("cost-recorded"), label: z.string().trim().min(1).max(200), amount: costMoney, incurredOn: date, source: z.string().trim().min(1).max(1000) }).strict(),
+  /** E-14: the estimator's typed estimate of the cost still to come, as of a date, with its basis and who made it. The latest one counts. */
+  z.object({ ...costBase, type: z.literal("forecast-recorded"), estimateToComplete: costMoney, asOf: date, basis: z.string().trim().min(1).max(1000), forecastBy: z.string().trim().min(1).max(200) }).strict(),
 ]);
 /** E-15: a preliminary or site allowance, typed by the estimator. Fixed amount, or weekly rate times weeks. Never defaulted. */
 const prelimMoney = z.string().regex(/^(?:0|[1-9]\d{0,11})(?:\.\d{1,2})?$/, "Enter an amount in dollars and cents.");

@@ -10,6 +10,7 @@ import {
   photoContentObjectUrl,
   verifyPhotoContent,
 } from "./evidence.ts";
+import { photoEvidenceSchema } from "./domain.ts";
 
 const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 const PNG_END = [0x49, 0x45, 0x4e, 0x44, 0xae, 0x42, 0x60, 0x82];
@@ -281,5 +282,28 @@ describe("F-07 photo capture time", () => {
     assert.equal(imported.record.capturedAt, null);
     assert.equal(imported.record.mimeType, "image/jpeg");
     assert.equal((await importJpeg(jpegBytes())).record.capturedAt, null);
+  });
+
+  // Review finding 8 (2026-10-29): an offset no clock uses (+24:00) is malformed. It leaves the capture time unknown, and the photo's
+  // record stays one the project accepts, so the import is not rolled back.
+  it("review finding 8: a malformed offset such as +24:00 leaves the capture time unknown and the photo still imports", async () => {
+    const imported = await importJpeg(exifJpeg({ dateTime: "2026:10:20 09:30:15", offset: "+24:00" }));
+    assert.equal(imported.record.capturedAt, null);
+    assert.equal(photoEvidenceSchema.safeParse(imported.record).success, true, "the photo record is accepted");
+    for (const offset of ["+10:60", "+15:00", "-13:00", "+99:99"]) assert.equal((await importJpeg(exifJpeg({ dateTime: "2026:10:20 09:30:15", offset }))).record.capturedAt, null, offset);
+    for (const offset of ["+14:00", "-12:00", "+05:45", "+00:00"]) assert.equal((await importJpeg(exifJpeg({ dateTime: "2026:10:20 09:30:15", offset }))).record.capturedAt, `2026-10-20T09:30:15${offset}`, offset);
+  });
+
+  // Review finding 13 (2026-10-29): the hour and the minutes were bounded separately, so +14:30 and -12:30 passed. The whole offset
+  // is bounded: it lies from -12:00 to +14:00, and offsets with minutes that clocks do use inside that range are kept.
+  it("review finding 13: an offset beyond -12:00 to +14:00 as a whole, such as +14:30 or -12:30, leaves the capture time unknown", async () => {
+    for (const offset of ["+14:30", "-12:30", "+14:01", "-12:01", "+14:59"]) {
+      const imported = await importJpeg(exifJpeg({ dateTime: "2026:10:20 09:30:15", offset }));
+      assert.equal(imported.record.capturedAt, null, offset);
+      assert.equal(photoEvidenceSchema.safeParse(imported.record).success, true, `${offset}: the photo record is accepted`);
+    }
+    for (const offset of ["+05:45", "+12:45", "+13:45", "-09:30", "+09:30", "-03:30"]) {
+      assert.equal((await importJpeg(exifJpeg({ dateTime: "2026:10:20 09:30:15", offset }))).record.capturedAt, `2026-10-20T09:30:15${offset}`, offset);
+    }
   });
 });
