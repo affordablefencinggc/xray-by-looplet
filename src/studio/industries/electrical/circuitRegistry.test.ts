@@ -34,7 +34,10 @@ test("matching registry, drawing and schedule is consistent but stays draft", ()
 test("an explicit sourced alias matches drawing and schedule mentions without changing their source ids", () => {
   const input = {
     ...clean(),
-    aliases: [{ aliasId: "OLD-C1", circuitId: "C1", sourceReference: "Synthetic drawing key note 4" }],
+    aliases: [
+      { documentId: "E-101", aliasId: "OLD-C1", circuitId: "C1", sourceReference: "Synthetic drawing key note 4" },
+      { documentId: "SCH-1", aliasId: "OLD-C1", circuitId: "C1", sourceReference: "Synthetic schedule key note 2" },
+    ],
   };
   input.drawings[0].references = [ref("OLD-C1"), ref("C2")];
   input.schedules[0].references = [ref("OLD-C1"), ref("C2")];
@@ -48,14 +51,29 @@ test("an explicit sourced alias matches drawing and schedule mentions without ch
   assert.deepEqual(input, before, "matching must not rewrite the supplied drawing or schedule ids");
 });
 
+test("a document-scoped alias is not applied to a different drawing or schedule", () => {
+  const input = {
+    ...clean(),
+    aliases: [{ documentId: "E-101", aliasId: "OLD-C1", circuitId: "C1", sourceReference: "Synthetic drawing key note 4" }],
+  };
+  input.drawings[0].references = [ref("OLD-C1"), ref("C2")];
+  input.schedules[0].references = [ref("OLD-C1"), ref("C2")];
+
+  const result = checkCircuitIdentity(input);
+
+  assert.equal(result.consistent, false);
+  assert.ok(result.issues.some(issue => issue.kind === "unknown-circuit" && issue.documentId === "SCH-1" && issue.circuitId === "OLD-C1"));
+  assert.ok(result.issues.some(issue => issue.kind === "not-on-any-schedule" && issue.circuitId === "C1"));
+});
+
 test("duplicate, dangling and circuit-colliding aliases are reported instead of guessed", () => {
   const input = {
     ...clean(),
     aliases: [
-      { aliasId: "LEGACY", circuitId: "C1", sourceReference: "Synthetic note 1" },
-      { aliasId: "LEGACY", circuitId: "C2", sourceReference: "Synthetic note 2" },
-      { aliasId: "ORPHAN", circuitId: "MISSING", sourceReference: "Synthetic note 3" },
-      { aliasId: "C2", circuitId: "C1", sourceReference: "Synthetic note 4" },
+      { documentId: "E-101", aliasId: "LEGACY", circuitId: "C1", sourceReference: "Synthetic note 1" },
+      { documentId: "E-101", aliasId: "LEGACY", circuitId: "C2", sourceReference: "Synthetic note 2" },
+      { documentId: "E-101", aliasId: "ORPHAN", circuitId: "MISSING", sourceReference: "Synthetic note 3" },
+      { documentId: "E-101", aliasId: "C2", circuitId: "C1", sourceReference: "Synthetic note 4" },
     ],
   };
   input.drawings[0].references = [ref("LEGACY")];

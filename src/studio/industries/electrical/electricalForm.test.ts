@@ -19,6 +19,7 @@ import {
   createEmptyElectricalContainmentRoute,
   createEmptyElectricalIdentityCircuit,
   createEmptyElectricalIdentityDocument,
+  createEmptyElectricalIdentityAlias,
   createEmptyElectricalIdentityReference,
   createEmptyElectricalContainmentSegment,
   createEmptyElectricalFixtureType,
@@ -834,10 +835,10 @@ test("circuit identity agrees when every drawing and schedule names the same cir
 });
 
 test("N-01 form uses sourced aliases to compare mentions while keeping the supplied ids", () => {
-  const aliases = [{ aliasId: "OLD-C1", circuitId: "C1", sourceReference: "Synthetic drawing key note 4" }];
+  const aliases = [{ documentId: "E-01", aliasId: "OLD-C1", circuitId: "C1", sourceReference: "Synthetic drawing key note 4" }];
   const input = iform({
     ...({ identityAliases: aliases } as unknown as Partial<ElectricalForm>),
-    identityReferences: [iref("E-01", "OLD-C1"), iref("E-01", "C2"), iref("S-01", "OLD-C1"), iref("S-01", "C2")],
+    identityReferences: [iref("E-01", "OLD-C1"), iref("E-01", "C2"), iref("S-01", "C1"), iref("S-01", "C2")],
   });
   const referencesBefore = structuredClone(input.identityReferences);
 
@@ -849,7 +850,7 @@ test("N-01 form uses sourced aliases to compare mentions while keeping the suppl
 });
 
 test("N-01 circuit rename updates an alias target and refuses to reuse an alias as a circuit id", () => {
-  const aliases = [{ aliasId: "OLD-C1", circuitId: "C1", sourceReference: "Synthetic drawing key note 4" }];
+  const aliases = [{ documentId: "E-01", aliasId: "OLD-C1", circuitId: "C1", sourceReference: "Synthetic drawing key note 4" }];
   const current = form({
     ...({ identityAliases: aliases } as unknown as Partial<ElectricalForm>),
     identityCircuits: [icircuit("C1")],
@@ -878,6 +879,7 @@ test("bad identity values are refused in plain words naming the row and field", 
     [{ identityCircuits: [icircuit("C1", "DB-1", { description: " " })] }, /Circuit 1 description: enter the identifier/],
     [{ identityDocuments: [idoc("E-01"), idoc("E-01", "schedule")] }, /Document 2: E-01 is listed more than once/],
     [{ identityDocuments: [idoc("E-01", "drawing", { revision: "" })] }, /Document 1 revision: enter the identifier/],
+    [{ identityAliases: [{ aliasId: "OLD-C1", circuitId: "C1", sourceReference: "" }] }, /Alias 1 source reference: enter the identifier/],
     [{ identityReferences: [iref("ZZ", "C1")] }, /Reference 1 document: ZZ is not in the list of drawings and schedules/],
     [{ identityReferences: [iref("E-01", "")] }, /Reference 1 circuit: enter the identifier/],
   ];
@@ -885,11 +887,11 @@ test("bad identity values are refused in plain words naming the row and field", 
 });
 
 test("blank identity rows are skipped and an older saved draft without them still opens", () => {
-  assert.equal(calculateElectricalForm(form({ identityCircuits: [createEmptyElectricalIdentityCircuit()], identityDocuments: [createEmptyElectricalIdentityDocument()], identityReferences: [createEmptyElectricalIdentityReference()] })).circuitIdentity, null);
-  const { identityCircuits, identityDocuments, identityReferences, ...old } = createEmptyElectricalForm();
-  void identityCircuits; void identityDocuments; void identityReferences;
+  assert.equal(calculateElectricalForm(form({ identityCircuits: [createEmptyElectricalIdentityCircuit()], identityDocuments: [createEmptyElectricalIdentityDocument()], identityAliases: [createEmptyElectricalIdentityAlias()], identityReferences: [createEmptyElectricalIdentityReference()] })).circuitIdentity, null);
+  const { identityCircuits, identityDocuments, identityAliases, identityReferences, ...old } = createEmptyElectricalForm();
+  void identityCircuits; void identityDocuments; void identityAliases; void identityReferences;
   const parsed = electricalFormSchema.parse(old);
-  assert.deepEqual([parsed.identityCircuits, parsed.identityDocuments, parsed.identityReferences], [[], [], []]);
+  assert.deepEqual([parsed.identityCircuits, parsed.identityDocuments, parsed.identityAliases, parsed.identityReferences], [[], [], [], []]);
 });
 
 
