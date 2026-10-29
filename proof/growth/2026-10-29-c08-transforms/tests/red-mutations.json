@@ -1,0 +1,315 @@
+{
+  "suites": [
+    "src/studio/architect/transforms.test.ts",
+    "src/studio/architect/freeDimensions.test.ts"
+  ],
+  "baseline": {
+    "pass": 22,
+    "fail": 0,
+    "failed": []
+  },
+  "mutations": [
+    {
+      "mutation": "a move adds the X step to Y as well as X",
+      "file": "src/studio/architect/transforms.ts",
+      "pass": 14,
+      "fail": 8,
+      "failed": [
+        "C-08: a move shifts what is selected by exactly the amount typed, keeps every id, leaves the doors, windows and dimensions a wall hosts with their wall, and does not touch the design given",
+        "C-08: a door, a window or a hosted dimension selected without its wall stays where it is and is named, and a selection of nothing else is refused in words",
+        "C-08: a copy is new objects: new ids, the next free name and tag, the doors, windows and dimensions of a copied wall come with it, new layer ids, no existing or demolished status, and the original is untouched",
+        "C-08: a row of copies, a rectangular array and copies round a point place every copy exactly and number the names and tags on",
+        "C-08: grid lines are copied across or by a half turn only and take the next free label, a section line is not copied, and a window or a hosted dimension selected without its wall is not copied",
+        "C-08: a dimension that follows an element is moved only with it, and a copy of one follows the copy of the element when both are copied and otherwise keeps fixed points",
+        "C-08: the takeoff rows keep their ids when the design is moved, turned or scaled, a move keeps every quantity, a scale changes the quantity by the scale, and a copy adds rows of its own",
+        "C-08: the preview says where each end of a moved object was and where it will be, and the notes say when the closed rooms change and stay quiet when they do not"
+      ]
+    },
+    {
+      "mutation": "a turn goes the other way (the sign of the sine is wrong)",
+      "file": "src/studio/architect/transforms.ts",
+      "pass": 20,
+      "fail": 2,
+      "failed": [
+        "C-08: a turn about a point is exact for quarter turns and right for any other angle: lengths kept, direction turned by the angle, curves turned with their angles, hosted openings left on their walls",
+        "C-08: a row of copies, a rectangular array and copies round a point place every copy exactly and number the names and tags on"
+      ]
+    },
+    {
+      "mutation": "positions are not rounded, so a quarter turn leaves noise in the last digits",
+      "file": "src/studio/architect/transforms.ts",
+      "pass": 21,
+      "fail": 1,
+      "failed": [
+        "C-08: the centre of a selection is the centre of the box round it, the words of a preview say what is done, and moving and moving back (or turning and turning back) returns the design to what it was"
+      ]
+    },
+    {
+      "mutation": "a scale leaves a circle's radius as it was",
+      "file": "src/studio/architect/transforms.ts",
+      "pass": 21,
+      "fail": 1,
+      "failed": [
+        "C-08: scaling changes where things are, not what they are: positions and curve radii scale, openings keep their size and their place along the wall in proportion, wall thickness stays, and a wall too short for its opening is refused"
+      ]
+    },
+    {
+      "mutation": "a scale leaves a curve's radius as it was",
+      "file": "src/studio/architect/transforms.ts",
+      "pass": 21,
+      "fail": 1,
+      "failed": [
+        "C-08: scaling changes where things are, not what they are: positions and curve radii scale, openings keep their size and their place along the wall in proportion, wall thickness stays, and a wall too short for its opening is refused"
+      ]
+    },
+    {
+      "mutation": "a scale leaves the doors and windows where they were along their wall",
+      "file": "src/studio/architect/transforms.ts",
+      "pass": 21,
+      "fail": 1,
+      "failed": [
+        "C-08: scaling changes where things are, not what they are: positions and curve radii scale, openings keep their size and their place along the wall in proportion, wall thickness stays, and a wall too short for its opening is refused"
+      ]
+    },
+    {
+      "mutation": "a turn does not turn a curve's angles",
+      "file": "src/studio/architect/transforms.ts",
+      "pass": 21,
+      "fail": 1,
+      "failed": [
+        "C-08: a turn about a point is exact for quarter turns and right for any other angle: lengths kept, direction turned by the angle, curves turned with their angles, hosted openings left on their walls"
+      ]
+    },
+    {
+      "mutation": "a grid line moves by both steps, not only the one across it",
+      "file": "src/studio/architect/transforms.ts",
+      "pass": 21,
+      "fail": 1,
+      "failed": [
+        "C-08: a grid line moves only across itself, scales its position about the base point, and turns only by a half turn"
+      ]
+    },
+    {
+      "mutation": "a grid line is turned by any angle, not only a half turn",
+      "file": "src/studio/architect/transforms.ts",
+      "pass": 21,
+      "fail": 1,
+      "failed": [
+        "C-08: a grid line moves only across itself, scales its position about the base point, and turns only by a half turn"
+      ]
+    },
+    {
+      "mutation": "a door selected without its wall is not held back (every wall counts as selected)",
+      "file": "src/studio/architect/transforms.ts",
+      "pass": 20,
+      "fail": 2,
+      "failed": [
+        "C-08: a door, a window or a hosted dimension selected without its wall stays where it is and is named, and a selection of nothing else is refused in words",
+        "C-08: grid lines are copied across or by a half turn only and take the next free label, a section line is not copied, and a window or a hosted dimension selected without its wall is not copied"
+      ]
+    },
+    {
+      "mutation": "a dimension that follows an element that is not selected is moved anyway",
+      "file": "src/studio/architect/transforms.ts",
+      "pass": 21,
+      "fail": 1,
+      "failed": [
+        "C-08: a dimension that follows an element is moved only with it, and a copy of one follows the copy of the element when both are copied and otherwise keeps fixed points"
+      ]
+    },
+    {
+      "mutation": "the closed rooms that change are not mentioned",
+      "file": "src/studio/architect/transforms.ts",
+      "pass": 19,
+      "fail": 3,
+      "failed": [
+        "C-08: a move shifts what is selected by exactly the amount typed, keeps every id, leaves the doors, windows and dimensions a wall hosts with their wall, and does not touch the design given",
+        "C-08: a door, a window or a hosted dimension selected without its wall stays where it is and is named, and a selection of nothing else is refused in words",
+        "C-08: the preview says where each end of a moved object was and where it will be, and the notes say when the closed rooms change and stay quiet when they do not"
+      ]
+    },
+    {
+      "mutation": "a free dimension picked on a moving wall but not attached to it is not mentioned",
+      "file": "src/studio/architect/transforms.ts",
+      "pass": 21,
+      "fail": 1,
+      "failed": [
+        "C-08: a move shifts what is selected by exactly the amount typed, keeps every id, leaves the doors, windows and dimensions a wall hosts with their wall, and does not touch the design given"
+      ]
+    },
+    {
+      "mutation": "a scale of exactly 1 is accepted",
+      "file": "src/studio/architect/transforms.ts",
+      "pass": 21,
+      "fail": 1,
+      "failed": [
+        "C-08: a request that is not a request is refused in words: nothing typed, a factor of 0 or less, a turn or a move of nothing, nothing selected, a step of nothing, too many copies"
+      ]
+    },
+    {
+      "mutation": "a turn of 360 degrees is accepted",
+      "file": "src/studio/architect/transforms.ts",
+      "pass": 21,
+      "fail": 1,
+      "failed": [
+        "C-08: a request that is not a request is refused in words: nothing typed, a factor of 0 or less, a turn or a move of nothing, nothing selected, a step of nothing, too many copies"
+      ]
+    },
+    {
+      "mutation": "the centre of a selection is its lower left corner",
+      "file": "src/studio/architect/transforms.ts",
+      "pass": 21,
+      "fail": 1,
+      "failed": [
+        "C-08: the centre of a selection is the centre of the box round it, the words of a preview say what is done, and moving and moving back (or turning and turning back) returns the design to what it was"
+      ]
+    },
+    {
+      "mutation": "a copy keeps the id of the original",
+      "file": "src/studio/architect/transforms.ts",
+      "pass": 19,
+      "fail": 3,
+      "failed": [
+        "C-08: a copy is new objects: new ids, the next free name and tag, the doors, windows and dimensions of a copied wall come with it, new layer ids, no existing or demolished status, and the original is untouched",
+        "C-08: a row of copies, a rectangular array and copies round a point place every copy exactly and number the names and tags on",
+        "C-08: grid lines are copied across or by a half turn only and take the next free label, a section line is not copied, and a window or a hosted dimension selected without its wall is not copied"
+      ]
+    },
+    {
+      "mutation": "a copied window keeps the tag of the original",
+      "file": "src/studio/architect/transforms.ts",
+      "pass": 19,
+      "fail": 3,
+      "failed": [
+        "C-08: a copy is new objects: new ids, the next free name and tag, the doors, windows and dimensions of a copied wall come with it, new layer ids, no existing or demolished status, and the original is untouched",
+        "C-08: a row of copies, a rectangular array and copies round a point place every copy exactly and number the names and tags on",
+        "C-08: grid lines are copied across or by a half turn only and take the next free label, a section line is not copied, and a window or a hosted dimension selected without its wall is not copied"
+      ]
+    },
+    {
+      "mutation": "a copied wall keeps the layer ids of the original",
+      "file": "src/studio/architect/transforms.ts",
+      "pass": 21,
+      "fail": 1,
+      "failed": [
+        "C-08: a copy is new objects: new ids, the next free name and tag, the doors, windows and dimensions of a copied wall come with it, new layer ids, no existing or demolished status, and the original is untouched"
+      ]
+    },
+    {
+      "mutation": "a copy keeps the existing, demolished or repaired status of the original",
+      "file": "src/studio/architect/transforms.ts",
+      "pass": 21,
+      "fail": 1,
+      "failed": [
+        "C-08: a copy is new objects: new ids, the next free name and tag, the doors, windows and dimensions of a copied wall come with it, new layer ids, no existing or demolished status, and the original is untouched"
+      ]
+    },
+    {
+      "mutation": "a copied wall does not bring the dimension it hosts",
+      "file": "src/studio/architect/transforms.ts",
+      "pass": 21,
+      "fail": 1,
+      "failed": [
+        "C-08: a copy is new objects: new ids, the next free name and tag, the doors, windows and dimensions of a copied wall come with it, new layer ids, no existing or demolished status, and the original is untouched"
+      ]
+    },
+    {
+      "mutation": "the section line is not left out of a copy (and so is not mentioned)",
+      "file": "src/studio/architect/transforms.ts",
+      "pass": 21,
+      "fail": 1,
+      "failed": [
+        "C-08: grid lines are copied across or by a half turn only and take the next free label, a section line is not copied, and a window or a hosted dimension selected without its wall is not copied"
+      ]
+    },
+    {
+      "mutation": "a copied dimension keeps following the original's wall",
+      "file": "src/studio/architect/transforms.ts",
+      "pass": 21,
+      "fail": 1,
+      "failed": [
+        "C-08: a dimension that follows an element is moved only with it, and a copy of one follows the copy of the element when both are copied and otherwise keeps fixed points"
+      ]
+    },
+    {
+      "mutation": "a copied dimension whose wall was not copied keeps its references",
+      "file": "src/studio/architect/transforms.ts",
+      "pass": 21,
+      "fail": 1,
+      "failed": [
+        "C-08: a dimension that follows an element is moved only with it, and a copy of one follows the copy of the element when both are copied and otherwise keeps fixed points"
+      ]
+    },
+    {
+      "mutation": "any number of copies is accepted",
+      "file": "src/studio/architect/transforms.ts",
+      "pass": 21,
+      "fail": 1,
+      "failed": [
+        "C-08: a request that is not a request is refused in words: nothing typed, a factor of 0 or less, a turn or a move of nothing, nothing selected, a step of nothing, too many copies"
+      ]
+    },
+    {
+      "mutation": "every copy in a row is placed at the first step",
+      "file": "src/studio/architect/transforms.ts",
+      "pass": 21,
+      "fail": 1,
+      "failed": [
+        "C-08: a row of copies, a rectangular array and copies round a point place every copy exactly and number the names and tags on"
+      ]
+    },
+    {
+      "mutation": "an array puts the columns down and the rows across",
+      "file": "src/studio/architect/transforms.ts",
+      "pass": 21,
+      "fail": 1,
+      "failed": [
+        "C-08: a row of copies, a rectangular array and copies round a point place every copy exactly and number the names and tags on"
+      ]
+    },
+    {
+      "mutation": "copies round a point are all turned by the same step",
+      "file": "src/studio/architect/transforms.ts",
+      "pass": 21,
+      "fail": 1,
+      "failed": [
+        "C-08: a row of copies, a rectangular array and copies round a point place every copy exactly and number the names and tags on"
+      ]
+    },
+    {
+      "mutation": "a copy takes the first name that carries on, without checking it is free",
+      "file": "src/studio/architect/transforms.ts",
+      "pass": 19,
+      "fail": 3,
+      "failed": [
+        "C-08: a copy is new objects: new ids, the next free name and tag, the doors, windows and dimensions of a copied wall come with it, new layer ids, no existing or demolished status, and the original is untouched",
+        "C-08: a row of copies, a rectangular array and copies round a point place every copy exactly and number the names and tags on",
+        "C-08: grid lines are copied across or by a half turn only and take the next free label, a section line is not copied, and a window or a hosted dimension selected without its wall is not copied"
+      ]
+    },
+    {
+      "mutation": "the screens show a worked-out length with all its digits, 4676.225999999999 and all",
+      "file": "src/studio/architect/displayNumbers.ts",
+      "pass": 21,
+      "fail": 1,
+      "failed": [
+        "the inspector shows a worked-out length to a thousandth of a millimetre: 4676.225999999999 reads 4676.226, whole lengths stay whole, and a turned wall of 6000 reads 6000"
+      ]
+    },
+    {
+      "mutation": "the preview says an end changed, not where it was and where it will be",
+      "file": "src/studio/architect/batchEdit.ts",
+      "pass": 21,
+      "fail": 1,
+      "failed": [
+        "C-08: the preview says where each end of a moved object was and where it will be, and the notes say when the closed rooms change and stay quiet when they do not"
+      ]
+    }
+  ],
+  "restored": {
+    "pass": 22,
+    "fail": 0,
+    "failed": []
+  },
+  "everyMutationCaught": true
+}

@@ -15,7 +15,7 @@ test('explicit landscape materials render distinctly without changing geometry o
   assert.equal(surfaceMaterialKey('  WATER  '), 'water');
 });
 import { createHash } from "node:crypto";
-import { demonstration, emptyProject, newWall, validateProject, type ArchitectProject, type Point } from "./model.ts";
+import { demonstration, emptyProject, newWall, removeEntity, validateProject, type ArchitectProject, type Point } from "./model.ts";
 import { BUILDING_CATALOG, parseSourceBuilding, type SourceBuilding } from "../sourceBuilding.ts";
 import { DESIGNED_MATERIALS, DESIGNED_SCENE_ID, buildDesignedScene, sha256Hex } from "./designedScene.ts";
 
@@ -134,4 +134,28 @@ test("the bundled demonstration design renders as a designed scene", () => {
   assert.ok(scene.objects.length > 10 && inside(scene));
   assert.equal(scene.summary.wallRuns, 5); assert.equal(scene.summary.openings, 3); assert.equal(scene.summary.visibleNamedRooms, 2);
   assert.equal(scene.source.title, "Courtyard studio / demonstration");
+});
+
+test("a wall drawn after a deletion gets a name no other wall has, so the 3D parts and a revision comparison name it once", () => {
+  const demo = demonstration("demo"), levelId = demo.levels[0]!.id;
+  assert.deepEqual(demo.walls.map(w => w.name), ["Wall 1", "Wall 2", "Wall 3", "Wall 4", "Wall 5"]);
+  // Delete Wall 2, then draw a wall the way the Wall tool does (newWall on the edited design).
+  const edited = removeEntity(demo, demo.walls[1]!.id);
+  const drawn = newWall(edited, levelId, [1500, 2000], [1500, 4000]);
+  assert.equal(drawn.name, "Wall 6");
+  edited.walls.push(drawn);
+  const names = edited.walls.map(w => w.name);
+  assert.equal(new Set(names).size, names.length, `wall names are unique: ${names.join(", ")}`);
+  // A wall someone renamed is respected too: the next free number is used.
+  edited.walls[0]!.name = "Wall 7";
+  assert.equal(newWall(edited, levelId, [500, 500], [500, 1500]).name, "Wall 8");
+  // In the 3D scene each wall's parts carry its own name.
+  const scene = buildDesignedScene(validateProject(edited));
+  const drawnLabels = scene.objects.filter(o => o.id.includes(drawn.id)).map(o => o.label);
+  assert.ok(drawnLabels.length > 0 && drawnLabels.every(label => label.startsWith("Wall 6 ")), drawnLabels.join(" | "));
+  assert.ok(!scene.objects.some(o => !o.id.includes(drawn.id) && o.label.startsWith("Wall 6 ")), "no other part is called Wall 6");
+  // Without a deletion the numbering is unchanged: Wall 1, Wall 2, ...
+  const fresh = emptyProject("fresh"), freshLevel = fresh.levels[0]!.id;
+  for (let i = 0; i < 3; i++) fresh.walls.push(newWall(fresh, freshLevel, [i * 1000, 0], [i * 1000 + 900, 0]));
+  assert.deepEqual(fresh.walls.map(w => w.name), ["Wall 1", "Wall 2", "Wall 3"]);
 });

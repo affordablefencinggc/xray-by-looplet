@@ -188,7 +188,7 @@ export function ModelReviewControls({ projectId, identity, objectIds, modelObjec
         <label className="grid gap-1 text-sm">Revision label<input className="rounded-panel border border-line bg-field px-2 py-2 text-field-ink" maxLength={80} value={revisionLabel} onChange={event => setRevisionLabel(event.target.value)} placeholder={`Revision ${revisions.length + 1}`} data-testid="model-revision-label" /></label>
         <button className="pill w-fit" type="button" disabled={!identity || !modelObjects.length} onClick={saveRevision} data-testid="model-revision-save">Save current revision</button>
         {revisions.length > 0 && <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
-          <label className="grid gap-1 text-sm">Baseline revision<select className="rounded-panel border border-line bg-field px-2 py-2 text-field-ink" value={baselineRevisionId} onChange={event => setBaselineRevisionId(event.target.value)} data-testid="model-revision-baseline">
+          <label className="grid min-w-0 gap-1 text-sm">Baseline revision<select className="w-full min-w-0 rounded-panel border border-line bg-field px-2 py-2 text-field-ink" value={baselineRevisionId} onChange={event => setBaselineRevisionId(event.target.value)} data-testid="model-revision-baseline">
             {revisions.map(revision => <option key={revision.id} value={revision.id}>{revision.label} · {revision.identity.sceneSha256.slice(0, 12)} · {revision.capturedAt}</option>)}
           </select></label>
           <button className="pill self-end" type="button" disabled={!identity || !baselineRevisionId} onClick={compareWithCurrent} data-testid="model-revision-compare">Compare with current</button>

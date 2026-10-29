@@ -1,0 +1,24 @@
+Gates for feature/pricing-e15-percent-items at 6007838b1 (branched from integration 07a71cc8d), 2026-10-29
+Code commits: 93ae1877b (percentage items and listed items), 6007838b1 (item row indent, declaration checkbox size).
+The tree had no uncommitted source changes (head.txt). No red browser run overlapped this gate run.
+
+run-src-tests                    node scripts/run-src-tests.mjs (no new test file): 526 files, 5338 tests, 0 fail (src-tests.log).
+npx tsc --noEmit                 exit 0 (tsc.log is empty)
+npm run build                    exit 0 (build.log keeps the tail)
+planning suites                  34 tests, 0 fail (planning.log)
+node scripts/proof-expiry.mjs --register   (proof-expiry-register.log; exit 1 because rows expire)
+                                 15 verified rows: 6 current, 9 expired:
+                                   E-01 E-02 E-04 E-07 E-10 E-11 E-12 (src/studio/pricing/priceBooks.ts, pinned at ac8cb5d5)
+                                   E-05 (src/studio/pricing/priceBooks.css, pinned at ac8cb5d5)
+                                   E-13 (src/studio/pricing/estimateComposition.ts and quotePdf.ts, pinned at ea5de14b)
+                                 Ticked rows outside the pricing package: 44 current, 1 expired:
+                                   E-03 (src/studio/pricing/priceBooks.ts and quotePdf.ts, pinned at ea5de14b)
+before the fix                   tests-before-fix-at-07a71cc8.log: preliminaries.test.ts with the new tests, against the code at 07a71cc8d:
+                                 20 tests, 12 pass, 8 fail.
+unit                             preliminaries (20), quoteSeal, quotePdf, costControl, estimateComposition, estimateFirstScreen: 68/68 (unit.log).
+                                 13 break-on-purpose mutations of preliminaries.ts, estimateComposition.ts and quotePdf.ts, all red (mutations.json).
+browser                          browser/e15-items.json: PASS, 2 runs, 16 checks, 8 captures, 0 browser errors, source 6007838b1 with no
+                                 uncommitted changes; the issued quote PDF of each run read back with pdfjs (exports in that file).
+red runs                         browser/e15-items-red-items-not-listed.json and browser/e15-items-red-percent-rounds-down.json fail at both
+                                 sizes, as expected.
+LOGS                             Tool output kept as ASCII: check marks became "ok", the info sign "#", box lines "|" and dashes "-".

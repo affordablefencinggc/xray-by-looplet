@@ -32,7 +32,7 @@ import { clearBomMapping, setBomMapping, setBomNoRate, materialPriceCoverage, sy
 import { priceBookLibrarySchema } from "./priceBooks.ts";
 import { buildQuoteDraft, issueQuote, quoteDraftPdf, type QuoteDraft, type QuoteRegister } from "./quotePdf.ts";
 import { quoteRate } from "./quoteRecord.ts";
-import { breakdownRows, composeEstimate, type ComposedGroup } from "./estimateComposition.ts";
+import { breakdownRows, composeEstimate, lineTotalsAreTheEstimate, type ComposedGroup } from "./estimateComposition.ts";
 import { verifyIssuedQuote } from "./quoteSeal.ts";
 import type { IssuedQuote } from "./quoteRecord.ts";
 import { quoteEmailLink, quoteGmailLink, quoteHandoverFiles, quoteHandoverZip, type HandoverFile } from "./quoteHandover.ts";
@@ -400,6 +400,9 @@ function QuoteDraftForm({ library, register, disabled, takeoffOffers = null, onS
   const details = { from, customer, siteAddress, reference, validDays: Number(validDays), notes };
   const signature = JSON.stringify([library, register, details]), currentSignature = useRef(signature); currentSignature.current = signature;
   const currentReview = review?.signature === signature ? review.quote : null;
+  // The review shows the lines' own totals only when they are the estimate total; preliminaries, escalation, conversion or an adjustment make
+  // the estimate differ, and a total of the measured lines alone above the breakdown read as the quote total (chief, 2026-10-29).
+  const linesAreTheTotal = !!currentReview && !!composedPreview && lineTotalsAreTheEstimate(currentReview.totals, composedPreview);
   const issued = library.issuedQuotes ?? [], selected = issued.find(q => q.issue.id === selectedIssue) ?? issued.at(-1);
   const issuedBox = useRef<HTMLDetailsElement>(null), [showIssued, setShowIssued] = useState(false);
   useEffect(() => { if (showIssued && issuedBox.current) { issuedBox.current.scrollIntoView({ block: "start", behavior: "instant" as ScrollBehavior }); setShowIssued(false); } }, [showIssued, issued.length]);
@@ -484,7 +487,7 @@ function QuoteDraftForm({ library, register, disabled, takeoffOffers = null, onS
       <label className="price-wide">Notes for the customer<textarea aria-label="Quote notes" maxLength={2000} value={notes} onChange={e => setNotes(e.target.value)} /></label>
     </div>
     <div className="price-actions"><button className="pill" disabled={disabled || working || !library.worksheet.length} onClick={reviewForIssue}>Review quote for issue</button></div>
-    {currentReview && <div className="price-review" aria-label="Quote issue review"><QuoteSummary quote={currentReview} hideTotals={!!(library.escalations?.length || library.adjustments || sealCurrency)} />
+    {currentReview && <div className="price-review" aria-label="Quote issue review"><QuoteSummary quote={currentReview} hideTotals={!linesAreTheTotal} />
       <h3>Approve and seal</h3>
       <p className="price-help">Issuing freezes one estimate total: escalation, then currency conversion, then discount, contingency and margin, then tax once. The approval, exclusions, revision and every factor used are sealed under a content hash.</p>
       {composedPreview && composedPreview.groups.map((g, i) => <BreakdownTable key={i} group={g} />)}
@@ -564,6 +567,7 @@ function QuoteSummary({ quote, hideTotals = false }: { quote: QuoteDraft; hideTo
     <div className="price-table-wrap"><table><thead><tr><th>Description</th><th className="price-scalar">Quantity</th><th className="price-scalar">Rate</th><th className="price-scalar">Amount</th></tr></thead><tbody>
       {quote.lines.map((line, i) => <tr key={i}><td>{line.description}</td><td className="price-scalar">{line.quantity} {line.unit}</td><td className="price-scalar">{line.rate}</td><td className="price-scalar">{line.currency} {line.amount}</td></tr>)}
     </tbody></table></div>
+    {hideTotals && !quote.seal && <p className="price-help" data-lines-only>These are the measured lines only. The total to approve is the estimate breakdown below.</p>}
     {!hideTotals && !quote.seal && quote.totals.length > 1 && <p className="price-help">Totals by tax treatment. These groups are not added together because the lines are taxed differently.</p>}
     {!hideTotals && !quote.seal && quote.totals.map((total, i) => <p key={i}><strong>{total.currency} {total.totalWithTax ?? total.amount}</strong> · {total.totalWithTax !== null ? `including ${total.currency} ${total.taxAmount} tax (subtotal ${total.amount})` : total.taxLabel}</p>)}
     {!!quote.materialCoverage?.lines.some(line => line.status !== "priced") && <details open><summary>Materials without a separate price</summary>

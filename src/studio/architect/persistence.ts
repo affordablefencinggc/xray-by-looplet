@@ -1,5 +1,6 @@
 ﻿import { isQuotaError } from "../../lib/storageErrors.ts";
 import { validateProject, emptyProject, type ArchitectProject } from "./model.ts";
+import { reportModuleSaveFailure, reportModuleSaved } from "../persistence/moduleSaveStatus.ts";
 export type StorageLike = Pick<Storage, "getItem" | "setItem">;
 export type ArchitectSession = {
   value: ArchitectProject;
@@ -34,6 +35,18 @@ export function saveArchitect(
   next: ArchitectProject,
   storage: StorageLike,
   recovery = false,
+): ArchitectSession {
+  const result = writeArchitect(session, next, storage, recovery);
+  // B-02: the header reads this, so a design that did not save is never shown as "Saved". A blocked session that was not attempted is not a write.
+  if (result.error && result !== session) reportModuleSaveFailure(session.value.id, "design", result.error);
+  else if (!result.error && !result.blocked) reportModuleSaved(result.value.id, "design");
+  return result;
+}
+function writeArchitect(
+  session: ArchitectSession,
+  next: ArchitectProject,
+  storage: StorageLike,
+  recovery: boolean,
 ): ArchitectSession {
   if (session.blocked && !recovery) return session;
   try {

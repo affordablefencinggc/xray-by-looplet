@@ -6,6 +6,8 @@
  * referenced original with its status (stored and matching its recorded identity, missing, not matching, or unreadable) and everything that
  * depends on it, so a missing file is known before the project is handed over, instead of the first one stopping a backup half-way.
  * The checks are the ones a backup applies to each original (projectBackup.ts), so a file reported present here is one a backup will accept.
+ * "Matching its recorded identity" includes the bytes: they are hashed here and the digest must equal the stored record's SHA-256 and, when
+ * the project records one, the project's (review finding 5, 2026-10-29: comparing the recorded fields alone let replaced bytes pass).
  */
 import type { FencingJob } from "./domain.ts";
 import type { ProjectStoredPlanContent } from "./documentContract.ts";
@@ -20,6 +22,16 @@ export type ReferencedFile = { kind: "plan" | "photo"; id: string; name: string;
 export type ReferencedFilesReport = { projectId: string; entries: ReferencedFile[]; missing: ReferencedFile[]; summary: string };
 
 const plural = (n: number, one: string, many = one + "s") => `${n} ${n === 1 ? one : many}`;
+/** SHA-256 of the stored bytes. Without secure hashing it throws, so the file is reported unreadable, never present on a guess. */
+async function sha256Hex(bytes: ArrayBuffer): Promise<string> {
+  if (!globalThis.crypto?.subtle) throw Error("SHA-256 is unavailable in this browser.");
+  return [...new Uint8Array(await globalThis.crypto.subtle.digest("SHA-256", bytes))].map((n) => n.toString(16).padStart(2, "0")).join("");
+}
+/** The bytes hash to the stored record's SHA-256 and, when the project records one, to the project's. */
+const bytesMatch = async (bytes: ArrayBuffer, stored: string, recorded: string | null) => {
+  const actual = await sha256Hex(bytes);
+  return actual === stored && (recorded === null || actual === recorded);
+};
 const problem = (f: ReferencedFile) => `${f.name} ${f.status === "missing" ? "is missing" : f.status === "mismatch" ? "does not match its recorded identity" : "could not be read"}`;
 
 function planUsers(job: FencingJob, id: string): string[] {
@@ -55,6 +67,7 @@ export async function checkReferencedFiles(job: FencingJob, ports: ReferencedFil
       status = !content ? "missing"
         : content.projectId !== job.id || content.documentId !== doc.id || content.name !== doc.name || content.kind !== doc.kind
           || (doc.sha256 !== null && content.sha256 !== doc.sha256) || !(content.bytes instanceof ArrayBuffer) || content.sizeBytes !== content.bytes.byteLength
+          || !(await bytesMatch(content.bytes, content.sha256, doc.sha256))
           ? "mismatch" : "present";
     } catch { status = "unreadable"; }
     entries.push({ kind: "plan", id: doc.id, name: doc.name, status, usedBy: planUsers(job, doc.id) });
@@ -63,7 +76,10 @@ export async function checkReferencedFiles(job: FencingJob, ports: ReferencedFil
     let status: ReferenceStatus;
     try {
       const content = await ports.photo(job.id, photo.id, photo);
-      status = !content ? "missing" : content.projectId !== job.id || content.id !== photo.id || (photo.sha256 !== null && content.sha256 !== photo.sha256) ? "mismatch" : "present";
+      status = !content ? "missing"
+        : content.projectId !== job.id || content.id !== photo.id || (photo.sha256 !== null && content.sha256 !== photo.sha256)
+          || !(content.bytes instanceof ArrayBuffer) || !(await bytesMatch(content.bytes, content.sha256, photo.sha256))
+          ? "mismatch" : "present";
     } catch { status = "unreadable"; }
     entries.push({ kind: "photo", id: photo.id, name: photo.name, status, usedBy: photoUsers(job, photo.id) });
   }

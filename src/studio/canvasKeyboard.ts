@@ -62,3 +62,52 @@ export function describeCursor(input: {
 }
 
 export const KEYBOARD_CANVAS_HELP = "With the plan focused: arrow keys move a cross-hair (Shift for larger steps, Alt for one pixel), Enter places a point there as a click would, Enter again finishes, Escape cancels.";
+
+/*
+ * U-05 on the Design plan. The cross-hair is a drawing point in millimetres, so zooming or panning keeps it on the same spot of the
+ * design. A key step is in screen pixels and becomes millimetres through the plan's current screen transform (the SVG's screen
+ * matrix: scale a, d and offset e, f), and the cross-hair never leaves the visible plan.
+ */
+export type PlanTransform = { a: number; d: number; e: number; f: number };
+export type PlanBox = { left: number; top: number; width: number; height: number };
+type PlanPoint = readonly [number, number];
+
+export function planToScreen(point: PlanPoint, m: PlanTransform): { clientX: number; clientY: number } {
+  return { clientX: m.a * point[0] + m.e, clientY: m.d * point[1] + m.f };
+}
+
+export function stepPlanPoint(point: PlanPoint | null, dx: number, dy: number, m: PlanTransform, box: PlanBox): [number, number] {
+  const on = point ? { x: m.a * point[0] + m.e - box.left, y: m.d * point[1] + m.f - box.top } : null;
+  const next = moveCursor(on, dx, dy, box);
+  return [(box.left + next.x - m.e) / m.a, (box.top + next.y - m.f) / m.d];
+}
+
+const DESIGN_SNAP_WORDS: Record<string, string> = {
+  endpoint: "an end point", midpoint: "a midpoint", center: "a centre", intersection: "an intersection",
+  perpendicular: "a perpendicular foot", tangent: "a tangent point", extension: "an extension line",
+};
+/** Millimetres to a tenth, without a trailing ".0": 1200 says "1200", 10.25 says "10.3". */
+const mm = (value: number) => String(Math.round(value * 10) / 10 || 0);
+
+/** What a screen reader hears (and the Design status bar shows) after each move or Enter on the Design plan. */
+export function describeDesignCursor(input: { point: PlanPoint; snapKind?: string | null; anchor?: PlanPoint | null; head?: string }): string {
+  const where = `Cross-hair at X ${mm(input.point[0])}, Y ${mm(input.point[1])} mm`;
+  const snap = input.snapKind ? `, snapped to ${DESIGN_SNAP_WORDS[input.snapKind] ?? "a point"}` : "";
+  const from = input.anchor ? `. ${mm(Math.hypot(input.point[0] - input.anchor[0], input.point[1] - input.anchor[1]))} mm from the last point` : "";
+  return `${input.head ? `${input.head} ` : ""}${where}${snap}${from}.`;
+}
+
+export type DesignPlacementState = { revision: number; anchor: PlanPoint | null; boundaryPoints: number; error: string | null; selection: string };
+
+/** What an Enter on the Design plan did, read from the state before and after it, so nothing is announced that did not happen. */
+export function designPlacementHead(tool: { name: string; selecting: boolean }, before: DesignPlacementState, after: DesignPlacementState, placedLength: number | null): string {
+  if (tool.selecting) return after.selection ? `Selected: ${after.selection}.` : "Nothing selected.";
+  if (after.revision > before.revision) return placedLength !== null ? `${tool.name} added, ${mm(placedLength)} mm long.` : `${tool.name} added.`;
+  if (after.boundaryPoints > before.boundaryPoints)
+    return `Boundary point ${after.boundaryPoints} placed.${after.boundaryPoints >= 3 ? " Enter again finishes the boundary." : ""}`;
+  if (after.anchor && !before.anchor) return "Start point placed.";
+  if (after.error) return `Not placed: ${after.error}`;
+  return "Nothing was placed.";
+}
+
+export const KEYBOARD_DESIGN_HELP = "With the plan focused: arrow keys move a cross-hair (Shift for larger steps, Alt for one pixel). Enter places a point there as a click would; in Select it selects what is under the cross-hair, and Shift+Enter adds it. Escape removes the cross-hair and ends the drawing in progress.";

@@ -1,0 +1,13 @@
+diff --git a/src/studio/industries/structural/structuralReport.ts b/src/studio/industries/structural/structuralReport.ts
+index 2e98a87f9..800e99ca5 100644
+--- a/src/studio/industries/structural/structuralReport.ts
++++ b/src/studio/industries/structural/structuralReport.ts
+@@ -65,7 +65,7 @@ function decimal(units: bigint, places: number): string {
+ function massCaseLine(massKg: string, gravityMPerS2: string): string {
+   const milli = (value: string) => BigInt(Math.round(Number(value) * 1000));
+   const product = milli(massKg) * milli(gravityMPerS2); // N in units of 1e-6, kN in units of 1e-9
+-  return `mass ${massKg} kg x gravity ${gravityMPerS2} m/s2 = ${decimal(product, 6)} N = ${decimal(product, 9)} kN`;
++  return `mass ${massKg} kg x gravity ${gravityMPerS2} m/s2 = ${decimal(product, 6)} N = ${decimal(product, 6)} kN`;
+ }
+ 
+ export function buildStructuralCalculationRecord(form: StructuralForm, result: StructuralFormResult) {

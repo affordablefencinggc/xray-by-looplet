@@ -1,0 +1,7 @@
+RED browser bytes-trusted a plan's stored bytes are not hashed (the code before this fix) -> I-10 bytes red run failed as expected at every viewport: desktop-1280x800: page.waitForFunction: Timeout 30000ms exceeded. || tablet-834x1112: page.waitForFunction: Timeout 30000ms exceeded.
+RED unit  a plan's stored bytes are not hashed -> bytes replaced by different bytes of the same length, under the same recorded SHA-256, are reported as not matching
+RED unit  a photo's stored bytes are not hashed -> a photo whose stored bytes were replaced under the same recorded SHA-256 is reported as not matching
+RED unit  the digest is compared with the project's hash only, not the stored record's -> a drawing with no SHA-256 in the project record is still hashed against its stored record
+RED unit  without secure hashing the bytes are taken as matching -> without secure hashing a stored file is reported as unreadable, never as present on a guess
+{"breaks":5,"red":5,"notRed":[]}
+exit=0

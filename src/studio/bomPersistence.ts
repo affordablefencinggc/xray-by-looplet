@@ -1,4 +1,5 @@
-import { isStorageFullFailure } from "../lib/storageFailure.ts";
+import { isStorageFullFailure, storeFailureText } from "../lib/storageFailure.ts";
+import { reportModuleSaveFailure, reportModuleSaved } from "./persistence/moduleSaveStatus.ts";
 import {
   BOM_STATE_SCHEMA,
   bomStateEnvelopeSchema,
@@ -32,6 +33,19 @@ export function bomStorageKey(jobId: string): string {
 }
 
 export function saveBomState(
+  stateInput: BomStateEnvelope,
+  storageInput?: BomStorageLike | null,
+): BomPersistenceWriteResult {
+  const result = writeBomState(stateInput, storageInput);
+  // B-02: the header reads this, so a bill of materials that did not save is never shown as "Saved".
+  const jobId = typeof stateInput?.jobId === "string" ? stateInput.jobId : null;
+  if (jobId) {
+    if (result.ok) reportModuleSaved(jobId, "bom");
+    else reportModuleSaveFailure(jobId, "bom", storeFailureText("The bill of materials", result));
+  }
+  return result;
+}
+function writeBomState(
   stateInput: BomStateEnvelope,
   storageInput?: BomStorageLike | null,
 ): BomPersistenceWriteResult {

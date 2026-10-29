@@ -1,0 +1,151 @@
+{
+  "schema": "xray.b02.module-save-status/v1",
+  "baseUrl": "http://127.0.0.1:8126/",
+  "mode": "green",
+  "startedAt": "2026-10-29T11:53:35.830Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "d03bef030a4b61eb1cad8d3a9577cf176230cdc4",
+    "subject": "test(b02): the module save status tests live in ownerJourney.test.ts (beside the other save chip tests), so persistence.test.ts is back as it was and X-02 is not expired # checkpoint: b02-h0b",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "found": {
+        "start": {
+          "label": "Saved on this device",
+          "state": "saved",
+          "title": "Project record saved on this device. Every change is saved as you make it."
+        },
+        "designBefore": {
+          "stored": false
+        },
+        "filled": {
+          "keys": 15,
+          "bytes": 5239488
+        },
+        "designError": "Design was not saved: this browser's storage is full. Your stored design is unchanged. Free some space (for example delete old projects or backups) and try again. x",
+        "designAfterFailure": {
+          "stored": false
+        },
+        "jobUnchanged": true,
+        "whileFull": {
+          "label": "Not saved: needs attention (the design)",
+          "state": "error",
+          "title": "The project record is saved, but the design was not: Design was not saved: this browser's storage is full. Your stored design is unchanged. Free some space (for example delete old projects or backups) and try again."
+        },
+        "designAfterRecovery": {
+          "stored": true,
+          "walls": 5,
+          "bytes": 5779
+        },
+        "afterRecovery": {
+          "label": "Saved on this device",
+          "state": "saved",
+          "title": "Project record saved on this device. Every change is saved as you make it."
+        }
+      },
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "found": {
+        "start": {
+          "label": "Saved on this device",
+          "state": "saved",
+          "title": "Project record saved on this device. Every change is saved as you make it."
+        },
+        "designBefore": {
+          "stored": false
+        },
+        "filled": {
+          "keys": 15,
+          "bytes": 5239488
+        },
+        "designError": "Design was not saved: this browser's storage is full. Your stored design is unchanged. Free some space (for example delete old projects or backups) and try again. x",
+        "designAfterFailure": {
+          "stored": false
+        },
+        "jobUnchanged": true,
+        "whileFull": {
+          "label": "Not saved: needs attention (the design)",
+          "state": "error",
+          "title": "The project record is saved, but the design was not: Design was not saved: this browser's storage is full. Your stored design is unchanged. Free some space (for example delete old projects or backups) and try again."
+        },
+        "designAfterRecovery": {
+          "stored": true,
+          "walls": 5,
+          "bytes": 5779
+        },
+        "afterRecovery": {
+          "label": "Saved on this device",
+          "state": "saved",
+          "title": "Project record saved on this device. Every change is saved as you make it."
+        }
+      },
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "storage full: the design did not save and the header says Not saved, naming the design",
+      "file": "runs/desktop-1280x800/01-design-not-saved-header-says-so.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 113729,
+      "sha256": "2415f55ca38fd24465bb641c7bdf66f778369b59eaedd31383f05a74bdc1e67d"
+    },
+    {
+      "kind": "storage free again: the design saved and the header says Saved on this device",
+      "file": "runs/desktop-1280x800/02-design-saved-header-saved.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 126294,
+      "sha256": "e0a8c9cf5c1f76b53c6193cecb5c543ffb1919b665218b747ebea96f6c80e59b"
+    },
+    {
+      "kind": "storage full: the design did not save and the header says Not saved, naming the design",
+      "file": "runs/tablet-834x1112/01-design-not-saved-header-says-so.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 112475,
+      "sha256": "3af6b174e051ee92411c22ab1a862fa587fff15c8f5fc06ece3cf4e52f78bf53"
+    },
+    {
+      "kind": "storage free again: the design saved and the header says Saved on this device",
+      "file": "runs/tablet-834x1112/02-design-saved-header-saved.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 128785,
+      "sha256": "e1937f830fd5ccc6a61b4941338a9ee0e9b0329701e6e1af7c1ebfc1ad6f391a"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "finishedAt": "2026-10-29T11:54:06.612Z"
+}
