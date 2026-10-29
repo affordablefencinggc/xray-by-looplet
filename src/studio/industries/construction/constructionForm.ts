@@ -7,6 +7,7 @@ import { checkDailySiteReports } from "./dailySiteReport.ts";
 import { checkOfflinePackage } from "./offlinePackage.ts";
 import { checkPunchList } from "./punchList.ts";
 import { checkSyncConflicts } from "./syncConflicts.ts";
+import { fieldSectionLabel } from "./fieldSections.ts";
 import { checkTemporaryWorksAndLifts } from "./temporaryWorksAndLifts.ts";
 import { summariseTimesheets } from "./crewTimesheets.ts";
 import { checkDeliveryReceiving } from "./deliveryReceiving.ts";
@@ -36,15 +37,18 @@ const rfiForm = z.object({
 }).strict();
 
 const submittalForm = z.object({ submittalId: text, title: text, reviewRoute: text, reviewDueOn: text }).strict();
-const submissionForm = z.object({ submittalId: text, revisionNumber: text, submittedOn: text, fileSha256: text }).strict();
+// supportingEntryId links a submission's file to an entry of the project's supporting documents; empty means typed.
+const submissionForm = z.object({ submittalId: text, revisionNumber: text, submittedOn: text, fileSha256: text, supportingEntryId: text.default("") }).strict();
 const reviewForm = z.object({
   submittalId: text, revisionNumber: text, reviewer: text, reviewedOn: text,
   outcome: z.enum(["approved", "approved-as-noted", "revise-and-resubmit", "rejected"]),
 }).strict();
 
+// releaseRecordEntryId rests a hold point's release on an inspection record in the project's supporting documents; empty means
+// the release is typed only. Older drafts open without records.
 const itpStepForm = z.object({
   stepId: text, description: text, kind: z.enum(["hold", "witness", "surveillance"]),
-  completedAt: text, completedBy: text, releasedBy: text, releasedAt: text,
+  completedAt: text, completedBy: text, releasedBy: text, releasedAt: text, releaseRecordEntryId: text.default(""),
 }).strict();
 
 const asBuiltSourceForm = z.object({ drawingId: text, revision: text, objectIds: text }).strict();
@@ -71,13 +75,16 @@ const deliveryInvoiceLineForm = z.object({ invoiceNumber: text, itemCode: text, 
 const timesheetEntryForm = z.object({ entryId: text, worker: text, workDate: text, costCode: text, hours: text, approvedBy: text.default(""), approvedOn: text.default("") }).strict();
 const timesheetOutputForm = z.object({ costCode: text, unit: text, installedQty: text, takeoffItemId: text.default("") }).strict();
 
+// permitEntryId rests a permit on its document in the project's supporting documents; evidencePhotoId closes an observation with
+// a photo stored in the project. Empty means typed; older drafts open typed.
 const safetyPermitForm = z.object({
   permitId: text, permitType: text, holder: text, validFrom: text, validTo: text, conditions: text, acknowledgedConditions: text, issuedBy: text,
+  permitEntryId: text.default(""),
 }).strict();
 const safetyWorkForm = z.object({ workId: text, description: text, workDate: text, requiredPermitTypes: text }).strict();
 const safetyObservationForm = z.object({
   observationId: text, raisedOn: text, raisedBy: text, severity: z.enum(["low", "medium", "high"]), description: text,
-  correctiveActionDueOn: text, closedOn: text, closedBy: text, evidenceSha256: text,
+  correctiveActionDueOn: text, closedOn: text, closedBy: text, evidenceSha256: text, evidencePhotoId: text.default(""),
 }).strict();
 
 // takeoffItemId links a contract item to one of the project's takeoff items (its measured evidence). Empty means not
@@ -99,6 +106,19 @@ const offlineExpectedForm = z.object({ itemId: text, sha256: text }).strict();
 
 const syncServerForm = z.object({ recordId: text, version: text, sha256: text }).strict();
 const syncPushForm = z.object({ device: text, recordId: text, baseVersion: text, sha256: text, editedAt: text }).strict();
+// F-14: a field copy's state on this device. Each section's SHA-256 as the copy was taken; copies kept when a section was
+// replaced or changed differently on both devices (never deleted); and each exchange of copies.
+const fieldPrintForm = z.object({ sectionId: text, sha256: text }).strict();
+const fieldCopyOfForm = z.object({ copyId: text, takenAt: text, takenBy: text, base: z.array(fieldPrintForm).max(100) }).strict();
+const fieldKeptForm = z.object({
+  keptId: text, sectionId: text, state: z.enum(["awaiting-review", "chosen", "not-chosen", "before-field-copy"]),
+  from: text, keptAt: text, resolvedAt: text.default(""), value: z.string().max(1_000_000),
+}).strict();
+const fieldExchangeForm = z.object({
+  at: text, kind: z.enum(["saved-copy", "saved-return", "opened", "brought-back"]), from: text, copyId: text,
+  taken: z.array(text).max(100), kept: z.array(text).max(100), same: z.array(text).max(100), conflicts: z.array(text).max(100),
+  prints: z.array(fieldPrintForm).max(100).default([]),
+}).strict();
 
 const dsrReportForm = z.object({
   reportId: text, siteId: text, reportDate: text, authorName: text, authorRole: text, createdAt: text, weatherConditions: text, weatherHoursLost: text,
@@ -106,13 +126,17 @@ const dsrReportForm = z.object({
 const dsrLabourForm = z.object({ reportId: text, trade: text, workers: text, hoursEach: text }).strict();
 const dsrPlantForm = z.object({ reportId: text, item: text, hours: text }).strict();
 const dsrWorkForm = z.object({ reportId: text, description: text, locationRef: text }).strict();
-const dsrAttachmentForm = z.object({ reportId: text, attachmentId: text, fileName: text, sha256: text, authorName: text, capturedAt: text }).strict();
+// photoId links an attachment to a photo stored in the project; empty means typed. Older drafts open typed.
+const dsrAttachmentForm = z.object({ reportId: text, attachmentId: text, fileName: text, sha256: text, authorName: text, capturedAt: text, photoId: text.default("") }).strict();
 
+// sourceDocumentId and markupEntityKey locate a task by a mark drawn on a drawing issue in the project's register; photoId links
+// evidence to a photo stored in the project. Empty means typed; older drafts open typed.
 const punchTaskForm = z.object({
   taskId: text, title: text, area: text, planX: text, planY: text, assignee: text, dueDate: text,
   status: z.enum(["open", "in-progress", "closed"]), closedBy: text, closedAt: text,
+  sourceDocumentId: text.default(""), markupEntityKey: text.default(""),
 }).strict();
-const punchEvidenceForm = z.object({ taskId: text, attachmentId: text, sha256: text, authorName: text, capturedAt: text }).strict();
+const punchEvidenceForm = z.object({ taskId: text, attachmentId: text, sha256: text, authorName: text, capturedAt: text, photoId: text.default("") }).strict();
 
 export const constructionFormSchema = z.object({
   asOf: text,
@@ -136,6 +160,16 @@ export const constructionFormSchema = z.object({
   offlineRequired: z.array(offlineRequiredForm).max(20000).default([]),
   offlineBundled: z.array(offlineBundledForm).max(20000).default([]),
   offlineExpected: z.array(offlineExpectedForm).max(20000).default([]),
+  // From the project: the required list is the project's current drawings and confirmed documents, and what is held is what this
+  // device's own storage held when it was last checked. Older drafts open typed.
+  offlineFromProject: z.boolean().default(false),
+  offlineDeviceCheckedAt: text.default(""),
+  offlineDeviceCopies: z.array(z.object({ documentId: text, sha256: text, sizeBytes: text }).strict()).max(20000).default([]),
+  // F-14: this device's own name and field-copy state; none of it travels in a copy. Older drafts open without it.
+  fieldDeviceName: text.default(""),
+  fieldCopyOf: fieldCopyOfForm.nullable().default(null),
+  fieldKept: z.array(fieldKeptForm).max(2000).default([]),
+  fieldExchanges: z.array(fieldExchangeForm).max(2000).default([]),
   twItems: z.array(twItemForm).max(5000).default([]),
   twCranes: z.array(twCraneForm).max(500).default([]),
   twChart: z.array(twChartForm).max(20000).default([]),
@@ -175,9 +209,9 @@ export const createEmptyConstructionRfi = (): ConstructionRfiForm => ({
   status: "open", answeredBy: "", answeredOn: "", responseText: "", closedOn: "", sourceDocumentId: "",
 });
 export const createEmptyConstructionSubmittal = (): ConstructionForm["submittals"][number] => ({ submittalId: "", title: "", reviewRoute: "", reviewDueOn: "" });
-export const createEmptyConstructionSubmission = (): ConstructionForm["submissions"][number] => ({ submittalId: "", revisionNumber: "", submittedOn: "", fileSha256: "" });
+export const createEmptyConstructionSubmission = (): ConstructionForm["submissions"][number] => ({ submittalId: "", revisionNumber: "", submittedOn: "", fileSha256: "", supportingEntryId: "" });
 export const createEmptyConstructionReview = (): ConstructionForm["reviews"][number] => ({ submittalId: "", revisionNumber: "", reviewer: "", reviewedOn: "", outcome: "approved" });
-export const createEmptyConstructionItpStep = (): ConstructionForm["itpSteps"][number] => ({ stepId: "", description: "", kind: "surveillance", completedAt: "", completedBy: "", releasedBy: "", releasedAt: "" });
+export const createEmptyConstructionItpStep = (): ConstructionForm["itpSteps"][number] => ({ stepId: "", description: "", kind: "surveillance", completedAt: "", completedBy: "", releasedBy: "", releasedAt: "", releaseRecordEntryId: "" });
 export const createEmptyConstructionAsBuiltSource = (): ConstructionForm["asBuiltSources"][number] => ({ drawingId: "", revision: "", objectIds: "" });
 export const createEmptyConstructionAsBuiltRedline = (): ConstructionForm["asBuiltRedlines"][number] => ({
   redlineId: "", drawingId: "", revision: "", change: "add", targetObjectId: "", fromX: "", fromY: "", toX: "", toY: "", capturedBy: "", capturedAt: "", note: "",
@@ -193,9 +227,9 @@ export const createEmptyConstructionDeliveryInvoice = (): ConstructionForm["deli
 export const createEmptyConstructionDeliveryInvoiceLine = (): ConstructionForm["deliveryInvoiceLines"][number] => ({ invoiceNumber: "", itemCode: "", unit: "", qty: "" });
 export const createEmptyConstructionTimesheetEntry = (): ConstructionForm["timesheetEntries"][number] => ({ entryId: "", worker: "", workDate: "", costCode: "", hours: "", approvedBy: "", approvedOn: "" });
 export const createEmptyConstructionTimesheetOutput = (): ConstructionForm["timesheetOutputs"][number] => ({ costCode: "", unit: "", installedQty: "", takeoffItemId: "" });
-export const createEmptyConstructionSafetyPermit = (): ConstructionForm["safetyPermits"][number] => ({ permitId: "", permitType: "", holder: "", validFrom: "", validTo: "", conditions: "", acknowledgedConditions: "", issuedBy: "" });
+export const createEmptyConstructionSafetyPermit = (): ConstructionForm["safetyPermits"][number] => ({ permitId: "", permitType: "", holder: "", validFrom: "", validTo: "", conditions: "", acknowledgedConditions: "", issuedBy: "", permitEntryId: "" });
 export const createEmptyConstructionSafetyWork = (): ConstructionForm["safetyWork"][number] => ({ workId: "", description: "", workDate: "", requiredPermitTypes: "" });
-export const createEmptyConstructionSafetyObservation = (): ConstructionForm["safetyObservations"][number] => ({ observationId: "", raisedOn: "", raisedBy: "", severity: "low", description: "", correctiveActionDueOn: "", closedOn: "", closedBy: "", evidenceSha256: "" });
+export const createEmptyConstructionSafetyObservation = (): ConstructionForm["safetyObservations"][number] => ({ observationId: "", raisedOn: "", raisedBy: "", severity: "low", description: "", correctiveActionDueOn: "", closedOn: "", closedBy: "", evidenceSha256: "", evidencePhotoId: "" });
 export const createEmptyConstructionClaimItem = (): ConstructionForm["claimItems"][number] => ({ itemCode: "", unit: "", contractQty: "", rate: "", takeoffItemId: "" });
 export const createEmptyConstructionClaim = (): ConstructionForm["claims"][number] => ({ claimNumber: "", periodEnd: "" });
 export const createEmptyConstructionClaimLine = (): ConstructionForm["claimLines"][number] => ({ claimNumber: "", itemCode: "", cumulativeQty: "" });
@@ -212,9 +246,9 @@ export const createEmptyConstructionDsrReport = (): ConstructionForm["dsrReports
 export const createEmptyConstructionDsrLabour = (): ConstructionForm["dsrLabour"][number] => ({ reportId: "", trade: "", workers: "", hoursEach: "" });
 export const createEmptyConstructionDsrPlant = (): ConstructionForm["dsrPlant"][number] => ({ reportId: "", item: "", hours: "" });
 export const createEmptyConstructionDsrWork = (): ConstructionForm["dsrWork"][number] => ({ reportId: "", description: "", locationRef: "" });
-export const createEmptyConstructionDsrAttachment = (): ConstructionForm["dsrAttachments"][number] => ({ reportId: "", attachmentId: "", fileName: "", sha256: "", authorName: "", capturedAt: "" });
-export const createEmptyConstructionPunchTask = (): ConstructionForm["punchTasks"][number] => ({ taskId: "", title: "", area: "", planX: "", planY: "", assignee: "", dueDate: "", status: "open", closedBy: "", closedAt: "" });
-export const createEmptyConstructionPunchEvidence = (): ConstructionForm["punchEvidence"][number] => ({ taskId: "", attachmentId: "", sha256: "", authorName: "", capturedAt: "" });
+export const createEmptyConstructionDsrAttachment = (): ConstructionForm["dsrAttachments"][number] => ({ reportId: "", attachmentId: "", fileName: "", sha256: "", authorName: "", capturedAt: "", photoId: "" });
+export const createEmptyConstructionPunchTask = (): ConstructionForm["punchTasks"][number] => ({ taskId: "", title: "", area: "", planX: "", planY: "", assignee: "", dueDate: "", status: "open", closedBy: "", closedAt: "", sourceDocumentId: "", markupEntityKey: "" });
+export const createEmptyConstructionPunchEvidence = (): ConstructionForm["punchEvidence"][number] => ({ taskId: "", attachmentId: "", sha256: "", authorName: "", capturedAt: "", photoId: "" });
 export const createEmptyConstructionForm = (): ConstructionForm => ({
   asOf: "",
   currentRevisions: [],
@@ -236,6 +270,9 @@ export const createEmptyConstructionForm = (): ConstructionForm => ({
   offlineRequired: [],
   offlineBundled: [],
   offlineExpected: [],
+  offlineFromProject: false,
+  offlineDeviceCheckedAt: "",
+  offlineDeviceCopies: [],
   twItems: [],
   twCranes: [],
   twChart: [],
@@ -262,6 +299,10 @@ export const createEmptyConstructionForm = (): ConstructionForm => ({
   itpPlanId: "",
   itpReleasers: "",
   itpSteps: [],
+  fieldDeviceName: "",
+  fieldCopyOf: null,
+  fieldKept: [],
+  fieldExchanges: [],
   calculated: false,
 });
 
@@ -434,20 +475,106 @@ export type ConstructionAsBuiltResult = Omit<ReturnType<typeof checkAsBuiltMarku
   links: ConstructionRedlineLink[];
 };
 
+/** A photo stored in the project, as used for a report attachment or a task's closing evidence. */
+export type ConstructionStoredPhoto = { photoId: string; name: string; sha256: string; capturedAt: string };
+export type ConstructionDsrResult = Omit<ReturnType<typeof checkDailySiteReports>, "issues"> & {
+  issues: Array<ReturnType<typeof checkDailySiteReports>["issues"][number] | { kind: "attachment-photo-missing"; reportId: string; photoId: string; name: string }>;
+  photos: Array<ConstructionStoredPhoto & { reportId: string }>;
+};
+export type ConstructionPunchLocation = {
+  taskId: string; documentId: string; drawingLabel: string; revisionLabel: string; revisionStatus: "current" | "superseded" | "needs-review";
+  fileName: string | null; mark: { key: string; label: string }; point: { x: number; y: number };
+};
+export type ConstructionPunchBindingIssue =
+  | { kind: "punch-revision-missing"; taskId: string; documentId: string }
+  | { kind: "punch-mark-missing"; taskId: string; markupEntityKey: string }
+  | { kind: "punch-location-superseded"; taskId: string; drawingLabel: string; revisionLabel: string }
+  | { kind: "evidence-photo-missing"; taskId: string; photoId: string; name: string };
+export type ConstructionPunchResult = Omit<ReturnType<typeof checkPunchList>, "issues"> & {
+  issues: Array<ReturnType<typeof checkPunchList>["issues"][number] | ConstructionPunchBindingIssue>;
+  locations: ConstructionPunchLocation[];
+  photos: Array<ConstructionStoredPhoto & { taskId: string }>;
+};
+
+/** A submission's file as read from the project's supporting documents. */
+export type ConstructionSubmissionFile = { submittalId: string; revisionNumber: number; entryId: string; title: string; fileName: string | null; sha256: string };
+export type ConstructionSubmittalResult = Omit<ReturnType<typeof checkSubmittalRegister>, "issues"> & {
+  issues: Array<ReturnType<typeof checkSubmittalRegister>["issues"][number]
+    | { kind: "submission-file-missing"; submittalId: string; revisionNumber: number; entryId: string }
+    | { kind: "submission-file-changed"; submittalId: string; revisionNumber: number; title: string }>;
+  files: ConstructionSubmissionFile[];
+};
+
+/** A hold point's release record, as read from the project's supporting documents. */
+export type ConstructionReleaseRecord = { stepId: string; entryId: string; title: string | null; fileName: string | null; sha256: string | null; status: "confirmed" | "not-confirmed" | "file-changed" | "missing" };
+export type ConstructionItpBindingIssue =
+  | { kind: "release-record-not-confirmed"; stepId: string; title: string }
+  | { kind: "release-record-file-changed"; stepId: string; title: string }
+  | { kind: "release-record-missing"; stepId: string; entryId: string };
+export type ConstructionItpResult = Omit<ReturnType<typeof checkInspectionTestPlan>, "issues"> & {
+  issues: Array<ReturnType<typeof checkInspectionTestPlan>["issues"][number] | ConstructionItpBindingIssue>;
+  releaseRecords: ConstructionReleaseRecord[];
+};
+
+/** A permit's document as read from the project's supporting documents. */
+export type ConstructionPermitDocument = { permitId: string; entryId: string; title: string | null; fileName: string | null; sha256: string | null; status: "confirmed" | "not-confirmed" | "file-changed" | "missing" };
+export type ConstructionSafetyBindingIssue =
+  | { kind: "permit-document-not-confirmed"; permitId: string; title: string }
+  | { kind: "permit-document-file-changed"; permitId: string; title: string }
+  | { kind: "permit-document-missing"; permitId: string; entryId: string }
+  | { kind: "observation-photo-missing"; observationId: string; photoId: string };
+export type ConstructionSafetyResult = Omit<ReturnType<typeof checkSiteSafety>, "issues"> & {
+  issues: Array<ReturnType<typeof checkSiteSafety>["issues"][number] | ConstructionSafetyBindingIssue>;
+  permitDocuments: ConstructionPermitDocument[];
+  observationPhotos: Array<{ observationId: string; photoId: string; name: string; sha256: string }>;
+};
+
+/** One file the crew needs offline, read from the project's records. */
+export type OfflineProjectItem = { itemId: string; kind: "drawing" | "checklist"; revision: string; documentId: string; sha256: string; fileName: string | null };
+export type ConstructionOfflineBindingIssue =
+  | { kind: "offline-not-on-device"; itemId: string; itemKind: "drawing" | "checklist"; revision: string }
+  | { kind: "offline-device-not-checked" }
+  | { kind: "offline-drawing-unconfirmed"; itemId: string };
+export type ConstructionOfflineResult = Omit<ReturnType<typeof checkOfflinePackage>, "issues"> & {
+  issues: Array<ReturnType<typeof checkOfflinePackage>["issues"][number] | ConstructionOfflineBindingIssue>;
+  deviceCheck: { checkedAt: string; items: Array<{ itemId: string; kind: "drawing" | "checklist"; revision: string; fileName: string | null; onDevice: boolean }> } | null;
+};
+
+/** The current issue of every drawing in the project's register and every supporting document confirmed current there. */
+export function offlineProjectItems(records: IndustryProjectRecords): OfflineProjectItem[] {
+  const drawings = records.drawings.flatMap((drawing) => {
+    const current = drawing.revisions.find((revision) => revision.documentId === drawing.currentDocumentId && revision.status === "current");
+    return current ? [{ itemId: drawing.label, kind: "drawing" as const, revision: projectRevisionLabel(current), documentId: current.documentId, sha256: current.sha256, fileName: current.fileName }] : [];
+  });
+  const documents = records.supportingDocuments.filter((entry) => entry.reviewState === "confirmed-current").map((entry) => ({
+    itemId: entry.title, kind: "checklist" as const, revision: "as registered", documentId: entry.documentId, sha256: entry.sha256, fileName: entry.fileName,
+  }));
+  return [...drawings, ...documents];
+}
+
+export type ConstructionFieldCopiesResult = {
+  fieldCopyOf: ConstructionForm["fieldCopyOf"];
+  lastExchange: ConstructionForm["fieldExchanges"][number] | null;
+  awaiting: Array<{ keptId: string; sectionId: string; sectionLabel: string; from: string; keptAt: string }>;
+  keptCount: number;
+  issues: Array<{ kind: "field-conflict-awaiting"; sectionLabel: string; from: string }>;
+};
+
 export type ConstructionFormResult = {
   rfiRegister: ConstructionRfiResult | null;
-  submittalRegister: ReturnType<typeof checkSubmittalRegister> | null;
-  inspectionTestPlan: ReturnType<typeof checkInspectionTestPlan> | null;
+  submittalRegister: ConstructionSubmittalResult | null;
+  inspectionTestPlan: ConstructionItpResult | null;
   asBuiltMarkup: ConstructionAsBuiltResult | null;
   deliveryReceiving: ReturnType<typeof checkDeliveryReceiving> | null;
   crewTimesheets: ConstructionTimesheetResult | null;
-  siteSafety: ReturnType<typeof checkSiteSafety> | null;
+  siteSafety: ConstructionSafetyResult | null;
   progressClaims: ConstructionClaimsResult | null;
   temporaryWorksAndLifts: ConstructionTemporaryWorksResult | null;
-  offlinePackage: ReturnType<typeof checkOfflinePackage> | null;
+  offlinePackage: ConstructionOfflineResult | null;
   syncConflicts: ReturnType<typeof checkSyncConflicts> | null;
-  dailySiteReports: ReturnType<typeof checkDailySiteReports> | null;
-  punchList: ReturnType<typeof checkPunchList> | null;
+  fieldCopies: ConstructionFieldCopiesResult | null;
+  dailySiteReports: ConstructionDsrResult | null;
+  punchList: ConstructionPunchResult | null;
 };
 
 /** Run every check the user has entered inputs for. A worksheet with nothing entered reports nothing rather
@@ -519,9 +646,11 @@ export function calculateConstructionForm(form: unknown, records: IndustryProjec
     return { ...checked, issues: [...bindingIssues, ...checked.issues], links };
   };
   const submittalRows = parsed.submittals.filter((entry) => !rowIsBlank([entry.submittalId, entry.title, entry.reviewRoute, entry.reviewDueOn]));
-  const submissionRows = parsed.submissions.filter((entry) => !rowIsBlank([entry.submittalId, entry.revisionNumber, entry.submittedOn, entry.fileSha256]));
+  const submissionRows = parsed.submissions.filter((entry) => !rowIsBlank([entry.submittalId, entry.revisionNumber, entry.submittedOn, entry.fileSha256, entry.supportingEntryId]));
   const reviewRows = parsed.reviews.filter((entry) => !rowIsBlank([entry.submittalId, entry.revisionNumber, entry.reviewer, entry.reviewedOn]));
-  const submittalRegister = (): ReturnType<typeof checkSubmittalRegister> | null => {
+  const submittalRegister = (): ConstructionSubmittalResult | null => {
+    const fileIssues: ConstructionSubmittalResult["issues"] = [];
+    const submissionFiles: ConstructionSubmissionFile[] = [];
     if (submittalRows.length === 0 && submissionRows.length === 0 && reviewRows.length === 0 && parsed.submittalAsOf.trim() === "") return null;
     if (submittalRows.length === 0) throw Error("Submittal register: enter at least one submittal.");
     const ids = submittalRows.map((entry, index) => requiredText(entry.submittalId, `Submittal ${index + 1} id`));
@@ -540,7 +669,7 @@ export function calculateConstructionForm(form: unknown, records: IndustryProjec
       const found = submissionRows.some((submission) => submission.submittalId.trim() === id && submission.revisionNumber.trim() !== "" && Number(submission.revisionNumber.trim()) === revision);
       if (!found) throw Error(`Review ${index + 1}: ${id} has no submission with revision ${revision}.`);
     });
-    return checkSubmittalRegister({
+    const submittalChecked = checkSubmittalRegister({
       asOf: dateFrom(parsed.submittalAsOf, "Submittal register as-of date"),
       submittals: submittalRows.map((entry, index) => {
         const label = `Submittal ${index + 1}`;
@@ -558,7 +687,14 @@ export function calculateConstructionForm(form: unknown, records: IndustryProjec
           submissions: submissions.map((submission) => {
             const n = submissionRows.indexOf(submission) + 1;
             const revisionNumber = revisionFrom(submission.revisionNumber, `Submission ${n} revision`);
-            const hash = submission.fileSha256.trim();
+            // A linked file is read by the fingerprint the project holds for it; a file gone from the project falls back to the
+            // fingerprint stored when it was linked, and either problem is said.
+            const entryId = submission.supportingEntryId.trim();
+            const file = entryId === "" ? null : records.supportingDocuments.find((candidate) => candidate.entryId === entryId) ?? null;
+            if (entryId !== "" && !file) fileIssues.push({ kind: "submission-file-missing", submittalId: ids[index], revisionNumber, entryId });
+            if (file && !file.fileMatches) fileIssues.push({ kind: "submission-file-changed", submittalId: ids[index], revisionNumber, title: file.title });
+            if (file) submissionFiles.push({ submittalId: ids[index], revisionNumber, entryId, title: file.title, fileName: file.fileName, sha256: file.sha256 });
+            const hash = file ? file.sha256 : submission.fileSha256.trim();
             if (!/^[a-f0-9]{64}$/.test(hash)) throw Error(`Submission ${n} file fingerprint: enter the 64-character lowercase hex SHA-256 of the file.`);
             return {
               revisionNumber,
@@ -573,22 +709,38 @@ export function calculateConstructionForm(form: unknown, records: IndustryProjec
         };
       }),
     });
+    return { ...submittalChecked, issues: [...submittalChecked.issues, ...fileIssues], files: submissionFiles };
   };
-  const itpRows = parsed.itpSteps.filter((entry) => !rowIsBlank([entry.stepId, entry.description, entry.completedAt, entry.completedBy, entry.releasedBy, entry.releasedAt]));
-  const inspectionTestPlan = (): ReturnType<typeof checkInspectionTestPlan> | null => {
+  const itpRows = parsed.itpSteps.filter((entry) => !rowIsBlank([entry.stepId, entry.description, entry.completedAt, entry.completedBy, entry.releasedBy, entry.releasedAt, entry.releaseRecordEntryId]));
+  const inspectionTestPlan = (): ConstructionItpResult | null => {
+    const releaseIssues: ConstructionItpBindingIssue[] = [];
+    const releaseRecords: ConstructionReleaseRecord[] = [];
     if (itpRows.length === 0 && parsed.itpPlanId.trim() === "" && parsed.itpReleasers.trim() === "") return null;
     if (itpRows.length === 0) throw Error("Inspection test plan: enter at least one step.");
     const releasers = parsed.itpReleasers.split(",").map((name) => name.trim()).filter((name) => name !== "");
     if (releasers.length === 0) throw Error("Inspection test plan people who may release a hold: enter at least one name, separated by commas.");
-    return checkInspectionTestPlan({
+    const itpChecked = checkInspectionTestPlan({
       planId: requiredText(parsed.itpPlanId, "Inspection test plan id"),
       authorisedReleasers: releasers,
       steps: itpRows.map((entry, index) => {
         const label = `Step ${index + 1}`;
         const completed = entry.completedAt.trim() !== "";
         if (!completed && entry.completedBy.trim() !== "") throw Error(`${label} completion time: enter the date and time with its time zone, like 2026-10-20T09:30:00+10:00.`);
-        const released = entry.releasedBy.trim() !== "" || entry.releasedAt.trim() !== "";
-        if (released && entry.kind !== "hold") throw Error(`${label}: only a hold point can be released. Set the type to hold, or clear the release.`);
+        const recordId = entry.releaseRecordEntryId.trim();
+        let released = entry.releasedBy.trim() !== "" || entry.releasedAt.trim() !== "";
+        if ((released || recordId !== "") && entry.kind !== "hold") throw Error(`${label}: only a hold point can be released. Set the type to hold, or clear the release.`);
+        // A release resting on an inspection record counts only while that record is confirmed current in the project's
+        // supporting documents and its file is unchanged; otherwise it is passed on as no release, so later work is held.
+        if (recordId !== "") {
+          const stepId = requiredText(entry.stepId, `${label} id`);
+          const found = records.supportingDocuments.find((candidate) => candidate.entryId === recordId) ?? null;
+          const status: ConstructionReleaseRecord["status"] = !found ? "missing" : !found.fileMatches ? "file-changed" : found.reviewState !== "confirmed-current" ? "not-confirmed" : "confirmed";
+          releaseRecords.push({ stepId, entryId: recordId, title: found?.title ?? null, fileName: found?.fileName ?? null, sha256: found?.sha256 ?? null, status });
+          if (status === "missing") releaseIssues.push({ kind: "release-record-missing", stepId, entryId: recordId });
+          if (status === "file-changed") releaseIssues.push({ kind: "release-record-file-changed", stepId, title: found!.title });
+          if (status === "not-confirmed") releaseIssues.push({ kind: "release-record-not-confirmed", stepId, title: found!.title });
+          if (status !== "confirmed") released = false;
+        }
         return {
           stepId: requiredText(entry.stepId, `${label} id`),
           description: requiredText(entry.description, `${label} description`),
@@ -598,6 +750,7 @@ export function calculateConstructionForm(form: unknown, records: IndustryProjec
         };
       }),
     });
+    return { ...itpChecked, issues: [...releaseIssues, ...itpChecked.issues], releaseRecords };
   };
   const asBuiltSourceRows = parsed.asBuiltSources.filter((entry) => !rowIsBlank([entry.drawingId, entry.revision, entry.objectIds]));
   const asBuiltRedlineRows = parsed.asBuiltRedlines.filter((entry) => !rowIsBlank([entry.redlineId, entry.drawingId, entry.revision, entry.targetObjectId, entry.fromX, entry.fromY, entry.toX, entry.toY, entry.capturedBy, entry.capturedAt, entry.note, entry.sourceDocumentId, entry.targetEntityKey, entry.markupEntityKey]));
@@ -841,16 +994,17 @@ export function calculateConstructionForm(form: unknown, records: IndustryProjec
       byCostCode: summary.byCostCode.map((row) => ({ ...row, installedFrom: installedFrom.get(row.costCode) ?? null })),
     };
   };
-  const permitRows = parsed.safetyPermits.filter((entry) => !rowIsBlank([entry.permitId, entry.permitType, entry.holder, entry.validFrom, entry.validTo, entry.conditions, entry.acknowledgedConditions, entry.issuedBy]));
+  const permitRows = parsed.safetyPermits.filter((entry) => !rowIsBlank([entry.permitId, entry.permitType, entry.holder, entry.validFrom, entry.validTo, entry.conditions, entry.acknowledgedConditions, entry.issuedBy, entry.permitEntryId]));
   const workRows = parsed.safetyWork.filter((entry) => !rowIsBlank([entry.workId, entry.description, entry.workDate, entry.requiredPermitTypes]));
-  const observationRows = parsed.safetyObservations.filter((entry) => !rowIsBlank([entry.observationId, entry.raisedOn, entry.raisedBy, entry.description, entry.correctiveActionDueOn, entry.closedOn, entry.closedBy, entry.evidenceSha256]));
+  const observationRows = parsed.safetyObservations.filter((entry) => !rowIsBlank([entry.observationId, entry.raisedOn, entry.raisedBy, entry.description, entry.correctiveActionDueOn, entry.closedOn, entry.closedBy, entry.evidenceSha256, entry.evidencePhotoId]));
   const semicolonList = (value: string) => value.split(";").map((part) => part.trim()).filter((part) => part !== "");
-  const siteSafety = (): ReturnType<typeof checkSiteSafety> | null => {
+  const siteSafety = (): ConstructionSafetyResult | null => {
+    const safetyIssues: ConstructionSafetyBindingIssue[] = [];
+    const permitDocuments: ConstructionPermitDocument[] = [];
+    const observationPhotos: ConstructionSafetyResult["observationPhotos"] = [];
     if (permitRows.length === 0 && workRows.length === 0 && observationRows.length === 0 && parsed.safetyAsOf.trim() === "") return null;
     if (permitRows.length === 0 && workRows.length === 0 && observationRows.length === 0) throw Error("Site safety: enter at least one permit, piece of work or observation.");
-    return checkSiteSafety({
-      asOf: dateFrom(parsed.safetyAsOf, "Site safety as-of date"),
-      permits: permitRows.map((entry, index) => {
+    const permits = permitRows.map((entry, index) => {
         const label = `Permit ${index + 1}`;
         const validFrom = dateFrom(entry.validFrom, `${label} valid from`);
         const validTo = dateFrom(entry.validTo, `${label} valid to`);
@@ -865,7 +1019,22 @@ export function calculateConstructionForm(form: unknown, records: IndustryProjec
           acknowledgedConditions: semicolonList(entry.acknowledgedConditions),
           issuedBy: requiredText(entry.issuedBy, `${label} issued by`),
         };
-      }),
+      });
+    // A permit resting on its document covers work only while that document is confirmed current and its file unchanged.
+    const coveringPermits = permits.filter((permit, index) => {
+      const entryId = permitRows[index].permitEntryId.trim();
+      if (entryId === "") return true;
+      const found = records.supportingDocuments.find((candidate) => candidate.entryId === entryId) ?? null;
+      const status: ConstructionPermitDocument["status"] = !found ? "missing" : !found.fileMatches ? "file-changed" : found.reviewState !== "confirmed-current" ? "not-confirmed" : "confirmed";
+      permitDocuments.push({ permitId: permit.permitId, entryId, title: found?.title ?? null, fileName: found?.fileName ?? null, sha256: found?.sha256 ?? null, status });
+      if (status === "missing") safetyIssues.push({ kind: "permit-document-missing", permitId: permit.permitId, entryId });
+      if (status === "file-changed") safetyIssues.push({ kind: "permit-document-file-changed", permitId: permit.permitId, title: found!.title });
+      if (status === "not-confirmed") safetyIssues.push({ kind: "permit-document-not-confirmed", permitId: permit.permitId, title: found!.title });
+      return status === "confirmed";
+    });
+    const safetyChecked = checkSiteSafety({
+      asOf: dateFrom(parsed.safetyAsOf, "Site safety as-of date"),
+      permits: coveringPermits,
       work: workRows.map((entry, index) => {
         const label = `Work ${index + 1}`;
         return {
@@ -877,9 +1046,15 @@ export function calculateConstructionForm(form: unknown, records: IndustryProjec
       }),
       observations: observationRows.map((entry, index) => {
         const label = `Observation ${index + 1}`;
-        const closing = entry.closedOn.trim() !== "" || entry.closedBy.trim() !== "" || entry.evidenceSha256.trim() !== "";
+        const photoId = entry.evidencePhotoId.trim();
+        const stored = photoId === "" ? null : records.photos.find((candidate) => candidate.photoId === photoId) ?? null;
+        if (photoId !== "" && !stored) safetyIssues.push({ kind: "observation-photo-missing", observationId: requiredText(entry.observationId, `${label} id`), photoId });
+        // A stored photo gives the closing evidence its fingerprint; without one, the fingerprint typed (or stored when chosen) is used.
+        const evidenceSha256 = stored?.sha256 ?? entry.evidenceSha256.trim();
+        if (stored && stored.sha256) observationPhotos.push({ observationId: requiredText(entry.observationId, `${label} id`), photoId, name: stored.name, sha256: stored.sha256 });
+        const closing = entry.closedOn.trim() !== "" || entry.closedBy.trim() !== "" || evidenceSha256 !== "";
         const due = optionalDateFrom(entry.correctiveActionDueOn, `${label} corrective action due date`);
-        if (closing && !/^[a-f0-9]{64}$/.test(entry.evidenceSha256.trim())) throw Error(`${label} closing evidence: enter the 64-character lowercase hex SHA-256 of the evidence file. An observation closes only with evidence.`);
+        if (closing && !/^[a-f0-9]{64}$/.test(evidenceSha256)) throw Error(`${label} closing evidence: enter the 64-character lowercase hex SHA-256 of the evidence file. An observation closes only with evidence.`);
         return {
           observationId: requiredText(entry.observationId, `${label} id`),
           raisedOn: dateFrom(entry.raisedOn, `${label} raised date`),
@@ -887,10 +1062,12 @@ export function calculateConstructionForm(form: unknown, records: IndustryProjec
           severity: entry.severity,
           description: requiredText(entry.description, `${label} description`),
           ...(due === undefined ? {} : { correctiveActionDueOn: due }),
-          ...(!closing ? {} : { closure: { closedOn: dateFrom(entry.closedOn, `${label} closed date`), closedBy: requiredText(entry.closedBy, `${label} closed by`), evidenceSha256: entry.evidenceSha256.trim() } }),
+          ...(!closing ? {} : { closure: { closedOn: dateFrom(entry.closedOn, `${label} closed date`), closedBy: requiredText(entry.closedBy, `${label} closed by`), evidenceSha256 } }),
         };
       }),
     });
+    // Every permit entered is counted; one that covers no work (its document not confirmed) is still a permit on record.
+    return { ...safetyChecked, permitCount: safetyChecked.permitCount + (permits.length - coveringPermits.length), issues: [...safetyIssues, ...safetyChecked.issues], permitDocuments, observationPhotos };
   };
   const claimItemRows = parsed.claimItems.filter((entry) => !rowIsBlank([entry.itemCode, entry.unit, entry.contractQty, entry.rate, entry.takeoffItemId]));
   const claimRows = parsed.claims.filter((entry) => !rowIsBlank([entry.claimNumber, entry.periodEnd]));
@@ -1027,10 +1204,44 @@ export function calculateConstructionForm(form: unknown, records: IndustryProjec
   const offlineRequiredRows = parsed.offlineRequired.filter((entry) => !rowIsBlank([entry.itemId, entry.revision]));
   const offlineBundledRows = parsed.offlineBundled.filter((entry) => !rowIsBlank([entry.itemId, entry.revision, entry.sha256, entry.sizeBytes]));
   const offlineExpectedRows = parsed.offlineExpected.filter((entry) => !rowIsBlank([entry.itemId, entry.sha256]));
-  const offlinePackage = (): ReturnType<typeof checkOfflinePackage> | null => {
+  const offlinePackage = (): ConstructionOfflineResult | null => {
+    if (parsed.offlineFromProject) {
+      const items = offlineProjectItems(records);
+      const offlineIssues: ConstructionOfflineBindingIssue[] = records.drawings
+        .filter((drawing) => !items.some((item) => item.kind === "drawing" && item.itemId === drawing.label))
+        .map((drawing) => ({ kind: "offline-drawing-unconfirmed" as const, itemId: drawing.label }));
+      if (items.length === 0) throw Error("Offline package: this project has no current drawing or confirmed document to take offline yet.");
+      const checkedAt = parsed.offlineDeviceCheckedAt.trim();
+      const copies = new Map(parsed.offlineDeviceCopies.map((copy) => [copy.documentId, copy]));
+      const held = checkedAt === "" ? [] : items.filter((item) => copies.has(item.documentId));
+      const checked = checkOfflinePackage({
+        required: items.map((item) => ({ itemId: item.itemId, kind: item.kind, revision: item.revision })),
+        bundled: held.map((item) => {
+          const copy = copies.get(item.documentId)!;
+          return { itemId: item.itemId, revision: item.revision, sha256: fingerprintFrom(copy.sha256, `Device copy of ${item.itemId} fingerprint`), sizeBytes: Number(copy.sizeBytes) || 0 };
+        }),
+        expectedHashes: items.map((item) => ({ itemId: item.itemId, sha256: item.sha256 })),
+      });
+      // A file the check did not find on this device is said as such; before any check, one sentence says so instead.
+      const engineIssues = checkedAt === ""
+        ? []
+        : checked.issues.map((issue) => {
+          if (issue.kind !== "missing-from-package") return issue;
+          const item = items.find((candidate) => candidate.itemId === issue.itemId)!;
+          return { kind: "offline-not-on-device" as const, itemId: item.itemId, itemKind: item.kind, revision: item.revision };
+        });
+      if (checkedAt === "") offlineIssues.unshift({ kind: "offline-device-not-checked" });
+      const issues = [...offlineIssues, ...engineIssues];
+      return {
+        ...checked,
+        complete: issues.length === 0,
+        issues,
+        deviceCheck: checkedAt === "" ? null : { checkedAt, items: items.map((item) => ({ itemId: item.itemId, kind: item.kind, revision: item.revision, fileName: item.fileName, onDevice: copies.has(item.documentId) })) },
+      };
+    }
     if (offlineRequiredRows.length === 0 && offlineBundledRows.length === 0 && offlineExpectedRows.length === 0) return null;
     if (offlineRequiredRows.length === 0) throw Error("Offline package: enter at least one required item.");
-    return checkOfflinePackage({
+    const typedPackage = checkOfflinePackage({
       required: offlineRequiredRows.map((entry, index) => ({
         itemId: requiredText(entry.itemId, `Required item ${index + 1} id`),
         kind: entry.kind,
@@ -1048,6 +1259,7 @@ export function calculateConstructionForm(form: unknown, records: IndustryProjec
         sha256: fingerprintFrom(entry.sha256, `Expected fingerprint ${index + 1}`),
       })),
     });
+    return { ...typedPackage, deviceCheck: null };
   };
   const syncServerRows = parsed.syncServer.filter((entry) => !rowIsBlank([entry.recordId, entry.version, entry.sha256]));
   const syncPushRows = parsed.syncPushes.filter((entry) => !rowIsBlank([entry.device, entry.recordId, entry.baseVersion, entry.sha256, entry.editedAt]));
@@ -1072,12 +1284,27 @@ export function calculateConstructionForm(form: unknown, records: IndustryProjec
       }),
     });
   };
+  // F-14: what the field copies left on this device: each section changed differently on both devices waits for a person.
+  const fieldCopies = (): ConstructionFieldCopiesResult | null => {
+    if (parsed.fieldExchanges.length === 0 && parsed.fieldKept.length === 0 && parsed.fieldCopyOf === null) return null;
+    const awaiting = parsed.fieldKept.filter((entry) => entry.state === "awaiting-review")
+      .map((entry) => ({ keptId: entry.keptId, sectionId: entry.sectionId, sectionLabel: fieldSectionLabel(entry.sectionId), from: entry.from, keptAt: entry.keptAt }));
+    return {
+      fieldCopyOf: parsed.fieldCopyOf,
+      lastExchange: parsed.fieldExchanges.at(-1) ?? null,
+      awaiting,
+      keptCount: parsed.fieldKept.length,
+      issues: awaiting.map((entry) => ({ kind: "field-conflict-awaiting" as const, sectionLabel: entry.sectionLabel, from: entry.from })),
+    };
+  };
   const dsrReportRows = parsed.dsrReports.filter((entry) => !rowIsBlank([entry.reportId, entry.siteId, entry.reportDate, entry.authorName, entry.authorRole, entry.createdAt, entry.weatherConditions, entry.weatherHoursLost]));
   const dsrLabourRows = parsed.dsrLabour.filter((entry) => !rowIsBlank([entry.reportId, entry.trade, entry.workers, entry.hoursEach]));
   const dsrPlantRows = parsed.dsrPlant.filter((entry) => !rowIsBlank([entry.reportId, entry.item, entry.hours]));
   const dsrWorkRows = parsed.dsrWork.filter((entry) => !rowIsBlank([entry.reportId, entry.description, entry.locationRef]));
-  const dsrAttachmentRows = parsed.dsrAttachments.filter((entry) => !rowIsBlank([entry.reportId, entry.attachmentId, entry.fileName, entry.sha256, entry.authorName, entry.capturedAt]));
-  const dailySiteReports = (): ReturnType<typeof checkDailySiteReports> | null => {
+  const dsrAttachmentRows = parsed.dsrAttachments.filter((entry) => !rowIsBlank([entry.reportId, entry.attachmentId, entry.fileName, entry.sha256, entry.authorName, entry.capturedAt, entry.photoId]));
+  const dailySiteReports = (): ConstructionDsrResult | null => {
+    const dsrPhotoIssues: ConstructionDsrResult["issues"] = [];
+    const dsrPhotos: ConstructionDsrResult["photos"] = [];
     if (dsrReportRows.length === 0 && dsrLabourRows.length === 0 && dsrPlantRows.length === 0 && dsrWorkRows.length === 0 && dsrAttachmentRows.length === 0) return null;
     if (dsrReportRows.length === 0) throw Error("Daily site reports: enter at least one report before listing labour, plant, work or attachments.");
     const reportIds = dsrReportRows.map((entry, index) => requiredText(entry.reportId, `Report ${index + 1} id`));
@@ -1091,7 +1318,7 @@ export function calculateConstructionForm(form: unknown, records: IndustryProjec
     belongs(dsrPlantRows, "Plant line");
     belongs(dsrWorkRows, "Work record");
     belongs(dsrAttachmentRows, "Attachment");
-    return checkDailySiteReports({
+    const dsrChecked = checkDailySiteReports({
       reports: dsrReportRows.map((entry, index) => {
         const label = `Report ${index + 1}`;
         const conditions = entry.weatherConditions.trim();
@@ -1128,8 +1355,19 @@ export function calculateConstructionForm(form: unknown, records: IndustryProjec
           }),
           attachments: dsrAttachmentRows.filter((line) => line.reportId.trim() === reportIds[index]).map((line) => {
             const n = dsrAttachmentRows.indexOf(line) + 1;
+            const attachmentId = requiredText(line.attachmentId, `Attachment ${n} id`);
+            const photoId = line.photoId.trim();
+            const stored = photoId === "" ? null : records.photos.find((candidate) => candidate.photoId === photoId) ?? null;
+            if (photoId !== "" && !stored) dsrPhotoIssues.push({ kind: "attachment-photo-missing", reportId: reportIds[index], photoId, name: attachmentId });
+            if (stored) {
+              // A typed capture time keeps its own time zone; otherwise the time recorded with the photo is used as recorded.
+              const capturedAt = timestampFrom(line.capturedAt.trim() !== "" ? line.capturedAt : stored.capturedAt ?? "", `Attachment ${n} capture time`);
+              const sha256 = stored.sha256 ?? fingerprintFrom(line.sha256, `Attachment ${n} fingerprint`);
+              dsrPhotos.push({ reportId: reportIds[index], photoId, name: stored.name, sha256, capturedAt });
+              return { attachmentId, fileName: stored.name, sha256, authorName: requiredText(line.authorName, `Attachment ${n} author`), capturedAt };
+            }
             return {
-              attachmentId: requiredText(line.attachmentId, `Attachment ${n} id`),
+              attachmentId,
               fileName: requiredText(line.fileName, `Attachment ${n} file name`),
               sha256: fingerprintFrom(line.sha256, `Attachment ${n} fingerprint`),
               authorName: requiredText(line.authorName, `Attachment ${n} author`),
@@ -1139,10 +1377,14 @@ export function calculateConstructionForm(form: unknown, records: IndustryProjec
         };
       }),
     });
+    return { ...dsrChecked, issues: [...dsrChecked.issues, ...dsrPhotoIssues], photos: dsrPhotos };
   };
-  const punchTaskRows = parsed.punchTasks.filter((entry) => !rowIsBlank([entry.taskId, entry.title, entry.area, entry.planX, entry.planY, entry.assignee, entry.dueDate, entry.closedBy, entry.closedAt]));
-  const punchEvidenceRows = parsed.punchEvidence.filter((entry) => !rowIsBlank([entry.taskId, entry.attachmentId, entry.sha256, entry.authorName, entry.capturedAt]));
-  const punchList = (): ReturnType<typeof checkPunchList> | null => {
+  const punchTaskRows = parsed.punchTasks.filter((entry) => !rowIsBlank([entry.taskId, entry.title, entry.area, entry.planX, entry.planY, entry.assignee, entry.dueDate, entry.closedBy, entry.closedAt, entry.sourceDocumentId, entry.markupEntityKey]));
+  const punchEvidenceRows = parsed.punchEvidence.filter((entry) => !rowIsBlank([entry.taskId, entry.attachmentId, entry.sha256, entry.authorName, entry.capturedAt, entry.photoId]));
+  const punchList = (): ConstructionPunchResult | null => {
+    const punchIssues: ConstructionPunchBindingIssue[] = [];
+    const punchLocations: ConstructionPunchLocation[] = [];
+    const punchPhotos: ConstructionPunchResult["photos"] = [];
     if (punchTaskRows.length === 0 && punchEvidenceRows.length === 0 && parsed.punchAsOf.trim() === "") return null;
     if (punchTaskRows.length === 0) throw Error("Punch list: enter at least one task.");
     const taskIds = punchTaskRows.map((entry, index) => requiredText(entry.taskId, `Task ${index + 1} id`));
@@ -1152,7 +1394,7 @@ export function calculateConstructionForm(form: unknown, records: IndustryProjec
       if (id === "") throw Error(`Evidence ${index + 1} task: enter the identifier.`);
       if (!taskIds.includes(id)) throw Error(`Evidence ${index + 1} task: ${id} is not in the list of tasks.`);
     });
-    return checkPunchList({
+    const punchChecked = checkPunchList({
       asOf: dateFrom(parsed.punchAsOf, "Punch list as-of date"),
       tasks: punchTaskRows.map((entry, index) => {
         const label = `Task ${index + 1}`;
@@ -1164,6 +1406,22 @@ export function calculateConstructionForm(form: unknown, records: IndustryProjec
         const hasX = entry.planX.trim() !== "";
         const hasY = entry.planY.trim() !== "";
         if (hasX !== hasY) throw Error(`${label} plan point: enter both x and y, or neither.`);
+        // A located task takes its plan point from a mark drawn on a drawing issue in the project's register.
+        let markedPoint: { x: number; y: number } | null = null;
+        const locatedOn = entry.sourceDocumentId.trim();
+        if (locatedOn !== "") {
+          const markKey = entry.markupEntityKey.trim();
+          const found = findProjectRevision(records, locatedOn);
+          const mark = found?.revision.objects.find((object) => object.key === markKey) ?? null;
+          if (!found) punchIssues.push({ kind: "punch-revision-missing", taskId: taskIds[index], documentId: locatedOn });
+          else if (!mark || !mark.first) punchIssues.push({ kind: "punch-mark-missing", taskId: taskIds[index], markupEntityKey: markKey });
+          else {
+            markedPoint = mark.first;
+            const revisionLabel = projectRevisionLabel(found.revision);
+            punchLocations.push({ taskId: taskIds[index], documentId: locatedOn, drawingLabel: found.drawing.label, revisionLabel, revisionStatus: found.revision.status, fileName: found.revision.fileName, mark: { key: mark.key, label: mark.label }, point: mark.first });
+            if (found.revision.status !== "current") punchIssues.push({ kind: "punch-location-superseded", taskId: taskIds[index], drawingLabel: found.drawing.label, revisionLabel });
+          }
+        }
         const assignee = entry.assignee.trim();
         const dueDate = optionalDateFrom(entry.dueDate, `${label} due date`);
         return {
@@ -1171,7 +1429,7 @@ export function calculateConstructionForm(form: unknown, records: IndustryProjec
           title: requiredText(entry.title, `${label} title`),
           location: {
             area: requiredText(entry.area, `${label} area`),
-            ...(!hasX ? {} : { planPoint: { x: pointCoordinateFrom(entry.planX, `${label} plan x`), y: pointCoordinateFrom(entry.planY, `${label} plan y`) } }),
+            ...(markedPoint !== null ? { planPoint: markedPoint } : !hasX ? {} : { planPoint: { x: pointCoordinateFrom(entry.planX, `${label} plan x`), y: pointCoordinateFrom(entry.planY, `${label} plan y`) } }),
           },
           ...(assignee === "" ? {} : { assignee }),
           ...(dueDate === undefined ? {} : { dueDate }),
@@ -1182,20 +1440,24 @@ export function calculateConstructionForm(form: unknown, records: IndustryProjec
               closedAt: timestampFrom(entry.closedAt, `${label} closing time`),
               evidence: evidence.map((item) => {
                 const n = punchEvidenceRows.indexOf(item) + 1;
-                return {
-                  attachmentId: requiredText(item.attachmentId, `Evidence ${n} id`),
-                  sha256: fingerprintFrom(item.sha256, `Evidence ${n} fingerprint`),
-                  authorName: requiredText(item.authorName, `Evidence ${n} author`),
-                  capturedAt: timestampFrom(item.capturedAt, `Evidence ${n} capture time`),
-                };
+                const attachmentId = requiredText(item.attachmentId, `Evidence ${n} id`);
+                const photoId = item.photoId.trim();
+                const stored = photoId === "" ? null : records.photos.find((candidate) => candidate.photoId === photoId) ?? null;
+                // A photo no longer in the project: the fingerprint stored when it was chosen is kept and the loss is said.
+                if (photoId !== "" && !stored) punchIssues.push({ kind: "evidence-photo-missing", taskId: taskIds[index], photoId, name: attachmentId });
+                const capturedAt = timestampFrom(item.capturedAt.trim() !== "" || !stored ? item.capturedAt : stored.capturedAt ?? "", `Evidence ${n} capture time`);
+                const sha256 = stored?.sha256 ?? fingerprintFrom(item.sha256, `Evidence ${n} fingerprint`);
+                if (stored) punchPhotos.push({ taskId: taskIds[index], photoId, name: stored.name, sha256, capturedAt });
+                return { attachmentId, sha256, authorName: requiredText(item.authorName, `Evidence ${n} author`), capturedAt };
               }),
             },
           }),
         };
       }),
     });
+    return { ...punchChecked, issues: [...punchChecked.issues, ...punchIssues], locations: punchLocations, photos: punchPhotos };
   };
-  return { rfiRegister: rfiRegister(), submittalRegister: submittalRegister(), inspectionTestPlan: inspectionTestPlan(), asBuiltMarkup: asBuiltMarkup(), deliveryReceiving: deliveryReceiving(), crewTimesheets: crewTimesheets(), siteSafety: siteSafety(), progressClaims: progressClaims(), temporaryWorksAndLifts: temporaryWorksAndLifts(), offlinePackage: offlinePackage(), syncConflicts: syncConflicts(), dailySiteReports: dailySiteReports(), punchList: punchList() };
+  return { rfiRegister: rfiRegister(), submittalRegister: submittalRegister(), inspectionTestPlan: inspectionTestPlan(), asBuiltMarkup: asBuiltMarkup(), deliveryReceiving: deliveryReceiving(), crewTimesheets: crewTimesheets(), siteSafety: siteSafety(), progressClaims: progressClaims(), temporaryWorksAndLifts: temporaryWorksAndLifts(), offlinePackage: offlinePackage(), syncConflicts: syncConflicts(), fieldCopies: fieldCopies(), dailySiteReports: dailySiteReports(), punchList: punchList() };
 }
 
 /** The same calculation for a screen: never throws, and turns a schema refusal into one plain sentence. */

@@ -1,6 +1,7 @@
 import { createPortal } from "react-dom";
 import { logExport } from "../../exportLogBrowser.ts";
 import {
+  electricalWayEquipmentText,
   electricalSummaryCsv,
   electricalSummaryHtml,
   electricalSummaryJson,
@@ -45,7 +46,7 @@ function ElectricalSummarySheet({ summary }: { summary: ElectricalSummary }) {
             <div><dt>Board</dt><dd>{circuit.boardIds.join(", ") || "Not stated"}</dd></div>
             <div><dt>Phase</dt><dd>{circuit.phases.join(", ") || "Not stated"}</dd></div>
             <div><dt>Load</dt><dd>{summary.loads.filter((load) => load.circuitId === circuit.circuitId).map((load) => `${number(load.connectedKw)} kW on ${load.boardId} (${load.phase})`).join("; ") || "No load row"}</dd></div>
-            <div><dt>Ways</dt><dd>{circuit.wayNumbers.map((way) => `${way.boardId} way ${way.wayNumber}`).join(", ") || "No way listed"}</dd></div>
+            <div><dt>Ways, devices and equipment revisions</dt><dd>{circuit.wayNumbers.map(electricalWayEquipmentText).join("; ") || "No way or equipment revision listed"}</dd></div>
             <div><dt>Source records</dt><dd>{circuit.sourceReferences.join("; ") || "No circuit source reference"}</dd></div>
           </dl>
         </section>)}</div> : <p className="industry-note">No circuit rows calculated.</p>}
@@ -104,7 +105,7 @@ export function ElectricalSummaryExport({ summary, projectId, disabled }: { summ
   return <>
     <section className="electrical-summary-export" data-electrical-summary-export aria-label="Electrical summary export">
       <div className="electrical-summary-export-heading"><div><p className="industry-eyebrow">Hand over the worksheet figures</p><h3>Electrical summary</h3><p>{summary.jobName} | {summary.date} | saved worksheet revision {summary.draftRevision}</p></div><span>Draft, not verified</span></div>
-      <p className="industry-note">The print page is formatted for one A4 landscape sheet. The CSV and JSON use the same boards, circuits, loads, phases, voltage-drop values, sources, diagram and limits statement.</p>
+      <p className="industry-note">The print page is formatted for one A4 landscape sheet. The CSV and JSON use the same boards, circuits, ways, equipment revisions, loads, phases, voltage-drop values, sources, diagram and limits statement.</p>
       <div className="industry-actions electrical-summary-actions">
         <button type="button" disabled={disabled} onClick={print}>Print electrical summary</button>
         <button type="button" disabled={disabled} onClick={() => download("electrical-summary-html", "electrical-summary.html", electricalSummaryHtml(summary), "text/html;charset=utf-8")}>Download print page (HTML)</button>

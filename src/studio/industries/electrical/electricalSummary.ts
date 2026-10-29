@@ -2,6 +2,7 @@ import { spreadsheetSafeText } from "../../tabular.ts";
 import type { ElectricalForm, ElectricalFormResult } from "./electricalForm.ts";
 
 export const ELECTRICAL_SUMMARY_LIMITS = "a record of the figures typed on this worksheet, not a design or a compliance check";
+export const ELECTRICAL_SUMMARY_NO_DIAGRAM_GUIDANCE = "No electrical diagram was generated. In Circuit identity, add at least one circuit with a circuit id, board, description and source reference, then calculate the draft.";
 
 export type ElectricalSummaryCsvRecord = Record<string, string | number | boolean | null | readonly unknown[] | Record<string, unknown>> & { recordType: string };
 
@@ -62,8 +63,15 @@ export type ElectricalSummary = {
 };
 
 export const ELECTRICAL_SUMMARY_CSV_COLUMNS = [
-  "record_type", "job_name", "date", "draft_revision", "board_id", "circuit_id", "description", "feed_type", "fed_from", "total_ways", "used_ways", "spare_ways", "spare_way_numbers", "circuit_ids", "direct_connected_kw", "connected_kw", "demand_kw", "phase", "direct_l1_kw", "direct_l2_kw", "direct_l3_kw", "l1_kw", "l2_kw", "l3_kw", "way_numbers", "sources", "nominal_voltage_v", "load_current_a", "route_length_m", "cable_mv_per_amp_m", "drop_v", "drop_percent", "upstream_submains", "total_drop_v", "total_drop_percent", "allowed_drop_percent", "within_supplied_limit", "diagram_status", "diagram_svg", "limits_statement",
+  "record_type", "job_name", "date", "draft_revision", "board_id", "circuit_id", "description", "feed_type", "fed_from", "total_ways", "used_ways", "spare_ways", "spare_way_numbers", "circuit_ids", "direct_connected_kw", "connected_kw", "demand_kw", "phase", "direct_l1_kw", "direct_l2_kw", "direct_l3_kw", "l1_kw", "l2_kw", "l3_kw", "way_numbers", "equipment_revisions", "sources", "nominal_voltage_v", "load_current_a", "route_length_m", "cable_mv_per_amp_m", "drop_v", "drop_percent", "upstream_submains", "total_drop_v", "total_drop_percent", "allowed_drop_percent", "within_supplied_limit", "diagram_status", "diagram_svg", "limits_statement",
 ] as const;
+
+export type ElectricalSummaryWay = ElectricalSummary["circuits"][number]["wayNumbers"][number];
+
+export function electricalWayEquipmentText(way: ElectricalSummaryWay): string {
+  const rating = way.equipmentRatingA === null ? "not stated" : `${way.equipmentRatingA} A`;
+  return `${way.boardId} way ${way.wayNumber}; device ${way.deviceId ?? "not stated"}; rating ${rating}; equipment revision ${way.equipmentRevision ?? "not stated"}; source ${way.sourceReference ?? "not stated"}`;
+}
 
 const optionalNumber = (raw: string | undefined): number | null => raw?.trim() ? Number(raw) : null;
 const phaseTotalsOrUnknown = (value?: { L1: number | null; L2: number | null; L3: number | null } | null) => value ?? { L1: null, L2: null, L3: null };
@@ -82,7 +90,16 @@ function makeCsvRecords(summary: Omit<ElectricalSummary, "csvRecords">): Electri
   });
   for (const circuit of summary.circuits) rows.push({
     recordType: "circuit", job_name: summary.jobName, date: summary.date, circuit_id: circuit.circuitId, fed_from: circuit.boardIds,
-    description: circuit.descriptions, phase: circuit.phases, way_numbers: circuit.wayNumbers, sources: circuit.sourceReferences,
+    description: circuit.descriptions, phase: circuit.phases, way_numbers: circuit.wayNumbers,
+    equipment_revisions: circuit.wayNumbers.map((way) => ({
+      boardId: way.boardId,
+      wayNumber: way.wayNumber,
+      deviceId: way.deviceId,
+      equipmentRatingA: way.equipmentRatingA,
+      equipmentRevision: way.equipmentRevision,
+      sourceReference: way.sourceReference,
+    })),
+    sources: circuit.sourceReferences,
   });
   for (const load of summary.loads) rows.push({
     recordType: "load", job_name: summary.jobName, date: summary.date, board_id: load.boardId, circuit_id: load.circuitId, connected_kw: load.connectedKw, phase: load.phase,
@@ -203,7 +220,7 @@ export function buildElectricalSummary(input: {
   const diagramResult = input.result.singleLineDiagram;
   const diagram = diagramResult?.status === "ready"
     ? { status: "ready" as const, message: null, svg: diagramResult.svg }
-    : { status: "unavailable" as const, message: diagramResult?.message ?? "No electrical diagram was generated from the entered records.", svg: null };
+    : { status: "unavailable" as const, message: diagramResult?.message ?? ELECTRICAL_SUMMARY_NO_DIAGRAM_GUIDANCE, svg: null };
   const base = {
     schema: "xray-electrical-summary/v1" as const,
     status: "draft-unverified" as const,
@@ -256,7 +273,7 @@ export function electricalSummaryHtml(summary: ElectricalSummary): string {
   const circuits = summary.circuits.map((circuit) => {
     const matchingLoads = summary.loads.filter((load) => load.circuitId === circuit.circuitId);
     const loadText = matchingLoads.length ? matchingLoads.map((load) => `${display(load.connectedKw)} kW on ${load.boardId} (${load.phase})`).join("; ") : "No load row";
-    const ways = circuit.wayNumbers.map((way) => `${way.boardId} way ${way.wayNumber}`).join(", ") || "No way listed";
+    const ways = circuit.wayNumbers.map(electricalWayEquipmentText).join("; ") || "No way or equipment revision listed";
     return `<tr><td>${escapeHtml(circuit.circuitId)}</td><td>${escapeHtml(circuit.boardIds.join(", ") || "Not stated")}</td><td>${escapeHtml(circuit.descriptions.join(", ") || "Not stated")}</td><td>${escapeHtml(loadText)}</td><td>${escapeHtml(ways)}</td></tr>`;
   }).join("");
   const voltageRuns = summary.voltageDropRuns.map((run) => `<tr><td>${escapeHtml(run.circuitId)}</td><td>${escapeHtml(String(run.nominalVoltageV))} V</td><td>${escapeHtml(String(run.loadCurrentA))} A</td><td>${escapeHtml(String(run.routeLengthM))} m</td><td>${escapeHtml(display(run.dropV, 4))} V; total ${escapeHtml(display(run.totalDropV, 4))} V (${escapeHtml(display(run.totalDropPercent, 4))}%)</td><td>${escapeHtml(sourcesText({ ...run.sourceReferences, upstreamSubmains: run.upstreamSubmains.map((part) => `${part.boardId}: ${part.sourceReference ?? "not supplied"}`).join("; ") }))}</td></tr>`).join("");
@@ -268,7 +285,7 @@ export function electricalSummaryHtml(summary: ElectricalSummary): string {
 </style></head><body><main class="electrical-summary-sheet" data-electrical-summary="true">
 <header class="summary-head"><div><h1>Electrical summary</h1><p>${escapeHtml(summary.jobName)}</p></div><p>Export date: ${escapeHtml(summary.date)} | Draft revision ${escapeHtml(summary.draftRevision)}</p></header>
 <div class="summary-overview"><section class="summary-section"><h2>Boards and phase totals</h2><p>All listed boards: ${escapeHtml(display(summary.total.connectedKw))} kW connected; ${escapeHtml(display(summary.total.demandKw))} kW demand. Phases L1 / L2 / L3: ${escapeHtml(display(summary.phaseTotals.L1))} / ${escapeHtml(display(summary.phaseTotals.L2))} / ${escapeHtml(display(summary.phaseTotals.L3))} kW.</p><table class="summary-table"><thead><tr><th>Board</th><th>Supply</th><th>Direct</th><th>Incl. feeds</th><th>Demand</th><th>Direct L1/L2/L3</th><th>Incl. feeds L1/L2/L3</th><th>Spare ways</th></tr></thead><tbody>${boards || '<tr><td colspan="8">No board rows calculated.</td></tr>'}</tbody></table></section>
-<section class="summary-section"><h2>Circuits and loads</h2><table class="summary-table"><thead><tr><th>Circuit</th><th>Board</th><th>Description</th><th>Load and phase</th><th>Way</th></tr></thead><tbody>${circuits || '<tr><td colspan="5">No circuit rows calculated.</td></tr>'}</tbody></table></section></div>
+<section class="summary-section"><h2>Circuits and loads</h2><table class="summary-table"><thead><tr><th>Circuit</th><th>Board</th><th>Description</th><th>Load and phase</th><th>Ways, devices and equipment revisions</th></tr></thead><tbody>${circuits || '<tr><td colspan="5">No circuit rows calculated.</td></tr>'}</tbody></table></section></div>
 <section class="summary-section"><h2>Voltage drop runs and sources</h2><table class="summary-table"><thead><tr><th>Circuit</th><th>Supply</th><th>Current</th><th>Route</th><th>Drop</th><th>Sources</th></tr></thead><tbody>${voltageRuns || '<tr><td colspan="6">No voltage-drop runs calculated.</td></tr>'}</tbody></table></section>
 <section class="summary-section summary-diagram"><h2>Electrical diagram</h2>${diagram}</section>
 <footer class="summary-section summary-limits">${escapeHtml(summary.limitsStatement)}</footer></main></body></html>`;

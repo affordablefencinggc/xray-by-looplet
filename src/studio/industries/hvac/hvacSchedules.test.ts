@@ -149,3 +149,28 @@ test("the selection travels in the sealed package and its CSV, and tampering wit
   const copy = structuredClone(p); copy.content.network.nodes[0].ratedCoolingKw = 12;
   await assert.rejects(verifyHvacPackage(copy));
 });
+
+// ---- the HVAC PDF is drawn in Liberation Sans (2026-10-29) ---------------------------------------------------------------------------------------------------------------------------------
+import { pdfAttachments, pdfFontNames, pdfTexts } from "../../architect/pdfTestReader.ts";
+import { setPdfFontLoader } from "../../architect/pdfFonts.ts";
+const TICK = String.fromCharCode(0x2713), A_MACRON = String.fromCharCode(0x101), O_MACRON = String.fromCharCode(0x14c), HAN = String.fromCharCode(0x56fe);
+const zoned = () => { const n = input(); n.nodes[0].zone = `W${A_MACRON}est ${TICK}`; n.nodes[1].zone = `${O_MACRON}tara ${HAN}`; return n; };
+test("PDF font: a zone with macron letters and a tick prints as typed in the HVAC PDF, a character neither font has is a question mark, and the JSON attachment keeps the original text", async () => {
+  const p = await createHvacPackage(zoned(), "project-font", null), bytes = await hvacPackagePdf(p), text = (await pdfTexts(bytes)).join("\n");
+  assert.ok(text.includes(`| W${A_MACRON}est ${TICK} |`), "the first zone as typed: " + text.slice(0, 600));
+  assert.ok(text.includes(`| ${O_MACRON}tara ? |`), "the second zone, with the Han character a question mark");
+  const fonts = await pdfFontNames(bytes);
+  assert.ok(fonts.some((name) => /^[A-Z]{6}\+LiberationSans$/.test(name)) && fonts.includes("ZapfDingbats"), fonts.join(", "));
+  const attached = JSON.parse(new TextDecoder().decode((await pdfAttachments(bytes))["hvac-draft-package.json"]));
+  assert.equal(attached.content.schedules.commissioning[1].zone, `${O_MACRON}tara ${HAN}`, "the original text, Han character included, is in the attachment");
+});
+test("PDF font: when the TrueType file cannot be loaded the HVAC PDF is still made, in Helvetica, and prints the old character set", async () => {
+  setPdfFontLoader(async () => { throw Error("offline"); });
+  try {
+    const bytes = await hvacPackagePdf(await createHvacPackage(zoned(), "project-font", null)), text = (await pdfTexts(bytes)).join("\n");
+    assert.deepEqual(await pdfFontNames(bytes), ["Helvetica"]);
+    assert.ok(text.includes("| W?est ? |") && text.includes("| ?tara ? |"), text.slice(0, 600));
+  } finally {
+    setPdfFontLoader(null);
+  }
+});

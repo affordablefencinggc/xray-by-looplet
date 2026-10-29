@@ -1,0 +1,518 @@
+{
+  "schema": "xray.pdf-unicode-font/v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "mode": "expect-red",
+  "startedAt": "2026-10-29T08:37:25.499Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "7dc694d744b5fd26ebbf82ad7653bad71a11fc6f",
+    "subject": "docs(PDF fonts): say what the font key is for (a name of its own per document), not byte stability, which pdf-lib's seeded names already give; mutation for a random key",
+    "changes": "M src/studio/architect/issuedDrawingPdf.ts\n M src/studio/architect/sheets.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "scenario": "title",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "the paper preview shows the name, address and level as they were typed, with the macron letters and the check mark",
+              "ok": true,
+              "detail": "[\"PLAN / TU+0101maki ground U+2713 / 1:50\",\"U+014CtU+0101huhu Studio U+2713\",\"12 MU+0101ngere Bridge Rd, U+014Ctara\"]"
+            },
+            {
+              "name": "and the sheet number and revision as typed",
+              "ok": true,
+              "detail": "[\"DESIGN REVIEW / not for construction\",\"AU+27131 / REV BU+2713 / A3\"]"
+            },
+            {
+              "name": "the title block is in view, clear of the page header and the bars at the foot",
+              "ok": true,
+              "detail": "{\"x\":121.5404052734375,\"y\":563.451904296875,\"width\":72.69822692871094,\"height\":11}"
+            },
+            {
+              "name": "the sheet PDF is exported",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "it is a one-page PDF",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the PDF prints the design name as typed",
+              "ok": false,
+              "detail": "[\"?t?huhu Studio ?\"]"
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "the PDF prints the design name as typed",
+          "failure": "the PDF prints the design name as typed: [\"?t?huhu Studio ?\"]"
+        },
+        {
+          "name": "desktop-1280x800",
+          "scenario": "issue",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "the review shows the purpose and the sign-off as they were typed",
+              "ok": true,
+              "detail": "Checked by Mere U+014CtU+0101ne (typed, not verified). Declared limitations: Plans of U+014CtU+0101huhu only U+2713"
+            },
+            {
+              "name": "the issue-set PDF is exported",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "it has the register page and the two sheets",
+              "ok": true,
+              "detail": "3"
+            },
+            {
+              "name": "the register page prints the purpose as typed",
+              "ok": false,
+              "detail": "[\"Purpose: Tender ?\"]"
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "the register page prints the purpose as typed",
+          "failure": "the register page prints the purpose as typed: [\"Purpose: Tender ?\"]"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "scenario": "title",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "the paper preview shows the name, address and level as they were typed, with the macron letters and the check mark",
+              "ok": true,
+              "detail": "[\"PLAN / TU+0101maki ground U+2713 / 1:50\",\"U+014CtU+0101huhu Studio U+2713\",\"12 MU+0101ngere Bridge Rd, U+014Ctara\"]"
+            },
+            {
+              "name": "and the sheet number and revision as typed",
+              "ok": true,
+              "detail": "[\"DESIGN REVIEW / not for construction\",\"AU+27131 / REV BU+2713 / A3\"]"
+            },
+            {
+              "name": "the title block is in view, clear of the page header and the bars at the foot",
+              "ok": true,
+              "detail": "{\"x\":48.57196807861328,\"y\":846.7282104492188,\"width\":45.76319885253906,\"height\":7}"
+            },
+            {
+              "name": "the sheet PDF is exported",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "it is a one-page PDF",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the PDF prints the design name as typed",
+              "ok": false,
+              "detail": "[\"?t?huhu Studio ?\"]"
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "the PDF prints the design name as typed",
+          "failure": "the PDF prints the design name as typed: [\"?t?huhu Studio ?\"]"
+        },
+        {
+          "name": "tablet-834x1112",
+          "scenario": "issue",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "the review shows the purpose and the sign-off as they were typed",
+              "ok": true,
+              "detail": "Checked by Mere U+014CtU+0101ne (typed, not verified). Declared limitations: Plans of U+014CtU+0101huhu only U+2713"
+            },
+            {
+              "name": "the issue-set PDF is exported",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "it has the register page and the two sheets",
+              "ok": true,
+              "detail": "3"
+            },
+            {
+              "name": "the register page prints the purpose as typed",
+              "ok": false,
+              "detail": "[\"Purpose: Tender ?\"]"
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "the register page prints the purpose as typed",
+          "failure": "the register page prints the purpose as typed: [\"Purpose: Tender ?\"]"
+        }
+      ]
+    }
+  ],
+  "exports": [
+    {
+      "kind": "sheet PDF whose title block holds macron letters and check marks",
+      "file": "runs-red/desktop-1280x800/sheet-with-macrons-and-ticks.pdf",
+      "viewport": "desktop-1280x800",
+      "bytes": 6253,
+      "sha256": "5714c0ab556f637aa5a292cbab6dc21974ddd708166cf88768600168e74198b0"
+    },
+    {
+      "kind": "issue-set PDF whose register page and sign-off note hold macron letters and a check mark",
+      "file": "runs-red/desktop-1280x800/issue-set-with-macrons-and-ticks.pdf",
+      "viewport": "desktop-1280x800",
+      "bytes": 12547,
+      "sha256": "b9ad16bbc3c13707c687d1a3b5f3827fc12acf0b97961472ca51f316da6044ee"
+    },
+    {
+      "kind": "sheet PDF whose title block holds macron letters and check marks",
+      "file": "runs-red/tablet-834x1112/sheet-with-macrons-and-ticks.pdf",
+      "viewport": "tablet-834x1112",
+      "bytes": 6254,
+      "sha256": "c5a007995c6f9a24895ecc1dccd55743db4fef9cadbe70586e1daa8f6e07fccd"
+    },
+    {
+      "kind": "issue-set PDF whose register page and sign-off note hold macron letters and a check mark",
+      "file": "runs-red/tablet-834x1112/issue-set-with-macrons-and-ticks.pdf",
+      "viewport": "tablet-834x1112",
+      "bytes": 12547,
+      "sha256": "7a95475abcd37d55fc877d2b729a328220ff720aab9be5d7f76dff5d5e9275d8"
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "the title block and the caption of the plan on the paper preview after a design name, address, level name, sheet number and revision holding macron letters and a check mark were typed: the screen draws them as typed (the address line is too small to read in the capture; its text is checked in the page)",
+      "file": "runs-red/desktop-1280x800/01-title-block-as-typed.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 75615,
+      "sha256": "f7a836ff47397caea7937e0948cbdf99b344c72ca3bd5a4815cb4dc8d90f69b1"
+    },
+    {
+      "kind": "the title block of the exported sheet PDF drawn by pdf.js on a canvas: the plan caption, the design name, the address and the review line at the top, the sheet number and revision below them (grey strip between)",
+      "file": "runs-red/desktop-1280x800/02-exported-sheet-title-block-drawn-by-pdfjs.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 37308,
+      "sha256": "860c931bbd12c46c7134e0686433f1491e181e51bc5873cf3410a5565ffee228"
+    },
+    {
+      "kind": "the page at the check that failed, with the alert the app raised in view if there is one",
+      "file": "runs-red/desktop-1280x800/red-state-title.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 78824,
+      "sha256": "8444bd714df138e0c476e784ab9e3141b9668d8c068ff8cc12f587a99688d098"
+    },
+    {
+      "kind": "the issue review with a purpose, a checker name and declared limitations holding macron letters and a check mark: the screen shows them as typed",
+      "file": "runs-red/desktop-1280x800/03-issue-review-as-typed.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 61236,
+      "sha256": "4a66e99d37cac1e7990dc0c6fdf9fdaa8bf391397f3ccb46689a5abaa5552b4c"
+    },
+    {
+      "kind": "the register page of the exported issue-set PDF drawn by pdf.js on a canvas: the project name, purpose and revision at the top, the sheet rows below, and the sign-off note at the foot (grey strips between)",
+      "file": "runs-red/desktop-1280x800/04-issue-register-drawn-by-pdfjs.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 64533,
+      "sha256": "03cd1a5f1f16d4d6291e15f09abcdd6b1467724cf94f034c73dc5a788914e407"
+    },
+    {
+      "kind": "the page at the check that failed, with the alert the app raised in view if there is one",
+      "file": "runs-red/desktop-1280x800/red-state-issue.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 82445,
+      "sha256": "bacf29be6232a5226a3a4b2636ca68558f34218cff95a7edc32dd4c463734474"
+    },
+    {
+      "kind": "the title block and the caption of the plan on the paper preview after a design name, address, level name, sheet number and revision holding macron letters and a check mark were typed: the screen draws them as typed (the address line is too small to read in the capture; its text is checked in the page)",
+      "file": "runs-red/tablet-834x1112/01-title-block-as-typed.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 92495,
+      "sha256": "780fcecf74d3415e27dfdde14f5d315d1dd4fa97a456b73f588262d5bd56f549"
+    },
+    {
+      "kind": "the title block of the exported sheet PDF drawn by pdf.js on a canvas: the plan caption, the design name, the address and the review line at the top, the sheet number and revision below them (grey strip between)",
+      "file": "runs-red/tablet-834x1112/02-exported-sheet-title-block-drawn-by-pdfjs.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 37308,
+      "sha256": "860c931bbd12c46c7134e0686433f1491e181e51bc5873cf3410a5565ffee228"
+    },
+    {
+      "kind": "the page at the check that failed, with the alert the app raised in view if there is one",
+      "file": "runs-red/tablet-834x1112/red-state-title.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 107375,
+      "sha256": "c033ddc52a5b1d580f96977bc00763b3c1f05c120607ed75327f91036f04f8c4"
+    },
+    {
+      "kind": "the issue review with a purpose, a checker name and declared limitations holding macron letters and a check mark: the screen shows them as typed",
+      "file": "runs-red/tablet-834x1112/03-issue-review-as-typed.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 80904,
+      "sha256": "17e079ebcf93bbb26cb1a133abf43e63dd91c20e11f513f654d992cc98f99c87"
+    },
+    {
+      "kind": "the register page of the exported issue-set PDF drawn by pdf.js on a canvas: the project name, purpose and revision at the top, the sheet rows below, and the sign-off note at the foot (grey strips between)",
+      "file": "runs-red/tablet-834x1112/04-issue-register-drawn-by-pdfjs.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 64555,
+      "sha256": "4bf35d2d9859b7076e2053153b6dd415c867b8fc316d62ad3fb97b18389c193f"
+    },
+    {
+      "kind": "the page at the check that failed, with the alert the app raised in view if there is one",
+      "file": "runs-red/tablet-834x1112/red-state-issue.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 96335,
+      "sha256": "87652ca53bff40f7914c174420c963349f04e8624e6983b86d3d44c6e1bc7105"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "redFailures": [
+    {
+      "vp": "desktop-1280x800",
+      "name": "title",
+      "failedAt": "the PDF prints the design name as typed"
+    },
+    {
+      "vp": "desktop-1280x800",
+      "name": "issue",
+      "failedAt": "the register page prints the purpose as typed"
+    },
+    {
+      "vp": "tablet-834x1112",
+      "name": "title",
+      "failedAt": "the PDF prints the design name as typed"
+    },
+    {
+      "vp": "tablet-834x1112",
+      "name": "issue",
+      "failedAt": "the register page prints the purpose as typed"
+    }
+  ],
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "scenario": "title",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "the paper preview shows the name, address and level as they were typed, with the macron letters and the check mark",
+          "ok": true,
+          "detail": "[\"PLAN / TU+0101maki ground U+2713 / 1:50\",\"U+014CtU+0101huhu Studio U+2713\",\"12 MU+0101ngere Bridge Rd, U+014Ctara\"]"
+        },
+        {
+          "name": "and the sheet number and revision as typed",
+          "ok": true,
+          "detail": "[\"DESIGN REVIEW / not for construction\",\"AU+27131 / REV BU+2713 / A3\"]"
+        },
+        {
+          "name": "the title block is in view, clear of the page header and the bars at the foot",
+          "ok": true,
+          "detail": "{\"x\":121.5404052734375,\"y\":563.451904296875,\"width\":72.69822692871094,\"height\":11}"
+        },
+        {
+          "name": "the sheet PDF is exported",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "it is a one-page PDF",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the PDF prints the design name as typed",
+          "ok": false,
+          "detail": "[\"?t?huhu Studio ?\"]"
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "the PDF prints the design name as typed",
+      "failure": "the PDF prints the design name as typed: [\"?t?huhu Studio ?\"]"
+    },
+    {
+      "name": "desktop-1280x800",
+      "scenario": "issue",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "the review shows the purpose and the sign-off as they were typed",
+          "ok": true,
+          "detail": "Checked by Mere U+014CtU+0101ne (typed, not verified). Declared limitations: Plans of U+014CtU+0101huhu only U+2713"
+        },
+        {
+          "name": "the issue-set PDF is exported",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "it has the register page and the two sheets",
+          "ok": true,
+          "detail": "3"
+        },
+        {
+          "name": "the register page prints the purpose as typed",
+          "ok": false,
+          "detail": "[\"Purpose: Tender ?\"]"
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "the register page prints the purpose as typed",
+      "failure": "the register page prints the purpose as typed: [\"Purpose: Tender ?\"]"
+    },
+    {
+      "name": "tablet-834x1112",
+      "scenario": "title",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "the paper preview shows the name, address and level as they were typed, with the macron letters and the check mark",
+          "ok": true,
+          "detail": "[\"PLAN / TU+0101maki ground U+2713 / 1:50\",\"U+014CtU+0101huhu Studio U+2713\",\"12 MU+0101ngere Bridge Rd, U+014Ctara\"]"
+        },
+        {
+          "name": "and the sheet number and revision as typed",
+          "ok": true,
+          "detail": "[\"DESIGN REVIEW / not for construction\",\"AU+27131 / REV BU+2713 / A3\"]"
+        },
+        {
+          "name": "the title block is in view, clear of the page header and the bars at the foot",
+          "ok": true,
+          "detail": "{\"x\":48.57196807861328,\"y\":846.7282104492188,\"width\":45.76319885253906,\"height\":7}"
+        },
+        {
+          "name": "the sheet PDF is exported",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "it is a one-page PDF",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the PDF prints the design name as typed",
+          "ok": false,
+          "detail": "[\"?t?huhu Studio ?\"]"
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "the PDF prints the design name as typed",
+      "failure": "the PDF prints the design name as typed: [\"?t?huhu Studio ?\"]"
+    },
+    {
+      "name": "tablet-834x1112",
+      "scenario": "issue",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "the review shows the purpose and the sign-off as they were typed",
+          "ok": true,
+          "detail": "Checked by Mere U+014CtU+0101ne (typed, not verified). Declared limitations: Plans of U+014CtU+0101huhu only U+2713"
+        },
+        {
+          "name": "the issue-set PDF is exported",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "it has the register page and the two sheets",
+          "ok": true,
+          "detail": "3"
+        },
+        {
+          "name": "the register page prints the purpose as typed",
+          "ok": false,
+          "detail": "[\"Purpose: Tender ?\"]"
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "the register page prints the purpose as typed",
+      "failure": "the register page prints the purpose as typed: [\"Purpose: Tender ?\"]"
+    }
+  ],
+  "finishedAt": "2026-10-29T08:43:09.511Z"
+}

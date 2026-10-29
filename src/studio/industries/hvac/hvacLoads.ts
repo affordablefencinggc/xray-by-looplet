@@ -98,23 +98,24 @@ export function calculateHvacLoadsForm(input: unknown) {
     const cooling = { deltaK: round(coolingDelta, 6), fabricW: fabricC, ventilationW: ventilationC, internalW: internal?.value ?? 0, solarW: solar?.value ?? 0,
       totalW: round(fabricC + ventilationC + (internal?.value ?? 0) + (solar?.value ?? 0), 6) };
 
-    // The benchmark: a case the designer cites, with its tolerance. Not comparable without one.
+    // The benchmark: a case the designer cites, with its tolerance. Not comparable without one. Each
+    // comparison carries its own benchmark's source, so a cooling row never borrows the heating citation.
     const benchHeating = optionalCited(zone.benchmarkHeatingW, `${label} benchmark heating`, "positive");
     const benchCooling = optionalCited(zone.benchmarkCoolingW, `${label} benchmark cooling`, "positive");
     const tolerance = optionalCited(zone.benchmarkTolerancePercent, `${label} benchmark tolerance`, "positive");
     const compare = (load: "heating" | "cooling", computed: number | null, bench: Cited | null) => {
-      if (bench === null) return { computedW: computed, benchmarkW: null, differencePercent: null, status: "not-checked" as const };
-      if (tolerance === null || computed === null) return { computedW: computed, benchmarkW: bench.value, differencePercent: null, status: "not-comparable" as const };
+      if (bench === null) return { computedW: computed, benchmarkW: null, differencePercent: null, status: "not-checked" as const, sourceReference: null };
+      if (tolerance === null || computed === null) return { computedW: computed, benchmarkW: bench.value, differencePercent: null, status: "not-comparable" as const, sourceReference: bench.sourceReference };
       const differencePercent = Math.abs(computed - bench.value) / bench.value * 100;
       const within = differencePercent <= tolerance.value + 1e-9;
       if (!within) issues.push({ kind: "load-differs-from-benchmark", zoneId, load, computedW: computed, benchmarkW: bench.value, differencePercent: round(differencePercent, 2), tolerancePercent: tolerance.value });
-      return { computedW: computed, benchmarkW: bench.value, differencePercent, status: within ? "matches" as const : "differs" as const };
+      return { computedW: computed, benchmarkW: bench.value, differencePercent, status: within ? "matches" as const : "differs" as const, sourceReference: bench.sourceReference };
     };
     const benchmark = benchHeating === null && benchCooling === null ? null : {
       heating: compare("heating", heating?.totalW ?? null, benchHeating),
       cooling: compare("cooling", cooling.totalW, benchCooling),
       tolerancePercent: tolerance?.value ?? null,
-      reference: (benchHeating ?? benchCooling)!.sourceReference,
+      toleranceSourceReference: tolerance?.sourceReference ?? null,
     };
     return { zoneId, uaWPerK: round(ua, 6), heating, cooling, ventilationStated: ventilation !== null, benchmark,
       elements: elements.map(element => ({ elementId: element.elementId, areaM2: element.area.value, uValue: element.uValue.value, uaWPerK: round(element.area.value * element.uValue.value, 6), source: element.uValue.sourceReference })) };

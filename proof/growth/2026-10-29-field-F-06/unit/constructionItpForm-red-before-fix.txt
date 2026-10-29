@@ -1,0 +1,88 @@
+✔ a released hold lets later work proceed with no issues (13.7824ms)
+✔ work past an unreleased hold, a release by someone not on the list, and a release before completion are reported and the hold stays (1.6343ms)
+✔ times in different time zones are compared as moments (0.3401ms)
+✔ bad values are refused in plain words naming the row and field (6.1617ms)
+✔ blank step rows are skipped and an older saved draft without them still opens (1.1982ms)
+✔ each inspection issue reads as one plain sentence (1.1889ms)
+✖ F-06: a release resting on a confirmed, unchanged inspection record lets later work proceed, and the record is listed (0.6404ms)
+✖ F-06: a release whose record is not confirmed, is marked older, has changed or is gone does not count, so later work is past an unreleased hold (0.2631ms)
+✖ F-06: a typed release with no record behaves as before, and an older draft opens without records (1.5474ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 6
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 414.5165
+
+✖ failing tests:
+
+test at src\studio\industries\construction\constructionItpForm.test.ts:87:1
+✖ F-06: a release resting on a confirmed, unchanged inspection record lets later work proceed, and the record is listed (0.6404ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "releaseRecordEntryId"
+      ],
+      "path": [
+        "itpSteps",
+        0
+      ],
+      "message": "Unrecognized key: \"releaseRecordEntryId\""
+    }
+  ]
+      at calculateConstructionForm (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/constructionForm.ts:491:41)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/constructionItpForm.test.ts:88:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\construction\constructionItpForm.test.ts:94:1
+✖ F-06: a release whose record is not confirmed, is marked older, has changed or is gone does not count, so later work is past an unreleased hold (0.2631ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "releaseRecordEntryId"
+      ],
+      "path": [
+        "itpSteps",
+        0
+      ],
+      "message": "Unrecognized key: \"releaseRecordEntryId\""
+    }
+  ]
+      at calculateConstructionForm (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/constructionForm.ts:491:41)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/constructionItpForm.test.ts:103:20)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\construction\constructionItpForm.test.ts:115:1
+✖ F-06: a typed release with no record behaves as before, and an older draft opens without records (1.5474ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  
+  undefined !== []
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/constructionItpForm.test.ts:118:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

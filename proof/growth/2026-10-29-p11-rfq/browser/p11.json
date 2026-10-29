@@ -2,13 +2,13 @@
   "schema": "xray.p11.rfq/v1",
   "baseUrl": "http://127.0.0.1:8125/",
   "mode": "green",
-  "startedAt": "2026-10-29T05:22:43.772Z",
+  "startedAt": "2026-10-29T10:54:59.014Z",
   "host": "Daniels",
   "node": "v24.19.0",
   "fixtures": {},
   "source": {
-    "commit": "138b271eecb427ec8efb3c3cc7e7e94f14895213",
-    "subject": "fix(p11): the request text wraps and the item checkboxes keep their labels, so the RFQ card fits its column",
+    "commit": "c947b53f5a11435e433ee3c49f6e988ab7035486",
+    "subject": "fix(procurement): line amounts, offer totals, the lowest offer and order totals are exact bigint cents (they passed through a Number and could be a cent out, or name the dearer offer lowest, past 9 x 10^15 cents); exact money text; test with the review's input # checkpoint: procurement-exact-cents-h0",
     "changes": ""
   },
   "runs": [
@@ -140,8 +140,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 135069,
-      "sha256": "25789e533f2502f47d83e1436b1af390e06ae93c27f08c7c36d2979f8797bb39"
+      "bytes": 136561,
+      "sha256": "1a8899d155507c151fa8d8c6e289f4644990e3a7320da8d03da8436b0c6922c3"
     },
     {
       "kind": "after a reload: the same offers and verdict",
@@ -150,8 +150,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 136829,
-      "sha256": "086474aaa8913d771fc40bcd6e3b8808fd006f054aa49cef47cbdec464cb19ed"
+      "bytes": 135737,
+      "sha256": "bfe7f93dc3af7e1ae9330de35c478c848d0511bc997398bbef3c387fccf11f2d"
     },
     {
       "kind": "RFQ-001 prepared: the request text lists both items with grade, size and finish",
@@ -170,8 +170,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 105083,
-      "sha256": "937ef757320420b7330adba13220c91f6d9a0f215422d1a345b7042c555cbb38"
+      "bytes": 102282,
+      "sha256": "70a82263688623567bfbfcf69f078179d572b32b0409d2e89e0c695a5f6a7be5"
     },
     {
       "kind": "after a reload: the same offers and verdict",
@@ -180,8 +180,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 102821,
-      "sha256": "bfb12328ddb7afb63c2e7e693477d0d8bb9bd83d0cf88e494a6aab6ccf88439f"
+      "bytes": 91406,
+      "sha256": "73f2273561e249db65d94a5d66a62a76740d16337575dced5538dca7d659f6ec"
     }
   ],
   "browserErrors": [],
@@ -279,5 +279,5 @@
       ]
     }
   ],
-  "finishedAt": "2026-10-29T05:23:30.536Z"
+  "finishedAt": "2026-10-29T10:55:53.074Z"
 }

@@ -19,7 +19,7 @@ const form = (over: Partial<ConstructionForm> = {}): ConstructionForm => ({ ...c
 const answered = { status: "answered" as const, answeredBy: "Architect", answeredOn: "2026-10-05", responseText: "See detail 4" };
 
 test("an empty worksheet reports nothing at all, not a zero", () => {
-  assert.deepEqual(calculateConstructionForm(createEmptyConstructionForm()), { rfiRegister: null, submittalRegister: null, inspectionTestPlan: null, asBuiltMarkup: null, deliveryReceiving: null, crewTimesheets: null, siteSafety: null, progressClaims: null, temporaryWorksAndLifts: null, offlinePackage: null, syncConflicts: null, dailySiteReports: null, punchList: null });
+  assert.deepEqual(calculateConstructionForm(createEmptyConstructionForm()), { rfiRegister: null, submittalRegister: null, inspectionTestPlan: null, asBuiltMarkup: null, deliveryReceiving: null, crewTimesheets: null, siteSafety: null, progressClaims: null, temporaryWorksAndLifts: null, offlinePackage: null, syncConflicts: null, fieldCopies: null, dailySiteReports: null, punchList: null });
 });
 
 test("RFIs are counted by status and an open one past its due date is overdue by whole days", () => {
@@ -113,7 +113,7 @@ test("the project records list each registered drawing with its revisions, their
   assert.deepEqual(records.drawings.map((d) => [d.drawingId, d.label, d.currentDocumentId, d.currentRevisionLabel]), [["drw-1", "A-101", "doc-p2", "P2"], ["drw-2", "Site plan", null, null]]);
   assert.deepEqual(records.drawings[0].revisions.map((r) => [r.documentId, r.revisionLabel, r.status, r.fileName]), [["doc-p1", "P1", "superseded", "A101-P1.pdf"], ["doc-p2", "P2", "current", "A101-P2.pdf"]]);
   assert.deepEqual(records.drawings[1].revisions.map((r) => r.status), ["needs-review"]);
-  assert.deepEqual(industryProjectRecordsFrom({ sourceDrawingRegister: undefined, documents: [] }), { drawings: [], takeoff: null, supportingDocuments: [] });
+  assert.deepEqual(industryProjectRecordsFrom({ sourceDrawingRegister: undefined, documents: [] }), { drawings: [], takeoff: null, supportingDocuments: [], photos: [] });
 });
 
 test("an RFI linked to a superseded register issue is reported against the register's current issue, with no typed drawing list", () => {

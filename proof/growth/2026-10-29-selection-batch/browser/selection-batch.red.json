@@ -1,0 +1,473 @@
+{
+  "schema": "xray.c07.selection-batch/v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "mode": "expect-red",
+  "startedAt": "2026-10-29T08:56:35.646Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "7691d996491a3268f90296210d012c3aa77cc5c7",
+    "subject": "proof(C-07, U-10): green browser journey at both viewports, 47 checks each, no browser errors (work in progress: red run, mutations and gates follow)",
+    "changes": "M src/studio/architect/ArchitectInspector.tsx\n M src/studio/architect/ArchitectWorkspace.tsx\n M src/studio/architect/DrawingPrimitives.tsx"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "scenario": "marquee",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "while the pointer is dragged to the right a solid window rectangle is drawn",
+              "ok": false,
+              "detail": "no marquee is drawn"
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "while the pointer is dragged to the right a solid window rectangle is drawn",
+          "failure": "while the pointer is dragged to the right a solid window rectangle is drawn: no marquee is drawn"
+        },
+        {
+          "name": "desktop-1280x800",
+          "scenario": "batch",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "the demonstration has all five walls at 2700 mm",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the two selected walls share a height, so the field shows it and is not marked mixed",
+              "ok": false,
+              "detail": "there is no batch field for the walls"
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "the two selected walls share a height, so the field shows it and is not marked mixed",
+          "failure": "the two selected walls share a height, so the field shows it and is not marked mixed: there is no batch field for the walls"
+        },
+        {
+          "name": "desktop-1280x800",
+          "scenario": "delete",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "Delete with four objects selected shows a preview instead of deleting",
+              "ok": false,
+              "detail": "0"
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "Delete with four objects selected shows a preview instead of deleting",
+          "failure": "Delete with four objects selected shows a preview instead of deleting: 0"
+        },
+        {
+          "name": "desktop-1280x800",
+          "scenario": "heading",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "the Design objects list holds every stored object of the design",
+              "ok": false,
+              "detail": "14 listed, 20 stored"
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "the Design objects list holds every stored object of the design",
+          "failure": "the Design objects list holds every stored object of the design: 14 listed, 20 stored"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "scenario": "marquee",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "while the pointer is dragged to the right a solid window rectangle is drawn",
+              "ok": false,
+              "detail": "no marquee is drawn"
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "while the pointer is dragged to the right a solid window rectangle is drawn",
+          "failure": "while the pointer is dragged to the right a solid window rectangle is drawn: no marquee is drawn"
+        },
+        {
+          "name": "tablet-834x1112",
+          "scenario": "batch",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "the demonstration has all five walls at 2700 mm",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the two selected walls share a height, so the field shows it and is not marked mixed",
+              "ok": false,
+              "detail": "there is no batch field for the walls"
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "the two selected walls share a height, so the field shows it and is not marked mixed",
+          "failure": "the two selected walls share a height, so the field shows it and is not marked mixed: there is no batch field for the walls"
+        },
+        {
+          "name": "tablet-834x1112",
+          "scenario": "delete",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "Delete with four objects selected shows a preview instead of deleting",
+              "ok": false,
+              "detail": "0"
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "Delete with four objects selected shows a preview instead of deleting",
+          "failure": "Delete with four objects selected shows a preview instead of deleting: 0"
+        },
+        {
+          "name": "tablet-834x1112",
+          "scenario": "heading",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "the Design objects list holds every stored object of the design",
+              "ok": false,
+              "detail": "14 listed, 20 stored"
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "the Design objects list holds every stored object of the design",
+          "failure": "the Design objects list holds every stored object of the design: 14 listed, 20 stored"
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red/desktop-1280x800/red-state-marquee.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 147282,
+      "sha256": "be56941d0a919d4fd192dfab62a837f444db59d77aefe0c6e36f03cb1fe7c490"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red/desktop-1280x800/red-state-batch.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 147282,
+      "sha256": "be56941d0a919d4fd192dfab62a837f444db59d77aefe0c6e36f03cb1fe7c490"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red/desktop-1280x800/red-state-delete.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 148145,
+      "sha256": "dd5a7090c27f3bea991725915917be3af6d3b0178b6f77ca81a20cf10390e28f"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red/desktop-1280x800/red-state-heading.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 146628,
+      "sha256": "6d4c05e61959f59dddec6b2af1c62df255b44a06f2cc36945a0793ec0da4510b"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red/tablet-834x1112/red-state-marquee.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 148234,
+      "sha256": "bb50215059b3309066192862aae9fc6f845ce2fb98303baf2fe000270fc0193b"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red/tablet-834x1112/red-state-batch.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 148234,
+      "sha256": "bb50215059b3309066192862aae9fc6f845ce2fb98303baf2fe000270fc0193b"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red/tablet-834x1112/red-state-delete.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 148224,
+      "sha256": "a55faf60877fe68dbe81c59d01434ec824ee401ca6c30565aa14efd2bac20510"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red/tablet-834x1112/red-state-heading.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 148060,
+      "sha256": "087e0710c61271ef1706b2c2cc52329b60396c6406706532a3cdc860852bf921"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "redFailures": [
+    {
+      "vp": "desktop-1280x800",
+      "name": "marquee",
+      "failedAt": "while the pointer is dragged to the right a solid window rectangle is drawn"
+    },
+    {
+      "vp": "desktop-1280x800",
+      "name": "batch",
+      "failedAt": "the two selected walls share a height, so the field shows it and is not marked mixed"
+    },
+    {
+      "vp": "desktop-1280x800",
+      "name": "delete",
+      "failedAt": "Delete with four objects selected shows a preview instead of deleting"
+    },
+    {
+      "vp": "desktop-1280x800",
+      "name": "heading",
+      "failedAt": "the Design objects list holds every stored object of the design"
+    },
+    {
+      "vp": "tablet-834x1112",
+      "name": "marquee",
+      "failedAt": "while the pointer is dragged to the right a solid window rectangle is drawn"
+    },
+    {
+      "vp": "tablet-834x1112",
+      "name": "batch",
+      "failedAt": "the two selected walls share a height, so the field shows it and is not marked mixed"
+    },
+    {
+      "vp": "tablet-834x1112",
+      "name": "delete",
+      "failedAt": "Delete with four objects selected shows a preview instead of deleting"
+    },
+    {
+      "vp": "tablet-834x1112",
+      "name": "heading",
+      "failedAt": "the Design objects list holds every stored object of the design"
+    }
+  ],
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "scenario": "marquee",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "while the pointer is dragged to the right a solid window rectangle is drawn",
+          "ok": false,
+          "detail": "no marquee is drawn"
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "while the pointer is dragged to the right a solid window rectangle is drawn",
+      "failure": "while the pointer is dragged to the right a solid window rectangle is drawn: no marquee is drawn"
+    },
+    {
+      "name": "desktop-1280x800",
+      "scenario": "batch",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "the demonstration has all five walls at 2700 mm",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the two selected walls share a height, so the field shows it and is not marked mixed",
+          "ok": false,
+          "detail": "there is no batch field for the walls"
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "the two selected walls share a height, so the field shows it and is not marked mixed",
+      "failure": "the two selected walls share a height, so the field shows it and is not marked mixed: there is no batch field for the walls"
+    },
+    {
+      "name": "desktop-1280x800",
+      "scenario": "delete",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "Delete with four objects selected shows a preview instead of deleting",
+          "ok": false,
+          "detail": "0"
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "Delete with four objects selected shows a preview instead of deleting",
+      "failure": "Delete with four objects selected shows a preview instead of deleting: 0"
+    },
+    {
+      "name": "desktop-1280x800",
+      "scenario": "heading",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "the Design objects list holds every stored object of the design",
+          "ok": false,
+          "detail": "14 listed, 20 stored"
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "the Design objects list holds every stored object of the design",
+      "failure": "the Design objects list holds every stored object of the design: 14 listed, 20 stored"
+    },
+    {
+      "name": "tablet-834x1112",
+      "scenario": "marquee",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "while the pointer is dragged to the right a solid window rectangle is drawn",
+          "ok": false,
+          "detail": "no marquee is drawn"
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "while the pointer is dragged to the right a solid window rectangle is drawn",
+      "failure": "while the pointer is dragged to the right a solid window rectangle is drawn: no marquee is drawn"
+    },
+    {
+      "name": "tablet-834x1112",
+      "scenario": "batch",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "the demonstration has all five walls at 2700 mm",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the two selected walls share a height, so the field shows it and is not marked mixed",
+          "ok": false,
+          "detail": "there is no batch field for the walls"
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "the two selected walls share a height, so the field shows it and is not marked mixed",
+      "failure": "the two selected walls share a height, so the field shows it and is not marked mixed: there is no batch field for the walls"
+    },
+    {
+      "name": "tablet-834x1112",
+      "scenario": "delete",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "Delete with four objects selected shows a preview instead of deleting",
+          "ok": false,
+          "detail": "0"
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "Delete with four objects selected shows a preview instead of deleting",
+      "failure": "Delete with four objects selected shows a preview instead of deleting: 0"
+    },
+    {
+      "name": "tablet-834x1112",
+      "scenario": "heading",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "the Design objects list holds every stored object of the design",
+          "ok": false,
+          "detail": "14 listed, 20 stored"
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "the Design objects list holds every stored object of the design",
+      "failure": "the Design objects list holds every stored object of the design: 14 listed, 20 stored"
+    }
+  ],
+  "finishedAt": "2026-10-29T08:58:30.281Z"
+}

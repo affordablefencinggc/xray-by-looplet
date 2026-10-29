@@ -11,9 +11,11 @@ import { designQuantitiesTable, openingScheduleTable } from "./designTables";
 import { ArchitectCadExchange } from "./ArchitectCadExchange";
 import {
   useEffect,
+  useId,
   useMemo,
   useRef,
   useState,
+  type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import {
@@ -59,6 +61,7 @@ import {
   MAX_ARCHITECT_HISTORY_STEPS,
 } from "./history.ts";
 import { describeArchitectChange, roomBoundariesChanged, wallDeletionEffects } from "./editingFeedback.ts";
+import { combineSelection, describeSelection, rectOf, selectInRect } from "./selection.ts";
 import { describeDesignError } from "./designProblems.ts";
 import {
   snapPoint,
@@ -83,6 +86,8 @@ import { Architect3D } from "./Architect3D";
 import { PlanModelSplit } from './PlanModelSplit';
 import { ArchitectInspector, NumberField } from "./ArchitectInspector";
 import { revealCanvas } from "../orbitKeyboard";
+import { KEYBOARD_DESIGN_HELP, describeDesignCursor, designPlacementHead, keyboardIntent, planToScreen, stepPlanPoint, type DesignPlacementState } from "../canvasKeyboard.ts";
+import "../canvasKeyboard.css";
 import "./architect.css";
 import { projectNameLabel } from "../projectIdentity";
 type Tool =
@@ -165,7 +170,7 @@ export function ArchitectWorkspace() {
     })),
     [ready, setReady] = useState(false),
     [tool, setTool] = useState<Tool>("select"),
-    [selected, setSelected] = useState<string | null>(null),
+    [selection, setSelection] = useState<string[]>([]),
     [levelId, setLevelId] = useState(""),
     [view, setView] = useState<View>("plan"),
     [panel, setPanel] = useState<"draw" | "schedule" | "materials" | "sheets" | "ai">("draw"),
@@ -186,7 +191,15 @@ export function ArchitectWorkspace() {
     [viewBox, setViewBox] = useState([-1500, -1500, 12000, 9000]),
     [operationDistance, setOperationDistance] = useState(1500),
     [boundary, setBoundary] = useState(""),
-    [gridAxis, setGridAxis] = useState<"x" | "y">("x");
+    [gridAxis, setGridAxis] = useState<"x" | "y">("x"),
+    [deleteRequest, setDeleteRequest] = useState(0),
+    [marquee, setMarquee] = useState<{ a: Point; b: Point } | null>(null);
+  // C-07: a selection is a list of ids. One object selected is the single selection the screens have always had (`selected`); several are edited together by the inspector selection panel.
+  const selected = selection.length === 1 ? selection[0] : null;
+  const setSelected = (id: string | null) => setSelection(id ? [id] : []);
+  const selectionSet = useMemo(() => new Set(selection), [selection]);
+  /** A press on the plan in the Select tool is a click or the start of a marquee; which it was is known when the pointer has moved or is released. */
+  const gesture = useRef<{ start: Point; startClient: [number, number]; target: string | null; how: "replace" | "add" | "toggle"; dragging: boolean } | null>(null);
   const svg = useRef<SVGSVGElement>(null),
     restore = useRef<HTMLInputElement>(null),
     undo = useRef<ArchitectProject[]>([]),
@@ -587,9 +600,94 @@ export function ArchitectWorkspace() {
     if (e.button !== 0) return;
     const target =
       (e.target as Element).closest("[data-entity-id]")?.getAttribute("data-entity-id") ?? null;
+    if (tool === "select" && view === "plan" && !session.blocked) {
+      gesture.current = { start: toPoint(e), startClient: [e.clientX, e.clientY], target, how: e.shiftKey ? "add" : e.ctrlKey || e.metaKey ? "toggle" : "replace", dragging: false };
+      e.currentTarget.setPointerCapture(e.pointerId);
+      return;
+    }
     place(toPoint(e), target);
   }
+  /**
+   * The end of a press in the Select tool. A click on an object selects it (shift adds it, control or command toggles it); a click on the empty plan clears the selection unless shift or control is held.
+   * A drag is a marquee: to the right it is a window (what is drawn wholly inside is taken), to the left a crossing (what it touches is taken); shift adds to the selection and control toggles.
+   */
+  function finishGesture(e: ReactPointerEvent<SVGSVGElement>) {
+    const g = gesture.current;
+    gesture.current = null;
+    setMarquee(null);
+    if (!g) return;
+    if (!g.dragging) {
+      pickAt(g.target, g.how);
+      return;
+    }
+    const mode = e.clientX >= g.startClient[0] ? "window" : "crossing";
+    setSelection(combineSelection(selection, selectInRect(p, levelId, rectOf(g.start, toPoint(e)), mode), g.how));
+  }
+  /** A click in the Select tool, by mouse or by Enter at the keyboard cross-hair: an object is picked (shift adds it, control toggles it); the empty plan clears the selection unless shift or control is held. */
+  function pickAt(target: string | null, how: "replace" | "add" | "toggle") {
+    if (target) setSelection(combineSelection(selection, [target], how));
+    else if (how === "replace") setSelection([]);
+  }
+  // U-05: keyboard point placement on the Design plan (canvasKeyboard.ts). The cross-hair is a drawing point in millimetres. Enter
+  // goes through place(), the function a click calls, so snapping, tracking, typed lengths and every placement rule are the click's
+  // own; in Select it picks what is under the cross-hair as a click there would. Window and crossing selection stay pointer drags.
+  const keyboardHelpId = useId();
+  const [kbPoint, setKbPoint] = useState<Point | null>(null);
+  const kbMoved = useRef(false);
+  const kbPending = useRef<{ before: DesignPlacementState; tool: Tool; point: Point; anchor: Point | null } | null>(null);
+  const [kbTick, setKbTick] = useState(0);
+  const [kbAnnouncement, setKbAnnouncement] = useState("");
+  const placementState = (): DesignPlacementState => ({
+    revision: p.revision, anchor, boundaryPoints: points.length, error, selection: selection.length ? describeSelection(p, selection) : "",
+  });
+  function planKeyDown(e: ReactKeyboardEvent<SVGSVGElement>) {
+    const el = svg.current, m = el?.getScreenCTM();
+    if (!el || !m) return;
+    const intent = keyboardIntent(e, { cursor: kbPoint ? { x: kbPoint[0], y: kbPoint[1] } : null, movedSincePlace: kbMoved.current, placementActive: view === "plan" && !session.blocked });
+    if (intent.kind === "move") {
+      e.preventDefault();
+      e.stopPropagation();
+      const next = stepPlanPoint(kbPoint, intent.dx, intent.dy, m, el.getBoundingClientRect());
+      kbMoved.current = true;
+      kbPending.current = null;
+      setKbPoint(next);
+      const r = resolved(next);
+      setCursor(r.point);
+      setSnapKind(r.kind);
+      setKbAnnouncement(describeDesignCursor({ point: r.point, snapKind: r.kind, anchor }));
+    } else if (intent.kind === "place" && kbPoint) {
+      e.preventDefault();
+      e.stopPropagation();
+      const at = planToScreen(kbPoint, m), hit = document.elementFromPoint(at.clientX, at.clientY);
+      const target = hit && el.contains(hit) ? hit.closest("[data-entity-id]")?.getAttribute("data-entity-id") ?? null : null;
+      kbPending.current = { before: placementState(), tool, point: resolved(kbPoint).point, anchor };
+      kbMoved.current = false;
+      if (tool === "select") pickAt(target, e.shiftKey ? "add" : "replace");
+      else place(kbPoint, target);
+      setKbTick((n) => n + 1);
+    } else if (intent.kind === "cancel") {
+      // The cross-hair goes; Escape then reaches the workspace as it always has, which ends the drawing in progress.
+      setKbPoint(null);
+      kbMoved.current = false;
+      kbPending.current = null;
+      setKbAnnouncement("Cross-hair removed. Escape also ends the drawing in progress and returns to Select.");
+    }
+  }
+  useEffect(() => {
+    // After an Enter, say what it did, read from the state it left (designPlacementHead), and where the point went.
+    const pending = kbPending.current;
+    if (!pending) return;
+    kbPending.current = null;
+    const head = designPlacementHead({ name: toolNames[pending.tool], selecting: pending.tool === "select" }, pending.before, placementState(),
+      pending.anchor ? distance(pending.anchor, pending.point) : null);
+    setKbAnnouncement(describeDesignCursor({ point: pending.point, head }));
+  }, [kbTick]);
   function pointerMove(e: ReactPointerEvent<SVGSVGElement>) {
+    // A real mouse move takes over from the keyboard cross-hair.
+    if (e.nativeEvent.isTrusted && kbPoint) {
+      setKbPoint(null);
+      kbMoved.current = false;
+    }
     if (pan.current) {
       const scale = svg.current?.getScreenCTM()?.a ?? 0.1;
       setViewBox([
@@ -599,6 +697,11 @@ export function ArchitectWorkspace() {
         pan.current.box[3],
       ]);
       return;
+    }
+    const g = gesture.current;
+    if (g) {
+      if (!g.dragging && Math.hypot(e.clientX - g.startClient[0], e.clientY - g.startClient[1]) >= 4) g.dragging = true;
+      if (g.dragging) setMarquee({ a: g.start, b: toPoint(e) });
     }
     const r = resolved(toPoint(e));
     setCursor(r.point);
@@ -752,6 +855,9 @@ export function ArchitectWorkspace() {
           resetDrawing();
           setError(null);
           setTool("select");
+          gesture.current = null;
+          setMarquee(null);
+          if (selection.length > 1) setSelection([]);
           return;
         }
         const target = e.target as HTMLInputElement;
@@ -769,6 +875,9 @@ export function ArchitectWorkspace() {
         } else if (e.key === "Delete" && selected) {
           e.preventDefault();
           void deleteSelected();
+        } else if (e.key === "Delete" && selection.length > 1) {
+          e.preventDefault();
+          setDeleteRequest((n) => n + 1);
         } else if (e.key === "Enter" && (tool === "slab" || tool === "roof")) completeBoundary();
         else if (e.key.toLowerCase() === "w") {
           setView("plan");
@@ -1123,6 +1232,9 @@ export function ArchitectWorkspace() {
                   />{" "}
                   All levels in 3D
                 </label>
+                {/* U-05: right above the plan at every size, so a keyboard user sees where the cross-hair is and what Enter did. */}
+                <span id={keyboardHelpId} className="canvas-keyboard-hidden">{KEYBOARD_DESIGN_HELP}</span>
+                <span className={kbPoint ? "arch-keyboard-status" : "canvas-keyboard-hidden"} role="status" aria-live="polite" data-keyboard-announcement="">{kbAnnouncement}</span>
               </div>
               <PlanModelSplit plan={
                 <svg
@@ -1131,13 +1243,22 @@ export function ArchitectWorkspace() {
                   role="img"
                   aria-label="Editable architectural plan"
                   tabIndex={0}
+                  aria-describedby={keyboardHelpId}
+                  onKeyDown={planKeyDown}
+                  data-keyboard-cursor={kbPoint ? kbPoint.map((n) => Math.round(n * 10) / 10).join(",") : undefined}
                   viewBox={viewBox.join(" ")}
                   onPointerDown={pointerDown}
                   onPointerMove={pointerMove}
                   onPointerUp={(e) => {
                     pan.current = null;
+                    finishGesture(e);
                     if (e.currentTarget.hasPointerCapture(e.pointerId))
                       e.currentTarget.releasePointerCapture(e.pointerId);
+                  }}
+                  onPointerCancel={() => {
+                    pan.current = null;
+                    gesture.current = null;
+                    setMarquee(null);
                   }}
                   onContextMenu={(e) => e.preventDefault()}
                   onWheel={(e) => {
@@ -1174,9 +1295,19 @@ export function ArchitectWorkspace() {
                   />
                   <DrawingPrimitives
                     items={drawing}
-                    selected={selected}
+                    selected={selectionSet}
                     onPick={view === "plan" ? undefined : setSelected}
                   />
+                  {marquee && (
+                    <rect
+                      className="arch-marquee"
+                      data-mode={marquee.b[0] >= marquee.a[0] ? "window" : "crossing"}
+                      x={Math.min(marquee.a[0], marquee.b[0])}
+                      y={Math.min(marquee.a[1], marquee.b[1])}
+                      width={Math.abs(marquee.b[0] - marquee.a[0])}
+                      height={Math.abs(marquee.b[1] - marquee.a[1])}
+                    />
+                  )}
                   {points.length > 0 && (
                     <polyline
                       points={[...points, cursor].map((p) => p.join(",")).join(" ")}
@@ -1197,6 +1328,7 @@ export function ArchitectWorkspace() {
                     />
                   )}
                   {snapKind && (
+                    // The snap marker is a mark only: its outline must never take a click (or an Enter) meant for the object under it.
                     <rect
                       x={cursor[0] - 45}
                       y={cursor[1] - 45}
@@ -1205,8 +1337,15 @@ export function ArchitectWorkspace() {
                       fill="none"
                       stroke="#287e75"
                       strokeWidth="14"
+                      pointerEvents="none"
                     />
                   )}
+                  {kbPoint && (() => {
+                    // 16 screen pixels each way, whatever the zoom; never in the way of a pick.
+                    const r = 16 / Math.max(svg.current?.getScreenCTM()?.a ?? 0.1, 1e-6);
+                    const lines = <><line x1={kbPoint[0] - r} y1={kbPoint[1]} x2={kbPoint[0] + r} y2={kbPoint[1]} /><line x1={kbPoint[0]} y1={kbPoint[1] - r} x2={kbPoint[0]} y2={kbPoint[1] + r} /></>;
+                    return <g className="arch-keyboard-crosshair" aria-hidden="true" pointerEvents="none"><g className="halo">{lines}</g><g className="mark">{lines}</g></g>;
+                  })()}
                 </svg>
                 } model={show3D && (
                   <Architect3D
@@ -1225,6 +1364,11 @@ export function ArchitectWorkspace() {
                 </span>
                 <span>{snapKind ?? tracking}</span>
                 <span>{anchor ? "L " + distance(anchor, cursor).toFixed(1) + " mm" : ""}</span>
+                {selection.length > 0 && (
+                  <span data-testid="selection-status" role="status">
+                    Selected: {describeSelection(p, selection)}
+                  </span>
+                )}
                 <span>{roomList.length} closed rooms</span>
               </div>
               <details className="arch-modify">
@@ -1277,6 +1421,9 @@ export function ArchitectWorkspace() {
               onSelect={setSelected}
               onDelete={() => { void deleteSelected(); }}
               problem={error || session.error}
+              selection={selection}
+              onSelection={setSelection}
+              deleteRequest={deleteRequest}
             />
           </div>
         </>

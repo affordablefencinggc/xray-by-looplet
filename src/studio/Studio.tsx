@@ -31,7 +31,7 @@ import { inspectPlanBytes } from "./documents";
 import { useStudio, type Pane } from "./store";
 import { GettingStarted } from "./GettingStarted";
 import { NextSteps } from "./NextStepsCard";
-import { formatLength, useUnitSystem } from "./units";
+import { currentUnitSystem, formatLength, useUnitSystem } from "./units";
 import { installPageKeyScroll } from "./pageKeyScroll";
 import { getImportState, importStatusText, setImportState, useImportState } from "./importProgress";
 import { readLastPane, writeLastPane } from "./lastPane";
@@ -40,6 +40,7 @@ import { EVIDENCE_LAYERS_HINT, GLOSSARY, MODEL_VIEWS_HINT } from "./glossary";
 import { initialDesignMode, readDesignMode, writeDesignMode } from "./designMode";
 import { isAuthoredDesignExportName } from "./authoredExport";
 import { projectNameLabel, saveStateOf } from "./projectIdentity";
+import { useModuleSaveFailures } from "./persistence/moduleSaveStatus";
 import { ExportLogPanel } from "./ExportLogPanel";
 import { ModelCheckPanel } from "./ModelCheckPanel";
 import { logExport } from "./exportLogBrowser";
@@ -87,7 +88,7 @@ import { isProjectActivityBusy, PROJECT_ACTIVITY_BUSY_MESSAGE, useProjectActivit
 import { CONNECTION_SOURCE } from "./construction/connectionTrial";
 import { ALTITUDE_SHA } from "./construction/altitudeTakeoff";
 import { RenderStudio } from "./RenderStudio";
-import { CalibrationPanel } from "./CalibrationPanel";
+import { CalibrationPanel, checkKnownDistance } from "./CalibrationPanel";
 import { calibrationLineageForSheet } from "./calibrationRevision.ts";
 import type { CalibrationLineage } from "./calibrationRevision.ts";
 import { DocumentPreview, SourcePageRotationContext } from "./DocumentPreview";
@@ -138,6 +139,8 @@ export function Studio() {
 
 function StudioContent() {
   const s = useStudio();
+  // B-02: module records of the open project whose last write did not land; the save chip names them instead of saying "Saved".
+  const moduleSaveFailures = useModuleSaveFailures(s.job.id);
   const projectActivityBusy = useProjectActivity(state => state.activeActivities > 0 || state.switching);
   const hydrating = (!s.persistenceHydrated && s.hydrationStatus !== "error") || s.hydrationStatus === "loading";
   const busy = useAnyBusy() || projectActivityBusy || hydrating;
@@ -345,7 +348,7 @@ function StudioContent() {
           <button type="button" className="project-name" data-untitled={projectNameLabel(s.job.name).untitled ? "true" : undefined} title="Rename this project" aria-label={`Project name: ${projectNameLabel(s.job.name).text}. Click to rename.`} onClick={() => { setRenameOnOpen(true); setProjectMenuOpen(true); }}>
             <span>{projectNameLabel(s.job.name).text}</span><Pencil size={12} aria-hidden="true" />
           </button>
-          {(() => { const save = saveStateOf({ hydrated: s.persistenceHydrated, error: Boolean(s.persistenceError), savedRevision: s.lastSavedJobRevision, revision: s.job.revision }); return <small className="save-chip" role="status" data-save-state={save.state} title={save.title}>{save.label}</small>; })()}
+          {(() => { const save = saveStateOf({ hydrated: s.persistenceHydrated, error: Boolean(s.persistenceError), savedRevision: s.lastSavedJobRevision, revision: s.job.revision, moduleFailures: moduleSaveFailures }); return <small className="save-chip" role="status" data-save-state={save.state} title={save.title}>{save.label}</small>; })()}
         </div>
         <div className="studio-header-actions ml-auto flex items-center gap-2">
           <McpConnectionButton />
@@ -701,7 +704,10 @@ function placedGate(gate: GateRecord): PlacedGate {
 function MeasureInspector({ selectedRun, sourceReady = false, legacyReadOnly = false, lineage, editMode, onEditModeChange, verifiedRunQuantity, runQuantityReason }: { selectedRun: EditableFenceRun | null; sourceReady?: boolean; legacyReadOnly?: boolean; lineage: CalibrationLineage; editMode: TraceEditMode; onEditModeChange: (mode: TraceEditMode) => void; verifiedRunQuantity?: number | null; runQuantityReason?: string | null }) {
   const s = useStudio();
   const [distanceValue, setDistanceValue] = useState("");
-  const [unit, setUnit] = useState<CalibrationInputUnit>("m");
+  // U-11 delivery 3: the known distance starts in feet when imperial is chosen, and follows the choice while the default is untouched.
+  const [unit, setUnit] = useState<CalibrationInputUnit>(() => currentUnitSystem() === "imperial" ? "ft" : "m");
+  const unitSystem = useUnitSystem();
+  useEffect(() => { setUnit((current) => unitSystem === "imperial" && current === "m" ? "ft" : unitSystem === "metric" && current === "ft" ? "m" : current); }, [unitSystem]);
   const [mergeTargetRunId, setMergeTargetRunId] = useState<string | null>(null);
   const [mergeFirstEndpoint, setMergeFirstEndpoint] = useState<TraceMergeEndpoint>("end");
   const [mergeSecondEndpoint, setMergeSecondEndpoint] = useState<TraceMergeEndpoint>("start");
@@ -713,7 +719,8 @@ function MeasureInspector({ selectedRun, sourceReady = false, legacyReadOnly = f
   function createCalibrationCandidate() {
     if (s.calibrationCapture?.points.length !== 2) return;
     s.upsertManualCalibrationCandidate({
-      distance: { value: Number(distanceValue), unit },
+      // U-11 delivery 3: feet and inches (13' 1 1/2") are read by the same check that guards the box; a plain number reads as before.
+      distance: { value: (() => { const read = checkKnownDistance(distanceValue, unit); return read.ok ? read.value : Number(distanceValue); })(), unit },
       coordinateSpace: "source-page-v1",
       provenance: { method: "two-point", evidence: `Sheet ${s.sheet + 1} manual known distance`, documentId: s.job.activeDocumentId },
     });

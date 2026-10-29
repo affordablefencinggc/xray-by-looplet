@@ -1,6 +1,7 @@
 import "./constructionDrafts.css";
 import { constructionIssueSentence } from "./constructionIssueText.ts";
 import type { ConstructionFormResult } from "./constructionForm.ts";
+import { fieldExchangeSentence } from "./fieldCopies.ts";
 
 type Issue = { kind: string } & Record<string, unknown>;
 
@@ -45,15 +46,17 @@ export function ConstructionDraftResult({ result }: { result: ConstructionFormRe
           <td>{row.status === "approved" ? "Approved by every reviewer" : row.status === "needs-resubmission" ? "Needs resubmission" : "In review"}</td>
         </tr>)}</tbody>
       </table></div>
+      {result.submittalRegister.files.length > 0 && <ul data-submission-files="true">{result.submittalRegister.files.map((file) => <li key={`${file.submittalId}-${file.revisionNumber}`} data-submission-file-row={`${file.submittalId}/${file.revisionNumber}`}>Submittal {file.submittalId} revision {file.revisionNumber}: {file.title}{file.fileName ? ` (${file.fileName})` : ""}, fingerprint {file.sha256.slice(0, 12)}..., from the project's supporting documents.</li>)}</ul>}
       {issueList(result.submittalRegister.issues)}
-      <p className="industry-note">Status is read from the latest submission only. Reviewer names are matched exactly as typed. The date used for overdue is the as-of date you entered.</p>
+      <p className="industry-note">A submission linked to a project file is compared by that file's own fingerprint, so an unchanged file resubmitted is found from the files themselves. Status is read from the latest submission only. Reviewer names are matched exactly as typed. The date used for overdue is the as-of date you entered.</p>
     </div>}
 
     {result.inspectionTestPlan && <div data-construction-section="inspection-test-plan">
       <h3>Inspection test plan {result.inspectionTestPlan.planId}</h3>
       <p>{result.inspectionTestPlan.stepCount} steps, {result.inspectionTestPlan.holdCount} hold {result.inspectionTestPlan.holdCount === 1 ? "point" : "points"}. {result.inspectionTestPlan.blockedAtHold === null ? "No hold point is blocking later work." : `Work after hold point ${result.inspectionTestPlan.blockedAtHold} is blocked until it is completed and released.`}</p>
+      {result.inspectionTestPlan.releaseRecords.length > 0 && <ul data-release-records="true">{result.inspectionTestPlan.releaseRecords.map((entry) => <li key={entry.stepId} data-release-record={entry.stepId} data-release-record-status={entry.status}>Hold point {entry.stepId}: release record {entry.title ?? "no longer in the project"}{entry.fileName ? ` (${entry.fileName})` : ""}{entry.sha256 ? `, fingerprint ${entry.sha256.slice(0, 12)}...` : ""}: {entry.status === "confirmed" ? "confirmed current and unchanged, so the release counts" : "the release does not count"}.</li>)}</ul>}
       {issueList(result.inspectionTestPlan.issues)}
-      <p className="industry-note">A release is a record you typed, not a verified inspection. Names are matched exactly as typed and times are compared as moments, whatever time zone each is written in.</p>
+      <p className="industry-note">A release resting on a project record counts only while that record is confirmed current and unchanged; a typed release is a record you typed, not a verified inspection, and nothing proves who released it (no sign-in). Names are matched exactly as typed and times are compared as moments, whatever time zone each is written in.</p>
     </div>}
 
     {result.asBuiltMarkup && <div data-construction-section="as-built-markup">
@@ -113,8 +116,12 @@ export function ConstructionDraftResult({ result }: { result: ConstructionFormRe
     {result.siteSafety && <div data-construction-section="site-safety">
       <h3>Site safety records</h3>
       <p>As of {result.siteSafety.asOf}: {result.siteSafety.permitCount} {result.siteSafety.permitCount === 1 ? "permit" : "permits"}, {result.siteSafety.observationCounts.open} open and {result.siteSafety.observationCounts.closed} closed observations.</p>
+      {(result.siteSafety.permitDocuments.length > 0 || result.siteSafety.observationPhotos.length > 0) && <ul data-safety-records="true">
+        {result.siteSafety.permitDocuments.map((entry) => <li key={`permit-${entry.permitId}`} data-permit-document={entry.permitId} data-permit-document-status={entry.status}>Permit {entry.permitId}: {entry.title ?? "a document no longer in the project"}{entry.fileName ? ` (${entry.fileName})` : ""}{entry.sha256 ? `, fingerprint ${entry.sha256.slice(0, 12)}...` : ""}: {entry.status === "confirmed" ? "confirmed current and unchanged." : "covers no work until it is confirmed current and unchanged."}</li>)}
+        {result.siteSafety.observationPhotos.map((entry) => <li key={`photo-${entry.observationId}`} data-observation-photo-row={entry.observationId}>Observation {entry.observationId} was closed with stored photo {entry.name} (fingerprint {entry.sha256.slice(0, 12)}...).</li>)}
+      </ul>}
       {issueList(result.siteSafety.issues)}
-      <p className="industry-note">A permit covers its first and last day. An observation closes only with a hashed evidence file. An open high-severity observation is always reported. This compares the records you typed; it does not assess safety or judge any condition.</p>
+      <p className="industry-note">A permit resting on its document covers work only while that document is confirmed current in the project and unchanged. A permit covers its first and last day. An observation closes only with a hashed evidence file. An open high-severity observation is always reported. This compares the records you typed; it does not assess safety or judge any condition.</p>
     </div>}
 
     {result.progressClaims && <div data-construction-section="progress-claims">
@@ -166,8 +173,9 @@ export function ConstructionDraftResult({ result }: { result: ConstructionFormRe
     {result.offlinePackage && <div data-construction-section="offline-package">
       <h3>Offline field package</h3>
       <p>{result.offlinePackage.requiredCount} required, {result.offlinePackage.bundledCount} bundled, {result.offlinePackage.totalBytes} bytes in total. {result.offlinePackage.complete ? "The package holds everything required at the right revision." : "The package is not complete."}</p>
+      {result.offlinePackage.deviceCheck && <ul data-offline-device="true">{result.offlinePackage.deviceCheck.items.map((item) => <li key={`${item.kind}-${item.itemId}`} data-offline-item={item.itemId} data-offline-on-device={item.onDevice ? "yes" : "no"}>{item.kind === "drawing" ? `Drawing ${item.itemId} revision ${item.revision}` : `Document ${item.itemId}`}{item.fileName ? ` (${item.fileName})` : ""}: {item.onDevice ? "held on this device, its fingerprint checked" : "not held on this device"}.</li>)}</ul>}
       {issueList(result.offlinePackage.issues)}
-      <p className="industry-note">Items are matched by exact id and revision. This compares the lists and fingerprints you typed; it does not open or verify the files.</p>
+      <p className="industry-note">{result.offlinePackage.deviceCheck ? `Checked against this device's own storage at ${result.offlinePackage.deviceCheck.checkedAt}: each file is read back and its fingerprint compared with the project's record. With the app's own files kept on this device, these open with no connection.` : "Items are matched by exact id and revision. This compares the lists and fingerprints you typed; it does not open or verify the files."}</p>
     </div>}
 
     {result.syncConflicts && <div data-construction-section="sync-conflicts">
@@ -184,6 +192,15 @@ export function ConstructionDraftResult({ result }: { result: ConstructionFormRe
       <p className="industry-note">This compares the versions and fingerprints you typed. It never merges and never chooses a winner.</p>
     </div>}
 
+    {result.fieldCopies && <div data-construction-section="field-copies">
+      <h3>Field copies</h3>
+      {result.fieldCopies.fieldCopyOf && <p>This worksheet is a field copy from {result.fieldCopies.fieldCopyOf.takenBy}, taken at {result.fieldCopies.fieldCopyOf.takenAt}.</p>}
+      {result.fieldCopies.lastExchange && <p>{fieldExchangeSentence(result.fieldCopies.lastExchange)}</p>}
+      <p>{result.fieldCopies.awaiting.length === 0 ? "No section is waiting for a choice." : `${result.fieldCopies.awaiting.length} ${result.fieldCopies.awaiting.length === 1 ? "section is" : "sections are"} waiting for your choice.`} {result.fieldCopies.keptCount} kept {result.fieldCopies.keptCount === 1 ? "copy" : "copies"} on this device.</p>
+      {issueList(result.fieldCopies.issues)}
+      <p className="industry-note">Copies travel between devices as files. There is no live sync and no team storage. Each section is compared whole with the version the copy was taken from.</p>
+    </div>}
+
     {result.dailySiteReports && <div data-construction-section="daily-site-reports">
       <h3>Daily site reports</h3>
       <div className="industry-table-wrap" tabIndex={0} role="region" aria-label="Daily site reports table"><table>
@@ -194,15 +211,20 @@ export function ConstructionDraftResult({ result }: { result: ConstructionFormRe
           <td>{row.hoursLost === null ? "Unknown" : row.hoursLost}</td><td>{row.attachmentCount}</td>
         </tr>)}</tbody>
       </table></div>
+      {result.dailySiteReports.photos.length > 0 && <ul data-dsr-photos="true">{result.dailySiteReports.photos.map((photo, index) => <li key={`${photo.reportId}-${index}`}>Report {photo.reportId}: stored photo {photo.name} (fingerprint {photo.sha256.slice(0, 12)}...), captured {photo.capturedAt}.</li>)}</ul>}
       {issueList(result.dailySiteReports.issues)}
-      <p className="industry-note">Labour hours are workers times hours each, and all hours are added in exact hundredths. Weather hours lost is Unknown unless the author stated it, and is never filled in from a forecast. An attachment's date is the date as written in its own time zone. This is a record of what you typed, not a verified progress or safety statement.</p>
+      <p className="industry-note">An attachment linked to a stored photo takes its file name and fingerprint from the photo kept in this project. Labour hours are workers times hours each, and all hours are added in exact hundredths. Weather hours lost is Unknown unless the author stated it, and is never filled in from a forecast. An attachment's date is the date as written in its own time zone. This is a record of what you typed, not a verified progress or safety statement.</p>
     </div>}
 
     {result.punchList && <div data-construction-section="punch-list">
       <h3>Punch list</h3>
       <p>As of {result.punchList.asOf}: {result.punchList.counts.open} open, {result.punchList["counts"]["in-progress"]} in progress, {result.punchList.counts.closed} closed.</p>
+      {(result.punchList.locations.length > 0 || result.punchList.photos.length > 0) && <ul data-punch-records="true">
+        {result.punchList.locations.map((location) => <li key={`loc-${location.taskId}`} data-punch-location={location.taskId}>Task {location.taskId} is on drawing {location.drawingLabel} revision {location.revisionLabel}{location.fileName ? ` (${location.fileName})` : ""} at ({Number(location.point.x.toFixed(1))}, {Number(location.point.y.toFixed(1))}), as marked by {location.mark.label}.</li>)}
+        {result.punchList.photos.map((photo, index) => <li key={`photo-${photo.taskId}-${index}`} data-punch-photo={photo.taskId}>Task {photo.taskId} was closed with stored photo {photo.name} (fingerprint {photo.sha256.slice(0, 12)}...), captured {photo.capturedAt}.</li>)}
+      </ul>}
       {issueList(result.punchList.issues)}
-      <p className="industry-note">A task closes only with who closed it, when, and at least one piece of evidence with its fingerprint. A task due on the as-of date is not overdue. Closure is a recorded claim: this does not check that the evidence shows the defect is fixed.</p>
+      <p className="industry-note">A task closes only with who closed it, when, and at least one piece of evidence with its fingerprint: a photo kept in this project, or a typed fingerprint. A located task's point is the mark drawn on the drawing issue, in the drawing's own page units. A task due on the as-of date is not overdue. Closure is a recorded claim: this does not check that the evidence shows the defect is fixed.</p>
     </div>}
 
     {!result.rfiRegister && !result.submittalRegister && !result.inspectionTestPlan && !result.asBuiltMarkup && !result.deliveryReceiving && !result.crewTimesheets && !result.siteSafety && !result.progressClaims && !result.temporaryWorksAndLifts && !result.offlinePackage && !result.syncConflicts && !result.dailySiteReports && !result.punchList && <p className="industry-note">Nothing entered yet. Fill in a row above and press Calculate construction draft.</p>}

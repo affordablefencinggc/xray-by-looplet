@@ -1,0 +1,1298 @@
+{
+  "schemaVersion": 1,
+  "method": "raw CDP hot-socket declarative opcode batch; fail-fast; reactive readiness",
+  "host": "Daniels",
+  "startedAt": "2026-10-29T10:37:10.584Z",
+  "completedAt": "2026-10-29T10:37:20.190Z",
+  "node": "v24.19.0",
+  "browserVersion": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/155.0.8059.82",
+    "revision": "@c56fe5daef8be123f68808a4bb705ff378cd2019",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+    "jsVersion": "15.5.35.23"
+  },
+  "sourceCommitSha": "ca4845f521c92cf09f890fb65345afe728165a99",
+  "origin": "http://127.0.0.1:8111",
+  "sourceTreeClean": false,
+  "sourceHashes": {
+    "fast-cdp.mjs": "3c4c1b00f32d589fa2fe2808315edf5c45977d3091ec37b240fb2aa5cc201930",
+    "run-fast-cdp.ps1": "75532a226e07f1665fcf9e9c884193badf2f778d553086ab34bd6fdbdbde95dc",
+    "invoke-dans1-fast-cdp.ps1": "29e174494fb34fa4acde2c8b0b8da1e82fd50945a31542f02e52bd2ca21f38e5",
+    "scenario:green.json": "bcac6bcf85688bfa72bd0ee6d2b6df03e7d4121e80298c96f7c566ff127c8214"
+  },
+  "scenarioSha256": "bcac6bcf85688bfa72bd0ee6d2b6df03e7d4121e80298c96f7c566ff127c8214",
+  "plannedOperations": 110,
+  "completedOperations": 110,
+  "elapsedMs": 9605.1863,
+  "verdict": "PASS",
+  "error": null,
+  "browserErrors": [],
+  "expectedCancellations": [
+    {
+      "url": "http://127.0.0.1:8111/api/pricing-research",
+      "maximum": 2,
+      "reason": "The homepage-only pricing research fetch is canceled when the main view and same-origin tablet frame leave Drawings.",
+      "observed": 1
+    }
+  ],
+  "observedCancellations": [
+    {
+      "context": "default",
+      "url": "http://127.0.0.1:8111/api/pricing-research",
+      "reason": "The homepage-only pricing research fetch is canceled when the main view and same-origin tablet frame leave Drawings.",
+      "event": {
+        "requestId": "35156.1026",
+        "timestamp": 1105138.606737,
+        "type": "Fetch",
+        "errorText": "net::ERR_ABORTED",
+        "canceled": true
+      },
+      "timestamp": "2026-10-29T10:37:12.652Z"
+    }
+  ],
+  "screenshots": [
+    {
+      "eventId": "ad3695a3-3c9d-4d2c-bcc7-87113fac2208",
+      "context": "default",
+      "targetId": "757DEB503FA3904E90EBDF87F0083D83",
+      "file": "desktop-1280x800/revision-a-result.png",
+      "bytes": 171893,
+      "sha256": "da060c2e9610add26144ea2e239e83a557887c5225506b4c68ea45f9464d3fc5"
+    },
+    {
+      "eventId": "d5657dd6-5e74-4e23-92b7-a1b6d06e15e4",
+      "context": "default",
+      "targetId": "757DEB503FA3904E90EBDF87F0083D83",
+      "file": "desktop-1280x800/revision-b-stale.png",
+      "bytes": 145496,
+      "sha256": "dee5a1bf5fd570236c0aab5d1947baa146327f675f233d4347c1f5bdc6344721"
+    },
+    {
+      "eventId": "cd6e5ff1-06e8-4732-ba43-66386ba1c4e4",
+      "context": "default",
+      "targetId": "757DEB503FA3904E90EBDF87F0083D83",
+      "file": "desktop-1280x800/revision-b-result.png",
+      "bytes": 171805,
+      "sha256": "3047b2e156da9f33f87ca2a3293c82a931daec96ab2c5dec6ebb14d1053c0267"
+    },
+    {
+      "eventId": "0993f659-06da-4ecd-9a2e-443879ac04d4",
+      "context": "default",
+      "targetId": "757DEB503FA3904E90EBDF87F0083D83",
+      "file": "multi-view/desktop-1280x800-with-tablet-frame-read-only-guard.png",
+      "bytes": 145974,
+      "sha256": "022f40415040850622e5083d4d76b1c096c9331b7e362ec73c9aef762b395144"
+    },
+    {
+      "eventId": "1492a077-8984-4fe2-a911-edf84ea05bed",
+      "context": "default",
+      "targetId": "757DEB503FA3904E90EBDF87F0083D83",
+      "file": "tablet-834x1112/revision-a-result.png",
+      "bytes": 130309,
+      "sha256": "a8890635cdbe688418058c15a0344b1b81d8cd58d9439e09402ee9b3b6b50222"
+    },
+    {
+      "eventId": "cfe8e998-4fd4-445c-aec2-fe2f1b90a102",
+      "context": "default",
+      "targetId": "757DEB503FA3904E90EBDF87F0083D83",
+      "file": "tablet-834x1112/revision-b-stale.png",
+      "bytes": 94527,
+      "sha256": "a5719c599bc59d4d760f54a110acab5c85a342145b14cbaee4bf9fd1a7864976"
+    },
+    {
+      "eventId": "50928e49-bd4c-41fe-a6a9-662ea8fe4b53",
+      "context": "default",
+      "targetId": "757DEB503FA3904E90EBDF87F0083D83",
+      "file": "tablet-834x1112/revision-b-result.png",
+      "bytes": 130729,
+      "sha256": "1a117b260f34a0414cea9ef9018c072b4285d3341a401f514c276d0533231101"
+    }
+  ],
+  "cleanup": {
+    "attempted": true,
+    "disposed": [
+      "default"
+    ],
+    "errors": []
+  },
+  "receipts": [
+    {
+      "index": 0,
+      "opcode": "context",
+      "context": "default",
+      "elapsedMs": 137.6225,
+      "value": {
+        "created": "default",
+        "targetId": "757DEB503FA3904E90EBDF87F0083D83"
+      }
+    },
+    {
+      "index": 1,
+      "opcode": "viewport",
+      "context": "default",
+      "elapsedMs": 7.778299999999973,
+      "value": {
+        "width": 1280,
+        "height": 800,
+        "deviceScaleFactor": 1,
+        "mobile": false
+      }
+    },
+    {
+      "index": 2,
+      "opcode": "navigate",
+      "context": "default",
+      "elapsedMs": 26.942499999999995,
+      "value": {
+        "frameId": "757DEB503FA3904E90EBDF87F0083D83",
+        "url": "http://127.0.0.1:8111"
+      }
+    },
+    {
+      "index": 3,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 1511.2433,
+      "value": true
+    },
+    {
+      "index": 4,
+      "opcode": "expect-cancelled-fetch",
+      "context": "http://127.0.0.1:8111/api/pricing-research",
+      "elapsedMs": 0.1514999999999418,
+      "value": {
+        "url": "http://127.0.0.1:8111/api/pricing-research",
+        "maximum": 2,
+        "reason": "The homepage-only pricing research fetch is canceled when the main view and same-origin tablet frame leave Drawings."
+      }
+    },
+    {
+      "index": 5,
+      "opcode": "click-selector",
+      "context": "default",
+      "elapsedMs": 303.02420000000006,
+      "value": {
+        "selector": "div.workflow-main-tabs button:nth-of-type(5)",
+        "count": 1,
+        "x": 835,
+        "y": 99,
+        "label": "Estimate",
+        "tagName": "button",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 6,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 133.9937,
+      "value": true
+    },
+    {
+      "index": 7,
+      "opcode": "click-selector",
+      "context": "default",
+      "elapsedMs": 81.6893,
+      "value": {
+        "selector": ".industry-workbench > summary",
+        "count": 1,
+        "x": 563,
+        "y": 221,
+        "label": "Industry worksheets",
+        "tagName": "summary",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 8,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 40.428499999999985,
+      "value": true
+    },
+    {
+      "index": 9,
+      "opcode": "select",
+      "context": "default",
+      "elapsedMs": 43.47850000000017,
+      "value": {
+        "selector": "select[aria-label='Industry worksheet']",
+        "value": "electrical",
+        "tagName": "select",
+        "action": "select"
+      }
+    },
+    {
+      "index": 10,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 53.54529999999977,
+      "value": true
+    },
+    {
+      "index": 11,
+      "opcode": "click-selector",
+      "context": "default",
+      "elapsedMs": 125.3096999999998,
+      "value": {
+        "selector": "form[data-electrical-worksheet=\"true\"] > fieldset:nth-of-type(7) > div.industry-actions:nth-of-type(1) > button",
+        "count": 1,
+        "x": 392,
+        "y": 467,
+        "label": "Add protected circuit",
+        "tagName": "button",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 12,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 28.3733000000002,
+      "value": true
+    },
+    {
+      "index": 13,
+      "opcode": "click-selector",
+      "context": "default",
+      "elapsedMs": 111.61370000000034,
+      "value": {
+        "selector": "form[data-electrical-worksheet=\"true\"] > fieldset:nth-of-type(7) > div.industry-actions:nth-of-type(2) > button",
+        "count": 1,
+        "x": 365,
+        "y": 467,
+        "label": "Add device",
+        "tagName": "button",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 14,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 4.562199999999848,
+      "value": true
+    },
+    {
+      "index": 15,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 53.20170000000007,
+      "value": {
+        "selector": "form[data-electrical-worksheet=\"true\"] input[id$=\"-pc-0-id\"]",
+        "value": "C-SYN-1",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 16,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 72.5915,
+      "value": {
+        "selector": "form[data-electrical-worksheet=\"true\"] input[id$=\"-pc-0-design-value\"]",
+        "value": "16",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 17,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 42.582700000000386,
+      "value": {
+        "selector": "form[data-electrical-worksheet=\"true\"] input[id$=\"-pc-0-design-ref\"]",
+        "value": "Synthetic design worksheet, revision A",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 18,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 38.671299999999974,
+      "value": {
+        "selector": "form[data-electrical-worksheet=\"true\"] input[id$=\"-pc-0-cable-value\"]",
+        "value": "25",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 19,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 37.85849999999982,
+      "value": {
+        "selector": "form[data-electrical-worksheet=\"true\"] input[id$=\"-pc-0-cable-ref\"]",
+        "value": "Synthetic cable note, revision A",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 20,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 33.175300000000334,
+      "value": {
+        "selector": "form[data-electrical-worksheet=\"true\"] input[id$=\"-pc-0-fault-value\"]",
+        "value": "6",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 21,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 55.79179999999997,
+      "value": {
+        "selector": "form[data-electrical-worksheet=\"true\"] input[id$=\"-pc-0-fault-ref\"]",
+        "value": "Synthetic fault level, revision A",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 22,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 34.571100000000115,
+      "value": {
+        "selector": "form[data-electrical-worksheet=\"true\"] input[id$=\"-pd-0-id\"]",
+        "value": "D-SYN-1",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 23,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 48.69260000000031,
+      "value": {
+        "selector": "form[data-electrical-worksheet=\"true\"] input[id$=\"-pd-0-circuit\"]",
+        "value": "C-SYN-1",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 24,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 18.052200000000084,
+      "value": {
+        "selector": "form[data-electrical-worksheet=\"true\"] input[id$=\"-pd-0-rating-value\"]",
+        "value": "20",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 25,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 15.945000000000164,
+      "value": {
+        "selector": "form[data-electrical-worksheet=\"true\"] input[id$=\"-pd-0-rating-ref\"]",
+        "value": "Synthetic device sheet, revision A",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 26,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 16.04359999999997,
+      "value": {
+        "selector": "form[data-electrical-worksheet=\"true\"] input[id$=\"-pd-0-break-value\"]",
+        "value": "10",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 27,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 19.35699999999997,
+      "value": {
+        "selector": "form[data-electrical-worksheet=\"true\"] input[id$=\"-pd-0-break-ref\"]",
+        "value": "Synthetic device sheet, revision A",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 28,
+      "opcode": "click-selector",
+      "context": "default",
+      "elapsedMs": 116.95229999999992,
+      "value": {
+        "selector": "form[data-electrical-worksheet=\"true\"] > fieldset:nth-of-type(7) > div.industry-actions:nth-of-type(3) > button",
+        "count": 1,
+        "x": 427,
+        "y": 467,
+        "label": "Add supplied fault assumption set",
+        "tagName": "button",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 29,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 46.57699999999977,
+      "value": true
+    },
+    {
+      "index": 30,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 26.739199999999983,
+      "value": {
+        "selector": "#protection-fault-assumption-set-id",
+        "value": "SYNTHETIC-FAULT-ASSUMPTIONS",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 31,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 49.741199999999935,
+      "value": {
+        "selector": "#protection-fault-assumption-set-revision",
+        "value": "A",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 32,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 30.759399999999914,
+      "value": {
+        "selector": "#protection-fault-assumption-set-source",
+        "value": "Synthetic fault assumptions, revision A",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 33,
+      "opcode": "click-selector",
+      "context": "default",
+      "elapsedMs": 116.63549999999987,
+      "value": {
+        "selector": "form[data-electrical-worksheet=\"true\"] > fieldset:nth-of-type(7) > div.industry-actions:nth-of-type(4) > button",
+        "count": 1,
+        "x": 402,
+        "y": 467,
+        "label": "Add supplied curve table",
+        "tagName": "button",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 34,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 45.13670000000002,
+      "value": true
+    },
+    {
+      "index": 35,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 22.117299999999886,
+      "value": {
+        "selector": "form[data-electrical-worksheet=\"true\"] [data-protection-curve-table-editor] input[id$=\"-table-id\"]",
+        "value": "SYNTHETIC-CURVES",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 36,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 123.8118000000004,
+      "value": {
+        "selector": "form[data-electrical-worksheet=\"true\"] [data-protection-curve-table-editor] input[id$=\"-table-revision\"]",
+        "value": "A",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 37,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 51.27379999999994,
+      "value": {
+        "selector": "form[data-electrical-worksheet=\"true\"] [data-protection-curve-table-editor] input[id$=\"-table-source\"]",
+        "value": "Synthetic curve table, revision A",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 38,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 51.41560000000027,
+      "value": {
+        "selector": "form[data-electrical-worksheet=\"true\"] [data-protection-curve-table-editor] input[id$=\"-curve-0-device\"]",
+        "value": "D-SYN-1",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 39,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 81.52569999999969,
+      "value": {
+        "selector": "form[data-electrical-worksheet=\"true\"] [data-protection-curve-table-editor] input[id$=\"-curve-0-point-0-fault\"]",
+        "value": "2",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 40,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 103.23399999999992,
+      "value": {
+        "selector": "form[data-electrical-worksheet=\"true\"] [data-protection-curve-table-editor] input[id$=\"-curve-0-point-0-fault-source\"]",
+        "value": "Synthetic curve point, revision A",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 41,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 100.77020000000039,
+      "value": {
+        "selector": "form[data-electrical-worksheet=\"true\"] [data-protection-curve-table-editor] input[id$=\"-curve-0-point-0-time\"]",
+        "value": "100",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 42,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 46.08230000000003,
+      "value": {
+        "selector": "form[data-electrical-worksheet=\"true\"] [data-protection-curve-table-editor] input[id$=\"-curve-0-point-0-time-source\"]",
+        "value": "Synthetic curve point, revision A",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 43,
+      "opcode": "click-selector",
+      "context": "default",
+      "elapsedMs": 153.34280000000035,
+      "value": {
+        "selector": "form[data-electrical-worksheet=\"true\"] button[type=\"submit\"]",
+        "count": 1,
+        "x": 388,
+        "y": 467,
+        "label": "Calculate electrical draft",
+        "tagName": "button",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 44,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 8.811799999999494,
+      "value": true
+    },
+    {
+      "index": 45,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 79.96630000000005,
+      "value": true
+    },
+    {
+      "index": 46,
+      "opcode": "assert",
+      "context": "default",
+      "elapsedMs": 18.069099999999708,
+      "value": true
+    },
+    {
+      "index": 47,
+      "opcode": "eval",
+      "context": "default",
+      "elapsedMs": 1.0363999999999578,
+      "value": true
+    },
+    {
+      "index": 48,
+      "opcode": "assert",
+      "context": "default",
+      "elapsedMs": 0.5783999999994194,
+      "value": true
+    },
+    {
+      "index": 49,
+      "opcode": "screenshot",
+      "context": "default",
+      "elapsedMs": 154.7576999999992,
+      "value": {
+        "eventId": "ad3695a3-3c9d-4d2c-bcc7-87113fac2208",
+        "context": "default",
+        "targetId": "757DEB503FA3904E90EBDF87F0083D83",
+        "file": "desktop-1280x800/revision-a-result.png",
+        "bytes": 171893,
+        "sha256": "da060c2e9610add26144ea2e239e83a557887c5225506b4c68ea45f9464d3fc5"
+      }
+    },
+    {
+      "index": 50,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 11.425000000000182,
+      "value": {
+        "selector": "#protection-fault-assumption-set-revision",
+        "value": "B",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 51,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 87.10280000000057,
+      "value": {
+        "selector": "#protection-fault-assumption-set-source",
+        "value": "Synthetic fault assumptions, revision B",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 52,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 46.71129999999994,
+      "value": {
+        "selector": "form[data-electrical-worksheet=\"true\"] input[id$=\"-pc-0-fault-value\"]",
+        "value": "6.2",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 53,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 90.23100000000068,
+      "value": {
+        "selector": "form[data-electrical-worksheet=\"true\"] input[id$=\"-pc-0-fault-ref\"]",
+        "value": "Synthetic fault level, revision B",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 54,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 42.854199999999764,
+      "value": {
+        "selector": "form[data-electrical-worksheet=\"true\"] [data-protection-curve-table-editor] input[id$=\"-table-revision\"]",
+        "value": "B",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 55,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 90.02719999999954,
+      "value": {
+        "selector": "form[data-electrical-worksheet=\"true\"] [data-protection-curve-table-editor] input[id$=\"-table-source\"]",
+        "value": "Synthetic curve table, revision B",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 56,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 35.1292999999996,
+      "value": {
+        "selector": "form[data-electrical-worksheet=\"true\"] [data-protection-curve-table-editor] input[id$=\"-curve-0-point-0-fault-source\"]",
+        "value": "Synthetic curve point, revision B",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 57,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 82.85330000000067,
+      "value": {
+        "selector": "form[data-electrical-worksheet=\"true\"] [data-protection-curve-table-editor] input[id$=\"-curve-0-point-0-time-source\"]",
+        "value": "Synthetic curve point, revision B",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 58,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 14.813000000000102,
+      "value": true
+    },
+    {
+      "index": 59,
+      "opcode": "assert",
+      "context": "default",
+      "elapsedMs": 20.152000000000044,
+      "value": true
+    },
+    {
+      "index": 60,
+      "opcode": "eval",
+      "context": "default",
+      "elapsedMs": 24.221800000000258,
+      "value": true
+    },
+    {
+      "index": 61,
+      "opcode": "screenshot",
+      "context": "default",
+      "elapsedMs": 518.1257000000005,
+      "value": {
+        "eventId": "d5657dd6-5e74-4e23-92b7-a1b6d06e15e4",
+        "context": "default",
+        "targetId": "757DEB503FA3904E90EBDF87F0083D83",
+        "file": "desktop-1280x800/revision-b-stale.png",
+        "bytes": 145496,
+        "sha256": "dee5a1bf5fd570236c0aab5d1947baa146327f675f233d4347c1f5bdc6344721"
+      }
+    },
+    {
+      "index": 62,
+      "opcode": "click-selector",
+      "context": "default",
+      "elapsedMs": 122.45030000000042,
+      "value": {
+        "selector": "form[data-electrical-worksheet=\"true\"] button[type=\"submit\"]",
+        "count": 1,
+        "x": 388,
+        "y": 467,
+        "label": "Calculate electrical draft",
+        "tagName": "button",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 63,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 77.52040000000034,
+      "value": true
+    },
+    {
+      "index": 64,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 42.327400000000125,
+      "value": true
+    },
+    {
+      "index": 65,
+      "opcode": "assert",
+      "context": "default",
+      "elapsedMs": 26.400299999999334,
+      "value": true
+    },
+    {
+      "index": 66,
+      "opcode": "eval",
+      "context": "default",
+      "elapsedMs": 0.8407999999999447,
+      "value": true
+    },
+    {
+      "index": 67,
+      "opcode": "assert",
+      "context": "default",
+      "elapsedMs": 0.7802000000001499,
+      "value": true
+    },
+    {
+      "index": 68,
+      "opcode": "screenshot",
+      "context": "default",
+      "elapsedMs": 137.35140000000047,
+      "value": {
+        "eventId": "cd6e5ff1-06e8-4732-ba43-66386ba1c4e4",
+        "context": "default",
+        "targetId": "757DEB503FA3904E90EBDF87F0083D83",
+        "file": "desktop-1280x800/revision-b-result.png",
+        "bytes": 171805,
+        "sha256": "3047b2e156da9f33f87ca2a3293c82a931daec96ab2c5dec6ebb14d1053c0267"
+      }
+    },
+    {
+      "index": 69,
+      "opcode": "eval",
+      "context": "default",
+      "elapsedMs": 36.679300000000694,
+      "value": {
+        "device": "tablet",
+        "landscape": false,
+        "minimized": false,
+        "x": 760,
+        "y": 12,
+        "frameUrl": "http://127.0.0.1:8111/"
+      }
+    },
+    {
+      "index": 70,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 1116.9192000000003,
+      "value": true
+    },
+    {
+      "index": 71,
+      "opcode": "assert",
+      "context": "default",
+      "elapsedMs": 1.4094999999997526,
+      "value": true
+    },
+    {
+      "index": 72,
+      "opcode": "screenshot",
+      "context": "default",
+      "elapsedMs": 302.28719999999976,
+      "value": {
+        "eventId": "0993f659-06da-4ecd-9a2e-443879ac04d4",
+        "context": "default",
+        "targetId": "757DEB503FA3904E90EBDF87F0083D83",
+        "file": "multi-view/desktop-1280x800-with-tablet-frame-read-only-guard.png",
+        "bytes": 145974,
+        "sha256": "022f40415040850622e5083d4d76b1c096c9331b7e362ec73c9aef762b395144"
+      }
+    },
+    {
+      "index": 73,
+      "opcode": "eval",
+      "context": "default",
+      "elapsedMs": 3.682600000000093,
+      "value": true
+    },
+    {
+      "index": 74,
+      "opcode": "viewport",
+      "context": "default",
+      "elapsedMs": 144.73089999999956,
+      "value": {
+        "width": 834,
+        "height": 1112,
+        "deviceScaleFactor": 1,
+        "mobile": false
+      }
+    },
+    {
+      "index": 75,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 35.947799999999916,
+      "value": {
+        "selector": "#protection-fault-assumption-set-revision",
+        "value": "A",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 76,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 53.534599999999955,
+      "value": {
+        "selector": "#protection-fault-assumption-set-source",
+        "value": "Synthetic fault assumptions, revision A",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 77,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 46.89009999999962,
+      "value": {
+        "selector": "form[data-electrical-worksheet=\"true\"] input[id$=\"-pc-0-fault-value\"]",
+        "value": "6",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 78,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 41.22009999999955,
+      "value": {
+        "selector": "form[data-electrical-worksheet=\"true\"] input[id$=\"-pc-0-fault-ref\"]",
+        "value": "Synthetic fault level, revision A",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 79,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 40.264000000000124,
+      "value": {
+        "selector": "form[data-electrical-worksheet=\"true\"] [data-protection-curve-table-editor] input[id$=\"-table-revision\"]",
+        "value": "A",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 80,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 51.690200000000004,
+      "value": {
+        "selector": "form[data-electrical-worksheet=\"true\"] [data-protection-curve-table-editor] input[id$=\"-table-source\"]",
+        "value": "Synthetic curve table, revision A",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 81,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 45.47689999999966,
+      "value": {
+        "selector": "form[data-electrical-worksheet=\"true\"] [data-protection-curve-table-editor] input[id$=\"-curve-0-point-0-fault-source\"]",
+        "value": "Synthetic curve point, revision A",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 82,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 44.82600000000002,
+      "value": {
+        "selector": "form[data-electrical-worksheet=\"true\"] [data-protection-curve-table-editor] input[id$=\"-curve-0-point-0-time-source\"]",
+        "value": "Synthetic curve point, revision A",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 83,
+      "opcode": "click-selector",
+      "context": "default",
+      "elapsedMs": 108.21140000000014,
+      "value": {
+        "selector": "form[data-electrical-worksheet=\"true\"] button[type=\"submit\"]",
+        "count": 1,
+        "x": 120,
+        "y": 623,
+        "label": "Calculate electrical draft",
+        "tagName": "button",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 84,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 23.446100000000115,
+      "value": true
+    },
+    {
+      "index": 85,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 89.20060000000012,
+      "value": true
+    },
+    {
+      "index": 86,
+      "opcode": "assert",
+      "context": "default",
+      "elapsedMs": 17.87619999999879,
+      "value": true
+    },
+    {
+      "index": 87,
+      "opcode": "eval",
+      "context": "default",
+      "elapsedMs": 0.8615000000008877,
+      "value": true
+    },
+    {
+      "index": 88,
+      "opcode": "assert",
+      "context": "default",
+      "elapsedMs": 0.6820999999999913,
+      "value": true
+    },
+    {
+      "index": 89,
+      "opcode": "screenshot",
+      "context": "default",
+      "elapsedMs": 198.69840000000113,
+      "value": {
+        "eventId": "1492a077-8984-4fe2-a911-edf84ea05bed",
+        "context": "default",
+        "targetId": "757DEB503FA3904E90EBDF87F0083D83",
+        "file": "tablet-834x1112/revision-a-result.png",
+        "bytes": 130309,
+        "sha256": "a8890635cdbe688418058c15a0344b1b81d8cd58d9439e09402ee9b3b6b50222"
+      }
+    },
+    {
+      "index": 90,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 8.804900000000998,
+      "value": {
+        "selector": "#protection-fault-assumption-set-revision",
+        "value": "B",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 91,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 21.479600000000573,
+      "value": {
+        "selector": "#protection-fault-assumption-set-source",
+        "value": "Synthetic fault assumptions, revision B",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 92,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 28.92739999999867,
+      "value": {
+        "selector": "form[data-electrical-worksheet=\"true\"] input[id$=\"-pc-0-fault-value\"]",
+        "value": "6.2",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 93,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 22.920399999999063,
+      "value": {
+        "selector": "form[data-electrical-worksheet=\"true\"] input[id$=\"-pc-0-fault-ref\"]",
+        "value": "Synthetic fault level, revision B",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 94,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 24.335000000000946,
+      "value": {
+        "selector": "form[data-electrical-worksheet=\"true\"] [data-protection-curve-table-editor] input[id$=\"-table-revision\"]",
+        "value": "B",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 95,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 55.980100000000675,
+      "value": {
+        "selector": "form[data-electrical-worksheet=\"true\"] [data-protection-curve-table-editor] input[id$=\"-table-source\"]",
+        "value": "Synthetic curve table, revision B",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 96,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 51.106299999999464,
+      "value": {
+        "selector": "form[data-electrical-worksheet=\"true\"] [data-protection-curve-table-editor] input[id$=\"-curve-0-point-0-fault-source\"]",
+        "value": "Synthetic curve point, revision B",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 97,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 51.33820000000014,
+      "value": {
+        "selector": "form[data-electrical-worksheet=\"true\"] [data-protection-curve-table-editor] input[id$=\"-curve-0-point-0-time-source\"]",
+        "value": "Synthetic curve point, revision B",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 98,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 48.47140000000036,
+      "value": true
+    },
+    {
+      "index": 99,
+      "opcode": "assert",
+      "context": "default",
+      "elapsedMs": 3.0794999999998254,
+      "value": true
+    },
+    {
+      "index": 100,
+      "opcode": "eval",
+      "context": "default",
+      "elapsedMs": 24.31710000000021,
+      "value": true
+    },
+    {
+      "index": 101,
+      "opcode": "screenshot",
+      "context": "default",
+      "elapsedMs": 100.33699999999953,
+      "value": {
+        "eventId": "cfe8e998-4fd4-445c-aec2-fe2f1b90a102",
+        "context": "default",
+        "targetId": "757DEB503FA3904E90EBDF87F0083D83",
+        "file": "tablet-834x1112/revision-b-stale.png",
+        "bytes": 94527,
+        "sha256": "a5719c599bc59d4d760f54a110acab5c85a342145b14cbaee4bf9fd1a7864976"
+      }
+    },
+    {
+      "index": 102,
+      "opcode": "click-selector",
+      "context": "default",
+      "elapsedMs": 88.0069999999996,
+      "value": {
+        "selector": "form[data-electrical-worksheet=\"true\"] button[type=\"submit\"]",
+        "count": 1,
+        "x": 120,
+        "y": 623,
+        "label": "Calculate electrical draft",
+        "tagName": "button",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 103,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 38.361000000000786,
+      "value": true
+    },
+    {
+      "index": 104,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 6.504899999999907,
+      "value": true
+    },
+    {
+      "index": 105,
+      "opcode": "assert",
+      "context": "default",
+      "elapsedMs": 12.083399999999529,
+      "value": true
+    },
+    {
+      "index": 106,
+      "opcode": "eval",
+      "context": "default",
+      "elapsedMs": 6.9913999999989755,
+      "value": true
+    },
+    {
+      "index": 107,
+      "opcode": "assert",
+      "context": "default",
+      "elapsedMs": 16.10529999999926,
+      "value": true
+    },
+    {
+      "index": 108,
+      "opcode": "screenshot",
+      "context": "default",
+      "elapsedMs": 488.96990000000005,
+      "value": {
+        "eventId": "50928e49-bd4c-41fe-a6a9-662ea8fe4b53",
+        "context": "default",
+        "targetId": "757DEB503FA3904E90EBDF87F0083D83",
+        "file": "tablet-834x1112/revision-b-result.png",
+        "bytes": 130729,
+        "sha256": "1a117b260f34a0414cea9ef9018c072b4285d3341a401f514c276d0533231101"
+      }
+    },
+    {
+      "index": 109,
+      "opcode": "errors",
+      "context": "default",
+      "elapsedMs": 0.027299999999740976,
+      "value": {
+        "count": 0
+      }
+    }
+  ],
+  "limitations": [
+    "Browser-level CDP is host authority and is never delegated to untrusted workers.",
+    "This runner proves the supplied loopback scenario only; it does not claim deployment or live-device verification."
+  ]
+}

@@ -1,0 +1,40 @@
+# planning suites at fa626c3f5 (src, scripts, planning and package.json identical to e73ecfd8)
+git diff --quiet e73ecfd8 HEAD -- src scripts planning package.json: identical
+ok 1 - all 68 profiles are queued or assigned with disjoint worker ownership
+ok 2 - rejects nested and duplicate ownership instead of allowing competing writers
+ok 3 - report keeps exact reviewed state, tick and evidence references
+ok 4 - missing, duplicate, unknown and falsely checked requirements fail closed
+ok 5 - an unchecked recorded assessment is never promoted to checked
+ok 6 - planned rows are accepted only while unchecked and planning code is collected
+ok 7 - audit crosswalk covers every generated audit reference exactly once
+ok 8 - every audit note separates direct matches, related scope, and uncovered acceptance
+ok 9 - audit references are grouped by their actual acceptance scope
+ok 10 - compound findings are not marked direct when their complete acceptance remains uncovered
+ok 11 - compound crosswalk links stay related when their whole acceptance remains uncovered
+ok 12 - uncovered audit acceptance keeps its missing evidence and construction-stage details explicit
+ok 13 - compound audit acceptance remains explicit in each mapped finding
+ok 14 - the five positive audit observations are mapped as strengths, not implementation claims
+ok 15 - the current catalogue source contains the counts used by the generated A–Z
+ok 16 - checklist summary counts match the item-level reviewed states
+ok 17 - current checklist reconciliation prose matches assessed states and checked rows
+ok 18 - generated crosswalk preserves catalogue requirement IDs and assessment states
+ok 19 - document rows without current row-specific evidence stay not-assessed
+ok 20 - A–Z requirement and profile IDs stay aligned across JSON, CSV, and HTML
+ok 21 - report explains direct, related, and uncovered audit scope separately
+ok 22 - generated A–Z report keeps all rows and displays only reviewed verified ticks
+ok 23 - normalization stabilizes line endings and Unicode composition without stripping wording
+ok 24 - the lock records anchor, position, and hashes without copying audit text
+ok 25 - an unchanged audit verifies despite CRLF and harmless spacing differences
+ok 26 - edited or reordered acceptance text fails at the affected positions
+ok 27 - missing anchors and changed reference ordering fail closed
+ok 28 - incomplete or duplicated item positions fail closed
+ok 29 - a lifecycle acceptance paragraph is locked separately from the numbered stage list
+ok 30 - every path a register row names resolves on disk
+ok 31 - every checked register row names both code and evidence
+ok 32 - the gate passes a complete register and fails closed on a missing path
+ok 33 - the gate fails closed when a checked row names no evidence
+ok 34 - the gate fails closed when a checked row names an untracked path
+# tests 34
+# pass 34
+# fail 0
+# skipped 0

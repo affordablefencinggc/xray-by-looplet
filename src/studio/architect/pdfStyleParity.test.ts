@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { inflateSync } from "node:zlib";
+import { pdfPageOperators } from "./pdfTestReader.ts";
 import { demonstration, validateProject } from "./model.ts";
 import { primitives } from "./drawing.ts";
 import { exportDrawingPdf, exportIssueSetPdf, sheetViewports } from "./sheets.ts";
@@ -14,15 +14,8 @@ import { issuedDrawing } from "./issuedDrawing.ts";
 // operators and compares them with the primitives the screen uses, so a style that drifts between the two fails here.
 const MIN_PT = 0.18, MAX_PT = 0.9;
 
-function contentOperators(bytes: Uint8Array): string[] {
-  const text = Buffer.from(bytes).toString("latin1");
-  const out: string[] = [];
-  // The delimiter before "endstream" is the single LF pdf-lib writes. An optional CR in the pattern would take a data byte 0x0D (a deflate stream can end in one) for part of it and drop that stream.
-  for (const m of text.matchAll(/stream\r?\n([\s\S]*?)\nendstream/g)) {
-    try { out.push(inflateSync(Buffer.from(m[1], "latin1")).toString("latin1")); } catch { /* not a deflated content stream */ }
-  }
-  return out;
-}
+/** The decoded drawing operators of each page. Only the page content streams are read: the PDF also holds the font programs and character maps of the embedded fonts, which are not drawing operators. */
+const contentOperators = pdfPageOperators;
 
 /** Stroke width and stroke colour pairs in drawing order, taken from `w` and `RG` operators. */
 function strokes(content: string): Array<{ width: number; rgb: string }> {
@@ -41,7 +34,7 @@ const close = (a: number, b: number) => Math.abs(a - b) < 0.002;
 test("every line the screen draws is drawn in the PDF with its declared width (within the legible band) and its declared colour", async () => {
   const project = validateProject(demonstration("job-c13"));
   const bytes = await exportDrawingPdf(project);
-  const pdfStrokes = contentOperators(bytes).flatMap(strokes);
+  const pdfStrokes = (await contentOperators(bytes)).flatMap(strokes);
   assert.ok(pdfStrokes.length > 50, "the PDF has drawing operators: " + pdfStrokes.length);
   const mm = 72 / 25.4;
   const expected: Array<{ width: number; rgb: number[]; id?: string }> = [];
@@ -66,11 +59,11 @@ test("every line the screen draws is drawn in the PDF with its declared width (w
 
 test("line weights do not collapse in the PDF, no stroke has a zero width, and the screen draws each primitive at its declared width", async () => {
   const project = validateProject(demonstration("job-c13"));
-  const pdfStrokes = contentOperators(await exportDrawingPdf(project)).flatMap(strokes);
+  const pdfStrokes = (await contentOperators(await exportDrawingPdf(project))).flatMap(strokes);
   assert.ok(new Set(pdfStrokes.map(s => s.width.toFixed(2))).size >= 3, "at least three distinct line weights survive into the PDF");
   assert.ok(pdfStrokes.every(s => s.width > 0), "no stroke is drawn at zero width");
   const screen = (await import("node:fs")).readFileSync(new URL("./DrawingPrimitives.tsx", import.meta.url), "utf8");
-  assert.ok(screen.includes("(p.width ?? 10)") && screen.includes("p.id === selected ? Math.max(p.width ?? 10, 24)"), "the screen draws a primitive at its declared width, wider only when selected");
+  assert.ok(screen.includes("(p.width ?? 10)") && screen.includes("isSelected(p.id) ? Math.max(p.width ?? 10, 24)"), "the screen draws a primitive at its declared width, wider only when selected");
 });
 
 // ---------------------------------------------------------------------------------------------------------------------------------------
@@ -115,7 +108,7 @@ function readMarks(content: string): { inks: Ink[]; texts: TextRun[] } {
   return { inks, texts };
 }
 async function marksOf(project: ReturnType<typeof validateProject>) {
-  const parsed = contentOperators(await exportDrawingPdf(project)).map(readMarks);
+  const parsed = (await contentOperators(await exportDrawingPdf(project))).map(readMarks);
   return { inks: parsed.flatMap((p) => p.inks), texts: parsed.flatMap((p) => p.texts) };
 }
 const rgbKey = (c: number[]) => c.map((x) => x.toFixed(3)).join(" ");

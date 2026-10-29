@@ -1,0 +1,67 @@
+✔ tasks are counted by status, and a closed task keeps who closed it, when, and its evidence (9.2678ms)
+✔ an open task past its due date is overdue by whole days, due today is not, and a closed task is never overdue (0.6135ms)
+✔ an open task with no one assigned is reported (0.4142ms)
+✔ a closed task needs who closed it, when, and at least one piece of evidence; an open one may carry none of them (1.0632ms)
+✔ bad values are refused in plain words naming the row and field (2.3773ms)
+✔ a plan point may be zero or negative, and blank rows are skipped (1.1238ms)
+✔ an older saved draft without punch list fields still opens (3.4626ms)
+✔ each punch list issue reads as one plain sentence, and the RFI and submittal overdue sentences are unchanged (1.0463ms)
+✖ F-05: a closed task's evidence is a photo stored in the project, read by its fingerprint and file name (2.258ms)
+✔ F-05: a task's location is a mark drawn on the project's drawing issue, in the drawing's own units (1.0036ms)
+✔ F-05: a photo no longer in the project, a mark no longer on the issue and an issue no longer in the register are each said (1.0086ms)
+✖ F-05: a photo with a recorded capture time uses it; without one the typed capture time is needed (0.4431ms)
+✔ F-05: an older draft opens with tasks unlocated and evidence typed (0.5098ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 11
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 247.0004
+
+✖ failing tests:
+
+test at src\studio\industries\construction\constructionPunchForm.test.ts:104:1
+✖ F-05: a closed task's evidence is a photo stored in the project, read by its fingerprint and file name (2.258ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   {
+  +     kind: 'evidence-photo-missing',
+  +     name: 'Synthetic-door-fixed.png',
+  +     photoId: 'ph-1',
+  +     taskId: 'T9'
+  +   }
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/constructionPunchForm.test.ts:106:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { kind: 'evidence-photo-missing', taskId: 'T9', photoId: 'ph-1', name: 'Synthetic-door-fixed.png' } ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\industries\construction\constructionPunchForm.test.ts:134:1
+✖ F-05: a photo with a recorded capture time uses it; without one the typed capture time is needed (0.4431ms)
+  Error: Evidence 1 capture time: enter the date and time with its time zone, like 2026-10-20T09:30:00+10:00.
+      at timestampFrom (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/constructionForm.ts:293:29)
+      at file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/constructionForm.ts:1248:36
+      at Array.map (<anonymous>)
+      at file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/constructionForm.ts:1241:34
+      at Array.map (<anonymous>)
+      at punchList (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/constructionForm.ts:1199:28)
+      at calculateConstructionForm (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/constructionForm.ts:1260:453)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/constructionPunchForm.test.ts:135:17)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)

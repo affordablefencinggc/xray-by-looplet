@@ -30,6 +30,7 @@ import {
   createEmptyElectricalProtectionCircuit,
   createEmptyElectricalProtectionDevice,
   createEmptyElectricalProtectionCurveTable,
+  createEmptyElectricalProtectionFaultAssumptionSet,
   createEmptyElectricalForm,
   createEmptyElectricalLoad,
   createEmptyElectricalVoltageRun,
@@ -37,16 +38,24 @@ import {
   evaluateElectricalForm,
   protectionCurveTableIsStale,
   snapshotProtectionCurveTable,
+  protectionFaultAssumptionSetIsStale,
+  snapshotProtectionFaultAssumptionSet,
   type ElectricalForm,
 } from "./electricalForm.ts";
 
 const ref = "Synthetic cable table, revision A";
 const op = (value: string, sourceReference = ref) => ({ value, sourceReference });
+const faultAssumptionSet = {
+  ...createEmptyElectricalProtectionFaultAssumptionSet(),
+  setId: "SYNTHETIC-FAULT-ASSUMPTIONS",
+  revision: "REV-A",
+  sourceReference: "SYNTHETIC TEST FAULT ASSUMPTIONS - not a design reference",
+};
 const voltageRun = (over: Partial<ReturnType<typeof createEmptyElectricalVoltageRun>> = {}) => ({
   circuitId: "C1", nominalVoltageV: op("230"), loadCurrentA: op("20"), routeLengthM: op("50"), cableMvPerAmpM: op("4"), maxDropPercent: op("5"), ...over,
   powerFactor: over.powerFactor ?? { value: "", sourceReference: "" },
 });
-const form = (over: Partial<ElectricalForm> = {}): ElectricalForm => ({ ...createEmptyElectricalForm(), voltageRuns: [], ...over });
+const form = (over: Partial<ElectricalForm> = {}): ElectricalForm => ({ ...createEmptyElectricalForm(), voltageRuns: [], protectionFaultAssumptionSet: faultAssumptionSet, ...over });
 
 test("voltage-drop section names every missing source reference and calculates independently", () => {
   const incomplete = voltageRun({
@@ -365,13 +374,17 @@ test("the stored form schema is strict: extra keys and numbers in place of text 
   assert.doesNotThrow(() => electricalFormSchema.parse(createEmptyElectricalForm()));
 });
 
-test("legacy electrical forms default the optional protection curve table and used revision", () => {
+test("legacy electrical forms default optional protection revision records", () => {
   const legacy = { ...createEmptyElectricalForm() } as Record<string, unknown>;
   delete legacy.protectionCurveTable;
   delete legacy.protectionCurveLastUsed;
+  delete legacy.protectionFaultAssumptionSet;
+  delete legacy.protectionFaultAssumptionLastUsed;
   const parsed = electricalFormSchema.parse(legacy);
   assert.equal(parsed.protectionCurveTable, null);
   assert.equal(parsed.protectionCurveLastUsed, null);
+  assert.equal(parsed.protectionFaultAssumptionSet, null);
+  assert.equal(parsed.protectionFaultAssumptionLastUsed, null);
 });
 
 test("protection output names the supplied curve table revision and records when its values change", () => {
@@ -415,6 +428,61 @@ test("protection output names the supplied curve table revision and records when
     faultCurrentKa: op("3", "SYNTHETIC curve point"), tripTimeMs: op("100", "SYNTHETIC curve point"),
   }] }] }, used), true);
   assert.equal(protectionCurveTableIsStale(null, used), true);
+});
+
+test("fault assumption revision and circuit fault inputs are named and snapshotted together", () => {
+  const protectionCircuits = [{
+    ...createEmptyElectricalProtectionCircuit(),
+    circuitId: "C1",
+    designCurrentA: op("16"),
+    cableCapacityA: op("25"),
+    prospectiveFaultKa: op("6", "SYNTHETIC supplied fault level"),
+  }];
+  const protectionDevices = [{
+    ...createEmptyElectricalProtectionDevice(),
+    deviceId: "D1",
+    circuitId: "C1",
+    ratingA: op("20"),
+    breakingCapacityKa: op("10"),
+  }];
+  const result = calculateElectricalForm(form({ protectionCircuits, protectionDevices }));
+  assert.deepEqual(result.protection?.faultAssumptionSet, {
+    setId: "SYNTHETIC-FAULT-ASSUMPTIONS",
+    revision: "REV-A",
+    sourceReference: "SYNTHETIC TEST FAULT ASSUMPTIONS - not a design reference",
+    circuitCount: 1,
+  });
+  assert.equal(result.protection?.consistent, true);
+  const used = snapshotProtectionFaultAssumptionSet(faultAssumptionSet, protectionCircuits);
+  assert.ok(used);
+  assert.equal(used.setId, "SYNTHETIC-FAULT-ASSUMPTIONS");
+  assert.equal(used.revision, "REV-A");
+  assert.equal(protectionFaultAssumptionSetIsStale(faultAssumptionSet, protectionCircuits, used), false);
+  assert.equal(protectionFaultAssumptionSetIsStale({ ...faultAssumptionSet, revision: "REV-B" }, protectionCircuits, used), true);
+  assert.equal(protectionFaultAssumptionSetIsStale({ ...faultAssumptionSet, sourceReference: "changed source" }, protectionCircuits, used), true);
+  assert.equal(protectionFaultAssumptionSetIsStale(faultAssumptionSet, [{ ...protectionCircuits[0], prospectiveFaultKa: op("6.1", "changed fault input") }], used), true);
+  assert.equal(protectionFaultAssumptionSetIsStale(null, protectionCircuits, used), true);
+});
+
+test("a protection comparison without a revisioned fault assumption set does not pass as consistent", () => {
+  const protectionCircuits = [{
+    ...createEmptyElectricalProtectionCircuit(),
+    circuitId: "C1",
+    designCurrentA: op("16"),
+    cableCapacityA: op("25"),
+    prospectiveFaultKa: op("6"),
+  }];
+  const protectionDevices = [{
+    ...createEmptyElectricalProtectionDevice(),
+    deviceId: "D1",
+    circuitId: "C1",
+    ratingA: op("20"),
+    breakingCapacityKa: op("10"),
+  }];
+  const result = calculateElectricalForm(form({ protectionCircuits, protectionDevices, protectionFaultAssumptionSet: null }));
+  assert.equal(result.protection?.faultAssumptionSet, null);
+  assert.equal(result.protection?.consistent, false);
+  assert.deepEqual(result.protection?.issues, [{ kind: "fault-assumption-set-not-recorded" }]);
 });
 
 test("the screen helper never throws and returns the same result as the calculation", () => {

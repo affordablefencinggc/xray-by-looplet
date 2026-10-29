@@ -1,0 +1,754 @@
+{
+  "schema": "xray.pdf-unicode-font/v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "mode": "green",
+  "startedAt": "2026-10-29T08:35:20.107Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "7dc694d744b5fd26ebbf82ad7653bad71a11fc6f",
+    "subject": "docs(PDF fonts): say what the font key is for (a name of its own per document), not byte stability, which pdf-lib's seeded names already give; mutation for a random key",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "scenario": "title",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "the paper preview shows the name, address and level as they were typed, with the macron letters and the check mark",
+              "ok": true,
+              "detail": "[\"PLAN / TU+0101maki ground U+2713 / 1:50\",\"U+014CtU+0101huhu Studio U+2713\",\"12 MU+0101ngere Bridge Rd, U+014Ctara\"]"
+            },
+            {
+              "name": "and the sheet number and revision as typed",
+              "ok": true,
+              "detail": "[\"DESIGN REVIEW / not for construction\",\"AU+27131 / REV BU+2713 / A3\"]"
+            },
+            {
+              "name": "the title block is in view, clear of the page header and the bars at the foot",
+              "ok": true,
+              "detail": "{\"x\":121.5404052734375,\"y\":563.451904296875,\"width\":72.69822692871094,\"height\":11}"
+            },
+            {
+              "name": "the sheet PDF is exported",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "it is a one-page PDF",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the PDF prints the design name as typed",
+              "ok": true,
+              "detail": "[\"U+014CtU+0101huhu Studio U+2713\"]"
+            },
+            {
+              "name": "it prints the address as typed, with the macron letters",
+              "ok": true,
+              "detail": "[\"12 MU+0101ngere Bridge Rd, U+014Ctara\"]"
+            },
+            {
+              "name": "it prints the sheet number and revision as typed",
+              "ok": true,
+              "detail": "[\"DESIGN REVIEW / not for construction\",\"AU+27131 | REV BU+2713 | A3\"]"
+            },
+            {
+              "name": "it prints the viewport caption with the level name as typed",
+              "ok": true,
+              "detail": "[\"PLAN / TU+0101maki ground U+2713 / 1:50\",\"0 5 m / 1:50\"]"
+            },
+            {
+              "name": "the file names a subset of Liberation Sans for the words and ZapfDingbats for the check marks",
+              "ok": true,
+              "detail": "JLJGQI+LiberationSans, ZapfDingbats"
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800",
+          "scenario": "issue",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "the review shows the purpose and the sign-off as they were typed",
+              "ok": true,
+              "detail": "Checked by Mere U+014CtU+0101ne (typed, not verified). Declared limitations: Plans of U+014CtU+0101huhu only U+2713"
+            },
+            {
+              "name": "the issue-set PDF is exported",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "it has the register page and the two sheets",
+              "ok": true,
+              "detail": "3"
+            },
+            {
+              "name": "the register page prints the purpose as typed",
+              "ok": true,
+              "detail": "[\"Purpose: Tender U+2713\"]"
+            },
+            {
+              "name": "it lists the sheet by its name as typed",
+              "ok": true,
+              "detail": "[\"1 A-101 A3 1 1:50 @ A3 U+014Ctara U+2713 plan\"]"
+            },
+            {
+              "name": "the sign-off note prints the checker's name and the declared limitations as typed",
+              "ok": true,
+              "detail": "[\"CHECKED BY: Mere U+014CtU+0101ne (name typed by the issuer; not an authenticated identity). DECLARED LIMITATIONS: Plans of U+014CtU+0101huhu only U+2713\"]"
+            },
+            {
+              "name": "the file holds a subset of Liberation Sans for each of the three documents it is made of, each under a name of its own, and ZapfDingbats",
+              "ok": true,
+              "detail": "DUPILB+LiberationSans, HQUNZM+LiberationSans, MOVJKR+LiberationSans, ZapfDingbats"
+            },
+            {
+              "name": "the recreated issued sheet is exported from the issue history",
+              "ok": true,
+              "detail": "HISTORICAL ISSUEU+000AViewing issued drawing for Rev BU+2713 (\"Tender U+2713\") issued on 2026-10-29.U+000AReturn to live design"
+            },
+            {
+              "name": "it is a one-page PDF",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "its stamp prints the revision as typed",
+              "ok": true,
+              "detail": "[\"HISTORICAL ISSUE | Rev BU+2713 | issued 2026-10-29 | Recreated from saved issue\"]"
+            },
+            {
+              "name": "its sign-off line prints the checker and the limitations as typed",
+              "ok": true,
+              "detail": "[\"Checked by Mere U+014CtU+0101ne (typed, not verified) | Limits: Plans of U+014CtU+0101huhu only U+2713\"]"
+            },
+            {
+              "name": "the stamp is in the bold face of Liberation Sans and the drawing in the regular face, with ZapfDingbats for the check mark",
+              "ok": true,
+              "detail": "OCYIBB+LiberationSans-Bold, PHWJPX+LiberationSans, ZapfDingbats"
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "scenario": "title",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "the paper preview shows the name, address and level as they were typed, with the macron letters and the check mark",
+              "ok": true,
+              "detail": "[\"PLAN / TU+0101maki ground U+2713 / 1:50\",\"U+014CtU+0101huhu Studio U+2713\",\"12 MU+0101ngere Bridge Rd, U+014Ctara\"]"
+            },
+            {
+              "name": "and the sheet number and revision as typed",
+              "ok": true,
+              "detail": "[\"DESIGN REVIEW / not for construction\",\"AU+27131 / REV BU+2713 / A3\"]"
+            },
+            {
+              "name": "the title block is in view, clear of the page header and the bars at the foot",
+              "ok": true,
+              "detail": "{\"x\":48.57196807861328,\"y\":846.7282104492188,\"width\":45.76319885253906,\"height\":7}"
+            },
+            {
+              "name": "the sheet PDF is exported",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "it is a one-page PDF",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the PDF prints the design name as typed",
+              "ok": true,
+              "detail": "[\"U+014CtU+0101huhu Studio U+2713\"]"
+            },
+            {
+              "name": "it prints the address as typed, with the macron letters",
+              "ok": true,
+              "detail": "[\"12 MU+0101ngere Bridge Rd, U+014Ctara\"]"
+            },
+            {
+              "name": "it prints the sheet number and revision as typed",
+              "ok": true,
+              "detail": "[\"DESIGN REVIEW / not for construction\",\"AU+27131 | REV BU+2713 | A3\"]"
+            },
+            {
+              "name": "it prints the viewport caption with the level name as typed",
+              "ok": true,
+              "detail": "[\"PLAN / TU+0101maki ground U+2713 / 1:50\",\"0 5 m / 1:50\"]"
+            },
+            {
+              "name": "the file names a subset of Liberation Sans for the words and ZapfDingbats for the check marks",
+              "ok": true,
+              "detail": "DNCMYU+LiberationSans, ZapfDingbats"
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "tablet-834x1112",
+          "scenario": "issue",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "the review shows the purpose and the sign-off as they were typed",
+              "ok": true,
+              "detail": "Checked by Mere U+014CtU+0101ne (typed, not verified). Declared limitations: Plans of U+014CtU+0101huhu only U+2713"
+            },
+            {
+              "name": "the issue-set PDF is exported",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "it has the register page and the two sheets",
+              "ok": true,
+              "detail": "3"
+            },
+            {
+              "name": "the register page prints the purpose as typed",
+              "ok": true,
+              "detail": "[\"Purpose: Tender U+2713\"]"
+            },
+            {
+              "name": "it lists the sheet by its name as typed",
+              "ok": true,
+              "detail": "[\"1 A-101 A3 1 1:50 @ A3 U+014Ctara U+2713 plan\"]"
+            },
+            {
+              "name": "the sign-off note prints the checker's name and the declared limitations as typed",
+              "ok": true,
+              "detail": "[\"CHECKED BY: Mere U+014CtU+0101ne (name typed by the issuer; not an authenticated identity). DECLARED LIMITATIONS: Plans of U+014CtU+0101huhu only U+2713\"]"
+            },
+            {
+              "name": "the file holds a subset of Liberation Sans for each of the three documents it is made of, each under a name of its own, and ZapfDingbats",
+              "ok": true,
+              "detail": "HOLQHO+LiberationSans, QIZKPE+LiberationSans, VAGIHR+LiberationSans, ZapfDingbats"
+            },
+            {
+              "name": "the recreated issued sheet is exported from the issue history",
+              "ok": true,
+              "detail": "HISTORICAL ISSUEU+000AViewing issued drawing for Rev BU+2713 (\"Tender U+2713\") issued on 2026-10-29.U+000AReturn to live design"
+            },
+            {
+              "name": "it is a one-page PDF",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "its stamp prints the revision as typed",
+              "ok": true,
+              "detail": "[\"HISTORICAL ISSUE | Rev BU+2713 | issued 2026-10-29 | Recreated from saved issue\"]"
+            },
+            {
+              "name": "its sign-off line prints the checker and the limitations as typed",
+              "ok": true,
+              "detail": "[\"Checked by Mere U+014CtU+0101ne (typed, not verified) | Limits: Plans of U+014CtU+0101huhu only U+2713\"]"
+            },
+            {
+              "name": "the stamp is in the bold face of Liberation Sans and the drawing in the regular face, with ZapfDingbats for the check mark",
+              "ok": true,
+              "detail": "DLYFVR+LiberationSans-Bold, RCLESZ+LiberationSans, ZapfDingbats"
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    }
+  ],
+  "exports": [
+    {
+      "kind": "sheet PDF whose title block holds macron letters and check marks",
+      "file": "runs/desktop-1280x800/sheet-with-macrons-and-ticks.pdf",
+      "viewport": "desktop-1280x800",
+      "bytes": 23606,
+      "sha256": "5f97a1a3e3fe648fc71bb745b42a8cb33e1ce4440e357e1cdc667e84f59153c8"
+    },
+    {
+      "kind": "issue-set PDF whose register page and sign-off note hold macron letters and a check mark",
+      "file": "runs/desktop-1280x800/issue-set-with-macrons-and-ticks.pdf",
+      "viewport": "desktop-1280x800",
+      "bytes": 65624,
+      "sha256": "0104a58714c37854292ea1a3a2dc909c4135a92ad0ce23fc26301c969e1ea36f"
+    },
+    {
+      "kind": "recreated issued sheet whose stamp and sign-off line hold macron letters and a check mark",
+      "file": "runs/desktop-1280x800/recreated-issued-sheet-with-macrons-and-ticks.pdf",
+      "viewport": "desktop-1280x800",
+      "bytes": 36216,
+      "sha256": "7d370f224ba599688d51098363f97ec074a401e1216a7169d658960b0f32c9fa"
+    },
+    {
+      "kind": "sheet PDF whose title block holds macron letters and check marks",
+      "file": "runs/tablet-834x1112/sheet-with-macrons-and-ticks.pdf",
+      "viewport": "tablet-834x1112",
+      "bytes": 23605,
+      "sha256": "1d844fbfbb0b3921b1cbaf8b59efa632e9952e06624832ca2c71fedd976b219d"
+    },
+    {
+      "kind": "issue-set PDF whose register page and sign-off note hold macron letters and a check mark",
+      "file": "runs/tablet-834x1112/issue-set-with-macrons-and-ticks.pdf",
+      "viewport": "tablet-834x1112",
+      "bytes": 65626,
+      "sha256": "45010f93e9a56943dbe6aad9fbf092072f799c85bd25e1bd895e387940c096cc"
+    },
+    {
+      "kind": "recreated issued sheet whose stamp and sign-off line hold macron letters and a check mark",
+      "file": "runs/tablet-834x1112/recreated-issued-sheet-with-macrons-and-ticks.pdf",
+      "viewport": "tablet-834x1112",
+      "bytes": 36210,
+      "sha256": "8ba737399f621ea83551ecd58aef6f4973a45b88be0d6ff5081d28212d9a72c5"
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "the title block and the caption of the plan on the paper preview after a design name, address, level name, sheet number and revision holding macron letters and a check mark were typed: the screen draws them as typed (the address line is too small to read in the capture; its text is checked in the page)",
+      "file": "runs/desktop-1280x800/01-title-block-as-typed.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 75615,
+      "sha256": "f7a836ff47397caea7937e0948cbdf99b344c72ca3bd5a4815cb4dc8d90f69b1"
+    },
+    {
+      "kind": "the title block of the exported sheet PDF drawn by pdf.js on a canvas: the plan caption, the design name, the address and the review line at the top, the sheet number and revision below them (grey strip between)",
+      "file": "runs/desktop-1280x800/02-exported-sheet-title-block-drawn-by-pdfjs.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 37070,
+      "sha256": "c066f47af2e6662bc785ecc17768992d5e5857bf70a43c1740cae5e665d1633e"
+    },
+    {
+      "kind": "the issue review with a purpose, a checker name and declared limitations holding macron letters and a check mark: the screen shows them as typed",
+      "file": "runs/desktop-1280x800/03-issue-review-as-typed.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 61236,
+      "sha256": "4a66e99d37cac1e7990dc0c6fdf9fdaa8bf391397f3ccb46689a5abaa5552b4c"
+    },
+    {
+      "kind": "the register page of the exported issue-set PDF drawn by pdf.js on a canvas: the project name, purpose and revision at the top, the sheet rows below, and the sign-off note at the foot (grey strips between)",
+      "file": "runs/desktop-1280x800/04-issue-register-drawn-by-pdfjs.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 45325,
+      "sha256": "f6ed0bc11bc334c05af12c98e1748f1dbec94b0e4399de0d8499a2e9c21ebf6d"
+    },
+    {
+      "kind": "the top and the foot of the recreated issued sheet PDF drawn by pdf.js on a canvas: the bold stamp (status, revision, issue date) at the top and the sign-off line at the foot (grey strip between)",
+      "file": "runs/desktop-1280x800/05-recreated-issued-sheet-drawn-by-pdfjs.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 19605,
+      "sha256": "cd513cc2578d97f8a61ce8b4e32c87abdd0158c685b49e3d14aa633b7096ba23"
+    },
+    {
+      "kind": "the title block and the caption of the plan on the paper preview after a design name, address, level name, sheet number and revision holding macron letters and a check mark were typed: the screen draws them as typed (the address line is too small to read in the capture; its text is checked in the page)",
+      "file": "runs/tablet-834x1112/01-title-block-as-typed.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 92495,
+      "sha256": "780fcecf74d3415e27dfdde14f5d315d1dd4fa97a456b73f588262d5bd56f549"
+    },
+    {
+      "kind": "the title block of the exported sheet PDF drawn by pdf.js on a canvas: the plan caption, the design name, the address and the review line at the top, the sheet number and revision below them (grey strip between)",
+      "file": "runs/tablet-834x1112/02-exported-sheet-title-block-drawn-by-pdfjs.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 37070,
+      "sha256": "c066f47af2e6662bc785ecc17768992d5e5857bf70a43c1740cae5e665d1633e"
+    },
+    {
+      "kind": "the issue review with a purpose, a checker name and declared limitations holding macron letters and a check mark: the screen shows them as typed",
+      "file": "runs/tablet-834x1112/03-issue-review-as-typed.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 80904,
+      "sha256": "17e079ebcf93bbb26cb1a133abf43e63dd91c20e11f513f654d992cc98f99c87"
+    },
+    {
+      "kind": "the register page of the exported issue-set PDF drawn by pdf.js on a canvas: the project name, purpose and revision at the top, the sheet rows below, and the sign-off note at the foot (grey strips between)",
+      "file": "runs/tablet-834x1112/04-issue-register-drawn-by-pdfjs.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 45371,
+      "sha256": "b39c76fd91cdf6d21b481f0f83a3d506dfb75930aa503194cf7bede10f8fc8df"
+    },
+    {
+      "kind": "the top and the foot of the recreated issued sheet PDF drawn by pdf.js on a canvas: the bold stamp (status, revision, issue date) at the top and the sign-off line at the foot (grey strip between)",
+      "file": "runs/tablet-834x1112/05-recreated-issued-sheet-drawn-by-pdfjs.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 19605,
+      "sha256": "cd513cc2578d97f8a61ce8b4e32c87abdd0158c685b49e3d14aa633b7096ba23"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "scenario": "title",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "the paper preview shows the name, address and level as they were typed, with the macron letters and the check mark",
+          "ok": true,
+          "detail": "[\"PLAN / TU+0101maki ground U+2713 / 1:50\",\"U+014CtU+0101huhu Studio U+2713\",\"12 MU+0101ngere Bridge Rd, U+014Ctara\"]"
+        },
+        {
+          "name": "and the sheet number and revision as typed",
+          "ok": true,
+          "detail": "[\"DESIGN REVIEW / not for construction\",\"AU+27131 / REV BU+2713 / A3\"]"
+        },
+        {
+          "name": "the title block is in view, clear of the page header and the bars at the foot",
+          "ok": true,
+          "detail": "{\"x\":121.5404052734375,\"y\":563.451904296875,\"width\":72.69822692871094,\"height\":11}"
+        },
+        {
+          "name": "the sheet PDF is exported",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "it is a one-page PDF",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the PDF prints the design name as typed",
+          "ok": true,
+          "detail": "[\"U+014CtU+0101huhu Studio U+2713\"]"
+        },
+        {
+          "name": "it prints the address as typed, with the macron letters",
+          "ok": true,
+          "detail": "[\"12 MU+0101ngere Bridge Rd, U+014Ctara\"]"
+        },
+        {
+          "name": "it prints the sheet number and revision as typed",
+          "ok": true,
+          "detail": "[\"DESIGN REVIEW / not for construction\",\"AU+27131 | REV BU+2713 | A3\"]"
+        },
+        {
+          "name": "it prints the viewport caption with the level name as typed",
+          "ok": true,
+          "detail": "[\"PLAN / TU+0101maki ground U+2713 / 1:50\",\"0 5 m / 1:50\"]"
+        },
+        {
+          "name": "the file names a subset of Liberation Sans for the words and ZapfDingbats for the check marks",
+          "ok": true,
+          "detail": "JLJGQI+LiberationSans, ZapfDingbats"
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800",
+      "scenario": "issue",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "the review shows the purpose and the sign-off as they were typed",
+          "ok": true,
+          "detail": "Checked by Mere U+014CtU+0101ne (typed, not verified). Declared limitations: Plans of U+014CtU+0101huhu only U+2713"
+        },
+        {
+          "name": "the issue-set PDF is exported",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "it has the register page and the two sheets",
+          "ok": true,
+          "detail": "3"
+        },
+        {
+          "name": "the register page prints the purpose as typed",
+          "ok": true,
+          "detail": "[\"Purpose: Tender U+2713\"]"
+        },
+        {
+          "name": "it lists the sheet by its name as typed",
+          "ok": true,
+          "detail": "[\"1 A-101 A3 1 1:50 @ A3 U+014Ctara U+2713 plan\"]"
+        },
+        {
+          "name": "the sign-off note prints the checker's name and the declared limitations as typed",
+          "ok": true,
+          "detail": "[\"CHECKED BY: Mere U+014CtU+0101ne (name typed by the issuer; not an authenticated identity). DECLARED LIMITATIONS: Plans of U+014CtU+0101huhu only U+2713\"]"
+        },
+        {
+          "name": "the file holds a subset of Liberation Sans for each of the three documents it is made of, each under a name of its own, and ZapfDingbats",
+          "ok": true,
+          "detail": "DUPILB+LiberationSans, HQUNZM+LiberationSans, MOVJKR+LiberationSans, ZapfDingbats"
+        },
+        {
+          "name": "the recreated issued sheet is exported from the issue history",
+          "ok": true,
+          "detail": "HISTORICAL ISSUEU+000AViewing issued drawing for Rev BU+2713 (\"Tender U+2713\") issued on 2026-10-29.U+000AReturn to live design"
+        },
+        {
+          "name": "it is a one-page PDF",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "its stamp prints the revision as typed",
+          "ok": true,
+          "detail": "[\"HISTORICAL ISSUE | Rev BU+2713 | issued 2026-10-29 | Recreated from saved issue\"]"
+        },
+        {
+          "name": "its sign-off line prints the checker and the limitations as typed",
+          "ok": true,
+          "detail": "[\"Checked by Mere U+014CtU+0101ne (typed, not verified) | Limits: Plans of U+014CtU+0101huhu only U+2713\"]"
+        },
+        {
+          "name": "the stamp is in the bold face of Liberation Sans and the drawing in the regular face, with ZapfDingbats for the check mark",
+          "ok": true,
+          "detail": "OCYIBB+LiberationSans-Bold, PHWJPX+LiberationSans, ZapfDingbats"
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "scenario": "title",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "the paper preview shows the name, address and level as they were typed, with the macron letters and the check mark",
+          "ok": true,
+          "detail": "[\"PLAN / TU+0101maki ground U+2713 / 1:50\",\"U+014CtU+0101huhu Studio U+2713\",\"12 MU+0101ngere Bridge Rd, U+014Ctara\"]"
+        },
+        {
+          "name": "and the sheet number and revision as typed",
+          "ok": true,
+          "detail": "[\"DESIGN REVIEW / not for construction\",\"AU+27131 / REV BU+2713 / A3\"]"
+        },
+        {
+          "name": "the title block is in view, clear of the page header and the bars at the foot",
+          "ok": true,
+          "detail": "{\"x\":48.57196807861328,\"y\":846.7282104492188,\"width\":45.76319885253906,\"height\":7}"
+        },
+        {
+          "name": "the sheet PDF is exported",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "it is a one-page PDF",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the PDF prints the design name as typed",
+          "ok": true,
+          "detail": "[\"U+014CtU+0101huhu Studio U+2713\"]"
+        },
+        {
+          "name": "it prints the address as typed, with the macron letters",
+          "ok": true,
+          "detail": "[\"12 MU+0101ngere Bridge Rd, U+014Ctara\"]"
+        },
+        {
+          "name": "it prints the sheet number and revision as typed",
+          "ok": true,
+          "detail": "[\"DESIGN REVIEW / not for construction\",\"AU+27131 | REV BU+2713 | A3\"]"
+        },
+        {
+          "name": "it prints the viewport caption with the level name as typed",
+          "ok": true,
+          "detail": "[\"PLAN / TU+0101maki ground U+2713 / 1:50\",\"0 5 m / 1:50\"]"
+        },
+        {
+          "name": "the file names a subset of Liberation Sans for the words and ZapfDingbats for the check marks",
+          "ok": true,
+          "detail": "DNCMYU+LiberationSans, ZapfDingbats"
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "scenario": "issue",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "the review shows the purpose and the sign-off as they were typed",
+          "ok": true,
+          "detail": "Checked by Mere U+014CtU+0101ne (typed, not verified). Declared limitations: Plans of U+014CtU+0101huhu only U+2713"
+        },
+        {
+          "name": "the issue-set PDF is exported",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "it has the register page and the two sheets",
+          "ok": true,
+          "detail": "3"
+        },
+        {
+          "name": "the register page prints the purpose as typed",
+          "ok": true,
+          "detail": "[\"Purpose: Tender U+2713\"]"
+        },
+        {
+          "name": "it lists the sheet by its name as typed",
+          "ok": true,
+          "detail": "[\"1 A-101 A3 1 1:50 @ A3 U+014Ctara U+2713 plan\"]"
+        },
+        {
+          "name": "the sign-off note prints the checker's name and the declared limitations as typed",
+          "ok": true,
+          "detail": "[\"CHECKED BY: Mere U+014CtU+0101ne (name typed by the issuer; not an authenticated identity). DECLARED LIMITATIONS: Plans of U+014CtU+0101huhu only U+2713\"]"
+        },
+        {
+          "name": "the file holds a subset of Liberation Sans for each of the three documents it is made of, each under a name of its own, and ZapfDingbats",
+          "ok": true,
+          "detail": "HOLQHO+LiberationSans, QIZKPE+LiberationSans, VAGIHR+LiberationSans, ZapfDingbats"
+        },
+        {
+          "name": "the recreated issued sheet is exported from the issue history",
+          "ok": true,
+          "detail": "HISTORICAL ISSUEU+000AViewing issued drawing for Rev BU+2713 (\"Tender U+2713\") issued on 2026-10-29.U+000AReturn to live design"
+        },
+        {
+          "name": "it is a one-page PDF",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "its stamp prints the revision as typed",
+          "ok": true,
+          "detail": "[\"HISTORICAL ISSUE | Rev BU+2713 | issued 2026-10-29 | Recreated from saved issue\"]"
+        },
+        {
+          "name": "its sign-off line prints the checker and the limitations as typed",
+          "ok": true,
+          "detail": "[\"Checked by Mere U+014CtU+0101ne (typed, not verified) | Limits: Plans of U+014CtU+0101huhu only U+2713\"]"
+        },
+        {
+          "name": "the stamp is in the bold face of Liberation Sans and the drawing in the regular face, with ZapfDingbats for the check mark",
+          "ok": true,
+          "detail": "DLYFVR+LiberationSans-Bold, RCLESZ+LiberationSans, ZapfDingbats"
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    }
+  ],
+  "finishedAt": "2026-10-29T08:36:54.418Z"
+}

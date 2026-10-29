@@ -1,0 +1,13 @@
+RED browser draw-only the content guard covers drawing only (the code before this row) -> X-14 red run failed as expected at every viewport: desktop-1280x800: desktop-1280x800: the-import-asked-once-and-was-allowed: ["The assistant wants to: Import a price book","The assistant wants to: Import a price book"] trail ["user message","read_workflow_route","read_project_context","read_price_b
+RED browser ledger-drawings-only the chat's ledger keeps drawings only, so a later message forgets the import -> X-14 red run failed as expected at every viewport: desktop-1280x800: desktop-1280x800: a-later-message-repeating-the-import-is-refused-before-it-asks: books {"revision":2,"books":[{"name":"Synthetic timber","revisions":1,"rows":[3]},{"name":"Synthetic timber","revisions":1,"rows":[3]}]}; prompts ["T
+RED unit  a price import is not guarded -> every tool whose repeat makes a second copy is guarded, against the state it changes
+RED unit  a backup is not guarded -> every tool whose repeat makes a second copy is guarded, against the state it changes
+RED unit  a trace is not guarded (the real trace tool) -> X-14: a trace repeated under a new call ID at the project revision it left is refused, and a different trace still runs
+RED unit  an import's library revision is part of its fingerprint -> a change is fingerprinted by what it does, not by the project or revision numbers of one attempt
+RED unit  a trace is compared with the design revision instead of the project's -> X-14: a trace repeated under a new call ID at the project revision it left is refused, and a different trace still runs
+RED unit  the ledger keeps drawings only -> the ledger keeps every guarded change across shortened transcripts
+RED unit  a ledger saved by the 2026-10-27 code is not read -> a chat saved before this change (drawings only, unhashed) still refuses its drawings, and the saved form is checked
+RED unit  the saved chat refuses the new ledger form -> a chat saved before this change (drawings only, unhashed) still refuses its drawings, and the saved form is checked
+RED unit  the drawing guard still works (its own 2026-10-27 tests): drawing not guarded -> a drawing is fingerprinted by what it draws, not by the revision numbers or key order of one attempt
+{"breaks":11,"red":11,"notRed":[]}
+exit=0

@@ -1,0 +1,22 @@
+Gates for feature/pricing-quote-summary-total at a3fd6e522 (branched from the E-15 head b8a8938e1), 2026-10-29
+Code commits: 9259873e1 (the review rule and note), a017193c0 (a redundant check dropped; this commit's new test was red, see below),
+cb4c989e3 (the expectation corrected), a3fd6e522 (a further test case). The tree had no uncommitted source changes (head.txt).
+
+Note on a017193c0: it was committed with one failing assertion (the test expected a currency with no reviewed conversion to be left
+out of the estimate; composition keeps it as its own group). cb4c989e3 corrects the expectation; no code changed between them.
+
+run-src-tests                    node scripts/run-src-tests.mjs (no new test file): 526 files, 5339 tests, 0 fail (src-tests.log).
+npx tsc --noEmit                 exit 0 (tsc.log is empty)
+npm run build                    exit 0 (build.log keeps the tail)
+planning suites                  34 tests, 0 fail (planning.log)
+node scripts/proof-expiry.mjs --register   (proof-expiry-register.log; exit 1 because rows expire)
+                                 The same ten rows the E-15 branch expires, now also through PriceBookPanel.tsx:
+                                 verified E-01 E-02 E-04 E-05 E-07 E-10 E-11 E-12 E-13, ticked E-03. No further row.
+before the fix                   tests-before-fix-at-b8a8938e.log: the final test against the E-15 head's estimateComposition.ts and
+                                 PriceBookPanel.tsx: 21 tests, 20 pass, 1 fail.
+unit                             preliminaries (21), quoteSeal, quotePdf, costControl, estimateComposition, estimateFirstScreen: 69/69.
+                                 5 break-on-purpose mutations, all red (mutations.json), each on a green baseline.
+browser                          browser/review-total.json: PASS, 2 runs, 4 checks, 4 captures, 0 browser errors, source 6f77f7535 (proof-only commits after a3fd6e522; no source changed).
+red run                          browser/review-total-red-old-rule.json: the old rule restored; fails at both sizes, as expected.
+observed                         observed-draft-pdf.txt: the unsealed draft quote PDF with a 500.00 preliminary (not changed here).
+LOGS                             Tool output kept as ASCII: check marks became "ok", the info sign "#", box lines "|" and dashes "-".

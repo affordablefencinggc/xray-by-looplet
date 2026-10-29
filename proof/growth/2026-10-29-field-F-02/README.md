@@ -150,3 +150,78 @@ Proposed re-pin text for the row: Re-run and pinned 2026-10-29 (w-field): PASS i
 `src/studio/industries/construction/rfiRegister.ts`; `src/studio/industries/construction/constructionForm.ts`;
 `src/studio/industries/construction/ConstructionDraftPanel.tsx`; `src/studio/industries/construction/ConstructionDraftResult.tsx`;
 `src/studio/industries/construction/constructionForm.test.ts`. Re-proof: `proof/growth/2026-10-29-field-F-02/README.md`.
+
+## Re-run and re-pin on `5a9029f0` (F-05 and F-04 branch, on top of F-08)
+
+The F-05 and F-04 branch changes four files F-02 lists again. The same journey was re-run on `5a9029f0`: **PASS**, 9 checks at
+each size, 0 browser errors, `srcChanges` empty (`browser/f02-rfi-register-at-5a9029f0.json`, captures under
+`runs-f02-rfi-register-at-5a9029f0/`; `05-result-superseded.png` read at both sizes). Proposed re-pin text, replacing the
+`cd1ef9e8` one if both branches are merged: Re-run and pinned 2026-10-29 (w-field): PASS in headless Chrome at desktop 1280x800 and
+tablet 834x1112 with real pointer and keyboard events, 0 browser errors. Code commit `5a9029f0`. Code:
+`src/studio/industries/projectRecords.ts`; `src/studio/industries/IndustryDraftWorkbench.tsx`;
+`src/studio/industries/construction/rfiRegister.ts`; `src/studio/industries/construction/constructionForm.ts`;
+`src/studio/industries/construction/ConstructionDraftPanel.tsx`; `src/studio/industries/construction/ConstructionDraftResult.tsx`;
+`src/studio/industries/construction/constructionForm.test.ts`. Re-proof: `proof/growth/2026-10-29-field-F-02/README.md`.
+
+## Re-run and re-pin on `e059ec5c` (F-03 branch, on top of F-05 and F-04)
+
+The same journey was re-run on `e059ec5c`: **PASS**, 9 checks at each size, 0 browser errors, `srcChanges` empty
+(`browser/f02-rfi-register-at-e059ec5c.json`, captures under `runs-f02-rfi-register-at-e059ec5c/`; `05-result-superseded.png` read).
+Proposed re-pin text, replacing the earlier ones if this branch is merged: Re-run and pinned 2026-10-29 (w-field): PASS in headless
+Chrome at desktop 1280x800 and tablet 834x1112 with real pointer and keyboard events, 0 browser errors. Code commit `e059ec5c`.
+Code: `src/studio/industries/projectRecords.ts`; `src/studio/industries/IndustryDraftWorkbench.tsx`;
+`src/studio/industries/construction/rfiRegister.ts`; `src/studio/industries/construction/constructionForm.ts`;
+`src/studio/industries/construction/ConstructionDraftPanel.tsx`; `src/studio/industries/construction/ConstructionDraftResult.tsx`;
+`src/studio/industries/construction/constructionForm.test.ts`. Re-proof: `proof/growth/2026-10-29-field-F-02/README.md`.
+
+## Re-run and re-pin on `98401dcf` (F-06 branch, on top of F-03)
+
+The same journey was re-run on `98401dcf`: **PASS**, 9 checks at each size, 0 browser errors, `srcChanges` empty
+(`browser/f02-rfi-register-at-98401dcf.json`, captures under `runs-f02-rfi-register-at-98401dcf/`; `05-result-superseded.png` read).
+Proposed re-pin text, replacing the earlier ones if this branch is merged: Re-run and pinned 2026-10-29 (w-field): PASS in headless
+Chrome at desktop 1280x800 and tablet 834x1112 with real pointer and keyboard events, 0 browser errors. Code commit `98401dcf`.
+Code: `src/studio/industries/projectRecords.ts`; `src/studio/industries/IndustryDraftWorkbench.tsx`;
+`src/studio/industries/construction/rfiRegister.ts`; `src/studio/industries/construction/constructionForm.ts`;
+`src/studio/industries/construction/ConstructionDraftPanel.tsx`; `src/studio/industries/construction/ConstructionDraftResult.tsx`;
+`src/studio/industries/construction/constructionForm.test.ts`. Re-proof: `proof/growth/2026-10-29-field-F-02/README.md`.
+
+## Re-run and re-pin on `9131a19c` (F-11 branch, on top of F-06)
+
+The same journey was re-run on `9131a19c`: **PASS**, 9 checks at each size, 0 browser errors, `srcChanges` empty
+(`browser/f02-rfi-register-at-9131a19c.json`, captures under `runs-f02-rfi-register-at-9131a19c/`; `05-result-superseded.png` read).
+Proposed re-pin text, replacing the earlier ones if this branch is merged: Re-run and pinned 2026-10-29 (w-field): PASS in headless
+Chrome at desktop 1280x800 and tablet 834x1112 with real pointer and keyboard events, 0 browser errors. Code commit `9131a19c`.
+Code: `src/studio/industries/projectRecords.ts`; `src/studio/industries/IndustryDraftWorkbench.tsx`;
+`src/studio/industries/construction/rfiRegister.ts`; `src/studio/industries/construction/constructionForm.ts`;
+`src/studio/industries/construction/ConstructionDraftPanel.tsx`; `src/studio/industries/construction/ConstructionDraftResult.tsx`;
+`src/studio/industries/construction/constructionForm.test.ts`. Re-proof: `proof/growth/2026-10-29-field-F-02/README.md`.
+
+## Re-run and re-pin on `f49b04b9` (F-01 branch: integration `c3f7cbc1` + this stack `4e1a96bf` + B-05 `5bf54535` + F-01)
+
+F-01's code commit changes four files F-02 lists (`IndustryDraftWorkbench.tsx`, `constructionForm.ts`, `ConstructionDraftPanel.tsx`,
+`ConstructionDraftResult.tsx`), so `proof-expiry --register` marks F-02 expired there. The same journey was re-run on `f49b04b9`:
+**PASS**, 9 checks at each size, 0 browser errors, `srcChanges` empty (`browser/f02-rfi-register-at-f49b04b9.json`, captures under
+`runs-f02-rfi-register-at-f49b04b9/`; desktop `05-result-superseded.png`, tablet `02-rfis-linked.png` and `07-after-reload.png`
+read). Proposed re-pin text, replacing the earlier ones if this branch is merged: Re-run and pinned 2026-10-29 (w-field): PASS in
+headless Chrome at desktop 1280x800 and tablet 834x1112 with real pointer and keyboard events, 0 browser errors. Code commit
+`f49b04b9`. Code: `src/studio/industries/projectRecords.ts`; `src/studio/industries/IndustryDraftWorkbench.tsx`;
+`src/studio/industries/construction/rfiRegister.ts`; `src/studio/industries/construction/constructionForm.ts`;
+`src/studio/industries/construction/ConstructionDraftPanel.tsx`; `src/studio/industries/construction/ConstructionDraftResult.tsx`;
+`src/studio/industries/construction/constructionForm.test.ts`. Re-proof: `proof/growth/2026-10-29-field-F-02/README.md`.
+
+## Re-run and re-pin on `5dccf8ff` and `334d1641` (F-14, on top of F-01 on the same branch)
+
+F-14's code changes `constructionForm.ts`, `ConstructionDraftPanel.tsx`, `ConstructionDraftResult.tsx` and `constructionForm.test.ts`, which F-02 lists. The
+same journey was re-run on `5dccf8ff`: **PASS**, 9 checks at each size, 0 browser errors, `srcChanges` empty
+(`browser/f02-rfi-register-at-5dccf8ff.json`, captures under `runs-f02-rfi-register-at-5dccf8ff/`; desktop
+`05-result-superseded.png` and tablet `07-after-reload.png` read). F-14's last code commit, `334d1641`, changes
+`ConstructionDraftPanel.tsx` again, so the journey was run once more on `334d1641`: **PASS**, 9 checks at each size, 0 browser
+errors, `srcChanges` empty (`browser/f02-rfi-register-at-334d1641.json`, captures under `runs-f02-rfi-register-at-334d1641/`;
+desktop `05-result-superseded.png` read). The harness now removes its throwaway browser profile when it
+finishes (it left them behind before); the journey itself is unchanged. Proposed re-pin text, replacing the `f49b04b9` one if
+this branch is merged: Re-run and pinned 2026-10-29 (w-field): PASS in headless Chrome at desktop 1280x800 and tablet 834x1112
+with real pointer and keyboard events, 0 browser errors. Code commit `334d1641`. Code: `src/studio/industries/projectRecords.ts`;
+`src/studio/industries/IndustryDraftWorkbench.tsx`; `src/studio/industries/construction/rfiRegister.ts`;
+`src/studio/industries/construction/constructionForm.ts`; `src/studio/industries/construction/ConstructionDraftPanel.tsx`;
+`src/studio/industries/construction/ConstructionDraftResult.tsx`; `src/studio/industries/construction/constructionForm.test.ts`.
+Re-proof: `proof/growth/2026-10-29-field-F-02/README.md`.

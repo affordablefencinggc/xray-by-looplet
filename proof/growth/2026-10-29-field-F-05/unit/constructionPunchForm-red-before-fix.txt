@@ -1,0 +1,196 @@
+✔ tasks are counted by status, and a closed task keeps who closed it, when, and its evidence (14.3437ms)
+✔ an open task past its due date is overdue by whole days, due today is not, and a closed task is never overdue (0.8872ms)
+✔ an open task with no one assigned is reported (0.3734ms)
+✔ a closed task needs who closed it, when, and at least one piece of evidence; an open one may carry none of them (2.1418ms)
+✔ bad values are refused in plain words naming the row and field (3.9124ms)
+✔ a plan point may be zero or negative, and blank rows are skipped (5.1046ms)
+✔ an older saved draft without punch list fields still opens (0.827ms)
+✔ each punch list issue reads as one plain sentence, and the RFI and submittal overdue sentences are unchanged (0.954ms)
+✖ F-05: a closed task's evidence is a photo stored in the project, read by its fingerprint and file name (0.922ms)
+✖ F-05: a task's location is a mark drawn on the project's drawing issue, in the drawing's own units (0.3505ms)
+✖ F-05: a photo no longer in the project, a mark no longer on the issue and an issue no longer in the register are each said (0.2704ms)
+✖ F-05: a photo with a recorded capture time uses it; without one the typed capture time is needed (0.2169ms)
+✖ F-05: an older draft opens with tasks unlocated and evidence typed (1.2985ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 8
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 369.1456
+
+✖ failing tests:
+
+test at src\studio\industries\construction\constructionPunchForm.test.ts:104:1
+✖ F-05: a closed task's evidence is a photo stored in the project, read by its fingerprint and file name (0.922ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "sourceDocumentId",
+        "markupEntityKey"
+      ],
+      "path": [
+        "punchTasks",
+        0
+      ],
+      "message": "Unrecognized keys: \"sourceDocumentId\", \"markupEntityKey\""
+    },
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "photoId"
+      ],
+      "path": [
+        "punchEvidence",
+        0
+      ],
+      "message": "Unrecognized key: \"photoId\""
+    }
+  ]
+      at calculateConstructionForm (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/constructionForm.ts:456:41)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/constructionPunchForm.test.ts:105:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\construction\constructionPunchForm.test.ts:110:1
+✖ F-05: a task's location is a mark drawn on the project's drawing issue, in the drawing's own units (0.3505ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "sourceDocumentId",
+        "markupEntityKey"
+      ],
+      "path": [
+        "punchTasks",
+        0
+      ],
+      "message": "Unrecognized keys: \"sourceDocumentId\", \"markupEntityKey\""
+    },
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "photoId"
+      ],
+      "path": [
+        "punchEvidence",
+        0
+      ],
+      "message": "Unrecognized key: \"photoId\""
+    }
+  ]
+      at calculateConstructionForm (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/constructionForm.ts:456:41)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/constructionPunchForm.test.ts:111:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\construction\constructionPunchForm.test.ts:119:1
+✖ F-05: a photo no longer in the project, a mark no longer on the issue and an issue no longer in the register are each said (0.2704ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "sourceDocumentId",
+        "markupEntityKey"
+      ],
+      "path": [
+        "punchTasks",
+        0
+      ],
+      "message": "Unrecognized keys: \"sourceDocumentId\", \"markupEntityKey\""
+    },
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "photoId"
+      ],
+      "path": [
+        "punchEvidence",
+        0
+      ],
+      "message": "Unrecognized key: \"photoId\""
+    }
+  ]
+      at calculateConstructionForm (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/constructionForm.ts:456:41)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/constructionPunchForm.test.ts:120:19)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\construction\constructionPunchForm.test.ts:134:1
+✖ F-05: a photo with a recorded capture time uses it; without one the typed capture time is needed (0.2169ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "sourceDocumentId",
+        "markupEntityKey"
+      ],
+      "path": [
+        "punchTasks",
+        0
+      ],
+      "message": "Unrecognized keys: \"sourceDocumentId\", \"markupEntityKey\""
+    },
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "photoId"
+      ],
+      "path": [
+        "punchEvidence",
+        0
+      ],
+      "message": "Unrecognized key: \"photoId\""
+    }
+  ]
+      at calculateConstructionForm (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/constructionForm.ts:456:41)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/constructionPunchForm.test.ts:135:17)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\construction\constructionPunchForm.test.ts:140:1
+✖ F-05: an older draft opens with tasks unlocated and evidence typed (1.2985ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   undefined,
+  +   undefined,
+  +   undefined
+  -   '',
+  -   '',
+  -   ''
+    ]
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/constructionPunchForm.test.ts:146:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ undefined, undefined, undefined ],
+    expected: [ '', '', '' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

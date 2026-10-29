@@ -1,0 +1,194 @@
+{
+  "note": "Browser reds and unit breaks first run at eddda7b0 (12 of 12 red); after the wording fix 7d0499ba the 9 unit breaks were re-run on the new tip.",
+  "firstRun": {
+    "tip": "eddda7b00a384280cb2ac810379b1156e2ee98d4",
+    "results": [
+      {
+        "kind": "browser",
+        "tag": "not-mounted",
+        "file": "src/studio/ProjectBackups.tsx",
+        "what": "the Backups dialog does not show the referenced files",
+        "red": true,
+        "said": "I-10 red run failed as expected at every viewport: desktop-1280x800: locator.waitFor: Timeout 20000ms exceeded. Call log: ?[2m - waiting for locator('section[aria-label=\"Referenced files\"]') to be visible?[22m || tablet-834x1112: locator.waitFor: Timeout 20000ms exceeded. Call log: ?[2m - waiting for locator('section[aria-label=\"Referenced files\"]') to be visible?[22m"
+      },
+      {
+        "kind": "browser",
+        "tag": "no-precheck",
+        "file": "src/studio/ProjectBackups.tsx",
+        "what": "saving a backup does not check the referenced files first (the code before this row)",
+        "red": true,
+        "said": "I-10 red run failed as expected at every viewport: desktop-1280x800: desktop-1280x800: saving-a-backup-is-refused-naming-every-missing-file: Original plan ?Synthetic-Ground-Plan.svg? is missing. No backup was saved. | backups 0 -> 0 || tablet-834x1112: tablet-834x1112: saving-a-backup-is-refused-naming-every-missing-file: Original plan ?Synthetic-Ground-Plan.svg? is missing. No backup was saved. | backups 0 -> 0"
+      },
+      {
+        "kind": "browser",
+        "tag": "missing-as-present",
+        "file": "src/studio/referencedFiles.ts",
+        "what": "a missing original is reported as stored",
+        "red": true,
+        "said": "I-10 red run failed as expected at every viewport: desktop-1280x800: page.waitForFunction: Timeout 30000ms exceeded. || tablet-834x1112: page.waitForFunction: Timeout 30000ms exceeded."
+      },
+      {
+        "kind": "unit",
+        "tag": null,
+        "file": "src/studio/referencedFiles.ts",
+        "what": "a missing original is reported as stored",
+        "red": true,
+        "said": "a missing original and one whose stored bytes no longer match are both reported, by name, together"
+      },
+      {
+        "kind": "unit",
+        "tag": null,
+        "file": "src/studio/referencedFiles.ts",
+        "what": "sample drawings are counted as project files",
+        "red": true,
+        "said": "every referenced original is listed with its status; sample drawings are not project files"
+      },
+      {
+        "kind": "unit",
+        "tag": null,
+        "file": "src/studio/referencedFiles.ts",
+        "what": "stored bytes that no longer match are accepted",
+        "red": true,
+        "said": "a missing original and one whose stored bytes no longer match are both reported, by name, together"
+      },
+      {
+        "kind": "unit",
+        "tag": null,
+        "file": "src/studio/referencedFiles.ts",
+        "what": "photos are not checked",
+        "red": true,
+        "said": "photos are referenced files too, with the runs and gates that cite them"
+      },
+      {
+        "kind": "unit",
+        "tag": null,
+        "file": "src/studio/referencedFiles.ts",
+        "what": "measured runs are not named as dependants",
+        "red": true,
+        "said": "what depends on each file is named: runs, gates, annotations, the drawing register, supporting documents, the open drawing and its workspace"
+      },
+      {
+        "kind": "unit",
+        "tag": null,
+        "file": "src/studio/referencedFiles.ts",
+        "what": "the drawing register is not named as a dependant",
+        "red": true,
+        "said": "what depends on each file is named: runs, gates, annotations, the drawing register, supporting documents, the open drawing and its workspace"
+      },
+      {
+        "kind": "unit",
+        "tag": null,
+        "file": "src/studio/referencedFiles.ts",
+        "what": "a store that cannot be read counts as present",
+        "red": true,
+        "said": "a store that cannot be read is reported as unreadable, not as present"
+      },
+      {
+        "kind": "unit",
+        "tag": null,
+        "file": "src/studio/referencedFiles.ts",
+        "what": "the refusal names only the first missing file",
+        "red": true,
+        "said": "a missing original and one whose stored bytes no longer match are both reported, by name, together"
+      },
+      {
+        "kind": "unit",
+        "tag": null,
+        "file": "src/studio/ProjectBackups.tsx",
+        "what": "saving a backup does not check the referenced files first",
+        "red": true,
+        "said": "the Backups dialog shows the check, and saving a backup runs it first and names every missing file"
+      }
+    ],
+    "summary": {
+      "breaks": 12,
+      "red": 12
+    }
+  },
+  "unitRerun": {
+    "tip": "7d0499bae550b2011157da4b11b8bc117c7182eb",
+    "results": [
+      {
+        "kind": "unit",
+        "tag": null,
+        "file": "src/studio/referencedFiles.ts",
+        "what": "a missing original is reported as stored",
+        "red": true,
+        "said": "a missing original and one whose stored bytes no longer match are both reported, by name, together"
+      },
+      {
+        "kind": "unit",
+        "tag": null,
+        "file": "src/studio/referencedFiles.ts",
+        "what": "sample drawings are counted as project files",
+        "red": true,
+        "said": "every referenced original is listed with its status; sample drawings are not project files"
+      },
+      {
+        "kind": "unit",
+        "tag": null,
+        "file": "src/studio/referencedFiles.ts",
+        "what": "stored bytes that no longer match are accepted",
+        "red": true,
+        "said": "a missing original and one whose stored bytes no longer match are both reported, by name, together"
+      },
+      {
+        "kind": "unit",
+        "tag": null,
+        "file": "src/studio/referencedFiles.ts",
+        "what": "photos are not checked",
+        "red": true,
+        "said": "photos are referenced files too, with the runs and gates that cite them"
+      },
+      {
+        "kind": "unit",
+        "tag": null,
+        "file": "src/studio/referencedFiles.ts",
+        "what": "measured runs are not named as dependants",
+        "red": true,
+        "said": "what depends on each file is named: runs, gates, annotations, the drawing register, supporting documents, the open drawing and its workspace"
+      },
+      {
+        "kind": "unit",
+        "tag": null,
+        "file": "src/studio/referencedFiles.ts",
+        "what": "the drawing register is not named as a dependant",
+        "red": true,
+        "said": "what depends on each file is named: runs, gates, annotations, the drawing register, supporting documents, the open drawing and its workspace"
+      },
+      {
+        "kind": "unit",
+        "tag": null,
+        "file": "src/studio/referencedFiles.ts",
+        "what": "a store that cannot be read counts as present",
+        "red": true,
+        "said": "a store that cannot be read is reported as unreadable, not as present"
+      },
+      {
+        "kind": "unit",
+        "tag": null,
+        "file": "src/studio/referencedFiles.ts",
+        "what": "the refusal names only the first missing file",
+        "red": true,
+        "said": "a missing original and one whose stored bytes no longer match are both reported, by name, together"
+      },
+      {
+        "kind": "unit",
+        "tag": null,
+        "file": "src/studio/ProjectBackups.tsx",
+        "what": "saving a backup does not check the referenced files first",
+        "red": true,
+        "said": "the Backups dialog shows the check, and saving a backup runs it first and names every missing file"
+      }
+    ],
+    "summary": {
+      "breaks": 9,
+      "red": 9
+    }
+  },
+  "summary": {
+    "browser": 3,
+    "unit": 9,
+    "breaks": 12
+  }
+}

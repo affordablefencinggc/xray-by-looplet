@@ -107,18 +107,27 @@ export function rfqIssues(rfq: Rfq): string[] {
   return issues;
 }
 
-export type RfqLineResult = { itemId: string; description: string; status: "matched" | "differs" | "not-quoted"; amountMinor: number | null; problems: string[]; leadTime: string | null };
+/* Amounts are integer cents as bigint. A rate (up to 9 whole digits) times a quantity (up to 10) reaches 10^21 cents, far past
+ * Number.MAX_SAFE_INTEGER (about 9 x 10^15), where a Number cannot hold every cent: it was a cent out on a single valid line and
+ * could name the dearer offer lowest (independent review 2026-10-29, finding 1). Nothing here is a Number until it is text. */
+export type RfqLineResult = { itemId: string; description: string; status: "matched" | "differs" | "not-quoted"; amountMinor: bigint | null; problems: string[]; leadTime: string | null };
 export type RfqOfferResult = { offerId: string; supplier: string; supplierReference: string; lines: RfqLineResult[]; matchedLines: number; fullScope: boolean;
-  matchedTotalMinor: number; exclusions: string[] };
+  matchedTotalMinor: bigint; exclusions: string[] };
 export type RfqComparison = { reference: string; currency: string; taxBasis: string; lineCount: number; offers: RfqOfferResult[];
   /** Full-scope offers, all lines matched, with the same exclusions: the only ones compared on price. */
-  likeForLike: string[]; lowest: { supplier: string; totalMinor: number } | null; warnings: string[] };
+  likeForLike: string[]; lowest: { supplier: string; totalMinor: bigint } | null; warnings: string[] };
 
 /** Rate times quantity, both exact decimals, rounded half up to cents with integer arithmetic. */
-export function lineAmountMinor(rateText: string, quantityText: string): number {
+export function lineAmountMinor(rateText: string, quantityText: string): bigint {
   const scaled = (value: string) => { const [whole, fraction = ""] = value.split("."); return BigInt(whole) * 1000000n + BigInt(fraction.padEnd(6, "0")); };
   const product = scaled(rateText) * scaled(quantityText), divisor = 10n ** 10n;
-  return Number((product + divisor / 2n) / divisor);
+  return (product + divisor / 2n) / divisor;
+}
+
+/** Cents as money text, exactly: "1,600.00", or "1600.00" without grouping. */
+export function formatMinor(minor: bigint, grouped = true): string {
+  const sign = minor < 0n ? "-" : "", value = minor < 0n ? -minor : minor, whole = value / 100n;
+  return `${sign}${grouped ? whole.toLocaleString("en-AU") : whole.toString()}.${(value % 100n).toString().padStart(2, "0")}`;
 }
 
 /** P-11: offers compared over the RFQ's own lines. A line an offer does not price is a scope gap; a line whose product differs in
@@ -134,7 +143,7 @@ export function compareRfqOffers(rfq: Rfq): RfqComparison {
     });
     const matched = lines.filter(l => l.status === "matched");
     return { offerId: offer.id, supplier: offer.supplier, supplierReference: offer.supplierReference, lines, matchedLines: matched.length, fullScope: matched.length === rfq.lines.length,
-      matchedTotalMinor: matched.reduce((sum, l) => sum + (l.amountMinor ?? 0), 0), exclusions: offer.exclusions };
+      matchedTotalMinor: matched.reduce((sum, l) => sum + (l.amountMinor ?? 0n), 0n), exclusions: offer.exclusions };
   });
   const full = rfq.offers.filter((_, i) => offers[i].fullScope);
   const groups = new Map<string, string[]>();
@@ -158,7 +167,7 @@ export function committedQuantity(orders: PurchaseOrder[], rfqId: string, itemId
 export const micro = (value: string) => { const [whole, fraction = ""] = value.split("."); return BigInt(whole) * 1000000n + BigInt(fraction.padEnd(6, "0")); };
 export const fromMicro = (value: bigint) => { const whole = value / 1000000n, fraction = (value % 1000000n).toString().padStart(6, "0").replace(/0+$/, ""); return fraction ? `${whole}.${fraction}` : `${whole}`; };
 export const sameOrderLines = (a: PurchaseOrder["lines"], b: PurchaseOrder["lines"]) => JSON.stringify(a) === JSON.stringify(b);
-export const orderTotalMinor = (order: Pick<PurchaseOrder, "lines">) => order.lines.reduce((sum, l) => sum + lineAmountMinor(l.rate, l.quantity), 0);
+export const orderTotalMinor = (order: Pick<PurchaseOrder, "lines">): bigint => order.lines.reduce((sum, l) => sum + lineAmountMinor(l.rate, l.quantity), 0n);
 
 /** P-12: an order line must be a matched line of its offer, at the offer's rate, in the RFQ's unit, within the quantity asked less what
  * other approved orders commit. */

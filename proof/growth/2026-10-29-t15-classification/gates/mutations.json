@@ -1,0 +1,128 @@
+{
+  "commit": "a5f7a9701",
+  "allRed": true,
+  "note": "One proposed mutation (CSV columns always added) was dropped as equivalent: it returned early without a classification, so it changed nothing.",
+  "mutations": [
+    {
+      "file": "src/studio/takeoffClassification.ts",
+      "name": "other project's worksheet used",
+      "failCount": 1,
+      "failing": [
+        "T-15: the hierarchy is read from the project's Quantity classification worksheet and nothing else"
+      ]
+    },
+    {
+      "file": "src/studio/takeoffClassification.ts",
+      "name": "broken parent accepted",
+      "failCount": 1,
+      "failing": [
+        "T-15: the tree gives each node its depth and full path, orders it for reading, and keeps broken nodes out of reach"
+      ]
+    },
+    {
+      "file": "src/studio/takeoffClassification.ts",
+      "name": "loop accepted",
+      "failCount": 1,
+      "failing": [
+        "T-15: the tree gives each node its depth and full path, orders it for reading, and keeps broken nodes out of reach"
+      ]
+    },
+    {
+      "file": "src/studio/takeoffClassification.ts",
+      "name": "problem node can be chosen",
+      "failCount": 1,
+      "failing": [
+        "T-15: the tree gives each node its depth and full path, orders it for reading, and keeps broken nodes out of reach"
+      ]
+    },
+    {
+      "file": "src/studio/takeoffClassification.ts",
+      "name": "missing node counted as classified",
+      "failCount": 1,
+      "failing": [
+        "T-15: a node removed from the worksheet leaves its items unclassified, and the report says what they were"
+      ]
+    },
+    {
+      "file": "src/studio/takeoffClassification.ts",
+      "name": "no roll-up to ancestors",
+      "failCount": 1,
+      "failing": [
+        "T-15: quantities roll up through the hierarchy, and the residue lists what is not classified"
+      ]
+    },
+    {
+      "file": "src/studio/takeoffClassification.ts",
+      "name": "unassigned measurements ignored in residue",
+      "failCount": 1,
+      "failing": [
+        "T-15: quantities roll up through the hierarchy, and the residue lists what is not classified"
+      ]
+    },
+    {
+      "file": "src/studio/takeoffClassification.ts",
+      "name": "unmeasured item counted as residue",
+      "failCount": 1,
+      "failing": [
+        "T-15: quantities roll up through the hierarchy, and the residue lists what is not classified"
+      ]
+    },
+    {
+      "file": "src/studio/takeoffClassification.ts",
+      "name": "nothing measured is complete",
+      "failCount": 1,
+      "failing": [
+        "T-15: quantities roll up through the hierarchy, and the residue lists what is not classified"
+      ]
+    },
+    {
+      "file": "src/studio/takeoffClassification.ts",
+      "name": "unclassified exported as classified",
+      "failCount": 2,
+      "failing": [
+        "T-15: a node removed from the worksheet leaves its items unclassified, and the report says what they were",
+        "T-15: both CSV exports carry the code and full path, mark the residue, and are unchanged without a hierarchy"
+      ]
+    },
+    {
+      "file": "src/studio/takeoffClassification.ts",
+      "name": "children not ordered under parents",
+      "failCount": 1,
+      "failing": [
+        "T-15: the tree gives each node its depth and full path, orders it for reading, and keeps broken nodes out of reach"
+      ]
+    },
+    {
+      "file": "src/studio/takeoffItems.ts",
+      "name": "classification not cleared by null",
+      "failCount": 1,
+      "failing": [
+        "T-15: an item stores its classification on the job, and clearing it removes it"
+      ]
+    },
+    {
+      "file": "src/studio/takeoffItems.ts",
+      "name": "classification ignored",
+      "failCount": 1,
+      "failing": [
+        "T-15: an item stores its classification on the job, and clearing it removes it"
+      ]
+    },
+    {
+      "file": "src/studio/takeoffItems.ts",
+      "name": "csv classification columns missing",
+      "failCount": 1,
+      "failing": [
+        "T-15: both CSV exports carry the code and full path, mark the residue, and are unchanged without a hierarchy"
+      ]
+    },
+    {
+      "file": "src/studio/takeoffItems.ts",
+      "name": "evidence rows lose their item",
+      "failCount": 1,
+      "failing": [
+        "T-15: both CSV exports carry the code and full path, mark the residue, and are unchanged without a hierarchy"
+      ]
+    }
+  ]
+}

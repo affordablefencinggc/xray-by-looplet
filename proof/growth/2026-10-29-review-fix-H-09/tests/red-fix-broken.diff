@@ -1,0 +1,13 @@
+diff --git a/src/studio/industries/fire/fireForm.ts b/src/studio/industries/fire/fireForm.ts
+index 242879bc5..de2acaeb5 100644
+--- a/src/studio/industries/fire/fireForm.ts
++++ b/src/studio/industries/fire/fireForm.ts
+@@ -155,7 +155,7 @@ export function fireReviewFingerprint(form: unknown): string {
+ 
+ /** Figures are a coverage schedule or a demand; a design basis on its own is not something to review. */
+ function hasFigures(checked: NonNullable<ReturnType<typeof checkedInputs>>): boolean {
+-  return checked.schedule !== null || checked.demand !== null;
++  return checked.schedule !== null || checked.demand !== null || checked.basis !== null;
+ }
+ 
+ /** Records that the named person reviewed exactly these inputs on this basis. The name is typed, not

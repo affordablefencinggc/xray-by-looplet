@@ -1,0 +1,80 @@
+{
+  "suites": [
+    "src/studio/pricing/quotePdf.test.ts",
+    "src/studio/pricing/quoteSeal.test.ts"
+  ],
+  "previousWriterWithThisBranchsTests": {
+    "previous": "07a71cc8d",
+    "tests": 22,
+    "pass": 21,
+    "fail": 1,
+    "failed": [
+      "PDF layout: a rule drawn across a quote clears the capitals under it and the descenders over it by at least 2.5 pt, measured from the font's own capital height and descender"
+    ]
+  },
+  "baseline": {
+    "tests": 22,
+    "pass": 22,
+    "fail": 0,
+    "failed": []
+  },
+  "mutations": [
+    {
+      "mutation": "the rule over the sealed Total line is back at 8 pt over the baseline",
+      "file": "src/studio/pricing/quotePdf.ts",
+      "tests": 22,
+      "pass": 21,
+      "fail": 1,
+      "failed": [
+        "PDF layout: a rule drawn across a quote clears the capitals under it and the descenders over it by at least 2.5 pt, measured from the font's own capital height and descender"
+      ]
+    },
+    {
+      "mutation": "the sealed Total line is not lowered, so the rule over it runs through the descenders of the Tax row",
+      "file": "src/studio/pricing/quotePdf.ts",
+      "tests": 22,
+      "pass": 21,
+      "fail": 1,
+      "failed": [
+        "PDF layout: a rule drawn across a quote clears the capitals under it and the descenders over it by at least 2.5 pt, measured from the font's own capital height and descender"
+      ]
+    },
+    {
+      "mutation": "the rule over the draft and issued totals is back at 8 pt over the Subtotal line",
+      "file": "src/studio/pricing/quotePdf.ts",
+      "tests": 22,
+      "pass": 21,
+      "fail": 1,
+      "failed": [
+        "PDF layout: a rule drawn across a quote clears the capitals under it and the descenders over it by at least 2.5 pt, measured from the font's own capital height and descender"
+      ]
+    },
+    {
+      "mutation": "ruleOver counts a capital as half an em, so it lifts a rule too little",
+      "file": "src/studio/pricing/quotePdf.ts",
+      "tests": 22,
+      "pass": 21,
+      "fail": 1,
+      "failed": [
+        "PDF layout: a rule drawn across a quote clears the capitals under it and the descenders over it by at least 2.5 pt, measured from the font's own capital height and descender"
+      ]
+    },
+    {
+      "mutation": "ruleOver leaves no clear paper above the capitals",
+      "file": "src/studio/pricing/quotePdf.ts",
+      "tests": 22,
+      "pass": 21,
+      "fail": 1,
+      "failed": [
+        "PDF layout: a rule drawn across a quote clears the capitals under it and the descenders over it by at least 2.5 pt, measured from the font's own capital height and descender"
+      ]
+    }
+  ],
+  "restored": {
+    "tests": 22,
+    "pass": 22,
+    "fail": 0,
+    "failed": []
+  },
+  "everyMutationCaught": true
+}

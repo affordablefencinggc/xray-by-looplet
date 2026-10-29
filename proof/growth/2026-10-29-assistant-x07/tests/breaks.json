@@ -1,0 +1,146 @@
+{
+  "note": "First run at 14ee3671: 3 browser reds red, 5 of 6 unit breaks red; 'the overlay is not in the review pane' stayed green. The wiring test was tightened (bfd237bf) and the 6 unit breaks re-run: 6 of 6 red.",
+  "firstRun": {
+    "tip": "14ee367194427c4b6abafb952e1d268e61b1cbf1",
+    "results": [
+      {
+        "kind": "browser",
+        "tag": "no-overlay",
+        "file": "src/studio/architect/ArchitectAi.tsx",
+        "what": "the review pane shows no changes overlay (the code before this row)",
+        "red": true,
+        "said": "X-07 red run failed as expected at every viewport: desktop-1280x800: desktop-1280x800: proposal-A-changes-sentence: null expected 4 walls kept, 1 wall removed, 3 openings removed, no walls added. || tablet-834x1112: tablet-834x1112: proposal-A-changes-sentence: null expected 4 walls kept, 1 wall removed, 3 openings removed, no walls added."
+      },
+      {
+        "kind": "browser",
+        "tag": "match-by-id",
+        "file": "src/studio/architect/layoutDiff.ts",
+        "what": "walls are matched by id, so every wall of a layout proposal reads as removed and added",
+        "red": true,
+        "said": "X-07 red run failed as expected at every viewport: desktop-1280x800: desktop-1280x800: proposal-A-changes-sentence: 5 walls removed, 3 openings removed, 4 walls added. expected 4 walls kept, 1 wall removed, 3 openings removed, no walls added. || tablet-834x1112: tablet-834x1112: proposal-A-changes-sentence: 5 walls removed, 3 openings removed, 4 walls added. expected 4 walls kept, 1 wall removed, 3 openings removed, no walls added."
+      },
+      {
+        "kind": "browser",
+        "tag": "removals-not-drawn",
+        "file": "src/studio/architect/layoutDiff.ts",
+        "what": "removed elements are not drawn in the overlay",
+        "red": true,
+        "said": "X-07 red run failed as expected at every viewport: desktop-1280x800: desktop-1280x800: proposal-A-overlay-marks: {\"removedDashed\":0,\"added\":0} || tablet-834x1112: tablet-834x1112: proposal-A-overlay-marks: {\"removedDashed\":0,\"added\":0}"
+      },
+      {
+        "kind": "unit",
+        "tag": null,
+        "file": "src/studio/architect/layoutDiff.ts",
+        "what": "walls are matched by id",
+        "red": true,
+        "said": "walls are matched by where they are, not by id: the four outer walls are kept, the inner wall removed"
+      },
+      {
+        "kind": "unit",
+        "tag": null,
+        "file": "src/studio/architect/layoutDiff.ts",
+        "what": "a reversed wall is not the same wall",
+        "red": true,
+        "said": "a wall drawn the other way round is the same wall; a wall moved by more than 1 mm is a removal and an addition"
+      },
+      {
+        "kind": "unit",
+        "tag": null,
+        "file": "src/studio/architect/layoutDiff.ts",
+        "what": "openings are matched without their size",
+        "red": true,
+        "said": "an opening is kept when its host wall is kept and it sits at the same place with the same size and kind"
+      },
+      {
+        "kind": "unit",
+        "tag": null,
+        "file": "src/studio/architect/layoutDiff.ts",
+        "what": "removed elements are not drawn",
+        "red": true,
+        "said": "the overlay draws kept elements as they are, removed ones red and dashed from the current design, added ones green"
+      },
+      {
+        "kind": "unit",
+        "tag": null,
+        "file": "src/studio/architect/layoutDiff.ts",
+        "what": "added elements are not marked green",
+        "red": true,
+        "said": "the overlay draws kept elements as they are, removed ones red and dashed from the current design, added ones green"
+      },
+      {
+        "kind": "unit",
+        "tag": null,
+        "file": "src/studio/architect/ArchitectAi.tsx",
+        "what": "the overlay is not in the review pane",
+        "red": false,
+        "said": ""
+      }
+    ],
+    "summary": {
+      "breaks": 9,
+      "red": 8
+    }
+  },
+  "unitRerun": {
+    "tip": "bfd237bf38c1dc417f2c77f10026fef32f705d05",
+    "results": [
+      {
+        "kind": "unit",
+        "tag": null,
+        "file": "src/studio/architect/layoutDiff.ts",
+        "what": "walls are matched by id",
+        "red": true,
+        "said": "walls are matched by where they are, not by id: the four outer walls are kept, the inner wall removed"
+      },
+      {
+        "kind": "unit",
+        "tag": null,
+        "file": "src/studio/architect/layoutDiff.ts",
+        "what": "a reversed wall is not the same wall",
+        "red": true,
+        "said": "a wall drawn the other way round is the same wall; a wall moved by more than 1 mm is a removal and an addition"
+      },
+      {
+        "kind": "unit",
+        "tag": null,
+        "file": "src/studio/architect/layoutDiff.ts",
+        "what": "openings are matched without their size",
+        "red": true,
+        "said": "an opening is kept when its host wall is kept and it sits at the same place with the same size and kind"
+      },
+      {
+        "kind": "unit",
+        "tag": null,
+        "file": "src/studio/architect/layoutDiff.ts",
+        "what": "removed elements are not drawn",
+        "red": true,
+        "said": "the overlay draws kept elements as they are, removed ones red and dashed from the current design, added ones green"
+      },
+      {
+        "kind": "unit",
+        "tag": null,
+        "file": "src/studio/architect/layoutDiff.ts",
+        "what": "added elements are not marked green",
+        "red": true,
+        "said": "the overlay draws kept elements as they are, removed ones red and dashed from the current design, added ones green"
+      },
+      {
+        "kind": "unit",
+        "tag": null,
+        "file": "src/studio/architect/ArchitectAi.tsx",
+        "what": "the overlay is not in the review pane",
+        "red": true,
+        "said": "the review pane shows the changes overlay with its summary, beside the two drawings"
+      }
+    ],
+    "summary": {
+      "breaks": 6,
+      "red": 6
+    }
+  },
+  "summary": {
+    "browser": 3,
+    "unit": 6,
+    "breaks": 9
+  }
+}

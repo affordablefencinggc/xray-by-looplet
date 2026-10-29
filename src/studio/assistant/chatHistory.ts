@@ -6,7 +6,7 @@ import type { AssistantContent } from './contract.ts';
 import type { ActionLedger } from './conversation.ts';
 import type { WorkEvent } from './workPacketStore.ts';
 
-/** `actions`: every tool call ID and saved drawing the chat has executed (conversation.ts recordActions); the transcript is shortened each message and forgets them. */
+/** `actions`: every tool call ID and saved guarded action the chat has executed (conversation.ts recordActions); the transcript is shortened each message and forgets them. */
 export type SavedChat = { id: string; startedAt?: string; updatedAt: string; entries: ChatEntry[]; contents: AssistantContent[]; error: string | null; busy: boolean; workPacket?: WorkPacket; archivedAt?: string; actions?: ActionLedger };
 export type ChatArchive = { projectId: string; revision: number; activeId: string; threads: SavedChat[] };
 const entrySchema = z.object({ id: z.string(), kind: z.enum(['user','assistant','tool']), text: z.string(),
@@ -16,9 +16,13 @@ const entrySchema = z.object({ id: z.string(), kind: z.enum(['user','assistant',
   executionOrigin:z.enum(['app-preflight','model']).optional(),
   projectName:z.string().optional(),projectRevision:z.number().int().positive().optional(),
   // X-12: the person rejected this applied design change and the app undid it; `told` once the model has been informed.
-  rejected: z.object({ at: z.string().datetime(), fromRevision: z.number().int().positive(), toRevision: z.number().int().positive(), told: z.boolean().optional() }).strict().optional(),
+  rejected: z.object({ at: z.string().datetime(), fromRevision: z.number().int().positive(), toRevision: z.number().int().positive(), told: z.boolean().optional(), recordedInTask: z.boolean().optional() }).strict().optional(),
 }).strict();
-const actionLedgerSchema = z.object({ callIds: z.array(z.string().max(200)).max(2000), draws: z.array(z.object({ fingerprint: z.string().max(400000), designRevision: z.number().int().positive() }).strict()).max(500) }).strict();
+// X-14: `changes` are the guarded actions (drawings, traces, backups, price imports) with the revision each left; `draws` is the
+// drawings-only form saved before 2026-10-29, still read (conversation.ts recordActions rewrites it as `changes`).
+const actionLedgerSchema = z.object({ callIds: z.array(z.string().max(200)).max(2000),
+  changes: z.array(z.object({ tool: z.string().min(1).max(100), fingerprint: z.string().regex(/^sha256:[0-9a-f]{64}$/), revision: z.number().int().nonnegative() }).strict()).max(500).optional(),
+  draws: z.array(z.object({ fingerprint: z.string().max(400000), designRevision: z.number().int().positive() }).strict()).max(500).optional() }).strict();
 const threadSchema = z.object({ id: z.string(), startedAt: z.string().datetime().optional(), updatedAt: z.string(), entries: z.array(entrySchema), contents: z.array(assistantContentSchema), error: z.string().nullable(), busy: z.boolean(), workPacket: workPacketSchema.optional(), archivedAt: z.string().optional(), actions: actionLedgerSchema.optional() });
 const archiveSchema = z.object({ projectId: z.string(), revision: z.number().int().nonnegative(), activeId: z.string(), threads: z.array(threadSchema) });
 

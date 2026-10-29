@@ -122,3 +122,7 @@ Proposed text: "A purchase order is made from a supplier's offer. Each line take
 - Code: `14edad08b`.
 - Proof: `proof/growth/2026-10-29-p12-purchase-orders/README.md`.
 - Remaining: "Orders come only from RFQ offers. There are no delivery details, receipts, invoice matching, sending or PDF, and no approval limits."
+
+## Re-run after exact cents (2026-10-29)
+
+`browser/p12.json` and the green captures in `runs/*` were made again at `c947b53f5` on `feature/procurement-exact-cents` (from integration `0c23bdb0b`). That commit makes order amounts exact bigint cents (independent review 2026-10-29, finding 1); see `proof/growth/2026-10-29-procurement-exact-cents/README.md`. The result is PASS at both sizes, with 18 checks, 8 captures, 0 browser errors and no uncommitted source. The totals read as before (1,600.00 draft, 1,470.00 issued), and so does the order text (AUD 1080.00, 390.00, 1470.00). I inspected all eight captures. The red runs are from the original delivery and were not repeated.

@@ -1,0 +1,67 @@
+ok a nested Project Library switch hides Project A's architectural session before Project B restores (0.4429ms)
+ok ArchitectWorkspace gates rendering, resets outgoing gestures, and rejects stale saves (0.2798ms)
+ok the current drawing tool is named on screen (0.1347ms)
+ok Escape returns to Select before text-field filtering (0.1071ms)
+ok Undo names the action it will reverse (0.0699ms)
+ok Redo names the action it will repeat (0.081ms)
+ok dependent wall deletion asks before it is saved (0.1083ms)
+ok history labels identify one added wall (0.3116ms)
+ok history labels include dependent objects removed with a wall (0.1669ms)
+ok history labels summarize a whole-design replacement (0.116ms)
+ok wall deletion feedback counts the hosted openings and dimensions (0.5451ms)
+ok room boundary changes are detected when a tagged room keeps its id (0.1304ms)
+ok room boundary comparison ignores ring start and winding direction (0.065ms)
+> resolveMenuTarget
+  ok finds the plan entity under the cursor and an empty plan area (1.0958ms)
+  ok reads the design revision for the live 3D canvas (0.1128ms)
+  ok reads the viewer's selected part from the model canvas and ignores its toolbar (0.1365ms)
+  ok targets the sheet surfaces of the measure workspace only (0.1132ms)
+  ok leaves everything else to the browser (0.1673ms)
+ok resolveMenuTarget (2.3191ms)
+> resolvePickTarget
+  ok resolves plan entities immediately and defers model clicks to the viewer selection (0.2614ms)
+  ok accepts a changed selection at once but an unchanged one only after it settles (0.1127ms)
+ok resolvePickTarget (0.4906ms)
+> menuItemsFor
+  ok offers every AI action for an entity, in order, and never sends anything itself (0.2569ms)
+  ok hides the web-only render item in the native shell (0.1331ms)
+  ok gives view targets the view set only (0.1187ms)
+  ok adds a disabled 'select a part first' line when the model has no selection (0.1467ms)
+ok menuItemsFor (0.8303ms)
+> captions and view references
+  ok captions entities, parts and views so the user sees what will be referenced (0.1707ms)
+  ok summarises the design cheaply and falls back when the workspace cannot be read (0.259ms)
+ok captions and view references (0.5375ms)
+> clampMenuPosition
+  ok keeps a menu that fits where the pointer is (0.1479ms)
+  ok pulls the menu back inside the right and bottom edges (0.0524ms)
+  ok never leaves the top-left margin, even for a menu larger than the viewport (0.0864ms)
+ok clampMenuPosition (0.3935ms)
+> right-drag rule
+  ok opens for a still right-click and not for a pan (0.1787ms)
+  ok treats a missing or stale press as a keyboard-invoked menu (0.0649ms)
+ok right-drag rule (0.3151ms)
+> keyboard navigation
+  ok wraps arrow keys and jumps with Home and End (0.1349ms)
+ok keyboard navigation (0.1945ms)
+ok U-05: arrows move the cross-hair, Shift moves further, Alt moves one pixel; Ctrl and other keys are left alone (1.2246ms)
+ok U-05: Enter places only after the cross-hair moved and where a point can be placed; a second Enter is left to finish the shape (0.152ms)
+ok U-05: the cross-hair starts in the middle and stays on the canvas (0.1253ms)
+ok U-05: the announcement says where the cross-hair is, what it snaps to and how far it is from the last point (0.168ms)
+ok U-05 Design: a key step is screen pixels, so the same step is fewer millimetres when zoomed in; the cross-hair stays on the visible plan (0.1729ms)
+ok U-05 Design: the announcement gives the position in millimetres, the snap and the distance from the last point (0.1097ms)
+ok U-05 Design: after Enter the announcement says what actually happened, never claiming a placement that did not take (0.1325ms)
+ok U-05 Design: the Design plan is focusable, described, announces in a live region and places through place(), the function a click calls (1.4026ms)
+ok U-05: the plan canvas is focusable, described, announces in a live region and places through the click path (0.4072ms)
+ok small Design workspace text meets AA 4.5:1 on its own background (1.0059ms)
+ok the evidence surface label uses the muted ink, not the pale blue meant for dark panels (0.4626ms)
+ok a focused resize handle shows a 3px bar (0.2181ms)
+ok the 3px focus bar is declared after the 1px hover hairline so it is the one that shows (0.1854ms)
+# tests 45
+# suites 7
+# pass 45
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 318.0814

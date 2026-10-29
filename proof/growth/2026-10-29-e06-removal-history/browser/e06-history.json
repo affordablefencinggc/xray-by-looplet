@@ -1,0 +1,443 @@
+{
+  "schema": "xray.e06.removal-history/v1",
+  "baseUrl": "http://127.0.0.1:8125/",
+  "mode": "green",
+  "startedAt": "2026-10-29T11:52:09.400Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "4c361b60a41371ff431f7a2dfb41e2e0e670f07b",
+    "subject": "fix(e06): the archive checkbox in the removal section is sized like the keep checkboxes (it drew as a 44 px box with its label pushed aside); test # checkpoint: e06-history-h0b",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "setup-three-priced-lines-from-two-books",
+              "pass": true,
+              "text": "{\"lines\":[[\"62aee044-8777-4efa-b0d1-f5a5a69c9a2f\",\"3\"],[\"ede8c4cd-4cd7-4a59-ae0c-7426bc8ecf36\",\"4\"],[\"33015838-e413-4b2c-b329-365f073fe3de\",\"5\"]],\"archived\":{\"Typed rate: Synthetic post (each)\":false,\"Typed rate: Synthetic rail (each)\":false},\"history\":0}"
+            },
+            {
+              "id": "the-archive-option-is-offered-when-nothing-else-uses-the-book",
+              "pass": true,
+              "text": "enabled true | Archiving hides Typed rate: Synthetic rail (each) from rate pickers; it stays under Show archived and undo makes it active again."
+            },
+            {
+              "id": "the-rail-line-goes-and-its-book-is-archived",
+              "pass": true,
+              "text": "{\"lines\":[[\"62aee044-8777-4efa-b0d1-f5a5a69c9a2f\",\"3\"],[\"33015838-e413-4b2c-b329-365f073fe3de\",\"5\"]],\"archived\":{\"Typed rate: Synthetic post (each)\":false,\"Typed rate: Synthetic rail (each)\":true},\"history\":1}"
+            },
+            {
+              "id": "the-library-lists-the-rail-book-under-show-archived",
+              "pass": true,
+              "text": "{\"active\":[\"Typed rate: Synthetic post (each)\"],\"archived\":[\"Typed rate: Synthetic rail (each)\"]}"
+            },
+            {
+              "id": "archiving-is-refused-while-a-kept-line-uses-the-book",
+              "pass": true,
+              "text": "enabled false | 1 line you keep still uses Typed rate: Synthetic post (each), so it stays active."
+            },
+            {
+              "id": "one-post-line-goes-the-kept-one-stays",
+              "pass": true,
+              "text": "{\"lines\":[[\"33015838-e413-4b2c-b329-365f073fe3de\",\"5\"]],\"archived\":{\"Typed rate: Synthetic post (each)\":false,\"Typed rate: Synthetic rail (each)\":true},\"history\":2}"
+            },
+            {
+              "id": "the-history-lists-both-removals-newest-first",
+              "pass": true,
+              "text": "[\"Typed rate: Synthetic post (each): 1 line, removed 2026-10-29.\",\"Typed rate: Synthetic rail (each): 1 line, removed 2026-10-29; the book was archived.\"]"
+            },
+            {
+              "id": "after-a-reload-both-removals-can-still-be-undone",
+              "pass": true,
+              "text": "[\"Typed rate: Synthetic post (each): 1 line, removed 2026-10-29.\",\"Typed rate: Synthetic rail (each): 1 line, removed 2026-10-29; the book was archived.\"]"
+            },
+            {
+              "id": "the-first-undo-brings-back-the-post-line-only",
+              "pass": true,
+              "text": "{\"lines\":[[\"62aee044-8777-4efa-b0d1-f5a5a69c9a2f\",\"3\"],[\"33015838-e413-4b2c-b329-365f073fe3de\",\"5\"]],\"archived\":{\"Typed rate: Synthetic post (each)\":false,\"Typed rate: Synthetic rail (each)\":true},\"history\":1} | [\"Typed rate: Synthetic rail (each): 1 line, removed 2026-10-29; the book was archived.\"]"
+            },
+            {
+              "id": "the-second-undo-restores-the-rail-line-in-place",
+              "pass": true,
+              "text": "{\"lines\":[[\"62aee044-8777-4efa-b0d1-f5a5a69c9a2f\",\"3\"],[\"ede8c4cd-4cd7-4a59-ae0c-7426bc8ecf36\",\"4\"],[\"33015838-e413-4b2c-b329-365f073fe3de\",\"5\"]],\"archived\":{\"Typed rate: Synthetic post (each)\":false,\"Typed rate: Synthetic rail (each)\":false},\"history\":0}"
+            },
+            {
+              "id": "the-rail-book-is-active-again",
+              "pass": true,
+              "text": "{\"active\":[\"Typed rate: Synthetic post (each)\",\"Typed rate: Synthetic rail (each)\"],\"archived\":[]} | saved archived flags {\"Typed rate: Synthetic post (each)\":false,\"Typed rate: Synthetic rail (each)\":false}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "setup-three-priced-lines-from-two-books",
+              "pass": true,
+              "text": "{\"lines\":[[\"beb9aae8-2ed5-4977-82f3-ed85f30a7399\",\"3\"],[\"36e0962a-be40-454f-9c1c-8730cd335971\",\"4\"],[\"c211555e-e295-4727-9695-50b2e5e7620f\",\"5\"]],\"archived\":{\"Typed rate: Synthetic post (each)\":false,\"Typed rate: Synthetic rail (each)\":false},\"history\":0}"
+            },
+            {
+              "id": "the-archive-option-is-offered-when-nothing-else-uses-the-book",
+              "pass": true,
+              "text": "enabled true | Archiving hides Typed rate: Synthetic rail (each) from rate pickers; it stays under Show archived and undo makes it active again."
+            },
+            {
+              "id": "the-rail-line-goes-and-its-book-is-archived",
+              "pass": true,
+              "text": "{\"lines\":[[\"beb9aae8-2ed5-4977-82f3-ed85f30a7399\",\"3\"],[\"c211555e-e295-4727-9695-50b2e5e7620f\",\"5\"]],\"archived\":{\"Typed rate: Synthetic post (each)\":false,\"Typed rate: Synthetic rail (each)\":true},\"history\":1}"
+            },
+            {
+              "id": "the-library-lists-the-rail-book-under-show-archived",
+              "pass": true,
+              "text": "{\"active\":[\"Typed rate: Synthetic post (each)\"],\"archived\":[\"Typed rate: Synthetic rail (each)\"]}"
+            },
+            {
+              "id": "archiving-is-refused-while-a-kept-line-uses-the-book",
+              "pass": true,
+              "text": "enabled false | 1 line you keep still uses Typed rate: Synthetic post (each), so it stays active."
+            },
+            {
+              "id": "one-post-line-goes-the-kept-one-stays",
+              "pass": true,
+              "text": "{\"lines\":[[\"c211555e-e295-4727-9695-50b2e5e7620f\",\"5\"]],\"archived\":{\"Typed rate: Synthetic post (each)\":false,\"Typed rate: Synthetic rail (each)\":true},\"history\":2}"
+            },
+            {
+              "id": "the-history-lists-both-removals-newest-first",
+              "pass": true,
+              "text": "[\"Typed rate: Synthetic post (each): 1 line, removed 2026-10-29.\",\"Typed rate: Synthetic rail (each): 1 line, removed 2026-10-29; the book was archived.\"]"
+            },
+            {
+              "id": "after-a-reload-both-removals-can-still-be-undone",
+              "pass": true,
+              "text": "[\"Typed rate: Synthetic post (each): 1 line, removed 2026-10-29.\",\"Typed rate: Synthetic rail (each): 1 line, removed 2026-10-29; the book was archived.\"]"
+            },
+            {
+              "id": "the-first-undo-brings-back-the-post-line-only",
+              "pass": true,
+              "text": "{\"lines\":[[\"beb9aae8-2ed5-4977-82f3-ed85f30a7399\",\"3\"],[\"c211555e-e295-4727-9695-50b2e5e7620f\",\"5\"]],\"archived\":{\"Typed rate: Synthetic post (each)\":false,\"Typed rate: Synthetic rail (each)\":true},\"history\":1} | [\"Typed rate: Synthetic rail (each): 1 line, removed 2026-10-29; the book was archived.\"]"
+            },
+            {
+              "id": "the-second-undo-restores-the-rail-line-in-place",
+              "pass": true,
+              "text": "{\"lines\":[[\"beb9aae8-2ed5-4977-82f3-ed85f30a7399\",\"3\"],[\"36e0962a-be40-454f-9c1c-8730cd335971\",\"4\"],[\"c211555e-e295-4727-9695-50b2e5e7620f\",\"5\"]],\"archived\":{\"Typed rate: Synthetic post (each)\":false,\"Typed rate: Synthetic rail (each)\":false},\"history\":0}"
+            },
+            {
+              "id": "the-rail-book-is-active-again",
+              "pass": true,
+              "text": "{\"active\":[\"Typed rate: Synthetic post (each)\",\"Typed rate: Synthetic rail (each)\"],\"archived\":[]} | saved archived flags {\"Typed rate: Synthetic post (each)\":false,\"Typed rate: Synthetic rail (each)\":false}"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "Synthetic rail preview: 1 line, Archive the book after removing ticked, button Remove 1 line and archive",
+      "file": "runs/desktop-1280x800/01-remove-and-archive-offered.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 123832,
+      "sha256": "dade6f99bc217a242ecd774a0ce66e84cdfa11cb535b603968d2381e4bdb435f"
+    },
+    {
+      "kind": "the price-book library with Show archived pressed",
+      "file": "runs/desktop-1280x800/01b-rail-book-under-show-archived.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 132831,
+      "sha256": "d6ada281aea47449521b1d827daeb745b049d3a2777471260300511a40f8ebaf"
+    },
+    {
+      "kind": "Synthetic post preview with the quantity-5 line kept: the archive option is disabled with its reason",
+      "file": "runs/desktop-1280x800/02-archive-refused-kept-line.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 114797,
+      "sha256": "23889c7570e33244f63bdd167004907ee09dc4b9f124b0b894f6d26d2fef47bd"
+    },
+    {
+      "kind": "after a reload: Removals you can undo, newest first: Synthetic post, then Synthetic rail (archived)",
+      "file": "runs/desktop-1280x800/03-history-after-reload.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 138528,
+      "sha256": "592a787ede1104fac014650aefbca4a7fa09a4f8742248f0610d3cc2245d9b72"
+    },
+    {
+      "kind": "after the first undo: the post line is back; the rail removal is still listed and can be undone",
+      "file": "runs/desktop-1280x800/04-after-first-undo.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 134898,
+      "sha256": "f32225f1d89e52415e0310f258fd705dc76b9c0601e68f64d6dd20d29ac0f3be"
+    },
+    {
+      "kind": "after the second undo: all three lines are back in order, no removal left to undo",
+      "file": "runs/desktop-1280x800/05-after-second-undo.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 132194,
+      "sha256": "5de6258f91656287d99aad903818927605044d353f8794fea903b03ac71f8daf"
+    },
+    {
+      "kind": "the price-book library with Show archived pressed",
+      "file": "runs/desktop-1280x800/06-library-archived-view-after-undo.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 131713,
+      "sha256": "00121b70e8caa4ab5b6fd39c751c6c2192d169f93839e9c909396711c2bc0bec"
+    },
+    {
+      "kind": "Synthetic rail preview: 1 line, Archive the book after removing ticked, button Remove 1 line and archive",
+      "file": "runs/tablet-834x1112/01-remove-and-archive-offered.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 88987,
+      "sha256": "e5b555134694801cf8296d4d11baaea6eef94a42a9f9620db1adf466aca40518"
+    },
+    {
+      "kind": "the price-book library with Show archived pressed",
+      "file": "runs/tablet-834x1112/01b-rail-book-under-show-archived.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 97300,
+      "sha256": "0b9e231293c8dcb61a0ffe207aa1bf968cdeb27f95affed576f7e071078f88fb"
+    },
+    {
+      "kind": "Synthetic post preview with the quantity-5 line kept: the archive option is disabled with its reason",
+      "file": "runs/tablet-834x1112/02-archive-refused-kept-line.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 87706,
+      "sha256": "e2963bd3c73dca231e81095c60f99c92efde5dfd9e5824922a821d4312822d7a"
+    },
+    {
+      "kind": "after a reload: Removals you can undo, newest first: Synthetic post, then Synthetic rail (archived)",
+      "file": "runs/tablet-834x1112/03-history-after-reload.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 102084,
+      "sha256": "3b6d67d7f6be10302eb8948dd310c46e6318e1b1d5156e1cd09236cff9d9fdbc"
+    },
+    {
+      "kind": "after the first undo: the post line is back; the rail removal is still listed and can be undone",
+      "file": "runs/tablet-834x1112/04-after-first-undo.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 98995,
+      "sha256": "740ad95eb69ed0d42188dfd12f0b48a08c4cf58dc7f6c460e935bf5569efed40"
+    },
+    {
+      "kind": "after the second undo: all three lines are back in order, no removal left to undo",
+      "file": "runs/tablet-834x1112/05-after-second-undo.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 100695,
+      "sha256": "2216fe7e3d7048d6ef4c9f171a8c0f2e753438d68958bfb63184e7d1a93b31b7"
+    },
+    {
+      "kind": "the price-book library with Show archived pressed",
+      "file": "runs/tablet-834x1112/06-library-archived-view-after-undo.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 100849,
+      "sha256": "7edfc1ac68f8c52683f872044ff2d3b3125157f988d104edbc9180c7597f1b26"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "setup-three-priced-lines-from-two-books",
+          "pass": true,
+          "text": "{\"lines\":[[\"62aee044-8777-4efa-b0d1-f5a5a69c9a2f\",\"3\"],[\"ede8c4cd-4cd7-4a59-ae0c-7426bc8ecf36\",\"4\"],[\"33015838-e413-4b2c-b329-365f073fe3de\",\"5\"]],\"archived\":{\"Typed rate: Synthetic post (each)\":false,\"Typed rate: Synthetic rail (each)\":false},\"history\":0}"
+        },
+        {
+          "id": "the-archive-option-is-offered-when-nothing-else-uses-the-book",
+          "pass": true,
+          "text": "enabled true | Archiving hides Typed rate: Synthetic rail (each) from rate pickers; it stays under Show archived and undo makes it active again."
+        },
+        {
+          "id": "the-rail-line-goes-and-its-book-is-archived",
+          "pass": true,
+          "text": "{\"lines\":[[\"62aee044-8777-4efa-b0d1-f5a5a69c9a2f\",\"3\"],[\"33015838-e413-4b2c-b329-365f073fe3de\",\"5\"]],\"archived\":{\"Typed rate: Synthetic post (each)\":false,\"Typed rate: Synthetic rail (each)\":true},\"history\":1}"
+        },
+        {
+          "id": "the-library-lists-the-rail-book-under-show-archived",
+          "pass": true,
+          "text": "{\"active\":[\"Typed rate: Synthetic post (each)\"],\"archived\":[\"Typed rate: Synthetic rail (each)\"]}"
+        },
+        {
+          "id": "archiving-is-refused-while-a-kept-line-uses-the-book",
+          "pass": true,
+          "text": "enabled false | 1 line you keep still uses Typed rate: Synthetic post (each), so it stays active."
+        },
+        {
+          "id": "one-post-line-goes-the-kept-one-stays",
+          "pass": true,
+          "text": "{\"lines\":[[\"33015838-e413-4b2c-b329-365f073fe3de\",\"5\"]],\"archived\":{\"Typed rate: Synthetic post (each)\":false,\"Typed rate: Synthetic rail (each)\":true},\"history\":2}"
+        },
+        {
+          "id": "the-history-lists-both-removals-newest-first",
+          "pass": true,
+          "text": "[\"Typed rate: Synthetic post (each): 1 line, removed 2026-10-29.\",\"Typed rate: Synthetic rail (each): 1 line, removed 2026-10-29; the book was archived.\"]"
+        },
+        {
+          "id": "after-a-reload-both-removals-can-still-be-undone",
+          "pass": true,
+          "text": "[\"Typed rate: Synthetic post (each): 1 line, removed 2026-10-29.\",\"Typed rate: Synthetic rail (each): 1 line, removed 2026-10-29; the book was archived.\"]"
+        },
+        {
+          "id": "the-first-undo-brings-back-the-post-line-only",
+          "pass": true,
+          "text": "{\"lines\":[[\"62aee044-8777-4efa-b0d1-f5a5a69c9a2f\",\"3\"],[\"33015838-e413-4b2c-b329-365f073fe3de\",\"5\"]],\"archived\":{\"Typed rate: Synthetic post (each)\":false,\"Typed rate: Synthetic rail (each)\":true},\"history\":1} | [\"Typed rate: Synthetic rail (each): 1 line, removed 2026-10-29; the book was archived.\"]"
+        },
+        {
+          "id": "the-second-undo-restores-the-rail-line-in-place",
+          "pass": true,
+          "text": "{\"lines\":[[\"62aee044-8777-4efa-b0d1-f5a5a69c9a2f\",\"3\"],[\"ede8c4cd-4cd7-4a59-ae0c-7426bc8ecf36\",\"4\"],[\"33015838-e413-4b2c-b329-365f073fe3de\",\"5\"]],\"archived\":{\"Typed rate: Synthetic post (each)\":false,\"Typed rate: Synthetic rail (each)\":false},\"history\":0}"
+        },
+        {
+          "id": "the-rail-book-is-active-again",
+          "pass": true,
+          "text": "{\"active\":[\"Typed rate: Synthetic post (each)\",\"Typed rate: Synthetic rail (each)\"],\"archived\":[]} | saved archived flags {\"Typed rate: Synthetic post (each)\":false,\"Typed rate: Synthetic rail (each)\":false}"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "setup-three-priced-lines-from-two-books",
+          "pass": true,
+          "text": "{\"lines\":[[\"beb9aae8-2ed5-4977-82f3-ed85f30a7399\",\"3\"],[\"36e0962a-be40-454f-9c1c-8730cd335971\",\"4\"],[\"c211555e-e295-4727-9695-50b2e5e7620f\",\"5\"]],\"archived\":{\"Typed rate: Synthetic post (each)\":false,\"Typed rate: Synthetic rail (each)\":false},\"history\":0}"
+        },
+        {
+          "id": "the-archive-option-is-offered-when-nothing-else-uses-the-book",
+          "pass": true,
+          "text": "enabled true | Archiving hides Typed rate: Synthetic rail (each) from rate pickers; it stays under Show archived and undo makes it active again."
+        },
+        {
+          "id": "the-rail-line-goes-and-its-book-is-archived",
+          "pass": true,
+          "text": "{\"lines\":[[\"beb9aae8-2ed5-4977-82f3-ed85f30a7399\",\"3\"],[\"c211555e-e295-4727-9695-50b2e5e7620f\",\"5\"]],\"archived\":{\"Typed rate: Synthetic post (each)\":false,\"Typed rate: Synthetic rail (each)\":true},\"history\":1}"
+        },
+        {
+          "id": "the-library-lists-the-rail-book-under-show-archived",
+          "pass": true,
+          "text": "{\"active\":[\"Typed rate: Synthetic post (each)\"],\"archived\":[\"Typed rate: Synthetic rail (each)\"]}"
+        },
+        {
+          "id": "archiving-is-refused-while-a-kept-line-uses-the-book",
+          "pass": true,
+          "text": "enabled false | 1 line you keep still uses Typed rate: Synthetic post (each), so it stays active."
+        },
+        {
+          "id": "one-post-line-goes-the-kept-one-stays",
+          "pass": true,
+          "text": "{\"lines\":[[\"c211555e-e295-4727-9695-50b2e5e7620f\",\"5\"]],\"archived\":{\"Typed rate: Synthetic post (each)\":false,\"Typed rate: Synthetic rail (each)\":true},\"history\":2}"
+        },
+        {
+          "id": "the-history-lists-both-removals-newest-first",
+          "pass": true,
+          "text": "[\"Typed rate: Synthetic post (each): 1 line, removed 2026-10-29.\",\"Typed rate: Synthetic rail (each): 1 line, removed 2026-10-29; the book was archived.\"]"
+        },
+        {
+          "id": "after-a-reload-both-removals-can-still-be-undone",
+          "pass": true,
+          "text": "[\"Typed rate: Synthetic post (each): 1 line, removed 2026-10-29.\",\"Typed rate: Synthetic rail (each): 1 line, removed 2026-10-29; the book was archived.\"]"
+        },
+        {
+          "id": "the-first-undo-brings-back-the-post-line-only",
+          "pass": true,
+          "text": "{\"lines\":[[\"beb9aae8-2ed5-4977-82f3-ed85f30a7399\",\"3\"],[\"c211555e-e295-4727-9695-50b2e5e7620f\",\"5\"]],\"archived\":{\"Typed rate: Synthetic post (each)\":false,\"Typed rate: Synthetic rail (each)\":true},\"history\":1} | [\"Typed rate: Synthetic rail (each): 1 line, removed 2026-10-29; the book was archived.\"]"
+        },
+        {
+          "id": "the-second-undo-restores-the-rail-line-in-place",
+          "pass": true,
+          "text": "{\"lines\":[[\"beb9aae8-2ed5-4977-82f3-ed85f30a7399\",\"3\"],[\"36e0962a-be40-454f-9c1c-8730cd335971\",\"4\"],[\"c211555e-e295-4727-9695-50b2e5e7620f\",\"5\"]],\"archived\":{\"Typed rate: Synthetic post (each)\":false,\"Typed rate: Synthetic rail (each)\":false},\"history\":0}"
+        },
+        {
+          "id": "the-rail-book-is-active-again",
+          "pass": true,
+          "text": "{\"active\":[\"Typed rate: Synthetic post (each)\",\"Typed rate: Synthetic rail (each)\"],\"archived\":[]} | saved archived flags {\"Typed rate: Synthetic post (each)\":false,\"Typed rate: Synthetic rail (each)\":false}"
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-10-29T11:53:04.270Z"
+}

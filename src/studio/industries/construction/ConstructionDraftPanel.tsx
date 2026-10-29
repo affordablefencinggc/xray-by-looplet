@@ -43,17 +43,87 @@ import {
   createEmptyConstructionSubmission,
   createEmptyConstructionSubmittal,
   evaluateConstructionForm,
+  offlineProjectItems,
   type ConstructionForm,
 } from "./constructionForm.ts";
 import { EMPTY_PROJECT_RECORDS, projectRevisionLabel } from "../projectRecords.ts";
+import { FIELD_COPY_MAX_BYTES, bringBackFieldCopy, fieldExchangeSentence, fieldKeptStateText, fieldSectionDifferences, openFieldCopy, parseFieldCopyFile, resolveFieldConflict, saveFieldCopy } from "./fieldCopies.ts";
+import { fieldSectionLabel } from "./fieldSections.ts";
 
-export function ConstructionDraftPanel({ value, onChange, disabled, projectRecords, openSourceDocument }: IndustryDraftPanelProps<ConstructionForm>) {
+/** Hands the person a file to keep or carry to another device. */
+function downloadText(text: string, fileName: string) {
+  const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+  const anchor = document.createElement("a");
+  anchor.href = url; anchor.download = fileName; anchor.rel = "noopener";
+  document.body.appendChild(anchor); anchor.click(); anchor.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+export function ConstructionDraftPanel({ value, onChange, disabled, projectId, projectName, projectRecords, openSourceDocument, checkDeviceCopies }: IndustryDraftPanelProps<ConstructionForm>) {
   const records = projectRecords ?? EMPTY_PROJECT_RECORDS;
   const registered = records.drawings.flatMap((drawing) => drawing.revisions.map((revision) => ({ drawing, revision })));
   const takeoffItems = records.takeoff?.items ?? [];
   const supportingDocuments = records.supportingDocuments;
+  const photos = records.photos;
+  const storedPhoto = (photoId: string) => photoId === "" ? null : photos.find((candidate) => candidate.photoId === photoId) ?? null;
   const prefix = useId();
   const [openError, setOpenError] = useState("");
+  const [deviceChecking, setDeviceChecking] = useState(false);
+  // F-14: field copies travel between devices as files; the outcome of each exchange is said here.
+  const [fieldBusy, setFieldBusy] = useState(false);
+  const [fieldMessage, setFieldMessage] = useState("");
+  const [fieldError, setFieldError] = useState("");
+  const fieldFailed = (failure: unknown) => setFieldError(failure instanceof Error ? failure.message : "The field copy could not be read.");
+  const saveCopy = () => {
+    if (!projectId || fieldBusy) return;
+    setFieldBusy(true); setFieldError(""); setFieldMessage("");
+    saveFieldCopy(value, { projectId, projectName: projectName ?? "", now: new Date().toISOString() })
+      .then(({ file, text, form }) => {
+        const stamp = (file.kind === "field-copy" ? file.takenAt : file.returnedAt).slice(0, 16).replace(/[^0-9]/g, "");
+        const base = (projectName ?? "").replace(/[^a-zA-Z0-9 _-]/g, "_").slice(0, 80) || "Worksheet";
+        downloadText(text, `${base} ${file.kind === "field-copy" ? "field copy" : "field copy return"} ${stamp}.xray-field-copy.json`);
+        change(form);
+        setFieldMessage(file.kind === "field-copy"
+          ? `Field copy saved as a file from ${file.takenBy}. Open it on the other device with Open a copy from another device.`
+          : `Return saved as a file from ${file.returnedBy}. Bring it back on ${file.takenBy} with Open a copy from another device.`);
+      })
+      .catch(fieldFailed)
+      .finally(() => setFieldBusy(false));
+  };
+  const openCopy = (file: File) => {
+    if (!projectId || fieldBusy) return;
+    if (file.size > FIELD_COPY_MAX_BYTES) { setFieldError("This file is not a worksheet field copy: it is larger than a worksheet can be."); return; }
+    setFieldBusy(true); setFieldError(""); setFieldMessage("");
+    file.text()
+      .then(async (text) => {
+        const parsed = parseFieldCopyFile(text, projectId);
+        const now = new Date().toISOString();
+        const outcome = parsed.kind === "field-copy" ? await openFieldCopy(value, parsed, { now }) : await bringBackFieldCopy(value, parsed, { now });
+        change(outcome.form);
+        setFieldMessage(fieldExchangeSentence(outcome.exchange));
+      })
+      .catch(fieldFailed)
+      .finally(() => setFieldBusy(false));
+  };
+  const chooseVersion = (keptId: string, choice: "this-device" | "field-copy") => {
+    setFieldError("");
+    try {
+      const entry = value.fieldKept.find((candidate) => candidate.keptId === keptId);
+      change(resolveFieldConflict(value, keptId, choice, new Date().toISOString()));
+      setFieldMessage(`${fieldSectionLabel(entry?.sectionId ?? "")}: ${choice === "field-copy" ? "the field copy's version is now in the worksheet; this device's is kept" : "this device's version stays; the field copy's is kept"} in the kept copies.`);
+    } catch (failure) { fieldFailed(failure); }
+  };
+  const awaitingConflicts = value.fieldKept.filter((entry) => entry.state === "awaiting-review");
+  const thisDevice = value.fieldDeviceName.trim() || "this device";
+  const offlineItems = offlineProjectItems(records);
+  const checkDevice = () => {
+    if (!checkDeviceCopies || deviceChecking) return;
+    setDeviceChecking(true);
+    checkDeviceCopies(offlineItems.map((item) => item.documentId))
+      .then((copies) => change({ ...value, offlineDeviceCopies: copies, offlineDeviceCheckedAt: new Date().toISOString() }))
+      .catch((failure: unknown) => setOpenError(failure instanceof Error ? failure.message : "This device's storage could not be read."))
+      .finally(() => setDeviceChecking(false));
+  };
   const openIssue = (documentId: string) => {
     if (!openSourceDocument) return;
     setOpenError("");
@@ -131,6 +201,7 @@ export function ConstructionDraftPanel({ value, onChange, disabled, projectRecor
 
     <fieldset disabled={disabled}>
       <legend>Submittal register</legend>
+      <p className="industry-note" data-submittal-files-note="true">{supportingDocuments.length > 0 ? `A submission's file can be one of the ${supportingDocuments.length} ${supportingDocuments.length === 1 ? "document" : "documents"} in this project's supporting documents; it is then compared by that file's own fingerprint.` : "Add submitted files under Project, Supporting documents, to compare submissions by the files themselves; otherwise type each file's SHA-256."}</p>
       <p className="industry-note">List each submittal with its review route in order (names separated by commas), then each submission with its revision number (0 for the first) and the SHA-256 fingerprint of the file, then each review. The check flags a resubmission with an unchanged file, reviews out of order and reviews dated before the submission.</p>
       {textField("sub-asof", "Submittal as-of date", value.submittalAsOf, next => change({ ...value, submittalAsOf: next }))}
       {value.submittals.map((entry, index) => {
@@ -155,7 +226,17 @@ export function ConstructionDraftPanel({ value, onChange, disabled, projectRecor
             {textField(`sm-${index}-id`, "Submission submittal", entry.submittalId, next => setItem({ submittalId: next }))}
             {textField(`sm-${index}-rev`, "Submission revision", entry.revisionNumber, next => setItem({ revisionNumber: next }))}
             {textField(`sm-${index}-on`, "Submission submitted date", entry.submittedOn, next => setItem({ submittedOn: next }))}
-            {textField(`sm-${index}-hash`, "Submission file fingerprint (SHA-256)", entry.fileSha256, next => setItem({ fileSha256: next }))}
+            <label htmlFor={`${prefix}-sm-${index}-file`}>Submission file<select id={`${prefix}-sm-${index}-file`} aria-label="Submission file" value={entry.supportingEntryId} onChange={event => {
+              const picked = supportingDocuments.find((candidate) => candidate.entryId === event.target.value);
+              setItem(picked ? { supportingEntryId: picked.entryId, fileSha256: picked.sha256 } : { supportingEntryId: "" });
+            }}>
+              <option value="">Typed fingerprint (not a project file)</option>
+              {entry.supportingEntryId !== "" && !supportingDocuments.some((candidate) => candidate.entryId === entry.supportingEntryId) && <option value={entry.supportingEntryId}>A file no longer in the project</option>}
+              {supportingDocuments.map((candidate) => <option key={candidate.entryId} value={candidate.entryId}>{candidate.title}{candidate.fileName ? ` - ${candidate.fileName}` : ""}</option>)}
+            </select></label>
+            {supportingDocuments.some((candidate) => candidate.entryId === entry.supportingEntryId)
+              ? <p className="industry-note" data-submission-file={entry.supportingEntryId}>File {supportingDocuments.find((candidate) => candidate.entryId === entry.supportingEntryId)!.fileName ?? "in the project"}, fingerprint {entry.fileSha256.slice(0, 12)}..., from the project's supporting documents.</p>
+              : textField(`sm-${index}-hash`, "Submission file fingerprint (SHA-256)", entry.fileSha256, next => setItem({ fileSha256: next }))}
           </div>
           <button type="button" onClick={() => change({ ...value, submissions: value.submissions.filter((_, i) => i !== index) })}>Remove submission {index + 1}</button>
         </fieldset>;
@@ -181,6 +262,7 @@ export function ConstructionDraftPanel({ value, onChange, disabled, projectRecor
     <fieldset disabled={disabled}>
       <legend>Inspection test plan</legend>
       <p className="industry-note">Give the plan, the people allowed to release a hold point (separated by commas), then each step in order. A hold point blocks every later step until it is completed and released by one of those people. Times need their time zone, like 2026-10-20T09:30:00+10:00.</p>
+      <p className="industry-note" data-itp-record-note="true">A hold point's release can rest on an inspection record in this project's supporting documents. It then counts only while that record is confirmed current there and its file is unchanged; otherwise later work is held.</p>
       {textField("itp-plan", "Inspection plan", value.itpPlanId, next => change({ ...value, itpPlanId: next }))}
       {textField("itp-releasers", "People who may release a hold", value.itpReleasers, next => change({ ...value, itpReleasers: next }))}
       {value.itpSteps.map((entry, index) => {
@@ -197,6 +279,11 @@ export function ConstructionDraftPanel({ value, onChange, disabled, projectRecor
             {textField(`is-${index}-by`, "Step completed by", entry.completedBy, next => setItem({ completedBy: next }))}
             {textField(`is-${index}-relby`, "Step released by", entry.releasedBy, next => setItem({ releasedBy: next }))}
             {textField(`is-${index}-relat`, "Step released at", entry.releasedAt, next => setItem({ releasedAt: next }))}
+            {entry.kind === "hold" && <label htmlFor={`${prefix}-is-${index}-record`}>Step release record<select id={`${prefix}-is-${index}-record`} aria-label="Step release record" value={entry.releaseRecordEntryId} onChange={event => setItem({ releaseRecordEntryId: event.target.value })}>
+              <option value="">None (the typed release only)</option>
+              {entry.releaseRecordEntryId !== "" && !supportingDocuments.some((candidate) => candidate.entryId === entry.releaseRecordEntryId) && <option value={entry.releaseRecordEntryId}>A record no longer in the project</option>}
+              {supportingDocuments.map((candidate) => <option key={candidate.entryId} value={candidate.entryId}>{candidate.title}{candidate.fileName ? ` - ${candidate.fileName}` : ""} ({candidate.reviewState === "confirmed-current" ? "confirmed current" : candidate.reviewState === "superseded" ? "older evidence" : "needs review"})</option>)}
+            </select></label>}
           </div>
           <button type="button" onClick={() => change({ ...value, itpSteps: value.itpSteps.filter((_, i) => i !== index) })}>Remove step {index + 1}</button>
         </fieldset>;
@@ -462,6 +549,11 @@ export function ConstructionDraftPanel({ value, onChange, disabled, projectRecor
           </div>
           {textField(`sp-${index}-cond`, "Permit conditions", entry.conditions, next => setItem({ conditions: next }))}
           {textField(`sp-${index}-ack`, "Permit conditions acknowledged", entry.acknowledgedConditions, next => setItem({ acknowledgedConditions: next }))}
+          <label htmlFor={`${prefix}-sp-${index}-doc`}>Permit document<select id={`${prefix}-sp-${index}-doc`} aria-label="Permit document" value={entry.permitEntryId} onChange={event => setItem({ permitEntryId: event.target.value })}>
+            <option value="">None (the typed permit only)</option>
+            {entry.permitEntryId !== "" && !supportingDocuments.some((candidate) => candidate.entryId === entry.permitEntryId) && <option value={entry.permitEntryId}>A document no longer in the project</option>}
+            {supportingDocuments.map((candidate) => <option key={candidate.entryId} value={candidate.entryId}>{candidate.title}{candidate.fileName ? ` - ${candidate.fileName}` : ""} ({candidate.reviewState === "confirmed-current" ? "confirmed current" : candidate.reviewState === "superseded" ? "older evidence" : "needs review"})</option>)}
+          </select></label>
           <button type="button" onClick={() => change({ ...value, safetyPermits: value.safetyPermits.filter((_, i) => i !== index) })}>Remove permit {index + 1}</button>
         </fieldset>;
       })}
@@ -495,7 +587,17 @@ export function ConstructionDraftPanel({ value, onChange, disabled, projectRecor
             {textField(`so-${index}-due`, "Observation corrective action due date (optional)", entry.correctiveActionDueOn, next => setItem({ correctiveActionDueOn: next }))}
             {textField(`so-${index}-closed`, "Observation closed date", entry.closedOn, next => setItem({ closedOn: next }))}
             {textField(`so-${index}-closedby`, "Observation closed by", entry.closedBy, next => setItem({ closedBy: next }))}
-            {textField(`so-${index}-hash`, "Observation closing evidence fingerprint (SHA-256)", entry.evidenceSha256, next => setItem({ evidenceSha256: next }))}
+            <label htmlFor={`${prefix}-so-${index}-photo`}>Observation closing photo<select id={`${prefix}-so-${index}-photo`} aria-label="Observation closing photo" value={entry.evidencePhotoId} onChange={event => {
+              const picked = photos.find((candidate) => candidate.photoId === event.target.value);
+              setItem(picked ? { evidencePhotoId: picked.photoId, evidenceSha256: picked.sha256 ?? entry.evidenceSha256 } : { evidencePhotoId: "" });
+            }}>
+              <option value="">Typed fingerprint (no photo stored in the project)</option>
+              {entry.evidencePhotoId !== "" && !photos.some((candidate) => candidate.photoId === entry.evidencePhotoId) && <option value={entry.evidencePhotoId}>A photo no longer in the project</option>}
+              {photos.map((candidate) => <option key={candidate.photoId} value={candidate.photoId}>{candidate.name}{candidate.caption ? ` - ${candidate.caption}` : ""}</option>)}
+            </select></label>
+            {storedPhoto(entry.evidencePhotoId)
+              ? <p className="industry-note" data-observation-photo={entry.evidencePhotoId}>Stored photo {storedPhoto(entry.evidencePhotoId)!.name}, fingerprint {(storedPhoto(entry.evidencePhotoId)!.sha256 ?? "").slice(0, 12)}..., kept in this project.</p>
+              : textField(`so-${index}-hash`, "Observation closing evidence fingerprint (SHA-256)", entry.evidenceSha256, next => setItem({ evidenceSha256: next }))}
           </div>
           <button type="button" onClick={() => change({ ...value, safetyObservations: value.safetyObservations.filter((_, i) => i !== index) })}>Remove observation {index + 1}</button>
         </fieldset>;
@@ -627,6 +729,12 @@ export function ConstructionDraftPanel({ value, onChange, disabled, projectRecor
 
     <fieldset disabled={disabled}>
       <legend>Offline field package</legend>
+      <label><input type="checkbox" checked={value.offlineFromProject} onChange={event => change({ ...value, offlineFromProject: event.target.checked })} /> Take this project's current drawings and confirmed documents offline</label>
+      {value.offlineFromProject && <div data-offline-project="true">
+        <p className="industry-note">{offlineItems.length === 0 ? "This project has no current drawing in its register and no confirmed supporting document yet." : `The crew needs ${offlineItems.length} ${offlineItems.length === 1 ? "file" : "files"}: ${offlineItems.map((item) => item.kind === "drawing" ? `${item.itemId} revision ${item.revision}` : item.itemId).join("; ")}.`} {value.offlineDeviceCheckedAt ? `This device was last checked at ${value.offlineDeviceCheckedAt}.` : "This device has not been checked yet."}</p>
+        <div className="industry-actions"><button type="button" disabled={!checkDeviceCopies || deviceChecking || offlineItems.length === 0} onClick={checkDevice}>{deviceChecking ? "Checking this device" : "Check what this device holds"}</button></div>
+      </div>}
+      {!value.offlineFromProject && <>
       <p className="industry-note">List what the field crew must be able to open without a connection, then what was actually bundled with its SHA-256 fingerprint and size in bytes, then the fingerprint each item had when the package was assembled. The check finds missing items, the wrong revision, files changed since assembly and extras.</p>
       {value.offlineRequired.map((entry, index) => {
         const setItem = (patch: Partial<typeof entry>) => change({ ...value, offlineRequired: value.offlineRequired.map((row, i) => i === index ? { ...row, ...patch } : row) });
@@ -665,11 +773,42 @@ export function ConstructionDraftPanel({ value, onChange, disabled, projectRecor
         </fieldset>;
       })}
       <div className="industry-actions"><button type="button" disabled={value.offlineExpected.length >= 20000} onClick={() => change({ ...value, offlineExpected: [...value.offlineExpected, createEmptyConstructionOfflineExpected()] })}>Add assembly fingerprint</button></div>
+      </>}
     </fieldset>
 
     <fieldset disabled={disabled}>
       <legend>Offline synchronisation</legend>
-      <p className="industry-note">List each shared record as the server holds it now (its version number and SHA-256 fingerprint), then each push an offline device wants to send back: the device, the record, the version it edited from, the fingerprint of what it now holds and when it edited (with its time zone). The check never merges and never chooses a winner.</p>
+      <div className="field-copies" data-field-copies="true">
+        <p className="industry-note">Take this worksheet to another device as a file: save a field copy here, open it on the other device, and bring its return back here. Each section is compared with the version the copy was taken from: a section changed on one device only is taken from it, and a section changed differently on both is kept twice until you choose. There is no live sync and no team storage: copies travel as files you move.</p>
+        <div className="industry-fields">{textField("field-device", "This device's name", value.fieldDeviceName, next => change({ ...value, fieldDeviceName: next }))}</div>
+        {value.fieldCopyOf && <p className="industry-note" data-field-copy-of="true">This worksheet is a field copy from {value.fieldCopyOf.takenBy}, taken at {value.fieldCopyOf.takenAt}. Save the field copy to return it, then bring it back on {value.fieldCopyOf.takenBy}.</p>}
+        <div className="industry-actions">
+          <button type="button" disabled={!projectId || fieldBusy} onClick={saveCopy}>{value.fieldCopyOf ? "Save the field copy to return it" : "Save a field copy"}</button>
+          <label className="industry-file-pick">Open a copy from another device<input type="file" accept=".json,application/json" disabled={!projectId || fieldBusy} onChange={event => { const picked = event.target.files?.[0]; event.target.value = ""; if (picked) openCopy(picked); }} /></label>
+        </div>
+        {fieldMessage && <p className="industry-note" role="status" data-field-message="true">{fieldMessage}</p>}
+        {fieldError && <p className="industry-error" role="alert">{fieldError}</p>}
+        {awaitingConflicts.map((entry) => {
+          const label = fieldSectionLabel(entry.sectionId);
+          const differences = fieldSectionDifferences(value, entry);
+          return <section key={entry.keptId} className="field-conflict" data-field-conflict={entry.sectionId} aria-label={`${label}: changed on both devices`}>
+            <p><strong>{label}</strong> was changed differently on this device and in the field copy from {entry.from}. Both versions are kept until you choose one; the one you do not choose stays in the kept copies.</p>
+            <div className="industry-table-wrap" tabIndex={0} role="region" aria-label={`${label}: the two versions`}><table>
+              <thead><tr><th>Where</th><th>This device ({thisDevice})</th><th>Field copy from {entry.from}</th></tr></thead>
+              <tbody>{differences.map((line) => <tr key={line.where}><td>{line.where}</td><td>{line.here}</td><td>{line.there}</td></tr>)}</tbody>
+            </table></div>
+            <div className="industry-actions">
+              <button type="button" onClick={() => chooseVersion(entry.keptId, "this-device")}>Keep this device's version of {label}</button>
+              <button type="button" onClick={() => chooseVersion(entry.keptId, "field-copy")}>Use the field copy's version of {label}</button>
+            </div>
+          </section>;
+        })}
+        {value.fieldKept.length > 0 && <details className="field-kept" data-field-kept="true">
+          <summary>Kept copies on this device ({value.fieldKept.length})</summary>
+          <ul>{value.fieldKept.map((entry) => <li key={entry.keptId} data-kept-state={entry.state} data-kept-section={entry.sectionId}>{fieldSectionLabel(entry.sectionId)}: {fieldKeptStateText[entry.state]}, from {entry.from}, kept {entry.keptAt}{entry.resolvedAt ? `, decided ${entry.resolvedAt}` : ""}.</li>)}</ul>
+        </details>}
+      </div>
+      <p className="industry-note">Or, typed: list each shared record as the server holds it now (its version number and SHA-256 fingerprint), then each push an offline device wants to send back: the device, the record, the version it edited from, the fingerprint of what it now holds and when it edited (with its time zone). The check never merges and never chooses a winner.</p>
       {value.syncServer.map((entry, index) => {
         const setItem = (patch: Partial<typeof entry>) => change({ ...value, syncServer: value.syncServer.map((row, i) => i === index ? { ...row, ...patch } : row) });
         return <fieldset key={index}>
@@ -768,11 +907,21 @@ export function ConstructionDraftPanel({ value, onChange, disabled, projectRecor
           <div className="industry-fields">
             {textField(`da-${index}-r`, "Attachment report", entry.reportId, next => setItem({ reportId: next }))}
             {textField(`da-${index}-id`, "Attachment", entry.attachmentId, next => setItem({ attachmentId: next }))}
-            {textField(`da-${index}-f`, "Attachment file name", entry.fileName, next => setItem({ fileName: next }))}
+            <label htmlFor={`${prefix}-da-${index}-photo`}>Attachment stored photo<select id={`${prefix}-da-${index}-photo`} aria-label="Attachment stored photo" value={entry.photoId} onChange={event => {
+              const picked = photos.find((candidate) => candidate.photoId === event.target.value);
+              setItem(picked ? { photoId: picked.photoId, attachmentId: entry.attachmentId.trim() || picked.name, sha256: picked.sha256 ?? entry.sha256, fileName: picked.name } : { photoId: "" });
+            }}>
+              <option value="">Typed (no photo stored in the project)</option>
+              {entry.photoId !== "" && !photos.some((candidate) => candidate.photoId === entry.photoId) && <option value={entry.photoId}>A photo no longer in the project</option>}
+              {photos.map((candidate) => <option key={candidate.photoId} value={candidate.photoId}>{candidate.name}{candidate.capturedAt ? `, taken ${candidate.capturedAt}` : ""}{candidate.caption ? ` - ${candidate.caption}` : ""}</option>)}
+            </select></label>
+            {!storedPhoto(entry.photoId) && textField(`da-${index}-f`, "Attachment file name", entry.fileName, next => setItem({ fileName: next }))}
             {textField(`da-${index}-a`, "Attachment author", entry.authorName, next => setItem({ authorName: next }))}
-            {textField(`da-${index}-c`, "Attachment captured at", entry.capturedAt, next => setItem({ capturedAt: next }))}
+            {textField(`da-${index}-c`, storedPhoto(entry.photoId)?.capturedAt ? "Attachment captured at (optional: the photo's own time is used)" : "Attachment captured at", entry.capturedAt, next => setItem({ capturedAt: next }))}
           </div>
-          {textField(`da-${index}-h`, "Attachment fingerprint (SHA-256)", entry.sha256, next => setItem({ sha256: next }))}
+          {storedPhoto(entry.photoId)
+            ? <p className="industry-note" data-attachment-photo={entry.photoId}>Stored photo {storedPhoto(entry.photoId)!.name}, fingerprint {(storedPhoto(entry.photoId)!.sha256 ?? "").slice(0, 12)}..., kept in this project.</p>
+            : textField(`da-${index}-h`, "Attachment fingerprint (SHA-256)", entry.sha256, next => setItem({ sha256: next }))}
           <button type="button" onClick={() => change({ ...value, dsrAttachments: value.dsrAttachments.filter((_, i) => i !== index) })}>Remove attachment {index + 1}</button>
         </fieldset>;
       })}
@@ -781,7 +930,7 @@ export function ConstructionDraftPanel({ value, onChange, disabled, projectRecor
 
     <fieldset disabled={disabled}>
       <legend>Punch list</legend>
-      <p className="industry-note">List each task with its area and, if you have one, its plan point (both x and y), who it is assigned to, its due date and its status. To close a task, set the status to closed, say who closed it and when (with the time zone), and add at least one piece of evidence with its SHA-256 fingerprint. A task due today is not overdue.</p>
+      <p className="industry-note">List each task with its area, where it is (a mark drawn on one of the project's drawing issues in Measure, or a typed plan point), who it is assigned to, its due date and its status. To close a task, set the status to closed, say who closed it and when (with the time zone), and add at least one piece of evidence: a photo stored in the project (Checks, Evidence and exports) or a typed SHA-256 fingerprint. A task due today is not overdue.</p>
       {textField("pl-asof", "Punch list as-of date", value.punchAsOf, next => change({ ...value, punchAsOf: next }))}
       {value.punchTasks.map((entry, index) => {
         const setItem = (patch: Partial<typeof entry>) => change({ ...value, punchTasks: value.punchTasks.map((row, i) => i === index ? { ...row, ...patch } : row) });
@@ -796,8 +945,22 @@ export function ConstructionDraftPanel({ value, onChange, disabled, projectRecor
             <label htmlFor={`${prefix}-pt-${index}-status`}>Task status<select aria-label="Task status" id={`${prefix}-pt-${index}-status`} value={entry.status} onChange={event => setItem({ status: event.target.value === "closed" ? "closed" : event.target.value === "in-progress" ? "in-progress" : "open" })}><option value="open">Open</option><option value="in-progress">In progress</option><option value="closed">Closed</option></select></label>
           </div>
           <div className="industry-fields">
-            {textField(`pt-${index}-x`, "Task plan x (optional)", entry.planX, next => setItem({ planX: next }))}
-            {textField(`pt-${index}-y`, "Task plan y (optional)", entry.planY, next => setItem({ planY: next }))}
+            <label htmlFor={`${prefix}-pt-${index}-dwg`}>Task drawing issue<select id={`${prefix}-pt-${index}-dwg`} aria-label="Task drawing issue" value={entry.sourceDocumentId} onChange={event => setItem({ sourceDocumentId: event.target.value, markupEntityKey: "" })}>
+              <option value="">Typed plan point (not on a project drawing)</option>
+              {entry.sourceDocumentId !== "" && !registered.some((option) => option.revision.documentId === entry.sourceDocumentId) && <option value={entry.sourceDocumentId}>No longer in the register</option>}
+              {registered.map(({ drawing, revision }) => <option key={revision.documentId} value={revision.documentId}>{drawing.label} revision {projectRevisionLabel(revision)} ({revision.status === "current" ? "current" : revision.status === "superseded" ? "superseded" : "needs review"}){revision.fileName ? ` - ${revision.fileName}` : ""}</option>)}
+            </select></label>
+            {entry.sourceDocumentId !== "" ? (() => {
+              const marks = (registered.find((option) => option.revision.documentId === entry.sourceDocumentId)?.revision.objects ?? []).filter((object) => object.kind === "marker" || object.kind === "sketch");
+              return <label htmlFor={`${prefix}-pt-${index}-mark`}>Task location mark<select id={`${prefix}-pt-${index}-mark`} aria-label="Task location mark" value={entry.markupEntityKey} onChange={event => setItem({ markupEntityKey: event.target.value })}>
+                <option value="">Choose the mark drawn where the defect is</option>
+                {entry.markupEntityKey !== "" && !marks.some((object) => object.key === entry.markupEntityKey) && <option value={entry.markupEntityKey}>A mark no longer on this issue</option>}
+                {marks.map((object) => <option key={object.key} value={object.key}>{object.label} ({object.kind === "marker" ? "marker" : "trace"}, sheet {object.sheet + 1})</option>)}
+              </select></label>;
+            })() : <>
+              {textField(`pt-${index}-x`, "Task plan x (optional)", entry.planX, next => setItem({ planX: next }))}
+              {textField(`pt-${index}-y`, "Task plan y (optional)", entry.planY, next => setItem({ planY: next }))}
+            </>}
             {textField(`pt-${index}-by`, "Task closed by", entry.closedBy, next => setItem({ closedBy: next }))}
             {textField(`pt-${index}-at`, "Task closed at", entry.closedAt, next => setItem({ closedAt: next }))}
           </div>
@@ -812,10 +975,20 @@ export function ConstructionDraftPanel({ value, onChange, disabled, projectRecor
           <div className="industry-fields">
             {textField(`pe-${index}-task`, "Evidence task", entry.taskId, next => setItem({ taskId: next }))}
             {textField(`pe-${index}-id`, "Evidence", entry.attachmentId, next => setItem({ attachmentId: next }))}
+            <label htmlFor={`${prefix}-pe-${index}-photo`}>Evidence stored photo<select id={`${prefix}-pe-${index}-photo`} aria-label="Evidence stored photo" value={entry.photoId} onChange={event => {
+              const picked = photos.find((candidate) => candidate.photoId === event.target.value);
+              setItem(picked ? { photoId: picked.photoId, attachmentId: entry.attachmentId.trim() || picked.name, sha256: picked.sha256 ?? entry.sha256 } : { photoId: "" });
+            }}>
+              <option value="">Typed (no photo stored in the project)</option>
+              {entry.photoId !== "" && !photos.some((candidate) => candidate.photoId === entry.photoId) && <option value={entry.photoId}>A photo no longer in the project</option>}
+              {photos.map((candidate) => <option key={candidate.photoId} value={candidate.photoId}>{candidate.name}{candidate.capturedAt ? `, taken ${candidate.capturedAt}` : ""}{candidate.caption ? ` - ${candidate.caption}` : ""}</option>)}
+            </select></label>
             {textField(`pe-${index}-author`, "Evidence author", entry.authorName, next => setItem({ authorName: next }))}
-            {textField(`pe-${index}-at`, "Evidence captured at", entry.capturedAt, next => setItem({ capturedAt: next }))}
+            {textField(`pe-${index}-at`, storedPhoto(entry.photoId)?.capturedAt ? "Evidence captured at (optional: the photo's own time is used)" : "Evidence captured at", entry.capturedAt, next => setItem({ capturedAt: next }))}
           </div>
-          {textField(`pe-${index}-hash`, "Evidence fingerprint (SHA-256)", entry.sha256, next => setItem({ sha256: next }))}
+          {storedPhoto(entry.photoId)
+            ? <p className="industry-note" data-evidence-photo={entry.photoId}>Stored photo {storedPhoto(entry.photoId)!.name}, fingerprint {(storedPhoto(entry.photoId)!.sha256 ?? "").slice(0, 12)}..., kept in this project.</p>
+            : textField(`pe-${index}-hash`, "Evidence fingerprint (SHA-256)", entry.sha256, next => setItem({ sha256: next }))}
           <button type="button" onClick={() => change({ ...value, punchEvidence: value.punchEvidence.filter((_, i) => i !== index) })}>Remove evidence {index + 1}</button>
         </fieldset>;
       })}

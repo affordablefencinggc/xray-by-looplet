@@ -47,7 +47,7 @@ const PAPER_FILL = "#fffefa";
 /** Shorten to at most `max` characters with two dots (plain ASCII, which the PDF's standard font has). */
 export const fitCalloutText = (text: string, max: number) => (text.length <= max ? text : `${text.slice(0, max - 2)}..`);
 
-/** What the PDF's standard font can draw, and the one rule that makes any other text drawable, is in pdfText.ts; a callout's text passes through it like every other string of the sheet. */
+/** What the PDF's fonts can draw, and the one rule that makes any other text drawable, is in pdfText.ts; a callout's text passes through it like every other string of the sheet. */
 export { printable };
 
 /**

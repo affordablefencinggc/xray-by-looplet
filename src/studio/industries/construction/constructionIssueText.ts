@@ -129,6 +129,42 @@ export function constructionIssueSentence(issue: Issue): string {
       return `Redline ${num(issue.redlineId)} changes an object that is no longer recorded on that drawing issue, so it is not linked.`;
     case "redline-mark-missing":
       return `Redline ${num(issue.redlineId)} takes its position from a mark that is no longer on that drawing issue, so it is not linked.`;
+    case "offline-not-on-device":
+      return `${issue.itemKind === "drawing" ? "Drawing" : "Document"} ${num(issue.itemId)}${issue.itemKind === "drawing" ? ` revision ${num(issue.revision)}` : ""} is not held on this device, so it will not open without a connection.`;
+    case "field-conflict-awaiting":
+      return `${num(issue.sectionLabel)} was changed differently on this device and in the field copy from ${num(issue.from)}; both versions are kept until you choose one.`;
+    case "offline-device-not-checked":
+      return "This device has not been checked yet: use Check what this device holds.";
+    case "offline-drawing-unconfirmed":
+      return `Drawing ${num(issue.itemId)} has no confirmed current issue in the project's drawing register, so which issue the crew needs offline is not known.`;
+    case "permit-document-not-confirmed":
+      return `Permit ${num(issue.permitId)} rests on ${num(issue.title)}, which is not confirmed as current in the project's supporting documents, so it covers no work.`;
+    case "permit-document-file-changed":
+      return `Permit ${num(issue.permitId)} rests on ${num(issue.title)}, whose file no longer matches the fingerprint recorded when it was added, so it covers no work.`;
+    case "permit-document-missing":
+      return `Permit ${num(issue.permitId)} rests on a document that is no longer in the project's supporting documents, so it covers no work.`;
+    case "observation-photo-missing":
+      return `Observation ${num(issue.observationId)}'s closing photo is no longer in the project, so the fingerprint stored when it was chosen is kept instead.`;
+    case "release-record-not-confirmed":
+      return `Hold point ${num(issue.stepId)}'s release rests on ${num(issue.title)}, which is not confirmed as current in the project's supporting documents, so the release is not counted.`;
+    case "release-record-file-changed":
+      return `Hold point ${num(issue.stepId)}'s release rests on ${num(issue.title)}, whose file no longer matches the fingerprint recorded when it was added, so the release is not counted.`;
+    case "release-record-missing":
+      return `Hold point ${num(issue.stepId)}'s release rests on an inspection record that is no longer in the project's supporting documents, so the release is not counted.`;
+    case "submission-file-missing":
+      return `Submittal ${num(issue.submittalId)} revision ${num(issue.revisionNumber)} was linked to a file that is no longer in the project's supporting documents, so the fingerprint stored when it was linked is used instead.`;
+    case "submission-file-changed":
+      return `Submittal ${num(issue.submittalId)} revision ${num(issue.revisionNumber)}'s file ${num(issue.title)} no longer matches the fingerprint recorded when it was added to the project.`;
+    case "punch-revision-missing":
+      return `Task ${num(issue.taskId)} was located on a drawing issue that is no longer in the project's drawing register.`;
+    case "punch-mark-missing":
+      return `Task ${num(issue.taskId)} was located by a mark that is no longer on that drawing issue, so its plan point is not known.`;
+    case "punch-location-superseded":
+      return `Task ${num(issue.taskId)} is located on drawing ${num(issue.drawingLabel)} revision ${num(issue.revisionLabel)}, which is not the current issue in the project's drawing register.`;
+    case "evidence-photo-missing":
+      return `Task ${num(issue.taskId)}'s evidence photo ${num(issue.name)} is no longer in the project, so the fingerprint stored when it was chosen is kept instead.`;
+    case "attachment-photo-missing":
+      return `Report ${num(issue.reportId)}'s attachment ${num(issue.name)} is no longer in the project, so the details stored when it was chosen are kept instead.`;
     case "no-calculation-package":
       return `Temporary works item ${num(issue.itemId)} has no calculation package linked from the project's supporting documents.`;
     case "calculation-package-not-reviewed":
