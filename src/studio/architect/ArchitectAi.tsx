@@ -7,6 +7,8 @@ import { uuid, type ArchitectProject } from "./model";
 import { primitives } from "./drawing";
 import { DrawingPrimitives } from "./DrawingPrimitives";
 import { drawingBounds } from "./sheets";
+import { layoutChanges } from "./layoutDiff";
+import "./layoutDiff.css";
 
 type ProjectScoped<T> = { projectId: string; value: T };
 type ArchitectAiOperation = { projectId: string; generation: number };
@@ -105,6 +107,8 @@ export function ArchitectAi({
     currentItems = activeProposal ? primitives(p, levelId) : [],
     b = drawingBounds([...items, ...currentItems]),
     viewBox = `${b.min[0] - 500} ${b.min[1] - 500} ${b.max[0] - b.min[0] + 1000} ${b.max[1] - b.min[1] + 1000}`;
+  // X-07: the two drawings overlaid, matched by position: what the proposal keeps, removes and adds on this level.
+  const changes = activeProposal ? layoutChanges(p, activeProposal.design, levelId) : null;
   return (
     <div className="arch-ai">
       <div>
@@ -220,6 +224,14 @@ export function ArchitectAi({
                 </svg>
               </figure>
             </div>
+            {changes && (
+              <figure className="arch-ai-changes" data-layout-changes={changes.summary}>
+                <figcaption><strong>Changes on this level:</strong> {changes.summary} Green is added, red dashed is removed, the rest is kept as it is.</figcaption>
+                <svg role="img" aria-label="Changes on this level: kept, removed and added" viewBox={viewBox}>
+                  <DrawingPrimitives items={changes.items} />
+                </svg>
+              </figure>
+            )}
             <ul>
               {activeProposal.assumptions.map((a, i) => (
                 <li key={i}>{a}</li>
