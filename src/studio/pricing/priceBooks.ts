@@ -2,6 +2,7 @@ import { z } from "zod";
 import { issuedQuoteSchema, quoteRate } from "./quoteRecord.ts";
 import { fencingStockRulesSchema } from "../fencingStockContract.ts";
 import { normalizeMaterialQuantity } from "./unitNormalization.ts";
+import { procurementIssues, procurementSchema } from "./procurement.ts";
 
 export const PRICE_CSV_LIMIT = 2 * 1024 * 1024;
 export const PRICE_LIBRARY_LIMIT = 4 * 1024 * 1024;
@@ -168,7 +169,11 @@ export const priceBookLibrarySchema = z.object({
   bomNoRates: z.array(bomNoRateSchema).max(500).optional(),
   fencingStockRules: fencingStockRulesSchema.optional(),
   issuedQuotes: z.array(issuedQuoteSchema).max(100).optional(),
+  /** P-04 and the procurement rows: requested items and their matched supplier products (procurement.ts). */
+  procurement: procurementSchema.optional(),
 }).strict().superRefine((v, ctx) => {
+  if (v.procurement) for (const message of procurementIssues(v.procurement, (bookId, bookRevision, sourceLine) =>
+    v.books.find(b => b.id === bookId)?.revisions.find(r => r.revision === bookRevision)?.rows.find(row => row.sourceLine === sourceLine))) ctx.addIssue({ code: "custom", message });
   if (new Set(v.books.map(b => b.id)).size !== v.books.length) ctx.addIssue({ code: "custom", message: "Duplicate price book identity." });
   for (const book of v.books) if (book.revisions.some((r, i) => r.revision !== i + 1))
     ctx.addIssue({ code: "custom", message: "Price book revisions must be consecutive and preserved." });

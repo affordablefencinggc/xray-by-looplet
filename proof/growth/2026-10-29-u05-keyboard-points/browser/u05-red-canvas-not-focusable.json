@@ -1,0 +1,149 @@
+{
+  "schema": "xray.u05.keyboard-points/v1",
+  "baseUrl": "http://127.0.0.1:8125/",
+  "mode": "red",
+  "startedAt": "2026-10-29T07:18:36.286Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "pdf": {
+      "path": "proof/growth/2026-10-29-u05-keyboard-points/fixture/u05-synthetic-4m-plan.pdf",
+      "sha256": "88ec68ff29b660be427692bf2a6c07f0afd77d474ee8151d539d8f7aba4d36d3"
+    }
+  },
+  "source": {
+    "commit": "3f5c152513cf329b88309dfee89190e9cb3d47b8",
+    "subject": "fix(u05): announce a point as placed only when it was recorded",
+    "changes": "M src/studio/IsoCanvas.tsx"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "setup-measure-open",
+              "pass": true,
+              "text": "Calibration"
+            }
+          ],
+          "keyPresses": {
+            "toDistance": 18,
+            "toPick": 2
+          },
+          "failure": "focus never reached the target after 160 Shift+Tab presses"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "setup-measure-open",
+              "pass": true,
+              "text": "Calibration"
+            }
+          ],
+          "keyPresses": {
+            "toDistance": 18,
+            "toPick": 2
+          },
+          "failure": "focus never reached the target after 160 Shift+Tab presses"
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-canvas-not-focusable/desktop-1280x800/99-state-at-the-failing-check.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 125422,
+      "sha256": "3b30e0c79c061d1194ee80be7f3385d03402a4df01efb9b8ad91a8aa5a55617e"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-canvas-not-focusable/tablet-834x1112/99-state-at-the-failing-check.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 80162,
+      "sha256": "5c43f8e3542a49d712b34da669621ee176dd071dd49c0044ded8eef5ba8fa19d"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "setup-measure-open",
+          "pass": true,
+          "text": "Calibration"
+        }
+      ],
+      "keyPresses": {
+        "toDistance": 18,
+        "toPick": 2
+      },
+      "failure": "focus never reached the target after 160 Shift+Tab presses"
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "setup-measure-open",
+          "pass": true,
+          "text": "Calibration"
+        }
+      ],
+      "keyPresses": {
+        "toDistance": 18,
+        "toPick": 2
+      },
+      "failure": "focus never reached the target after 160 Shift+Tab presses"
+    }
+  ],
+  "failure": "focus never reached the target after 160 Shift+Tab presses || focus never reached the target after 160 Shift+Tab presses",
+  "finishedAt": "2026-10-29T07:19:03.781Z"
+}

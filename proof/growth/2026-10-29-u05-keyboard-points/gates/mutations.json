@@ -1,0 +1,70 @@
+{
+  "commit": "770255f25 (canvasKeyboard.ts unchanged since)",
+  "allRed": true,
+  "mutations": [
+    {
+      "file": "src/studio/canvasKeyboard.ts",
+      "name": "Shift ignored",
+      "failCount": 1,
+      "failing": [
+        "U-05: arrows move the cross-hair, Shift moves further, Alt moves one pixel; Ctrl and other keys are left alone"
+      ]
+    },
+    {
+      "file": "src/studio/canvasKeyboard.ts",
+      "name": "Ctrl arrows captured",
+      "failCount": 1,
+      "failing": [
+        "U-05: arrows move the cross-hair, Shift moves further, Alt moves one pixel; Ctrl and other keys are left alone"
+      ]
+    },
+    {
+      "file": "src/studio/canvasKeyboard.ts",
+      "name": "Enter places without a move",
+      "failCount": 1,
+      "failing": [
+        "U-05: Enter places only after the cross-hair moved and where a point can be placed; a second Enter is left to finish the shape"
+      ]
+    },
+    {
+      "file": "src/studio/canvasKeyboard.ts",
+      "name": "Enter places where nothing can be placed",
+      "failCount": 1,
+      "failing": [
+        "U-05: Enter places only after the cross-hair moved and where a point can be placed; a second Enter is left to finish the shape"
+      ]
+    },
+    {
+      "file": "src/studio/canvasKeyboard.ts",
+      "name": "Escape without a cross-hair captured",
+      "failCount": 1,
+      "failing": [
+        "U-05: Enter places only after the cross-hair moved and where a point can be placed; a second Enter is left to finish the shape"
+      ]
+    },
+    {
+      "file": "src/studio/canvasKeyboard.ts",
+      "name": "cross-hair leaves the canvas",
+      "failCount": 1,
+      "failing": [
+        "U-05: the cross-hair starts in the middle and stays on the canvas"
+      ]
+    },
+    {
+      "file": "src/studio/canvasKeyboard.ts",
+      "name": "distance not scaled to metres",
+      "failCount": 1,
+      "failing": [
+        "U-05: the announcement says where the cross-hair is, what it snaps to and how far it is from the last point"
+      ]
+    },
+    {
+      "file": "src/studio/canvasKeyboard.ts",
+      "name": "snap not announced",
+      "failCount": 1,
+      "failing": [
+        "U-05: the announcement says where the cross-hair is, what it snaps to and how far it is from the last point"
+      ]
+    }
+  ]
+}

@@ -2,11 +2,12 @@ import type { Pane } from "./store";
 
 export type NextStep = { id: string; action: string; detail: string; pane: Pane };
 
-/** What a person does once the drawing is in: the three things the app is for, each one click away. */
+/** What a person does once the drawing is in, in the getting-started guide's order, each one click away. */
 export const NEXT_STEPS: readonly NextStep[] = [
   { id: "see", action: "See it in 3D", detail: "A model of your walls and openings.", pane: "model" },
   { id: "measure", action: "Measure it", detail: "Set the scale, then measure runs and areas.", pane: "measure" },
   { id: "price", action: "Price it", detail: "Put a price on what you measured.", pane: "cost" },
+  { id: "check", action: "Check and export", detail: "Checks lists what is still open. The draft quote PDF is made in Estimate > Costs & pricing.", pane: "review" },
 ];
 
 export const NEXT_STEPS_HIDDEN_KEY = "xray:next-steps-hidden:v1";

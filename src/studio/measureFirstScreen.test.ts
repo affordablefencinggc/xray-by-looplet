@@ -44,11 +44,32 @@ test("Takeoff > Measure uses one notice, keeps the printed-ratio card in the Cal
   assert.match(studio, /<PrintedScaleAction part="ready" \/>/, "only the Scale set card stays above the plan");
   assert.match(studio, /<PrintedScaleAction part="apply" \/>/, "the ratio card is in the inspector");
   assert.match(studio, /<AdjustableTopRow id="measure-tools" label="Measurement tools" minHeight=\{34\} defaultCollapsed=\{!calibration\.locked\} contains="[^"]+">/);
-  assert.match(studio, /measureNotice\(calibrationLineage\.measurementIssue, !calibration\.locked\)/);
+  assert.match(studio, /measureNotice\(calibrationLineage\.measurementIssue, !calibration\.locked[,)]/);
   assert.doesNotMatch(studio, /<strong>Measurement paused · drawing lineage needs attention<\/strong>/, "the separate paused card is gone");
   assert.match(studio, /detail: "measure-tools"/, "locking the scale opens the tool row");
   const printed = read("./PrintedScaleAction.tsx");
   assert.match(printed, /part = "all"/, "the other pane keeps both cards");
   const css = read("./adjustableTopRow.css");
   assert.match(css, /\.measure-main-column > \.adjustable-top-row\[data-top-row="measure-tools"\] \{ position: sticky;/, "the row, not the fieldset, sticks");
+});
+
+// K-13 (2026-10-29): a newcomer walking the job from the screen alone found nothing on Measure after the scale was locked: no word
+// on choosing Run or finishing a trace, and no word on where pricing is once the takeoff is named. The notice now carries each stage.
+import { MEASURE_STEPS, ASSIGN_STEPS, PRICE_NEXT } from "./measureNotice.ts";
+test("once the scale is locked the notice says the next stage: measure, then assign, then price in Estimate", () => {
+  const measure = measureNotice(null, false, { measured: 0, assigned: 0 });
+  assert.deepEqual(measure, { title: "Scale locked: measure", body: MEASURE_STEPS, alert: false, review: false, needsScale: false });
+  assert.match(MEASURE_STEPS, /Run/); assert.match(MEASURE_STEPS, /Finish trace/); assert.match(MEASURE_STEPS, /Enter/);
+  const assign = measureNotice(null, false, { measured: 2, assigned: 1 });
+  assert.deepEqual(assign, { title: "Name it and assign it", body: ASSIGN_STEPS, alert: false, review: false, needsScale: false });
+  assert.match(ASSIGN_STEPS, /Takeoff items/); assert.match(ASSIGN_STEPS, /Item column/);
+  const price = measureNotice(null, false, { measured: 2, assigned: 2 });
+  assert.deepEqual(price, { title: "Measured. Next: price it", body: PRICE_NEXT, alert: false, review: false, needsScale: false });
+  assert.match(PRICE_NEXT, /Estimate > Costs & pricing/); assert.match(PRICE_NEXT, /draft quote PDF/);
+});
+test("the scale and lineage notices still come first, and Studio passes the measuring progress", () => {
+  assert.equal(measureNotice(null, true, { measured: 3, assigned: 3 })?.title, "Set the scale to start measuring");
+  assert.match(measureNotice(ISSUE, false, { measured: 0, assigned: 0 })?.title ?? "", /^Measurement paused/);
+  const studio = readFileSync(new URL("./Studio.tsx", import.meta.url), "utf8");
+  assert.match(studio, /measureNotice\(calibrationLineage\.measurementIssue, !calibration\.locked, \{ measured: /);
 });

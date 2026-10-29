@@ -798,7 +798,7 @@ describe("csv export", () => {
       "house.dxf",
     );
     const lines = csv.replace("﻿", "").trim().split("\r\n");
-    assert.equal(lines[0], '"Drawing","Item","Measures","Unit","Sheet","Measurements","Quantity","WastePercent","OrderQuantity","Uncounted","OverlapHeldMeasurements","OverlapHeldQuantity","OverlapExcludedMeasurements","OverlapExcludedQuantity","PackSize","PacksToBuy","PurchasedQuantity","SurplusQuantity"');
+    assert.equal(lines[0], '"Drawing","Item","Measures","Unit","Sheet","Measurements","Quantity (m or m2 or ea per Unit)","WastePercent","OrderQuantity (m or m2 or ea per Unit)","Uncounted","OverlapHeldMeasurements","OverlapHeldQuantity (m or m2 or ea per Unit)","OverlapExcludedMeasurements","OverlapExcludedQuantity (m or m2 or ea per Unit)","PackSize (m or m2 or ea per Unit)","PacksToBuy","PurchasedQuantity (m or m2 or ea per Unit)","SurplusQuantity (m or m2 or ea per Unit)"');
     assert.equal(lines[1], '"house.dxf","Boundary fence","length","m","1","2","15","","","","","","","","","","",""');
     assert.equal(lines[2], '"house.dxf","Boundary fence","length","m","all","2","15","10","16.5","0","2","6","1","3","","","",""');
     assert.equal(lines[3], '"house.dxf","(unassigned)","length","m","2","1","20","","","0","","","","","","","",""');
@@ -864,11 +864,11 @@ describe("csv export", () => {
     const totalRow = records.find((record) => record["Record type"] === "item-total")!;
 
     assert.match(oldCsv, /"Synthetic drawing","Boundary fence","length","m","all","2","10\.457","10","11\.502","1"/);
-    assert.equal(totalRow.Quantity, "10.457");
+    assert.equal(totalRow["Quantity (m or m2 or ea per Unit)"], "10.457");
     assert.equal(totalRow.Drawing, "Active drawing", "new evidence export uses a neutral project label");
     assert.equal(TAKEOFF_EVIDENCE_CSV_FILENAME, "takeoff-evidence.csv", "download filename does not expose the active source name");
     assert.doesNotMatch(csv, /Synthetic drawing/, "source display names are not accepted by the evidence export API");
-    assert.equal(sourceRow.Quantity, "10.1234567", "detail retains full precision while summary rounds after aggregation");
+    assert.equal(sourceRow["Quantity (m or m2 or ea per Unit)"], "10.1234567", "detail retains full precision while summary rounds after aggregation");
     assert.equal(sourceRow["Evidence status"], "source region verified for current revision");
     assert.equal(sourceRow["Source page"], "1");
     assert.equal(sourceRow["Source region"], '{"x":3.5,"y":4.5,"width":0,"height":10}');
@@ -885,10 +885,10 @@ describe("csv export", () => {
     assert.equal(unassignedRow.Measurement, "'=unassigned gate", "formula-leading measurement labels are escaped");
     assert.equal(unassignedRow["Evidence status"], "source reference unavailable");
     assert.equal(unassignedRow["Review reason"], "The current source revision could not be verified for this measurement.");
-    assert.ok(records.some((record) => record["Record type"] === "unassigned-total" && record.Unit === "ea" && record.Quantity === "1"));
-    const detailedLength = measurementRows.filter((record) => record.Item === "Boundary fence" && record.Quantity)
-      .reduce((sum, record) => sum + Number(record.Quantity), 0);
-    assert.equal(Math.round(detailedLength * 1000) / 1000, Number(totalRow.Quantity), "full-precision details reproduce the rounded item total");
+    assert.ok(records.some((record) => record["Record type"] === "unassigned-total" && record.Unit === "ea" && record["Quantity (m or m2 or ea per Unit)"] === "1"));
+    const detailedLength = measurementRows.filter((record) => record.Item === "Boundary fence" && record["Quantity (m or m2 or ea per Unit)"])
+      .reduce((sum, record) => sum + Number(record["Quantity (m or m2 or ea per Unit)"]), 0);
+    assert.equal(Math.round(detailedLength * 1000) / 1000, Number(totalRow["Quantity (m or m2 or ea per Unit)"]), "full-precision details reproduce the rounded item total");
     assert.ok(!rows.flat().some((cell) => /^[a-f0-9]{64}$/i.test(cell)), "source checksums are not exported");
     assert.ok(records.every((record) => record["Rounding rule"]), "the export declares its rounding policy");
   });
@@ -988,10 +988,10 @@ describe("T-05 area basis", () => {
     const rows = parseCsv(takeoffEvidenceCsv(totals, { measurements, sourceLinks: new Map() }));
     const header = rows[0]!;
     assert.deepEqual(header.slice(0, 32), [
-      "Record type", "Drawing", "Item", "Measurement", "Entity type", "Entity ID", "Unit", "Sheet", "Measurement count", "Quantity", "Waste percent", "Order quantity",
+      "Record type", "Drawing", "Item", "Measurement", "Entity type", "Entity ID", "Unit", "Sheet", "Measurement count", "Quantity (m or m2 or ea per Unit)", "Waste percent", "Order quantity (m or m2 or ea per Unit)",
       "Uncounted", "Evidence status", "Source page", "Source region", "Related part ID", "Related part status", "Review reason", "Rounding rule", "Quantity origin",
-      "Overlap review", "Overlap partners", "Included in total", "Overlap held measurement count", "Overlap held quantity", "Overlap excluded measurement count",
-      "Overlap excluded quantity", "Pack size", "Packs to buy", "Purchased quantity", "Surplus quantity",
+      "Overlap review", "Overlap partners", "Included in total", "Overlap held measurement count", "Overlap held quantity (m or m2 or ea per Unit)", "Overlap excluded measurement count",
+      "Overlap excluded quantity (m or m2 or ea per Unit)", "Pack size (m or m2 or ea per Unit)", "Packs to buy", "Purchased quantity (m or m2 or ea per Unit)", "Surplus quantity (m or m2 or ea per Unit)",
     ], "the existing columns keep their names and places");
     assert.deepEqual(header.slice(32), ["Area basis", "Plan (projected) area m2", "Roof pitch degrees", "Area formula"]);
     assert.ok(rows.every((row) => row.length === 36), "every row has all 36 cells");
@@ -1001,19 +1001,19 @@ describe("T-05 area basis", () => {
     const room = measurement("Room"), roof = measurement("Roof 30"), bare = measurement("Roof no pitch");
 
     assert.equal(col(room, "Area basis"), "plan area (this is the quantity)");
-    near(Number(col(room, "Quantity")), 20, "room quantity column");
+    near(Number(col(room, "Quantity (m or m2 or ea per Unit)")), 20, "room quantity column");
     near(Number(col(room, "Plan (projected) area m2")), 20, "room plan area column");
     assert.equal(col(room, "Roof pitch degrees"), "");
     assert.match(col(room, "Area formula"), /outer/);
 
     assert.equal(col(roof, "Area basis"), "sloped roof surface (this is the quantity)");
-    near(Number(col(roof, "Quantity")), 20 / Math.cos(Math.PI / 6), "roof quantity column");
+    near(Number(col(roof, "Quantity (m or m2 or ea per Unit)")), 20 / Math.cos(Math.PI / 6), "roof quantity column");
     near(Number(col(roof, "Plan (projected) area m2")), 20, "roof plan area column");
     assert.equal(col(roof, "Roof pitch degrees"), "30");
     assert.match(col(roof, "Area formula"), /cos\(30/);
 
     assert.equal(col(bare, "Area basis"), "roof surface not established (the plan area is not the quantity)");
-    assert.equal(col(bare, "Quantity"), "", "no quantity is exported for a roof without pitch evidence");
+    assert.equal(col(bare, "Quantity (m or m2 or ea per Unit)"), "", "no quantity is exported for a roof without pitch evidence");
     near(Number(col(bare, "Plan (projected) area m2")), 20, "the plan area is exported but not as the quantity");
     assert.equal(col(bare, "Roof pitch degrees"), "");
     assert.match(col(bare, "Review reason"), /pitch/i);

@@ -81,14 +81,24 @@ export async function exportPortableArchiveInScope(
   revokeObjectUrl: (url: string) => void,
   reportNotice: (message: string) => void,
   scheduleRevoke: (callback: () => void) => void = callback => { setTimeout(callback, 30000); },
+  stopped: () => boolean = () => false,
+  onStep: (step: "collecting" | "packing") => void = () => undefined,
 ): Promise<boolean> {
-  const current = () => portableArchiveOperationIsCurrent(scope, operation, currentState());
+  // U-08: a stop asked for by the person counts like a project change at every boundary: nothing past it is delivered.
+  const current = () => portableArchiveOperationIsCurrent(scope, operation, currentState()) && !stopped();
   if (!current()) return false;
 
+  // Collecting and packing hold the page for a second or more with a large drawing. A click on Stop export made meanwhile
+  // waits in the browser's queue; giving the queue one turn before each check lets that click count at this boundary.
+  const queueTurn = () => new Promise<void>(resolve => { setTimeout(resolve, 0); });
+  onStep("collecting");
   const backup = await captureBackup();
+  await queueTurn();
   if (!current()) return false;
 
+  onStep("packing");
   const archive = await buildArchive(backup);
+  await queueTurn();
   if (!current()) return false;
 
   const url = createObjectUrl(new Blob([Uint8Array.from(archive.bytes).buffer], { type: "application/zip" }));
@@ -112,6 +122,9 @@ export function ProjectPortableArchive({ busy, ready, onBusyChange }: Props) {
   const [notice, setNotice] = useState<{ projectId: string; message: string } | null>(null);
   const [error, setError] = useState<{ projectId: string; message: string } | null>(null);
   const [working, setWorking] = useState<PortableArchiveOperation | null>(null);
+  // U-08: what the running export is doing, and whether the person asked it to stop. Import is not covered.
+  const [exportStep, setExportStep] = useState<"collecting" | "packing" | "stopping" | null>(null);
+  const stopRequested = useRef<PortableArchiveOperation | null>(null);
   const [preview, setPreview] = useState<{ projectId: string; backup: ProjectBackup; client: string | null } | null>(null);
   const input = useRef<HTMLInputElement>(null), flight = useRef(false);
   const scopeRef = useRef<PortableArchiveOperationScope | null>(null);
@@ -155,13 +168,14 @@ export function ProjectPortableArchive({ busy, ready, onBusyChange }: Props) {
   }
   async function exportCurrent() {
     await run(async operation => {
+      stopRequested.current = null;
       const state = useStudio.getState();
       if (!state.persistenceHydrated || state.hydrationStatus !== "ready" || state.persistenceRecoveryBlocked)
         throw Error("Wait for the workspace to finish opening before exporting.");
       if (state.persistenceError || state.bomPersistenceError || state.inventoryPersistenceError)
         throw Error("Resolve the workspace save errors before exporting its archive.");
       const plans = createBrowserPlanStore(), photos = createBrowserPhotoStore();
-      await exportPortableArchiveInScope(
+      const delivered = await exportPortableArchiveInScope(
         scope,
         operation,
         useStudio.getState,
@@ -180,8 +194,19 @@ export function ProjectPortableArchive({ busy, ready, onBusyChange }: Props) {
         },
         URL.revokeObjectURL,
         message => setNotice({ projectId: operation.projectId, message }),
+        undefined,
+        () => stopRequested.current === operation,
+        step => setExportStep(step),
       );
-    });
+      if (!delivered && stopAsked(operation) && portableArchiveOperationIsCurrent(scope, operation, useStudio.getState()))
+        setNotice({ projectId: operation.projectId, message: "Archive export stopped. No file was downloaded." });
+    }).finally(() => { setExportStep(null); stopRequested.current = null; });
+  }
+  function stopAsked(operation: PortableArchiveOperation) { return stopRequested.current === operation; }
+  function stopExport() {
+    if (!working || exportStep === null) return;
+    stopRequested.current = working;
+    setExportStep("stopping");
   }
   async function importFile(file: File) {
     await run(async operation => {
@@ -222,7 +247,12 @@ export function ProjectPortableArchive({ busy, ready, onBusyChange }: Props) {
       <ul>{BACKUP_EXCLUSIONS.map(item => <li key={item}>{item}</li>)}</ul>
       <p>Legacy JSON backups remain readable. The current recovery reader has a 200 MB limit, including its encoded drawing data.</p>
     </details>
-    {visibleWorking && <p role="status">Preparing and verifying project files…</p>}
+    {visibleWorking && (exportStep ? <p role="status" className="import-status">
+      <span>{exportStep === "stopping" ? "Stopping the archive export: the step under way finishes, then nothing is downloaded."
+        : exportStep === "collecting" ? "Exporting the archive: collecting saved records and original drawings. Nothing is downloaded until it is packed."
+        : "Exporting the archive: packing and checking the files. Nothing is downloaded until it is packed."}</span>
+      {exportStep !== "stopping" && <button type="button" className="pill" aria-label="Stop archive export" onClick={stopExport}>Stop export</button>}
+    </p> : <p role="status">Preparing and verifying project files…</p>)}
     {visibleNotice && <p role="status">{visibleNotice}</p>}{visibleError && <p role="alert">{visibleError}</p>}
     {visiblePreview && <section aria-label="Portable archive contents">
       <h4>{visiblePreview.backup.job.name} · revision {visiblePreview.backup.job.revision}</h4>

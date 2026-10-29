@@ -1,0 +1,129 @@
+{
+  "tip": "c34ff1db038a28ac410ff641198eefefbc271119",
+  "results": [
+    {
+      "kind": "browser",
+      "tag": "no-report",
+      "file": "src/studio/architect/ConversionReportDetails.tsx",
+      "what": "the report component renders nothing",
+      "red": true,
+      "said": "I-14 red run failed as expected at every viewport: desktop-1280x800: desktop-1280x800: the-report-is-offered-before-export: 0 report control(s) || tablet-834x1112: tablet-834x1112: the-report-is-offered-before-export: 0 report control(s)"
+    },
+    {
+      "kind": "browser",
+      "tag": "silent-room-loss",
+      "file": "src/studio/architect/conversionReport.ts",
+      "what": "the IFC report stops counting room tags as lost",
+      "red": true,
+      "said": "I-14 red run failed as expected at every viewport: desktop-1280x800: desktop-1280x800: ifc-report-names-each-loss-with-its-count: {\"dimensions\":4,\"grids\":4,\"door-operation\":2,\"drawings\":1} expected {\"rooms\":2,\"dimensions\":4,\"grids\":4,\"door-operation\":2,\"drawings\":1} || tablet-834x1112: tablet-834x1112: ifc-report-names-each-loss-with-its-count: {\"dimensions\":4,\"grids\":4,\"door-operation\":2,\"drawings\":1} expected {\"rooms\":2,\"dimensions\":4,\"grids\":4,\"door-operation\":2,\"drawings\":1}"
+    },
+    {
+      "kind": "browser",
+      "tag": "no-pdf-characters",
+      "file": "src/studio/architect/conversionReport.ts",
+      "what": "the PDF report no longer detects characters the font cannot draw",
+      "red": true,
+      "said": "I-14 red run failed as expected at every viewport: desktop-1280x800: desktop-1280x800: pdf-report-says-the-name-will-print-with-a-question-mark: {\"editable-design\":{\"count\":null,\"text\":\"The editable X-Ray design: a PDF holds drawn lines and text only\"}} || tablet-834x1112: tablet-834x1112: pdf-report-says-the-name-will-print-with-a-question-mark: {\"editable-design\":{\"count\":null,\"text\":\"The editable X-Ray design: a PDF holds drawn lines and text only\"}}"
+    },
+    {
+      "kind": "browser",
+      "tag": "no-ifc-notice",
+      "file": "src/studio/architect/ArchitectCadExchange.tsx",
+      "what": "Export IFC no longer names the losses afterwards",
+      "red": true,
+      "said": "I-14 red run failed as expected at every viewport: desktop-1280x800: locator.innerText: Timeout 60000ms exceeded. Call log: ?[2m - waiting for locator('footer.arch-exchange').locator('p.arch-note[role=status]')?[22m || tablet-834x1112: locator.innerText: Timeout 60000ms exceeded. Call log: ?[2m - waiting for locator('footer.arch-exchange').locator('p.arch-note[role=status]')?[22m"
+    },
+    {
+      "kind": "unit",
+      "tag": null,
+      "file": "src/studio/architect/conversionReport.ts",
+      "what": "the IFC report stops counting room tags as lost",
+      "red": true,
+      "said": "the IFC report of the demonstration keeps its model elements and names each loss with its count"
+    },
+    {
+      "kind": "unit",
+      "tag": null,
+      "file": "src/studio/architect/conversionReport.ts",
+      "what": "door hinge and swing are no longer reported lost in IFC",
+      "red": true,
+      "said": "the IFC report of the demonstration keeps its model elements and names each loss with its count"
+    },
+    {
+      "kind": "unit",
+      "tag": null,
+      "file": "src/studio/architect/conversionReport.ts",
+      "what": "status, rates and demolition intent are no longer detected",
+      "red": true,
+      "said": "the IFC report detects losses the demonstration does not have: drafting, voids, free dimensions, status, rates and demolition intent"
+    },
+    {
+      "kind": "unit",
+      "tag": null,
+      "file": "src/studio/architect/conversionReport.ts",
+      "what": "the IFC report claims to keep a wall it does not write",
+      "red": true,
+      "said": "the IFC report of the demonstration keeps its model elements and names each loss with its count"
+    },
+    {
+      "kind": "unit",
+      "tag": null,
+      "file": "src/studio/architect/conversionReport.ts",
+      "what": "the section line is not counted among the dashed lines in DXF",
+      "red": true,
+      "said": "the DXF report keeps the plan and the embedded design, and names what another CAD application will not see"
+    },
+    {
+      "kind": "unit",
+      "tag": null,
+      "file": "src/studio/architect/conversionReport.ts",
+      "what": "the DWG report keeps the embedded design (it does not)",
+      "red": true,
+      "said": "the DWG report is the DXF drawing without the embedded design, and says the conversion runs only in the desktop app"
+    },
+    {
+      "kind": "unit",
+      "tag": null,
+      "file": "src/studio/architect/conversionReport.ts",
+      "what": "the PDF report no longer detects characters the font cannot draw",
+      "red": true,
+      "said": "the PDF report detects text the PDF font cannot draw, levels with no plan on the sheet, and drawing cut off by a viewport frame"
+    },
+    {
+      "kind": "unit",
+      "tag": null,
+      "file": "src/studio/architect/conversionReport.ts",
+      "what": "a level with no plan on the sheet is not reported",
+      "red": true,
+      "said": "the PDF report detects text the PDF font cannot draw, levels with no plan on the sheet, and drawing cut off by a viewport frame"
+    },
+    {
+      "kind": "unit",
+      "tag": null,
+      "file": "src/studio/architect/conversionReport.ts",
+      "what": "drawing cut off by a viewport frame is not reported",
+      "red": true,
+      "said": "the PDF report detects text the PDF font cannot draw, levels with no plan on the sheet, and drawing cut off by a viewport frame"
+    },
+    {
+      "kind": "unit",
+      "tag": null,
+      "file": "src/studio/architect/ArchitectCadExchange.tsx",
+      "what": "the IFC export notice is removed",
+      "red": true,
+      "said": "the CAD exchange footer and the drawing sheets show the report before an export and name the losses after it"
+    },
+    {
+      "kind": "unit",
+      "tag": null,
+      "file": "src/studio/architect/ArchitectSheets.tsx",
+      "what": "the PDF report is removed from Drawing sheets",
+      "red": true,
+      "said": "the CAD exchange footer and the drawing sheets show the report before an export and name the losses after it"
+    }
+  ],
+  "summary": {
+    "breaks": 15,
+    "red": 15
+  }
+}
