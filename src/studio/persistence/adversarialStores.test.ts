@@ -309,6 +309,9 @@ test("every persisted data store has an adversarial adapter: a new key family fa
     "xray:sheets-layout",
     // The half-typed line on the Priced worksheet: losing it costs retyping one line. Hostile bytes, a missing store and a full store give an empty form (typedRate.test.ts, "the half-typed line").
     "xray:typed-rate-draft",
+    // Q-05: which information-requirement rule set a project is checked against: losing it costs choosing it again. Hostile bytes, a foreign
+    // project, an unknown rule set and a store that refuses reads or writes all read as no selection and never throw (informationRequirements.test.ts).
+    "xray:information-requirements",
   ]);
   // Data stores NOT yet under this suite: the honest gap. Each leaves this list by getting an adapter.
   // scale-recovery and project-shelf left this list when adversarialScaleShelf.test.ts covered them; the list is empty and a store that cannot yet be covered goes here by name.
