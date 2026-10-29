@@ -1232,6 +1232,9 @@ export function ArchitectWorkspace() {
                   />{" "}
                   All levels in 3D
                 </label>
+                {/* U-05: right above the plan at every size, so a keyboard user sees where the cross-hair is and what Enter did. */}
+                <span id={keyboardHelpId} className="canvas-keyboard-hidden">{KEYBOARD_DESIGN_HELP}</span>
+                <span className={kbPoint ? "arch-keyboard-status" : "canvas-keyboard-hidden"} role="status" aria-live="polite" data-keyboard-announcement="">{kbAnnouncement}</span>
               </div>
               <PlanModelSplit plan={
                 <svg
@@ -1361,8 +1364,6 @@ export function ArchitectWorkspace() {
                 </span>
                 <span>{snapKind ?? tracking}</span>
                 <span>{anchor ? "L " + distance(anchor, cursor).toFixed(1) + " mm" : ""}</span>
-                <span id={keyboardHelpId} className="canvas-keyboard-hidden">{KEYBOARD_DESIGN_HELP}</span>
-                <span className={kbPoint ? "arch-keyboard-status" : "canvas-keyboard-hidden"} role="status" aria-live="polite" data-keyboard-announcement="">{kbAnnouncement}</span>
                 {selection.length > 0 && (
                   <span data-testid="selection-status" role="status">
                     Selected: {describeSelection(p, selection)}
