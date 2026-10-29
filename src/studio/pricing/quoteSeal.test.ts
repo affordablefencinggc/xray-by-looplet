@@ -206,7 +206,9 @@ async function sealedPdfHashes(): Promise<Record<string, string>> {
     lib = addPreliminary(lib, { label: "Site establishment", kind: "fixed", currency: "AUD", taxBasis: "exclusive", taxPercent: 10, amount: "500.00", source: "Synthetic", notInMeasuredRates: true }, fixedId, "2027-01-02T00:00:00.000Z");
     lib = addPreliminary(lib, { label: "Scaffolding allowance", kind: "percent-of-measured", currency: "AUD", taxBasis: "exclusive", taxPercent: 10, percent: "3.33", source: "Synthetic", notInMeasuredRates: true }, fixedId, "2027-01-02T00:00:00.000Z");
     return addPreliminary(lib, { label: "Crane hire", kind: "fixed", currency: "USD", taxBasis: "exclusive", taxPercent: 10, amount: "100.00", source: "Synthetic", notInMeasuredRates: true }, fixedId, "2027-01-02T00:00:00.000Z"); };
-  const fixtures: Record<string, () => PriceBookLibrary> = { converted: () => build(two, true), preliminaries: () => withPrelims(build(two, true)), separate: () => build(two, false) };
+  // A label that fits is drawn exactly as typed, a run of spaces included: wrapping it would close that run up (label wrap, 2026-10-29).
+  const spaced = () => addPreliminary(build([["AUD", 100, "10"]], false), { label: "Site  establishment", kind: "fixed", currency: "AUD", taxBasis: "exclusive", taxPercent: 10, amount: "500.00", source: "Synthetic", notInMeasuredRates: true }, fixedId, "2027-01-02T00:00:00.000Z");
+  const fixtures: Record<string, () => PriceBookLibrary> = { converted: () => build(two, true), preliminaries: () => withPrelims(build(two, true)), separate: () => build(two, false), spacedLabel: spaced };
   const out: Record<string, string> = {};
   for (const [name, make] of Object.entries(fixtures)) {
     ids = 7000;
@@ -309,5 +311,21 @@ test("quote PDF: a long breakdown label wraps left of its amount, never over it 
     }
     for (let i = 1; i < label.length; i++) assert.equal(Math.round((label[i - 1].y - label[i].y) * 10) / 10, 13, `${name}: each extra line is 13 pt lower`);
     assert.equal(label.map(r => r.text.trim()).join(" "), `of which: ${LONG_LABEL} (fixed)`, `${name}: every word of the label is printed, in order`);
+  }
+});
+
+test("quote PDF: a wrapped label keeps 8 pt clear of the amount column from its own indent (one-letter words fill each line to the limit)", async () => {
+  const { quoteDraftPdf } = await import("./quotePdf.ts");
+  const { addPreliminary } = await import("./preliminaries.ts");
+  const fine = Array.from({ length: 95 }, (_, i) => "abcdefghijklmnopqrstuvwxyz"[i % 26]).join(" ");
+  let lib = library([["AUD", 100, "10"]]);
+  lib = addPreliminary(lib, { label: fine, kind: "fixed", currency: "AUD", taxBasis: "exclusive", taxPercent: 10, amount: "500.00", source: "Synthetic", notInMeasuredRates: true }, makeId, "2027-01-02T00:00:00.000Z");
+  const runs = await breakdownGeometry(await quoteDraftPdf(issueQuote(lib, details("Q-FINE"), null, now, makeId, seal()).issuedQuotes!.at(-1)!));
+  const first = runs.find(r => r.text.startsWith("of which: a b"))!, amount = runs.find(r => Math.abs(r.y - first.y) < 0.5 && r.x > 400)!;
+  const lines = runs.filter(r => Math.abs(r.x - first.x) < 0.5 && r.y <= first.y + 0.5 && r.y > first.y - 13 * 4);
+  assert.ok(lines.length >= 2);
+  for (const line of lines.slice(0, -1)) {
+    assert.ok(line.right <= amount.x - 8 + 0.01, `"${line.text}" ends at ${line.right.toFixed(2)}, inside the 8 pt gap before ${amount.x}`);
+    assert.ok(line.right > amount.x - 8 - 12, `"${line.text}" ends at ${line.right.toFixed(2)}: the line is filled to within a word of the limit`);
   }
 });
