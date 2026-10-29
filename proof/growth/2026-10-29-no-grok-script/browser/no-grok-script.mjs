@@ -56,7 +56,7 @@ try {
     note("other-hosts-the-page-contacts-are-listed", `hosts other than the app: ${JSON.stringify(run.otherHosts)}`, true);
     await page.getByRole("button", { name: "Drawings", exact: true }).first().click();
     await page.waitForTimeout(800);
-    await shot(page, vp.name, "01-app-loaded.png", `The app loaded from the ${label} server, Drawings open`);
+    await shot(page, vp.name, `01-app-loaded-${label}.png`, `The app loaded from the ${label} server, Drawings open`);
     await context.close();
     if (errors.length) throw Error(`${vp.name}: browser errors: ${errors.slice(0, 3).join(" | ")}`);
   }
