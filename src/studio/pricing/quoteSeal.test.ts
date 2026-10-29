@@ -244,6 +244,10 @@ test("draft quote total: the draft PDF prints the composed breakdown and the sam
   const sealed = issueQuote(lib, details("Q-DRAFT-TOTAL-SEALED"), null, now, makeId, seal()).issuedQuotes!.at(-1)!;
   assert.equal(sealed.seal!.composed.groups[0].total, group.total, "the sealed total is the draft total");
   assert.ok(flat((await pdfText(await quoteDraftPdf(sealed))).join(" ")).includes(`Total AUD ${group.total}`), "the sealed PDF prints the same total");
+  // A currency with no reviewed conversion is printed as its own group with the note that says why, on a draft as on a sealed quote.
+  const unconverted = library([["AUD", 100, "10"], ["USD", 20, "10"]]), toAud = composeEstimate(unconverted, "AUD");
+  const draftText = flat((await pdfText(await quoteDraftPdf(buildQuoteDraft(unconverted, details("Q-DRAFT-USD"), null, now), toAud))).join(" "));
+  assert.ok(draftText.includes(`USD ${toAud.unconverted[0].amount} is shown separately.`), "the unconverted note is printed on the draft");
 });
 
 test("draft quote total: a draft PDF with its estimate is byte for byte the one made when this change was delivered (67c62ef1e)", async () => {
