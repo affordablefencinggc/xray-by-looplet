@@ -82,7 +82,7 @@ async function saveVersion(page, name) {
   await openBackups(page);
   await page.getByLabel("Backup name", { exact: true }).fill(name);
   await page.getByRole("button", { name: "Save project backup" }).click();
-  await page.getByText(`"${name}" saved and verified on this device`).or(page.getByText(`“${name}” saved and verified on this device`)).waitFor({ timeout: 90000 });
+  await page.getByText(`"${name}" saved and verified on this device`).or(page.getByText(`${String.fromCharCode(0x201c)}${name}${String.fromCharCode(0x201d)} saved and verified on this device`)).waitFor({ timeout: 90000 });
   await page.keyboard.press("Escape"); await page.waitForTimeout(500);
 }
 async function restoreVersion(page, name, vpName, shotName) {
