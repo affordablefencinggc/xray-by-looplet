@@ -10,6 +10,7 @@ import {
   type ConstructionForm,
 } from "./constructionForm.ts";
 import { constructionIssueSentence } from "./constructionIssueText.ts";
+import { EMPTY_PROJECT_RECORDS, type IndustryProjectRecords, type ProjectSupportingDocument } from "../projectRecords.ts";
 
 const h1 = "a".repeat(64);
 const h2 = "b".repeat(64);
@@ -95,4 +96,45 @@ test("each submittal issue reads as one plain sentence", () => {
   assert.equal(constructionIssueSentence({ kind: "reviewer-not-on-route", submittalId: "SUB-1", revisionNumber: 1, reviewer: "Stranger" }), "Submittal SUB-1 revision 1 was reviewed by Stranger, who is not on the review route.");
   assert.equal(constructionIssueSentence({ kind: "review-out-of-route-order", submittalId: "SUB-1", revisionNumber: 1, reviewer: "Architect" }), "Submittal SUB-1 revision 1: Architect reviewed out of the route order.");
   assert.equal(constructionIssueSentence({ kind: "reviewed-before-submitted", submittalId: "SUB-1", revisionNumber: 1, reviewer: "Engineer" }), "Submittal SUB-1 revision 1 is dated as reviewed by Engineer before it was submitted.");
+});
+
+// F-03: a submission's file is a document in the project's supporting documents, read by its fingerprint.
+const doc = (over: Partial<ProjectSupportingDocument>): ProjectSupportingDocument => ({
+  entryId: "sup-r0", documentId: "doc-r0", title: "Window shop drawings rev 0", type: "specification", reviewState: "needs-review",
+  sha256: h1, fileName: "Synthetic-SUB1-r0.pdf", fileMatches: true, ...over,
+});
+const files = (...documents: ProjectSupportingDocument[]): IndustryProjectRecords => ({ ...EMPTY_PROJECT_RECORDS, supportingDocuments: documents });
+const twoRevisions = (r1Entry: string) => sform({
+  submissions: [submission({ supportingEntryId: "sup-r0", fileSha256: "" }), submission({ revisionNumber: "1", submittedOn: "2026-10-08", supportingEntryId: r1Entry, fileSha256: "" })],
+  reviews: [review({ outcome: "revise-and-resubmit" })],
+});
+
+test("F-03: submissions linked to the project's files are compared by the files' own fingerprints", () => {
+  const same = calculateConstructionForm(twoRevisions("sup-r0"), files(doc({})));
+  assert.ok(same.submittalRegister!.issues.some((issue) => issue.kind === "same-file-resubmitted"), "the same project file resubmitted is caught");
+  const changed = calculateConstructionForm(twoRevisions("sup-r1"), files(doc({}), doc({ entryId: "sup-r1", documentId: "doc-r1", title: "Window shop drawings rev 1", sha256: h2, fileName: "Synthetic-SUB1-r1.pdf" })));
+  assert.ok(!changed.submittalRegister!.issues.some((issue) => issue.kind === "same-file-resubmitted"), "a different project file is not");
+  assert.deepEqual(changed.submittalRegister!.files, [
+    { submittalId: "SUB-1", revisionNumber: 0, entryId: "sup-r0", title: "Window shop drawings rev 0", fileName: "Synthetic-SUB1-r0.pdf", sha256: h1 },
+    { submittalId: "SUB-1", revisionNumber: 1, entryId: "sup-r1", title: "Window shop drawings rev 1", fileName: "Synthetic-SUB1-r1.pdf", sha256: h2 },
+  ]);
+});
+
+test("F-03: a file no longer in the project or no longer matching its registered fingerprint is said", () => {
+  const missing = calculateConstructionForm(sform({ submissions: [submission({ supportingEntryId: "sup-gone" })] }), files());
+  const gone = missing.submittalRegister!.issues.find((issue) => issue.kind === "submission-file-missing");
+  assert.deepEqual(gone, { kind: "submission-file-missing", submittalId: "SUB-1", revisionNumber: 0, entryId: "sup-gone" });
+  assert.equal(constructionIssueSentence(gone!), "Submittal SUB-1 revision 0 was linked to a file that is no longer in the project's supporting documents, so the fingerprint stored when it was linked is used instead.");
+  const drifted = calculateConstructionForm(sform({ submissions: [submission({ supportingEntryId: "sup-r0", fileSha256: "" })] }), files(doc({ fileMatches: false })));
+  const changed = drifted.submittalRegister!.issues.find((issue) => issue.kind === "submission-file-changed");
+  assert.deepEqual(changed, { kind: "submission-file-changed", submittalId: "SUB-1", revisionNumber: 0, title: "Window shop drawings rev 0" });
+  assert.equal(constructionIssueSentence(changed!), "Submittal SUB-1 revision 0's file Window shop drawings rev 0 no longer matches the fingerprint recorded when it was added to the project.");
+  assert.throws(() => calculateConstructionForm(sform({ submissions: [submission({ supportingEntryId: "sup-gone", fileSha256: "" })] }), files()), /Submission 1 file fingerprint: enter the 64-character lowercase hex SHA-256 of the file/);
+});
+
+test("F-03: an older draft opens with submissions typed", () => {
+  const { supportingEntryId, ...older } = createEmptyConstructionSubmission();
+  void supportingEntryId;
+  assert.equal(constructionFormSchema.parse({ ...createEmptyConstructionForm(), submissions: [older] }).submissions[0].supportingEntryId, "");
+  assert.deepEqual(calculateConstructionForm(sform()).submittalRegister!.files, []);
 });

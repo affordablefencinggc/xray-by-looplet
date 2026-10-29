@@ -133,6 +133,7 @@ export function ConstructionDraftPanel({ value, onChange, disabled, projectRecor
 
     <fieldset disabled={disabled}>
       <legend>Submittal register</legend>
+      <p className="industry-note" data-submittal-files-note="true">{supportingDocuments.length > 0 ? `A submission's file can be one of the ${supportingDocuments.length} ${supportingDocuments.length === 1 ? "document" : "documents"} in this project's supporting documents; it is then compared by that file's own fingerprint.` : "Add submitted files under Project, Supporting documents, to compare submissions by the files themselves; otherwise type each file's SHA-256."}</p>
       <p className="industry-note">List each submittal with its review route in order (names separated by commas), then each submission with its revision number (0 for the first) and the SHA-256 fingerprint of the file, then each review. The check flags a resubmission with an unchanged file, reviews out of order and reviews dated before the submission.</p>
       {textField("sub-asof", "Submittal as-of date", value.submittalAsOf, next => change({ ...value, submittalAsOf: next }))}
       {value.submittals.map((entry, index) => {
@@ -157,7 +158,17 @@ export function ConstructionDraftPanel({ value, onChange, disabled, projectRecor
             {textField(`sm-${index}-id`, "Submission submittal", entry.submittalId, next => setItem({ submittalId: next }))}
             {textField(`sm-${index}-rev`, "Submission revision", entry.revisionNumber, next => setItem({ revisionNumber: next }))}
             {textField(`sm-${index}-on`, "Submission submitted date", entry.submittedOn, next => setItem({ submittedOn: next }))}
-            {textField(`sm-${index}-hash`, "Submission file fingerprint (SHA-256)", entry.fileSha256, next => setItem({ fileSha256: next }))}
+            <label htmlFor={`${prefix}-sm-${index}-file`}>Submission file<select id={`${prefix}-sm-${index}-file`} aria-label="Submission file" value={entry.supportingEntryId} onChange={event => {
+              const picked = supportingDocuments.find((candidate) => candidate.entryId === event.target.value);
+              setItem(picked ? { supportingEntryId: picked.entryId, fileSha256: picked.sha256 } : { supportingEntryId: "" });
+            }}>
+              <option value="">Typed fingerprint (not a project file)</option>
+              {entry.supportingEntryId !== "" && !supportingDocuments.some((candidate) => candidate.entryId === entry.supportingEntryId) && <option value={entry.supportingEntryId}>A file no longer in the project</option>}
+              {supportingDocuments.map((candidate) => <option key={candidate.entryId} value={candidate.entryId}>{candidate.title}{candidate.fileName ? ` - ${candidate.fileName}` : ""}</option>)}
+            </select></label>
+            {supportingDocuments.some((candidate) => candidate.entryId === entry.supportingEntryId)
+              ? <p className="industry-note" data-submission-file={entry.supportingEntryId}>File {supportingDocuments.find((candidate) => candidate.entryId === entry.supportingEntryId)!.fileName ?? "in the project"}, fingerprint {entry.fileSha256.slice(0, 12)}..., from the project's supporting documents.</p>
+              : textField(`sm-${index}-hash`, "Submission file fingerprint (SHA-256)", entry.fileSha256, next => setItem({ fileSha256: next }))}
           </div>
           <button type="button" onClick={() => change({ ...value, submissions: value.submissions.filter((_, i) => i !== index) })}>Remove submission {index + 1}</button>
         </fieldset>;

@@ -45,8 +45,9 @@ export function ConstructionDraftResult({ result }: { result: ConstructionFormRe
           <td>{row.status === "approved" ? "Approved by every reviewer" : row.status === "needs-resubmission" ? "Needs resubmission" : "In review"}</td>
         </tr>)}</tbody>
       </table></div>
+      {result.submittalRegister.files.length > 0 && <ul data-submission-files="true">{result.submittalRegister.files.map((file) => <li key={`${file.submittalId}-${file.revisionNumber}`} data-submission-file-row={`${file.submittalId}/${file.revisionNumber}`}>Submittal {file.submittalId} revision {file.revisionNumber}: {file.title}{file.fileName ? ` (${file.fileName})` : ""}, fingerprint {file.sha256.slice(0, 12)}..., from the project's supporting documents.</li>)}</ul>}
       {issueList(result.submittalRegister.issues)}
-      <p className="industry-note">Status is read from the latest submission only. Reviewer names are matched exactly as typed. The date used for overdue is the as-of date you entered.</p>
+      <p className="industry-note">A submission linked to a project file is compared by that file's own fingerprint, so an unchanged file resubmitted is found from the files themselves. Status is read from the latest submission only. Reviewer names are matched exactly as typed. The date used for overdue is the as-of date you entered.</p>
     </div>}
 
     {result.inspectionTestPlan && <div data-construction-section="inspection-test-plan">

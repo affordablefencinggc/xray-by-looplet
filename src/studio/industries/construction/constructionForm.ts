@@ -36,7 +36,8 @@ const rfiForm = z.object({
 }).strict();
 
 const submittalForm = z.object({ submittalId: text, title: text, reviewRoute: text, reviewDueOn: text }).strict();
-const submissionForm = z.object({ submittalId: text, revisionNumber: text, submittedOn: text, fileSha256: text }).strict();
+// supportingEntryId links a submission's file to an entry of the project's supporting documents; empty means typed.
+const submissionForm = z.object({ submittalId: text, revisionNumber: text, submittedOn: text, fileSha256: text, supportingEntryId: text.default("") }).strict();
 const reviewForm = z.object({
   submittalId: text, revisionNumber: text, reviewer: text, reviewedOn: text,
   outcome: z.enum(["approved", "approved-as-noted", "revise-and-resubmit", "rejected"]),
@@ -179,7 +180,7 @@ export const createEmptyConstructionRfi = (): ConstructionRfiForm => ({
   status: "open", answeredBy: "", answeredOn: "", responseText: "", closedOn: "", sourceDocumentId: "",
 });
 export const createEmptyConstructionSubmittal = (): ConstructionForm["submittals"][number] => ({ submittalId: "", title: "", reviewRoute: "", reviewDueOn: "" });
-export const createEmptyConstructionSubmission = (): ConstructionForm["submissions"][number] => ({ submittalId: "", revisionNumber: "", submittedOn: "", fileSha256: "" });
+export const createEmptyConstructionSubmission = (): ConstructionForm["submissions"][number] => ({ submittalId: "", revisionNumber: "", submittedOn: "", fileSha256: "", supportingEntryId: "" });
 export const createEmptyConstructionReview = (): ConstructionForm["reviews"][number] => ({ submittalId: "", revisionNumber: "", reviewer: "", reviewedOn: "", outcome: "approved" });
 export const createEmptyConstructionItpStep = (): ConstructionForm["itpSteps"][number] => ({ stepId: "", description: "", kind: "surveillance", completedAt: "", completedBy: "", releasedBy: "", releasedAt: "" });
 export const createEmptyConstructionAsBuiltSource = (): ConstructionForm["asBuiltSources"][number] => ({ drawingId: "", revision: "", objectIds: "" });
@@ -459,9 +460,18 @@ export type ConstructionPunchResult = Omit<ReturnType<typeof checkPunchList>, "i
   photos: Array<ConstructionStoredPhoto & { taskId: string }>;
 };
 
+/** A submission's file as read from the project's supporting documents. */
+export type ConstructionSubmissionFile = { submittalId: string; revisionNumber: number; entryId: string; title: string; fileName: string | null; sha256: string };
+export type ConstructionSubmittalResult = Omit<ReturnType<typeof checkSubmittalRegister>, "issues"> & {
+  issues: Array<ReturnType<typeof checkSubmittalRegister>["issues"][number]
+    | { kind: "submission-file-missing"; submittalId: string; revisionNumber: number; entryId: string }
+    | { kind: "submission-file-changed"; submittalId: string; revisionNumber: number; title: string }>;
+  files: ConstructionSubmissionFile[];
+};
+
 export type ConstructionFormResult = {
   rfiRegister: ConstructionRfiResult | null;
-  submittalRegister: ReturnType<typeof checkSubmittalRegister> | null;
+  submittalRegister: ConstructionSubmittalResult | null;
   inspectionTestPlan: ReturnType<typeof checkInspectionTestPlan> | null;
   asBuiltMarkup: ConstructionAsBuiltResult | null;
   deliveryReceiving: ReturnType<typeof checkDeliveryReceiving> | null;
@@ -544,9 +554,11 @@ export function calculateConstructionForm(form: unknown, records: IndustryProjec
     return { ...checked, issues: [...bindingIssues, ...checked.issues], links };
   };
   const submittalRows = parsed.submittals.filter((entry) => !rowIsBlank([entry.submittalId, entry.title, entry.reviewRoute, entry.reviewDueOn]));
-  const submissionRows = parsed.submissions.filter((entry) => !rowIsBlank([entry.submittalId, entry.revisionNumber, entry.submittedOn, entry.fileSha256]));
+  const submissionRows = parsed.submissions.filter((entry) => !rowIsBlank([entry.submittalId, entry.revisionNumber, entry.submittedOn, entry.fileSha256, entry.supportingEntryId]));
   const reviewRows = parsed.reviews.filter((entry) => !rowIsBlank([entry.submittalId, entry.revisionNumber, entry.reviewer, entry.reviewedOn]));
-  const submittalRegister = (): ReturnType<typeof checkSubmittalRegister> | null => {
+  const submittalRegister = (): ConstructionSubmittalResult | null => {
+    const fileIssues: ConstructionSubmittalResult["issues"] = [];
+    const submissionFiles: ConstructionSubmissionFile[] = [];
     if (submittalRows.length === 0 && submissionRows.length === 0 && reviewRows.length === 0 && parsed.submittalAsOf.trim() === "") return null;
     if (submittalRows.length === 0) throw Error("Submittal register: enter at least one submittal.");
     const ids = submittalRows.map((entry, index) => requiredText(entry.submittalId, `Submittal ${index + 1} id`));
@@ -565,7 +577,7 @@ export function calculateConstructionForm(form: unknown, records: IndustryProjec
       const found = submissionRows.some((submission) => submission.submittalId.trim() === id && submission.revisionNumber.trim() !== "" && Number(submission.revisionNumber.trim()) === revision);
       if (!found) throw Error(`Review ${index + 1}: ${id} has no submission with revision ${revision}.`);
     });
-    return checkSubmittalRegister({
+    const submittalChecked = checkSubmittalRegister({
       asOf: dateFrom(parsed.submittalAsOf, "Submittal register as-of date"),
       submittals: submittalRows.map((entry, index) => {
         const label = `Submittal ${index + 1}`;
@@ -583,7 +595,14 @@ export function calculateConstructionForm(form: unknown, records: IndustryProjec
           submissions: submissions.map((submission) => {
             const n = submissionRows.indexOf(submission) + 1;
             const revisionNumber = revisionFrom(submission.revisionNumber, `Submission ${n} revision`);
-            const hash = submission.fileSha256.trim();
+            // A linked file is read by the fingerprint the project holds for it; a file gone from the project falls back to the
+            // fingerprint stored when it was linked, and either problem is said.
+            const entryId = submission.supportingEntryId.trim();
+            const file = entryId === "" ? null : records.supportingDocuments.find((candidate) => candidate.entryId === entryId) ?? null;
+            if (entryId !== "" && !file) fileIssues.push({ kind: "submission-file-missing", submittalId: ids[index], revisionNumber, entryId });
+            if (file && !file.fileMatches) fileIssues.push({ kind: "submission-file-changed", submittalId: ids[index], revisionNumber, title: file.title });
+            if (file) submissionFiles.push({ submittalId: ids[index], revisionNumber, entryId, title: file.title, fileName: file.fileName, sha256: file.sha256 });
+            const hash = file ? file.sha256 : submission.fileSha256.trim();
             if (!/^[a-f0-9]{64}$/.test(hash)) throw Error(`Submission ${n} file fingerprint: enter the 64-character lowercase hex SHA-256 of the file.`);
             return {
               revisionNumber,
@@ -598,6 +617,7 @@ export function calculateConstructionForm(form: unknown, records: IndustryProjec
         };
       }),
     });
+    return { ...submittalChecked, issues: [...submittalChecked.issues, ...fileIssues], files: submissionFiles };
   };
   const itpRows = parsed.itpSteps.filter((entry) => !rowIsBlank([entry.stepId, entry.description, entry.completedAt, entry.completedBy, entry.releasedBy, entry.releasedAt]));
   const inspectionTestPlan = (): ReturnType<typeof checkInspectionTestPlan> | null => {
