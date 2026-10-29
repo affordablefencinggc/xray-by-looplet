@@ -107,6 +107,11 @@ const object = z
         statedWidthMm: z.number().finite().positive().max(20000).optional(),
         statedHeightMm: z.number().finite().positive().max(20000).optional(),
         tag: z.string().max(100).optional(),
+        /** How the sheet tagged it: a printed size tag ("1200H -1510W ASW"), a mark and its schedule row ("D1"), or a drawing office's shorthand ("12-30asw"). */
+        tagForm: z.enum(["printed", "schedule", "shorthand"]).optional(),
+        /** The tag's code (ASW, ROLLER DOOR) or, for a mark, the mark itself, and the type the code usually means ("sliding window"); the sheet may print no legend. */
+        tagCode: z.string().max(20).optional(),
+        tagType: z.string().max(60).optional(),
       })
       .strict()
       .optional(),

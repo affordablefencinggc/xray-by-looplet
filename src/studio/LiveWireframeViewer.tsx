@@ -12,6 +12,9 @@ import { generatePlanTrace, PlanTraceNeedsWallThickness, sourceBuildingToPresent
 import { WallThicknessForm } from "./WallThicknessForm";
 import { strokedWallsNote } from "./wallThickness";
 import { nextFloorName, offerText, sheetsToStack, stackedText, type PlanSheet } from "./planTraceFloors";
+import { planTraceProgressText, planTraceRequestPage } from "./planTraceDiscovery";
+import { openingTagHighlight, openingTagRows } from "./openingTagReadoutModel";
+import { OpeningTagPlanLabels, OpeningTagReadout } from "./OpeningTagReadout";
 import { dimensionCheckNote, openingsNote, openingsText, planTraceReadNotes, sheetsNotReadAdvice, sheetsNotReadText, thinnedOutlineNote } from "./planTraceNotes";
 import { generateLiveWireframe, pathData, type LiveWireframe } from "./liveWireframe";
 import { useFramingDefaults } from "./framingDefaultsStore";
@@ -71,6 +74,8 @@ export function LiveWireframeViewer({
   const [drawing, setDrawing] = useState<LiveWireframe | null>(null);
   const [outlineError, setOutlineError] = useState<string | null>(null);
   const [running, setRunning] = useState(true);
+  // The sheet the running trace asked for (null: checking every calibrated sheet for the plan), so the view says which it is doing.
+  const [requestedPage, setRequestedPage] = useState<number | null>(null);
   const [phase, setPhase] = useState<"tracing" | "outlines">("tracing");
   const [attempt, setAttempt] = useState(0);
   const [zoom, setZoom] = useState(1);
@@ -116,14 +121,14 @@ export function LiveWireframeViewer({
       return;
     }
     const controller = new AbortController();
-    // On the first sheet of a newly imported PDF, scan calibrated pages and
-    // identify the architectural plan. Later page changes trace the chosen page.
-    // Discovery counts as done only once its request has been answered and not aborted. An effect that is cleaned up before it asks
+    // On the first sheet of a newly imported PDF, scan calibrated pages and identify the architectural plan. A sheet the person chose (any other page, or any
+    // page once this drawing has been traced here) is traced as it is, and the view stays on it (planTraceDiscovery.ts).
+    // A trace counts only once its request has been answered and not aborted. An effect that is cleaned up before it asks
     // (a dependency changing within the start-up delay) must not use the discovery up, or a multi-page PDF would then ask for sheet 1,
     // usually a cover sheet with no scale, instead of finding the plan.
-    const discover = autoDiscoveryForSource.current !== source.sha256;
+    const requestPage = planTraceRequestPage(page, autoDiscoveryForSource.current === source.sha256, Boolean(floors));
     const markDiscovered = () => {
-      if (discover && !controller.signal.aborted) autoDiscoveryForSource.current = source.sha256;
+      if (!controller.signal.aborted) autoDiscoveryForSource.current = source.sha256;
     };
     const cached =
       attempt === 0 &&
@@ -138,6 +143,7 @@ export function LiveWireframeViewer({
     setTraceError(null);
     setThicknessAsk(null);
     setOutlineError(null);
+    setRequestedPage(requestPage);
     setRunning(true);
     setPhase("tracing");
     setZoom(1);
@@ -149,7 +155,7 @@ export function LiveWireframeViewer({
             cached ??
             (await generatePlanTrace(
               source,
-              discover || floors ? null : page,
+              requestPage,
               controller.signal,
               fetch,
               lockedTraceScales(useStudio.getState().job.calibrations),
@@ -291,6 +297,8 @@ export function LiveWireframeViewer({
     () => (planHighlight && drawingPage && drawingPage.page === planHighlight.page ? planHighlightRect(planHighlight.region, drawingPage.widthPt, drawingPage.heightPt) : null),
     [planHighlight, drawingPage],
   );
+  // The tags the sheet prints, each beside the opening it sized: listed under the model and written back onto the 2D outline (OpeningTagReadout.tsx).
+  const tagRows = useMemo(() => (trace ? openingTagRows(trace.scene) : []), [trace]);
   useEffect(() => {
     if (viewMode !== "outlines" || !highlightRect) return;
     // Start from the top of the viewer so its button row is whole, then scroll only as far as the highlight needs (centring it left the row half cut).
@@ -331,7 +339,7 @@ export function LiveWireframeViewer({
     <div role="status" className="live-wireframe-status">
       {running
         ? phase === "tracing"
-          ? "Checking drawing scales and tracing plan sheets with the local Python engine…"
+          ? planTraceProgressText(requestedPage, Boolean(floors)).status
           : "Building the 2D source outline for the selected plan sheet…"
         : trace
           ? `Plan sheet ${trace.selection.page} · ${trace.scene.summary.wallRuns} wall runs · ${openingsText(trace.scene.summary)} · ${trace.scene.summary.objects} source-linked objects · ${trace.scene.summary.calibration?.value ?? "verified scale"} verified calibration${trace.selection.mode === "automatic" ? ` · automatically selected from ${trace.selection.checkedPages} calibrated sheets` : ""}${sheetsNotReadText(trace.selection) ? ` · ${sheetsNotReadText(trace.selection)}` : ""}`
@@ -371,6 +379,15 @@ export function LiveWireframeViewer({
     <>
       {trace && openingsNote(trace.scene.summary) && (
         <p role="note" className="live-wireframe-notice" data-testid="live-trace-openings">{openingsNote(trace.scene.summary)}</p>
+      )}
+      {trace && (
+        <OpeningTagReadout
+          rows={tagRows}
+          onShowOnPlan={(row) => {
+            const target = openingTagHighlight(row);
+            if (target) { setPlanHighlight(target); setViewMode("outlines"); }
+          }}
+        />
       )}
       {trace && dimensionCheckNote(trace.scene.summary) && (
         <p role="note" className="live-wireframe-notice" data-testid="live-trace-dimension-check">{dimensionCheckNote(trace.scene.summary)}</p>
@@ -635,7 +652,7 @@ export function LiveWireframeViewer({
           <h2>{running ? "Tracing your drawing" : "No source-linked model to show"}</h2>
           <p>
             {running
-              ? "The Python engine is finding a calibrated plan sheet and tracing its wall geometry."
+              ? planTraceProgressText(requestedPage, Boolean(floors)).detail
               : traceError
                 ? `The reason is in the message above.${drawingPage && drawingPage.pathCount === 0 ? "" : " Switch to 2D source lines to inspect what the engine could read."}`
                 : "The drawing produced no traceable plan geometry. Switch to 2D source lines to inspect what the engine could read."}
@@ -715,6 +732,7 @@ export function LiveWireframeViewer({
                       vectorEffect="non-scaling-stroke"
                     />
                   )}
+                  {trace && <OpeningTagPlanLabels rows={tagRows} page={drawingPage.page} pageWidthPt={drawingPage.widthPt} />}
                 </svg>
               )}
             </div>

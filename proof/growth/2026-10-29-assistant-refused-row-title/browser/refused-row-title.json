@@ -1,0 +1,249 @@
+{
+  "schema": "xray.assistant.refused-row-title/v1",
+  "baseUrl": "http://127.0.0.1:8133/",
+  "mode": "green",
+  "startedAt": "2026-10-29T12:28:48.622Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "f748ab8c6156cf1e9c2b576b381a4f38687c44b7",
+    "subject": "fix(assistant): a refused, failed or running tool row says what was attempted (\"Import a price book\"), not the done title (\"Imported a price book\")",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "while-the-prompt-waits-the-row-says-what-is-attempted",
+              "pass": true,
+              "text": "prompt \"The assistant wants to: Import a price book\" | row \"Import a price book\" | Import a price book\nWorking..."
+            },
+            {
+              "id": "one-prompt-only",
+              "pass": true,
+              "text": "[]"
+            },
+            {
+              "id": "the-completed-row-says-it-was-done",
+              "pass": true,
+              "text": "Imported a price book"
+            },
+            {
+              "id": "the-refused-row-says-what-was-attempted",
+              "pass": true,
+              "text": "title \"Import a price book\" | Import a price book\nSame price book import already done; not executed. This exact list was saved at price book library revision 1 and the library has not changed since. Read the price books to confirm what is there befo...\nin New project | revision 2"
+            },
+            {
+              "id": "one-book",
+              "pass": true,
+              "text": "1"
+            },
+            {
+              "id": "no-unexpected-browser-errors",
+              "pass": true,
+              "text": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "while-the-prompt-waits-the-row-says-what-is-attempted",
+              "pass": true,
+              "text": "prompt \"The assistant wants to: Import a price book\" | row \"Import a price book\" | Import a price book\nWorking..."
+            },
+            {
+              "id": "one-prompt-only",
+              "pass": true,
+              "text": "[]"
+            },
+            {
+              "id": "the-completed-row-says-it-was-done",
+              "pass": true,
+              "text": "Imported a price book"
+            },
+            {
+              "id": "the-refused-row-says-what-was-attempted",
+              "pass": true,
+              "text": "title \"Import a price book\" | Import a price book\nSame price book import already done; not executed. This exact list was saved at price book library revision 1 and the library has not changed since. Read the price books to confirm what is there befo...\nin New project | revision 2"
+            },
+            {
+              "id": "one-book",
+              "pass": true,
+              "text": "1"
+            },
+            {
+              "id": "no-unexpected-browser-errors",
+              "pass": true,
+              "text": ""
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "the permission prompt for the import, with the waiting row reading Import a price book",
+      "file": "runs/desktop-1280x800/01-waiting-row-says-import.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 136675,
+      "sha256": "97e86fbda9e32a22149d5aad0586acc26cf0e978e76ff363f557f81b6644b3b5"
+    },
+    {
+      "kind": "the done row reads Imported a price book; the refused repeat reads Import a price book beside the refusal",
+      "file": "runs/desktop-1280x800/02-refused-row-says-import.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 146603,
+      "sha256": "4af64d0eedcc0aa7c7797fcda5e39c9d54f25a3064c70be7cc3c1eeb6817d01f"
+    },
+    {
+      "kind": "the permission prompt for the import, with the waiting row reading Import a price book",
+      "file": "runs/tablet-834x1112/01-waiting-row-says-import.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 128371,
+      "sha256": "6a66c7009b9eba4cf430b0303c5e1f660c57d3f0837e75eaf6e7ea8100147e30"
+    },
+    {
+      "kind": "the done row reads Imported a price book; the refused repeat reads Import a price book beside the refusal",
+      "file": "runs/tablet-834x1112/02-refused-row-says-import.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 138862,
+      "sha256": "7902664e296178b4a042b31c7a7b6e110c5cf43edbd82c0e90d1660e66e55593"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "provider": "scripted stand-in behind /api/minimax-ai (no live model)",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "while-the-prompt-waits-the-row-says-what-is-attempted",
+          "pass": true,
+          "text": "prompt \"The assistant wants to: Import a price book\" | row \"Import a price book\" | Import a price book\nWorking..."
+        },
+        {
+          "id": "one-prompt-only",
+          "pass": true,
+          "text": "[]"
+        },
+        {
+          "id": "the-completed-row-says-it-was-done",
+          "pass": true,
+          "text": "Imported a price book"
+        },
+        {
+          "id": "the-refused-row-says-what-was-attempted",
+          "pass": true,
+          "text": "title \"Import a price book\" | Import a price book\nSame price book import already done; not executed. This exact list was saved at price book library revision 1 and the library has not changed since. Read the price books to confirm what is there befo...\nin New project | revision 2"
+        },
+        {
+          "id": "one-book",
+          "pass": true,
+          "text": "1"
+        },
+        {
+          "id": "no-unexpected-browser-errors",
+          "pass": true,
+          "text": ""
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "while-the-prompt-waits-the-row-says-what-is-attempted",
+          "pass": true,
+          "text": "prompt \"The assistant wants to: Import a price book\" | row \"Import a price book\" | Import a price book\nWorking..."
+        },
+        {
+          "id": "one-prompt-only",
+          "pass": true,
+          "text": "[]"
+        },
+        {
+          "id": "the-completed-row-says-it-was-done",
+          "pass": true,
+          "text": "Imported a price book"
+        },
+        {
+          "id": "the-refused-row-says-what-was-attempted",
+          "pass": true,
+          "text": "title \"Import a price book\" | Import a price book\nSame price book import already done; not executed. This exact list was saved at price book library revision 1 and the library has not changed since. Read the price books to confirm what is there befo...\nin New project | revision 2"
+        },
+        {
+          "id": "one-book",
+          "pass": true,
+          "text": "1"
+        },
+        {
+          "id": "no-unexpected-browser-errors",
+          "pass": true,
+          "text": ""
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-10-29T12:31:13.549Z"
+}

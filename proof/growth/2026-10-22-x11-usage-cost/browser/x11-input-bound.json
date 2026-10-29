@@ -1,0 +1,389 @@
+{
+  "schema": "xray.x11.input-bound/v1",
+  "baseUrl": "http://127.0.0.1:8133/",
+  "mode": "green",
+  "startedAt": "2026-10-29T13:31:43.877Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "1f4d9ed6bca5f4a32d302a57df465e4630c1d658",
+    "subject": "proof(pricing-rows): X-11 and X-12 point at the review-finding journeys (x11-input-bound, x12-journal-conflict, copied into their packages); X-11 recorded as partial (a request carrying images is not guaranteed), X-12 verified, with summary, code paths, red runs and limits for findings 10 and 7",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "the-probe-request-measured",
+              "pass": true,
+              "text": "old estimate 25,941; byte bound 188,605; worst byte-level count 104,205; sent with output limit 32768"
+            },
+            {
+              "id": "cap-a-is-saved",
+              "pass": true,
+              "text": "Stop a task at this many reported tokens\nChecked before each further request, using the tokens the provider has already reported for the task. Empty means no cap. 1,000 to 1,000,000,000.\n\nA task stops before its next request once the provider has reported 30,000 tokens for it. Applies to your next message."
+            },
+            {
+              "id": "task-a-the-provider-reported-total-is-within-the-cap",
+              "pass": true,
+              "text": "0 request(s) sent; reported 0 of the cap 30,000"
+            },
+            {
+              "id": "task-a-nothing-is-sent-the-byte-bound-does-not-fit",
+              "pass": true,
+              "text": "0 request(s); {\"cap\":30000,\"reportedTokens\":0,\"basis\":\"utf8-bytes\",\"inputTokens\":191238,\"images\":0,\"guaranteed\":true,\"modelRequestSent\":false}"
+            },
+            {
+              "id": "task-a-the-chat-says-why-and-on-what-basis",
+              "pass": true,
+              "text": "Stopped before the next provider request: this request's input is at most 191,238 tokens (its size in bytes, which a byte-level tokenizer never exceeds); with the 0 tokens the provider has already reported for this task, that leaves 0 of your cap of 30,000 for the answer, fewer than the 1,024 an answer needs. Nothing was sent. Raise the cap of 30,000 in Assistant settings > Execution limits, or start a smaller task."
+            },
+            {
+              "id": "cap-b-is-saved",
+              "pass": true,
+              "text": "Stop a task at this many reported tokens\nChecked before each further request, using the tokens the provider has already reported for the task. Empty means no cap. 1,000 to 1,000,000,000.\n\nA task stops before its next request once the provider has reported 202,000 tokens for it. Applies to your next message."
+            },
+            {
+              "id": "task-b-only-the-first-request-is-sent",
+              "pass": true,
+              "text": "1 request(s)"
+            },
+            {
+              "id": "task-b-even-a-byte-level-tokenizers-worst-count-plus-the-limit-fits",
+              "pass": true,
+              "text": "worst count 108,617 + output limit 8,982 = 117,599 <= cap 202,000"
+            },
+            {
+              "id": "task-b-the-bound-and-its-basis-are-in-the-task-record",
+              "pass": true,
+              "text": "{\"cap\":202000,\"reportedTokens\":0,\"basis\":\"utf8-bytes\",\"inputTokens\":193018,\"images\":0,\"guaranteed\":true,\"maxOutputTokens\":8982}"
+            },
+            {
+              "id": "task-b-the-provider-reported-total-is-within-the-cap",
+              "pass": true,
+              "text": "reported 117,599 (its count 108,617, every byte, + the whole answer 8,982) of the cap 202,000"
+            },
+            {
+              "id": "task-b-the-second-request-is-not-sent-and-the-record-says-why",
+              "pass": true,
+              "text": "{\"cap\":202000,\"reportedTokens\":117599,\"basis\":\"utf8-bytes\",\"inputTokens\":193252,\"images\":0,\"guaranteed\":true,\"modelRequestSent\":false}"
+            },
+            {
+              "id": "no-unexpected-browser-errors",
+              "pass": true,
+              "text": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "the-probe-request-measured",
+              "pass": true,
+              "text": "old estimate 25,938; byte bound 188,596; worst byte-level count 104,196; sent with output limit 32768"
+            },
+            {
+              "id": "cap-a-is-saved",
+              "pass": true,
+              "text": "Stop a task at this many reported tokens\nChecked before each further request, using the tokens the provider has already reported for the task. Empty means no cap. 1,000 to 1,000,000,000.\n\nA task stops before its next request once the provider has reported 30,000 tokens for it. Applies to your next message."
+            },
+            {
+              "id": "task-a-the-provider-reported-total-is-within-the-cap",
+              "pass": true,
+              "text": "0 request(s) sent; reported 0 of the cap 30,000"
+            },
+            {
+              "id": "task-a-nothing-is-sent-the-byte-bound-does-not-fit",
+              "pass": true,
+              "text": "0 request(s); {\"cap\":30000,\"reportedTokens\":0,\"basis\":\"utf8-bytes\",\"inputTokens\":191220,\"images\":0,\"guaranteed\":true,\"modelRequestSent\":false}"
+            },
+            {
+              "id": "task-a-the-chat-says-why-and-on-what-basis",
+              "pass": true,
+              "text": "Stopped before the next provider request: this request's input is at most 191,220 tokens (its size in bytes, which a byte-level tokenizer never exceeds); with the 0 tokens the provider has already reported for this task, that leaves 0 of your cap of 30,000 for the answer, fewer than the 1,024 an answer needs. Nothing was sent. Raise the cap of 30,000 in Assistant settings > Execution limits, or start a smaller task."
+            },
+            {
+              "id": "cap-b-is-saved",
+              "pass": true,
+              "text": "Stop a task at this many reported tokens\nChecked before each further request, using the tokens the provider has already reported for the task. Empty means no cap. 1,000 to 1,000,000,000.\n\nA task stops before its next request once the provider has reported 202,000 tokens for it. Applies to your next message."
+            },
+            {
+              "id": "task-b-only-the-first-request-is-sent",
+              "pass": true,
+              "text": "1 request(s)"
+            },
+            {
+              "id": "task-b-even-a-byte-level-tokenizers-worst-count-plus-the-limit-fits",
+              "pass": true,
+              "text": "worst count 108,590 + output limit 9,009 = 117,599 <= cap 202,000"
+            },
+            {
+              "id": "task-b-the-bound-and-its-basis-are-in-the-task-record",
+              "pass": true,
+              "text": "{\"cap\":202000,\"reportedTokens\":0,\"basis\":\"utf8-bytes\",\"inputTokens\":192991,\"images\":0,\"guaranteed\":true,\"maxOutputTokens\":9009}"
+            },
+            {
+              "id": "task-b-the-provider-reported-total-is-within-the-cap",
+              "pass": true,
+              "text": "reported 117,599 (its count 108,590, every byte, + the whole answer 9,009) of the cap 202,000"
+            },
+            {
+              "id": "task-b-the-second-request-is-not-sent-and-the-record-says-why",
+              "pass": true,
+              "text": "{\"cap\":202000,\"reportedTokens\":117599,\"basis\":\"utf8-bytes\",\"inputTokens\":193225,\"images\":0,\"guaranteed\":true,\"modelRequestSent\":false}"
+            },
+            {
+              "id": "no-unexpected-browser-errors",
+              "pass": true,
+              "text": ""
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "cap 30,000: the request's byte bound leaves no room for an answer, so nothing is sent and the chat says why",
+      "file": "runs/desktop-1280x800/01-cap-a-not-sent.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 196390,
+      "sha256": "8e8ad87afc66f7baf24b718db231325e43f3b6c333f12b2990b89323d0f33d7d"
+    },
+    {
+      "kind": "the cap set to 202,000, the byte bound of task A's request plus about 10,000",
+      "file": "runs/desktop-1280x800/02-cap-b-set.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 192302,
+      "sha256": "b517ae339b5e436c864eb2972c396bdb4cbb2763e02d4452e276bc8c6c6f1837"
+    },
+    {
+      "kind": "the first request was sent within the cap; the second would leave too little and is not sent",
+      "file": "runs/desktop-1280x800/03-cap-b-second-not-sent.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 197080,
+      "sha256": "c78689ce56add3e713565de0e004e15811d1ab85ccbfcde3c58b916d42ccca9f"
+    },
+    {
+      "kind": "cap 30,000: the request's byte bound leaves no room for an answer, so nothing is sent and the chat says why",
+      "file": "runs/tablet-834x1112/01-cap-a-not-sent.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 179143,
+      "sha256": "89ed067f197010f188a201fb1584d5b4e11e93ca32b95e4ca05a9f9a4e042247"
+    },
+    {
+      "kind": "the cap set to 202,000, the byte bound of task A's request plus about 10,000",
+      "file": "runs/tablet-834x1112/02-cap-b-set.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 173573,
+      "sha256": "7d44d8f2f5e51fdbb6ad53c1b97913056a4dbeab4dddfc31ec215e6f503e060d"
+    },
+    {
+      "kind": "the first request was sent within the cap; the second would leave too little and is not sent",
+      "file": "runs/tablet-834x1112/03-cap-b-second-not-sent.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 179851,
+      "sha256": "c988c76ecca1656bdb6efc9804bf20947ea9de49bee3083d8a207e1a5b7e0a02"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "provider": "scripted stand-in behind /api/minimax-ai (no live model): counts input as the app's old estimate + 1, writes the whole answer allowed",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "the-probe-request-measured",
+          "pass": true,
+          "text": "old estimate 25,941; byte bound 188,605; worst byte-level count 104,205; sent with output limit 32768"
+        },
+        {
+          "id": "cap-a-is-saved",
+          "pass": true,
+          "text": "Stop a task at this many reported tokens\nChecked before each further request, using the tokens the provider has already reported for the task. Empty means no cap. 1,000 to 1,000,000,000.\n\nA task stops before its next request once the provider has reported 30,000 tokens for it. Applies to your next message."
+        },
+        {
+          "id": "task-a-the-provider-reported-total-is-within-the-cap",
+          "pass": true,
+          "text": "0 request(s) sent; reported 0 of the cap 30,000"
+        },
+        {
+          "id": "task-a-nothing-is-sent-the-byte-bound-does-not-fit",
+          "pass": true,
+          "text": "0 request(s); {\"cap\":30000,\"reportedTokens\":0,\"basis\":\"utf8-bytes\",\"inputTokens\":191238,\"images\":0,\"guaranteed\":true,\"modelRequestSent\":false}"
+        },
+        {
+          "id": "task-a-the-chat-says-why-and-on-what-basis",
+          "pass": true,
+          "text": "Stopped before the next provider request: this request's input is at most 191,238 tokens (its size in bytes, which a byte-level tokenizer never exceeds); with the 0 tokens the provider has already reported for this task, that leaves 0 of your cap of 30,000 for the answer, fewer than the 1,024 an answer needs. Nothing was sent. Raise the cap of 30,000 in Assistant settings > Execution limits, or start a smaller task."
+        },
+        {
+          "id": "cap-b-is-saved",
+          "pass": true,
+          "text": "Stop a task at this many reported tokens\nChecked before each further request, using the tokens the provider has already reported for the task. Empty means no cap. 1,000 to 1,000,000,000.\n\nA task stops before its next request once the provider has reported 202,000 tokens for it. Applies to your next message."
+        },
+        {
+          "id": "task-b-only-the-first-request-is-sent",
+          "pass": true,
+          "text": "1 request(s)"
+        },
+        {
+          "id": "task-b-even-a-byte-level-tokenizers-worst-count-plus-the-limit-fits",
+          "pass": true,
+          "text": "worst count 108,617 + output limit 8,982 = 117,599 <= cap 202,000"
+        },
+        {
+          "id": "task-b-the-bound-and-its-basis-are-in-the-task-record",
+          "pass": true,
+          "text": "{\"cap\":202000,\"reportedTokens\":0,\"basis\":\"utf8-bytes\",\"inputTokens\":193018,\"images\":0,\"guaranteed\":true,\"maxOutputTokens\":8982}"
+        },
+        {
+          "id": "task-b-the-provider-reported-total-is-within-the-cap",
+          "pass": true,
+          "text": "reported 117,599 (its count 108,617, every byte, + the whole answer 8,982) of the cap 202,000"
+        },
+        {
+          "id": "task-b-the-second-request-is-not-sent-and-the-record-says-why",
+          "pass": true,
+          "text": "{\"cap\":202000,\"reportedTokens\":117599,\"basis\":\"utf8-bytes\",\"inputTokens\":193252,\"images\":0,\"guaranteed\":true,\"modelRequestSent\":false}"
+        },
+        {
+          "id": "no-unexpected-browser-errors",
+          "pass": true,
+          "text": ""
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "the-probe-request-measured",
+          "pass": true,
+          "text": "old estimate 25,938; byte bound 188,596; worst byte-level count 104,196; sent with output limit 32768"
+        },
+        {
+          "id": "cap-a-is-saved",
+          "pass": true,
+          "text": "Stop a task at this many reported tokens\nChecked before each further request, using the tokens the provider has already reported for the task. Empty means no cap. 1,000 to 1,000,000,000.\n\nA task stops before its next request once the provider has reported 30,000 tokens for it. Applies to your next message."
+        },
+        {
+          "id": "task-a-the-provider-reported-total-is-within-the-cap",
+          "pass": true,
+          "text": "0 request(s) sent; reported 0 of the cap 30,000"
+        },
+        {
+          "id": "task-a-nothing-is-sent-the-byte-bound-does-not-fit",
+          "pass": true,
+          "text": "0 request(s); {\"cap\":30000,\"reportedTokens\":0,\"basis\":\"utf8-bytes\",\"inputTokens\":191220,\"images\":0,\"guaranteed\":true,\"modelRequestSent\":false}"
+        },
+        {
+          "id": "task-a-the-chat-says-why-and-on-what-basis",
+          "pass": true,
+          "text": "Stopped before the next provider request: this request's input is at most 191,220 tokens (its size in bytes, which a byte-level tokenizer never exceeds); with the 0 tokens the provider has already reported for this task, that leaves 0 of your cap of 30,000 for the answer, fewer than the 1,024 an answer needs. Nothing was sent. Raise the cap of 30,000 in Assistant settings > Execution limits, or start a smaller task."
+        },
+        {
+          "id": "cap-b-is-saved",
+          "pass": true,
+          "text": "Stop a task at this many reported tokens\nChecked before each further request, using the tokens the provider has already reported for the task. Empty means no cap. 1,000 to 1,000,000,000.\n\nA task stops before its next request once the provider has reported 202,000 tokens for it. Applies to your next message."
+        },
+        {
+          "id": "task-b-only-the-first-request-is-sent",
+          "pass": true,
+          "text": "1 request(s)"
+        },
+        {
+          "id": "task-b-even-a-byte-level-tokenizers-worst-count-plus-the-limit-fits",
+          "pass": true,
+          "text": "worst count 108,590 + output limit 9,009 = 117,599 <= cap 202,000"
+        },
+        {
+          "id": "task-b-the-bound-and-its-basis-are-in-the-task-record",
+          "pass": true,
+          "text": "{\"cap\":202000,\"reportedTokens\":0,\"basis\":\"utf8-bytes\",\"inputTokens\":192991,\"images\":0,\"guaranteed\":true,\"maxOutputTokens\":9009}"
+        },
+        {
+          "id": "task-b-the-provider-reported-total-is-within-the-cap",
+          "pass": true,
+          "text": "reported 117,599 (its count 108,590, every byte, + the whole answer 9,009) of the cap 202,000"
+        },
+        {
+          "id": "task-b-the-second-request-is-not-sent-and-the-record-says-why",
+          "pass": true,
+          "text": "{\"cap\":202000,\"reportedTokens\":117599,\"basis\":\"utf8-bytes\",\"inputTokens\":193225,\"images\":0,\"guaranteed\":true,\"modelRequestSent\":false}"
+        },
+        {
+          "id": "no-unexpected-browser-errors",
+          "pass": true,
+          "text": ""
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-10-29T13:32:46.360Z"
+}

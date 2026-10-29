@@ -5,7 +5,9 @@ import { parseSourceBuilding } from "./sourceBuilding.ts";
 import { pdfTooBigForTracingText } from "./liveWireframe.ts";
 import { generatePlanTrace, PlanTraceNeedsScale, PlanTraceNeedsWallThickness, sourceBuildingToPresentationModel, windOutward } from "./planTrace.ts";
 import { SCALE_NEEDED_MESSAGE } from "./planTraceGate.ts";
+import { planTraceProgressText, planTraceRequestPage } from "./planTraceDiscovery.ts";
 import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 
 const bytes = new TextEncoder().encode("%PDF-plan-trace-test");
 const source: PlanBinary = {
@@ -344,4 +346,36 @@ test("a scene carries the sheet's dimension check only in its exact shape, and a
     scene.summary.dimensionCheck = bad;
     assert.throws(() => parseSourceBuilding(scene), /./, JSON.stringify(bad));
   }
+});
+
+test("the 3D trace asks for the plan to be found only on the first sheet of a drawing not traced yet here; a sheet the person chose is traced as it is", () => {
+  // A newly opened PDF lands on its first sheet, usually a cover: the calibrated sheets are checked and the plan chosen.
+  assert.equal(planTraceRequestPage(1, false, false), null);
+  // Ruffles page 20: the person went to page 20 and asked to see it in 3D. It is traced, not replaced by the sheet with the most walls (page 9).
+  assert.equal(planTraceRequestPage(20, false, false), 20);
+  assert.equal(planTraceRequestPage(2, false, false), 2);
+  // Once this drawing has been traced here, every page is the person's choice, page 1 included.
+  assert.equal(planTraceRequestPage(1, true, false), 1);
+  assert.equal(planTraceRequestPage(9, true, false), 9);
+  // Stacked floors name their own pages.
+  assert.equal(planTraceRequestPage(20, false, true), null);
+  assert.equal(planTraceRequestPage(1, true, true), null);
+});
+
+test("while it traces, the view says whether it is checking every calibrated sheet or tracing the sheet that was asked for", () => {
+  assert.match(planTraceProgressText(null, false).status, /^Checking drawing scales and tracing plan sheets/);
+  assert.match(planTraceProgressText(null, false).detail, /finding a calibrated plan sheet/);
+  assert.equal(planTraceProgressText(20, false).status, "Tracing sheet 20 with the local Python engine…");
+  assert.equal(planTraceProgressText(20, false).detail, "The Python engine is tracing the wall geometry of sheet 20.");
+  assert.match(planTraceProgressText(null, true).status, /floors you chose/);
+});
+
+test("the live viewer asks for the page planTraceRequestPage gives, says so while it works, and counts any answered trace, so a later page 1 is not replaced either", () => {
+  const viewer = readFileSync(new URL("./LiveWireframeViewer.tsx", import.meta.url), "utf8");
+  assert.match(viewer, /const requestPage = planTraceRequestPage\(page, autoDiscoveryForSource\.current === source\.sha256, Boolean\(floors\)\);/);
+  assert.match(viewer, /await generatePlanTrace\(\s*source,\s*requestPage,/);
+  assert.match(viewer, /const markDiscovered = \(\) => \{\s*if \(!controller\.signal\.aborted\) autoDiscoveryForSource\.current = source\.sha256;/);
+  assert.match(viewer, /planTraceProgressText\(requestedPage, Boolean\(floors\)\)\.status/);
+  assert.match(viewer, /planTraceProgressText\(requestedPage, Boolean\(floors\)\)\.detail/);
+  assert.doesNotMatch(viewer, /discover \|\| floors \? null : page/, "the old request checked every sheet on the first trace whatever page was open");
 });

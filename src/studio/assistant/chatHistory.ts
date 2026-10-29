@@ -16,7 +16,7 @@ const entrySchema = z.object({ id: z.string(), kind: z.enum(['user','assistant',
   executionOrigin:z.enum(['app-preflight','model']).optional(),
   projectName:z.string().optional(),projectRevision:z.number().int().positive().optional(),
   // X-12: the person rejected this applied design change and the app undid it; `told` once the model has been informed.
-  rejected: z.object({ at: z.string().datetime(), fromRevision: z.number().int().positive(), toRevision: z.number().int().positive(), told: z.boolean().optional(), recordedInTask: z.boolean().optional() }).strict().optional(),
+  rejected: z.object({ at: z.string().datetime(), fromRevision: z.number().int().positive(), toRevision: z.number().int().positive(), told: z.boolean().optional(), recordedInTask: z.boolean().optional(), journal: z.enum(['recorded', 'no-task', 'not-recorded', 'unreadable']).optional() }).strict().optional(),
 }).strict();
 // X-14: `changes` are the guarded actions (drawings, traces, backups, price imports) with the revision each left; `draws` is the
 // drawings-only form saved before 2026-10-29, still read (conversation.ts recordActions rewrites it as `changes`).

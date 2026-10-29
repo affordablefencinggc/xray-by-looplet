@@ -2300,6 +2300,10 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
             if tag['kind'] == 'door' and tag['heightMm'] is None:
                 note += (f'Head {gap["headMm"]:.0f} mm, ' + ('level with the door heights tagged on this sheet' if sheet_door_head is not None else 'the default head')
                          + ': the tag states no height.')
+            elif tag['kind'] == 'door' and tag['heightMm'] - gap['headMm'] > 0.5:
+                # A garage or shed door can be taller than the walls the model assumes: its head is drawn under their top, and the note says so instead of calling it the stated height.
+                note += (f'Head {gap["headMm"]:.0f} mm: the stated {tag["heightMm"]:.0f} mm is taller than the walls, which are drawn {float(wall_height_m) * 1000:.0f} mm high '
+                         '(a presentation assumption, not read from the sheet), so the head is drawn 100 mm below their top.')
             elif tag['kind'] == 'door':
                 note += f'Head {gap["headMm"]:.0f} mm, the stated door height.'
             else:
@@ -2330,7 +2334,12 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
         info = {'kind': gap['kind'], 'source': 'tag' if tag else 'arc' if gap['kind'] == 'door' else 'rule' if gap['kind'] == 'window' else 'none',
                 'widthMm': round(gap['widthMm'], 1), 'headMm': round(gap['headMm'], 1), 'sillMm': round(gap['sillMm'], 1)}
         if tag:
-            info.update({'statedWidthMm': tag['widthMm'], **({'statedHeightMm': tag['heightMm']} if tag['heightMm'] is not None else {}), 'tag': tag['text']})
+            info.update({'statedWidthMm': tag['widthMm'], **({'statedHeightMm': tag['heightMm']} if tag['heightMm'] is not None else {}), 'tag': tag['text'],
+                         # How the sheet said it (a printed size tag, a mark and its schedule row, or a drawing office's shorthand) and the code and the type that code usually
+                         # means, so the view can show each tag beside its opening.
+                         'tagForm': 'schedule' if tag.get('scheduled') else 'shorthand' if tag.get('shorthand') else 'printed',
+                         **({'tagCode': str(tag['code'])[:20]} if tag.get('code') else {}),
+                         **({'tagType': str(tag['type'])[:60]} if tag.get('type') else {})})
         objects.append({
             'id': f'opening-{index}', 'category': 'opening',
             'label': f'{gap["widthMm"]:.0f} mm opening',

@@ -1,0 +1,24 @@
+typecheck exit 0; build exit 0; full suite exit 0
+2026-10-22-x08-understandable-reversible: tests/plain-words-suite.log exit 0
+2026-10-22-x12-permission-reachability: tests/permission-suite.log exit 0
+2026-10-22-x13-automation-provenance: tests/provenance-suite.log exit 0
+2026-10-22-x14-integration-health: tests/conversation-suite.log exit 0
+x08-understandable-reversible: PASS (6 captures, source 05643554, changes "")
+x12-journal-conflict: PASS (4 captures, source 05643554, changes "")
+x13-automation-provenance: FAIL (0 captures, source 05643554, changes "")
+file:///C:/repos/xray-engine-b0/proof/growth/2026-10-22-az-pricing-rows/tools/refresh-proof.mjs:132
+    if (!ok) throw Error("browser proof failed for " + row.harness + NL + (result.stdout + result.stderr).split(NL).slice(-12).join(NL));
+                   ^
+
+Error: browser proof failed for x13-automation-provenance
+the instructions line is fully visible inside its scrolling parents
+
+false !== true
+     at file:///C:/repos/xray-engine-b0/proof/growth/2026-10-22-x13-automation-provenance/browser/x13-automation-provenance.mjs:174:12
+
+    at file:///C:/repos/xray-engine-b0/proof/growth/2026-10-22-az-pricing-rows/tools/refresh-proof.mjs:132:20
+    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)
+    at async node:internal/modules/esm/loader:643:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.19.0
