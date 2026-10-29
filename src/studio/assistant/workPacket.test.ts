@@ -398,7 +398,7 @@ test('the authority refusal is separable from the packet integrity checks', () =
     'recheck immutable source scope after attachment listing and durable checkpoint, before returning the model request');
   assert.ok(dispatchGuard >= 0, 'the governed runtime exposes a final source check at model dispatch');
   const chat = fs.readFileSync(new URL('./useAssistantChat.ts', import.meta.url), 'utf8');
-  const prepareAtCaller = chat.indexOf('const prepared = await governed!.prepare(request, readReportedTokenCap(localStorage));');
+  const prepareAtCaller = chat.indexOf('const prepared = await governed!.prepare(request, readReportedTokenCap(localStorage), { providerCounts: providerCountsInput(provider) });');
   const modelDispatchAtCaller = chat.indexOf('governed!.dispatchModelRequest(() => assistantTurn(prepared, signal, provider))', prepareAtCaller);
   assert.ok(prepareAtCaller >= 0 && modelDispatchAtCaller > prepareAtCaller,
     'the chat checks source scope synchronously at the provider handoff after asynchronous preparation');

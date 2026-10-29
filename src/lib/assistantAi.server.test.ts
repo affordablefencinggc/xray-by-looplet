@@ -208,3 +208,48 @@ test("a Gemini body that is not UTF-8 is not marked retryable; a dropped connect
   assert.equal((await outcome(async () => new Response(new Uint8Array([0x7b, 0xff, 0xfe, 0x7d]), { status: 200 })))?.retryable, false);
   assert.equal((await outcome(async () => { throw new TypeError("fetch failed"); }))?.retryable, true);
 });
+
+// Review finding 10 (X-11): under a usage cap the Gemini route asks Gemini to count the request's input before sending it, and the
+// answer may use only what the cap leaves after that count. Gemini's own count is the basis; it is returned with the response.
+const capped = (remainingTokens: number, extra: object = {}) => JSON.stringify({ ...request, execution: { maxRounds: 8, maxToolCalls: 8, maxOutputTokens: 32768, timeoutMs: 60000, contextTokens: 200000 }, usageCap: { remainingTokens }, ...extra });
+test("finding 10: with a cap, Gemini counts the input first and the answer may use only what the cap leaves after that count", async () => {
+  const calls: Array<{ url: string; body: any }> = [];
+  const result: any = await assistantAiTurn(capped(30_000), { env, fetcher: async (url, init) => {
+    const body = JSON.parse(String(init?.body)); calls.push({ url: String(url), body });
+    if (String(url).endsWith(":countTokens")) return Response.json({ totalTokens: 26_545 });
+    return Response.json({ candidates: [{ finishReason: "STOP", content: { role: "model", parts: [{ text: "Result" }] } }], usageMetadata: { totalTokenCount: 30_000, promptTokenCount: 26_545, candidatesTokenCount: 3_455 } });
+  } });
+  assert.deepEqual(calls.map((c) => c.url.split(":").at(-1)), ["countTokens", "generateContent"]);
+  const counted = calls[0].body.generateContentRequest, sent = calls[1].body;
+  assert.deepEqual(counted.contents, sent.contents, "the count is of the same contents that are sent");
+  assert.deepEqual(counted.systemInstruction.parts, sent.systemInstruction.parts.slice(0, -1), "and of the same system instruction; the limit sentence is a part of its own");
+  // The limit sentence is counted by its bytes at the largest value it can take (30,000), on top of Gemini's count.
+  const sentenceBytes = new TextEncoder().encode("Usage cap: the answer to this request may use at most 30,000 tokens.").length;
+  const input = 26_545 + sentenceBytes, max = 30_000 - input;
+  assert.equal(sent.generationConfig.maxOutputTokens, max);
+  assert.ok(26_545 + sentenceBytes + sent.generationConfig.maxOutputTokens <= 30_000);
+  assert.equal(sent.systemInstruction.parts.at(-1).text, `Usage cap: the answer to this request may use at most ${max.toLocaleString("en-US")} tokens.`);
+  assert.deepEqual(result.capBound, { basis: "provider-count", inputTokens: input, maxOutputTokens: max, images: 0, guaranteed: true });
+});
+
+test("finding 10: when Gemini's count leaves less than an answer needs, nothing is sent and the refusal says so in numbers", async () => {
+  const urls: string[] = [];
+  await assert.rejects(assistantAiTurn(capped(28_000), { env, fetcher: async (url) => { urls.push(String(url)); return Response.json({ totalTokens: 27_500 }); } }),
+    (error: any) => error.status === 409 && error.retryable === false && error.detail?.capRefusal?.basis === "provider-count"
+      && error.message.includes(`input is ${(27_500 + new TextEncoder().encode("Usage cap: the answer to this request may use at most 28,000 tokens.").length).toLocaleString("en-US")} tokens (the provider's own count)`) && /Nothing was sent\.$/.test(error.message));
+  assert.deepEqual(urls.map((u) => u.split(":").at(-1)), ["countTokens"]);
+});
+
+test("finding 10: if Gemini cannot count, the bound is the request's size in bytes, and that basis is returned", async () => {
+  const result: any = await assistantAiTurn(capped(300_000), { env, fetcher: async (url, init) => {
+    if (String(url).endsWith(":countTokens")) return new Response("busy", { status: 503 });
+    return reply();
+  } });
+  assert.equal(result.capBound.basis, "utf8-bytes");
+  assert.ok(result.capBound.inputTokens > 1024 && result.capBound.maxOutputTokens === Math.min(32_768, 300_000 - result.capBound.inputTokens));
+});
+
+test("finding 10: grounded web search adds input Gemini does not count beforehand, so that bound is not guaranteed", async () => {
+  const result: any = await assistantAiTurn(capped(300_000, { declarations: [], webSearch: true }), { env, fetcher: async (url) => String(url).endsWith(":countTokens") ? Response.json({ totalTokens: 900 }) : reply() });
+  assert.deepEqual([result.capBound.basis, result.capBound.guaranteed], ["provider-count", false]);
+});

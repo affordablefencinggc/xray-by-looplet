@@ -1,6 +1,6 @@
 import { readExecutionBudget } from './executionBudget';
 import { readReportedTokenCap } from './usageCost';
-import { readRetryCount, withProviderRetries, type RetryNotice } from './providerRetry';
+import { AssistantTransportError, readRetryCount, withProviderRetries, type RetryNotice } from './providerRetry';
 import { requestArchitectTool } from './architectBridge';
 import { latestRejectableChange, appliedDesignChange, rejectionNote, type RejectedMark } from './rejectChange';
 import { recordRejectionInJournal, rejectionRecordNote } from './rejectionJournal';
@@ -10,7 +10,7 @@ import { create } from 'zustand';
 import { browserSingleton } from '../browserSingleton';
 import { withProjectActivity } from '../projectActivity.ts';
 import { useStudio } from '../store';
-import { assistantTurn } from './transport';
+import { assistantTurn, providerCountsInput } from './transport';
 import { providerSupportsTool, useAssistantProvider } from './provider';
 import { callAssistantTool, getAssistantMcp } from './session';
 import { appendChatEvent, runConversation, recordActions, type ChatEvent, type ChatImage, type GuardedState } from './conversation';
@@ -224,15 +224,20 @@ export function useAssistantChat(jobId: string) {
         turn: async (request, signal) => {
           // X-11: the provider's own reported tokens for this task are checked against the operator's cap before every further request.
           await governed!.assertReportedCap(readReportedTokenCap(localStorage));
-          // X-11: and the request itself is bounded: its answer may use only what the cap leaves after its estimated input.
-          const prepared = await governed!.prepare(request, readReportedTokenCap(localStorage));
+          // X-11: and the request itself is bounded: its answer may use only what the cap leaves after its input, which is the provider's
+          // own count where the route asks for one before sending (web Gemini), otherwise its size in bytes (review finding 10).
+          const prepared = await governed!.prepare(request, readReportedTokenCap(localStorage), { providerCounts: providerCountsInput(provider) });
           // X-14: a provider outage is tried again a bounded number of times, each retry announced in the chat and saved in the task record.
           const response = await withProviderRetries({ retries: readRetryCount(localStorage), signal,
             send: () => governed!.dispatchModelRequest(() => assistantTurn(prepared, signal, provider)),
             onWait: async notice => {
               update(jobId, value => ({ ...value, notice: notice ? retryNoticeText(notice) : null }));
               if (notice) await governed!.noteProviderRetry(notice);
-            } });
+            } }).catch(async (error: unknown) => {
+              // A counting route that refused under the cap: the refusal and its basis go into the task record before the chat shows it.
+              if (error instanceof AssistantTransportError && error.capRefusal) await governed!.noteCapRefusal(error.capRefusal, error.message);
+              throw error;
+            });
           finalResponse = !response.content.parts.some(part=>part.functionCall);
           finalText = response.content.parts.filter(part=>!part.thought).map(part=>part.text||'').join('\n');
           await governed!.response(response);
