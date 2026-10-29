@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { takeoffItemSchema, type TakeoffItem } from "./domain.ts";
 import { takeoffEvidenceCsv, takeoffItemsCsv, updateTakeoffItem, type ItemTotal, type TakeoffMeasurement, type TakeoffTotals } from "./takeoffItems.ts";
 import {
-  classificationCells, classificationFor, classificationReport, classificationTree, itemClassificationState, orderedTree, readClassificationHierarchy,
+  classificationCells, classificationFor, classificationReport, classificationTree, classificationUse, itemClassificationState, orderedTree, readClassificationHierarchy,
   type ClassificationNode,
 } from "./takeoffClassification.ts";
 
@@ -131,4 +131,20 @@ test("T-15: both CSV exports carry the code and full path, mark the residue, and
   assert.deepEqual(tail(evidence.find(row => row[0] === "unassigned-total")!), ["", "(unclassified)"]);
   assert.ok(evidence.every(row => row.length === evidence[0].length));
   assert.equal(rows(takeoffEvidenceCsv(totals, { measurements: [], sourceLinks: new Map() }))[0].includes("ClassificationPath"), false);
+});
+
+// T-15 (2026-10-30): the worksheet must not remove a classification that takeoff items use. The takeoff side says, for each node,
+// which items are classified under it; the worksheet's host passes that in.
+test("T-15: the takeoff items classified under each node, by name, in the takeoff's order", () => {
+  const bound = (key: string) => classificationFor(classificationTree(NODES), HIERARCHY, key, NOW);
+  const use = classificationUse([
+    item("i1", "Boundary fence", "length", bound("k-b21")),
+    item("i2", "Slab", "area"),
+    item("i3", "Gate posts", "count", bound("k-b21")),
+    item("i4", "Footings", "count", bound("k-a")),
+    item("i5", "Old item", "length", { nodeKey: "k-gone", hierarchyId: "Synthetic elements", pathAtBinding: "Z Gone", boundAt: NOW }),
+  ]);
+  assert.deepEqual([...use.entries()], [["k-b21", ["Boundary fence", "Gate posts"]], ["k-a", ["Footings"]], ["k-gone", ["Old item"]]]);
+  assert.equal(use.has("k-b"), false, "a parent is not in use because its child is: the worksheet already refuses to remove a node with children");
+  assert.deepEqual([...classificationUse([]).entries()], []);
 });

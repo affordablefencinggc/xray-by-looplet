@@ -1,0 +1,42 @@
+# Break B-any-area-for-any-markup in src/studio/takeoffAreaBasis.ts
+# - measurements.find((measurement) => measurement.entityType === "area" && measurement.entityId === markupId)?.areaBasis
+# + measurements.find((measurement) => measurement.entityType === "area" /* BREAK B */)?.areaBasis
+
+▶ T-05: an area's basis line
+  ✔ says what the quantity rests on, a warning when it is not established (0.7624ms)
+  ✔ uses the same words as the Takeoff items list (0.4585ms)
+  ✖ is printed under a markup that is an area with a basis, and nowhere else (4.8897ms)
+✖ T-05: an area's basis line (6.9734ms)
+ℹ tests 3
+ℹ suites 1
+ℹ pass 2
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 111.8556
+
+✖ failing tests:
+
+test at src\studio\takeoffAreaBasis.test.ts:33:3
+✖ is printed under a markup that is an area with a basis, and nowhere else (4.8897ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + '<small class="markup-area-basis takeoff-muted" data-area-basis="plan">Plan area</small>'
+  - '<small class="markup-area-basis takeoff-warning" data-area-basis="not-established">Roof surface not established: the plan area is not the quantity</small>'
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/takeoffAreaBasis.test.ts:37:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '<small class="markup-area-basis takeoff-muted" data-area-basis="plan">Plan area</small>',
+    expected: '<small class="markup-area-basis takeoff-warning" data-area-basis="not-established">Roof surface not established: the plan area is not the quantity</small>',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

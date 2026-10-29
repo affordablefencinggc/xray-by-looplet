@@ -1,0 +1,72 @@
+# Break A-plan-area-says-nothing in src/studio/takeoffAreaBasis.ts
+# - if (basis.basis === "plan") return { kind: "plan", text: "Plan area", warning: false };
+# + if (basis.basis === "plan") return { kind: "plan", text: "", warning: false }; // BREAK A
+
+▶ T-05: an area's basis line
+  ✖ says what the quantity rests on, a warning when it is not established (1.7762ms)
+  ✔ uses the same words as the Takeoff items list (0.5908ms)
+  ✖ is printed under a markup that is an area with a basis, and nowhere else (3.6228ms)
+✖ T-05: an area's basis line (6.7758ms)
+ℹ tests 3
+ℹ suites 1
+ℹ pass 1
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 112.365
+
+✖ failing tests:
+
+test at src\studio\takeoffAreaBasis.test.ts:17:3
+✖ says what the quantity rests on, a warning when it is not established (1.7762ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+      kind: 'plan',
+  +   text: '',
+  -   text: 'Plan area',
+      warning: false
+    }
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/takeoffAreaBasis.test.ts:18:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at node:internal/test_runner/test:1867:71
+      at node:internal/per_context/primordials:504:82
+      at new Promise (<anonymous>)
+      at new SafePromise (node:internal/per_context/primordials:478:3)
+      at node:internal/per_context/primordials:504:9
+      at Array.map (<anonymous>) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { kind: 'plan', text: '', warning: false },
+    expected: { kind: 'plan', text: 'Plan area', warning: false },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\takeoffAreaBasis.test.ts:33:3
+✖ is printed under a markup that is an area with a basis, and nowhere else (3.6228ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + '<small class="markup-area-basis takeoff-muted" data-area-basis="plan"></small>'
+  - '<small class="markup-area-basis takeoff-muted" data-area-basis="plan">Plan area</small>'
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/takeoffAreaBasis.test.ts:36:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '<small class="markup-area-basis takeoff-muted" data-area-basis="plan"></small>',
+    expected: '<small class="markup-area-basis takeoff-muted" data-area-basis="plan">Plan area</small>',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

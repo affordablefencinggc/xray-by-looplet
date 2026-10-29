@@ -1,0 +1,308 @@
+{
+  "schema": "xray.t15.classification-in-use/v1",
+  "baseUrl": "http://127.0.0.1:8137/",
+  "mode": "green",
+  "startedAt": "2026-10-29T16:42:16.279Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "seed": {
+      "path": "proof/growth/2026-10-22-e08-e09-build-up/browser/seed-source.mjs",
+      "sha256": "37f374261b8300f4f0d1ec42fe4871afee09b7abca4cd22c3f5516244434c150"
+    }
+  },
+  "source": {
+    "commit": "1b721b251a318103ba7ebe8d47624289cf9a60e0",
+    "subject": "feat(T-15): the Quantity classification worksheet does not remove a classification that takeoff items use; the row names the items and where to reclassify them (the host passes which items use each node) # checkpoint: t15-in-use-h0",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "setup-seeded",
+              "pass": true,
+              "text": "[\"5\",\"4\"]"
+            },
+            {
+              "id": "before-any-takeoff-item-is-classified-B.2-and-B.3-can-be-removed",
+              "pass": true,
+              "text": ""
+            },
+            {
+              "id": "both-items-are-classified-B.2",
+              "pass": true,
+              "text": "[[\"External wall\",\"B Superstructure > B.2 External walls\"],[\"Partition\",\"B Superstructure > B.2 External walls\"]]"
+            },
+            {
+              "id": "Remove-for-B.2-is-refused-and-the-row-names-both-items",
+              "pass": true,
+              "text": "{\"b2Disabled\":true,\"b3Enabled\":true,\"notes\":[\"Takeoff items External wall and Partition use this classification. Reclassify them in Takeoff > Takeoff items before removing it.\"]}"
+            },
+            {
+              "id": "a-press-on-the-refused-button-removes-nothing",
+              "pass": true,
+              "text": "[\"B\",\"B.2\",\"B.3\"]"
+            },
+            {
+              "id": "with-no-item-on-it-B.2-can-be-removed-and-B.3-cannot",
+              "pass": true,
+              "text": "{\"b2Enabled\":true,\"b3Disabled\":true}"
+            },
+            {
+              "id": "B.2-removed-and-B.3-now-refused-naming-the-items",
+              "pass": true,
+              "text": "{\"codes\":[\"B\",\"B.3\"],\"notes\":[\"Takeoff items External wall and Partition use this classification. Reclassify them in Takeoff > Takeoff items before removing it.\"],\"b3Disabled\":true}"
+            },
+            {
+              "id": "after-a-reload-B.3-is-still-refused-and-the-items-keep-B.3",
+              "pass": true,
+              "text": "{\"notes\":[\"Takeoff items External wall and Partition use this classification. Reclassify them in Takeoff > Takeoff items before removing it.\"],\"disabled\":true,\"bound\":[[\"External wall\",\"B Superstructure > B.3 Internal walls\"],[\"Partition\",\"B Superstructure > B.3 Internal walls\"]]}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "setup-seeded",
+              "pass": true,
+              "text": "[\"5\",\"4\"]"
+            },
+            {
+              "id": "before-any-takeoff-item-is-classified-B.2-and-B.3-can-be-removed",
+              "pass": true,
+              "text": ""
+            },
+            {
+              "id": "both-items-are-classified-B.2",
+              "pass": true,
+              "text": "[[\"External wall\",\"B Superstructure > B.2 External walls\"],[\"Partition\",\"B Superstructure > B.2 External walls\"]]"
+            },
+            {
+              "id": "Remove-for-B.2-is-refused-and-the-row-names-both-items",
+              "pass": true,
+              "text": "{\"b2Disabled\":true,\"b3Enabled\":true,\"notes\":[\"Takeoff items External wall and Partition use this classification. Reclassify them in Takeoff > Takeoff items before removing it.\"]}"
+            },
+            {
+              "id": "a-press-on-the-refused-button-removes-nothing",
+              "pass": true,
+              "text": "[\"B\",\"B.2\",\"B.3\"]"
+            },
+            {
+              "id": "with-no-item-on-it-B.2-can-be-removed-and-B.3-cannot",
+              "pass": true,
+              "text": "{\"b2Enabled\":true,\"b3Disabled\":true}"
+            },
+            {
+              "id": "B.2-removed-and-B.3-now-refused-naming-the-items",
+              "pass": true,
+              "text": "{\"codes\":[\"B\",\"B.3\"],\"notes\":[\"Takeoff items External wall and Partition use this classification. Reclassify them in Takeoff > Takeoff items before removing it.\"],\"b3Disabled\":true}"
+            },
+            {
+              "id": "after-a-reload-B.3-is-still-refused-and-the-items-keep-B.3",
+              "pass": true,
+              "text": "{\"notes\":[\"Takeoff items External wall and Partition use this classification. Reclassify them in Takeoff > Takeoff items before removing it.\"],\"disabled\":true,\"bound\":[[\"External wall\",\"B Superstructure > B.3 Internal walls\"],[\"Partition\",\"B Superstructure > B.3 Internal walls\"]]}"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "the worksheet: B.2's Remove is refused and the row names External wall and Partition; B.3's Remove is offered",
+      "file": "runs/desktop-1280x800/01-b2-in-use.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 103086,
+      "sha256": "7ef4fae903badf936411dd8f33430b5d2cd113700c31af1a9a3ed24718e91143"
+    },
+    {
+      "kind": "B.2 removed with its own button once no item used it; B.3's Remove is now refused, naming both items",
+      "file": "runs/desktop-1280x800/02-b2-removed-b3-in-use.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 100244,
+      "sha256": "e11ffd809227106b40a4dc9734f721fc4d9363e55542161d729427f31e9a257f"
+    },
+    {
+      "kind": "after a reload: B.3's Remove is still refused and names both items",
+      "file": "runs/desktop-1280x800/03-after-reload.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 100206,
+      "sha256": "9c96688d980cd12e273528574aa9b263239a5dc1cf64e32cbf6badc210859aad"
+    },
+    {
+      "kind": "the worksheet: B.2's Remove is refused and the row names External wall and Partition; B.3's Remove is offered",
+      "file": "runs/tablet-834x1112/01-b2-in-use.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 52922,
+      "sha256": "5d454ca6ca7511750c228b96b181506ecb963a0d8f62a9c7beb5ec81d7edd86c"
+    },
+    {
+      "kind": "B.2 removed with its own button once no item used it; B.3's Remove is now refused, naming both items",
+      "file": "runs/tablet-834x1112/02-b2-removed-b3-in-use.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 61789,
+      "sha256": "5998d9b3ac949531b9bfe8c58be0485ef9eac37214ac064bcb89362c498bb54c"
+    },
+    {
+      "kind": "after a reload: B.3's Remove is still refused and names both items",
+      "file": "runs/tablet-834x1112/03-after-reload.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 61759,
+      "sha256": "43bfd21e9269c6b7f0e29c2470834c73cc02bbc5d7653d32dd5e062238ddecb2"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "setup-seeded",
+          "pass": true,
+          "text": "[\"5\",\"4\"]"
+        },
+        {
+          "id": "before-any-takeoff-item-is-classified-B.2-and-B.3-can-be-removed",
+          "pass": true,
+          "text": ""
+        },
+        {
+          "id": "both-items-are-classified-B.2",
+          "pass": true,
+          "text": "[[\"External wall\",\"B Superstructure > B.2 External walls\"],[\"Partition\",\"B Superstructure > B.2 External walls\"]]"
+        },
+        {
+          "id": "Remove-for-B.2-is-refused-and-the-row-names-both-items",
+          "pass": true,
+          "text": "{\"b2Disabled\":true,\"b3Enabled\":true,\"notes\":[\"Takeoff items External wall and Partition use this classification. Reclassify them in Takeoff > Takeoff items before removing it.\"]}"
+        },
+        {
+          "id": "a-press-on-the-refused-button-removes-nothing",
+          "pass": true,
+          "text": "[\"B\",\"B.2\",\"B.3\"]"
+        },
+        {
+          "id": "with-no-item-on-it-B.2-can-be-removed-and-B.3-cannot",
+          "pass": true,
+          "text": "{\"b2Enabled\":true,\"b3Disabled\":true}"
+        },
+        {
+          "id": "B.2-removed-and-B.3-now-refused-naming-the-items",
+          "pass": true,
+          "text": "{\"codes\":[\"B\",\"B.3\"],\"notes\":[\"Takeoff items External wall and Partition use this classification. Reclassify them in Takeoff > Takeoff items before removing it.\"],\"b3Disabled\":true}"
+        },
+        {
+          "id": "after-a-reload-B.3-is-still-refused-and-the-items-keep-B.3",
+          "pass": true,
+          "text": "{\"notes\":[\"Takeoff items External wall and Partition use this classification. Reclassify them in Takeoff > Takeoff items before removing it.\"],\"disabled\":true,\"bound\":[[\"External wall\",\"B Superstructure > B.3 Internal walls\"],[\"Partition\",\"B Superstructure > B.3 Internal walls\"]]}"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "setup-seeded",
+          "pass": true,
+          "text": "[\"5\",\"4\"]"
+        },
+        {
+          "id": "before-any-takeoff-item-is-classified-B.2-and-B.3-can-be-removed",
+          "pass": true,
+          "text": ""
+        },
+        {
+          "id": "both-items-are-classified-B.2",
+          "pass": true,
+          "text": "[[\"External wall\",\"B Superstructure > B.2 External walls\"],[\"Partition\",\"B Superstructure > B.2 External walls\"]]"
+        },
+        {
+          "id": "Remove-for-B.2-is-refused-and-the-row-names-both-items",
+          "pass": true,
+          "text": "{\"b2Disabled\":true,\"b3Enabled\":true,\"notes\":[\"Takeoff items External wall and Partition use this classification. Reclassify them in Takeoff > Takeoff items before removing it.\"]}"
+        },
+        {
+          "id": "a-press-on-the-refused-button-removes-nothing",
+          "pass": true,
+          "text": "[\"B\",\"B.2\",\"B.3\"]"
+        },
+        {
+          "id": "with-no-item-on-it-B.2-can-be-removed-and-B.3-cannot",
+          "pass": true,
+          "text": "{\"b2Enabled\":true,\"b3Disabled\":true}"
+        },
+        {
+          "id": "B.2-removed-and-B.3-now-refused-naming-the-items",
+          "pass": true,
+          "text": "{\"codes\":[\"B\",\"B.3\"],\"notes\":[\"Takeoff items External wall and Partition use this classification. Reclassify them in Takeoff > Takeoff items before removing it.\"],\"b3Disabled\":true}"
+        },
+        {
+          "id": "after-a-reload-B.3-is-still-refused-and-the-items-keep-B.3",
+          "pass": true,
+          "text": "{\"notes\":[\"Takeoff items External wall and Partition use this classification. Reclassify them in Takeoff > Takeoff items before removing it.\"],\"disabled\":true,\"bound\":[[\"External wall\",\"B Superstructure > B.3 Internal walls\"],[\"Partition\",\"B Superstructure > B.3 Internal walls\"]]}"
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-10-29T16:43:18.788Z"
+}
