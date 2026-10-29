@@ -13,7 +13,7 @@ import { ESTIMATE_SECTIONS, SectionJump } from "../SectionJump.tsx";
 import { describeSaveState, nextSaveState, type PriceBookSaveState } from "./priceBookSaveState.ts";
 import { Archive, Download, FileUp, Plus, RefreshCw } from "lucide-react";
 import { addPricedLine, appendPriceBookRevision, editPriceBook, parsePriceCsv, previewPriceRows, priceBookError,
-  priceCsvTemplate, priceImportSchema, priceLineAmount, priceRevisionCsv, pricedWorksheetCsv, pricedWorksheetTotals, readBrowserPriceBooks, removePricedLine,
+  priceCsvTemplate, priceImportSchema, priceLineAmount, priceRevisionCsv, pricedWorksheetCsv, pricedWorksheetTable, pricedWorksheetTotals, readBrowserPriceBooks, removePricedLine,
   resolvePricedLine, savePriceBooks, suggestPriceMapping, priceBookKey, priceConditionsText, PRICE_CSV_LIMIT,
   type CsvTable, type PriceBook, type PriceBookLibrary, type PriceBookSession, type PriceImport, type PriceMapping } from "./priceBooks.ts";
 import "./priceBooks.css";
@@ -40,6 +40,7 @@ import type { BomBuildRequest } from "../bomContract.ts";
 import { buildFencingStockPlan, type FencingStockPlan } from "../fencingStock.ts";
 import type { FencingStockRule } from "../fencingStockContract.ts";
 import { FencingStockPanel } from "../FencingStockPanel.tsx";
+import { tableXlsx, XLSX_MIME } from "../tabularXlsx.ts";
 import { isPackUnit, normalizeMaterialQuantity, type UnitNormalization } from "./unitNormalization.ts";
 
 /** Committed material-register lines offered to the worksheet; `current` is false once the takeoff changed after the build. */
@@ -51,6 +52,10 @@ type SourceFile = { fileName: string; sizeBytes: number; sha256: string } & ({ k
 type RateSelection = { bookId: string; revision: number; sourceLine: number };
 function download(text: string, name: string) {
   const url = URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8" }));
+  const link = document.createElement("a"); link.href = url; link.download = name; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+function downloadWorkbook(bytes: Uint8Array, name: string) {
+  const url = URL.createObjectURL(new Blob([new Uint8Array(bytes).buffer], { type: XLSX_MIME }));
   const link = document.createElement("a"); link.href = url; link.download = name; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 /** A long typed description gets a short fingerprint in its book name so two long descriptions never share a book; it is not shown on the worksheet. */
@@ -282,6 +287,7 @@ export function PriceBookPanel({ jobId, onSessionChange, bom: materialBom = null
           onUnlink={() => { try { void save(unlinkTakeoffLine(value, line.id), `${resolved.row.description} keeps its quantity and no longer follows the takeoff.`); } catch (error) { setNotice(priceBookError(error)); } }} />{line.bom ? <p className="price-help" data-bom-linked={line.bom.key}>{line.bom.normalization ? <>Material register {line.bom.commitRevision}: {line.bom.key}. Dimensional basis: {basis}</> : <>Material register {line.bom.commitRevision}: {line.bom.key} {line.bom.bomQuantity} {line.bom.unit} × {line.bom.factor ?? "?"}{line.bom.rounding === "up" ? ", rounded up" : ""}. Legacy factor has no saved dimensional basis; review and re-save the mapping.</>} Change or clear its mapping above to change this line.</p> : <details><summary>Remove this priced line</summary><p>This removes the worksheet line. The source price book remains.</p><button className="pill" disabled={disabled} onClick={() => { try { void save(removePricedLine(value, line.id), "Priced line removed; source rates preserved."); } catch (error) { setNotice(priceBookError(error)); } }}>Confirm remove priced line</button></details>}</article>;
       })}
       {!!value?.worksheet.length && <><button className="pill" onClick={() => { const csv = pricedWorksheetCsv(value); download(csv, "project-priced-worksheet.csv"); logExport("priced-worksheet-csv", value.jobId, "project-priced-worksheet.csv", value.revision, csv); }}><Download size={16} />Export priced worksheet CSV</button>
+        <button className="pill" onClick={() => { const workbook = tableXlsx([{ name: "Priced worksheet", table: pricedWorksheetTable(value) }]); downloadWorkbook(workbook, "project-priced-worksheet.xlsx"); logExport("priced-worksheet-xlsx", value.jobId, "project-priced-worksheet.xlsx", value.revision, new Uint8Array(workbook).buffer as ArrayBuffer); }}><Download size={16} />Export priced worksheet XLSX</button>
         <div className="price-review"><h3>Worksheet subtotals</h3>{pricedWorksheetTotals(value).map((total, i) => <p key={i}><strong>{total.currency} {total.amount}</strong> · {taxLabel(total.taxBasis)}{total.taxPercent !== null ? ` (${total.taxPercent}%)` : ""} · {total.count} {total.count === 1 ? "line" : "lines"}</p>)}<p className="price-help">Subtotals sum rounded line amounts. Different currencies, tax bases and amount precisions stay separate.</p></div></>}
       </section>
       {notice && <p className="price-notice" role="status" data-testid="price-notice-below-lines">{notice}</p>}
@@ -511,7 +517,7 @@ function QuoteDraftForm({ library, register, disabled, takeoffOffers = null, onS
       <button className="pill" disabled={working || !lastDraft} onClick={() => void openEmail("app")}>Email with my mail app</button>
     </div>
     {here && <p ref={hereRef} role={here.error ? "alert" : "status"} className={here.error ? "price-warning" : "price-help"} data-quote-message>{here.message}</p>}
-    <p className="price-help">Handover package: PDF, <code>-lines.csv</code> (one row per line: customer, reference, dates, item code, description, quantity, unit, rate, amount) and <code>.json</code> (schema xray.quote-handover/v1). Saving to a Dropbox, OneDrive or Google Drive folder lets that service sync the files. Email with Gmail opens Gmail's compose page in your browser; Email with my mail app uses your computer's default email app. Both fill in the subject and message; attach the PDF yourself.</p>
+    <p className="price-help">Handover package: PDF, <code>-lines.csv</code> and typed <code>-lines.xlsx</code> (one row per line: customer, reference, dates, item code, description, quantity, unit, rate, amount), plus <code>.json</code> (schema xray.quote-handover/v1). If material coverage is present, the package also includes CSV and XLSX copies. Saving to a Dropbox, OneDrive or Google Drive folder lets that service sync the files. Email with Gmail opens Gmail's compose page in your browser; Email with my mail app uses your computer's default email app. Both fill in the subject and message; attach the PDF yourself.</p>
   </details>
   {!!issued.length && <details ref={issuedBox} className="price-review" aria-label="Issued quotes" open><summary>Issued quotes ({issued.length})</summary>
     <label>Saved issue<select aria-label="Saved quote issue" value={selected?.issue.id ?? ""} onChange={e => setSelectedIssue(e.target.value)}>

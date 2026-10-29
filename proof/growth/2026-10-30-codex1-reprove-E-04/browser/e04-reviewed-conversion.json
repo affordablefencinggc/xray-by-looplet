@@ -1,0 +1,158 @@
+{
+  "schema": "xray.e04.reviewed-conversion/v1",
+  "baseUrl": "http://127.0.0.1:8136/",
+  "startedAt": "2026-10-29T19:29:37.998Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "aud": {
+      "path": "proof/growth/2026-10-22-e04-reviewed-conversion/fixtures/e04-aud.csv",
+      "sha256": "6845d82001988743d7807c4f69151fb57dda0ad65ce3872573b618ed361e0ea3"
+    },
+    "usd": {
+      "path": "proof/growth/2026-10-22-e04-reviewed-conversion/fixtures/e04-usd.csv",
+      "sha256": "440e9861ed492ad7b6e0f5353fd80a2b13baf4c634c9f0711e64217e2e68ad73"
+    }
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "jobId": "job-485a3d1e-398e-4dc2-ac3b-6c63732c2403",
+      "saved": {
+        "blocked": false,
+        "error": null,
+        "revision": 5,
+        "lines": 2,
+        "conversions": [
+          {
+            "from": "USD",
+            "to": "AUD",
+            "rate": "1.5",
+            "source": "Synthetic treasury sheet 2026-10-22",
+            "effectiveDate": "2026-10-22",
+            "reviewedBy": "QA reviewer"
+          }
+        ]
+      },
+      "removed": {
+        "blocked": false,
+        "error": null,
+        "revision": 6,
+        "lines": 2,
+        "conversions": []
+      },
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "jobId": "job-92813241-94c1-4ec0-b063-6417a41d3cf0",
+      "saved": {
+        "blocked": false,
+        "error": null,
+        "revision": 5,
+        "lines": 2,
+        "conversions": [
+          {
+            "from": "USD",
+            "to": "AUD",
+            "rate": "1.5",
+            "source": "Synthetic treasury sheet 2026-10-22",
+            "effectiveDate": "2026-10-22",
+            "reviewedBy": "QA reviewer"
+          }
+        ]
+      },
+      "removed": {
+        "blocked": false,
+        "error": null,
+        "revision": 6,
+        "lines": 2,
+        "conversions": []
+      },
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "AUD and USD totals separate with no reviewed conversion",
+      "file": "runs/desktop-1280x800/01-separated-no-conversion.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 126592,
+      "sha256": "d99a3c12e912e27137ae1322af8c4338f3a9d5f7e1ac8d7fe94409a11e6d9faf"
+    },
+    {
+      "kind": "reviewed USD to AUD conversion applied and kept after reload",
+      "file": "runs/desktop-1280x800/02-converted-after-reload.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 128659,
+      "sha256": "7f88fd0ae5116815352a5cfa2cdc02ec214951a0327a628d56a842c2e211d4fa"
+    },
+    {
+      "kind": "after removing the conversion the currencies are separate again",
+      "file": "runs/desktop-1280x800/03-after-removal.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 126591,
+      "sha256": "cb5e509a9c59df3adb013eec3e72bcadf347551a827258c5482a35bb00ff17a6"
+    },
+    {
+      "kind": "AUD and USD totals separate with no reviewed conversion",
+      "file": "runs/tablet-834x1112/01-separated-no-conversion.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 98534,
+      "sha256": "81271e6c4265866d23e83791f6a01248a9376b6bcbcae34c2b835f8b88a75a0c"
+    },
+    {
+      "kind": "reviewed USD to AUD conversion applied and kept after reload",
+      "file": "runs/tablet-834x1112/02-converted-after-reload.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 101535,
+      "sha256": "2bd3aa45078b8b5f070b892481f6e758b1c0d99cef003a7c79f02fb241870e23"
+    },
+    {
+      "kind": "after removing the conversion the currencies are separate again",
+      "file": "runs/tablet-834x1112/03-after-removal.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 98694,
+      "sha256": "6d543ef2dfba53c8909325adaee0c91c54e7736456596e7936fd726666167685"
+    }
+  ],
+  "browserErrors": [],
+  "result": "PASS",
+  "source": {
+    "commit": "c6f26bfe2a41b232723e5cec924eba11367e45e1",
+    "subject": "feat(i-09): export typed tabular XLSX workbooks",
+    "changes": ""
+  },
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "finishedAt": "2026-10-29T19:30:09.435Z"
+}

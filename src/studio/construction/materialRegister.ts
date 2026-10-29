@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { tableCsv, type Table } from "../tabular.ts";
 
 const positive = z.number().finite().min(.000001).max(1e9).nullable();
 export const materialLineSchema = z.object({
@@ -67,17 +68,28 @@ export function materialRegisterTotals(lines: MaterialLine[]) {
   };
 }
 export const MATERIAL_UNITS = { each: "each", m: "m", m2: "m²", m3: "m³", kg: "kg" } as const;
-export function materialRegisterCsv(lines: MaterialLine[], context: { projectId: string; sourceSha256: string }): string {
-  const cell = (value: unknown) => {
-    let text = value === null || value === undefined ? "" : String(value);
-    // Spreadsheet programs must treat user descriptions as data, not formulas.
-    if (/^[\s]*[=+@'-]/.test(text)) text = `'${text}`;
-    return `"${text.replaceAll('"', '""')}"`;
-  };
-  const headers = ["Stock code", "Description", "Stock quantity", "Unit", "Units per package", "Package length m", "Package width m", "Package height m", "Package count", "Capacity of counted packages", "Storage m3", "Specified kg", "Weight basis", "Calculated weight kg", "Source reference", "Revision", "Project", "Drawing SHA-256", "Text encoding"];
-  return "\uFEFF" + [headers, ...lines.map(line => {
+export function materialRegisterTable(lines: MaterialLine[], context: { projectId: string; sourceSha256: string }): Table {
+  const columns: Table["columns"] = [
+    { header: "Stock code", type: "text" }, { header: "Description", type: "text" },
+    { header: "Stock quantity", type: "number", unit: "in Unit column" }, { header: "Unit", type: "text" },
+    { header: "Units per package", type: "number" }, { header: "Package length", type: "number", unit: "m" },
+    { header: "Package width", type: "number", unit: "m" }, { header: "Package height", type: "number", unit: "m" },
+    { header: "Package count", type: "integer" }, { header: "Capacity of counted packages", type: "number", unit: "in Unit column" },
+    { header: "Storage", type: "number", unit: "m3" }, { header: "Specified weight", type: "number", unit: "kg" },
+    { header: "Weight basis", type: "text" }, { header: "Calculated weight", type: "number", unit: "kg" },
+    { header: "Source reference", type: "text" }, { header: "Revision", type: "integer" },
+    { header: "Project", type: "text" }, { header: "Drawing SHA-256", type: "text" }, { header: "Text encoding", type: "text" },
+  ];
+  const rows = lines.map(line => {
     const t = materialLineTotals(line);
     return [line.stockCode, line.description, line.quantity, line.unit, line.unitsPerPackage, line.lengthM, line.widthM, line.heightM,
-      t.packageCount, t.packageCapacityQuantity, t.volumeM3, line.specifiedWeightKg, line.weightBasis, t.weightKg, line.reference, line.revision, context.projectId, context.sourceSha256, "xray-apostrophe/v1"];
-  })].map(row => row.map(cell).join(",")).join("\r\n") + "\r\n";
+      t.packageCount, t.packageCapacityQuantity, t.volumeM3, line.specifiedWeightKg, line.weightBasis, t.weightKg, line.reference, line.revision, context.projectId, context.sourceSha256, "typed-string-cells/v1"];
+  });
+  return { columns, rows };
+}
+
+export function materialRegisterCsv(lines: MaterialLine[], context: { projectId: string; sourceSha256: string }): string {
+  const table = materialRegisterTable(lines, context);
+  table.rows.forEach(row => { row[18] = "xray-apostrophe/v1"; });
+  return tableCsv(table);
 }

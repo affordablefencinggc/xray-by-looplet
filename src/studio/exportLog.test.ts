@@ -42,12 +42,26 @@ test("status: current while the revision is unchanged, out of date once it moves
 });
 
 test("every export kind has a basis, and the log is capped", async () => {
-  assert.deepEqual(Object.values(EXPORT_BASIS).sort(), ["design", "design", "design", "design", "design", "electrical-drafts", "electrical-drafts", "electrical-drafts", "electrical-drafts", "price-books", "project", "project", "project"]);
+  assert.deepEqual(Object.values(EXPORT_BASIS).sort(), ["design", "design", "design", "design", "design", "electrical-drafts", "electrical-drafts", "electrical-drafts", "electrical-drafts", "price-books", "price-books", "project", "project", "project", "project", "project"]);
   const s = store();
   for (let i = 0; i < EXPORT_LOG_LIMIT + 5; i++) await recordExport(s, "job-1", { kind: "evidence-manifest", filename: "e.json", revision: i, data: "x" + i });
   const log = readExportLog(s, "job-1");
   assert.equal(log.length, EXPORT_LOG_LIMIT);
   assert.equal(log[0].revision, EXPORT_LOG_LIMIT + 4);
+});
+
+test("XLSX downloads record their exact bytes under the worksheet or project revision", async () => {
+  const s = store(), workbookBytes = new Uint8Array([0x50, 0x4b, 0x03, 0x04, 1, 2, 3]);
+  const data = workbookBytes.buffer as ArrayBuffer;
+  assert.equal(await recordExport(s, "job-1", { kind: "takeoff-summary-xlsx", filename: "takeoff.xlsx", revision: 9, data }), true);
+  assert.equal(await recordExport(s, "job-1", { kind: "takeoff-evidence-xlsx", filename: "evidence.xlsx", revision: 9, data }), true);
+  assert.equal(await recordExport(s, "job-1", { kind: "priced-worksheet-xlsx", filename: "priced.xlsx", revision: 4, data }), true);
+  const log = readExportLog(s, "job-1");
+  assert.deepEqual(log.map(item => [item.kind, item.basis, item.revision]), [
+    ["priced-worksheet-xlsx", "price-books", 4], ["takeoff-evidence-xlsx", "project", 9], ["takeoff-summary-xlsx", "project", 9],
+  ]);
+  const digest = await sha256OfBytes(data);
+  assert.ok(log.every(item => item.sha256 === digest.sha256 && item.bytes === workbookBytes.length));
 });
 
 test("DXF, DWG, IFC and GeoJSON exports are logged against the design revision and go out of date when the design moves on", async () => {
@@ -103,13 +117,16 @@ test("hostile or foreign log bytes read as empty without writing, and are kept a
 test("the export sites log through the shared helper, and Evidence & exports lists them", () => {
   const read = (p: string) => readFileSync(new URL(p, import.meta.url), "utf8");
   assert.match(read("./TakeoffItemsPanel.tsx"), /logExport\("takeoff-summary-csv"/);
+  assert.match(read("./TakeoffItemsPanel.tsx"), /logExport\("takeoff-summary-xlsx"/);
   assert.match(read("./TakeoffItemsPanel.tsx"), /logExport\("takeoff-evidence-csv"/);
+  assert.match(read("./TakeoffItemsPanel.tsx"), /logExport\("takeoff-evidence-xlsx"/);
   assert.match(read("./Studio.tsx"), /logExport\("evidence-manifest"/);
   assert.match(read("./Studio.tsx"), /<ExportLogPanel \/>/);
   assert.match(read("./Studio.tsx"), /handover: \{ electrical: electricalHandover \}/);
   assert.match(read("./architect/ArchitectSheets.tsx"), /logExport\("sheet-pdf"/);
   for (const kind of ["architect-dxf", "architect-dwg", "architect-ifc", "architect-geojson"]) assert.match(read("./architect/ArchitectCadExchange.tsx"), new RegExp(`logExport\\("${kind}"`));
   assert.match(read("./pricing/PriceBookPanel.tsx"), /logExport\("priced-worksheet-csv"/);
+  assert.match(read("./pricing/PriceBookPanel.tsx"), /logExport\("priced-worksheet-xlsx"/);
   for (const kind of ["electrical-summary-html", "electrical-summary-csv", "electrical-summary-json"]) assert.match(read("./industries/electrical/ElectricalSummaryExport.tsx"), new RegExp(`download\\("${kind}"`));
   assert.match(read("./Studio.tsx"), /logExport\("electrical-summary-manifest"/);
   assert.match(read("./industries/electrical/ElectricalSummaryExport.tsx"), /Print electrical summary/);
