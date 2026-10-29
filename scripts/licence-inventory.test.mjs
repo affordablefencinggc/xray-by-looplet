@@ -1,7 +1,7 @@
 // Z-05: the third-party inventory counts what the app ships and carries every notice; a package that cannot be accounted for is named.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -92,9 +92,36 @@ test("Z-05 licence expressions: an OR needs one reviewed choice, an AND needs ev
   assert.equal(licenceReviewed(null), false);
 });
 
-test("Z-05 the notices shipped in public/ are current for this repository's lockfile and node_modules", () => {
+test("Z-05 every file served from public/ is accounted for: our own, a third-party group with its licence, or named under Needs review", () => {
+  const root = fixtureRoot();
+  try {
+    const put = (path, body = "x") => { mkdirSync(join(root, path, ".."), { recursive: true }); writeFileSync(join(root, path), body); };
+    put("public/favicon.svg");
+    put("public/pdfjs/wasm/openjpeg.wasm"); put("public/pdfjs/wasm/LICENSE_OPENJPEG", "OpenJPEG licence text");
+    put("public/assets/walkthrough/arms.glb"); put("public/assets/walkthrough/LICENSE.txt", "CC0 declaration of the arms rig");
+    put("public/models/crown-wharf/source.pdf"); put("public/models/crown-wharf/README.md");
+    put("public/stray/unknown.bin");
+    const inventory = buildInventory(root);
+    assert.deepEqual(inventory.assets.map((a) => [a.dir, a.files.length, a.notices]), [
+      ["public/pdfjs", 2, ["public/pdfjs/wasm/LICENSE_OPENJPEG"]],
+      ["public/assets/walkthrough", 2, ["public/assets/walkthrough/LICENSE.txt"]],
+    ]);
+    assert.ok(inventory.problems.some((p) => /^public\/models\/crown-wharf\/: .*\(2 files\): .*no redistribution licence/.test(p)), inventory.problems.join("\n"));
+    assert.ok(inventory.problems.includes("public/stray/unknown.bin: served from public/ and not accounted for (our own, a third-party group with its licence, or named for review)"));
+    assert.ok(!inventory.problems.some((p) => p.startsWith("public/favicon.svg")), "our own files are not problems");
+    const text = renderNotices(root, inventory);
+    assert.match(text, /\[public\/assets\/walkthrough\/LICENSE\.txt\]\nCC0 declaration of the arms rig/);
+    assert.match(text, /== Files served from public\/ ==\n/);
+    assert.match(text, /public\/favicon\.svg \| made for X-Ray \| 1 file/);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test("Z-05 the notices shipped in public/ are current for this repository's lockfile, node_modules and public/, and nothing in public/ is unaccounted for", () => {
   const script = fileURLToPath(new URL("./licence-inventory.mjs", import.meta.url));
   const result = spawnSync(process.execPath, [script, "--check"], { encoding: "utf8" });
   assert.equal(result.status, 0, result.stdout + result.stderr);
-  assert.match(result.stdout, /Third-party notices current: \d+ packages, 2 asset groups, 0 needing review\./);
+  assert.match(result.stdout, /Third-party notices current: \d+ packages, 3 asset groups, \d+ needing review\./);
+  const inventory = JSON.parse(readFileSync(fileURLToPath(new URL("../public/third-party-inventory.json", import.meta.url)), "utf8"));
+  assert.deepEqual(inventory.problems.filter((p) => /not accounted for/.test(p)), []);
+  assert.deepEqual(inventory.problems.filter((p) => !p.startsWith("public/")), [], "every package is accounted for");
 });

@@ -8,9 +8,10 @@
  * What is counted:
  * - every package package-lock.json installs as a production dependency (not dev). An optional platform package that is not installed on
  *   this machine (another operating system's binary) is listed as such with its lockfile licence, and has no notice text here;
- * - the third-party files copied into public/ and served as they are: pdf.js's decoders and fonts (public/pdfjs) and Tesseract's OCR
- *   engine and English model (public/ocr), each with the licence files that sit beside them.
- * A licence outside the reviewed list, or a package that needs its notice carried and has no licence file, is listed under "Needs review".
+ * - every file under public/, which is served as it is: made for X-Ray, a third-party group with the licence files beside it (pdf.js's
+ *   decoders and fonts, Tesseract's OCR engine and model, the CC0 walkthrough arms), or named for review (PUBLIC_RULES).
+ * A licence outside the reviewed list, a package that needs its notice carried and has no licence file, a public/ group named for review
+ * and a public/ file no rule accounts for are listed under "Needs review".
  * The desktop app's Rust crates and its bundled CAD engine are not in this web inventory (named at the end of the notices file).
  */
 import { createHash } from "node:crypto";
@@ -64,18 +65,50 @@ export function productionPackages(lock, root) {
   return out.sort((a, b) => a.path.localeCompare(b.path));
 }
 
-/** The third-party files served from public/ as they are, with the licence files beside them. */
-export function publicAssets(root) {
-  const groups = [
-    { id: "pdfjs", dir: "public/pdfjs", component: "pdf.js decoders, colour profiles and standard fonts (copied from pdfjs-dist)", licence: "Apache-2.0 (pdf.js); see each licence file for the bundled decoders and fonts" },
-    { id: "ocr", dir: "public/ocr", component: "Tesseract OCR engine, tesseract.js worker and English model eng.traineddata", licence: "Apache-2.0" },
-  ];
-  return groups.filter((group) => existsSync(join(root, group.dir))).map((group) => {
-    const files = [];
-    const walk = (dir) => { for (const name of readdirSync(dir).sort()) { const path = join(dir, name); if (statSync(path).isDirectory()) walk(path); else files.push(path); } };
-    walk(join(root, group.dir));
-    return { ...group, files: files.map((file) => relative(root, file).split("\\").join("/")), notices: files.filter((file) => /licen[cs]e/i.test(file.split(/[\\/]/).pop())).map((file) => relative(root, file).split("\\").join("/")) };
-  });
+const NOT_RECORDED = "where it came from and any permission to redistribute it are not recorded in the repository";
+/**
+ * Every file under public/ is served as it is, so each one is accounted for by the first rule whose prefix it starts with (a folder ends
+ * in "/"): made for X-Ray ("own"), a third-party group with its licence files beside it ("third-party"), or named under Needs review
+ * ("review", with the reason). A file no rule covers is itself listed under Needs review.
+ */
+export const PUBLIC_RULES = [
+  { id: "pdfjs", prefix: "public/pdfjs/", kind: "third-party", component: "pdf.js decoders, colour profiles and standard fonts (copied from pdfjs-dist)", licence: "Apache-2.0 (pdf.js); see each licence file for the bundled decoders and fonts" },
+  { id: "ocr", prefix: "public/ocr/", kind: "third-party", component: "Tesseract OCR engine, tesseract.js worker and English model eng.traineddata", licence: "Apache-2.0" },
+  { id: "walkthrough", prefix: "public/assets/walkthrough/", kind: "third-party", component: "PSX First Person Arms by Drillimpact (arms.glb, distributed unchanged)", licence: "CC0-1.0 (the creator's public declaration, recorded in LICENSE.txt)" },
+  { prefix: "public/models/caroline/", kind: "review", component: "the Caroline drawing set (source.pdf and page images) and the review model made from it", reason: NOT_RECORDED },
+  { prefix: "public/models/crown-wharf/", kind: "review", component: "the Crown Wharf Block A4 structural drawings (source.pdf and page images) and the review model made from them", reason: "its README says the documents remain their authors' and no redistribution licence is asserted" },
+  { prefix: "public/models/ruffles/", kind: "review", component: "the Ruffles drawing set (source.pdf and page images) and the review model made from it", reason: NOT_RECORDED },
+  { prefix: "public/sources/thornton-connection-trial/", kind: "review", component: "the Thornton structural drawing and extracts used by the connection trial", reason: NOT_RECORDED },
+  { prefix: "public/sources/thornton-materials/", kind: "review", component: "the Thornton drawing set (architecture, civil, electrical, fire and others) and the materials library made from it", reason: NOT_RECORDED },
+  { prefix: "public/images/promo/", kind: "review", component: "promotional images and renders", reason: "where they came from is not recorded in the repository" },
+  { prefix: "public/__grok/", kind: "review", component: "install-page images and styles from the Grok hosting environment, including the Grok logo", reason: "no licence is recorded, and the logo is another company's mark" },
+  { prefix: "public/X-Ray-by-Looplet-Setup.exe", kind: "review", component: "the X-Ray desktop installer", reason: "the components it bundles (Rust crates in src-tauri/Cargo.lock; the CAD engine, whose notices are in engine/cad/THIRD-PARTY-NOTICES.txt) are not in this web inventory" },
+  ...["public/favicon.svg", "public/icon-192.png", "public/icon-512.png", "public/looplet-mark", "public/og.jpg", "public/mindmap-topdown.html", "public/xray-model-pipeline.html",
+    "public/xray-promo-a4.", "public/xray-sw.js", "public/industry-coverage/", "public/examples/", "public/models/designed/"].map((prefix) => ({ prefix, kind: "own" })),
+];
+/** The two files this script writes describe the rest and are not counted in it. */
+const GENERATED = new Set(["public/third-party-notices.txt", "public/third-party-inventory.json"]);
+
+/** Every file under public/ (forward-slash paths from the root), with the rule that accounts for it, or none. */
+export function publicFiles(root) {
+  const files = [];
+  const walk = (dir) => { for (const name of readdirSync(dir).sort()) { const path = join(dir, name); if (statSync(path).isDirectory()) walk(path); else files.push(relative(root, path).split("\\").join("/")); } };
+  if (existsSync(join(root, "public"))) walk(join(root, "public"));
+  return files.filter((path) => !GENERATED.has(path)).map((path) => ({ path, rule: PUBLIC_RULES.find((rule) => path.startsWith(rule.prefix)) ?? null }));
+}
+
+/** The third-party groups served from public/ as they are, with the licence files beside them. */
+export function publicAssets(root, files = publicFiles(root)) {
+  return PUBLIC_RULES.filter((rule) => rule.kind === "third-party").map((rule) => {
+    const mine = files.filter((file) => file.rule === rule).map((file) => file.path);
+    return { id: rule.id, dir: rule.prefix.replace(/\/$/, ""), component: rule.component, licence: rule.licence, files: mine, notices: mine.filter((file) => /licen[cs]e/i.test(file.split("/").pop())) };
+  }).filter((asset) => asset.files.length);
+}
+
+/** Each rule that matched a file, with its file count, in rule order; then the files no rule covers. */
+export function publicSummary(files) {
+  const rules = PUBLIC_RULES.map((rule) => ({ prefix: rule.prefix, kind: rule.kind, component: rule.component, reason: rule.reason, files: files.filter((file) => file.rule === rule).length })).filter((rule) => rule.files);
+  return { rules, unaccounted: files.filter((file) => !file.rule).map((file) => file.path) };
 }
 
 export const MIT_TEXT = `Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
@@ -127,7 +160,9 @@ export function buildInventory(root) {
   const packages = productionPackages(lock, root);
   // A package whose only licence files are those of libraries it vendors still needs its own notice.
   for (const pkg of packages) if ((pkg.installed || pkg.platform) && !pkg.notices.some((file) => !file.includes("/"))) pkg.fallback = fallbackNotice(pkg, lock, root);
-  const assets = publicAssets(root);
+  const served = publicFiles(root);
+  const assets = publicAssets(root, served);
+  const publicServed = publicSummary(served);
   const problems = [];
   for (const pkg of packages) {
     if (!pkg.installed && !pkg.platform) problems.push(`${pkg.name}@${pkg.version}: a production package that is not installed, so its notice could not be read`);
@@ -138,13 +173,15 @@ export function buildInventory(root) {
       problems.push(`${pkg.name}@${pkg.version}: ${pkg.licence} asks for its notice to be carried; the package has no licence file${pkg.fallback ? " (its README licence section is included)" : ""}`);
   }
   for (const asset of assets) if (!asset.notices.length && asset.id !== "ocr") problems.push(`${asset.dir}: no licence file beside the files`);
-  return { lockfileSha256: createHash("sha256").update(lockRaw).digest("hex"), packages, assets, problems };
+  for (const rule of publicServed.rules) if (rule.kind === "review") problems.push(`${rule.prefix}: ${rule.component} (${rule.files} ${rule.files === 1 ? "file" : "files"}): ${rule.reason}`);
+  for (const path of publicServed.unaccounted) problems.push(`${path}: served from public/ and not accounted for (our own, a third-party group with its licence, or named for review)`);
+  return { lockfileSha256: createHash("sha256").update(lockRaw).digest("hex"), packages, assets, publicServed, problems };
 }
 
 export function renderNotices(root, inventory) {
   const lines = ["X-Ray by Looplet: third-party software notices", "",
     "This file lists every third-party package and file the X-Ray web app ships, with its version and licence, followed by the licence and",
-    "notice texts those packages carry. It is generated from package-lock.json and node_modules by scripts/licence-inventory.mjs.",
+    "notice texts those packages carry. It is generated from package-lock.json, node_modules and the files in public/ by scripts/licence-inventory.mjs.",
     `package-lock.json SHA-256: ${inventory.lockfileSha256}`, "",
     `Packages: ${inventory.packages.length} production packages, of which ${inventory.packages.filter((p) => p.platform).length} are optional platform packages described from the lockfile (each operating system installs its own).`, ""];
   if (inventory.problems.length) { lines.push("Needs review:"); for (const problem of inventory.problems) lines.push("- " + problem); lines.push(""); }
@@ -165,6 +202,10 @@ export function renderNotices(root, inventory) {
     lines.push("", `---- ${asset.dir}: ${asset.component} (${asset.licence})`);
     for (const file of asset.notices) { lines.push(`[${file}]`); lines.push(readFileSync(join(root, file), "utf8").replace(/\r\n/g, "\n").trimEnd()); }
   }
+  const kindLabel = { own: "made for X-Ray", "third-party": "third-party, licence and notices above", review: "needs review (see the top of this file)" };
+  lines.push("", "== Files served from public/ ==");
+  for (const rule of inventory.publicServed.rules) lines.push(`${rule.prefix} | ${kindLabel[rule.kind]} | ${rule.files} ${rule.files === 1 ? "file" : "files"}`);
+  for (const path of inventory.publicServed.unaccounted) lines.push(`${path} | NOT ACCOUNTED FOR`);
   lines.push("", "== Not in this web inventory ==",
     "The desktop (Tauri) build also ships Rust crates listed in src-tauri/Cargo.lock and a bundled CAD engine for DWG exchange; their notices are not part of this file.",
     "Fonts loaded from Google Fonts at run time are served by Google and are not shipped with the app.", "");
@@ -179,7 +220,8 @@ if (isMain) {
   const json = JSON.stringify({ schema: "xray.third-party-inventory/v1", lockfileSha256: inventory.lockfileSha256,
     packages: inventory.packages.map(({ name, version, licence, installed, platform, notices, fallback }) => ({ name, version, licence, installed, platform, notices,
       ...(fallback ? { noticeFrom: fallback.source === "parent" ? "the package that installs it: " + fallback.parent : fallback.source === "readme" ? "README licence section" + (licence === "MIT" ? " and the standard MIT text" : "") : "the standard MIT text" } : {}) })),
-    assets: inventory.assets.map(({ dir, component, licence, files, notices }) => ({ dir, component, licence, files: files.length, notices })), problems: inventory.problems }, null, 2) + "\n";
+    assets: inventory.assets.map(({ dir, component, licence, files, notices }) => ({ dir, component, licence, files: files.length, notices })),
+    publicFiles: inventory.publicServed, problems: inventory.problems }, null, 2) + "\n";
   const targets = [["public/third-party-notices.txt", text], ["public/third-party-inventory.json", json]];
   if (process.argv.includes("--check")) {
     const stale = targets.filter(([file, body]) => !existsSync(join(root, file)) || readFileSync(join(root, file), "utf8").replace(/\r\n/g, "\n") !== body);
