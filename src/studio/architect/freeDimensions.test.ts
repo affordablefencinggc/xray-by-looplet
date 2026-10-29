@@ -4,6 +4,10 @@ import { demonstration, emptyProject, newWall, removeEntity, revise, validatePro
 import { primitives } from "./drawing.ts";
 import { deleteSelection, previewDelete } from "./batchEdit.ts";
 import { wallDeletionEffects } from "./editingFeedback.ts";
+import { authoredSheets } from "./authoredSheetSet.ts";
+import { recordDrawingIssue } from "./issueHistory.ts";
+import { reviewIssueSet } from "./issueSet.ts";
+import { issuedDrawing } from "./issuedDrawing.ts";
 import { anchorAt, describeAnchor, detachAnchors, dimensionsFollowing, followAnchors, resolveAnchor, type AnchorGeometry, type Followable } from "./dimensionAnchors.ts";
 
 // C-12: a free-standing linear dimension between two picked points: stored, validated, drawn with its measured length, and removable.
@@ -235,6 +239,22 @@ test("C-12: deleting an element takes the dimensions that follow it and nothing 
   assert.ok(!preview.items.some((i) => i.id === "fd-fixed"), "and not the fixed one");
   assert.equal(wallDeletionEffects(v, wall.id)!.dimensions, 1 + 2, "the confirmation counts the dimension the wall hosts and the two that follow it");
   assert.equal(wallDeletionEffects(v, other.id)!.dimensions, 1 + 1, "and for the other wall the one that follows its start (it hosts one too)");
+});
+
+test("C-12: a drawing recreated from a saved issue keeps a following dimension at the reading it was issued with, though the live wall has since moved", () => {
+  const base = demonstration("c12-issued"), wall = base.walls[0];
+  const issued = validateProject({ ...base, address: "Issued address", designRevision: "A", freeDimensions: [{ id: FD, revision: 1, levelId: base.levels[0].id, a: [0, 0], b: [9000, 0], offset: 650, aRef: { id: wall.id, end: "a" }, bRef: { id: wall.id, end: "b" } }] });
+  const sheetId = authoredSheets(issued).activeId;
+  const recorded = recordDrawingIssue(issued, reviewIssueSet(issued, [sheetId], "Tender"), new Date("2026-10-29T00:00:00Z"), () => "issue-c12");
+  const later = structuredClone(recorded);
+  later.walls[0].b = [9500, 0];
+  const live = revise(recorded, later);
+  assert.deepEqual(live.freeDimensions![0].b, [9500, 0], "the live dimension followed the live wall");
+  assert.equal(readingOf(live), "9500");
+  const recreated = issuedDrawing(live.issues![0], sheetId);
+  assert.deepEqual(recreated.freeDimensions![0].b, [9000, 0], "the issued drawing still has the issued point");
+  assert.equal(readingOf(recreated), "9000", "and reads 9000");
+  assert.deepEqual((recreated.freeDimensions![0] as { bRef?: unknown }).bRef, { id: wall.id, end: "b" }, "the frozen copy keeps the reference, and follows the issued wall, not the live one");
 });
 
 test("C-12: stopping a dimension following keeps its points, and the next edit of the wall leaves it where it was", () => {
