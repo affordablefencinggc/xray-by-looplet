@@ -168,7 +168,9 @@ test("an unsealed quote keeps today's PDF text exactly (golden generated from th
   const gd = { from: "QA Fencing Co", customer: "QA customer", siteAddress: "Synthetic site", reference: "Q-GOLD-1", validDays: 30, notes: "Synthetic golden." };
   const when = new Date("2027-01-05T10:00:00.000Z");
   const draft = buildQuoteDraft(lib, gd, null, when), issued = issueQuote(lib, gd, null, when, gid).issuedQuotes![0];
-  assert.deepEqual(await pdfText(await quoteDraftPdf(draft)), golden.draft);
+  // Draft quote total (decision a): a draft prints the composed estimate the review shows. golden.draft was updated on purpose for it; golden.issued is unchanged.
+  const { composeEstimate } = await import("./estimateComposition.ts");
+  assert.deepEqual(await pdfText(await quoteDraftPdf(draft, composeEstimate(lib, null))), golden.draft);
   assert.deepEqual(await pdfText(await quoteDraftPdf(issued)), golden.issued);
 });
 
@@ -219,4 +221,33 @@ test("draft quote total: a sealed quote PDF is byte for byte the PDF made at 059
   const { readFileSync } = await import("node:fs");
   const golden = JSON.parse(readFileSync(new URL("./fixtures/sealed-quote-pdf-bytes.golden.json", import.meta.url), "utf8")) as { sha256: Record<string, string> };
   assert.deepEqual(await sealedPdfHashes(), golden.sha256);
+});
+
+test("draft quote total: the draft PDF prints the composed breakdown and the same total as the review and the sealed quote", async () => {
+  const { breakdownRows, composeEstimate } = await import("./estimateComposition.ts");
+  const { buildQuoteDraft, quoteDraftPdf } = await import("./quotePdf.ts");
+  const { addPreliminary } = await import("./preliminaries.ts");
+  let lib = full();
+  lib = addPreliminary(lib, { label: "Site establishment", kind: "fixed", currency: "AUD", taxBasis: "exclusive", taxPercent: 10, amount: "500.00", source: "Synthetic", notInMeasuredRates: true }, makeId, "2027-01-02T00:00:00.000Z");
+  const estimate = composeEstimate(lib, "AUD"), group = estimate.groups[0];
+  const draft = buildQuoteDraft(lib, details("Q-DRAFT-TOTAL"), null, now);
+  const text = (await pdfText(await quoteDraftPdf(draft, estimate))).join(" ");
+  const printed = (label: string) => label.replace(/^(Subtotal|Total) [A-Z]{3}$/, "$1");
+  assert.ok(text.includes("Estimate - draft, not yet approved"), "the breakdown is headed as a draft");
+  for (const row of breakdownRows(group).rows.filter(r => !/^[+-]?0+(\.0+)?$/.test(r.amount))) {
+    assert.ok(text.includes(printed(row.label)), "missing " + row.label); assert.ok(text.includes(`${row.currency ?? "AUD"} ${row.amount}`), "missing " + row.amount);
+  }
+  const flat = (value: string) => value.split(" ").filter(Boolean).join(" ");
+  assert.ok(flat(text).includes(`Total AUD ${group.total}`), "the draft total is the composed total");
+  assert.ok(!text.includes("Subtotal (") && !text.includes("Total with tax"), "the measured-line totals are not printed as the quote's total");
+  assert.ok(!text.includes("Approved estimate"), "a draft is not called approved");
+  const sealed = issueQuote(lib, details("Q-DRAFT-TOTAL-SEALED"), null, now, makeId, seal()).issuedQuotes!.at(-1)!;
+  assert.equal(sealed.seal!.composed.groups[0].total, group.total, "the sealed total is the draft total");
+  assert.ok(flat((await pdfText(await quoteDraftPdf(sealed))).join(" ")).includes(`Total AUD ${group.total}`), "the sealed PDF prints the same total");
+});
+
+test("draft quote total: the Estimate panel hands the review's composed estimate to the draft PDF; an issued quote keeps its own", async () => {
+  const { readFileSync } = await import("node:fs");
+  const panel = readFileSync(new URL("./PriceBookPanel.tsx", import.meta.url), "utf8");
+  assert.match(panel, /await quoteDraftPdf\(draft, snapshot \? null : composeEstimate\(library, sealCurrency \|\| null\)\)/);
 });
