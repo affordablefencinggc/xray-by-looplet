@@ -1,0 +1,273 @@
+{
+  "schema": "xray.d11.ocr-scanned-sheets/v1",
+  "baseUrl": "http://127.0.0.1:8139/",
+  "mode": "red",
+  "startedAt": "2026-10-28T16:06:02.085Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "pdf": {
+      "path": "proof/growth/2026-10-29-d11-ocr-scanned-sheets/fixtures/synthetic-scanned-3-page.pdf",
+      "sha256": "2bb3a511e9e5736310e5cec5ef0bebe5c8653d855a817f04eda95abdc89e23d9"
+    }
+  },
+  "source": {
+    "commit": "406af25cbe53487a1ef5fac0621c27b462e8b2f5",
+    "subject": "proof(d-11): a red run with no suggestion on page 2 goes on to the next viewport # checkpoint: d11-ocr-harness-3",
+    "changes": "M src/studio/sheetSuggestionsPdf.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "synthetic scanned three-page set",
+          "steps": [
+            {
+              "id": "three-generic-sheets-before",
+              "pass": true,
+              "text": "Sheet 1, Sheet 2, Sheet 3"
+            },
+            {
+              "id": "page-1-suggestion-is-from-the-page-text",
+              "pass": true,
+              "text": "page 1 reads: Suggested name from the page text (not confirmed): GROUND FLOOR PLAN Accept Edit first Ignore"
+            },
+            {
+              "id": "page-2-scan-is-read-by-ocr-and-labelled-with-its-confidence",
+              "pass": false,
+              "text": "page 2 reads: No suggested name: no text found on this page."
+            },
+            {
+              "id": "page-3-scan-without-lettering-offers-nothing",
+              "pass": false,
+              "text": "page 3 reads: No suggested name: no text found on this page."
+            },
+            {
+              "id": "the-summary-counts-the-ocr-suggestion-and-renames-nothing",
+              "pass": false,
+              "text": "status: 1 of 3 pages have a suggested name: 1 from their printed text, 0 read by OCR from a scanned page image. 2 more pages have no text and were not read by OCR (at most 20 pages are read at a time). Nothing was renamed. (0.9 s)"
+            },
+            {
+              "id": "names-are-unchanged-after-suggesting",
+              "pass": true,
+              "text": "Sheet 1, Sheet 2, Sheet 3"
+            },
+            {
+              "id": "accept-renames-page-2-to-the-ocr-text",
+              "pass": false,
+              "text": "page 2 offers no Accept: there is no suggestion to accept"
+            },
+            {
+              "id": "the-ocr-loads-only-from-this-app",
+              "pass": false,
+              "text": "OCR requests to this app: []; to other hosts: []"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "model": "synthetic scanned three-page set",
+          "steps": [
+            {
+              "id": "three-generic-sheets-before",
+              "pass": true,
+              "text": "Sheet 1, Sheet 2, Sheet 3"
+            },
+            {
+              "id": "page-1-suggestion-is-from-the-page-text",
+              "pass": true,
+              "text": "page 1 reads: Suggested name from the page text (not confirmed): GROUND FLOOR PLAN Accept Edit first Ignore"
+            },
+            {
+              "id": "page-2-scan-is-read-by-ocr-and-labelled-with-its-confidence",
+              "pass": false,
+              "text": "page 2 reads: No suggested name: no text found on this page."
+            },
+            {
+              "id": "page-3-scan-without-lettering-offers-nothing",
+              "pass": false,
+              "text": "page 3 reads: No suggested name: no text found on this page."
+            },
+            {
+              "id": "the-summary-counts-the-ocr-suggestion-and-renames-nothing",
+              "pass": false,
+              "text": "status: 1 of 3 pages have a suggested name: 1 from their printed text, 0 read by OCR from a scanned page image. 2 more pages have no text and were not read by OCR (at most 20 pages are read at a time). Nothing was renamed. (1.1 s)"
+            },
+            {
+              "id": "names-are-unchanged-after-suggesting",
+              "pass": true,
+              "text": "Sheet 1, Sheet 2, Sheet 3"
+            },
+            {
+              "id": "accept-renames-page-2-to-the-ocr-text",
+              "pass": false,
+              "text": "page 2 offers no Accept: there is no suggestion to accept"
+            },
+            {
+              "id": "the-ocr-loads-only-from-this-app",
+              "pass": false,
+              "text": "OCR requests to this app: []; to other hosts: []"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "Page 1 from its text, page 2 read by OCR with its confidence, page 3 nothing",
+      "file": "runs-red-ocr-off/desktop-1280x800/01-suggestions.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 83289,
+      "sha256": "16951c58cace59decbbec36a01a8e130c7f6874b8f050bf5e4627cc970427ce0"
+    },
+    {
+      "kind": "Page 1 from its text, page 2 read by OCR with its confidence, page 3 nothing",
+      "file": "runs-red-ocr-off/tablet-834x1112/01-suggestions.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 100914,
+      "sha256": "73c44ad371df210359e71abcfedb7582c0801d9b0aa767b1479629223d5bfe68"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "synthetic scanned three-page set",
+      "steps": [
+        {
+          "id": "three-generic-sheets-before",
+          "pass": true,
+          "text": "Sheet 1, Sheet 2, Sheet 3"
+        },
+        {
+          "id": "page-1-suggestion-is-from-the-page-text",
+          "pass": true,
+          "text": "page 1 reads: Suggested name from the page text (not confirmed): GROUND FLOOR PLAN Accept Edit first Ignore"
+        },
+        {
+          "id": "page-2-scan-is-read-by-ocr-and-labelled-with-its-confidence",
+          "pass": false,
+          "text": "page 2 reads: No suggested name: no text found on this page."
+        },
+        {
+          "id": "page-3-scan-without-lettering-offers-nothing",
+          "pass": false,
+          "text": "page 3 reads: No suggested name: no text found on this page."
+        },
+        {
+          "id": "the-summary-counts-the-ocr-suggestion-and-renames-nothing",
+          "pass": false,
+          "text": "status: 1 of 3 pages have a suggested name: 1 from their printed text, 0 read by OCR from a scanned page image. 2 more pages have no text and were not read by OCR (at most 20 pages are read at a time). Nothing was renamed. (0.9 s)"
+        },
+        {
+          "id": "names-are-unchanged-after-suggesting",
+          "pass": true,
+          "text": "Sheet 1, Sheet 2, Sheet 3"
+        },
+        {
+          "id": "accept-renames-page-2-to-the-ocr-text",
+          "pass": false,
+          "text": "page 2 offers no Accept: there is no suggestion to accept"
+        },
+        {
+          "id": "the-ocr-loads-only-from-this-app",
+          "pass": false,
+          "text": "OCR requests to this app: []; to other hosts: []"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "model": "synthetic scanned three-page set",
+      "steps": [
+        {
+          "id": "three-generic-sheets-before",
+          "pass": true,
+          "text": "Sheet 1, Sheet 2, Sheet 3"
+        },
+        {
+          "id": "page-1-suggestion-is-from-the-page-text",
+          "pass": true,
+          "text": "page 1 reads: Suggested name from the page text (not confirmed): GROUND FLOOR PLAN Accept Edit first Ignore"
+        },
+        {
+          "id": "page-2-scan-is-read-by-ocr-and-labelled-with-its-confidence",
+          "pass": false,
+          "text": "page 2 reads: No suggested name: no text found on this page."
+        },
+        {
+          "id": "page-3-scan-without-lettering-offers-nothing",
+          "pass": false,
+          "text": "page 3 reads: No suggested name: no text found on this page."
+        },
+        {
+          "id": "the-summary-counts-the-ocr-suggestion-and-renames-nothing",
+          "pass": false,
+          "text": "status: 1 of 3 pages have a suggested name: 1 from their printed text, 0 read by OCR from a scanned page image. 2 more pages have no text and were not read by OCR (at most 20 pages are read at a time). Nothing was renamed. (1.1 s)"
+        },
+        {
+          "id": "names-are-unchanged-after-suggesting",
+          "pass": true,
+          "text": "Sheet 1, Sheet 2, Sheet 3"
+        },
+        {
+          "id": "accept-renames-page-2-to-the-ocr-text",
+          "pass": false,
+          "text": "page 2 offers no Accept: there is no suggestion to accept"
+        },
+        {
+          "id": "the-ocr-loads-only-from-this-app",
+          "pass": false,
+          "text": "OCR requests to this app: []; to other hosts: []"
+        }
+      ]
+    }
+  ],
+  "failure": "10 checks failed, e.g. desktop-1280x800: page-2-scan-is-read-by-ocr-and-labelled-with-its-confidence | desktop-1280x800: page-3-scan-without-lettering-offers-nothing | desktop-1280x800: the-summary-counts-the-ocr-suggestion-and-renames-nothing",
+  "finishedAt": "2026-10-28T16:06:29.692Z"
+}
