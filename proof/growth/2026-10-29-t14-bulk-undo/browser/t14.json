@@ -1,0 +1,388 @@
+{
+  "schema": "xray.t14.bulk-undo/v1",
+  "baseUrl": "http://127.0.0.1:8125/",
+  "mode": "green",
+  "startedAt": "2026-10-29T09:49:00.196Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "seed": {
+      "path": "proof/growth/2026-10-22-e08-e09-build-up/browser/seed-source.mjs",
+      "sha256": "37f374261b8300f4f0d1ec42fe4871afee09b7abca4cd22c3f5516244434c150"
+    }
+  },
+  "source": {
+    "commit": "62237c34a5ce17426822f4cb9674ae54ca37a4e0",
+    "subject": "fix(t14): the measurement choose box sits in the Measurement cell, so the fixed column widths stay on their columns; render test for it # checkpoint: t14-h0-layout",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "setup-seeded",
+              "pass": true,
+              "text": "5 m and 4 m runs; worksheet hierarchy B > B.2, B.3"
+            },
+            {
+              "id": "the-preview-lists-every-measurement-and-total",
+              "pass": true,
+              "text": "[[\"Measured wall A (5.00 m): not assigned -> External wall\",\"Measured wall B (4.00 m): not assigned -> External wall\"],[\"External wall: 0.00 m -> 9.00 m\"]]"
+            },
+            {
+              "id": "previewing-changes-nothing",
+              "pass": true,
+              "text": "{\"items\":[[\"External wall\",null],[\"Partition\",null]],\"assignments\":[]}"
+            },
+            {
+              "id": "applied-as-one-step",
+              "pass": true,
+              "text": "{\"items\":[[\"External wall\",null],[\"Partition\",null]],\"assignments\":[\"External wall\",\"External wall\"]} | Last change: Assigned 2 measurements to \"External wall\".\nUndo last takeoff change | qty 9.00"
+            },
+            {
+              "id": "one-undo-restores-every-assignment",
+              "pass": true,
+              "text": "{\"items\":[[\"External wall\",null],[\"Partition\",null]],\"assignments\":[]} | qty 0.00"
+            },
+            {
+              "id": "the-measurement-rows-read-not-assigned",
+              "pass": true,
+              "text": "[\"Not assigned\",\"Not assigned\"]"
+            },
+            {
+              "id": "ctrl-y-redoes-the-batch",
+              "pass": true,
+              "text": "{\"items\":[[\"External wall\",null],[\"Partition\",null]],\"assignments\":[\"External wall\",\"External wall\"]}"
+            },
+            {
+              "id": "the-classify-preview-lists-each-item",
+              "pass": true,
+              "text": "[\"External wall: Not classified -> B Superstructure > B.2 External walls\",\"Partition: Not classified -> B Superstructure > B.2 External walls\"]"
+            },
+            {
+              "id": "bulk-classify-is-one-step-and-ctrl-z-reverses-it",
+              "pass": true,
+              "text": "[[\"External wall\",\"k-b2\"],[\"Partition\",\"k-b2\"]] -> [[\"External wall\",null],[\"Partition\",null]]"
+            },
+            {
+              "id": "an-undone-removal-brings-back-the-item-its-classification-and-assignments",
+              "pass": true,
+              "text": "{\"items\":[[\"Partition\",null]],\"assignments\":[]} -> {\"items\":[[\"External wall\",\"k-b2\"],[\"Partition\",null]],\"assignments\":[\"External wall\",\"External wall\"]} | qty 9.00"
+            },
+            {
+              "id": "after-a-reload-the-recovered-state-is-kept",
+              "pass": true,
+              "text": "{\"items\":[[\"External wall\",\"k-b2\"],[\"Partition\",null]],\"assignments\":[\"External wall\",\"External wall\"]}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "setup-seeded",
+              "pass": true,
+              "text": "5 m and 4 m runs; worksheet hierarchy B > B.2, B.3"
+            },
+            {
+              "id": "the-preview-lists-every-measurement-and-total",
+              "pass": true,
+              "text": "[[\"Measured wall A (5.00 m): not assigned -> External wall\",\"Measured wall B (4.00 m): not assigned -> External wall\"],[\"External wall: 0.00 m -> 9.00 m\"]]"
+            },
+            {
+              "id": "previewing-changes-nothing",
+              "pass": true,
+              "text": "{\"items\":[[\"External wall\",null],[\"Partition\",null]],\"assignments\":[]}"
+            },
+            {
+              "id": "applied-as-one-step",
+              "pass": true,
+              "text": "{\"items\":[[\"External wall\",null],[\"Partition\",null]],\"assignments\":[\"External wall\",\"External wall\"]} | Last change: Assigned 2 measurements to \"External wall\".\nUndo last takeoff change | qty 9.00"
+            },
+            {
+              "id": "one-undo-restores-every-assignment",
+              "pass": true,
+              "text": "{\"items\":[[\"External wall\",null],[\"Partition\",null]],\"assignments\":[]} | qty 0.00"
+            },
+            {
+              "id": "the-measurement-rows-read-not-assigned",
+              "pass": true,
+              "text": "[\"Not assigned\",\"Not assigned\"]"
+            },
+            {
+              "id": "ctrl-y-redoes-the-batch",
+              "pass": true,
+              "text": "{\"items\":[[\"External wall\",null],[\"Partition\",null]],\"assignments\":[\"External wall\",\"External wall\"]}"
+            },
+            {
+              "id": "the-classify-preview-lists-each-item",
+              "pass": true,
+              "text": "[\"External wall: Not classified -> B Superstructure > B.2 External walls\",\"Partition: Not classified -> B Superstructure > B.2 External walls\"]"
+            },
+            {
+              "id": "bulk-classify-is-one-step-and-ctrl-z-reverses-it",
+              "pass": true,
+              "text": "[[\"External wall\",\"k-b2\"],[\"Partition\",\"k-b2\"]] -> [[\"External wall\",null],[\"Partition\",null]]"
+            },
+            {
+              "id": "an-undone-removal-brings-back-the-item-its-classification-and-assignments",
+              "pass": true,
+              "text": "{\"items\":[[\"Partition\",null]],\"assignments\":[]} -> {\"items\":[[\"External wall\",\"k-b2\"],[\"Partition\",null]],\"assignments\":[\"External wall\",\"External wall\"]} | qty 9.00"
+            },
+            {
+              "id": "after-a-reload-the-recovered-state-is-kept",
+              "pass": true,
+              "text": "{\"items\":[[\"External wall\",\"k-b2\"],[\"Partition\",null]],\"assignments\":[\"External wall\",\"External wall\"]}"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "two runs chosen: the preview lists each run with its item before and after, and External wall 0.00 m -> 9.00 m",
+      "file": "runs/desktop-1280x800/01-bulk-assign-preview.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 114837,
+      "sha256": "1904a2521b669f1c37791867f355a3a435cc4df1fe422e1a98f19a1a16d23b7c"
+    },
+    {
+      "kind": "applied in one step: External wall 9.00 m, and the takeoff offers Undo last takeoff change",
+      "file": "runs/desktop-1280x800/02-bulk-assign-applied.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 108019,
+      "sha256": "665731bdb117a5836ba5f0160478b61c3bb8ef6fccbea11a43373b1b0c64a7fb"
+    },
+    {
+      "kind": "after one undo both runs are not assigned again and External wall is back to 0.00 m",
+      "file": "runs/desktop-1280x800/03-after-undo.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 82107,
+      "sha256": "2330c8b652352c6ab74b2ddf9fe227634ae3c9d5b8f0a19f2db1ac4a2c1c2b87"
+    },
+    {
+      "kind": "after removing External wall and one undo: the item is back, classified B.2, with both runs and 9.00 m",
+      "file": "runs/desktop-1280x800/04-removal-undone.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 115284,
+      "sha256": "9663cf5df9560a31b5397bf0db0d396a10ea9a873e3d921d7f46952bb899e697"
+    },
+    {
+      "kind": "two runs chosen: the preview lists each run with its item before and after, and External wall 0.00 m -> 9.00 m",
+      "file": "runs/tablet-834x1112/01-bulk-assign-preview.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 78898,
+      "sha256": "a2e1c37baf8de50dfc138d10443d6b659e6ee544fa8f4b7e750e329b533c1fe2"
+    },
+    {
+      "kind": "applied in one step: External wall 9.00 m, and the takeoff offers Undo last takeoff change",
+      "file": "runs/tablet-834x1112/02-bulk-assign-applied.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 99690,
+      "sha256": "ba6fd5c6a60b8de2c2b89786a8cba8b894cd1d05c71e3a6faa8756d1e63c6de6"
+    },
+    {
+      "kind": "after one undo both runs are not assigned again and External wall is back to 0.00 m",
+      "file": "runs/tablet-834x1112/03-after-undo.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 67477,
+      "sha256": "01ed0e9fad3956b6dd2327a9a3190aaf166834efb79834e16e805758490b1f2e"
+    },
+    {
+      "kind": "after removing External wall and one undo: the item is back, classified B.2, with both runs and 9.00 m",
+      "file": "runs/tablet-834x1112/04-removal-undone.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 95237,
+      "sha256": "b6ac42f7c311116497be159d5d64e5a443b25c343c3c7ca6e6521f93b41ca70d"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "setup-seeded",
+          "pass": true,
+          "text": "5 m and 4 m runs; worksheet hierarchy B > B.2, B.3"
+        },
+        {
+          "id": "the-preview-lists-every-measurement-and-total",
+          "pass": true,
+          "text": "[[\"Measured wall A (5.00 m): not assigned -> External wall\",\"Measured wall B (4.00 m): not assigned -> External wall\"],[\"External wall: 0.00 m -> 9.00 m\"]]"
+        },
+        {
+          "id": "previewing-changes-nothing",
+          "pass": true,
+          "text": "{\"items\":[[\"External wall\",null],[\"Partition\",null]],\"assignments\":[]}"
+        },
+        {
+          "id": "applied-as-one-step",
+          "pass": true,
+          "text": "{\"items\":[[\"External wall\",null],[\"Partition\",null]],\"assignments\":[\"External wall\",\"External wall\"]} | Last change: Assigned 2 measurements to \"External wall\".\nUndo last takeoff change | qty 9.00"
+        },
+        {
+          "id": "one-undo-restores-every-assignment",
+          "pass": true,
+          "text": "{\"items\":[[\"External wall\",null],[\"Partition\",null]],\"assignments\":[]} | qty 0.00"
+        },
+        {
+          "id": "the-measurement-rows-read-not-assigned",
+          "pass": true,
+          "text": "[\"Not assigned\",\"Not assigned\"]"
+        },
+        {
+          "id": "ctrl-y-redoes-the-batch",
+          "pass": true,
+          "text": "{\"items\":[[\"External wall\",null],[\"Partition\",null]],\"assignments\":[\"External wall\",\"External wall\"]}"
+        },
+        {
+          "id": "the-classify-preview-lists-each-item",
+          "pass": true,
+          "text": "[\"External wall: Not classified -> B Superstructure > B.2 External walls\",\"Partition: Not classified -> B Superstructure > B.2 External walls\"]"
+        },
+        {
+          "id": "bulk-classify-is-one-step-and-ctrl-z-reverses-it",
+          "pass": true,
+          "text": "[[\"External wall\",\"k-b2\"],[\"Partition\",\"k-b2\"]] -> [[\"External wall\",null],[\"Partition\",null]]"
+        },
+        {
+          "id": "an-undone-removal-brings-back-the-item-its-classification-and-assignments",
+          "pass": true,
+          "text": "{\"items\":[[\"Partition\",null]],\"assignments\":[]} -> {\"items\":[[\"External wall\",\"k-b2\"],[\"Partition\",null]],\"assignments\":[\"External wall\",\"External wall\"]} | qty 9.00"
+        },
+        {
+          "id": "after-a-reload-the-recovered-state-is-kept",
+          "pass": true,
+          "text": "{\"items\":[[\"External wall\",\"k-b2\"],[\"Partition\",null]],\"assignments\":[\"External wall\",\"External wall\"]}"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "setup-seeded",
+          "pass": true,
+          "text": "5 m and 4 m runs; worksheet hierarchy B > B.2, B.3"
+        },
+        {
+          "id": "the-preview-lists-every-measurement-and-total",
+          "pass": true,
+          "text": "[[\"Measured wall A (5.00 m): not assigned -> External wall\",\"Measured wall B (4.00 m): not assigned -> External wall\"],[\"External wall: 0.00 m -> 9.00 m\"]]"
+        },
+        {
+          "id": "previewing-changes-nothing",
+          "pass": true,
+          "text": "{\"items\":[[\"External wall\",null],[\"Partition\",null]],\"assignments\":[]}"
+        },
+        {
+          "id": "applied-as-one-step",
+          "pass": true,
+          "text": "{\"items\":[[\"External wall\",null],[\"Partition\",null]],\"assignments\":[\"External wall\",\"External wall\"]} | Last change: Assigned 2 measurements to \"External wall\".\nUndo last takeoff change | qty 9.00"
+        },
+        {
+          "id": "one-undo-restores-every-assignment",
+          "pass": true,
+          "text": "{\"items\":[[\"External wall\",null],[\"Partition\",null]],\"assignments\":[]} | qty 0.00"
+        },
+        {
+          "id": "the-measurement-rows-read-not-assigned",
+          "pass": true,
+          "text": "[\"Not assigned\",\"Not assigned\"]"
+        },
+        {
+          "id": "ctrl-y-redoes-the-batch",
+          "pass": true,
+          "text": "{\"items\":[[\"External wall\",null],[\"Partition\",null]],\"assignments\":[\"External wall\",\"External wall\"]}"
+        },
+        {
+          "id": "the-classify-preview-lists-each-item",
+          "pass": true,
+          "text": "[\"External wall: Not classified -> B Superstructure > B.2 External walls\",\"Partition: Not classified -> B Superstructure > B.2 External walls\"]"
+        },
+        {
+          "id": "bulk-classify-is-one-step-and-ctrl-z-reverses-it",
+          "pass": true,
+          "text": "[[\"External wall\",\"k-b2\"],[\"Partition\",\"k-b2\"]] -> [[\"External wall\",null],[\"Partition\",null]]"
+        },
+        {
+          "id": "an-undone-removal-brings-back-the-item-its-classification-and-assignments",
+          "pass": true,
+          "text": "{\"items\":[[\"Partition\",null]],\"assignments\":[]} -> {\"items\":[[\"External wall\",\"k-b2\"],[\"Partition\",null]],\"assignments\":[\"External wall\",\"External wall\"]} | qty 9.00"
+        },
+        {
+          "id": "after-a-reload-the-recovered-state-is-kept",
+          "pass": true,
+          "text": "{\"items\":[[\"External wall\",\"k-b2\"],[\"Partition\",null]],\"assignments\":[\"External wall\",\"External wall\"]}"
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-10-29T09:49:46.471Z"
+}

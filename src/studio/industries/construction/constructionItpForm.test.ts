@@ -8,6 +8,7 @@ import {
   type ConstructionForm,
 } from "./constructionForm.ts";
 import { constructionIssueSentence } from "./constructionIssueText.ts";
+import { EMPTY_PROJECT_RECORDS, type IndustryProjectRecords, type ProjectSupportingDocument } from "../projectRecords.ts";
 
 const step = (over = {}) => ({ ...createEmptyConstructionItpStep(), stepId: "S1", description: "Check formwork", kind: "surveillance" as const, ...over });
 const hold = (over = {}) => step({ stepId: "H1", description: "Pre-pour hold", kind: "hold", completedAt: "2026-10-20T08:00:00+10:00", completedBy: "Foreman", releasedBy: "Engineer", releasedAt: "2026-10-20T09:00:00+10:00", ...over });
@@ -72,4 +73,51 @@ test("each inspection issue reads as one plain sentence", () => {
   assert.equal(constructionIssueSentence({ kind: "released-before-completed", stepId: "H1" }), "Hold point H1 is dated as released before it was completed. The hold stays in force.");
   assert.equal(constructionIssueSentence({ kind: "released-but-not-completed-hold-is-open", stepId: "H1" }), "Hold point H1 has a release recorded but no completion time. The hold stays in force.");
   assert.equal(constructionIssueSentence({ kind: "step-completed-before-previous-hold-release", stepId: "S2", holdStepId: "H1" }), "Step S2 was completed before hold point H1 was released.");
+});
+
+// F-06: a hold point's release rests on an inspection record in the project's supporting documents.
+const record = (over: Partial<ProjectSupportingDocument> = {}): ProjectSupportingDocument => ({
+  entryId: "sup-h1", documentId: "doc-h1", title: "H1 pre-pour inspection record", type: "approval", reviewState: "confirmed-current",
+  sha256: "d".repeat(64), fileName: "Synthetic-H1-release.pdf", fileMatches: true, ...over,
+});
+const withRecords = (...documents: ProjectSupportingDocument[]): IndustryProjectRecords => ({ ...EMPTY_PROJECT_RECORDS, supportingDocuments: documents });
+const pour = () => step({ stepId: "S2", description: "Pour", completedAt: "2026-10-20T10:00:00+10:00", completedBy: "Foreman" });
+const recorded = (over = {}) => form({ itpSteps: [hold({ releaseRecordEntryId: "sup-h1", ...over }), pour()] });
+
+test("F-06: a release resting on a confirmed, unchanged inspection record lets later work proceed, and the record is listed", () => {
+  const result = calculateConstructionForm(recorded(), withRecords(record()));
+  assert.deepEqual(result.inspectionTestPlan!.issues, []);
+  assert.equal(result.inspectionTestPlan!.blockedAtHold, null);
+  assert.deepEqual(result.inspectionTestPlan!.releaseRecords, [{ stepId: "H1", entryId: "sup-h1", title: "H1 pre-pour inspection record", fileName: "Synthetic-H1-release.pdf", sha256: "d".repeat(64), status: "confirmed" }]);
+});
+
+test("F-06: a release whose record is not confirmed, is marked older, has changed or is gone does not count, so later work is past an unreleased hold", () => {
+  const cases: Array<[IndustryProjectRecords, string, string]> = [
+    [withRecords(record({ reviewState: "needs-review" })), "release-record-not-confirmed", "not-confirmed"],
+    [withRecords(record({ reviewState: "superseded" })), "release-record-not-confirmed", "not-confirmed"],
+    [withRecords(record({ fileMatches: false })), "release-record-file-changed", "file-changed"],
+    [withRecords(), "release-record-missing", "missing"],
+    [EMPTY_PROJECT_RECORDS, "release-record-missing", "missing"],
+  ];
+  for (const [records, kind, status] of cases) {
+    const result = calculateConstructionForm(recorded(), records);
+    const kinds: string[] = result.inspectionTestPlan!.issues.map((issue) => issue.kind);
+    assert.ok(kinds.includes(kind), `${kind}: ${kinds}`);
+    assert.ok(kinds.includes("step-done-past-unreleased-hold"), `${kind}: later work is past an unreleased hold`);
+    assert.equal(result.inspectionTestPlan!.blockedAtHold, "H1");
+    assert.equal(result.inspectionTestPlan!.releaseRecords[0].status, status);
+  }
+  assert.equal(constructionIssueSentence({ kind: "release-record-not-confirmed", stepId: "H1", title: "H1 pre-pour inspection record" }), "Hold point H1's release rests on H1 pre-pour inspection record, which is not confirmed as current in the project's supporting documents, so the release is not counted.");
+  assert.equal(constructionIssueSentence({ kind: "release-record-file-changed", stepId: "H1", title: "H1 pre-pour inspection record" }), "Hold point H1's release rests on H1 pre-pour inspection record, whose file no longer matches the fingerprint recorded when it was added, so the release is not counted.");
+  assert.equal(constructionIssueSentence({ kind: "release-record-missing", stepId: "H1", entryId: "sup-h1" }), "Hold point H1's release rests on an inspection record that is no longer in the project's supporting documents, so the release is not counted.");
+});
+
+test("F-06: a typed release with no record behaves as before, and an older draft opens without records", () => {
+  const typed = calculateConstructionForm(form(), withRecords(record()));
+  assert.deepEqual(typed.inspectionTestPlan!.issues, []);
+  assert.deepEqual(typed.inspectionTestPlan!.releaseRecords, []);
+  const { releaseRecordEntryId, ...older } = createEmptyConstructionItpStep();
+  void releaseRecordEntryId;
+  assert.equal(constructionFormSchema.parse({ ...createEmptyConstructionForm(), itpSteps: [older] }).itpSteps[0].releaseRecordEntryId, "");
+  assert.throws(() => calculateConstructionForm(form({ itpSteps: [step({ releaseRecordEntryId: "sup-h1" })] }), withRecords(record())), /Step 1: only a hold point can be released/);
 });

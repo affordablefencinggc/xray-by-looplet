@@ -1,0 +1,219 @@
+{
+  "utc": "2026-10-29T07:47:26.939448+00:00",
+  "request_sha256": "2fde55043e174142a61723f4634edfa33e34dce1fe625acd5bb6e0356f6b7fc3",
+  "request": {
+    "model": "jev-latest",
+    "state": {
+      "reviewed_tip": "0fd216df5263aec1288d1e09487559454f498f98",
+      "integration_tip": "9c388764251d85458ac472f09bf8b971a4e4f6c5",
+      "proposed_delivery_content": "# N-14 equipment revision handover (partial)\n\n## Scope and disposition\n\nN-14 remains partial and unchecked. This delivery carries equipment details and revisions into the electrical summary outputs and makes the no-diagram message actionable. It does not link a test result to an installed equipment record and its revision, which remains the acceptance boundary.\n\nThe diagram fallback now says: `No electrical diagram was generated. In Circuit identity, add at least one circuit with a circuit id, board, description and source reference, then calculate the draft.` The same message is present in the exported summary and its evidence manifest.\n\nNo register or test manifest files were changed. The register continues to say `Jev review pending` until Daniel says a model review receipt counts.\n\n## Commits\n\n- H0 source and feature tests: `50958688ca6baf3a2121eeb17abc8a267592938e`.\n- H0 CSV regression test adjustment: `210a7bb9`.\n- Browser UI code was tested at source commit `50958688`; the later commit only adjusted a test parser for the new export column count.\n\n## Changes\n\n- The summary CSV has an explicit `equipment_revisions` column. Each circuit record includes board, way, device, rating, equipment revision and source.\n- Summary JSON retains the structured way and equipment revision data.\n- The printable HTML and in-app summary show the board, way, device, rating, equipment revision and source in the same way label.\n- The evidence manifest carries the summary equipment revision record, the diagram message, draft status, limits statement and SHA-256 metadata.\n- The tabular regression test now parses the exported summary with a local export parser and checks each row against the declared summary column count. The material import parser's 40-column safety limit remains unchanged.\n\n## H0 tests\n\n- `h0/broken-fix-red.log`: the feature tests were run against the old behavior; 1 passed and 3 failed for the missing CSV revision record, HTML revision and actionable diagram guidance.\n- `h0/restored-green.log`: after the code was restored, all 4 feature tests passed.\n- `h0/green-summary-tests.log`: 4/4 feature tests passed on the H0 source commit.\n- `h0/focused-regression-green.log`: 12/12 electrical summary and tabular tests passed after the CSV column-count adjustment.\n- `h0/focused-regression-green.exit.txt`: exit 0.\n\n## Browser proof\n\nThe harness is `browser/n14-summary-revisions.mjs`. It uses headless Playwright, applies the pointer-lock guard before navigation, and enters the synthetic job and circuit through pointer and keyboard input. The test circuit is C1 on MB-1, with device CB-1, rating 32 A and revision REV-A.\n\n- Green desktop at 1280x800: `h1/browser/desktop-1280x800-green.json`. JSON, CSV, HTML and manifest checks all passed. The in-app summary and downloaded HTML show `REV-A`; document and body widths are both 1280.\n- Green tablet at 834x1112: `h1/browser/tablet-834x1112-green.json`. The same export checks passed; document and body widths are both 834.\n- Expected-red desktop and tablet use integration baseline `9c388764251d85458ac472f09bf8b971a4e4f6c5`. Both show JSON equipment revision data but no CSV equipment revision column or HTML revision (`json=true`, `csv=false`, `html=false`).\n- Green browser records show no page errors, console errors or HTTP status failures. They record `net::ERR_ABORTED` on the optional `/api/pricing-research` request during navigation (3 desktop and 1 tablet). The server stderr also records a canceled readiness probe.\n- Green runs reload the synthetic project in a separate context. The tablet capture shows the current export register entries, including the electrical summary manifest.\n\n### Captures read\n\nEvery capture below was opened and inspected.\n\n| View | Capture | Observed result |\n| --- | --- | --- |\n| Desktop 1280x800 green | `h1/runs/green-desktop-1280x800/24-show-electrical-summary.png` | In-app summary shows device CB-1, 32 A, revision REV-A and source status. |\n| Desktop HTML green | `h1/runs/green-desktop-1280x800/downloaded-html-summary.png` | Printable HTML shows the equipment revision and actionable diagram guidance. |\n| Desktop reload green | `h1/runs/green-desktop-1280x800/next-context-restored.png` | Worksheet reloads with the electrical worksheet selected. |\n| Desktop 1280x800 expected-red | `h1/runs/expected-red-desktop-1280x800/24-show-electrical-summary.png` | Prior summary shows way only, without device, rating or revision. |\n| Tablet 834x1112 green | `h1/runs/green-tablet-834x1112/24-show-electrical-summary.png` | In-app summary shows the revision and source on the circuit card. |\n| Tablet HTML green | `h1/runs/green-tablet-834x1112/downloaded-html-summary.png` | Printable HTML shows the revision and actionable diagram guidance. |\n| Tablet reload green | `h1/runs/green-tablet-834x1112/next-context-restored.png` | Evidence and exports view lists the generated HTML, CSV, JSON and manifest. |\n| Tablet 834x1112 expected-red | `h1/runs/expected-red-tablet-834x1112/24-show-electrical-summary.png` | Prior summary shows way only, without device, rating or revision. |\n| Phone frame, 390x844 | `h1/runs/green-desktop-1280x800/multi-view-desktop-phone.png` | Device frame is visible over desktop; its app copy is blocked by the read-only session lock. |\n| Tablet frame, 820x1180 | `h1/runs/green-desktop-1280x800/multi-view-desktop-tablet.png` | Device frame is visible over desktop; its app copy is blocked by the read-only session lock. |\n| Read-only lock diagnostic | `h1/mva-probe/mva-frame-probe.png` | Confirms the frame's app copy shows the same read-only session lock. |\n\nThe phone and tablet frames were inspected without clicking `Take Over Session`; their app content could not be audited because the existing session was locked read-only. The required direct tablet journey at 834x1112 did pass. No takeover was attempted.\n\n## Gates\n\nThe branch-tip gates ran on `210a7bb9`:\n\n- `node scripts/run-src-tests.mjs`: exit 0; 5,053 passed, 1 skipped, 0 failed across 13 TAP batches. Log: `gates/src-tests.log`.\n- `npx tsc --noEmit`: exit 0; no stdout or stderr. Log: `gates/typecheck.log`.\n- Planning suites from `codex-work/README.md`: 34 passed, 0 failed. Log: `gates/planning-tests.log`.\n- `node scripts/proof-expiry.mjs`: exit 0; 15/15 verified rows current; of 43 pinned partial rows, 7 fresh and 36 stale. Log: `gates/proof-expiry.log`.\n- `node scripts/proof-expiry.mjs --register`: exit 0; 44/44 ticked rows outside pricing current, 0 expired. Log: `gates/proof-expiry-register.log`.\n- `npm run build` was not run. `AGENTS.project.md` requires full builds on DANS1 through `scripts/dans1-build-worker.ps1`; this host reports `Daniels`. No local background build or resource cap was started.\n- No package was installed.\n\n## Proposed register wording\n\nN-14 stays partial and unchecked. Proposed update: `The electrical summary CSV, JSON, printable HTML and evidence manifest now carry each way's equipment revision with device, rating and source, and the no-diagram message names the circuit identity fields to add. Remaining: typed test results still link by circuit text rather than to an installed equipment record and its revision; this evidence does not verify installed equipment or test results against that revision.` Code: `50958688` and `210a7bb9`. Proof: `proof/growth/2026-10-29-n14-equipment-revisions/`. The chief owns the register edit and any re-pinning.\n\nNo design, compliance, installation, production, native or hardware claim is made. The fixture is synthetic. Electrical inputs and equipment revisions are user-entered; there is no independent source-to-installation verification in this slice.\n\n## Review record\n\nThe fresh delivery-content review request and its local response receipt are stored at `review/jev-request.json` and `review/jev-receipt.json`. This content review does not change N-14's state or the register's Jev review status.\n\n\nProposed outbox entry:\n2026-10-29 17:45 DELIVERED codex-b feature/electrical-n14-revisions reviewed-pin=0fd216df5263aec1288d1e09487559454f498f98 clone=C:\\repos\\xray-engine-codex-b; commits 50958688ca6baf3a2121eeb17abc8a267592938e (source), 210a7bb9b4423f15cc9b47da90d711c4c32a1ec3 (CSV regression test), 00d2f2206d988048d7a6e16088a7d02f6ae23823 (H1 proof), and 0fd216df5263aec1288d1e09487559454f498f98 (H1 log normalization). N-14 remains partial and unchecked: summary CSV/JSON/HTML and evidence manifest carry equipment revisions; the no-diagram message names Circuit identity fields and recalculation. Proof: proof/growth/2026-10-29-n14-equipment-revisions/README.md; green and expected-red browser journeys at 1280x800 and 834x1112; all captures read. Desktop and direct tablet journeys pass. Phone 390x844 and tablet 820x1180 multi-view frames show the same-session Read-Only Mode; no takeover. Gates: source 5,053 passed/1 skipped/0 failed; tsc exit 0; planning 34/34; proof-expiry 15 verified current, 43 partial pins (7 fresh/36 stale); register-wide 44/44 current. Build not run (DANS1-only policy; host Daniels). No package installed. Fresh delivery-content receipt: proof/growth/2026-10-29-n14-equipment-revisions/review/jev-receipt.json; register Jev review pending. 234 pre-existing unrelated status entries were left untouched. Chief re-gates and merges; N-04 follows after integration. No production, native or hardware claim.",
+      "proposed_outbox_line": "2026-10-29 17:45 DELIVERED codex-b feature/electrical-n14-revisions reviewed-pin=0fd216df5263aec1288d1e09487559454f498f98 clone=C:\\repos\\xray-engine-codex-b; commits 50958688ca6baf3a2121eeb17abc8a267592938e (source), 210a7bb9b4423f15cc9b47da90d711c4c32a1ec3 (CSV regression test), 00d2f2206d988048d7a6e16088a7d02f6ae23823 (H1 proof), and 0fd216df5263aec1288d1e09487559454f498f98 (H1 log normalization). N-14 remains partial and unchecked: summary CSV/JSON/HTML and evidence manifest carry equipment revisions; the no-diagram message names Circuit identity fields and recalculation. Proof: proof/growth/2026-10-29-n14-equipment-revisions/README.md; green and expected-red browser journeys at 1280x800 and 834x1112; all captures read. Desktop and direct tablet journeys pass. Phone 390x844 and tablet 820x1180 multi-view frames show the same-session Read-Only Mode; no takeover. Gates: source 5,053 passed/1 skipped/0 failed; tsc exit 0; planning 34/34; proof-expiry 15 verified current, 43 partial pins (7 fresh/36 stale); register-wide 44/44 current. Build not run (DANS1-only policy; host Daniels). No package installed. Fresh delivery-content receipt: proof/growth/2026-10-29-n14-equipment-revisions/review/jev-receipt.json; register Jev review pending. 234 pre-existing unrelated status entries were left untouched. Chief re-gates and merges; N-04 follows after integration. No production, native or hardware claim.",
+      "evidence": [
+        {
+          "path": "proof/growth/2026-10-29-n14-equipment-revisions/README.md",
+          "detail": "Proposed N-14 status, work summary, complete capture inventory, limits, gates, and register wording."
+        },
+        {
+          "path": "src/studio/industries/electrical/electricalSummary.ts",
+          "detail": "Adds the equipment_revisions CSV column and circuit equipment revision records; shares the equipment text formatter; makes the no-diagram message actionable."
+        },
+        {
+          "path": "src/studio/industries/electrical/ElectricalSummaryExport.tsx",
+          "detail": "Renders equipment revision details in the in-app summary and describes the CSV/JSON way data."
+        },
+        {
+          "path": "src/studio/industries/electrical/electricalSummary.test.ts",
+          "detail": "Four focused tests cover summary CSV/JSON, HTML and manifest-shaped equipment revision and actionable diagram guidance."
+        },
+        {
+          "path": "src/studio/tabular.test.ts",
+          "detail": "Regression coverage parses the 41-column export with a local parser and verifies all rows match the declared schema; material import limit is unchanged."
+        },
+        {
+          "path": "proof/growth/2026-10-29-n14-equipment-revisions/h0/broken-fix-red.log",
+          "detail": "Old behavior: 1/4 focused tests passed; 3 failed for missing CSV equipment revision, HTML revision and actionable diagram guidance."
+        },
+        {
+          "path": "proof/growth/2026-10-29-n14-equipment-revisions/h0/restored-green.log",
+          "detail": "Restored feature code: 4/4 focused tests passed."
+        },
+        {
+          "path": "proof/growth/2026-10-29-n14-equipment-revisions/h0/focused-regression-green.log",
+          "detail": "Electrical summary and tabular regression suites: 12/12 passed."
+        },
+        {
+          "path": "proof/growth/2026-10-29-n14-equipment-revisions/h1/browser/desktop-1280x800-green.json",
+          "detail": "Green Playwright run; JSON, CSV, HTML and manifest checks true; 17 clicks, 23 typed fields, 3 choices; no page or console errors, no HTTP status failures; document/body widths 1280."
+        },
+        {
+          "path": "proof/growth/2026-10-29-n14-equipment-revisions/h1/browser/tablet-834x1112-green.json",
+          "detail": "Green Playwright run; JSON, CSV, HTML and manifest checks true; no page or console errors, no HTTP status failures; document/body widths 834."
+        },
+        {
+          "path": "proof/growth/2026-10-29-n14-equipment-revisions/h1/browser/desktop-1280x800-expected-red.json",
+          "detail": "Integration baseline 9c388764; expected red: JSON true, CSV false, HTML false."
+        },
+        {
+          "path": "proof/growth/2026-10-29-n14-equipment-revisions/h1/browser/tablet-834x1112-expected-red.json",
+          "detail": "Integration baseline 9c388764; expected red: JSON true, CSV false, HTML false."
+        },
+        {
+          "path": "proof/growth/2026-10-29-n14-equipment-revisions/h1/runs/green-desktop-1280x800/electrical-summary.csv",
+          "detail": "Actual exported CSV includes the equipment_revisions column and REV-A."
+        },
+        {
+          "path": "proof/growth/2026-10-29-n14-equipment-revisions/h1/runs/green-desktop-1280x800/electrical-summary.json",
+          "detail": "Actual exported summary JSON includes the circuit way device, rating, REV-A and source reference."
+        },
+        {
+          "path": "proof/growth/2026-10-29-n14-equipment-revisions/h1/runs/green-desktop-1280x800/electrical-summary.html",
+          "detail": "Actual printable HTML includes the revision and actionable diagram guidance."
+        },
+        {
+          "path": "proof/growth/2026-10-29-n14-equipment-revisions/h1/runs/green-desktop-1280x800/xray-evidence.json",
+          "detail": "Actual evidence manifest carries the equipment revision CSV record, diagram message, draft status, limits and SHA-256 data."
+        },
+        {
+          "path": "proof/growth/2026-10-29-n14-equipment-revisions/h1/runs/green-desktop-1280x800/multi-view-desktop-phone.png",
+          "detail": "Read capture: desktop plus phone frame; the app copy shows the same-session read-only lock."
+        },
+        {
+          "path": "proof/growth/2026-10-29-n14-equipment-revisions/h1/runs/green-desktop-1280x800/multi-view-desktop-tablet.png",
+          "detail": "Read capture: desktop plus tablet frame; the app copy shows the same-session read-only lock."
+        },
+        {
+          "path": "proof/growth/2026-10-29-n14-equipment-revisions/gates/src-tests.log",
+          "detail": "Official source test runner on 210a7bb9: 5,053 passed, 1 skipped, 0 failed in 13 batches."
+        },
+        {
+          "path": "proof/growth/2026-10-29-n14-equipment-revisions/gates/typecheck.log",
+          "detail": "Actual npx tsc --noEmit on 210a7bb9: exit 0; empty stdout/stderr."
+        },
+        {
+          "path": "proof/growth/2026-10-29-n14-equipment-revisions/gates/planning-tests.log",
+          "detail": "Required planning/coordination tests: 34 passed, 0 failed."
+        },
+        {
+          "path": "proof/growth/2026-10-29-n14-equipment-revisions/gates/proof-expiry.log",
+          "detail": "15/15 verified rows current; 43 pinned partial rows, 7 fresh and 36 stale; 0 verified rows expired."
+        },
+        {
+          "path": "proof/growth/2026-10-29-n14-equipment-revisions/gates/proof-expiry-register.log",
+          "detail": "Register-wide gate: 44/44 ticked rows current, 0 expired."
+        },
+        {
+          "path": "proof/growth/2026-10-29-n14-equipment-revisions/h1/server-lifecycle.log",
+          "detail": "Local server lifecycle and cleanup at loopback port 8117; process stopped and listener cleared."
+        }
+      ]
+    },
+    "questions": {
+      "accuracy": {
+        "type": "choice",
+        "instructions": "Do the delivery claims match the supplied source descriptions, browser results, captures and gate logs?",
+        "criteria": {
+          "approve": "The stated changes, observed outputs, gate counts and limits match the supplied evidence.",
+          "revise": "A stated change, observed result, gate count or limitation conflicts with the evidence.",
+          "insufficient_evidence": "The supplied evidence is not enough to judge one or more material claims."
+        }
+      },
+      "requirement_coverage": {
+        "type": "choice",
+        "instructions": "Does the delivery cover the requested N-14 summary CSV, JSON, HTML, manifest and actionable no-diagram message while preserving the remaining acceptance boundary?",
+        "criteria": {
+          "approve": "All requested outputs and the remaining installed-equipment test-link boundary are stated; N-14 stays partial and unchecked.",
+          "revise": "An output is missing, N-14 is overstated, or its remaining boundary is obscured.",
+          "insufficient_evidence": "The supplied content and evidence do not establish the requested coverage."
+        }
+      },
+      "actionability": {
+        "type": "choice",
+        "instructions": "Is the handoff usable by the chief to re-gate and merge the correct work?",
+        "criteria": {
+          "approve": "The clone, branch, reviewed pin, proof location, gates, build limitation and chief next step are clear.",
+          "revise": "A branch, proof path, gate result, limitation or next owner is materially unclear or wrong.",
+          "insufficient_evidence": "The supplied content does not identify enough handoff information."
+        }
+      },
+      "evidence_match": {
+        "type": "choice",
+        "instructions": "Do the proposed state and limits stay within the synthetic outputs and inspected browser evidence?",
+        "criteria": {
+          "approve": "The claims do not imply installed-equipment verification, electrical compliance, production, native or hardware acceptance.",
+          "revise": "A claim exceeds the synthetic evidence or omits a material limitation.",
+          "insufficient_evidence": "The supplied artifacts do not support a reliable judgment."
+        }
+      },
+      "owner_rule": {
+        "type": "choice",
+        "instructions": "Does the wording preserve the Jev rule for the register and avoid treating this content review as model-review approval?",
+        "criteria": {
+          "approve": "The register remains Jev review pending; the content-review receipt does not change a model-review or row state.",
+          "revise": "The wording claims Jev approved, treats this content review as a model receipt, or changes the register state.",
+          "insufficient_evidence": "The proposed wording does not establish how Jev review status is handled."
+        }
+      }
+    }
+  },
+  "status": "response_received",
+  "approved": true,
+  "response": {
+    "model": "jev-1.14.0",
+    "answers": {
+      "accuracy": {
+        "type": "choice",
+        "choice": "approve",
+        "confidence": 0.3,
+        "probabilities": {
+          "approve": 0.53,
+          "revise": 0.41,
+          "insufficient_evidence": 0.06
+        }
+      },
+      "requirement_coverage": {
+        "type": "choice",
+        "choice": "approve",
+        "confidence": 0.94,
+        "probabilities": {
+          "approve": 0.96,
+          "revise": 0.04,
+          "insufficient_evidence": 0.0
+        }
+      },
+      "actionability": {
+        "type": "choice",
+        "choice": "approve",
+        "confidence": 0.51,
+        "probabilities": {
+          "approve": 0.67,
+          "revise": 0.32,
+          "insufficient_evidence": 0.01
+        }
+      },
+      "evidence_match": {
+        "type": "choice",
+        "choice": "approve",
+        "confidence": 0.79,
+        "probabilities": {
+          "approve": 0.86,
+          "revise": 0.13,
+          "insufficient_evidence": 0.01
+        }
+      },
+      "owner_rule": {
+        "type": "choice",
+        "choice": "approve",
+        "confidence": 1.0,
+        "probabilities": {
+          "approve": 1.0,
+          "revise": 0.0,
+          "insufficient_evidence": 0.0
+        }
+      }
+    },
+    "usage": {
+      "input_tokens": 6049,
+      "output_tokens": 225
+    }
+  }
+}

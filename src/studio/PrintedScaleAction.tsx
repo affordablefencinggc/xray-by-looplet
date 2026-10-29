@@ -5,6 +5,7 @@ import { useStudio } from './store';
 import { activePlanForCurrentProject } from './activePlanScope';
 import { reviewedPrintedScale } from './printedScale';
 import { printedScaleFoundNote, readSheetScales, type FoundScale } from './printedScaleText';
+import { readPrintedScale } from './units';
 
 /**
  * part "ready" is the Scale set card with its Measure a run button, which belongs above the plan; part "apply" is the card that asks for the
@@ -34,7 +35,9 @@ export function PrintedScaleAction({ part = "all" }: { part?: "all" | "apply" | 
   const foundNote = found?.key !== lookupKey ? 'Looking for a printed scale on this sheet...'
     : found.failed ? 'The text of this sheet could not be read to look for a printed scale. Type the ratio printed on the drawing.'
       : printedScaleFoundNote(found.scales);
-  const needsRatio = !reviewed && !(Number(ratio) >= 1);
+  // U-11 delivery 3: the field takes 100, 1:100 or an imperial scale such as 1/4" = 1'-0" (read as 1:48).
+  const typedScale = readPrintedScale(ratio);
+  const needsRatio = !reviewed && !typedScale.ok;
   if (!source || source.kind !== 'pdf') return null;
   const sourceIdentity = { documentId: source.documentId, sha256: source.sha256 };
   if (s.currentCalibration.locked && s.currentCalibration.coordinateSpace === 'source-page-v1') {
@@ -57,7 +60,10 @@ export function PrintedScaleAction({ part = "all" }: { part?: "all" | "apply" | 
         throw Error('The project or original PDF drawing changed. Its scale was not applied.');
       }
       const key = saveScaleRecovery(localStorage, state.sheet, { projectId: state.job.id, revision: state.job.revision, sha256: sourceIdentity.sha256, calibration: state.currentCalibration });
-      state.applyPrintedSheetScale(reviewed?.denominator ?? Number(ratio), reviewed?.evidence ?? `User selected printed PDF scale 1:${ratio} on sheet ${state.sheet + 1}; original PDF page size assumed.`, state.job.revision, key);
+      const chosen = readPrintedScale(ratio);
+      const denominator = reviewed?.denominator ?? (chosen.ok ? chosen.denominator : Number(ratio));
+      const printed = chosen.ok && chosen.imperial ? `${chosen.imperial} (1:${denominator})` : `1:${denominator}`;
+      state.applyPrintedSheetScale(denominator, reviewed?.evidence ?? `User selected printed PDF scale ${printed} on sheet ${state.sheet + 1}; original PDF page size assumed.`, state.job.revision, key);
       const failure = useStudio.getState().calibrationError;
       setError(failure || '');
     } catch (error) { setError(error instanceof Error ? plainStorageMessage(error.message, 'Could not preserve the previous scale.') : 'Could not preserve the previous scale.'); }
@@ -65,10 +71,11 @@ export function PrintedScaleAction({ part = "all" }: { part?: "all" | "apply" | 
   return <section className="integrity-notice printed-scale-action" aria-label="Use the drawing scale">
     <strong>{reviewed ? `Drawing scale found: 1:${reviewed.denominator}` : 'Use the scale printed on this PDF'}</strong>
     <span>{reviewed ? 'Page 12 survey scale and metres bar checked against this exact source. Apply it here, then click Manual layer or Run to draw.' : 'For an original-size PDF with one scale, enter its printed ratio. For a resized scan or mixed scales, use two points on the scale bar instead.'}</span>
-    {!reviewed && <label>Scale 1:<input type="number" min="1" max="100000" value={ratio} onChange={e => setRatio(e.target.value)} aria-label="Printed scale denominator" /></label>}
+    {!reviewed && <label>Scale 1:<input type="text" inputMode="decimal" value={ratio} onChange={e => setRatio(e.target.value)} aria-label="Printed scale denominator" placeholder={'100, or 1/4" = 1\'-0"'} /></label>}
+    {!reviewed && typedScale.ok && typedScale.imperial && <span role="status" data-testid="printed-scale-reads-as">{typedScale.imperial} reads as 1:{typedScale.denominator}.</span>}
     {!reviewed && <span role="status" data-testid="printed-scale-found">{foundNote}</span>}
     <button className="pill" type="button" disabled={needsRatio} title={needsRatio ? 'Enter the printed ratio first.' : undefined} onClick={apply}>{reviewed ? `Use drawing scale 1:${reviewed.denominator}` : 'Apply printed scale'}</button>
-    {needsRatio && <span data-testid="printed-scale-needs-ratio">Enter the printed ratio (for example 100 for 1:100) and the button applies it.</span>}
+    {needsRatio && <span data-testid="printed-scale-needs-ratio">Enter the printed ratio (for example 100 for 1:100, or 1/4" = 1'-0") and the button applies it.</span>}
     {error && <span role="alert">{error}</span>}
   </section>;
 }

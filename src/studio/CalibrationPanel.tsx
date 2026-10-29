@@ -1,5 +1,6 @@
 import type { Calibration, CalibrationCandidate, CalibrationInputUnit } from "./calibration";
 import type { CalibrationLineage } from "./calibrationRevision.ts";
+import { parseFeetAndInches, useUnitSystem } from "./units";
 
 export type CalibrationPanelProps = {
   /** Human-facing sheet number (normally one-based). */
@@ -25,6 +26,8 @@ export type CalibrationPanelProps = {
 export type CalibrationPanelState = "uncalibrated" | "needs-resolution" | "ready" | "locked";
 
 const UNITS: readonly CalibrationInputUnit[] = ["m", "cm", "mm", "ft", "in"];
+/** U-11: with imperial chosen, feet and inches come first. */
+const IMPERIAL_FIRST: readonly CalibrationInputUnit[] = ["ft", "in", "m", "cm", "mm"];
 
 /** The largest known distance, in the chosen unit: the same limit the assistant's own calibration tool applies. */
 export const MAX_KNOWN_DISTANCE = 1_000_000;
@@ -41,6 +44,15 @@ const shown = (text: string) => `"${text.length > 24 ? text.slice(0, 24) + "..."
 export function checkKnownDistance(text: string, unit: CalibrationInputUnit): KnownDistanceCheck {
   const typed = text.trim();
   if (typed === "" || typed === ".") return { ok: false, message: null };
+  // U-11 delivery 3: in a ft or in Unit box, feet and inches can be typed as written on the drawing (13' 1 1/2"), read exactly.
+  const marked = (unit === "ft" || unit === "in") && !/^(\d+\.?\d*|\.\d+)$/.test(typed) ? parseFeetAndInches(typed) : null;
+  if (marked && (marked.ok || /['"]/.test(typed))) {
+    const read = marked;
+    if (!read.ok) return { ok: false, message: `${shown(typed)} is not a length in feet and inches. Type it like 13' 6" or 13' 1 1/2", or as a number such as 13.5.` };
+    const value = unit === "ft" ? read.inches / 12 : read.inches;
+    if (value > MAX_KNOWN_DISTANCE) return { ok: false, message: `${shown(typed)} is more than the ${MAX_KNOWN_DISTANCE.toLocaleString("en-US")} ${unit} limit. Check the number and the unit.` };
+    return { ok: true, value };
+  }
   if (!/^(\d+\.?\d*|\.\d+)$/.test(typed)) {
     if (/^-\.?\d/.test(typed) && Number.isFinite(Number(typed)) && Number(typed) < 0)
       return { ok: false, message: `${shown(typed)} is below zero. Type the length as a positive number, for example 5.4.` };
@@ -48,6 +60,8 @@ export function checkKnownDistance(text: string, unit: CalibrationInputUnit): Kn
       return { ok: false, message: `${shown(typed)} has a comma. Use a point for decimals, for example 5.4, and no commas for thousands.` };
     if (/^\d*\.?\d+\s*[a-zA-Z'"]+$/.test(typed))
       return { ok: false, message: `${shown(typed)} includes a unit. Type only the number and choose the unit in the Unit box.` };
+    if (/['"]/.test(typed) && parseFeetAndInches(typed).ok)
+      return { ok: false, message: `${shown(typed)} is in feet and inches. To type it that way, choose ft in the Unit box.` };
     return { ok: false, message: `${shown(typed)} is not a number. Type the length as digits, for example 5.4.` };
   }
   const value = Number(typed);
@@ -86,6 +100,7 @@ export function CalibrationPanel({
   const selectedCandidateId = calibration?.selectedCandidateId ?? null;
   const candidates = calibration?.candidates ?? [];
   const distanceCheck = checkKnownDistance(distanceValue, unit);
+  const units = useUnitSystem();
   const validDistance = distanceCheck.ok;
   const distanceProblem = distanceCheck.ok ? null : distanceCheck.message;
   const canLock = !disabled && !lineage?.issue && lineage?.state !== "conflict" && !captureActive && Boolean(selectedCandidateId) && !calibration?.locked;
@@ -143,14 +158,14 @@ export function CalibrationPanel({
                 onChange={(event) => onDistanceValueChange(event.currentTarget.value)}
                 aria-invalid={distanceProblem !== null}
                 aria-describedby={distanceProblem ? "calibration-distance-problem" : undefined}
-                placeholder="e.g. 5.4"
+                placeholder={unit === "ft" || unit === "in" ? "e.g. 13' 6\" or 13.5" : "e.g. 5.4"}
                 disabled={disabled || captureActive}
               />
             </label>
             <label className="field calibration-unit-field">
               Unit
               <select value={unit} onChange={(event) => onUnitChange(event.currentTarget.value as CalibrationInputUnit)} disabled={disabled || captureActive}>
-                {UNITS.map((option) => <option key={option} value={option}>{option}</option>)}
+                {(units === "imperial" ? IMPERIAL_FIRST : UNITS).map((option) => <option key={option} value={option}>{option}</option>)}
               </select>
             </label>
           </div>

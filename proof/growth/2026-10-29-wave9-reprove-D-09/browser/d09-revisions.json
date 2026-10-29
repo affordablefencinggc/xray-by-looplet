@@ -1,0 +1,294 @@
+{
+  "schema": "xray.d09.revisions-reprove/v1",
+  "baseUrl": "http://127.0.0.1:8139/",
+  "startedAt": "2026-10-29T10:06:58.388Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "fcb6b373794768ddada53875d5de32c447191923",
+    "srcChanges": ""
+  },
+  "fixtures": [
+    {
+      "file": "Synthetic-D09-A101-P1.pdf",
+      "bytes": 1413,
+      "sha256": "e4bb1f305710b8ea430cd138697d75d093c17aac23ffd15f62d53600c19022ae",
+      "revision": "P1"
+    },
+    {
+      "file": "Synthetic-D09-A101-P2.pdf",
+      "bytes": 1426,
+      "sha256": "967b0c66636b9b9985eb10a00fd1548740fe06027b3eeffca467c67d64a7203e",
+      "revision": "P2"
+    }
+  ],
+  "input": "real file chooser; Playwright locator clicks (CDP mouse); keyboard typing; keyboard Arrow keys in native selects",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "imported",
+          "pass": true,
+          "documents": [
+            {
+              "id": "document-250bd00c-8ad4-4a4b-8613-cd82ccd507b9",
+              "name": "Synthetic-D09-A101-P1.pdf",
+              "sha256": "e4bb1f305710b8ea430cd138697d75d093c17aac23ffd15f62d53600c19022ae"
+            },
+            {
+              "id": "document-ccb8965a-30ae-4d00-a6b8-fdabb32540f2",
+              "name": "Synthetic-D09-A101-P2.pdf",
+              "sha256": "967b0c66636b9b9985eb10a00fd1548740fe06027b3eeffca467c67d64a7203e"
+            }
+          ],
+          "active": "document-ccb8965a-30ae-4d00-a6b8-fdabb32540f2"
+        },
+        {
+          "id": "p1-registered-current",
+          "pass": true,
+          "p1": "Current"
+        },
+        {
+          "id": "linked-needs-review",
+          "pass": true,
+          "p1": "Needs review",
+          "p2": "Needs review",
+          "p2Lineage": "P2\n2026-02-03\nActive in workspace\nExplicitly supersedes: Synthetic-D09-A101-P1.pdf"
+        },
+        {
+          "id": "p1-superseded",
+          "pass": true,
+          "p1": "Superseded",
+          "p2": "Current",
+          "p1Context": "P1\n2026-01-02\nNot active in workspace",
+          "p2Context": "P2\n2026-02-03\nActive in workspace\nExplicitly supersedes: Synthetic-D09-A101-P1.pdf"
+        },
+        {
+          "id": "p1-retrieved",
+          "pass": true,
+          "activeDocumentId": "document-250bd00c-8ad4-4a4b-8613-cd82ccd507b9",
+          "lineage": "DRAWING LINEAGE · NOT CURRENT\nSynthetic boundary plan\nDrawing A-101 · Revision P1\nSHA-256 · e4bb1f305710…\nNo calibration candidate selected for this sheet.\nMeasurement paused\nThis drawing issue is not confirmed as current in the source drawing register. Select the current issue before measuring."
+        },
+        {
+          "id": "register-while-p1-active",
+          "pass": true,
+          "p1": "Superseded",
+          "p2": "Current"
+        },
+        {
+          "id": "after-reload",
+          "pass": true,
+          "p1": "Superseded",
+          "p2": "Current",
+          "active": "document-250bd00c-8ad4-4a4b-8613-cd82ccd507b9"
+        },
+        {
+          "id": "browser-errors",
+          "pass": true,
+          "count": 0
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800/01-both-need-review.png",
+          "label": "P2 linked as superseding P1: both issues read Needs review",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 79767,
+          "sha256": "33f0871c4bd4f096afc2109187731c6e56aa5d198ff3c8c917895d3fad85dd7e",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/02-p1-superseded-p2-current.png",
+          "label": "P1 visibly Superseded, P2 Current",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 75217,
+          "sha256": "f139ebd33e3f557262efa68bb64e2a4d90035d15775b276e11be955528739c7b",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/03-p1-retrieved-in-measure.png",
+          "label": "Superseded P1 retrieved and shown in Measure; lineage names revision P1",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 132642,
+          "sha256": "fbe8627576a1e35ded5f7b119f55a4bf2b051b51f26a8280e09dd7d3ba04f298",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/04-register-with-p1-active.png",
+          "label": "Register while P1 is active: P1 Superseded and Active in workspace, P2 Current",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 77773,
+          "sha256": "c38d78cda72f20984a6c5e3e9e4cf31c78b8f8273a653dddb9cacec10ff61009",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/05-after-reload.png",
+          "label": "After a reload: P1 Superseded, P2 Current",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 77773,
+          "sha256": "c38d78cda72f20984a6c5e3e9e4cf31c78b8f8273a653dddb9cacec10ff61009",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "imported",
+          "pass": true,
+          "documents": [
+            {
+              "id": "document-a714b7b9-39e5-446c-a6cd-47c5660f3f57",
+              "name": "Synthetic-D09-A101-P1.pdf",
+              "sha256": "e4bb1f305710b8ea430cd138697d75d093c17aac23ffd15f62d53600c19022ae"
+            },
+            {
+              "id": "document-e83e44ca-8149-4ce9-806a-aae4e7cbd368",
+              "name": "Synthetic-D09-A101-P2.pdf",
+              "sha256": "967b0c66636b9b9985eb10a00fd1548740fe06027b3eeffca467c67d64a7203e"
+            }
+          ],
+          "active": "document-e83e44ca-8149-4ce9-806a-aae4e7cbd368"
+        },
+        {
+          "id": "p1-registered-current",
+          "pass": true,
+          "p1": "Current"
+        },
+        {
+          "id": "linked-needs-review",
+          "pass": true,
+          "p1": "Needs review",
+          "p2": "Needs review",
+          "p2Lineage": "P2\n2026-02-03\nActive in workspace\nExplicitly supersedes: Synthetic-D09-A101-P1.pdf"
+        },
+        {
+          "id": "p1-superseded",
+          "pass": true,
+          "p1": "Superseded",
+          "p2": "Current",
+          "p1Context": "P1\n2026-01-02\nNot active in workspace",
+          "p2Context": "P2\n2026-02-03\nActive in workspace\nExplicitly supersedes: Synthetic-D09-A101-P1.pdf"
+        },
+        {
+          "id": "p1-retrieved",
+          "pass": true,
+          "activeDocumentId": "document-a714b7b9-39e5-446c-a6cd-47c5660f3f57",
+          "lineage": "DRAWING LINEAGE · NOT CURRENT\nSynthetic boundary plan\nDrawing A-101 · Revision P1\nSHA-256 · e4bb1f305710…\nNo calibration candidate selected for this sheet.\nMeasurement paused\nThis drawing issue is not confirmed as current in the source drawing register. Select the current issue before measuring."
+        },
+        {
+          "id": "register-while-p1-active",
+          "pass": true,
+          "p1": "Superseded",
+          "p2": "Current"
+        },
+        {
+          "id": "after-reload",
+          "pass": true,
+          "p1": "Superseded",
+          "p2": "Current",
+          "active": "document-a714b7b9-39e5-446c-a6cd-47c5660f3f57"
+        },
+        {
+          "id": "browser-errors",
+          "pass": true,
+          "count": 0
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112/01-both-need-review.png",
+          "label": "P2 linked as superseding P1: both issues read Needs review",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 98610,
+          "sha256": "030d3159f356ab556ff4ac79927218ab3aade828f15424a0c7890353a3a066b2",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/02-p1-superseded-p2-current.png",
+          "label": "P1 visibly Superseded, P2 Current",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 94605,
+          "sha256": "8e890788dc7631e8a8bdaf52f9ba5ce2c0575d6bbc483e8bbc741c9b8427f056",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/03-p1-retrieved-in-measure.png",
+          "label": "Superseded P1 retrieved and shown in Measure; lineage names revision P1",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 105883,
+          "sha256": "8d3be49efb9925f28170f26da0110e387ec62647b9fbfa84761badf1a2872e12",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/04-register-with-p1-active.png",
+          "label": "Register while P1 is active: P1 Superseded and Active in workspace, P2 Current",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 95243,
+          "sha256": "b8b49d21d2bf9eab64f7f10c382dc1920a52c9bceb75f2fb18ead75bd9c1723d",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/05-after-reload.png",
+          "label": "After a reload: P1 Superseded, P2 Current",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 95860,
+          "sha256": "5e23b63168742bd9aa5fdba1b2644222a651af96a432e377dd9edba6a355580d",
+          "width": 834,
+          "height": 1112
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "finishedAt": "2026-10-29T10:07:23.489Z"
+}

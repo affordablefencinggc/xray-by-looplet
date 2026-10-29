@@ -1,0 +1,216 @@
+{
+  "schema": "xray.field.f06-release-records/v1",
+  "baseUrl": "http://127.0.0.1:8137/",
+  "startedAt": "2026-10-29T09:24:18.039Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "98401dcfb64407046e7e16273160bf0e01fbdb18",
+    "srcChanges": ""
+  },
+  "fixture": {
+    "file": "Synthetic-H1-release.svg",
+    "sha256": "00581e04849c910f27b37a6ddd247b0e036ebed5d993f8d1a4cf9a6b26e8cc67",
+    "note": "a synthetic SVG written by this script and imported through the app's own import function"
+  },
+  "input": "Playwright locator clicks (trusted mouse events), typing and native select choice; installed Chrome, headless, a fresh on-disk profile per run.",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "record-in-supporting-documents",
+          "pass": true,
+          "title": "H1 pre-pour inspection record",
+          "state": "Needs review"
+        },
+        {
+          "id": "hold-released-on-record",
+          "pass": true,
+          "recordOptions": [
+            "None (the typed release only)",
+            "H1 pre-pour inspection record - Synthetic-H1-release.svg (needs review)"
+          ]
+        },
+        {
+          "id": "unconfirmed-record-holds-the-work",
+          "pass": true
+        },
+        {
+          "id": "confirmed-record-releases-the-hold",
+          "pass": true
+        },
+        {
+          "id": "survives-reload",
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800/01-hold-on-record.png",
+          "label": "Hold point H1 released by the Engineer, its release resting on the inspection record from the project's supporting documents",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 110250,
+          "sha256": "c5b6ff27d020af40c375c5b4cd00f370775cf2d5b4a8365a2bceae1c02c37f10",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/02-not-confirmed.png",
+          "label": "While the record is not confirmed the release does not count: blocked at H1 and the pour reported as past an unreleased hold",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 151958,
+          "sha256": "b1e5425adeda11d2a91f1789d56978b2195091357535013702bf52329d30b4f7",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/03-record-confirmed.png",
+          "label": "The operator confirms the inspection record current in the project's supporting documents",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 75459,
+          "sha256": "5660cb53cec27c4288166bab8dce5ee88681d70a0a89ba157cfc7af615e3ba44",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/04-confirmed.png",
+          "label": "With the record confirmed current and unchanged the release counts and nothing is reported",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 143542,
+          "sha256": "6c426c60620ba91b18c253b4c512a0927531e76c920d6aeeacd34fe15369a9e0",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/05-after-reload.png",
+          "label": "After a reload: the same",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 143542,
+          "sha256": "6c426c60620ba91b18c253b4c512a0927531e76c920d6aeeacd34fe15369a9e0",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "record-in-supporting-documents",
+          "pass": true,
+          "title": "H1 pre-pour inspection record",
+          "state": "Needs review"
+        },
+        {
+          "id": "hold-released-on-record",
+          "pass": true,
+          "recordOptions": [
+            "None (the typed release only)",
+            "H1 pre-pour inspection record - Synthetic-H1-release.svg (needs review)"
+          ]
+        },
+        {
+          "id": "unconfirmed-record-holds-the-work",
+          "pass": true
+        },
+        {
+          "id": "confirmed-record-releases-the-hold",
+          "pass": true
+        },
+        {
+          "id": "survives-reload",
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112/01-hold-on-record.png",
+          "label": "Hold point H1 released by the Engineer, its release resting on the inspection record from the project's supporting documents",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 58784,
+          "sha256": "0ed9fb9cc709374d8901f9443646607521ef5c5ec8b0c5aafa3802109445444b",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/02-not-confirmed.png",
+          "label": "While the record is not confirmed the release does not count: blocked at H1 and the pour reported as past an unreleased hold",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 100829,
+          "sha256": "758d6f491b728c06b2515ed2863fa47b2e697be903bae0c15b1b85359300a82f",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/03-record-confirmed.png",
+          "label": "The operator confirms the inspection record current in the project's supporting documents",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 79351,
+          "sha256": "05cc717e3e7e505f76b5a0d2d78f5a98fc40599610c4655bc72f62317d563c8a",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/04-confirmed.png",
+          "label": "With the record confirmed current and unchanged the release counts and nothing is reported",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 99826,
+          "sha256": "1d85193ea2a29e7059e5563ae934113ac6ef2ee9ecab32c2aaad32e9bd0b9f2d",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/05-after-reload.png",
+          "label": "After a reload: the same",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 99826,
+          "sha256": "1d85193ea2a29e7059e5563ae934113ac6ef2ee9ecab32c2aaad32e9bd0b9f2d",
+          "width": 834,
+          "height": 1112
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "completedAt": "2026-10-29T09:25:02.889Z",
+  "result": "PASS"
+}

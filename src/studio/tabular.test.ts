@@ -5,13 +5,39 @@ import { spreadsheetSafeText, tableCsv, type Table } from "./tabular.ts";
 import { tableXlsx, xlsxSheetName } from "./tabularXlsx.ts";
 import { parseCsv } from "./construction/takeoffTransfer.ts";
 import { readPriceWorkbook } from "./pricing/priceWorkbook.ts";
-import { buildElectricalSummary, electricalSummaryCsv } from "./industries/electrical/electricalSummary.ts";
+import { buildElectricalSummary, ELECTRICAL_SUMMARY_CSV_COLUMNS, electricalSummaryCsv } from "./industries/electrical/electricalSummary.ts";
 import { calculateElectricalForm, createEmptyElectricalBoard, createEmptyElectricalForm } from "./industries/electrical/electricalForm.ts";
 import { demonstration } from "./architect/model.ts";
 import { designQuantitiesTable, openingScheduleTable } from "./architect/designTables.ts";
 
 // I-09: column types, escaping and formulas are handled predictably, in CSV and in XLSX.
 const HOSTILE = ['=HYPERLINK("http://x","y")', "+1+1", "-2+3", "@SUM(A1)", "\t=1", "\r=1", "  =1", "\u0001=1", " =1", "​=1", "﻿=1", "'=1"];
+
+function parseExportCsv(text: string): string[][] {
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let cell = "";
+  let quoted = false;
+  let closed = false;
+  const endCell = () => { row.push(cell); cell = ""; closed = false; };
+  const endRow = () => { endCell(); if (row.some((value) => value !== "")) rows.push(row); row = []; };
+  for (let index = 0; index < text.length; index++) {
+    const character = text[index];
+    if (quoted) {
+      if (character === '"') {
+        if (text[index + 1] === '"') { cell += '"'; index++; }
+        else { quoted = false; closed = true; }
+      } else cell += character;
+    } else if (character === ",") endCell();
+    else if (character === "\r" || character === "\n") { if (character === "\r" && text[index + 1] === "\n") index++; endRow(); }
+    else if (closed) throw new Error("Unexpected text after a closing CSV quote.");
+    else if (character === '"') { if (cell !== "") throw new Error("Quotes must enclose the entire CSV field."); quoted = true; }
+    else cell += character;
+  }
+  if (quoted) throw new Error("CSV has an unclosed quoted field.");
+  if (cell !== "" || row.length || closed) endRow();
+  return rows;
+}
 
 test("text that a spreadsheet would run is neutralised, ordinary text is untouched", () => {
   for (const text of HOSTILE) assert.equal(spreadsheetSafeText(text), "'" + text, JSON.stringify(text));
@@ -88,7 +114,10 @@ test("the electrical summary CSV neutralises text a spreadsheet would run (it di
   form.boards = [{ ...createEmptyElectricalBoard(), boardId: "=HYPERLINK(\"http://x\")", totalWays: "12", sourceReference: "@SUM(A1:A9)", feedType: "supply" }];
   form.calculated = true;
   const summary = buildElectricalSummary({ jobName: "+cmd|' /C calc'!A0", date: "2026-10-28", generatedAt: "2026-10-28T00:00:00.000Z", draftRevision: 1, form, result: calculateElectricalForm(form) });
-  const cells = parseCsv(electricalSummaryCsv(summary)).flat();
+  const rows = parseExportCsv(electricalSummaryCsv(summary));
+  assert.equal(rows[0].length, ELECTRICAL_SUMMARY_CSV_COLUMNS.length);
+  assert.ok(rows.every((row) => row.length === ELECTRICAL_SUMMARY_CSV_COLUMNS.length), "every exported record matches the declared summary columns");
+  const cells = rows.flat();
   for (const cell of cells) assert.doesNotMatch(cell, /^[\s\u0000-\u001f]*[=+@]/, JSON.stringify(cell));
   assert.ok(cells.includes("'+cmd|' /C calc'!A0"), "the job name is kept, with the guard in front");
   assert.ok(cells.includes("'=HYPERLINK(\"http://x\")"), "the board id is kept, with the guard in front");

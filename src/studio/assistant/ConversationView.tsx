@@ -85,7 +85,7 @@ function ToolRow({ entry, canReject = false, onRejectChange }: { entry: ChatEntr
         {typeof entry.projectRevision === 'number' ? ` · revision ${entry.projectRevision}` : ''}
       </span>
     )}
-    {entry.rejected && <span className="assistant-tool-rejected" data-rejected>Rejected by you. The design is back to what it was before this change (design revision {entry.rejected.toRevision}).</span>}
+    {entry.rejected && <span className="assistant-tool-rejected" data-rejected>Rejected by you. The design is back to what it was before this change (design revision {entry.rejected.toRevision}).{entry.rejected.recordedInTask === true ? ' Recorded in the task record.' : entry.rejected.recordedInTask === false ? " Recorded in this chat only: the task that made it is not in this device's task records." : ''}</span>}
     {canReject && !entry.rejected && onRejectChange && <button type="button" className="assistant-pill assistant-reject-change" aria-label="Reject this change" disabled={working} onClick={() => void reject()}>Reject this change</button>}
     {outcome && !entry.rejected && <span role="status" className="assistant-tool-reject-outcome" data-ok={outcome.ok}>{outcome.message}</span>}
     <span className="assistant-receipt-raw" hidden aria-hidden="true">{view.status === 'running' ? entry.text : view.status === 'failed' ? `Action failed — inspect details${entry.text}` : `Tool result${entry.text}`}</span>

@@ -1,0 +1,170 @@
+{
+  "schema": "xray.x07.layout-changes/v1",
+  "baseUrl": "http://127.0.0.1:8133/",
+  "mode": "red",
+  "startedAt": "2026-10-29T09:17:32.182Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "14ee367194427c4b6abafb952e1d268e61b1cbf1",
+    "subject": "feat(X-07): the AI layout review shows an overlay of what the proposal changes on the level (walls and openings kept, removed red dashed, added green, matched by position) with a sentence, under the side-by-side drawings",
+    "changes": "M src/studio/architect/layoutDiff.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "the-demonstration-design-is-saved",
+              "pass": true,
+              "text": "5 walls, 3 openings"
+            },
+            {
+              "id": "proposal-A-changes-sentence",
+              "pass": true,
+              "text": "4 walls kept, 1 wall removed, 3 openings removed, no walls added. expected 4 walls kept, 1 wall removed, 3 openings removed, no walls added."
+            },
+            {
+              "id": "proposal-A-overlay-marks",
+              "pass": false,
+              "text": "{\"removedDashed\":0,\"added\":0}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "the-demonstration-design-is-saved",
+              "pass": true,
+              "text": "5 walls, 3 openings"
+            },
+            {
+              "id": "proposal-A-changes-sentence",
+              "pass": true,
+              "text": "4 walls kept, 1 wall removed, 3 openings removed, no walls added. expected 4 walls kept, 1 wall removed, 3 openings removed, no walls added."
+            },
+            {
+              "id": "proposal-A-overlay-marks",
+              "pass": false,
+              "text": "{\"removedDashed\":0,\"added\":0}"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "what the page showed when the check failed: desktop-1280x800: proposal-A-overlay-marks: {\"removedDashed\":0,\"added\":0}",
+      "file": "runs-red-removals-not-drawn/desktop-1280x800/red-at-the-failed-check.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 102509,
+      "sha256": "524480e524d0ef0013025469a2705fc0b730342912c71fc8cac5e20836451888"
+    },
+    {
+      "kind": "what the page showed when the check failed: tablet-834x1112: proposal-A-overlay-marks: {\"removedDashed\":0,\"added\":0}",
+      "file": "runs-red-removals-not-drawn/tablet-834x1112/red-at-the-failed-check.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 127981,
+      "sha256": "14153b4f9255a398bac2a31a2cf002489683a4ecd494444f73b9f4aa25188b60"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "provider": "scripted stand-in behind /api/architect-ai (no live model)",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "the-demonstration-design-is-saved",
+          "pass": true,
+          "text": "5 walls, 3 openings"
+        },
+        {
+          "id": "proposal-A-changes-sentence",
+          "pass": true,
+          "text": "4 walls kept, 1 wall removed, 3 openings removed, no walls added. expected 4 walls kept, 1 wall removed, 3 openings removed, no walls added."
+        },
+        {
+          "id": "proposal-A-overlay-marks",
+          "pass": false,
+          "text": "{\"removedDashed\":0,\"added\":0}"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "the-demonstration-design-is-saved",
+          "pass": true,
+          "text": "5 walls, 3 openings"
+        },
+        {
+          "id": "proposal-A-changes-sentence",
+          "pass": true,
+          "text": "4 walls kept, 1 wall removed, 3 openings removed, no walls added. expected 4 walls kept, 1 wall removed, 3 openings removed, no walls added."
+        },
+        {
+          "id": "proposal-A-overlay-marks",
+          "pass": false,
+          "text": "{\"removedDashed\":0,\"added\":0}"
+        }
+      ]
+    }
+  ],
+  "failure": "desktop-1280x800: desktop-1280x800: proposal-A-overlay-marks: {\"removedDashed\":0,\"added\":0} || tablet-834x1112: tablet-834x1112: proposal-A-overlay-marks: {\"removedDashed\":0,\"added\":0}",
+  "finishedAt": "2026-10-29T09:18:30.595Z"
+}

@@ -1,0 +1,153 @@
+{
+  "schema": "xray.t14.bulk-undo/v1",
+  "baseUrl": "http://127.0.0.1:8125/",
+  "mode": "red",
+  "startedAt": "2026-10-29T09:47:51.578Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "seed": {
+      "path": "proof/growth/2026-10-22-e08-e09-build-up/browser/seed-source.mjs",
+      "sha256": "37f374261b8300f4f0d1ec42fe4871afee09b7abca4cd22c3f5516244434c150"
+    }
+  },
+  "source": {
+    "commit": "62237c34a5ce17426822f4cb9674ae54ca37a4e0",
+    "subject": "fix(t14): the measurement choose box sits in the Measurement cell, so the fixed column widths stay on their columns; render test for it # checkpoint: t14-h0-layout",
+    "changes": "M src/studio/takeoffBulk.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "setup-seeded",
+              "pass": true,
+              "text": "5 m and 4 m runs; worksheet hierarchy B > B.2, B.3"
+            },
+            {
+              "id": "the-preview-lists-every-measurement-and-total",
+              "pass": false,
+              "text": "[[\"Measured wall A (5.00 m): not assigned -> External wall\",\"Measured wall B (4.00 m): not assigned -> External wall\"],[\"External wall: 0.00 m -> 0.00 m\"]]"
+            }
+          ],
+          "failure": "desktop-1280x800: the-preview-lists-every-measurement-and-total: [[\"Measured wall A (5.00 m): not assigned -> External wall\",\"Measured wall B (4.00 m): not assigned -> External wall\"],[\"External wall: 0.00 m -> 0.00 m\"]]"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "setup-seeded",
+              "pass": true,
+              "text": "5 m and 4 m runs; worksheet hierarchy B > B.2, B.3"
+            },
+            {
+              "id": "the-preview-lists-every-measurement-and-total",
+              "pass": false,
+              "text": "[[\"Measured wall A (5.00 m): not assigned -> External wall\",\"Measured wall B (4.00 m): not assigned -> External wall\"],[\"External wall: 0.00 m -> 0.00 m\"]]"
+            }
+          ],
+          "failure": "tablet-834x1112: the-preview-lists-every-measurement-and-total: [[\"Measured wall A (5.00 m): not assigned -> External wall\",\"Measured wall B (4.00 m): not assigned -> External wall\"],[\"External wall: 0.00 m -> 0.00 m\"]]"
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-preview-total/desktop-1280x800/99-state-at-the-failing-check.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 109366,
+      "sha256": "00d06dd8ba2e88f4a4450d85e2bf53b88a57b391d6c914039ae663d9c156b5b0"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-preview-total/tablet-834x1112/99-state-at-the-failing-check.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 83168,
+      "sha256": "2ea23c242db129100a0d58cf829690b4e5e3fc4a60089bf8c24aa83ecbbd35c1"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "setup-seeded",
+          "pass": true,
+          "text": "5 m and 4 m runs; worksheet hierarchy B > B.2, B.3"
+        },
+        {
+          "id": "the-preview-lists-every-measurement-and-total",
+          "pass": false,
+          "text": "[[\"Measured wall A (5.00 m): not assigned -> External wall\",\"Measured wall B (4.00 m): not assigned -> External wall\"],[\"External wall: 0.00 m -> 0.00 m\"]]"
+        }
+      ],
+      "failure": "desktop-1280x800: the-preview-lists-every-measurement-and-total: [[\"Measured wall A (5.00 m): not assigned -> External wall\",\"Measured wall B (4.00 m): not assigned -> External wall\"],[\"External wall: 0.00 m -> 0.00 m\"]]"
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "setup-seeded",
+          "pass": true,
+          "text": "5 m and 4 m runs; worksheet hierarchy B > B.2, B.3"
+        },
+        {
+          "id": "the-preview-lists-every-measurement-and-total",
+          "pass": false,
+          "text": "[[\"Measured wall A (5.00 m): not assigned -> External wall\",\"Measured wall B (4.00 m): not assigned -> External wall\"],[\"External wall: 0.00 m -> 0.00 m\"]]"
+        }
+      ],
+      "failure": "tablet-834x1112: the-preview-lists-every-measurement-and-total: [[\"Measured wall A (5.00 m): not assigned -> External wall\",\"Measured wall B (4.00 m): not assigned -> External wall\"],[\"External wall: 0.00 m -> 0.00 m\"]]"
+    }
+  ],
+  "failure": "desktop-1280x800: the-preview-lists-every-measurement-and-total: [[\"Measured wall A (5.00 m): not assigned -> External wall\",\"Measured wall B (4.00 m): not assigned -> External wall\"],[\"External wall: 0.00 m -> 0.00 m\"]] || tablet-834x1112: the-preview-lists-every-measurement-and-total: [[\"Measured wall A (5.00 m): not assigned -> External wall\",\"Measured wall B (4.00 m): not assigned -> External wall\"],[\"External wall: 0.00 m -> 0.00 m\"]]",
+  "finishedAt": "2026-10-29T09:48:13.014Z"
+}
