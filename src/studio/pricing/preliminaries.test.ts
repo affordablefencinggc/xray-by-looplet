@@ -261,7 +261,9 @@ test("quote review: the line totals are shown only when they are the estimate to
   assert.equal(lineTotalsAreTheEstimate(draft(escalated).totals, composeEstimate(escalated, "AUD")), false, "escalation, conversion and adjustments too");
   const twoCurrencies = (() => { let lib = appendPriceBookRevision(plain, book("USD", 20), "USD book", null, makeId, NOW); return addPricedLine(lib, lib.books[1].id, 1, 2, "10", makeId, NOW); })();
   assert.equal(lineTotalsAreTheEstimate(draft(twoCurrencies).totals, composeEstimate(twoCurrencies, null)), true, "two currencies kept separate are each their own total");
-  assert.equal(lineTotalsAreTheEstimate(draft(twoCurrencies).totals, composeEstimate(twoCurrencies, "AUD")), false, "USD with no reviewed conversion is left out of the AUD estimate");
+  assert.equal(lineTotalsAreTheEstimate(draft(twoCurrencies).totals, composeEstimate(twoCurrencies, "AUD")), true, "USD with no reviewed conversion stays its own group, so each line total is still that group's estimate");
+  const converting = addPreliminary(twoCurrencies, fixed, makeId, NOW);
+  assert.equal(lineTotalsAreTheEstimate(draft(converting).totals, composeEstimate(converting, null)), false, "a preliminary in one of two currencies");
   const { readFileSync } = await import("node:fs");
   const panel = readFileSync(new URL("./PriceBookPanel.tsx", import.meta.url), "utf8");
   assert.match(panel, /hideTotals=\{!linesAreTheTotal\}/, "the review hides the line totals unless they are the estimate total");
