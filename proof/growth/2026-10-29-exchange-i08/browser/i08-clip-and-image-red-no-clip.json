@@ -1,0 +1,192 @@
+{
+  "schema": "xray.i08.clip-and-image/v1",
+  "baseUrl": "http://127.0.0.1:8133/",
+  "mode": "red",
+  "startedAt": "2026-10-29T08:30:10.784Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "679a3bd0947687c10c0e07189c8414880518ece8",
+    "subject": "proof(I-13): import preview, cancel, Escape and an invalid file leave the design byte-identical; confirm imports what was previewed; four browser reds and nine unit breaks; I-14 regression PASS; Q-07's harness broken on integration since 1d2f3f20 (reported)",
+    "changes": "M src/studio/architect/sheets.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "the-wide-design-is-restored",
+              "pass": true,
+              "text": "[40000,0]"
+            },
+            {
+              "id": "the-pdf-report-says-drawing-is-cut-off-at-the-frame",
+              "pass": true,
+              "text": "20 drawn elements: run past their viewport frame and are cut off at it; choose a smaller scale or a larger viewport"
+            },
+            {
+              "id": "no-ink-outside-the-viewport-frame",
+              "pass": false,
+              "text": "{\"page\":[420,297],\"frame\":{\"x\":12,\"y\":12,\"width\":396,\"height\":235},\"left\":2011,\"right\":2008,\"inside\":281420}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "the-wide-design-is-restored",
+              "pass": true,
+              "text": "[40000,0]"
+            },
+            {
+              "id": "the-pdf-report-says-drawing-is-cut-off-at-the-frame",
+              "pass": true,
+              "text": "20 drawn elements: run past their viewport frame and are cut off at it; choose a smaller scale or a larger viewport"
+            },
+            {
+              "id": "no-ink-outside-the-viewport-frame",
+              "pass": false,
+              "text": "{\"page\":[420,297],\"frame\":{\"x\":12,\"y\":12,\"width\":396,\"height\":235},\"left\":2011,\"right\":2008,\"inside\":281420}"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "the PDF report before export: drawn elements run past the viewport frame",
+      "file": "runs-red-no-clip/desktop-1280x800/01-pdf-report-cut-off.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 94647,
+      "sha256": "d25278ce9738fd5b61fb8f8b4680e9987f945dccc6f7846a18d3d8f2e6ef65f4"
+    },
+    {
+      "kind": "what the page showed when the check failed: desktop-1280x800: no-ink-outside-the-viewport-frame: {\"page\":[420,297],\"frame\":{\"x\":12,\"y\":12,\"width\":396,\"height\":235},\"left\":2011,\"right\":",
+      "file": "runs-red-no-clip/desktop-1280x800/red-at-the-failed-check.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 95274,
+      "sha256": "0248562e3497dccdbe78467a4967eb8927de869f72d0d1b9cf6fe5fc26e999ed"
+    },
+    {
+      "kind": "the PDF report before export: drawn elements run past the viewport frame",
+      "file": "runs-red-no-clip/tablet-834x1112/01-pdf-report-cut-off.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 108681,
+      "sha256": "928fff2e5b5eb36ce35d075055071907c2454c7f3b3a0e3ec93225e0232c5a44"
+    },
+    {
+      "kind": "what the page showed when the check failed: tablet-834x1112: no-ink-outside-the-viewport-frame: {\"page\":[420,297],\"frame\":{\"x\":12,\"y\":12,\"width\":396,\"height\":235},\"left\":2011,\"right\":2",
+      "file": "runs-red-no-clip/tablet-834x1112/red-at-the-failed-check.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 111276,
+      "sha256": "a47612e6c2c19b803952dfda65135ddb9c20db7a67e52c48406803979e287deb"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "readers": {
+    "pdf": "PyMuPDF 1.28.2, pikepdf 10.10.0"
+  },
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "the-wide-design-is-restored",
+          "pass": true,
+          "text": "[40000,0]"
+        },
+        {
+          "id": "the-pdf-report-says-drawing-is-cut-off-at-the-frame",
+          "pass": true,
+          "text": "20 drawn elements: run past their viewport frame and are cut off at it; choose a smaller scale or a larger viewport"
+        },
+        {
+          "id": "no-ink-outside-the-viewport-frame",
+          "pass": false,
+          "text": "{\"page\":[420,297],\"frame\":{\"x\":12,\"y\":12,\"width\":396,\"height\":235},\"left\":2011,\"right\":2008,\"inside\":281420}"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "the-wide-design-is-restored",
+          "pass": true,
+          "text": "[40000,0]"
+        },
+        {
+          "id": "the-pdf-report-says-drawing-is-cut-off-at-the-frame",
+          "pass": true,
+          "text": "20 drawn elements: run past their viewport frame and are cut off at it; choose a smaller scale or a larger viewport"
+        },
+        {
+          "id": "no-ink-outside-the-viewport-frame",
+          "pass": false,
+          "text": "{\"page\":[420,297],\"frame\":{\"x\":12,\"y\":12,\"width\":396,\"height\":235},\"left\":2011,\"right\":2008,\"inside\":281420}"
+        }
+      ]
+    }
+  ],
+  "failure": "desktop-1280x800: desktop-1280x800: no-ink-outside-the-viewport-frame: {\"page\":[420,297],\"frame\":{\"x\":12,\"y\":12,\"width\":396,\"height\":235},\"left\":2011,\"right\":2008,\"inside\":281420} || tablet-834x1112: tablet-834x1112: no-ink-outside-the-viewport-frame: {\"page\":[420,297],\"frame\":{\"x\":12,\"y\":12,\"width\":396,\"height\":235},\"left\":2011,\"right\":2008,\"inside\":281420}",
+  "finishedAt": "2026-10-29T08:31:42.500Z"
+}
