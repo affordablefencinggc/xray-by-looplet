@@ -1,0 +1,53 @@
+{
+  "base": "5edefd562",
+  "suites": [
+    "src/studio/architect/drawingLayers.test.ts",
+    "src/studio/architect/dxfLayers.test.ts"
+  ],
+  "swapped": [
+    "src/studio/architect/batchEdit.ts",
+    "src/studio/architect/conversionReport.ts",
+    "src/studio/architect/drawing.ts",
+    "src/studio/architect/editingFeedback.ts",
+    "src/studio/architect/exchange.ts",
+    "src/studio/architect/importPreview.ts",
+    "src/studio/architect/model.ts",
+    "src/studio/architect/selection.ts",
+    "src/studio/architect/transforms.ts"
+  ],
+  "previous": {
+    "pass": 4,
+    "fail": 19,
+    "failed": [
+      "C-06: a layer needs a name that no other layer has (without regard to case), at most 60 characters and at most 100 layers; the default layer cannot be deleted and a layer that holds objects cannot either",
+      "C-06: an object is on the layer its record says; a door and a hosted dimension follow their wall until they are given a layer of their own",
+      "C-06: hiding, showing, locking, unlocking, isolating and renaming a layer change no object: every record is byte for byte what it was, and so is every layer id",
+      "C-06: the plan does not draw what is on a hidden layer, and nothing that is computed from the design changes: rooms, quantities and the schedule are the same",
+      "C-06: isolate shows one layer and hides the rest, show all puts every layer back, and the locks are left as they were",
+      "C-06: the marquee, a click and Select all of a kind do not take what is on a hidden layer, and a locked object is still taken; snaps do not land on a hidden wall",
+      "C-06: an object on a locked layer cannot be changed, moved to another layer or deleted, the refusal names the object and the layer, and nothing else is refused",
+      "C-06: validation refuses a layer id that is not in the table, a table without the default layer, a repeated id or name; objects keep their layer id through save and reload",
+      "C-06: objects drawn with the tools go on the current layer, doors and hosted dimensions follow their wall, and a copy keeps the layer of what it was copied from",
+      "C-06: a layer change is worded for undo and for the preview: 'change layers' when only the table changed, and a move to a layer names both layers",
+      "C-06: the layers panel's rows count what each layer holds and what is selected on it, a hidden or locked current layer is warned about, and a move says how many objects changed layer",
+      "C-06 DXF: a design with layers is written one DXF layer per layer, each object on the layer it is on, a hidden layer frozen and a locked layer locked",
+      "C-06 DXF: an unchanged drawing restores the whole design, layers, their states and what is on each, and the hidden and locked states are the design's own",
+      "C-06 DXF: a changed drawing brings each object back on the layer of its DXF layer's name, with the hidden and locked states, and the geometry as it was",
+      "C-06 DXF: a file from another CAD application: layer 0 and General are the default layer, other names become layers, frozen and off are hidden, locked is locked",
+      "C-06 DXF: a file with no layer other than 0 imports as it did before layers: no layer table",
+      "C-06 DXF: at most 100 layers are made, a name is at most 60 characters and names that differ only in case are one layer, and the warnings say what happened",
+      "C-06 DXF: layer names are made safe for a CAD reader and kept apart, and the table lists each once",
+      "C-06 DXF: the report words the layer rule for a design with layers and leaves a design without them as it was; the PDF report counts what a hidden layer leaves off the sheet"
+    ],
+    "passed": [
+      "C-06: an earlier design has the one default layer implied, round-trips byte for byte, and a design that adds a layer and removes it again is stored as it was",
+      "C-06 DXF: a design with no layer table is written exactly as it was before layers (the recorded hashes are of the earlier exporter's output)",
+      "C-06 DXF: X-Ray's own LEVEL_ layers are the default layer when the file carries an X-Ray design, so a changed drawing of a design without layers imports as it did before",
+      "C-06 DXF: the layer table is read from the text: names, frozen, off and locked, in any line ending, and not from anywhere else in the file"
+    ]
+  },
+  "restored": {
+    "pass": 23,
+    "fail": 0
+  }
+}

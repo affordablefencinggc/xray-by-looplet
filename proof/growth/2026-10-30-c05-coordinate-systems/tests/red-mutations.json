@@ -1,0 +1,455 @@
+{
+  "baseline": {
+    "pass": 19,
+    "fail": 0,
+    "failed": []
+  },
+  "mutations": [
+    {
+      "mutation": "the world easting runs west",
+      "file": "src/studio/architect/coordinateSystems.ts",
+      "pass": 14,
+      "fail": 5,
+      "failed": [
+        "C-05: a design point is in the world at the project origin plus its offset, east for x and north against y, and the local origin reads it along its own axes with y up the plan",
+        "C-05: no drift: a point goes world to design to local and back, and local to design to world and back, within 1e-6 m in the world and 1e-6 mm in the design and the local frame",
+        "C-05: the cursor reads in the design always, in the world when the project origin is set and in the local origin picked, and a point on an axis reads 0.0, not -0.0",
+        "C-05: no drift through a changed DXF: every object comes back at the same world position within 1e-6 m, and the local origins at the same world position and angle",
+        "C-05: a survey DXF in metres beyond the design's reach is brought back to the origin with the project origin set, and one within reach is left where it is"
+      ]
+    },
+    {
+      "mutation": "the world northing runs south",
+      "file": "src/studio/architect/coordinateSystems.ts",
+      "pass": 14,
+      "fail": 5,
+      "failed": [
+        "C-05: a design point is in the world at the project origin plus its offset, east for x and north against y, and the local origin reads it along its own axes with y up the plan",
+        "C-05: no drift: a point goes world to design to local and back, and local to design to world and back, within 1e-6 m in the world and 1e-6 mm in the design and the local frame",
+        "C-05: the cursor reads in the design always, in the world when the project origin is set and in the local origin picked, and a point on an axis reads 0.0, not -0.0",
+        "C-05: no drift through a changed DXF: every object comes back at the same world position within 1e-6 m, and the local origins at the same world position and angle",
+        "C-05: a survey DXF in metres beyond the design's reach is brought back to the origin with the project origin set, and one within reach is left where it is"
+      ]
+    },
+    {
+      "mutation": "the design point at a world position has the northing the wrong way",
+      "file": "src/studio/architect/coordinateSystems.ts",
+      "pass": 17,
+      "fail": 2,
+      "failed": [
+        "C-05: a design point is in the world at the project origin plus its offset, east for x and north against y, and the local origin reads it along its own axes with y up the plan",
+        "C-05: no drift: a point goes world to design to local and back, and local to design to world and back, within 1e-6 m in the world and 1e-6 mm in the design and the local frame"
+      ]
+    },
+    {
+      "mutation": "a local origin's u axis is turned the wrong way",
+      "file": "src/studio/architect/coordinateSystems.ts",
+      "pass": 16,
+      "fail": 3,
+      "failed": [
+        "C-05: a design point is in the world at the project origin plus its offset, east for x and north against y, and the local origin reads it along its own axes with y up the plan",
+        "C-05: no drift: a point goes world to design to local and back, and local to design to world and back, within 1e-6 m in the world and 1e-6 mm in the design and the local frame",
+        "C-05: the cursor reads in the design always, in the world when the project origin is set and in the local origin picked, and a point on an axis reads 0.0, not -0.0"
+      ]
+    },
+    {
+      "mutation": "a local origin's v axis is turned the wrong way",
+      "file": "src/studio/architect/coordinateSystems.ts",
+      "pass": 16,
+      "fail": 3,
+      "failed": [
+        "C-05: a design point is in the world at the project origin plus its offset, east for x and north against y, and the local origin reads it along its own axes with y up the plan",
+        "C-05: no drift: a point goes world to design to local and back, and local to design to world and back, within 1e-6 m in the world and 1e-6 mm in the design and the local frame",
+        "C-05: the cursor reads in the design always, in the world when the project origin is set and in the local origin picked, and a point on an axis reads 0.0, not -0.0"
+      ]
+    },
+    {
+      "mutation": "the design point at local coordinates has u turned the wrong way",
+      "file": "src/studio/architect/coordinateSystems.ts",
+      "pass": 18,
+      "fail": 1,
+      "failed": [
+        "C-05: no drift: a point goes world to design to local and back, and local to design to world and back, within 1e-6 m in the world and 1e-6 mm in the design and the local frame"
+      ]
+    },
+    {
+      "mutation": "the design point at local coordinates has v pointing south",
+      "file": "src/studio/architect/coordinateSystems.ts",
+      "pass": 17,
+      "fail": 2,
+      "failed": [
+        "C-05: a design point is in the world at the project origin plus its offset, east for x and north against y, and the local origin reads it along its own axes with y up the plan",
+        "C-05: no drift: a point goes world to design to local and back, and local to design to world and back, within 1e-6 m in the world and 1e-6 mm in the design and the local frame"
+      ]
+    },
+    {
+      "mutation": "a quarter turn of 90 degrees is turned the other way",
+      "file": "src/studio/architect/coordinateSystems.ts",
+      "pass": 18,
+      "fail": 1,
+      "failed": [
+        "C-05: a design point is in the world at the project origin plus its offset, east for x and north against y, and the local origin reads it along its own axes with y up the plan"
+      ]
+    },
+    {
+      "mutation": "a negative angle is not wrapped to a quarter turn, so -90 degrees is not exact",
+      "file": "src/studio/architect/coordinateSystems.ts",
+      "pass": 17,
+      "fail": 2,
+      "failed": [
+        "C-05: a design point is in the world at the project origin plus its offset, east for x and north against y, and the local origin reads it along its own axes with y up the plan",
+        "C-05: with a project origin the DXF is written in world coordinates, each local origin is a UCS, and without them the file is exactly as it was"
+      ]
+    },
+    {
+      "mutation": "an Easting of any size is accepted",
+      "file": "src/studio/architect/coordinateSystems.ts",
+      "pass": 18,
+      "fail": 1,
+      "failed": [
+        "C-05: the project origin and local origins are set, changed and removed as one undo step each, with sentences for what is refused, and a design that uses none is stored as it was"
+      ]
+    },
+    {
+      "mutation": "a value that is not a number is accepted",
+      "file": "src/studio/architect/coordinateSystems.ts",
+      "pass": 18,
+      "fail": 1,
+      "failed": [
+        "C-05: the project origin and local origins are set, changed and removed as one undo step each, with sentences for what is refused, and a design that uses none is stored as it was"
+      ]
+    },
+    {
+      "mutation": "two local origins may have the same name",
+      "file": "src/studio/architect/coordinateSystems.ts",
+      "pass": 18,
+      "fail": 1,
+      "failed": [
+        "C-05: the project origin and local origins are set, changed and removed as one undo step each, with sentences for what is refused, and a design that uses none is stored as it was"
+      ]
+    },
+    {
+      "mutation": "a design may have any number of local origins",
+      "file": "src/studio/architect/coordinateSystems.ts",
+      "pass": 18,
+      "fail": 1,
+      "failed": [
+        "C-05: the project origin and local origins are set, changed and removed as one undo step each, with sentences for what is refused, and a design that uses none is stored as it was"
+      ]
+    },
+    {
+      "mutation": "the table is kept when it holds nothing",
+      "file": "src/studio/architect/coordinateSystems.ts",
+      "pass": 18,
+      "fail": 1,
+      "failed": [
+        "C-05: the project origin and local origins are set, changed and removed as one undo step each, with sentences for what is refused, and a design that uses none is stored as it was"
+      ]
+    },
+    {
+      "mutation": "the cursor readout leaves out the world",
+      "file": "src/studio/architect/coordinateSystems.ts",
+      "pass": 18,
+      "fail": 1,
+      "failed": [
+        "C-05: the cursor reads in the design always, in the world when the project origin is set and in the local origin picked, and a point on an axis reads 0.0, not -0.0"
+      ]
+    },
+    {
+      "mutation": "the cursor readout leaves out the local origin",
+      "file": "src/studio/architect/coordinateSystems.ts",
+      "pass": 18,
+      "fail": 1,
+      "failed": [
+        "C-05: the cursor reads in the design always, in the world when the project origin is set and in the local origin picked, and a point on an axis reads 0.0, not -0.0"
+      ]
+    },
+    {
+      "mutation": "a point on an axis reads -0.0",
+      "file": "src/studio/architect/coordinateSystems.ts",
+      "pass": 18,
+      "fail": 1,
+      "failed": [
+        "C-05: the cursor reads in the design always, in the world when the project origin is set and in the local origin picked, and a point on an axis reads 0.0, not -0.0"
+      ]
+    },
+    {
+      "mutation": "the file's X is not moved by the project easting",
+      "file": "src/studio/architect/dxfOrigins.ts",
+      "pass": 16,
+      "fail": 3,
+      "failed": [
+        "C-05: with a project origin the DXF is written in world coordinates, each local origin is a UCS, and without them the file is exactly as it was",
+        "C-05: no drift through a changed DXF: every object comes back at the same world position within 1e-6 m, and the local origins at the same world position and angle",
+        "C-05: a survey DXF in metres beyond the design's reach is brought back to the origin with the project origin set, and one within reach is left where it is"
+      ]
+    },
+    {
+      "mutation": "the file's Y is not moved by the project northing",
+      "file": "src/studio/architect/dxfOrigins.ts",
+      "pass": 16,
+      "fail": 3,
+      "failed": [
+        "C-05: with a project origin the DXF is written in world coordinates, each local origin is a UCS, and without them the file is exactly as it was",
+        "C-05: no drift through a changed DXF: every object comes back at the same world position within 1e-6 m, and the local origins at the same world position and angle",
+        "C-05: a survey DXF in metres beyond the design's reach is brought back to the origin with the project origin set, and one within reach is left where it is"
+      ]
+    },
+    {
+      "mutation": "the file's Z is not moved by the project height",
+      "file": "src/studio/architect/dxfOrigins.ts",
+      "pass": 18,
+      "fail": 1,
+      "failed": [
+        "C-05: with a project origin the DXF is written in world coordinates, each local origin is a UCS, and without them the file is exactly as it was"
+      ]
+    },
+    {
+      "mutation": "a UCS's axes are swapped",
+      "file": "src/studio/architect/dxfOrigins.ts",
+      "pass": 17,
+      "fail": 2,
+      "failed": [
+        "C-05: with a project origin the DXF is written in world coordinates, each local origin is a UCS, and without them the file is exactly as it was",
+        "C-05: no drift through a changed DXF: every object comes back at the same world position within 1e-6 m, and the local origins at the same world position and angle"
+      ]
+    },
+    {
+      "mutation": "a UCS's origin is moved north instead of south in y",
+      "file": "src/studio/architect/dxfOrigins.ts",
+      "pass": 17,
+      "fail": 2,
+      "failed": [
+        "C-05: with a project origin the DXF is written in world coordinates, each local origin is a UCS, and without them the file is exactly as it was",
+        "C-05: no drift through a changed DXF: every object comes back at the same world position within 1e-6 m, and the local origins at the same world position and angle"
+      ]
+    },
+    {
+      "mutation": "a UCS's origin leaves out the project easting",
+      "file": "src/studio/architect/dxfOrigins.ts",
+      "pass": 17,
+      "fail": 2,
+      "failed": [
+        "C-05: with a project origin the DXF is written in world coordinates, each local origin is a UCS, and without them the file is exactly as it was",
+        "C-05: no drift through a changed DXF: every object comes back at the same world position within 1e-6 m, and the local origins at the same world position and angle"
+      ]
+    },
+    {
+      "mutation": "the table of UCS is not written",
+      "file": "src/studio/architect/exchange.ts",
+      "pass": 17,
+      "fail": 2,
+      "failed": [
+        "C-05: with a project origin the DXF is written in world coordinates, each local origin is a UCS, and without them the file is exactly as it was",
+        "C-05: no drift through a changed DXF: every object comes back at the same world position within 1e-6 m, and the local origins at the same world position and angle"
+      ]
+    },
+    {
+      "mutation": "a line's end is written without the project easting",
+      "file": "src/studio/architect/exchange.ts",
+      "pass": 16,
+      "fail": 3,
+      "failed": [
+        "C-05: with a project origin the DXF is written in world coordinates, each local origin is a UCS, and without them the file is exactly as it was",
+        "C-05: no drift through a changed DXF: every object comes back at the same world position within 1e-6 m, and the local origins at the same world position and angle",
+        "C-05: a survey DXF in metres beyond the design's reach is brought back to the origin with the project origin set, and one within reach is left where it is"
+      ]
+    },
+    {
+      "mutation": "a line's end is written without the project northing",
+      "file": "src/studio/architect/exchange.ts",
+      "pass": 16,
+      "fail": 3,
+      "failed": [
+        "C-05: with a project origin the DXF is written in world coordinates, each local origin is a UCS, and without them the file is exactly as it was",
+        "C-05: no drift through a changed DXF: every object comes back at the same world position within 1e-6 m, and the local origins at the same world position and angle",
+        "C-05: a survey DXF in metres beyond the design's reach is brought back to the origin with the project origin set, and one within reach is left where it is"
+      ]
+    },
+    {
+      "mutation": "a polyline's vertices are written without the project origin",
+      "file": "src/studio/architect/exchange.ts",
+      "pass": 18,
+      "fail": 1,
+      "failed": [
+        "C-05: with a project origin the DXF is written in world coordinates, each local origin is a UCS, and without them the file is exactly as it was"
+      ]
+    },
+    {
+      "mutation": "the height is left out of every written point",
+      "file": "src/studio/architect/exchange.ts",
+      "pass": 18,
+      "fail": 1,
+      "failed": [
+        "C-05: with a project origin the DXF is written in world coordinates, each local origin is a UCS, and without them the file is exactly as it was"
+      ]
+    },
+    {
+      "mutation": "a drawing beyond the design's reach is never brought back",
+      "file": "src/studio/architect/dxfOrigins.ts",
+      "pass": 17,
+      "fail": 2,
+      "failed": [
+        "C-05: no drift through a changed DXF: every object comes back at the same world position within 1e-6 m, and the local origins at the same world position and angle",
+        "C-05: a survey DXF in metres beyond the design's reach is brought back to the origin with the project origin set, and one within reach is left where it is"
+      ]
+    },
+    {
+      "mutation": "the project origin's northing is rounded the wrong way",
+      "file": "src/studio/architect/dxfOrigins.ts",
+      "pass": 18,
+      "fail": 1,
+      "failed": [
+        "C-05: a survey DXF in metres beyond the design's reach is brought back to the origin with the project origin set, and one within reach is left where it is"
+      ]
+    },
+    {
+      "mutation": "the project origin's easting is rounded the wrong way",
+      "file": "src/studio/architect/dxfOrigins.ts",
+      "pass": 18,
+      "fail": 1,
+      "failed": [
+        "C-05: a survey DXF in metres beyond the design's reach is brought back to the origin with the project origin set, and one within reach is left where it is"
+      ]
+    },
+    {
+      "mutation": "a drawing is moved the wrong way in y when it is brought back",
+      "file": "src/studio/architect/dxfOrigins.ts",
+      "pass": 17,
+      "fail": 2,
+      "failed": [
+        "C-05: no drift through a changed DXF: every object comes back at the same world position within 1e-6 m, and the local origins at the same world position and angle",
+        "C-05: a survey DXF in metres beyond the design's reach is brought back to the origin with the project origin set, and one within reach is left where it is"
+      ]
+    },
+    {
+      "mutation": "a drawing is moved the wrong way in x when it is brought back",
+      "file": "src/studio/architect/dxfOrigins.ts",
+      "pass": 17,
+      "fail": 2,
+      "failed": [
+        "C-05: no drift through a changed DXF: every object comes back at the same world position within 1e-6 m, and the local origins at the same world position and angle",
+        "C-05: a survey DXF in metres beyond the design's reach is brought back to the origin with the project origin set, and one within reach is left where it is"
+      ]
+    },
+    {
+      "mutation": "a UCS's y is not flipped to run south",
+      "file": "src/studio/architect/dxfOrigins.ts",
+      "pass": 17,
+      "fail": 2,
+      "failed": [
+        "C-05: no drift through a changed DXF: every object comes back at the same world position within 1e-6 m, and the local origins at the same world position and angle",
+        "C-05: a UCS of a file becomes a local origin, CAD's own and repeated names and too many are left out and counted"
+      ]
+    },
+    {
+      "mutation": "a UCS's x axis is read as an angle from the wrong axis",
+      "file": "src/studio/architect/dxfOrigins.ts",
+      "pass": 17,
+      "fail": 2,
+      "failed": [
+        "C-05: no drift through a changed DXF: every object comes back at the same world position within 1e-6 m, and the local origins at the same world position and angle",
+        "C-05: a UCS of a file becomes a local origin, CAD's own and repeated names and too many are left out and counted"
+      ]
+    },
+    {
+      "mutation": "a UCS's x is not scaled by the file's unit",
+      "file": "src/studio/architect/dxfOrigins.ts",
+      "pass": 18,
+      "fail": 1,
+      "failed": [
+        "C-05: a UCS of a file becomes a local origin, CAD's own and repeated names and too many are left out and counted"
+      ]
+    },
+    {
+      "mutation": "CAD's own UCS names are read as local origins",
+      "file": "src/studio/architect/dxfOrigins.ts",
+      "pass": 18,
+      "fail": 1,
+      "failed": [
+        "C-05: a UCS of a file becomes a local origin, CAD's own and repeated names and too many are left out and counted"
+      ]
+    },
+    {
+      "mutation": "a repeated UCS name is read twice",
+      "file": "src/studio/architect/dxfOrigins.ts",
+      "pass": 18,
+      "fail": 1,
+      "failed": [
+        "C-05: a UCS of a file becomes a local origin, CAD's own and repeated names and too many are left out and counted"
+      ]
+    },
+    {
+      "mutation": "more than 50 UCS are read",
+      "file": "src/studio/architect/dxfOrigins.ts",
+      "pass": 18,
+      "fail": 1,
+      "failed": [
+        "C-05: a UCS of a file becomes a local origin, CAD's own and repeated names and too many are left out and counted"
+      ]
+    },
+    {
+      "mutation": "a UCS's x axis is read without its x",
+      "file": "src/studio/architect/dxfOrigins.ts",
+      "pass": 17,
+      "fail": 2,
+      "failed": [
+        "C-05: with a project origin the DXF is written in world coordinates, each local origin is a UCS, and without them the file is exactly as it was",
+        "C-05: no drift through a changed DXF: every object comes back at the same world position within 1e-6 m, and the local origins at the same world position and angle"
+      ]
+    },
+    {
+      "mutation": "a far drawing is read where it lies, beyond the design's reach",
+      "file": "src/studio/architect/exchange.ts",
+      "pass": 17,
+      "fail": 2,
+      "failed": [
+        "C-05: no drift through a changed DXF: every object comes back at the same world position within 1e-6 m, and the local origins at the same world position and angle",
+        "C-05: a survey DXF in metres beyond the design's reach is brought back to the origin with the project origin set, and one within reach is left where it is"
+      ]
+    },
+    {
+      "mutation": "the project origin is not recorded when a drawing is brought back",
+      "file": "src/studio/architect/exchange.ts",
+      "pass": 17,
+      "fail": 2,
+      "failed": [
+        "C-05: no drift through a changed DXF: every object comes back at the same world position within 1e-6 m, and the local origins at the same world position and angle",
+        "C-05: a survey DXF in metres beyond the design's reach is brought back to the origin with the project origin set, and one within reach is left where it is"
+      ]
+    },
+    {
+      "mutation": "the UCS of a file are not read",
+      "file": "src/studio/architect/exchange.ts",
+      "pass": 18,
+      "fail": 1,
+      "failed": [
+        "C-05: no drift through a changed DXF: every object comes back at the same world position within 1e-6 m, and the local origins at the same world position and angle"
+      ]
+    },
+    {
+      "mutation": "a step that changes only the origins is named as a settings change",
+      "file": "src/studio/architect/editingFeedback.ts",
+      "pass": 18,
+      "fail": 1,
+      "failed": [
+        "C-05: the project origin and local origins are set, changed and removed as one undo step each, with sentences for what is refused, and a design that uses none is stored as it was"
+      ]
+    },
+    {
+      "mutation": "the DXF report does not say the file is in world coordinates",
+      "file": "src/studio/architect/conversionReport.ts",
+      "pass": 18,
+      "fail": 1,
+      "failed": [
+        "C-05: with a project origin the DXF is written in world coordinates, each local origin is a UCS, and without them the file is exactly as it was"
+      ]
+    }
+  ],
+  "restored": {
+    "pass": 19,
+    "fail": 0,
+    "failed": []
+  },
+  "allRed": true
+}

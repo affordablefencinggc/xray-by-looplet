@@ -11,7 +11,7 @@ import math
 import sys
 
 import ezdxf
-from ezdxf.audit import Auditor
+import ezdxf.math
 
 layers_path, world_path, curves_path, out_path = sys.argv[1:5]
 checks = []
@@ -68,7 +68,8 @@ if "Grid A" in ucs:
 doc, errors, fixes = audited(curves_path)
 check("C-01, C-02: ezdxf opens the DXF with a polyline and a spline and its audit finds no error", not errors, errors[:3])
 polylines = list(doc.modelspace().query("LWPOLYLINE"))
-closed = [p for p in polylines if len(p) == 4 and abs(p.get_points("xy")[0][0] - 500.5) < 1e-9]
+# Found by where it starts, within a millimetre, so that a vertex written a little out is judged by the exact-vertex check below and not lost here.
+closed = [p for p in polylines if len(p) == 4 and abs(p.get_points("xy")[0][0] - 500.5) < 1.0 and abs(p.get_points("xy")[0][1] - 1100.25) < 1.0]
 check("C-01: the closed polyline is one LWPOLYLINE of four vertices", len(closed) == 1, len(polylines))
 if closed:
     p = closed[0]
