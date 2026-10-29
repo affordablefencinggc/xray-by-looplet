@@ -1,0 +1,90 @@
+{
+  "note": "Each break was applied alone to the committed source at f5fc21bdd, quoteSeal.test.ts was run (14/14 green before each), and the file was restored. Every break turned at least one test red.",
+  "total": 7,
+  "red": 7,
+  "mutations": [
+    {
+      "file": "src/studio/pricing/quotePdf.ts",
+      "test": "src/studio/pricing/quoteSeal.test.ts",
+      "name": "a draft ignores its estimate",
+      "from": "    : !draft.issue && estimate ? { heading: \"Estimate - draft, not yet approved\", groups: estimate.groups, unconverted: estimate.unconverted } : null;",
+      "to": "    : null;",
+      "failCount": 3,
+      "failingTests": [
+        "an unsealed quote keeps today's PDF text exactly (golden generated from the HEAD quotePdf.ts)",
+        "draft quote total: the draft PDF prints the composed breakdown and the same total as the review and the sealed quote",
+        "draft quote total: a draft PDF with its estimate is byte for byte the one made when this change was delivered"
+      ]
+    },
+    {
+      "file": "src/studio/pricing/quotePdf.ts",
+      "test": "src/studio/pricing/quoteSeal.test.ts",
+      "name": "a draft is headed as approved",
+      "from": "heading: \"Estimate - draft, not yet approved\"",
+      "to": "heading: \"Approved estimate - draft\"",
+      "failCount": 3,
+      "failingTests": [
+        "an unsealed quote keeps today's PDF text exactly (golden generated from the HEAD quotePdf.ts)",
+        "draft quote total: the draft PDF prints the composed breakdown and the same total as the review and the sealed quote",
+        "draft quote total: a draft PDF with its estimate is byte for byte the one made when this change was delivered"
+      ]
+    },
+    {
+      "file": "src/studio/pricing/quotePdf.ts",
+      "test": "src/studio/pricing/quoteSeal.test.ts",
+      "name": "the rule over a draft's breakdown sits where the line totals' rule did",
+      "from": "  const totalsRule = breakdown ? 8 : ruleOver(10);",
+      "to": "  const totalsRule = draft.seal ? 8 : ruleOver(10);",
+      "failCount": 1,
+      "failingTests": [
+        "draft quote total: a draft PDF with its estimate is byte for byte the one made when this change was delivered"
+      ]
+    },
+    {
+      "file": "src/studio/pricing/quotePdf.ts",
+      "test": "src/studio/pricing/quoteSeal.test.ts",
+      "name": "a draft prints its line totals as well",
+      "from": "  if (!breakdown) {\n    const several",
+      "to": "  if (!draft.seal) {\n    const several",
+      "failCount": 3,
+      "failingTests": [
+        "an unsealed quote keeps today's PDF text exactly (golden generated from the HEAD quotePdf.ts)",
+        "draft quote total: the draft PDF prints the composed breakdown and the same total as the review and the sealed quote",
+        "draft quote total: a draft PDF with its estimate is byte for byte the one made when this change was delivered"
+      ]
+    },
+    {
+      "file": "src/studio/pricing/quotePdf.ts",
+      "test": "src/studio/pricing/quoteSeal.test.ts",
+      "name": "the sealed heading changes",
+      "from": "heading: `Approved estimate - ${draft.seal.revisionLabel}`",
+      "to": "heading: `Approved estimate: ${draft.seal.revisionLabel}`",
+      "failCount": 1,
+      "failingTests": [
+        "draft quote total: a sealed quote PDF is byte for byte the PDF made at 05937e5d9"
+      ]
+    },
+    {
+      "file": "src/studio/pricing/quotePdf.ts",
+      "test": "src/studio/pricing/quoteSeal.test.ts",
+      "name": "a draft's unconverted note is dropped",
+      "from": "    for (const line of breakdown.unconverted) para(",
+      "to": "    for (const line of (draft.seal ? breakdown.unconverted : [])) para(",
+      "failCount": 1,
+      "failingTests": [
+        "draft quote total: the draft PDF prints the composed breakdown and the same total as the review and the sealed quote"
+      ]
+    },
+    {
+      "file": "src/studio/pricing/PriceBookPanel.tsx",
+      "test": "src/studio/pricing/quoteSeal.test.ts",
+      "name": "the panel does not hand the estimate to the draft PDF",
+      "from": "await quoteDraftPdf(draft, snapshot ? null : composeEstimate(library, sealCurrency || null))",
+      "to": "await quoteDraftPdf(draft)",
+      "failCount": 1,
+      "failingTests": [
+        "draft quote total: the Estimate panel hands the review's composed estimate to the draft PDF; an issued quote keeps its own"
+      ]
+    }
+  ]
+}
