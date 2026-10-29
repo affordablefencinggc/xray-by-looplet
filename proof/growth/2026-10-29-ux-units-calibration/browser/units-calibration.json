@@ -1,0 +1,292 @@
+{
+  "schema": "xray.ux.units-calibration/v1",
+  "baseUrl": "http://127.0.0.1:8131/",
+  "expectRed": false,
+  "startedAt": "2026-10-29T09:08:36.334Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixture": {
+    "path": "proof/growth/2026-10-29-ux-units-calibration/fixture/synthetic-imperial-two-sheet.pdf",
+    "bytes": 1197,
+    "sha256": "2a2a803fc86ff77bd16008e1e363f0f24e61205f7132ddd2dc58cd845cfdf4ad",
+    "generator": "proof/growth/2026-10-29-ux-units-calibration/fixture/make-imperial-fixture.mjs"
+  },
+  "source": {
+    "commit": "458596769203cd849e300a20615a266d3eedf39b",
+    "subject": "feat(units): U-11 delivery 3 calibration: known distance in feet and inches, imperial printed scales (1/4in = 1ft-0in read as 1:48)",
+    "srcChanges": ""
+  },
+  "input": "real file chooser, Playwright locator clicks, page.mouse picks on the drawing canvas, keyboard typing; headless installed Chrome; fresh on-disk profile per viewport",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "imperial-printed-scale",
+          "pass": true,
+          "found": "Scale text found on this sheet: 1/4\" = 1'-0\" (1:48). It is in the field; check it against the drawing, then apply it.",
+          "field": "48",
+          "ready": "Scale set: 1:48 · Sheet 1",
+          "run1": "Run 01 · sheet 1 20' 0\"×"
+        },
+        {
+          "id": "typed-imperial-scale",
+          "pass": true,
+          "readsAs": "1/8\" = 1'-0\" reads as 1:96."
+        },
+        {
+          "id": "feet-inches-calibration",
+          "pass": true,
+          "unitOptions": [
+            "ft",
+            "in",
+            "m",
+            "cm",
+            "mm"
+          ],
+          "unitValue": "ft",
+          "metresPerUnit": 0.010001250000000001,
+          "runB": "Run 02 · sheet 2 6' 6 3/4\"×"
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800/01-printed-scale-found.png",
+          "label": "Page 1: the card found 1/4\" = 1'-0\" (1:48) and put 48 in the field",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 132392,
+          "sha256": "d8a6a7d1a4afcb99250ce81839892eb59fedf11c21ce92faac70fad54378e3f2",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/02-run-20ft.png",
+          "label": "Page 1 at 1:48: the 20'-0\" line measures 20' 0\"",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 122490,
+          "sha256": "d48bc26eb37f61470e7c90eb8a8fe58ddb728ddeef025d095d7a02464fdf5027",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/03-typed-imperial-scale.png",
+          "label": "Typing 1/8\" = 1'-0\" says it reads as 1:96 (not applied)",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 127371,
+          "sha256": "4910806a93b1e0f04b40eda7a4e58a475b05c7ed83673963956d33947669ae40",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/04-known-distance-feet-inches.png",
+          "label": "Known distance typed as 13' 1 1/2\" in a ft Unit box",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 133323,
+          "sha256": "4de9c080f31e295385cd0fd6844e438bddea5377ab32508fca6b63b513102a13",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/05-line-b-feet-inches.png",
+          "label": "Page 2 calibrated on 13' 1 1/2\": line B (half of A) measures 6' 6 3/4\"",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 125814,
+          "sha256": "2a54340e9c5954cbc0ef162a1a8dfd91bc0ca6ce2262180831cca42ef4d1fde0",
+          "width": 1280,
+          "height": 800
+        }
+      ],
+      "stored": {
+        "sheet": 1,
+        "runs": [
+          {
+            "sheet": 0,
+            "label": "Run 01"
+          }
+        ],
+        "calibrations": [
+          {
+            "sheet": 0,
+            "locked": true,
+            "metresPerUnit": 0.01693333333333333,
+            "candidates": [
+              {
+                "method": "printed PDF scale",
+                "knownDistance": null,
+                "knownDistanceM": null
+              }
+            ]
+          },
+          {
+            "sheet": 1,
+            "locked": true,
+            "metresPerUnit": 0.010001250000000001,
+            "candidates": [
+              {
+                "method": "two-point",
+                "knownDistance": null,
+                "knownDistanceM": 4.000500000000001
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "imperial-printed-scale",
+          "pass": true,
+          "found": "Scale text found on this sheet: 1/4\" = 1'-0\" (1:48). It is in the field; check it against the drawing, then apply it.",
+          "field": "48",
+          "ready": "Scale set: 1:48 · Sheet 1",
+          "run1": "Run 01 · sheet 1 20' 0\"×"
+        },
+        {
+          "id": "typed-imperial-scale",
+          "pass": true,
+          "readsAs": "1/8\" = 1'-0\" reads as 1:96."
+        },
+        {
+          "id": "feet-inches-calibration",
+          "pass": true,
+          "unitOptions": [
+            "ft",
+            "in",
+            "m",
+            "cm",
+            "mm"
+          ],
+          "unitValue": "ft",
+          "metresPerUnit": 0.010001250000000001,
+          "runB": "Run 02 · sheet 2 6' 6 3/4\"×"
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112/01-printed-scale-found.png",
+          "label": "Page 1: the card found 1/4\" = 1'-0\" (1:48) and put 48 in the field",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 95492,
+          "sha256": "56e914934625a4fa1c3bca50bbd9ba568e3b689c751b67e012e5bdfd48d71ac9",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/02-run-20ft.png",
+          "label": "Page 1 at 1:48: the 20'-0\" line measures 20' 0\"",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 83867,
+          "sha256": "128d680b7229af39573b7b6066c18e718b23e879b3a51d619d274d4b294e7264",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/03-typed-imperial-scale.png",
+          "label": "Typing 1/8\" = 1'-0\" says it reads as 1:96 (not applied)",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 99165,
+          "sha256": "4b2d1ca1fe2473c19aea0e93561ea8b2b71be911b4e79b50483990e5a975b007",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/04-known-distance-feet-inches.png",
+          "label": "Known distance typed as 13' 1 1/2\" in a ft Unit box",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 111810,
+          "sha256": "cb96b3ff2793e59adb50c1f2827b8a54464ed9f424959f2b49d431a991e038fa",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/05-line-b-feet-inches.png",
+          "label": "Page 2 calibrated on 13' 1 1/2\": line B (half of A) measures 6' 6 3/4\"",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 85803,
+          "sha256": "518ed288f8a025961b9ed14fa6c78d56c776bc85ccd64c1fead86089fd6b96c6",
+          "width": 834,
+          "height": 1112
+        }
+      ],
+      "stored": {
+        "sheet": 1,
+        "runs": [
+          {
+            "sheet": 0,
+            "label": "Run 01"
+          }
+        ],
+        "calibrations": [
+          {
+            "sheet": 0,
+            "locked": true,
+            "metresPerUnit": 0.01693333333333333,
+            "candidates": [
+              {
+                "method": "printed PDF scale",
+                "knownDistance": null,
+                "knownDistanceM": null
+              }
+            ]
+          },
+          {
+            "sheet": 1,
+            "locked": true,
+            "metresPerUnit": 0.010001250000000001,
+            "candidates": [
+              {
+                "method": "two-point",
+                "knownDistance": null,
+                "knownDistanceM": 4.000500000000001
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "browserErrors": [],
+  "failures": [],
+  "finishedAt": "2026-10-29T09:09:25.345Z",
+  "result": "PASS"
+}
