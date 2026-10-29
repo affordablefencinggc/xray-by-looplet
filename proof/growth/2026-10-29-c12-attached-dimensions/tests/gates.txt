@@ -1,0 +1,47 @@
+C-12 part 1, a free dimension that follows the drawing: gates on the branch tip
+================================================================================
+
+Tip: 378286fd8 on feature/editor-attached-dimensions (the integration tip 0c23bdb0b, the module 003831c2c that arrived with C-08, the feature ce67b548e, the issued-drawing test 1a673fdf3, the merge 9f7f1eef4 of the integration tip bdf0a98ce (wave 11) and the two combined C-08 and C-12 tests 378286fd8). The proof package is committed after this tip and changes no source file.
+Run: 2026-10-29, 22:46 to 23:03 Brisbane, one step after another by a script, each log kept. The tracked tree was clean before the first step and after the last (git status --short without untracked files was empty at the start, after the gates and at the end; the five previous files of the red browser run were put back from HEAD in between).
+git merge-tree --write-tree of the branch against the integration tip bdf0a98ce reports no conflict, and so does the branch against the chief's merged tree 1ddf37c62 (merge/wave-1029n in the clone C:\repos\xray-engine-b0, which holds waves 12 and the R-11 and E-15 merges).
+
+01  The 15 suites around the editor
+    node --experimental-strip-types --test --test-reporter=tap
+      src/studio/architect/freeDimensions.test.ts architect.test.ts modelCheck.test.ts history.test.ts issueHistory.test.ts issuedDrawing.test.ts pdfStyleParity.test.ts conversionReport.test.ts
+      importPreview.test.ts ArchitectInspector.scope.test.ts ArchitectWorkspace.scope.test.ts transforms.test.ts precisionSnap.test.ts typedEntry.test.ts   (all under src/studio/architect), src/studio/canvasKeyboard.test.ts
+    tests 177, pass 177, fail 0, skipped 0, cancelled 0.  exit 0
+
+02  node scripts/run-src-tests.mjs (the whole source suite, 14 batches)
+    tests 5374, pass 5373, fail 0, skipped 1, cancelled 0.  exit 0
+    No manifest change was needed: freeDimensions.test.ts and transforms.test.ts are both listed in scripts/src-test-files.json already.
+
+03  node node_modules/typescript/bin/tsc --noEmit (what npm run typecheck runs)
+    no output.  exit 0
+
+04  npm run build
+    vite build (3073 modules, then 922), db:migrate skipped (DATABASE_URL not set, as in every local build).  exit 0
+
+05  node --test planning/professional-coverage/assessment.test.mjs audit-crosswalk.test.mjs audit-reference-lock.test.mjs evidence-paths.test.mjs planning/industry-work/coordination.test.mjs
+    tests 34, pass 34, fail 0.  exit 0
+
+06  node scripts/proof-expiry.mjs --register
+    exit 0. Pricing rows package: 19 verified rows, 19 current, 0 expired. Ticked rows outside it: 45, 38 current, 7 expired.
+    tests/newly-expired.txt (node tests/newly-expired.mjs bdf0a98ce): expired at the branch tip 7, already expired at bdf0a98ce 0, newly expired by this branch 7:
+    C-03, C-04, C-09, C-14, T-07, T-12 (all pinned at 36ca2052; ArchitectWorkspace.tsx changed) and D-07 (pinned at 36ca2052; ArchitectInspector.tsx changed).
+    C-12 is a partial row and shows stale (it was already stale: ArchitectInspector.tsx, ArchitectWorkspace.tsx, drawing.ts, freeDimensions.test.ts and model.ts changed since its pin b13d9c82); it still says partial.
+
+07  node proof/growth/2026-10-29-c12-attached-dimensions/tests/red-mutations.mjs
+    baseline pass 31, fail 0 (freeDimensions.test.ts 15 and transforms.test.ts 16); 15 mutations, every one turned at least one test red (the fewest failing: 1; the most: 9); restored pass 31, fail 0.  exit 0
+    tests/red-mutations.out.txt is the run's own output; tests/red-mutations.json the same as data.
+
+08  Browser, headless Chromium at 1280x800 and 834x1112 (browser/attached-dimensions.mjs, dev server on 127.0.0.1:8127 serving this clone)
+    green on 378286fd8 with a clean tracked tree (browser/attached-dimensions.json records commit 378286fd8 and no changes): follow 11 checks, delete 11, stop 6, fixed 5, moved 7 at each size, 0 browser errors, 14 captures.
+    red with model.ts, ArchitectWorkspace.tsx, ArchitectInspector.tsx, batchEdit.ts and editingFeedback.ts put back from bdf0a98ce (browser/attached-dimensions.red.json records the five modified files): 10 of 10 scenario runs fail, each at the first check that needs a reference, 10 captures.
+    All 24 captures were opened and read (README).
+
+Not run
+-------
+    The Python suite (engine/python was not touched).
+    node planning/professional-coverage/generate.mjs (it rewrites public/industry-coverage, a shared folder; this branch edits no register row).
+    No native, installed-app or hardware check; none was claimed.
+    No paper print, no design other than the demonstration, no designs with alteration drafts or issued sets in the browser, no typed (Exact entry) placement of a following dimension, no DXF import or assistant run with a following dimension.
