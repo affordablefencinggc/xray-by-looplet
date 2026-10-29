@@ -490,6 +490,48 @@
   margin-left: auto;
   max-width: 440px;
 }
+.arch-exchange .arch-geojson-exchange {
+  flex: 1 1 100%;
+  max-width: 560px;
+}
+.arch-geojson-exchange > p {
+  margin: 8px 0;
+  line-height: 1.45;
+}
+.arch-geojson-anchor {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 8px 0;
+}
+.arch-geojson-anchor label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.arch-geojson-anchor input {
+  width: 100%;
+  min-height: 34px;
+  padding: 5px 7px;
+  border: 1px solid #bfc7c6;
+  border-radius: 4px;
+  background: #fffefa;
+  color: #26343d;
+  font: inherit;
+}
+.arch-geojson-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0;
+}
+.arch-exchange .arch-geojson-limit {
+  color: #53645a;
+  font-size: 10px;
+}
+@media (max-width: 480px) {
+  .arch-geojson-anchor { grid-template-columns: 1fr; }
+}
 .arch-sheet-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 245px;
