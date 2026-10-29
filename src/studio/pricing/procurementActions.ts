@@ -1,0 +1,57 @@
+import { priceBookLibrarySchema, type PriceBookLibrary } from "./priceBooks.ts";
+import { checkProductMatch, procurementAttributesSchema, requestedItemSchema, type MatchCheck, type Procurement, type ProcurementAttributes } from "./procurement.ts";
+
+/** Changes to the procurement records. Each one is a new library revision; the library schema re-checks every match. */
+const empty = (): Procurement => ({ items: [], matches: [] });
+function withProcurement(library: PriceBookLibrary, change: (current: Procurement) => Procurement): PriceBookLibrary {
+  const current = priceBookLibrarySchema.parse(library);
+  return priceBookLibrarySchema.parse({ ...current, revision: current.revision + 1, procurement: change(current.procurement ?? empty()) });
+}
+/** Blank attribute text means "not required" for a requested item and "not stated" for a supplier product. */
+export function cleanAttributes(raw: Partial<Record<keyof ProcurementAttributes, string>>): ProcurementAttributes {
+  return procurementAttributesSchema.parse(Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, v?.trim() || undefined]).filter(([, v]) => v !== undefined)));
+}
+
+export function addRequestedItem(library: PriceBookLibrary, input: { description: string; quantity: string; unit: string; attributes: ProcurementAttributes }, makeId = () => crypto.randomUUID(), now = new Date().toISOString()): PriceBookLibrary {
+  const item = requestedItemSchema.parse({ id: makeId(), description: input.description, quantity: input.quantity.trim(), unit: input.unit, attributes: input.attributes, createdAt: now });
+  return withProcurement(library, p => {
+    if (p.items.some(i => i.description.toLowerCase() === item.description.toLowerCase())) throw Error(`A requested item named ${item.description} already exists.`);
+    return { ...p, items: [...p.items, item] };
+  });
+}
+
+export function removeRequestedItem(library: PriceBookLibrary, itemId: string): PriceBookLibrary {
+  return withProcurement(library, p => {
+    if (!p.items.some(i => i.id === itemId)) throw Error("That requested item no longer exists.");
+    if (p.matches.some(m => m.itemId === itemId)) throw Error("Remove this item's matched products first.");
+    return { ...p, items: p.items.filter(i => i.id !== itemId) };
+  });
+}
+
+export type MatchInput = { itemId: string; bookId: string; bookRevision: number; sourceLine: number; offered: ProcurementAttributes };
+/** The check the estimator sees before accepting: per requested attribute, and the unit. */
+export function previewProductMatch(library: PriceBookLibrary, input: MatchInput): MatchCheck & { description: string; rateDescription: string } {
+  const item = library.procurement?.items.find(i => i.id === input.itemId);
+  if (!item) throw Error("Choose a requested item.");
+  const row = library.books.find(b => b.id === input.bookId)?.revisions.find(r => r.revision === input.bookRevision)?.rows.find(r => r.sourceLine === input.sourceLine);
+  if (!row) throw Error("Choose an existing supplier rate.");
+  return { ...checkProductMatch(item, procurementAttributesSchema.parse(input.offered), row.unit), description: item.description, rateDescription: row.description };
+}
+
+export function acceptProductMatch(library: PriceBookLibrary, input: MatchInput, matchedBy: string, makeId = () => crypto.randomUUID(), now = new Date().toISOString()): PriceBookLibrary {
+  const check = previewProductMatch(library, input);
+  if (!check.ok) throw Error(`${check.rateDescription} cannot be matched to ${check.description}. ${check.problems.join(" ")}`);
+  if (!matchedBy.trim()) throw Error("Enter who checked this match.");
+  return withProcurement(library, p => {
+    if (p.matches.some(m => m.itemId === input.itemId && m.bookId === input.bookId && m.bookRevision === input.bookRevision && m.sourceLine === input.sourceLine))
+      throw Error("That supplier rate is already matched to this item.");
+    return { ...p, matches: [...p.matches, { id: makeId(), ...input, offered: procurementAttributesSchema.parse(input.offered), matchedAt: now, matchedBy: matchedBy.trim() }] };
+  });
+}
+
+export function removeProductMatch(library: PriceBookLibrary, matchId: string): PriceBookLibrary {
+  return withProcurement(library, p => {
+    if (!p.matches.some(m => m.id === matchId)) throw Error("That product match no longer exists.");
+    return { ...p, matches: p.matches.filter(m => m.id !== matchId) };
+  });
+}
