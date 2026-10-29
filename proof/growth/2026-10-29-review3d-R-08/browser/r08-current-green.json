@@ -1,0 +1,739 @@
+{
+  "schema": "xray.r08.record-restore/v1",
+  "baseUrl": "http://127.0.0.1:8131/",
+  "mode": "green",
+  "startedAt": "2026-10-29T09:54:40.262Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "ruffles source.pdf (bundled sample)": {
+      "path": "public/models/ruffles/source.pdf",
+      "sha256": "7bc2b13848091c42d8601d9acc8d8b8888cff193c32b416c9d61478887864a33"
+    },
+    "Synthetic-Printed-Scale-Plan.pdf": {
+      "path": "proof/growth/2026-10-25-plan-trace-always-ask/fixture/Synthetic-Printed-Scale-Plan.pdf",
+      "sha256": "c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198"
+    }
+  },
+  "source": {
+    "commit": "1f3614b509a9f490fe4670eb2a67d0b8d18f17ad",
+    "subject": "test(proof): R-13 re-proof on e36bd114: a presentation is absent on a changed model revision and returns with its comment when the presented revision is back; red when records are not bound to the revision",
+    "changes": "M src/studio/modelViewSnapshot.test.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "Ruffles sample reconstruction (Visualise > Prepared reconstruction)",
+          "steps": [
+            {
+              "id": "a-click-on-the-canvas-selects-a-part",
+              "pass": true,
+              "text": "selected part: roof-main-east"
+            },
+            {
+              "id": "a-visual-preset-was-changed-before-recording",
+              "pass": true,
+              "text": "canvas background 228,230,233 -> 115,122,132"
+            },
+            {
+              "id": "the-model-is-in-a-changed-state-before-recording",
+              "pass": true,
+              "text": "wireframe wireframe, roof false, selected roof-main-east, camera 18.65, 38.53, -4.99"
+            },
+            {
+              "id": "the-record-keeps-the-selection-and-the-collapsed-note",
+              "pass": true,
+              "text": "Selected part: roof-main-east · Note: Check the north corner"
+            },
+            {
+              "id": "the-record-keeps-the-camera-the-viewer-had",
+              "pass": true,
+              "text": "shown: 18.65, 38.53, -4.99; viewer: 18.65, 38.53, -4.99"
+            },
+            {
+              "id": "the-record-names-its-model-revision",
+              "pass": true,
+              "text": "Scene ruffles"
+            },
+            {
+              "id": "the-page-says-where-the-record-is-kept",
+              "pass": true,
+              "text": "saved with this project on this device"
+            },
+            {
+              "id": "the-record-is-in-this-device-s-storage",
+              "pass": true,
+              "text": "xray:model-view-record:v2:[\"job-fc5b225a-75c0-4c3f-8018-a4f069260ea7\",\"document-a2569a2c-062b-4fce-a0aa-d8b7077f5aa1\",\"7bc2b13848091c42d8601d9acc8d8b8888cff193c32b416c9d61478887864a33\"]"
+            },
+            {
+              "id": "everything-is-changed-after-recording",
+              "pass": true,
+              "text": "camera -47.24, 6.37, -37.62; selected \"\"; mode wireframe"
+            },
+            {
+              "id": "restore-reopens-the-recorded-model",
+              "pass": true,
+              "text": "scene a0f9599211ab (recorded a0f9599211ab)"
+            },
+            {
+              "id": "restore-puts-the-camera-back",
+              "pass": true,
+              "text": "position 18.645, 38.532, -4.989 vs 18.645, 38.532, -4.989; target 14.946, 2.521, 7.648; zoom 1"
+            },
+            {
+              "id": "restore-puts-the-selection-and-display-options-back",
+              "pass": true,
+              "text": "selected roof-main-east; mode wireframe; roof false"
+            },
+            {
+              "id": "the-restored-picture-is-the-recorded-picture",
+              "pass": true,
+              "text": "model box 16,60-606,359 vs 16,60-606,359"
+            },
+            {
+              "id": "the-restored-pixels-are-the-recorded-pixels-with-the-same-materials",
+              "pass": true,
+              "text": "image hash 114290199 vs recorded 114290199; background 115,122,132 vs 115,122,132"
+            },
+            {
+              "id": "the-exported-png-is-a-png-of-the-canvas-size",
+              "pass": true,
+              "text": "residential-ruffles-seeka-recorded-view.png: 620x458 (canvas 620x360); signature 89504e47"
+            },
+            {
+              "id": "the-export-matches-the-saved-camera-not-the-live-one",
+              "pass": true,
+              "text": "PNG model box 16,60-606,359; recorded 16,60-606,359; the live canvas before the restore had centre -47.2,6.4,-37.6"
+            },
+            {
+              "id": "the-export-carries-the-saved-material-settings",
+              "pass": true,
+              "text": "PNG background 115,122,132; recorded canvas background 115,122,132"
+            },
+            {
+              "id": "after-a-reload-the-record-is-still-there-with-its-selection-and-note",
+              "pass": true,
+              "text": "Selected part: roof-main-east · Note: Check the north corner"
+            },
+            {
+              "id": "restore-after-a-reload-puts-the-camera-back",
+              "pass": true,
+              "text": "position 18.645, 38.532, -4.989 vs 18.645, 38.532, -4.989"
+            },
+            {
+              "id": "restore-after-a-reload-puts-the-selection-and-options-back",
+              "pass": true,
+              "text": "selected roof-main-east; mode wireframe; roof false"
+            },
+            {
+              "id": "after-a-reload-the-restored-pixels-are-still-the-recorded-pixels",
+              "pass": true,
+              "text": "image hash 114290199 vs recorded 114290199"
+            },
+            {
+              "id": "a-different-source-has-no-recorded-view",
+              "pass": true,
+              "text": "Looplet site Import 3D site Open property in map Reopen saved site No saved sites in this project Saved on this device for this project. Download a site backup "
+            },
+            {
+              "id": "restore-is-off-for-a-different-source",
+              "pass": true,
+              "text": "disabled: true"
+            },
+            {
+              "id": "the-first-drawings-record-stays-in-storage",
+              "pass": true,
+              "text": "keys now: 1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "model": "Ruffles sample reconstruction (Visualise > Prepared reconstruction)",
+          "steps": [
+            {
+              "id": "a-click-on-the-canvas-selects-a-part",
+              "pass": true,
+              "text": "selected part: roof-main-east"
+            },
+            {
+              "id": "a-visual-preset-was-changed-before-recording",
+              "pass": true,
+              "text": "canvas background 228,230,233 -> 115,122,132"
+            },
+            {
+              "id": "the-model-is-in-a-changed-state-before-recording",
+              "pass": true,
+              "text": "wireframe wireframe, roof false, selected roof-main-east, camera 18.65, 38.53, -4.99"
+            },
+            {
+              "id": "the-record-keeps-the-selection-and-the-collapsed-note",
+              "pass": true,
+              "text": "Selected part: roof-main-east · Note: Check the north corner"
+            },
+            {
+              "id": "the-record-keeps-the-camera-the-viewer-had",
+              "pass": true,
+              "text": "shown: 18.65, 38.53, -4.99; viewer: 18.65, 38.53, -4.99"
+            },
+            {
+              "id": "the-record-names-its-model-revision",
+              "pass": true,
+              "text": "Scene ruffles"
+            },
+            {
+              "id": "the-page-says-where-the-record-is-kept",
+              "pass": true,
+              "text": "saved with this project on this device"
+            },
+            {
+              "id": "the-record-is-in-this-device-s-storage",
+              "pass": true,
+              "text": "xray:model-view-record:v2:[\"job-f2c5895e-20d7-45fc-9927-912ab48841c1\",\"document-0e53cdb2-2e06-4006-a06f-5ee873d1569e\",\"7bc2b13848091c42d8601d9acc8d8b8888cff193c32b416c9d61478887864a33\"]"
+            },
+            {
+              "id": "everything-is-changed-after-recording",
+              "pass": true,
+              "text": "camera -47.24, 6.37, -37.62; selected \"\"; mode wireframe"
+            },
+            {
+              "id": "restore-reopens-the-recorded-model",
+              "pass": true,
+              "text": "scene a0f9599211ab (recorded a0f9599211ab)"
+            },
+            {
+              "id": "restore-puts-the-camera-back",
+              "pass": true,
+              "text": "position 18.645, 38.532, -4.989 vs 18.645, 38.532, -4.989; target 14.946, 2.521, 7.648; zoom 1"
+            },
+            {
+              "id": "restore-puts-the-selection-and-display-options-back",
+              "pass": true,
+              "text": "selected roof-main-east; mode wireframe; roof false"
+            },
+            {
+              "id": "the-restored-picture-is-the-recorded-picture",
+              "pass": true,
+              "text": "model box 123,60-713,359 vs 123,60-713,359"
+            },
+            {
+              "id": "the-restored-pixels-are-the-recorded-pixels-with-the-same-materials",
+              "pass": true,
+              "text": "image hash 945838012 vs recorded 945838012; background 115,122,132 vs 115,122,132"
+            },
+            {
+              "id": "the-exported-png-is-a-png-of-the-canvas-size",
+              "pass": true,
+              "text": "residential-ruffles-seeka-recorded-view.png: 834x458 (canvas 834x360); signature 89504e47"
+            },
+            {
+              "id": "the-export-matches-the-saved-camera-not-the-live-one",
+              "pass": true,
+              "text": "PNG model box 123,60-713,359; recorded 123,60-713,359; the live canvas before the restore had centre -47.2,6.4,-37.6"
+            },
+            {
+              "id": "the-export-carries-the-saved-material-settings",
+              "pass": true,
+              "text": "PNG background 115,122,132; recorded canvas background 115,122,132"
+            },
+            {
+              "id": "after-a-reload-the-record-is-still-there-with-its-selection-and-note",
+              "pass": true,
+              "text": "Selected part: roof-main-east · Note: Check the north corner"
+            },
+            {
+              "id": "restore-after-a-reload-puts-the-camera-back",
+              "pass": true,
+              "text": "position 18.645, 38.532, -4.989 vs 18.645, 38.532, -4.989"
+            },
+            {
+              "id": "restore-after-a-reload-puts-the-selection-and-options-back",
+              "pass": true,
+              "text": "selected roof-main-east; mode wireframe; roof false"
+            },
+            {
+              "id": "after-a-reload-the-restored-pixels-are-still-the-recorded-pixels",
+              "pass": true,
+              "text": "image hash 945838012 vs recorded 945838012"
+            },
+            {
+              "id": "a-different-source-has-no-recorded-view",
+              "pass": true,
+              "text": "Looplet site Import 3D site Open property in map Reopen saved site No saved sites in this project Saved on this device for this project. Download a site backup "
+            },
+            {
+              "id": "restore-is-off-for-a-different-source",
+              "pass": true,
+              "text": "disabled: true"
+            },
+            {
+              "id": "the-first-drawings-record-stays-in-storage",
+              "pass": true,
+              "text": "keys now: 1"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [
+    {
+      "kind": "The PNG exported after Restore camera in Model",
+      "file": "exports/desktop-1280x800/residential-ruffles-seeka-recorded-view.png",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 77498,
+      "sha256": "e99b391b645959db1a5f08a42e1fafb6bb3c743711c59d30d9f28ddf1f7ffb55"
+    },
+    {
+      "kind": "The PNG exported after Restore camera in Model",
+      "file": "exports/tablet-834x1112/residential-ruffles-seeka-recorded-view.png",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 82276,
+      "sha256": "f464e134b8a56179237d76145382c5075ccf0690a8f9d3a03bd73a2d643081a7"
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "Model before recording: a part selected, wireframe on, roof off, orbited and zoomed",
+      "file": "runs/desktop-1280x800/01-recorded-state-in-model.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 177131,
+      "sha256": "2dfd1656c2e371a1f260102e0d50ce698639d28d17c591dd32b85944126f3fb4"
+    },
+    {
+      "kind": "Render page after Record camera: selection, note, scene and where it is kept",
+      "file": "runs/desktop-1280x800/02-recorded-on-the-render-page.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 95350,
+      "sha256": "fa7fbef672b9e4fe7ff7c5730f947c87f58c71ad0c8fcdcd88229636a59798a3"
+    },
+    {
+      "kind": "Render page with the recorded view and the Restore camera in Model button",
+      "file": "runs/desktop-1280x800/03-restore-button-on-the-render-page.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 93386,
+      "sha256": "ab858aecdb1b3c15bf20e6836e3e4fd1e65c5249eacd4fc59f65261189d80eb0"
+    },
+    {
+      "kind": "Model after Restore camera in Model: the recorded camera, selection and display options",
+      "file": "runs/desktop-1280x800/04-restored-in-model.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 177131,
+      "sha256": "2dfd1656c2e371a1f260102e0d50ce698639d28d17c591dd32b85944126f3fb4"
+    },
+    {
+      "kind": "Render page after a reload: the recorded view with its selection and note",
+      "file": "runs/desktop-1280x800/05-record-after-reload.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 97732,
+      "sha256": "f91848e087e30971a1136195a82857b854177d2e5b456ae6e78bf59ca99695c9"
+    },
+    {
+      "kind": "Model after a reload and Restore camera in Model",
+      "file": "runs/desktop-1280x800/06-restored-after-reload.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 177131,
+      "sha256": "2dfd1656c2e371a1f260102e0d50ce698639d28d17c591dd32b85944126f3fb4"
+    },
+    {
+      "kind": "Render page for a different source drawing: no recorded view",
+      "file": "runs/desktop-1280x800/07-different-source-no-record.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 91966,
+      "sha256": "6f5aeebc49e9b7c50af903bdb1ce4b7fcce9ae9365e36f46fcadd024a019064f"
+    },
+    {
+      "kind": "Model before recording: a part selected, wireframe on, roof off, orbited and zoomed",
+      "file": "runs/tablet-834x1112/01-recorded-state-in-model.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 141494,
+      "sha256": "0d58296901af0ff99bb6bef26c9de8e2093cd2dffc7a5faa4e8be4453ce3e531"
+    },
+    {
+      "kind": "Render page after Record camera: selection, note, scene and where it is kept",
+      "file": "runs/tablet-834x1112/02-recorded-on-the-render-page.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 119447,
+      "sha256": "b3ab1acf5a599c356cba104279a248469a798b8f85a7bdb31763759bf674e5be"
+    },
+    {
+      "kind": "Render page with the recorded view and the Restore camera in Model button",
+      "file": "runs/tablet-834x1112/03-restore-button-on-the-render-page.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 117665,
+      "sha256": "95790983ffd3d2623079d62a6e0b40ce793d9408a5c8f8532c063720e1c71e84"
+    },
+    {
+      "kind": "Model after Restore camera in Model: the recorded camera, selection and display options",
+      "file": "runs/tablet-834x1112/04-restored-in-model.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 141494,
+      "sha256": "0d58296901af0ff99bb6bef26c9de8e2093cd2dffc7a5faa4e8be4453ce3e531"
+    },
+    {
+      "kind": "Render page after a reload: the recorded view with its selection and note",
+      "file": "runs/tablet-834x1112/05-record-after-reload.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 127446,
+      "sha256": "6dff1e80d358bd528703025e41afcdd3d63449c1468acaeba9a01207813630b3"
+    },
+    {
+      "kind": "Model after a reload and Restore camera in Model",
+      "file": "runs/tablet-834x1112/06-restored-after-reload.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 141494,
+      "sha256": "0d58296901af0ff99bb6bef26c9de8e2093cd2dffc7a5faa4e8be4453ce3e531"
+    },
+    {
+      "kind": "Render page for a different source drawing: no recorded view",
+      "file": "runs/tablet-834x1112/07-different-source-no-record.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 120487,
+      "sha256": "b9bc997ca621938ddd9458d159c66c7263903ffc7360ed054d179ccb64716cc4"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "Ruffles sample reconstruction (Visualise > Prepared reconstruction)",
+      "steps": [
+        {
+          "id": "a-click-on-the-canvas-selects-a-part",
+          "pass": true,
+          "text": "selected part: roof-main-east"
+        },
+        {
+          "id": "a-visual-preset-was-changed-before-recording",
+          "pass": true,
+          "text": "canvas background 228,230,233 -> 115,122,132"
+        },
+        {
+          "id": "the-model-is-in-a-changed-state-before-recording",
+          "pass": true,
+          "text": "wireframe wireframe, roof false, selected roof-main-east, camera 18.65, 38.53, -4.99"
+        },
+        {
+          "id": "the-record-keeps-the-selection-and-the-collapsed-note",
+          "pass": true,
+          "text": "Selected part: roof-main-east · Note: Check the north corner"
+        },
+        {
+          "id": "the-record-keeps-the-camera-the-viewer-had",
+          "pass": true,
+          "text": "shown: 18.65, 38.53, -4.99; viewer: 18.65, 38.53, -4.99"
+        },
+        {
+          "id": "the-record-names-its-model-revision",
+          "pass": true,
+          "text": "Scene ruffles"
+        },
+        {
+          "id": "the-page-says-where-the-record-is-kept",
+          "pass": true,
+          "text": "saved with this project on this device"
+        },
+        {
+          "id": "the-record-is-in-this-device-s-storage",
+          "pass": true,
+          "text": "xray:model-view-record:v2:[\"job-fc5b225a-75c0-4c3f-8018-a4f069260ea7\",\"document-a2569a2c-062b-4fce-a0aa-d8b7077f5aa1\",\"7bc2b13848091c42d8601d9acc8d8b8888cff193c32b416c9d61478887864a33\"]"
+        },
+        {
+          "id": "everything-is-changed-after-recording",
+          "pass": true,
+          "text": "camera -47.24, 6.37, -37.62; selected \"\"; mode wireframe"
+        },
+        {
+          "id": "restore-reopens-the-recorded-model",
+          "pass": true,
+          "text": "scene a0f9599211ab (recorded a0f9599211ab)"
+        },
+        {
+          "id": "restore-puts-the-camera-back",
+          "pass": true,
+          "text": "position 18.645, 38.532, -4.989 vs 18.645, 38.532, -4.989; target 14.946, 2.521, 7.648; zoom 1"
+        },
+        {
+          "id": "restore-puts-the-selection-and-display-options-back",
+          "pass": true,
+          "text": "selected roof-main-east; mode wireframe; roof false"
+        },
+        {
+          "id": "the-restored-picture-is-the-recorded-picture",
+          "pass": true,
+          "text": "model box 16,60-606,359 vs 16,60-606,359"
+        },
+        {
+          "id": "the-restored-pixels-are-the-recorded-pixels-with-the-same-materials",
+          "pass": true,
+          "text": "image hash 114290199 vs recorded 114290199; background 115,122,132 vs 115,122,132"
+        },
+        {
+          "id": "the-exported-png-is-a-png-of-the-canvas-size",
+          "pass": true,
+          "text": "residential-ruffles-seeka-recorded-view.png: 620x458 (canvas 620x360); signature 89504e47"
+        },
+        {
+          "id": "the-export-matches-the-saved-camera-not-the-live-one",
+          "pass": true,
+          "text": "PNG model box 16,60-606,359; recorded 16,60-606,359; the live canvas before the restore had centre -47.2,6.4,-37.6"
+        },
+        {
+          "id": "the-export-carries-the-saved-material-settings",
+          "pass": true,
+          "text": "PNG background 115,122,132; recorded canvas background 115,122,132"
+        },
+        {
+          "id": "after-a-reload-the-record-is-still-there-with-its-selection-and-note",
+          "pass": true,
+          "text": "Selected part: roof-main-east · Note: Check the north corner"
+        },
+        {
+          "id": "restore-after-a-reload-puts-the-camera-back",
+          "pass": true,
+          "text": "position 18.645, 38.532, -4.989 vs 18.645, 38.532, -4.989"
+        },
+        {
+          "id": "restore-after-a-reload-puts-the-selection-and-options-back",
+          "pass": true,
+          "text": "selected roof-main-east; mode wireframe; roof false"
+        },
+        {
+          "id": "after-a-reload-the-restored-pixels-are-still-the-recorded-pixels",
+          "pass": true,
+          "text": "image hash 114290199 vs recorded 114290199"
+        },
+        {
+          "id": "a-different-source-has-no-recorded-view",
+          "pass": true,
+          "text": "Looplet site Import 3D site Open property in map Reopen saved site No saved sites in this project Saved on this device for this project. Download a site backup "
+        },
+        {
+          "id": "restore-is-off-for-a-different-source",
+          "pass": true,
+          "text": "disabled: true"
+        },
+        {
+          "id": "the-first-drawings-record-stays-in-storage",
+          "pass": true,
+          "text": "keys now: 1"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "model": "Ruffles sample reconstruction (Visualise > Prepared reconstruction)",
+      "steps": [
+        {
+          "id": "a-click-on-the-canvas-selects-a-part",
+          "pass": true,
+          "text": "selected part: roof-main-east"
+        },
+        {
+          "id": "a-visual-preset-was-changed-before-recording",
+          "pass": true,
+          "text": "canvas background 228,230,233 -> 115,122,132"
+        },
+        {
+          "id": "the-model-is-in-a-changed-state-before-recording",
+          "pass": true,
+          "text": "wireframe wireframe, roof false, selected roof-main-east, camera 18.65, 38.53, -4.99"
+        },
+        {
+          "id": "the-record-keeps-the-selection-and-the-collapsed-note",
+          "pass": true,
+          "text": "Selected part: roof-main-east · Note: Check the north corner"
+        },
+        {
+          "id": "the-record-keeps-the-camera-the-viewer-had",
+          "pass": true,
+          "text": "shown: 18.65, 38.53, -4.99; viewer: 18.65, 38.53, -4.99"
+        },
+        {
+          "id": "the-record-names-its-model-revision",
+          "pass": true,
+          "text": "Scene ruffles"
+        },
+        {
+          "id": "the-page-says-where-the-record-is-kept",
+          "pass": true,
+          "text": "saved with this project on this device"
+        },
+        {
+          "id": "the-record-is-in-this-device-s-storage",
+          "pass": true,
+          "text": "xray:model-view-record:v2:[\"job-f2c5895e-20d7-45fc-9927-912ab48841c1\",\"document-0e53cdb2-2e06-4006-a06f-5ee873d1569e\",\"7bc2b13848091c42d8601d9acc8d8b8888cff193c32b416c9d61478887864a33\"]"
+        },
+        {
+          "id": "everything-is-changed-after-recording",
+          "pass": true,
+          "text": "camera -47.24, 6.37, -37.62; selected \"\"; mode wireframe"
+        },
+        {
+          "id": "restore-reopens-the-recorded-model",
+          "pass": true,
+          "text": "scene a0f9599211ab (recorded a0f9599211ab)"
+        },
+        {
+          "id": "restore-puts-the-camera-back",
+          "pass": true,
+          "text": "position 18.645, 38.532, -4.989 vs 18.645, 38.532, -4.989; target 14.946, 2.521, 7.648; zoom 1"
+        },
+        {
+          "id": "restore-puts-the-selection-and-display-options-back",
+          "pass": true,
+          "text": "selected roof-main-east; mode wireframe; roof false"
+        },
+        {
+          "id": "the-restored-picture-is-the-recorded-picture",
+          "pass": true,
+          "text": "model box 123,60-713,359 vs 123,60-713,359"
+        },
+        {
+          "id": "the-restored-pixels-are-the-recorded-pixels-with-the-same-materials",
+          "pass": true,
+          "text": "image hash 945838012 vs recorded 945838012; background 115,122,132 vs 115,122,132"
+        },
+        {
+          "id": "the-exported-png-is-a-png-of-the-canvas-size",
+          "pass": true,
+          "text": "residential-ruffles-seeka-recorded-view.png: 834x458 (canvas 834x360); signature 89504e47"
+        },
+        {
+          "id": "the-export-matches-the-saved-camera-not-the-live-one",
+          "pass": true,
+          "text": "PNG model box 123,60-713,359; recorded 123,60-713,359; the live canvas before the restore had centre -47.2,6.4,-37.6"
+        },
+        {
+          "id": "the-export-carries-the-saved-material-settings",
+          "pass": true,
+          "text": "PNG background 115,122,132; recorded canvas background 115,122,132"
+        },
+        {
+          "id": "after-a-reload-the-record-is-still-there-with-its-selection-and-note",
+          "pass": true,
+          "text": "Selected part: roof-main-east · Note: Check the north corner"
+        },
+        {
+          "id": "restore-after-a-reload-puts-the-camera-back",
+          "pass": true,
+          "text": "position 18.645, 38.532, -4.989 vs 18.645, 38.532, -4.989"
+        },
+        {
+          "id": "restore-after-a-reload-puts-the-selection-and-options-back",
+          "pass": true,
+          "text": "selected roof-main-east; mode wireframe; roof false"
+        },
+        {
+          "id": "after-a-reload-the-restored-pixels-are-still-the-recorded-pixels",
+          "pass": true,
+          "text": "image hash 945838012 vs recorded 945838012"
+        },
+        {
+          "id": "a-different-source-has-no-recorded-view",
+          "pass": true,
+          "text": "Looplet site Import 3D site Open property in map Reopen saved site No saved sites in this project Saved on this device for this project. Download a site backup "
+        },
+        {
+          "id": "restore-is-off-for-a-different-source",
+          "pass": true,
+          "text": "disabled: true"
+        },
+        {
+          "id": "the-first-drawings-record-stays-in-storage",
+          "pass": true,
+          "text": "keys now: 1"
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-10-29T09:58:58.975Z"
+}
