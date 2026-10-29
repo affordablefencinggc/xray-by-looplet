@@ -1,0 +1,18 @@
+Gates for feature/takeoff-t15-classification at a5f7a9701 (code 9d92825e4 and test a5f7a9701; branched from integration 004329fad), 2026-10-29
+
+run-src-tests                    With src/studio/takeoffClassification.test.ts added to the list, because the chief registers it at merge
+                                 (scratchpad copy of the repo runner, which edits nothing): 514 files, 5082 tests, 0 fail.
+npx tsc --noEmit                 exit 0
+npm run build                    exit 0 (build.log keeps the tail)
+planning suites                  34 tests, 0 fail (planning.log)
+node scripts/proof-expiry.mjs --register
+                                 15 of 15 verified pricing rows current.
+                                 Ticked rows outside the pricing package: 35 current, 9 expired:
+                                 T-01 T-03 T-04 T-09 T-10 T-11 T-13 D-01 D-09.
+                                 Cause: domain.ts, store.ts, takeoffItems.ts, TakeoffItemsView.tsx and TakeoffItemsPanel.tsx changed.
+                                 T-14, next on the same files, will touch the same set again.
+unit                             takeoffClassification (6), takeoffItems, TakeoffItemsView and takeoffAreaDuplicates tests: 103/103 (unit.log).
+                                 15 break-on-purpose mutations, all red (mutations.json).
+browser                          browser/t15.json: PASS, 2 runs, 16 checks, 6 captures, 0 browser errors, source a5f7a9701 with no uncommitted changes.
+red runs                         browser/t15-red-no-roll-up.json and browser/t15-red-worksheet-not-read.json fail at both sizes, as expected.
+NEW TEST FILE TO REGISTER        src/studio/takeoffClassification.test.ts

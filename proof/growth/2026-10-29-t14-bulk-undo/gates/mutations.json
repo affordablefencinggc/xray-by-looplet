@@ -1,0 +1,187 @@
+{
+  "note": "Each break was applied alone to the committed source, the named test file was run, and the file was restored. Every break turned at least one test red.",
+  "total": 14,
+  "red": 14,
+  "mutations": [
+    {
+      "file": "src/studio/takeoffBulk.ts",
+      "test": "src/studio/takeoffBulk.test.ts",
+      "name": "batch not all-or-nothing",
+      "from": "return targets.reduce<TakeoffAssignment[]>((current, target) => assignMeasurement(items, current, target.entityType, target.entityId, itemId), [...assignments]);",
+      "to": "return targets.reduce<TakeoffAssignment[]>((current, target) => { try { return assignMeasurement(items, current, target.entityType, target.entityId, itemId); } catch { return current; } }, [...assignments]);",
+      "failCount": 2,
+      "failingSuitesAndTests": [
+        "T-14 pure parts",
+        "T-14 in the store: one undo restores every item and assignment a step changed",
+        "assigns many measurements at once, all or nothing",
+        "a bulk classification is one step, and a refused batch changes nothing"
+      ]
+    },
+    {
+      "file": "src/studio/takeoffBulk.ts",
+      "test": "src/studio/takeoffBulk.test.ts",
+      "name": "duplicate target accepted",
+      "from": "if (new Set(targets.map(measurementKey)).size !== targets.length) throw Error(",
+      "to": "if (false) throw Error(",
+      "failCount": 1,
+      "failingSuitesAndTests": [
+        "T-14 pure parts",
+        "assigns many measurements at once, all or nothing"
+      ]
+    },
+    {
+      "file": "src/studio/takeoffBulk.ts",
+      "test": "src/studio/takeoffBulk.test.ts",
+      "name": "preview misses the wrong kind",
+      "from": "if (target && target.kind !== m.kind) problems.push(",
+      "to": "if (false) problems.push(",
+      "failCount": 1,
+      "failingSuitesAndTests": [
+        "T-14 pure parts",
+        "previews every measurement and every item total a bulk assignment moves, changing nothing"
+      ]
+    },
+    {
+      "file": "src/studio/takeoffBulk.ts",
+      "test": "src/studio/takeoffBulk.test.ts",
+      "name": "preview totals not moved",
+      "from": "if (from) from.after -= amount;",
+      "to": "",
+      "failCount": 1,
+      "failingSuitesAndTests": [
+        "T-14 pure parts",
+        "previews every measurement and every item total a bulk assignment moves, changing nothing"
+      ]
+    },
+    {
+      "file": "src/studio/takeoffBulk.ts",
+      "test": "src/studio/takeoffBulk.test.ts",
+      "name": "merge ignores a later change",
+      "from": "if (!same(present, was)) throw new TakeoffHistoryConflict(",
+      "to": "if (false) throw new TakeoffHistoryConflict(",
+      "failCount": 1,
+      "failingSuitesAndTests": [
+        "T-14 pure parts",
+        "merges a takeoff step back exactly, and refuses when something it changed was changed again"
+      ]
+    },
+    {
+      "file": "src/studio/takeoffBulk.ts",
+      "test": "src/studio/takeoffBulk.test.ts",
+      "name": "merge drops later additions",
+      "from": "for (const [key, value] of out) if (!placed.has(key)) ordered.push(value);",
+      "to": "",
+      "failCount": 2,
+      "failingSuitesAndTests": [
+        "T-14 pure parts",
+        "T-14 in the store: one undo restores every item and assignment a step changed",
+        "merges a takeoff step back exactly, and refuses when something it changed was changed again",
+        "undo and redo apply only what the step changed, so a change made in between survives both"
+      ]
+    },
+    {
+      "file": "src/studio/takeoffBulk.ts",
+      "test": "src/studio/takeoffBulk.test.ts",
+      "name": "unchanged rows counted",
+      "from": "changed: rows.filter(row => row.change !== \"unchanged\").length",
+      "to": "changed: rows.length",
+      "failCount": 1,
+      "failingSuitesAndTests": [
+        "T-14 pure parts",
+        "previews every measurement and every item total a bulk assignment moves, changing nothing"
+      ]
+    },
+    {
+      "file": "src/studio/store.ts",
+      "test": "src/studio/takeoffBulk.test.ts",
+      "name": "takeoff steps not recorded",
+      "from": "  return { traceUndoStack: boundedHistory([...stack, entry]), traceRedoStack: [] as TraceHistoryEntry[] };\n}",
+      "to": "  return { traceUndoStack: stack, traceRedoStack: [] as TraceHistoryEntry[] };\n}",
+      "failCount": 5,
+      "failingSuitesAndTests": [
+        "T-14 in the store: one undo restores every item and assignment a step changed",
+        "a bulk assignment is one step; undo puts every measurement back, redo applies it again",
+        "removing an item is undoable: the item, its classification and all its assignments come back",
+        "a bulk classification is one step, and a refused batch changes nothing",
+        "undo and redo apply only what the step changed, so a change made in between survives both",
+        "an undo that would overwrite a later change is refused and skipped, not applied"
+      ]
+    },
+    {
+      "file": "src/studio/store.ts",
+      "test": "src/studio/takeoffBulk.test.ts",
+      "name": "undo does not apply the takeoff snapshot",
+      "from": "  if (entry.takeoff) {\n    let merged: TakeoffSnapshot;",
+      "to": "  if (false && entry.takeoff) {\n    let merged: TakeoffSnapshot;",
+      "failCount": 5,
+      "failingSuitesAndTests": [
+        "T-14 in the store: one undo restores every item and assignment a step changed",
+        "a bulk assignment is one step; undo puts every measurement back, redo applies it again",
+        "removing an item is undoable: the item, its classification and all its assignments come back",
+        "a bulk classification is one step, and a refused batch changes nothing",
+        "undo and redo apply only what the step changed, so a change made in between survives both",
+        "an undo that would overwrite a later change is refused and skipped, not applied"
+      ]
+    },
+    {
+      "file": "src/studio/store.ts",
+      "test": "src/studio/takeoffBulk.test.ts",
+      "name": "conflict not skipped",
+      "from": "if (error instanceof TakeoffHistoryConflict) throw new HistoryConflict(error.message);",
+      "to": "if (error instanceof TakeoffHistoryConflict) throw new Error(error.message);",
+      "failCount": 1,
+      "failingSuitesAndTests": [
+        "T-14 in the store: one undo restores every item and assignment a step changed",
+        "an undo that would overwrite a later change is refused and skipped, not applied"
+      ]
+    },
+    {
+      "file": "src/studio/store.ts",
+      "test": "src/studio/takeoffBulk.test.ts",
+      "name": "removed item step does not snapshot",
+      "from": "set({ job: nextJob, takeoffItemError: null, ...takeoffHistory(get().traceUndoStack, job, nextJob, `Removed takeoff item \"${name}\" and its assignments.`) });",
+      "to": "set({ job: nextJob, takeoffItemError: null });",
+      "failCount": 1,
+      "failingSuitesAndTests": [
+        "T-14 in the store: one undo restores every item and assignment a step changed",
+        "removing an item is undoable: the item, its classification and all its assignments come back"
+      ]
+    },
+    {
+      "file": "src/studio/store.ts",
+      "test": "src/studio/takeoffBulk.test.ts",
+      "name": "undo overwrites the recorded snapshot with what it applied",
+      "from": "        ...(entry.annotations ? { annotations: { previous: applied.job.annotations ?? [], next: entry.annotations.next } } : {}),",
+      "to": "        ...(entry.annotations ? { annotations: { previous: applied.job.annotations ?? [], next: entry.annotations.next } } : {}),\n        ...(entry.takeoff ? { takeoff: { previous: { items: applied.job.takeoffItems ?? [], assignments: applied.job.takeoffAssignments ?? [] }, next: entry.takeoff.next } } : {}),",
+      "failCount": 1,
+      "failingSuitesAndTests": [
+        "T-14 in the store: one undo restores every item and assignment a step changed",
+        "undo and redo apply only what the step changed, so a change made in between survives both"
+      ]
+    },
+    {
+      "file": "src/studio/TakeoffItemsView.tsx",
+      "test": "src/studio/TakeoffItemsView.test.ts",
+      "name": "choose box back in its own first column",
+      "from": "              <thead><tr><th>Measurement</th>",
+      "to": "              <thead><tr>{props.onBulkAssign && <th><span className=\"sr-only\">Choose</span></th>}<th>Measurement</th>",
+      "failCount": 1,
+      "failingSuitesAndTests": [
+        "TakeoffItemsView",
+        "keeps the measurement columns in place when measurements can be chosen for a bulk assign"
+      ]
+    },
+    {
+      "file": "src/studio/TakeoffItemsView.tsx",
+      "test": "src/studio/TakeoffItemsView.test.ts",
+      "name": "choose box moved out of the Measurement cell",
+      "from": "                      <td>\n                        {props.onBulkAssign && <input type=\"checkbox\" className=\"takeoff-choose\"",
+      "to": "                      {props.onBulkAssign && <td />}<td>\n                        {props.onBulkAssign && <input type=\"checkbox\" className=\"takeoff-choose\"",
+      "failCount": 1,
+      "failingSuitesAndTests": [
+        "TakeoffItemsView",
+        "keeps the measurement columns in place when measurements can be chosen for a bulk assign"
+      ]
+    }
+  ]
+}

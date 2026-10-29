@@ -221,6 +221,15 @@ describe("TakeoffItemsView", () => {
     assert.match(html, /<div class="takeoff-measurements-table-scroll" role="region" aria-label="Measurements table" tabindex="0"><table class="takeoff-items-table takeoff-measurements-table">/);
   });
 
+  it("keeps the measurement columns in place when measurements can be chosen for a bulk assign", () => {
+    const html = render({
+      onBulkAssign: () => true,
+      previewBulkAssign: () => ({ rows: [], itemTotals: [], changed: 0, problems: [] }),
+    }, [fence], [measurement({ entityId: "r1", label: "Run 01" })]);
+    assert.match(html, /<thead><tr><th>Measurement<\/th><th>Sheet<\/th><th>Calibration<\/th>/, "no extra first column, so the fixed column widths stay on their columns");
+    assert.match(html, /<tbody><tr><td><input type="checkbox" class="takeoff-choose" aria-label="Choose Run 01"/, "the choose box sits in the Measurement cell");
+  });
+
   it("offers only exact-source model parts and labels the operator link separately from quantity origin", () => {
     const part: SourceModelPartOption = { id: "wall-ground-01", label: "Ground wall 01", type: "wall", page: 1 };
     const model: PublishedSourceModel = {

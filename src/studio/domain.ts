@@ -487,6 +487,17 @@ export const takeoffItemSchema = z.object({
    */
   packSize: z.number().finite().positive().max(1_000_000).optional(),
   note: z.string().max(500),
+  /**
+   * T-15: the node of the project's Quantity classification worksheet this item belongs to. The node's code, label and
+   * place in the hierarchy are read live from the worksheet; the path is kept only to say what it was if the node goes.
+   * Absent means not classified.
+   */
+  classification: z.object({
+    nodeKey: z.string().min(1).max(240),
+    hierarchyId: z.string().max(240),
+    pathAtBinding: z.string().max(2000),
+    boundAt: isoDateTime,
+  }).strict().optional(),
 }).strict();
 
 export const takeoffAssignmentSchema = z.object({

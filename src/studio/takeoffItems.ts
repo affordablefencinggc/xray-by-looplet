@@ -1070,7 +1070,7 @@ export function updateTakeoffItem(
   items: readonly TakeoffItem[],
   assignments: readonly TakeoffAssignment[],
   id: string,
-  patch: Partial<Pick<TakeoffItem, "name" | "kind" | "wastePercent" | "note">> & { packSize?: number | null },
+  patch: Partial<Pick<TakeoffItem, "name" | "kind" | "wastePercent" | "note">> & { packSize?: number | null; classification?: TakeoffItem["classification"] | null },
 ): TakeoffItem[] {
   const current = items.find((item) => item.id === id);
   if (!current) throw new TakeoffItemError("That takeoff item no longer exists.");
@@ -1089,6 +1089,9 @@ export function updateTakeoffItem(
   const packSize = patch.packSize === undefined ? current.packSize : checkPackSize(patch.packSize, next.kind);
   if (packSize === undefined) delete next.packSize;
   else next.packSize = packSize;
+  // T-15: null clears the classification; undefined leaves it as it is. The caller checks the node against the worksheet.
+  if (patch.classification === null) delete next.classification;
+  else if (patch.classification !== undefined) next.classification = { ...patch.classification };
   return items.map((item) => (item.id === id ? next : item));
 }
 
@@ -1163,16 +1166,22 @@ function purchaseCells(total: ItemTotal, round: (n: number) => number): unknown[
   return purchase ? [purchase.packSize, purchase.packs, round(purchase.purchasedQuantity), round(purchase.surplusQuantity)] : ["", "", "", ""];
 }
 
+/** T-15: the classification code and path for an item, or null for a row that belongs to no item. Given only when the
+ * project has a classification hierarchy; the exports then gain two columns, and earlier exports keep their exact columns. */
+export type TakeoffCsvClassification = (itemId: string | null) => [string, string];
+
 /** One row per item per sheet, plus an item total and the unassigned remainder. */
-export function takeoffItemsCsv(totals: TakeoffTotals, drawingName: string): string {
+export function takeoffItemsCsv(totals: TakeoffTotals, drawingName: string, classification?: TakeoffCsvClassification): string {
   const rows: unknown[][] = [
     // U-11: values are always metric; each quantity column names its unit (the Unit column says which, row by row).
     ["Drawing", "Item", "Measures", "Unit", "Sheet", "Measurements", "Quantity (m or m2 or ea per Unit)", "WastePercent", "OrderQuantity (m or m2 or ea per Unit)", "Uncounted", "OverlapHeldMeasurements", "OverlapHeldQuantity (m or m2 or ea per Unit)", "OverlapExcludedMeasurements", "OverlapExcludedQuantity (m or m2 or ea per Unit)", "PackSize (m or m2 or ea per Unit)", "PacksToBuy", "PurchasedQuantity (m or m2 or ea per Unit)", "SurplusQuantity (m or m2 or ea per Unit)"],
   ];
+  const rowItems: (string | null)[] = [null];
   const round = (n: number) => Math.round(n * 1000) / 1000;
   for (const total of totals.items) {
     for (const row of total.bySheet) {
       rows.push([drawingName, total.item.name, total.item.kind, total.unit, row.sheet + 1, row.measurements, round(row.quantity), "", "", "", "", "", "", ""]);
+      rowItems.push(total.item.id);
     }
     rows.push([
       drawingName, total.item.name, total.item.kind, total.unit, "all", total.countedMeasurements,
@@ -1180,15 +1189,25 @@ export function takeoffItemsCsv(totals: TakeoffTotals, drawingName: string): str
       total.overlapHeld, round(total.overlapHeldQuantity), total.overlapExcluded, round(total.overlapExcludedQuantity),
       ...purchaseCells(total, round),
     ]);
+    rowItems.push(total.item.id);
   }
   for (const measurement of totals.unassigned) {
     rows.push([
       drawingName, "(unassigned)", measurement.kind, measurement.unit, measurement.sheet + 1, 1,
       measurement.quantity === null ? "" : round(measurement.quantity), "", "", measurement.quantity === null ? 1 : 0, "", "", "", "",
     ]);
+    rowItems.push(null);
   }
+  return csvWithClassification(rows, rowItems, classification);
+}
+
+function csvWithClassification(rows: unknown[][], rowItems: (string | null | undefined)[], classification?: TakeoffCsvClassification): string {
   const width = rows[0].length;
   for (const row of rows) while (row.length < width) row.push("");
+  if (classification) rows.forEach((row, index) => {
+    if (index === 0) row.push("ClassificationCode", "ClassificationPath");
+    else row.push(...(rowItems[index] === undefined ? ["", ""] : classification(rowItems[index] ?? null)));
+  });
   return "﻿" + rows.map((row) => row.map(csvCell).join(",")).join("\r\n") + "\r\n";
 }
 
@@ -1203,6 +1222,8 @@ export type TakeoffEvidenceCsvOptions = {
   measurements: readonly TakeoffMeasurement[];
   sourceLinks: ReadonlyMap<string, TakeoffCsvSourceReference>;
   relatedParts?: ReadonlyMap<string, { ids: readonly string[]; status: string }>;
+  /** T-15: present when the project has a classification hierarchy; adds a code and a path column to every row. */
+  classification?: TakeoffCsvClassification;
 };
 
 export const TAKEOFF_EVIDENCE_CSV_FILENAME = "takeoff-evidence.csv";
@@ -1237,6 +1258,8 @@ export function takeoffEvidenceCsv(
   ]];
   const round = (n: number) => Math.round(n * 1000) / 1000;
   const aggregateRounding = "Totals round to 0.001 after aggregation; count order quantities round up after waste.";
+  /** The item each row belongs to: an id, null for a row that belongs to no item, undefined for a row that is not about an item. */
+  const rowItems: (string | null | undefined)[] = [undefined];
 
   for (const total of totals.items) {
     for (const sheet of total.bySheet) {
@@ -1245,6 +1268,7 @@ export function takeoffEvidenceCsv(
         sheet.measurements, round(sheet.quantity), "", "", "", "summary only", "", "", "", "not applicable", "", aggregateRounding, "",
         "summary only", "", "", "", "", "", "",
       ]);
+      rowItems.push(total.item.id);
     }
     rows.push([
       "item-total", drawingLabel, total.item.name, "", "", "", total.unit, "all", total.countedMeasurements,
@@ -1253,6 +1277,7 @@ export function takeoffEvidenceCsv(
       "", "summary only", "", "", total.overlapHeld, round(total.overlapHeldQuantity), total.overlapExcluded, round(total.overlapExcludedQuantity),
       ...purchaseCells(total, round),
     ]);
+    rowItems.push(total.item.id);
   }
 
   const unassignedByUnit = new Map<MeasurementUnit, TakeoffMeasurement[]>();
@@ -1270,6 +1295,7 @@ export function takeoffEvidenceCsv(
       "summary only", "", "", "", "not applicable", "", aggregateRounding,
       "", "summary only", "", "", "", "", "", "",
     ]);
+    rowItems.push(null);
   }
 
   const itemNames = new Map(totals.items.map((total) => [total.item.id, total.item.name]));
@@ -1281,6 +1307,7 @@ export function takeoffEvidenceCsv(
       "No total is relied upon while the overlap scan is incomplete.", "", "Review required", "", "no · scan incomplete",
       issue.measurementCount, "", "", "",
     ]);
+    rowItems.push(undefined);
   }
   for (const measurement of evidence.measurements) {
     const candidate = evidence.sourceLinks.get(`${measurement.entityType}:${measurement.entityId}`);
@@ -1320,9 +1347,8 @@ export function takeoffEvidenceCsv(
       "", "", "", "", // the four pack columns do not apply to one measurement
       ...areaBasisCells(measurement),
     ]);
+    rowItems.push(item ? measurement.itemId : null);
   }
 
-  const width = rows[0].length;
-  for (const row of rows) while (row.length < width) row.push("");
-  return "﻿" + rows.map((row) => row.map(csvCell).join(",")).join("\r\n") + "\r\n";
+  return csvWithClassification(rows, rowItems, evidence.classification);
 }
