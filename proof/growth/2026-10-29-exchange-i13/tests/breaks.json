@@ -1,0 +1,202 @@
+{
+  "note": "First run at 09bccde0: 4 browser reds and 8 of 9 unit breaks red; 'the extent ignores circle radii' stayed green because the fixture's circle lies inside its outline. A test with a circle alone was added (d86e0854) and the 9 unit breaks re-run: 9 of 9 red.",
+  "firstRun": {
+    "tip": "09bccde0113b27035e8df678b848f221686ad485",
+    "results": [
+      {
+        "kind": "browser",
+        "tag": "no-preview",
+        "file": "src/studio/architect/ArchitectCadExchange.tsx",
+        "what": "the import confirmation carries no preview",
+        "red": true,
+        "said": "I-13 red run failed as expected at every viewport: desktop-1280x800: locator.evaluate: Timeout 60000ms exceeded. Call log: ?[2m - waiting for locator('dialog[open]').filter({ has: locator('.arch-confirmation') }).locator('figure.import-preview')?[22m || tablet-834x1112: locator.evaluate: Timeout 60000ms exceeded. Call log: ?[2m - waiting for locator('dialog[open]').filter({ has: locator('.arch-confirmation') }).locator('figure.import-preview')?[22m"
+      },
+      {
+        "kind": "browser",
+        "tag": "dialog-drops-detail",
+        "file": "src/studio/architect/useDesignConfirmation.tsx",
+        "what": "the confirmation dialog does not show the detail it is given",
+        "red": true,
+        "said": "I-13 red run failed as expected at every viewport: desktop-1280x800: locator.evaluate: Timeout 60000ms exceeded. Call log: ?[2m - waiting for locator('dialog[open]').filter({ has: locator('.arch-confirmation') }).locator('figure.import-preview')?[22m || tablet-834x1112: locator.evaluate: Timeout 60000ms exceeded. Call log: ?[2m - waiting for locator('dialog[open]').filter({ has: locator('.arch-confirmation') }).locator('figure.import-preview')?[22m"
+      },
+      {
+        "kind": "browser",
+        "tag": "saves-before-confirm",
+        "file": "src/studio/architect/ArchitectCadExchange.tsx",
+        "what": "the import is applied before the person confirms",
+        "red": true,
+        "said": "I-13 red run failed as expected at every viewport: desktop-1280x800: desktop-1280x800: nothing-is-saved-while-the-preview-is-open: stored record unchanged: false || tablet-834x1112: tablet-834x1112: nothing-is-saved-while-the-preview-is-open: stored record unchanged: false"
+      },
+      {
+        "kind": "browser",
+        "tag": "busy-after-import",
+        "file": "src/studio/architect/ArchitectCadExchange.tsx",
+        "what": "the footer's busy state is cleared only while the revision is unchanged (the old code)",
+        "red": true,
+        "said": "I-13 red run failed as expected at every viewport: desktop-1280x800: desktop-1280x800: the-cad-footer-is-usable-after-the-import: busy notices: 1; Export DXF enabled: false || tablet-834x1112: tablet-834x1112: the-cad-footer-is-usable-after-the-import: busy notices: 1; Export DXF enabled: false"
+      },
+      {
+        "kind": "unit",
+        "tag": null,
+        "file": "src/studio/architect/importPreview.ts",
+        "what": "the preview draws the empty project's default section line and grids",
+        "red": true,
+        "said": "an external DXF is previewed as reference geometry: what it holds, its extent, what was skipped and what it replaces"
+      },
+      {
+        "kind": "unit",
+        "tag": null,
+        "file": "src/studio/architect/importPreview.ts",
+        "what": "circles are counted as lines",
+        "red": true,
+        "said": "an external DXF is previewed as reference geometry: what it holds, its extent, what was skipped and what it replaces"
+      },
+      {
+        "kind": "unit",
+        "tag": null,
+        "file": "src/studio/architect/importPreview.ts",
+        "what": "the extent ignores circle radii",
+        "red": false,
+        "said": ""
+      },
+      {
+        "kind": "unit",
+        "tag": null,
+        "file": "src/studio/architect/importPreview.ts",
+        "what": "the preview does not say what it replaces",
+        "red": true,
+        "said": "an external DXF is previewed as reference geometry: what it holds, its extent, what was skipped and what it replaces"
+      },
+      {
+        "kind": "unit",
+        "tag": null,
+        "file": "src/studio/architect/importPreview.ts",
+        "what": "counts are not put in words",
+        "red": true,
+        "said": "the preview counts read as words: one circle, two lines"
+      },
+      {
+        "kind": "unit",
+        "tag": null,
+        "file": "src/studio/architect/importPreview.ts",
+        "what": "the preview changes the current design",
+        "red": true,
+        "said": "an external DXF is previewed as reference geometry: what it holds, its extent, what was skipped and what it replaces"
+      },
+      {
+        "kind": "unit",
+        "tag": null,
+        "file": "src/studio/architect/ArchitectCadExchange.tsx",
+        "what": "the busy state is cleared only while the revision is unchanged",
+        "red": true,
+        "said": "after an import is confirmed the CAD footer is usable again: its busy state is cleared by identity, not only while the revision is unchanged"
+      },
+      {
+        "kind": "unit",
+        "tag": null,
+        "file": "src/studio/architect/useDesignConfirmation.tsx",
+        "what": "the dialog does not show the detail",
+        "red": true,
+        "said": "the import confirmation carries the drawn preview, and the dialog shows it above the two choices"
+      },
+      {
+        "kind": "unit",
+        "tag": null,
+        "file": "src/studio/architect/ArchitectCadExchange.tsx",
+        "what": "the DWG conversion's own notes are listed as not imported",
+        "red": true,
+        "said": "the confirmation sentence does not repeat the counts or the skipped list; the preview lists what the file could not bring, not what the DWG conversion reported"
+      }
+    ],
+    "summary": {
+      "breaks": 13,
+      "red": 12
+    }
+  },
+  "unitRerun": {
+    "tip": "d86e0854195e74e4c6d311effcb8c952e16ae0c0",
+    "results": [
+      {
+        "kind": "unit",
+        "tag": null,
+        "file": "src/studio/architect/importPreview.ts",
+        "what": "the preview draws the empty project's default section line and grids",
+        "red": true,
+        "said": "an external DXF is previewed as reference geometry: what it holds, its extent, what was skipped and what it replaces"
+      },
+      {
+        "kind": "unit",
+        "tag": null,
+        "file": "src/studio/architect/importPreview.ts",
+        "what": "circles are counted as lines",
+        "red": true,
+        "said": "an external DXF is previewed as reference geometry: what it holds, its extent, what was skipped and what it replaces"
+      },
+      {
+        "kind": "unit",
+        "tag": null,
+        "file": "src/studio/architect/importPreview.ts",
+        "what": "the extent ignores circle radii",
+        "red": true,
+        "said": "the extent covers a circle's full diameter, not only its centre"
+      },
+      {
+        "kind": "unit",
+        "tag": null,
+        "file": "src/studio/architect/importPreview.ts",
+        "what": "the preview does not say what it replaces",
+        "red": true,
+        "said": "an external DXF is previewed as reference geometry: what it holds, its extent, what was skipped and what it replaces"
+      },
+      {
+        "kind": "unit",
+        "tag": null,
+        "file": "src/studio/architect/importPreview.ts",
+        "what": "counts are not put in words",
+        "red": true,
+        "said": "the preview counts read as words: one circle, two lines"
+      },
+      {
+        "kind": "unit",
+        "tag": null,
+        "file": "src/studio/architect/importPreview.ts",
+        "what": "the preview changes the current design",
+        "red": true,
+        "said": "an external DXF is previewed as reference geometry: what it holds, its extent, what was skipped and what it replaces"
+      },
+      {
+        "kind": "unit",
+        "tag": null,
+        "file": "src/studio/architect/ArchitectCadExchange.tsx",
+        "what": "the busy state is cleared only while the revision is unchanged",
+        "red": true,
+        "said": "after an import is confirmed the CAD footer is usable again: its busy state is cleared by identity, not only while the revision is unchanged"
+      },
+      {
+        "kind": "unit",
+        "tag": null,
+        "file": "src/studio/architect/useDesignConfirmation.tsx",
+        "what": "the dialog does not show the detail",
+        "red": true,
+        "said": "the import confirmation carries the drawn preview, and the dialog shows it above the two choices"
+      },
+      {
+        "kind": "unit",
+        "tag": null,
+        "file": "src/studio/architect/ArchitectCadExchange.tsx",
+        "what": "the DWG conversion's own notes are listed as not imported",
+        "red": true,
+        "said": "the confirmation sentence does not repeat the counts or the skipped list; the preview lists what the file could not bring, not what the DWG conversion reported"
+      }
+    ],
+    "summary": {
+      "breaks": 9,
+      "red": 9
+    }
+  },
+  "summary": {
+    "browser": 4,
+    "unit": 9,
+    "breaks": 13
+  }
+}

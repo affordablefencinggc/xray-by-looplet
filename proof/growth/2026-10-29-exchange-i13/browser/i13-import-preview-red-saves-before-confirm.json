@@ -1,0 +1,249 @@
+{
+  "schema": "xray.i13.import-preview/v1",
+  "baseUrl": "http://127.0.0.1:8133/",
+  "mode": "red",
+  "startedAt": "2026-10-29T08:17:47.758Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "external": {
+      "path": "proof/growth/2026-10-29-exchange-i13/fixtures/synthetic-shed-outline.dxf",
+      "sha256": "4098e2253792ffa7e7211fb7b03bce894e471d73d091718807fec03a40ca7b7b"
+    },
+    "noUnits": {
+      "path": "proof/growth/2026-10-29-exchange-i13/fixtures/synthetic-no-units.dxf",
+      "sha256": "7596e7192db8dabc43490dcc05dd4327c15b2230ffad19e963226a6c09b78060"
+    }
+  },
+  "source": {
+    "commit": "09bccde0113b27035e8df678b848f221686ad485",
+    "subject": "fix(I-13): the CAD footer was left busy after a confirmed import (its clear required the starting revision, which the import changes); counts in words; the preview keeps the choices in view; the sentence no longer repeats what the preview lists",
+    "changes": "M src/studio/architect/ArchitectCadExchange.tsx"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "the-demonstration-design-is-saved",
+              "pass": true,
+              "text": "5 walls, 3 openings"
+            },
+            {
+              "id": "an-x-ray-dxf-was-exported",
+              "pass": true,
+              "text": "30682 bytes"
+            },
+            {
+              "id": "the-external-dxf-is-previewed-before-anything-changes",
+              "pass": true,
+              "text": "{\"kind\":\"reference\",\"holds\":{\"lines\":4,\"circles\":1,\"arcs\":1},\"holdsText\":[\"4 lines\",\"1 circle\",\"1 arc\"],\"skipped\":[\"TEXT entities are not editable reference geometry and were skipped.\",\"POINT entities are not editable reference geometry and were skipped.\",\"External CAD vectors are references, not inferred wall assemblies.\"],\"kindText\":\"This DXF becomes reference geometry, not walls or rooms. Extent 6,000 x 4,000 mm.\",\"replaces\":\"It replaces the current design (5 walls, 3 openings, 1 slab, 1 roof). Undo remains available.\",\"drawn\":6} expected {\"lines\":4,\"circles\":1,\"arcs\":1,\"skipped\":[\"POINT\",\"TEXT\"],\"width\":6000,\"height\":4000}"
+            },
+            {
+              "id": "both-choices-are-in-view-with-the-preview",
+              "pass": true,
+              "text": "[{\"text\":\"Cancel change\",\"top\":700,\"bottom\":740},{\"text\":\"Confirm design change\",\"top\":700,\"bottom\":740}] viewport height 800"
+            },
+            {
+              "id": "the-counts-read-as-words",
+              "pass": true,
+              "text": "[\"4 lines\",\"1 circle\",\"1 arc\"]"
+            },
+            {
+              "id": "nothing-is-saved-while-the-preview-is-open",
+              "pass": false,
+              "text": "stored record unchanged: false"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "the-demonstration-design-is-saved",
+              "pass": true,
+              "text": "5 walls, 3 openings"
+            },
+            {
+              "id": "an-x-ray-dxf-was-exported",
+              "pass": true,
+              "text": "30682 bytes"
+            },
+            {
+              "id": "the-external-dxf-is-previewed-before-anything-changes",
+              "pass": true,
+              "text": "{\"kind\":\"reference\",\"holds\":{\"lines\":4,\"circles\":1,\"arcs\":1},\"holdsText\":[\"4 lines\",\"1 circle\",\"1 arc\"],\"skipped\":[\"TEXT entities are not editable reference geometry and were skipped.\",\"POINT entities are not editable reference geometry and were skipped.\",\"External CAD vectors are references, not inferred wall assemblies.\"],\"kindText\":\"This DXF becomes reference geometry, not walls or rooms. Extent 6,000 x 4,000 mm.\",\"replaces\":\"It replaces the current design (5 walls, 3 openings, 1 slab, 1 roof). Undo remains available.\",\"drawn\":6} expected {\"lines\":4,\"circles\":1,\"arcs\":1,\"skipped\":[\"POINT\",\"TEXT\"],\"width\":6000,\"height\":4000}"
+            },
+            {
+              "id": "both-choices-are-in-view-with-the-preview",
+              "pass": true,
+              "text": "[{\"text\":\"Cancel change\",\"top\":865,\"bottom\":909},{\"text\":\"Confirm design change\",\"top\":865,\"bottom\":909}] viewport height 1112"
+            },
+            {
+              "id": "the-counts-read-as-words",
+              "pass": true,
+              "text": "[\"4 lines\",\"1 circle\",\"1 arc\"]"
+            },
+            {
+              "id": "nothing-is-saved-while-the-preview-is-open",
+              "pass": false,
+              "text": "stored record unchanged: false"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "what the page showed when the check failed: desktop-1280x800: nothing-is-saved-while-the-preview-is-open: stored record unchanged: false",
+      "file": "runs-red-saves-before-confirm/desktop-1280x800/red-at-the-failed-check.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 116559,
+      "sha256": "c4b60f826ecee0bf27432082cd506f6971213a0a615b873f36f45c517072eeae"
+    },
+    {
+      "kind": "what the page showed when the check failed: tablet-834x1112: nothing-is-saved-while-the-preview-is-open: stored record unchanged: false",
+      "file": "runs-red-saves-before-confirm/tablet-834x1112/red-at-the-failed-check.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 96124,
+      "sha256": "b0f895360c501d2b770970497adc699ab887feddec774676f71b36a9ae0172ca"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "expectedFromFixture": {
+    "lines": 4,
+    "circles": 1,
+    "arcs": 1,
+    "skipped": [
+      "POINT",
+      "TEXT"
+    ],
+    "width": 6000,
+    "height": 4000
+  },
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "the-demonstration-design-is-saved",
+          "pass": true,
+          "text": "5 walls, 3 openings"
+        },
+        {
+          "id": "an-x-ray-dxf-was-exported",
+          "pass": true,
+          "text": "30682 bytes"
+        },
+        {
+          "id": "the-external-dxf-is-previewed-before-anything-changes",
+          "pass": true,
+          "text": "{\"kind\":\"reference\",\"holds\":{\"lines\":4,\"circles\":1,\"arcs\":1},\"holdsText\":[\"4 lines\",\"1 circle\",\"1 arc\"],\"skipped\":[\"TEXT entities are not editable reference geometry and were skipped.\",\"POINT entities are not editable reference geometry and were skipped.\",\"External CAD vectors are references, not inferred wall assemblies.\"],\"kindText\":\"This DXF becomes reference geometry, not walls or rooms. Extent 6,000 x 4,000 mm.\",\"replaces\":\"It replaces the current design (5 walls, 3 openings, 1 slab, 1 roof). Undo remains available.\",\"drawn\":6} expected {\"lines\":4,\"circles\":1,\"arcs\":1,\"skipped\":[\"POINT\",\"TEXT\"],\"width\":6000,\"height\":4000}"
+        },
+        {
+          "id": "both-choices-are-in-view-with-the-preview",
+          "pass": true,
+          "text": "[{\"text\":\"Cancel change\",\"top\":700,\"bottom\":740},{\"text\":\"Confirm design change\",\"top\":700,\"bottom\":740}] viewport height 800"
+        },
+        {
+          "id": "the-counts-read-as-words",
+          "pass": true,
+          "text": "[\"4 lines\",\"1 circle\",\"1 arc\"]"
+        },
+        {
+          "id": "nothing-is-saved-while-the-preview-is-open",
+          "pass": false,
+          "text": "stored record unchanged: false"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "the-demonstration-design-is-saved",
+          "pass": true,
+          "text": "5 walls, 3 openings"
+        },
+        {
+          "id": "an-x-ray-dxf-was-exported",
+          "pass": true,
+          "text": "30682 bytes"
+        },
+        {
+          "id": "the-external-dxf-is-previewed-before-anything-changes",
+          "pass": true,
+          "text": "{\"kind\":\"reference\",\"holds\":{\"lines\":4,\"circles\":1,\"arcs\":1},\"holdsText\":[\"4 lines\",\"1 circle\",\"1 arc\"],\"skipped\":[\"TEXT entities are not editable reference geometry and were skipped.\",\"POINT entities are not editable reference geometry and were skipped.\",\"External CAD vectors are references, not inferred wall assemblies.\"],\"kindText\":\"This DXF becomes reference geometry, not walls or rooms. Extent 6,000 x 4,000 mm.\",\"replaces\":\"It replaces the current design (5 walls, 3 openings, 1 slab, 1 roof). Undo remains available.\",\"drawn\":6} expected {\"lines\":4,\"circles\":1,\"arcs\":1,\"skipped\":[\"POINT\",\"TEXT\"],\"width\":6000,\"height\":4000}"
+        },
+        {
+          "id": "both-choices-are-in-view-with-the-preview",
+          "pass": true,
+          "text": "[{\"text\":\"Cancel change\",\"top\":865,\"bottom\":909},{\"text\":\"Confirm design change\",\"top\":865,\"bottom\":909}] viewport height 1112"
+        },
+        {
+          "id": "the-counts-read-as-words",
+          "pass": true,
+          "text": "[\"4 lines\",\"1 circle\",\"1 arc\"]"
+        },
+        {
+          "id": "nothing-is-saved-while-the-preview-is-open",
+          "pass": false,
+          "text": "stored record unchanged: false"
+        }
+      ]
+    }
+  ],
+  "failure": "desktop-1280x800: desktop-1280x800: nothing-is-saved-while-the-preview-is-open: stored record unchanged: false || tablet-834x1112: tablet-834x1112: nothing-is-saved-while-the-preview-is-open: stored record unchanged: false",
+  "finishedAt": "2026-10-29T08:18:22.810Z"
+}
