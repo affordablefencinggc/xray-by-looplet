@@ -9,6 +9,7 @@ import { ArchitectSheets } from "./ArchitectSheets";
 import { tableCsv, type Table } from "../tabular";
 import { designQuantitiesTable, openingScheduleTable } from "./designTables";
 import { ArchitectCadExchange } from "./ArchitectCadExchange";
+import { designBackupPreview } from "./importPreview.ts";
 import {
   useEffect,
   useId,
@@ -948,12 +949,26 @@ export function ArchitectWorkspace() {
               try {
                 if (f.size > 8 * 1024 * 1024) throw Error("Design backup exceeds 8 MB.");
                 const incoming = validateProject(JSON.parse(await f.text()));
-                if (
-                  !(await confirmDesign(
-                    "Replace this design with the validated backup? The current saved snapshot will be preserved for recovery.",
-                  ))
-                )
-                  return;
+                const preview = designBackupPreview(p, incoming);
+                const previewDetails = (
+                  <figure className="import-preview" data-design-backup-preview="" aria-label="Design backup contents and replacement">
+                    <figcaption>
+                      <p className="import-preview-heading">Backup to restore</p>
+                      <p data-backup-incoming="">{preview.incoming.name} | revision {preview.incoming.revision}</p>
+                      <ul className="import-preview-holds">{preview.incoming.holds.map((item) => <li key={item.label} data-holds={item.label} data-count={item.count}>{item.text}</li>)}</ul>
+                      <p className="import-preview-heading">Current design to be replaced</p>
+                      <p data-backup-current="">{preview.current.name} | revision {preview.current.revision}</p>
+                      <ul className="import-preview-holds">{preview.current.holds.map((item) => <li key={item.label} data-current-holds={item.label} data-count={item.count}>{item.text}</li>)}</ul>
+                      <p className="import-preview-replaces">{preview.recovery}</p>
+                      <p>{preview.scope}</p>
+                    </figcaption>
+                  </figure>
+                );
+                const accepted = await confirmDesign(
+                  "Review the design backup before replacing the current design.",
+                  previewDetails,
+                );
+                if (!accepted) return;
                 const q = { ...incoming, id: p.id };
                 if (commit(q, true, true)) {
                   setLevelId(q.levels[0].id);

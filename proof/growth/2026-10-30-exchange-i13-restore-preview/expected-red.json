@@ -1,0 +1,138 @@
+{
+  "schema": "xray.exchange-i13-restore-preview/v1",
+  "baseUrl": "http://127.0.0.1:8136/",
+  "mode": "expected-red",
+  "startedAt": "2026-10-29T15:41:38.104Z",
+  "source": {
+    "commit": "f4a90fc08fa7d78052f66d6b6cb4503afb72d346",
+    "subject": "feat(I-13): preview architectural restore"
+  },
+  "fixture": {
+    "path": "proof/growth/2026-10-30-exchange-i13-restore-preview/fixtures/synthetic-design-backup.json",
+    "sha256": "acaba206e4853f63a11bdd638e1e2be59e7b1d9aadfad9029c82ef230e8429d0",
+    "name": "Synthetic restore backup",
+    "revision": 7,
+    "counts": {
+      "levels": 1,
+      "walls": 5,
+      "openings": 3,
+      "slabs": 1,
+      "roofs": 1
+    }
+  },
+  "inputEvents": {
+    "pointerClicks": 12,
+    "keyboard": []
+  },
+  "checks": [
+    {
+      "id": "desktop-1280x800-preview-regression-detected",
+      "pass": true,
+      "expectedRed": true,
+      "detail": "dialog is present and its preview is absent under the intentional mutation"
+    },
+    {
+      "id": "tablet-834x1112-preview-regression-detected",
+      "pass": true,
+      "expectedRed": true,
+      "detail": "dialog is present and its preview is absent under the intentional mutation"
+    },
+    {
+      "id": "phone-390x844-preview-regression-detected",
+      "pass": true,
+      "expectedRed": true,
+      "detail": "dialog is present and its preview is absent under the intentional mutation"
+    }
+  ],
+  "runs": [
+    {
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [],
+      "screenshots": [
+        "runs-red/desktop-1280x800/expected-red-preview-missing.png"
+      ],
+      "expectedFailure": "Restore dialog appears without [data-design-backup-preview] after previewDetails is deliberately disconnected.",
+      "assertion": {
+        "id": "design-backup-preview-visible",
+        "pass": false,
+        "expectedFailure": true
+      },
+      "result": "EXPECTED_RED"
+    },
+    {
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [],
+      "screenshots": [
+        "runs-red/tablet-834x1112/expected-red-preview-missing.png"
+      ],
+      "expectedFailure": "Restore dialog appears without [data-design-backup-preview] after previewDetails is deliberately disconnected.",
+      "assertion": {
+        "id": "design-backup-preview-visible",
+        "pass": false,
+        "expectedFailure": true
+      },
+      "result": "EXPECTED_RED"
+    },
+    {
+      "viewport": {
+        "name": "phone-390x844",
+        "width": 390,
+        "height": 844
+      },
+      "steps": [],
+      "screenshots": [
+        "runs-red/phone-390x844/expected-red-preview-missing.png"
+      ],
+      "expectedFailure": "Restore dialog appears without [data-design-backup-preview] after previewDetails is deliberately disconnected.",
+      "assertion": {
+        "id": "design-backup-preview-visible",
+        "pass": false,
+        "expectedFailure": true
+      },
+      "result": "EXPECTED_RED"
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "expected-red-preview-missing",
+      "file": "runs-red/desktop-1280x800/expected-red-preview-missing.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 128695,
+      "sha256": "b1923d5b9438791d851f2c0a803f513e22756e7aafc532e708d60575b12b71a1"
+    },
+    {
+      "kind": "expected-red-preview-missing",
+      "file": "runs-red/tablet-834x1112/expected-red-preview-missing.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 120144,
+      "sha256": "83fb41714b491a92b49225368ee3514159f4947cf984ef8f0a697c9f3c1832a4"
+    },
+    {
+      "kind": "expected-red-preview-missing",
+      "file": "runs-red/phone-390x844/expected-red-preview-missing.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 59699,
+      "sha256": "8bfe92e1fb22649bfbe4167c7e4fe5c1ca39b60adb10d9167dcf8cad4dc784da"
+    }
+  ],
+  "browserErrors": [],
+  "result": "EXPECTED_RED",
+  "finishedAt": "2026-10-29T15:41:50.294Z"
+}

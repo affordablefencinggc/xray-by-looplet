@@ -1,0 +1,508 @@
+{
+  "schema": "xray.pricing.held-overlap/v1",
+  "baseUrl": "http://127.0.0.1:8137/",
+  "mode": "green",
+  "startedAt": "2026-10-29T16:23:50.168Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "sheet": {
+      "path": "proof/growth/2026-10-22-t08-area-duplicates/fixture/Synthetic-T08-Room.pdf",
+      "sha256": "5754c1ec73db6ce0b820183192717c1c5e5aeefa38e8ddc774427c52026b11e8"
+    }
+  },
+  "source": {
+    "commit": "9c042b825d50a42259d7a43ab49a882fb060d38f",
+    "subject": "fix(pricing, chief's T-08 decision): a takeoff item with measurements held for overlap review is not offered for pricing until the review is done; a line priced from it reads as missing and names the hold, updating it is refused, and the quote refuses to issue naming the item and the hold # checkpoint: held-pricing-h0",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "two slabs overlap enough to be held: the Slabs row says 2 held pending overlap review and withholds its total; Slab 3 is counted",
+              "ok": true,
+              "detail": " Area (m?) | 3 measurements Trade Work package Sheet 1: 20.05 m? Basis: plan area 2 held pending overlap review; sheet quantities below are partial 20.05 m? Partial | overlap review required Withheld Waste percent for Slabs % Stock length or pack size for Slabs m? Remove | slab 3 20.05"
+            },
+            {
+              "name": "while two of its slabs are held, the worksheet does not offer Slabs to price, not even its counted part (Slab 3)",
+              "ok": true,
+              "detail": "[\"Type it myself\",\"Slab 1 perimeter: 22.17 m\",\"Slab 2 perimeter: 16.89 m\",\"Slab 3 perimeter: 19 m\"]"
+            },
+            {
+              "name": "the review is recorded: Slab 2 excluded as a duplicate",
+              "ok": true,
+              "detail": "OVERLAP AND DUPLICATE REVIEW\n\nPotentially shared run or trace lines, count markers placed on top of each other, and areas that cover each other, on the same sheet and takeoff item. X-Ray does not guess which mark is a duplicate; unresolved measurements stay out of the total.\n\nSlabs | Sheet 1\nReviewe"
+            },
+            {
+              "name": "once reviewed, Slabs is offered at Slab 1 plus Slab 3 (the stored corners, to the hundredth)",
+              "ok": true,
+              "detail": "{\"want\":\"Slabs: 45.12 m2\",\"reviewed\":[\"Type it myself\",\"Slabs: 45.12 m2\",\"Slab 1 perimeter: 22.17 m\",\"Slab 2 perimeter: 16.89 m\",\"Slab 3 perimeter: 19 m\"]}"
+            },
+            {
+              "name": "the line is priced from Slabs and still matches",
+              "ok": true,
+              "detail": "Slabs 45.12 m2 x 100.00 = AUD 4512.00 | tax not stated Typed rate: Slabs (m2) | revision 1 | Entered by the estimator | effective 2026-10-30 Typed in X-Ray on 2026-10-30; not from a supplier price sheet Quantity from the takeoff item Slabs; it still matches. Remove this priced line"
+            },
+            {
+              "name": "the priced line now says the takeoff withholds Slabs and why, and keeps its quantity",
+              "ok": true,
+              "detail": "Slabs 45.12 m2 x 100.00 = AUD 4512.00 | tax not stated Typed rate: Slabs (m2) | revision 1 | Entered by the estimator | effective 2026-10-30 Typed in X-Ray on 2026-10-30; not from a supplier price sheet The takeoff withholds Slabs: 2 measurements are held for overlap review. Review them in Takeoff; until then this item cannot be priced from the takeoff. This line keeps 45.12. Keep my quantity Remove this priced line | 1 priced line 1 line is out of date with the takeoff AUD 4512.00 | tax not stated Go to sections"
+            },
+            {
+              "name": "the draft quote is refused, naming Slabs and the hold, and nothing is downloaded",
+              "ok": true,
+              "detail": "{\"downloaded\":false,\"message\":\"The takeoff withholds Slabs: 2 measurements are held for overlap review, and a quote cannot carry a quantity the takeoff withholds. Review them in Takeoff, then update the priced line and prepare the quote.\"}"
+            },
+            {
+              "name": "reviewed again, the line matches the takeoff again",
+              "ok": true,
+              "detail": "Slabs 45.12 m2 x 100.00 = AUD 4512.00 | tax not stated Typed rate: Slabs (m2) | revision 1 | Entered by the estimator | effective 2026-10-30 Typed in X-Ray on 2026-10-30; not from a supplier price sheet Quantity from the takeoff item Slabs; it still matches. Remove this priced line"
+            },
+            {
+              "name": "and the draft quote is made",
+              "ok": true,
+              "detail": "{\"downloaded\":true,\"message\":\"Draft quote H-reviewed saved as a PDF. Nothing was sent to the customer.\"}"
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "two slabs overlap enough to be held: the Slabs row says 2 held pending overlap review and withholds its total; Slab 3 is counted",
+              "ok": true,
+              "detail": " Area (m?) | 3 measurements Trade Work package Sheet 1: 10.89 m? Basis: plan area 2 held pending overlap review; sheet quantities below are partial 10.89 m? Partial | overlap review required Withheld Waste percent for Slabs % Stock length or pack size for Slabs m? Remove | slab 3 10.89"
+            },
+            {
+              "name": "while two of its slabs are held, the worksheet does not offer Slabs to price, not even its counted part (Slab 3)",
+              "ok": true,
+              "detail": "[\"Type it myself\",\"Slab 1 perimeter: 16.34 m\",\"Slab 2 perimeter: 12.45 m\",\"Slab 3 perimeter: 14 m\"]"
+            },
+            {
+              "name": "the review is recorded: Slab 2 excluded as a duplicate",
+              "ok": true,
+              "detail": "OVERLAP AND DUPLICATE REVIEW\n\nPotentially shared run or trace lines, count markers placed on top of each other, and areas that cover each other, on the same sheet and takeoff item. X-Ray does not guess which mark is a duplicate; unresolved measurements stay out of the total.\n\nSlabs | Sheet 1\nReviewe"
+            },
+            {
+              "name": "once reviewed, Slabs is offered at Slab 1 plus Slab 3 (the stored corners, to the hundredth)",
+              "ok": true,
+              "detail": "{\"want\":\"Slabs: 24.51 m2\",\"reviewed\":[\"Type it myself\",\"Slabs: 24.51 m2\",\"Slab 1 perimeter: 16.34 m\",\"Slab 2 perimeter: 12.45 m\",\"Slab 3 perimeter: 14 m\"]}"
+            },
+            {
+              "name": "the line is priced from Slabs and still matches",
+              "ok": true,
+              "detail": "Slabs 24.51 m2 x 100.00 = AUD 2451.00 | tax not stated Typed rate: Slabs (m2) | revision 1 | Entered by the estimator | effective 2026-10-30 Typed in X-Ray on 2026-10-30; not from a supplier price sheet Quantity from the takeoff item Slabs; it still matches. Remove this priced line"
+            },
+            {
+              "name": "the priced line now says the takeoff withholds Slabs and why, and keeps its quantity",
+              "ok": true,
+              "detail": "Slabs 24.51 m2 x 100.00 = AUD 2451.00 | tax not stated Typed rate: Slabs (m2) | revision 1 | Entered by the estimator | effective 2026-10-30 Typed in X-Ray on 2026-10-30; not from a supplier price sheet The takeoff withholds Slabs: 2 measurements are held for overlap review. Review them in Takeoff; until then this item cannot be priced from the takeoff. This line keeps 24.51. Keep my quantity Remove this priced line | 1 priced line 1 line is out of date with the takeoff AUD 2451.00 | tax not stated Go to sections"
+            },
+            {
+              "name": "the draft quote is refused, naming Slabs and the hold, and nothing is downloaded",
+              "ok": true,
+              "detail": "{\"downloaded\":false,\"message\":\"The takeoff withholds Slabs: 2 measurements are held for overlap review, and a quote cannot carry a quantity the takeoff withholds. Review them in Takeoff, then update the priced line and prepare the quote.\"}"
+            },
+            {
+              "name": "reviewed again, the line matches the takeoff again",
+              "ok": true,
+              "detail": "Slabs 24.51 m2 x 100.00 = AUD 2451.00 | tax not stated Typed rate: Slabs (m2) | revision 1 | Entered by the estimator | effective 2026-10-30 Typed in X-Ray on 2026-10-30; not from a supplier price sheet Quantity from the takeoff item Slabs; it still matches. Remove this priced line"
+            },
+            {
+              "name": "and the draft quote is made",
+              "ok": true,
+              "detail": "{\"downloaded\":true,\"message\":\"Draft quote H-reviewed saved as a PDF. Nothing was sent to the customer.\"}"
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "while the two slabs are held for overlap review, Start from the takeoff does not offer Slabs",
+      "file": "runs/desktop-1280x800/01-held-not-offered.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 117140,
+      "sha256": "4dd527b564eb4990c0fc13dfc8f2ee181ba128d6bedabca4898d475b56a92ece"
+    },
+    {
+      "kind": "after the review, Slabs is priced from the takeoff and the line says it still matches",
+      "file": "runs/desktop-1280x800/02-reviewed-priced.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 129563,
+      "sha256": "2dbc715d98769249b5db61ba3ba8fd996f4c675b83480894df15db52bdf5da4a"
+    },
+    {
+      "kind": "the review reopened: the priced line says the takeoff withholds Slabs, 2 measurements held for overlap review",
+      "file": "runs/desktop-1280x800/03-line-withheld.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 130889,
+      "sha256": "be3303592010e353c7e86304123e226945bcd536b4c76024eb7f593429952c86"
+    },
+    {
+      "kind": "the draft quote refused: the takeoff withholds Slabs, 2 measurements held for overlap review",
+      "file": "runs/desktop-1280x800/04-quote-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 147089,
+      "sha256": "d46fcba22340512b8460d778b83941f01c123265bdbc45e40c3eacc699c59f20"
+    },
+    {
+      "kind": "while the two slabs are held for overlap review, Start from the takeoff does not offer Slabs",
+      "file": "runs/tablet-834x1112/01-held-not-offered.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 77656,
+      "sha256": "86e24a3c8119e17bc9280f809855c2c6b283f06f8651c262f18643b70b607cca"
+    },
+    {
+      "kind": "after the review, Slabs is priced from the takeoff and the line says it still matches",
+      "file": "runs/tablet-834x1112/02-reviewed-priced.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 95458,
+      "sha256": "f7f6b9ad424e663ea69ee86b7a94186ba3dc66a204ce338cbede93aebd5e9534"
+    },
+    {
+      "kind": "the review reopened: the priced line says the takeoff withholds Slabs, 2 measurements held for overlap review",
+      "file": "runs/tablet-834x1112/03-line-withheld.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 105293,
+      "sha256": "811af27c6e73d053d7550c000e9bc7de47f550000ecbed258cf40fa7cbf1d43d"
+    },
+    {
+      "kind": "the draft quote refused: the takeoff withholds Slabs, 2 measurements held for overlap review",
+      "file": "runs/tablet-834x1112/04-quote-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 106415,
+      "sha256": "50b65d71dba1379faabc582ba9b027c8082690e5f672c9efa7acb59dfdd378ba"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "stored": {
+    "desktop-1280x800": {
+      "slabs": [
+        {
+          "label": "Slab 1",
+          "points": [
+            [
+              21.117021276595743,
+              42.1442536507407
+            ],
+            [
+              337.8723404255319,
+              42.1442536507407
+            ],
+            [
+              337.8723404255319,
+              168.75922893195528
+            ],
+            [
+              21.117021276595743,
+              168.75922893195528
+            ]
+          ]
+        },
+        {
+          "label": "Slab 2",
+          "points": [
+            [
+              73.90957446808511,
+              84.34924541114557
+            ],
+            [
+              285.07978723404256,
+              84.34924541114557
+            ],
+            [
+              285.07978723404256,
+              210.9642206923602
+            ],
+            [
+              73.90957446808511,
+              210.9642206923602
+            ]
+          ]
+        },
+        {
+          "label": "Slab 3",
+          "points": [
+            [
+              549.0425531914893,
+              94.9004933512468
+            ],
+            [
+              802.4468085106383,
+              94.9004933512468
+            ],
+            [
+              802.4468085106383,
+              221.51546863246136
+            ],
+            [
+              549.0425531914893,
+              221.51546863246136
+            ]
+          ]
+        }
+      ],
+      "slab1M2": 25.066229315147364,
+      "slab3M2": 20.052983452117903
+    },
+    "tablet-834x1112": {
+      "slabs": [
+        {
+          "label": "Slab 1",
+          "points": [
+            [
+              15.554990757855823,
+              31.08479423008154
+            ],
+            [
+              249.0115526802218,
+              31.08479423008154
+            ],
+            [
+              249.0115526802218,
+              124.39617339974916
+            ],
+            [
+              15.554990757855823,
+              124.39617339974916
+            ]
+          ]
+        },
+        {
+          "label": "Slab 2",
+          "points": [
+            [
+              54.46441774491682,
+              62.18858728663742
+            ],
+            [
+              210.10212569316081,
+              62.18858728663742
+            ],
+            [
+              210.10212569316081,
+              155.49996645630506
+            ],
+            [
+              54.46441774491682,
+              155.49996645630506
+            ]
+          ]
+        },
+        {
+          "label": "Slab 3",
+          "points": [
+            [
+              404.6492606284658,
+              69.96453555077639
+            ],
+            [
+              591.4145101663586,
+              69.96453555077639
+            ],
+            [
+              591.4145101663586,
+              163.275914720444
+            ],
+            [
+              404.6492606284658,
+              163.275914720444
+            ]
+          ]
+        }
+      ],
+      "slab1M2": 13.615096105740552,
+      "slab3M2": 10.89207688459244
+    }
+  },
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "two slabs overlap enough to be held: the Slabs row says 2 held pending overlap review and withholds its total; Slab 3 is counted",
+          "ok": true,
+          "detail": " Area (m?) | 3 measurements Trade Work package Sheet 1: 20.05 m? Basis: plan area 2 held pending overlap review; sheet quantities below are partial 20.05 m? Partial | overlap review required Withheld Waste percent for Slabs % Stock length or pack size for Slabs m? Remove | slab 3 20.05"
+        },
+        {
+          "name": "while two of its slabs are held, the worksheet does not offer Slabs to price, not even its counted part (Slab 3)",
+          "ok": true,
+          "detail": "[\"Type it myself\",\"Slab 1 perimeter: 22.17 m\",\"Slab 2 perimeter: 16.89 m\",\"Slab 3 perimeter: 19 m\"]"
+        },
+        {
+          "name": "the review is recorded: Slab 2 excluded as a duplicate",
+          "ok": true,
+          "detail": "OVERLAP AND DUPLICATE REVIEW\n\nPotentially shared run or trace lines, count markers placed on top of each other, and areas that cover each other, on the same sheet and takeoff item. X-Ray does not guess which mark is a duplicate; unresolved measurements stay out of the total.\n\nSlabs | Sheet 1\nReviewe"
+        },
+        {
+          "name": "once reviewed, Slabs is offered at Slab 1 plus Slab 3 (the stored corners, to the hundredth)",
+          "ok": true,
+          "detail": "{\"want\":\"Slabs: 45.12 m2\",\"reviewed\":[\"Type it myself\",\"Slabs: 45.12 m2\",\"Slab 1 perimeter: 22.17 m\",\"Slab 2 perimeter: 16.89 m\",\"Slab 3 perimeter: 19 m\"]}"
+        },
+        {
+          "name": "the line is priced from Slabs and still matches",
+          "ok": true,
+          "detail": "Slabs 45.12 m2 x 100.00 = AUD 4512.00 | tax not stated Typed rate: Slabs (m2) | revision 1 | Entered by the estimator | effective 2026-10-30 Typed in X-Ray on 2026-10-30; not from a supplier price sheet Quantity from the takeoff item Slabs; it still matches. Remove this priced line"
+        },
+        {
+          "name": "the priced line now says the takeoff withholds Slabs and why, and keeps its quantity",
+          "ok": true,
+          "detail": "Slabs 45.12 m2 x 100.00 = AUD 4512.00 | tax not stated Typed rate: Slabs (m2) | revision 1 | Entered by the estimator | effective 2026-10-30 Typed in X-Ray on 2026-10-30; not from a supplier price sheet The takeoff withholds Slabs: 2 measurements are held for overlap review. Review them in Takeoff; until then this item cannot be priced from the takeoff. This line keeps 45.12. Keep my quantity Remove this priced line | 1 priced line 1 line is out of date with the takeoff AUD 4512.00 | tax not stated Go to sections"
+        },
+        {
+          "name": "the draft quote is refused, naming Slabs and the hold, and nothing is downloaded",
+          "ok": true,
+          "detail": "{\"downloaded\":false,\"message\":\"The takeoff withholds Slabs: 2 measurements are held for overlap review, and a quote cannot carry a quantity the takeoff withholds. Review them in Takeoff, then update the priced line and prepare the quote.\"}"
+        },
+        {
+          "name": "reviewed again, the line matches the takeoff again",
+          "ok": true,
+          "detail": "Slabs 45.12 m2 x 100.00 = AUD 4512.00 | tax not stated Typed rate: Slabs (m2) | revision 1 | Entered by the estimator | effective 2026-10-30 Typed in X-Ray on 2026-10-30; not from a supplier price sheet Quantity from the takeoff item Slabs; it still matches. Remove this priced line"
+        },
+        {
+          "name": "and the draft quote is made",
+          "ok": true,
+          "detail": "{\"downloaded\":true,\"message\":\"Draft quote H-reviewed saved as a PDF. Nothing was sent to the customer.\"}"
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "two slabs overlap enough to be held: the Slabs row says 2 held pending overlap review and withholds its total; Slab 3 is counted",
+          "ok": true,
+          "detail": " Area (m?) | 3 measurements Trade Work package Sheet 1: 10.89 m? Basis: plan area 2 held pending overlap review; sheet quantities below are partial 10.89 m? Partial | overlap review required Withheld Waste percent for Slabs % Stock length or pack size for Slabs m? Remove | slab 3 10.89"
+        },
+        {
+          "name": "while two of its slabs are held, the worksheet does not offer Slabs to price, not even its counted part (Slab 3)",
+          "ok": true,
+          "detail": "[\"Type it myself\",\"Slab 1 perimeter: 16.34 m\",\"Slab 2 perimeter: 12.45 m\",\"Slab 3 perimeter: 14 m\"]"
+        },
+        {
+          "name": "the review is recorded: Slab 2 excluded as a duplicate",
+          "ok": true,
+          "detail": "OVERLAP AND DUPLICATE REVIEW\n\nPotentially shared run or trace lines, count markers placed on top of each other, and areas that cover each other, on the same sheet and takeoff item. X-Ray does not guess which mark is a duplicate; unresolved measurements stay out of the total.\n\nSlabs | Sheet 1\nReviewe"
+        },
+        {
+          "name": "once reviewed, Slabs is offered at Slab 1 plus Slab 3 (the stored corners, to the hundredth)",
+          "ok": true,
+          "detail": "{\"want\":\"Slabs: 24.51 m2\",\"reviewed\":[\"Type it myself\",\"Slabs: 24.51 m2\",\"Slab 1 perimeter: 16.34 m\",\"Slab 2 perimeter: 12.45 m\",\"Slab 3 perimeter: 14 m\"]}"
+        },
+        {
+          "name": "the line is priced from Slabs and still matches",
+          "ok": true,
+          "detail": "Slabs 24.51 m2 x 100.00 = AUD 2451.00 | tax not stated Typed rate: Slabs (m2) | revision 1 | Entered by the estimator | effective 2026-10-30 Typed in X-Ray on 2026-10-30; not from a supplier price sheet Quantity from the takeoff item Slabs; it still matches. Remove this priced line"
+        },
+        {
+          "name": "the priced line now says the takeoff withholds Slabs and why, and keeps its quantity",
+          "ok": true,
+          "detail": "Slabs 24.51 m2 x 100.00 = AUD 2451.00 | tax not stated Typed rate: Slabs (m2) | revision 1 | Entered by the estimator | effective 2026-10-30 Typed in X-Ray on 2026-10-30; not from a supplier price sheet The takeoff withholds Slabs: 2 measurements are held for overlap review. Review them in Takeoff; until then this item cannot be priced from the takeoff. This line keeps 24.51. Keep my quantity Remove this priced line | 1 priced line 1 line is out of date with the takeoff AUD 2451.00 | tax not stated Go to sections"
+        },
+        {
+          "name": "the draft quote is refused, naming Slabs and the hold, and nothing is downloaded",
+          "ok": true,
+          "detail": "{\"downloaded\":false,\"message\":\"The takeoff withholds Slabs: 2 measurements are held for overlap review, and a quote cannot carry a quantity the takeoff withholds. Review them in Takeoff, then update the priced line and prepare the quote.\"}"
+        },
+        {
+          "name": "reviewed again, the line matches the takeoff again",
+          "ok": true,
+          "detail": "Slabs 24.51 m2 x 100.00 = AUD 2451.00 | tax not stated Typed rate: Slabs (m2) | revision 1 | Entered by the estimator | effective 2026-10-30 Typed in X-Ray on 2026-10-30; not from a supplier price sheet Quantity from the takeoff item Slabs; it still matches. Remove this priced line"
+        },
+        {
+          "name": "and the draft quote is made",
+          "ok": true,
+          "detail": "{\"downloaded\":true,\"message\":\"Draft quote H-reviewed saved as a PDF. Nothing was sent to the customer.\"}"
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    }
+  ],
+  "finishedAt": "2026-10-29T16:25:18.267Z"
+}
