@@ -813,3 +813,15 @@ test("PDF font: the kit also loads when its modules are compiled as CommonJS, as
     rmSync(cache, { recursive: true, force: true });
   }
 });
+
+test("PDF font: the font file is found from a folder below the project root too: the loader walks up from the working directory", async () => {
+  const { fileURLToPath } = await import("node:url"), start = process.cwd();
+  try {
+    process.chdir(fileURLToPath(new URL("./", import.meta.url)));
+    setPdfFontLoader(null);
+    assert.equal((await textKit(await PDFDocument.create(), { key: "walk-up" })).path, "unicode", "from src/studio/architect, three levels below the root");
+  } finally {
+    process.chdir(start);
+    setPdfFontLoader(null);
+  }
+});
