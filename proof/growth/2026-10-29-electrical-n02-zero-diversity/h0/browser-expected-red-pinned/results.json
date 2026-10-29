@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "row": "N-02",
+  "runMode": "expected-red",
+  "verdict": "EXPECTED_RED",
+  "baseUrl": "http://127.0.0.1:8113/",
+  "host": "Daniels",
+  "startedAt": "2026-10-29T12:12:32.766Z",
+  "sourceBranch": "feature/electrical-n02-zero-diversity-factor",
+  "sourceCommit": "865d52610b3db9aea304d705336351254dfdd94e",
+  "productCodeCommit": "c81c9a84b3891defa976cb535394a8eb88288e02",
+  "implementationPatchSha256": "cdf8b8a91571021fec17c89e7c7de5a33eb79a9b08abe025780452d18b89dbd8",
+  "harnessSha256": "b0599a6013f74eff04e5a8c8fad6aad9aaaeeef5e595f5c233bc3c05ebf34056",
+  "trackedTreeClean": false,
+  "untrackedArtifactCount": 78,
+  "mvaInjectionSha256": "1f71253a71afe5f00bb7d664ecbefafc774698d5cad853b259b522eecc05cc89",
+  "syntheticOnly": true,
+  "inputs": {
+    "circuitId": "C1",
+    "boardId": "DB-SYN",
+    "connectedKw": 2,
+    "diversityFactor": 0,
+    "factorSource": "SYNTHETIC DEMAND BASIS N-02, revision A",
+    "handCheck": "2 kW x 0 (explicit sourced factor) = 0 kW demand; with no factor supplied, demand is Unknown."
+  },
+  "viewports": [
+    {
+      "name": "desktop-1280x800",
+      "width": 1280,
+      "height": 800,
+      "checks": [
+        {
+          "id": "baseline-refuses-the-visible-zero-to-one-factor",
+          "pass": true,
+          "error": "Load 1 diversity factor: enter a value greater than zero."
+        }
+      ],
+      "screenshots": [
+        {
+          "path": "desktop-1280x800/01-desktop-with-tablet-frame.png",
+          "bytes": 121514,
+          "sha256": "3d661f2e4ec1826bdf29e5ac32b3b0998fcd908ef8d830b701d7779213e58cf2",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "path": "desktop-1280x800/02-zero-factor-refused.png",
+          "bytes": 110078,
+          "sha256": "9972c61a30c1bff0e982d68482ce0aa6bf013dc8e18acc556584bfe0e6f57658",
+          "width": 1280,
+          "height": 800
+        }
+      ],
+      "multiViewAudit": {
+        "loaded": true,
+        "readOnlyGuardVisible": true,
+        "frameText": "X-Ray workspace Project is currently open in another window (Read-Only Mode) Editing tools stay closed in this window. Take Over Session Retry"
+      },
+      "finalViewport": {
+        "documentWidth": 1280,
+        "viewportWidth": 1280,
+        "documentHeight": 800,
+        "viewportHeight": 800
+      }
+    },
+    {
+      "name": "tablet-834x1112",
+      "width": 834,
+      "height": 1112,
+      "checks": [
+        {
+          "id": "baseline-refuses-the-visible-zero-to-one-factor",
+          "pass": true,
+          "error": "Load 1 diversity factor: enter a value greater than zero."
+        }
+      ],
+      "screenshots": [
+        {
+          "path": "tablet-834x1112/02-zero-factor-refused.png",
+          "bytes": 87551,
+          "sha256": "8501a17394ba1936c8eb055cf242560936133ddf75a3d255f736708ce3553e89",
+          "width": 834,
+          "height": 1112
+        }
+      ],
+      "finalViewport": {
+        "documentWidth": 834,
+        "viewportWidth": 834,
+        "documentHeight": 1112,
+        "viewportHeight": 1112
+      }
+    }
+  ],
+  "browserErrors": [],
+  "httpErrors": [],
+  "finishedAt": "2026-10-29T12:12:46.433Z"
+}
