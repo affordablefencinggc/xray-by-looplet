@@ -1,0 +1,675 @@
+{
+  "schema": "xray.electrical.n13-instrumentation-browser/v1",
+  "mode": "green",
+  "result": "PASS",
+  "startedAt": "2026-10-29T17:59:23.607Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "runner": "Playwright headless Chromium with real locator clicks and fills; Multi-View Audit phone and tablet frames on desktop",
+  "runnerPid": 118144,
+  "preview": {
+    "baseUrl": "http://127.0.0.1:8128/"
+  },
+  "source": {
+    "branch": "feature/electrical-n13-instrumentation-loop",
+    "headCommit": "d39b1ab417829f0332b68ac2ad2c8b7823e1dca2",
+    "reviewCommit": "5a929941281d5a9770e71aaad9fa58a7abe50d8b",
+    "h0Commit": "d39b1ab417829f0332b68ac2ad2c8b7823e1dca2",
+    "sourceBlobCommit": "d39b1ab417829f0332b68ac2ad2c8b7823e1dca2",
+    "sourceFilesMatchPinnedBlobs": true,
+    "files": [
+      {
+        "path": "src/studio/industries/electrical/ElectricalDraftPanel.tsx",
+        "workingSha256": "96a95cb452caa2e83951a7264ae3409077a95188b5fe63a2d38466e82f108012",
+        "gitBlobSha256": "96a95cb452caa2e83951a7264ae3409077a95188b5fe63a2d38466e82f108012",
+        "sourceBlobCommit": "d39b1ab417829f0332b68ac2ad2c8b7823e1dca2"
+      },
+      {
+        "path": "src/studio/industries/electrical/ElectricalDraftResult.tsx",
+        "workingSha256": "33dee02b2e68c35abce9ab60bf4a78f28bb7cc097367e2710dcb801e2e3e5a40",
+        "gitBlobSha256": "33dee02b2e68c35abce9ab60bf4a78f28bb7cc097367e2710dcb801e2e3e5a40",
+        "sourceBlobCommit": "d39b1ab417829f0332b68ac2ad2c8b7823e1dca2"
+      },
+      {
+        "path": "src/studio/industries/electrical/electricalForm.ts",
+        "workingSha256": "3cd80ebc2f400778f8db87cd2f392edc464cdb25cabb91d425e1bae478847330",
+        "gitBlobSha256": "3cd80ebc2f400778f8db87cd2f392edc464cdb25cabb91d425e1bae478847330",
+        "sourceBlobCommit": "d39b1ab417829f0332b68ac2ad2c8b7823e1dca2"
+      },
+      {
+        "path": "src/studio/industries/electrical/electricalIssueText.ts",
+        "workingSha256": "4481b16a98a7a0781d6624ea9fc26fc210f73a4e05ca168e82665cf7074cf9cb",
+        "gitBlobSha256": "4481b16a98a7a0781d6624ea9fc26fc210f73a4e05ca168e82665cf7074cf9cb",
+        "sourceBlobCommit": "d39b1ab417829f0332b68ac2ad2c8b7823e1dca2"
+      },
+      {
+        "path": "src/studio/industries/industryDrafts.css",
+        "workingSha256": "ef58137dc5e00bdabd2571fc4d479f2b544992b5ef187050a75dd23492f27d64",
+        "gitBlobSha256": "ef58137dc5e00bdabd2571fc4d479f2b544992b5ef187050a75dd23492f27d64",
+        "sourceBlobCommit": "d39b1ab417829f0332b68ac2ad2c8b7823e1dca2"
+      },
+      {
+        "path": "src/studio/industries/electrical/instrumentationLoopSchedule.ts",
+        "workingSha256": "c07fb20b5d8fd974eb6c5a76fea074bd4bfb11943b8342cfa4a57c8b97137ea3",
+        "gitBlobSha256": "c07fb20b5d8fd974eb6c5a76fea074bd4bfb11943b8342cfa4a57c8b97137ea3",
+        "sourceBlobCommit": "d39b1ab417829f0332b68ac2ad2c8b7823e1dca2"
+      },
+      {
+        "path": "src/studio/industries/electrical/instrumentationLoopImport.ts",
+        "workingSha256": "eee089d0f536d37f06e235269c88535e5adb670dc8f4584b1b654dc6ab7c1916",
+        "gitBlobSha256": "eee089d0f536d37f06e235269c88535e5adb670dc8f4584b1b654dc6ab7c1916",
+        "sourceBlobCommit": "d39b1ab417829f0332b68ac2ad2c8b7823e1dca2"
+      }
+    ]
+  },
+  "input": "Synthetic instrument ids, device descriptions, source notes, loop endpoints, document lines and CSV only.",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "runDir": "h1/runs-green-r3/desktop-1280x800",
+      "checks": [
+        {
+          "id": "two-sourced-tags-are-entered",
+          "pass": true,
+          "tags": 2
+        },
+        {
+          "id": "fixed-header-csv-import-keeps-source-line",
+          "pass": true,
+          "importedTag": "PT-101"
+        },
+        {
+          "id": "loop-endpoints-and-document-lines-are-sourced",
+          "pass": true,
+          "loops": 1,
+          "documentLines": 2
+        },
+        {
+          "id": "rename-preview-lists-every-line-and-preserves-similar-id",
+          "pass": true,
+          "lines": 2
+        },
+        {
+          "id": "tag-rename-propagates-through-owned-records",
+          "pass": true,
+          "renamedTag": "LT-101A",
+          "loopEndpoint": "LT-101A",
+          "documentLines": 2
+        },
+        {
+          "id": "instrumentation-result-columns-remain-reachable",
+          "pass": true,
+          "tables": [
+            {
+              "clientWidth": 496,
+              "scrollWidth": 496,
+              "lastColumnVisible": true
+            },
+            {
+              "clientWidth": 496,
+              "scrollWidth": 496,
+              "lastColumnVisible": true
+            },
+            {
+              "clientWidth": 496,
+              "scrollWidth": 751,
+              "lastColumnVisible": true
+            }
+          ]
+        },
+        {
+          "id": "instrumentation-schedule-survives-reload",
+          "pass": true,
+          "tags": 3,
+          "loops": 1,
+          "documentLines": 2
+        },
+        {
+          "id": "mva-phone-frame",
+          "pass": true,
+          "viewportWidth": 390,
+          "viewportHeight": 844,
+          "documentWidth": 390,
+          "bodyWidth": 400,
+          "horizontalOverflow": 10,
+          "instrumentationVisible": true,
+          "targetInView": true,
+          "resultText": "Instrumentation tags, loops and document references\n\n3 tags, 1 loop and 2 document lines. No duplicate or unresolved links were found in the supplied rows. Status: draft, unverified.\n\nNo issues reported by this check.\n\nWide tables scroll horizontally when they do not fit. Focus a table and scroll sideways to inspect every column.\n\nSupplied instrument tags\nTag id\tDevice\tArea\tSource\nLT-101A\tLevel transmitter\tTank A\tSynthetic instrument list, revision A\nFV-101\tControl valve\tTank A\tSynthetic instrument list, revision A\nPT-101\tPressure transmitter\tTank B\tImported from pasted CSV 1, line 2\nSupplied loop endpoints\nLoop id\tFrom tag\tTo tag\tDescription\tSource\nLIC-101\tLT-101A\tFV-101\tLevel control\tSynthetic loop sheet, revision A\nTyped document lines that mention a tag\nTag id\tDocument\tRevision\tLine\tDocument text as supplied\tSource\nLT-101A\tPID-SYN-01\tA\t12\tLT-101A sends signal to FV-101; LT-101X is separate.\tSynthetic P&ID, revision A, line 12\nLT-101A\tIO-SYN-02\tB\t7\tAlarm input from LT-101A.\tSynthetic I/O list, revision B, line 7\n\nThese are records you typed or imported. The worksheet does not read or change drawing files and does not establish instrument design, wiring or standards compliance.",
+          "tableRegions": [
+            {
+              "clientWidth": 290,
+              "scrollWidth": 447
+            },
+            {
+              "clientWidth": 290,
+              "scrollWidth": 451
+            },
+            {
+              "clientWidth": 290,
+              "scrollWidth": 751
+            }
+          ],
+          "guard": {
+            "blockedLocalStorageWrites": [
+              {
+                "op": "assign",
+                "key": "loglevel"
+              },
+              {
+                "op": "setItem",
+                "key": "xray:top-row:v2:job-e7c3f430-ad6b-4bde-896b-cb9ff0d8176d:header"
+              },
+              {
+                "op": "setItem",
+                "key": "xray:top-row:v2:job-e7c3f430-ad6b-4bde-896b-cb9ff0d8176d:navigation"
+              },
+              {
+                "op": "setItem",
+                "key": "xray:top-row:v2:job-e7c3f430-ad6b-4bde-896b-cb9ff0d8176d:mode"
+              },
+              {
+                "op": "setItem",
+                "key": "xray:assistant-panel:v2"
+              },
+              {
+                "op": "setItem",
+                "key": "xray:assistant-rail:v3"
+              },
+              {
+                "op": "setItem",
+                "key": "xray:bom-state:v1:job-d076cd59-9213-4f41-83fe-26958f8c8c1d"
+              },
+              {
+                "op": "setItem",
+                "key": "xray:component-inventory:v1:job-d076cd59-9213-4f41-83fe-26958f8c8c1d"
+              },
+              {
+                "op": "setItem",
+                "key": "xray:last-pane:v1:job-d076cd59-9213-4f41-83fe-26958f8c8c1d"
+              },
+              {
+                "op": "setItem",
+                "key": "xray:top-row:v2:job-d076cd59-9213-4f41-83fe-26958f8c8c1d:header"
+              },
+              {
+                "op": "setItem",
+                "key": "xray:top-row:v2:job-d076cd59-9213-4f41-83fe-26958f8c8c1d:navigation"
+              },
+              {
+                "op": "setItem",
+                "key": "xray:top-row:v2:job-d076cd59-9213-4f41-83fe-26958f8c8c1d:mode"
+              },
+              {
+                "op": "setItem",
+                "key": "xray:assistant-panel:v2"
+              },
+              {
+                "op": "setItem",
+                "key": "xray:assistant-rail:v3"
+              }
+            ],
+            "namespacedWorkspaceLock": true
+          }
+        },
+        {
+          "id": "mva-tablet-frame",
+          "pass": true,
+          "viewportWidth": 820,
+          "viewportHeight": 1180,
+          "documentWidth": 820,
+          "bodyWidth": 820,
+          "horizontalOverflow": 0,
+          "instrumentationVisible": true,
+          "targetInView": true,
+          "resultText": "Instrumentation tags, loops and document references\n\n3 tags, 1 loop and 2 document lines. No duplicate or unresolved links were found in the supplied rows. Status: draft, unverified.\n\nNo issues reported by this check.\n\nWide tables scroll horizontally when they do not fit. Focus a table and scroll sideways to inspect every column.\n\nSupplied instrument tags\nTag id\tDevice\tArea\tSource\nLT-101A\tLevel transmitter\tTank A\tSynthetic instrument list, revision A\nFV-101\tControl valve\tTank A\tSynthetic instrument list, revision A\nPT-101\tPressure transmitter\tTank B\tImported from pasted CSV 1, line 2\nSupplied loop endpoints\nLoop id\tFrom tag\tTo tag\tDescription\tSource\nLIC-101\tLT-101A\tFV-101\tLevel control\tSynthetic loop sheet, revision A\nTyped document lines that mention a tag\nTag id\tDocument\tRevision\tLine\tDocument text as supplied\tSource\nLT-101A\tPID-SYN-01\tA\t12\tLT-101A sends signal to FV-101; LT-101X is separate.\tSynthetic P&ID, revision A, line 12\nLT-101A\tIO-SYN-02\tB\t7\tAlarm input from LT-101A.\tSynthetic I/O list, revision B, line 7\n\nThese are records you typed or imported. The worksheet does not read or change drawing files and does not establish instrument design, wiring or standards compliance.",
+          "tableRegions": [
+            {
+              "clientWidth": 712,
+              "scrollWidth": 712
+            },
+            {
+              "clientWidth": 712,
+              "scrollWidth": 712
+            },
+            {
+              "clientWidth": 712,
+              "scrollWidth": 751
+            }
+          ],
+          "guard": {
+            "blockedLocalStorageWrites": [
+              {
+                "op": "assign",
+                "key": "loglevel"
+              },
+              {
+                "op": "setItem",
+                "key": "xray:top-row:v2:job-e7c3f430-ad6b-4bde-896b-cb9ff0d8176d:header"
+              },
+              {
+                "op": "setItem",
+                "key": "xray:top-row:v2:job-e7c3f430-ad6b-4bde-896b-cb9ff0d8176d:navigation"
+              },
+              {
+                "op": "setItem",
+                "key": "xray:top-row:v2:job-e7c3f430-ad6b-4bde-896b-cb9ff0d8176d:mode"
+              },
+              {
+                "op": "setItem",
+                "key": "xray:assistant-panel:v2"
+              },
+              {
+                "op": "setItem",
+                "key": "xray:assistant-rail:v3"
+              },
+              {
+                "op": "setItem",
+                "key": "xray:bom-state:v1:job-d076cd59-9213-4f41-83fe-26958f8c8c1d"
+              },
+              {
+                "op": "setItem",
+                "key": "xray:component-inventory:v1:job-d076cd59-9213-4f41-83fe-26958f8c8c1d"
+              },
+              {
+                "op": "setItem",
+                "key": "xray:last-pane:v1:job-d076cd59-9213-4f41-83fe-26958f8c8c1d"
+              },
+              {
+                "op": "setItem",
+                "key": "xray:top-row:v2:job-d076cd59-9213-4f41-83fe-26958f8c8c1d:header"
+              },
+              {
+                "op": "setItem",
+                "key": "xray:top-row:v2:job-d076cd59-9213-4f41-83fe-26958f8c8c1d:navigation"
+              },
+              {
+                "op": "setItem",
+                "key": "xray:top-row:v2:job-d076cd59-9213-4f41-83fe-26958f8c8c1d:mode"
+              },
+              {
+                "op": "setItem",
+                "key": "xray:assistant-panel:v2"
+              },
+              {
+                "op": "setItem",
+                "key": "xray:assistant-rail:v3"
+              },
+              {
+                "op": "setItem",
+                "key": "xray.rail-layout.v1"
+              },
+              {
+                "op": "setItem",
+                "key": "xray:assistant-panel:v2"
+              }
+            ],
+            "namespacedWorkspaceLock": true
+          }
+        },
+        {
+          "id": "mva-look-only-parent-storage-unchanged",
+          "pass": true,
+          "localStorageUnchanged": true
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "h1/runs-green-r3/desktop-1280x800/01-sourced-instrument-tags.png",
+          "label": "Two typed instrument tags with device, area and source details.",
+          "bytes": 122803,
+          "sha256": "de0421f207e3aed614e542001d0406d1a855b5c8d0126fe3706c44578ec7cb2a"
+        },
+        {
+          "file": "h1/runs-green-r3/desktop-1280x800/02-bounded-tag-csv-import.png",
+          "label": "Fixed-header CSV tag imported with its physical-line source.",
+          "bytes": 113243,
+          "sha256": "57ca05aa2b261d2203f1cee5f4893ba0a3b74b0078d3659c09c32a52e5a9649b"
+        },
+        {
+          "file": "h1/runs-green-r3/desktop-1280x800/03-all-document-lines-in-rename-preview.png",
+          "label": "Preview lists both affected lines and preserves LT-101X as a distinct tag.",
+          "bytes": 138381,
+          "sha256": "a7970e9113201f04c719235d85f664aa8f77ba5e0cf09e8b0592f13a592e5959"
+        },
+        {
+          "file": "h1/runs-green-r3/desktop-1280x800/04-renamed-tag-propagated-to-owned-lists.png",
+          "label": "The new tag appears in the instrument list, loop endpoint and document line records.",
+          "bytes": 123707,
+          "sha256": "9f2d173e16165185c7ea2cb76c8f2187c62ebe05c142fd870af4cb242b78e161"
+        },
+        {
+          "file": "h1/runs-green-r3/desktop-1280x800/05-draft-result-and-cross-checks.png",
+          "label": "Draft result shows sourced tags, loop endpoints and typed document lines.",
+          "bytes": 137550,
+          "sha256": "5ec3cca8614752193c7976f8b7ceb9ee801131944d1a1d0daeb5f6cf486d0a0d"
+        },
+        {
+          "file": "h1/runs-green-r3/desktop-1280x800/05b-document-source-columns-after-horizontal-scroll.png",
+          "label": "The document text and source columns remain reachable at the right end of the table.",
+          "bytes": 138414,
+          "sha256": "307291ef25204fd8aa7fc70d86883045bcbb79a3efd40dda345030199cd46de4"
+        },
+        {
+          "file": "h1/runs-green-r3/desktop-1280x800/06-schedule-and-result-after-reload.png",
+          "label": "The renamed tag, loop, source lines and draft result remain after reload.",
+          "bytes": 137416,
+          "sha256": "0f6ac63a9e3a8bdbaa7c2ecf100aa01a0d6954975033f6c765d272e1535fc169"
+        },
+        {
+          "file": "h1/runs-green-r3/desktop-1280x800/mva-phone-390x844.png",
+          "label": "Desktop with the same saved state in the MVA phone frame.",
+          "bytes": 168686,
+          "sha256": "39b6faecd5aef8c38e1f2a57ad0f6f702c383936d6da380609d651695e84dc6d"
+        },
+        {
+          "file": "h1/runs-green-r3/desktop-1280x800/mva-tablet-820x1180.png",
+          "label": "Desktop with the same saved state in the MVA tablet frame.",
+          "bytes": 183724,
+          "sha256": "5670e9e68e26f5c764fef2e75dd9125e4b8b25c80c5cabe6290ca9ef7498485c"
+        }
+      ],
+      "browserErrors": [],
+      "verdict": "PASS"
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "runDir": "h1/runs-green-r3/tablet-834x1112",
+      "checks": [
+        {
+          "id": "two-sourced-tags-are-entered",
+          "pass": true,
+          "tags": 2
+        },
+        {
+          "id": "fixed-header-csv-import-keeps-source-line",
+          "pass": true,
+          "importedTag": "PT-101"
+        },
+        {
+          "id": "loop-endpoints-and-document-lines-are-sourced",
+          "pass": true,
+          "loops": 1,
+          "documentLines": 2
+        },
+        {
+          "id": "rename-preview-lists-every-line-and-preserves-similar-id",
+          "pass": true,
+          "lines": 2
+        },
+        {
+          "id": "tag-rename-propagates-through-owned-records",
+          "pass": true,
+          "renamedTag": "LT-101A",
+          "loopEndpoint": "LT-101A",
+          "documentLines": 2
+        },
+        {
+          "id": "instrumentation-result-columns-remain-reachable",
+          "pass": true,
+          "tables": [
+            {
+              "clientWidth": 726,
+              "scrollWidth": 726,
+              "lastColumnVisible": true
+            },
+            {
+              "clientWidth": 726,
+              "scrollWidth": 726,
+              "lastColumnVisible": true
+            },
+            {
+              "clientWidth": 726,
+              "scrollWidth": 751,
+              "lastColumnVisible": true
+            }
+          ]
+        },
+        {
+          "id": "instrumentation-schedule-survives-reload",
+          "pass": true,
+          "tags": 3,
+          "loops": 1,
+          "documentLines": 2
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "h1/runs-green-r3/tablet-834x1112/01-sourced-instrument-tags.png",
+          "label": "Two typed instrument tags with device, area and source details.",
+          "bytes": 69011,
+          "sha256": "8c7ab59678b2051802b450da6d643212f6183ac04b0c168267a2c59771eb513f"
+        },
+        {
+          "file": "h1/runs-green-r3/tablet-834x1112/02-bounded-tag-csv-import.png",
+          "label": "Fixed-header CSV tag imported with its physical-line source.",
+          "bytes": 61979,
+          "sha256": "3b3eb86725a195c93fc769c11c34157e033e85332d71ec0603172e9f0a314300"
+        },
+        {
+          "file": "h1/runs-green-r3/tablet-834x1112/03-all-document-lines-in-rename-preview.png",
+          "label": "Preview lists both affected lines and preserves LT-101X as a distinct tag.",
+          "bytes": 90402,
+          "sha256": "fe38552257ccb45d55c7430aecd81bc522c1a69f34231ef344498a2acb244b69"
+        },
+        {
+          "file": "h1/runs-green-r3/tablet-834x1112/04-renamed-tag-propagated-to-owned-lists.png",
+          "label": "The new tag appears in the instrument list, loop endpoint and document line records.",
+          "bytes": 74997,
+          "sha256": "81a7c4291ce7c226cbb680b2ec43e6ee6da16b2594e0efa261a597f6a650333b"
+        },
+        {
+          "file": "h1/runs-green-r3/tablet-834x1112/05-draft-result-and-cross-checks.png",
+          "label": "Draft result shows sourced tags, loop endpoints and typed document lines.",
+          "bytes": 117360,
+          "sha256": "e2647f3f80aba4b6cfcc5d979b8c57d1fc9289b14384c1a82ead16a4a5bfbcf8"
+        },
+        {
+          "file": "h1/runs-green-r3/tablet-834x1112/05b-document-source-columns-after-horizontal-scroll.png",
+          "label": "The document text and source columns remain reachable at the right end of the table.",
+          "bytes": 116872,
+          "sha256": "72a540650513ec0f7998dacca9da7ac10be73ff75b7e50a6855249003559e14e"
+        },
+        {
+          "file": "h1/runs-green-r3/tablet-834x1112/06-schedule-and-result-after-reload.png",
+          "label": "The renamed tag, loop, source lines and draft result remain after reload.",
+          "bytes": 132938,
+          "sha256": "af3dd143e650ea89550f9c0067dcb5736cd97158e0310d994910c42b9d5549ae"
+        }
+      ],
+      "browserErrors": [],
+      "verdict": "PASS"
+    }
+  ],
+  "browserErrors": [],
+  "screenshots": [
+    {
+      "run": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "file": "h1/runs-green-r3/desktop-1280x800/01-sourced-instrument-tags.png",
+      "label": "Two typed instrument tags with device, area and source details.",
+      "bytes": 122803,
+      "sha256": "de0421f207e3aed614e542001d0406d1a855b5c8d0126fe3706c44578ec7cb2a"
+    },
+    {
+      "run": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "file": "h1/runs-green-r3/desktop-1280x800/02-bounded-tag-csv-import.png",
+      "label": "Fixed-header CSV tag imported with its physical-line source.",
+      "bytes": 113243,
+      "sha256": "57ca05aa2b261d2203f1cee5f4893ba0a3b74b0078d3659c09c32a52e5a9649b"
+    },
+    {
+      "run": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "file": "h1/runs-green-r3/desktop-1280x800/03-all-document-lines-in-rename-preview.png",
+      "label": "Preview lists both affected lines and preserves LT-101X as a distinct tag.",
+      "bytes": 138381,
+      "sha256": "a7970e9113201f04c719235d85f664aa8f77ba5e0cf09e8b0592f13a592e5959"
+    },
+    {
+      "run": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "file": "h1/runs-green-r3/desktop-1280x800/04-renamed-tag-propagated-to-owned-lists.png",
+      "label": "The new tag appears in the instrument list, loop endpoint and document line records.",
+      "bytes": 123707,
+      "sha256": "9f2d173e16165185c7ea2cb76c8f2187c62ebe05c142fd870af4cb242b78e161"
+    },
+    {
+      "run": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "file": "h1/runs-green-r3/desktop-1280x800/05-draft-result-and-cross-checks.png",
+      "label": "Draft result shows sourced tags, loop endpoints and typed document lines.",
+      "bytes": 137550,
+      "sha256": "5ec3cca8614752193c7976f8b7ceb9ee801131944d1a1d0daeb5f6cf486d0a0d"
+    },
+    {
+      "run": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "file": "h1/runs-green-r3/desktop-1280x800/05b-document-source-columns-after-horizontal-scroll.png",
+      "label": "The document text and source columns remain reachable at the right end of the table.",
+      "bytes": 138414,
+      "sha256": "307291ef25204fd8aa7fc70d86883045bcbb79a3efd40dda345030199cd46de4"
+    },
+    {
+      "run": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "file": "h1/runs-green-r3/desktop-1280x800/06-schedule-and-result-after-reload.png",
+      "label": "The renamed tag, loop, source lines and draft result remain after reload.",
+      "bytes": 137416,
+      "sha256": "0f6ac63a9e3a8bdbaa7c2ecf100aa01a0d6954975033f6c765d272e1535fc169"
+    },
+    {
+      "run": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "file": "h1/runs-green-r3/desktop-1280x800/mva-phone-390x844.png",
+      "label": "Desktop with the same saved state in the MVA phone frame.",
+      "bytes": 168686,
+      "sha256": "39b6faecd5aef8c38e1f2a57ad0f6f702c383936d6da380609d651695e84dc6d"
+    },
+    {
+      "run": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "file": "h1/runs-green-r3/desktop-1280x800/mva-tablet-820x1180.png",
+      "label": "Desktop with the same saved state in the MVA tablet frame.",
+      "bytes": 183724,
+      "sha256": "5670e9e68e26f5c764fef2e75dd9125e4b8b25c80c5cabe6290ca9ef7498485c"
+    },
+    {
+      "run": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "file": "h1/runs-green-r3/tablet-834x1112/01-sourced-instrument-tags.png",
+      "label": "Two typed instrument tags with device, area and source details.",
+      "bytes": 69011,
+      "sha256": "8c7ab59678b2051802b450da6d643212f6183ac04b0c168267a2c59771eb513f"
+    },
+    {
+      "run": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "file": "h1/runs-green-r3/tablet-834x1112/02-bounded-tag-csv-import.png",
+      "label": "Fixed-header CSV tag imported with its physical-line source.",
+      "bytes": 61979,
+      "sha256": "3b3eb86725a195c93fc769c11c34157e033e85332d71ec0603172e9f0a314300"
+    },
+    {
+      "run": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "file": "h1/runs-green-r3/tablet-834x1112/03-all-document-lines-in-rename-preview.png",
+      "label": "Preview lists both affected lines and preserves LT-101X as a distinct tag.",
+      "bytes": 90402,
+      "sha256": "fe38552257ccb45d55c7430aecd81bc522c1a69f34231ef344498a2acb244b69"
+    },
+    {
+      "run": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "file": "h1/runs-green-r3/tablet-834x1112/04-renamed-tag-propagated-to-owned-lists.png",
+      "label": "The new tag appears in the instrument list, loop endpoint and document line records.",
+      "bytes": 74997,
+      "sha256": "81a7c4291ce7c226cbb680b2ec43e6ee6da16b2594e0efa261a597f6a650333b"
+    },
+    {
+      "run": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "file": "h1/runs-green-r3/tablet-834x1112/05-draft-result-and-cross-checks.png",
+      "label": "Draft result shows sourced tags, loop endpoints and typed document lines.",
+      "bytes": 117360,
+      "sha256": "e2647f3f80aba4b6cfcc5d979b8c57d1fc9289b14384c1a82ead16a4a5bfbcf8"
+    },
+    {
+      "run": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "file": "h1/runs-green-r3/tablet-834x1112/05b-document-source-columns-after-horizontal-scroll.png",
+      "label": "The document text and source columns remain reachable at the right end of the table.",
+      "bytes": 116872,
+      "sha256": "72a540650513ec0f7998dacca9da7ac10be73ff75b7e50a6855249003559e14e"
+    },
+    {
+      "run": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "file": "h1/runs-green-r3/tablet-834x1112/06-schedule-and-result-after-reload.png",
+      "label": "The renamed tag, loop, source lines and draft result remain after reload.",
+      "bytes": 132938,
+      "sha256": "af3dd143e650ea89550f9c0067dcb5736cd97158e0310d994910c42b9d5549ae"
+    }
+  ],
+  "limits": [
+    "The journey covers records and typed document lines supplied to this worksheet; it does not read or edit drawing files.",
+    "It does not establish instrument selection, field wiring, process behavior, a standard, safety, compliance or qualified engineering review."
+  ],
+  "finishedAt": "2026-10-29T17:59:33.754Z"
+}
