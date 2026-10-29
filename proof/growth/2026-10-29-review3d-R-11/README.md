@@ -62,6 +62,15 @@ There is no button that puts a Design into the 3D viewer; as in walk-lib's openD
   `runs/desktop-1280x800/04-05-highlight-crop-derived.png` is a crop of captures 04 and 05 side by side (made with Pillow, not a browser
   capture): the new inside wall in the left room turns from tan to teal when highlighted, and the right end of the building has no wall.
 
+## Delivery re-run on integration
+
+This package is delivered on its own branch `feature/review3d-r11` (integration 07a71cc8d plus the two fixes and this package, cherry-picked;
+code commits there 3e0095725 and 41d86299e). Re-run there at 22a812413, clean source tree, fresh dev server: PASS at both sizes
+(`browser/r11-green.json`, `r11-green.log`): Wall 6's three parts added, Wall 2 removed, Wall 3 and Wall 1 changed, the baseline list and
+Compare button side by side, the highlight changes the drawn pixels. All ten captures read again and the derived crop regenerated from them.
+Gates on that branch (`tests/delivery-gates.log`): 5331 tests, 5330 pass, 0 fail, 1 skipped; tsc clean; proof expiry 15 of 15 verified rows
+current, 45 of 45 ticked register rows current.
+
 ## Limits
 
 - The design is put into the 3D viewer by the app's `show_design_in_model` function, not a button (none exists).
