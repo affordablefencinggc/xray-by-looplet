@@ -38,7 +38,9 @@ function nearestClear(at: Spot, fixed: readonly Spot[], limits: CalloutLimits): 
       ys.add(tenth(f.y + FOOTPRINT_HEIGHT_MM, true)); ys.add(tenth(f.y - FOOTPRINT_HEIGHT_MM, false));
     }
     const candidates: { x: number; y: number; d: number }[] = [];
-    for (const x of xs) for (const y of ys) { const d = Math.hypot(x - at.x, y - at.y); if (d <= radius + EPS) candidates.push({ x, y, d }); }
+    // Distances are kept in millionths of a millimetre, so that two places the same distance away are the same distance whatever the rounding of the sums that found them (79.6 + 18 and 79.6 - 18 are not exactly 18 apart from 79.6 in floating point).
+    const within = Math.round(radius * 1e6) + 1;
+    for (const x of xs) for (const y of ys) { const d = Math.round(Math.hypot(x - at.x, y - at.y) * 1e6); if (d <= within) candidates.push({ x, y, d }); }
     candidates.sort((a, b) => a.d - b.d || b.y - a.y || a.x - b.x);
     // Candidates are tried nearest first; the nearest clear one inside the window is the nearest on the paper, because the window holds every footprint that could block it.
     const found = candidates.find((c) => clear(c));

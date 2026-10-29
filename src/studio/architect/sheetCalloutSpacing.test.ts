@@ -42,6 +42,10 @@ test("D-12 spacing: a callout that would print on top of one placed before it pr
   assert.deepEqual(printed([at(100, 100), at(119.9, 100)]), [[100, 100, "kept"], [120, 100, "moved"]], "0.1 mm inside the footprint: 0.1 mm further right is clear");
   assert.deepEqual(printed([at(100, 100), at(105, 112)]), [[100, 100, "kept"], [105, 118, "moved"]], "6 mm lower is nearer than 15 mm to the right");
   assert.deepEqual(printed([at(100, 100), at(114, 100)]), [[100, 100, "kept"], [120, 100, "moved"]], "6 mm to the right is nearer than 18 mm down");
+  // 79.6 + 18 and 79.6 - 18 are 18.000000000000014 and 17.999999999999993 from 79.6 in floating point: it is still a tie, and the tie goes to the foot of the paper.
+  assert.deepEqual(printed([at(99.6, 79.6), at(99.6, 79.6)]), [[99.6, 79.6, "kept"], [99.6, 97.6, "moved"]], "a tie is a tie whatever the rounding of the sums");
+  assert.deepEqual(printed([at(99.9, 79.5), at(99.9, 79.5)]), [[99.9, 79.5, "kept"], [99.9, 97.5, "moved"]]);
+  assert.deepEqual(printed([at(33.3, 66.7), at(33.3, 66.7)]), [[33.3, 66.7, "kept"], [33.3, 84.7, "moved"]]);
   assert.deepEqual(printed([at(100, 100), at(100, 100), at(100, 100)]), printed([at(100, 100), at(100, 100), at(100, 100)]), "the same places, the same result");
   // The order is the order they were placed: the first keeps its place, whichever it is.
   const a = at(100, 100), b = at(105, 100);
