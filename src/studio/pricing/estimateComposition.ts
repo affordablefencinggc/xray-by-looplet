@@ -107,10 +107,11 @@ function buildGroup(entry: Merged, a: EstimateAdjustments): ComposedGroup {
 /**
  * Whether a quote's line totals (the measured lines, taxed per group) ARE the estimate total. They are not when preliminaries, escalation,
  * conversion or an adjustment change the composed total, and then a total of the lines alone must not be shown as the quote's total.
- * Compared by value, so anything added to the composed estimate later is caught without a list of what can change it.
+ * Compared by value, so anything added to the composed estimate later is caught without a list of what can change it. A currency left
+ * unconverted is never a composed group while its lines still have a total, so the two lists then differ in length or currency.
  */
 export function lineTotalsAreTheEstimate(totals: readonly { currency: string; amount: string; totalWithTax: string | null }[], composed: ComposedEstimate): boolean {
-  if (composed.unconverted.length || composed.groups.length !== totals.length) return false;
+  if (composed.groups.length !== totals.length) return false;
   const lines = totals.map(t => `${t.currency} ${t.totalWithTax ?? t.amount}`).sort(), estimate = composed.groups.map(g => `${g.currency} ${g.total}`).sort();
   return lines.every((value, i) => value === estimate[i]);
 }
