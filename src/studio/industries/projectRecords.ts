@@ -1,4 +1,4 @@
-import type { SourceDrawingRegister } from "../domain.ts";
+import type { SourceDrawingRegister, SupportingDocumentRegister } from "../domain.ts";
 import { sourceDrawingRevisionStatus, type SourceDrawingRevisionStatus } from "../sourceDrawingRevisionStatus.ts";
 import type { MeasurementUnit } from "../takeoffItems.ts";
 
@@ -47,9 +47,24 @@ export type ProjectTakeoff = {
   items: ProjectTakeoffItem[];
 };
 
-export type IndustryProjectRecords = { drawings: ProjectDrawing[]; takeoff: ProjectTakeoff | null };
+/** One entry of the project's supporting document register (a report, an approval, a calculation package). */
+export type ProjectSupportingDocument = {
+  entryId: string;
+  documentId: string;
+  title: string;
+  type: string;
+  /** The operator's review state in the register: never inferred. */
+  reviewState: "needs-review" | "confirmed-current" | "superseded";
+  /** The fingerprint recorded when the file was registered. */
+  sha256: string;
+  fileName: string | null;
+  /** True only while the imported file is still in the project with that same fingerprint. */
+  fileMatches: boolean;
+};
 
-export const EMPTY_PROJECT_RECORDS: IndustryProjectRecords = { drawings: [], takeoff: null };
+export type IndustryProjectRecords = { drawings: ProjectDrawing[]; takeoff: ProjectTakeoff | null; supportingDocuments: ProjectSupportingDocument[] };
+
+export const EMPTY_PROJECT_RECORDS: IndustryProjectRecords = { drawings: [], takeoff: null, supportingDocuments: [] };
 
 /** A revision with no label is still a distinct issue; it is named by its file so two never read alike. */
 export const projectRevisionLabel = (revision: Pick<ProjectDrawingRevision, "revisionLabel" | "fileName" | "documentId">) =>
@@ -57,9 +72,21 @@ export const projectRevisionLabel = (revision: Pick<ProjectDrawingRevision, "rev
 
 export function industryProjectRecordsFrom(input: {
   sourceDrawingRegister?: SourceDrawingRegister | null;
-  documents: readonly { id: string; name?: string }[];
+  supportingDocumentRegister?: SupportingDocumentRegister | null;
+  documents: readonly { id: string; name?: string; sha256?: string | null }[];
 }): IndustryProjectRecords {
   const names = new Map(input.documents.map((document) => [document.id, document.name ?? null]));
+  const fingerprints = new Map(input.documents.map((document) => [document.id, document.sha256 ?? null]));
+  const supportingDocuments = (input.supportingDocumentRegister?.entries ?? []).map((entry): ProjectSupportingDocument => ({
+    entryId: entry.id,
+    documentId: entry.documentId,
+    title: entry.title,
+    type: entry.type,
+    reviewState: entry.reviewState,
+    sha256: entry.sourceSha256,
+    fileName: names.get(entry.documentId) ?? null,
+    fileMatches: fingerprints.get(entry.documentId) === entry.sourceSha256,
+  }));
   const drawings = (input.sourceDrawingRegister?.drawings ?? []).map((drawing): ProjectDrawing => {
     const revisions = drawing.revisions.map((revision): ProjectDrawingRevision => ({
       documentId: revision.documentId,
@@ -79,7 +106,7 @@ export function industryProjectRecordsFrom(input: {
       revisions,
     };
   });
-  return { drawings, takeoff: null };
+  return { drawings, takeoff: null, supportingDocuments };
 }
 
 /** The registered drawing and issue for a document, or null when the register no longer holds it. */

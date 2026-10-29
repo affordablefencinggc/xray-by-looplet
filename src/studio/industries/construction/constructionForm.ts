@@ -83,7 +83,9 @@ const claimItemForm = z.object({ itemCode: text, unit: text, contractQty: text, 
 const claimForm = z.object({ claimNumber: text, periodEnd: text }).strict();
 const claimLineForm = z.object({ claimNumber: text, itemCode: text, cumulativeQty: text }).strict();
 
-const twItemForm = z.object({ itemId: text, description: text, designedBy: text, checkedBy: text, approvedBy: text, approvedOn: text, inUseFrom: text }).strict();
+// calcPackageEntryId links the item to its calculation package in the project's supporting documents; empty means not
+// linked, and a draft saved before items could be linked opens unlinked.
+const twItemForm = z.object({ itemId: text, description: text, designedBy: text, checkedBy: text, approvedBy: text, approvedOn: text, inUseFrom: text, calcPackageEntryId: text.default("") }).strict();
 const twCraneForm = z.object({ craneId: text }).strict();
 const twChartForm = z.object({ craneId: text, radiusM: text, capacityKg: text }).strict();
 const twLiftForm = z.object({ liftId: text, craneId: text, radiusM: text, loadKg: text, riggingKg: text, hookBlockKg: text }).strict();
@@ -193,7 +195,7 @@ export const createEmptyConstructionSafetyObservation = (): ConstructionForm["sa
 export const createEmptyConstructionClaimItem = (): ConstructionForm["claimItems"][number] => ({ itemCode: "", unit: "", contractQty: "", rate: "", takeoffItemId: "" });
 export const createEmptyConstructionClaim = (): ConstructionForm["claims"][number] => ({ claimNumber: "", periodEnd: "" });
 export const createEmptyConstructionClaimLine = (): ConstructionForm["claimLines"][number] => ({ claimNumber: "", itemCode: "", cumulativeQty: "" });
-export const createEmptyConstructionTwItem = (): ConstructionForm["twItems"][number] => ({ itemId: "", description: "", designedBy: "", checkedBy: "", approvedBy: "", approvedOn: "", inUseFrom: "" });
+export const createEmptyConstructionTwItem = (): ConstructionForm["twItems"][number] => ({ itemId: "", description: "", designedBy: "", checkedBy: "", approvedBy: "", approvedOn: "", inUseFrom: "", calcPackageEntryId: "" });
 export const createEmptyConstructionTwCrane = (): ConstructionForm["twCranes"][number] => ({ craneId: "" });
 export const createEmptyConstructionTwChartPoint = (): ConstructionForm["twChart"][number] => ({ craneId: "", radiusM: "", capacityKg: "" });
 export const createEmptyConstructionTwLift = (): ConstructionForm["twLifts"][number] => ({ liftId: "", craneId: "", radiusM: "", loadKg: "", riggingKg: "", hookBlockKg: "" });
@@ -394,6 +396,24 @@ export type ConstructionTimesheetResult = Omit<TimesheetSummary, "issues" | "byC
   byCostCode: Array<TimesheetSummary["byCostCode"][number] & { installedFrom: ConstructionTimesheetInstalledFrom | null }>;
 };
 
+/** Each temporary works item beside the calculation package it relies on, read from the project's supporting documents. */
+export type ConstructionCalcPackageRow = {
+  itemId: string; entryId: string | null; title: string | null; type: string | null;
+  reviewState: "needs-review" | "confirmed-current" | "superseded" | null; fileName: string | null; sha256: string | null;
+  status: "checked" | "not-linked" | "missing" | "not-reviewed" | "superseded" | "file-changed";
+};
+export type ConstructionCalcPackageIssue =
+  | { kind: "no-calculation-package"; itemId: string }
+  | { kind: "calculation-package-missing"; itemId: string; entryId: string }
+  | { kind: "calculation-package-not-reviewed"; itemId: string; title: string }
+  | { kind: "calculation-package-superseded"; itemId: string; title: string }
+  | { kind: "calculation-package-file-changed"; itemId: string; title: string };
+export type ConstructionTemporaryWorksResult = ReturnType<typeof checkTemporaryWorksAndLifts> & {
+  packages: ConstructionCalcPackageRow[];
+  /** Kept apart from the engine's issues, which compare the typed figures. */
+  packageIssues: ConstructionCalcPackageIssue[];
+};
+
 export type ConstructionFormResult = {
   rfiRegister: ConstructionRfiResult | null;
   submittalRegister: ReturnType<typeof checkSubmittalRegister> | null;
@@ -403,7 +423,7 @@ export type ConstructionFormResult = {
   crewTimesheets: ConstructionTimesheetResult | null;
   siteSafety: ReturnType<typeof checkSiteSafety> | null;
   progressClaims: ConstructionClaimsResult | null;
-  temporaryWorksAndLifts: ReturnType<typeof checkTemporaryWorksAndLifts> | null;
+  temporaryWorksAndLifts: ConstructionTemporaryWorksResult | null;
   offlinePackage: ReturnType<typeof checkOfflinePackage> | null;
   syncConflicts: ReturnType<typeof checkSyncConflicts> | null;
   dailySiteReports: ReturnType<typeof checkDailySiteReports> | null;
@@ -855,11 +875,11 @@ export function calculateConstructionForm(form: unknown, records: IndustryProjec
     });
     return { ...summary, issues: [...summary.issues, ...bindingIssues], measured };
   };
-  const twItemRows = parsed.twItems.filter((entry) => !rowIsBlank([entry.itemId, entry.description, entry.designedBy, entry.checkedBy, entry.approvedBy, entry.approvedOn, entry.inUseFrom]));
+  const twItemRows = parsed.twItems.filter((entry) => !rowIsBlank([entry.itemId, entry.description, entry.designedBy, entry.checkedBy, entry.approvedBy, entry.approvedOn, entry.inUseFrom, entry.calcPackageEntryId]));
   const twCraneRows = parsed.twCranes.filter((entry) => !rowIsBlank([entry.craneId]));
   const twChartRows = parsed.twChart.filter((entry) => !rowIsBlank([entry.craneId, entry.radiusM, entry.capacityKg]));
   const twLiftRows = parsed.twLifts.filter((entry) => !rowIsBlank([entry.liftId, entry.craneId, entry.radiusM, entry.loadKg, entry.riggingKg, entry.hookBlockKg]));
-  const temporaryWorksAndLifts = (): ReturnType<typeof checkTemporaryWorksAndLifts> | null => {
+  const temporaryWorksAndLifts = (): ConstructionTemporaryWorksResult | null => {
     if (twItemRows.length === 0 && twCraneRows.length === 0 && twChartRows.length === 0 && twLiftRows.length === 0) return null;
     const craneIds = twCraneRows.map((entry, index) => requiredText(entry.craneId, `Crane ${index + 1} id`));
     craneIds.forEach((id, index) => { if (craneIds.indexOf(id) !== index) throw Error(`Crane ${index + 1}: ${id} is listed more than once.`); });
@@ -868,7 +888,7 @@ export function calculateConstructionForm(form: unknown, records: IndustryProjec
       if (id === "") throw Error(`Chart point ${index + 1} crane: enter the identifier.`);
       if (!craneIds.includes(id)) throw Error(`Chart point ${index + 1} crane: ${id} is not in the list of cranes.`);
     });
-    return checkTemporaryWorksAndLifts({
+    const checked = checkTemporaryWorksAndLifts({
       temporaryWorks: twItemRows.map((entry, index) => {
         const label = `Temporary works item ${index + 1}`;
         const checkedBy = entry.checkedBy.trim();
@@ -907,6 +927,23 @@ export function calculateConstructionForm(form: unknown, records: IndustryProjec
         };
       }),
     });
+    // Each item's calculation package, read from the project's supporting documents. A package counts as checked only
+    // when the operator has confirmed it current and the file in the project still has the fingerprint it was registered with.
+    const packageIssues: ConstructionCalcPackageIssue[] = [];
+    const packages = twItemRows.map((entry, index): ConstructionCalcPackageRow => {
+      const itemId = requiredText(entry.itemId, `Temporary works item ${index + 1} id`);
+      const entryId = entry.calcPackageEntryId.trim();
+      const none = { entryId: null, title: null, type: null, reviewState: null, fileName: null, sha256: null };
+      if (entryId === "") { packageIssues.push({ kind: "no-calculation-package", itemId }); return { itemId, ...none, status: "not-linked" }; }
+      const found = records.supportingDocuments.find((candidate) => candidate.entryId === entryId);
+      if (!found) { packageIssues.push({ kind: "calculation-package-missing", itemId, entryId }); return { itemId, ...none, entryId, status: "missing" }; }
+      const row = { itemId, entryId, title: found.title, type: found.type, reviewState: found.reviewState, fileName: found.fileName, sha256: found.sha256 };
+      if (!found.fileMatches) { packageIssues.push({ kind: "calculation-package-file-changed", itemId, title: found.title }); return { ...row, status: "file-changed" }; }
+      if (found.reviewState === "superseded") { packageIssues.push({ kind: "calculation-package-superseded", itemId, title: found.title }); return { ...row, status: "superseded" }; }
+      if (found.reviewState !== "confirmed-current") { packageIssues.push({ kind: "calculation-package-not-reviewed", itemId, title: found.title }); return { ...row, status: "not-reviewed" }; }
+      return { ...row, status: "checked" };
+    });
+    return { ...checked, packages, packageIssues };
   };
   const offlineRequiredRows = parsed.offlineRequired.filter((entry) => !rowIsBlank([entry.itemId, entry.revision]));
   const offlineBundledRows = parsed.offlineBundled.filter((entry) => !rowIsBlank([entry.itemId, entry.revision, entry.sha256, entry.sizeBytes]));
