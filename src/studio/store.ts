@@ -35,6 +35,7 @@ import { FENCING_JOB_STORAGE_KEY, loadOrCreateBrowserProject, saveFencingJob, ty
 import type { ImportedPlan, PlanBinary, ProjectStoredPlanContent, StoredPlanContent } from "./documentContract.ts";
 import { polygonProblem } from "./polygon.ts";
 import { assignMeasurements, mergeTakeoff, TakeoffHistoryConflict, type MeasurementRef, type TakeoffSnapshot } from "./takeoffBulk.ts";
+import { GROUP_NOUN, reclassifyItems, type ReclassifyChange } from "./takeoffTrades.ts";
 import {
   addTakeoffItem as addItemToList,
   assignMeasurement,
@@ -506,6 +507,8 @@ type StudioState = {
   bulkAssignTakeoff: (targets: MeasurementRef[], itemId: string | null) => boolean;
   /** T-14: set (or, with null, clear) the classification of several items in one undoable step. */
   bulkClassifyTakeoffItems: (itemIds: string[], classification: TakeoffItem["classification"] | null) => boolean;
+  /** T-06: set (or, with null, clear) the trade or work package of one or more items in one undoable step. Measurements are not touched. */
+  reclassifyTakeoffItems: (itemIds: string[], change: ReclassifyChange) => boolean;
   /** Resolves one exact current-source overlap pair, or reopens its review when decision is null. */
   reviewTakeoffOverlap: (pairId: string, decision: TakeoffOverlapDecision | null) => boolean;
   /** Explicitly links a current-source model part to an existing takeoff measurement; quantity is untouched. */
@@ -3105,6 +3108,30 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       const summary = classification === null
         ? `Removed the classification of ${itemIds.length} takeoff items.`
         : `Classified ${itemIds.length} takeoff items as ${classification!.pathAtBinding.slice(0, 200)}.`;
+      const nextJob = appendJobRevision(
+        { ...job, takeoffItems: items },
+        { entityType: "job", entityId: job.id, action: "update", summary },
+      );
+      set({ job: nextJob, takeoffItemError: null, ...takeoffHistory(get().traceUndoStack, job, nextJob, summary) });
+      return true;
+    } catch (error) {
+      set({ takeoffItemError: takeoffItemMessage(error) });
+      return false;
+    }
+  },
+  reclassifyTakeoffItems: (itemIds, change) => {
+    try {
+      const { job } = get();
+      const before = job.takeoffItems ?? [];
+      const items = reclassifyItems(before, itemIds, change);
+      // Only the items' trade or work package changes; assignments and measurements are left exactly as they are.
+      if (items.every((item, index) => item[change.field] === before[index][change.field])) {
+        set({ takeoffItemError: null });
+        return true;
+      }
+      const value = items.find((item) => item.id === itemIds[0])?.[change.field] ?? null;
+      const count = `${itemIds.length} takeoff ${itemIds.length === 1 ? "item" : "items"}`;
+      const summary = value === null ? `Removed the ${GROUP_NOUN[change.field]} of ${count}.` : `Moved ${count} to ${GROUP_NOUN[change.field]} "${value}".`;
       const nextJob = appendJobRevision(
         { ...job, takeoffItems: items },
         { entityType: "job", entityId: job.id, action: "update", summary },

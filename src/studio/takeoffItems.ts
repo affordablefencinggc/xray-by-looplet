@@ -1198,15 +1198,26 @@ export function takeoffItemsCsv(totals: TakeoffTotals, drawingName: string, clas
     ]);
     rowItems.push(null);
   }
-  return csvWithClassification(rows, rowItems, classification);
+  return csvWithClassification(rows, rowItems, classification, tradeCells(totals));
 }
 
-function csvWithClassification(rows: unknown[][], rowItems: (string | null | undefined)[], classification?: TakeoffCsvClassification): string {
+/** T-06: each item's trade and work package, or null when no item has either, so earlier exports keep their exact columns. */
+function tradeCells(totals: TakeoffTotals): ReadonlyMap<string, [string, string]> | null {
+  if (!totals.items.some((total) => total.item.trade !== undefined || total.item.workPackage !== undefined)) return null;
+  return new Map(totals.items.map((total) => [total.item.id, [total.item.trade ?? "", total.item.workPackage ?? ""]]));
+}
+
+function csvWithClassification(rows: unknown[][], rowItems: (string | null | undefined)[], classification?: TakeoffCsvClassification, trades?: ReadonlyMap<string, [string, string]> | null): string {
   const width = rows[0].length;
   for (const row of rows) while (row.length < width) row.push("");
   if (classification) rows.forEach((row, index) => {
     if (index === 0) row.push("ClassificationCode", "ClassificationPath");
     else row.push(...(rowItems[index] === undefined ? ["", ""] : classification(rowItems[index] ?? null)));
+  });
+  if (trades) rows.forEach((row, index) => {
+    const itemId = rowItems[index];
+    if (index === 0) row.push("Trade", "WorkPackage");
+    else row.push(...(itemId ? trades.get(itemId) ?? ["", ""] : ["", ""]));
   });
   return "﻿" + rows.map((row) => row.map(csvCell).join(",")).join("\r\n") + "\r\n";
 }
@@ -1350,5 +1361,5 @@ export function takeoffEvidenceCsv(
     rowItems.push(item ? measurement.itemId : null);
   }
 
-  return csvWithClassification(rows, rowItems, evidence.classification);
+  return csvWithClassification(rows, rowItems, evidence.classification, tradeCells(totals));
 }
