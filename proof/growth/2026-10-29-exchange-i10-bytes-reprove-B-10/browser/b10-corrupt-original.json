@@ -1,0 +1,146 @@
+{
+  "schema": "xray.b10.corrupt-original-reprove/v1",
+  "baseUrl": "http://127.0.0.1:8133/",
+  "startedAt": "2026-10-29T12:17:42.174Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "9aa75eecbd8d9ed33c52982c2091a301345e2285",
+    "srcChanges": ""
+  },
+  "fixture": {
+    "path": "proof/growth/2026-10-21-b04-browser-restart/fixture/Synthetic-B04-Source.svg",
+    "importedAs": "Synthetic-B10-Source.svg",
+    "bytes": 274,
+    "sha256": "c0bfbc2aeda5d1b4d4b29d068680b4c5e10d1db449b96d3c542af1615ed13c08"
+  },
+  "input": "real file chooser, Playwright locator clicks (CDP mouse), keyboard typing; one scripted fixture corruption",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "backup-saved",
+          "pass": true,
+          "item": "Library proof — 10/29/2026\n\nLibrary proof · revision 2 · 3.3 KB\n\n1 plans · 0 photos · saved 10/29/2026, 10:17:46 PM\n\nInspect\nDownload\nRename\nArchive",
+          "storedOriginal": {
+            "count": 1,
+            "first": 60,
+            "length": 274,
+            "hex16": "3c73766720786d6c6e733d2268747470"
+          }
+        },
+        {
+          "id": "review-clean",
+          "pass": true,
+          "result": "Integrity review complete. Workspace unchanged."
+        },
+        {
+          "id": "restore-refused",
+          "pass": true,
+          "alert": "The backup, editing project or target storage changed since the previous review. The earlier review is stale. Original plan “Synthetic-B10-Source.svg” has a reused identity, different metadata or corrupt bytes. Existing originals must not be overwritten. Current original plan “Synthetic-B10-Source.svg” does not match the open project's metadata; a complete before-restore backup cannot yet be made.",
+          "activeRecordUnchanged": true,
+          "activeRecordSha256": "a23fa2de1cd2abcf08ea98fc7966ee7481d451ab2655844dd44d6fb285dd4d05",
+          "reloaded": false,
+          "storedOriginalAfter": {
+            "count": 1,
+            "first": 0,
+            "length": 274,
+            "hex16": "0073766720786d6c6e733d2268747470"
+          }
+        },
+        {
+          "id": "browser-errors",
+          "pass": true,
+          "count": 0
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800/01-review-clean.png",
+          "label": "Restore review: integrity complete, no conflicts, workspace unchanged",
+          "bytes": 110697,
+          "sha256": "c40b3d7761814899e49f73e1442ff536d508fb666fe7748e320fb9b7f1bd89b4",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/02-restore-refused.png",
+          "label": "Restore refused after the original was damaged; the workspace stays as it was",
+          "bytes": 110836,
+          "sha256": "7ee19bf907387319576079f24dacc67afd8a248eb2d3f39d58cb5d0b45f0de02",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "backup-saved",
+          "pass": true,
+          "item": "Library proof — 10/29/2026\n\nLibrary proof · revision 2 · 3.3 KB\n\n1 plans · 0 photos · saved 10/29/2026, 10:17:55 PM\n\nInspect\nDownload\nRename\nArchive",
+          "storedOriginal": {
+            "count": 1,
+            "first": 60,
+            "length": 274,
+            "hex16": "3c73766720786d6c6e733d2268747470"
+          }
+        },
+        {
+          "id": "review-clean",
+          "pass": true,
+          "result": "Integrity review complete. Workspace unchanged."
+        },
+        {
+          "id": "restore-refused",
+          "pass": true,
+          "alert": "The backup, editing project or target storage changed since the previous review. The earlier review is stale. Original plan “Synthetic-B10-Source.svg” has a reused identity, different metadata or corrupt bytes. Existing originals must not be overwritten. Current original plan “Synthetic-B10-Source.svg” does not match the open project's metadata; a complete before-restore backup cannot yet be made.",
+          "activeRecordUnchanged": true,
+          "activeRecordSha256": "c165cd25f7c551a2936c4b866c71b960006582dba63f350e67a902dcabccc147",
+          "reloaded": false,
+          "storedOriginalAfter": {
+            "count": 1,
+            "first": 0,
+            "length": 274,
+            "hex16": "0073766720786d6c6e733d2268747470"
+          }
+        },
+        {
+          "id": "browser-errors",
+          "pass": true,
+          "count": 0
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112/01-review-clean.png",
+          "label": "Restore review: integrity complete, no conflicts, workspace unchanged",
+          "bytes": 93783,
+          "sha256": "648114536986dfce412b3fddbb6fa2877f04d0daeb352cdd79d66b454a52e0b3",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/02-restore-refused.png",
+          "label": "Restore refused after the original was damaged; the workspace stays as it was",
+          "bytes": 94423,
+          "sha256": "2372f10cdc2cdec962e117ed721fcd9b159b01c0fa5256eb50d8429e23263a51",
+          "width": 834,
+          "height": 1112
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "finishedAt": "2026-10-29T12:17:58.599Z"
+}

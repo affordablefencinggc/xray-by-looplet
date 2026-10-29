@@ -1,0 +1,81 @@
+✔ a sourced tag mapping stays intact and is marked as an unverified draft (1.8399ms)
+✔ a repeated tag is reported even when it points at different device details (0.5977ms)
+✔ a device channel cannot be assigned to two rows (0.1977ms)
+✖ a device terminal cannot be reused across tags or channels (0.6077ms)
+✔ the same terminal identifier on a different device is not a reuse (0.1498ms)
+✔ a channel row without a tag is a visible unmapped channel (0.1266ms)
+✔ missing mapping fields are reported instead of guessed (0.1214ms)
+✔ a nonblank row needs a source, an empty draft row is ignored, and identifiers are compared as entered (0.6346ms)
+✔ each known electrical issue reads as one plain sentence naming what to look at (1.1998ms)
+✔ phase imbalance issue names the board, phases, user threshold, source and exact way (0.1169ms)
+✔ controls I/O findings name the supplied identifiers and sources (0.1367ms)
+✔ telecom findings name the unresolved identifiers and supplied sources (0.1362ms)
+✔ security schedule findings name supplied device identifiers and sources (0.077ms)
+✔ the lighting issues read as plain sentences too (0.0715ms)
+✔ the protection issues read as plain sentences too (0.1335ms)
+✔ the earthing issues read as plain sentences too (0.0987ms)
+✔ the test record issues read as plain sentences too (0.1124ms)
+✔ the solar, battery and charging issues read as plain sentences too (0.1663ms)
+✔ a way used twice still reads sensibly when the circuit list is missing (0.066ms)
+✔ an issue this does not know is still shown by its kind and fields, never hidden or blank (0.0817ms)
+✔ no known sentence contains raw JSON or the issue kind (0.1152ms)
+✔ each circuit-to-board join issue reads as one plain sentence (0.0507ms)
+✔ each circuit identity issue reads as one plain sentence (0.0755ms)
+✔ phase reconciliation issues name the circuit, board, way and phase in one sentence (0.0642ms)
+✔ instrumentation schedule findings read as actionable sentences (0.12ms)
+✖ a reused controls terminal identifies its device, terminal, mappings, sources and next step (0.9389ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 24
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 143.2291
+
+✖ failing tests:
+
+test at src\studio\industries\electrical\controlsIoSchedule.test.ts:34:1
+✖ a device terminal cannot be reused across tags or channels (0.6077ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/controlsIoSchedule.test.ts:36:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\industries\electrical\electricalIssueText.test.ts:192:1
+✖ a reused controls terminal identifies its device, terminal, mappings, sources and next step (0.9389ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'duplicate-control-terminal (device: PLC-SYN-1, terminal: TB-SYN-1, tags: AI-101,AI-102, channels: AI-SYN-01,AI-SYN-02, sourceReferences: Synthetic I/O table, row 2,Synthetic I/O table, row 3)'
+  - 'Device PLC-SYN-1 terminal TB-SYN-1 is mapped more than once to tags AI-101, AI-102 on channels AI-SYN-01, AI-SYN-02 in Synthetic I/O table, row 2; Synthetic I/O table, row 3. Check the supplied mapping.'
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalIssueText.test.ts:193:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'duplicate-control-terminal (device: PLC-SYN-1, terminal: TB-SYN-1, tags: AI-101,AI-102, channels: AI-SYN-01,AI-SYN-02, sourceReferences: Synthetic I/O table, row 2,Synthetic I/O table, row 3)',
+    expected: 'Device PLC-SYN-1 terminal TB-SYN-1 is mapped more than once to tags AI-101, AI-102 on channels AI-SYN-01, AI-SYN-02 in Synthetic I/O table, row 2; Synthetic I/O table, row 3. Check the supplied mapping.',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+focused controls I/O test command exit=1

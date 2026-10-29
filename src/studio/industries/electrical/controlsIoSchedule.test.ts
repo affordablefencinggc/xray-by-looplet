@@ -31,6 +31,25 @@ test("a device channel cannot be assigned to two rows", () => {
   assert.deepEqual(result.issues[0], { kind: "duplicate-control-channel", device: "PLC-SYN-1", channel: "AI-SYN-01", tags: ["AI-101", "AI-102"], sourceReferences: [source, source + ", row 3"] });
 });
 
+test("a device terminal cannot be reused across tags or channels", () => {
+  const result = checkControlsIoSchedule({ entries: [entry(), entry({ tag: "AI-102", channel: "AI-SYN-02", sourceReference: source + ", row 3" })] });
+  assert.equal(result.consistent, false);
+  assert.deepEqual(result.issues, [{
+    kind: "duplicate-control-terminal",
+    device: "PLC-SYN-1",
+    terminal: "TB-SYN-1",
+    tags: ["AI-101", "AI-102"],
+    channels: ["AI-SYN-01", "AI-SYN-02"],
+    sourceReferences: [source, source + ", row 3"],
+  }]);
+});
+
+test("the same terminal identifier on a different device is not a reuse", () => {
+  const result = checkControlsIoSchedule({ entries: [entry(), entry({ tag: "AI-102", device: "PLC-SYN-2", channel: "AI-SYN-02", sourceReference: source + ", row 3" })] });
+  assert.equal(result.consistent, true);
+  assert.deepEqual(result.issues, []);
+});
+
 test("a channel row without a tag is a visible unmapped channel", () => {
   const result = checkControlsIoSchedule({ entries: [entry({ tag: "" })] });
   assert.deepEqual(result.issues, [{ kind: "unmapped-control-channel", device: "PLC-SYN-1", terminal: "TB-SYN-1", channel: "AI-SYN-01", sourceReference: source }]);

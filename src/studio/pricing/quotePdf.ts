@@ -88,6 +88,11 @@ export function issueQuote(library: PriceBookLibrary, details: QuoteDraftDetails
 }
 
 const PAGE = { width: 595.28, height: 841.89, margin: 48 };
+/**
+ * How far above the baseline of a line of text of this size to draw a rule that sits over it: the tallest capital of either face (0.72 em; Liberation Sans Bold is 0.688 em and Helvetica 0.718 em) plus
+ * 3.5 pt, so the rule is clear of the letters. A rule 8 pt over an 11 pt bold line was 0.4 pt from its capitals, which the eye reads as touching (the test measures it from the font's own figures).
+ */
+const ruleOver = (size: number) => Math.ceil((size * 0.72 + 3.5) * 2) / 2;
 const two = (n: number) => String(n).padStart(2, "0");
 /** A tax label that already has a bracket ("tax included (10%)") is written without it where it sits inside one. */
 const inBrackets = (label: string) => label.replace(" (", ", ").replace(")", "");
@@ -136,7 +141,9 @@ export async function quoteDraftPdf(draft: QuoteDraft): Promise<Uint8Array> {
     for (const extra of desc.slice(1)) { y -= 12; text(extra, cols[0].x, 9); }
     if (line.source === "entered") y -= 16; else { y -= 12; text(line.source, cols[0].x, 7, regular, grey); y -= 13; }
   }
-  y -= 4; ensure(20); page.drawLine({ start: { x: PAGE.margin, y: y + 8 }, end: { x: PAGE.margin + width, y: y + 8 }, thickness: 0.7, color: grey });
+  // The rule over the totals. Under it comes the 10 pt Subtotal line of a draft or issued quote, or, in a sealed one, the heading of the approved estimate 8 pt lower than that, which leaves room already.
+  const totalsRule = draft.seal ? 8 : ruleOver(10);
+  y -= 4; ensure(20); page.drawLine({ start: { x: PAGE.margin, y: y + totalsRule }, end: { x: PAGE.margin + width, y: y + totalsRule }, thickness: 0.7, color: grey });
   if (!draft.seal) {
     const several = draft.totals.length > 1;
     if (several) para("Totals by tax treatment. These groups are not added together because the lines are taxed differently.", 9, bold);
@@ -157,8 +164,10 @@ export async function quoteDraftPdf(draft: QuoteDraft): Promise<Uint8Array> {
       const { rows } = breakdownRows(group);
       // A factor that is nothing (0 percent, +0.00) adds no line to what a customer reads; the rows still add to the total without it.
       const shown = rows.filter((row, index) => index === 0 || !/^[+-]?0+(\.0+)?$/.test(row.amount));
-      for (const row of shown) { ensure(14); text(row.label.replace(/^(Subtotal|Total) [A-Z]{3}$/, "$1"), PAGE.margin, 9); text(`${group.currency} ${row.amount}`, cols[4].x, 9); y -= 13; }
-      ensure(18); page.drawLine({ start: { x: PAGE.margin, y: y + 8 }, end: { x: PAGE.margin + width, y: y + 8 }, thickness: 0.7, color: grey });
+      // E-15: a preliminary item is detail under its subtotal, indented, in its own currency when it was converted.
+      for (const row of shown) { ensure(14); text(row.label.replace(/^(Subtotal|Total) [A-Z]{3}$/, "$1"), PAGE.margin + (row.kind === "item" ? 12 : 0), 9); text(`${row.currency ?? group.currency} ${row.amount}`, cols[4].x, 9); y -= 13; }
+      // The rule over the 11 pt bold Total line sits ruleOver(11) above its baseline and the line is 4 pt lower than the last row, so the rule is clear of the capitals under it and of the row above.
+      y -= 4; ensure(24); page.drawLine({ start: { x: PAGE.margin, y: y + ruleOver(11) }, end: { x: PAGE.margin + width, y: y + ruleOver(11) }, thickness: 0.7, color: grey });
       text(`Total${severalGroups || group.taxBasis === "unspecified" ? ` (${inBrackets(quoteTaxLabel(group.taxBasis as "inclusive" | "exclusive" | "unspecified", group.taxPercent))})` : ""}`, PAGE.margin, 11, bold); text(`${group.currency} ${group.total}`, cols[4].x, 11, bold); y -= 18;
     }
     for (const line of draft.seal.composed.unconverted) para(`${line.currency} ${line.amount} is shown separately. ${line.reason}`, 9);

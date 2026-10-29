@@ -1,0 +1,412 @@
+{
+  "schema": "xray.d02.rename-reprove/v1",
+  "baseUrl": "http://127.0.0.1:8126/",
+  "startedAt": "2026-10-29T11:55:34.937Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "d03bef030a4b61eb1cad8d3a9577cf176230cdc4",
+    "srcChanges": ""
+  },
+  "fixture": {
+    "path": "proof/growth/2026-10-22-d05-restore-removed-sheets/fixture/Synthetic-D05-Plan.pdf",
+    "bytes": 4299,
+    "sha256": "775fc67cf55e0e43073aa76237a70145403d30cad1e8e3403536f10a18396045",
+    "pages": 3
+  },
+  "input": "Playwright page.mouse, locator clicks and keyboard typing (CDP input, pointerType mouse); the real file chooser",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "before-rename",
+          "pass": true,
+          "row": {
+            "originalPage": "1",
+            "discipline": "Ungrouped",
+            "title": "Sheet 1",
+            "text": "Ungrouped\nSheet 1\nOriginal page 1 · Viewing · 1 saved views\nView page 1\nEdit sheet\nArchive"
+          },
+          "rail": {
+            "text": "01 Sheet 1",
+            "visible": true
+          },
+          "lockedSheets": [
+            0
+          ],
+          "calibrationSheets": [
+            0,
+            1,
+            2
+          ],
+          "runSheets": [
+            0
+          ],
+          "annotationSheets": [
+            0
+          ],
+          "savedViews": 1
+        },
+        {
+          "id": "renamed",
+          "pass": true,
+          "row": {
+            "originalPage": "1",
+            "discipline": "Architecture",
+            "title": "Ground floor plan",
+            "text": "Architecture\nGround floor plan\nOriginal page 1 · Viewing · 1 saved views\nView page 1\nEdit sheet\nArchive"
+          },
+          "rail": {
+            "text": "01 Ground floor plan",
+            "visible": true
+          },
+          "page1": {
+            "pageIndex": 0,
+            "name": "Ground floor plan",
+            "discipline": "Architecture"
+          },
+          "referencesUnchanged": true,
+          "calibrationsSha256": "575578896ecaebd22d562e0c9f78e27f9e7cbcd04e8c0d8277d28f61a566e316",
+          "runsSha256": "96afcf4a03d3904a219661a85e11596f1405a2e44f196e785c9756a786593a67",
+          "annotationsSha256": "d922848b18e8a98773dd15b89c00745316057d38c2f18f6b8c82d1cba4322434",
+          "registerExport": {
+            "format": "xray.sheet-register/v1",
+            "sourceName": "Synthetic-D05-Plan.pdf",
+            "source": {
+              "jobId": "job-fe3bc467-8066-445f-81cf-2c438b9e508d",
+              "documentId": "document-147596e6-c346-4aa5-a8d9-a08aa6c3a894",
+              "sha256": "775fc67cf55e0e43073aa76237a70145403d30cad1e8e3403536f10a18396045",
+              "importedAt": "2026-10-29T11:55:37.512Z",
+              "pageCount": 3
+            },
+            "sheets": [
+              {
+                "order": 1,
+                "originalPage": 1,
+                "name": "Ground floor plan",
+                "discipline": "Architecture",
+                "archived": false,
+                "bookmarks": [
+                  {
+                    "id": "69af2fd8-e3e4-4cee-a999-c159f3cdacc1",
+                    "name": "Check view",
+                    "createdAt": "2026-10-29T11:55:41.077Z",
+                    "zoom": 1,
+                    "aspect": 1.4145309193510462,
+                    "center": {
+                      "x": 0.5,
+                      "y": 0.5
+                    }
+                  }
+                ]
+              },
+              {
+                "order": 2,
+                "originalPage": 2,
+                "name": "Sheet 2",
+                "discipline": null,
+                "archived": false,
+                "bookmarks": []
+              },
+              {
+                "order": 3,
+                "originalPage": 3,
+                "name": "Sheet 3",
+                "discipline": null,
+                "archived": false,
+                "bookmarks": []
+              }
+            ]
+          }
+        },
+        {
+          "id": "evidence-still-usable",
+          "pass": true,
+          "calibrationLocked": true,
+          "savedViewListed": true,
+          "rail": {
+            "text": "01 Ground floor plan",
+            "visible": true
+          }
+        },
+        {
+          "id": "after-reload",
+          "pass": true,
+          "row": {
+            "originalPage": "1",
+            "discipline": "Architecture",
+            "title": "Ground floor plan",
+            "text": "Architecture\nGround floor plan\nOriginal page 1 · Viewing · 1 saved views\nView page 1\nEdit sheet\nArchive"
+          },
+          "rail": {
+            "text": "01 Ground floor plan",
+            "visible": true
+          },
+          "page1": {
+            "pageIndex": 0,
+            "name": "Ground floor plan",
+            "discipline": "Architecture"
+          },
+          "referencesUnchanged": true
+        },
+        {
+          "id": "browser-errors",
+          "pass": true,
+          "count": 0
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800/01-before-rename.png",
+          "label": "Sheet manager before the rename: original page 1 is 'Sheet 1' and carries the page-1 work",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 80031,
+          "sha256": "eeaaffc693dead447e7092c099b8307bea70e2fbf8608a9203792dd378d9cb6a",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/02-renamed.png",
+          "label": "Renamed to 'Ground floor plan', discipline Architecture; still original page 1",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 72920,
+          "sha256": "0a0c14fa4b206ebf8f471eeb6d9fcf79d93ad9a0ecffe40425cfe0f8b93a1002",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/03-measure-after-rename.png",
+          "label": "Measure after the rename: page 1 scale still locked and its saved view listed",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 125626,
+          "sha256": "6fef1e65fb67322ca2406800b7294913cd82b04bc4d051212c84c7c3b2ce83d9",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/04-after-reload.png",
+          "label": "After a reload the name, discipline and original page 1 are kept",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 72750,
+          "sha256": "9e0c5b9d7b8054e11304d8d00b4f440ffe5849da19bbe641e37af22fe05d7eb2",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "before-rename",
+          "pass": true,
+          "row": {
+            "originalPage": "1",
+            "discipline": "Ungrouped",
+            "title": "Sheet 1",
+            "text": "Ungrouped\nSheet 1\nOriginal page 1 · Viewing · 1 saved views\nView page 1\nEdit sheet\nArchive"
+          },
+          "rail": {
+            "text": "01 Sheet 1",
+            "visible": false
+          },
+          "lockedSheets": [
+            0
+          ],
+          "calibrationSheets": [
+            0,
+            1,
+            2
+          ],
+          "runSheets": [
+            0
+          ],
+          "annotationSheets": [
+            0
+          ],
+          "savedViews": 1
+        },
+        {
+          "id": "renamed",
+          "pass": true,
+          "row": {
+            "originalPage": "1",
+            "discipline": "Architecture",
+            "title": "Ground floor plan",
+            "text": "Architecture\nGround floor plan\nOriginal page 1 · Viewing · 1 saved views\nView page 1\nEdit sheet\nArchive"
+          },
+          "rail": {
+            "text": "01 Ground floor plan",
+            "visible": false
+          },
+          "page1": {
+            "pageIndex": 0,
+            "name": "Ground floor plan",
+            "discipline": "Architecture"
+          },
+          "referencesUnchanged": true,
+          "calibrationsSha256": "4ad80b70c143c90dd168ce8a81744314b2052ebf96049a476dcc4bf2a4b6061a",
+          "runsSha256": "f2506f6ec0272e20fa4f0c2350321b51643a741114a51235b98fbd79f567904c",
+          "annotationsSha256": "193868933783d31c21bc9e9be34c6af42597860795e12e07d655f7f9bea249d2",
+          "registerExport": {
+            "format": "xray.sheet-register/v1",
+            "sourceName": "Synthetic-D05-Plan.pdf",
+            "source": {
+              "jobId": "job-123fdf23-20c2-4baf-a5fd-0d6d9acd7b57",
+              "documentId": "document-c5c85483-22f8-41a2-9ec1-d619ed6dbc70",
+              "sha256": "775fc67cf55e0e43073aa76237a70145403d30cad1e8e3403536f10a18396045",
+              "importedAt": "2026-10-29T11:55:50.392Z",
+              "pageCount": 3
+            },
+            "sheets": [
+              {
+                "order": 1,
+                "originalPage": 1,
+                "name": "Ground floor plan",
+                "discipline": "Architecture",
+                "archived": false,
+                "bookmarks": [
+                  {
+                    "id": "37d82993-b329-466e-becb-94ede88e0c64",
+                    "name": "Check view",
+                    "createdAt": "2026-10-29T11:55:54.079Z",
+                    "zoom": 1,
+                    "aspect": 1.4144812846580406,
+                    "center": {
+                      "x": 0.5,
+                      "y": 0.5
+                    }
+                  }
+                ]
+              },
+              {
+                "order": 2,
+                "originalPage": 2,
+                "name": "Sheet 2",
+                "discipline": null,
+                "archived": false,
+                "bookmarks": []
+              },
+              {
+                "order": 3,
+                "originalPage": 3,
+                "name": "Sheet 3",
+                "discipline": null,
+                "archived": false,
+                "bookmarks": []
+              }
+            ]
+          }
+        },
+        {
+          "id": "evidence-still-usable",
+          "pass": true,
+          "calibrationLocked": true,
+          "savedViewListed": true,
+          "rail": {
+            "text": "01 Ground floor plan",
+            "visible": false
+          }
+        },
+        {
+          "id": "after-reload",
+          "pass": true,
+          "row": {
+            "originalPage": "1",
+            "discipline": "Architecture",
+            "title": "Ground floor plan",
+            "text": "Architecture\nGround floor plan\nOriginal page 1 · Viewing · 1 saved views\nView page 1\nEdit sheet\nArchive"
+          },
+          "rail": {
+            "text": "01 Ground floor plan",
+            "visible": false
+          },
+          "page1": {
+            "pageIndex": 0,
+            "name": "Ground floor plan",
+            "discipline": "Architecture"
+          },
+          "referencesUnchanged": true
+        },
+        {
+          "id": "browser-errors",
+          "pass": true,
+          "count": 0
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112/01-before-rename.png",
+          "label": "Sheet manager before the rename: original page 1 is 'Sheet 1' and carries the page-1 work",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 92923,
+          "sha256": "298bd3ec31ddcf2405cf2d223e51988fad2198383d648d36205515a9b1d0ca46",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/02-renamed.png",
+          "label": "Renamed to 'Ground floor plan', discipline Architecture; still original page 1",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 92465,
+          "sha256": "3f3d3b926cc93f2ee9975f4bb3afc9e36df04f08a88f625bd52cc05e43f38990",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/03-measure-after-rename.png",
+          "label": "Measure after the rename: page 1 scale still locked and its saved view listed",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 90439,
+          "sha256": "c4a1cf4fe8a8daa1c995620cc15db198a8ca429b57736fb2f83ae9f5313dc594",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/04-after-reload.png",
+          "label": "After a reload the name, discipline and original page 1 are kept",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 93070,
+          "sha256": "bab41b2f6fbd350921a97aff3473dbc3b06aca8252e810f5521ee938e6454691",
+          "width": 834,
+          "height": 1112
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "finishedAt": "2026-10-29T11:56:01.519Z"
+}

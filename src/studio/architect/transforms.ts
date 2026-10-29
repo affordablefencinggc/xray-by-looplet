@@ -1,0 +1,359 @@
+import { uuid, type ArchitectProject, type Point } from "./model.ts";
+import { anchorAt, type AnchorRef } from "./dimensionAnchors.ts";
+import { rooms } from "./geometry.ts";
+import { SECTION_ID, entityLabel, kindIndex } from "./selection.ts";
+
+/**
+ * C-08: move, rotate, scale and copy. Each is built as a draft of the whole design (the design given is never changed), so the same preview, refusal and single undo as every other batch edit apply
+ * (batchEdit.ts previewDraft). The ids of what is moved, rotated or scaled are kept; a copy is new objects with new ids.
+ *
+ * What goes with what: a wall takes the doors and windows it hosts and the dimensions it hosts (they are stored against the wall, so they follow without being touched); a door, a window or a hosted
+ * dimension selected without its wall stays where it is and is named in a note. Angles are in degrees from the X axis toward +Y, the same sense polar entry uses (precision.ts), which is clockwise
+ * on the plan. Scaling changes where things are, not what they are: wall thickness, opening sizes and dimension offsets stay as they are, a circle or curve's radius is scaled, and a door or window
+ * keeps its place along a wall in proportion to the wall's new length. Positions are kept to a millionth of a millimetre, which removes the noise of a rotation (a 90 degree turn of a 4000 mm wall
+ * is exactly 4000, not 3999.9999999999995) without moving anything by a visible amount.
+ */
+export type Transform =
+  | { kind: "move"; dx: number; dy: number }
+  | { kind: "rotate"; about: Point; degrees: number }
+  | { kind: "scale"; about: Point; factor: number };
+
+/** How many copies, and where: a row of copies at equal steps, a rectangular array (the original is one corner), or copies turned about a point. */
+export type CopyPlan =
+  | { kind: "line"; dx: number; dy: number; copies: number }
+  | { kind: "grid"; dx: number; dy: number; columns: number; rows: number }
+  | { kind: "around"; about: Point; copies: number; degrees: number };
+
+/** The draft, what to tell the person, why the request is refused (null when it is not), and the new objects a copy made (the objects that correspond to the ones selected). */
+export type TransformResult = { draft: ArchitectProject; notes: string[]; refusal: string | null; created: string[] };
+
+export const MAX_COPIES = 100;
+const LIMIT = 1_000_000;
+const r6 = (value: number) => Math.round(value * 1e6) / 1e6;
+const refsOf = (d: object) => d as { aRef?: AnchorRef; bRef?: AnchorRef };
+
+/** Cosine and sine of an angle in degrees, exact for the quarter turns. */
+function turn(degrees: number): [number, number] {
+  const k = ((degrees % 360) + 360) % 360;
+  if (k === 0) return [1, 0];
+  if (k === 90) return [0, 1];
+  if (k === 180) return [-1, 0];
+  if (k === 270) return [0, -1];
+  const a = (degrees * Math.PI) / 180;
+  return [Math.cos(a), Math.sin(a)];
+}
+
+function mapper(t: Transform): (pt: Point) => Point {
+  if (t.kind === "move") return (pt) => [r6(pt[0] + t.dx), r6(pt[1] + t.dy)];
+  if (t.kind === "scale") return (pt) => [r6(t.about[0] + (pt[0] - t.about[0]) * t.factor), r6(t.about[1] + (pt[1] - t.about[1]) * t.factor)];
+  const [cos, sin] = turn(t.degrees);
+  return (pt) => {
+    const x = pt[0] - t.about[0], y = pt[1] - t.about[1];
+    return [r6(t.about[0] + x * cos - y * sin), r6(t.about[1] + x * sin + y * cos)];
+  };
+}
+
+/** Why a request is not a request at all, in words, or null. */
+export function checkTransform(t: Transform): string | null {
+  const finite = (...values: number[]) => values.every((v) => Number.isFinite(v));
+  if (t.kind === "move") {
+    if (!finite(t.dx, t.dy)) return "Give the move as two numbers, in millimetres.";
+    if (Math.abs(t.dx) > LIMIT || Math.abs(t.dy) > LIMIT) return "A move can be at most 1,000,000 mm in each direction.";
+    if (t.dx === 0 && t.dy === 0) return "A move of 0, 0 changes nothing.";
+  } else if (t.kind === "rotate") {
+    if (!finite(t.degrees, ...t.about)) return "Give the angle in degrees and the point to turn about.";
+    if (Math.abs(t.degrees) > 3600) return "Give an angle between -3600 and 3600 degrees.";
+    if (turn(t.degrees)[0] === 1) return "A turn of 0 degrees (or a whole number of full turns) changes nothing.";
+  } else {
+    if (!finite(t.factor, ...t.about)) return "Give the scale factor and the base point as numbers.";
+    if (t.factor <= 0) return "A scale factor must be greater than 0.";
+    if (t.factor > 1000) return "A scale factor can be at most 1000.";
+    if (t.factor === 1) return "A scale factor of 1 changes nothing.";
+  }
+  return null;
+}
+
+export function checkCopyPlan(plan: CopyPlan): string | null {
+  const whole = (value: number, low: number, high: number) => Number.isInteger(value) && value >= low && value <= high;
+  if (plan.kind === "line") {
+    if (!Number.isFinite(plan.dx) || !Number.isFinite(plan.dy)) return "Give the step between copies as two numbers, in millimetres.";
+    if (plan.dx === 0 && plan.dy === 0) return "A step of 0, 0 would put every copy on top of the original.";
+    if (Math.abs(plan.dx) > LIMIT || Math.abs(plan.dy) > LIMIT) return "A step can be at most 1,000,000 mm in each direction.";
+    if (!whole(plan.copies, 1, MAX_COPIES)) return `Give a whole number of copies from 1 to ${MAX_COPIES}.`;
+  } else if (plan.kind === "grid") {
+    if (!Number.isFinite(plan.dx) || !Number.isFinite(plan.dy)) return "Give the spacing as two numbers, in millimetres.";
+    if (!whole(plan.columns, 1, MAX_COPIES) || !whole(plan.rows, 1, MAX_COPIES)) return `Give whole numbers of columns and rows from 1 to ${MAX_COPIES}.`;
+    if (plan.columns * plan.rows < 2) return "An array of one column and one row has no copies.";
+    if (plan.columns * plan.rows - 1 > MAX_COPIES) return `That array makes ${plan.columns * plan.rows - 1} copies; the most at a time is ${MAX_COPIES}.`;
+    if ((plan.columns > 1 && plan.dx === 0) || (plan.rows > 1 && plan.dy === 0)) return "A spacing of 0 would put copies on top of each other.";
+    if (Math.abs(plan.dx) > LIMIT || Math.abs(plan.dy) > LIMIT) return "A spacing can be at most 1,000,000 mm.";
+  } else {
+    if (!Number.isFinite(plan.degrees) || !plan.about.every((v) => Number.isFinite(v))) return "Give the angle between copies and the point to turn about.";
+    if (turn(plan.degrees)[0] === 1) return "A step of 0 degrees would put every copy on top of the original.";
+    if (!whole(plan.copies, 1, MAX_COPIES)) return `Give a whole number of copies from 1 to ${MAX_COPIES}.`;
+  }
+  return null;
+}
+
+type Sorted = { chosen: Set<string>; wallIds: Set<string>; notes: string[]; moving: Set<string> };
+
+/**
+ * Who goes. Everything selected goes, except what cannot go on its own: a door, a window or a hosted dimension whose wall is not selected, the section line when copying, and a dimension that follows an
+ * element that is not going. The ones that stay are named in notes. A wall carries its openings and hosted dimensions without their being selected.
+ */
+function sort(p: ArchitectProject, ids: readonly string[], forCopy: boolean): Sorted {
+  const kinds = kindIndex(p), chosen = new Set(ids.filter((id) => kinds.has(id)));
+  const wallIds = new Set(p.walls.filter((w) => chosen.has(w.id)).map((w) => w.id));
+  const notes: string[] = [], moving = new Set<string>();
+  const wallName = (id: string) => p.walls.find((w) => w.id === id)?.name ?? "its wall";
+  for (const id of chosen) {
+    const kind = kinds.get(id)!;
+    if (kind === "opening") {
+      const o = p.openings.find((o) => o.id === id)!;
+      if (wallIds.has(o.wallId)) continue;
+      notes.push(`${entityLabel(p, id)} ${forCopy ? "is copied" : "moves"} with its wall, ${wallName(o.wallId)}, which is not selected, so it ${forCopy ? "was not copied" : "stays where it is"}.`);
+    } else if (kind === "dimension") {
+      const d = p.dimensions.find((d) => d.id === id)!;
+      if (wallIds.has(d.wallId)) continue;
+      notes.push(`${entityLabel(p, id)} ${forCopy ? "is copied" : "moves"} with its wall, ${wallName(d.wallId)}, which is not selected, so it ${forCopy ? "was not copied" : "stays where it is"}.`);
+    } else if (kind === "section" && forCopy) {
+      notes.push("The section line was not copied: a design has one.");
+    } else moving.add(id);
+  }
+  if (!forCopy)
+    for (const d of p.freeDimensions ?? []) {
+      if (!moving.has(d.id)) continue;
+      const stuck = [refsOf(d).aRef, refsOf(d).bRef].find((ref) => ref && !moving.has(ref.id));
+      if (stuck) {
+        moving.delete(d.id);
+        notes.push(`${entityLabel(p, d.id)} follows ${entityLabel(p, stuck.id)}, which is not selected, so it stays where it is. Select that too, or stop the dimension following it.`);
+      }
+    }
+  return { chosen, wallIds, notes, moving };
+}
+
+const empty = (p: ArchitectProject, notes: string[], refusal: string): TransformResult => ({ draft: structuredClone(p), notes, refusal, created: [] });
+
+/**
+ * The notes that tell which dimensions stay where they are although what they measure moved: a free dimension that was picked on the end of a moving element but is not attached to it (it was drawn
+ * before dimensions could follow, or its point was typed) is fixed numbers, so it keeps its place and its reading.
+ */
+function looseDimensionNotes(p: ArchitectProject, moving: ReadonlySet<string>): string[] {
+  const notes: string[] = [];
+  for (const d of p.freeDimensions ?? []) {
+    if (moving.has(d.id)) continue;
+    for (const [end, ref] of [[d.a, refsOf(d).aRef], [d.b, refsOf(d).bRef]] as const) {
+      const hit = ref ? null : anchorAt(p, d.levelId, end);
+      if (hit && moving.has(hit.id)) {
+        notes.push(`${entityLabel(p, d.id)} is not attached to ${entityLabel(p, hit.id)} and stays where it is.`);
+        break;
+      }
+    }
+  }
+  return notes;
+}
+
+/**
+ * What the closed rooms of the levels the walls are on were before and are after: a move that opens a corner takes the room's name and area off the plan, and the person should hear it before applying.
+ * Moving every wall of a room together, or turning them, changes no room; only the number of closed rooms or their areas count.
+ */
+function roomNotes(p: ArchitectProject, q: ArchitectProject, levelIds: Iterable<string>): string[] {
+  const notes: string[] = [], areas = (list: { areaM2: number }[]) => list.map((r) => r.areaM2.toFixed(3)).sort().join("|");
+  for (const levelId of new Set(levelIds)) {
+    try {
+      const before = rooms(p, levelId), after = rooms(q, levelId), name = p.levels.find((l) => l.id === levelId)?.name ?? "this level";
+      if (before.length !== after.length) notes.push(`The closed rooms on ${name} change: ${before.length} before, ${after.length} after.`);
+      else if (areas(before) !== areas(after)) notes.push(`The areas of the closed rooms on ${name} change.`);
+    } catch { /* a draft the design will refuse is told so by its own refusal */ }
+  }
+  return notes;
+}
+
+/** A draft of the design with the selected objects moved, turned or scaled. */
+export function transformSelection(p: ArchitectProject, ids: readonly string[], t: Transform): TransformResult {
+  const wrong = checkTransform(t);
+  if (wrong) return empty(p, [], wrong);
+  const { wallIds, notes, moving } = sort(p, ids, false);
+  if (!moving.size) return empty(p, notes, notes.length ? "Nothing selected can be changed on its own. Select the wall that carries it as well." : "Nothing is selected that can be changed. Select something first.");
+  const q = structuredClone(p), at = mapper(t), radians = t.kind === "rotate" ? (t.degrees * Math.PI) / 180 : 0;
+  const take = (id: string) => moving.has(id);
+  for (const w of q.walls) {
+    if (!take(w.id)) continue;
+    w.a = at(w.a);
+    w.b = at(w.b);
+    if (t.kind === "scale") for (const o of q.openings) if (o.wallId === w.id) o.offset = r6(o.offset * t.factor);
+  }
+  for (const s of [...q.slabs, ...q.roofs]) if (take(s.id)) s.points = s.points.map(at);
+  for (const l of q.lines) if (take(l.id)) { l.a = at(l.a); l.b = at(l.b); }
+  for (const c of q.circles) if (take(c.id)) { c.center = at(c.center); if (t.kind === "scale") c.radius = r6(c.radius * t.factor); }
+  for (const a of q.arcs) {
+    if (!take(a.id)) continue;
+    a.center = at(a.center);
+    if (t.kind === "scale") a.radius = r6(a.radius * t.factor);
+    if (t.kind === "rotate") { a.startAngle += radians; a.endAngle += radians; }
+  }
+  for (const r of q.roomTags) if (take(r.id)) r.point = at(r.point);
+  for (const d of q.freeDimensions ?? []) if (take(d.id)) { d.a = at(d.a); d.b = at(d.b); }
+  if (take(SECTION_ID)) q.section = { a: at(q.section.a), b: at(q.section.b) };
+  const turned = t.kind === "rotate" ? ((t.degrees % 360) + 360) % 360 : 0;
+  for (const g of q.grids) {
+    if (!take(g.id)) continue;
+    const axis = g.axis === "x" ? 0 : 1;
+    if (t.kind === "move") g.position = r6(g.position + (axis === 0 ? t.dx : t.dy));
+    else if (t.kind === "scale") g.position = r6(t.about[axis] + (g.position - t.about[axis]) * t.factor);
+    else if (turned === 180) g.position = r6(2 * t.about[axis] - g.position);
+    else notes.push(`${entityLabel(p, g.id)} stays square to the sheet, so it was not turned. Grid lines turn only by a half turn.`);
+  }
+  if (t.kind === "rotate" || t.kind === "scale") {
+    const carried = q.openings.filter((o) => wallIds.has(o.wallId) && moving.has(o.wallId)).length, one = carried === 1;
+    if (carried && t.kind === "scale") notes.push(`${carried} ${one ? "door or window hosted by the walls keeps its size and its" : "doors and windows hosted by the walls keep their sizes and their"} place along the wall in proportion.`);
+    else if (carried) notes.push(`${carried} ${one ? "door or window hosted by the walls turns" : "doors and windows hosted by the walls turn"} with them.`);
+  }
+  notes.push(...looseDimensionNotes(p, moving), ...roomNotes(p, q, p.walls.filter((w) => moving.has(w.id)).map((w) => w.levelId)));
+  return { draft: q, notes, refusal: null, created: [] };
+}
+
+const sameCase = (value: string) => value.toLowerCase();
+/** The first name not taken that carries on from this one: "Wall 3" becomes "Wall 7" when 4 to 6 are taken, "D01" becomes "D02", a name with no number gets " 2". */
+function nextName(taken: Set<string>, name: string, max: number, fold = false): string {
+  const has = (candidate: string) => taken.has(fold ? sameCase(candidate) : candidate);
+  const m = name.match(/^(.*?)(\d+)$/), base = m ? m[1] : name + " ", width = m ? m[2].length : 0;
+  const start = m ? Number(m[2]) + 1 : 2;
+  for (let n = start; n < start + 10_000; n++) {
+    const candidate = (base + (width ? String(n).padStart(width, "0") : String(n))).slice(0, max);
+    if (!has(candidate)) return candidate;
+  }
+  return uuid().slice(0, Math.min(8, max));
+}
+const nextGridLabel = (taken: Set<string>, label: string) => {
+  if (/^[A-Z]$/.test(label)) for (let code = label.charCodeAt(0) + 1; code <= 90; code++) if (!taken.has(String.fromCharCode(code))) return String.fromCharCode(code);
+  return nextName(taken, label, 20);
+};
+
+/** One set of copies, each placed by `at`. Returns the new objects that correspond to the selected ones. */
+function copyOnce(q: ArchitectProject, p: ArchitectProject, sorted: Sorted, at: (pt: Point) => Point, radians: number, notes: Set<string>): string[] {
+  const { moving } = sorted, made = new Map<string, string>(), created: string[] = [];
+  const names = new Set([...q.walls.map((w) => w.name), ...q.slabs.map((s) => s.name), ...q.roofs.map((r) => r.name)]);
+  const tags = new Set(q.openings.map((o) => sameCase(o.tag))), labels = new Set(q.grids.map((g) => g.label));
+  const fresh = <T extends { id: string; revision: number }>(item: T): T => { const copy = structuredClone(item); copy.id = uuid(); copy.revision = 1; made.set(item.id, copy.id); return copy; };
+  const forget = (item: { lifecycle?: unknown; repairBasis?: unknown; demolitionDisposition?: unknown }) => {
+    if (item.lifecycle || item.repairBasis || item.demolitionDisposition) notes.add("Copies start as new work: an existing, demolished or repaired status is not copied.");
+    delete item.lifecycle;
+    delete item.repairBasis;
+    delete item.demolitionDisposition;
+  };
+  for (const w of p.walls) {
+    if (!moving.has(w.id)) continue;
+    const copy = fresh(w);
+    forget(copy);
+    copy.name = nextName(names, w.name, 120);
+    names.add(copy.name);
+    copy.a = at(w.a);
+    copy.b = at(w.b);
+    copy.layers = copy.layers.map((layer) => ({ ...layer, id: uuid() }));
+    q.walls.push(copy);
+    created.push(copy.id);
+  }
+  for (const o of p.openings) {
+    const host = made.get(o.wallId);
+    if (!host) continue;
+    const copy = fresh(o);
+    forget(copy);
+    copy.wallId = host;
+    copy.tag = nextName(tags, o.tag, 30, true);
+    tags.add(sameCase(copy.tag));
+    q.openings.push(copy);
+  }
+  for (const d of p.dimensions) {
+    const host = made.get(d.wallId);
+    if (!host) continue;
+    const copy = fresh(d);
+    copy.wallId = host;
+    q.dimensions.push(copy);
+  }
+  for (const key of ["slabs", "roofs"] as const)
+    for (const s of p[key]) {
+      if (!moving.has(s.id)) continue;
+      const copy = fresh(s);
+      forget(copy);
+      copy.name = nextName(names, s.name, 120);
+      names.add(copy.name);
+      copy.points = s.points.map(at);
+      (q[key] as (typeof copy)[]).push(copy);
+      created.push(copy.id);
+    }
+  for (const l of p.lines) if (moving.has(l.id)) { const copy = fresh(l); copy.a = at(l.a); copy.b = at(l.b); q.lines.push(copy); created.push(copy.id); }
+  for (const c of p.circles) if (moving.has(c.id)) { const copy = fresh(c); copy.center = at(c.center); q.circles.push(copy); created.push(copy.id); }
+  for (const a of p.arcs) if (moving.has(a.id)) { const copy = fresh(a); copy.center = at(a.center); copy.startAngle = a.startAngle + radians; copy.endAngle = a.endAngle + radians; q.arcs.push(copy); created.push(copy.id); }
+  for (const r of p.roomTags) if (moving.has(r.id)) { const copy = fresh(r); copy.point = at(r.point); q.roomTags.push(copy); created.push(copy.id); }
+  for (const g of p.grids) {
+    if (!moving.has(g.id)) continue;
+    if (Math.abs(Math.sin(radians)) > 1e-9) { notes.add(`${entityLabel(p, g.id)} stays square to the sheet, so it was not copied by a turn. Grid lines turn only by a half turn.`); continue; }
+    const copy = fresh(g), probe = at(g.axis === "x" ? [g.position, 0] : [0, g.position]);
+    copy.position = r6(probe[g.axis === "x" ? 0 : 1]);
+    copy.label = nextGridLabel(labels, g.label);
+    labels.add(copy.label);
+    q.grids.push(copy);
+    created.push(copy.id);
+  }
+  for (const d of p.freeDimensions ?? []) {
+    if (!moving.has(d.id)) continue;
+    const copy = fresh(d);
+    copy.a = at(d.a);
+    copy.b = at(d.b);
+    for (const key of ["aRef", "bRef"] as const) {
+      const ref = refsOf(copy)[key];
+      if (!ref) continue;
+      const mapped = made.get(ref.id);
+      if (mapped) ref.id = mapped;
+      else { delete refsOf(copy)[key]; notes.add(`${entityLabel(p, d.id)} was copied as fixed points, because the element it follows was not copied.`); }
+    }
+    q.freeDimensions = [...(q.freeDimensions ?? []), copy];
+    created.push(copy.id);
+  }
+  return created;
+}
+
+/** A draft of the design with copies of the selected objects, placed by the plan. The originals are not touched; every copy has new ids. */
+export function copySelection(p: ArchitectProject, ids: readonly string[], plan: CopyPlan): TransformResult {
+  const wrong = checkCopyPlan(plan);
+  if (wrong) return empty(p, [], wrong);
+  const sorted = sort(p, ids, true);
+  if (!sorted.moving.size) return empty(p, sorted.notes, sorted.notes.length ? "Nothing selected can be copied on its own. Select the wall that carries it as well." : "Nothing is selected that can be copied. Select something first.");
+  const q = structuredClone(p), extra = new Set<string>(), created: string[] = [];
+  const places: Transform[] = [];
+  if (plan.kind === "line") for (let k = 1; k <= plan.copies; k++) places.push({ kind: "move", dx: plan.dx * k, dy: plan.dy * k });
+  else if (plan.kind === "grid") { for (let row = 0; row < plan.rows; row++) for (let column = 0; column < plan.columns; column++) if (row || column) places.push({ kind: "move", dx: plan.dx * column, dy: plan.dy * row }); }
+  else for (let k = 1; k <= plan.copies; k++) places.push({ kind: "rotate", about: plan.about, degrees: plan.degrees * k });
+  for (const place of places) created.push(...copyOnce(q, p, sorted, mapper(place), place.kind === "rotate" ? (place.degrees * Math.PI) / 180 : 0, extra));
+  if (!created.length) return empty(p, [...sorted.notes, ...extra], "Nothing selected could be copied: " + ([...extra].join(" ") || "no object of the selection can be copied."));
+  return { draft: q, notes: [...sorted.notes, ...extra, ...roomNotes(p, q, p.walls.filter((w) => sorted.moving.has(w.id)).map((w) => w.levelId))], refusal: null, created };
+}
+
+/** The centre of the box that holds the selected objects, or null when none of them has a position (the default point to turn or scale about). */
+export function selectionCentre(p: ArchitectProject, ids: readonly string[]): Point | null {
+  const kinds = kindIndex(p), chosen = new Set(ids.filter((id) => kinds.has(id))), points: Point[] = [];
+  for (const w of p.walls) if (chosen.has(w.id)) points.push(w.a, w.b);
+  for (const s of [...p.slabs, ...p.roofs]) if (chosen.has(s.id)) points.push(...s.points);
+  for (const l of p.lines) if (chosen.has(l.id)) points.push(l.a, l.b);
+  for (const c of [...p.circles, ...p.arcs]) if (chosen.has(c.id)) points.push([c.center[0] - c.radius, c.center[1] - c.radius], [c.center[0] + c.radius, c.center[1] + c.radius]);
+  for (const r of p.roomTags) if (chosen.has(r.id)) points.push(r.point);
+  for (const d of p.freeDimensions ?? []) if (chosen.has(d.id)) points.push(d.a, d.b);
+  if (chosen.has(SECTION_ID)) points.push(p.section.a, p.section.b);
+  if (!points.length) return null;
+  const xs = points.map((pt) => pt[0]), ys = points.map((pt) => pt[1]);
+  return [r6((Math.min(...xs) + Math.max(...xs)) / 2), r6((Math.min(...ys) + Math.max(...ys)) / 2)];
+}
+
+const shownNumber = (value: number) => String(Math.round(value * 1000) / 1000);
+/** "Move 3 walls and 2 lines by 500, 0 mm". */
+export function describeTransform(what: string, t: Transform): string {
+  if (t.kind === "move") return `Move ${what} by ${shownNumber(t.dx)}, ${shownNumber(t.dy)} mm`;
+  if (t.kind === "rotate") return `Rotate ${what} by ${shownNumber(t.degrees)} degrees about ${shownNumber(t.about[0])}, ${shownNumber(t.about[1])}`;
+  return `Scale ${what} by ${shownNumber(t.factor)} about ${shownNumber(t.about[0])}, ${shownNumber(t.about[1])}`;
+}
+export function describeCopy(what: string, plan: CopyPlan): string {
+  if (plan.kind === "line") return `Copy ${what} ${plan.copies} ${plan.copies === 1 ? "time" : "times"}, ${shownNumber(plan.dx)}, ${shownNumber(plan.dy)} mm apart`;
+  if (plan.kind === "grid") return `Copy ${what} into ${plan.columns} columns by ${plan.rows} rows, ${shownNumber(plan.dx)} by ${shownNumber(plan.dy)} mm apart`;
+  return `Copy ${what} ${plan.copies} ${plan.copies === 1 ? "time" : "times"} round ${shownNumber(plan.about[0])}, ${shownNumber(plan.about[1])}, ${shownNumber(plan.degrees)} degrees apart`;
+}

@@ -1,24 +1,20 @@
 2026-10-22-x14-integration-health H0 typecheck and build
-captured: 2026-10-22T05:30:37.431Z
-source.commit: 04af0a58832d25c1a127f29ffaeda7c64961b5ac
-source.subject: fix(assistant): a retried message cannot replay a tool call from an earlier message (X-14)
+captured: 2026-10-29T12:07:03.980Z
+source.commit: e2d6ca2e154fa1f6f6d4baae08a2eb29ee11f3cf
+source.subject: proof(pricing-rows): the focused suites of X-07 X-11 X-12 X-14 include their new test files (layoutDiff, capBound, rejectionJournal, replayGuard)
 source.changes: (clean)
 $ npm run typecheck
-started: 2026-10-22T05:29:52.729Z
-finished: 2026-10-22T05:30:16.774Z
+started: 2026-10-29T12:05:14.065Z
+finished: 2026-10-29T12:06:08.440Z
 exit: 0
 
 
 
 $ vite build (no db:migrate)
-started: 2026-10-22T05:30:16.774Z
-finished: 2026-10-22T05:30:21.263Z
+started: 2026-10-29T12:06:08.440Z
+finished: 2026-10-29T12:06:16.189Z
 exit: 0
 
-[90m[[90mnitro[90m][39m [32m✔[39m You can deploy this build using [36mnpx nitro deploy --prebuilt[39m
-[build-resources] Local Windows build: below-normal priority; Rayon workers=6.
-(node:61020) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
-(Use `node --trace-deprecation ...` to show where the warning was created)
 [33m[33m[INEFFECTIVE_DYNAMIC_IMPORT] [0mnode_modules/three/examples/jsm/loaders/GLTFLoader.js is dynamically imported by src/studio/SiteImport.tsx but also statically imported by src/studio/FirstPersonArm.ts, dynamic import will not move module into another chunk.
 [39m
 [33m[plugin builtin:vite-reporter] 
@@ -26,4 +22,8 @@ exit: 0
 - Using dynamic import() to code-split the application
 - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
 - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+[33m[33m[INEFFECTIVE_DYNAMIC_IMPORT] [0msrc/studio/assistant/workPacketStore.ts is dynamically imported by src/studio/assistant/rejectionJournal.ts but also statically imported by src/studio/assistant/WorkPacketPanel.tsx, src/studio/assistant/appTools.ts, src/studio/assistant/useAssistantChat.ts, src/studio/assistant/workPacketRuntime.ts, dynamic import will not move module into another chunk.
+[39m
+[33m[33m[INEFFECTIVE_DYNAMIC_IMPORT] [0msrc/studio/assistant/workPacketStore.ts is dynamically imported by src/studio/assistant/rejectionJournal.ts but also statically imported by src/studio/assistant/WorkPacketPanel.tsx, src/studio/assistant/appTools.ts, src/studio/assistant/useAssistantChat.ts, src/studio/assistant/workPacketRuntime.ts, dynamic import will not move module into another chunk.
+[39m
 
