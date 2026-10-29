@@ -1,0 +1,17 @@
+Small-fixes merged-tip verification: PASS
+Source under test: 96104fb3fff60265a4c282c17e04522c325eeb8a; latest integration: 07a71cc8db27767c271dc31b47a77cfc414f8853; N-04 parent preserved: 417a5dc215fa0bc31bbb32a88f27c89a9cadd5c0.
+N-03: H0 expected red; historical H1 green; merged-tip H1 green at 1280x800 and 834x1112 (11 checks, 7 post-merge captures).
+N-09: H0 tests/browser expected red; historical H1 green; merged-tip H1 green at 1280x800 and 834x1112 (12 checks, 5 post-merge captures).
+Merged-tip gates: 5,336 passed, 1 skipped, 0 failed; npx tsc --noEmit exit 0; 45 ticked rows current, 0 expired.
+PASS N-04 parent is preserved, integration 07a71 is merged, integration added no electrical source changes, and this branch did not edit the register
+PASS N-03 historical expected-red and green proofs remain correctly pinned
+PASS N-09 historical test-first red and browser red/green proofs remain correctly pinned
+PASS N-03 green proof passes on the exact merged source at the requested sizes
+PASS N-09 green proof passes on the exact merged source at the requested sizes
+PASS all 36 committed H0/H1 and post-merge browser captures match their recorded sizes and SHA-256 hashes
+PASS complete source test suite passes after the integration merge
+PASS real TypeScript check passes after the integration merge
+PASS proof expiry has no expired ticked row after the integration merge
+PASS the local browser-test server was stopped and the port was checked
+PASS delivery note states partial rows, review-pending status and scope limits
+The delivery branch has no register edit relative to integration. N-03 and N-09 remain partial.
