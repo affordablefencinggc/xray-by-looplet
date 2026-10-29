@@ -99,7 +99,7 @@ async function runOne(browser, spec) {
     && /^If this is a scanned sheet stretched across or down, the two references give separate scales: across 1 unit = 0\.025 m, down 1 unit = 0\.024272 m \(3% apart\)\.$/.test(offer));
   const lockScale = panel.getByRole("button", { name: "Lock scale", exact: true });
   check("one-scale-not-lockable-while-they-conflict", { lockScaleDisabled: await lockScale.isDisabled() }, await lockScale.isDisabled());
-  await shot("02-conflict-offer.png", "The second reference (5 m over 206 pt) conflicts by 3%; the panel names both scales and offers Lock with separate scales across and down", panel.locator(".calibration-conflict"));
+  await shot("02-conflict-offer.png", "The second reference (5 m over 206 pt) conflicts by 3%; the panel names both scales and offers Lock with separate scales across and down", panel.locator(".calibration-conflict", { has: page.locator(".calibration-axes-offer") }));
 
   // 3. The person chooses separate scales.
   await panel.getByRole("button", { name: "Lock with separate scales across and down", exact: true }).click();
