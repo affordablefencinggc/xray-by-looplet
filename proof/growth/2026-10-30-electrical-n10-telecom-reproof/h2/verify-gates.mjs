@@ -7,6 +7,7 @@ const root = process.cwd();
 const pkg = resolve(root, "proof/growth/2026-10-30-electrical-n10-telecom-reproof");
 const pin = "b614b730c6094de2b12fa9868b89c87b63eecc19";
 const branch = "feature/electrical-n10-telecom-reproof";
+const deliveryNote = "codex-work/deliveries/feature-electrical-n10-telecom-reproof.md";
 const h2 = resolve(pkg, "h2");
 const read = path => readFileSync(resolve(h2, path), "utf8");
 const json = path => JSON.parse(read(path));
@@ -14,15 +15,19 @@ const exit = path => Number(read(path));
 
 assert.equal(execFileSync("git", ["branch", "--show-current"], { cwd: root, encoding: "utf8" }).trim(), branch);
 assert.equal(execFileSync("git", ["merge-base", "HEAD", pin], { cwd: root, encoding: "utf8" }).trim(), pin);
-const changed = execFileSync("git", ["diff", "--name-only", pin, "HEAD"], { cwd: root, encoding: "utf8" })
+const committedPaths = execFileSync("git", ["diff", "--name-only", pin, "HEAD"], { cwd: root, encoding: "utf8" })
   .trim().split(/\r?\n/).filter(Boolean);
-assert.ok(changed.length > 0);
-assert.ok(changed.every(path => path.startsWith("proof/growth/2026-10-30-electrical-n10-telecom-reproof/")),
-  "Branch changes must remain inside this proof package.");
 const working = execFileSync("git", ["status", "--porcelain=v1", "--untracked-files=all"], { cwd: root, encoding: "utf8" })
-  .trim().split(/\r?\n/).filter(Boolean);
-assert.ok(working.every(line => line.includes("proof/growth/2026-10-30-electrical-n10-telecom-reproof/")),
-  "Only H2 evidence may be uncommitted.");
+  .split(/\r?\n/).filter(line => line.trim().length > 0);
+const workingPaths = working.map(line => line.slice(3).replaceAll("\\", "/"));
+const changed = [...new Set([...committedPaths, ...workingPaths])].sort();
+assert.ok(changed.length > 0);
+const inProofPackage = path => path.startsWith("proof/growth/2026-10-30-electrical-n10-telecom-reproof/");
+assert.ok(changed.every(path => inProofPackage(path) || path === deliveryNote),
+  "Branch changes must remain inside this proof package or its one required delivery note.");
+assert.equal(changed.filter(path => !inProofPackage(path)).filter(path => path !== deliveryNote).length, 0);
+assert.ok(workingPaths.every(path => inProofPackage(path) || path === deliveryNote),
+  "Only N-10 proof or its required delivery note may be uncommitted.");
 
 assert.equal(exit("tsc.exit"), 0);
 assert.equal(read("tsc.command.txt"), "npx tsc --noEmit");
@@ -80,7 +85,8 @@ console.log(JSON.stringify({
   verdict: "PASS",
   testedProductPin: pin,
   branchFiles: changed.length,
-  branchFilesOutsideProof: 0,
+  branchFilesOutsideProof: changed.filter(path => !inProofPackage(path)).length,
+  branchFilesOutsideScope: 0,
   sourceTests: { batches: 14, tests: sourceCount, passed: sourcePass, failed: sourceFail, skipped: sourceSkipped },
   planningTests: 70,
   focusedTests: 94,
