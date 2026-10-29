@@ -90,8 +90,9 @@ try {
     await openChecks(page);
     const empty = (await exportsPanel(page).innerText()).replace(/\s+/g, " ");
     assert.match(empty, /Nothing exported yet\./);
-    assert.match(empty, /the architectural design as DXF, DWG or IFC/);
-    found["empty"] = "Nothing exported yet; the text names DXF, DWG and IFC";
+    // Wording since 1d2f3f20 (N-14): the empty list names "architectural design files" instead of DXF, DWG or IFC one by one.
+    assert.match(empty, /the priced worksheet, architectural design files, and electrical summary pages, CSVs and JSON\) are listed here with the revision they were made from\./);
+    found["empty"] = "Nothing exported yet; the text names architectural design files among the exports it will list";
 
     // 2. Export the design as DXF and as IFC with real clicks. DWG is not available in the web build and says why.
     await openArchitect(page, true);
@@ -131,7 +132,7 @@ try {
     list = await rows(page);
     assert.deepEqual(list.map((r) => r.state), ["out-of-date", "out-of-date"]);
     for (const r of list) assert.match(r.text, new RegExp("Out of date: made from architectural design revision " + made[0] + "; it is now revision (\\d+)\\. Export again to get a current copy\\."));
-    assert.match(await exportsPanel(page).innerText(), /2 out of date: the project changed after they were made\./);
+    assert.match(await exportsPanel(page).innerText(), /2 out of date: the source changed after they were made\./);
     await shot(page, vp.name, "03-cad-exports-out-of-date.png", "after a design edit both CAD exports say Out of date with both revisions", '[aria-label="Exports from this project"]');
     found["out of date"] = "both say Out of date after one design edit";
 
