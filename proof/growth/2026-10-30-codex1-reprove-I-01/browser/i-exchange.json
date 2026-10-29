@@ -1,0 +1,686 @@
+{
+  "schema": "xray.i01-i03.independent-readers/v1",
+  "baseUrl": "http://127.0.0.1:8136/",
+  "startedAt": "2026-10-29T20:10:40.519Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "b614b730c6094de2b12fa9868b89c87b63eecc19",
+    "srcChanges": ""
+  },
+  "readers": {
+    "ezdxf": "ezdxf 1.4.4",
+    "web-ifc": "web-ifc IfcAPI2"
+  },
+  "input": "Playwright real mouse clicks on the Export DXF and Export IFC buttons; the downloaded files are read by ezdxf and web-ifc",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "dxf-read-by-ezdxf",
+          "pass": true,
+          "reader": "ezdxf 1.4.4",
+          "dxfversion": "AC1027",
+          "insunits": 4,
+          "layers": [
+            "0",
+            "Defpoints",
+            "LEVEL_Ground"
+          ],
+          "entityTypes": {
+            "LWPOLYLINE": 15,
+            "TEXT": 20,
+            "LINE": 186,
+            "ARC": 2,
+            "CIRCLE": 4
+          },
+          "extents": {
+            "min": [
+              -1160,
+              -7000
+            ],
+            "max": [
+              10000,
+              1160
+            ]
+          },
+          "auditErrors": 0,
+          "roomNames": [
+            "STUDIO",
+            "WORKSHOP"
+          ],
+          "textCount": 20
+        },
+        {
+          "id": "ifc-read-by-web-ifc",
+          "pass": true,
+          "reader": "web-ifc IfcAPI2",
+          "schema": "IFC4",
+          "counts": {
+            "project": 1,
+            "site": 1,
+            "building": 1,
+            "storeys": 1,
+            "walls": 5,
+            "doors": 2,
+            "windows": 1,
+            "slabs": 1,
+            "roofs": 1
+          },
+          "guids": 14,
+          "wallTagsMatch": true
+        },
+        {
+          "id": "no-error-shown",
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800/01-cad-exchange-buttons.png",
+          "label": "The CAD exchange footer with Export DXF and Export IFC",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 144943,
+          "sha256": "3ca40ab99c6d29c5e12fcf098323fdac80001c932c2705dc90d388ccddb4db9c",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/02-after-export.png",
+          "label": "The same footer after both exports completed with no error",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 145534,
+          "sha256": "8d975f49353ecec3784cd4e9daa5e9c50314ddc91707b6da39cc3d6604763e62",
+          "width": 1280,
+          "height": 800
+        }
+      ],
+      "files": [
+        {
+          "file": "runs/desktop-1280x800/architect-design.dxf",
+          "suggested": "architect-design.dxf",
+          "bytes": 30682,
+          "sha256": "abf63f7fabe58e5b7e82c87518c3eeb625693c79f9e8ac30a805c0ca6347b96a"
+        },
+        {
+          "file": "runs/desktop-1280x800/architect-design.ifc",
+          "suggested": "architect-design.ifc",
+          "bytes": 42089,
+          "sha256": "e9d91010f8201e8576d6eb0a0bbbdf314aeaa41154c657afdc2e7245cd8e9b76"
+        }
+      ],
+      "inputEvents": [
+        "pointer: click Export DXF",
+        "keyboard: Tab to Export IFC, Enter to export IFC"
+      ],
+      "designExpected": {
+        "name": "Courtyard studio / demonstration",
+        "walls": 5,
+        "doors": 2,
+        "windows": 1,
+        "slabs": 1,
+        "roofs": 1,
+        "levels": 1,
+        "levelNames": [
+          "Ground"
+        ],
+        "wallEnds": [
+          [
+            0,
+            0
+          ],
+          [
+            9000,
+            0
+          ],
+          [
+            9000,
+            0
+          ],
+          [
+            9000,
+            6000
+          ],
+          [
+            9000,
+            6000
+          ],
+          [
+            0,
+            6000
+          ],
+          [
+            0,
+            6000
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            6000,
+            0
+          ],
+          [
+            6000,
+            6000
+          ]
+        ],
+        "roomNames": [
+          "STUDIO",
+          "WORKSHOP"
+        ]
+      },
+      "dxfRead": {
+        "reader": "ezdxf 1.4.4",
+        "dxfversion": "AC1027",
+        "insunits": 4,
+        "auditErrors": 0,
+        "layers": [
+          "0",
+          "Defpoints",
+          "LEVEL_Ground"
+        ],
+        "entityLayers": [
+          "LEVEL_Ground"
+        ],
+        "entityTypes": {
+          "LWPOLYLINE": 15,
+          "TEXT": 20,
+          "LINE": 186,
+          "ARC": 2,
+          "CIRCLE": 4
+        },
+        "extents": {
+          "min": [
+            -1160,
+            -7000
+          ],
+          "max": [
+            10000,
+            1160
+          ]
+        },
+        "texts": [
+          "Ground slab ",
+          "D01",
+          "W01",
+          "D02",
+          "STUDIO",
+          "34.31 m² | P 23.43 m",
+          "CL 2.700 m",
+          "WORKSHOP",
+          "16.79 m² | P 17.43 m",
+          "CL 2.700 m",
+          "9000",
+          "6000",
+          "9000",
+          "6000",
+          "A",
+          "B",
+          "1",
+          "2",
+          "A",
+          "A"
+        ]
+      }
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "dxf-read-by-ezdxf",
+          "pass": true,
+          "reader": "ezdxf 1.4.4",
+          "dxfversion": "AC1027",
+          "insunits": 4,
+          "layers": [
+            "0",
+            "Defpoints",
+            "LEVEL_Ground"
+          ],
+          "entityTypes": {
+            "LWPOLYLINE": 15,
+            "TEXT": 20,
+            "LINE": 186,
+            "ARC": 2,
+            "CIRCLE": 4
+          },
+          "extents": {
+            "min": [
+              -1160,
+              -7000
+            ],
+            "max": [
+              10000,
+              1160
+            ]
+          },
+          "auditErrors": 0,
+          "roomNames": [
+            "STUDIO",
+            "WORKSHOP"
+          ],
+          "textCount": 20
+        },
+        {
+          "id": "ifc-read-by-web-ifc",
+          "pass": true,
+          "reader": "web-ifc IfcAPI2",
+          "schema": "IFC4",
+          "counts": {
+            "project": 1,
+            "site": 1,
+            "building": 1,
+            "storeys": 1,
+            "walls": 5,
+            "doors": 2,
+            "windows": 1,
+            "slabs": 1,
+            "roofs": 1
+          },
+          "guids": 14,
+          "wallTagsMatch": true
+        },
+        {
+          "id": "no-error-shown",
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112/01-cad-exchange-buttons.png",
+          "label": "The CAD exchange footer with Export DXF and Export IFC",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 135397,
+          "sha256": "a2b27627ef3735c80f50c8da09b900a51626e6c53d89b65219f8dba163a89bec",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/02-after-export.png",
+          "label": "The same footer after both exports completed with no error",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 139419,
+          "sha256": "a5940cb16bd571ec0abce9df8005d9d9b372d3cf473eb9ac2b194f96698b0608",
+          "width": 834,
+          "height": 1112
+        }
+      ],
+      "files": [
+        {
+          "file": "runs/tablet-834x1112/architect-design.dxf",
+          "suggested": "architect-design.dxf",
+          "bytes": 30682,
+          "sha256": "19d206aa76c17130f40e5740e27a0589f47759699f27a4d8edd1834b3e030506"
+        },
+        {
+          "file": "runs/tablet-834x1112/architect-design.ifc",
+          "suggested": "architect-design.ifc",
+          "bytes": 42089,
+          "sha256": "8a4a1b8c1b9b7e7a5a43983f1c62a7916c49eb6fa685008024ec64f5f8b44ad2"
+        }
+      ],
+      "inputEvents": [
+        "pointer: click Export DXF",
+        "keyboard: Tab to Export IFC, Enter to export IFC"
+      ],
+      "designExpected": {
+        "name": "Courtyard studio / demonstration",
+        "walls": 5,
+        "doors": 2,
+        "windows": 1,
+        "slabs": 1,
+        "roofs": 1,
+        "levels": 1,
+        "levelNames": [
+          "Ground"
+        ],
+        "wallEnds": [
+          [
+            0,
+            0
+          ],
+          [
+            9000,
+            0
+          ],
+          [
+            9000,
+            0
+          ],
+          [
+            9000,
+            6000
+          ],
+          [
+            9000,
+            6000
+          ],
+          [
+            0,
+            6000
+          ],
+          [
+            0,
+            6000
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            6000,
+            0
+          ],
+          [
+            6000,
+            6000
+          ]
+        ],
+        "roomNames": [
+          "STUDIO",
+          "WORKSHOP"
+        ]
+      },
+      "dxfRead": {
+        "reader": "ezdxf 1.4.4",
+        "dxfversion": "AC1027",
+        "insunits": 4,
+        "auditErrors": 0,
+        "layers": [
+          "0",
+          "Defpoints",
+          "LEVEL_Ground"
+        ],
+        "entityLayers": [
+          "LEVEL_Ground"
+        ],
+        "entityTypes": {
+          "LWPOLYLINE": 15,
+          "TEXT": 20,
+          "LINE": 186,
+          "ARC": 2,
+          "CIRCLE": 4
+        },
+        "extents": {
+          "min": [
+            -1160,
+            -7000
+          ],
+          "max": [
+            10000,
+            1160
+          ]
+        },
+        "texts": [
+          "Ground slab ",
+          "D01",
+          "W01",
+          "D02",
+          "STUDIO",
+          "34.31 m² | P 23.43 m",
+          "CL 2.700 m",
+          "WORKSHOP",
+          "16.79 m² | P 17.43 m",
+          "CL 2.700 m",
+          "9000",
+          "6000",
+          "9000",
+          "6000",
+          "A",
+          "B",
+          "1",
+          "2",
+          "A",
+          "A"
+        ]
+      }
+    },
+    {
+      "name": "phone-390x844",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "checks": [
+        {
+          "id": "dxf-read-by-ezdxf",
+          "pass": true,
+          "reader": "ezdxf 1.4.4",
+          "dxfversion": "AC1027",
+          "insunits": 4,
+          "layers": [
+            "0",
+            "Defpoints",
+            "LEVEL_Ground"
+          ],
+          "entityTypes": {
+            "LWPOLYLINE": 15,
+            "TEXT": 20,
+            "LINE": 186,
+            "ARC": 2,
+            "CIRCLE": 4
+          },
+          "extents": {
+            "min": [
+              -1160,
+              -7000
+            ],
+            "max": [
+              10000,
+              1160
+            ]
+          },
+          "auditErrors": 0,
+          "roomNames": [
+            "STUDIO",
+            "WORKSHOP"
+          ],
+          "textCount": 20
+        },
+        {
+          "id": "ifc-read-by-web-ifc",
+          "pass": true,
+          "reader": "web-ifc IfcAPI2",
+          "schema": "IFC4",
+          "counts": {
+            "project": 1,
+            "site": 1,
+            "building": 1,
+            "storeys": 1,
+            "walls": 5,
+            "doors": 2,
+            "windows": 1,
+            "slabs": 1,
+            "roofs": 1
+          },
+          "guids": 14,
+          "wallTagsMatch": true
+        },
+        {
+          "id": "no-error-shown",
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/phone-390x844/01-cad-exchange-buttons.png",
+          "label": "The CAD exchange footer with Export DXF and Export IFC",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "bytes": 26656,
+          "sha256": "7fd3b6c516fba3bd969cf715e30fffe0bb296beddfe915d29ad4733d0132f585",
+          "width": 390,
+          "height": 844
+        },
+        {
+          "file": "runs/phone-390x844/02-after-export.png",
+          "label": "The same footer after both exports completed with no error",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "bytes": 34107,
+          "sha256": "8a881fc286d1480d95b58f24d3cf8a6192e9295593c3e2d6c65c60044b328d52",
+          "width": 390,
+          "height": 844
+        }
+      ],
+      "files": [
+        {
+          "file": "runs/phone-390x844/architect-design.dxf",
+          "suggested": "architect-design.dxf",
+          "bytes": 30682,
+          "sha256": "747ee240ff82ccc05a119e56e5a057eb3ce09ce1b4a1c376e3c89df0a3696afd"
+        },
+        {
+          "file": "runs/phone-390x844/architect-design.ifc",
+          "suggested": "architect-design.ifc",
+          "bytes": 42089,
+          "sha256": "8fc297671e28bd680e9180c59b5f9aa273eb0c2f8d6579e0af2935dbe652ae3b"
+        }
+      ],
+      "inputEvents": [
+        "pointer: click Export DXF",
+        "keyboard: Tab to Export IFC, Enter to export IFC"
+      ],
+      "designExpected": {
+        "name": "Courtyard studio / demonstration",
+        "walls": 5,
+        "doors": 2,
+        "windows": 1,
+        "slabs": 1,
+        "roofs": 1,
+        "levels": 1,
+        "levelNames": [
+          "Ground"
+        ],
+        "wallEnds": [
+          [
+            0,
+            0
+          ],
+          [
+            9000,
+            0
+          ],
+          [
+            9000,
+            0
+          ],
+          [
+            9000,
+            6000
+          ],
+          [
+            9000,
+            6000
+          ],
+          [
+            0,
+            6000
+          ],
+          [
+            0,
+            6000
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            6000,
+            0
+          ],
+          [
+            6000,
+            6000
+          ]
+        ],
+        "roomNames": [
+          "STUDIO",
+          "WORKSHOP"
+        ]
+      },
+      "dxfRead": {
+        "reader": "ezdxf 1.4.4",
+        "dxfversion": "AC1027",
+        "insunits": 4,
+        "auditErrors": 0,
+        "layers": [
+          "0",
+          "Defpoints",
+          "LEVEL_Ground"
+        ],
+        "entityLayers": [
+          "LEVEL_Ground"
+        ],
+        "entityTypes": {
+          "LWPOLYLINE": 15,
+          "TEXT": 20,
+          "LINE": 186,
+          "ARC": 2,
+          "CIRCLE": 4
+        },
+        "extents": {
+          "min": [
+            -1160,
+            -7000
+          ],
+          "max": [
+            10000,
+            1160
+          ]
+        },
+        "texts": [
+          "Ground slab ",
+          "D01",
+          "W01",
+          "D02",
+          "STUDIO",
+          "34.31 m² | P 23.43 m",
+          "CL 2.700 m",
+          "WORKSHOP",
+          "16.79 m² | P 17.43 m",
+          "CL 2.700 m",
+          "9000",
+          "6000",
+          "9000",
+          "6000",
+          "A",
+          "B",
+          "1",
+          "2",
+          "A",
+          "A"
+        ]
+      }
+    }
+  ],
+  "browserErrors": [],
+  "finishedAt": "2026-10-29T20:10:56.170Z"
+}
