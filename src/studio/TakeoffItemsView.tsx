@@ -369,7 +369,7 @@ export function TakeoffItemsView(props: TakeoffItemsViewProps) {
         ) : (
           <div className="takeoff-measurements-table-scroll" role="region" aria-label="Measurements table" tabIndex={0}>
             <table className="takeoff-items-table takeoff-measurements-table">
-              <thead><tr>{props.onBulkAssign && <th><span className="sr-only">Choose</span></th>}<th>Measurement</th><th>Sheet</th><th>Calibration</th><th>Quantity</th><th>Item</th><th>Source</th><th>Model parts</th></tr></thead>
+              <thead><tr><th>Measurement</th><th>Sheet</th><th>Calibration</th><th>Quantity</th><th>Item</th><th>Source</th><th>Model parts</th></tr></thead>
               <tbody>
                 {measurements.map((measurement) => {
                   const compatible = items.filter((item) => item.kind === measurement.kind);
@@ -387,9 +387,9 @@ export function TakeoffItemsView(props: TakeoffItemsViewProps) {
                   };
                   return (
                     <tr key={`${measurement.entityType}:${measurement.entityId}`}>
-                      {props.onBulkAssign && <td><input type="checkbox" aria-label={`Choose ${measurement.label}`} checked={liveMeasurements.includes(`${measurement.entityType}:${measurement.entityId}`)}
-                        onChange={(event) => { const key = `${measurement.entityType}:${measurement.entityId}`; setAssignPreview(null); setChosenMeasurements(event.target.checked ? [...liveMeasurements, key] : liveMeasurements.filter((entry) => entry !== key)); }} /></td>}
                       <td>
+                        {props.onBulkAssign && <input type="checkbox" className="takeoff-choose" aria-label={`Choose ${measurement.label}`} checked={liveMeasurements.includes(`${measurement.entityType}:${measurement.entityId}`)}
+                          onChange={(event) => { const key = `${measurement.entityType}:${measurement.entityId}`; setAssignPreview(null); setChosenMeasurements(event.target.checked ? [...liveMeasurements, key] : liveMeasurements.filter((entry) => entry !== key)); }} />}
                         {measurement.label} <small>{ENTITY_LABEL[measurement.entityType]}</small>
                         <span className={`takeoff-origin-badge takeoff-origin-${origin}`} aria-label={`Origin: ${ORIGIN_LABEL[origin]}`} title={ORIGIN_DETAIL[origin]}>
                           {ORIGIN_LABEL[origin]}
