@@ -144,7 +144,8 @@ test("takeoff lengths enter receipts only for source-bound, verified run quantit
 });
 
 test("running, failed and plain-text results are described without dumping the text", () => {
-  assert.deepEqual(describeToolReceipt({ toolName: "save_project", text: "Running save_project…" }), { title: "Saved the project", status: "running", summary: "Working…", detail: null });
+  // A row still running says what it is doing, not that it is done (2026-10-29, with the refused-row title below).
+  assert.deepEqual(describeToolReceipt({ toolName: "save_project", text: "Running save_project…" }), { title: "Save the project", status: "running", summary: "Working…", detail: null });
   const failed = describeToolReceipt({ toolName: "generate_render_visualisation", text: "Rendering is unavailable in this native build; use the web app.", failed: true });
   assert.equal(failed.status, "failed");
   assert.equal(failed.summary, "Rendering is unavailable in this native build; use the web app.");
@@ -208,4 +209,31 @@ test("the plumbing receipt shows the calculation and its headline, and refuses a
   assert.match(summariseReceipt('calculate_draft_plumbing', JSON.stringify({ ...schedule, calculation: 'gas-supply' })), /gas-supply/);
   assert.match(summariseReceipt('calculate_draft_plumbing', JSON.stringify({ ...schedule, verifiedQuoteEligible: true })), /incomplete/);
   assert.match(summariseReceipt('calculate_draft_plumbing', JSON.stringify({ ...schedule, status: 'verified' })), /incomplete/);
+});
+
+// 2026-10-29 (X-14 review): a refused or failed row kept the done title ("Imported a price book") beside its red "not executed"
+// sentence, so the row read as done. A row that has not completed says what was attempted, in the permission prompt's words.
+import { TOOL_TITLES } from "./permissions.ts";
+import { readFileSync } from "node:fs";
+test("a refused row says what was attempted, not that it was done; a completed row keeps the done title", () => {
+  const refused = describeToolReceipt({ toolName: "import_price_book", failed: true, text: "Same price book import already done; not executed. This exact list was saved at price book library revision 1 and the library has not changed since." });
+  assert.equal(refused.status, "failed");
+  assert.equal(refused.title, "Import a price book");
+  assert.equal(describeToolReceipt({ toolName: "capture_project_backup", failed: true, text: "Same backup already stored; not executed." }).title, "Save a workspace backup");
+  assert.equal(describeToolReceipt({ toolName: "draw_architect_elements", failed: true, text: "Same drawing already applied; not executed." }).title, "Draw design elements");
+  assert.equal(describeToolReceipt({ toolName: "calculate_draft_roof_area", failed: true, text: "Missing pitch reference." }).title, "Calculate draft roof areas");
+  assert.equal(describeToolReceipt({ toolName: "import_price_book", text: JSON.stringify({ bookName: "Timber", revision: 1, rows: 3 }) }).title, "Imported a price book");
+  assert.equal(describeToolReceipt({ toolName: "read_project_context", failed: true, text: "App preflight (not a model call)\nblocked", executionOrigin: "app-preflight" }).title, "App preflight (not a model call): Read the project context");
+});
+
+test("every tool with a done title has an attempt title, and a tool the permission prompt names uses the prompt's own words", () => {
+  const done = describeToolReceipt({ toolName: "web_search", text: "x" }).title;
+  assert.equal(done, "Searched the web");
+  for (const [name, words] of Object.entries(TOOL_TITLES))
+    assert.equal(describeToolReceipt({ toolName: name, failed: true, text: "Refused." }).title, words, name);
+  assert.equal(describeToolReceipt({ toolName: "future_tool", failed: true, text: "Refused." }).title, "Future tool");
+  const source = readFileSync(new URL("./toolReceipt.ts", import.meta.url), "utf8");
+  const keys = (map: string) => [...(source.split(`const ${map}: Record<string, string> = {`)[1] ?? "").split("\n};")[0].matchAll(/^\s+([a-z_]+):/gm)].map((m) => m[1]).sort();
+  assert.ok(keys("TITLES").length > 30);
+  assert.deepEqual(keys("ATTEMPTS"), keys("TITLES"), "a done title without an attempt title would show the done words on a refused row");
 });
