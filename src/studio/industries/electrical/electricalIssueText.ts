@@ -25,6 +25,14 @@ export function electricalIssueSentence(issue: Issue): string {
       return `${num(issue.documentId)} mentions circuit ${num(issue.circuitId)} more than once. Only the first mention is used.`;
     case "unknown-circuit":
       return `${num(issue.documentId)} mentions circuit ${num(issue.circuitId)}, which is not in the circuit list.${typeof issue.sourceReference === "string" && issue.sourceReference.trim() ? ` Source: ${issue.sourceReference}.` : ""}`;
+    case "duplicate-alias":
+      return `Document ${num(issue.documentId)} lists circuit alias ${num(issue.aliasId)} more than once, so references using it cannot be matched. Keep one mapping for that document.`;
+    case "unknown-alias-document":
+      return `Circuit alias ${num(issue.aliasId)} names document ${num(issue.documentId)}, which is not listed as a drawing or schedule. Add the document or remove the alias.`;
+    case "unknown-alias-circuit":
+      return `Document ${num(issue.documentId)} maps circuit alias ${num(issue.aliasId)} to ${num(issue.circuitId)}, which is not in the circuit list.`;
+    case "alias-collides-with-circuit":
+      return `Document ${num(issue.documentId)} alias ${num(issue.aliasId)} reuses listed circuit id ${num(issue.registeredCircuitId)}, so it cannot map to ${num(issue.circuitId)}. Remove or rename the alias.`;
     case "board-mismatch":
       return `${num(issue.documentId)} puts circuit ${num(issue.circuitId)} on board ${num(issue.documentBoardId)}, but the circuit list puts it on board ${num(issue.registryBoardId)}.`;
     case "not-on-any-drawing":

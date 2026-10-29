@@ -859,7 +859,7 @@ test("N-01 circuit rename updates an alias target and refuses to reuse an alias 
 
   assert.match(electricalCircuitRenameError(current, 0, "C1", "OLD-C1") ?? "", /alias/i);
   const renamed = renameElectricalCircuit(current, 0, "C1", "C9") as unknown as { identityAliases: typeof aliases; calculated: boolean };
-  assert.deepEqual(renamed.identityAliases, [{ aliasId: "OLD-C1", circuitId: "C9", sourceReference: "Synthetic drawing key note 4" }]);
+  assert.deepEqual(renamed.identityAliases, [{ documentId: "E-01", aliasId: "OLD-C1", circuitId: "C9", sourceReference: "Synthetic drawing key note 4" }]);
   assert.equal(renamed.calculated, false);
 });
 
@@ -879,7 +879,7 @@ test("bad identity values are refused in plain words naming the row and field", 
     [{ identityCircuits: [icircuit("C1", "DB-1", { description: " " })] }, /Circuit 1 description: enter the identifier/],
     [{ identityDocuments: [idoc("E-01"), idoc("E-01", "schedule")] }, /Document 2: E-01 is listed more than once/],
     [{ identityDocuments: [idoc("E-01", "drawing", { revision: "" })] }, /Document 1 revision: enter the identifier/],
-    [{ identityAliases: [{ aliasId: "OLD-C1", circuitId: "C1", sourceReference: "" }] }, /Alias 1 source reference: enter the identifier/],
+    [{ identityAliases: [{ documentId: "E-01", aliasId: "OLD-C1", circuitId: "C1", sourceReference: "" }] }, /Alias 1 source reference: enter the identifier/],
     [{ identityReferences: [iref("ZZ", "C1")] }, /Reference 1 document: ZZ is not in the list of drawings and schedules/],
     [{ identityReferences: [iref("E-01", "")] }, /Reference 1 circuit: enter the identifier/],
   ];

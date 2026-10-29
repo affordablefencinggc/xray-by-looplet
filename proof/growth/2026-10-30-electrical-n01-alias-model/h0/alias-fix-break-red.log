@@ -1,0 +1,45 @@
+✔ no drawings or schedules means circuit identity cannot be compared (2.3058ms)
+✔ matching registry, drawing and schedule is consistent but stays draft (0.6618ms)
+✖ an explicit sourced alias matches drawing and schedule mentions without changing their source ids (0.9471ms)
+✔ a document-scoped alias is not applied to a different drawing or schedule (0.2323ms)
+✔ an alias for an unlisted source document is reported and never applied (0.2344ms)
+✔ duplicate, dangling and circuit-colliding aliases are reported instead of guessed (0.2374ms)
+✔ a circuit missing from the schedule is reported (0.126ms)
+✔ a circuit missing from every drawing is reported (0.1057ms)
+✔ case differences are different circuits, not merged (0.1369ms)
+✔ a drawing that places a circuit on another board is a mismatch (0.1871ms)
+✔ duplicate registry ids and duplicate references are reported once each (0.1259ms)
+✔ malformed input is rejected and the input is not mutated (0.5823ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 11
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 382.5539
+
+✖ failing tests:
+
+test at src\studio\industries\electrical\circuitRegistry.test.ts:34:1
+✖ an explicit sourced alias matches drawing and schedule mentions without changing their source ids (0.9471ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/circuitRegistry.test.ts:48:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+Intentional break run exit: 1

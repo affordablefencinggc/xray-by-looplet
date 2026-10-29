@@ -199,6 +199,7 @@ const containmentCableTableForm = z.object({
 }).strict();
 const identityCircuitForm = z.object({ circuitId: text, boardId: text, description: text, sourceReference: text }).strict();
 const identityDocumentForm = z.object({ kind: z.enum(["drawing", "schedule"]), documentId: text, revision: text }).strict();
+const identityAliasForm = z.object({ documentId: text, aliasId: text, circuitId: text, sourceReference: text }).strict();
 // sourceReference is optional: where an imported mention came from (the file and the line). Judged exactly like a typed mention; only recorded.
 const identityReferenceForm = z.object({ documentId: text, circuitId: text, boardId: text, sourceReference: text.optional(), importedFromCsv: z.boolean().optional() }).strict();
 const controlsIoEntryForm = z.object({
@@ -252,6 +253,7 @@ export const electricalFormSchema = z.object({
   energyChargers: z.array(chargerForm).max(200).default([]),
   identityCircuits: z.array(identityCircuitForm).max(1000).default([]),
   identityDocuments: z.array(identityDocumentForm).max(500).default([]),
+  identityAliases: z.array(identityAliasForm).max(2000).default([]),
   identityReferences: z.array(identityReferenceForm).max(10000).default([]),
   controlsIoEntries: z.array(controlsIoEntryForm).max(500).default([]),
   securityCoverageEntries: z.array(securityCoverageEntryForm).max(500).default([]),
@@ -380,6 +382,7 @@ export const createEmptyElectricalContainmentCableTable = (): ElectricalForm["co
 export const createEmptyElectricalContainmentSegment = (): ElectricalForm["containmentSegments"][number] => ({ routeId: "", segmentId: "", lengthM: emptyOperand() });
 export const createEmptyElectricalIdentityCircuit = (): ElectricalForm["identityCircuits"][number] => ({ circuitId: "", boardId: "", description: "", sourceReference: "" });
 export const createEmptyElectricalIdentityDocument = (): ElectricalForm["identityDocuments"][number] => ({ kind: "drawing", documentId: "", revision: "" });
+export const createEmptyElectricalIdentityAlias = (): ElectricalForm["identityAliases"][number] => ({ documentId: "", aliasId: "", circuitId: "", sourceReference: "" });
 export const createEmptyElectricalIdentityReference = (): ElectricalForm["identityReferences"][number] => ({ documentId: "", circuitId: "", boardId: "" });
 export const createEmptyElectricalForm = (): ElectricalForm => ({
   voltageRuns: [createEmptyElectricalVoltageRun()],
@@ -409,6 +412,7 @@ export const createEmptyElectricalForm = (): ElectricalForm => ({
   energyChargers: [],
   identityCircuits: [],
   identityDocuments: [],
+  identityAliases: [],
   identityReferences: [],
   controlsIoEntries: [],
   securityCoverageEntries: [],
@@ -858,10 +862,11 @@ export function calculateElectricalForm(form: unknown, planRoutes?: ContainmentP
   };
   const identityCircuitRows = parsed.identityCircuits.filter((entry) => !rowIsBlank([entry.circuitId, entry.boardId, entry.description, entry.sourceReference]));
   const identityDocumentRows = parsed.identityDocuments.filter((entry) => !rowIsBlank([entry.documentId, entry.revision]));
+  const identityAliasRows = parsed.identityAliases.filter((entry) => !rowIsBlank([entry.documentId, entry.aliasId, entry.circuitId, entry.sourceReference]));
   const identityReferenceRows = parsed.identityReferences.filter((entry) => !rowIsBlank([entry.documentId, entry.circuitId, entry.boardId]));
   const circuitIdentity = (): ReturnType<typeof checkCircuitIdentity> | null => {
-    if (identityCircuitRows.length === 0 && identityDocumentRows.length === 0 && identityReferenceRows.length === 0) return null;
-    if (identityCircuitRows.length === 0) throw Error("Circuit identity: enter at least one circuit before listing drawings, schedules or references.");
+    if (identityCircuitRows.length === 0 && identityDocumentRows.length === 0 && identityAliasRows.length === 0 && identityReferenceRows.length === 0) return null;
+    if (identityCircuitRows.length === 0) throw Error("Circuit identity: enter at least one circuit before listing drawings, schedules, aliases or references.");
     const documentIds = identityDocumentRows.map((entry, index) => requiredText(entry.documentId, `Document ${index + 1} id`));
     documentIds.forEach((id, index) => { if (documentIds.indexOf(id) !== index) throw Error(`Document ${index + 1}: ${id} is listed more than once.`); });
     const documents = identityDocumentRows.map((entry, index) => ({
@@ -882,6 +887,12 @@ export function calculateElectricalForm(form: unknown, planRoutes?: ContainmentP
       if (id === "") throw Error(`Reference ${index + 1} document: enter the identifier.`);
       if (!documentIds.includes(id)) throw Error(`Reference ${index + 1} document: ${id} is not in the list of drawings and schedules.`);
     });
+    const aliases = identityAliasRows.map((entry, index) => ({
+      documentId: requiredText(entry.documentId, `Alias ${index + 1} document`),
+      aliasId: requiredText(entry.aliasId, `Alias ${index + 1} id`),
+      circuitId: requiredText(entry.circuitId, `Alias ${index + 1} listed circuit`),
+      sourceReference: requiredText(entry.sourceReference, `Alias ${index + 1} source reference`),
+    }));
     return checkCircuitIdentity({
       circuits: identityCircuitRows.map((entry, index) => ({
         id: requiredText(entry.circuitId, `Circuit ${index + 1} id`),
@@ -895,6 +906,7 @@ export function calculateElectricalForm(form: unknown, planRoutes?: ContainmentP
       })),
       drawings: documents.filter((document) => document.kind === "drawing").map(({ kind, ...rest }) => rest),
       schedules: documents.filter((document) => document.kind === "schedule").map(({ kind, ...rest }) => rest),
+      aliases,
     });
   };
   const testHandover = (): ReturnType<typeof checkTestHandover> | null => {

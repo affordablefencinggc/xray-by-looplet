@@ -66,6 +66,18 @@ test("a document-scoped alias is not applied to a different drawing or schedule"
   assert.ok(result.issues.some(issue => issue.kind === "not-on-any-schedule" && issue.circuitId === "C1"));
 });
 
+test("an alias for an unlisted source document is reported and never applied", () => {
+  const input = {
+    ...clean(),
+    aliases: [{ documentId: "E-999", aliasId: "OLD-C1", circuitId: "C1", sourceReference: "Synthetic note" }],
+  };
+
+  const result = checkCircuitIdentity(input);
+
+  assert.equal(result.consistent, false);
+  assert.deepEqual(result.issues, [{ kind: "unknown-alias-document", documentId: "E-999", aliasId: "OLD-C1" }]);
+});
+
 test("duplicate, dangling and circuit-colliding aliases are reported instead of guessed", () => {
   const input = {
     ...clean(),

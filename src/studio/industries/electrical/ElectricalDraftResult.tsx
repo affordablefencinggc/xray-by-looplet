@@ -363,10 +363,18 @@ export function ElectricalDraftResult({ result, otherSectionsArePrevious = false
     {result.circuitIdentity && <div data-electrical-section="circuit-identity">
       <h3>Circuit identity across drawings and schedules</h3>
       {result.circuitIdentity.comparisonAvailable ? <>
-        <p>{result.circuitIdentity.circuitCount} circuits in the list. {result.circuitIdentity.consistent ? "Every drawing and schedule agrees with the list." : "The drawings, schedules and circuit list do not all agree."}</p>
-        {issueList(result.circuitIdentity.issues)}
+        <p>{result.circuitIdentity.circuitCount} circuits in the list. {result.circuitIdentity.consistent ? "No disagreement was found in the supplied drawing and schedule records." : "The supplied drawing, schedule and circuit-list records do not all agree."}</p>
       </> : <p>No drawings or schedules are listed, so there is nothing to compare the circuits with.</p>}
-      <p className="industry-note">Circuit names are matched exactly as typed, so C1 and c1 are different circuits and are reported, not merged. This finds disagreement between your records; it cannot say a circuit is correct.</p>
+      {result.circuitIdentity.aliasMappings.length > 0 && <div data-electrical-alias-results>
+        <div className="industry-table-wrap electrical-result-table-wrap" role="region" aria-label="Supplied circuit alias mappings" tabIndex={0}>
+          <table><caption>Supplied circuit id aliases</caption><thead><tr><th>Document</th><th>Alias id</th><th>Listed circuit id</th><th>Alias source</th></tr></thead>
+            <tbody>{result.circuitIdentity.aliasMappings.map((alias, index) => <tr key={`${alias.documentId}-${alias.aliasId}-${index}`}><td>{alias.documentId}</td><td>{alias.aliasId}</td><td>{alias.circuitId}</td><td>{alias.sourceReference}</td></tr>)}</tbody>
+          </table>
+        </div>
+        <p className="industry-note">These document-specific mappings are user supplied. The drawing and schedule mentions stay as entered.</p>
+      </div>}
+      {issueList(result.circuitIdentity.issues)}
+      <p className="industry-note">Listed circuit ids and aliases are matched exactly as typed; C1 and c1 are different ids unless you enter a document-specific alias. This compares supplied records only and cannot say a circuit is correct.</p>
     </div>}
 
     {!result.voltageDrop && !result.loadSchedule && !result.boardSchedule && !result.controlsIo && !result.instrumentationLoop && !result.telecom && !result.security && !result.lighting && !result.protection && !result.earthing && !result.testHandover && !result.energySystem && !result.containment && !result.circuitBoardJoin && !result.circuitIdentity && !result.singleLineDiagram && <p className="industry-note">Nothing entered yet. Fill in a row above and press Calculate electrical draft.</p>}
