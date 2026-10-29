@@ -122,6 +122,32 @@ export function constructionIssueSentence(issue: Issue): string {
       return `Claim ${num(issue.claimNumber)} states less complete for item ${num(issue.itemCode)} than the claim before it. The fall is shown as a negative amount.`;
     case "claimed-more-than-contract":
       return `Claim ${num(issue.claimNumber)} states more complete for item ${num(issue.itemCode)} than the contract quantity. It is shown, not capped.`;
+    case "rejection-without-reason":
+      return `Docket ${num(issue.docketNumber)} rejects ${num(issue.rejectedQty)} of ${num(issue.itemCode)} with no reason recorded.`;
+    case "returned-more-than-accepted":
+      return `Order ${num(issue.orderId)} has ${num(issue.returnedQty)} ${num(issue.unit)} of ${num(issue.itemCode)} returned, more than the ${num(issue.acceptedQty)} ${num(issue.unit)} accepted. The figure is shown, not capped.`;
+    case "returned-before-delivered":
+      return `Return ${num(issue.returnNumber)} is dated before any delivery on order ${num(issue.orderId)}.`;
+    case "credited-more-than-invoiced":
+      return `Order ${num(issue.orderId)} has ${num(issue.creditedQty)} ${num(issue.unit)} of ${num(issue.itemCode)} credited, more than the ${num(issue.invoicedQty)} ${num(issue.unit)} invoiced.`;
+    case "invoiced-more-than-kept":
+      return `Order ${num(issue.orderId)} is invoiced for ${num(issue.invoicedQty)} ${num(issue.unit)} of ${num(issue.itemCode)}, more than the ${num(issue.keptQty)} ${num(issue.unit)} kept after rejections and returns.`;
+    case "duplicate-return-number":
+      return `Return ${num(issue.returnNumber)} is listed more than once. Only the first is counted.`;
+    case "return-for-unknown-order":
+      return `Return ${num(issue.returnNumber)} is for order ${num(issue.orderId)}, which is not in the list of orders. It is not counted.`;
+    case "return-item-not-on-order":
+      return `Return ${num(issue.returnNumber)} lists ${num(issue.itemCode)}, which is not on its order. It is not counted.`;
+    case "return-unit-differs-from-order":
+      return `Return ${num(issue.returnNumber)} gives ${num(issue.itemCode)} in ${num(issue.returnUnit)} but the order is in ${num(issue.orderUnit)}. It is not counted and nothing is converted.`;
+    case "duplicate-invoice-number":
+      return `Invoice ${num(issue.invoiceNumber)} is listed more than once. Only the first is counted.`;
+    case "invoice-for-unknown-order":
+      return `Invoice ${num(issue.invoiceNumber)} is for order ${num(issue.orderId)}, which is not in the list of orders. It is not counted.`;
+    case "invoice-item-not-on-order":
+      return `Invoice ${num(issue.invoiceNumber)} lists ${num(issue.itemCode)}, which is not on its order. It is not counted.`;
+    case "invoice-unit-differs-from-order":
+      return `Invoice ${num(issue.invoiceNumber)} gives ${num(issue.itemCode)} in ${num(issue.invoiceUnit)} but the order is in ${num(issue.orderUnit)}. It is not counted and nothing is converted.`;
     case "approved-before-worked":
       return `Timesheet entry ${num(issue.entryId)} is dated as approved on ${num(issue.approvedOn)}, before the work on ${num(issue.workDate)}. Its hours are not counted as approved.`;
     case "self-approved":

@@ -9,6 +9,10 @@ import {
   createEmptyConstructionClaimLine,
   createEmptyConstructionDeliveryDocket,
   createEmptyConstructionDeliveryDocketLine,
+  createEmptyConstructionDeliveryInvoice,
+  createEmptyConstructionDeliveryInvoiceLine,
+  createEmptyConstructionDeliveryReturn,
+  createEmptyConstructionDeliveryReturnLine,
   createEmptyConstructionDeliveryOrder,
   createEmptyConstructionDeliveryOrderLine,
   createEmptyConstructionAsBuiltSource,
@@ -245,7 +249,7 @@ export function ConstructionDraftPanel({ value, onChange, disabled, projectRecor
 
     <fieldset disabled={disabled}>
       <legend>Delivery receiving</legend>
-      <p className="industry-note">List each order with its lines, then each delivery docket with its lines. Quantities have at most three decimals. Enter 0 for a rejected quantity when nothing was rejected. The check compares dockets with the order they name, in the unit the order uses.</p>
+      <p className="industry-note">List each order with its lines, then each delivery docket with its lines. Quantities have at most three decimals. Enter 0 for a rejected quantity when nothing was rejected, and say why when something was. Then any returns to the supplier and any supplier invoices or credit notes, each with its lines. The check compares every document with the order it names, in the unit the order uses.</p>
       {value.deliveryOrders.map((entry, index) => {
         const setItem = (patch: Partial<typeof entry>) => change({ ...value, deliveryOrders: value.deliveryOrders.map((row, i) => i === index ? { ...row, ...patch } : row) });
         return <fieldset key={index}>
@@ -296,11 +300,68 @@ export function ConstructionDraftPanel({ value, onChange, disabled, projectRecor
             {textField(`ddl-${index}-unit`, "Docket line unit", entry.unit, next => setItem({ unit: next }))}
             {textField(`ddl-${index}-del`, "Docket line delivered quantity", entry.deliveredQty, next => setItem({ deliveredQty: next }))}
             {textField(`ddl-${index}-rej`, "Docket line rejected quantity", entry.rejectedQty, next => setItem({ rejectedQty: next }))}
+            {textField(`ddl-${index}-why`, "Docket line rejection reason", entry.rejectionReason, next => setItem({ rejectionReason: next }))}
           </div>
           <button type="button" onClick={() => change({ ...value, deliveryDocketLines: value.deliveryDocketLines.filter((_, i) => i !== index) })}>Remove docket line {index + 1}</button>
         </fieldset>;
       })}
       <div className="industry-actions"><button type="button" disabled={value.deliveryDocketLines.length >= 100000} onClick={() => change({ ...value, deliveryDocketLines: [...value.deliveryDocketLines, createEmptyConstructionDeliveryDocketLine()] })}>Add docket line</button></div>
+      {value.deliveryReturns.map((entry, index) => {
+        const setItem = (patch: Partial<typeof entry>) => change({ ...value, deliveryReturns: value.deliveryReturns.map((row, i) => i === index ? { ...row, ...patch } : row) });
+        return <fieldset key={index}>
+          <legend>Return {index + 1}</legend>
+          <div className="industry-fields">
+            {textField(`dr-${index}-no`, "Return", entry.returnNumber, next => setItem({ returnNumber: next }))}
+            {textField(`dr-${index}-order`, "Return order", entry.orderId, next => setItem({ orderId: next }))}
+            {textField(`dr-${index}-on`, "Return date", entry.returnedOn, next => setItem({ returnedOn: next }))}
+          </div>
+          <button type="button" onClick={() => change({ ...value, deliveryReturns: value.deliveryReturns.filter((_, i) => i !== index) })}>Remove return {index + 1}</button>
+        </fieldset>;
+      })}
+      <div className="industry-actions"><button type="button" disabled={value.deliveryReturns.length >= 20000} onClick={() => change({ ...value, deliveryReturns: [...value.deliveryReturns, createEmptyConstructionDeliveryReturn()] })}>Add return</button></div>
+      {value.deliveryReturnLines.map((entry, index) => {
+        const setItem = (patch: Partial<typeof entry>) => change({ ...value, deliveryReturnLines: value.deliveryReturnLines.map((row, i) => i === index ? { ...row, ...patch } : row) });
+        return <fieldset key={index}>
+          <legend>Return line {index + 1}</legend>
+          <div className="industry-fields">
+            {textField(`drl-${index}-no`, "Return line return", entry.returnNumber, next => setItem({ returnNumber: next }))}
+            {textField(`drl-${index}-item`, "Return line item", entry.itemCode, next => setItem({ itemCode: next }))}
+            {textField(`drl-${index}-unit`, "Return line unit", entry.unit, next => setItem({ unit: next }))}
+            {textField(`drl-${index}-qty`, "Return line returned quantity", entry.returnedQty, next => setItem({ returnedQty: next }))}
+            {textField(`drl-${index}-why`, "Return line reason", entry.reason, next => setItem({ reason: next }))}
+          </div>
+          <button type="button" onClick={() => change({ ...value, deliveryReturnLines: value.deliveryReturnLines.filter((_, i) => i !== index) })}>Remove return line {index + 1}</button>
+        </fieldset>;
+      })}
+      <div className="industry-actions"><button type="button" disabled={value.deliveryReturnLines.length >= 100000} onClick={() => change({ ...value, deliveryReturnLines: [...value.deliveryReturnLines, createEmptyConstructionDeliveryReturnLine()] })}>Add return line</button></div>
+      {value.deliveryInvoices.map((entry, index) => {
+        const setItem = (patch: Partial<typeof entry>) => change({ ...value, deliveryInvoices: value.deliveryInvoices.map((row, i) => i === index ? { ...row, ...patch } : row) });
+        return <fieldset key={index}>
+          <legend>Invoice {index + 1}</legend>
+          <div className="industry-fields">
+            {textField(`di-${index}-no`, "Invoice", entry.invoiceNumber, next => setItem({ invoiceNumber: next }))}
+            {textField(`di-${index}-order`, "Invoice order", entry.orderId, next => setItem({ orderId: next }))}
+            {textField(`di-${index}-on`, "Invoice date", entry.invoicedOn, next => setItem({ invoicedOn: next }))}
+            <label htmlFor={`${prefix}-di-${index}-kind`}>Invoice type<select aria-label="Invoice type" id={`${prefix}-di-${index}-kind`} value={entry.kind} onChange={event => setItem({ kind: event.target.value === "credit-note" ? "credit-note" : "invoice" })}><option value="invoice">Invoice</option><option value="credit-note">Credit note</option></select></label>
+          </div>
+          <button type="button" onClick={() => change({ ...value, deliveryInvoices: value.deliveryInvoices.filter((_, i) => i !== index) })}>Remove invoice {index + 1}</button>
+        </fieldset>;
+      })}
+      <div className="industry-actions"><button type="button" disabled={value.deliveryInvoices.length >= 20000} onClick={() => change({ ...value, deliveryInvoices: [...value.deliveryInvoices, createEmptyConstructionDeliveryInvoice()] })}>Add invoice or credit note</button></div>
+      {value.deliveryInvoiceLines.map((entry, index) => {
+        const setItem = (patch: Partial<typeof entry>) => change({ ...value, deliveryInvoiceLines: value.deliveryInvoiceLines.map((row, i) => i === index ? { ...row, ...patch } : row) });
+        return <fieldset key={index}>
+          <legend>Invoice line {index + 1}</legend>
+          <div className="industry-fields">
+            {textField(`dil-${index}-no`, "Invoice line invoice", entry.invoiceNumber, next => setItem({ invoiceNumber: next }))}
+            {textField(`dil-${index}-item`, "Invoice line item", entry.itemCode, next => setItem({ itemCode: next }))}
+            {textField(`dil-${index}-unit`, "Invoice line unit", entry.unit, next => setItem({ unit: next }))}
+            {textField(`dil-${index}-qty`, "Invoice line quantity", entry.qty, next => setItem({ qty: next }))}
+          </div>
+          <button type="button" onClick={() => change({ ...value, deliveryInvoiceLines: value.deliveryInvoiceLines.filter((_, i) => i !== index) })}>Remove invoice line {index + 1}</button>
+        </fieldset>;
+      })}
+      <div className="industry-actions"><button type="button" disabled={value.deliveryInvoiceLines.length >= 100000} onClick={() => change({ ...value, deliveryInvoiceLines: [...value.deliveryInvoiceLines, createEmptyConstructionDeliveryInvoiceLine()] })}>Add invoice line</button></div>
     </fieldset>
 
     <fieldset disabled={disabled}>

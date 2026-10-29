@@ -66,15 +66,18 @@ export function ConstructionDraftResult({ result }: { result: ConstructionFormRe
     {result.deliveryReceiving && <div data-construction-section="delivery-receiving">
       <h3>Delivery receiving</h3>
       {result.deliveryReceiving.orders.map((order) => <div className="industry-table-wrap" key={order.orderId} tabIndex={0} role="region" aria-label={`Order ${order.orderId} receiving table`}><table>
-        <caption>Order {order.orderId}: what was ordered, delivered, rejected and accepted</caption>
-        <thead><tr><th>Item</th><th>Unit</th><th>Ordered</th><th>Delivered</th><th>Rejected</th><th>Accepted</th><th>Outstanding</th><th>Position</th></tr></thead>
-        <tbody>{order.lines.map((line) => <tr key={line.itemCode}>
-          <td>{line.itemCode}</td><td>{line.unit}</td><td>{line.orderedQty}</td><td>{line.deliveredQty}</td><td>{line.rejectedQty}</td><td>{line.acceptedQty}</td><td>{line.outstandingQty}</td>
+        <caption>Order {order.orderId}: what was ordered, delivered, rejected, returned, kept and invoiced</caption>
+        <thead><tr><th>Item</th><th>Unit</th><th>Ordered</th><th>Delivered</th><th>Rejected</th><th>Accepted</th><th>Returned</th><th>Kept</th><th>Outstanding</th><th>Position</th><th>Invoiced</th><th>Invoice</th></tr></thead>
+        <tbody>{order.lines.map((line) => <tr key={line.itemCode} data-delivery-item={`${order.orderId}/${line.itemCode}`}>
+          <td>{line.itemCode}</td><td>{line.unit}</td><td>{line.orderedQty}</td><td>{line.deliveredQty}</td><td>{line.rejectedQty}</td><td>{line.acceptedQty}</td><td>{line.returnedQty}</td><td>{line.keptQty}</td><td>{line.outstandingQty}</td>
           <td>{line.position === "complete" ? "Complete" : line.position === "short" ? "Short" : "Over"}</td>
+          <td>{line.invoicedQty}</td>
+          <td>{line.invoicePosition === "matched" ? "Matches kept" : line.invoicePosition === "over-invoiced" ? `Over by ${line.overInvoicedQty}` : `${line.uninvoicedQty} not invoiced yet`}</td>
         </tr>)}</tbody>
       </table></div>)}
+      {result.deliveryReceiving.rejections.length > 0 && <ul data-delivery-rejections="true">{result.deliveryReceiving.rejections.map((rejection, index) => <li key={index}>Docket {rejection.docketNumber} ({rejection.deliveredOn}, received by {rejection.receivedBy}): {rejection.rejectedQty} {rejection.unit} of {rejection.itemCode} rejected, {rejection.reason === null ? "no reason recorded" : `reason: ${rejection.reason}`}.</li>)}</ul>}
       {issueList(result.deliveryReceiving.issues)}
-      <p className="industry-note">Accepted is delivered minus rejected, added in exact thousandths. Short and over are shown, not judged. A line in another unit is reported and never converted. These compare your typed order and docket figures; they do not inspect the goods.</p>
+      <p className="industry-note">Accepted is delivered minus rejected, kept is accepted minus returned, and invoiced is invoices minus credit notes, all added in exact thousandths. Short and over are shown, not judged; invoicing more than was kept is reported. A line in another unit is reported and never converted. These compare your typed order, docket, return and invoice figures; they do not inspect the goods or read a supplier system.</p>
     </div>}
 
     {result.crewTimesheets && <div data-construction-section="crew-timesheets">

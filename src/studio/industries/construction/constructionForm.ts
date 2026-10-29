@@ -56,7 +56,12 @@ const asBuiltRedlineForm = z.object({
 const deliveryOrderForm = z.object({ orderId: text, orderedOn: text }).strict();
 const deliveryOrderLineForm = z.object({ orderId: text, itemCode: text, unit: text, orderedQty: text }).strict();
 const deliveryDocketForm = z.object({ docketNumber: text, orderId: text, deliveredOn: text, receivedBy: text }).strict();
-const deliveryDocketLineForm = z.object({ docketNumber: text, itemCode: text, unit: text, deliveredQty: text, rejectedQty: text }).strict();
+const deliveryDocketLineForm = z.object({ docketNumber: text, itemCode: text, unit: text, deliveredQty: text, rejectedQty: text, rejectionReason: text.default("") }).strict();
+// Returns to the supplier and supplier invoices or credit notes, each a header with lines, like dockets. Older drafts open with none.
+const deliveryReturnForm = z.object({ returnNumber: text, orderId: text, returnedOn: text }).strict();
+const deliveryReturnLineForm = z.object({ returnNumber: text, itemCode: text, unit: text, returnedQty: text, reason: text }).strict();
+const deliveryInvoiceForm = z.object({ invoiceNumber: text, orderId: text, invoicedOn: text, kind: z.enum(["invoice", "credit-note"]) }).strict();
+const deliveryInvoiceLineForm = z.object({ invoiceNumber: text, itemCode: text, unit: text, qty: text }).strict();
 
 // approvedBy and approvedOn record who approved the hours and when; takeoffItemId links a cost code's installed quantity to
 // one of the project's takeoff items. All default to empty so a draft saved before them opens unapproved and unlinked.
@@ -143,6 +148,10 @@ export const constructionFormSchema = z.object({
   deliveryOrderLines: z.array(deliveryOrderLineForm).max(20000).default([]),
   deliveryDockets: z.array(deliveryDocketForm).max(20000).default([]),
   deliveryDocketLines: z.array(deliveryDocketLineForm).max(100000).default([]),
+  deliveryReturns: z.array(deliveryReturnForm).max(20000).default([]),
+  deliveryReturnLines: z.array(deliveryReturnLineForm).max(100000).default([]),
+  deliveryInvoices: z.array(deliveryInvoiceForm).max(20000).default([]),
+  deliveryInvoiceLines: z.array(deliveryInvoiceLineForm).max(100000).default([]),
   asBuiltSources: z.array(asBuiltSourceForm).max(2000).default([]),
   asBuiltRedlines: z.array(asBuiltRedlineForm).max(20000).default([]),
   itpPlanId: text.default(""),
@@ -171,7 +180,11 @@ export const createEmptyConstructionAsBuiltRedline = (): ConstructionForm["asBui
 export const createEmptyConstructionDeliveryOrder = (): ConstructionForm["deliveryOrders"][number] => ({ orderId: "", orderedOn: "" });
 export const createEmptyConstructionDeliveryOrderLine = (): ConstructionForm["deliveryOrderLines"][number] => ({ orderId: "", itemCode: "", unit: "", orderedQty: "" });
 export const createEmptyConstructionDeliveryDocket = (): ConstructionForm["deliveryDockets"][number] => ({ docketNumber: "", orderId: "", deliveredOn: "", receivedBy: "" });
-export const createEmptyConstructionDeliveryDocketLine = (): ConstructionForm["deliveryDocketLines"][number] => ({ docketNumber: "", itemCode: "", unit: "", deliveredQty: "", rejectedQty: "" });
+export const createEmptyConstructionDeliveryDocketLine = (): ConstructionForm["deliveryDocketLines"][number] => ({ docketNumber: "", itemCode: "", unit: "", deliveredQty: "", rejectedQty: "", rejectionReason: "" });
+export const createEmptyConstructionDeliveryReturn = (): ConstructionForm["deliveryReturns"][number] => ({ returnNumber: "", orderId: "", returnedOn: "" });
+export const createEmptyConstructionDeliveryReturnLine = (): ConstructionForm["deliveryReturnLines"][number] => ({ returnNumber: "", itemCode: "", unit: "", returnedQty: "", reason: "" });
+export const createEmptyConstructionDeliveryInvoice = (): ConstructionForm["deliveryInvoices"][number] => ({ invoiceNumber: "", orderId: "", invoicedOn: "", kind: "invoice" });
+export const createEmptyConstructionDeliveryInvoiceLine = (): ConstructionForm["deliveryInvoiceLines"][number] => ({ invoiceNumber: "", itemCode: "", unit: "", qty: "" });
 export const createEmptyConstructionTimesheetEntry = (): ConstructionForm["timesheetEntries"][number] => ({ entryId: "", worker: "", workDate: "", costCode: "", hours: "", approvedBy: "", approvedOn: "" });
 export const createEmptyConstructionTimesheetOutput = (): ConstructionForm["timesheetOutputs"][number] => ({ costCode: "", unit: "", installedQty: "", takeoffItemId: "" });
 export const createEmptyConstructionSafetyPermit = (): ConstructionForm["safetyPermits"][number] => ({ permitId: "", permitType: "", holder: "", validFrom: "", validTo: "", conditions: "", acknowledgedConditions: "", issuedBy: "" });
@@ -234,6 +247,10 @@ export const createEmptyConstructionForm = (): ConstructionForm => ({
   deliveryOrderLines: [],
   deliveryDockets: [],
   deliveryDocketLines: [],
+  deliveryReturns: [],
+  deliveryReturnLines: [],
+  deliveryInvoices: [],
+  deliveryInvoiceLines: [],
   asBuiltSources: [],
   asBuiltRedlines: [],
   itpPlanId: "",
@@ -583,9 +600,29 @@ export function calculateConstructionForm(form: unknown, records: IndustryProjec
   const orderRows = parsed.deliveryOrders.filter((entry) => !rowIsBlank([entry.orderId, entry.orderedOn]));
   const orderLineRows = parsed.deliveryOrderLines.filter((entry) => !rowIsBlank([entry.orderId, entry.itemCode, entry.unit, entry.orderedQty]));
   const docketRows = parsed.deliveryDockets.filter((entry) => !rowIsBlank([entry.docketNumber, entry.orderId, entry.deliveredOn, entry.receivedBy]));
-  const docketLineRows = parsed.deliveryDocketLines.filter((entry) => !rowIsBlank([entry.docketNumber, entry.itemCode, entry.unit, entry.deliveredQty, entry.rejectedQty]));
+  const docketLineRows = parsed.deliveryDocketLines.filter((entry) => !rowIsBlank([entry.docketNumber, entry.itemCode, entry.unit, entry.deliveredQty, entry.rejectedQty, entry.rejectionReason]));
+  const returnRows = parsed.deliveryReturns.filter((entry) => !rowIsBlank([entry.returnNumber, entry.orderId, entry.returnedOn]));
+  const returnLineRows = parsed.deliveryReturnLines.filter((entry) => !rowIsBlank([entry.returnNumber, entry.itemCode, entry.unit, entry.returnedQty, entry.reason]));
+  // kind always has a value, so it does not make an invoice row count as started.
+  const invoiceRows = parsed.deliveryInvoices.filter((entry) => !rowIsBlank([entry.invoiceNumber, entry.orderId, entry.invoicedOn]));
+  const invoiceLineRows = parsed.deliveryInvoiceLines.filter((entry) => !rowIsBlank([entry.invoiceNumber, entry.itemCode, entry.unit, entry.qty]));
+  /** Header-and-lines documents (returns, invoices): unique numbers, every line names a listed header, every header has lines. */
+  const documentsWithLines = <H, L>(headers: readonly H[], lines: readonly L[], numberOf: (row: H | L) => string, headerLabel: string, lineLabel: string, field: string) => {
+    const numbers = headers.map((entry, index) => requiredText(numberOf(entry), `${headerLabel} ${index + 1} number`));
+    numbers.forEach((id, index) => { if (numbers.indexOf(id) !== index) throw Error(`${headerLabel} ${index + 1}: ${id} is listed more than once.`); });
+    lines.forEach((entry, index) => {
+      const id = numberOf(entry).trim();
+      if (id === "") throw Error(`${lineLabel} ${index + 1} ${field}: enter the identifier.`);
+      if (!numbers.includes(id)) throw Error(`${lineLabel} ${index + 1} ${field}: ${id} is not in the list of ${field}s.`);
+    });
+    return numbers.map((id, index) => {
+      const own = lines.filter((line) => numberOf(line).trim() === id);
+      if (own.length === 0) throw Error(`${headerLabel} ${index + 1}: add at least one ${lineLabel.toLowerCase()} for ${id}.`);
+      return { id, header: headers[index], lines: own.map((line) => ({ line, n: lines.indexOf(line) + 1 })) };
+    });
+  };
   const deliveryReceiving = (): ReturnType<typeof checkDeliveryReceiving> | null => {
-    if (orderRows.length === 0 && orderLineRows.length === 0 && docketRows.length === 0 && docketLineRows.length === 0) return null;
+    if (orderRows.length === 0 && orderLineRows.length === 0 && docketRows.length === 0 && docketLineRows.length === 0 && returnRows.length === 0 && returnLineRows.length === 0 && invoiceRows.length === 0 && invoiceLineRows.length === 0) return null;
     if (orderRows.length === 0) throw Error("Delivery receiving: enter at least one order before listing lines or dockets.");
     const orderIds = orderRows.map((entry, index) => requiredText(entry.orderId, `Order ${index + 1} id`));
     orderIds.forEach((id, index) => { if (orderIds.indexOf(id) !== index) throw Error(`Order ${index + 1}: ${id} is listed more than once.`); });
@@ -627,10 +664,33 @@ export function calculateConstructionForm(form: unknown, records: IndustryProjec
             const deliveredQty = quantityFrom(line.deliveredQty, `Docket line ${n} delivered quantity`, true);
             const rejectedQty = quantityFrom(line.rejectedQty, `Docket line ${n} rejected quantity`, true);
             if (Math.round(rejectedQty * 1000) > Math.round(deliveredQty * 1000)) throw Error(`Docket line ${n} rejected quantity: more than the ${deliveredQty} delivered.`);
-            return { itemCode: requiredText(line.itemCode, `Docket line ${n} item`), unit: requiredText(line.unit, `Docket line ${n} unit`), deliveredQty, rejectedQty };
+            const rejectionReason = line.rejectionReason.trim();
+            return { itemCode: requiredText(line.itemCode, `Docket line ${n} item`), unit: requiredText(line.unit, `Docket line ${n} unit`), deliveredQty, rejectedQty, ...(rejectionReason === "" ? {} : { rejectionReason }) };
           }),
         };
       }),
+      returns: documentsWithLines(returnRows, returnLineRows, (row) => row.returnNumber, "Return", "Return line", "return").map(({ id, header, lines }, index) => ({
+        returnNumber: id,
+        orderId: requiredText(header.orderId, `Return ${index + 1} order`),
+        returnedOn: dateFrom(header.returnedOn, `Return ${index + 1} returned date`),
+        lines: lines.map(({ line, n }) => ({
+          itemCode: requiredText(line.itemCode, `Return line ${n} item`),
+          unit: requiredText(line.unit, `Return line ${n} unit`),
+          returnedQty: quantityFrom(line.returnedQty, `Return line ${n} returned quantity`, false),
+          reason: requiredText(line.reason, `Return line ${n} reason`),
+        })),
+      })),
+      invoices: documentsWithLines(invoiceRows, invoiceLineRows, (row) => row.invoiceNumber, "Invoice", "Invoice line", "invoice").map(({ id, header, lines }, index) => ({
+        invoiceNumber: id,
+        orderId: requiredText(header.orderId, `Invoice ${index + 1} order`),
+        invoicedOn: dateFrom(header.invoicedOn, `Invoice ${index + 1} date`),
+        kind: header.kind,
+        lines: lines.map(({ line, n }) => ({
+          itemCode: requiredText(line.itemCode, `Invoice line ${n} item`),
+          unit: requiredText(line.unit, `Invoice line ${n} unit`),
+          qty: quantityFrom(line.qty, `Invoice line ${n} quantity`, false),
+        })),
+      })),
     });
   };
   const timesheetEntryRows = parsed.timesheetEntries.filter((entry) => !rowIsBlank([entry.entryId, entry.worker, entry.workDate, entry.costCode, entry.hours, entry.approvedBy, entry.approvedOn]));
