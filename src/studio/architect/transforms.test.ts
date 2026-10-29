@@ -4,6 +4,7 @@ import { demonstration, validateProject, distance, type ArchitectProject } from 
 import { designQuantities } from "./geometry.ts";
 import { previewDraft } from "./batchEdit.ts";
 import { shownMm } from "./displayNumbers.ts";
+import { primitives } from "./drawing.ts";
 
 // ---- C-08: move, rotate, scale and copy (transforms.ts), and the length the inspector shows --------------------------------------------------------------------------------------- -----------------------------------------------------------------------------------------------------------------------
 
@@ -305,4 +306,51 @@ test("C-08: the preview says where each end of a moved object was and where it w
   assert.ok(one.includes("1 door or window hosted by the walls turns with them."), one.join(" | "));
   const scaledOne = transformSelection(p, [p.walls[4].id], { kind: "scale", about: [0, 0], factor: 1.2 }).notes;
   assert.ok(scaledOne.includes("1 door or window hosted by the walls keeps its size and its place along the wall in proportion."), scaledOne.join(" | "));
+});
+
+// ---- C-08 with C-12 part 1: a dimension that follows an element goes with it --------------------------------------------------------------------------------------------------------------
+
+/** The demonstration with a free dimension whose ends follow the two ends of wall 1. */
+function withFollowing(): ArchitectProject {
+  const p = demonstration("job-c12-c08"), wall = p.walls[0];
+  return validateProject({ ...p, freeDimensions: [{ id: "c12-follow", revision: 1, levelId: p.levels[0].id, a: [0, 0], b: [9000, 0], offset: 650, aRef: { id: wall.id, end: "a" }, bRef: { id: wall.id, end: "b" } }] });
+}
+const readingOf = (p: ArchitectProject) => primitives(p, p.levels[0].id, "plan").find((item) => item.kind === "text" && item.id === "c12-follow")?.text;
+
+test("C-08 with C-12: a dimension that follows a wall's ends goes with the wall when it is moved, turned or scaled, and the preview lists it as changed and does not call it loose", () => {
+  const p = withFollowing(), wall = p.walls[0];
+  const moved = transformSelection(p, [wall.id], { kind: "move", dx: 0, dy: 500 });
+  assert.equal(moved.refusal, null);
+  const q = validateProject(moved.draft);
+  assert.deepEqual([q.freeDimensions![0].a, q.freeDimensions![0].b], [[0, 500], [9000, 500]], "the dimension's points are the wall's new ends");
+  assert.equal(readingOf(q), "9000");
+  assert.ok(!moved.notes.some((note) => /not attached/.test(note)), "an attached dimension is not loose: " + moved.notes.join(" | "));
+  const items = previewDraft(p, moved.draft).items;
+  assert.ok(items.some((item) => item.id === "c12-follow" && item.effect === "changed"), "the preview lists the dimension as changed: " + items.map((item) => item.label).join(", "));
+  const turned = validateProject(transformSelection(p, [wall.id], { kind: "rotate", about: [0, 0], degrees: 90 }).draft);
+  assert.deepEqual([turned.freeDimensions![0].a, turned.freeDimensions![0].b], [[0, 0], [0, 9000]], "a quarter turn of the wall turns the dimension's ends with it");
+  const scaled = validateProject(transformSelection(p, [wall.id], { kind: "scale", about: [0, 0], factor: 1.5 }).draft);
+  assert.deepEqual([scaled.freeDimensions![0].a, scaled.freeDimensions![0].b], [[0, 0], [13500, 0]]);
+  assert.equal(readingOf(scaled), "13500", "and a scale by 1.5 gives the dimension the new length");
+});
+
+test("C-08 with C-12: a dimension that follows a wall is not moved on its own, moves with the wall when both are selected, and a copy of both follows the copy of the wall", () => {
+  const p = withFollowing(), wall = p.walls[0];
+  const alone = transformSelection(p, ["c12-follow"], { kind: "move", dx: 0, dy: 500 });
+  assert.match(alone.refusal ?? "", /^Nothing selected can be changed on its own\./);
+  assert.match(alone.notes.join(" "), /Free dimension follows Wall 1, which is not selected/);
+  const both = transformSelection(p, ["c12-follow", wall.id], { kind: "move", dx: 0, dy: 500 });
+  assert.equal(both.refusal, null);
+  assert.deepEqual(validateProject(both.draft).freeDimensions![0].a, [0, 500]);
+  const copied = copySelection(p, ["c12-follow", wall.id], { kind: "line", dx: 0, dy: 7000, copies: 1 });
+  assert.equal(copied.refusal, null);
+  const q = validateProject(copied.draft);
+  const copyWall = q.walls.find((w) => copied.created.includes(w.id))!, copy = q.freeDimensions!.find((d) => d.id !== "c12-follow")!;
+  assert.deepEqual(copy.aRef, { id: copyWall.id, end: "a" }, "the copy of the dimension follows the copy of the wall");
+  assert.deepEqual([copy.a, copy.b], [[0, 7000], [9000, 7000]]);
+  assert.deepEqual(q.freeDimensions!.find((d) => d.id === "c12-follow")!.aRef, { id: wall.id, end: "a" }, "and the original still follows the original");
+  const dimensionOnly = validateProject(copySelection(p, ["c12-follow"], { kind: "line", dx: 0, dy: 7000, copies: 1 }).draft);
+  const fixed = dimensionOnly.freeDimensions!.find((d) => d.id !== "c12-follow")!;
+  assert.ok(!("aRef" in fixed) && !("bRef" in fixed), "a copy of the dimension without its wall has fixed points");
+  assert.deepEqual([fixed.a, fixed.b], [[0, 7000], [9000, 7000]]);
 });
