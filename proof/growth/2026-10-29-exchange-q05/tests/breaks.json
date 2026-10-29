@@ -1,0 +1,113 @@
+{
+  "tip": "e835f93e01a2c670e1c55394bca0553845412057",
+  "results": [
+    {
+      "kind": "browser",
+      "tag": "not-mounted",
+      "file": "src/studio/ModelCheckPanel.tsx",
+      "what": "the panel is not shown in the model check",
+      "red": true,
+      "said": "Q-05 red run failed as expected at every viewport: desktop-1280x800: locator.waitFor: Timeout 20000ms exceeded. Call log: ?[2m - waiting for locator('section[aria-label=\"Information requirements\"]') to be visible?[22m || tablet-834x1112: locator.waitFor: Timeout 20000ms exceeded. Call log: ?[2m - waiting for locator('section[aria-label=\"Information requirements\"]') to be visible?[22m"
+    },
+    {
+      "kind": "browser",
+      "tag": "blank-counts-as-present",
+      "file": "src/studio/architect/informationRequirements.ts",
+      "what": "an empty property counts as present",
+      "red": true,
+      "said": "Q-05 red run failed as expected at every viewport: desktop-1280x800: desktop-1280x800: design-handover-fails-with-the-one-missing-property: {\"chosen\":\"Design handover v1\",\"result\":\"pass\",\"status\":\"Passes Design handover v1: all 3 required properties are present in 2 elements.\",\"findings\":[]} || tablet-834x1112: tablet-834x1112: design-handover-fails-with-the-one-missing-property: {\"chosen\":\"Design handover v1\",\"result\":\"pass\",\"status\":\"Passes Design handover v1: all 3 required properties are pre"
+    },
+    {
+      "kind": "browser",
+      "tag": "choice-not-kept",
+      "file": "src/studio/InformationRequirementsPanel.tsx",
+      "what": "the chosen rule set is not stored",
+      "red": true,
+      "said": "Q-05 red run failed as expected at every viewport: desktop-1280x800: desktop-1280x800: the-choice-and-the-finding-survive-a-reload: {\"chosen\":\"None selected\",\"result\":null,\"status\":\"\",\"findings\":[]} || tablet-834x1112: tablet-834x1112: the-choice-and-the-finding-survive-a-reload: {\"chosen\":\"None selected\",\"result\":null,\"status\":\"\",\"findings\":[]}"
+    },
+    {
+      "kind": "browser",
+      "tag": "void-layers-checked",
+      "file": "src/studio/architect/informationRequirements.ts",
+      "what": "void (cavity) layers are required to carry a rate",
+      "red": true,
+      "said": "Q-05 red run failed as expected at every viewport: desktop-1280x800: desktop-1280x800: cost-estimate-names-every-solid-layer-without-a-rate: 27 findings; expected 15: [\"IR-CE-01 Wall 1, layer Brickwork\",\"IR-CE-01 Wall 1, layer Cavity\",\"IR-CE-01 Wall 2, layer Brickwork\",\"IR-CE-01 Wall 2, layer Cavity\",\"IR-CE-01 Wall 3, layer Brickwork\",\"IR-CE-01 Wall 3, layer Cavity\"] || tablet-834x1112: tablet-834x1112: cost-estimate-names-every-solid-layer-without-a-rate: 27 findings; expected 15: [\"IR-CE-01 Wa"
+    },
+    {
+      "kind": "unit",
+      "tag": null,
+      "file": "src/studio/architect/informationRequirements.ts",
+      "what": "an empty property counts as present",
+      "red": true,
+      "said": "a design missing one required property fails the selected rule set with that exact finding"
+    },
+    {
+      "kind": "unit",
+      "tag": null,
+      "file": "src/studio/architect/informationRequirements.ts",
+      "what": "a blank (whitespace) address counts as present",
+      "red": true,
+      "said": "the same design with the property filled passes, and says how much it checked"
+    },
+    {
+      "kind": "unit",
+      "tag": null,
+      "file": "src/studio/architect/informationRequirements.ts",
+      "what": "void (cavity) layers are required to carry a rate",
+      "red": true,
+      "said": "each finding names its element: the cost estimate lists every solid wall layer without a rate, and not the cavity"
+    },
+    {
+      "kind": "unit",
+      "tag": null,
+      "file": "src/studio/architect/informationRequirements.ts",
+      "what": "the finding does not name its rule",
+      "red": true,
+      "said": "a design missing one required property fails the selected rule set with that exact finding"
+    },
+    {
+      "kind": "unit",
+      "tag": null,
+      "file": "src/studio/architect/informationRequirements.ts",
+      "what": "a selection for another project is adopted",
+      "red": true,
+      "said": "the selected rule set is kept per project and anything unreadable reads as no selection"
+    },
+    {
+      "kind": "unit",
+      "tag": null,
+      "file": "src/studio/architect/informationRequirements.ts",
+      "what": "a selection of an unknown version is adopted as the first rule set",
+      "red": true,
+      "said": "the selected rule set is kept per project and anything unreadable reads as no selection"
+    },
+    {
+      "kind": "unit",
+      "tag": null,
+      "file": "src/studio/architect/informationRequirements.ts",
+      "what": "a refused write throws instead of being reported",
+      "red": true,
+      "said": "the selected rule set is kept per project and anything unreadable reads as no selection"
+    },
+    {
+      "kind": "unit",
+      "tag": null,
+      "file": "src/studio/architect/informationRequirements.ts",
+      "what": "the alteration record does not require the status of openings",
+      "red": true,
+      "said": "each finding names its element: the cost estimate lists every solid wall layer without a rate, and not the cavity"
+    },
+    {
+      "kind": "unit",
+      "tag": null,
+      "file": "src/studio/ModelCheckPanel.tsx",
+      "what": "the panel is not mounted in the model check",
+      "red": true,
+      "said": "Checks > Review issues shows the rule set choice and its findings beside the design model check"
+    }
+  ],
+  "summary": {
+    "breaks": 13,
+    "red": 13
+  }
+}
