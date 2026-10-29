@@ -1,12 +1,30 @@
+import { useEffect } from "react";
 import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
 import { AuthProvider } from "@/lib/auth/provider";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
 import { BOOT_GUARD_SOURCE } from "@/lib/boot-guard";
+import { OFFLINE_SHELL_PREP_SOURCE, registerOfflineShell } from "@/lib/offline-shell";
 // Let Start's client manifest supply the SSR stylesheet URL. A separate ?url
 // transform can produce a server-only CSS hash that the client build never emits.
 import "../styles.css";
 
 const APP_NAME = "X-Ray by Looplet";
+
+/** B-05: once the page has loaded, keep a copy of the app on this device so it opens again with no connection. */
+function OfflineShell() {
+  useEffect(() => {
+    let cancelled = false;
+    const start = () => {
+      void registerOfflineShell().then((status) => {
+        if (!cancelled) document.documentElement.dataset.offlineShell = status.state;
+      });
+    };
+    if (document.readyState === "complete") start();
+    else window.addEventListener("load", start, { once: true });
+    return () => { cancelled = true; window.removeEventListener("load", start); };
+  }, []);
+  return null;
+}
 
 export const Route = createRootRoute({
   head: () => ({
@@ -30,10 +48,13 @@ export const Route = createRootRoute({
   component: () => (
     <html lang="en" suppressHydrationWarning>
       <head>
+        {/* Before any module loads: lets the offline copy be told about every file the page loads. */}
+        <script dangerouslySetInnerHTML={{ __html: OFFLINE_SHELL_PREP_SOURCE }} />
         <HeadContent />
       </head>
       <body>
         <PreviewHostBridge />
+        <OfflineShell />
         <AuthProvider>
           <Outlet />
         </AuthProvider>
