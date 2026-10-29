@@ -262,6 +262,9 @@ test("quote review: the line totals are shown only when they are the estimate to
   const twoCurrencies = (() => { let lib = appendPriceBookRevision(plain, book("USD", 20), "USD book", null, makeId, NOW); return addPricedLine(lib, lib.books[1].id, 1, 2, "10", makeId, NOW); })();
   assert.equal(lineTotalsAreTheEstimate(draft(twoCurrencies).totals, composeEstimate(twoCurrencies, null)), true, "two currencies kept separate are each their own total");
   assert.equal(lineTotalsAreTheEstimate(draft(twoCurrencies).totals, composeEstimate(twoCurrencies, "AUD")), true, "USD with no reviewed conversion stays its own group, so each line total is still that group's estimate");
+  const ownGroup = addPreliminary(plain, { ...fixed, taxBasis: "inclusive", taxPercent: null }, makeId, NOW);
+  assert.equal(composeEstimate(ownGroup, null).groups.length, 2, "a tax-included preliminary is a group of its own beside the measured lines");
+  assert.equal(lineTotalsAreTheEstimate(draft(ownGroup).totals, composeEstimate(ownGroup, null)), false, "the measured line total still matches its group, but the estimate has another");
   const converting = addPreliminary(twoCurrencies, fixed, makeId, NOW);
   assert.equal(lineTotalsAreTheEstimate(draft(converting).totals, composeEstimate(converting, null)), false, "a preliminary in one of two currencies");
   const { readFileSync } = await import("node:fs");
