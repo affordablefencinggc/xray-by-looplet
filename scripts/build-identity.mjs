@@ -17,6 +17,27 @@ import { sourceIdentity } from "./source-identity.mjs";
 
 export const BUILD_IDENTITY_SCHEMA = "xray.build-identity/v1";
 
+/**
+ * Fields a build writes that say when it ran, not what it built. Each is left out of that file's hash (the file is hashed as its JSON
+ * with the field removed), and the record names them. Two builds of one commit in one folder differ only here (Q-11, measured 2026-10-29:
+ * nitro.json "date"). A file that is not JSON is hashed whole.
+ */
+export const BUILD_TIME_FIELDS = Object.freeze({ "nitro.json": Object.freeze(["date"]) });
+
+function hashArtifact(path, bytes) {
+  const fields = BUILD_TIME_FIELDS[path];
+  if (fields) {
+    try {
+      const doc = JSON.parse(bytes.toString("utf8"));
+      if (doc && typeof doc === "object" && !Array.isArray(doc)) {
+        for (const field of fields) delete doc[field];
+        return { sha256: createHash("sha256").update(JSON.stringify(doc)).digest("hex"), leftOut: [...fields] };
+      }
+    } catch { /* not JSON: hashed whole below */ }
+  }
+  return { sha256: createHash("sha256").update(bytes).digest("hex") };
+}
+
 /** Every file under `dir`, as forward-slash paths relative to it, in a stable order, with size and SHA-256. */
 export function artifactHashes(dir) {
   const files = [];
@@ -29,8 +50,8 @@ export function artifactHashes(dir) {
   };
   walk(dir);
   return files.map((file) => {
-    const bytes = readFileSync(file);
-    return { path: relative(dir, file).split("\\").join("/"), bytes: bytes.length, sha256: createHash("sha256").update(bytes).digest("hex") };
+    const bytes = readFileSync(file), path = relative(dir, file).split("\\").join("/");
+    return { path, bytes: bytes.length, ...hashArtifact(path, bytes) };
   }).sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
 }
 
@@ -44,7 +65,7 @@ export function artifactsDigest(artifacts) {
 export function recordIdentity(root, outDir) {
   const artifacts = artifactHashes(outDir);
   return { schema: BUILD_IDENTITY_SCHEMA, source: sourceIdentity(root), output: relative(root, outDir).split("\\").join("/"), files: artifacts.length,
-    bytes: artifacts.reduce((n, a) => n + a.bytes, 0), artifactsSha256: artifactsDigest(artifacts), artifacts };
+    bytes: artifacts.reduce((n, a) => n + a.bytes, 0), buildTimeFields: BUILD_TIME_FIELDS, artifactsSha256: artifactsDigest(artifacts), artifacts };
 }
 
 /** What differs between a recorded build and the files now in `outDir`: missing, extra and changed paths. */

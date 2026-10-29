@@ -165,3 +165,11 @@ test("Z-01 the source line names the commit and says whether there were uncommit
     assert.equal(label.text, "The source this copy was built from was not recorded (it was not built through the project's build wrapper).");
   }
 });
+
+test("Z-05 About this build links the third-party notices, and the link looks like a link (underlined, in the link colour)", () => {
+  const about = readFileSync(new URL("./AboutBuildSection.tsx", import.meta.url), "utf8");
+  const link = about.match(/<a [^>]*data-testid="about-third-party-notices"[^>]*>/)?.[0] ?? "";
+  assert.match(link, /href="\/third-party-notices\.txt"/);
+  assert.match(link, /textDecoration: "underline"/, "underlined");
+  assert.match(link, /color: "var\(--color-accent, #0b6b8a\)"/, "the same link colour as the other in-text links");
+});

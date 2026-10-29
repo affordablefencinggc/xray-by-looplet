@@ -222,3 +222,24 @@ test("Q-11 a build record lists every artifact with its SHA-256, and a rebuild i
     assert.deepEqual([diff.changed, diff.extra, diff.missing], [["static/assets/app.js"], ["static/extra.js"], ["static/index.html"]]);
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
+
+test("Q-11 the time a build ran (nitro.json date) is named in the record and left out of the hash; any other change still counts", () => {
+  const { root } = gitRepo();
+  try {
+    const out = join(root, "out");
+    mkdirSync(join(out, "static"), { recursive: true });
+    writeFileSync(join(out, "static", "index.html"), "<html></html>");
+    const nitro = (date, preset = "vercel") => JSON.stringify({ date, preset, framework: { name: "nitro" } }, null, 2) + "\n";
+    writeFileSync(join(out, "nitro.json"), nitro("2026-10-29T12:08:16.093Z"));
+    const record = recordIdentity(root, out);
+    assert.deepEqual(record.buildTimeFields, { "nitro.json": ["date"] }, "the record says what it leaves out");
+    const entry = record.artifacts.find((a) => a.path === "nitro.json");
+    assert.deepEqual(entry.leftOut, ["date"]);
+    writeFileSync(join(out, "nitro.json"), nitro("2026-10-29T13:24:24.506Z"));
+    assert.equal(compareToRecord(record, out).identical, true, "a rebuild an hour later is the same build");
+    writeFileSync(join(out, "nitro.json"), nitro("2026-10-29T13:24:24.506Z", "node-server"));
+    assert.deepEqual(compareToRecord(record, out).changed, ["nitro.json"], "a different preset is a different build");
+    writeFileSync(join(out, "nitro.json"), "{ not json");
+    assert.deepEqual(compareToRecord(record, out).changed, ["nitro.json"], "a file that is not JSON is hashed whole, and differs");
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
