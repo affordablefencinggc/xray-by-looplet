@@ -1,0 +1,173 @@
+{
+  "schema": "xray.t15.classification/v1",
+  "baseUrl": "http://127.0.0.1:8125/",
+  "mode": "red",
+  "startedAt": "2026-10-29T09:06:23.321Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "seed": {
+      "path": "proof/growth/2026-10-22-e08-e09-build-up/browser/seed-source.mjs",
+      "sha256": "37f374261b8300f4f0d1ec42fe4871afee09b7abca4cd22c3f5516244434c150"
+    }
+  },
+  "source": {
+    "commit": "a5f7a9701a1ec1f8a122d1b3ac3c380baa0de32a",
+    "subject": "test(t15): a loose measurement keeps the report incomplete; evidence measurement rows carry their item's classification",
+    "changes": "M src/studio/TakeoffItemsPanel.tsx"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "setup-seeded",
+              "pass": true,
+              "text": "[\"5\",\"4\"]"
+            },
+            {
+              "id": "hierarchy-built-in-the-worksheet",
+              "pass": true,
+              "text": "B Superstructure; B.2 External walls and B.3 Internal walls under it"
+            }
+          ],
+          "failure": "locator.innerText: Timeout 60000ms exceeded.\nCall log:\n?[2m  - waiting for locator('section[aria-label=\"Takeoff items\"]').locator('[data-classification-residue]')?[22m\n"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "setup-seeded",
+              "pass": true,
+              "text": "[\"5\",\"4\"]"
+            },
+            {
+              "id": "hierarchy-built-in-the-worksheet",
+              "pass": true,
+              "text": "B Superstructure; B.2 External walls and B.3 Internal walls under it"
+            }
+          ],
+          "failure": "locator.innerText: Timeout 60000ms exceeded.\nCall log:\n?[2m  - waiting for locator('section[aria-label=\"Takeoff items\"]').locator('[data-classification-residue]')?[22m\n"
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "Quantity classification worksheet: the hierarchy B, B.2 and B.3 typed in by the estimator",
+      "file": "runs-red-worksheet-not-read/desktop-1280x800/01-worksheet-hierarchy.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 95838,
+      "sha256": "3a32c835ee27b8c1003d46aa13a3fce2af82d6fa9697369f23ac52a0fbb4b3fc"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-worksheet-not-read/desktop-1280x800/99-state-at-the-failing-check.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 114040,
+      "sha256": "7f41c83db11225c643bea1fc3f3b3d0bf426098ec24e812409b7fa1c58e8b909"
+    },
+    {
+      "kind": "Quantity classification worksheet: the hierarchy B, B.2 and B.3 typed in by the estimator",
+      "file": "runs-red-worksheet-not-read/tablet-834x1112/01-worksheet-hierarchy.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 56750,
+      "sha256": "b256cb2ec0df06068f8e6fcfb72d05d6379d7f37985273f9797b06aa5eb79134"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-worksheet-not-read/tablet-834x1112/99-state-at-the-failing-check.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 106203,
+      "sha256": "a370d93325841b7d94fbe7e183ee92f9179b335a58bea4a1651c98776f5d0cf6"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "setup-seeded",
+          "pass": true,
+          "text": "[\"5\",\"4\"]"
+        },
+        {
+          "id": "hierarchy-built-in-the-worksheet",
+          "pass": true,
+          "text": "B Superstructure; B.2 External walls and B.3 Internal walls under it"
+        }
+      ],
+      "failure": "locator.innerText: Timeout 60000ms exceeded.\nCall log:\n?[2m  - waiting for locator('section[aria-label=\"Takeoff items\"]').locator('[data-classification-residue]')?[22m\n"
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "setup-seeded",
+          "pass": true,
+          "text": "[\"5\",\"4\"]"
+        },
+        {
+          "id": "hierarchy-built-in-the-worksheet",
+          "pass": true,
+          "text": "B Superstructure; B.2 External walls and B.3 Internal walls under it"
+        }
+      ],
+      "failure": "locator.innerText: Timeout 60000ms exceeded.\nCall log:\n?[2m  - waiting for locator('section[aria-label=\"Takeoff items\"]').locator('[data-classification-residue]')?[22m\n"
+    }
+  ],
+  "failure": "locator.innerText: Timeout 60000ms exceeded.\nCall log:\n?[2m  - waiting for locator('section[aria-label=\"Takeoff items\"]').locator('[data-classification-residue]')?[22m\n || locator.innerText: Timeout 60000ms exceeded.\nCall log:\n?[2m  - waiting for locator('section[aria-label=\"Takeoff items\"]').locator('[data-classification-residue]')?[22m\n",
+  "finishedAt": "2026-10-29T09:09:23.509Z"
+}
