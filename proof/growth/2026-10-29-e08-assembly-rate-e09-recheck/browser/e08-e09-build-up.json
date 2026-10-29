@@ -1,0 +1,160 @@
+{
+  "schema": "xray.e08-e09.build-up/v1",
+  "baseUrl": "http://127.0.0.1:8125/",
+  "startedAt": "2026-10-28T16:32:30.911Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "expected": {
+        "material": 5775,
+        "labour": 10000,
+        "plant": 12500,
+        "markup": 5655,
+        "net": 33930,
+        "tax": 3394,
+        "total": 37324
+      },
+      "saved": {
+        "total": {
+          "materialMinor": 5775,
+          "labourMinor": 10000,
+          "plantMinor": 12500,
+          "markupMinor": 5655,
+          "netMinor": 33930,
+          "taxMinor": 3394,
+          "totalMinor": 37324
+        },
+        "rate": {
+          "yieldFactor": "1.05",
+          "labourHoursPerUnit": "0.5",
+          "plantHours": "0.25"
+        },
+        "hasPlantSource": true
+      },
+      "afterReload": {
+        "plantMinor": 12500,
+        "totalMinor": 37324
+      },
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "expected": {
+        "material": 5775,
+        "labour": 10000,
+        "plant": 12500,
+        "markup": 5655,
+        "net": 33930,
+        "tax": 3394,
+        "total": 37324
+      },
+      "saved": {
+        "total": {
+          "materialMinor": 5775,
+          "labourMinor": 10000,
+          "plantMinor": 12500,
+          "markupMinor": 5655,
+          "netMinor": 33930,
+          "taxMinor": 3394,
+          "totalMinor": 37324
+        },
+        "rate": {
+          "yieldFactor": "1.05",
+          "labourHoursPerUnit": "0.5",
+          "plantHours": "0.25"
+        },
+        "hasPlantSource": true
+      },
+      "afterReload": {
+        "plantMinor": 12500,
+        "totalMinor": 37324
+      },
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "rate form with yield, labour hours and plant filled in",
+      "file": "runs/desktop-1280x800/01-rate-form.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 112674,
+      "sha256": "aa598b89c365b167f6f5498bf4b03fb21e06323ae5027ee0027ed8bf7caf0d7a"
+    },
+    {
+      "kind": "priced wall showing plant, material quantity with yield and wastage, and the 373.24 total",
+      "file": "runs/desktop-1280x800/02-priced-with-plant.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 99920,
+      "sha256": "609a00756774085aa8cbb7da51682829f757a246db7fb25639e0796a51f71341"
+    },
+    {
+      "kind": "recorded immutable cost revision including plant",
+      "file": "runs/desktop-1280x800/03-recorded-revision.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 98688,
+      "sha256": "9f0e571c9760064f784b0076d4e605dfefcbb2f26c897fca6d8cee57e302af36"
+    },
+    {
+      "kind": "rate form with yield, labour hours and plant filled in",
+      "file": "runs/tablet-834x1112/01-rate-form.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 92049,
+      "sha256": "1e5248eef2894b46fee5a79a0d54ed775ff4171e544d057cbce27ca38c6969a8"
+    },
+    {
+      "kind": "priced wall showing plant, material quantity with yield and wastage, and the 373.24 total",
+      "file": "runs/tablet-834x1112/02-priced-with-plant.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 82470,
+      "sha256": "fe74326938fdaebfd932bd79d1a12538d11db4ff116f76884260388befd7599a"
+    },
+    {
+      "kind": "recorded immutable cost revision including plant",
+      "file": "runs/tablet-834x1112/03-recorded-revision.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 64528,
+      "sha256": "194efadacc080c7da247546d3ef11ca567fbfd381bf3a01c255bb4bd4cbf2b5d"
+    }
+  ],
+  "browserErrors": [],
+  "result": "PASS",
+  "source": {
+    "commit": "1514d1c5478836fc145b98f555b8c1987f795006",
+    "subject": "feat(e08): build-up shown as its own full-width table under the item; main-line names reserved; plant source line shows the main plant net",
+    "changes": ""
+  },
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "finishedAt": "2026-10-28T16:32:39.850Z"
+}

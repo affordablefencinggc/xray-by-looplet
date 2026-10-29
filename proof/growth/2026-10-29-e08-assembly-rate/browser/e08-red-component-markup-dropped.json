@@ -1,0 +1,213 @@
+{
+  "schema": "xray.e08.assembly-rate/v1",
+  "baseUrl": "http://127.0.0.1:8125/",
+  "mode": "red",
+  "startedAt": "2026-10-28T16:28:46.491Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "seed": {
+      "path": "proof/growth/2026-10-22-e08-e09-build-up/browser/seed-source.mjs",
+      "sha256": "37f374261b8300f4f0d1ec42fe4871afee09b7abca4cd22c3f5516244434c150"
+    }
+  },
+  "source": {
+    "commit": "1514d1c5478836fc145b98f555b8c1987f795006",
+    "subject": "feat(e08): build-up shown as its own full-width table under the item; main-line names reserved; plant source line shows the main plant net",
+    "changes": "M src/studio/industries/quantity-surveying/qsRateBook.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "setup-wall-bound",
+              "pass": true,
+              "text": "QS-WALL-A bound to run-sc10-a, 5 m"
+            },
+            {
+              "id": "three-components-entered",
+              "pass": true,
+              "text": "3 components in the form"
+            },
+            {
+              "id": "build-up-lists-every-component",
+              "pass": true,
+              "text": "[\"Material / Material / 5.775 m / AUD 57.75 / AUD 11.55 / AUD 6.94\",\"Labour / Labour / 2.5 h / AUD 100.00 / AUD 20.00 / AUD 12.00\",\"Plant / Plant / 1.25 h / AUD 125.00 / AUD 25.00 / AUD 15.00\",\"Rails / Material / 2.75 ea / AUD 34.38 / AUD 6.88 / AUD 4.13\",\"Capping crew / Labour / 0.5 h / AUD 20.00 / AUD 4.00 / AUD 2.40\",\"Auger / Plant / 0.25 h / AUD 25.00 / AUD 5.00 / AUD 3.00\"]"
+            },
+            {
+              "id": "revision-1-total",
+              "pass": false,
+              "text": "45262 cents"
+            }
+          ],
+          "failure": "desktop-1280x800: revision-1-total: 45262 cents"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "setup-wall-bound",
+              "pass": true,
+              "text": "QS-WALL-A bound to run-sc10-a, 5 m"
+            },
+            {
+              "id": "three-components-entered",
+              "pass": true,
+              "text": "3 components in the form"
+            },
+            {
+              "id": "build-up-lists-every-component",
+              "pass": true,
+              "text": "[\"Material / Material / 5.775 m / AUD 57.75 / AUD 11.55 / AUD 6.94\",\"Labour / Labour / 2.5 h / AUD 100.00 / AUD 20.00 / AUD 12.00\",\"Plant / Plant / 1.25 h / AUD 125.00 / AUD 25.00 / AUD 15.00\",\"Rails / Material / 2.75 ea / AUD 34.38 / AUD 6.88 / AUD 4.13\",\"Capping crew / Labour / 0.5 h / AUD 20.00 / AUD 4.00 / AUD 2.40\",\"Auger / Plant / 0.25 h / AUD 25.00 / AUD 5.00 / AUD 3.00\"]"
+            },
+            {
+              "id": "revision-1-total",
+              "pass": false,
+              "text": "45262 cents"
+            }
+          ],
+          "failure": "tablet-834x1112: revision-1-total: 45262 cents"
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "rate form: the first assembly component (Rails, material, 0.5 each per m) with its supplier line",
+      "file": "runs-red-component-markup-dropped/desktop-1280x800/01-assembly-components-form.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 123868,
+      "sha256": "1aeec6e7486e1dde9531701567c61348c950a984dab9e643d41cf854aabd7149"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-component-markup-dropped/desktop-1280x800/99-state-at-the-failing-check.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 115938,
+      "sha256": "99c8909d4752fa418ee9c997240b43aaf49003309357e32b3d97c72a9b05a0ed"
+    },
+    {
+      "kind": "rate form: the first assembly component (Rails, material, 0.5 each per m) with its supplier line",
+      "file": "runs-red-component-markup-dropped/tablet-834x1112/01-assembly-components-form.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 90182,
+      "sha256": "b7f5fa815ea4a2aac414029999fccbc42ef7a9914b52cfa087570121756bc11c"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-component-markup-dropped/tablet-834x1112/99-state-at-the-failing-check.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 82326,
+      "sha256": "c2c0c3554ab72c6b9c47b557d1117a35fd724de11ac581e069312b1eb9141202"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "setup-wall-bound",
+          "pass": true,
+          "text": "QS-WALL-A bound to run-sc10-a, 5 m"
+        },
+        {
+          "id": "three-components-entered",
+          "pass": true,
+          "text": "3 components in the form"
+        },
+        {
+          "id": "build-up-lists-every-component",
+          "pass": true,
+          "text": "[\"Material / Material / 5.775 m / AUD 57.75 / AUD 11.55 / AUD 6.94\",\"Labour / Labour / 2.5 h / AUD 100.00 / AUD 20.00 / AUD 12.00\",\"Plant / Plant / 1.25 h / AUD 125.00 / AUD 25.00 / AUD 15.00\",\"Rails / Material / 2.75 ea / AUD 34.38 / AUD 6.88 / AUD 4.13\",\"Capping crew / Labour / 0.5 h / AUD 20.00 / AUD 4.00 / AUD 2.40\",\"Auger / Plant / 0.25 h / AUD 25.00 / AUD 5.00 / AUD 3.00\"]"
+        },
+        {
+          "id": "revision-1-total",
+          "pass": false,
+          "text": "45262 cents"
+        }
+      ],
+      "failure": "desktop-1280x800: revision-1-total: 45262 cents"
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "setup-wall-bound",
+          "pass": true,
+          "text": "QS-WALL-A bound to run-sc10-a, 5 m"
+        },
+        {
+          "id": "three-components-entered",
+          "pass": true,
+          "text": "3 components in the form"
+        },
+        {
+          "id": "build-up-lists-every-component",
+          "pass": true,
+          "text": "[\"Material / Material / 5.775 m / AUD 57.75 / AUD 11.55 / AUD 6.94\",\"Labour / Labour / 2.5 h / AUD 100.00 / AUD 20.00 / AUD 12.00\",\"Plant / Plant / 1.25 h / AUD 125.00 / AUD 25.00 / AUD 15.00\",\"Rails / Material / 2.75 ea / AUD 34.38 / AUD 6.88 / AUD 4.13\",\"Capping crew / Labour / 0.5 h / AUD 20.00 / AUD 4.00 / AUD 2.40\",\"Auger / Plant / 0.25 h / AUD 25.00 / AUD 5.00 / AUD 3.00\"]"
+        },
+        {
+          "id": "revision-1-total",
+          "pass": false,
+          "text": "45262 cents"
+        }
+      ],
+      "failure": "tablet-834x1112: revision-1-total: 45262 cents"
+    }
+  ],
+  "failure": "desktop-1280x800: revision-1-total: 45262 cents || tablet-834x1112: revision-1-total: 45262 cents",
+  "finishedAt": "2026-10-28T16:29:18.755Z"
+}

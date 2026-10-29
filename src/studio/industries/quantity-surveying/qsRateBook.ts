@@ -45,6 +45,15 @@ export type QsFxRate = z.infer<typeof qsFxRateSchema>;
 const positiveDecimal = qsDecimalSchema.refine(value => decimal(value).n > 0n, "Value must be greater than zero.");
 /** E-08: plant is priced like labour, from an hourly supplier rate. Absent means no plant. */
 export const qsPlantSchema = z.object({ pin: qsRatePinSchema, hoursPerUnit: positiveDecimal, assumption: z.string().trim().min(1).max(1000) }).strict();
+/** E-08: an assembly rate adds further separately editable components to the main material, labour and plant.
+ * Each pins one supplier line and states how many of that line's units one measured unit uses. Wastage applies to
+ * material components, as it does to the main material; yield and labour hours apply to the main lines only. */
+export const QS_ASSEMBLY_KINDS = ["material", "labour", "plant"] as const;
+export const qsAssemblyComponentSchema = z.object({
+  label: text, kind: z.enum(QS_ASSEMBLY_KINDS), pin: qsRatePinSchema,
+  quantityPerUnit: positiveDecimal, basis: z.string().trim().min(1).max(1000),
+}).strict();
+export type QsAssemblyComponent = z.infer<typeof qsAssemblyComponentSchema>;
 export const qsRateRevisionSchema = z.object({
   id: text, revision, description: text, unit,
   material: qsRatePinSchema, labour: qsRatePinSchema.nullable(),
@@ -56,9 +65,14 @@ export const qsRateRevisionSchema = z.object({
   /** E-09: labour hours per measured unit. Needs a labour pin on an hourly ("h") supplier rate. Absent means the labour rate is per measured unit. */
   labourHoursPerUnit: positiveDecimal.optional(),
   plant: qsPlantSchema.optional(),
+  /** E-08: further components of an assembly rate. Absent means none, so earlier revisions keep their bytes. */
+  components: z.array(qsAssemblyComponentSchema).min(1).max(20).optional(),
   createdAt: timestamp, createdBy: text,
 }).strict().superRefine((rate, ctx) => {
   if (rate.labourHoursPerUnit !== undefined && rate.labour === null) ctx.addIssue({ code: "custom", message: "Labour hours per unit need a labour supplier rate." });
+  const labels = (rate.components ?? []).map(component => component.label.toLowerCase());
+  if (new Set(labels).size !== labels.length) ctx.addIssue({ code: "custom", message: "Each assembly component needs its own name." });
+  if (labels.some(label => ["material", "labour", "plant"].includes(label))) ctx.addIssue({ code: "custom", message: "Material, Labour and Plant name the main lines; give the assembly component its own name." });
 });
 export type QsRateRevision = z.infer<typeof qsRateRevisionSchema>;
 export const qsRateBookSchema = z.object({
@@ -127,12 +141,17 @@ export type QsRateSource = QsRatePin & {
 };
 /** `plantMinor` is present only when plant was priced, so snapshots without plant keep their exact bytes. */
 export type QsCostTotals = { materialMinor: number; labourMinor: number; plantMinor?: number; markupMinor: number; netMinor: number; taxMinor: number; totalMinor: number };
+/** E-08: one line of an assembly build-up. The nets and markups of all lines sum to the item net. */
+export type QsBuildUpLine = { label: string; kind: (typeof QS_ASSEMBLY_KINDS)[number]; quantity: string; unit: QsCostItem["unit"]; netMinor: number; markupMinor: number; taxMinor: number };
 export type QsPricedItem = QsCostTotals & {
   itemId: string; description: string; quantity: string; unit: QsCostItem["unit"];
   optionId: string | null; included: boolean; rate: QsRateRevision;
   materialSource: QsRateSource; labourSource: QsRateSource | null;
   /** Present only when the rate carries plant. */
   plantSource?: QsRateSource;
+  /** E-08: present only when the rate has assembly components, in the rate's component order. */
+  componentSources?: QsRateSource[];
+  buildUp?: QsBuildUpLine[];
   adjustedMaterialQuantity: string;
   binding: NonNullable<QsCostItem["binding"]>;
 };
@@ -168,10 +187,11 @@ export function calculateQsCostPlan(raw: unknown): QsCostResult {
       const materialSource = resolveSource(input.priceBooks, rate.material, item.unit, input.currency, input.createdAt, input.fxRates);
       const labourSource = rate.labour ? resolveSource(input.priceBooks, rate.labour, rate.labourHoursPerUnit === undefined ? item.unit : "h", input.currency, input.createdAt, input.fxRates) : null;
       const plantSource = rate.plant ? resolveSource(input.priceBooks, rate.plant.pin, "h", input.currency, input.createdAt, input.fxRates) : null;
-      const computed = priceQsComponents(item.quantity, rate, materialSource, labourSource, plantSource);
+      const componentSources = rate.components?.map(component => resolveSource(input.priceBooks, component.pin, null, input.currency, input.createdAt, input.fxRates));
+      const computed = priceQsComponents(item.quantity, rate, materialSource, labourSource, plantSource, componentSources ?? []);
       items.push({ itemId: item.itemId, description: item.description, quantity: item.quantity, unit: item.unit,
         optionId: item.optionId, included: item.optionId === null || input.activeOptionIds.includes(item.optionId),
-        rate, materialSource, labourSource, ...(plantSource ? { plantSource } : {}), binding: item.binding, ...computed });
+        rate, materialSource, labourSource, ...(plantSource ? { plantSource } : {}), ...(componentSources ? { componentSources } : {}), binding: item.binding, ...computed });
     } catch (error) {
       blockers.push({ itemId: item.itemId, code: error instanceof CostFailure ? error.code : "overflow", message: error instanceof Error ? error.message : "Calculation failed." });
     }
@@ -206,7 +226,8 @@ export function canonicalQsJson(value: unknown): string {
   return `{${Object.entries(value).sort(([a], [b]) => compareText(a, b)).map(([key, entry]) => `${JSON.stringify(key)}:${canonicalQsJson(entry)}`).join(",")}}`;
 }
 
-function resolveSource(library: PriceBookLibrary, pin: QsRatePin, expectedUnit: QsCostItem["unit"], expectedCurrency: QsCostInput["currency"], at: string, fxRates: QsFxRate[]): QsRateSource {
+/** A null expectedUnit (an assembly component) accepts any supported unit: the component states its own units per measured unit. */
+function resolveSource(library: PriceBookLibrary, pin: QsRatePin, expectedUnit: QsCostItem["unit"] | null, expectedCurrency: QsCostInput["currency"], at: string, fxRates: QsFxRate[]): QsRateSource {
   const book = library.books.find(value => value.id === pin.bookId);
   const source = book?.revisions.find(value => value.revision === pin.bookRevision);
   const row = source?.rows.find(value => value.sourceLine === pin.sourceLine);
@@ -225,7 +246,7 @@ function resolveSource(library: PriceBookLibrary, pin: QsRatePin, expectedUnit: 
   if (metadata.amountDecimals !== 2) throw new CostFailure("currency", "This cost-plan version requires a declared two-decimal currency.");
   if (metadata.taxBasis === "unspecified" || metadata.taxPercent === null) throw new CostFailure("tax", "Supplier tax basis and percentage must both be explicit.");
   if (metadata.effectiveDate > at.slice(0, 10) || Date.parse(source.importedAt) > Date.parse(at)) throw new CostFailure("future-rate", "Supplier rate was not effective and available at this revision's creation time.");
-  if (normalizeQsRateUnit(row.unit) === null || normalizeQsRateUnit(row.unit) !== normalizeQsRateUnit(expectedUnit)) throw new CostFailure("unit", `Supplier unit ${row.unit} differs from measured unit ${expectedUnit}; use an explicitly compatible source rate.`);
+  if (normalizeQsRateUnit(row.unit) === null || (expectedUnit !== null && normalizeQsRateUnit(row.unit) !== normalizeQsRateUnit(expectedUnit))) throw new CostFailure("unit", `Supplier unit ${row.unit} differs from measured unit ${expectedUnit}; use an explicitly compatible source rate.`);
   // The pre-existing import contract stores up to six decimal places as numbers.
   // Its canonical decimal representation is recovered once at this boundary;
   // monetary multiplication, normalization and rounding below use only BigInt.
@@ -269,7 +290,7 @@ function priceComponent(quantity: Rational, source: QsRateSource, markup: string
 }
 /** Exported for exact counterfactual revision attribution; accepts the already
  * resolved immutable supplier sources from a validated snapshot. */
-export function priceQsComponents(quantity: string, rate: QsRateRevision, material: QsRateSource, labour: QsRateSource | null, plant: QsRateSource | null = null): QsCostTotals & { adjustedMaterialQuantity: string } {
+export function priceQsComponents(quantity: string, rate: QsRateRevision, material: QsRateSource, labour: QsRateSource | null, plant: QsRateSource | null = null, components: QsRateSource[] = []): QsCostTotals & { adjustedMaterialQuantity: string; buildUp?: QsBuildUpLine[] } {
   const measured = decimal(qsQuantityDecimalSchema.parse(quantity));
   const consumed = rate.yieldFactor === undefined ? measured : multiply(measured, decimal(rate.yieldFactor));
   const adjusted = multiply(consumed, allowance(rate.wastagePercent));
@@ -277,9 +298,36 @@ export function priceQsComponents(quantity: string, rate: QsRateRevision, materi
   const m = priceComponent(adjusted, material, rate.markupPercent);
   const l = labour ? priceComponent(labourQuantity, labour, rate.markupPercent) : { net: 0n, markup: 0n, tax: 0n };
   const p = plant && rate.plant ? priceComponent(multiply(measured, decimal(rate.plant.hoursPerUnit)), plant, rate.markupPercent) : null;
-  const net = m.net + l.net + (p?.net ?? 0n) + m.markup + l.markup + (p?.markup ?? 0n), tax = m.tax + l.tax + (p?.tax ?? 0n);
-  return { materialMinor: minor(m.net), labourMinor: minor(l.net), ...(p ? { plantMinor: minor(p.net) } : {}), markupMinor: minor(m.markup + l.markup + (p?.markup ?? 0n)),
-    netMinor: minor(net), taxMinor: minor(tax), totalMinor: minor(net + tax), adjustedMaterialQuantity: rationalDecimal(adjusted) };
+  if (components.length !== (rate.components?.length ?? 0)) throw new CostFailure("source", "Every assembly component needs its pinned supplier source.");
+  const extras = (rate.components ?? []).map((component, index) => {
+    const perUnit = multiply(measured, decimal(component.quantityPerUnit));
+    const used = component.kind === "material" ? multiply(perUnit, allowance(rate.wastagePercent)) : perUnit;
+    return { component, source: components[index], used, priced: priceComponent(used, components[index], rate.markupPercent) };
+  });
+  const sumKind = (kind: QsAssemblyComponent["kind"]) => extras.filter(entry => entry.component.kind === kind).reduce((total, entry) => total + entry.priced.net, 0n);
+  const all = [m, l, ...(p ? [p] : []), ...extras.map(entry => entry.priced)];
+  const markup = all.reduce((total, entry) => total + entry.markup, 0n), tax = all.reduce((total, entry) => total + entry.tax, 0n);
+  const materialNet = m.net + sumKind("material"), labourNet = l.net + sumKind("labour");
+  const usesPlant = p !== null || extras.some(entry => entry.component.kind === "plant");
+  const plantNet = (p?.net ?? 0n) + sumKind("plant");
+  const net = materialNet + labourNet + plantNet + markup;
+  const line = (label: string, kind: QsBuildUpLine["kind"], used: Rational, unit: QsCostItem["unit"], priced: { net: bigint; markup: bigint; tax: bigint }): QsBuildUpLine =>
+    ({ label, kind, quantity: rationalDecimal(used), unit, netMinor: minor(priced.net), markupMinor: minor(priced.markup), taxMinor: minor(priced.tax) });
+  const buildUp = extras.length ? [
+    line("Material", "material", adjusted, material.unit, m),
+    ...(labour ? [line("Labour", "labour", labourQuantity, labour.unit, l)] : []),
+    ...(p && plant && rate.plant ? [line("Plant", "plant", multiply(measured, decimal(rate.plant.hoursPerUnit)), plant.unit, p)] : []),
+    ...extras.map(entry => line(entry.component.label, entry.component.kind, entry.used, entry.source.unit, entry.priced)),
+  ] : null;
+  return { materialMinor: minor(materialNet), labourMinor: minor(labourNet), ...(usesPlant ? { plantMinor: minor(plantNet) } : {}), markupMinor: minor(markup),
+    netMinor: minor(net), taxMinor: minor(tax), totalMinor: minor(net + tax), adjustedMaterialQuantity: rationalDecimal(adjusted), ...(buildUp ? { buildUp } : {}) };
+}
+/** E-08: the assembly rate is the item net divided by its measured quantity, rounded half up to the cent for display.
+ * It is never used to price: the totals come from the components. */
+export function qsAssemblyRateMinor(netMinor: number, quantity: string): number {
+  const measured = decimal(qsQuantityDecimalSchema.parse(quantity));
+  if (measured.n === 0n) throw Error("An assembly rate needs a measured quantity above zero.");
+  return minor(rounded(BigInt(netMinor) * measured.d, measured.n));
 }
 export function sumQsTotals(values: QsCostTotals[]): QsCostTotals {
   const fields = ["materialMinor", "labourMinor", "markupMinor", "netMinor", "taxMinor", "totalMinor"] as const;

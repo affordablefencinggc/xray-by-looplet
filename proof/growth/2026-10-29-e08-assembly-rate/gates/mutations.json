@@ -1,0 +1,88 @@
+{
+  "commit": "qsRateBook.ts mutations at 74d361764; qsDeltaComparison.ts and qsPackageExport.ts mutations at c3a2a9e2f",
+  "allRed": true,
+  "mutations": [
+    {
+      "file": "qsRateBook.ts",
+      "name": "component nets dropped from the material total",
+      "failCount": 2,
+      "failing": [
+        "E-08: an assembly rate reconciles to its separately priced components in integer cents",
+        "E-08: editing one component changes only that component, and the revision comparison stays exact"
+      ]
+    },
+    {
+      "file": "qsRateBook.ts",
+      "name": "component markup dropped",
+      "failCount": 1,
+      "failing": [
+        "E-08: an assembly rate reconciles to its separately priced components in integer cents"
+      ]
+    },
+    {
+      "file": "qsRateBook.ts",
+      "name": "wastage not applied to material components",
+      "failCount": 2,
+      "failing": [
+        "E-08: an assembly rate reconciles to its separately priced components in integer cents",
+        "E-08: editing one component changes only that component, and the revision comparison stays exact"
+      ]
+    },
+    {
+      "file": "qsRateBook.ts",
+      "name": "plant component counted as labour",
+      "failCount": 1,
+      "failing": [
+        "E-08: an assembly rate reconciles to its separately priced components in integer cents"
+      ]
+    },
+    {
+      "file": "qsRateBook.ts",
+      "name": "build-up always emitted",
+      "failCount": 1,
+      "failing": [
+        "E-08: a rate without components keeps its exact shape, and components are validated"
+      ]
+    },
+    {
+      "file": "qsRateBook.ts",
+      "name": "duplicate component names accepted",
+      "failCount": 1,
+      "failing": [
+        "E-08: a rate without components keeps its exact shape, and components are validated"
+      ]
+    },
+    {
+      "file": "qsRateBook.ts",
+      "name": "assembly rate rounded down",
+      "failCount": 1,
+      "failing": [
+        "E-08: an assembly rate reconciles to its separately priced components in integer cents"
+      ]
+    },
+    {
+      "file": "qsRateBook.ts",
+      "name": "component source count not checked",
+      "failCount": 1,
+      "failing": [
+        "E-08: a rate without components keeps its exact shape, and components are validated"
+      ]
+    },
+    {
+      "file": "qsDeltaComparison.ts",
+      "name": "delta counterfactual drops the components",
+      "failCount": 1,
+      "failing": [
+        "E-08: editing one component changes only that component, and the revision comparison stays exact"
+      ]
+    },
+    {
+      "file": "qsPackageExport.ts",
+      "name": "PDF audit trail omits the components",
+      "failCount": 1,
+      "failing": [
+        "E-08: each assembly component reaches the PDF audit trail with its source and its own net"
+      ]
+    }
+  ]
+}

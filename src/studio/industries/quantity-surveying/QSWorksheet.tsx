@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { Fragment, useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import type { PriceBookLibrary } from "../../pricing/priceBooks";
 import type { QsEntityGeometry } from "./qsItemBinding";
 import type { QuantityForm } from "./quantityForm";
 import {
-  QS_COST_INPUT_FORMAT, QS_CURRENCIES, appendQsRateRevision, calculateQsCostPlan, normalizeQsRateUnit, qsFxRateSchema,
+  QS_ASSEMBLY_KINDS, QS_COST_INPUT_FORMAT, QS_CURRENCIES, appendQsRateRevision, qsAssemblyRateMinor, calculateQsCostPlan, normalizeQsRateUnit, qsFxRateSchema,
   type QsCostBlocker, type QsCostResult, type QsCostSnapshot, type QsCostTotals, type QsRatePin, type QsRateRevision,
 } from "./qsRateBook";
 import { compareQsCostPlans } from "./qsDeltaComparison";
@@ -25,11 +25,14 @@ export type QSWorksheetProps = {
 };
 
 type PinDraft = { bookId: string; bookRevision: string; sourceLine: string };
+type ComponentDraft = { label: string; kind: (typeof QS_ASSEMBLY_KINDS)[number]; pin: PinDraft; quantityPerUnit: string; basis: string };
 type RateDraft = {
   material: PinDraft; labour: PinDraft; labourMode: "" | "excluded" | "pinned";
   labourAssumption: string; wastagePercent: string; markupPercent: string;
   yieldFactor: string; labourHours: string; plantMode: "none" | "pinned"; plant: PinDraft; plantHours: string; plantAssumption: string;
+  components: ComponentDraft[];
 };
+const kindLabel = { material: "Material", labour: "Labour", plant: "Plant" } as const;
 const emptyPin = (): PinDraft => ({ bookId: "", bookRevision: "", sourceLine: "" });
 const pinDraft = (pin: QsRatePin | null | undefined): PinDraft => pin
   ? { bookId: pin.bookId, bookRevision: String(pin.bookRevision), sourceLine: String(pin.sourceLine) } : emptyPin();
@@ -38,6 +41,7 @@ const rateDraft = (rate?: QsRateRevision): RateDraft => ({
   labourAssumption: rate?.labourAssumption ?? "", wastagePercent: rate?.wastagePercent ?? "0", markupPercent: rate?.markupPercent ?? "0",
   yieldFactor: rate?.yieldFactor ?? "", labourHours: rate?.labourHoursPerUnit ?? "", plantMode: rate?.plant ? "pinned" : "none",
   plant: pinDraft(rate?.plant?.pin), plantHours: rate?.plant?.hoursPerUnit ?? "", plantAssumption: rate?.plant?.assumption ?? "",
+  components: (rate?.components ?? []).map(component => ({ label: component.label, kind: component.kind, pin: pinDraft(component.pin), quantityPerUnit: component.quantityPerUnit, basis: component.basis })),
 });
 function parsePin(draft: PinDraft, component: string): QsRatePin {
   if (!draft.bookId || !draft.bookRevision || !draft.sourceLine) throw Error(`Choose the ${component} supplier book, revision and source line.`);
@@ -203,6 +207,8 @@ export function QSWorksheet({ projectId, rows, entities, priceBooks, value, onCh
         ...(draft.yieldFactor.trim() ? { yieldFactor: draft.yieldFactor.trim() } : {}),
         ...(draft.labourHours.trim() ? { labourHoursPerUnit: draft.labourHours.trim() } : {}),
         ...(draft.plantMode === "pinned" ? { plant: { pin: parsePin(draft.plant, "plant"), hoursPerUnit: draft.plantHours.trim(), assumption: draft.plantAssumption } } : {}),
+        ...(draft.components.length ? { components: draft.components.map((component, index) => ({ label: component.label.trim(), kind: component.kind,
+          pin: parsePin(component.pin, `assembly component ${index + 1}`), quantityPerUnit: component.quantityPerUnit.trim(), basis: component.basis })) } : {}),
         createdAt: new Date().toISOString(), createdBy: value.preparedBy.trim(),
       };
       const rateBook = appendQsRateRevision(value.rateBook, rate, value.rateBook.revision);
@@ -304,6 +310,26 @@ export function QSWorksheet({ projectId, rows, entities, priceBooks, value, onCh
           <label>Plant hours per measured unit<input aria-label="Plant hours per measured unit" value={draft.plantHours} inputMode="decimal" maxLength={19} onChange={event => setDraft({ ...draft, plantHours: event.target.value })} /></label>
           <label>Plant basis<textarea aria-label="Plant basis" value={draft.plantAssumption} maxLength={1000} rows={2} onChange={event => setDraft({ ...draft, plantAssumption: event.target.value })} /></label>
         </>}
+        <section className="qs-assembly" aria-label="Assembly components">
+          <h5>Assembly components</h5>
+          <p className="qs-cost-note">Add further materials, labour or plant that make up this assembly rate. Each one is priced from its own supplier line and stays separately editable; the item net is the sum of every component.</p>
+          {draft.components.map((component, index) => {
+            const setComponent = (next: Partial<ComponentDraft>) => setDraft({ ...draft, components: draft.components.map((entry, at) => at === index ? { ...entry, ...next } : entry) });
+            return <div className="qs-assembly-component" key={index} data-component-index={index}>
+              <div className="qs-cost-fields">
+                <label>Component {index + 1} name<input aria-label={`Component ${index + 1} name`} value={component.label} maxLength={240} onChange={event => setComponent({ label: event.target.value })} /></label>
+                <label>Component {index + 1} kind<select aria-label={`Component ${index + 1} kind`} value={component.kind} onChange={event => setComponent({ kind: event.target.value as ComponentDraft["kind"] })}>
+                  {QS_ASSEMBLY_KINDS.map(kind => <option key={kind} value={kind}>{kindLabel[kind]}</option>)}
+                </select></label>
+              </div>
+              <SupplierPinPicker label={`Component ${index + 1}`} priceBooks={priceBooks} value={component.pin} onChange={pin => setComponent({ pin })} />
+              <label>Component {index + 1} supplier units per measured unit<input aria-label={`Component ${index + 1} supplier units per measured unit`} value={component.quantityPerUnit} inputMode="decimal" maxLength={19} onChange={event => setComponent({ quantityPerUnit: event.target.value })} /></label>
+              <label>Component {index + 1} basis<textarea aria-label={`Component ${index + 1} basis`} value={component.basis} maxLength={1000} rows={2} onChange={event => setComponent({ basis: event.target.value })} /></label>
+              <button type="button" onClick={() => setDraft({ ...draft, components: draft.components.filter((_, at) => at !== index) })}>Remove component {index + 1}</button>
+            </div>;
+          })}
+          <button type="button" disabled={draft.components.length >= 20} onClick={() => setDraft({ ...draft, components: [...draft.components, { label: "", kind: "material", pin: emptyPin(), quantityPerUnit: "", basis: "" }] })}>Add assembly component</button>
+        </section>
         <div className="qs-cost-fields">
           <label>Material wastage %<input value={draft.wastagePercent} inputMode="decimal" maxLength={19} onChange={event => setDraft({ ...draft, wastagePercent: event.target.value })} /></label>
           <label>Net cost markup %<input value={draft.markupPercent} inputMode="decimal" maxLength={19} onChange={event => setDraft({ ...draft, markupPercent: event.target.value })} /></label>
@@ -311,7 +337,7 @@ export function QSWorksheet({ projectId, rows, entities, priceBooks, value, onCh
             <option value="">Base tender</option>{value.options.map(option => <option key={option.id} value={option.id}>{option.label || "Unnamed option"}</option>)}
           </select></label>
         </div>
-        <p className="qs-cost-note">Wastage applies to material quantities only. Supplier units used per measured unit is consumption, not coverage. Markup applies to net material, labour and plant; tax on markup follows each source's declared percentage.</p>
+        <p className="qs-cost-note">Wastage applies to material quantities only, including material components. Supplier units used per measured unit is consumption, not coverage. Markup applies to net material, labour and plant; tax on markup follows each source's declared percentage.</p>
         {hasUnappliedRateEdits && <p className="qs-cost-warning" role="status">Unapplied rate edits. {pinnedRate ? `Totals still use contractor revision ${pinnedRate.revision} until you save the next revision.` : "Save the rate definition before this row can contribute to totals."}</p>}
         <button type="button" onClick={saveRate}>Save rate revision for {activeRow.reference || "item"}</button>
       </>}
@@ -343,16 +369,28 @@ export function QSWorksheet({ projectId, rows, entities, priceBooks, value, onCh
       <div className="qs-cost-table-scroll" role="region" aria-label="Priced item breakdown" tabIndex={0}><table className="qs-cost-table">
         <caption>Current measured cost breakdown — tax included in each total</caption>
         <thead><tr><th scope="col">Item / supplier pins</th><th scope="col">Measured / material quantity</th><th scope="col">Scope</th><th scope="col">Net</th><th scope="col">Tax / GST</th><th scope="col">Total</th></tr></thead>
-        <tbody>{result.snapshot.items.map(item => <tr key={item.itemId} data-testid={`qs-priced-item-${item.itemId}`}>
+        <tbody>{result.snapshot.items.map(item => <Fragment key={item.itemId}><tr data-testid={`qs-priced-item-${item.itemId}`}>
           <th scope="row">{item.description}<small>Material: {item.materialSource.supplier} · r{item.materialSource.bookRevision} · line {item.materialSource.sourceLine}</small>
             <small>Labour: {item.labourSource ? `${item.labourSource.supplier} · r${item.labourSource.bookRevision} · line ${item.labourSource.sourceLine}` : item.rate.labourAssumption}</small>
-            {item.plantSource && <small>Plant: {item.plantSource.supplier} · r{item.plantSource.bookRevision} · line {item.plantSource.sourceLine} · {item.rate.plant!.hoursPerUnit} h per measured unit · {formatQsMoney(item.plantMinor ?? 0, result.snapshot.input.currency)}</small>}
+            {item.plantSource && <small>Plant: {item.plantSource.supplier} · r{item.plantSource.bookRevision} · line {item.plantSource.sourceLine} · {item.rate.plant!.hoursPerUnit} h per measured unit · {formatQsMoney(item.buildUp?.find(line => line.kind === "plant" && line.label === "Plant")?.netMinor ?? item.plantMinor ?? 0, result.snapshot.input.currency)}</small>}
             {item.materialSource.exchangeRate && <small>Material FX: {item.materialSource.exchangeRate.fromCurrency} → {item.materialSource.exchangeRate.toCurrency} at {item.materialSource.exchangeRate.rate} · reviewed by {item.materialSource.exchangeRate.reviewedBy}</small>}
             {item.labourSource?.exchangeRate && <small>Labour FX: {item.labourSource.exchangeRate.fromCurrency} → {item.labourSource.exchangeRate.toCurrency} at {item.labourSource.exchangeRate.rate} · reviewed by {item.labourSource.exchangeRate.reviewedBy}</small>}</th>
           <td>{item.quantity} {item.unit}<small>Material incl. wastage: {item.adjustedMaterialQuantity} {item.unit}</small></td>
           <td>{item.optionId ? value.options.find(option => option.id === item.optionId)?.label : "Base"}<small>{item.included ? "Included" : "Proposed only"}</small></td>
           <td>{formatQsMoney(item.netMinor, value.currency)}</td><td>{formatQsMoney(item.taxMinor, value.currency)}</td><td data-total-minor={item.totalMinor}>{formatQsMoney(item.totalMinor, value.currency)}</td>
-        </tr>)}</tbody>
+        </tr>
+        {item.buildUp && <tr className="qs-build-up-row" data-testid={`qs-build-up-${item.itemId}`}><td colSpan={6}>
+          <p data-assembly-rate={qsAssemblyRateMinor(item.netMinor, item.quantity)}><strong>Assembly rate {formatQsMoney(qsAssemblyRateMinor(item.netMinor, item.quantity), value.currency)} net per {item.unit}</strong> (item net / measured quantity, rounded for display; totals come from the components)</p>
+          <table className="qs-build-up" aria-label={`Build-up of ${item.description}`}>
+            <thead><tr><th scope="col">Component</th><th scope="col">Kind</th><th scope="col">Quantity</th><th scope="col">Net</th><th scope="col">Markup</th><th scope="col">Tax / GST</th></tr></thead>
+            <tbody>{item.buildUp.map(line => <tr key={line.label} data-build-up-line={line.label}>
+              <th scope="row">{line.label}</th><td>{kindLabel[line.kind]}</td><td>{line.quantity} {line.unit}</td>
+              <td>{formatQsMoney(line.netMinor, value.currency)}</td><td>{formatQsMoney(line.markupMinor, value.currency)}</td><td>{formatQsMoney(line.taxMinor, value.currency)}</td></tr>)}</tbody>
+            <tfoot><tr data-build-up-sum><th scope="row" colSpan={3}>Components sum to net {formatQsMoney(item.buildUp.reduce((sum, line) => sum + line.netMinor + line.markupMinor, 0), value.currency)}</th>
+              <td>{formatQsMoney(item.buildUp.reduce((sum, line) => sum + line.netMinor, 0), value.currency)}</td><td>{formatQsMoney(item.buildUp.reduce((sum, line) => sum + line.markupMinor, 0), value.currency)}</td><td>{formatQsMoney(item.buildUp.reduce((sum, line) => sum + line.taxMinor, 0), value.currency)}</td></tr></tfoot>
+          </table>
+        </td></tr>}
+        </Fragment>)}</tbody>
       </table></div>
       <p className="qs-cost-note">Each component is rounded half up to cents; inclusive tax is extracted before net markup. Displayed totals sum integer minor units.</p>
     </>}

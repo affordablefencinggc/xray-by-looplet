@@ -1,0 +1,193 @@
+{
+  "schema": "xray.e08.assembly-rate/v1",
+  "baseUrl": "http://127.0.0.1:8125/",
+  "mode": "red",
+  "startedAt": "2026-10-28T16:28:06.436Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "seed": {
+      "path": "proof/growth/2026-10-22-e08-e09-build-up/browser/seed-source.mjs",
+      "sha256": "37f374261b8300f4f0d1ec42fe4871afee09b7abca4cd22c3f5516244434c150"
+    }
+  },
+  "source": {
+    "commit": "1514d1c5478836fc145b98f555b8c1987f795006",
+    "subject": "feat(e08): build-up shown as its own full-width table under the item; main-line names reserved; plant source line shows the main plant net",
+    "changes": "M src/studio/industries/quantity-surveying/QSWorksheet.tsx"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "setup-wall-bound",
+              "pass": true,
+              "text": "QS-WALL-A bound to run-sc10-a, 5 m"
+            },
+            {
+              "id": "three-components-entered",
+              "pass": true,
+              "text": "3 components in the form"
+            },
+            {
+              "id": "build-up-lists-every-component",
+              "pass": false,
+              "text": "[]"
+            }
+          ],
+          "failure": "desktop-1280x800: build-up-lists-every-component: []"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "setup-wall-bound",
+              "pass": true,
+              "text": "QS-WALL-A bound to run-sc10-a, 5 m"
+            },
+            {
+              "id": "three-components-entered",
+              "pass": true,
+              "text": "3 components in the form"
+            },
+            {
+              "id": "build-up-lists-every-component",
+              "pass": false,
+              "text": "[]"
+            }
+          ],
+          "failure": "tablet-834x1112: build-up-lists-every-component: []"
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "rate form: the first assembly component (Rails, material, 0.5 each per m) with its supplier line",
+      "file": "runs-red-components-not-saved/desktop-1280x800/01-assembly-components-form.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 123779,
+      "sha256": "b3aceec1fbf5c09d1950343dc6a868e2db3367ad45cae92197c7363bc8cd90f7"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-components-not-saved/desktop-1280x800/99-state-at-the-failing-check.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 115568,
+      "sha256": "e5bc54ddc0cf1e199d3ac7e7e99d6808b8d6dc38a54dc68279ed280f0f6ff845"
+    },
+    {
+      "kind": "rate form: the first assembly component (Rails, material, 0.5 each per m) with its supplier line",
+      "file": "runs-red-components-not-saved/tablet-834x1112/01-assembly-components-form.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 90085,
+      "sha256": "537710b04ab83a7d04cd55879a97ecb598c607fb968572e4ef40263a0d9dfbce"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-components-not-saved/tablet-834x1112/99-state-at-the-failing-check.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 88858,
+      "sha256": "c4bf18f1ca523b629dd86b267dd83e57282ed87fa9ab1b250ccb4a26532c30a6"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "setup-wall-bound",
+          "pass": true,
+          "text": "QS-WALL-A bound to run-sc10-a, 5 m"
+        },
+        {
+          "id": "three-components-entered",
+          "pass": true,
+          "text": "3 components in the form"
+        },
+        {
+          "id": "build-up-lists-every-component",
+          "pass": false,
+          "text": "[]"
+        }
+      ],
+      "failure": "desktop-1280x800: build-up-lists-every-component: []"
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "setup-wall-bound",
+          "pass": true,
+          "text": "QS-WALL-A bound to run-sc10-a, 5 m"
+        },
+        {
+          "id": "three-components-entered",
+          "pass": true,
+          "text": "3 components in the form"
+        },
+        {
+          "id": "build-up-lists-every-component",
+          "pass": false,
+          "text": "[]"
+        }
+      ],
+      "failure": "tablet-834x1112: build-up-lists-every-component: []"
+    }
+  ],
+  "failure": "desktop-1280x800: build-up-lists-every-component: [] || tablet-834x1112: build-up-lists-every-component: []",
+  "finishedAt": "2026-10-28T16:28:37.868Z"
+}

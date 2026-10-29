@@ -26,7 +26,7 @@ type Worksheet = z.infer<typeof worksheetSchema>;
 const parseWorksheet = (raw: unknown) => worksheetSchema.parse(raw);
 const HASH = "a".repeat(64), GEOMETRY = "b".repeat(64), BOOK = "11111111-1111-4111-8111-111111111111";
 
-function priced(revision = 1, quantity = "3", itemId = "item-1"): QsCostSnapshot {
+function priced(revision = 1, quantity = "3", itemId = "item-1", extraRate: Record<string, unknown> = {}): QsCostSnapshot {
   const input = qsCostInputSchema.parse({
     format: "xray.qs-cost-input/v1", projectId: "package-project", revision,
     createdAt: `2026-09-19T0${revision}:00:00.000Z`, createdBy: "Estimator", currency: "AUD", fxRates: [],
@@ -34,12 +34,12 @@ function priced(revision = 1, quantity = "3", itemId = "item-1"): QsCostSnapshot
       id: BOOK, name: "Supplier schedule", archived: false, revisions: [{ revision: 1, importedAt: "2026-09-01T00:00:00.000Z",
         metadata: { supplier: "Supplier A", currency: "AUD", amountDecimals: 2, taxBasis: "exclusive", taxPercent: 10, effectiveDate: "2026-09-01", sourceReference: "Quotation A-001" },
         source: { fileName: "supplier.csv", sha256: HASH, sizeBytes: 100, delimiter: ",", headers: ["Code", "Description", "Unit", "Rate"], mapping: { stockCode: 0, description: 1, unit: 2, rate: 3 } },
-        rows: [{ sourceLine: 2, stockCode: "MAT", description: "Material", unit: "m", rate: 10 }, { sourceLine: 3, stockCode: "LAB-H", description: "Labour per hour", unit: "h", rate: 40 }, { sourceLine: 4, stockCode: "PLANT-H", description: "Plant per hour", unit: "h", rate: 100 }],
+        rows: [{ sourceLine: 2, stockCode: "MAT", description: "Material", unit: "m", rate: 10 }, { sourceLine: 3, stockCode: "LAB-H", description: "Labour per hour", unit: "h", rate: 40 }, { sourceLine: 4, stockCode: "PLANT-H", description: "Plant per hour", unit: "h", rate: 100 }, { sourceLine: 5, stockCode: "RAIL", description: "Rail, each", unit: "ea", rate: 12.5 }],
       }],
     }] },
     rateBook: { format: "xray.qs-rate-book/v1", projectId: "package-project", revision: 1, rates: [{
       id: "wall-rate", revision: 1, description: "Measured wall", unit: "m", material: { bookId: BOOK, bookRevision: 1, sourceLine: 2 }, labour: { bookId: BOOK, bookRevision: 1, sourceLine: 3 },
-      labourAssumption: "Hourly labour at the supplier rate.", labourHoursPerUnit: "0.5", yieldFactor: "1.05", plant: { pin: { bookId: BOOK, bookRevision: 1, sourceLine: 4 }, hoursPerUnit: "0.25", assumption: "One excavator hour per four measured metres." }, wastagePercent: "10", markupPercent: "20", createdAt: "2026-09-18T00:00:00.000Z", createdBy: "Estimator",
+      labourAssumption: "Hourly labour at the supplier rate.", labourHoursPerUnit: "0.5", yieldFactor: "1.05", plant: { pin: { bookId: BOOK, bookRevision: 1, sourceLine: 4 }, hoursPerUnit: "0.25", assumption: "One excavator hour per four measured metres." }, wastagePercent: "10", markupPercent: "20", createdAt: "2026-09-18T00:00:00.000Z", createdBy: "Estimator", ...extraRate,
     }] },
     items: [{ itemId, description: 'Wall, "external"', quantity, unit: "m", evidence: "unverified", rateId: "wall-rate", rateRevision: 1, optionId: null,
       binding: { format: "xray.qs-item-binding/v1", itemId, projectId: "package-project", entityId: "wall-1", entityType: "wall-run",
@@ -122,4 +122,17 @@ test("plant, yield and labour hours reach the CSV, the PDF audit trail and the r
   assert.match(text, /supplier units used per measured unit 1\.05/);
   assert.match(text, /plant 0\.25 h per\s+measured unit/);
   assert.equal(value.current.baseTotal.plantMinor, 7500);
+});
+
+test("E-08: each assembly component reaches the PDF audit trail with its source and its own net", async () => {
+  const current = priced(1, "3", "item-1", { components: [{ label: "Rails", kind: "material", pin: { bookId: BOOK, bookRevision: 1, sourceLine: 5 }, quantityPerUnit: "0.5", basis: "One rail for every 2 m of wall." }] });
+  const base = fixture();
+  const worksheet = parseWorksheet({ ...base.worksheet, pricing: { ...base.worksheet.pricing, rateBook: current.input.rateBook, snapshots: [current] } });
+  const { exported } = await build({ ...base, worksheet, current });
+  const doc = await PDFDocument.load(exported.pdf);
+  const text = Array.from({ length: doc.getPageCount() }, (_, i) => pdfStrings(doc, i)).join(" ").replace(new RegExp("\\s+", "g"), " ");
+  // 3 m x 0.5 = 1.5 ea x 1.10 = 1.65 ea x 12.50 = 20.625 -> 20.63; markup 20% -> 4.13.
+  assert.ok(text.includes("Assembly component Rails (material): 0.5 ea per measured unit; basis: One rail for every 2 m of wall."), text.slice(-1500));
+  assert.ok(text.includes("line 5; rate 12.5 AUD/ea"));
+  assert.ok(text.includes("quantity 1.65 ea; net 20.63; markup 4.13."));
 });
