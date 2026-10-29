@@ -16,7 +16,9 @@ The register status is the chief's call; nothing here claims verified. Jev revie
 - `19d77496`: the feature and its tests.
 - `e32d81a9`: while two references that could be separate scales conflict, the paused-measurement sentence names that choice too.
 - `924359fe`, `81973794`, `e2b295d0`: proof work in progress (fixture, harness, unit logs, expected red).
-- Integration merges: wave 12 (`51e2de37`, at `2620d48c`) and MERGE_PLACEHOLDER.
+- `1f08d79a`: review finding 13 (F-07), folded in at the chief's request (see below).
+- Integration merges: wave 12 (`51e2de37`, at `2620d48c`), wave 13a (`3d714f1b`, at `6f700c07`) and wave 14 (`8ed455d9`, at
+  `65708660`). Every final run and gate below is on `1f08d79a`, the tip.
 
 ## What a person does
 
@@ -111,17 +113,90 @@ Playwright `page.mouse` (real pointer events); controls get real clicks and typi
 6. Two takeoff items carry 7.07 m (Diagonal brace) and 25.00 m2 (Floor).
 7. After a reload the scales, the run and the figures are unchanged.
 
-RESULTS_PLACEHOLDER
+Green on `1f08d79a` (`browser/t02.json`, log `browser/t02.log`, captures under `runs/`): **PASS**, 8 of 8 checks at each size, 7
+captures each, 0 browser errors, `srcChanges` empty. At both sizes:
+- the lock records across 0.025 m and down 0.0242718 m per unit, solved from the two references;
+- one scale cannot be locked while they conflict;
+- the diagonal run is 7.0711 m;
+- the room's area is 25.00 m2 with a 20.00 m boundary, and its formula reads "(outer 41200 - holes 0) x 0.025 across x
+  0.0242718446602 down";
+- the takeoff items read Diagonal brace 7.07 m and Floor 25.00 m2;
+- everything is the same after a reload.
+
+Captures read:
+- desktop: 01 first reference (with "Pick a second reference" and its sentence), 06 item totals (with the T-06 trade and package
+  table, "7.07 m + 25.00 m2"), 07 after reload;
+- tablet: 02 conflict and offer (both scales named, 3% apart), 03 locked (both scales and the note), 04 diagonal run (7.07 m), 05
+  room area (projected net area 25.00 m2).
 
 ### Expected red
 
-`browser/t02-red-one-scale.json`, captures under `runs-red-one-scale/`. A run's length (`tracing.ts`) and an area (`areaM2`) were
-put back to one scale, and the lock's own check was left as it is. The journey FAILS at step 4: "diagonal-run-uses-both-scales:
+`browser/t02-red-one-scale.json`, captures under `runs-red-one-scale/`. Run on `81973794`. The T-02 source files are unchanged
+from there to the tip. A run's length (`tracing.ts`) and an area (`areaM2`) were put back to one scale, and the lock's own check was
+left as it is. The journey FAILS at step 4: "diagonal-run-uses-both-scales:
 runM 7.1779", the across-only figure, where 7.0711 was expected.
 
 An earlier attempt broke `documentLengthM` as a whole. That also broke the lock's own check, which re-measures the second
 reference, so the lock no longer held and the measuring tools stayed disabled ("element is not enabled" on Run). That attempt was
 not kept as the red, but it shows the lock failing closed when its scales do not reproduce its references.
+
+## Folded in: Codex A review finding 13 (F-07, Low)
+
+The chief asked for this to ride with the T-02 and T-06 delivery. `readJpegCaptureTime` (`src/studio/evidence.ts`) bounded the
+offset's hour (14 east, 12 west) and its minutes (59) separately. It therefore kept an EXIF OffsetTimeOriginal of +14:30 or -12:30,
+beyond the -12:00 to +14:00 range documented for finding 8, and stored an impossible capture time.
+
+The fix (`1f08d79a`) bounds the whole offset in minutes: at most 840 east and 720 west, and minutes still at most 59. An offset
+beyond that leaves the capture time unknown (null), and the photo still imports.
+
+`evidence.test.ts` has a new test:
+- +14:30, -12:30, +14:01, -12:01 and +14:59 give null, and the photo record still passes `photoEvidenceSchema`;
+- the real offsets +05:45, +12:45, +13:45, -09:30, +09:30 and -03:30 are kept as written.
+
+Evidence:
+- Red on the code as integration `8ed455d9` has it (`finding13/red-on-8ed455d9.txt`): "+14:30" was kept as
+  2026-10-20T09:30:15+14:30.
+- Breaks: the bound made strict, so +14:00 and -12:00 are refused (`finding13/break-strict-bound.txt`: the finding 8 test goes
+  red); the western bound widened to 14 hours (`finding13/break-west-bound.txt`: the finding 13 and finding 8 tests go red on
+  -12:30 and -13:00).
+- Green: `finding13/green.txt`, 16 of 16.
+- The F-07 journey was re-run unchanged on the final tip; see the re-runs below.
+
+## Re-runs of the rows this branch expires (one round for T-06 and T-02)
+
+`node scripts/proof-expiry.mjs --register` on the tip lists 10 ticked rows as expired, all because of T-06 and T-02 files:
+T-01, T-03, T-04, T-09, T-10, T-11, T-13, D-01, D-02 and D-09. Each one was re-run on `1f08d79a` with the latest harness of the
+package that pinned it, copied unchanged into `proof/growth/2026-10-30-t02-t06-reprove-<row>/`:
+- the `ruffles-p20` packages for T-01 and D-01 (`87ddeac0`);
+- the wave 11 packages for T-09 and D-02 (`36ca2052`);
+- the wave 9 packages for the rest (`d0a5cdab`).
+
+All **PASS** at desktop 1280x800 and tablet 834x1112 at the first attempt, 0 browser errors.
+
+Compared with the evidence of the package each was copied from, after removing ids, hashes, times, paths and the port, every check
+and figure is the same. The one exception is T-10 on the tablet: the preview sits up to 31 px lower because the takeoff panel above
+it is taller with the T-06 fields, and its "region inside the preview" check passed.
+
+Each package has a README with the captures opened and the proposed register text: "Re-run and pinned 2026-10-30 ... Code commit
+`1f08d79a`".
+
+An earlier round, on `6f700c07` straight after the wave 13a merge, failed T-03 once (a calibration a hair off the snapped scale-bar
+ends) and T-04 once (a 20 s wait after a reload). Both passed when repeated there, on integration `8ed455d9`, and at the first
+attempt on the tip. Those runs were not kept.
+
+Also on `1f08d79a`, unchanged and PASS:
+- the T-06 journey (`proof/growth/2026-10-30-t02-t06-reprove-T-06/README.md`): 23 of 23 steps at each size, step for step the same
+  as at `7ca1f639`;
+- the F-07 journey (`proof/growth/2026-10-29-field-F-07/browser/f07-photo-capture-at-1f08d79a.json`): 2 checks at each of three
+  sizes. Desktop `02-photo-card.png` read: "Taken 2026-10-20T09:30:15+10:00".
+
+## Gates on `1f08d79a` (`gates/`)
+
+- `node scripts/run-src-tests.mjs`: 5481 tests, 5480 pass, 0 fail, 1 skipped, in 14 batches.
+- `npx tsc --noEmit`: exit 0. `npm run build`: exit 0.
+- Planning suites (assessment, audit-crosswalk, audit-reference-lock, evidence-paths, industry-work coordination): 34 pass, 0 fail.
+- `node scripts/proof-expiry.mjs --register`: 18 of 18 verified rows are current. Of the 48 ticked rows outside the pricing package,
+  the 10 expired are the 10 re-run above.
 
 ## Limits (stated, not hidden)
 
@@ -134,4 +209,37 @@ not kept as the red, but it shows the lock failing closed when its scales do not
 - No standard is encoded and no qualified review has been done. Headless Chromium on a development server; no production, native
   or hardware claim. Jev review pending.
 
-PROPOSED_PLACEHOLDER
+## Proposed register wording (for the chief)
+
+> - [ ] **T-02 Separate axes and distorted scans** - Calibration records anisotropy or blocks unsupported measurement. State:
+> partial (w-field 2026-10-30; Jev review pending).
+>
+> A sheet can be calibrated with a second reference. When the two references conflict and one runs mostly across the page and the
+> other mostly down it, the calibration panel offers "Lock with separate scales across and down" beside choosing one, and names
+> both scales. Nothing is locked until the person chooses. The lock records the scale across, the scale down and both references,
+> and checks itself against both before any measurement. Takeoff lengths, run lengths, areas, perimeters and live labels on that
+> sheet use each axis. The automatic plan trace and the fencing bill of materials take one scale; they are not given the sheet, and
+> each says why. A circle or arc there is labelled as having no single diameter or radius. Two references that run the same way,
+> distances no stretch can explain, or a stretch over 10% are refused with a sentence, and the conflict stays.
+>
+> In headless Chromium at desktop 1280x800 and tablet 834x1112 (8 checks each, 0 browser errors, 7 captures read), a synthetic
+> scan stretched 3% down the page was calibrated with real pointer events. A run along the room's diagonal measured 7.07 m (one
+> scale gives 7.18 m or 6.97 m), the room 25.00 m2 with a 20.00 m boundary, and two takeoff items carried 7.07 m and 25.00 m2,
+> unchanged after a reload. An expected-red run with lengths and areas put back to one scale reads 7.18 m and fails. Six
+> deliberate breaks each turn a test red. The 10 ticked rows this expires were re-run and pass.
+>
+> Code commits `19d77496`, `e32d81a9`. Code: `src/studio/calibrationAxes.ts`; `src/studio/calibration.ts`; `src/studio/store.ts`;
+> `src/studio/CalibrationPanel.tsx`; `src/studio/sourceAreaMeasurement.ts`; `src/studio/tracing.ts`; `src/studio/planTraceGate.ts`;
+> `src/studio/bomCompiler.ts`; `src/studio/calibration.test.ts`. Proof: `proof/growth/2026-10-29-t02-stretched-scans/README.md`.
+>
+> Remaining:
+> - a stretch is modelled only along the page's axes and up to 10%; a skewed, rotated-in-scan or locally warped sheet is refused,
+>   not measured;
+> - the automatic plan trace and the fencing bill of materials do not take such a sheet;
+> - exactly two references measured between two points are needed;
+> - no standard is encoded and no qualified review has been done;
+> - no production, native or hardware claim.
+
+Status note: the row was partial ("distorted scans are refused rather than measured"). Its own words, "records anisotropy or
+blocks unsupported measurement", are now met for a sheet stretched along its axes. Skew and warp are still refused, so I propose
+partial. The chief may judge it closer to verified.
