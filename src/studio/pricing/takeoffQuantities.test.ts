@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { emptyPriceBookLibrary, parsePriceBookLibrary, persistPriceBooks, pricedWorksheetTotals, readPriceBooks, resolvePricedLine } from "./priceBooks.ts";
 import { addTypedPricedLine } from "./typedRate.ts";
 import { buildQuoteDraft, issueQuote } from "./quotePdf.ts";
-import { formatQuantity, linkFor, modelWallOffers, staleQuoteProblem, staleTakeoffLines, takeoffLineState, takeoffQuantityOffers, unlinkTakeoffLine, updateLineFromTakeoff, wallRunLengthMm, type TakeoffQuantityOffer } from "./takeoffQuantities.ts";
+import { formatQuantity, linkFor, missingTakeoffSentence, modelWallOffers, staleQuoteProblem, staleTakeoffLines, takeoffLineState, takeoffQuantityOffers, unlinkTakeoffLine, updateLineFromTakeoff, wallRunLengthMm, withModelWallOffers, type TakeoffQuantityOffer } from "./takeoffQuantities.ts";
 import type { ItemTotal, TakeoffMeasurement, TakeoffTotals } from "../takeoffItems.ts";
 
 const ids = () => { let n = 0; return () => `00000000-0000-4000-8000-${String(++n).padStart(12, "0")}` as ReturnType<typeof crypto.randomUUID>; };
@@ -32,10 +32,51 @@ test("a takeoff item is offered as a quantity in the unit a rate is written in, 
   assert.equal(formatQuantity(2.4, "each"), "2");
 });
 
-test("an item with measurements held for overlap review or not countable says so, so the person knows the figure is partial", () => {
-  const [held] = takeoffQuantityOffers(totals(item("w", "Walls", "length", 10, 0, 10, { overlapHeld: 2, uncounted: 1 })));
-  assert.match(held.basis, /2 measurements are held for overlap review/);
-  assert.match(held.basis, /1 not countable yet/);
+test("an item with measurements not countable yet says so, so the person knows the figure is partial", () => {
+  const [partial] = takeoffQuantityOffers(totals(item("w", "Walls", "length", 10, 0, 10, { uncounted: 1 })));
+  assert.match(partial.basis, /1 not countable yet/);
+});
+
+// Chief's decision (2026-10-30, after T-08): a quote must never carry a quantity the takeoff itself withholds. An item with any
+// measurement held for overlap review is not offered for pricing until the review is done; a line already priced from it reads as
+// missing and names the hold, and the quote refuses to issue, naming the item and the hold.
+test("held for overlap review: the item is not offered for pricing until the review is done", () => {
+  const held = takeoffQuantityOffers(totals(item("w", "Walls", "length", 10, 0, 10, { overlapHeld: 2, overlapHeldQuantity: 9 }), item("g", "Gates", "count", 2)));
+  assert.deepEqual(held.map(o => o.itemId), ["g"], "only the item with nothing held is offered");
+  assert.equal(linkFor(held.find(o => o.itemId === "w"), "10"), undefined, "nothing to link a line to");
+  const reviewed = takeoffQuantityOffers(totals(item("w", "Walls", "length", 19, 0, 19, { overlapExcluded: 1, overlapExcludedQuantity: 3 }), item("g", "Gates", "count", 2)));
+  assert.deepEqual(reviewed.map(o => [o.itemId, o.quantity]), [["w", "19"], ["g", "2"]], "once reviewed, the item is offered again at its counted quantity");
+});
+
+test("held for overlap review: a line priced from the item reads missing and names the hold, also with the 3D model's offers added", async () => {
+  const library = await linkedLibrary();
+  const offers = takeoffQuantityOffers(totals(item("w", "Walls", "length", 10, 0, 10, { overlapHeld: 2, overlapHeldQuantity: 9 }), item("g", "Gates", "count", 2)));
+  const link = library.worksheet[0].takeoff;
+  assert.deepEqual(takeoffLineState(link, offers), { state: "missing", label: "Walls", held: 2 });
+  assert.deepEqual(takeoffLineState(link, withModelWallOffers(offers, wallModel("4000 mm wall"))), { state: "missing", label: "Walls", held: 2 }, "the hold is kept when the panel adds the model's offers");
+  assert.equal(missingTakeoffSentence(link!, { state: "missing", label: "Walls", held: 2 }),
+    "The takeoff withholds Walls: 2 measurements are held for overlap review. Review them in Takeoff; until then this item cannot be priced from the takeoff.");
+  assert.equal(missingTakeoffSentence(link!, { state: "missing", label: "Walls", held: 1 }),
+    "The takeoff withholds Walls: 1 measurement is held for overlap review. Review it in Takeoff; until then this item cannot be priced from the takeoff.");
+  assert.equal(missingTakeoffSentence(link!, { state: "missing", label: "Walls" }), "The takeoff has no counted quantity for Walls any more.", "an item that has gone reads as before");
+  assert.equal(missingTakeoffSentence({ itemId: "measurement:run:r1", label: "Run 01", unit: "m", quantity: "5" }, { state: "missing", label: "Run 01" }), "The takeoff no longer lists Run 01 on its own (it may now be inside an item).");
+  assert.throws(() => updateLineFromTakeoff(library, library.worksheet[0].id, offers), /Walls has 2 measurements held for overlap review in the takeoff, so there is no quantity to update to until they are reviewed/);
+});
+
+test("held for overlap review: the quote refuses to issue, naming the item and the hold", async () => {
+  const library = await linkedLibrary();
+  const offers = takeoffQuantityOffers(totals(item("w", "Walls", "length", 10, 0, 10, { overlapHeld: 2, overlapHeldQuantity: 9 }), item("g", "Gates", "count", 2)));
+  const sentence = "The takeoff withholds Walls: 2 measurements are held for overlap review, and a quote cannot carry a quantity the takeoff withholds. Review them in Takeoff, then update the priced line and prepare the quote.";
+  assert.equal(staleQuoteProblem(library, offers), sentence);
+  const details = { from: "Synthetic Builder", customer: "Synthetic Client", siteAddress: "", reference: "Q-1", validDays: 30, notes: "" };
+  assert.throws(() => buildQuoteDraft(library, details, null, new Date(2026, 9, 26, 9, 0), offers), (error: Error) => error.message.includes(sentence));
+  assert.throws(() => issueQuote(library, details, null, new Date(2026, 9, 26, 9, 0), undefined, undefined, offers), (error: Error) => error.message.includes(sentence));
+  // A held item and another line that moved: both are named, each with its own sentence.
+  const both = takeoffQuantityOffers(totals(item("w", "Walls", "length", 10, 0, 10, { overlapHeld: 2 }), item("g", "Gates", "count", 3)));
+  assert.equal(staleQuoteProblem(library, both), `${sentence} The takeoff changed after this line was priced (Gates). Open Estimate > Priced worksheet and update it to the takeoff quantity, then prepare the quote.`);
+  // Once reviewed, the line follows the counted quantity again and the quote can be made after the update.
+  const reviewed = takeoffQuantityOffers(totals(item("w", "Walls", "length", 22.13), item("g", "Gates", "count", 2)));
+  assert.equal(staleQuoteProblem(library, reviewed), null);
 });
 
 test("a line is current while the takeoff still reads its quantity, changed when it moves, missing when the item goes", () => {

@@ -24,7 +24,7 @@ import { TypedRateForm } from "./TypedRateForm.tsx";
 import { offerQuantity, shownQuantity, shownQuantityRate, shownRate, typedQuantityToMetric } from "./typedRateUnits.ts";
 import { imperialUnitOf, useUnitSystem } from "../units.ts";
 import { addTypedPricedLine, isTypedRateSupplier, localDate, type TypedRateInput } from "./typedRate.ts";
-import { isMeasurementLink, isModelLink, linkFor, modelWallOffers, staleTakeoffLines, takeoffLineState, unlinkTakeoffLine, updateLineFromTakeoff, type TakeoffQuantityOffer } from "./takeoffQuantities.ts";
+import { isModelLink, linkFor, missingTakeoffSentence, staleTakeoffLines, takeoffLineState, unlinkTakeoffLine, updateLineFromTakeoff, withModelWallOffers, type TakeoffQuantityOffer } from "./takeoffQuantities.ts";
 import { useSourceModelParts } from "../SourceModelPartsContext.tsx";
 /** P-06: why a material carries no rate. */
 type NoRateKind = "no-rate" | "quoted-only";
@@ -61,7 +61,7 @@ const taxLabel = (basis: string) => basis === "inclusive" ? "tax included" : bas
 export function PriceBookPanel({ jobId, onSessionChange, bom: materialBom = null, stockRequest = null, takeoffOffers: takeoffOffersFromTakeoff = null }: { jobId: string; onSessionChange?: (session: PriceBookSession | null) => void; bom?: PriceBookBomSource | null; stockRequest?: BomBuildRequest | null; takeoffOffers?: TakeoffQuantityOffer[] | null }) {
   // What can be priced from the drawing: the takeoff's items and traced runs, and the wall runs of the automatic-trace 3D model once it is open (walk 37 L1).
   const sourceModel = useSourceModelParts().current;
-  const takeoffOffers = useMemo(() => takeoffOffersFromTakeoff ? [...takeoffOffersFromTakeoff, ...modelWallOffers(sourceModel)] : null, [takeoffOffersFromTakeoff, sourceModel]);
+  const takeoffOffers = useMemo(() => takeoffOffersFromTakeoff ? withModelWallOffers(takeoffOffersFromTakeoff, sourceModel) : null, [takeoffOffersFromTakeoff, sourceModel]);
   const [session, setSession] = useState<PriceBookSession | null>(null), [busy, setBusy] = useState(false), [notice, setNotice] = useState("");
   const [saveState, setSaveState] = useState<PriceBookSaveState | null>(null), lastAttempt = useRef<{ next: PriceBookLibrary; message: string } | null>(null);
   const [tab, setTab] = useState<"library" | "import" | "worksheet">("library"), [archived, setArchived] = useState(false), [search, setSearch] = useState("");
@@ -555,7 +555,7 @@ function TakeoffLineNote({ line, offers, disabled, onUpdate, onUnlink }: { line:
   if (!state || state.state === "current") return <p className="price-help" data-takeoff-link>Quantity from {source} {line.takeoff.label}; it still matches.</p>;
   if (state.state === "changed") return <div role="status" className="price-warning" data-takeoff-stale><p>{fromModel ? "The 3D model" : "The takeoff"} now says {shownQuantity(state.now, state.unit, units)} for {state.label}; this line is priced at {shownQuantity(state.was, line.takeoff.unit, units)}.</p>
     <div className="price-actions"><button type="button" className="pill primary" disabled={disabled} onClick={onUpdate}>Update to {shownQuantity(state.now, state.unit, units)}</button><button type="button" className="pill" disabled={disabled} onClick={onUnlink}>Keep my quantity</button></div></div>;
-  return <div role="status" className="price-warning" data-takeoff-stale><p>{isMeasurementLink(line.takeoff.itemId) ? <>The takeoff no longer lists {state.label} on its own (it may now be inside an item).</> : <>The takeoff has no counted quantity for {state.label} any more.</>} This line keeps {line.quantity}.</p>
+  return <div role="status" className="price-warning" data-takeoff-stale><p>{missingTakeoffSentence(line.takeoff, state)} This line keeps {line.quantity}.</p>
     <div className="price-actions"><button type="button" className="pill" disabled={disabled} onClick={onUnlink}>Keep my quantity</button></div></div>;
 }
 
