@@ -1,0 +1,61 @@
+break: src/studio/persistence/moduleSaveStatus.ts
+  - plural: PLURAL_MODULES.has(module),
+  + plural: false,
+exit 1
+
+▶ Resolve before generating
+  ✔ drops an assumption the reviewer has accepted since the check, and keeps everything else (0.8274ms)
+  ✔ once every listed assumption is accepted the list is empty, so the panel leaves its issue list (0.4481ms)
+  ✔ the panel is given the current list, and a missing reviewer is a recipe notice, not a failed build (0.6008ms)
+✔ Resolve before generating (2.5027ms)
+▶ the header save chip
+  ✔ names one module record that did not save, as before (0.8857ms)
+  ✔ says how many when two or three did not save, and keeps every name and sentence in the hover text and the details (0.2722ms)
+  ✖ a sentence about a plural name agrees with it (7.1651ms)
+  ✔ a project record failure, a restore and a clean save are unchanged, with no details (2.5812ms)
+  ✔ the chip takes focus and points at a details box that lists every sentence (2.0007ms)
+  ✔ the header uses it, keeps the chip markup in place, and shows the details only while the chip has focus (0.7774ms)
+✖ the header save chip (14.4868ms)
+ℹ tests 9
+ℹ suites 2
+ℹ pass 8
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 129.9333
+
+✖ failing tests:
+
+test at src\studio\saveChip.test.ts:39:3
+✖ a sentence about a plural name agrees with it (7.1651ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+  
+    [
+      [
+        'bom',
+        false
+      ],
+  ...
+        'recipes',
+  +     false
+  -     true
+      ]
+    ]
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/saveChip.test.ts:47:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ [ 'bom', false ], [ 'design', false ], [ 'recipes', false ] ],
+    expected: [ [ 'bom', false ], [ 'design', false ], [ 'recipes', true ] ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

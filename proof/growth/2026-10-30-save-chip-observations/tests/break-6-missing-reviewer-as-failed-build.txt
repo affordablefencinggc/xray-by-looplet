@@ -1,0 +1,81 @@
+break: src/studio/Studio.tsx
+  - setRecipePersistenceError(REVIEWER_NEEDED_TO_ACCEPT); setRecipeStale(false);
+  + setTransportStatus({ phase: "failed", message: REVIEWER_NEEDED_TO_ACCEPT });
+exit 1
+
+▶ Resolve before generating
+  ✔ drops an assumption the reviewer has accepted since the check, and keeps everything else (0.8259ms)
+  ✔ once every listed assumption is accepted the list is empty, so the panel leaves its issue list (0.3851ms)
+  ✖ the panel is given the current list, and a missing reviewer is a recipe notice, not a failed build (0.9905ms)
+✖ Resolve before generating (2.8342ms)
+▶ the header save chip
+  ✔ names one module record that did not save, as before (1.1971ms)
+  ✔ says how many when two or three did not save, and keeps every name and sentence in the hover text and the details (0.3206ms)
+  ✔ a sentence about a plural name agrees with it (6.2528ms)
+  ✔ a project record failure, a restore and a clean save are unchanged, with no details (2.534ms)
+  ✔ the chip takes focus and points at a details box that lists every sentence (2.1987ms)
+  ✔ the header uses it, keeps the chip markup in place, and shows the details only while the chip has focus (0.7405ms)
+✔ the header save chip (14.1495ms)
+ℹ tests 9
+ℹ suites 2
+ℹ pass 8
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 145.7274
+
+✖ failing tests:
+
+test at src\studio\bomCurrentIssues.test.ts:34:3
+✖ the panel is given the current list, and a missing reviewer is a recipe notice, not a failed build (0.9905ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /if \(!actor\) \{\s*setRecipePersistenceError\(REVIEWER_NEEDED_TO_ACCEPT\); setRecipeStale\(false\);\s*return;\s*\}/. Input:
+  
+  'async function acceptAssumption(assumptionId: string) {\n' +
+    '    if (!recipeSet) return;\n' +
+    '    const actor = reviewer.trim();\n' +
+    '    if (!actor) {\n' +
+    '      setTransportStatus({ phase: "failed", message: REVIEWER_NEEDED_TO_ACCEPT });\n' +
+    '      return;\n' +
+    '    }\n' +
+    '    const recipe = activeRecipes.find((entry) => entry.assumptions.some((assumption) => assumption.id === assumptionId));\n' +
+    '    if (!recipe) return;\n' +
+    '    try {\n' +
+    '      const transition = await acceptRecipeAssumption(recipeSet, {\n' +
+    '        recipeId: recipe.id,\n' +
+    '        assumptionId,\n' +
+    '        expectedSetRevision: recipeSet.revision,\n' +
+    '        expectedRecipeRevision: recipe.revision,\n' +
+    '        actor,\n' +
+    '        at: new Date().toISOString(),\n' +
+    '      });\n' +
+    '      const saved = await saveFencingRecipeSet(s.job.id, transition.recipeSet, undefined, { baseRevision: recipeSet.revision });\n' +
+    '      if (!saved.ok) throw new RecipeNotSaved("The recipe decision", saved);\n' +
+    '      setRecipeSet(transition.recipeSet);\n' +
+    '      useStudio.getState().reconcileBomRecipeSet(transition.recipeSet);\n' +
+    '      setRecipePersistenceError(null);\n' +
+    '      setRecipeStale(false);\n' +
+    '      setTransportStatus({ phase: "idle" });\n' +
+    '    } catch (error) {\n' +
+    '      // A decision that could not be stored is a storage problem, not a failed quantity build: it belongs in the recipe notice, with its own way forward.\n' +
+    '      if (error instanceof RecipeNotSaved) { setRecipePersistenceError(error.message); setRecipeStale(error.stale); }\n' +
+    '      else setTransportStatus({ phase: "failed", message: error instanceof Error ? error.message : "The assumption decision could not be recorded." });\n' +
+    '    }\n' +
+    '  }\n' +
+    '\n' +
+    '  '
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/bomCurrentIssues.test.ts:38:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'async function acceptAssumption(assumptionId: string) {\n    if (!recipeSet) return;\n    const actor = reviewer.trim();\n    if (!actor) {\n      setTransportStatus({ phase: "failed", message: REVIEWER_NEEDED_TO_ACCEPT });\n      return;\n    }\n    const recipe = activeRecipes.find((entry) => entry.assumptions.some((assumption) => assumption.id === assumptionId));\n    if (!recipe) return;\n    try {\n      const transition = await acceptRecipeAssumption(recipeSet, {\n        recipeId: recipe.id,\n        assumptionId,\n        expectedSetRevision: recipeSet.revision,\n        expectedRecipeRevision: recipe.revision,\n        actor,\n        at: new Date().toISOString(),\n      });\n      const saved = await saveFencingRecipeSet(s.job.id, transition.recipeSet, undefined, { baseRevision: recipeSet.revision });\n      if (!saved.ok) throw new RecipeNotSaved("The recipe decision", saved);\n      setRecipeSet(transition.recipeSet);\n      useStudio.getState().reconcileBomRecipeSet(transition.recipeSet);\n      setRecipePersistenceError(null);\n      setRecipeStale(false);\n      setTransportStatus({ phase: "idle" });\n    } catch (error) {\n      // A decision that could not be stored is a storage problem, not a failed quantity build: it belongs in the recipe notice, with its own way forward.\n      if (error instanceof RecipeNotSaved) { setRecipePersistenceError(error.message); setRecipeStale(error.stale); }\n      else setTransportStatus({ phase: "failed", message: error instanceof Error ? error.message : "The assumption decision could not be recorded." });\n    }\n  }\n\n  ',
+    expected: /if \(!actor\) \{\s*setRecipePersistenceError\(REVIEWER_NEEDED_TO_ACCEPT\); setRecipeStale\(false\);\s*return;\s*\}/,
+    operator: 'match',
+    diff: 'simple'
+  }
